@@ -94,7 +94,8 @@
       border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);
       font-size:12.5px;line-height:1.5;color:var(--text2,#bbb);
       opacity:0;transform:translateY(8px);transition:opacity var(--transition2),transform var(--transition2)}
-    .itr-astuce.on{opacity:1;transform:none}
+    .itr-astuce.on{opacity:1;transform:none}
+    .itr-astuce{translate:0 calc(-1 * var(--mh-dock-h, 0px))}
     .itr-astuce-x{background:none;border:none;color:var(--text3,#888);font-size:17px;line-height:1;
       cursor:pointer;padding:0 2px;flex:0 0 auto}
     .itr-astuce-x:hover{color:var(--text,#eee)}

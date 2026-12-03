@@ -1948,7 +1948,7 @@ a[data-nsfw] .manga-card-cover::after,
      derniers contrôles d'une page (cartes, « Gérer », « Importer ») sous
      elle. La réserve suit la hauteur annoncée, plus une respiration.
      Doublée, comme `#btnBackTop` : le WebView d'Android 8 jette env(). */
-  body.page-body { padding-bottom: 80px; padding-bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 16px); }
+  body.page-body { padding-bottom: 80px; padding-bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 16px + var(--mh-dock-h, 0px)); }
   #inko-music { bottom: 58px !important; }
   .im-pill { bottom: 76px !important; }
 }
@@ -2567,6 +2567,12 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
   .lib-cat.on::after { background: Highlight; }
   .lib-cat .cnt, .lib2-chip .cnt, .lib2-kind .cnt, .lib2-tab .tab-count { color: inherit; background: transparent; }
 }
+
+/* UX-07 : le dock musique publie sa hauteur réelle (music.js). La page lui
+   réserve la place, et ce qui flotte en bas se pose AU-DESSUS de lui. */
+/* Au téléphone, la réserve de la barre d'onglets l'inclut déjà (plus haut). */
+@media (min-width: 1025px) { body.page-body { padding-bottom: var(--mh-dock-h, 0px); } }
+#btnBackTop { translate: 0 calc(-1 * var(--mh-dock-h, 0px)); }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts-ci/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
