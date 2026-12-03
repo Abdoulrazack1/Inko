@@ -5,13 +5,16 @@
 # backend (server/) ET du frontend statique (*.html, assets/…).
 
 # ── Stage 1 : dépendances backend (cache des node_modules) ──
-FROM node:22-alpine AS deps
+# OPS-02 : image de base épinglée par empreinte. Une étiquette seule
+# (« 22-alpine ») change sous nos pieds à chaque publication ; dependabot
+# (écosystème docker) propose la nouvelle empreinte en pull request.
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS deps
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json* ./
 RUN npm ci --omit=dev || npm install --omit=dev
 
 # ── Stage 2 : image finale ──
-FROM node:22-alpine
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
 # curl est REQUIS : extensions (NovelFull, NovelBin…) et proxy d'images
 # l'utilisent pour contourner les empreintes TLS anti-bot (Cloudflare).
 # Sert aussi au HEALTHCHECK.

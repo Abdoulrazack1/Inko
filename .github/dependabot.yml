@@ -51,3 +51,12 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 2
+
+  # OPS-02 : les images de docker-compose (MySQL, Caddy) sont épinglées par
+  # empreinte ; cet écosystème les tient à jour.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
