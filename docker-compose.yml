@@ -14,7 +14,7 @@
 
 services:
   inko-db:
-    image: mysql:8
+    image: mysql:8@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
     container_name: inko-db
     restart: unless-stopped
     environment:
