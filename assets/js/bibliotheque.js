@@ -718,8 +718,13 @@
             </div>`;
         }).join('');
         el.querySelectorAll('[data-bmdel]').forEach(btn => btn.addEventListener('click', () => {
+            // UX-01 : un signet retiré se remet d'un geste.
+            const avant = items.find(b => String(b.mangaId) === btn.dataset.bmdel && String(b.chapterId) === btn.dataset.bmchap);
             window.UserData.removeBookmark(btn.dataset.bmdel, btn.dataset.bmchap);
             renderBookmarks();
+            if (avant && MH.annuler) {
+                MH.annuler('Signet retiré', { surAnnulation: () => { window.UserData.addBookmark({ ...avant }); renderBookmarks(); } });
+            }
         }));
     }
 

@@ -580,14 +580,27 @@
         }));
     }
 
+    // UX-01 : plus de question avant ; « Annuler » après (la note est recréée
+    // à l'identique, date et épingle comprises).
     async function removeNote(id) {
-        if (!await MH.confirm('Supprimer cette note ?', { danger: true, okText: 'Supprimer' })) return;
+        const avant = allNotes.find(x => String(x.id) === String(id));
+        const rafraichir = async () => {
+            await loadStats();
+            render((document.getElementById('jrSearch').value || '').trim().toLowerCase());
+        };
         try {
             await API.me.removeNote(id);
             allNotes = allNotes.filter(x => String(x.id) !== String(id));
-            await loadStats();
-            render((document.getElementById('jrSearch').value || '').trim().toLowerCase());
-            MH.toast?.('Note supprimée');
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            notesTotal = Math.max(0, notesTotal - 1);
+            await rafraichir();
+            if (!avant || !MH.annuler) { MH.toast?.('Note supprimée'); return; }
+            MH.annuler('Note supprimée', {
+                surAnnulation: async () => {
+                    const n = await MH.recreerNote(avant);
+                    if (n) { allNotes.push(n); allNotes.sort((a, b) => (b.pinned - a.pinned) || (new Date(b.createdAt) - new Date(a.createdAt))); notesTotal++; }
+                    await rafraichir();
+                },
+            });
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
     }
 })();

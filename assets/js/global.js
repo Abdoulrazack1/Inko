@@ -1401,6 +1401,22 @@
         });
     };
 
+    /** UX-01 : une note supprimée se recrée à l'identique (date d'origine et
+     *  épingle comprises). Rend la nouvelle note. */
+    window.MH.recreerNote = async function (n) {
+        const r = await window.API.me.addNote({
+            mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
+            chapterId: n.chapterId, chapterNum: n.chapterNum, page: n.page,
+            body: n.body, mood: n.mood, kind: n.kind, createdAt: n.createdAt,
+        });
+        const nouvelle = r && r.note;
+        if (nouvelle && n.pinned) {
+            try { await window.API.me.updateNote(nouvelle.id, { pinned: true }); nouvelle.pinned = true; }
+            catch (e) { window.MH?.err?.('global.js', e); }
+        }
+        return nouvelle || null;
+    };
+
     /* ── Le catalogue des gestes sur les cartes ──────────────
      * Les deux balayages étaient écrits en dur dans `cartes-gestes.js` —
      * droite marquait la série lue, gauche téléchargeait, et l'icône du

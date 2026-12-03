@@ -100,12 +100,27 @@
     async function deleteList(id) {
         const l = lists.find(x => String(x.id) === String(id));
         if (!l) return;
-        if (!await MH.confirm(`Supprimer la liste « ${l.name} » ? Cette action est définitive.`, { danger: true, okText: 'Supprimer' })) return;
+        // UX-01 : la question « définitive ? » laisse place à « Annuler » :
+        // la liste est recréée avec ses réglages et son contenu, dans l'ordre.
+        // (Une liste intelligente n'a pas de contenu propre : ses règles suffisent.)
         try {
             await API.me.deleteList(id);
-            MH.toast?.('Liste supprimée');
             load();
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            if (!MH.annuler) { MH.toast?.('Liste supprimée'); return; }
+            MH.annuler(`Liste « ${l.name} » supprimée`, {
+                surAnnulation: async () => {
+                    const r = await API.me.createList({ name: l.name, description: l.description || '', isPublic: !!l.isPublic, rules: l.rules || undefined });
+                    if (!l.smart && r && r.id && Array.isArray(l.items)) {
+                        for (const it of l.items) {
+                            // (le serveur retire lui-même l'enveloppe du proxy d'images)
+                            await API.me.addToList(r.id, it.id, { source: it.source, title: it.title, cover: it.cover });
+                        }
+                        if (l.items.length > 1) await API.me.reorderList(r.id, l.items.map(it => it.id));
+                    }
+                    load();
+                },
+            });
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
     }
 
     // ── Modale ──
