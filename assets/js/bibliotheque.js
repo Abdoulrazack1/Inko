@@ -1308,6 +1308,7 @@
     // Aucun appel réseau supplémentaire : la liste est déjà entièrement en
     // mémoire, seul le travail DOM est étalé.
     const CHUNK = 60;
+    const AUTO_MAX = 300;        // PER-13 : au-delà, on ajoute au défilement ou au bouton
     const idle = window.requestIdleCallback
         ? (fn) => window.requestIdleCallback(fn, { timeout: 500 })
         : (fn) => setTimeout(fn, 32);
@@ -1329,10 +1330,22 @@
         renderedCount += slice.length;
         if (renderedCount >= renderList.length) return;
 
+        // PER-13 : poser TOUTES les tranches pendant les temps morts menait,
+        // pour 2 000 séries, à 26 000 éléments (16 s de rendu mesurés) — et
+        // à tout reconstruire à chaque lettre tapée dans le filtre. Le rendu
+        // automatique s'arrête donc à AUTO_MAX cartes ; au-delà, le défilement
+        // en ajoute, et un BOUTON visible garantit l'accès au contenu même si
+        // l'observateur ne se déclenche pas (la raison d'être, plus haut, de
+        // ne pas dépendre de lui).
+        const reste = renderList.length - renderedCount;
         // La sentinelle vit DANS la grille : la sortir la placerait hors du
         // flux observé et l'observateur ne se déclencherait jamais.
         grid.insertAdjacentHTML('beforeend',
-            '<div id="libGridSentinel" style="grid-column:1/-1;height:1px"></div>');
+            `<div id="libGridSentinel" class="lib-plus" style="grid-column:1/-1">`
+            + (renderedCount >= AUTO_MAX
+                ? `<button type="button" class="btn btn-secondary btn-sm" id="libPlus">Afficher ${Math.min(CHUNK, reste)} de plus · ${reste} restante${reste > 1 ? 's' : ''}</button>`
+                : '')
+            + `</div>`);
         const sentinel = document.getElementById('libGridSentinel');
         if (!chunkObserver) {
             chunkObserver = new IntersectionObserver((entries) => {
@@ -1340,8 +1353,14 @@
             }, { rootMargin: '600px' });
         }
         chunkObserver.observe(sentinel);
-        idle(() => appendChunk(token));
+        if (renderedCount < AUTO_MAX) idle(() => appendChunk(token));
     }
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#libPlus')) return;
+        appendChunk(renderToken);
+        // Le focus suit : il resterait sinon sur un bouton qui vient d'être retiré.
+        document.getElementById('libPlus')?.focus({ preventScroll: true });
+    });
 
     function cardHTML(f, bmSet) {
             const prog = progressByManga[f.mangaId];

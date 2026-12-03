@@ -406,3 +406,7 @@
   font-size: var(--t-s); color: var(--text2);
 }
 .lib2-miroir > span { flex: 1 1 200px; min-width: 0; }
+
+/* PER-13 : au-delà de 300 cartes, la suite vient au défilement ou par ce bouton. */
+.lib-plus { display: flex; justify-content: center; padding: var(--sp-4) 0; min-height: 1px; }
+.lib-plus:empty { padding: 0; }
