@@ -510,7 +510,7 @@
         liste.innerHTML = d.items.map(b => `
             <div class="set-row" data-bk="${MH.esc(b.file)}">
                 <div>
-                    <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString('fr-FR'))}${b.encrypted ? ' · chiffree' : ''}</div>
+                    <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR')))}${b.encrypted ? ' · chiffree' : ''}</div>
                     <div class="set-row-desc">${MH.esc(b.file)} · ${(b.size / 1024).toFixed(0)} Ko</div>
                 </div>
                 <button class="btn btn-secondary btn-sm" data-bk-restore="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Restaurer</button>

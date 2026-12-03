@@ -339,7 +339,7 @@
                         return;
                     }
                     const lignes = j.entries.map(e => {
-                        const h = new Date(e.at).toLocaleTimeString('fr-FR');
+                        const h = new Date(e.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
                         const op = e.op ? ` ${e.op}` : '';
                         return e.ok
                             ? `${h}${op} — ok en ${e.ms} ms`

@@ -270,7 +270,7 @@
         if (sub) {
             const total = avec.reduce((n, f) => n + f.unreadCount, 0);
             sub.textContent = avec.length
-                ? `${avec.length} série${avec.length > 1 ? 's' : ''} · ${total.toLocaleString('fr-FR')} chapitre${total > 1 ? 's' : ''} à lire`
+                ? `${avec.length} série${avec.length > 1 ? 's' : ''} · ${total.toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))} chapitre${total > 1 ? 's' : ''} à lire`
                 : jamais ? 'Pas encore vérifié — lance une vérification pour voir ce qui est sorti' : 'Tout est lu. Rien de nouveau pour l’instant.';
         }
         if (!avec.length) { track.innerHTML = ''; track.hidden = true; return; }

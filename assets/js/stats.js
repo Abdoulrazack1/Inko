@@ -391,7 +391,10 @@
         const parMois = {};
         jours.forEach(k => { parMois[k.slice(0, 7)] = (parMois[k.slice(0, 7)] || 0) + hm[k]; });
         const moisFort = Object.keys(parMois).reduce((a, k) => (parMois[k] > parMois[a] ? k : a));
-        const nomMois = NOMS_MOIS[parseInt(moisFort.slice(5), 10) - 1];
+        // I18N-03 : le nom du mois suit la langue de l'interface.
+        const nomMois = MH.lang === 'en'
+            ? new Date(Date.UTC(2000, parseInt(moisFort.slice(5), 10) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
+            : NOMS_MOIS[parseInt(moisFort.slice(5), 10) - 1];
 
         // Séries les plus lues cette année. Comptées sur read_chapters et non
         // sur les événements : ces derniers sont plafonnés à 120, ce qui ne

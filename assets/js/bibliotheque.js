@@ -411,7 +411,7 @@
         const n = favs.length;
         const aVerifier = favs.filter(nonVerifiee).length;
         el.textContent = `${n} série${n > 1 ? 's' : ''}`
-            + (totalUnread > 0 ? ` · ${totalUnread.toLocaleString('fr-FR')} chapitre${totalUnread > 1 ? 's' : ''} non lu${totalUnread > 1 ? 's' : ''}` : '')
+            + (totalUnread > 0 ? ` · ${totalUnread.toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))} chapitre${totalUnread > 1 ? 's' : ''} non lu${totalUnread > 1 ? 's' : ''}` : '')
             + (aVerifier ? ` · ${aVerifier} jamais vérifiée${aVerifier > 1 ? 's' : ''}` : (totalUnread ? '' : ' · à jour'));
     }
 
@@ -646,7 +646,7 @@
                 const totalUnread = ups.reduce((n, u) => n + (u.unreadCount || 0), 0);
                 const echecs = (data.failures || []).length;
                 render();
-                const heure = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                const heure = new Date().toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { hour: '2-digit', minute: '2-digit' });
                 if (status) status.textContent = echecs ? `Vérifié à ${heure} · ${echecs} injoignable(s)` : `Vérifié à ${heure}`;
                 const bilan = totalNew ? `${totalNew} série(s) avec de nouveaux chapitres`
                     : (totalUnread ? `${totalUnread} chapitre(s) non lu(s)` : (echecs ? 'Aucun nouveau chapitre trouvé' : 'Bibliothèque à jour'));
