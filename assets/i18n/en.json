@@ -90,7 +90,7 @@
     "Activées ✓": "Enabled ✓",
     "Actualiser": "Refresh",
     "Actualiser les notifications": "Refresh notifications",
-    "Actualiser mes séries (nouveaux chapitres)": "Refresh my series (new chapters)",
+    "Vérifier les nouveaux chapitres de mes séries": "Check my series for new chapters",
     "Affichage de": "Showing",
     "Affichage des activités de": "Showing activity from",
     "Affichage des œuvres +18": "Display of 18+ works",
@@ -975,6 +975,7 @@
     "Quitter quand même": "Leave anyway",
     "ROMAN": "NOVEL",
     "Raccourcis clavier": "Keyboard shortcuts",
+    "Raccourcis clavier (?)": "Keyboard shortcuts (?)",
     "Rageant": "Infuriating",
     "Raison (optionnel)": "Reason (optional)",
     "Rapport copié — colle-le dans ton signalement": "Report copied — paste it into your bug report",
@@ -1915,8 +1916,8 @@
       "$1 — see all badges"
     ],
     [
-      "^Actualiser mes séries (nouveaux chapitres) — dernière recherche (.+)$",
-      "Refresh my series (new chapters) — last checked $1"
+      "^Vérifier les nouveaux chapitres de mes séries — dernière recherche (.+)$",
+      "Check my series for new chapters — last checked $1"
     ],
     [
       "^Dernière sortie (.+)$",
