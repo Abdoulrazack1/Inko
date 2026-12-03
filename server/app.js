@@ -134,6 +134,7 @@ app.use(errorHandler);
             console.error('          MIGRATE_TOLERANT=1 pour ignorer les erreurs de migration.');
             console.error('════════════════════════════════════════════════════');
         }
+        require('./lib/integrite-base').planifier();   // DSK-06 : app installée seulement, différé
     } catch (e) {
         console.error('MySQL inaccessible — vérifiez Laragon et lancez `npm run init-db`');
         console.error('   ' + e.message);

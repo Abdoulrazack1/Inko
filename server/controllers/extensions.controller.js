@@ -330,6 +330,7 @@ async function instanceStatus(_req, res, next) {
                 dossier: bk.BACKUP_DIR,
             },
             disque,
+            integrite: require('../lib/integrite-base').dernierEtat(),   // DSK-06
         });
     } catch (e) { next(e); }
 }

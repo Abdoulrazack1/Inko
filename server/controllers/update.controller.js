@@ -247,6 +247,16 @@ async function runUpdate(_req, res, next) {
         }
         console.log(`[update] installeur vérifié par : ${verifiedBy}`);
 
+        // DSK-06 : une sauvegarde instantanée AVANT d'installer. Si la nouvelle
+        // version abîme la base (migration en échec, arrêt brutal), il existe
+        // un point de retour daté de juste avant — restaurable depuis
+        // Paramètres › Données. Un échec ici ne bloque pas la mise à jour :
+        // la sauvegarde quotidienne existe toujours.
+        try {
+            const s = await require('../lib/backup').runBackup({ etiquette: 'maj' });
+            console.log(`[update] sauvegarde avant mise à jour : ${require('path').basename(s.file)}`);
+        } catch (e) { console.warn(`[update] ⚠ sauvegarde avant mise à jour impossible : ${e.message}`); }
+
         // Lance l'installeur en mode silencieux : NSIS ferme Inko, installe la
         // nouvelle version et la relance. Détaché pour survivre à la fermeture.
         const child = spawn(dest, ['/S'], { detached: true, stdio: 'ignore', windowsHide: false });
