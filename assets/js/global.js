@@ -2713,7 +2713,7 @@
                 <a href="${esc(n.link || '#')}" data-nid="${n.id}" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;background:${n.read ? 'transparent' : 'rgba(255,140,66,.07)'}">
                     ${n.image
                         ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="flex:0 0 auto;width:34px;height:46px;object-fit:cover;border-radius:6px;background:var(--bg3)">`
-                        : `<div style="flex:0 0 auto;color:var(--accent)">${window.MH.icon(iconName, 16)}</div>`}
+                        : `<div style="flex:0 0 auto;color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 16)}</div>`}
                     <div style="min-width:0">
                         <div style="font-size:12.5px;font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
                         ${n.body ? `<div style="font-size:11.5px;color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
@@ -2726,7 +2726,7 @@
             <a class="nt-item ${n.read ? '' : 'unread'}" href="${esc(n.link || '#')}" data-nid="${n.id}">
                 ${n.image
                     ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="width:38px;height:52px;object-fit:cover;border-radius:7px;background:var(--bg3);flex:0 0 auto">`
-                    : `<div class="nt-ico" style="color:var(--accent)">${window.MH.icon(iconName, 18)}</div>`}
+                    : `<div class="nt-ico" style="color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 18)}</div>`}
                 <div class="nt-body">
                     <div class="nt-title">${esc(n.title || '')}${pastille}</div>
                     ${n.body ? `<div class="nt-text">${esc(n.body)}</div>` : ''}
@@ -2746,7 +2746,7 @@
             <strong style="font-size:13.5px">Notifications</strong>
             <span style="display:flex;gap:12px;align-items:center">
                 <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
-                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--orange);font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
+                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
                 <a href="notifications.html" style="color:var(--text3);font-size:11.5px;text-decoration:none">Voir tout →</a>
             </span></div>`;
         if (!data.items.length) {
@@ -3136,7 +3136,7 @@
                   </a>`).join('');
             }
             if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--orange);font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
+                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
             }
             openDropdown();
         }

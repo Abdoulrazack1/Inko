@@ -136,11 +136,11 @@
                 <div class="dl-chap">
                     <span class="tag">${actif ? '↓' : i + 1}</span>
                     <span class="grow">${MH.esc(titre)}${
-                        actif ? `<span style="color:var(--accent);font-size:11px;margin-left:6px">${
+                        actif ? `<span style="color:var(--accent-text, var(--accent));font-size:11px;margin-left:6px">${
                             enCours.total ? `${pct}% · ${enCours.fait}/${enCours.total} pages` : 'demarrage…'}</span>` : ''}${
                         it.bloque ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" title="${
                             MH.esc(it.erreur || '')}">⚠ ${MH.esc(it.erreur || 'echec')}</span>` : ''}</span>
-                    ${it.bloque ? `<button class="btn btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent)">Relancer</button>` : ''}
+                    ${it.bloque ? `<button class="btn btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
                     <button class="btn btn-sm" data-dlqup="${MH.esc(it.chapterId)}" aria-label="Monter dans la file" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>
                     <button class="btn btn-sm" data-dlqdown="${MH.esc(it.chapterId)}" aria-label="Descendre dans la file" title="Descendre"${i === items.length - 1 ? ' disabled' : ''}>↓</button>
                     <button class="btn btn-sm" data-dlqdel="${MH.esc(it.chapterId)}" aria-label="Retirer de la file" title="Retirer de la file">✕</button>
@@ -320,7 +320,7 @@
                              manque — et cette page prévient justement que le
                              système peut tout effacer. -->
                         ${dateTelechargement(c)}
-                        ${incomplete ? `<button class="btn btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent)">Relancer</button>` : ''}
+                        ${incomplete ? `<button class="btn btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
                         <button class="btn btn-sm" data-delchap="${MH.esc(c.chapterId)}" aria-label="Supprimer le téléchargement de ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}" title="Supprimer ce téléchargement">✕</button>
                     </div>`; }).join('')}
             </div>`;

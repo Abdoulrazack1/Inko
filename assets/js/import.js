@@ -15,7 +15,7 @@
         }
         body.innerHTML = `
             <div class="im-drop" id="imDrop">
-                <div class="ic" style="color:var(--accent)">${MH.icon('upload', 34)}</div>
+                <div class="ic" style="color:var(--accent-text, var(--accent))">${MH.icon('upload', 34)}</div>
                 <div style="font-size:15px;color:var(--text);font-weight:600">Glisse un fichier ici, ou clique pour choisir</div>
                 <div class="hint">EPUB · PDF · CBZ — jusqu'à 300 Mo (CBR non supporté : convertis-le en CBZ)</div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip" multiple hidden>
@@ -278,7 +278,7 @@
     function itemHTML(it, compact) {
         return `
             <div class="im-item ${compact ? 'im-item-sub' : ''}" data-id="${it.id}">
-                <div class="im-cover" style="color:var(--accent)">${it.cover
+                <div class="im-cover" style="color:var(--accent-text, var(--accent))">${it.cover
                     ? `<img src="${MH.esc(it.cover)}" alt="" loading="lazy" class="im-cover-img">`
                     : MH.icon(TYPE_ICON[it.type] || 'fileText', compact ? 20 : 26)}</div>
                 <div class="im-meta">

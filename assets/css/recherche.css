@@ -118,3 +118,6 @@
 .se-card-lien::after { content: ""; position: absolute; inset: 0; }
 .se-card:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius2); }
 .se-sources { position: relative; z-index: 1; }
+
+/* LARGEUR-DEBORDE : à 320-360 px, le bouton « Rechercher » poussait la page de côté. */
+@media (max-width: 360px) { .se-go { padding: 0 var(--sp-3); } }

@@ -18,7 +18,7 @@
 .up-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-4); text-align: center; }
 .up-card .v { font-size: var(--t-2xl); font-weight: 800; font-family: var(--font-head); }
 .up-card .l { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-2); }
-.up-card.accent .v { color: var(--orange); }
+.up-card.accent .v { color: var(--accent-text, var(--orange)); }
 .up-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-5); }
 .up-panel h2 { font-size: var(--t-m); font-weight: 600; margin-bottom: var(--sp-4); }
 .up-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--sp-3); }

@@ -36,7 +36,7 @@
         {
             titre: 'Accents',
             quoi: 'La couleur de marque et les quatre couleurs d’état. Les variantes « -text » existent parce qu’une couleur lisible en aplat ne l’est pas forcément en texte sur le fond.',
-            jetons: ['--accent', '--accent-text', '--orange', '--orange2', '--green', '--green-text', '--blue', '--blue-text', '--amber', '--amber-text', '--red', '--red-text', '--badge-grey', '--sur-couleur'],
+            jetons: ['--accent', '--accent-text', '--orange', '--orange2', '--green', '--green-text', '--blue', '--blue-text', '--amber', '--amber-text', '--red', '--red-text', '--badge-grey', '--sur-couleur', '--sur-aplat-fixe'],
         },
         {
             titre: 'Typographie',

@@ -166,7 +166,7 @@
    et il est grand, comme un cachet sur une page blanche. */
 .cont-empty { display: flex; gap: var(--sp-6); align-items: center;
     min-height: clamp(280px, 30vw, 360px); }
-.cont-empty-kanji { font-size: clamp(92px, 13vw, 168px); line-height: .85; color: var(--accent);
+.cont-empty-kanji { font-size: clamp(92px, 13vw, 168px); line-height: .85; color: var(--accent-text, var(--accent));
     font-weight: 700; flex: 0 0 auto; }
 .cont-empty h2 { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: clamp(24px, 3vw, 34px);
     letter-spacing: -.02em; line-height: 1.1; }

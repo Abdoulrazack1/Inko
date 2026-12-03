@@ -125,7 +125,7 @@
             <div class="cd-series-grid">
                 ${items.map(m => `
                 <div class="cd-serie-card" draggable="true" data-id="${MH.esc(m.id)}">
-                    <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(srcOf(m))}" class="cd-serie-card-cover">
+                    <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(srcOf(m))}" class="cd-serie-card-cover" tabindex="-1" aria-hidden="true">
                         ${m.cover ? `<img src="${MH.esc(m.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : '<div class="cd-serie-card-noimg"></div>'}
                     </a>
                     <div class="cd-serie-card-title">${MH.esc(m.title || 'Sans titre')}</div>
