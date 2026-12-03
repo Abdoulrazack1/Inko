@@ -1873,6 +1873,48 @@
         }
     })();
 
+    /* ── ROB-04 : un changement fait sur un autre appareil ──────────
+     * Une série suivie, retirée ou lue depuis le téléphone n'apparaissait
+     * sur l'ordinateur qu'après un rechargement manuel — rien ne le disait.
+     *
+     * Le journal du compte (`events`) dit déjà ce qui s'est passé. On note
+     * le dernier événement connu quand l'onglet passe en arrière-plan ; au
+     * retour (après 30 s au moins), un événement plus récent ne peut venir
+     * que d'AILLEURS : cet onglet ne faisait rien pendant ce temps.
+     *
+     * La page peut s'actualiser elle-même (la bibliothèque le fait) en
+     * annulant l'événement `inko:changements-ailleurs` ; sinon, un bandeau
+     * propose de recharger. Rien dans les lecteurs : on ne coupe pas une
+     * lecture pour ça. Une seule requête, et seulement au retour. */
+    (function changementsAilleurs() {
+        const DELAI_MIN = 30000;
+        const pageDeLecture = /\/(chapitre|lecture|localreader)\.html$/.test(location.pathname);
+        let connu = null, cacheLe = 0;
+        const connecte = () => !!window.API?.isLoggedIn?.();
+        async function dernier() {
+            const l = await window.API.me.events(1);
+            return Array.isArray(l) && l[0] ? String(l[0].id) : '';
+        }
+        document.addEventListener('visibilitychange', async () => {
+            if (!connecte()) return;
+            if (document.visibilityState === 'hidden') {
+                cacheLe = Date.now();
+                try { connu = await dernier(); } catch (e) { connu = null; }
+                return;
+            }
+            if (connu == null || !cacheLe || Date.now() - cacheLe < DELAI_MIN) return;
+            let id;
+            try { id = await dernier(); } catch (e) { return; }
+            if (!id || id === connu) return;
+            connu = id;
+            const ev = new CustomEvent('inko:changements-ailleurs', { cancelable: true });
+            window.dispatchEvent(ev);
+            if (ev.defaultPrevented || pageDeLecture) return;
+            window.MH.bandeau?.('Des changements ont été faits sur un autre appareil.',
+                { action: 'Recharger', onAction: () => location.reload(), duree: 15000 });
+        });
+    })();
+
     window.MH.updateLibBadge = function () {
         let n = 0; try { n = +localStorage.getItem('inko_lib_newcount') || 0; } catch (e) { window.MH?.err?.('global.js', e); }
         document.querySelectorAll('#navLibBadge, #navLibBadgeM').forEach(b => {
