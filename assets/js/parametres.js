@@ -311,6 +311,11 @@
                     ? `${d.sauvegardes.total} fichier(s) · derniere il y a ${age} j`
                         + (d.sauvegardes.chiffrees ? ' · chiffrees' : ' · EN CLAIR')
                     : 'aucune sauvegarde trouvee'],
+            // DSK-06 : tables abîmées détectées au démarrage (app installée).
+            ...(d.integrite && d.integrite.verifieLe ? [[d.integrite.abimees.length ? 'err' : 'ok', 'Intégrité de la base',
+                d.integrite.abimees.length
+                    ? `tables abîmées : ${d.integrite.abimees.map(a => a.table).join(', ')} — restaure une sauvegarde ci-dessous`
+                    : 'tables vérifiées au démarrage']] : []),
             ...(d.disque ? [[d.disque.libre / d.disque.total < 0.1 ? 'warn' : 'ok', 'Disque',
                 `${mo(d.disque.libre)} libres sur ${mo(d.disque.total)}`]] : []),
         ];
