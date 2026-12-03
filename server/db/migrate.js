@@ -90,6 +90,20 @@ async function tableExists(table) {
     return r.n > 0;
 }
 
+async function contrainteExiste(table, nom) {
+    const [[r]] = await pool.query(
+        `SELECT COUNT(*) AS n FROM information_schema.table_constraints
+         WHERE table_schema = DATABASE() AND table_name = ? AND constraint_name = ?`, [table, nom]);
+    return r.n > 0;
+}
+
+async function indexExiste(table, nom) {
+    const [[r]] = await pool.query(
+        `SELECT COUNT(*) AS n FROM information_schema.statistics
+         WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?`, [table, nom]);
+    return r.n > 0;
+}
+
 async function columnType(table, col) {
     const [[r]] = await pool.query(
         `SELECT COLUMN_TYPE AS t FROM information_schema.columns
@@ -133,7 +147,13 @@ const MIGRATIONS = [
         // On borne d'abord les valeurs existantes, puis on pose la contrainte.
         await run('UPDATE ratings SET rating = 5 WHERE rating > 5');
         await run('UPDATE ratings SET rating = 1 WHERE rating < 1');
-        await run('ALTER TABLE ratings ADD CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 5)');
+        // DAT-17 : rejouée sur une base à jour, cette ligne échouait (« Duplicate
+        // check constraint name », absent des erreurs anodines) et bloquait
+        // toutes les migrations suivantes. On ne pose la contrainte que si elle
+        // manque.
+        if (!(await contrainteExiste('ratings', 'chk_rating_range'))) {
+            await run('ALTER TABLE ratings ADD CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 5)');
+        }
 
         // DB-03 : `library.rating` n'est écrite NULLE PART dans le code — la
         // table `ratings` a pris le relais (avec review, horodatage et index).
@@ -692,6 +712,23 @@ const MIGRATIONS = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
         if (!(await columnExists('events', 'origine'))) {
             await run('ALTER TABLE events ADD COLUMN origine VARCHAR(96) DEFAULT NULL');
+        }
+    } },
+    { version: 29, name: 'réalignement sur une installation neuve (audit DAT-18)', apply: async () => {
+        // Une base ancienne différait d'une installation neuve : l'index
+        // `favorites (user_id, status)` de schema.sql n'y avait jamais été
+        // posé (les filtres par statut de la bibliothèque balayaient tout).
+        if (await tableExists('favorites') && !(await indexExiste('favorites', 'idx_status'))) {
+            await run('ALTER TABLE favorites ADD INDEX idx_status (user_id, status)');
+        }
+        // Et une table `spotify_accounts` subsistait, avec des colonnes de
+        // jetons, alors que plus aucun code ne la lit ni ne l'écrit. Elle
+        // n'est supprimée que VIDE : des données inattendues ne se perdent
+        // jamais sur une migration.
+        if (await tableExists('spotify_accounts')) {
+            const [[r]] = await pool.query('SELECT COUNT(*) AS n FROM spotify_accounts');
+            if (r.n === 0) await run('DROP TABLE spotify_accounts');
+            else console.warn(`[migrate] spotify_accounts conservée : ${r.n} ligne(s) — à examiner avant suppression`);
         }
     } },
 ];
