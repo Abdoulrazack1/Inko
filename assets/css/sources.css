@@ -35,7 +35,9 @@
   padding: var(--sp-0) var(--sp-2); border-radius: var(--r-feuille);
 }
 .source-type-badge {
-  font-size: var(--t-xs); font-weight: 700; color: var(--sur-couleur);
+  /* Fond FIXE, indépendant de l'accent : le texte l'est aussi (blanc, 5,7:1).
+     --sur-couleur suit l'accent choisi et pouvait passer à l'encre ici. */
+  font-size: var(--t-xs); font-weight: 700; color: var(--sur-aplat-fixe);
   background: #7c3aed; padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); letter-spacing: .03em;
 }
 .source-card {
@@ -51,7 +53,7 @@
 .src-sante { font-size: var(--t-xs); margin-top: var(--sp-1); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
 .src-sante-point { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
 .maj-notes { margin-top: var(--sp-2); font-size: var(--t-s); color: var(--text2); }
-.maj-notes summary { cursor: pointer; color: var(--accent); }
+.maj-notes summary { cursor: pointer; color: var(--accent-text, var(--accent)); }
 .maj-notes-vide { color: var(--text3); }
 .maj-version { margin-top: var(--sp-2); }
 .maj-version ul { margin: var(--sp-1) 0 0 var(--sp-4); padding: 0; }

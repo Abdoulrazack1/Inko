@@ -106,9 +106,12 @@
 /* Le statut était la troisième marque posée sur la couverture, en
    capitales de 9 px. Il descend sous elle et garde sa couleur, qui est
    sa donnée : une pastille de 6 px avant le mot suffit à la porter. */
-.lib2-statut { display:inline-flex; align-items:center; gap:var(--sp-1); }
+/* Contraste : la teinte du statut (calibrée pour porter du blanc) ne
+   tenait pas en TEXTE sur le fond sombre (2,8:1). Elle reste sur la
+   pastille ; le mot prend l'encre secondaire. */
+.lib2-statut { display:inline-flex; align-items:center; gap:var(--sp-1); color:var(--text2); }
 .lib2-statut::before { content:""; width:6px; height:6px; border-radius:50%;
-    background:currentColor; flex:0 0 auto; }
+    background:var(--statut, currentColor); flex:0 0 auto; }
 /* Rien sous 11 px : une donnée qu’on n’arrive pas à lire ne sert personne. */
 .lib2-cat { font-size: var(--t-xs); color:var(--text3); margin-top:1px; }
 
@@ -265,7 +268,7 @@
   padding: var(--puce-rembourrage);
   background: color-mix(in srgb, var(--orange) 12%, transparent);
   border: 1px solid var(--orange); border-radius: var(--puce-rayon);
-  color: var(--orange); font: inherit; font-size: var(--puce-taille); cursor: pointer;
+  color: var(--accent-text, var(--orange)); font: inherit; font-size: var(--puce-taille); cursor: pointer;
 }
 .lib2-resume-chip:hover { background: var(--orange); color: var(--sur-couleur); }
 .lib2-resume-tout {

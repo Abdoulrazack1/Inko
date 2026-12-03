@@ -70,7 +70,7 @@
     function lighten(hex, amt) {
         const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
         if (!m) return '#ff8c42';
-        const c = [1,2,3].map(i => Math.min(255, Math.round(parseInt(m[i],16) + 255 * amt)));
+        const c = [1,2,3].map(i => Math.max(0, Math.min(255, Math.round(parseInt(m[i],16) + 255 * amt))));
         return '#' + c.map(x => x.toString(16).padStart(2,'0')).join('');
     }
     function applyAccent(hex) {
@@ -97,9 +97,21 @@
         const lum = luminance(accent);
         if (lum != null) {
             const blanc = 1.05 / (lum + 0.05), encre = (lum + 0.05) / (0.0115 + 0.05);   // encre ≈ #1a1a1e
-            root.setProperty('--sur-couleur', blanc >= 4.5 || blanc >= encre ? '#fff' : '#1a1a1e');
+            if (blanc >= 4.5 || encre >= 4.5) {
+                root.setProperty('--sur-couleur', blanc >= encre ? '#fff' : '#1a1a1e');
+            } else {
+                // Ni blanc ni encre n'atteignent 4,5:1 (un violet moyen : 4,2
+                // et 4,0). On assombrit l'APLAT juste assez pour le blanc,
+                // en gardant la teinte choisie.
+                let fond = accent;
+                for (let i = 0; i < 12 && 1.05 / (luminance(fond) + 0.05) < 4.5; i++) fond = lighten(fond, -0.03);
+                root.setProperty('--accent', fond);
+                root.setProperty('--orange', fond);
+                root.setProperty('--sur-couleur', '#fff');
+            }
         }
-        root.setProperty('--accent-text', `color-mix(in srgb, ${accent} 55%, var(--text))`);
+        // 45 % d'accent : à 55 %, le vert tombait à 4,3:1 sur les surfaces claires.
+        root.setProperty('--accent-text', `color-mix(in srgb, ${accent} 45%, var(--text))`);
     }
     /** Luminance relative WCAG d'une couleur #rrggbb, ou null. */
     function luminance(hex) {

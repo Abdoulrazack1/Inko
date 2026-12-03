@@ -87,7 +87,7 @@
                         Ton rythme : ${suggestion.mediane} chapitre(s)/semaine sur les ${suggestion.semaines} dernières semaines.
                         ${goal === suggestion.propose ? 'Ton objectif y correspond.'
         : `<button type="button" id="goalSuggest" data-v="${suggestion.propose}"
-                                style="background:none;border:none;padding:0;color:var(--orange);font:inherit;cursor:pointer;text-decoration:underline">Viser ${suggestion.propose}/semaine</button>`}
+                                style="background:none;border:none;padding:0;color:var(--accent-text, var(--orange));font:inherit;cursor:pointer;text-decoration:underline">Viser ${suggestion.propose}/semaine</button>`}
                     </div>` : ''}
                     <div style="height:9px;border-radius:6px;background:var(--bg4);overflow:hidden;margin-top:10px" aria-hidden="true">
                         <div id="goalFill" style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--graph-1),var(--orange));transition:width var(--transition2)"></div>

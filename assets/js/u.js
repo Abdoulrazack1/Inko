@@ -174,7 +174,7 @@
         return `<div class="up-panel" style="border-style:dashed">
             <div style="font-size:12.5px;color:var(--text3)">
                 Masqué pour les autres : ${off.map(k => noms[k]).join(', ')}.
-                <a href="profil.html#confidentialite" style="color:var(--orange)">Modifier</a>
+                <a href="profil.html#confidentialite" style="color:var(--accent-text, var(--orange))">Modifier</a>
             </div>
         </div>`;
     }

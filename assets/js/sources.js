@@ -43,8 +43,8 @@
                 box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.id, isNew: true }))].map(u => `
                     <div class="source-card" style="padding:12px 16px">
                         <div class="source-meta">
-                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#22c55e">NOUVEAU</span>' : ''}</div>
-                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--orange)">v${u.latest}</strong>`}</div>
+                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#15803d">NOUVEAU</span>' : ''}</div>
+                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--accent-text, var(--orange))">v${u.latest}</strong>`}</div>
                             ${notesVersion(u.notes)}
                             ${empreinteLigne(u.empreinte)}
                         </div>

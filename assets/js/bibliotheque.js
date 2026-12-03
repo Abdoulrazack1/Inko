@@ -1350,7 +1350,7 @@
             // Le statut était posé SUR la couverture. Il descend dans la
             // ligne de méta, où sa couleur devient une pastille de 6 px.
             const st = f.status && STATUS[f.status]
-                ? `<span class="lib2-statut" style="color:${STATUS[f.status][1]}">${STATUS[f.status][0]}</span>` : '';
+                ? `<span class="lib2-statut" style="--statut:${STATUS[f.status][1]}">${STATUS[f.status][0]}</span>` : '';
             // Progression de lecture : chapitres lus / total connu
             const readN = (readByManga[f.mangaId] || []).length;
             const total = Math.max(readN + u, readN, Math.round(f.lastChapter || 0));
@@ -1692,9 +1692,14 @@
             return;
         }
         const tab = (val, label, count) => `<button type="button" role="tab" class="lib-cat${catTab === val ? ' on' : ''}" aria-selected="${catTab === val}" data-cat="${MH.esc(val)}">${MH.esc(label)}<span class="cnt">${count}</span></button>`;
-        el.innerHTML = tab('__all', 'Tout', base.length)
+        // A11Y : une liste d'onglets ne contient que des onglets. Le bouton
+        // « Gérer » vit à côté, hors du tablist (display: contents garde la
+        // mise en page d'origine).
+        el.innerHTML = '<div class="lib-cats-onglets" role="tablist" aria-label="Catégories" style="display:contents">'
+            + tab('__all', 'Tout', base.length)
             + cats.map(c => tab(c, c, n(f => f.category === c))).join('')
             + (sansCat && sansCat !== base.length ? tab('__none', 'Sans catégorie', sansCat) : '')
+            + '</div>'
             + `<button type="button" class="lib-cat-edit" id="libCatEdit" title="Gérer les catégories" aria-label="Gérer les catégories">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`;
         el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
@@ -1900,7 +1905,7 @@
                             <div class="upd-name upd-lien">${MH.esc(u.title)} ${u.hasNew ? '<span class="upd-new">Nouveau</span>' : ''}${u.retour ? ` <span class="upd-retour">De retour après ${Math.max(2, Math.round(u.retour.jours / 30))} mois</span>` : ''}</div>
                             <div class="upd-meta">
                                 ${u.latest ? `Dernier : Ch. ${u.latest.chapter}` : ''}
-                                ${u.unreadCount > 0 ? ` · <strong style="color:var(--orange)">${u.unreadCount} non lu(s)</strong>` : ' · à jour'}
+                                ${u.unreadCount > 0 ? ` · <strong style="color:var(--accent-text, var(--orange))">${u.unreadCount} non lu(s)</strong>` : ' · à jour'}
                             </div>
                         </div>
                         <div class="upd-actions">

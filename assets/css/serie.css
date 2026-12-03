@@ -83,7 +83,7 @@
   align-items: center;
   gap: var(--sp-1);
 }
-.serie-meta-icon { color: var(--orange); }
+.serie-meta-icon { color: var(--accent-text, var(--orange)); }
 .serie-desc-short {
   font-size: var(--t-m);
   color: var(--text2);
@@ -206,7 +206,7 @@
   font-size: var(--t-s);
   color: var(--text2);
 }
-.serie-tabs-right a { color: var(--orange); }
+.serie-tabs-right a { color: var(--accent-text, var(--orange)); }
 
 /* ══════════════════════════════════════════════════════════
    BODY LAYOUT
@@ -308,7 +308,7 @@
 }
 .chap-sort-btn:hover {
   border-color: var(--orange);
-  color: var(--orange);
+  color: var(--accent-text, var(--orange));
 }
 
 /* Ligne de chapitre (lien cliquable) */
@@ -332,7 +332,7 @@
 }
 .chapter-row:last-child { border-bottom: none; }
 .chapter-row:hover { background: var(--bg4); }
-.chapter-row--new .chapter-num { color: var(--orange); }
+.chapter-row--new .chapter-num { color: var(--accent-text, var(--orange)); }
 .chapter-row--read { opacity: 0.6; }
 
 .chapter-num {
@@ -363,7 +363,7 @@
   font-size: var(--pastille-taille);
   font-weight: var(--pastille-graisse);
   letter-spacing: 0.06em;
-  color: var(--orange);
+  color: var(--accent-text, var(--orange));
   background: rgba(255,107,26,0.1);
   border: 1px solid rgba(255,107,26,0.3);
   border-radius: var(--pastille-rayon);
@@ -404,8 +404,8 @@
   align-items: center;
 }
 .chapter-row:hover .chapter-bm { opacity: 0.8; }
-.chapter-bm:hover { opacity: 1; transform: scale(1.15); color: var(--orange); }
-.chapter-bm.on { opacity: 1; color: var(--orange); }
+.chapter-bm:hover { opacity: 1; transform: scale(1.15); color: var(--accent-text, var(--orange)); }
+.chapter-bm.on { opacity: 1; color: var(--accent-text, var(--orange)); }
 .chapter-bm.on svg { fill: var(--orange); }
 .ic-btn { display: inline-flex; align-items: center; gap: 6px; }
 .ic-btn svg { flex-shrink: 0; }
@@ -634,14 +634,14 @@
 .tag-link:hover { opacity: 0.75; }
 
 .link-orange {
-  color: var(--orange);
+  color: var(--accent-text, var(--orange));
   text-decoration: none;
 }
 .link-orange:hover { opacity: 0.8; }
 
 .section-link {
   font-size: var(--t-s);
-  color: var(--orange);
+  color: var(--accent-text, var(--orange));
   background: none;
   border: none;
   cursor: pointer;

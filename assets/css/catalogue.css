@@ -143,7 +143,7 @@
   font-family: var(--font-head); font-size: var(--t-s); font-weight: 800;
   color: var(--text3);
 }
-.latest-mini-row:hover .latest-mini-rank { color: var(--orange); }
+.latest-mini-row:hover .latest-mini-rank { color: var(--accent-text, var(--orange)); }
 /* Une couverture est une image imprimée : elle n’a pas de coins
    arrondis. Trois vignettes de cette page en avaient trois rayons
    différents — 5, 6 et 6. */
@@ -184,10 +184,10 @@
   padding: var(--pastille-rembourrage); background: var(--bg3); border: 0;
   border-radius: var(--pastille-rayon); font-size: var(--pastille-taille); color: var(--text2);
 }
-.catalogue-chip svg, .catalogue-chip-icon { color: var(--orange); font-size: var(--pastille-taille); }
+.catalogue-chip svg, .catalogue-chip-icon { color: var(--accent-text, var(--orange)); font-size: var(--pastille-taille); }
 .catalogue-quick-filters { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: 10px; }
 .catalogue-actions-bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.catalogue-active-filters { font-size: var(--t-xs); color: var(--orange); font-weight: 500; }
+.catalogue-active-filters { font-size: var(--t-xs); color: var(--accent-text, var(--orange)); font-weight: 500; }
 
 /* Focus du moment */
 .catalogue-focus {

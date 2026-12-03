@@ -2352,7 +2352,7 @@
         el.id = 'sleepRappel';
         el.setAttribute('role', 'status');
         el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:130;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:rgba(20,20,24,.94);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;font-size:13.5px';
-        el.innerHTML = `<span style="color:var(--accent);flex:none">${MH.icon('moon', 22)}</span>
+        el.innerHTML = `<span style="color:var(--accent-text, var(--accent));flex:none">${MH.icon('moon', 22)}</span>
             <span style="flex:1"><span>${mins ? `Tes ${mins} minutes sont passées.` : 'Le temps prévu est passé.'}</span> <span>${entreDeux ? 'Entre deux chapitres' : 'Fin de chapitre'} : un bon moment pour t'arrêter.</span></span>
             <button class="btn btn-ghost btn-sm" id="sleepEncore">Encore 10 min</button>
             <a class="btn btn-primary btn-sm" href="accueil.html">Arrêter</a>`;
