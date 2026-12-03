@@ -8,6 +8,7 @@
 // ============================================================
 (function () {
     'use strict';
+    let dernieresNotes = [];   // dernière liste affichée : de quoi recréer une note supprimée (UX-01)
 
     // Étiquettes d'humeur en TEXTE (pas d'emoji) + couleur.
     const MOODS = [
@@ -94,7 +95,7 @@
         const el = root.querySelector('#notesList');
         el.innerHTML = `<div class="notes-empty"><span class="spinner-inline"></span></div>`;
         let notes = [];
-        try { notes = (await API.me.notes({ manga: ctx.mangaId })).notes || []; }
+        try { notes = (await API.me.notes({ manga: ctx.mangaId })).notes || []; dernieresNotes = notes; }
         catch (e) {
             // Taxonomie P1.6 : dire ce qui se passe, et proposer une sortie.
             // Le motif remplacé (« Erreur : <message> » en rouge) donnait un
@@ -200,10 +201,16 @@
         finally { save.disabled = false; }
     }
 
+    // UX-01 : annulable au lieu d'être confirmée.
     async function removeNote(id) {
-        if (!await MH.confirm('Supprimer cette note ?', { danger: true, okText: 'Supprimer' })) return;
-        try { await API.me.removeNote(id); await loadList(); updateBadge(); MH.toast?.('Note supprimée'); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        const avant = dernieresNotes.find(x => String(x.id) === String(id));
+        try {
+            await API.me.removeNote(id); await loadList(); updateBadge();
+            if (!avant || !MH.annuler) { MH.toast?.('Note supprimée'); return; }
+            MH.annuler('Note supprimée', {
+                surAnnulation: async () => { await MH.recreerNote(avant); await loadList(); updateBadge(); },
+            });
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
     }
 
     // Badge (compteur) sur le bouton Notes du lecteur, si présent.

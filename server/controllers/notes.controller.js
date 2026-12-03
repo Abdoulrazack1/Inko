@@ -85,13 +85,18 @@ async function createNote(req, res, next) {
         if (body.length > 5000) return res.status(400).json({ error: 'Note trop longue (5000 caractères max)' });
         const mood = MOODS.includes(b.mood) ? b.mood : null;
         const kind = KINDS.includes(b.kind) ? b.kind : 'note';
+        // UX-01 : « Annuler » une suppression recrée la note ; elle garde sa
+        // date d'origine (et donc sa place dans le journal). Seulement une
+        // date passée et valide : on ne fabrique pas d'entrée « future ».
+        const quand = b.createdAt ? new Date(b.createdAt) : null;
+        const createdAt = quand && !Number.isNaN(quand.getTime()) && quand.getTime() <= Date.now() ? quand : new Date();
         const [r] = await pool.query(
             `INSERT INTO reading_notes
-                (user_id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood, kind)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                (user_id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood, kind, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [req.user.id, b.mangaId, b.source || null, b.mangaTitle || null, couverture.brute(b.cover),
              b.chapterId || null, b.chapterNum != null && b.chapterNum !== '' ? b.chapterNum : null,
-             b.page != null ? parseInt(b.page, 10) : null, body, mood, kind]
+             b.page != null ? parseInt(b.page, 10) : null, body, mood, kind, createdAt]
         );
         const [[row]] = await pool.query('SELECT * FROM reading_notes WHERE id = ?', [r.insertId]);
         res.json({ ok: true, note: mapNote(row) });
