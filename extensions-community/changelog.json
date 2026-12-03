@@ -1,6 +1,15 @@
 {
   "chireads": [
     {
+      "version": "1.2.3",
+      "date": "2026-12-03",
+      "notes": [
+        "Site refondu : fiche (titre, auteur, couverture, synopsis) et liste des chapitres relues sur le nouveau balisage — les fiches revenaient vides et sans chapitre.",
+        "Les premiers chapitres publiés sous /sur-le-web/ font partie de la liste et se lisent.",
+        "« Traduction en pause » devient le statut en pause."
+      ]
+    },
+    {
       "version": "1.2.2",
       "date": "2026-10-20",
       "notes": [
@@ -36,6 +45,13 @@
     }
   ],
   "novelbin": [
+    {
+      "version": "1.3.1",
+      "date": "2026-12-03",
+      "notes": [
+        "Le site sert un écran de vérification à la place de ses pages : la source le signale comme indisponible au lieu de rendre une liste vide, et cet écran n'est plus mis en cache."
+      ]
+    },
     {
       "version": "1.3.0",
       "date": "2026-10-20",

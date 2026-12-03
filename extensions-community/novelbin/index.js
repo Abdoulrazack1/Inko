@@ -156,6 +156,12 @@ function friendlyHttpError(e) {
     return e;
 }
 
+/** Écran d'attente servi à la place du contenu (titre « Redirecting… », page sans lien de roman). */
+function estEcranIntermediaire(html) {
+    if (typeof html !== 'string' || html.length > 20000) return false;
+    return /<title>\s*Redirecting\.{0,3}\s*<\/title>/i.test(html) && !/\/novel-bin\//.test(html);
+}
+
 async function fetchHtml(url, ttl = 120_000) {
     const full = /^https?:\/\//i.test(url) ? url : BASE + url;
     const c = getC(full);
@@ -171,6 +177,17 @@ async function fetchHtml(url, ttl = 120_000) {
         if (e && e.httpCode) throw e;
         try { ({ data } = await http.get(full, { responseType: 'text' })); }
         catch (e2) { throw friendlyHttpError(e2); }
+    }
+    // EXT-02 : le site sert désormais, à la place de ses pages, un écran
+    // intermédiaire « Redirecting… » qui ne se résout qu'en exécutant son
+    // JavaScript (vérification anti-robot). L'extension n'y voyait aucun
+    // titre et rendait une liste VIDE, comme si la recherche n'avait rien
+    // trouvé. On ne contourne pas ce contrôle : on dit que le site refuse,
+    // et cet écran n'est jamais mis en cache.
+    if (estEcranIntermediaire(data)) {
+        const err = new Error('Site source indisponible (HTTP 503 : page de vérification du site) — réessaie plus tard');
+        err.httpCode = 503;
+        throw err;
     }
     setC(full, data, ttl);
     return data;
@@ -331,7 +348,7 @@ module.exports = {
     lang:         'en',
     baseUrl:      BASE,
     nsfw:         false,
-    version:      '1.3.0',
+    version:      '1.3.1',
     unit:      'chapter',
     type:         'novel',
     description:  'NovelBin — light/web novels chinois, coréens et japonais traduits en anglais (cultivation, système, isekai, romance). Très grand catalogue, lecture en texte.',
