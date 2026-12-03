@@ -40,6 +40,10 @@ jobs:
   cargo-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # L'action publie son rapport comme « check » : il lui faut ce droit.
+    permissions:
+      contents: read
+      checks: write
     steps:
       - uses: actions/checkout@v7
       - uses: rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998 # v2
