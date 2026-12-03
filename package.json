@@ -19,6 +19,8 @@
     "lint": "eslint assets/js service-worker.js",
     "lint:fix": "eslint assets/js service-worker.js --fix",
     "lint:serveur": "eslint server scripts-ci extensions-community",
+    "release": "node scripts-ci/release.js",
+    "version:verifier": "node scripts-ci/release.js --verifier",
     "gen-ext-hashes": "node scripts-ci/gen-ext-hashes.js",
     "check-sources": "node scripts-ci/check-sources.js",
     "gen-precache": "node scripts-ci/gen-precache.js",
