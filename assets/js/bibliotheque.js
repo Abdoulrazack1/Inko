@@ -1480,6 +1480,17 @@
     });
     document.addEventListener('change', e => { if (e.target.id === 'libSort') render(); });
 
+    // ROB-04 : changé sur un autre appareil → la bibliothèque se relit
+    // elle-même, sans demander de recharger la page (global.js).
+    window.addEventListener('inko:changements-ailleurs', async (e) => {
+        e.preventDefault();
+        try {
+            await loadLibrary();
+            renderSummary(); renderFilters(); render();
+            MH.toast?.('Bibliothèque actualisée : changements faits sur un autre appareil');
+        } catch (err) { window.MH?.err?.('bibliotheque.js', err); }
+    });
+
     // ── Vue Grille / Liste (audit §10.3) ──
     function wireViewToggle() {
         const box = document.getElementById('libViewToggle');
