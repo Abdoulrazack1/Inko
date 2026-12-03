@@ -2381,7 +2381,7 @@
             <a href="catalogue.html" class="${['catalogue','serie','chapitre'].includes(activePage) ? 'active' : ''}" data-i18n="nav.catalog">Catalogue</a>
             <a href="bibliotheque.html" class="${activePage === 'bibliotheque' ? 'active' : ''}" style="position:relative"><span data-i18n="nav.library">Bibliothèque</span><span class="nav-badge" id="navLibBadge" style="display:none"></span></a>
             <a href="notes.html" class="${activePage === 'notes' ? 'active' : ''}">Journal</a>
-            <a href="#" id="navRandom" data-i18n="nav.random">Aléatoire</a>
+            <a href="catalogue.html" id="navRandom" role="button" data-i18n="nav.random">Aléatoire</a>
             <a href="sources.html" class="${activePage === 'sources' ? 'active' : ''}" data-i18n="nav.sources">Sources</a>
           </nav>
           <div class="header-search">
@@ -3292,6 +3292,10 @@
         document.addEventListener('click', async e => {
             const btn = e.target.closest('#navRandom');
             if (!btn) return;
+            // A11Y-13 : le lien menait à « # ». Il mène désormais au catalogue
+            // (sans JavaScript, ou ouvert dans un nouvel onglet) ; un clic
+            // simple tire une série au hasard, comme avant.
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return;
             e.preventDefault();
             try {
                 const data = await API.mangas.popular({ limit: 50 });
