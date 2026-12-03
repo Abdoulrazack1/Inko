@@ -981,7 +981,7 @@
                     return `
                     <div class="timeline-item">
                         <div class="timeline-dot green"></div>
-                        <div class="timeline-time">${new Date(item.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })}</div>
+                        <div class="timeline-time">${new Date(item.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { hour:'2-digit', minute:'2-digit' })}</div>
                         <div class="timeline-cover"><img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy"></div>
                         <div class="timeline-info">
                             <div class="timeline-manga-name">${MH.esc(m.title)}</div>

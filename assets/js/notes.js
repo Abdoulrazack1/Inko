@@ -412,7 +412,7 @@
         const read = (n.chapterId)
             ? (MH.readerHref ? MH.readerHref(n.mangaId, n.chapterId, n.source, n.page) : '#')
             : `serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}`;
-        const when = MH.fullDate ? MH.fullDate(n.createdAt) : new Date(n.createdAt).toLocaleString('fr-FR');
+        const when = MH.fullDate ? MH.fullDate(n.createdAt) : new Date(n.createdAt).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
         return `
         <article class="jr-note${n.pinned ? ' is-pinned' : ''}" data-id="${n.id}">
             <div class="jr-note-head">
@@ -465,7 +465,7 @@
         const auj = jourLocal(new Date()), hier = jourLocal(Date.now() - 864e5);
         if (j === auj) return "Aujourd'hui";
         if (j === hier) return 'Hier';
-        const s = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+        const s = d.toLocaleDateString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
     function renderCarnet(notes) {

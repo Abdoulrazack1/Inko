@@ -748,7 +748,7 @@
         if (etat === 'echec') return 'Voir les résultats';
         // Nombre entier, pas `MH.fmt` : « Voir 1k résultats » sur un bouton
         // qui doit dire ce qu'on va trouver est trop vague.
-        const n = (v) => Number(v).toLocaleString('fr-FR');
+        const n = (v) => Number(v).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
         const charges = lastResults.length;
         if (!charges) return 'Aucun résultat';
         if (estBorneBasse(charges, lastTotal) && !allSources) return `Voir les résultats (${n(charges)}+)`;

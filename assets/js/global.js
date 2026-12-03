@@ -330,7 +330,7 @@
      * `assets/js/`, HUIT formes distinctes réparties dans quatorze
      * fichiers et vingt-quatre appels.
      *
-     * Et deux de ces formes rendent la MÊME chaîne. `toLocaleDateString('fr-FR')`
+     * Et deux de ces formes rendent la MÊME chaîne. `toLocaleDateString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))`
      * et `{ day:'2-digit', month:'2-digit', year:'numeric' }` donnent tous
      * deux « 05/11/2026 » — dix-sept appels écrits de deux façons pour un
      * résultat identique. Ce n'est pas une divergence encore visible,
@@ -354,11 +354,15 @@
      * Une date absente ou illisible rend '' — jamais « Invalid Date »,
      * qui s'est déjà affiché tel quel dans des interfaces.
      */
+    // I18N-03 : dates, heures et nombres étaient formatés en fr-FR codé en dur —
+    // « févr. 2026 » restait tel quel dans l'interface anglaise. Un seul point
+    // décide de la locale d'affichage ; les TRIS (localeCompare) n'en dépendent pas.
+    window.MH.locale = () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
     window.MH.date = function (v, role = 'courte') {
         if (v == null || v === '') return '';
         const d = v instanceof Date ? v : new Date(v);
         if (Number.isNaN(d.getTime())) return '';
-        return d.toLocaleDateString('fr-FR', FORMATS_DATE[role] || FORMATS_DATE.courte);
+        return d.toLocaleDateString(window.MH.locale(), FORMATS_DATE[role] || FORMATS_DATE.courte);
     };
     window.MH.formatsDate = Object.keys(FORMATS_DATE);
 

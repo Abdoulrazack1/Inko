@@ -1570,9 +1570,107 @@
     "Réponse inattendue : un portail Wi-Fi ou un proxy s’interpose peut-être. Ouvre une page web pour te connecter au réseau, puis réessaie.": "Unexpected response: a Wi-Fi portal or a proxy may be in the way. Open a web page to sign in to the network, then try again.",
     "Commentaires": "Comments",
     "Retirer ce chapitre des téléchargements ? Il ne sera plus lisible sans réseau.": "Remove this chapter from downloads? It will no longer be readable offline.",
-    "Téléchargé — retirer des téléchargements": "Downloaded — remove from downloads"
+    "Téléchargé — retirer des téléchargements": "Downloaded — remove from downloads",
+    "Tes fichiers": "Your files",
+    "Reprendre ma dernière lecture (clic droit : choisir)": "Resume my last read (right-click: choose)",
+    "Choisis une source dans la barre du haut, ou « Toutes les sources » pour chercher partout": "Pick a source in the top bar, or “All sources” to search everywhere",
+    "Densité d'affichage": "Display density",
+    "La taille des couvertures et l'écart entre elles, sur toutes les grilles": "Cover size and spacing, on every grid",
+    "Thème, accent, densité et typographie des romans, dans un fichier": "Theme, accent, density and novel typography, in one file",
+    "Mode invité": "Guest mode",
+    "Ne rien inscrire dans l'historique": "Don't record anything in history",
+    "Invité": "Guest",
+    "Version de développement — mises à jour non applicables.": "Development version — updates not applicable.",
+    "aucune sauvegarde trouvee": "no backup found",
+    "Ouvrir ou fermer la musique": "Open or close music",
+    "Gestes sur les cartes": "Card gestures",
+    "Balayage vers la droite": "Swipe right",
+    "Balayage vers la gauche": "Swipe left",
+    "Marquer la série comme lue": "Mark series as read",
+    "Retirer de l'historique": "Remove from history",
+    "Lecture en images": "Image reading",
+    "Light novels & web novels — lecture en texte": "Light novels & web novels — text reading",
+    "Inko ne fournit aucune source par défaut.": "Inko ships with no source by default.",
+    "Défi de lecture": "Reading challenge",
+    "Lance-toi un défi annuel (façon Goodreads) : combien de chapitres veux-tu lire cette année ?": "Set yourself a yearly challenge (Goodreads-style): how many chapters do you want to read this year?",
+    "Record de série": "Longest streak",
+    "Premiers pas": "First steps",
+    "1er chapitre lu": "1st chapter read",
+    "Lecteur assidu": "Dedicated reader",
+    "100 chapitres lus": "100 chapters read",
+    "1000 chapitres lus": "1000 chapters read",
+    "1 000 chapitres lus": "1,000 chapters read",
+    "Collectionneur": "Collector",
+    "25 séries en bibliothèque": "25 series in library",
+    "Marathon": "Marathon",
+    "7 jours d’affilée": "7 days in a row",
+    "Inarrêtable": "Unstoppable",
+    "30 jours d’affilée": "30 days in a row",
+    "Explorateur": "Explorer",
+    "Lire depuis 3 sources": "Read from 3 sources",
+    "Rat de bibliothèque": "Bookworm",
+    "Suivre 5 romans": "Follow 5 novels",
+    "Touche-à-tout": "Jack of all trades",
+    "10 séries différentes lues": "10 different series read",
+    "Premier pas": "First step",
+    "Lire son premier chapitre": "Read your first chapter",
+    "10 chapitres lus": "10 chapters read",
+    "Centurion": "Centurion",
+    "Ajouter un favori": "Add a favorite",
+    "Critique": "Critic",
+    "Donner un avis": "Write a review",
+    "7 jours de lecture actifs": "7 active reading days",
+    "Marathonien": "Marathoner",
+    "30 jours de lecture actifs": "30 active reading days",
+    "Pas commencé": "Not started",
+    "Supprimer la liste": "Delete list",
+    "À propos": "About",
+    "Depuis un chapitre, clique sur l’icône de téléchargement pour le lire hors-ligne.": "From a chapter, click the download icon to read it offline.",
+    "Liste partagée": "Shared list",
+    "Épingler en haut du journal": "Pin to the top of the journal",
+    "Première page": "First page",
+    "1 série": "1 series",
+    "Voir les chiffres": "See the figures",
+    "Pas de répartition par genre : les tags des œuvres ne sont pas conservés en base.": "No breakdown by genre: series tags aren't stored.",
+    "Chapitre lu": "Chapter read",
+    "Le site de la source": "The source's website",
+    "Dérouler la chaîne complète sur une série, sans activer la source": "Run the full chain on one series, without enabling the source",
+    "Sert les images de cette source": "Serves this source's images",
+    "Plus de couvertures à l'écran, titres sur une ligne": "More covers on screen, titles on one line",
+    "Couvertures plus grandes, plus d'air entre elles": "Bigger covers, more space between them",
+    "Fichier d'apparence à importer": "Appearance file to import",
+    "Télécharger le prochain chapitre": "Download the next chapter",
+    "Règle la fréquence de vérification ici. Une série se met en sourdine depuis sa fiche, sans cesser de la suivre.": "Set how often to check here. A series can be muted from its page without unfollowing it.",
+    "Le bouton de bibliothèque range la série (statut, catégories, alertes) ; « ⋯ » regroupe le reste.": "The library button files the series (status, categories, alerts); “⋯” holds everything else.",
+    "Ton objectif hebdomadaire peut se caler sur ton rythme réel — le lien est sous la barre de progression.": "Your weekly goal can follow your real pace — the link is under the progress bar.",
+    "Cette page reçoit la réponse d'AniList après une autorisation. La liaison se lance depuis les paramètres d'Inko.": "This page receives AniList's answer after an authorization. Linking starts from Inko's settings.",
+    "Cette page lit un fichier que tu as importé — un EPUB, un CBZ ou un PDF. Ouvre-le depuis tes fichiers importés, ou dépose-en un nouveau.": "This page reads a file you imported — an EPUB, a CBZ or a PDF. Open it from your imported files, or drop a new one.",
+    "Inko lit les EPUB (romans), les CBZ (mangas) et les PDF. Les fichiers restent sur cet appareil : rien n'est envoyé.": "Inko reads EPUB (novels), CBZ (manga) and PDF files. Files stay on this device: nothing is uploaded.",
+    "1er chapitre lu ✓": "1st chapter read ✓",
+    "Premier pas — Lire son premier chapitre": "First step — Read your first chapter",
+    "Lancé — 10 chapitres lus": "On a roll — 10 chapters read",
+    "Centurion — 100 chapitres lus": "Centurion — 100 chapters read",
+    "Dévoreur — 1 000 chapitres lus": "Devourer — 1,000 chapters read",
+    "Coup de cœur — Ajouter un favori": "Crush — Add a favorite",
+    "Collectionneur — 10 séries dans la bibliothèque": "Collector — 10 series in the library",
+    "Critique — Donner un avis": "Critic — Write a review",
+    "Régulier — 7 jours de lecture actifs": "Regular — 7 active reading days",
+    "Marathonien — 30 jours de lecture actifs": "Marathoner — 30 active reading days",
+    "Retirer de « Reprendre »": "Remove from “Continue”"
   },
   "patterns": [
+    [
+      "^Vérifier les nouveaux chapitres de mes séries — dernière recherche à l'instant$",
+      "Check my series for new chapters — last checked just now"
+    ],
+    [
+      "^Vérifier les nouveaux chapitres de mes séries — dernière recherche il y a (.+)$",
+      "Check my series for new chapters — last checked $1 ago"
+    ],
+    [
+      "^Vérifier les nouveaux chapitres de mes séries — jamais recherché$",
+      "Check my series for new chapters — never checked"
+    ],
     [
       "^(.+) ne répond pas : ce chapitre est lu sur (.+)\\. Ta progression reste sur la série d’origine\\.$",
       "$1 isn't responding: this chapter is read from $2. Your progress stays on the original series.",
@@ -1958,6 +2056,246 @@
     [
       "^Voir les résultats \\(([\\d   ]+)\\+\\)$",
       "Show results ($1+)"
+    ],
+    [
+      "^Les séries les plus suivies sur (.+)$",
+      "Most followed series on $1"
+    ],
+    [
+      "^(\\d{4}) · Terminé$",
+      "$1 · Completed"
+    ],
+    [
+      "^(\\d{4}) · En cours$",
+      "$1 · Ongoing"
+    ],
+    [
+      "^Terminé · (\\d+)$",
+      "Completed · $1"
+    ],
+    [
+      "^En cours · (\\d+)$",
+      "Ongoing · $1"
+    ],
+    [
+      "^Vérification des nouveaux chapitres : (\\d+) / (\\d+)$",
+      "Checking for new chapters: $1 / $2"
+    ],
+    [
+      "^Retirer « (.+) » de « Reprendre »$",
+      "Remove “$1” from “Continue”"
+    ],
+    [
+      "^Retirer « (.+) » de l'historique$",
+      "Remove “$1” from history"
+    ],
+    [
+      "^Ajouter « (.+) » à une liste$",
+      "Add “$1” to a list"
+    ],
+    [
+      "^(\\d+) série\\(s\\)$",
+      "$1 series"
+    ],
+    [
+      "^(\\d+) séries$",
+      "$1 series"
+    ],
+    [
+      "^(\\d+) séries · (\\d+) jamais vérifiées$",
+      "$1 series · $2 never checked"
+    ],
+    [
+      "^Par défaut : (.+)$",
+      "Default: $1"
+    ],
+    [
+      "^(\\d+) compte\\(s\\) · (\\d+) favoris · (\\d+) chapitres lus$",
+      "$1 account(s) · $2 favorites · $3 chapters read"
+    ],
+    [
+      "^([\\d.]+ ?[GMk]?o) libres sur ([\\d.]+ ?[GMk]?o)$",
+      "$1 free of $2"
+    ],
+    [
+      "^(\\d+) chapitres récents$",
+      "$1 recent chapters"
+    ],
+    [
+      "^(\\d+) œuvre\\(s\\) pour « (.+) » \\(recherche en cours\\)\\.$",
+      "$1 work(s) for “$2” (search in progress)."
+    ],
+    [
+      "^Dans ta bibliothèque · (\\d+)$",
+      "In your library · $1"
+    ],
+    [
+      "^Réessayer (.+)$",
+      "Retry $1"
+    ],
+    [
+      "^(\\d+) mise\\(s\\) à jour · (\\d+) nouvelle\\(s\\) source\\(s\\)$",
+      "$1 update(s) · $2 new source(s)"
+    ],
+    [
+      "^(\\d+) % d’échecs$",
+      "$1% failures"
+    ],
+    [
+      "^Les images viennent de (\\d+) autres serveurs\\. Les activer les autorise aussi\\.$",
+      "Images come from $1 other servers. Enabling it allows them too."
+    ],
+    [
+      "^Défi de lecture (\\d{4})$",
+      "Reading challenge $1"
+    ],
+    [
+      "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)% — objectif atteint 🎉$",
+      "$1 / $2 chapter(s) · $3% — goal reached 🎉"
+    ],
+    [
+      "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)%$",
+      "$1 / $2 chapter(s) · $3%"
+    ],
+    [
+      "^(\\d+)/(\\d+) · plus que (\\d+)$",
+      "$1/$2 · $3 to go"
+    ],
+    [
+      "^— plus que (\\d+) chapitre\\(s\\)\\.$",
+      "— $1 chapter(s) to go."
+    ],
+    [
+      "^ · créée le (.+)$",
+      " · created on $1"
+    ],
+    [
+      "^(\\d+) séries surveillées · les notifications lues sont effacées après (\\d+) jours$",
+      "$1 watched series · read notifications are cleared after $2 days"
+    ],
+    [
+      "^([\\d.,]+ ?[GMk]?o) utilisés sur ([\\d.,]+ ?[GMk]?o)$",
+      "$1 used of $2"
+    ],
+    [
+      "^Tu t’es arrêté à l'instant · Chap\\. (.+) · page (\\d+)$",
+      "You stopped just now · Ch. $1 · page $2"
+    ],
+    [
+      "^Tu t’es arrêté il y a (.+) · Chap\\. (.+) · page (\\d+)$",
+      "You stopped $1 ago · Ch. $2 · page $3"
+    ],
+    [
+      "^Actualisé à l'instant$",
+      "Refreshed just now"
+    ],
+    [
+      "^Actualisé il y a (.+)$",
+      "Refreshed $1 ago"
+    ],
+    [
+      "^— plus que (\\d+) série\\(s\\)\\.$",
+      "— $1 series to go."
+    ],
+    [
+      "^Répartition sur (\\d+) mois$",
+      "Breakdown over $1 months"
+    ],
+    [
+      "^(\\d+) chapitres$",
+      "$1 chapters"
+    ],
+    [
+      "^Statut modifié \\((.+)\\)$",
+      "Status changed ($1)"
+    ],
+    [
+      "^100 chapitres lus · plus que (\\d+)$",
+      "100 chapters read · $1 to go"
+    ],
+    [
+      "^1000 chapitres lus · plus que (\\d+)$",
+      "1000 chapters read · $1 to go"
+    ],
+    [
+      "^25 séries en bibliothèque · plus que (\\d+)$",
+      "25 series in library · $1 to go"
+    ],
+    [
+      "^7 jours d’affilée · plus que (\\d+)$",
+      "7 days in a row · $1 to go"
+    ],
+    [
+      "^30 jours d’affilée · plus que (\\d+)$",
+      "30 days in a row · $1 to go"
+    ],
+    [
+      "^Lire depuis 3 sources · plus que (\\d+)$",
+      "Read from 3 sources · $1 to go"
+    ],
+    [
+      "^Suivre 5 romans · plus que (\\d+)$",
+      "Follow 5 novels · $1 to go"
+    ],
+    [
+      "^10 séries différentes lues · plus que (\\d+)$",
+      "10 different series read · $1 to go"
+    ],
+    [
+      "^(\\d{4}-\\d{2}-\\d{2}) : (\\d+) chapitre\\(s\\)$",
+      "$1: $2 chapter(s)"
+    ],
+    [
+      "^(\\d{4}-\\d{2})\\naucune lecture$",
+      "$1\nno reading"
+    ],
+    [
+      "^(\\d+) résultat\\(s\\) pour (.+)$",
+      "$1 result(s) for $2"
+    ],
+    [
+      "^Remonter (.+)$",
+      "Move $1 up"
+    ],
+    [
+      "^· créée le (.+)$",
+      "· created on $1"
+    ],
+    [
+      "^Modifier le raccourci (.+)$",
+      "Edit the shortcut: $1"
+    ],
+    [
+      "^(\\d{4}-\\d{2}) aucune lecture$",
+      "$1 no reading"
+    ],
+    [
+      "^Terminé : (\\d+)$",
+      "Completed: $1"
+    ],
+    [
+      "^En cours : (\\d+)$",
+      "Reading: $1"
+    ],
+    [
+      "^À lire : (\\d+)$",
+      "Plan to read: $1"
+    ],
+    [
+      "^En pause : (\\d+)$",
+      "Paused: $1"
+    ],
+    [
+      "^Abandonné : (\\d+)$",
+      "Dropped: $1"
+    ],
+    [
+      "^Visible par tous · créée le (.+)$",
+      "Visible to everyone · created on $1"
+    ],
+    [
+      "^Visible par toi seulement · créée le (.+)$",
+      "Visible to you only · created on $1"
     ]
   ]
 }
