@@ -99,3 +99,6 @@ RELEASE_TITLE.txt
 docs/audit/sondes-partiel.json
 docs/audit/sondes-precedente.json
 docs/audit/sondes-boutons.json
+
+# CI-07 : relevé produit par scripts-ci/sondes/seuil.js (artefact nocturne)
+docs/audit/seuil-dernier.json
