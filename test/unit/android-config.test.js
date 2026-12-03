@@ -16,8 +16,22 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 
+/** Retire les commentaires XML en découpant sur leurs bornes (pas de
+ *  remplacement par motif, qu'un commentaire imbriqué pourrait déjouer). */
+function sansCommentaires(xml) {
+    let sortie = '', i = 0;
+    for (;;) {
+        const debut = xml.indexOf('<!--', i);
+        if (debut < 0) return sortie + xml.slice(i);
+        sortie += xml.slice(i, debut);
+        const fin = xml.indexOf('-->', debut + 4);
+        if (fin < 0) return sortie;            // commentaire non fermé : le reste est ignoré
+        i = fin + 3;
+    }
+}
+
 function domainesInterditsEnClair() {
-    const xml = lire('android', 'app', 'src', 'main', 'res', 'xml', 'network_security_config.xml').replace(/<!--[\s\S]*?-->/g, '');
+    const xml = sansCommentaires(lire('android', 'app', 'src', 'main', 'res', 'xml', 'network_security_config.xml'));
     const bloc = /<domain-config cleartextTrafficPermitted="false">([\s\S]*?)<\/domain-config>/.exec(xml);
     return [...bloc[1].matchAll(/<domain[^>]*>([^<]+)<\/domain>/g)].map((m) => m[1].trim());
 }
