@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MOB-01 — rien de cette application ne part dans les sauvegardes.
+
+  Le stockage du WebView (cookies, localStorage) porte le jeton de session,
+  le miroir de la bibliothèque et les préférences. Inclus dans la sauvegarde
+  automatique d'Android, il était RESTAURÉ sur un autre appareil — jeton de
+  session valide compris.
+
+  À partir d'Android 12, `allowBackup="false"` ne couvre plus le transfert
+  d'un appareil à l'autre : ces règles l'excluent explicitement.
+
+  Conséquence assumée, et déjà écrite dans la page Confidentialité : en mode
+  autonome, désinstaller l'application efface ses données. Avec un hub, la
+  bibliothèque vit sur le hub et revient à la première connexion.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </device-transfer>
+</data-extraction-rules>
