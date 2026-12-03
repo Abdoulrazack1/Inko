@@ -156,7 +156,7 @@
         ta.value = n.body; ta.focus();
         root.querySelector('#notesCharCount').textContent = `${n.body.length}/5000`;
         root.querySelector('#notesCancelEdit').style.display = '';
-        root.querySelector('#notesSave').textContent = 'Mettre à jour';
+        root.querySelector('#notesSave').textContent = 'Enregistrer';   // UX-02 : « Mettre à jour » = extensions et application (docs/lexique.md)
         paintMoods();
     }
 

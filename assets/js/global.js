@@ -2043,7 +2043,7 @@
     function majTitreRefresh() {
         let quand = 0;
         try { quand = +localStorage.getItem('inko_lib_lastcheck') || 0; } catch (e) { quand = 0; }
-        const base = 'Actualiser mes séries (nouveaux chapitres)';
+        const base = 'Vérifier les nouveaux chapitres de mes séries';   // UX-02 : vérifier = chapitres
         const texte = quand
             ? `${base} — dernière recherche ${window.MH.relTime(new Date(quand).toISOString())}`
             : `${base} — jamais recherché`;
@@ -2392,7 +2392,7 @@
           <div class="header-actions">
             <button class="header-icon-btn" id="btnIncognito" title="Mode incognito (lecture privée)">${window.MH.icon('incognito', 17)}</button>
             <button class="header-icon-btn" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></button>
-            <button class="header-icon-btn" id="btnRefresh" title="Actualiser mes séries (nouveaux chapitres)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+            <button class="header-icon-btn" id="btnRefresh" title="Vérifier les nouveaux chapitres de mes séries" aria-label="Vérifier les nouveaux chapitres de mes séries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
             <button class="header-icon-btn" id="btnMusic" title="Musique (s'ouvre dans une fenêtre qui reste en lecture)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             ${bell}
             ${adminBtn}
@@ -2445,6 +2445,8 @@
                  confidentialité. Deux libellés, une seule page : la licence
                  (Apache-2.0) est le vrai texte qui régit l'usage du logiciel. -->
             <li><a href="confidentialite.html">Confidentialité</a></li>
+            <!-- UX-05 : l'aide des raccourcis se découvre ici aussi. -->
+            <li><a href="#raccourcis" data-aide-raccourcis>Raccourcis clavier (?)</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a></li>
           </ul>
         </div>
@@ -3433,6 +3435,8 @@
             { label: 'Lecture aléatoire', icon: I('dice'), act: () => document.getElementById('navRandom')?.click() },
             { label: 'Reprendre ma lecture', icon: I('play'), act: async () => { const t = await window.MH.lastReadTarget?.(); if (t) location.href = t.href; else MH.toast('Aucune lecture en cours'); } },
             { label: 'Télécommande', icon: I('play'), act: () => window.MH.ouvrirTelecommande() },
+            // UX-05 : l'aide existait (touche ?) mais rien ne la montrait.
+            { label: 'Raccourcis clavier (?)', icon: I('gear'), act: () => window.MH.executerRaccourci('aide') },
         ];
         const ov = document.createElement('div');
         ov.id = 'cmdPalette';
@@ -3583,6 +3587,12 @@
         window.Storage?.setPref(CLE_RACCOURCIS, '{}');
     };
     window.MH.actionRaccourci = (touche) => mapRaccourcis()[touche] || null;
+    document.addEventListener('click', (e) => {
+        const lien = e.target.closest('[data-aide-raccourcis]');
+        if (!lien) return;
+        e.preventDefault();
+        window.MH.executerRaccourci('aide');
+    });
     window.MH.executerRaccourci = async function (action) {
         switch (action) {
             case 'recherche':    document.getElementById('headerSearch')?.focus(); break;
