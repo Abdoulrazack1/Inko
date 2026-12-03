@@ -572,6 +572,13 @@ body {
   overflow-x: hidden;
 }
 a { color: inherit; text-decoration: none; }
+/* A11Y-09 : un lien pris DANS une phrase ne se distinguait que par la
+   teinte (WCAG 1.4.1). Souligné au repos — seulement dans le texte courant :
+   les liens-boutons, cartes et menus portent une classe et gardent leur
+   allure. */
+p a:not([class]), .pp a, .set-row-desc a:not([class]) {
+  text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+}
 img { display: block; max-width: 100%; }
 button { cursor: pointer; font-family: inherit; border: none; background: none; }
 input, select, textarea { font-family: inherit; }
