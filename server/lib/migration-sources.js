@@ -91,6 +91,31 @@ async function reecrire(conn, table, ligne, remplacements = {}) {
 }
 
 /**
+ * API-06 : même réécriture pour une liste de lignes, une requête par paquet de
+ * 500 lignes de mêmes colonnes. Annuler la migration d'une série longue
+ * réécrivait sinon un chapitre lu par requête, plus de mille dans la transaction.
+ */
+async function reecrireTout(conn, table, lignes, remplacements = {}) {
+    const groupes = new Map();
+    for (const ligne of lignes || []) {
+        const l = { ...ligne, ...remplacements };
+        const cols = Object.keys(l).filter(c => l[c] !== undefined);
+        const cle = cols.join('|');
+        if (!groupes.has(cle)) groupes.set(cle, { cols, valeurs: [] });
+        groupes.get(cle).valeurs.push(cols.map(c => valeurSql(l[c])));
+    }
+    for (const { cols, valeurs } of groupes.values()) {
+        const noms = cols.map(c => '`' + c + '`');
+        for (let i = 0; i < valeurs.length; i += 500) {
+            await conn.query(
+                `INSERT INTO \`${table}\` (${noms.join(', ')}) VALUES ?
+                 ON DUPLICATE KEY UPDATE ${noms.map(n => `${n} = VALUES(${n})`).join(', ')}`,
+                [valeurs.slice(i, i + 500)]);
+        }
+    }
+}
+
+/**
  * Migre une œuvre. Rien n'est écrit avant que l'état antérieur ne soit
  * enregistré — si cette écriture échoue, la migration n'a pas lieu.
  *
@@ -185,11 +210,12 @@ async function migrer(userId, de, vers, conserver, chapitresCible) {
         }
 
         if (garder.has('chapitres_lus') && reportes.length) {
-            for (const r of reportes) {
+            // API-06 : par paquets de 500 plutôt qu'une requête par chapitre —
+            // une série longue en compte plus de mille, dans la transaction.
+            for (let i = 0; i < reportes.length; i += 500) {
                 await conn.query(
-                    `INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number)
-                     VALUES (?, ?, ?, ?)`,
-                    [userId, vers.mangaId, r.nouvelId, r.numero]);
+                    'INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number) VALUES ?',
+                    [reportes.slice(i, i + 500).map(r => [userId, vers.mangaId, r.nouvelId, r.numero])]);
             }
             if (!memeId) {
                 await conn.query('DELETE FROM read_chapters WHERE user_id = ? AND manga_id = ?', [userId, de.mangaId]);
@@ -257,15 +283,18 @@ async function migrer(userId, de, vers, conserver, chapitresCible) {
         // — qui n'existe pas et ne toucherait aucune ligne.
         let signetsPerdus = 0;
         if (garder.has('signets') && avant.signets.length) {
+            const lignes = [];
             for (const s of avant.signets) {
                 const r = parAncienId.get(s.chapter_id);
                 if (!r) { signetsPerdus++; continue; }
+                lignes.push([userId, vers.mangaId, r.nouvelId, vers.source,
+                    vers.titre || s.title, vers.cover || s.cover, r.numero, s.page, s.label, s.note ?? null]);
+            }
+            for (let i = 0; i < lignes.length; i += 500) {   // API-06 : une requête par paquet
                 await conn.query(
                     `INSERT IGNORE INTO bookmarks
                         (user_id, manga_id, chapter_id, source, title, cover, chapter_num, page, label, note)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                    [userId, vers.mangaId, r.nouvelId, vers.source,
-                        vers.titre || s.title, vers.cover || s.cover, r.numero, s.page, s.label, s.note ?? null]);
+                     VALUES ?`, [lignes.slice(i, i + 500)]);
             }
             if (!memeId) {
                 await conn.query('DELETE FROM bookmarks WHERE user_id = ? AND manga_id = ?', [userId, de.mangaId]);
@@ -381,9 +410,9 @@ async function restaurerEtat(conn, userId, etat) {
     if (etat.favori) await reecrire(conn, 'favorites', etat.favori, { user_id: userId });
     if (etat.progression) await reecrire(conn, 'progress', etat.progression, { user_id: userId });
     if (etat.notation) await reecrire(conn, 'ratings', etat.notation, { user_id: userId });
-    for (const c of etat.chapitresLus || []) await reecrire(conn, 'read_chapters', c, { user_id: userId });
-    for (const s of etat.signets || []) await reecrire(conn, 'bookmarks', s, { user_id: userId });
-    for (const e of etat.elements || []) await reecrire(conn, 'list_items', e);
+    await reecrireTout(conn, 'read_chapters', etat.chapitresLus, { user_id: userId });
+    await reecrireTout(conn, 'bookmarks', etat.signets, { user_id: userId });
+    await reecrireTout(conn, 'list_items', etat.elements);
 }
 
 /** Migrations encore annulables, les plus récentes d'abord. */
