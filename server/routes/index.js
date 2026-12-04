@@ -75,6 +75,9 @@ router.get('/health', async (req, res) => {
 // quelle page web ouverte pendant que l'app tourne pouvait POST ici (CSRF
 // simple request) et déclencher fermeture + réinstallation silencieuse.
 router.post('/app/update', auth.authRequired, adminRequired, Update.runUpdate);   // SEC-19
+// DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la
+// sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).
+router.post('/app/avant-fermeture', authLimiter, require('../lib/fermeture').avantFermeture);
 
 // ── Reference de l'API (audit AMEL-119) ──────────
 // Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI :

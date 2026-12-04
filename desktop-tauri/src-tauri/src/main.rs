@@ -72,6 +72,36 @@ fn jeton_aleatoire() -> String {
 }
 struct JetonLancement(String);
 
+// DAT-06 : « Quitter Inko » tue le sidecar (TerminateProcess sous Windows) :
+// aucun code Node ne tourne à ce moment-là. On demande donc d'abord au
+// serveur la sauvegarde du jour (il ne la fait que si elle manque), et on
+// attend sa réponse, 30 s au plus. Requête HTTP écrite à la main sur
+// std::net : pas de dépendance ajoutée pour un seul appel local.
+fn sauvegarder_avant_fermeture(jeton: &str) {
+    use std::io::Read;
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+    let adresse = SocketAddr::from(([127, 0, 0, 1], PORT));
+    let mut flux = match TcpStream::connect_timeout(&adresse, Duration::from_secs(2)) {
+        Ok(f) => f,
+        Err(e) => { log(&format!("[inko] sauvegarde avant fermeture : serveur injoignable ({e})")); return; }
+    };
+    let _ = flux.set_read_timeout(Some(Duration::from_secs(30)));
+    let _ = flux.set_write_timeout(Some(Duration::from_secs(5)));
+    let requete = format!(
+        "POST /api/app/avant-fermeture HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nX-Inko-Lancement: {jeton}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    );
+    if let Err(e) = flux.write_all(requete.as_bytes()) {
+        log(&format!("[inko] sauvegarde avant fermeture : envoi impossible ({e})"));
+        return;
+    }
+    let mut reponse = String::new();
+    let _ = flux.read_to_string(&mut reponse);
+    let statut = reponse.lines().next().unwrap_or("(pas de réponse)");
+    let corps = reponse.split("\r\n\r\n").nth(1).unwrap_or("");
+    log(&format!("[inko] sauvegarde avant fermeture : {statut} {corps}"));
+}
+
 #[tauri::command]
 fn jeton_lancement(etat: tauri::State<JetonLancement>) -> String {
     etat.0.clone()
@@ -177,7 +207,15 @@ fn main() {
                     }
                     // Quitter par le menu doit VRAIMENT quitter : c'est le seul
                     // geste qui arrete le serveur volontairement.
-                    "quitter" => { app.exit(0); }
+                    "quitter" => {
+                        // La fenêtre disparaît tout de suite ; la sauvegarde
+                        // du jour (DAT-06) se fait avant que le serveur soit tué.
+                        if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
+                        if let Some(j) = app.try_state::<JetonLancement>() {
+                            sauvegarder_avant_fermeture(&j.0);
+                        }
+                        app.exit(0);
+                    }
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
