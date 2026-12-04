@@ -34,9 +34,11 @@ function monter({ reponseReseau } = {}) {
     // rien ne doit partir. On le rend visible plutôt que de le laisser
     // échouer silencieusement.
     const sorties = [];
+    // Une vraie réponse fetch a toujours text() (MOB-13 lit le corps en texte).
+    const avecTexte = (r) => (r && !r.text && r.json ? { ...r, text: async () => JSON.stringify(await r.json()) } : r);
     w.fetch = async (url, opts) => {
         sorties.push(String(url));
-        if (reponseReseau) return reponseReseau(url, opts);
+        if (reponseReseau) return avecTexte(await reponseReseau(url, opts));
         throw new Error('appel réseau inattendu : ' + url);
     };
     w.INKO_AUTONOME = true;

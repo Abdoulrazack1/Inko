@@ -113,9 +113,26 @@
                 if (!url) return rappel(new Error('URL absente des arguments curl'));
                 const iUA = args.indexOf('-A');
                 const entetes = iUA >= 0 ? { 'User-Agent': args[iUA + 1] } : {};
+                // MOB-13 : se comporter comme curl, pas comme axios.
+                //   · `-w <format>` : curl ÉCRIT le format après le corps, et
+                //     les extensions y lisent le code HTTP (SushiScan coupe
+                //     sur un séparateur suivi de `%{http_code}`). Sans lui, un
+                //     404 — « fin du genre » — devenait une panne : l'index
+                //     adulte n'était jamais complet, jamais gardé, reconstruit
+                //     à chaque page, et le catalogue SushiScan restait suspendu.
+                //   · sans `-f`, curl ne FAIT PAS échouer un 4xx/5xx : il rend
+                //     le corps et le code. Avec `-f` (Gutenberg), il échoue.
+                const iW = args.indexOf('-w');
+                const format = iW >= 0 ? String(args[iW + 1]) : '';
+                const echoue = args.some((a) => a === '-f' || a === '--fail' || /^-[a-zA-Z]*f[a-zA-Z]*$/.test(a));
+                const ecrire = (statut) => format.replace(/%\{http_code\}/g, String(statut)).replace(/%\{[a-z_]+\}/g, '');
                 axios.get(url, { headers: entetes })
-                    .then((r) => rappel(null, r.data))
-                    .catch((e) => rappel(e));
+                    .then((r) => rappel(null, String(r.data ?? '') + ecrire(r.status || 200)))
+                    .catch((e) => {
+                        const statut = e && e.response && e.response.status;
+                        if (statut && !echoue) return rappel(null, String(e.response.data ?? '') + ecrire(statut));
+                        rappel(statut ? Object.assign(new Error(`Command failed: curl (HTTP ${statut})`), { code: 22 }) : e);
+                    });
             },
             spawnSync() { throw new Error('spawnSync n’existe pas sur cet appareil'); },
         };
@@ -130,13 +147,58 @@
         });
     }
 
+    /**
+     * MOB-13 : un `fs` minimal, adossé au stockage local, pour les seuls
+     * fichiers de cache que les extensions écrivent dans `/tmp`.
+     *
+     * SushiScan construit son index des titres pour adultes dès son
+     * chargement, et le garde six heures dans un fichier. Avec `fs` inerte,
+     * l'écriture échouait en silence : sur le téléphone, où CHAQUE page
+     * recharge l'extension, l'index était reconstruit à chaque ouverture de
+     * page — une vingtaine d'appels à sushiscan.net, mesurés. L'extension
+     * garde ses propres gardes (liste vide refusée, échéance : SEC-28).
+     *
+     * Rien d'autre que `/tmp/<nom>` : le reste de `fs` reste inerte.
+     */
+    function fabriquerFs() {
+        const PREFIXE = 'inko-fs:';
+        const permis = (p) => /^\/tmp\/[\w.-]+$/.test(String(p));
+        const reste = inerte('fs');
+        const absent = (p) => Object.assign(new Error('ENOENT: ' + p), { code: 'ENOENT' });
+        return new Proxy({}, {
+            get(_, prop) {
+                if (prop === 'readFileSync') {
+                    return (p) => {
+                        if (!permis(p)) return reste.readFileSync(p);
+                        let v = null;
+                        try { v = window.localStorage.getItem(PREFIXE + p); } catch (e) { /* stockage refusé */ }
+                        if (v === null) throw absent(p);
+                        return v;
+                    };
+                }
+                if (prop === 'writeFileSync') {
+                    return (p, donnees) => {
+                        if (!permis(p)) return reste.writeFileSync(p);
+                        const s = String(donnees);
+                        if (s.length > 2 * 1024 * 1024) throw new Error('cache trop gros pour le stockage local : ' + p);
+                        window.localStorage.setItem(PREFIXE + p, s);
+                    };
+                }
+                if (prop === 'existsSync') {
+                    return (p) => { try { return permis(p) && window.localStorage.getItem(PREFIXE + p) !== null; } catch (e) { return false; } };
+                }
+                return reste[prop];
+            },
+        });
+    }
+
     function fabriquerRequire() {
         const axios = fabriquerAxios();
         const modules = {
             axios,
             cheerio: window.INKO_CHEERIO,
             child_process: fabriquerChildProcess(axios),
-            fs: inerte('fs'),
+            fs: fabriquerFs(),
             // `os` n'est PAS inerte : `sushiscan` appelle `os.tmpdir()` au
             // CHARGEMENT, pour composer un chemin de cache. Une doublure qui
             // leve a cet instant empeche l'extension entiere de se charger —

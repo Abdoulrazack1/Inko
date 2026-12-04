@@ -31,7 +31,7 @@ const lire = (f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8');
 function charger(reponse) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' });
     const w = dom.window;
-    w.fetch = async () => ({ ok: true, json: async () => reponse });
+    w.fetch = async () => ({ ok: true, json: async () => reponse, text: async () => JSON.stringify(reponse) });
     w.eval(SRC);
     return w.INKO_SOURCES_EMBARQUEES;
 }
