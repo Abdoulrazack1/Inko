@@ -65,7 +65,11 @@ test('une réponse non-JSON ne fait pas tomber le module', () => {
     // Portail Wi-Fi captif, page de maintenance : le corps est du HTML.
     // `JSON.parse` lèverait, et l'application paraîtrait cassée alors que
     // c'est le réseau qui détourne.
-    assert.match(SOURCES, /typeof r\.data === 'string' \? JSON\.parse\(r\.data\) : r\.data/);
+    // MOB-13 : l'ancien `JSON.parse(r.data)` laissait passer « Unexpected
+    // token '<' » jusqu'à l'écran ; `lireJson` le traduit, et le statut est
+    // vérifié avant. Comportement éprouvé dans telephone-sources.test.js.
+    assert.match(SOURCES, /typeof r\.data === 'string' \? lireJson\(r\.data\) : r\.data/);
+    assert.match(SOURCES, /une page au lieu de données/);
 });
 
 test('les codes d’erreur deviennent des messages, pas des nombres bruts', () => {

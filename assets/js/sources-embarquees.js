@@ -95,15 +95,28 @@
             // JSON, et une chaîne sinon. Traiter les deux évite un plantage
             // sur une réponse d'erreur en HTML (page de maintenance, portail
             // Wi-Fi captif).
-            data = typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
             if (r.status >= 400) throw erreurLisible(r.status);
+            data = typeof r.data === 'string' ? lireJson(r.data) : r.data;
         } else {
             const r = await fetch(url, { headers: { Accept: 'application/json' } });
             if (!r.ok) throw erreurLisible(r.status);
-            data = await r.json();
+            data = lireJson(await r.text());
         }
         auCache(url, data, ttl);
         return data;
+    }
+
+    // MOB-13 : une page HTML (vérification anti-robot, portail Wi-Fi captif,
+    // maintenance) arrivait jusqu'à JSON.parse, et l'écran affichait
+    // « Unexpected token '<' … is not valid JSON ». On le dit en clair.
+    function lireJson(texte) {
+        try { return JSON.parse(texte); } catch (e) {
+            const err = new Error(/^\s*</.test(String(texte || ''))
+                ? 'MangaDex a renvoyé une page au lieu de données : vérification anti-robot, ou réseau Wi-Fi qui demande une connexion. Réessaie plus tard, ou depuis un autre réseau.'
+                : 'MangaDex a renvoyé une réponse illisible.');
+            err.network = true;
+            throw err;
+        }
     }
 
     // Un code HTTP brut ne dit rien à qui lit un manga. Ces messages-là sont
