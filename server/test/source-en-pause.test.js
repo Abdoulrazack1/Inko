@@ -1,0 +1,46 @@
+// EXT-11 : une source en panne ne fait plus attendre chaque appel.
+'use strict';
+process.env.SOURCE_PAUSE_SEUIL = '4';
+process.env.SOURCE_PAUSE_MS = '200';
+const test = require('node:test');
+const assert = require('node:assert');
+
+delete require.cache[require.resolve('../lib/source-health')];
+const H = require('../lib/source-health');
+
+const panne = () => Promise.reject(new Error('Command failed: curl -m 30 https://site.exemple — timed out'));
+
+test('après 4 échecs d\'affilée, la source est au repos : refus immédiat, source non appelée', async () => {
+    for (let i = 0; i < 4; i++) await assert.rejects(() => H.track('panne-a', panne));
+    let appelee = false;
+    const e = await H.track('panne-a', async () => { appelee = true; return {}; }).catch(x => x);
+    assert.strictEqual(appelee, false, 'la source n’est pas sollicitée pendant le repos');
+    assert.strictEqual(e.status, 503);
+    assert.strictEqual(e.code, 'SOURCE_EN_PAUSE');
+    assert.ok(e.retryAfter >= 1);
+    assert.match(e.message, /panne-a/);
+    assert.ok(!/curl|https?:/.test(e.message), 'aucun détail technique');
+});
+
+test('le test manuel n\'est jamais bloqué', async () => {
+    let appelee = false;
+    await H.track('panne-a', async () => { appelee = true; return {}; }, 'test', { forcer: true });
+    assert.strictEqual(appelee, true);
+});
+
+test('passé le repos, un appel passe et un succès referme le disjoncteur', async () => {
+    for (let i = 0; i < 4; i++) await assert.rejects(() => H.track('panne-b', panne));
+    assert.ok(H.enPause('panne-b') > 0);
+    await new Promise(r => setTimeout(r, 250));
+    assert.strictEqual(H.enPause('panne-b'), 0);
+    await H.track('panne-b', async () => ({ ok: true }));
+    assert.strictEqual(H.enPause('panne-b'), 0);
+    // et un nouvel échec isolé ne la remet pas au repos
+    await assert.rejects(() => H.track('panne-b', panne));
+    assert.strictEqual(H.enPause('panne-b'), 0);
+});
+
+test('une source saine n\'est jamais mise au repos', async () => {
+    for (let i = 0; i < 10; i++) await H.track('saine', async () => ({}));
+    assert.strictEqual(H.enPause('saine'), 0);
+});

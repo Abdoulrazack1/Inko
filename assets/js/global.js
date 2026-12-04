@@ -1499,6 +1499,21 @@
         const duServeur = brut && !CODE_TECHNIQUE.test(brut) ? brut : '';
 
         const reessayer = ctx.onRetry ? [{ libelle: 'Réessayer', onClick: ctx.onRetry }] : [];
+        // UX-03 / EXT-11 : une panne de source doit proposer une ISSUE, pas
+        // seulement la constater. Si l'on sait de quelle œuvre il s'agit (le
+        // contexte, ou la copie locale de la bibliothèque), on propose de la
+        // chercher sur les autres sources.
+        const titre = ctx.titre || (() => {
+            try {
+                const p = new URLSearchParams(location.search);
+                const id = ctx.mangaId || p.get('id') || p.get('manga');
+                const favs = window.Storage?.getCachedLibrary?.()?.favs || [];
+                return id ? (favs.find(x => String(x.mangaId) === String(id))?.title || '') : '';
+            } catch (_) { return ''; }
+        })();
+        const ailleurs = titre
+            ? [{ libelle: 'Chercher ailleurs', href: 'recherche.html?q=' + encodeURIComponent(titre) }]
+            : [{ libelle: 'Changer de source', href: 'sources.html' }];
 
         // HUB_INJOIGNABLE — le réseau, pas le serveur
         if (e.horsLigne || e.network || st === 0) {
@@ -1532,16 +1547,17 @@
                 icone: '⏳', code: 'SOURCE_LIMITEE',
                 titre: `${nomSource} limite les requêtes`,
                 texte: duServeur || 'Réessaie dans un instant — la source refuse temporairement les appels.',
-                actions: [...reessayer, { libelle: 'Changer de source', href: 'sources.html' }],
+                actions: [...reessayer, ...ailleurs],
             };
         }
         // SOURCE_INDISPONIBLE — la panne est EN AMONT, pas chez nous
         if (st === 502 || st === 503 || st === 504) {
+            const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
-                icone: '🌐', code: 'SOURCE_INDISPONIBLE',
-                titre: `${nomSource} ne répond pas`,
+                icone: '🌐', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
+                titre: enPause ? `${nomSource} est au repos` : `${nomSource} ne répond pas`,
                 texte: duServeur || 'Le site consulté est injoignable pour l’instant. Ce n’est pas ta connexion.',
-                actions: [...reessayer, { libelle: 'Changer de source', href: 'sources.html' }],
+                actions: [...reessayer, ...ailleurs],
             };
         }
         if (st >= 500) {

@@ -60,6 +60,8 @@ function errorHandler(err, _req, res, _next) {
     // SEC-05 : même exposé, un message ne transporte ni ligne de commande ni
     // adresse interne ; le détail reste au journal, avec une référence.
     const pub = exposeMessage ? require('../lib/message-public').messagePublic(err, 'api') : null;
+    // EXT-11 : une source au repos dit quand réessayer.
+    if (err.retryAfter && res.set) res.set('Retry-After', String(err.retryAfter));
     res.status(status).json({
         error: exposeMessage ? (pub.message || 'Erreur interne') : 'Erreur interne du serveur',
         code:  (pub && pub.code) || err.code,

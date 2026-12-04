@@ -60,7 +60,31 @@ function recordFail(id, err) {
 // touchée : elle vient de notre logique, pas du réseau.
 const UPSTREAM_SLOW = /limit|timeout|délai dépassé|delai depasse|429|503|trop de requ/i;
 
-async function track(id, fn, etiquette) {
+// EXT-11 : une source en panne faisait attendre CHAQUE appel jusqu'au délai
+// complet — la page de la série, la recherche, les mises à jour, l'une
+// après l'autre. Disjoncteur : après SEUIL_PAUSE échecs d'affilée, la source
+// est mise au repos REPOS_MS ; ses appels échouent tout de suite, avec un
+// message qui la nomme et dit quand elle sera réessayée (code
+// SOURCE_EN_PAUSE, que l'interface peut traiter en proposant une autre
+// source). Passé le repos, un seul appel passe : il décide de la suite.
+// Le test manuel (« Essayer ») n'est jamais bloqué.
+const SEUIL_PAUSE = parseInt(process.env.SOURCE_PAUSE_SEUIL || '4', 10);
+const REPOS_MS = parseInt(process.env.SOURCE_PAUSE_MS || '60000', 10);
+function enPause(id) {
+    const h = health.get(id);
+    if (!h || h.streak < SEUIL_PAUSE || !h.failAt) return 0;
+    const reste = h.failAt + REPOS_MS - Date.now();
+    return reste > 0 ? reste : 0;
+}
+
+async function track(id, fn, etiquette, { forcer = false } = {}) {
+    const reste = forcer ? 0 : enPause(id);
+    if (reste) {
+        const h = health.get(id);
+        const e = new Error(`La source « ${id} » ne répond plus (${h.streak} échecs d’affilée) : nouvel essai dans ${Math.ceil(reste / 1000)} s. Une autre source peut proposer cette œuvre.`);
+        e.status = 503; e.upstream = id; e.code = 'SOURCE_EN_PAUSE'; e.retryAfter = Math.ceil(reste / 1000);
+        throw e;
+    }
     // La durée fait partie du diagnostic (audit AMEL-68) : une source qui
     // répond en 12 s n'est pas « en panne » mais explique à elle seule une
     // page qui rame — et les compteurs agrégés ne la distinguent pas d'une
@@ -95,7 +119,7 @@ async function test(src) {
     else if (caps.includes('latest') || typeof src.latest === 'function') { method = 'latest'; args = { limit: 1 }; }
     else { method = 'search'; args = { q: 'a', limit: 1 }; }
     const t0 = Date.now();
-    const r = await track(src.id, () => src[method](args));
+    const r = await track(src.id, () => src[method](args), 'test', { forcer: true });
     const count = (r && (r.total ?? (Array.isArray(r.results) ? r.results.length : 0))) || 0;
     return { method, count, ms: Date.now() - t0 };
 }
@@ -144,4 +168,4 @@ function snapshot() {
     return [...health.entries()].map(([id, h]) => ({ id, ...h, ...mesures(id) }));
 }
 
-module.exports = { recordOk, recordFail, recordVide, track, test, snapshot, journalDe, mesures, JOURNAL_MAX };
+module.exports = { recordOk, recordFail, recordVide, track, test, snapshot, journalDe, mesures, enPause, JOURNAL_MAX, SEUIL_PAUSE, REPOS_MS };
