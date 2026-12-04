@@ -291,4 +291,34 @@ const relayLimiter = rateLimit({
     message: { error: 'Trop de requêtes vers les sources. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, plafond };
+// SEC-06 : 56 routes d'écriture n'avaient aucun plafond propre (300 DELETE
+// acceptés en 0,7 s). Un plafond PAR COMPTE sur toutes les écritures de
+// /me/* : la clé est le jeton de session (empreinte), pas l'adresse — en
+// local, tout le monde est 127.0.0.1. Sans jeton, l'adresse. L'import, qui
+// écrit beaucoup d'un coup mais en UNE requête, n'est pas gêné ; les routes
+// sensibles gardent leur limiteur strict en plus.
+const crypto = require('crypto');
+const { ipKeyGenerator } = require('express-rate-limit');
+const compteLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: plafond(parseInt(process.env.ACCOUNT_WRITE_RATE_MAX || '300', 10)),   // 300/min à distance (un statut en lot = une requête par série), 3000 en local
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS',
+    keyGenerator: (req) => {
+        const h = req.headers.authorization;
+        const jeton = req.cookies?.inko_token || req.cookies?.token || (h && h.startsWith('Bearer ') ? h.slice(7) : null);
+        return jeton ? 'compte:' + crypto.createHash('sha256').update(jeton).digest('hex').slice(0, 32) : ipKeyGenerator(req.ip || '');
+    },
+    message: { error: 'Trop de modifications d’affilée. Patiente une minute.', code: 'ECRITURES_EN_RAFALE' },
+});
+
+// SEC-07 : les réponses du compte (bibliothèque, export, sessions…) ne
+// portaient aucun Cache-Control : un proxy ou un poste partagé pouvait les
+// garder. Rien de ce qui est propre à un compte n'est mis en cache.
+function sansCache(req, res, next) {
+    res.set('Cache-Control', 'no-store');
+    next();
+}
+
+module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };

@@ -57,9 +57,12 @@ function errorHandler(err, _req, res, _next) {
     // le problème vient d'un site tiers — exactement le contresens que le
     // passage en 502/504 cherche à corriger.
     const exposeMessage = status < 500 || err.upstream || process.env.NODE_ENV !== 'production';
+    // SEC-05 : même exposé, un message ne transporte ni ligne de commande ni
+    // adresse interne ; le détail reste au journal, avec une référence.
+    const pub = exposeMessage ? require('../lib/message-public').messagePublic(err, 'api') : null;
     res.status(status).json({
-        error: exposeMessage ? (err.message || 'Erreur interne') : 'Erreur interne du serveur',
-        code:  err.code,
+        error: exposeMessage ? (pub.message || 'Erreur interne') : 'Erreur interne du serveur',
+        code:  (pub && pub.code) || err.code,
     });
 }
 

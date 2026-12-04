@@ -228,7 +228,7 @@ async function searchAll(req, res, next) {
                 return { ...base, items: (r.results || []).slice(0, +limit), total: r.total };
             } catch (e) {
                 health.recordFail(s.id, e);
-                return { ...base, items: [], error: e.message };
+                return { ...base, items: [], error: require('../lib/message-public').messagePublic(e, 'recherche').message };   // SEC-05
             } finally {
                 clearTimeout(timer);
             }
