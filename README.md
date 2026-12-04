@@ -1099,6 +1099,10 @@ Le hub ne demande **aucun changement de code** : c'est le même `docker-compose.
 
 ## Dépannage
 
+Les questions les plus courantes (source qui ne répond plus, changer de
+source, sauvegarder et restaurer, connecter le téléphone, installeur bloqué)
+ont leur réponse pas à pas dans [`docs/aide.md`](docs/aide.md).
+
 <details>
 <summary><b>Ma bibliothèque est vide</b></summary>
 

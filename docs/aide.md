@@ -1,0 +1,95 @@
+# Aide — questions fréquentes
+
+Les réponses suivent l'interface telle qu'elle est : les noms entre
+guillemets sont ceux des boutons et des réglages.
+
+## Une source ne répond plus
+
+1. Ouvre la page **Sources** et clique **Essayer** sur la source en cause.
+   Le bac à sable déroule la chaîne complète sur une série (recherche, fiche,
+   chapitres, pages ou texte) et dit **quelle étape** casse.
+2. Ouvre le site de la source dans un navigateur. S'il ne s'affiche pas, ou
+   affiche une page de maintenance, c'est lui qui est en panne : Inko n'y
+   peut rien, et la source reviendra avec lui.
+3. Quand une source échoue plusieurs fois de suite, Inko la met en pause une
+   minute plutôt que de faire attendre chaque page. Le message d'erreur
+   propose alors **Chercher ailleurs**, qui cherche la même œuvre dans les
+   autres sources.
+4. Si le site marche et qu'Inko échoue : ouvre une issue « Une source ne
+   marche plus » et colle le rapport du bouton **Essayer**.
+
+Certaines sources (NovelBin, Royal Road) refusent les applications avec une
+page anti-robot. Inko ne contourne pas ces protections : la source reste
+indiquée comme indisponible.
+
+## Passer une série sur une autre source
+
+Sur la fiche de la série, menu de la série › **Changer de source…**. Tu
+choisis ce qui suit : favori, progression, chapitres lus, notes, note sur 10,
+signets ; la place de la série dans tes listes suit aussi. Les chapitres sont
+appariés par leur numéro, et le résultat dit lesquels n'existent pas sur la
+nouvelle source. Il propose **Annuler la migration**, qui remet tout comme
+avant.
+
+## J'ai retiré des séries par erreur
+
+Juste après un retrait, le message en bas de l'écran propose **Annuler** :
+les séries reviennent avec tout ce qui les accompagnait. Côté serveur, une
+série retirée reste **30 jours** dans une corbeille avant d'être effacée.
+Avant de retirer 10 séries ou plus d'un coup, Inko fait aussi une sauvegarde
+complète.
+
+## Sauvegarder et restaurer
+
+- **Paramètres › Données › Exporter mes données** : un fichier JSON de tout ton
+  compte. **Exporter une sauvegarde chiffrée** : le même, protégé par une
+  phrase que tu choisis.
+- **Paramètres › Données › Importer une sauvegarde** : relit un de ces
+  fichiers. La restauration **fusionne** : rien de ce que tu as aujourd'hui
+  n'est supprimé, et l'état d'avant est lui-même sauvegardé.
+- **Paramètres › Sauvegardes automatiques** : le hub fait une sauvegarde
+  chaque jour. Chaque ligne a un bouton **Restaurer** qui montre d'abord ce
+  qu'elle contient.
+- Les fichiers que tu as importés toi-même (EPUB, CBZ, PDF) ne sont **pas**
+  dans ces sauvegardes : ils restent dans le dossier `server/uploads` du hub.
+  Copie-le à part.
+
+Si l'application ne démarre plus, la restauration se fait aussi en ligne de
+commande, sur le PC qui héberge Inko :
+
+```powershell
+cd server
+node scripts/restore-backup.js --list
+node scripts/restore-backup.js <fichier> --user <id> --dry-run
+node scripts/restore-backup.js <fichier> --user <id>
+```
+
+`--dry-run` montre ce qui serait restauré sans rien écrire.
+
+## Connecter mon téléphone au PC
+
+Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un
+code valable 2 minutes, à usage unique. Scanne-le depuis l'application
+Android. Le téléphone reste utilisable seul : sans le PC, il lit et note dans
+son propre stockage et rattrape tout à la prochaine connexion. Si le PC change
+d'adresse sur le réseau (redémarrage de la box), le téléphone le retrouve
+tout seul. Un appareil se déconnecte depuis la même section.
+
+## Windows bloque l'installeur
+
+L'installeur n'est pas signé : Windows affiche « éditeur inconnu ». Compare
+d'abord son empreinte avec le fichier `SHA256SUMS` de la version :
+
+```powershell
+Get-FileHash .\Inko-Setup.exe -Algorithm SHA256
+```
+
+Si elles sont identiques : **Informations complémentaires › Exécuter quand
+même**.
+
+## Signaler un problème
+
+**Paramètres › Aide › Diagnostic › Copier le rapport** donne la version, le
+mode et les dernières erreurs. Un message d'erreur d'Inko finit souvent par
+une référence (« réf. 7F3A ») qui permet de retrouver la cause dans le
+journal du hub. Joins les deux à une issue, et masque ce qui est personnel.
