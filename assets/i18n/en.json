@@ -1662,7 +1662,11 @@
     "Couvertures": "Covers",
     "aucune couverture manquante ni morte connue": "no missing or known-broken cover",
     "Appareils": "Devices",
-    "Essayer": "Try"
+    "Essayer": "Try",
+    "Operationnelle": "Working",
+    "Instable": "Unstable",
+    "Ne repond plus": "Not responding",
+    "Repond, mais ne renvoie rien — le site a probablement change": "Responds, but returns nothing — the site has probably changed"
   },
   "patterns": [
     [
@@ -2318,6 +2322,30 @@
     [
       "^Restaure : (\\d+) favoris, (\\d+) chapitres lus · état précédent sauvegardé \\(voir la liste ci-dessus\\)$",
       "Restored: $1 favorites, $2 chapters read · previous state backed up (see the list above)"
+    ],
+    [
+      "^Ne repond plus — mise en pause, nouvel essai dans (\\d+) s \\(« Tester » réessaie tout de suite\\)$",
+      "Not responding — paused, next try in $1 s (“Test” retries right away)"
+    ],
+    [
+      "^Ne repond plus — (.+)$",
+      "Not responding — $1"
+    ],
+    [
+      "^· dernier succes a l'instant$",
+      "· last success just now"
+    ],
+    [
+      "^· dernier succes il y a (\\d+) min$",
+      "· last success $1 min ago"
+    ],
+    [
+      "^· dernier succes il y a (\\d+) h$",
+      "· last success $1 h ago"
+    ],
+    [
+      "^· dernier succes (.+)$",
+      "· last success $1"
     ]
   ]
 }
