@@ -1660,7 +1660,9 @@
     "Intégrité de la base": "Database integrity",
     "tables vérifiées au démarrage": "tables checked at startup",
     "Couvertures": "Covers",
-    "aucune couverture manquante ni morte connue": "no missing or known-broken cover"
+    "aucune couverture manquante ni morte connue": "no missing or known-broken cover",
+    "Appareils": "Devices",
+    "Essayer": "Try"
   },
   "patterns": [
     [

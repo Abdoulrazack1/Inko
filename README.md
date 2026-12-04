@@ -6,6 +6,8 @@
 
 **Mangas, light novels et livres dans une seule application — locale, sans compte, sans publicité.**
 
+**Français** · [English](README.en.md)
+
 Inko est un lecteur personnel dans l'esprit de Mihon / Tachiyomi, pensé pour
 l'ordinateur **et** le téléphone. Tu l'installes, tu lis : ta bibliothèque, ta
 progression et ton journal de lecture restent chez toi. Un système d'extensions
