@@ -161,6 +161,9 @@ jobs:
       # bloquer, le temps de les résorber et de durcir les règles.
       - name: Lint serveur, scripts et extensions (avertissements)
         run: npm run lint:serveur
+      # CI-09 : la version est écrite en douze endroits ; ils avaient dérivé.
+      - name: Versions alignées
+        run: npm run version:verifier
 
       # Audit QUAL-02 : 7 900 lignes de JS frontend sans un seul test. Les
       # fonctions couvertes ici sont celles dont une régression ne casse rien
