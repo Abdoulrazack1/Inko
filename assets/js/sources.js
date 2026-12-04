@@ -449,8 +449,12 @@
         const etat = casse ? 'Ne repond plus'
             : muette ? 'Repond, mais ne renvoie rien'
                 : fragile ? 'Instable' : 'Operationnelle';
-        const detail = casse && h.error ? ` — ${h.error.slice(0, 90)}`
-            : muette ? ' — le site a probablement change' : '';
+        // EXT-12 : en pause (EXT-11), elle n'est plus appelée pendant un
+        // moment ; on dit quand elle sera réessayée, et que « Tester » force.
+        const pause = h.pauseMs > 0
+            ? ` — mise en pause, nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s (« Tester » réessaie tout de suite)` : '';
+        const detail = pause || (casse && h.error ? ` — ${h.error.slice(0, 90)}`
+            : muette ? ' — le site a probablement change' : '');
         const quand = h.okAt ? ` · dernier succes ${ilYA(h.okAt)}` : '';
         return `<div class="src-sante" style="color:${couleur}">
             <span class="src-sante-point" style="background:${couleur}"></span>${MH.esc(etat)}${MH.esc(detail)}

@@ -44,3 +44,16 @@ test('une source saine n\'est jamais mise au repos', async () => {
     for (let i = 0; i < 10; i++) await H.track('saine', async () => ({}));
     assert.strictEqual(H.enPause('saine'), 0);
 });
+
+test('EXT-12 : la santé exposée dit combien de temps la source reste en pause', async () => {
+    for (let i = 0; i < 4; i++) await assert.rejects(() => H.track('panne-c', panne));
+    const s = H.snapshot().find(x => x.id === 'panne-c');
+    assert.ok(s.pauseMs > 0 && s.pauseMs <= 200, String(s.pauseMs));
+    assert.strictEqual(H.snapshot().find(x => x.id === 'saine').pauseMs, 0);
+});
+
+test('EXT-12 : la page Sources affiche la pause et ce que fait « Tester »', () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'js', 'sources.js'), 'utf8');
+    assert.match(src, /h\.pauseMs > 0/);
+    assert.match(src, /mise en pause, nouvel essai dans/);
+});
