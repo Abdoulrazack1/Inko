@@ -851,6 +851,10 @@ Les modificateurs sont respectés : `Ctrl+P` n'imprime pas en changeant de chapi
 
 ## Architecture
 
+Le schéma d'ensemble, les parcours critiques (lire un chapitre, vérifier les
+nouveautés, appairer un téléphone, mettre à jour) et les décisions qui
+expliquent la forme du projet : [`docs/architecture.md`](docs/architecture.md).
+
 ### Une base de code, trois coques
 
 Pourquoi l'application Windows, l'application Android et le site vivent-ils au même
