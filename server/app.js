@@ -9,7 +9,7 @@ const { ping }     = require('./config/db');
 const routes       = require('./routes');
 const extensions   = require('./extensions/loader');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
-const { securityHeaders, corsOptions } = require('./middleware/security');
+const { securityHeaders, corsOptions, compteLimiter, sansCache } = require('./middleware/security');
 
 const app  = express();
 // Défaut aligné sur le frontend (api.js suppose 8088 hors même-origine) — audit §8
@@ -63,6 +63,10 @@ app.use((req, _res, next) => {
 // `/api` reste monte et le restera : c'est ce qu'utilise le frontend embarque,
 // qui est livre AVEC le serveur et ne peut donc pas se desynchroniser. Le
 // prefixe versionne existe pour ceux qui n'ont pas cette garantie.
+// SEC-07 / SEC-06 : réponses du compte jamais mises en cache ; écritures du
+// compte plafonnées par session (middleware/security.js).
+app.use(['/api/me', '/api/v1/me', '/api/auth', '/api/v1/auth'], sansCache);
+app.use(['/api/me', '/api/v1/me'], compteLimiter);
 app.use('/api/v1', routes);
 app.use('/api', routes);
 

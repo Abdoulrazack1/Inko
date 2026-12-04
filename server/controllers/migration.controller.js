@@ -172,7 +172,7 @@ async function migrer(req, res, next) {
         } catch (e) {
             health.recordFail(cible.id, e);
             return res.status(502).json({
-                error: `La source d’arrivée n’a pas répondu (${e.message}) — réessaie dans un moment.`,
+                error: `La source d’arrivée n’a pas répondu (${require('../lib/message-public').messagePublic(e, 'migration').message}) — réessaie dans un moment.`,   // SEC-05
                 code: 'CIBLE_INJOIGNABLE',
             });
         }

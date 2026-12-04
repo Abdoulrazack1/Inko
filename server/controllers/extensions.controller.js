@@ -190,7 +190,7 @@ async function applyUpdates(req, res, next) {
                 fs.writeFileSync(path.join(dir, 'index.js'), src);
                 updated.push(id);
                 verifiees[id] = hashes[id] || null;   // l'empreinte contrôlée par getLatestSource
-            } catch (e) { failed.push({ id, error: e.message }); }
+            } catch (e) { failed.push({ id, error: require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }   // SEC-05
         }
         extensions.reload();
         res.json({ ok: true, updated, failed, verifiees });
@@ -219,7 +219,7 @@ async function bacASable(req, res, next) {
         } catch (e) {
             // Même choix que `testSource` : un échec attendu est un 200
             // avec le message brut, pas une 5xx. Le front l'affiche tel quel.
-            res.json({ ok: false, error: e.message });
+            res.json({ ok: false, error: require('../lib/message-public').messagePublic(e, 'ext').message });   // SEC-05
         }
     } catch (e) { next(e); }
 }
@@ -235,7 +235,7 @@ async function testSource(req, res, next) {
         } catch (e) {
             // Échec attendu (source cassée) : 200 avec ok:false + message brut,
             // pas une 5xx — le front affiche l'erreur telle quelle.
-            res.json({ ok: false, error: e.message });
+            res.json({ ok: false, error: require('../lib/message-public').messagePublic(e, 'ext').message });   // SEC-05
         }
     } catch (e) { next(e); }
 }
