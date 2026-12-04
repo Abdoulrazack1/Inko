@@ -2304,6 +2304,18 @@
     [
       "^(.+) réparée\\(s\\), (.+) introuvable\\(s\\) à la dernière passe$",
       "$1 repaired, $2 not found in the last pass"
+    ],
+    [
+      "^Import : (\\d+) favoris, (\\d+) progressions ✓ · état précédent sauvegardé$",
+      "Import: $1 favorites, $2 progress entries ✓ · previous state backed up"
+    ],
+    [
+      "^Restaure : (\\d+) favoris, (\\d+) chapitres lus$",
+      "Restored: $1 favorites, $2 chapters read"
+    ],
+    [
+      "^Restaure : (\\d+) favoris, (\\d+) chapitres lus · état précédent sauvegardé \\(voir la liste ci-dessus\\)$",
+      "Restored: $1 favorites, $2 chapters read · previous state backed up (see the list above)"
     ]
   ]
 }

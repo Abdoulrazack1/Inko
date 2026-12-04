@@ -547,7 +547,9 @@
                     if (!ok) return;
                     const r = await API.me.backupRestore(file, phrase);
                     const n = r.imported || {};
-                    toast(`Restaure : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`);
+                    // DAT-14 : l'état d'avant a été photographié ; on le dit, c'est le filet.
+                    toast(`Restaure : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`
+                        + (r.sauvegarde ? ' · état précédent sauvegardé (voir la liste ci-dessus)' : ''), r.sauvegarde ? 6000 : 3500);
                 } catch (e) { MH.toastErreur(e); }
                 finally { b.disabled = false; }
             });
@@ -773,7 +775,8 @@
                 const r = await API.me.importData(data);
                 const c = r.imported || {};
                 const ecartees = MH.resumeIgnores ? MH.resumeIgnores(c) : '';
-                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓` + (ecartees ? ` — ${ecartees}` : ''), ecartees ? 8000 : 3500);
+                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓` + (ecartees ? ` — ${ecartees}` : '')
+                    + (r.sauvegarde ? ' · état précédent sauvegardé' : ''), ecartees ? 8000 : 3500);   // DAT-14
             } catch (e) { MH.toastErreur(e); }
             finally { importFile.value = ''; }
         });

@@ -3,6 +3,8 @@
 'use strict';
 process.env.DB_NAME = 'inko_test_import';
 process.env.NODE_ENV = 'test';
+// DAT-14 : l'import fait une sauvegarde préalable — jamais dans le vrai dossier.
+process.env.BACKUP_DIR = process.env.BACKUP_DIR || require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'inko-sauv-test-'));
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
@@ -91,4 +93,47 @@ test('import complet : une ligne abîmée est écartée ET nommée, le reste pas
 test('les raisons restent lisibles', () => {
     assert.strictEqual(require('../lib/compte-donnees').raisonLisible({ code: 'ER_BAD_NULL_ERROR' }), 'champ obligatoire vide');
     assert.strictEqual(require('../lib/compte-donnees').raisonLisible({ code: 'QUELQUE_CHOSE' }), 'ligne refusée par la base');
+});
+
+// ── DAT-14 : une sauvegarde AVANT d'écrire par-dessus ──
+test('un import est précédé d’une sauvegarde, nommée dans la réponse', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const r = await appeler({ favorites: [{ manga_id: 'imp-6', source: 'mangadex', title: 'Six' }] });
+    assert.strictEqual(r.statut, 200);
+    assert.match(r.corps.sauvegarde, /^inko-avant-import-.*\.json(\.enc)?$/);
+    assert.ok(fs.existsSync(path.join(process.env.BACKUP_DIR, r.corps.sauvegarde)), 'le fichier existe');
+});
+
+test('sauvegarde impossible sur un compte qui a des données : rien n’est importé', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const backup = require('../lib/backup');
+    const vrai = backup.runBackup;
+    backup.runBackup = async () => { throw new Error('disque plein'); };
+    const avant = console.error; console.error = () => {};
+    try {
+        const r = await appeler({ favorites: [{ manga_id: 'imp-7', source: 'mangadex', title: 'Sept' }] });
+        assert.strictEqual(r.statut, 503);
+        assert.strictEqual(r.corps.code, 'SAUVEGARDE_IMPOSSIBLE');
+        const [[n]] = await pool.query("SELECT COUNT(*) AS n FROM favorites WHERE user_id = ? AND manga_id = 'imp-7'", [uid]);
+        assert.strictEqual(n.n, 0);
+    } finally { backup.runBackup = vrai; console.error = avant; }
+});
+
+test('sauvegarde impossible sur un compte vide (sinistre) : l’import passe quand même', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const [u] = await pool.query("INSERT INTO users (username, email, password_hash) VALUES ('Neuf', 'neuf@exemple.test', 'x')");
+    const backup = require('../lib/backup');
+    const vrai = backup.runBackup;
+    backup.runBackup = async () => { throw new Error('disque plein'); };
+    const avant = console.error; console.error = () => {};
+    try {
+        const r = await new Promise((ok) => {
+            const res = { statut: 200, status(c) { this.statut = c; return this; }, json(b) { ok({ statut: this.statut, corps: b }); } };
+            User.importData({ user: { id: u.insertId }, body: { favorites: [{ manga_id: 'imp-8', source: 'mangadex', title: 'Huit' }] }, headers: {} },
+                res, (err) => ok({ statut: err.status || 500, erreur: err }));
+        });
+        assert.strictEqual(r.statut, 200, JSON.stringify(r.corps || r.erreur?.message));
+        assert.strictEqual(r.corps.sauvegarde, null);
+        assert.strictEqual(r.corps.imported.favorites, 1);
+    } finally { backup.runBackup = vrai; console.error = avant; }
 });
