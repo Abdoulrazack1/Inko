@@ -196,7 +196,7 @@ function rythmeDe(chapitres, maintenant = Date.now()) {
     return { rythme: 'irregulier', jours: mediane };
 }
 
-async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = 'fr,en', notifyOnly = false, force = false, onProgress = null, abandonnees = false } = {}) {
+async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = 'fr,en', notifyOnly = false, force = false, onProgress = null, abandonnees = false, jeton = null } = {}) {
     const debutDeCeScan = Date.now();
     const params = [uid];
     let where = 'f.user_id = ?';
@@ -273,6 +273,14 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         if (!parSource.has(k)) parSource.set(k, []);
         parSource.get(k).push(f);
     });
+    // UPD-07 : ordre utile. Les séries EN COURS d'abord — ce sont elles dont
+    // on attend la suite —, puis celles vérifiées il y a le plus longtemps.
+    // Arrêté en route, un scan a donc déjà fait le plus important.
+    const quand = (f) => (f.checked_at ? new Date(f.checked_at).getTime() : 0);
+    for (const groupe of parSource.values()) {
+        groupe.sort((a, b) => ((a.status === 'reading' ? 0 : 1) - (b.status === 'reading' ? 0 : 1)) || (quand(a) - quand(b)));
+    }
+    let annulees = 0;
     const results = (await Promise.all([...parSource.values()].map(groupe =>
         mapLimit(groupe, 4, async (f) => {
             try { return await examinerSerie(f); }
@@ -281,6 +289,9 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     ))).flat();
 
     async function examinerSerie(f) {
+        // UPD-07 : « Arrêter » — les séries pas encore commencées sont
+        // laissées ; celles déjà en vol se terminent normalement.
+        if (jeton && jeton.annule) { annulees++; return null; }
         const src = extensions.get(f.source || 'mangadex') || extensions.defaultSource();
         if (!src || typeof src.getChapters !== 'function') {
             failures.push({ mangaId: f.manga_id, title: f.title || f.manga_id, cover: f.cover || null, error: `Source « ${f.source} » indisponible` });
@@ -359,7 +370,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     // Arrive au bout : le marqueur s'efface. S'il reste, c'est que le scan
     // n'est pas alle jusqu'ici — et c'est exactement ce qu'on veut savoir.
     await effacerDebutScan(uid);
-    return { updates, failures, scanned: targets.length, skipped, repris };
+    return { updates, failures, scanned: targets.length - annulees, skipped, repris, ...(annulees ? { annulees } : {}) };
 }
 
 // ── §15.3/15.4-6/7 : tâche de fond → notification « nouveau chapitre » ──
@@ -528,17 +539,27 @@ function vueJob(j) {
         startedAt: j.startedAt, finishedAt: j.finishedAt || null,
         ...(j.etat === 'fini' ? { ...j.resultat, frais: true, checkedAt: j.finishedAt } : {}),
         ...(j.erreur ? { erreur: j.erreur } : {}),
+        ...(j.jeton && j.jeton.annule ? { annule: true } : {}),
     };
+}
+
+/** UPD-07 : arrête le scan en cours de ce compte (les séries en vol finissent). */
+function annulerScan(uid) {
+    const j = jobs.get(uid);
+    if (!j || j.etat !== 'en_cours') return vueJob(j) || { etat: 'aucun' };
+    j.jeton.annule = true;
+    return vueJob(j);
 }
 
 function lancerScan(uid, opts = {}) {
     purgerJobs();
     const courant = jobs.get(uid);
     if (courant && courant.etat === 'en_cours') return vueJob(courant);
-    const j = { id: Date.now().toString(36), etat: 'en_cours', faits: 0, total: 0, startedAt: Date.now() };
+    const j = { id: Date.now().toString(36), etat: 'en_cours', faits: 0, total: 0, startedAt: Date.now(), jeton: { annule: false } };
     jobs.set(uid, j);
-    scanUserUpdates(uid, { ...opts, onProgress: ({ faits, total }) => { j.faits = faits; j.total = total; } })
-        .then(r => { j.resultat = r; j.total = r.scanned; j.faits = r.scanned; markFullScan(uid, r); })
+    scanUserUpdates(uid, { ...opts, jeton: j.jeton, onProgress: ({ faits, total }) => { j.faits = faits; j.total = total; } })
+        // Un scan arrêté n'ouvre pas le délai de 15 min : il n'a pas tout vu.
+        .then(r => { j.resultat = r; j.total = r.scanned; j.faits = r.scanned; if (!r.annulees) markFullScan(uid, r); })
         .catch(e => { j.erreur = String(e && e.message || e).slice(0, 200); })
         .finally(() => { j.etat = 'fini'; j.finishedAt = Date.now(); });
     return vueJob(j);
@@ -552,4 +573,4 @@ function lancerScan(uid, opts = {}) {
 // et deux points d'appel suffisent.
 function etatScan(uid) { purgerJobs(); return vueJob(jobs.get(uid)); }
 
-module.exports = { rythmeDe, scanUserUpdates, fullScanCooldown, markFullScan, dernierScan, backgroundScan, lancerScan, etatScan, contenuNotification };
+module.exports = { rythmeDe, scanUserUpdates, fullScanCooldown, markFullScan, dernierScan, backgroundScan, lancerScan, annulerScan, etatScan, contenuNotification };

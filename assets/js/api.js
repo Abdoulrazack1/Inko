@@ -1019,6 +1019,8 @@
                 return job || { updates: [], failures: [] };
             },
 
+            // UPD-07 : arrêter le scan en cours (les séries déjà en vol finissent).
+            annulerScan:      ()           => request('DELETE', '/me/updates/scan'),
             renameCategory:   (from, to)   => request('POST', '/me/categories/rename', { from, to }),
             deleteCategory:   (name)       => request('POST', '/me/categories/delete', { name }),
             setCategoryBulk:  (mangaIds, category) => request('POST', '/me/favorites/category-bulk', { mangaIds, category }),

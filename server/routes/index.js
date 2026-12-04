@@ -365,6 +365,7 @@ router.post  ('/me/categories/rename',    auth.authRequired, User.renameCategory
 router.post  ('/me/categories/delete',    auth.authRequired, User.deleteCategory);
 router.post  ('/me/favorites/category-bulk', auth.authRequired, User.setCategoryBulk);
 router.get   ('/me/updates/scan',         auth.authRequired, User.getUpdatesScan);
+router.delete('/me/updates/scan',         auth.authRequired, User.annulerUpdatesScan);   // UPD-07
 
 
 module.exports = router;

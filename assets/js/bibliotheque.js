@@ -328,8 +328,18 @@
         const pct = total ? Math.round(faits / total * 100) : 0;
         el.innerHTML = `<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span>
             Vérification… ${total ? `<strong>${faits}</strong> / ${total}` : ''}
-            <span class="lib-scan-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>`;
+            <span class="lib-scan-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>
+            <button type="button" class="lib-scan-stop" data-scan-stop>Arrêter</button>`;
     }
+    // UPD-07 : « Arrêter » — le serveur laisse les séries pas encore
+    // commencées ; le résultat partiel s'affiche comme un scan normal.
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-scan-stop]');
+        if (!b) return;
+        b.disabled = true; b.textContent = 'Arrêt…';
+        try { await API.me.annulerScan(); MH.toast?.('Vérification arrêtée — les séries déjà vues sont à jour'); }
+        catch (err) { MH.toastErreur ? MH.toastErreur(err) : MH.toast?.(err.message); b.disabled = false; b.textContent = 'Arrêter'; }
+    });
 
     async function fetchUpdates(scope, { force = false, statusEl = null, onProgress = null } = {}) {
         const data = await API.me.scanUpdates({
