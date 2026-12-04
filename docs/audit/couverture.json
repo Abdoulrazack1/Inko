@@ -1,12 +1,12 @@
 {
-  "global": 77.9,
+  "global": 79.9,
   "dossiers": {
     "(racine)": 0,
     "config": 100,
-    "controllers": 67.9,
+    "controllers": 72.3,
     "db": 84.2,
     "lib": 87.6,
-    "middleware": 95,
+    "middleware": 96.8,
     "routes": 97.6,
     "scripts": 53
   },
