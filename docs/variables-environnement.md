@@ -83,6 +83,9 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `SOURCE_META_TTL_MS` | cache des fiches (`900000`) |
 | `SOURCE_CHAP_TTL_MS` | cache des listes de chapitres (`300000`) |
 | `SOURCE_SEARCH_TTL_MS` | cache des recherches (`600000`) |
+| `LIST_FRESH_MS` | âge sous lequel une liste de catalogue (populaires, nouveautés) est servie sans redemander la source (`900000`) |
+| `LIST_STALE_MS` | âge au-delà duquel une liste périmée n’est plus servie en attendant la source (`86400000`) |
+| `LIST_CACHE_DIR` | dossier de la copie disque des listes de catalogue (`%APPDATA%/Inko/cache-listes`) |
 | `SANDBOX_STEP_TIMEOUT_MS` | délai par étape du bac à sable des sources (`20000`) |
 | `UPDATES_MEMO_MS` | mémoire du dernier scan de nouveaux chapitres (`1200000`) |
 | `COVER_SOURCE_TIMEOUT_MS` | délai par source pour réparer une couverture (`8000`) |

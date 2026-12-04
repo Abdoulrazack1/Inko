@@ -7,6 +7,7 @@
 // ============================================================
 const extensions = require('../extensions/loader');
 const health     = require('../lib/source-health');
+const listesCache = require('../lib/listes-cache');
 const BoundedCache = require('../lib/bounded-cache');
 const { planifier, prioDe } = require('../lib/ordonnanceur');
 
@@ -146,21 +147,24 @@ function noterSiVide(id, resultat) {
     return resultat;
 }
 
-async function popular(req, res, next) {
+// API-03 : les listes de catalogue passent par lib/listes-cache.js — la
+// dernière liste connue est servie tout de suite et rafraîchie derrière.
+// `X-Inko-Cache` dit laquelle on a reçue (HIT, STALE, MISS) et `Age` son âge.
+async function liste(req, res, next, genre, capacite, etiquette) {
     try {
         const src = resolveSource(req);
-        if (!supports(src, 'popular')) return notSupported(res, src, 'popular');
-        res.json(noterSiVide(src.id, await health.track(src.id, () => viaFile(src, prioDe(req), () => src.popular(req.query), 'liste'), 'populaires')));
+        if (!supports(src, capacite)) return notSupported(res, src, capacite);
+        const prio = prioDe(req);
+        const r = await listesCache.servir(listesCache.cleDe(src.id, genre, req.query), () =>
+            health.track(src.id, () => viaFile(src, prio, () => src[capacite](req.query), 'liste'), etiquette)
+                .then(v => noterSiVide(src.id, v)), { frais: ttlDe(src, listesCache.FRAIS_MS) });
+        res.set('X-Inko-Cache', r.etat);
+        if (r.ageMs) res.set('Age', String(Math.floor(r.ageMs / 1000)));
+        res.json(r.valeur);
     } catch (e) { next(e); }
 }
-
-async function latest(req, res, next) {
-    try {
-        const src = resolveSource(req);
-        if (!supports(src, 'latest')) return notSupported(res, src, 'latest');
-        res.json(noterSiVide(src.id, await health.track(src.id, () => viaFile(src, prioDe(req), () => src.latest(req.query), 'liste'), 'nouveautes')));
-    } catch (e) { next(e); }
-}
+const popular = (req, res, next) => liste(req, res, next, 'populaires', 'popular', 'populaires');
+const latest = (req, res, next) => liste(req, res, next, 'nouveautes', 'latest', 'nouveautes');
 
 // Audit AMEL-05 : exclusion de genres. Le catalogue n'offrait que l'inclusion,
 // alors que l'exclusion est le besoin réel quand on filtre (« du shonen, mais
