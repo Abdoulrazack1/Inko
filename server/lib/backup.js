@@ -131,16 +131,63 @@ async function runBackup({ etiquette } = {}) {
     // Le dump reste lisible par le seul propriétaire (POSIX ; sans effet sur
     // Windows, où le dossier de l'app fait déjà la séparation).
     try { fs.chmodSync(file, 0o600); } catch (e) { /* système de fichiers sans permissions */ }
-    // Rotation : garde les KEEP quotidiennes les plus récentes (les deux formats
-    // confondus) ; les instantanés « avant … » ont leur propre quota.
-    const effacer = (f) => { try { fs.unlinkSync(path.join(BACKUP_DIR, f)); } catch (e) { /* déjà supprimé */ } };
-    const quotidiennes = fs.readdirSync(BACKUP_DIR).filter(f => /^inko-backup-.*\.json(\.enc)?$/.test(f)).sort();
+    tourner(BACKUP_DIR);
+    const copie = copierHorsMachine(file, json);
+    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE, ...(copie ? { copie } : {}) };
+}
+
+// Rotation : garde les KEEP quotidiennes les plus récentes (les deux formats
+// confondus) ; les instantanés « avant … » ont leur propre quota.
+function tourner(dossier) {
+    const effacer = (f) => { try { fs.unlinkSync(path.join(dossier, f)); } catch (e) { /* déjà supprimé */ } };
+    const quotidiennes = fs.readdirSync(dossier).filter(f => /^inko-backup-.*\.json(\.enc)?$/.test(f)).sort();
     quotidiennes.slice(0, Math.max(0, quotidiennes.length - KEEP)).forEach(effacer);
-    const instantanes = fs.readdirSync(BACKUP_DIR).filter(f => /^inko-avant-.*\.json(\.enc)?$/.test(f))
-        .map(f => ({ f, t: fs.statSync(path.join(BACKUP_DIR, f)).mtimeMs }))
+    const instantanes = fs.readdirSync(dossier).filter(f => /^inko-avant-.*\.json(\.enc)?$/.test(f))
+        .map(f => ({ f, t: fs.statSync(path.join(dossier, f)).mtimeMs }))
         .sort((a, b) => a.t - b.t || a.f.localeCompare(b.f));
     instantanes.slice(0, Math.max(0, instantanes.length - KEEP_AVANT)).forEach(x => effacer(x.f));
-    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE };
+}
+
+// ── OPS-03 : une copie hors de la machine ────────────────────
+// Toutes les sauvegardes vivaient sur le disque qu'elles protègent : un disque
+// qui lâche, un PC volé, et il ne reste rien. BACKUP_COPIE_DIR désigne un
+// second dossier — un dossier synchronisé (OneDrive, Nextcloud…), un disque
+// externe, un partage réseau monté — où chaque sauvegarde est recopiée, avec
+// la même rotation.
+//
+// SEC-08 : la copie quitte la machine, elle est donc TOUJOURS chiffrée.
+//   · app de bureau : la clé de l'installation (SEC-04), déjà dans le profil ;
+//   · serveur : BACKUP_PASSPHRASE est exigée. Une clé tirée au sort vivrait
+//     dans le conteneur et disparaîtrait à sa recréation : des copies
+//     illisibles, découvertes le jour où on en a besoin. On refuse plutôt,
+//     en le disant.
+// Une copie qui échoue (dossier non monté, disque plein) ne fait jamais
+// échouer la sauvegarde locale : l'échec est retenu et affiché.
+let derniereCopie = null;
+function copierHorsMachine(fichier, json) {
+    const dossier = process.env.BACKUP_COPIE_DIR;
+    if (!dossier) return null;
+    const le = new Date().toISOString();
+    if (!PASSPHRASE) {
+        derniereCopie = { le, ok: false, dossier, erreur: 'BACKUP_PASSPHRASE requise : une copie hors machine n’est jamais écrite en clair' };
+        console.error('[backup] copie hors machine refusée : pose BACKUP_PASSPHRASE (la copie est toujours chiffrée)');
+        return derniereCopie;
+    }
+    try {
+        fs.mkdirSync(dossier, { recursive: true });
+        const nom = path.basename(fichier).replace(/\.json$/, '.json.enc');
+        const local = fs.readFileSync(fichier);
+        const octets = isEncrypted(local) ? local : encrypt(json, PASSPHRASE);
+        const cible = path.join(dossier, nom);
+        fs.writeFileSync(cible + '.part', octets);
+        fs.renameSync(cible + '.part', cible);   // jamais de copie à moitié écrite sous le vrai nom
+        tourner(dossier);
+        derniereCopie = { le, ok: true, dossier, fichier: nom };
+    } catch (e) {
+        derniereCopie = { le, ok: false, dossier, erreur: e.code || e.message };
+        console.error(`[backup] copie hors machine impossible (${dossier}) : ${e.code || e.message}`);
+    }
+    return derniereCopie;
 }
 
 // Planification : premier passage 5 min après le démarrage (laisse la DB
@@ -219,4 +266,5 @@ module.exports = {
     runBackup, scheduleBackups, encrypt, decrypt, isEncrypted,
     listerSauvegardes, lireSauvegarde, BACKUP_DIR,
     chiffrementActif: () => !!PASSPHRASE,
+    derniereCopie: () => derniereCopie,
 };

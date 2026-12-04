@@ -114,6 +114,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `BACKUP_DIR` | dossier des sauvegardes (`server/backups`, ou `%APPDATA%\Inko\backups` dans l'app installée) |
 | `BACKUP_KEEP` | sauvegardes quotidiennes gardées (`14`) |
 | `BACKUP_PASSPHRASE` | chiffre les sauvegardes (l'app installée en tire une au sort) |
+| `BACKUP_COPIE_DIR` | copie de chaque sauvegarde hors de la machine (dossier synchronisé, disque externe, partage monté), toujours chiffrée ; sur un serveur, exige `BACKUP_PASSPHRASE` (OPS-03) |
 | `DISABLE_BACKUPS` | `1` : pas de sauvegarde quotidienne |
 | `INKO_UPLOADS_DIR` | dossier des fichiers importés (`server/uploads`, ou `%APPDATA%\Inko\uploads` dans l'app installée) |
 | `LOCAL_IMPORT_QUOTA_MB` | quota de fichiers importés par compte |

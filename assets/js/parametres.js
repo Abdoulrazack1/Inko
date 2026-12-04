@@ -311,6 +311,11 @@
                     ? `${d.sauvegardes.total} fichier(s) · derniere il y a ${age} j`
                         + (d.sauvegardes.chiffrees ? ' · chiffrees' : ' · EN CLAIR')
                     : 'aucune sauvegarde trouvee'],
+            // OPS-03 : la copie hors machine (BACKUP_COPIE_DIR), quand elle est configurée.
+            ...(d.sauvegardes.copie ? [[!d.sauvegardes.copie.le ? 'warn' : d.sauvegardes.copie.ok ? 'ok' : 'err', 'Copie hors machine',
+                !d.sauvegardes.copie.le ? 'pas encore faite depuis le démarrage'
+                    : d.sauvegardes.copie.ok ? `chiffrée, dernière copie ${MH.date(d.sauvegardes.copie.le)}`
+                        : `en échec : ${d.sauvegardes.copie.erreur}`]] : []),
             // DSK-06 : tables abîmées détectées au démarrage (app installée).
             ...(d.integrite && d.integrite.verifieLe ? [[d.integrite.abimees.length ? 'err' : 'ok', 'Intégrité de la base',
                 d.integrite.abimees.length

@@ -1666,7 +1666,9 @@
     "Operationnelle": "Working",
     "Instable": "Unstable",
     "Ne repond plus": "Not responding",
-    "Repond, mais ne renvoie rien — le site a probablement change": "Responds, but returns nothing — the site has probably changed"
+    "Repond, mais ne renvoie rien — le site a probablement change": "Responds, but returns nothing — the site has probably changed",
+    "Copie hors machine": "Off-machine copy",
+    "pas encore faite depuis le démarrage": "not made yet since startup"
   },
   "patterns": [
     [
@@ -2346,6 +2348,14 @@
     [
       "^· dernier succes (.+)$",
       "· last success $1"
+    ],
+    [
+      "^chiffrée, dernière copie (.+)$",
+      "encrypted, last copy $1"
+    ],
+    [
+      "^en échec : (.+)$",
+      "failed: $1"
     ]
   ]
 }
