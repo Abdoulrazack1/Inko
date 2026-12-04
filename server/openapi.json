@@ -76,6 +76,23 @@
         }
       }
     },
+    "/app/avant-fermeture": {
+      "post": {
+        "summary": "DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).",
+        "tags": [
+          "app"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/openapi.json": {
       "get": {
         "summary": "── Reference de l'API (audit AMEL-119) ────────── Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI : une reference ecrite a la main diverge du code au premier ajout de route — c'est deja ce qui etait arrive ici (96 routes, une poignee documentees).",
