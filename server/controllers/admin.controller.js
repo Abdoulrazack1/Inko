@@ -42,7 +42,9 @@ async function setUserBan(req, res, next) {
         const banned = req.body && req.body.banned ? 1 : 0;
         const id = parseInt(req.params.id, 10);
         if (id === req.user.id) return res.status(400).json({ error: 'Tu ne peux pas te bannir toi-même' });
-        await pool.query('UPDATE users SET banned = ? WHERE id = ?', [banned, id]);
+        const [maj] = await pool.query('UPDATE users SET banned = ? WHERE id = ?', [banned, id]);
+        // Comme pour le rôle (OPS-09) : un compte inexistant répondait « réussi ».
+        if (!maj.affectedRows) return res.status(404).json({ error: 'Compte introuvable' });
         res.json({ ok: true, banned: !!banned });
     } catch (e) { next(e); }
 }
