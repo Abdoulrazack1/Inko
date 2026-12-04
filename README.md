@@ -1230,7 +1230,7 @@ des réparations de sources, qui sont ce qui vieillit le plus vite.
 4. Ouvre la PR avec la mesure qui a motivé le changement.
 
 Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · Politique de sécurité :
-[`SECURITY.md`](SECURITY.md) · Audits internes : [`docs/`](docs/).
+[`SECURITY.md`](SECURITY.md) · Audit en cours : [`docs/AUDIT-2026-11-24.md`](docs/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
 
 ---
 

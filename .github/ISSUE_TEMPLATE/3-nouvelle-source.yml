@@ -1,0 +1,29 @@
+name: Demander une source
+description: Proposer un site à ajouter comme source.
+labels: [source, demande]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Adresse du site
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Contenu
+      options: [Mangas / webtoons, Romans, Livres]
+    validations:
+      required: true
+  - type: textarea
+    id: pourquoi
+    attributes:
+      label: Pourquoi celle-ci
+      description: Langue, catalogue, ce qu'elle apporte que les sources actuelles n'ont pas.
+  - type: checkboxes
+    id: conditions
+    attributes:
+      label: Conditions
+      options:
+        - label: Le site est accessible sans compte ni paiement.
+          required: true
