@@ -1026,21 +1026,6 @@
         return html + '</span>';
     };
 
-    window.MH.statusBadge = function (status) {
-        const map = {
-            ongoing:   ['badge-cours', 'En cours'],
-            completed: ['badge-termine', 'Terminé'],
-            hiatus:    ['badge-pause', 'Pause'],
-            cancelled: ['badge-pause', 'Annulé'],
-            // Legacy / fr
-            en_cours:  ['badge-cours', 'En cours'],
-            termine:   ['badge-termine', 'Terminé'],
-            pause:     ['badge-pause', 'Pause'],
-        };
-        const [cls, label] = map[status] || ['badge-termine', status || '—'];
-        return `<span class="badge ${cls}">${label}</span>`;
-    };
-
     // ── Contenu adulte (audit N20) ──────────────────────────────
     // Réglage global (désactivé par défaut, parametres.html) : tant qu'il est
     // désactivé, les œuvres classées adultes sont floutées et l'ouverture
@@ -1803,16 +1788,6 @@
             });
             el._mhObs.observe(el, { childList: true });
         }
-        return el;
-    };
-
-    // Sortie explicite, pour le cas où le conteneur n'est pas rempli mais
-    // simplement abandonné (recherche annulée, navigation).
-    window.MH.finSquelette = function (cible) {
-        const el = typeof cible === 'string' ? document.getElementById(cible) : cible;
-        if (!el) return null;
-        el.removeAttribute('aria-busy');
-        if (el._mhObs) { el._mhObs.disconnect(); el._mhObs = null; }
         return el;
     };
 

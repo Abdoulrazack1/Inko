@@ -296,14 +296,6 @@ test('readerHref encode ses paramètres', () => {
     assert.ok(href.includes('chapter=c%261'), 'le & doit être encodé, sinon il coupe la query');
 });
 
-// ── Badges de statut ─────────────────────────────────────────
-test('statusBadge produit un badge pour chaque statut connu', () => {
-    for (const s of ['ongoing', 'completed', 'hiatus']) {
-        const b = MH.statusBadge(s);
-        assert.match(b, /<span class="badge/, `statut « ${s} » sans badge`);
-    }
-});
-
 // ── UserData : la fusion, et pourquoi ce n'est pas un remplacement ──
 //
 // `ready()` réécrivait `data` avec la copie serveur, en préservant `bookmarks`
