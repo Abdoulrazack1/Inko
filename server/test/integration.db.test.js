@@ -8,6 +8,8 @@
 // AVANT tout require de config/db (le pool lit l'env au require).
 process.env.DB_NAME = 'inko_test';
 process.env.NODE_ENV = 'test';
+// DAT-14 : l'import fait une sauvegarde préalable — jamais dans le vrai dossier.
+process.env.BACKUP_DIR = process.env.BACKUP_DIR || require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'inko-sauv-test-'));
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');

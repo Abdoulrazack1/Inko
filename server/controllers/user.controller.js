@@ -1499,6 +1499,31 @@ async function exportData(req, res, next) {
 }
 
 // Restaure une sauvegarde JSON (fusion, sans écraser ce qui n'est pas dans le fichier)
+/**
+ * DAT-14 : un import (ou une restauration, qui passe par lui) écrit par-dessus
+ * ce que le compte contient. Avant, une photographie complète — la même que
+ * celle d'avant un retrait massif. Si elle échoue sur un compte qui a des
+ * données, on n'importe rien : un filet qui n'a pas pu être tendu n'en est pas
+ * un. Sur un compte VIDE (le cas du sinistre : on réimporte dans un compte
+ * neuf), il n'y a rien à écraser, et l'import passe quand même.
+ * @returns {Promise<{ok: true, fichier: string|null}|{ok: false}>}
+ */
+async function sauvegardeAvantImport(uid, etiquette) {
+    try {
+        const r = await require('../lib/backup').runBackup({ etiquette });
+        return { ok: true, fichier: require('path').basename(r.file) };
+    } catch (e) {
+        console.error(`[import] sauvegarde préalable impossible : ${e.message}`);
+        const [[n]] = await pool.query(
+            'SELECT (SELECT COUNT(*) FROM favorites WHERE user_id = ?) + (SELECT COUNT(*) FROM read_chapters WHERE user_id = ?) AS n', [uid, uid]);
+        return Number(n.n) ? { ok: false } : { ok: true, fichier: null };
+    }
+}
+const refusSansSauvegarde = (res) => res.status(503).json({
+    error: 'La sauvegarde préalable a échoué : rien n’a été importé. Vérifie l’espace disque, puis réessaie.',
+    code: 'SAUVEGARDE_IMPOSSIBLE',
+});
+
 async function importData(req, res, next) {
     try {
         const uid = req.user.id;
@@ -1534,10 +1559,14 @@ async function importData(req, res, next) {
                 if (Array.isArray(d.tables[t])) d.tables[t] = d.tables[t].map(l => ('cover' in l ? { ...l, cover: couverture.brute(l.cover) } : l));
             }
             // Échelle des notes (AMEL-47) : un fichier récent est déjà sur 10.
+            const avant = await sauvegardeAvantImport(uid, req._etiquetteSauvegarde || 'import');   // DAT-14
+            if (!avant.ok) return refusSansSauvegarde(res);
             // DAT-08 : tout ou rien — une transaction pour l'import entier.
             const imported = await enTransaction(cx => require('../lib/compte-donnees').importer(uid, d, cx));
-            return res.json({ ok: true, imported, fichiersNonInclus: Array.isArray(d.fichiersImportes) ? d.fichiersImportes.length : 0 });
+            return res.json({ ok: true, imported, fichiersNonInclus: Array.isArray(d.fichiersImportes) ? d.fichiersImportes.length : 0, sauvegarde: avant.fichier });
         }
+        const avant = await sauvegardeAvantImport(uid, req._etiquetteSauvegarde || 'import');   // DAT-14
+        if (!avant.ok) return refusSansSauvegarde(res);
         const counts = { favorites: 0, library: 0, progress: 0, readChapters: 0, ratings: 0 };
 
         // Audit B3 : import batché (INSERT ... VALUES ? multi-lignes, par
@@ -1640,7 +1669,7 @@ async function importData(req, res, next) {
             rateRows, n => counts.ratings += n, 'notes');
         });
 
-        res.json({ ok: true, imported: counts });
+        res.json({ ok: true, imported: counts, sauvegarde: avant.fichier });
     } catch (e) { next(e); }
 }
 
@@ -1734,6 +1763,8 @@ async function restoreBackup(req, res, next) {
         // conversion d'echelle de notes, meme fusion. Une seconde
         // implementation divergerait tot ou tard.
         req.body = { ...mien, ratingScale: 5 };   // les dumps datent d'avant AMEL-47
+        // DAT-14 : restaurer écrasait sans filet — l'état d'AVANT est photographié.
+        req._etiquetteSauvegarde = 'restauration';
         return importData(req, res, next);
     } catch (e) {
         if (e.status) return res.status(e.status).json({ error: e.message });
