@@ -454,17 +454,21 @@
                 // Le même bouton accepte désormais les deux formats, reconnus
                 // au CONTENU et non à l'extension : un fichier renommé reste
                 // lisible, et un JSON déguisé en .csv ne casse pas.
+                let delaiRecharge = 700;
                 if (/^\s*[[{]/.test(texte)) {
                     const data = JSON.parse(texte);
                     if (!await MH.confirm('Restaurer cette sauvegarde ? Tes favoris, progression et listes seront fusionnés avec les données importées.', { okText: 'Restaurer' })) { iFile.value = ''; return; }
-                    await API.me.importData(data);
-                    MH.toast?.('Sauvegarde restaurée');
+                    const r = await API.me.importData(data);
+                    const ecartees = MH.resumeIgnores ? MH.resumeIgnores(r && r.imported) : '';
+                    MH.toast?.('Sauvegarde restaurée' + (ecartees ? ' — ' + ecartees : ''), ecartees ? 8000 : undefined);
+                    if (ecartees) delaiRecharge = 7000;   // le temps de lire ce qui a été écarté
                 } else {
                     await importerCsv(texte);
                 }
-                setTimeout(() => window.location.reload(), 700);
+                setTimeout(() => window.location.reload(), delaiRecharge);
             } catch (e) {
-                MH.toast?.('Fichier invalide : ' + e.message);
+                // DAT-08 : un import refusé l'est entièrement ; le message le dit.
+                MH.toast?.(e && e.data && e.data.code === 'IMPORT_REFUSE' ? e.message : 'Fichier invalide : ' + e.message);
             } finally { iFile.value = ''; }
         });
 

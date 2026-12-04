@@ -88,7 +88,17 @@ const signature = (l, cols) => JSON.stringify(cols.map(c => { const v = l[c]; re
  * propre fichier ne double ni l'activité ni les notes).
  * @returns {Object} nombre de lignes rendues par table
  */
-async function importer(uid, photo) {
+// DAT-08 : `cx` est la connexion d'une transaction ouverte par l'appelant ;
+// un import interrompu ne laisse alors rien à moitié écrit. Une ligne
+// abîmée reste écartée sans emporter le reste, mais elle est NOMMÉE :
+// `rendu.ignores` dit quelle ligne de quelle table, et pourquoi.
+const MAX_IGNORES_DETAILLES = 50;
+async function importer(uid, photo, cx = pool) {
+    const q = (sql, p) => cx.query(sql, p);
+    const ignores = [];
+    const ecarter = (table, index, e) => {
+        if (ignores.length < MAX_IGNORES_DETAILLES) ignores.push({ table, index, raison: raisonLisible(e) });
+    };
     const s = await schema();
     const autorisees = new Set(tablesDuCompte(s));
     const rendu = {};
@@ -105,11 +115,11 @@ async function importer(uid, photo) {
         let existants = null;
         if (def.auto) {
             // Sans clé naturelle : on reconnaît une ligne déjà présente à son contenu.
-            const [deja] = await pool.query(`SELECT * FROM \`${t}\` WHERE user_id = ?`, [uid]);
+            const [deja] = await q(`SELECT * FROM \`${t}\` WHERE user_id = ?`, [uid]);
             existants = new Map(deja.map(l => [signature(l, cols.filter(c => c !== 'parent_id')), l[def.auto]]));
         }
         let n = 0;
-        for (const l of lignes) {
+        for (const [index, l] of lignes.entries()) {
             const presentes = cols.filter(c => Object.prototype.hasOwnProperty.call(l, c));
             if (!presentes.length) continue;
             const ligne = { ...l };
@@ -125,7 +135,7 @@ async function importer(uid, photo) {
             const valeurs = presentes.map(c => valeur(ligne[c], def.json.has(c)));
             const maj = presentes.filter(c => !def.pk.includes(c));
             try {
-                const [r] = await pool.query(
+                const [r] = await q(
                     `INSERT INTO \`${t}\` (user_id, ${presentes.map(c => `\`${c}\``).join(', ')}) VALUES (?, ${presentes.map(() => '?').join(', ')})`
                     + (!def.auto && maj.length ? ` ON DUPLICATE KEY UPDATE ${maj.map(c => `\`${c}\` = VALUES(\`${c}\`)`).join(', ')}` : ''),
                     [uid, ...valeurs]);
@@ -135,6 +145,7 @@ async function importer(uid, photo) {
             } catch (e) {
                 // Une ligne abîmée n'emporte pas le reste ; elle est comptée à part.
                 rendu[t + '_ignorees'] = (rendu[t + '_ignorees'] || 0) + 1;
+                ecarter(t, index, e);
             }
         }
         rendu[t] = n;
@@ -144,26 +155,39 @@ async function importer(uid, photo) {
         const def = s.tables.list_items;
         const cols = def.colonnes.filter(c => c !== 'list_id' && !def.generees.has(c));
         let n = 0;
-        for (const l of photo.tables.list_items) {
+        for (const [index, l] of photo.tables.list_items.entries()) {
             const liste = listes.get(l && l.list_id);
             if (!liste) continue;
             const presentes = cols.filter(c => Object.prototype.hasOwnProperty.call(l, c));
             try {
-                await pool.query(
+                await q(
                     `INSERT INTO list_items (list_id, ${presentes.map(c => `\`${c}\``).join(', ')}) VALUES (?, ${presentes.map(() => '?').join(', ')})`
                     + ` ON DUPLICATE KEY UPDATE ${presentes.filter(c => !def.pk.includes(c)).map(c => `\`${c}\` = VALUES(\`${c}\`)`).join(', ') || 'list_id = list_id'}`,
                     [liste, ...presentes.map(c => valeur(l[c], def.json.has(c)))]);
                 n++;
-            } catch (e) { rendu.list_items_ignorees = (rendu.list_items_ignorees || 0) + 1; }
+            } catch (e) { rendu.list_items_ignorees = (rendu.list_items_ignorees || 0) + 1; ecarter('list_items', index, e); }
         }
         rendu.list_items = n;
     }
     const compte = photo.compte || {};
     const champs = COMPTE.filter(c => compte[c] !== undefined && s.tables.users.colonnes.includes(c));
     if (champs.length) {
-        await pool.query(`UPDATE users SET ${champs.map(c => `\`${c}\` = ?`).join(', ')} WHERE id = ?`, [...champs.map(c => compte[c]), uid]);
+        await q(`UPDATE users SET ${champs.map(c => `\`${c}\` = ?`).join(', ')} WHERE id = ?`, [...champs.map(c => compte[c]), uid]);
     }
+    if (ignores.length) rendu.ignores = ignores;
     return rendu;
 }
 
-module.exports = { exporter, importer, tablesDuCompte, EXCLUES };
+/** Une raison de refus compréhensible, sans le SQL. */
+function raisonLisible(e) {
+    const c = e && e.code;
+    if (c === 'ER_DATA_TOO_LONG') return 'valeur trop longue';
+    if (c === 'ER_TRUNCATED_WRONG_VALUE' || c === 'ER_TRUNCATED_WRONG_VALUE_FOR_FIELD' || c === 'ER_WRONG_VALUE') return 'valeur de mauvais type';
+    if (c === 'ER_BAD_NULL_ERROR') return 'champ obligatoire vide';
+    if (c === 'ER_NO_REFERENCED_ROW_2' || c === 'ER_NO_REFERENCED_ROW') return 'fait référence à un élément absent';
+    if (c === 'ER_CHECK_CONSTRAINT_VIOLATED') return 'valeur hors des bornes permises';
+    if (c === 'ER_DUP_ENTRY') return 'doublon';
+    return 'ligne refusée par la base';
+}
+
+module.exports = { exporter, importer, tablesDuCompte, EXCLUES, raisonLisible };

@@ -1403,6 +1403,15 @@
 
     /** UX-01 : une note supprimée se recrée à l'identique (date d'origine et
      *  épingle comprises). Rend la nouvelle note. */
+    /** DAT-08 / API-02 : ce qu'un import a écarté, en une phrase (vide si rien). */
+    window.MH.resumeIgnores = function (imported) {
+        const l = (imported && imported.ignores) || [];
+        if (!l.length) return '';
+        const total = Object.entries(imported).filter(([k]) => k.endsWith('_ignorees')).reduce((n, [, v]) => n + (v || 0), 0) || l.length;
+        const ex = l[0];
+        return `${total} ligne${total > 1 ? 's' : ''} écartée${total > 1 ? 's' : ''} (par exemple « ${ex.table} », ligne ${ex.index + 1} : ${ex.raison}).`;
+    };
+
     window.MH.recreerNote = async function (n) {
         const r = await window.API.me.addNote({
             mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
