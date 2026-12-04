@@ -165,7 +165,9 @@ function mesures(id) {
     };
 }
 function snapshot() {
-    return [...health.entries()].map(([id, h]) => ({ id, ...h, ...mesures(id) }));
+    // EXT-12 : `pauseMs` — la source est mise de côté (EXT-11) ; la page Sources
+    // dit quand elle sera réessayée, au lieu d'un « Ne répond plus » sans issue.
+    return [...health.entries()].map(([id, h]) => ({ id, ...h, ...mesures(id), pauseMs: enPause(id) }));
 }
 
 module.exports = { recordOk, recordFail, recordVide, track, test, snapshot, journalDe, mesures, enPause, JOURNAL_MAX, SEUIL_PAUSE, REPOS_MS };
