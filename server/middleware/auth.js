@@ -209,6 +209,8 @@ async function sign(user, req, opts = {}) {
                     sessions.echeance(),
                     opts.deviceId || null]
             );
+            // DAT-10 : au-delà de 10 sessions de navigateur, les plus anciennes partent.
+            if (!opts.deviceId) await sessions.borner(user.id);
         } catch (e) { delete payload.jti; }
     }
     return jwt.sign(payload, SECRET, { expiresIn: process.env.JWT_EXPIRES || '30d' });

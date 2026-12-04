@@ -64,6 +64,46 @@ async function purger() {
     }
 }
 
+// DAT-10 : la purge ne regardait que l'âge ; un compte actif gardait 92
+// sessions vivantes (navigateurs, onglets privés, essais). On n'en garde
+// que les MAX_PAR_COMPTE plus récentes. Les sessions d'un APPAREIL APPAIRÉ
+// (device_id) ne sont jamais coupées ici : cela déconnecterait le téléphone.
+const MAX_PAR_COMPTE = parseInt(process.env.SESSIONS_MAX_PAR_COMPTE || '10', 10);
+
+/** Garde les `max` sessions de navigateur les plus récentes d'un compte. */
+async function borner(userId, max = MAX_PAR_COMPTE) {
+    try {
+        const [r] = await pool.query(
+            `DELETE s FROM sessions s
+             JOIN (SELECT id FROM sessions
+                   WHERE user_id = ? AND device_id IS NULL
+                   ORDER BY last_seen_at DESC, created_at DESC
+                   LIMIT 18446744073709551615 OFFSET ?) vieilles ON vieilles.id = s.id`,
+            [userId, max]);
+        return r.affectedRows || 0;
+    } catch (e) {
+        console.warn('[sessions] plafond par compte impossible :', e.message);
+        return 0;
+    }
+}
+
+/** Même plafond, pour tous les comptes (passage quotidien). */
+async function bornerTous(max = MAX_PAR_COMPTE) {
+    try {
+        const [r] = await pool.query(
+            `DELETE s FROM sessions s
+             JOIN (SELECT id FROM (
+                     SELECT id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY last_seen_at DESC, created_at DESC) AS rang
+                     FROM sessions WHERE device_id IS NULL) t
+                   WHERE t.rang > ?) vieilles ON vieilles.id = s.id`,
+            [max]);
+        return r.affectedRows || 0;
+    } catch (e) {
+        console.warn('[sessions] plafond général impossible :', e.message);
+        return 0;
+    }
+}
+
 /** Purge au démarrage, puis toutes les 24 h. */
 function planifier() {
     if (planifiee || process.env.DISABLE_SESSION_PURGE === '1') return;
@@ -71,6 +111,9 @@ function planifier() {
     const tour = () => {
         purger().then(n => {
             if (n > 0) console.log(`[sessions] ${n} session(s) expirée(s) purgée(s).`);
+            return bornerTous();
+        }).then(n => {
+            if (n > 0) console.log(`[sessions] ${n} session(s) au-delà de ${MAX_PAR_COMPTE} par compte retirée(s).`);
         });
         // Même passage pour les photographies de migration (audit XIII.1) :
         // `etat_avant` contient la bibliothèque d'une série entière. Les garder
@@ -86,4 +129,4 @@ function planifier() {
     setInterval(tour, JOUR_MS).unref?.();
 }
 
-module.exports = { purger, planifier, echeance, dureeJeton };
+module.exports = { purger, planifier, echeance, dureeJeton, borner, bornerTous, MAX_PAR_COMPTE };
