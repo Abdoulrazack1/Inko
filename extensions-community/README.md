@@ -51,6 +51,19 @@ Voir [`../server/lib/source-interface.js`](../server/lib/source-interface.js)
 pour le contrat complet, et [`../server/extensions/README.md`](../server/extensions/README.md)
 pour un modèle.
 
+**Autocomplétion** : [`extension.d.ts`](extension.d.ts) décrit le même contrat
+en types. Aucune étape de build ; en tête de ton `index.js` :
+
+```js
+// @ts-check
+/** @type {import('../extension').Source} */
+module.exports = { id: 'ma-source', name: 'Ma source', version: '1.0.0', /* … */ };
+```
+
+L'éditeur complète alors les méthodes et signale une forme de réponse fausse
+avant même de lancer le hub. Un test vérifie que ces types restent alignés sur
+ce que le hub refuse réellement.
+
 **Les formes de réponse attendues sont données en exemples exécutables** dans
 [`../server/extensions/exemples.js`](../server/extensions/exemples.js) : copie
 celui de la capacité que tu implémentes, c'est exactement ce que le hub
