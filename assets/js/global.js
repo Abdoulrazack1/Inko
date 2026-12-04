@@ -2513,7 +2513,9 @@
             <li><a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/issues" target="_blank" rel="noopener noreferrer">Signaler un bug</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/releases" target="_blank" rel="noopener noreferrer">Versions</a></li>
-            <li><a href="systeme.html">Système de style</a></li>
+            <!-- ARC-10 : « Système de style » (systeme.html) est un outil de
+                 développement ; il n'est plus proposé à tous dans le pied de
+                 page. La page reste accessible par son adresse. -->
           </ul>
         </div>
         <div class="footer-col">

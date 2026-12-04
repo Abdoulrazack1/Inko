@@ -27,7 +27,11 @@ before(async () => {
         await require('../db/migrate').ensureSchema();
         I = require('../lib/integrite-base');
         disponible = true;
-    } catch (e) { console.warn('[test] MySQL indisponible :', e.code || e.message); }
+    } catch (e) {
+        // TST-08 : en CI (REQUIRE_DB_TESTS=1), une base absente est un échec, pas un saut.
+        if (process.env.REQUIRE_DB_TESTS === '1') throw e;
+        console.warn('[test] MySQL indisponible :', e.code || e.message);
+    }
 });
 
 after(async () => {

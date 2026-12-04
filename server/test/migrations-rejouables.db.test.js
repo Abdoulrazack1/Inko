@@ -31,6 +31,8 @@ before(async () => {
         await migrate.ensureSchema();
         disponible = true;
     } catch (e) {
+        // TST-08 : en CI (REQUIRE_DB_TESTS=1), une base absente est un échec, pas un saut.
+        if (process.env.REQUIRE_DB_TESTS === '1') throw e;
         console.warn('[test] MySQL indisponible, tests de migration ignorés :', e.code || e.message);
     }
 });

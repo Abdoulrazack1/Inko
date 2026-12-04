@@ -31,7 +31,11 @@ before(async () => {
         const [b] = await pool.query("INSERT INTO users (username, email, password_hash) VALUES ('Deux', 'deux@exemple.test', 'x')");
         uid = a.insertId; uid2 = b.insertId;
         disponible = true;
-    } catch (e) { console.warn('[test] MySQL indisponible :', e.code || e.message); }
+    } catch (e) {
+        // TST-08 : en CI (REQUIRE_DB_TESTS=1), une base absente est un échec, pas un saut.
+        if (process.env.REQUIRE_DB_TESTS === '1') throw e;
+        console.warn('[test] MySQL indisponible :', e.code || e.message);
+    }
 });
 
 after(async () => {
