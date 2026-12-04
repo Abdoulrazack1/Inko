@@ -1,0 +1,42 @@
+name: Un bogue
+description: Quelque chose ne marche pas comme prévu dans l'application.
+labels: [bogue]
+body:
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Ce qui se passe
+      description: Ce que tu as fait, ce que tu attendais, ce qui s'est produit à la place.
+    validations:
+      required: true
+  - type: dropdown
+    id: ou
+    attributes:
+      label: Sur quoi
+      options: [Application Windows, Application Android, Navigateur (hub auto-hébergé), Docker]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'Inko
+      description: Paramètres › Application, ligne « Version ».
+      placeholder: 2.9.0
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Message d'erreur et référence
+      description: Un message d'erreur d'Inko finit par une référence (« réf. 7F3A ») — elle permet de retrouver la cause dans le journal du serveur.
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Diagnostic
+      description: Paramètres › Application › Diagnostic › Afficher, puis colle le texte (version, mode, dernières erreurs).
+      render: text
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures
+      description: Glisse une capture d'écran si cela aide. Masque ce qui est personnel.

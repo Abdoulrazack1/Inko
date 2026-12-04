@@ -1,0 +1,35 @@
+name: Une source ne marche plus
+description: Une source (SushiScan, WeebCentral, MangaDex…) ne rend plus rien, ou plus tout.
+labels: [source]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Avant d'écrire : page **Sources** › bouton **Essayer** sur la source en cause. Le bac à sable déroule
+        recherche → fiche → chapitres → pages, et dit **quelle étape** casse. Colle son rapport ci-dessous :
+        c'est ce qui permet de réparer vite.
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      placeholder: sushiscan
+    validations:
+      required: true
+  - type: textarea
+    id: rapport
+    attributes:
+      label: Rapport du bac à sable
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: oeuvre
+    attributes:
+      label: Œuvre concernée (si une seule)
+      description: Titre et, si possible, l'adresse de l'œuvre sur le site.
+  - type: checkboxes
+    id: site
+    attributes:
+      label: Vérifié
+      options:
+        - label: Le site s'ouvre normalement dans un navigateur (sinon, c'est lui qui est en panne).
