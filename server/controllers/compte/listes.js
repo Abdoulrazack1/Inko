@@ -1,0 +1,278 @@
+// controllers/compte/listes.js — listes (dont intelligentes) et signets
+// Découpé de user.controller.js (audit ARC-03), sans changement de comportement.
+'use strict';
+const { pool } = require('../../config/db');
+const couverture = require('../../lib/couverture');
+const { idOeuvreValide } = require('./commun');
+
+// ──────────────────────────────────────────────────────────────
+// LISTS
+// ──────────────────────────────────────────────────────────────
+// ── Listes intelligentes (audit AMEL-38) ────────────────────
+// Les filtres de la bibliothèque calculaient déjà « statut X + genre Y », mais
+// ce calcul était jetable : impossible de le figer, de le nommer, d'y revenir.
+// Une liste intelligente n'a pas de membres — elle a des RÈGLES, et son contenu
+// se recalcule à chaque lecture. Elle ne se périme donc jamais.
+//
+// Les règles portent sur ce que la BASE connaît (statut, catégorie, note,
+// source), et pas sur les genres : ceux-ci vivent chez les sources distantes,
+// et les évaluer imposerait autant de scrapes que de séries à chaque
+// affichage. La restriction est explicite plutôt que subie.
+const REGLES_STATUT = new Set(['reading', 'completed', 'planned', 'paused', 'dropped']);
+
+function lireRegles(brut) {
+    if (!brut) return null;
+    let r;
+    try { r = typeof brut === 'string' ? JSON.parse(brut) : brut; } catch (e) { return null; }
+    if (!r || typeof r !== 'object') return null;
+    const out = {};
+    if (Array.isArray(r.status)) out.status = r.status.filter(s => REGLES_STATUT.has(s));
+    if (typeof r.category === 'string' && r.category.trim()) out.category = r.category.trim().slice(0, 64);
+    if (typeof r.source === 'string' && r.source.trim()) out.source = r.source.trim().slice(0, 64);
+    if (Number.isFinite(+r.minRating) && +r.minRating >= 1 && +r.minRating <= 5) out.minRating = +r.minRating;
+    // « Non lu depuis N jours » : la règle qui fait d'une liste un rappel —
+    // ce qu'on a commencé puis laissé filer. Bornée à dix ans.
+    if (Number.isInteger(+r.inactifJours) && +r.inactifJours >= 1 && +r.inactifJours <= 3650) out.inactifJours = +r.inactifJours;
+    // « Source active » : le serveur ne sait pas quelles sources sont
+    // désactivées (réglage local à l'appareil). Le drapeau est gardé tel quel
+    // et appliqué par le client à l'affichage.
+    if (r.sourceActive === true) out.sourceActive = true;
+    return Object.keys(out).length ? out : null;
+}
+
+async function itemsDeRegles(userId, regles) {
+    const where = ['f.user_id = ?'];
+    const params = [userId];
+    if (regles.status?.length) {
+        where.push(`f.status IN (${regles.status.map(() => '?').join(',')})`);
+        params.push(...regles.status);
+    }
+    if (regles.category) { where.push('f.category = ?'); params.push(regles.category); }
+    if (regles.source)   { where.push('f.source = ?');   params.push(regles.source); }
+    let jointure = '';
+    if (regles.minRating) {
+        // Les règles parlent en ÉTOILES (1 à 5, c'est ce que propose le
+        // formulaire) ; les notes sont stockées sur 10 depuis AMEL-47. La
+        // comparaison brute rendait « 5 étoiles » = « 2,5 étoiles et plus ».
+        jointure = 'JOIN ratings r ON r.user_id = f.user_id AND r.manga_id = f.manga_id';
+        where.push('r.rating >= ?');
+        params.push(regles.minRating * 2);
+    }
+    if (regles.inactifJours) {
+        // Jamais ouverte, ou pas depuis N jours.
+        jointure += ' LEFT JOIN progress p ON p.user_id = f.user_id AND p.manga_id = f.manga_id';
+        where.push('(p.updated_at IS NULL OR p.updated_at < NOW() - INTERVAL ? DAY)');
+        params.push(regles.inactifJours);
+    }
+    const [rows] = await pool.query(
+        `SELECT f.manga_id, f.source, f.title, f.cover
+         FROM favorites f ${jointure}
+         WHERE ${where.join(' AND ')}
+         ORDER BY f.added_at DESC LIMIT 500`, params);
+    return rows.map(r => ({ id: r.manga_id, source: r.source, title: r.title, cover: r.cover }));
+}
+
+async function getLists(req, res, next) {
+    try {
+        const [lists] = await pool.query(
+            'SELECT id, name, description, is_public, rules, created_at FROM lists WHERE user_id = ? ORDER BY created_at DESC',
+            [req.user.id]
+        );
+        if (!lists.length) return res.json([]);
+        const ids = lists.map(l => l.id);
+        const [items] = await pool.query(
+            'SELECT list_id, manga_id, source, title, cover, position FROM list_items WHERE list_id IN (?) ORDER BY position, added_at',
+            [ids]
+        );
+        const byList = {};
+        items.forEach(it => {
+            byList[it.list_id] = byList[it.list_id] || [];
+            byList[it.list_id].push({ id: it.manga_id, source: it.source, title: it.title, cover: it.cover });
+        });
+
+        const sortie = [];
+        for (const l of lists) {
+            const regles = lireRegles(l.rules);
+            const contenu = regles ? await itemsDeRegles(req.user.id, regles) : (byList[l.id] || []);
+            sortie.push({
+                id: l.id, name: l.name, description: l.description,
+                isPublic: !!l.is_public, createdAt: l.created_at,
+                rules: regles || null, smart: !!regles,
+                items: contenu,
+                mangaIds: contenu.map(it => it.id),
+            });
+        }
+        res.json(sortie);
+    } catch (e) { next(e); }
+}
+
+async function createList(req, res, next) {
+    try {
+        const { name, description, isPublic, rules } = req.body || {};
+        if ((name != null && typeof name !== 'string') || (description != null && typeof description !== 'string'))
+            return res.status(400).json({ error: 'Saisie invalide', code: 'SAISIE_INVALIDE' });   // API-14
+        if (!name || name.trim().length < 1)
+            return res.status(400).json({ error: 'Nom requis' });
+        // Audit AMEL-38 : les regles sont NORMALISEES avant stockage. On
+        // n'enregistre que ce qu'on sait evaluer — un critere inconnu serait
+        // accepte, affiche, et ne filtrerait rien.
+        const regles = lireRegles(rules);
+        const [r] = await pool.query(
+            'INSERT INTO lists (user_id, name, description, is_public, rules) VALUES (?, ?, ?, ?, ?)',
+            [req.user.id, name.trim(), description || null, !!isPublic, regles ? JSON.stringify(regles) : null]
+        );
+        res.json({ id: r.insertId, name: name.trim(), smart: !!regles, mangaIds: [] });
+    } catch (e) { next(e); }
+}
+
+async function updateList(req, res, next) {
+    try {
+        const { name, description, isPublic, rules } = req.body || {};
+        if ((name != null && typeof name !== 'string') || (description != null && typeof description !== 'string'))
+            return res.status(400).json({ error: 'Saisie invalide', code: 'SAISIE_INVALIDE' });   // API-14
+        const fields = [];
+        const params = [];
+        if (name)        { fields.push('name = ?');        params.push(name.trim()); }
+        if (description !== undefined) { fields.push('description = ?'); params.push(description); }
+        if (isPublic !== undefined) { fields.push('is_public = ?'); params.push(!!isPublic); }
+        // `rules: null` retire les regles et rend la liste ordinaire ; absent,
+        // le champ n'est pas touche (audit AMEL-38).
+        if (rules !== undefined) {
+            const regles = lireRegles(rules);
+            fields.push('rules = ?'); params.push(regles ? JSON.stringify(regles) : null);
+        }
+        if (!fields.length) return res.json({ ok: true });
+        params.push(req.params.id, req.user.id);
+        await pool.query(`UPDATE lists SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`, params);
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+async function deleteList(req, res, next) {
+    try {
+        await pool.query('DELETE FROM lists WHERE id = ? AND user_id = ?',
+            [req.params.id, req.user.id]);
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+// ──────────────────────────────────────────────────────────────
+// SIGNETS (audit AMEL-41)
+// ──────────────────────────────────────────────────────────────
+// Ils vivaient dans `user_settings.data.userdata.bookmarks` : un blob JSON
+// rechargé à chaque page et réécrit EN ENTIER au moindre ajout. Un signet n'est
+// pas une préférence — c'est une donnée qui croît, se liste et se supprime à
+// l'unité. Le plafond arbitraire de 200 disparaît avec le blob.
+async function getBookmarks(req, res, next) {
+    try {
+        const [rows] = await pool.query(
+            `SELECT manga_id, chapter_id, source, title, cover, chapter_num, page, label, note, created_at
+             FROM bookmarks WHERE user_id = ? ORDER BY created_at DESC`, [req.user.id]);
+        res.json(rows.map(r => ({
+            mangaId: r.manga_id, chapterId: r.chapter_id, source: r.source,
+            title: r.title, cover: r.cover, chapterNum: r.chapter_num,
+            page: r.page, label: r.label, note: r.note || '', at: new Date(r.created_at).getTime(),
+        })));
+    } catch (e) { next(e); }
+}
+
+async function addBookmark(req, res, next) {
+    try {
+        const { mangaId, chapterId, source, title, cover, chapterNum, page, label } = req.body || {};
+        // La note est une phrase : bornée, sans espaces parasites, vide = aucune.
+        const note = typeof req.body?.note === 'string' ? req.body.note.trim().slice(0, 500) : '';
+        if (!idOeuvreValide(mangaId) || !idOeuvreValide(chapterId)) {
+            return res.status(400).json({ error: 'mangaId et chapterId requis' });
+        }
+        await pool.query(
+            `INSERT INTO bookmarks
+             (user_id, manga_id, chapter_id, source, title, cover, chapter_num, page, label, note)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                source = VALUES(source), title = VALUES(title), cover = VALUES(cover),
+                chapter_num = VALUES(chapter_num), page = VALUES(page), label = VALUES(label),
+                note = VALUES(note), created_at = CURRENT_TIMESTAMP`,
+            [req.user.id, mangaId, chapterId, source || null, title || null, couverture.brute(cover),
+                Number.isFinite(+chapterNum) ? +chapterNum : null,
+                Number.isFinite(+page) ? +page : 1, label || null, note || null]);
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+async function removeBookmark(req, res, next) {
+    try {
+        await pool.query('DELETE FROM bookmarks WHERE user_id = ? AND manga_id = ? AND chapter_id = ?',
+            [req.user.id, req.params.mangaId, req.params.chapterId]);
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+// PUT /me/lists/:id/order — réordonne les éléments (audit AMEL-37)
+// `list_items.position` existait en base et était déjà utilisée pour TRIER
+// (ORDER BY position, added_at), mais aucune route ne l'écrivait : elle valait
+// 0 partout, si bien que l'ordre affiché était en réalité l'ordre d'ajout.
+async function reorderList(req, res, next) {
+    try {
+        const ids = Array.isArray(req.body?.mangaIds) ? req.body.mangaIds : null;
+        if (!ids || !ids.length) return res.status(400).json({ error: 'mangaIds requis' });
+
+        const [[list]] = await pool.query('SELECT id FROM lists WHERE id = ? AND user_id = ?',
+            [req.params.id, req.user.id]);
+        if (!list) return res.status(404).json({ error: 'Liste introuvable' });
+
+        // Un seul aller-retour plutôt qu'un UPDATE par ligne : une liste de
+        // cent titres ferait sinon cent requêtes, et un réordonnancement à la
+        // souris en déclenche un à chaque dépôt.
+        const cas = ids.map((_, i) => 'WHEN ? THEN ?').join(' ');
+        const params = [];
+        ids.forEach((id, i) => { params.push(String(id), i); });
+        await pool.query(
+            `UPDATE list_items SET position = CASE manga_id ${cas} ELSE position END
+             WHERE list_id = ? AND manga_id IN (${ids.map(() => '?').join(',')})`,
+            [...params, req.params.id, ...ids.map(String)]);
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+async function addToList(req, res, next) {
+    try {
+        const { mangaId, source, title, cover } = req.body;
+        if (!idOeuvreValide(mangaId)) return res.status(400).json({ error: 'mangaId invalide' });
+        // Check ownership
+        const [[list]] = await pool.query('SELECT id FROM lists WHERE id = ? AND user_id = ?',
+            [req.params.id, req.user.id]);
+        if (!list) return res.status(404).json({ error: 'Liste introuvable' });
+        await pool.query(
+            `INSERT INTO list_items (list_id, manga_id, source, title, cover) VALUES (?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE source=VALUES(source), title=VALUES(title), cover=VALUES(cover)`,
+            [req.params.id, mangaId, source || null, title || null, couverture.brute(cover)]
+        );
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+async function removeFromList(req, res, next) {
+    try {
+        const [[list]] = await pool.query('SELECT id FROM lists WHERE id = ? AND user_id = ?',
+            [req.params.id, req.user.id]);
+        if (!list) return res.status(404).json({ error: 'Liste introuvable' });
+        await pool.query(
+            'DELETE FROM list_items WHERE list_id = ? AND manga_id = ?',
+            [req.params.id, req.params.mangaId]
+        );
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+module.exports = {
+    getLists,
+    createList,
+    updateList,
+    deleteList,
+    addToList,
+    removeFromList,
+    reorderList,
+    getBookmarks,
+    addBookmark,
+    removeBookmark,
+};

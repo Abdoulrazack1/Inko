@@ -41,7 +41,7 @@ test('« source active » retire les séries des sources désactivées sur CET a
 });
 
 test('le serveur compare les étoiles du formulaire aux notes sur 10', () => {
-    const c = lire('server/controllers/user.controller.js');
+    const c = lire('server/controllers/compte/listes.js');   // ARC-03
     assert.match(c, /params\.push\(regles\.minRating \* 2\);/);
     assert.match(c, /p\.updated_at IS NULL OR p\.updated_at < NOW\(\) - INTERVAL \? DAY/);
 });

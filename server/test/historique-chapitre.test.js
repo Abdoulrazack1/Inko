@@ -38,7 +38,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CTRL = fs.readFileSync(
-    path.join(__dirname, '..', 'controllers', 'user.controller.js'), 'utf8')
+    path.join(__dirname, '..', 'controllers', 'compte', 'activite.js'), 'utf8')   // ARC-03
     .replace(/\r\n/g, '\n');
 
 /**
@@ -103,7 +103,10 @@ test('la jointure se fait sur la clé primaire de read_chapters', () => {
 test('le numéro n’est plus posé à côté de metadata', () => {
     // La cause elle-même. Qu'un seul appelant repasse le numéro à plat et les
     // « Chapitre ? » reviennent, sans que rien ne le signale.
-    const appels = CTRL.match(/pushEvent\([^;]*?\)/gs) || [];
+    // ARC-03 : les appels sont répartis entre les modules de controllers/compte/.
+    const dossier = path.join(__dirname, '..', 'controllers', 'compte');
+    const TOUT = fs.readdirSync(dossier).map(f => fs.readFileSync(path.join(dossier, f), 'utf8')).join('\n');
+    const appels = TOUT.match(/pushEvent\([^;]*?\)/gs) || [];
     assert.ok(appels.length >= 5, 'les appels à pushEvent doivent rester repérables');
     for (const a of appels) {
         if (!/\bchapter\b/.test(a)) continue;
