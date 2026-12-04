@@ -1656,7 +1656,11 @@
     "Critique — Donner un avis": "Critic — Write a review",
     "Régulier — 7 jours de lecture actifs": "Regular — 7 active reading days",
     "Marathonien — 30 jours de lecture actifs": "Marathoner — 30 active reading days",
-    "Retirer de « Reprendre »": "Remove from “Continue”"
+    "Retirer de « Reprendre »": "Remove from “Continue”",
+    "Intégrité de la base": "Database integrity",
+    "tables vérifiées au démarrage": "tables checked at startup",
+    "Couvertures": "Covers",
+    "aucune couverture manquante ni morte connue": "no missing or known-broken cover"
   },
   "patterns": [
     [
@@ -2296,6 +2300,10 @@
     [
       "^Visible par toi seulement · créée le (.+)$",
       "Visible to you only · created on $1"
+    ],
+    [
+      "^(.+) réparée\\(s\\), (.+) introuvable\\(s\\) à la dernière passe$",
+      "$1 repaired, $2 not found in the last pass"
     ]
   ]
 }

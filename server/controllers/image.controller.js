@@ -533,6 +533,7 @@ async function proxy(req, res) {
         cache.set(url, img);
         cacheBytes += img.buf.length;
         noterSuccesHote(host);
+        mortes.delete(url);
         res.set('Content-Type', img.type);
         res.set('Cache-Control', 'public, max-age=604800, immutable');
         res.set('X-Inko-Cache', 'MISS');
@@ -556,11 +557,28 @@ async function proxy(req, res) {
         // On renvoie désormais un vrai échec sans corps image : le onerror des
         // cartes (this.src = placeholderCover) prend le relais proprement.
         noterEchecHote(host);
+        noterMorte(url);
         res.status(502)
            .set('Cache-Control', 'no-store')
            .set('X-Inko-Proxy', 'source-error')
            .end();
     }
+}
+
+// COV-03 : les adresses de couverture qui viennent d'échouer, pour que la
+// passe de fond (lib/reparation-couvertures.js) aille d'abord à elles. Bornée :
+// 2 000 adresses, oubliées après 24 h ou dès qu'elles répondent de nouveau.
+const MORTES_MAX = 2000, MORTES_TTL = 24 * 3600 * 1000;
+const mortes = new Map();   // url -> horodatage
+function noterMorte(url) {
+    mortes.delete(url);
+    mortes.set(url, Date.now());
+    if (mortes.size > MORTES_MAX) mortes.delete(mortes.keys().next().value);
+}
+function adressesMortes() {
+    const limite = Date.now() - MORTES_TTL;
+    for (const [u, t] of mortes) if (t < limite) mortes.delete(u);
+    return [...mortes.keys()];
 }
 
 /**
@@ -583,6 +601,7 @@ async function verifierImage(url) {
         const img = await fetchImage(url, safe.ip);
         poserSurDisque(url, img.buf, img.type).then(evincer).catch(() => {});
         noterSuccesHote(host);
+        mortes.delete(url);
         return true;
     } catch (e) {
         noterEchecHote(host);
@@ -590,4 +609,4 @@ async function verifierImage(url) {
     }
 }
 
-module.exports = { proxy, verifierImage };
+module.exports = { proxy, verifierImage, adressesMortes };

@@ -316,6 +316,11 @@
                 d.integrite.abimees.length
                     ? `tables abîmées : ${d.integrite.abimees.map(a => a.table).join(', ')} — restaure une sauvegarde ci-dessous`
                     : 'tables vérifiées au démarrage']] : []),
+            // COV-03 : la passe de fond qui répare les couvertures absentes ou mortes.
+            ...(d.couvertures ? [[d.couvertures.introuvables && !d.couvertures.reparees ? 'warn' : 'ok', 'Couvertures',
+                d.couvertures.examinees
+                    ? `${MH.fmt(d.couvertures.reparees)} réparée(s), ${MH.fmt(d.couvertures.introuvables)} introuvable(s) à la dernière passe`
+                    : 'aucune couverture manquante ni morte connue']] : []),
             ...(d.disque ? [[d.disque.libre / d.disque.total < 0.1 ? 'warn' : 'ok', 'Disque',
                 `${mo(d.disque.libre)} libres sur ${mo(d.disque.total)}`]] : []),
         ];

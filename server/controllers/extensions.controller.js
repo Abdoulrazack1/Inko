@@ -331,6 +331,7 @@ async function instanceStatus(_req, res, next) {
             },
             disque,
             integrite: require('../lib/integrite-base').dernierEtat(),   // DSK-06
+            couvertures: require('../lib/reparation-couvertures').dernierePasse(),   // COV-03
         });
     } catch (e) { next(e); }
 }

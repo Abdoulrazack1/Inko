@@ -718,7 +718,7 @@
             return `
             <div class="upd-row">
                 <a class="upd-cover" href="${href}">
-                    <img src="${MH.cover(b.cover, MH.placeholderCover(b.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(b.mangaId)}'">
+                    <img src="${MH.cover(b.cover, MH.placeholderCover(b.mangaId))}" alt="" loading="lazy" decoding="async">
                 </a>
                 <div class="upd-info">
                     <a class="upd-name upd-lien" href="${href}">${MH.esc(b.title || b.mangaId)}</a>
@@ -766,7 +766,7 @@
             return `
             <div class="upd-row">
                 <a class="upd-cover" href="${readHref}">
-                    <img src="${MH.cover(g.cover, MH.placeholderCover(g.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(g.mangaId)}'">
+                    <img src="${MH.cover(g.cover, MH.placeholderCover(g.mangaId))}" alt="" loading="lazy" decoding="async">
                 </a>
                 <div class="upd-info">
                     <a class="upd-name upd-lien" href="${readHref}">${MH.esc(g.title || g.mangaId)}</a>
@@ -952,7 +952,7 @@
                     const u = unreadCount(f);
                     const unit = MH.unitLabel(f.source, { short: true });
                     return `<a class="upd-chrono-ligne" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy">
+                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
                         <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
                         <span class="upd-chrono-meta">${f.lastChapter != null ? `${MH.esc(unit)} ${MH.esc(String(f.lastChapter))}` : ''}${u > 0 ? ` · <strong>${u} non lu${u > 1 ? 's' : ''}</strong>` : ''} · ${MH.esc(MH.relTime(f.latestAt))}</span>
                     </a>`;
@@ -1137,8 +1137,7 @@
                 return `
                 <a class="lib2-card lib2-resume-card" href="${href}">
                     <div class="lib2-cover">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy"
-                             onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
                     </div>
                     <div class="lib2-info">
                         <div class="lib2-title">${MH.esc(titreLisible(f))}</div>
@@ -1409,8 +1408,7 @@
             return `
             <a class="lib2-card ${selectMode ? 'selectable' : ''} ${isSel ? 'selected' : ''}" href="${MH.esc(href)}" data-manga-id="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}">
                 <div class="lib2-cover">
-                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy"
-                         onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
                     ${selectMode ? `<div class="lib2-check">${isSel ? '✓' : ''}</div>` : ''}
                     ${(hasBm || prog) ? `<div class="dog-ear ${MH.isNovelSource(f.source) ? 'novel' : ''}" title="${hasBm ? 'Contient un signet' : 'Reprise de lecture possible'}"></div>` : ''}
                     ${progBar}
@@ -1935,7 +1933,7 @@
                 const failsHtml = fails.map(f => `
                     <div class="upd-row upd-row--hanko">
                         <a class="upd-cover" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                            <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                            <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
                         </a>
                         <div class="upd-info">
                             <div class="upd-name upd-lien">${MH.esc(f.title)} <span class="upd-echec">Échec</span></div>
@@ -1947,8 +1945,7 @@
                     return `
                     <div class="upd-row">
                         <a class="upd-cover" href="serie.html?id=${encodeURIComponent(u.mangaId)}&source=${src}">
-                            <img src="${MH.cover(u.cover, MH.placeholderCover(u.mangaId))}" alt="" loading="lazy"
-                                 onerror="this.src='${MH.placeholderCover(u.mangaId)}'">
+                            <img src="${MH.cover(u.cover, MH.placeholderCover(u.mangaId))}" alt="" loading="lazy" decoding="async">
                         </a>
                         <div class="upd-info">
                             <div class="upd-name upd-lien">${MH.esc(u.title)} ${u.hasNew ? '<span class="upd-new">Nouveau</span>' : ''}${u.retour ? ` <span class="upd-retour">De retour après ${Math.max(2, Math.round(u.retour.jours / 30))} mois</span>` : ''}</div>

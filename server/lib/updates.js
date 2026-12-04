@@ -483,6 +483,7 @@ async function backgroundScan() {
         }
     } catch (e) { /* table absente ou DB down : prochain cycle */ }
     finally { scanRunning = false; }
+    await require('./reparation-couvertures').lancerPasse();   // COV-03
 }
 
 // ── Scan en tâche de fond, suivi par le client ─────────────
@@ -561,7 +562,12 @@ function lancerScan(uid, opts = {}) {
         // Un scan arrêté n'ouvre pas le délai de 15 min : il n'a pas tout vu.
         .then(r => { j.resultat = r; j.total = r.scanned; j.faits = r.scanned; if (!r.annulees) markFullScan(uid, r); })
         .catch(e => { j.erreur = String(e && e.message || e).slice(0, 200); })
-        .finally(() => { j.etat = 'fini'; j.finishedAt = Date.now(); });
+        .finally(() => {
+            j.etat = 'fini'; j.finishedAt = Date.now();
+            // COV-03 : un scan vient de redemander chaque série ; on en profite
+            // pour réparer les couvertures absentes ou mortes, en arrière-plan.
+            require('./reparation-couvertures').lancerPasse();
+        });
     return vueJob(j);
 }
 

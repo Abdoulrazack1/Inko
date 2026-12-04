@@ -150,4 +150,79 @@ async function reparer(pool, userId, mangaIds, deps) {
     return { couvertures, introuvables };
 }
 
-module.exports = { reparer, trouver, titresProches, normaliser, LOT_MAX, _oublier: () => sansResultat.clear && sansResultat.clear() };
+// ── COV-03 : la passe de fond ──
+// La réparation ci-dessus n'avait lieu que lorsqu'une carte échouait À L'ÉCRAN :
+// un favori jamais affiché (bas de bibliothèque, catégorie repliée) gardait sa
+// couverture morte, et les favoris enregistrés sans adresse restaient vides.
+// Cette passe les prend d'elle-même, au démarrage puis après chaque scan :
+// d'abord les favoris SANS couverture, puis ceux dont l'adresse vient d'échouer
+// dans le proxy d'images — trois à la fois, cinquante au plus par passe.
+const PASSE_MAX = Number(process.env.COVER_REPAIR_MAX || 50);
+let dernierePasse = null, passeEnCours = false;
+
+/**
+ * @param {object} pool
+ * @param {{source: Function, verifierImage: Function, mortes?: string[]}} deps
+ * @returns {Promise<{examinees: number, reparees: number, introuvables: number}|null>} null si une passe tourne déjà
+ */
+async function passeDeFond(pool, deps, { max = PASSE_MAX } = {}) {
+    if (passeEnCours) return null;
+    passeEnCours = true;
+    const debut = Date.now();
+    try {
+        const mortes = [...new Set(deps.mortes || [])];
+        const [lignes] = await pool.query(
+            `SELECT user_id, manga_id, source, title, cover FROM favorites
+             WHERE cover IS NULL OR cover = ''${mortes.length ? ' OR cover IN (?)' : ''}
+             ORDER BY (cover IS NULL OR cover = '') DESC, user_id, manga_id
+             LIMIT ?`, mortes.length ? [mortes, max * 4] : [max * 4]);
+        // une œuvre déjà cherchée sans succès n'est pas redemandée avant six heures
+        const file = lignes.filter(f => !sansResultat.get(f.user_id + '|' + f.manga_id)).slice(0, max);
+        let reparees = 0, introuvables = 0;
+        const travailler = async () => {
+            while (file.length) {
+                const f = file.shift();
+                const r = await trouver(f, deps).catch(() => null);
+                if (!r) { introuvables++; sansResultat.set(f.user_id + '|' + f.manga_id, true); continue; }
+                if (r.url !== f.cover) {
+                    await pool.query('UPDATE favorites SET cover = ? WHERE user_id = ? AND manga_id = ?', [r.url, f.user_id, f.manga_id]);
+                    reparees++;
+                }
+            }
+        };
+        const examinees = file.length;
+        await Promise.all(Array.from({ length: SIMULTANES }, travailler));
+        dernierePasse = { le: new Date().toISOString(), dureeMs: Date.now() - debut, examinees, reparees, introuvables };
+        if (reparees || introuvables) console.log(`[couvertures] passe de fond : ${reparees} réparée(s), ${introuvables} introuvable(s) sur ${examinees}`);
+        return { examinees, reparees, introuvables };
+    } finally {
+        passeEnCours = false;
+    }
+}
+
+/** Les dépendances réelles : sources chargées, proxy d'images. */
+function depsReelles() {
+    const image = require('../controllers/image.controller');
+    return {
+        source: (id) => require('../extensions/loader').get(id),
+        verifierImage: image.verifierImage,
+        mortes: image.adressesMortes ? image.adressesMortes() : [],
+    };
+}
+
+/** Passe de fond avec les vraies dépendances ; n'échoue jamais. */
+function lancerPasse() {
+    // les tests ne doivent jamais partir sur AniList ; COVER_REPAIR_MAX=0 coupe la passe
+    if (process.env.NODE_ENV === 'test' || PASSE_MAX <= 0) return Promise.resolve(null);
+    const { pool } = require('../config/db');
+    return passeDeFond(pool, depsReelles()).catch((e) => {
+        console.warn('[couvertures] passe de fond interrompue :', e.message);
+        return null;
+    });
+}
+
+module.exports = {
+    reparer, trouver, titresProches, normaliser, LOT_MAX, passeDeFond, lancerPasse,
+    dernierePasse: () => dernierePasse,
+    _oublier: () => sansResultat.clear && sansResultat.clear(),
+};
