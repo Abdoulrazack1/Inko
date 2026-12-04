@@ -1534,7 +1534,8 @@ async function importData(req, res, next) {
                 if (Array.isArray(d.tables[t])) d.tables[t] = d.tables[t].map(l => ('cover' in l ? { ...l, cover: couverture.brute(l.cover) } : l));
             }
             // Échelle des notes (AMEL-47) : un fichier récent est déjà sur 10.
-            const imported = await require('../lib/compte-donnees').importer(uid, d);
+            // DAT-08 : tout ou rien — une transaction pour l'import entier.
+            const imported = await enTransaction(cx => require('../lib/compte-donnees').importer(uid, d, cx));
             return res.json({ ok: true, imported, fichiersNonInclus: Array.isArray(d.fichiersImportes) ? d.fichiersImportes.length : 0 });
         }
         const counts = { favorites: 0, library: 0, progress: 0, readChapters: 0, ratings: 0 };
@@ -1545,19 +1546,29 @@ async function importData(req, res, next) {
         // plusieurs milliers d'items, l'import durait des dizaines de
         // secondes et risquait un timeout côté front.
         const CHUNK = 500;
-        async function bulk(sql, rows, cb) {
+        // DAT-08 / API-02 : un paquet en erreur était IGNORÉ en silence (un
+        // simple avertissement au journal) ; l'import se disait réussi en ayant
+        // perdu des centaines de lignes. Tout l'import tient désormais dans une
+        // transaction : au premier paquet refusé, rien n'est gardé, et la
+        // réponse dit quelle partie du fichier et pourquoi.
+        const raison = require('../lib/compte-donnees').raisonLisible;
+        let cx = null;
+        async function bulk(sql, rows, cb, partie) {
             for (let i = 0; i < rows.length; i += CHUNK) {
                 const slice = rows.slice(i, i + CHUNK);
                 try {
-                    await pool.query(sql, [slice]);
+                    await cx.query(sql, [slice]);
                     cb(slice.length);
                 } catch (e) {
-                    // Un paquet en erreur (donnée corrompue) n'annule pas le reste
-                    console.warn('[import] paquet ignoré :', e.code || e.message);
+                    const err = new Error(`Import annulé, rien n’a été modifié : la partie « ${partie} » du fichier est refusée (${raison(e)}, lignes ${i + 1} à ${i + slice.length}).`);
+                    err.status = 400; err.code = 'IMPORT_REFUSE';
+                    throw err;
                 }
             }
         }
 
+        await enTransaction(async (connexion) => {
+        cx = connexion;
         const favRows = (d.favorites || [])
             .filter(f => idOeuvreValide(f.manga_id || f.mangaId))
             .map(f => [uid, f.manga_id || f.mangaId, f.source || null, f.title || null,
@@ -1568,7 +1579,7 @@ async function importData(req, res, next) {
              ON DUPLICATE KEY UPDATE source=COALESCE(VALUES(source),source),
                title=COALESCE(VALUES(title),title), cover=COALESCE(VALUES(cover),cover),
                category=COALESCE(VALUES(category),category)`,
-            favRows, n => counts.favorites += n);
+            favRows, n => counts.favorites += n, 'favoris');
 
         // `library.rating` supprimée (migration 5) : un ancien fichier d'export
         // peut encore la porter, on l'ignore simplement — la note utile est
@@ -1583,7 +1594,7 @@ async function importData(req, res, next) {
         await bulk(
             `INSERT INTO favorites (user_id, manga_id, status) VALUES ?
              ON DUPLICATE KEY UPDATE status=VALUES(status), status_updated_at=CURRENT_TIMESTAMP`,
-            libRows, n => counts.library += n);
+            libRows, n => counts.library += n, 'statuts');
 
         const progRows = (d.progress || [])
             .filter(p => p.manga_id || p.mangaId)
@@ -1594,7 +1605,7 @@ async function importData(req, res, next) {
              VALUES ?
              ON DUPLICATE KEY UPDATE chapter_id=VALUES(chapter_id), chapter_number=VALUES(chapter_number),
                page=VALUES(page), source=COALESCE(VALUES(source),source)`,
-            progRows, n => counts.progress += n);
+            progRows, n => counts.progress += n, 'progression');
 
         const readRows = (d.readChapters || [])
             .filter(r => (r.manga_id || r.mangaId) && (r.chapter_id || r.chapterId))
@@ -1602,7 +1613,7 @@ async function importData(req, res, next) {
                        r.chapter_number ?? r.chapter ?? null]);
         await bulk(
             'INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number) VALUES ?',
-            readRows, n => counts.readChapters += n);
+            readRows, n => counts.readChapters += n, 'chapitres lus');
 
         // Audit DB-04 : l'import écrivait la note telle quelle. La validation
         // 1..5 n'existait qu'à l'écriture par l'API, donc un fichier d'import
@@ -1626,7 +1637,8 @@ async function importData(req, res, next) {
         await bulk(
             `INSERT INTO ratings (user_id, manga_id, rating, review) VALUES ?
              ON DUPLICATE KEY UPDATE rating=VALUES(rating), review=VALUES(review)`,
-            rateRows, n => counts.ratings += n);
+            rateRows, n => counts.ratings += n, 'notes');
+        });
 
         res.json({ ok: true, imported: counts });
     } catch (e) { next(e); }

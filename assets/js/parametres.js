@@ -767,7 +767,8 @@
                 }
                 const r = await API.me.importData(data);
                 const c = r.imported || {};
-                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓`, 3500);
+                const ecartees = MH.resumeIgnores ? MH.resumeIgnores(c) : '';
+                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓` + (ecartees ? ` — ${ecartees}` : ''), ecartees ? 8000 : 3500);
             } catch (e) { MH.toastErreur(e); }
             finally { importFile.value = ''; }
         });
