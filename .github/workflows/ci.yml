@@ -129,6 +129,9 @@ jobs:
 
       - name: Chaque version d'extension a ses notes (changelog)
         run: node scripts-ci/verifier-changelog-extensions.js
+      # DOC-02 : toute variable lue par le serveur est documentée.
+      - name: Variables d'environnement documentées
+        run: node scripts-ci/verifier-variables.js
 
       - name: Regénérer les empreintes
         run: node scripts-ci/gen-ext-hashes.js
