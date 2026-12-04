@@ -119,7 +119,12 @@ if (mobile || code) {
 cp.execFileSync(process.execPath, [path.join(R, 'scripts-ci', 'gen-precache.js')], { stdio: 'inherit' });
 
 if (!verifier(version)) process.exit(1);
-if (!new RegExp(`^## \\[?${version.replace(/\./g, '\\.')}\\b`, 'm').test(lire('CHANGELOG.md'))) {
+// Comparaison de chaînes, pas d'expression régulière bâtie sur l'argument.
+const sectionPresente = lire('CHANGELOG.md').split(/\r?\n/).some((l) => {
+    const t = l.startsWith('## [') ? l.slice(4) : l.startsWith('## ') ? l.slice(3) : null;
+    return t !== null && (t === version || t.startsWith(version + ' ') || t.startsWith(version + ']'));
+});
+if (!sectionPresente) {
     console.warn(`⚠ CHANGELOG.md n'a pas encore de section « ## ${version} » : à écrire avant de publier.`);
 }
 if (args.includes('--tag')) {
