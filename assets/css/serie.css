@@ -719,6 +719,7 @@
    COMMENTAIRES
 ══════════════════════════════════════════════════════════ */
 .comment-count-badge { color: var(--text3); font-weight: 500; font-size: var(--t-s); }
+.comment-compose:focus-within { border-color: var(--accent); }   /* A11Y-11 : la zone de saisie n'a pas d'anneau */
 .comment-compose {
   background: var(--bg3);
   border: 1px solid var(--border);

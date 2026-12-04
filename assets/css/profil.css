@@ -533,6 +533,8 @@
   font-size: var(--t-s); color: var(--text2);
 }
 .history-search-bar input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: var(--t-s); }
+/* A11Y-11 : le champ n'a pas d'anneau ; c'est son cadre qui montre le focus. */
+.history-search-bar:focus-within { border-color: var(--accent); }
 .history-filter-pills { display: flex; gap: var(--sp-2); }
 
 .history-summary-card { }

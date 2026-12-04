@@ -45,6 +45,8 @@ before(async () => {
         await q("INSERT INTO list_items (list_id, manga_id, source, title, position) VALUES (?, 'o-1', 'mangadex', 'Œuvre', 0)", [l.insertId]);
         disponible = true;
     } catch (e) {
+        // TST-08 : en CI (REQUIRE_DB_TESTS=1), une base absente est un échec, pas un saut.
+        if (process.env.REQUIRE_DB_TESTS === '1') throw e;
         console.log('  (MySQL injoignable — tests de compte sautés :', e.code || e.message, ')');
     }
 });
