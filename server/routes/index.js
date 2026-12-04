@@ -57,6 +57,9 @@ router.get('/health', async (req, res) => {
         ok: dbOk,
         db: dbOk ? 'up' : 'down',
         time: Date.now(),
+        // API-10 : le contrat servi, lu par l'app avant tout (lib/contrat-api.js)
+        api: require('../lib/contrat-api').API,
+        apiMin: require('../lib/contrat-api').API_MIN,
         ...(id ? { hubId: id } : {}),
         ...(dbOk ? {} : { error: 'Base de données injoignable' }),
         ...(process.env.APP_VERSION ? { version: process.env.APP_VERSION } : {}),
