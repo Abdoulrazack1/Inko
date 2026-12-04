@@ -52,6 +52,17 @@
 .lib2-grid .lib2-card:hover { transform:translateY(-4px); }
 .lib2-grid .lib2-card:hover .lib2-cover { box-shadow:var(--shadow-3); }
 .lib2-grid .lib2-card:hover .lib2-cover img { transform:scale(1.06); }
+/* PER-04 : une carte hors écran n'est ni mise en page ni peinte. Mesuré sur
+   600 favoris (300 cartes montées) : mise en page complète 10,8 → 3,7 ms, et
+   aucune carte visible laissée blanche après défilement. `auto` retient la
+   taille réelle une fois la carte vue ; l'estimation d'avant est la hauteur
+   mesurée (290 px en bureau, 224 px sur un téléphone de 390 px), pour que la
+   page ne change pas de hauteur au défilement.
+   Survolée ou au focus, la carte est à l'écran : on lève la contention, sinon
+   l'ombre de la couverture et l'anneau de focus seraient rognés à ses bords. */
+.lib2-grid .lib2-card { content-visibility:auto; contain-intrinsic-size:auto 290px; }
+@media (max-width: 640px) { .lib2-grid .lib2-card { contain-intrinsic-size:auto 224px; } }
+.lib2-grid .lib2-card:hover, .lib2-grid .lib2-card:focus-within { content-visibility:visible; }
 /* ── Rien ne se pose plus sur la couverture ────────────────
    Une pastille rouge ombrée en haut à gauche de CHAQUE couverture, sur une
    page qui en affiche cinq cents : l’écran était moucheré de rouge, et
