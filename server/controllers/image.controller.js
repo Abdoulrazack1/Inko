@@ -339,9 +339,10 @@ function curlUneFois(url, pinnedIp) {
     // calé au plus juste redeviendrait trop court à la première mauvaise heure.
     const MAX_TRANSFERT = process.env.IMG_TIMEOUT_S || '60';
     const args = ['-s', '--compressed',
-        '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', uaPour(host), '-e', origin,
+        '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', UA, '-e', origin,
         '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8',
         '-w', MARQUE.toString() + '%{http_code} %{redirect_url}'];
+    args[args.indexOf('-A') + 1] = uaPour(host);   // COV-06 : MangaDex veut un UA qui identifie le client
     if (pinnedIp && host && port) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
     args.push(url);
     return new Promise((resolve, reject) => {

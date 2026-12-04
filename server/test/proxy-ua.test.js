@@ -15,6 +15,11 @@ test('les hôtes d’images MangaDex reçoivent un UA qui identifie le client', 
     }
 });
 
+test('curl reçoit l’UA choisi pour l’hôte', () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'controllers', 'image.controller.js'), 'utf8');
+    assert.match(src, /args\[args\.indexOf\('-A'\) \+ 1\] = uaPour\(host\);/);
+});
+
 test('les autres hôtes gardent l’UA de navigateur', () => {
     for (const h of ['sushiscan.net', 'temp.compsci88.com', 'faux-mangadex.org.exemple', 'mangadex.org.pirate.test']) {
         assert.match(_uaPour(h), /^Mozilla\/5\.0 /, h);
