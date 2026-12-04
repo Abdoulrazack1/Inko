@@ -77,10 +77,16 @@ jobs:
       # déclenchait la panne. Et ces suites partagent UNE base `inko_test`
       # que l'une d'elles supprime et recrée : les sérialiser est de toute
       # façon la seule exécution correcte. Coût mesuré : 6 secondes.
-      - name: Unit + integration tests
-        run: npm test
+      # TST-06 : la même suite, mesurée (couverture native de Node, lcov).
+      - name: Unit + integration tests (avec couverture)
+        run: npm run test:couverture
         env:
           REQUIRE_DB_TESTS: '1'
+
+      # Un fichier qu'aucun test ne charge compte à 0 %, et le taux ne peut pas
+      # baisser de plus de 0,5 point sous docs/audit/couverture.json.
+      - name: Cliquet de couverture
+        run: node ../scripts-ci/couverture.js lcov.info --cliquet
 
   # Audit SEC-07 : extensions-community/hashes.json avait été généré AVANT la
   # dernière modification des extensions et jamais régénéré — 4 empreintes sur 9
