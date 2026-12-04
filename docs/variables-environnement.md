@@ -86,6 +86,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `SANDBOX_STEP_TIMEOUT_MS` | délai par étape du bac à sable des sources (`20000`) |
 | `UPDATES_MEMO_MS` | mémoire du dernier scan de nouveaux chapitres (`1200000`) |
 | `COVER_SOURCE_TIMEOUT_MS` | délai par source pour réparer une couverture (`8000`) |
+| `COVER_REPAIR_MAX` | couvertures examinées par passe de fond, au démarrage et après chaque scan (`50` ; `0` coupe la passe) |
 | `STATS_TZ` | fuseau des statistiques et du journal (`Europe/Paris`) |
 
 ## Proxy d'images

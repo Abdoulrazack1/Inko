@@ -44,6 +44,11 @@
    serrées font une bibliothèque. */
 .lib2-cover { aspect-ratio:var(--carte-ratio); overflow:hidden; background:var(--bg4); position:relative; }
 .lib2-cover img { width:100%; height:100%; object-fit:cover; transition: transform var(--transition3); }
+/* COV-05 : la couverture arrive en fondu, à sa place déjà réservée (aspect-ratio
+   ci-dessus) ; le dessin de secours, lui, apparaît sans effet. */
+.lib2-cover img.img-arrivee:not([src^="data:"]) { animation: lib-cover-fondu .28s ease-out; }
+@keyframes lib-cover-fondu { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .lib2-cover img.img-arrivee { animation: none; } }
 .lib2-grid .lib2-card:hover { transform:translateY(-4px); }
 .lib2-grid .lib2-card:hover .lib2-cover { box-shadow:var(--shadow-3); }
 .lib2-grid .lib2-card:hover .lib2-cover img { transform:scale(1.06); }
