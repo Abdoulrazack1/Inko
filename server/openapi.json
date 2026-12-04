@@ -4489,6 +4489,31 @@
             "description": "Non authentifié"
           }
         }
+      },
+      "delete": {
+        "summary": "User.annulerUpdatesScan",
+        "operationId": "User_annulerUpdatesScan",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
       }
     },
     "/me/categories/rename": {

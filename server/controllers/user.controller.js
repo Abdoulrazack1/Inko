@@ -1942,6 +1942,11 @@ async function startUpdatesScan(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// UPD-07 : arrêter un scan en cours.
+async function annulerUpdatesScan(req, res, next) {
+    try { res.json(updatesLib.annulerScan(req.user.id)); } catch (e) { next(e); }
+}
+
 async function getUpdatesScan(req, res, next) {
     try {
         const uid = req.user.id;
@@ -2006,7 +2011,7 @@ async function getTempsLecture(req, res, next) {
 }
 
 module.exports = {
-    startUpdatesScan, getUpdatesScan, renameCategory, deleteCategory, setCategoryBulk,
+    startUpdatesScan, getUpdatesScan, annulerUpdatesScan, renameCategory, deleteCategory, setCategoryBulk,
     getFavorites, addFavorite, removeFavorite, setFavoriteCategory,
     removeFavoritesBulk, getCorbeille, restaurerCorbeille, completerFavori, reparerCouvertures,
     getAnilistLinks, setAnilistLinks,
