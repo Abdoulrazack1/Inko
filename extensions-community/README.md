@@ -81,3 +81,18 @@ npm install cheerio
    (`scripts-ci/verifier-changelog-extensions.js`).
 3. Regénère les empreintes : `npm run gen-ext-hashes`. Sans empreinte publiée,
    l'installation est refusée (et le bouton est désactivé dans la page Sources).
+4. Réenregistre sa fixture de contrat, depuis une connexion domestique :
+   `npm run ext:enregistrer -- <id>`. Le scénario (populaires → fiche →
+   chapitres → pages ou texte → recherche) est joué contre le vrai site, puis
+   rejoué hors ligne avant d'être écrit dans `test/fixtures/extensions/<id>.json.gz`.
+
+## Tests de contrat hors ligne
+
+`server/test/contrats-extensions.test.js` rejoue chaque fixture **sans réseau**.
+Une source **nouvelle** doit arriver avec la sienne (ou une raison écrite dans
+`SANS_FIXTURE`), sinon le test échoue.
+
+| `sources-health.yml` (en direct) | contrat (fixture) | où est la panne |
+|---|---|---|
+| rouge | vert | côté **site** : il a changé, il est tombé, ou il bloque la CI |
+| rouge | rouge | côté **code** : l'extension ne lit plus ce qu'elle lisait |

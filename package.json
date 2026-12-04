@@ -22,6 +22,7 @@
     "release": "node scripts-ci/release.js",
     "version:verifier": "node scripts-ci/release.js --verifier",
     "gen-ext-hashes": "node scripts-ci/gen-ext-hashes.js",
+    "ext:enregistrer": "node scripts-ci/contrats-extensions/enregistrer.js",
     "check-sources": "node scripts-ci/check-sources.js",
     "gen-precache": "node scripts-ci/gen-precache.js",
     "gen-repli-ar": "node scripts-ci/gen-repli-aspect-ratio.js",
