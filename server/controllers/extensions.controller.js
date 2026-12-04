@@ -328,6 +328,8 @@ async function instanceStatus(_req, res, next) {
                 chiffrees: bk.chiffrementActif(),
                 derniere: derniere ? { fichier: derniere.file, at: derniere.at, ageJours } : null,
                 dossier: bk.BACKUP_DIR,
+                // OPS-03 : la copie hors machine, si BACKUP_COPIE_DIR est posée
+                copie: process.env.BACKUP_COPIE_DIR ? (bk.derniereCopie() || { dossier: process.env.BACKUP_COPIE_DIR, le: null }) : null,
             },
             disque,
             integrite: require('../lib/integrite-base').dernierEtat(),   // DSK-06

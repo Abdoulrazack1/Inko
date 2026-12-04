@@ -65,6 +65,12 @@ services:
       LOCAL_MODE: '0'
       # Une fois les comptes de la maison créés : INSCRIPTIONS=fermees
       INSCRIPTIONS: ${INSCRIPTIONS:-ouvertes}
+      # OPS-03 / SEC-08 : sauvegardes chiffrées, et copiées hors du volume.
+      # Les deux sont optionnels ; la copie exige la phrase (jamais en clair).
+      #   BACKUP_PASSPHRASE=une-longue-phrase   (dans .env — gardez-la AILLEURS aussi)
+      #   BACKUP_COPIE_DIR=/copie               (et décommentez le montage plus bas)
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_COPIE_DIR: ${BACKUP_COPIE_DIR:-}
     ports:
       - "8088:8080"
     # DAT-25 : fichiers importés et sauvegardes vivaient DANS le conteneur, que
@@ -72,6 +78,8 @@ services:
     volumes:
       - inko-uploads:/app/server/uploads
       - inko-backups:/app/server/backups
+      # Copie hors machine : un disque externe, un partage NAS, un dossier
+      # synchronisé de l'hôte. Ex. : - /mnt/nas/inko:/copie
     networks: [inko]
 
   # (audit B-5) inko-cache/REDIS_URL retirés : aucun code serveur n'utilise

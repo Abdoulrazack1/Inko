@@ -66,6 +66,20 @@ node scripts/restore-backup.js <fichier> --user <id>
 
 `--dry-run` montre ce qui serait restauré sans rien écrire.
 
+### Garder une copie ailleurs que sur ce PC
+
+Toutes ces sauvegardes vivent sur le disque qu'elles protègent. Pour qu'un
+disque qui lâche ou un PC volé n'emporte pas tout, désigne un second dossier
+avec la variable `BACKUP_COPIE_DIR` : un dossier synchronisé (OneDrive,
+Nextcloud…), un disque externe, un partage réseau. Chaque sauvegarde y est
+recopiée, **toujours chiffrée**, avec la même rotation. Dans l'application de
+bureau, la clé est celle de l'installation ; sur un serveur, pose aussi
+`BACKUP_PASSPHRASE`, et garde cette phrase ailleurs que sur le serveur. L'état
+de la dernière copie s'affiche dans **Paramètres › Santé de l'instance**.
+
+Pour restaurer depuis une copie, donne son chemin complet à
+`restore-backup.js`.
+
 ## Connecter mon téléphone au PC
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un
