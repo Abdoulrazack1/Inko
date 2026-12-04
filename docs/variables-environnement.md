@@ -18,6 +18,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `DB_PASSWORD` | mot de passe (vide) |
 | `DB_NAME` | nom de la base (`inko`) |
 | `MIGRATE_TOLERANT` | `1` : une migration en échec est ignorée au lieu d'arrêter les suivantes (dépannage seulement) |
+| `MIGRATE_SANS_SAUVEGARDE` | `1` applique une migration non réversible même si la sauvegarde préalable échoue (à éviter) |
 | `SEED_DEMO` | `1` : `npm run init-db` crée un compte de démonstration |
 | `INKO_EMBEDDED_DB_PORT` | port de la base embarquée de l'app de bureau (`3406`) |
 | `INKO_MARIADB_DIR` | dossier de MariaDB embarquée, s'il n'est pas à l'emplacement livré |
