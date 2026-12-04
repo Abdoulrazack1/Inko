@@ -4,6 +4,7 @@ name: Sources health
 # (changement de balisage, blocage Cloudflare) — ce job appelle popular() sur
 # chaque source et échoue si l'une renvoie 0 résultat ou une erreur, pour être
 # prévenu AVANT les utilisateurs. Hebdomadaire + déclenchable à la main.
+# Il vérifie aussi que leurs couvertures s'affichent (COV-06, seuil 5 %).
 on:
   schedule:
     - cron: '17 6 * * 1'   # tous les lundis 06:17 UTC
@@ -34,9 +35,17 @@ jobs:
         continue-on-error: true
         env:
           EXT_DIR: extensions-community
+        # COV-06 : les couvertures que rendent les sources passent par le
+        # chemin du proxy d'images ; au-delà de 5 % d'échec, une ligne
+        # « ✖ couvertures » rejoint le rapport et suit la même règle d'alerte.
         run: |
           set -o pipefail
-          node scripts-ci/check-sources.js 2>&1 | tee rapport.txt
+          SOURCES=0; COUVERTURES=0
+          node scripts-ci/check-sources.js 2>&1 | tee rapport.txt || SOURCES=$?
+          echo >> rapport.txt
+          echo "── Couvertures ──" | tee -a rapport.txt
+          node scripts-ci/check-couvertures.js 2>&1 | grep -v '^\[' | tee -a rapport.txt || COUVERTURES=$?
+          [ "$SOURCES" = 0 ] && [ "$COUVERTURES" = 0 ]
 
       # ── L'alarme sonne sur un CHANGEMENT, pas sur un état ──
       #
@@ -99,6 +108,9 @@ jobs:
             echo "d'un type non reconnu : relancer « node scripts-ci/check-sources.js » depuis"
             echo "une connexion domestique, et ajouter le marqueur manquant à MARQUEURS dans"
             echo "ce script."
+            echo
+            echo "« ✖ couvertures » : plus de 5 % des couvertures rendues par les sources"
+            echo "ne passent pas le proxy d'images. Le détail par hôte est sous « Couvertures »."
             echo
             echo '```'
             cat rapport.txt

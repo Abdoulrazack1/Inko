@@ -14,6 +14,17 @@ const net = require('net');
 const dns = require('dns').promises;
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+// COV-06 : MangaDex renvoie un UA de navigateur vers son défi anti-robot
+// (« if this isn't a browser, don't send a browser UA ») — toutes les
+// couvertures MangaDex rendaient 302 puis 502, mesuré 0/8 le 4 décembre. Sa
+// règle officielle demande un UA qui IDENTIFIE le client, comme l'extension
+// le fait déjà pour l'API : on s'y conforme pour ses hôtes d'images.
+const UA_CLIENT = `Inko/${process.env.APP_VERSION || require('../package.json').version} (+https://github.com/Abdoulrazack1/Inko)`;
+const HOTES_UA_CLIENT = ['mangadex.org', 'mangadex.network'];
+function uaPour(host) {
+    const h = String(host || '').toLowerCase();
+    return HOTES_UA_CLIENT.some(d => h === d || h.endsWith('.' + d)) ? UA_CLIENT : UA;
+}
 
 const TTL    = 7 * 24 * 3600 * 1000;   // 7 jours
 const MAX    = 500;                     // nb max d'entrées en cache
@@ -331,6 +342,7 @@ function curlUneFois(url, pinnedIp) {
         '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', UA, '-e', origin,
         '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8',
         '-w', MARQUE.toString() + '%{http_code} %{redirect_url}'];
+    args[args.indexOf('-A') + 1] = uaPour(host);   // COV-06 : MangaDex veut un UA qui identifie le client
     if (pinnedIp && host && port) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
     args.push(url);
     return new Promise((resolve, reject) => {
@@ -609,4 +621,4 @@ async function verifierImage(url) {
     }
 }
 
-module.exports = { proxy, verifierImage, adressesMortes };
+module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour };
