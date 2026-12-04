@@ -1,0 +1,14 @@
+{
+  "global": 69.5,
+  "dossiers": {
+    "(racine)": 0,
+    "config": 79.2,
+    "controllers": 59.3,
+    "db": 84.2,
+    "lib": 84.7,
+    "middleware": 76.6,
+    "routes": 0,
+    "scripts": 0
+  },
+  "le": "2026-12-04"
+}
