@@ -419,7 +419,7 @@ test('l’accueil n’affiche une série de lecture que si elle existe', () => {
     // Le champ doit exister côté serveur, sinon le repli affiche un vide.
     const ctl = normal(fs.readFileSync(
 
-        path.join(__dirname, '..', '..', 'server', 'controllers', 'user.controller.js'), 'utf8'));
+        path.join(__dirname, '..', '..', 'server', 'controllers', 'compte', 'activite.js'), 'utf8'));   // ARC-03
     assert.match(ctl, /AS chapters_this_month/,
         'le serveur doit réellement fournir ce champ');
 });

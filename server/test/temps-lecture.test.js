@@ -27,7 +27,7 @@ const path = require('path');
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
 
-const CTRL = lire('controllers', 'user.controller.js');
+const CTRL = lire('controllers', 'compte', 'activite.js');   // ARC-03 : découpé de user.controller.js
 const ROUTES = lire('routes', 'index.js');
 const MIGRATE = lire('db', 'migrate.js');
 
