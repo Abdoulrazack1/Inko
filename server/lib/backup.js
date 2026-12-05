@@ -228,7 +228,10 @@ function listerSauvegardes() {
             .filter(f => /^inko-(backup|avant)-.*\.json(\.enc)?$/.test(f))
             .map(f => {
                 const st = fs.statSync(path.join(BACKUP_DIR, f));
-                return { file: f, size: st.size, at: st.mtime, encrypted: f.endsWith('.enc') };
+                // FEA-03 : un instantané dit avant QUOI il a été pris — c'est
+                // celui-là qu'on cherche après un retrait malheureux.
+                const avant = /^inko-avant-([a-z0-9]+)-/i.exec(f);
+                return { file: f, size: st.size, at: st.mtime, encrypted: f.endsWith('.enc'), avant: avant ? avant[1] : null };
             })
             .sort((a, b) => b.at - a.at || b.file.localeCompare(a.file));
     } catch (e) { return []; }

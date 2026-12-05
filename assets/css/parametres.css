@@ -151,3 +151,6 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .journal-biblio time { color: var(--text3); font-variant-numeric: tabular-nums; }
 .journal-biblio .journal-ou::before { content: ", "; }
 .journal-biblio .journal-alerte { color: var(--red-text, var(--text)); font-weight: 600; }
+
+/* FEA-03 : avant quoi la sauvegarde a été prise */
+.bk-avant { margin-left: var(--sp-1); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-pastille); background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); font-size: var(--t-xs); font-weight: 500; white-space: nowrap; }

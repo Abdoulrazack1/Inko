@@ -1678,7 +1678,13 @@
     "depuis l’application de bureau": "from the desktop app",
     "depuis cet ordinateur": "from this computer",
     "depuis un autre appareil du réseau": "from another device on the network",
-    "Masquer": "Hide"
+    "Masquer": "Hide",
+    "avant un retrait en lot": "before a bulk removal",
+    "avant une restauration": "before a restore",
+    "avant un import": "before an import",
+    "avant une mise à jour": "before an update",
+    "avant une migration de la base": "before a database migration",
+    "Rien ne reviendrait : tout ce que contient cette sauvegarde est déjà dans ta bibliothèque.": "Nothing would come back: everything in this backup is already in your library."
   },
   "patterns": [
     [
