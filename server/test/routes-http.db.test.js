@@ -137,3 +137,19 @@ test('une route inconnue répond 404 en JSON', async (t) => {
     assert.strictEqual(r.statut, 404);
     assert.ok(r.json && r.json.error);
 });
+
+// ── SEC-10 : paramètres de chemin validés au bord ──
+test('un identifiant démesuré ou piégé est refusé avant d’atteindre la base', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const con = await api('POST', '/auth/login', { corps: { email: COMPTE.email, password: COMPTE.password } });
+    const j = con.json.token;
+    const long = await api('PUT', '/me/progress/' + 'x'.repeat(10000), { jeton: j, corps: {} });
+    assert.strictEqual(long.statut, 400);
+    assert.strictEqual(long.json.code, 'PARAM_INVALIDE');
+    assert.strictEqual((await api('PUT', '/me/progress/' + encodeURIComponent('<script>'), { jeton: j, corps: {} })).statut, 400);
+    assert.strictEqual((await api('GET', '/sources/' + encodeURIComponent('../etc') + '/mangas/popular')).statut, 400);
+    assert.strictEqual((await api('POST', '/comments/abc/report', { jeton: j, corps: {} })).statut, 400);
+    assert.strictEqual((await api('GET', '/chapters/' + encodeURIComponent('a\u0001b') + '/pages')).statut, 400);
+    // Une valeur ordinaire passe toujours.
+    assert.notStrictEqual((await api('DELETE', '/me/progress/une-oeuvre-ordinaire', { jeton: j })).statut, 400);
+});

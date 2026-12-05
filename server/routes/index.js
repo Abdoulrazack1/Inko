@@ -24,6 +24,30 @@ const Remote    = require('../controllers/remote.controller');      // audit P3.
 const Metriques = require('../lib/metriques');
 router.use(Metriques.mesurer);
 
+// ── SEC-10 : les paramètres de chemin sont validés AU BORD ──
+// 49 usages de `req.params.*` sans contrôle : un `:mangaId` de 10 000
+// caractères atteignait la base et les journaux. Les requêtes étaient
+// paramétrées (aucune injection), mais rien ne bornait ce qui entrait. Une
+// règle par NOM de paramètre, appliquée à toutes les routes qui le portent :
+// mesurées sur la base réelle, les plus longues valeurs font 61 caractères
+// (œuvre) et 48 (chapitre).
+{
+    const { idOeuvreValide } = require('../controllers/compte/commun');
+    const refuser = (res) => res.status(400).json({ error: 'Paramètre d’adresse invalide', code: 'PARAM_INVALIDE' });
+    const borne = (max) => (req, res, next, v) =>
+        (typeof v === 'string' && v.length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v) ? next() : refuser(res));
+    router.param('mangaId', (req, res, next, v) => (idOeuvreValide(v) ? next() : refuser(res)));
+    router.param('sourceId', (req, res, next, v) => (/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(v) ? next() : refuser(res)));
+    router.param('commentId', (req, res, next, v) => (/^\d{1,12}$/.test(v) ? next() : refuser(res)));
+    // `:id` désigne selon la route un nombre (liste, note) ou un identifiant
+    // de source (œuvre, chapitre) : on borne, sans imposer de forme.
+    router.param('id', borne(512));
+    router.param('chapterId', borne(512));
+    router.param('file', borne(200));
+    router.param('username', borne(64));
+    router.param('nom', borne(128));
+}
+
 // ── Healthcheck ─────────────────────────────────
 // Audit BUG-03 : cette route renvoyait `ok:true` en dur. Elle est la sonde du
 // HEALTHCHECK Docker : un conteneur dont MySQL est mort restait « sain » et
