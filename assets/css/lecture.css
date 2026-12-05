@@ -67,6 +67,15 @@
 }
 .novel-content p { margin: 0 0 1.05em; }
 
+/* FEA-12 : police aérée — l'espacement compte autant que le dessin des
+   lettres (recommandations de la British Dyslexia Association). */
+.novel-wrap.novel-aere .novel-content { letter-spacing: .035em; word-spacing: .16em; }
+.novel-wrap.novel-aere .novel-content p { margin-bottom: 1.5em; }
+/* FEA-12 : e-ink — aucune animation, aucune transition, aucun lissage. */
+body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
+  transition: none !important; animation: none !important; scroll-behavior: auto !important; box-shadow: none !important;
+}
+
 /* Audit PERF-04 — NON RÉSOLU, et voici pourquoi.
    Le lecteur de texte injecte le chapitre ENTIER d'un coup. Sur un livre
    complet — Gutenberg ne découpe pas, « Moby Dick » arrive en un seul

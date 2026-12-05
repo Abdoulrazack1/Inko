@@ -1684,7 +1684,9 @@
     "avant un import": "before an import",
     "avant une mise à jour": "before an update",
     "avant une migration de la base": "before a database migration",
-    "Rien ne reviendrait : tout ce que contient cette sauvegarde est déjà dans ta bibliothèque.": "Nothing would come back: everything in this backup is already in your library."
+    "Rien ne reviendrait : tout ce que contient cette sauvegarde est déjà dans ta bibliothèque.": "Nothing would come back: everything in this backup is already in your library.",
+    "Aérée": "Airy",
+    "E-ink": "E-ink"
   },
   "patterns": [
     [
