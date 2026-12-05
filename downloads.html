@@ -34,7 +34,14 @@
     <div class="dl-sub" id="dlStorage">Chapitres disponibles hors-ligne (stockés sur cet appareil).</div>
     <label class="dl-prechauffe"><input type="checkbox" id="dlPrechauffe">
       <span>Préparer les prochains chapitres sur secteur et en Wi-Fi
-        <span class="dl-prechauffe-note">Les deux chapitres qui suivent ta position, pour tes cinq séries en cours. Jamais sur le réseau mobile.</span></span>
+        <span class="dl-prechauffe-note">Les chapitres qui suivent ta position, pour tes cinq séries en cours ; ceux que tu as dépassés sont retirés. Jamais sur le réseau mobile.</span></span>
+    </label>
+    <label class="dl-budget">Chapitres préparés par série
+      <select id="dlPrechauffeN">
+        <option value="2">2</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
     </label>
     <label class="dl-budget">Plafond de stockage
       <select id="dlBudget" aria-describedby="dlBudgetNote">

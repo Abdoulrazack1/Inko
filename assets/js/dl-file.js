@@ -132,6 +132,7 @@
                 mangaId: item.mangaId, chapterId: item.chapterId,
                 chapterNum: item.chapterNum, mangaTitle: item.mangaTitle,
                 cover: item.cover, source: item.source,
+                ...(item.auto ? { auto: true } : {}),
             }, pages, (fait, total) => {
                 enCoursInfo = { chapterId: item.chapterId, fait, total };
                 prevenir();
@@ -212,6 +213,7 @@
                     chapterId: it.chapterId, mangaId: it.mangaId,
                     chapterNum: it.chapterNum ?? null, mangaTitle: it.mangaTitle || '',
                     cover: it.cover || '', source: it.source || '',
+                    ...(it.auto ? { auto: true } : {}),       // FEA-13 : préparé d'avance
                     ajoute: Date.now(), echecs: 0,
                 });
                 n++;

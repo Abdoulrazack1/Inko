@@ -13,12 +13,50 @@
 //   · au plus une fois toutes les six heures.
 // La file existante fait le reste : un chapitre à la fois, reprise après
 // coupure, et le plafond de stockage s'il y en a un.
+//
+// ── FEA-13 : une fenêtre qui glisse, pas une pile qui grossit ──
+//   · combien par série : 2 (défaut), 5 ou 10 — réglé sur la page
+//     Téléchargements, propre à l'appareil ;
+//   · ce qui a été préparé ici porte la marque `auto`. Une fois la position
+//     de la série passée au-delà, il est retiré (au plus une fois par heure,
+//     sans condition de secteur : retirer ne coûte rien). Un chapitre
+//     téléchargé À LA MAIN n'est jamais touché.
 (function () {
     'use strict';
 
     const CLE_DERNIER = 'inko_prechauffe_dernier';
     const INTERVALLE = 6 * 3600 * 1000;
     const SERIES = 5, PAR_SERIE = 2;
+    const CHOIX_PAR_SERIE = [2, 5, 10];
+    const CLE_MENAGE = 'inko_prechauffe_menage';
+    const MENAGE = 3600 * 1000;
+
+    /** Combien de chapitres préparer par série (préférence propre à l'appareil). */
+    function parSerie() {
+        let n = PAR_SERIE;
+        try { n = parseInt(window.Storage?.getPref?.('prechauffeN'), 10); } catch (e) { /* défaut */ }
+        return CHOIX_PAR_SERIE.includes(n) ? n : PAR_SERIE;
+    }
+
+    /** Ce qui a été préparé d'avance et que la position a dépassé. */
+    function depasses(metas, positions) {
+        return (metas || []).filter(m => {
+            if (!m.auto) return false;
+            const ici = positions[m.mangaId];
+            const n = parseFloat(m.chapterNum);
+            return Number.isFinite(ici) && Number.isFinite(n) && n < ici;
+        });
+    }
+
+    async function menage(prog) {
+        const positions = {};
+        Object.entries(prog || {}).forEach(([id, p]) => { const n = parseFloat(p?.chapter); if (Number.isFinite(n)) positions[id] = n; });
+        let retires = 0;
+        for (const m of depasses(await window.Downloads.list(), positions)) {
+            try { await window.Downloads.remove(m.chapterId); retires++; } catch (e) { /* la suivante */ }
+        }
+        return retires;
+    }
 
     /** Toutes les conditions sont-elles réunies ? */
     function conditionsReunies({ secteur, reseau, economie }) {
@@ -52,11 +90,20 @@
         if (!actif() || !window.API?.isLoggedIn?.() || !window.DlFile || !window.Downloads) return { lance: false, raison: 'inactif' };
         let dernier = 0;
         try { dernier = Number(localStorage.getItem(CLE_DERNIER)) || 0; } catch (e) { /* stockage bloqué */ }
+        // Le ménage d'abord : il ne dépend ni du secteur ni du réseau.
+        let menageAt = 0;
+        try { menageAt = Number(localStorage.getItem(CLE_MENAGE)) || 0; } catch (e) { /* stockage bloqué */ }
+        let prog = null;
+        if (force || Date.now() - menageAt >= MENAGE) {
+            try { localStorage.setItem(CLE_MENAGE, String(Date.now())); } catch (e) { /* tant pis */ }
+            try { prog = await window.API.me.progress(); await menage(prog); } catch (e) { window.MH?.err?.('prechauffe.js', e); }
+        }
         if (!force && Date.now() - dernier < INTERVALLE) return { lance: false, raison: 'recent' };
         if (!conditionsReunies(await etat())) return { lance: false, raison: 'conditions' };
         try { localStorage.setItem(CLE_DERNIER, String(Date.now())); } catch (e) { /* tant pis */ }
 
-        const prog = await window.API.me.progress();
+        if (!prog) prog = await window.API.me.progress();
+        const n = parSerie();
         const series = Object.entries(prog || {}).map(([id, p]) => ({ mangaId: id, ...p }))
             .filter(p => p.source && !window.MH?.isNovelSource?.(p.source) && Number.isFinite(parseFloat(p.chapter)))
             .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
@@ -69,8 +116,8 @@
         for (const s of series) {
             try {
                 const r = await window.API.mangas.chaptersFor(s.source, s.mangaId, { lang: window.Storage?.getPref?.('readingLang') || 'fr,en' });
-                const lot = chapitresAPrechauffer(r.results || [], parseFloat(s.chapter), dejaLa);
-                ajoutes += window.DlFile.ajouter(lot.map(c => ({
+                const lot = chapitresAPrechauffer(r.results || [], parseFloat(s.chapter), dejaLa, n);
+                ajoutes += window.DlFile.ajouter(lot.map(c => ({ auto: true,
                     chapterId: c.id, mangaId: s.mangaId, chapterNum: c.chapter,
                     mangaTitle: fiches.get(s.mangaId)?.title || '', cover: fiches.get(s.mangaId)?.cover || '', source: s.source,
                 })));
@@ -80,7 +127,7 @@
     }
 
     window.MH = window.MH || {};
-    window.MH.prechauffe = { conditionsReunies, chapitresAPrechauffer, lancer, etat };
+    window.MH.prechauffe = { conditionsReunies, chapitresAPrechauffer, lancer, etat, parSerie, depasses, CHOIX_PAR_SERIE };
 
     if (typeof document === 'undefined' || !document.addEventListener) return;
     document.addEventListener('DOMContentLoaded', () => {

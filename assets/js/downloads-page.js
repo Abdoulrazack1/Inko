@@ -34,6 +34,18 @@
             });
         }
 
+        // FEA-13 : combien préparer par série. Propre à l'appareil (setPref seul).
+        const parSerie = document.getElementById('dlPrechauffeN');
+        if (parSerie) {
+            parSerie.value = String(window.MH?.prechauffe?.parSerie?.() || 2);
+            parSerie.addEventListener('change', async () => {
+                window.Storage?.setPref?.('prechauffeN', parSerie.value);
+                if (window.Storage?.getPref?.('prechauffe') !== '1') { MH.toast?.('Enregistré — coche « Préparer » pour l’activer'); return; }
+                const r = await window.MH?.prechauffe?.lancer({ force: true }).catch(() => null);
+                MH.toast?.(r?.lance && r.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Enregistré ✓');
+            });
+        }
+
         document.getElementById('dlPurge')?.addEventListener('click', purgerLus);
         const budget = document.getElementById('dlBudget');
         if (budget) {
@@ -311,6 +323,7 @@
                         <span class="tag">${c.kind === 'novel' ? 'texte' : 'manga'}</span>
                         <a class="grow" href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" style="text-decoration:none;color:inherit">
                             ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}
+                            ${c.auto ? '<span class="dl-auto" title="Préparé d’avance ; retiré une fois dépassé">d’avance</span>' : ''}
                             ${incomplete ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">⚠ ${c.failed} page(s) manquante(s)</span>` : ''}
                         </a>
                         <!-- Depuis quand cette copie dort ici.

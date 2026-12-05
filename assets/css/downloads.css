@@ -26,6 +26,8 @@
 .dl-chap { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); }
 .dl-chap:first-child { border-top: none; }
 .dl-chap .grow { flex: 1; min-width: 0; }
+/* FEA-13 : gardé d'avance par le lecteur, retiré une fois dépassé. */
+.dl-auto { margin-left: var(--sp-2); padding: 0 var(--sp-2); border-radius: var(--r-pastille); background: var(--bg3); color: var(--text3); font-size: var(--t-xs); }
 .dl-empty { text-align: center; padding: var(--sp-7) var(--sp-5); color: var(--text3); }
 /* Une PUCE : elle annonce un format, elle ne se clique pas. Elle prend
    donc les jetons de sa famille au lieu de les redessiner, et sa petite
