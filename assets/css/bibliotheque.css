@@ -130,6 +130,11 @@
     background:var(--statut, currentColor); flex:0 0 auto; }
 /* Rien sous 11 px : une donnée qu’on n’arrive pas à lire ne sert personne. */
 .lib2-cat { font-size: var(--t-xs); color:var(--text3); margin-top:1px; }
+/* FEA-21 : étiquettes personnelles ; un clic filtre la bibliothèque */
+.lib2-tags { display:flex; flex-wrap:wrap; gap: var(--sp-1); margin-top: var(--sp-1); }
+.lib2-tag { padding: 0 var(--sp-1); border: 1px solid var(--border2); border-radius: var(--r-pastille); background: none; color: var(--text2); font-size: var(--t-xs); line-height: 1.6; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib2-tag:hover, .lib2-tag:focus-visible { color: var(--text); border-color: var(--text3); }
+.lib2-grid--compact .lib2-tags { display:none; }
 
 /* Segment Mangas / Romans : même grammaire que la bascule Grille/Liste,
    qui est la même chose — un boîtier, et l’actif marqué par la clarté. */

@@ -1695,7 +1695,9 @@
     "Au moins 1": "At least 1",
     "Au moins 5": "At least 5",
     "Au moins 10": "At least 10",
-    "Au moins 25": "At least 25"
+    "Au moins 25": "At least 25",
+    "Étiquettes…": "Tags…",
+    "Étiquettes": "Tags"
   },
   "patterns": [
     [
@@ -2435,6 +2437,18 @@
     [
       "^1 note posée$",
       "1 rating given"
+    ],
+    [
+      "^Étiquettes pour (\\d+) série\\(s\\), séparées par des virgules\\. Un moins devant en retire une \\(ex\\. à-relire, -prêté\\)\\.$",
+      "Tags for $1 series, separated by commas. A minus sign in front removes one (e.g. to-reread, -lent)."
+    ],
+    [
+      "^Étiquettes mises à jour sur (\\d+) série\\(s\\)$",
+      "Tags updated on $1 series"
+    ],
+    [
+      "^Voir les séries étiquetées #(.+)$",
+      "Show series tagged #$1"
     ]
   ]
 }

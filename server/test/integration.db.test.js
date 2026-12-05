@@ -1663,3 +1663,43 @@ test('signets : la note et la page sont gardées, la note est bornée et effaça
     await User.getBookmarks(r.req, r.res, nextThrow);
     assert.equal(r.res.body[0].note, '');
 });
+
+test('étiquettes personnelles : forme unique, en masse, et elles voyagent avec la série (FEA-21)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const u = await createUser('Etiquettes', 'etiquettes@test.local');
+    await pool.query(
+        `INSERT INTO favorites (user_id, manga_id, source, title) VALUES
+            (?, 'e1', 'weebcentral', 'Un'), (?, 'e2', 'weebcentral', 'Deux')`, [u.id, u.id]);
+    const poser = async (corps) => { const r = rr({ user: u, body: corps }); await User.setEtiquettesBulk(r.req, r.res, nextThrow); return r.res; };
+
+    const a = await poser({ mangaIds: ['e1', 'e2', 'pas-suivie'], ajouter: ['À relire', '#à-relire', '  Prêté à Léa  ', '<script>'] });
+    assert.equal(a.statusCode, 200);
+    assert.deepStrictEqual(a.body.ajouter, ['à-relire', 'prêté-à-léa', 'script'], 'une seule forme ; rien d’exécutable');
+    assert.equal(a.body.count, 2, 'une série non suivie n’est ni créée ni comptée');
+    const [[pas]] = await pool.query("SELECT COUNT(*) AS n FROM favorites WHERE user_id = ? AND manga_id = 'pas-suivie'", [u.id]);
+    assert.equal(pas.n, 0);
+
+    const b = await poser({ mangaIds: ['e2'], retirer: ['prêté-à-léa', 'script'] });
+    assert.equal(b.body.count, 1);
+    assert.equal((await poser({ mangaIds: ['e1'] })).statusCode, 400, 'rien à faire : refusé, pas ignoré en silence');
+
+    const g = rr({ user: u });
+    await User.getFavorites(g.req, g.res, nextThrow);
+    const par = Object.fromEntries(g.res.body.map(f => [f.mangaId, f.etiquettes]));
+    assert.deepStrictEqual(par, { e1: ['à-relire', 'prêté-à-léa', 'script'], e2: ['à-relire'] });
+
+    // Elles voyagent avec la ligne : export complet, et retour de corbeille.
+    const exp = rr({ user: u });
+    await User.exportData(exp.req, exp.res, nextThrow);
+    assert.equal(exp.res.body.tables.favorites.find(f => f.manga_id === 'e2').etiquettes, '["à-relire"]');
+    const corbeille = require('../lib/corbeille');
+    const cx = await pool.getConnection();
+    try {
+        await cx.beginTransaction();
+        const r = await corbeille.retirer(cx, u.id, ['e1'], null);
+        await corbeille.restaurer(cx, u.id, { lot: r.lot });
+        await cx.commit();
+    } finally { cx.release(); }
+    const [[revenue]] = await pool.query("SELECT etiquettes FROM favorites WHERE user_id = ? AND manga_id = 'e1'", [u.id]);
+    assert.equal(revenue.etiquettes, '["à-relire","prêté-à-léa","script"]', 'une série remise de la corbeille garde ses étiquettes');
+});

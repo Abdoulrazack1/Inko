@@ -4629,6 +4629,34 @@
           }
         }
       }
+    },
+    "/me/favorites/etiquettes": {
+      "post": {
+        "summary": "User.setEtiquettesBulk",
+        "operationId": "User_setEtiquettesBulk",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
     }
   }
 }
