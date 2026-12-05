@@ -20,6 +20,9 @@ tauri-plugin-autostart = "2"
 # empilees constatees en une soiree. Le second lancement rend desormais la
 # main a celui qui tourne deja.
 tauri-plugin-single-instance = "2"
+# DSK-05 : notification Windows quand Inko vit réduit dans la zone de
+# notification (nouveaux chapitres). Greffon officiel de Tauri.
+tauri-plugin-notification = "2"
 
 [profile.release]
 strip = true

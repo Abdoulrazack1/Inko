@@ -2834,7 +2834,57 @@
             renderNotifDropdown();
         });
     }
+    /* ── DSK-05 : une notification Windows quand Inko vit réduit ──
+     *
+     * L'app de bureau se réduit dans la zone de notification (AMEL-93), et la
+     * cloche n'interroge le hub que page VISIBLE. Le scan de fond trouvait
+     * donc de nouveaux chapitres que personne ne voyait avant de rouvrir la
+     * fenêtre. Dans l'app de bureau seulement, fenêtre masquée, on consulte
+     * les notifications non lues toutes les cinq minutes et on annonce celles
+     * arrivées depuis — jamais l'historique, jamais deux fois.
+     *
+     * `choisirAnnonces` est pure : elle décide, le reste ne fait qu'appeler.
+     */
+    function choisirAnnonces(items, dejaVu) {
+        const neuves = (items || []).filter(n => n && !n.read && Number(n.id) > dejaVu)
+            .sort((a, b) => Number(a.id) - Number(b.id));
+        const vu = neuves.reduce((m, n) => Math.max(m, Number(n.id)), dejaVu);
+        if (!neuves.length) return { vu, annonces: [] };
+        // Au-delà de trois, une seule annonce qui résume : pas une rafale.
+        const annonces = neuves.length > 3
+            ? [{ title: 'Inko', body: `${neuves.length} nouveautés dans ta bibliothèque` }]
+            : neuves.map(n => ({ title: n.title || 'Inko', body: n.body || '' }));
+        return { vu, annonces };
+    }
+    window.MH._choisirAnnonces = choisirAnnonces;   // exposé pour les tests
+
+    function notificationsBureau() {
+        const T = window.__TAURI__;
+        if (!T || window.MH._notifBureau) return;
+        window.MH._notifBureau = true;
+        const envoyer = (o) => (T.notification?.sendNotification
+            ? T.notification.sendNotification(o)
+            : T.core?.invoke?.('plugin:notification|notify', { options: o }));
+        let vu = -1;   // -1 : pas encore de point de départ
+        const lire = async () => {
+            if (!window.API?.isLoggedIn?.()) return null;
+            try { return (await window.API.notifications.list(20)).items || []; } catch (e) { return null; }
+        };
+        // Point de départ : ce qui existe à l'ouverture est déjà dans la cloche.
+        lire().then(items => { if (items) vu = choisirAnnonces(items, 0).vu; });
+        setInterval(async () => {
+            if (vu < 0 || document.visibilityState === 'visible') return;
+            const items = await lire();
+            if (!items) return;
+            const r = choisirAnnonces(items, vu);
+            vu = r.vu;
+            for (const a of r.annonces) { try { await envoyer(a); } catch (e) { window.MH?.err?.('global.js', e); } }
+            if (r.annonces.length) window.MH.refreshNotifBadge?.();
+        }, 5 * 60 * 1000);
+    }
+
     function initNotifications() {
+        notificationsBureau();
         const btn = document.getElementById('btnNotif');
         if (!btn || !window.API?.isLoggedIn?.()) return;
         const refreshBadge = () =>

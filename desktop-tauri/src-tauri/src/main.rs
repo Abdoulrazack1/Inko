@@ -123,6 +123,8 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_shell::init())
+        // DSK-05 : notifications Windows natives (nouveaux chapitres, fenêtre réduite).
+        .plugin(tauri_plugin_notification::init())
         // Audit AMEL-93 : le mode « hub » suppose une app toujours active —
         // les autres appareils de la maison tapent sur ce serveur. Sans
         // demarrage au login, il faut penser a ouvrir Inko avant de lire sur
