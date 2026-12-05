@@ -197,6 +197,8 @@
             resetComposer();
             await loadList();
             updateBadge();
+            // FEA-14 : le lecteur de romans redessine ses passages cités.
+            window.dispatchEvent(new CustomEvent('notes:change'));
         } catch (err) { MH.toast?.('Erreur : ' + err.message); }
         finally { save.disabled = false; }
     }
@@ -205,7 +207,7 @@
     async function removeNote(id) {
         const avant = dernieresNotes.find(x => String(x.id) === String(id));
         try {
-            await API.me.removeNote(id); await loadList(); updateBadge();
+            await API.me.removeNote(id); await loadList(); updateBadge(); window.dispatchEvent(new CustomEvent('notes:change'));
             if (!avant || !MH.annuler) { MH.toast?.('Note supprimée'); return; }
             MH.annuler('Note supprimée', {
                 surAnnulation: async () => { await MH.recreerNote(avant); await loadList(); updateBadge(); },
