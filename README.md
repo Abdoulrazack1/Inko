@@ -806,6 +806,21 @@ En local (propriétaire unique), les plafonds sont multipliés par dix.
 | `MIGRATE_TOLERANT` | Ignore les erreurs de migration au démarrage (dépannage) |
 | `DISABLE_CSP` / `DISABLE_HSTS` | Coupe un en-tête de sécurité (dépannage uniquement) |
 | `SEED_DEMO` | Données de démonstration |
+| `METRICS_TOKEN` | Jeton d'un collecteur Prometheus pour `/api/instance/metrics` |
+
+**Métriques** : `GET /api/instance/metrics` rend, au format Prometheus, les
+requêtes et leurs durées par motif de route (jamais d'identifiant d'œuvre),
+les appels aux sources (succès, échecs, latence, mise en pause), la mémoire et
+le temps depuis le démarrage. Réservé aux administrateurs ; un collecteur
+présente `Authorization: Bearer <METRICS_TOKEN>`. Exemple de configuration :
+
+```yaml
+scrape_configs:
+  - job_name: inko
+    metrics_path: /api/instance/metrics
+    authorization: { credentials: "<METRICS_TOKEN>" }
+    static_configs: [{ targets: ["inko.exemple:8088"] }]
+```
 
 **Mot de passe oublié (multi-comptes)** : `cd server && npm run reset-password` —
 filet de secours administrateur ; le jeton n'est jamais renvoyé dans la réponse HTTP.

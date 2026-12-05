@@ -20,6 +20,10 @@ const Migration = require('../controllers/migration.controller');   // audit XII
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
 
+// OPS-04 : chaque requête est comptée par motif de route (lib/metriques.js).
+const Metriques = require('../lib/metriques');
+router.use(Metriques.mesurer);
+
 // ── Healthcheck ─────────────────────────────────
 // Audit BUG-03 : cette route renvoyait `ok:true` en dur. Elle est la sonde du
 // HEALTHCHECK Docker : un conteneur dont MySQL est mort restait « sain » et
@@ -134,6 +138,11 @@ router.get ('/extensions/health',   auth.authRequired, Ext.healthStatus);
 // sert de sonde Docker. Celui-ci dit depuis quand, avec quoi, et si les
 // sauvegardes tournent encore.
 router.get ('/instance',            auth.authRequired, Ext.instanceStatus);
+// OPS-04 : format Prometheus. Un collecteur présente METRICS_TOKEN ; sinon,
+// une session d'administrateur.
+router.get ('/instance/metrics',
+    (req, res, next) => (Metriques.jetonCollecteur(req) ? Metriques.servir(req, res) : next()),
+    auth.authRequired, adminRequired, Metriques.servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
 router.get ('/extensions/:id/test', auth.authRequired, Ext.testSource);
 // Le bac a sable sort vers un site tiers a chaque appel : il passe par le
