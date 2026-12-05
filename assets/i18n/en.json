@@ -1704,7 +1704,13 @@
     "Chapitres préparés par série": "Chapters prepared per series",
     "Préparé d’avance ; retiré une fois dépassé": "Prepared ahead; removed once passed",
     "d’avance": "ahead",
-    "Enregistré — coche « Préparer » pour l’activer": "Saved — tick “Prepare” to turn it on"
+    "Enregistré — coche « Préparer » pour l’activer": "Saved — tick “Prepare” to turn it on",
+    "Importer depuis MyAnimeList, AniList ou Mihon": "Import from MyAnimeList, AniList or Mihon",
+    "Export « Manga List » de MyAnimeList (.xml ou .xml.gz), collection AniList (.json), ou sauvegarde Mihon / Tachiyomi (.tachibk)": "MyAnimeList “Manga List” export (.xml or .xml.gz), AniList collection (.json), or Mihon / Tachiyomi backup (.tachibk)",
+    "Export MyAnimeList, AniList ou sauvegarde Mihon à importer": "MyAnimeList or AniList export, or Mihon backup, to import",
+    "Sauvegarde Mihon tronquée": "Truncated Mihon backup",
+    "Ce fichier n’est pas une sauvegarde Mihon lisible": "This file is not a readable Mihon backup",
+    "Une série n’est ajoutée que si son titre correspond exactement. Statut, note, chapitres lus et catégorie suivent.": "A series is only added if its title matches exactly. Status, rating, read chapters and category come along."
   },
   "patterns": [
     [
@@ -1748,7 +1754,7 @@
       "The whole series ($1 chapters)",
       "^(\\d+) notes · moyenne (.+) · médiane (.+) · la plus donnée : (\\d+)/10$",
       "$1 ratings · average $2 · median $3 · most given: $4/10",
-      "^(\\d+) séries dans l’export (MyAnimeList|AniList)\\.$",
+      "^(\\d+) séries dans l’export (MyAnimeList|AniList|Mihon)\\.$",
       "$1 series in the $2 export."
     ],
     [
@@ -2464,6 +2470,10 @@
     [
       "^La source « (.+) » n’est plus installée : (\\d+) séries? en dépend(?:ent)?\\.$",
       "The source “$1” is no longer installed ($2 series affected)."
+    ],
+    [
+      "^Lues sur (.+)$",
+      "Read on $1"
     ]
   ]
 }
