@@ -68,6 +68,8 @@ async function sendPush(userId, payload) {
     // Fire-and-forget, comme le web push : une notification qui n'arrive pas
     // ne doit jamais faire échouer l'action qui l'a déclenchée.
     envoyerAuxTelephones(userId, payload).catch(() => {});
+    // FEA-30 : et vers le canal de l’instance (ntfy, Gotify, webhook), s’il est réglé.
+    require('./notif-sortantes').relayer(pool, userId, payload).catch(() => {});
     if (!webpush() || !loadKeys()) return;
     let subs;
     try { [subs] = await pool.query('SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?', [userId]); }
