@@ -45,12 +45,23 @@
         serif: "'Bitter', Georgia, 'Times New Roman', serif",   // §13 : serif à faible contraste, pensée écran
         sans:  "'Segoe UI', system-ui, -apple-system, sans-serif",
         mono:  "'Cascadia Code', Consolas, monospace",
+        // FEA-12 : une police pensée pour la lisibilité (dyslexie, basse
+        // vision). Rien n'est téléchargé : Atkinson Hyperlegible ou
+        // OpenDyslexic servent s'ils sont installés sur l'appareil, sinon
+        // Verdana — grand œil, lettres bien distinctes. L'espacement accru
+        // (classe novel-aere) fait l'autre moitié du travail.
+        aere:  "'Atkinson Hyperlegible', 'Atkinson Hyperlegible Next', 'OpenDyslexic', Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif",
     };
     const THEMES = {
         dark:  { bg: '#0d0d0f', fg: '#d8d8de' },
         black: { bg: '#000000', fg: '#c9c9cf' },
         sepia: { bg: '#f1e7d0', fg: '#3b2f1d' },
         light: { bg: '#ffffff', fg: '#24242a' },
+        // FEA-12 : contraste maximal, dans les deux sens. L'e-ink coupe en
+        // plus toute animation : sur une liseuse, chaque transition est un
+        // rafraîchissement d'écran raté.
+        contraste: { bg: '#000000', fg: '#ffffff' },
+        eink:      { bg: '#ffffff', fg: '#000000' },
     };
     function loadSettings() {
         ['size', 'lh', 'width', 'font', 'theme', 'mode'].forEach(k => {
@@ -89,6 +100,8 @@
         // colonnes étant entièrement CSS. Le JS ne s'occupe que de la mesure de
         // progression et du changement d'axe.
         w.classList.toggle('novel-paged', ns.mode === 'pages');
+        w.classList.toggle('novel-aere', ns.font === 'aere');
+        document.body.classList.toggle('lecture-eink', ns.theme === 'eink');
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1058,9 +1071,9 @@
             <div class="ns-label"><span>Largeur de colonne</span><span id="nsWidthVal">${ns.width} caractères</span></div>
             <input type="range" id="nsWidth" class="ns-range" min="45" max="100" step="5" value="${ns.width}">
             <div class="ns-label"><span>Police</span></div>
-            ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'}], ns.font)}
+            ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}], ns.font)}
             <div class="ns-label"><span>Thème</span></div>
-            ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'}], ns.theme)}
+            ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Mode de lecture</span></div>
             ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}`;
         document.body.appendChild(panel);

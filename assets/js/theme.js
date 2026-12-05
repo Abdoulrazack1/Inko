@@ -179,8 +179,8 @@
         novel_size:  (v) => Number.isFinite(+v) && +v >= 12 && +v <= 32,
         novel_lh:    (v) => Number.isFinite(+v) && +v >= 1.2 && +v <= 2.6,
         novel_width: (v) => Number.isFinite(+v) && +v >= 40 && +v <= 100,
-        novel_font:  (v) => ['serif', 'sans', 'mono'].includes(v),
-        novel_theme: (v) => ['dark', 'black', 'sepia', 'light'].includes(v),
+        novel_font:  (v) => ['serif', 'sans', 'mono', 'aere'].includes(v),
+        novel_theme: (v) => ['dark', 'black', 'sepia', 'light', 'contraste', 'eink'].includes(v),
         novel_mode:  (v) => ['scroll', 'pages'].includes(v),
     };
 

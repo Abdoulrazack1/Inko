@@ -168,3 +168,29 @@ test('la page des reglages se resynchronise apres un import', () => {
         're-choisir le meme fichier doit remarcher');
     assert.match(b, /r\.refuses\.length/, 'les refus doivent etre dits a l’utilisateur');
 });
+
+test('FEA-12 : la police aérée et les thèmes contraste / e-ink s’emportent aussi', () => {
+    const { Theme, sac } = charger({});
+    const r = Theme.importerApparence({
+        format: 'inko-apparence', version: 1,
+        reglages: { novel_font: 'aere', novel_theme: 'eink' },
+    });
+    assert.equal(r.refuses.length, 0, JSON.stringify(r.refuses));
+    assert.equal(sac.novel_font, 'aere');
+    assert.equal(sac.novel_theme, 'eink');
+    assert.equal(Theme.importerApparence({ format: 'inko-apparence', version: 1, reglages: { novel_theme: 'contraste' } }).refuses.length, 0);
+});
+
+test('FEA-12 : le lecteur propose ces réglages et sait les appliquer', () => {
+    const L = lire('assets', 'js', 'lecture.js');
+    assert.match(L, /\{v:'aere',l:'Aérée'\}/);
+    assert.match(L, /\{v:'contraste',l:'Contraste'\},\{v:'eink',l:'E-ink'\}/);
+    assert.match(L, /aere: +"'Atkinson Hyperlegible'.*Verdana/, 'aucune police téléchargée : celles du système');
+    assert.match(L, /contraste: \{ bg: '#000000', fg: '#ffffff' \}/);
+    assert.match(L, /eink: +\{ bg: '#ffffff', fg: '#000000' \}/);
+    assert.match(L, /w\.classList\.toggle\('novel-aere', ns\.font === 'aere'\);/);
+    assert.match(L, /document\.body\.classList\.toggle\('lecture-eink', ns\.theme === 'eink'\);/);
+    const css = lire('assets', 'css', 'lecture.css');
+    assert.match(css, /\.novel-wrap\.novel-aere \.novel-content \{ letter-spacing: \.035em; word-spacing: \.16em; \}/);
+    assert.match(css, /body\.lecture-eink \*[^{]*\{\s*transition: none !important; animation: none !important;/);
+});
