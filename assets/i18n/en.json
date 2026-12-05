@@ -1699,7 +1699,12 @@
     "Étiquettes…": "Tags…",
     "Étiquettes": "Tags",
     "Voir la source": "View source",
-    "Migrer ces séries": "Migrate these series"
+    "Migrer ces séries": "Migrate these series",
+    "Les chapitres qui suivent ta position, pour tes cinq séries en cours ; ceux que tu as dépassés sont retirés. Jamais sur le réseau mobile.": "The chapters after your position, for your five current series; the ones you have passed are removed. Never on mobile data.",
+    "Chapitres préparés par série": "Chapters prepared per series",
+    "Préparé d’avance ; retiré une fois dépassé": "Prepared ahead; removed once passed",
+    "d’avance": "ahead",
+    "Enregistré — coche « Préparer » pour l’activer": "Saved — tick “Prepare” to turn it on"
   },
   "patterns": [
     [
