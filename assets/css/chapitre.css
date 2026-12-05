@@ -228,6 +228,8 @@
     letter-spacing: 0.01em;
 }
 .modebar-info span { color: var(--text2); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* FEA-15 : n'apparaît que si la liaison ralentit la lecture */
+.modebar-reseau { margin-left: var(--sp-2); padding: var(--sp-0) var(--sp-2); border: 1px solid var(--border2); border-radius: var(--r-pastille); font-size: var(--t-xs); font-weight: 600; color: var(--amber-text); white-space: nowrap; flex-shrink: 0; cursor: help; }
 
 /* ══════════════════════════════════════════════════════════
    NOTE TRADUCTEUR
@@ -809,6 +811,7 @@
   .reader-zoom-label { display: none; }
   .reader-modebar { height: 34px; padding: 0 var(--sp-3); }
   .modebar-info { display: none; }
+  .modebar-reseau { margin-left: auto; }
   .reader-nav-row { padding: 10px var(--sp-3); gap: var(--sp-2); }
   .reader-nav-btn { height: 44px; padding: 0 14px; font-size: var(--t-s); }   /* cible tactile ≥44px (a11y, audit A13) */
   /* `.reader-page-wrapper` est parti d'ici : il ne s'appliquait plus.

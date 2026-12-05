@@ -562,7 +562,7 @@
             <button class="modebar-btn ${m.id === readMode ? 'active' : ''}" data-mode="${m.id}">${m.label}</button>`
         ).join('') + `<span class="modebar-info">
             ${totalPages} pages · <span class="modebar-pct">0% lu</span>
-        </span>`;
+        </span><span class="modebar-reseau" role="status" hidden></span>`;
         el.addEventListener('click', e => {
             const btn = e.target.closest('[data-mode]');
             if (!btn) return;
@@ -1195,6 +1195,7 @@
         // C'est ici qu'il sert, pas au chargement de la page — où l'on est à
         // la planche 1 et où le cache mémoire a tout le temps d'évincer.
         if (totalPages && p >= totalPages - 2) preloadNextChapter({ profond: true });
+        afficherReseau(fenetre);
         document.querySelectorAll('.reader-thumb').forEach((t, i) => t.classList.toggle('active', i + 1 === p));
         centerActiveThumb();   // recentre la miniature SANS jamais bouger la fenêtre
         const pct = document.querySelector('.modebar-pct');
@@ -2865,7 +2866,9 @@
     let dureesPages = [];   // ms des dernières images chargées
 
     function noterDureePage(ms) {
-        if (!(ms > 0)) return;
+        // Sous 40 ms, la planche sortait du cache : cela ne dit rien de la
+        // liaison, et ces mesures tiraient la médiane vers « rapide ».
+        if (!(ms >= 40)) return;
         dureesPages.push(ms);
         if (dureesPages.length > 8) dureesPages.shift();
     }
@@ -2885,18 +2888,47 @@
         return 3;
     }
 
+    // FEA-15 : la fenêtre s'adaptait en silence. Sur une liaison lente, on
+    // attend une planche sans savoir pourquoi ; le dire évite de croire le
+    // lecteur cassé. Rien ne s'affiche quand tout va bien.
+    function decrireReseau(enLigne, fenetre) {
+        if (!enLigne) return { court: 'Hors ligne', long: 'Hors ligne : seules les planches déjà chargées ou téléchargées s’affichent.' };
+        if (fenetre <= 1) return { court: 'Liaison lente', long: 'Liaison lente : une seule planche est préparée d’avance, pour ne pas ralentir celle que tu lis.' };
+        return null;
+    }
+    if (window.MH) window.MH._decrireReseau = decrireReseau;   // exposé pour les tests
+    function afficherReseau(fenetre = fenetrePrechargement()) {
+        const el = document.querySelector('.modebar-reseau');
+        if (!el) return;
+        const d = decrireReseau(navigator.onLine !== false, fenetre);
+        el.hidden = !d;
+        el.textContent = d ? d.court : '';
+        el.title = d ? d.long : '';
+    }
+    window.addEventListener('online', () => afficherReseau());
+    window.addEventListener('offline', () => afficherReseau());
+
+    // Une planche déjà demandée ne l'est plus. La redemander à chaque page
+    // tournée la faisait sortir du cache en ~10 ms (observé en sonde, au
+    // milieu de planches à 2,8 s) : ces durées tiraient la médiane vers
+    // « rapide », et une liaison lente finissait reconnue comme rapide.
+    const pagesDemandees = new Set();
     function preloadPage(num) {
         const p = pages[num - 1];
         if (!p) return;
+        const src = pageSrc(p);
+        if (pagesDemandees.has(src)) return;
+        pagesDemandees.add(src);
         const t0 = performance.now();
         const im = new Image();
+        im.onerror = () => pagesDemandees.delete(src);   // un échec pourra être retenté
         im.onload = () => {
             noterDureePage(performance.now() - t0);
             // Le format des planches à venir, connu AVANT qu'on les affiche :
             // le mode double sait d'avance qu'une panoramique doit rester seule.
             if (im.naturalWidth) pageRatios.set(num - 1, im.naturalHeight / im.naturalWidth);
         };
-        im.src = pageSrc(p);
+        im.src = src;
     }
     // ── Le chapitre suivant, préparé pour de bon ────────────────
     //

@@ -1686,7 +1686,11 @@
     "avant une migration de la base": "before a database migration",
     "Rien ne reviendrait : tout ce que contient cette sauvegarde est déjà dans ta bibliothèque.": "Nothing would come back: everything in this backup is already in your library.",
     "Aérée": "Airy",
-    "E-ink": "E-ink"
+    "E-ink": "E-ink",
+    "Hors ligne": "Offline",
+    "Liaison lente": "Slow connection",
+    "Hors ligne : seules les planches déjà chargées ou téléchargées s’affichent.": "Offline: only pages already loaded or downloaded can be shown.",
+    "Liaison lente : une seule planche est préparée d’avance, pour ne pas ralentir celle que tu lis.": "Slow connection: only one page is prepared ahead, so the one you are reading is not slowed down."
   },
   "patterns": [
     [
