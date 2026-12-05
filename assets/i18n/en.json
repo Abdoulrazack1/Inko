@@ -1710,7 +1710,12 @@
     "Export MyAnimeList, AniList ou sauvegarde Mihon à importer": "MyAnimeList or AniList export, or Mihon backup, to import",
     "Sauvegarde Mihon tronquée": "Truncated Mihon backup",
     "Ce fichier n’est pas une sauvegarde Mihon lisible": "This file is not a readable Mihon backup",
-    "Une série n’est ajoutée que si son titre correspond exactement. Statut, note, chapitres lus et catégorie suivent.": "A series is only added if its title matches exactly. Status, rating, read chapters and category come along."
+    "Une série n’est ajoutée que si son titre correspond exactement. Statut, note, chapitres lus et catégorie suivent.": "A series is only added if its title matches exactly. Status, rating, read chapters and category come along.",
+    "À venir": "Coming up",
+    "En retard": "Overdue",
+    "Demain": "Tomorrow",
+    "Dans deux semaines": "Within two weeks",
+    "Estimé d’après le rythme des dernières sorties, à un jour ou deux près.": "Estimated from the pace of recent releases, give or take a day or two."
   },
   "patterns": [
     [
@@ -2474,6 +2479,14 @@
     [
       "^Lues sur (.+)$",
       "Read on $1"
+    ],
+    [
+      "^vers le (.+)$",
+      "around $1"
+    ],
+    [
+      "^attendu le (.+)$",
+      "expected on $1"
     ]
   ]
 }
