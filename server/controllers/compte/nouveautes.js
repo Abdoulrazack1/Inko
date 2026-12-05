@@ -15,6 +15,15 @@ async function checkUpdates(req, res, next) {
         const manga  = req.query.manga || null;                       // vérif d'une seule série
         const scope  = req.query.scope === 'all' ? 'all' : 'active';  // défaut : ignore Terminé/Abandonné
         const lang   = (req.query.lang || 'fr,en');
+        // API-04 : le balayage SYNCHRONE de toute la bibliothèque (sans
+        // `manga`) est remplacé par le scan en tâche de fond (POST/GET
+        // /me/updates/scan). Il reste servi — l'app Android 1.4.1 installée
+        // l'appelle encore — mais s'annonce déprécié (RFC 9745), avec son
+        // remplaçant. Il sera retiré au contrat d'API 2 (lib/contrat-api.js).
+        if (!manga) {
+            res.set('Deprecation', '@1796428800');   // 5 décembre 2026
+            res.set('Link', '</api/me/updates/scan>; rel="successor-version"');
+        }
 
         // Garde serveur (§15.4-5) : 15 min entre deux scans COMPLETS, pour ne
         // pas marteler les sites scrapés. Pas de garde pour la vérification
