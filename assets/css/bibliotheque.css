@@ -423,6 +423,7 @@
 /* Le miroir local : la bibliotheque qu'on a, quand le serveur n'est pas la.
    La bordure d'accent a gauche dit « ceci n'est pas l'etat courant » sans
    prendre la place d'un message d'erreur, puisque rien n'est casse. */
+.lib2-source-morte,
 .lib2-miroir {
   display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
   background: var(--bg2); border: 1px solid var(--border);
@@ -430,7 +431,10 @@
   padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
   font-size: var(--t-s); color: var(--text2);
 }
-.lib2-miroir > span { flex: 1 1 200px; min-width: 0; }
+.lib2-miroir > span,
+.lib2-source-morte > span { flex: 1 1 200px; min-width: 0; }
+/* FEA-08 : plusieurs sources muettes, plusieurs bandeaux : pas collés. */
+.lib2-source-morte + .lib2-source-morte { margin-top: calc(-1 * var(--sp-2)); }
 
 /* PER-13 : au-delà de 300 cartes, la suite vient au défilement ou par ce bouton. */
 .lib-plus { display: flex; justify-content: center; padding: var(--sp-4) 0; min-height: 1px; }

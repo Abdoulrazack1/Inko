@@ -1697,7 +1697,9 @@
     "Au moins 10": "At least 10",
     "Au moins 25": "At least 25",
     "Étiquettes…": "Tags…",
-    "Étiquettes": "Tags"
+    "Étiquettes": "Tags",
+    "Voir la source": "View source",
+    "Migrer ces séries": "Migrate these series"
   },
   "patterns": [
     [
@@ -2449,6 +2451,14 @@
     [
       "^Voir les séries étiquetées #(.+)$",
       "Show series tagged #$1"
+    ],
+    [
+      "^(.+) ne donne plus de chapitres pour tes séries depuis (\\d+) jours : (\\d+) séries? en dépend(?:ent)?\\.$",
+      "$1 has not returned any chapters for your series in $2 days ($3 series affected)."
+    ],
+    [
+      "^La source « (.+) » n’est plus installée : (\\d+) séries? en dépend(?:ent)?\\.$",
+      "The source “$1” is no longer installed ($2 series affected)."
     ]
   ]
 }
