@@ -22,7 +22,16 @@
         // avant tout `await`. Placée après `UserData.ready()` et `getFavSet()`
         // — deux appels réseau — elle n'apparaissait qu'à 1,6 s : mesurée, elle
         // n'avait plus rien d'« instantanée ni hors-ligne ».
-        const qInitial = new URLSearchParams(location.search).get('q') || '';
+        // FEA-24 : un lien de série partagé vers Inko ouvre la série, au lieu
+        // de chercher l'URL comme un titre. Le partage arrive en `q` (Android,
+        // champ de recherche) ou en `url` (cible de partage de la PWA, qui
+        // envoie titre, texte et adresse séparément) ; `titre` sert quand le
+        // lien ne vient d'aucune source connue — on cherche alors le titre.
+        const params = new URLSearchParams(location.search);
+        const lienPartage = [params.get('url'), params.get('q')].find(v => v && MH.lienSerie?.(v));
+        if (lienPartage && await ouvrirSiLien(lienPartage)) return;
+        let qInitial = params.get('q') || '';
+        if ((!qInitial || /^\s*https?:\/\//i.test(qInitial)) && params.get('titre')) qInitial = params.get('titre');
         if (qInitial) rechercheLocale(qInitial, reqSeq);
 
         const input = document.getElementById('seInput');
@@ -160,9 +169,30 @@
     }
 
     // Recherche explicite : mémorise dans l'historique + URL, puis lance.
+    // ── FEA-24 : « Ouvrir dans Inko » depuis un lien ──
+    // Seulement si la source est installée : sinon la fiche s'ouvrirait sur
+    // une erreur, et la recherche ordinaire reste la meilleure réponse.
+    async function ouvrirSiLien(texte) {
+        const l = MH.lienSerie?.(texte);
+        if (!l) return false;
+        let ids = [];
+        try { ids = ((await API.sources.list()) || []).map(s => s.id); } catch (e) { return false; }
+        const source = [l.source, ...l.autres].find(s => ids.includes(s));
+        if (!source) {
+            MH.toast?.(`Ce lien vient de ${l.source}, une source qui n’est pas installée ici`, 4000);
+            return false;
+        }
+        location.replace(`serie.html?id=${encodeURIComponent(l.id)}&source=${encodeURIComponent(source)}`);
+        return true;
+    }
+
     function submit(q) {
         q = (q || '').trim();
         if (!q) return;
+        if (MH.lienSerie?.(q)) { ouvrirSiLien(q).then(ok => { if (!ok) lancerRecherche(q); }); return; }
+        lancerRecherche(q);
+    }
+    function lancerRecherche(q) {
         clearTimeout(liveTimer);
         window.UserData?.pushSearch?.(q);
         history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q));
