@@ -76,6 +76,18 @@ function suivant(f) {
     for (const q of f.attente) if (q.length) return q.shift();
     return null;
 }
+function prochaine(f) {
+    for (const q of f.attente) if (q.length) return q[0];
+    return null;
+}
+
+// EXT-16 : « le site d'une source est tenu par quelqu'un ». L'espacement
+// adaptatif ne naissait qu'au premier refus (429) : jusque-là, un scan de
+// bibliothèque envoyait ses requêtes en rafale, quatre à la fois. Les tâches
+// de fond (« patientes » : scan des nouveautés) gardent désormais un écart
+// minimal entre deux appels à une même source. Ce que l'utilisateur attend à
+// l'écran n'est jamais retardé par ce plancher.
+const ESPACEMENT_FOND = Math.max(0, parseInt(process.env.SOURCE_ESPACEMENT_FOND_MS || '500', 10) || 0);
 
 function erreurSaturee(id, f) {
     const s = Math.ceil((f.prochain - Date.now()) / 1000);
@@ -106,13 +118,15 @@ function pomper(id) {
     purgerNonUrgentes(id, f);
     while (f.actifs < CONCURRENCE) {
         if (!f.attente.some(q => q.length)) return;
-        const attente = f.prochain - Date.now();
+        const tete = prochaine(f);
+        const attente = Math.max(f.prochain, tete && tete.patient ? (f.prochainFond || 0) : 0) - Date.now();
         if (attente > 0) {
             if (!f.reveil) f.reveil = setTimeout(() => { f.reveil = null; pomper(id); }, attente);
             return;
         }
         const t = suivant(f);
         if (!t) return;
+        if (t.patient) f.prochainFond = Date.now() + ESPACEMENT_FOND;
         if (t.expire && Date.now() > t.expire) {
             t.rejeter(Object.assign(new Error('Requête abandonnée (source occupée)'), { status: 503, abandon: true }));
             continue;
@@ -159,4 +173,4 @@ function etat() {
     return out;
 }
 
-module.exports = { planifier, prioDe, etat, CONCURRENCE };
+module.exports = { planifier, prioDe, etat, CONCURRENCE, ESPACEMENT_FOND };
