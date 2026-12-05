@@ -2834,6 +2834,63 @@
             renderNotifDropdown();
         });
     }
+    /* ── FEA-22 : dire le doublon AU MOMENT de l'ajout ──────────
+     *
+     * Le bandeau de la bibliothèque (doublons.js) repère après coup une même
+     * œuvre suivie sur deux sources. Au moment où l'on ajoute la seconde, on
+     * le dit tout de suite — sans l'empêcher : suivre deux sources peut être
+     * voulu (l'une est en avance, l'autre traduit en français).
+     * Même normalisation que doublons.js, sur le miroir local de la
+     * bibliothèque : aucun appel au serveur.
+     */
+    function normTitre(t) {
+        return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+    }
+    window.MH.dejaSuivieAilleurs = function (titre, source, mangaId) {
+        const cle = normTitre(titre);
+        if (cle.length < 3) return null;
+        const lib = window.Storage?.getCachedLibrary?.();
+        const favs = (lib && lib.favs) || [];
+        return favs.find(f => f && String(f.mangaId) !== String(mangaId)
+            && (f.source || '') !== (source || '') && normTitre(f.title) === cle) || null;
+    };
+    window.MH.signalerDoublonAjout = function (titre, source, mangaId) {
+        const autre = window.MH.dejaSuivieAilleurs(titre, source, mangaId);
+        if (!autre) return false;
+        const nom = window.MH.sourceName ? window.MH.sourceName(autre.source) : autre.source;
+        window.MH.toast(`Tu suis déjà « ${autre.title} » sur ${nom} — la bibliothèque te proposera de les fusionner.`, 6000);
+        return true;
+    };
+
+    /* ── FEA-16 : reprise instantanée ──────────────────────────
+     *
+     * « Reprendre la lecture » (menu de la zone de notification de l'app de
+     * bureau, ou toute adresse portant ?reprendre=1) ouvre directement la
+     * dernière planche lue, sans passer par l'accueil. Le choix est le même
+     * que celui de l'étagère « Reprendre » : la progression la plus récente.
+     */
+    function derniereLecture(progression) {
+        return Object.entries(progression || {})
+            .map(([mangaId, p]) => ({ mangaId, ...p }))
+            .filter(e => e.chapterId)
+            .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))[0] || null;
+    }
+    window.MH._derniereLecture = derniereLecture;   // exposé pour les tests
+    (async function reprendreSiDemande() {
+        let demande = false;
+        try { demande = new URLSearchParams(location.search).get('reprendre') === '1'; } catch (e) { return; }
+        if (!demande) return;
+        // En mode local, la session s'ouvre APRÈS le chargement : on attend la
+        // première authentification (API.ready), sinon rien n'est repris.
+        try { await window.API?.ready; } catch (e) { /* vu ci-dessous */ }
+        if (!window.API?.isLoggedIn?.()) return;
+        try {
+            const e = derniereLecture(await window.API.me.progress());
+            if (e) { location.replace(window.MH.readerHref(e.mangaId, e.chapterId, e.source, e.page)); return; }
+            window.MH.toast?.('Rien à reprendre pour l’instant');
+        } catch (err) { window.MH?.err?.('global.js', err); }
+    })();
+
     /* ── DSK-05 : une notification Windows quand Inko vit réduit ──
      *
      * L'app de bureau se réduit dans la zone de notification (AMEL-93), et la
@@ -3474,7 +3531,8 @@
                 // Met à jour le cache partagé
                 const set = await MH.getFavSet();
                 if (willFav) set.add(String(id)); else set.delete(String(id));
-                if (willFav) MH.toast('Ajouté aux favoris');
+                // FEA-22 : déjà suivie sur une autre source ? On le dit tout de suite.
+                if (willFav && !MH.signalerDoublonAjout(meta.title, meta.source, id)) MH.toast('Ajouté aux favoris');
                 else MH.annulerRetrait(r && r.lot, 'Retiré des favoris', async () => {   // UX-09
                     (await MH.getFavSet()).add(String(id));
                     if (isIcon) MH.setFavButtonState(btn, true);

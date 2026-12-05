@@ -430,7 +430,8 @@
                 if (!libStatus) {
                     try { await API.me.setLibrary(manga.id, 'reading'); libStatus = 'reading'; } catch (er) { window.MH?.err?.('serie.js', er); }
                 }
-                MH.toast('Ajoutée à ta bibliothèque');
+                // FEA-22 : déjà suivie sur une autre source ? On le dit tout de suite.
+                if (!MH.signalerDoublonAjout(manga.title, API.sources.current, manga.id)) MH.toast('Ajoutée à ta bibliothèque');
                 renderHero();   // fait apparaître alertes, épingle, changement de source
                 const b2 = document.getElementById('btnFavorite');
                 const m2 = document.getElementById('libMenu');

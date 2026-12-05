@@ -1668,7 +1668,8 @@
     "Ne repond plus": "Not responding",
     "Repond, mais ne renvoie rien — le site a probablement change": "Responds, but returns nothing — the site has probably changed",
     "Copie hors machine": "Off-machine copy",
-    "pas encore faite depuis le démarrage": "not made yet since startup"
+    "pas encore faite depuis le démarrage": "not made yet since startup",
+    "Rien à reprendre pour l’instant": "Nothing to resume yet"
   },
   "patterns": [
     [
@@ -2356,6 +2357,10 @@
     [
       "^en échec : (.+)$",
       "failed: $1"
+    ],
+    [
+      "^Tu suis déjà « (.+) » sur (.+) — la bibliothèque te proposera de les fusionner\\.$",
+      "You already follow “$1” on $2 — your library will offer to merge them."
     ]
   ]
 }

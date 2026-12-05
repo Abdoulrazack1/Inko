@@ -192,8 +192,10 @@ fn main() {
             // continuer en arriere-plan, avec un menu explicite — et « Quitter
             // Inko » reste la sortie franche, distincte du bouton de fermeture.
             let ouvrir  = MenuItem::with_id(app, "ouvrir", "Ouvrir Inko", true, None::<&str>)?;
+            // FEA-16 : ouvrir directement la dernière planche lue.
+            let reprendre = MenuItem::with_id(app, "reprendre", "Reprendre la lecture", true, None::<&str>)?;
             let quitter = MenuItem::with_id(app, "quitter", "Quitter Inko", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&ouvrir, &quitter])?;
+            let menu = Menu::with_items(app, &[&ouvrir, &reprendre, &quitter])?;
             let _ = TrayIconBuilder::with_id("inko-tray")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Inko — serveur actif")
@@ -205,6 +207,16 @@ fn main() {
                             let _ = w.show();
                             let _ = w.unminimize();
                             let _ = w.set_focus();
+                        }
+                    }
+                    // La page sait trouver la dernière lecture (?reprendre=1,
+                    // global.js) : la fenêtre n'a qu'à y aller.
+                    "reprendre" => {
+                        if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.unminimize();
+                            let _ = w.set_focus();
+                            let _ = w.eval("location.href = '/accueil.html?reprendre=1'");
                         }
                     }
                     // Quitter par le menu doit VRAIMENT quitter : c'est le seul
