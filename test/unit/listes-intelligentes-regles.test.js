@@ -45,3 +45,11 @@ test('le serveur compare les étoiles du formulaire aux notes sur 10', () => {
     assert.match(c, /params\.push\(regles\.minRating \* 2\);/);
     assert.match(c, /p\.updated_at IS NULL OR p\.updated_at < NOW\(\) - INTERVAL \? DAY/);
 });
+
+test('FEA-20 : le formulaire propose, envoie et relit « chapitres non lus »', () => {
+    const html = lire('collections.html');
+    assert.match(html, /id="listRuleNonLus"[\s\S]*value="5">Au moins 5/);
+    const js = lire('assets/js/collections.js');
+    assert.match(js, /if \(nonLus\) regles\.nonLusMin = \+nonLus;/);
+    assert.match(js, /getElementById\('listRuleNonLus'\)\.value = regles\?\.nonLusMin/);
+});

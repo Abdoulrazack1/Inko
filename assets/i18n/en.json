@@ -1690,7 +1690,12 @@
     "Hors ligne": "Offline",
     "Liaison lente": "Slow connection",
     "Hors ligne : seules les planches déjà chargées ou téléchargées s’affichent.": "Offline: only pages already loaded or downloaded can be shown.",
-    "Liaison lente : une seule planche est préparée d’avance, pour ne pas ralentir celle que tu lis.": "Slow connection: only one page is prepared ahead, so the one you are reading is not slowed down."
+    "Liaison lente : une seule planche est préparée d’avance, pour ne pas ralentir celle que tu lis.": "Slow connection: only one page is prepared ahead, so the one you are reading is not slowed down.",
+    "Chapitres non lus": "Unread chapters",
+    "Au moins 1": "At least 1",
+    "Au moins 5": "At least 5",
+    "Au moins 10": "At least 10",
+    "Au moins 25": "At least 25"
   },
   "patterns": [
     [

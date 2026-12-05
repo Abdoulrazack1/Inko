@@ -33,6 +33,9 @@ function lireRegles(brut) {
     // « Non lu depuis N jours » : la règle qui fait d'une liste un rappel —
     // ce qu'on a commencé puis laissé filer. Bornée à dix ans.
     if (Number.isInteger(+r.inactifJours) && +r.inactifJours >= 1 && +r.inactifJours <= 3650) out.inactifJours = +r.inactifJours;
+    // FEA-20 : « au moins N chapitres non lus » — ce qui s'est accumulé et
+    // attend.
+    if (Number.isInteger(+r.nonLusMin) && +r.nonLusMin >= 1 && +r.nonLusMin <= 9999) out.nonLusMin = +r.nonLusMin;
     // « Source active » : le serveur ne sait pas quelles sources sont
     // désactivées (réglage local à l'appareil). Le drapeau est gardé tel quel
     // et appliqué par le client à l'affichage.
@@ -63,6 +66,14 @@ async function itemsDeRegles(userId, regles) {
         jointure += ' LEFT JOIN progress p ON p.user_id = f.user_id AND p.manga_id = f.manga_id';
         where.push('(p.updated_at IS NULL OR p.updated_at < NOW() - INTERVAL ? DAY)');
         params.push(regles.inactifJours);
+    }
+    if (regles.nonLusMin) {
+        // Le chiffre EXACT tenu par le scan des mises à jour (migration 22),
+        // pas « dernier chapitre − lus » : cette estimation-là affichait
+        // 65 740 non-lus sur 490 séries. Une série pas encore vérifiée
+        // (NULL) n'entre pas : on ne sait pas, on n'invente pas.
+        where.push('f.unread_count >= ?');
+        params.push(regles.nonLusMin);
     }
     const [rows] = await pool.query(
         `SELECT f.manga_id, f.source, f.title, f.cover
