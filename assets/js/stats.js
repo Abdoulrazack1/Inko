@@ -175,6 +175,8 @@
 
         chargerRepartition();
         resoudreTitresRetro(prog);
+        completerRetroHeures();
+        document.getElementById('retroImage')?.addEventListener('click', enregistrerRetroImage);
     }
 
     // Médiane hebdomadaire des 8 dernières semaines COMPLÈTES, calculée sur la
@@ -418,6 +420,12 @@
             ['Mois le plus dense', `${nomMois} · ${MH.fmt(parMois[moisFort])} chapitres`],
             ['Plus longue série', `${stats.streak?.longest || 0} jours d’affilée`],
         ];
+        // FEA-23 : la même matière, gardée pour l'image (titres résolus au clic).
+        derniereRetro = {
+            annee, chapitres, heatmap: hm,
+            cases: [lignes[1], lignes[4], lignes[2], lignes[3]],
+            top: top.map(([id, n]) => ({ id, n, titre: titreDe(id) })),
+        };
         const texte = [
             `Ma rétrospective Inko ${annee}`,
             `${MH.fmt(chapitres)} chapitres lus en ${jours.length} jours de lecture`,
@@ -428,7 +436,7 @@
 
         return `<div class="st-panel" id="retroPanel">
             <h2>Rétrospective ${annee}</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px">
+            <div class="retro-cases" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px">
                 ${lignes.map(([l, v]) => `<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px">
                     <div style="font-size:11px;color:var(--text3)">${MH.esc(l)}</div>
                     <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${MH.esc(String(v))}</div>
@@ -441,6 +449,8 @@
                 </ol></div>` : ''}
             <button class="btn btn-sm" id="retroShare" style="margin-top:14px"
                 data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
+            <button class="btn btn-sm" id="retroImage" style="margin-top:14px;margin-left:var(--sp-2)"
+                title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button>
         </div>`;
     }
     // Un slug d'URL se lit presque : « fullmetal-alchemist-perfect-edition »
@@ -484,6 +494,49 @@
         });
         if (!noms.length) return;
         btn.dataset.texte = btn.dataset.texte.replace(/Top séries : .*$/, 'Top séries : ' + noms.join(', '));
+    }
+
+    // ── FEA-23 : les heures de lecture, et l'image ──
+    // Le temps de lecture est MESURÉ dans les lecteurs (reading_time). On ne
+    // l'affiche que s'il existe : une estimation n'a pas sa place dans un
+    // bilan qu'on partage. S'il existe, il prend dans l'image la place de la
+    // plus longue série — les heures, c'est ce que l'année a coûté.
+    let derniereRetro = null;
+    async function completerRetroHeures() {
+        const grille = document.querySelector('#retroPanel .retro-cases');
+        if (!grille || !derniereRetro || !API.me.tempsLecture || !MH.retroImage) return;
+        let r;
+        try { r = await API.me.tempsLecture(365); } catch (e) { return; }
+        const sec = MH.retroImage.secondesAnnee(r?.parJour, derniereRetro.annee);
+        if (!r?.mesure || !sec) return;
+        const duree = MH.retroImage.libelleDuree(sec);
+        const carte = document.createElement('div');
+        carte.style.cssText = 'background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px';
+        carte.title = 'Mesuré dans les lecteurs, quand l’onglet est visible.';
+        carte.innerHTML = `<div style="font-size:11px;color:var(--text3)">Heures de lecture</div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${MH.esc(duree)}</div>`;
+        grille.appendChild(carte);
+        derniereRetro.cases[1] = ['Heures de lecture', duree];
+        const btn = document.getElementById('retroShare');
+        if (btn && !/Temps de lecture/.test(btn.dataset.texte)) {
+            btn.dataset.texte = btn.dataset.texte.replace(/\n(Plus longue série[^\n]*)/, `\n$1\nTemps de lecture : ${duree}`);
+        }
+    }
+    async function enregistrerRetroImage(e) {
+        if (!derniereRetro || !MH.retroImage) return;
+        const btn = e.currentTarget;
+        // Les titres résolus après le rendu (resoudreTitresRetro) sont à l'écran.
+        const top = derniereRetro.top.map(s => ({
+            ...s,
+            titre: document.querySelector(`[data-retroid="${CSS.escape(s.id)}"] .retro-titre`)?.textContent || s.titre,
+        }));
+        btn.disabled = true;
+        try {
+            await MH.retroImage.enregistrer({ ...derniereRetro, top });
+            MH.toast?.(`Image enregistrée : inko-retrospective-${derniereRetro.annee}.png`);
+        } catch (err) {
+            MH.toast?.('L’image n’a pas pu être créée sur cet appareil', 4000);
+        } finally { btn.disabled = false; }
     }
 
     // « 2026-08-06 » ne se lit pas dans une retrospective : on ecrit la date.
