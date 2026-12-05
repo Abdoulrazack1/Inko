@@ -1669,7 +1669,16 @@
     "Repond, mais ne renvoie rien — le site a probablement change": "Responds, but returns nothing — the site has probably changed",
     "Copie hors machine": "Off-machine copy",
     "pas encore faite depuis le démarrage": "not made yet since startup",
-    "Rien à reprendre pour l’instant": "Nothing to resume yet"
+    "Rien à reprendre pour l’instant": "Nothing to resume yet",
+    "Journal de la bibliothèque": "Library log",
+    "Les ajouts, retraits et changements de statut récents, et depuis quel appareil": "Recent additions, removals and status changes, and which device made them",
+    "Aucun changement récent dans la bibliothèque.": "No recent changes to the library.",
+    "depuis un programme automatique": "from an automated program",
+    "depuis le téléphone": "from the phone",
+    "depuis l’application de bureau": "from the desktop app",
+    "depuis cet ordinateur": "from this computer",
+    "depuis un autre appareil du réseau": "from another device on the network",
+    "Masquer": "Hide"
   },
   "patterns": [
     [
@@ -2361,6 +2370,54 @@
     [
       "^Tu suis déjà « (.+) » sur (.+) — la bibliothèque te proposera de les fusionner\\.$",
       "You already follow “$1” on $2 — your library will offer to merge them."
+    ],
+    [
+      "^(\\d+) séries ajoutées$",
+      "$1 series added"
+    ],
+    [
+      "^(\\d+) séries retirées$",
+      "$1 series removed"
+    ],
+    [
+      "^(\\d+) statuts changés$",
+      "$1 statuses changed"
+    ],
+    [
+      "^(\\d+) notes posées$",
+      "$1 ratings given"
+    ],
+    [
+      "^série ajoutée : « (.+) »$",
+      "series added: “$1”"
+    ],
+    [
+      "^série retirée : « (.+) »$",
+      "series removed: “$1”"
+    ],
+    [
+      "^statut changé : « (.+) »$",
+      "status changed: “$1”"
+    ],
+    [
+      "^note posée : « (.+) »$",
+      "rating given: “$1”"
+    ],
+    [
+      "^1 série ajoutée$",
+      "1 series added"
+    ],
+    [
+      "^1 série retirée$",
+      "1 series removed"
+    ],
+    [
+      "^1 statut changé$",
+      "1 status changed"
+    ],
+    [
+      "^1 note posée$",
+      "1 rating given"
     ]
   ]
 }

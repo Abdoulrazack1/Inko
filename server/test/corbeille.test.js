@@ -179,3 +179,13 @@ test('import abîmé : 400 avec le champ en cause, jamais 500 (audit API-01)', a
     assert.equal(f.length, 1, 'une entrée vide est ignorée, la bonne passe');
     assert.equal(f[0].cover, null, 'une adresse javascript: n’est jamais conservée');
 });
+
+test('origine : un script Node est un automate, un navigateur ne l’est pas', () => {
+    const { origineDe } = require('../lib/corbeille');
+    const req = (ua, client) => ({ headers: { 'user-agent': ua, ...(client ? { 'x-inko-client': client } : {}) }, socket: { remoteAddress: '127.0.0.1' } });
+    assert.match(origineDe(req('node')), /· automate$/);
+    assert.match(origineDe(req('undici')), /· automate$/);
+    assert.equal(origineDe({ headers: {}, socket: { remoteAddress: '::1' } }), 'web · sans agent · local · automate');
+    assert.equal(origineDe(req('Mozilla/5.0 (Windows NT 10.0) Chrome/142.0 Safari/537.36')), 'web · Chrome/142 · local');
+    assert.equal(origineDe(req('Mozilla/5.0 (Linux; Android 14) Chrome/131.0 Mobile Safari/537.36', 'android')), 'android · Chrome/131 · local');
+});

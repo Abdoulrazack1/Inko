@@ -329,6 +329,9 @@
         // dit. Le geste demandé (ajouter un favori, poser un statut) est
         // toujours exécuté : seule sa trace dans l'historique est omise.
         if (method !== 'GET' && estRequetePrivee(path)) opts.headers['X-Inko-Private'] = '1';
+        // FEA-04 : chaque écriture dit de quel client elle vient ; le serveur
+        // le note dans l'origine de l'événement (DAT-02), le journal le rend.
+        if (method !== 'GET') opts.headers['X-Inko-Client'] = window.Capacitor?.isNativePlatform?.() ? 'android' : (window.__TAURI__ ? 'bureau' : 'web');
 
         let res;
         try {
