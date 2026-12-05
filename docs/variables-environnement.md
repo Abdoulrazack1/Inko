@@ -79,6 +79,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `EXT_ALLOW_MODIFIED` | `1` : charge une extension officielle modifiée localement (développement) |
 | `ALLOW_UNVERIFIED_EXTENSIONS` | `1` : installe une extension sans empreinte publiée (déconseillé) |
 | `SOURCE_CONCURRENCY` | appels simultanés vers une même source (`4`) |
+| `SOURCE_ESPACEMENT_FOND_MS` | écart minimal entre deux appels de fond (scan des nouveautés) à une même source (`500`, EXT-16) |
 | `SOURCE_PAUSE_SEUIL` | échecs d’affilée avant de mettre une source au repos (`4`) |
 | `SOURCE_PAUSE_MS` | durée de ce repos (`60000`) |
 | `SOURCE_META_TTL_MS` | cache des fiches (`900000`) |

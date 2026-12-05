@@ -99,6 +99,31 @@ npm install cheerio
    chapitres → pages ou texte → recherche) est joué contre le vrai site, puis
    rejoué hors ligne avant d'être écrit dans `test/fixtures/extensions/<id>.json.gz`.
 
+## Bonne conduite envers les sites (EXT-16)
+
+Le site d'une source est tenu par quelqu'un. Inko s'y tient par construction,
+quelle que soit l'extension (`server/lib/ordonnanceur.js`,
+`server/lib/source-health.js`) :
+
+- au plus **4 appels simultanés** par source (`SOURCE_CONCURRENCY`) ;
+- ce que l'utilisateur attend à l'écran passe d'abord, les tâches de fond
+  ensuite ;
+- les tâches de fond (scan des nouveautés) gardent **500 ms** au moins entre
+  deux appels à une même source (`SOURCE_ESPACEMENT_FOND_MS`) ;
+- un « trop de requêtes » (429) fait taire la source, puis espace les appels,
+  en respectant `Retry-After` ;
+- une source qui échoue quatre fois de suite est mise de côté une minute ;
+- le bac à sable n'essaie qu'une œuvre, un chapitre, une page ;
+- aucune extension ne remplit de formulaire de connexion, et Inko ne
+  contourne pas les pages de vérification anti-robot.
+
+**`robots.txt` n'est pas lu**, et c'est une décision. Ce fichier s'adresse aux
+robots d'indexation, qui parcourent un site pour le copier. Inko agit pour une
+personne qui lit, comme son navigateur : il ne demande que les pages qu'elle
+ouvre, et ses tâches de fond se limitent aux séries de **sa** bibliothèque,
+espacées comme ci-dessus. Le User-Agent reste celui d'un navigateur, sauf là
+où le site demande explicitement qu'un client s'identifie (MangaDex).
+
 ## Tests de contrat hors ligne
 
 `server/test/contrats-extensions.test.js` rejoue chaque fixture **sans réseau**.
