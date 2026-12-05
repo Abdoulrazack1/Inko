@@ -1579,6 +1579,36 @@ test('listes intelligentes : « pas ouverte depuis N jours » et note minimale e
     assert.equal(par['Actives'].rules.sourceActive, true, 'le drapeau est rendu au client, qui l’applique');
 });
 
+test('listes intelligentes : « au moins N chapitres non lus » (FEA-20)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const u = await createUser('Non Lus', 'nonlus@test.local');
+    await pool.query(
+        `INSERT INTO favorites (user_id, manga_id, source, title, last_chapter, unread_count) VALUES
+            (?, 'retard',  'weebcentral', 'En retard', 120, 19),
+            (?, 'ajour',   'weebcentral', 'À jour', 50, 0),
+            (?, 'neuve',   'weebcentral', 'Jamais lue', 8, 8),
+            (?, 'sauts',   'weebcentral', 'Numéros qui sautent', 1100, 2),
+            (?, 'inconnu', 'weebcentral', 'Pas encore vérifiée', 300, NULL)`, [u.id, u.id, u.id, u.id, u.id]);
+    // Un autre compte suit la même série avec 40 non lus : ça ne compte pas ici.
+    const autre = await createUser('Non Lus Autre', 'nonlus2@test.local');
+    await pool.query("INSERT INTO favorites (user_id, manga_id, source, title, unread_count) VALUES (?, 'ajour', 'weebcentral', 'À jour', 40)", [autre.id]);
+
+    const r = rr({ user: u, body: { name: 'Qui s’accumulent', rules: { nonLusMin: 5 } } });
+    await User.createList(r.req, r.res, nextThrow);
+    assert.equal(r.res.statusCode, 200, JSON.stringify(r.res.body));
+    const g = rr({ user: u });
+    await User.getLists(g.req, g.res, nextThrow);
+    const liste = g.res.body.find(l => l.name === 'Qui s’accumulent');
+    assert.deepStrictEqual(liste.rules, { nonLusMin: 5 });
+    assert.deepStrictEqual(liste.items.map(i => i.id).sort(), ['neuve', 'retard'],
+        '19 et 8 non lus entrent ; à jour, numéros qui sautent (2 vrais non-lus) et pas encore vérifiée non');
+    const ko = rr({ user: u, body: { name: 'Bornes', rules: { nonLusMin: -3 } } });
+    await User.createList(ko.req, ko.res, nextThrow);
+    const g2 = rr({ user: u });
+    await User.getLists(g2.req, g2.res, nextThrow);
+    assert.equal(g2.res.body.find(l => l.name === 'Bornes').rules, null, 'une borne invalide n’est pas enregistrée');
+});
+
 test('progression par appareil : chaque appareil garde sa position, sans reculer', async (t) => {
     if (!available) return t.skip('MySQL indisponible');
     const u = await createUser('Deux Ecrans', 'deuxecrans@test.local');

@@ -140,6 +140,7 @@
         document.getElementById('listRuleCategory').value = regles?.category || '';
         document.getElementById('listRuleRating').value = regles?.minRating ? String(regles.minRating) : '';
         document.getElementById('listRuleInactif').value = regles?.inactifJours ? String(regles.inactifJours) : '';
+        document.getElementById('listRuleNonLus').value = regles?.nonLusMin ? String(regles.nonLusMin) : '';
         document.getElementById('listRuleSourceActive').checked = !!regles?.sourceActive;
         const modal = document.getElementById('listModal');
         modal.style.display = 'flex';
@@ -180,11 +181,13 @@
             const cat = document.getElementById('listRuleCategory').value.trim();
             const note = document.getElementById('listRuleRating').value;
             const inactif = document.getElementById('listRuleInactif').value;
+            const nonLus = document.getElementById('listRuleNonLus').value;
             const regles = {};
             if (statuts.length) regles.status = statuts;
             if (cat) regles.category = cat;
             if (note) regles.minRating = +note;
             if (inactif) regles.inactifJours = +inactif;
+            if (nonLus) regles.nonLusMin = +nonLus;
             if (document.getElementById('listRuleSourceActive').checked) regles.sourceActive = true;
             if (!Object.keys(regles).length) {
                 MH.toast?.('Choisis au moins un critere, sinon la liste prendrait toute ta bibliotheque');
