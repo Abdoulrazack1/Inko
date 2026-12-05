@@ -393,6 +393,8 @@
 /* Vue chronologique des sorties (onglet « Mises à jour »). */
 .upd-chrono { margin: var(--sp-1) 0 22px; }
 .upd-chrono-titre { font-size: var(--t-m); font-weight: 700; margin: 0 0 var(--sp-2); }
+/* FEA-18 : une estimation se dit comme telle. */
+.upd-avenir-note { font-size: var(--t-xs); color: var(--text3); margin: 0 0 var(--sp-1); }
 .upd-chrono-tranche { font-size: var(--t-s); font-weight: 600; color: var(--text2); margin: 14px 0 6px; }
 .upd-chrono-tranche .cnt { font-weight: 500; margin-left: var(--sp-1); }
 .upd-chrono-ligne { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 6px var(--sp-2); border-radius: var(--r-carte); color: inherit; text-decoration: none; }

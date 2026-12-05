@@ -692,6 +692,7 @@
                 Object.entries(panels).forEach(([k, id]) => {
                     const el = document.getElementById(id); if (el) el.style.display = (k === t) ? '' : 'none';
                 });
+                if (t === 'updates') renderAVenir();     // FEA-18
                 if (t === 'updates') renderChronologie();
                 if (t === 'downloads') renderDownloads();
                 if (t === 'bookmarks') renderBookmarks();
@@ -961,6 +962,71 @@
                         <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
                         <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
                         <span class="upd-chrono-meta">${f.lastChapter != null ? `${MH.esc(unit)} ${MH.esc(String(f.lastChapter))}` : ''}${u > 0 ? ` · <strong>${u} non lu${u > 1 ? 's' : ''}</strong>` : ''} · ${MH.esc(MH.relTime(f.latestAt))}</span>
+                    </a>`;
+                }).join('')}
+            </div>`).join('');
+    }
+
+    // ── FEA-18 : à venir — la prochaine sortie, estimée ──────────
+    // Le rythme de parution est déjà mesuré sur chaque favori (migration 27 :
+    // écart médian entre les dix dernières sorties, « hebdo » ou « mensuel »
+    // quand il est régulier). Dernière sortie + écart = la prochaine, à un
+    // jour ou deux près. On ne l'affiche QUE pour un rythme régulier : pour
+    // une série irrégulière ou à l'arrêt, une date serait une invention.
+    //
+    // Une sortie attendue et pas encore vue passe « En retard », mais pas
+    // indéfiniment : au-delà d'un écart entier de retard, la série est
+    // probablement en pause, et la garder ici serait du bruit.
+    const TRANCHES_AVENIR = [
+        { libelle: 'En retard', jusqua: -1 },
+        { libelle: 'Aujourd’hui', jusqua: 0 },
+        { libelle: 'Demain', jusqua: 1 },
+        { libelle: 'Cette semaine', jusqua: 7 },
+        { libelle: 'Dans deux semaines', jusqua: 14 },
+    ];
+    const RYTHMES_DATABLES = new Set(['hebdo', 'mensuel']);
+    /** Sorties attendues dans les 14 jours, par tranche, la plus proche d'abord. */
+    function grouperAVenir(liste, maintenant = new Date()) {
+        const JOUR = 86400000;
+        const minuit = new Date(maintenant); minuit.setHours(0, 0, 0, 0);
+        const groupes = TRANCHES_AVENIR.map(t => ({ libelle: t.libelle, items: [] }));
+        const datees = [];
+        for (const f of liste || []) {
+            if (!RYTHMES_DATABLES.has(f.rythme) || !(f.rythmeJours > 0)) continue;
+            if (f.status === 'completed' || f.status === 'dropped') continue;
+            const derniere = new Date(f.latestAt).getTime();
+            if (!Number.isFinite(derniere)) continue;
+            const attendu = new Date(derniere + f.rythmeJours * JOUR);
+            const jourAttendu = new Date(attendu); jourAttendu.setHours(0, 0, 0, 0);
+            const dans = Math.round((jourAttendu - minuit) / JOUR);
+            if (dans < 0 && -dans > f.rythmeJours) continue;   // probablement en pause
+            datees.push({ f, attendu, dans });
+        }
+        datees.sort((a, b) => a.attendu - b.attendu);
+        for (const d of datees) {
+            const i = TRANCHES_AVENIR.findIndex(t => (t.jusqua < 0 ? d.dans < 0 : d.dans <= t.jusqua));
+            if (i >= 0) groupes[i].items.push({ ...d.f, attendu: d.attendu.toISOString(), dans: d.dans });
+        }
+        return groupes.filter(g => g.items.length);
+    }
+    function renderAVenir() {
+        const el = document.getElementById('updAVenir');
+        if (!el) return;
+        const groupes = grouperAVenir(favsOfKind());
+        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
+        el.innerHTML = `<h2 class="upd-chrono-titre" id="updAVenirTitre">À venir</h2>
+            <p class="upd-avenir-note">Estimé d’après le rythme des dernières sorties, à un jour ou deux près.</p>`
+            + groupes.map(g => `<div class="upd-chrono-groupe">
+                <h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
+                ${g.items.map(f => {
+                    const unit = MH.unitLabel(f.source, { short: true });
+                    const suivant = f.lastChapter != null && Number.isFinite(Number(f.lastChapter)) ? `${unit} ${Math.floor(Number(f.lastChapter)) + 1} · ` : '';
+                    const quand = f.dans < 0 ? `attendu le ${MH.date(f.attendu)}` : `vers le ${MH.date(f.attendu)}`;
+                    return `<a class="upd-chrono-ligne" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
+                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
+                        <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
+                        <span class="upd-chrono-meta">${MH.esc(suivant)}<span>${MH.esc(quand)}</span> · <span>${MH.esc(libelleRythme(f))}</span></span>
                     </a>`;
                 }).join('')}
             </div>`).join('');
@@ -1966,6 +2032,7 @@
                     const f = favs.find(x => x.mangaId === u.mangaId);
                     if (f && u.latest?.publishedAt) { f.latestAt = u.latest.publishedAt; f.lastChapter = u.latest.chapter; }
                 });
+                renderAVenir();
                 renderChronologie();
 
                 if (!ups.length && !fails.length) {
