@@ -25,6 +25,11 @@
 //     connaît pas.
 // `/api/v1` et `/api` désignent le même contrat 1 ; un contrat 2 aurait son
 // propre préfixe.
+//
+// Dépréciations en cours, à retirer au contrat 2 (en-tête `Deprecation`) :
+//   · GET /me/updates SANS `manga` — balayage synchrone de toute la
+//     bibliothèque ; remplacé par POST/GET /me/updates/scan (API-04). Encore
+//     appelé par l'app Android 1.4.1.
 // ============================================================
 'use strict';
 

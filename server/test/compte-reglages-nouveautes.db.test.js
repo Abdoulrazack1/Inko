@@ -158,3 +158,12 @@ test('scan en tâche de fond : lancé (202), suivi jusqu’au bout ; « Arrêter
     assert.strictEqual(arret.etat, 'fini', 'un scan terminé reste terminé');
     assert.strictEqual(arret.id, etat.id);
 });
+
+test('API-04 : le balayage synchrone complet s’annonce déprécié, pas la vérification d’une série', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const complet = await fetch(BASE + '/me/updates', { headers: { Authorization: 'Bearer ' + jeton } });
+    assert.strictEqual(complet.headers.get('deprecation'), '@1796428800');
+    assert.match(complet.headers.get('link') || '', /<\/api\/me\/updates\/scan>; rel="successor-version"/);
+    const une = await fetch(BASE + '/me/updates?manga=n-1', { headers: { Authorization: 'Bearer ' + jeton } });
+    assert.strictEqual(une.headers.get('deprecation'), null);
+});
