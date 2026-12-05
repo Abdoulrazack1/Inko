@@ -281,6 +281,14 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   border-radius:  var(--r-trait);
   padding: 0 1px;
 }
+/* FEA-14 : passages cités dans le journal (Custom Highlight API, le DOM ne bouge pas).
+   Teinte légère ET soulignement : sur le thème e-ink, sans couleur, le trait reste. */
+::highlight(inko-cite) {
+  background-color: rgba(193, 83, 27, .16);
+  text-decoration: underline;
+  text-decoration-color: rgba(193, 83, 27, .75);
+  text-decoration-thickness: from-font;
+}
 .novel-content mark.nf-hit.on {
   background: var(--orange, #c1531b);
   color: var(--sur-couleur);

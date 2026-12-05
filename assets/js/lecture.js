@@ -351,6 +351,7 @@
         zone.normalize();
         rechercheHits = [];
         rechercheIdx = -1;
+        dessinerCitations();   // FEA-14 : les nœuds ont changé
     }
 
     function surligner(terme) {
@@ -400,6 +401,7 @@
             if (curseur < brut.length) frag.appendChild(document.createTextNode(brut.slice(curseur)));
             noeud.parentNode.replaceChild(frag, noeud);
         }
+        dessinerCitations();   // FEA-14 : les nœuds ont changé
 
         if (rechercheHits.length) allerAuHit(0);
         majCompteurRecherche();
@@ -552,6 +554,107 @@
         window.addEventListener('scroll', retirer, { passive: true });
     }
 
+    // ── FEA-14 : les passages cités restent visibles ─────────
+    // « Citer dans le journal » (AMEL-44) range un passage dans une note
+    // (« « extrait » » en tête du texte). En rouvrant le chapitre, rien ne
+    // disait plus où il était. On le retrouve dans le texte et on le surligne.
+    //
+    // Par la Custom Highlight API, pas en enveloppant le texte dans des
+    // balises : le DOM du chapitre ne bouge pas, donc la recherche (F), la
+    // synthèse vocale et les ancres du sommaire continuent de s'y repérer.
+    // Un navigateur sans cette API (vieille WebView Android) n'affiche
+    // rien de plus — et rien de moins non plus.
+    //
+    // La citation a été prise espaces écrasés (`\s+` → un espace) et au plus
+    // CITATION_MAX caractères (puis « … ») ; on compare de la même façon, sans
+    // casse ni accents (`plier`, à longueur constante). Un passage à cheval
+    // sur plusieurs paragraphes est suivi d'un paragraphe au suivant.
+    const ATTACHE_CITATION = 60;      // on cherche le début, pas tout le passage
+
+    /** Les passages cités dans les notes de CE chapitre. */
+    function citationsDe(notes, chapterId) {
+        const out = [];
+        for (const n of notes || []) {
+            if (n.chapterId !== chapterId) continue;
+            const m = /^«\s*([\s\S]+?)\s*»/.exec(String(n.body || '').trim());
+            if (!m) continue;
+            const t = m[1].replace(/…$/, '').replace(/\s+/g, ' ').trim();
+            if (t.length >= CITATION_MIN) out.push(t);
+        }
+        return out;
+    }
+
+    /** Texte d'un bloc, espaces écrasés, et pour chaque caractère son nœud et sa position. */
+    function texteAplati(bloc) {
+        const carte = [];
+        let texte = '';
+        const it = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = it.nextNode())) {
+            const v = n.nodeValue || '';
+            for (let k = 0; k < v.length; k++) {
+                const blanc = /\s/.test(v[k]);
+                if (blanc && (!texte.length || texte[texte.length - 1] === ' ')) continue;
+                texte += blanc ? ' ' : v[k];
+                carte.push([n, k]);
+            }
+        }
+        if (texte.endsWith(' ')) { texte = texte.slice(0, -1); carte.pop(); }   // retour à la ligne final
+        return { texte: plier(texte), carte };
+    }
+
+    /** Les plages (Range) à surligner pour ces citations, dans `zone`. */
+    function plagesCitees(zone, citations) {
+        const blocs = [...zone.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre')]
+            .filter(b => !b.querySelector('p, li'));
+        const aplatis = blocs.map(texteAplati).filter(a => a.texte.length);
+        // Les blocs mis bout à bout, séparés d'un espace — exactement comme la
+        // sélection les avait aplatis. On cherche là-dedans, puis on découpe.
+        const debuts = [];
+        let tout = '';
+        for (const a of aplatis) { if (tout) tout += ' '; debuts.push(tout.length); tout += a.texte; }
+        const plages = [];
+        for (const c of citations) {
+            const cible = plier(c);
+            const at = tout.indexOf(cible.slice(0, ATTACHE_CITATION));
+            if (at < 0) continue;                  // le texte a changé à la source
+            const fin = Math.min(tout.length, at + cible.length);
+            aplatis.forEach((a, k) => {
+                const i = Math.max(at, debuts[k]) - debuts[k];
+                const j = Math.min(fin, debuts[k] + a.texte.length) - debuts[k];
+                if (j <= i) return;
+                const r = document.createRange();
+                r.setStart(a.carte[i][0], a.carte[i][1]);
+                r.setEnd(a.carte[j - 1][0], a.carte[j - 1][1] + 1);
+                plages.push(r);
+            });
+        }
+        return plages;
+    }
+
+    // Les citations du chapitre, gardées : la recherche (F) découpe et recolle
+    // les nœuds de texte, ce qui vide les plages — on les redessine alors
+    // sans redemander les notes au serveur.
+    let citationsCourantes = [];
+    const highlightDispo = () => !!(window.CSS && CSS.highlights && typeof window.Highlight === 'function');
+    function dessinerCitations() {
+        if (!highlightDispo()) return;
+        const zone = document.getElementById('novelContent');
+        const plages = zone && citationsCourantes.length ? plagesCitees(zone, citationsCourantes) : [];
+        if (plages.length) CSS.highlights.set('inko-cite', new window.Highlight(...plages));
+        else CSS.highlights.delete('inko-cite');
+    }
+    async function surlignerCitations() {
+        if (!highlightDispo()) return;
+        if (!currentChap || !window.API?.isLoggedIn?.()) return;
+        let notes = [];
+        try { notes = (await API.me.notes({ manga: manga.id })).notes || []; } catch (e) { return; }
+        citationsCourantes = citationsDe(notes, currentChap.id);
+        dessinerCitations();
+    }
+    // Une note ajoutée, modifiée ou retirée depuis le panneau : on redessine.
+    window.addEventListener('notes:change', () => { surlignerCitations(); });
+
     // ── Synthèse vocale (Text-to-Speech, Web Speech API) ──
     const TTS = (function () {
         const synth = window.speechSynthesis;
@@ -645,6 +748,7 @@
         indexerSections(el);
         majTempsRestant();
         armerCitation();   // audit AMEL-44
+        surlignerCitations();   // FEA-14
     }
 
     // ── Sommaire du texte (audit AMEL-20) ────────────────────
