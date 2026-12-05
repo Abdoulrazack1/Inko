@@ -1110,6 +1110,10 @@
             ajouterTempsLecture: (secondes) =>
                 request('POST', '/me/temps-lecture', { secondes }, { keepalive: true }).catch(() => {}),
             tempsLecture:     (jours = 30) => get('/me/temps-lecture?jours=' + jours),
+            // FEA-28 : l'accès OPDS des liseuses (jeton dédié, montré une fois)
+            opds:             ()           => get('/me/opds'),
+            creerOpds:        ()           => request('POST', '/me/opds', {}),
+            revoquerOpds:     ()           => del('/me/opds'),
             // Répartition des lectures par source et par mois (audit AMEL-57)
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),
 

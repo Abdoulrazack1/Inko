@@ -128,6 +128,31 @@
       </div>
     </div>
 
+    <!-- LISEUSES (FEA-28) : catalogue OPDS des fichiers importés -->
+    <div class="set-card" id="cardOpds" hidden>
+      <h2>Liseuses (OPDS)</h2>
+      <div class="sub">Lis tes fichiers importés (EPUB, CBZ, PDF) depuis KOReader, Moon+ Reader, Librera ou Panels, sur le même réseau.</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label" id="opdsEtat">Accès fermé</div>
+          <div class="set-row-desc" id="opdsDetail">La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.</div>
+        </div>
+        <div class="opds-actions">
+          <button class="btn btn-primary btn-sm" id="btnOpdsCreer">Ouvrir l’accès</button>
+          <button class="btn btn-secondary btn-sm" id="btnOpdsRevoquer" hidden>Fermer l’accès</button>
+        </div>
+      </div>
+      <div class="opds-fiche" id="opdsFiche" hidden>
+        <p class="opds-note">À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le jeton ne sera plus affiché : note-le maintenant.</p>
+        <dl class="opds-champs">
+          <dt>Adresse</dt><dd><code id="opdsAdresse"></code></dd>
+          <dt>Nom d’utilisateur</dt><dd><code id="opdsUtilisateur"></code></dd>
+          <dt>Mot de passe</dt><dd><code id="opdsJeton"></code></dd>
+        </dl>
+        <button class="btn btn-secondary btn-sm" id="btnOpdsCopier">Copier le jeton</button>
+      </div>
+    </div>
+
     <!-- LECTEUR -->
     <div class="set-card">
       <h2>Lecture</h2>

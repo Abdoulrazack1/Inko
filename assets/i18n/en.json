@@ -1731,7 +1731,29 @@
     "Lu avec Inko": "Read with Inko",
     "Mesuré dans les lecteurs, quand l’onglet est visible.": "Measured in the readers, while the tab is visible.",
     "L’image n’a pas pu être créée sur cet appareil": "The image could not be created on this device",
-    "Une image 1080 × 1350, enregistrée sur cet appareil": "A 1080 × 1350 image, saved on this device"
+    "Une image 1080 × 1350, enregistrée sur cet appareil": "A 1080 × 1350 image, saved on this device",
+    "Liseuses (OPDS)": "E-readers (OPDS)",
+    "Lis tes fichiers importés (EPUB, CBZ, PDF) depuis KOReader, Moon+ Reader, Librera ou Panels, sur le même réseau.": "Read your imported files (EPUB, CBZ, PDF) from KOReader, Moon+ Reader, Librera or Panels, on the same network.",
+    "Accès fermé": "Access closed",
+    "Accès ouvert": "Access open",
+    "La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.": "The e-reader gets its own token, never your password. You can revoke it at any time.",
+    "Ouvrir l’accès": "Open access",
+    "Fermer l’accès": "Close access",
+    "À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le jeton ne sera plus affiché : note-le maintenant.": "Enter these in the e-reader, under “OPDS catalogs”. The token won’t be shown again: write it down now.",
+    "Adresse": "Address",
+    "Mot de passe": "Password",
+    "Copier le jeton": "Copy the token",
+    "Aucune liseuse ne s’est encore connectée.": "No e-reader has connected yet.",
+    "Nouveau jeton": "New token",
+    "La liseuse déjà réglée devra recevoir le nouveau jeton.": "The e-reader already set up will need the new token.",
+    "Remplacer le jeton ?": "Replace the token?",
+    "L’accès n’a pas pu être ouvert — réessaie": "Access could not be opened — try again",
+    "Les liseuses réglées ne pourront plus lire tes fichiers.": "E-readers that are set up will no longer be able to read your files.",
+    "Fermer l’accès des liseuses ?": "Close e-reader access?",
+    "L’accès n’a pas pu être fermé — réessaie": "Access could not be closed — try again",
+    "Accès des liseuses fermé": "E-reader access closed",
+    "Jeton copié": "Token copied",
+    "Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C": "Copy blocked by the browser — the token is selected, press Ctrl+C"
   },
   "patterns": [
     [
@@ -2523,6 +2545,10 @@
     [
       "^Ce lien vient de (.+), une source qui n’est pas installée ici$",
       "This link comes from $1, a source that isn’t installed here"
+    ],
+    [
+      "^Dernière visite d’une liseuse (.+)\\.$",
+      "Last e-reader visit $1."
     ]
   ]
 }
