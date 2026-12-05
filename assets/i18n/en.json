@@ -1721,7 +1721,17 @@
     "Vitesse de la voix": "Voice speed",
     "S’arrêter tout seul au bout de…": "Stop on its own after…",
     "Arrêter la lecture audio": "Stop audio reading",
-    "Minuterie": "Timer"
+    "Minuterie": "Timer",
+    "Jours de lecture": "Reading days",
+    "Heures de lecture": "Reading hours",
+    "Copier ma rétrospective": "Copy my year in review",
+    "Enregistrer en image": "Save as image",
+    "Tes séries de l’année": "Your series of the year",
+    "chapitres lus cette année": "chapters read this year",
+    "Lu avec Inko": "Read with Inko",
+    "Mesuré dans les lecteurs, quand l’onglet est visible.": "Measured in the readers, while the tab is visible.",
+    "L’image n’a pas pu être créée sur cet appareil": "The image could not be created on this device",
+    "Une image 1080 × 1350, enregistrée sur cet appareil": "A 1080 × 1350 image, saved on this device"
   },
   "patterns": [
     [
@@ -2497,6 +2507,18 @@
     [
       "^Arrêt dans (\\d+) min$",
       "Stops in $1 min"
+    ],
+    [
+      "^Rétrospective (\\d{4})$",
+      "$1 in review"
+    ],
+    [
+      "^(\\d+) jours d’affilée$",
+      "$1 days in a row"
+    ],
+    [
+      "^Image enregistrée : (.+)$",
+      "Image saved: $1"
     ]
   ]
 }
