@@ -864,8 +864,11 @@ body.incognito-on::before {
 #btnRefresh.spinning svg { animation: inko-spin .8s linear infinite; }
 /* Avancement du scan : fine barre sous le bouton (largeur = % de séries vérifiées) */
 #btnRefresh { position: relative; }
+/* Même piège que l'onglet actif de la bibliothèque : sans ces remises à zéro,
+   la zone tactile globale en faisait un carré de 24 px au milieu du bouton. */
 #btnRefresh.spinning::after { content: ""; position: absolute; left: 6px; bottom: 3px; height: 2px; border-radius:  var(--r-trait);
-    width: calc((100% - 12px) * var(--refresh-pct-n, 0)); background: var(--accent); transition: width var(--transition3); }
+    width: calc((100% - 12px) * var(--refresh-pct-n, 0)); background: var(--accent); transition: width var(--transition3);
+    top: auto; min-width: 0; min-height: 0; transform: none; pointer-events: none; }
 @keyframes inko-spin { to { transform: rotate(360deg); } }
 .header-user {
   display: flex; align-items: center; gap: var(--sp-2);
