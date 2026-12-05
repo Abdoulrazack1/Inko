@@ -20,6 +20,7 @@ const { window } = new JSDOM('');
 new Function('window', 'document', 'DOMParser',
     fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'import-listes.js'), 'utf8'))(window, undefined, window.DOMParser);
 const { lireExport, correspondance, noteSurDix } = window.MH.importListes;
+window.DecompressionStream = globalThis.DecompressionStream;   // jsdom ne l’a pas, Node si
 const versJs = (x) => JSON.parse(JSON.stringify(x));   // tableaux d'un autre realm (jsdom)
 
 const MAL = `<?xml version="1.0" encoding="UTF-8" ?>
@@ -62,4 +63,51 @@ test('notes : échelle d\'Inko, rien quand il n\'y a pas de note', () => {
 
 test('un fichier qui n\'est ni l\'un ni l\'autre est refusé avec un message clair', () => {
     assert.throws(() => lireExport('bonjour'), /Ni un export MyAnimeList/);
+});
+
+// ── FEA-29 : sauvegarde Mihon / Tachiyomi ─────────────────────
+// Un petit encodeur protobuf, pour fabriquer une vraie sauvegarde gzippée.
+const zlib = require('zlib');
+const varint = (n) => { n = BigInt(n); const o = []; do { let b = Number(n & 0x7fn); n >>= 7n; if (n) b |= 0x80; o.push(b); } while (n); return o; };
+const champ = (num, type, corps) => [...varint((num << 3) | type), ...corps];
+const pv = (num, n) => champ(num, 0, varint(n));
+const ps = (num, s) => { const b = [...Buffer.from(s, 'utf8')]; return champ(num, 2, [...varint(b.length), ...b]); };
+const pm = (num, octets) => champ(num, 2, [...varint(octets.length), ...octets]);
+const pf = (num, f) => { const b = Buffer.alloc(4); b.writeFloatLE(f); return champ(num, 5, [...b]); };
+const chapitre = (n, lu) => [...ps(1, '/c/' + n), ...ps(2, 'Chapitre ' + n), ...(lu ? pv(4, 1) : []), ...pf(9, n)];
+const SOURCE_MD = 2499283573021220255n;          // un identifiant de source au-delà de 2^53
+function sauvegarde() {
+    const berserk = [...pv(1, SOURCE_MD), ...ps(2, '/manga/b'), ...ps(3, 'Berserk'),
+        ...pm(16, chapitre(1, true)), ...pm(16, chapitre(2, true)), ...pm(16, chapitre(2.5, true)), ...pm(16, chapitre(3, false)),
+        ...pv(17, 1), ...pm(18, [...pv(1, 2), ...pf(6, 2), ...pf(8, 90)]), ...pv(110, 0)];
+    const vagabond = [...pv(1, 7), ...ps(2, '/manga/v'), ...ps(3, 'Vagabond'), ...pm(18, [...pv(1, 1), ...pf(6, 37)])];
+    const oublie = [...pv(1, 7), ...ps(3, 'Juste lu une fois'), ...pv(100, 0)];
+    const brut = [
+        ...pm(1, berserk), ...pm(1, vagabond), ...pm(1, oublie),
+        ...pm(2, [...ps(1, 'Défaut'), ...pv(2, 0)]), ...pm(2, [...ps(1, 'Seinen'), ...pv(2, 1)]),
+        ...pm(101, [...ps(1, 'MangaDex'), ...pv(2, SOURCE_MD)]), ...pm(101, [...ps(1, 'Autre'), ...pv(2, 7)]),
+        ...pm(106, ps(1, 'un champ inconnu, à sauter')),
+    ];
+    return zlib.gzipSync(Buffer.from(brut));
+}
+
+test('sauvegarde Mihon (.tachibk) : séries suivies, chapitres lus, note, catégorie, source d’origine', async () => {
+    const { lireFichier, lireExport } = window.MH.importListes;
+    const gz = sauvegarde();
+    const fichier = { arrayBuffer: async () => gz.buffer.slice(gz.byteOffset, gz.byteOffset + gz.length) };
+    const r = versJs(lireExport(await lireFichier(fichier)));
+    assert.equal(r.format, 'Mihon');
+    assert.deepStrictEqual(r.entrees.map(e => e.titre), ['Berserk', 'Vagabond'], 'une série non suivie (favorite = false) n’est pas importée');
+    assert.deepStrictEqual(r.entrees[0], {
+        titre: 'Berserk', titresAlt: [], statut: 'reading', chapitres: 2.5, note: 9,
+        categorie: 'Seinen', sourceOrigine: 'MangaDex',
+    });
+    assert.equal(r.entrees[1].chapitres, 37, 'aucun chapitre coché : le suivi (MyAnimeList) dit où on en est');
+    assert.equal(r.entrees[1].sourceOrigine, 'Autre');
+    assert.equal(r.entrees[1].categorie, null);
+});
+
+test('un fichier binaire qui n’est pas une sauvegarde Mihon le dit', () => {
+    const { lireExport } = window.MH.importListes;
+    assert.throws(() => lireExport(new Uint8Array([0x0f, 0xff, 0xff])), /Mihon/);
 });
