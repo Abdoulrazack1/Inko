@@ -304,3 +304,8 @@ jobs:
           n=$(docker run --rm --entrypoint sh inko:ci -c 'ls -d /app/extensions-community/*/ | wc -l')
           echo "sources dans l'image : $n"
           test "$n" -ge 5
+
+      # DEP-03 : web-push 4 est un module ES, que Node charge par require()
+      # depuis la 22.12 seulement. L'image doit le charger.
+      - name: L'image charge web-push (module ES)
+        run: docker run --rm --entrypoint node inko:ci -e "require('/app/server/node_modules/web-push').generateVAPIDKeys(); console.log('web-push OK sur Node', process.version)"

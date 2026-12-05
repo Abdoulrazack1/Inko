@@ -8,8 +8,26 @@
 // ============================================================
 const fs   = require('fs');
 const path = require('path');
-const webpush = require('web-push');
 const { pool } = require('../config/db');
+
+// DEP-03 : web-push 4 est un module ES. Node le charge par `require` depuis
+// la 22.12 ; plus ancien, `require` lève — et le faire au chargement du
+// module ferait tomber tout le serveur pour une notification. Chargement
+// paresseux et gardé : sans web-push, le Web Push se tait, en le disant une
+// fois, et tout le reste fonctionne.
+let _webpush, _prevenu = false;
+function webpush() {
+    if (_webpush !== undefined) return _webpush;
+    try { _webpush = require('web-push'); }
+    catch (e) {
+        _webpush = null;
+        if (!_prevenu) { _prevenu = true; console.warn(`[push] Web Push désactivé : web-push ne se charge pas (${e.code || e.message}) — Node 22.12 ou plus est requis.`); }
+    }
+    return _webpush;
+}
+// Point d'envoi unique, remplaçable par les tests (l'espace de noms d'un
+// module ES ne l'est pas).
+const transport = { envoyer: (abonnement, corps) => webpush().sendNotification(abonnement, corps) };
 
 let keys = null;
 function loadKeys() {
@@ -20,17 +38,23 @@ function loadKeys() {
         const file = path.join(__dirname, '..', 'config', 'vapid.json');
         try { if (fs.existsSync(file)) keys = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) {}
         if (!keys || !keys.publicKey) {
-            keys = webpush.generateVAPIDKeys();
+            if (!webpush()) return null;
+            keys = webpush().generateVAPIDKeys();
             try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(keys), { mode: 0o600 }); }
             catch (e) { /* clés en mémoire seulement */ }
         }
     }
-    try { webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@inko.app', keys.publicKey, keys.privateKey); }
+    try { if (webpush()) webpush().setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@inko.app', keys.publicKey, keys.privateKey); }
     catch (e) {}
     return keys;
 }
 
-function publicKey() { return loadKeys().publicKey; }
+function publicKey() {
+    // Sans web-push, ne pas proposer d’abonnement : il ne partirait jamais.
+    if (!webpush()) return null;
+    const k = loadKeys();
+    return k ? k.publicKey : null;
+}
 
 // Envoie une notification push à tous les appareils d'un utilisateur.
 //
@@ -44,7 +68,7 @@ async function sendPush(userId, payload) {
     // Fire-and-forget, comme le web push : une notification qui n'arrive pas
     // ne doit jamais faire échouer l'action qui l'a déclenchée.
     envoyerAuxTelephones(userId, payload).catch(() => {});
-    loadKeys();
+    if (!webpush() || !loadKeys()) return;
     let subs;
     try { [subs] = await pool.query('SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?', [userId]); }
     catch (e) { return; }   // table pas encore migrée
@@ -52,7 +76,7 @@ async function sendPush(userId, payload) {
     const body = JSON.stringify(payload || {});
     await Promise.all(subs.map(async s => {
         try {
-            await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body);
+            await transport.envoyer({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, body);
         } catch (e) {
             if (e.statusCode === 404 || e.statusCode === 410) {
                 pool.query('DELETE FROM push_subscriptions WHERE id = ?', [s.id]).catch(() => {});
@@ -101,4 +125,4 @@ async function envoyerAuxTelephones(userId, payload) {
     }));
 }
 
-module.exports = { publicKey, sendPush, loadKeys, envoyerAuxTelephones };
+module.exports = { publicKey, sendPush, loadKeys, envoyerAuxTelephones, _transport: transport };
