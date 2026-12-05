@@ -10,7 +10,7 @@
 # (écosystème docker) propose la nouvelle empreinte en pull request.
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS deps
 WORKDIR /app/server
-COPY server/package.json server/package-lock.json* ./
+COPY server/package.json server/package-lock.json* server/.npmrc ./
 RUN npm ci --omit=dev || npm install --omit=dev
 
 # ── Stage 2 : image finale ──
