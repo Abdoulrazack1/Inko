@@ -363,6 +363,15 @@
     <div class="set-card">
       <h2>Données</h2>
       <div class="sub">Exporte ou réinitialise tes données.</div>
+      <!-- FEA-04 : qui a changé la bibliothèque, quand, et depuis quel appareil. -->
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Journal de la bibliothèque</div>
+          <div class="set-row-desc">Les ajouts, retraits et changements de statut récents, et depuis quel appareil</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnJournalVoir" aria-expanded="false" aria-controls="journalSortie">Afficher</button>
+      </div>
+      <ol id="journalSortie" class="journal-biblio" hidden></ol>
       <div class="set-row">
         <div>
           <div class="set-row-label">Exporter mes données</div>

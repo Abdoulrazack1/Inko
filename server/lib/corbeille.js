@@ -60,7 +60,10 @@ function origineDe(req) {
     const moteur = (/(Firefox|Edg|OPR|Chrome|Safari)\/(\d+)/.exec(ua) || [])[0]
         || (/^(curl|node|axios|Playwright|HeadlessChrome|Python)[^ ]*/i.exec(ua) || [])[0]
         || (ua ? ua.split(' ')[0] : 'sans agent');
-    const auto = /HeadlessChrome|Playwright|curl|python|node-fetch|axios/i.test(ua) ? ' · automate' : '';
+    // `fetch` natif de Node s'annonce « node » tout court : un script, pas
+    // une personne devant un navigateur (FEA-04 le dit dans le journal). Pas
+    // d'agent du tout non plus : tout navigateur en envoie un.
+    const auto = !ua || /HeadlessChrome|Playwright|curl|python|node-fetch|axios|^node$|^undici/i.test(ua) ? ' · automate' : '';
     const ip = (req.socket && req.socket.remoteAddress) || '';
     const lieu = /^(::1|127\.|::ffff:127\.)/.test(ip) ? 'local' : 'réseau';
     return `${client || 'web'} · ${moteur.slice(0, 32)} · ${lieu}${auto}`.slice(0, 96);

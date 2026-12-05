@@ -144,3 +144,10 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
   .seg button { flex: 1 1 auto; min-height: 44px; }
   .set-input { min-height: 44px; }
 }
+
+/* FEA-04 : le journal de la bibliothèque */
+.journal-biblio { margin: var(--sp-2) 0 var(--sp-1); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6); background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--r-carte); font-size: var(--t-s); line-height: 1.6; color: var(--text2); max-height: 320px; overflow: auto; }
+.journal-biblio time { color: var(--text3); font-variant-numeric: tabular-nums; }
+.journal-biblio .journal-ou::before { content: ", "; }
+.journal-biblio .journal-alerte { color: var(--red-text, var(--text)); font-weight: 600; }

@@ -16,10 +16,12 @@ async function getEvents(req, res, next) {
         // sa copie dans l'evenement qui manquait.
         const [rows] = await pool.query(
             `SELECT e.id, e.type, e.manga_id, e.source, e.chapter_id, e.metadata,
-                    e.created_at, rc.chapter_number AS rc_chapter
+                    e.created_at, e.origine, f.title AS titre, rc.chapter_number AS rc_chapter
              FROM events e
              LEFT JOIN read_chapters rc
                     ON rc.user_id = e.user_id AND rc.chapter_id = e.chapter_id
+             LEFT JOIN favorites f
+                    ON f.user_id = e.user_id AND f.manga_id = e.manga_id
              WHERE e.user_id = ?
              ORDER BY e.created_at DESC LIMIT ?`,
             [req.user.id, limit]
@@ -40,6 +42,10 @@ async function getEvents(req, res, next) {
                 mangaId: r.manga_id, source: r.source || null, chapterId: r.chapter_id,
                 metadata: chapitre != null ? { ...(meta || {}), chapter: chapitre } : meta,
                 at: r.created_at,
+                // FEA-04 : d'où vient l'action (DAT-02), et le titre quand la
+                // série est encore suivie — le journal de la bibliothèque les dit.
+                origine: r.origine || null,
+                title: r.titre || null,
             };
         }));
     } catch (e) { next(e); }

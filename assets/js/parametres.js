@@ -809,6 +809,7 @@
         // Bouton "Ouvrir le lecteur" de musique
         document.getElementById('btnReplayTour')?.addEventListener('click', () => MH.startTour());
         document.getElementById('btnDiagVoir')?.addEventListener('click', afficherDiagnostic);
+        document.getElementById('btnJournalVoir')?.addEventListener('click', afficherJournal);
         document.getElementById('btnDiagCopier')?.addEventListener('click', copierDiagnostic);
 
     // ── Vider le cache ──
@@ -1081,6 +1082,62 @@
     // Le bouton BASCULE : il affiche, puis il masque. Sans aria-expanded il
     // annonce « Afficher » dans les deux etats, et rien ne dit qu'un panneau
     // s'est ouvert plus bas. Meme defaut que la cloche de notifications.
+    /* ── FEA-04 : le journal de la bibliothèque, lisible ──────
+     *
+     * Le 9 novembre, 993 retraits en deux minutes ont vidé une bibliothèque,
+     * et rien ne disait d'où ils venaient. Chaque événement porte désormais
+     * son origine (DAT-02) ; ce journal la rend en clair, en regroupant ce qui
+     * s'est passé dans la même minute, depuis le même appareil :
+     *   « 12:11 — 497 séries retirées, depuis cet ordinateur ».
+     */
+    const VERBES_JOURNAL = {
+        favorite: ['série ajoutée', 'séries ajoutées'],
+        unfavorite: ['série retirée', 'séries retirées'],
+        status_change: ['statut changé', 'statuts changés'],
+        rating: ['note posée', 'notes posées'],
+    };
+    function provenance(origine) {
+        if (!origine) return '';
+        const [client, , lieu = ''] = String(origine).split(' · ');
+        if (/automate/.test(origine)) return 'depuis un programme automatique';
+        if (client === 'android') return 'depuis le téléphone';
+        if (client === 'bureau') return 'depuis l’application de bureau';
+        return lieu.startsWith('local') ? 'depuis cet ordinateur' : 'depuis un autre appareil du réseau';
+    }
+    function regrouperJournal(evenements) {
+        const groupes = [];
+        for (const e of evenements || []) {
+            if (!VERBES_JOURNAL[e.type]) continue;
+            const minute = String(e.at || '').slice(0, 16);
+            const dernier = groupes[groupes.length - 1];
+            if (dernier && dernier.type === e.type && dernier.minute === minute && dernier.origine === (e.origine || null)) dernier.n++;
+            else groupes.push({ type: e.type, minute, at: e.at, origine: e.origine || null, n: 1, titre: e.title || null });
+        }
+        return groupes.map(g => {
+            const [un, plusieurs] = VERBES_JOURNAL[g.type];
+            const quoi = g.n === 1 ? (g.titre ? `${un} : « ${g.titre} »` : `1 ${un}`) : `${g.n} ${plusieurs}`;
+            const ou = provenance(g.origine);
+            return { at: g.at, quoi, ou, texte: [quoi, ou].filter(Boolean).join(', '), n: g.n, type: g.type };
+        });
+    }
+    window.MH._regrouperJournal = regrouperJournal;   // exposé pour les tests
+
+    async function afficherJournal() {
+        const zone = document.getElementById('journalSortie');
+        const bouton = document.getElementById('btnJournalVoir');
+        if (!zone) return;
+        const dire = (ouvert) => { if (!bouton) return; bouton.setAttribute('aria-expanded', String(ouvert)); bouton.textContent = ouvert ? 'Masquer' : 'Afficher'; };
+        if (!zone.hidden) { zone.hidden = true; dire(false); return; }
+        let lignes = [];
+        try { lignes = regrouperJournal(await API.me.events(500)).slice(0, 40); }
+        catch (e) { MH.toastErreur(e); return; }
+        zone.innerHTML = lignes.length
+            ? lignes.map(l => `<li class="${l.type === 'unfavorite' && l.n >= 10 ? 'journal-alerte' : ''}"><time datetime="${MH.esc(l.at)}">${MH.esc(MH.date(l.at))} ${MH.esc(new Date(l.at).toLocaleTimeString(MH.locale ? MH.locale() : 'fr-FR', { hour: '2-digit', minute: '2-digit' }))}</time> — <span>${MH.esc(l.quoi)}</span>${l.ou ? `<span class="journal-ou">${MH.esc(l.ou)}</span>` : ''}</li>`).join('')
+            : '<li>Aucun changement récent dans la bibliothèque.</li>';
+        zone.hidden = false;
+        dire(true);
+    }
+
     async function afficherDiagnostic() {
         const zone = document.getElementById('diagSortie');
         if (!zone) return;

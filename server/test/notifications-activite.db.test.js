@@ -153,6 +153,21 @@ test('journal d’activité et statistiques suivent ce qui est fait', async (t) 
     assert.strictEqual(d.statut, 200);
 });
 
+test('FEA-04 : le journal dit depuis quel client, et le titre de la série', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const r = await fetch(BASE + '/me/favorites', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + B, 'X-Inko-Client': 'android' },
+        body: JSON.stringify({ mangaId: 'journal-1', source: 'mangadex', title: 'Journal titré' }),
+    });
+    assert.ok(r.status < 300, 'ajout accepté : ' + r.status);
+    const ev = (await api('GET', '/me/events', B)).json;
+    const e = ev.find(x => x.type === 'favorite' && x.mangaId === 'journal-1') || ev.find(x => x.type === 'favorite' && x.title === 'Journal titré');
+    assert.ok(e, JSON.stringify(ev).slice(0, 400));
+    assert.match(e.origine, /^android · /);
+    assert.strictEqual(e.title, 'Journal titré');
+});
+
 test('temps de lecture : borné, additionné, et dit s’il a été mesuré', async (t) => {
     if (!disponible) return t.skip('MySQL indisponible');
     assert.strictEqual((await api('GET', '/me/temps-lecture', A)).json.mesure, false);
