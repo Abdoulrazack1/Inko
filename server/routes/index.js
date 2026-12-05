@@ -403,6 +403,7 @@ router.post  ('/me/updates/scan',         auth.authRequired, User.startUpdatesSc
 router.post  ('/me/categories/rename',    auth.authRequired, User.renameCategory);
 router.post  ('/me/categories/delete',    auth.authRequired, User.deleteCategory);
 router.post  ('/me/favorites/category-bulk', auth.authRequired, User.setCategoryBulk);
+router.post  ('/me/favorites/etiquettes', auth.authRequired, writeLimiter, User.setEtiquettesBulk);   // FEA-21
 router.get   ('/me/updates/scan',         auth.authRequired, User.getUpdatesScan);
 router.delete('/me/updates/scan',         auth.authRequired, User.annulerUpdatesScan);   // UPD-07
 

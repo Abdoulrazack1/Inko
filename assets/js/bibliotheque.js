@@ -1185,7 +1185,11 @@
         // Set des mangas ayant au moins un signet (audit §10.3 : icône signet sur la carte)
         const bmSet = new Set((window.UserData?.getBookmarks?.() || []).map(b => b.mangaId));
 
-        let list = favsOfKind().filter(f => !q || (f.title || '').toLowerCase().includes(q));
+        // FEA-21 : « #prêté » dans la recherche filtre sur l'étiquette.
+        const tagQ = q.startsWith('#') ? q.slice(1).trim() : null;
+        let list = favsOfKind().filter(f => !q || (tagQ !== null
+            ? (!tagQ || (f.etiquettes || []).includes(tagQ))
+            : (f.title || '').toLowerCase().includes(q)));
         if (filter.type === 'status')   list = list.filter(f => f.status === filter.value);
         if (catTab === '__none') list = list.filter(f => !f.category);
         else if (catTab !== '__all') list = list.filter(f => f.category === catTab);
@@ -1428,6 +1432,7 @@
                         ${MH.isNovelSource(f.source) ? ' · roman' : ''}
                     </div>
                     ${f.category ? `<div class="lib2-cat">${MH.esc(f.category)}</div>` : ''}
+                    ${(f.etiquettes || []).length ? `<div class="lib2-tags">${f.etiquettes.map(t => `<button type="button" class="lib2-tag" data-tag="${MH.esc(t)}" title="Voir les séries étiquetées #${MH.esc(t)}">#${MH.esc(t)}</button>`).join('')}</div>` : ''}
                     ${tri === 'rythme' ? `<div class="lib2-cat lib2-rythme">${MH.esc(libelleRythme(f) || 'Rythme pas encore connu')}</div>` : ''}
                 </div>
             </a>`;
@@ -1444,6 +1449,13 @@
         if (!grid) return;
 
         grid.addEventListener('click', async (e) => {
+            const tag = !selectMode && e.target.closest('.lib2-tag');
+            if (tag) {
+                e.preventDefault(); e.stopPropagation();
+                const champ = document.getElementById('libSearch');
+                if (champ) { champ.value = '#' + tag.dataset.tag; render(); champ.focus(); }
+                return;
+            }
             const pin = e.target.closest('.lib2-pin');
             if (pin) {
                 e.preventDefault(); e.stopPropagation();
@@ -1528,6 +1540,7 @@
         document.getElementById('bulkDelete')?.addEventListener('click', bulkDelete);
         document.getElementById('bulkStatus')?.addEventListener('click', bulkStatus);
         document.getElementById('bulkCategory')?.addEventListener('click', bulkCategory);   // audit AMEL-33
+        document.getElementById('bulkEtiquettes')?.addEventListener('click', bulkEtiquettes);   // FEA-21
         document.getElementById('bulkAll')?.addEventListener('click', () => {
             // Tout ce qui est affiché (filtres + onglet), pas toute la bibliothèque.
             const tous = renderList.map(f => f.mangaId);
@@ -1647,6 +1660,35 @@
     // les cartes, mais ne pouvait être posée QUE série par série depuis la
     // fiche. Ranger 358 séries à la main n'est pas une option ; c'est
     // exactement ce à quoi sert la sélection multiple.
+    // ── Étiquettes en masse (audit FEA-21) ───────────────────
+    // « à-relire, prêté » ajoute ; « -prêté » retire. Le serveur rend les
+    // étiquettes sous leur forme unique (minuscules, sans #) : c'est celle-là
+    // qu'on applique localement, pour que l'affichage et la base concordent.
+    async function bulkEtiquettes() {
+        if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
+        const saisie = await MH.prompt(`Étiquettes pour ${selected.size} série(s), séparées par des virgules. Un moins devant en retire une (ex. à-relire, -prêté).`,
+            { title: 'Étiquettes', placeholder: 'à-relire, prêté', okText: 'Appliquer' });
+        if (saisie === null || !String(saisie).trim()) return;
+        const morceaux = String(saisie).split(/[,;]/).map(x => x.trim()).filter(Boolean);
+        const ajouter = morceaux.filter(x => !x.startsWith('-'));
+        const retirer = morceaux.filter(x => x.startsWith('-')).map(x => x.slice(1));
+        const ids = [...selected];
+        try {
+            const r = await API.me.etiquettes(ids, ajouter, retirer);
+            ids.forEach(id => {
+                const f = favs.find(x => x.mangaId === id);
+                if (!f) return;
+                const apres = (f.etiquettes || []).filter(t => !(r.retirer || []).includes(t));
+                for (const a of (r.ajouter || [])) if (!apres.includes(a)) apres.push(a);
+                f.etiquettes = apres.slice(0, 12);
+            });
+            window.Storage?.cacheLibrary?.(favs);
+            MH.toast?.(`Étiquettes mises à jour sur ${r.count} série(s)`);
+        } catch (e) { MH.toastErreur?.(e); return; }
+        setSelectMode(false);
+        render();
+    }
+
     async function bulkCategory() {
         if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
         // On CHOISIT parmi les catégories existantes (retaper un nom à

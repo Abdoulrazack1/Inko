@@ -1027,6 +1027,8 @@
             renameCategory:   (from, to)   => request('POST', '/me/categories/rename', { from, to }),
             deleteCategory:   (name)       => request('POST', '/me/categories/delete', { name }),
             setCategoryBulk:  (mangaIds, category) => request('POST', '/me/favorites/category-bulk', { mangaIds, category }),
+            // FEA-21 : ajoute et retire des étiquettes sur une sélection.
+            etiquettes:       (mangaIds, ajouter = [], retirer = []) => request('POST', '/me/favorites/etiquettes', { mangaIds, ajouter, retirer }),
 
             library:          ()           => get('/me/library'),
             setLibrary:       (mangaId, status, rating) =>

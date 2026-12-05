@@ -733,6 +733,13 @@ const MIGRATIONS = [
             else console.warn(`[migrate] spotify_accounts conservée : ${r.n} ligne(s) — à examiner avant suppression`);
         }
     } },
+    // FEA-21 : des étiquettes qui se cumulent (« à relire », « prêté »), à
+    // côté de la catégorie qui, elle, range. Tableau JSON en texte.
+    { version: 30, name: 'favoris : étiquettes personnelles', apply: async () => {
+        if (!(await columnExists('favorites', 'etiquettes'))) {
+            await run('ALTER TABLE favorites ADD COLUMN etiquettes VARCHAR(512) DEFAULT NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

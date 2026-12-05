@@ -4,6 +4,7 @@
 const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
 const corbeille = require('../../lib/corbeille');
+const etiquettes = require('../../lib/etiquettes');
 const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -32,6 +33,7 @@ async function getFavorites(req, res, next) {
             // Migration 22 : null tant que la série n'a pas été vérifiée.
             unreadCount: r.unread_count ?? null,
             rythme: r.rythme ?? null, rythmeJours: r.rythme_jours ?? null,
+            etiquettes: etiquettes.lire(r.etiquettes),   // FEA-21
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
         }));
@@ -281,7 +283,39 @@ async function setCategoryBulk(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// ── Étiquettes personnelles (audit FEA-21) ──────────────────
+// Ajouts et retraits, sur une ou des milliers de séries d'un coup : c'est
+// depuis la sélection multiple qu'on étiquette une bibliothèque. Seules les
+// séries suivies sont touchées ; une étiquette ne crée jamais de favori.
+async function setEtiquettesBulk(req, res, next) {
+    try {
+        const ids = (Array.isArray(req.body?.mangaIds) ? req.body.mangaIds : [])
+            .filter(idOeuvreValide).slice(0, 5000);
+        if (!ids.length) return res.status(400).json({ error: 'mangaIds[] requis' });
+        const ajouter = etiquettes.normaliser(req.body?.ajouter);
+        const retirer = etiquettes.normaliser(req.body?.retirer);
+        if (!ajouter.length && !retirer.length) return res.status(400).json({ error: 'Rien à ajouter ni à retirer', code: 'SAISIE_INVALIDE' });
+        const modifiees = await enTransaction(async (cx) => {
+            const [lignes] = await cx.query(
+                'SELECT manga_id, etiquettes FROM favorites WHERE user_id = ? AND manga_id IN (?) FOR UPDATE',
+                [req.user.id, ids]);
+            let n = 0;
+            for (const l of lignes) {
+                const avant = etiquettes.lire(l.etiquettes);
+                const apres = etiquettes.appliquer(avant, ajouter, retirer);
+                if (JSON.stringify(apres) === JSON.stringify(avant)) continue;
+                await cx.query('UPDATE favorites SET etiquettes = ? WHERE user_id = ? AND manga_id = ?',
+                    [etiquettes.ecrire(apres), req.user.id, l.manga_id]);
+                n++;
+            }
+            return n;
+        });
+        res.json({ ok: true, count: modifiees, ajouter, retirer });
+    } catch (e) { next(e); }
+}
+
 module.exports = {
+    setEtiquettesBulk,
     renameCategory,
     deleteCategory,
     setCategoryBulk,
