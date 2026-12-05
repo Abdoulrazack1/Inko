@@ -825,6 +825,12 @@
             return;
         }
 
+        // FEA-08 : une source qui ne donne plus rien depuis une semaine le dit
+        // ici, avec la migration de ses séries à portée de clic. Sans attendre :
+        // la grille n'a pas besoin de cette réponse pour s'afficher.
+        window.MH.sourcesMortes?.signaler(document.getElementById('tabLibrary'), favs)
+            .catch(e => window.MH?.err?.('bibliotheque.js', e));
+
         // Pour les favoris sans titre/cover stockés (anciens), on complète via
         // l'API en interrogeant LA SOURCE DU FAVORI (audit N49 : l'ancien code
         // passait par la source courante de l'app — mauvais catalogue dès que le
