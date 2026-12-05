@@ -1715,7 +1715,13 @@
     "En retard": "Overdue",
     "Demain": "Tomorrow",
     "Dans deux semaines": "Within two weeks",
-    "Estimé d’après le rythme des dernières sorties, à un jour ou deux près.": "Estimated from the pace of recent releases, give or take a day or two."
+    "Estimé d’après le rythme des dernières sorties, à un jour ou deux près.": "Estimated from the pace of recent releases, give or take a day or two.",
+    "Lecture audio arrêtée : minuterie écoulée": "Audio reading stopped: timer ran out",
+    "Lecture audio ▶ — reprise où tu t’étais arrêté": "Audio reading ▶ — picking up where you left off",
+    "Vitesse de la voix": "Voice speed",
+    "S’arrêter tout seul au bout de…": "Stop on its own after…",
+    "Arrêter la lecture audio": "Stop audio reading",
+    "Minuterie": "Timer"
   },
   "patterns": [
     [
@@ -2487,6 +2493,10 @@
     [
       "^attendu le (.+)$",
       "expected on $1"
+    ],
+    [
+      "^Arrêt dans (\\d+) min$",
+      "Stops in $1 min"
     ]
   ]
 }

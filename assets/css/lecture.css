@@ -147,6 +147,33 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   transition: background var(--transition);
 }
 
+/* FEA-11 : la barre de la lecture audio — vitesse, minuterie, arrêt.
+   Visible seulement pendant la lecture ; en bas à droite, comme un mini-lecteur :
+   le bas-centre est aux toasts, qui la recouvraient.
+   Pas d'env() : le WebView d'Android 8 jetterait la déclaration entière. */
+.tts-bar {
+  position: fixed; right: var(--sp-4); bottom: var(--sp-5); z-index: 9300;
+  display: flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--glass-bg, var(--bg2));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border, var(--border));
+  border-radius: var(--r-pastille);
+  box-shadow: var(--e-flottant);
+  max-width: calc(100% - 2 * var(--sp-4));
+}
+.tts-bar button {
+  padding: var(--sp-1) var(--sp-3);
+  font: inherit; font-size: var(--t-s); font-variant-numeric: tabular-nums;
+  color: var(--text); background: transparent;
+  border: 1px solid transparent; border-radius: var(--r-pastille);
+  cursor: pointer; white-space: nowrap;
+}
+.tts-bar button:hover { background: var(--bg3); }
+.tts-bar button[aria-pressed="true"] { color: var(--accent-text, var(--orange)); border-color: currentColor; }
+.tts-bar [data-tts="stop"] { color: var(--text2); }
+
 @media (max-width: 600px) {
   .reader-toolbar { flex-wrap: wrap; }
   .toolbar-back { max-width: 160px; }
