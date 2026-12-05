@@ -285,6 +285,28 @@ function extraireMonCompte(data, user) {
         || null;
 }
 
+// FEA-03 : « elle contient 497 favoris » ne dit pas ce que la restauration
+// CHANGE. La fusion n'ajoute que ce qui manque : on compte donc ce qui
+// manque aujourd'hui, et on nomme les premières séries qui reviendraient.
+async function ceQuiReviendrait(uid, mien) {
+    const id = (l) => String((l && (l.manga_id ?? l.mangaId)) || '');
+    const favoris = (Array.isArray(mien.favorites) ? mien.favorites : []).filter(l => id(l));
+    const lus = (Array.isArray(mien.readChapters) ? mien.readChapters : []).filter(l => id(l));
+    const [fav] = await pool.query('SELECT manga_id FROM favorites WHERE user_id = ?', [uid]);
+    const [rc] = await pool.query('SELECT manga_id, chapter_id FROM read_chapters WHERE user_id = ?', [uid]);
+    const dejaFav = new Set(fav.map(r => r.manga_id));
+    const dejaLu = new Set(rc.map(r => r.manga_id + '|' + r.chapter_id));
+    const reviennent = favoris.filter(l => !dejaFav.has(id(l)));
+    return {
+        actuel: { favorites: fav.length, readChapters: rc.length },
+        retour: {
+            favorites: reviennent.length,
+            readChapters: lus.filter(l => !dejaLu.has(id(l) + '|' + String(l.chapter_id ?? l.chapterId ?? ''))).length,
+            apercu: reviennent.slice(0, 6).map(l => String(l.title || id(l)).slice(0, 120)),
+        },
+    };
+}
+
 async function previewBackup(req, res, next) {
     try {
         const data = sauvegardes.lireSauvegarde(req.params.file, req.body?.passphrase);
@@ -300,6 +322,7 @@ async function previewBackup(req, res, next) {
                 readChapters: n(mien.readChapters), ratings: n(mien.ratings),
                 lists: n(mien.lists),
             },
+            ...(await ceQuiReviendrait(req.user.id, mien)),
         });
     } catch (e) {
         if (e.status) return res.status(e.status).json({ error: e.message });

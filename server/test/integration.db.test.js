@@ -848,11 +848,23 @@ test('sauvegardes : on ne restaure QUE son propre compte (audit AMEL-73)', async
         assert.equal(p.res.body.accounts, 2);
         assert.equal(p.res.body.mine.favorites, 2);
         assert.equal(p.res.body.mine.username, 'bk_moi');
+        assert.deepEqual(p.res.body.retour, { favorites: 2, readChapters: 1, apercu: ['A', 'B'] });
+
+        // FEA-03 : l'aperçu dit ce que la restauration CHANGERAIT. Une série
+        // déjà suivie ne « revient » pas.
+        await pool.query("INSERT INTO favorites (user_id, manga_id, title) VALUES (?, 'aa', 'A')", [u.id]);
+        const p2 = rr({ user: u, params: { file: nom }, body: {} });
+        await User.previewBackup(p2.req, p2.res, nextThrow);
+        assert.deepEqual(p2.res.body.retour, { favorites: 1, readChapters: 1, apercu: ['B'] });
+        assert.equal(p2.res.body.actuel.favorites, 1);
 
         // Restauration : mes donnees arrivent, celles de l'autre compte non
         const r = rr({ user: u, params: { file: nom }, body: {} });
         await User.restoreBackup(r.req, r.res, nextThrow);
         assert.equal(r.res.body.imported.favorites, 2);
+        const p3 = rr({ user: u, params: { file: nom }, body: {} });
+        await User.previewBackup(p3.req, p3.res, nextThrow);
+        assert.deepEqual(p3.res.body.retour, { favorites: 0, readChapters: 0, apercu: [] }, 'restaurée : plus rien ne reviendrait');
 
         const [mesFavs] = await pool.query(
             'SELECT manga_id FROM favorites WHERE user_id = ? ORDER BY manga_id', [u.id]);

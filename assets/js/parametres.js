@@ -508,6 +508,28 @@
     // Restauration en trois temps : voir ce qui existe, previsualiser CE QUI
     // VA ENTRER, puis confirmer. Un bouton « restaurer » sans apercu demande
     // de faire confiance a un nom de fichier.
+    // FEA-03 : avant quoi un instantané a été pris. Après un retrait
+    // malheureux, c'est « avant un retrait en lot » qu'on cherche.
+    const AVANT_SAUVEGARDE = {
+        retrait: 'avant un retrait en lot', restauration: 'avant une restauration',
+        import: 'avant un import', maj: 'avant une mise à jour', migration: 'avant une migration de la base',
+    };
+    // Ce que la restauration CHANGERAIT, pas seulement ce que le fichier contient.
+    function phraseRetour(p) {
+        const r = p.retour;
+        if (!r) return null;   // serveur antérieur à FEA-03
+        if (!r.favorites && !r.readChapters) return '';
+        const morceaux = [];
+        if (r.favorites) {
+            const noms = (r.apercu || []).map(t => `« ${t} »`).join(', ');
+            const reste = r.favorites - (r.apercu || []).length;
+            morceaux.push(`${r.favorites} série(s) reviendraient${noms ? ' : ' + noms : ''}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
+        }
+        if (r.readChapters) morceaux.push(`${r.readChapters} chapitre(s) seraient de nouveau marqués lus`);
+        return morceaux.join(' ; ') + '.';
+    }
+    window.MH._phraseRetour = phraseRetour;   // exposé pour les tests
+
     async function renderBackups() {
         const carte = document.getElementById('backupCard');
         const liste = document.getElementById('backupList');
@@ -525,7 +547,7 @@
         liste.innerHTML = d.items.map(b => `
             <div class="set-row" data-bk="${MH.esc(b.file)}">
                 <div>
-                    <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR')))}${b.encrypted ? ' · chiffree' : ''}</div>
+                    <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR')))}${b.encrypted ? ' · chiffree' : ''}${AVANT_SAUVEGARDE[b.avant] ? ` <span class="bk-avant">${MH.esc(AVANT_SAUVEGARDE[b.avant])}</span>` : ''}</div>
                     <div class="set-row-desc">${MH.esc(b.file)} · ${(b.size / 1024).toFixed(0)} Ko</div>
                 </div>
                 <button class="btn btn-secondary btn-sm" data-bk-restore="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Restaurer</button>
@@ -543,10 +565,17 @@
                 b.disabled = true;
                 try {
                     const p = await API.me.backupPreview(file, phrase);
+                    const retour = phraseRetour(p);
+                    if (retour === '') {
+                        toast('Rien ne reviendrait : tout ce que contient cette sauvegarde est déjà dans ta bibliothèque.', 5000);
+                        return;
+                    }
                     const ok = await MH.confirm(
                         `Restaurer ta sauvegarde du ${MH.date(p.createdAt || Date.now())} ?`,
                         { okText: 'Restaurer',
-                            message: `Elle contient ${p.mine.favorites} favori(s), ${p.mine.readChapters} chapitre(s) lu(s), `
+                            message: (retour ? retour + ' ' : '')
+                                + (p.actuel ? `Tu as aujourd'hui ${p.actuel.favorites} série(s) suivie(s). ` : '')
+                                + `Elle contient ${p.mine.favorites} favori(s), ${p.mine.readChapters} chapitre(s) lu(s), `
                                 + `${p.mine.progress} progression(s), ${p.mine.ratings} note(s), ${p.mine.lists} liste(s). `
                                 + "La restauration FUSIONNE : rien de ce que tu as aujourd'hui ne sera supprimé." });
                     if (!ok) return;
