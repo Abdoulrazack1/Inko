@@ -229,7 +229,13 @@
                     name: 'Nouveaux chapitres',
                     description: 'Quand une série que tu suis publie un chapitre.',
                     importance: 3,        // par défaut : visible, sans son intrusif
-                    visibility: 1,        // titre visible sur l'écran verrouillé
+                    // Écran verrouillé : 0 = privé. Le titre de l'œuvre n'y
+                    // apparaît que si la personne autorise le contenu
+                    // sensible dans les réglages d'Android ; sinon « Contenu
+                    // masqué ». (1, public, l'imposait.) Android fige un canal
+                    // à sa création : cela vaut pour les nouvelles
+                    // installations, et chacun peut le régler dans Android.
+                    visibility: 0,
                 }).catch(() => { /* canal déjà présent, ou Android < 8 */ });
 
                 installerOuvertureNotification();

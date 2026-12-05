@@ -129,7 +129,15 @@ async function envoyer(token, { titre, corps, donnees = {} }) {
                         Object.entries(donnees).map(([k, v]) => [k, String(v)])),
                     android: {
                         priority: 'normal',   // un nouveau chapitre n'est pas une urgence
-                        notification: { channel_id: 'chapitres' },
+                        // Écran verrouillé : c'est le RÉGLAGE DU TÉLÉPHONE qui
+                        // décide. PRIVATE montre le titre de l'œuvre si la
+                        // personne autorise le contenu sensible sur l'écran
+                        // verrouillé, sinon Android affiche « Contenu masqué ».
+                        // Ce qu'on lit est une donnée personnelle : on suit le
+                        // choix déjà fait dans le téléphone, explicitement,
+                        // plutôt que d'en imposer un (PUBLIC le montrerait
+                        // toujours).
+                        notification: { channel_id: 'chapitres', visibility: 'PRIVATE' },
                     },
                 },
             }),

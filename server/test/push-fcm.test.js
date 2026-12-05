@@ -86,6 +86,8 @@ test('envoi : JWT signé par le compte, message FCM v1 conforme', async () => {
     assert.deepStrictEqual(message.data, { mangaId: 'm1', chapitre: '12' }, 'FCM n\'accepte que des chaînes');
     assert.strictEqual(message.android.priority, 'normal');
     assert.strictEqual(message.android.notification.channel_id, 'chapitres');
+    assert.strictEqual(message.android.notification.visibility, 'PRIVATE',
+        'écran verrouillé : le titre suit le réglage « contenu sensible » du téléphone, jamais PUBLIC');
 });
 
 test('le jeton OAuth est réutilisé tant qu\'il est valide', async () => {
