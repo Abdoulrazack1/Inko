@@ -2720,7 +2720,7 @@
         pop.setAttribute('aria-label', 'Note du signet');
         const page = signet.page || currentPage;
         pop.innerHTML = `
-            <label class="signet-pop-label" for="signetNote">Une phrase pour ce signet <span>(page ${page}, facultatif)</span></label>
+            <label class="signet-pop-label" for="signetNote">Une phrase pour ce signet <span>(page ${Number(page) || ''}, facultatif)</span></label>
             <input id="signetNote" class="input" maxlength="500" autocomplete="off" placeholder="ex. : la révélation, la case à montrer">
             <div class="signet-pop-actions">
                 <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>

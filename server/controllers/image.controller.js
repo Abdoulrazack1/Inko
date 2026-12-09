@@ -294,10 +294,25 @@ async function resolveSafeHost(host) {
     }
 }
 
-function fetchImage(url, pinnedIp) {
-    if (inflight.has(url)) return inflight.get(url);
-    let origin = '', host = '', port = '';
-    try { const u = new URL(url); origin = u.origin + '/'; host = u.hostname; port = u.port || (u.protocol === 'https:' ? '443' : '80'); } catch { /* laissé vide */ }
+// Marque posée par `curl -w` après le corps : elle porte le code HTTP et,
+// pour une redirection, l'adresse visée. Le corps est binaire, on la cherche
+// donc par la FIN (`lastIndexOf`) — une image ne peut pas la contrefaire.
+// Elle ne doit PAS commencer par « @ » : pour `-w`, « @fichier » veut dire
+// « lire le format dans ce fichier ».
+const MARQUE_CURL = '~~inko-curl~~';
+const MAX_REDIRECTIONS = 4;
+
+// Un seul appel curl, SANS suivre les redirections (pas de `-L`).
+//
+// Avec `-L`, curl suivait seul jusqu'à quatre redirections : la vérification
+// anti-SSRF (`resolveSafeHost`) ne portait que sur la PREMIÈRE adresse. Une
+// source autorisée — ou quiconque contrôle une de ses pages — pouvait
+// répondre `302 Location: http://169.254.169.254/…` et le proxy allait
+// chercher les métadonnées cloud ou un service du réseau local. C'est
+// maintenant `fetchImage` qui suit, en revérifiant chaque saut.
+function curlUneFois(url, pinnedIp, origin) {
+    let host = '', port = '';
+    try { const u = new URL(url); host = u.hostname; port = u.port || (u.protocol === 'https:' ? '443' : '80'); } catch { /* laissé vide */ }
     // --resolve host:port:ip force curl à taper l'IP vérifiée par Node, tout en
     // gardant le SNI/Host d'origine (donc le certificat TLS reste validé).
     // Deux délais, pas un seul — et c'est la correction.
@@ -320,33 +335,60 @@ function fetchImage(url, pinnedIp) {
     // La variance mesurée du CDN atteint 3× d'un moment à l'autre : un plafond
     // calé au plus juste redeviendrait trop court à la première mauvaise heure.
     const MAX_TRANSFERT = process.env.IMG_TIMEOUT_S || '60';
-    const args = ['-s', '-L', '--max-redirs', '4', '--compressed',
+    const args = ['-s', '--proto', '=http,https', '--compressed',
         '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', UA, '-e', origin,
-        '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8'];
+        '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8',
+        '-w', MARQUE_CURL + '%{http_code} %{redirect_url}'];
     if (pinnedIp && host && port) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
     args.push(url);
+    return new Promise((resolve, reject) => {
+        // 10 Mo suffisent largement pour une couverture/page (audit S6 : 25 Mo
+        // × 500 entrées = pire cas mémoire intenable sur NAS/Raspberry Pi).
+        execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024 + 4096, windowsHide: true }, (err, sortie) => {
+            if (err) return reject(err);
+            const i = sortie ? sortie.lastIndexOf(MARQUE_CURL) : -1;
+            if (i < 0) return reject(new Error('reponse curl illisible'));
+            const [code, redirection = ''] = sortie.subarray(i + MARQUE_CURL.length).toString('utf8').trim().split(' ');
+            if (/^3\d\d$/.test(code) && redirection) return resolve({ redirection });
+            const stdout = sortie.subarray(0, i);
+            if (stdout.length < 64) return reject(new Error('image vide'));
+            // `curl -s` sans `-f` rend 0 sur un 404 : c'est le CORPS
+            // qui dit si la source a livre une image ou une excuse.
+            const type = typeImage(stdout);
+            if (!type) {
+                return reject(new Error('reponse non-image (.' + extensionAnnoncee(url)
+                    + ' annoncee) : ' + apercu(stdout)));
+            }
+            resolve({ buf: stdout, type, expires: Date.now() + TTL });
+        });
+    });
+}
+
+function fetchImage(url, pinnedIp) {
+    if (inflight.has(url)) return inflight.get(url);
+    let origin = '';
+    try { origin = new URL(url).origin + '/'; } catch { /* laissé vide */ }
     // Le jeton est pris AVANT de lancer curl, et rendu quoi qu'il arrive.
     // `inflight` dedoublonne deja les URL identiques en amont : ce qui attend
     // ici, ce sont des images reellement differentes.
     let rendreJeton = null;
-    const p = AMONT.prendre().then((rendre) => {
+    const p = AMONT.prendre().then(async (rendre) => {
         rendreJeton = rendre;
-        return new Promise((resolve, reject) => {
-            // 10 Mo suffisent largement pour une couverture/page (audit S6 : 25 Mo
-            // × 500 entrées = pire cas mémoire intenable sur NAS/Raspberry Pi).
-            execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024, windowsHide: true }, (err, stdout) => {
-                if (err) return reject(err);
-                if (!stdout || stdout.length < 64) return reject(new Error('image vide'));
-                // `curl -s -L` sans `-f` rend 0 sur un 404 : c'est le CORPS
-                // qui dit si la source a livre une image ou une excuse.
-                const type = typeImage(stdout);
-                if (!type) {
-                    return reject(new Error('reponse non-image (.' + extensionAnnoncee(url)
-                        + ' annoncee) : ' + apercu(stdout)));
-                }
-                resolve({ buf: stdout, type, expires: Date.now() + TTL });
-            });
-        });
+        let courante = url;
+        let ip = pinnedIp;
+        for (let saut = 0; saut <= MAX_REDIRECTIONS; saut++) {
+            const r = await curlUneFois(courante, ip, origin);
+            if (!r.redirection) return r;
+            // Chaque saut repasse par le même contrôle que l'adresse de départ :
+            // http(s) seulement, et aucune adresse privée, locale ou de lien local.
+            const suivante = new URL(r.redirection, courante);
+            if (!/^https?:$/.test(suivante.protocol)) throw new Error('redirection hors http(s) refusee');
+            const sur = await resolveSafeHost(suivante.hostname);
+            if (!sur.ok) throw new Error('redirection vers une adresse privee refusee : ' + suivante.hostname);
+            courante = suivante.href;
+            ip = sur.ip;
+        }
+        throw new Error('trop de redirections');
     }).finally(() => { if (rendreJeton) rendreJeton(); inflight.delete(url); });
     inflight.set(url, p);
     return p;

@@ -34,9 +34,21 @@ const PNG = Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
     Buffer.alloc(120, 1),
 ]);
+// Le proxy passe `-w <format>` à curl, qui écrit après le corps le code HTTP
+// et, pour une redirection, l'adresse visée. Le double rend la même chose.
+// `redirections` fait répondre un 302 à une adresse donnée.
+let redirections = new Map();
+function sortieCurl(args, corps, code = '200', cible = '') {
+    const i = args.indexOf('-w');
+    if (i < 0) return corps;
+    const fin = args[i + 1].replace('%{http_code}', code).replace('%{redirect_url}', cible);
+    return Buffer.concat([corps, Buffer.from(fin)]);
+}
 childProcess.execFile = (cmd, args, opts, cb) => {
     appelsCurl.push({ cmd, args });
-    cb(null, PNG);
+    const url = args[args.length - 1];
+    if (redirections.has(url)) return cb(null, sortieCurl(args, Buffer.alloc(0), '302', redirections.get(url)));
+    cb(null, sortieCurl(args, PNG));
 };
 
 // `dns.promises.lookup` est lu à chaque appel : on peut le piloter par test.
@@ -69,6 +81,7 @@ beforeEach(() => {
     appelsCurl = [];
     appelsDns = [];
     reponseDns = [{ address: '93.184.216.34', family: 4 }];
+    redirections = new Map();
     delete process.env.IMG_PROXY_OPEN;
     delete process.env.IMG_PROXY_ALLOW;
 });
@@ -243,6 +256,58 @@ test('curl reçoit l’IP vérifiée (anti DNS rebinding) et le bon Referer', as
     assert.strictEqual(args[args.length - 1], 'https://mangadex.org/epingle.png');
 });
 
+// ══════════════════════ Redirections ══════════════════════
+// curl ne suit plus les redirections seul (`-L`) : avec lui, seule la
+// première adresse passait le contrôle, et un 302 vers 169.254.169.254
+// (métadonnées cloud) ou le réseau local était suivi sans question.
+
+test('curl ne suit jamais une redirection lui-même', async () => {
+    await appeler('https://mangadex.org/sans-L.png');
+    assert.ok(!appelsCurl[0].args.includes('-L'));
+    assert.ok(!appelsCurl[0].args.includes('--location'));
+});
+
+test('une redirection vers une IP privée est refusée, sans la contacter', async () => {
+    redirections.set('https://mangadex.org/vers-metadonnees.png', 'http://169.254.169.254/latest/meta-data/');
+    const res = await appeler('https://mangadex.org/vers-metadonnees.png');
+    assert.strictEqual(res.statut, 502);
+    assert.strictEqual(appelsCurl.length, 1, 'le saut vers l’adresse privée ne doit pas être tenté');
+});
+
+test('une redirection vers un hôte qui résout en privé est refusée', async () => {
+    redirections.set('https://mangadex.org/vers-interne.png', 'https://interne.exemple/x.png');
+    const lookupPublic = dns.promises.lookup;
+    dns.promises.lookup = async (hote) => {
+        appelsDns.push(hote);
+        return hote === 'interne.exemple' ? [{ address: '10.1.2.3', family: 4 }] : reponseDns;
+    };
+    try {
+        const res = await appeler('https://mangadex.org/vers-interne.png');
+        assert.strictEqual(res.statut, 502);
+        assert.strictEqual(appelsCurl.length, 1);
+        assert.ok(appelsDns.includes('interne.exemple'), 'la cible doit être résolue et vérifiée');
+    } finally {
+        dns.promises.lookup = lookupPublic;
+    }
+});
+
+test('une redirection publique est suivie, avec la nouvelle IP épinglée', async () => {
+    redirections.set('https://mangadex.org/deplacee.png', 'https://uploads.mangadex.org/ici.png');
+    const res = await appeler('https://mangadex.org/deplacee.png');
+    assert.strictEqual(res.statut, 200);
+    assert.strictEqual(appelsCurl.length, 2);
+    const { args } = appelsCurl[1];
+    assert.strictEqual(args[args.length - 1], 'https://uploads.mangadex.org/ici.png');
+    assert.strictEqual(args[args.indexOf('--resolve') + 1], 'uploads.mangadex.org:443:93.184.216.34');
+});
+
+test('une boucle de redirections s’arrête', async () => {
+    redirections.set('https://mangadex.org/boucle.png', 'https://mangadex.org/boucle.png');
+    const res = await appeler('https://mangadex.org/boucle.png');
+    assert.strictEqual(res.statut, 502);
+    assert.strictEqual(appelsCurl.length, 5, 'quatre redirections au plus, comme --max-redirs 4');
+});
+
 // ══════════════════════ Cache ══════════════════════
 
 test('MISS puis HIT : la deuxième demande ne relance pas curl', async () => {
@@ -304,7 +369,7 @@ test('curl en échec : 502 source-error, jamais un faux GIF', async () => {
 
 test('une image de moins de 64 octets est traitée comme un échec', async () => {
     const reel = childProcess.execFile;
-    childProcess.execFile = (cmd, args, opts, cb) => cb(null, Buffer.alloc(10));
+    childProcess.execFile = (cmd, args, opts, cb) => cb(null, sortieCurl(args, Buffer.alloc(10)));
     try {
         const chemin = require.resolve('../controllers/image.controller');
         delete require.cache[chemin];

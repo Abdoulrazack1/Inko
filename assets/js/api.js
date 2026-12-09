@@ -1087,7 +1087,7 @@
         local: {
             list:    ()   => get('/library/local'),
             remove:  (id) => del('/library/local/' + id),
-            fileUrl: (id) => API_BASE + '/library/local/' + id + '/file',
+            fileUrl: (id) => API_BASE + '/library/local/' + encodeURIComponent(id) + '/file',
             // `meta` accepte une chaîne (titre seul, forme historique) ou un
             // objet { title, cover }. Audit AMEL-25 : la vignette est extraite
             // du fichier par le client et voyage avec le téléversement.

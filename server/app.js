@@ -31,7 +31,9 @@ app.use(cookieParser());
 // Logger minimal
 app.use((req, _res, next) => {
     if (req.path.startsWith('/api/')) {
-        console.log(`${new Date().toISOString().slice(11, 19)} ${req.method} ${req.path}`);
+        // Chemin nettoyé des retours à la ligne : sinon une URL forgée pourrait
+        // écrire de fausses lignes dans le journal (alerte CodeQL « Log injection »).
+        console.log(`${new Date().toISOString().slice(11, 19)} ${req.method} ${req.path.replace(/[\r\n]/g, '')}`);
     }
     next();
 });

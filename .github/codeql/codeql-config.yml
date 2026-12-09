@@ -1,0 +1,12 @@
+# Configuration CodeQL.
+#
+# On n'analyse que le code livré ou exécuté sur la machine d'un utilisateur.
+# Les tests (unitaires, e2e Playwright) et les supports de communication
+# (promo/) n'en font pas partie : leurs regex « mal échappées » ou leurs
+# fichiers temporaires n'exposent rien, et noyaient les vraies alertes.
+name: Inko
+
+paths-ignore:
+  - test
+  - promo
+  - '**/node_modules'
