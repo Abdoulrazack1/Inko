@@ -8,7 +8,7 @@
 # Image épinglée par empreinte (Scorecard « Pinned-Dependencies ») : le tag
 # `22-alpine` bouge à chaque publication, l'empreinte non. Dependabot
 # (écosystème docker) propose la nouvelle empreinte quand le tag avance.
-FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS deps
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS deps
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 # `npm ci` seul : le repli `npm install` pouvait résoudre d'autres versions
@@ -16,7 +16,7 @@ COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
 
 # ── Stage 2 : image finale ──
-FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
+FROM node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
 # curl est REQUIS : extensions (NovelFull, NovelBin…) et proxy d'images
 # l'utilisent pour contourner les empreintes TLS anti-bot (Cloudflare).
 # Sert aussi au HEALTHCHECK.
