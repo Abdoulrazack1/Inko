@@ -16,7 +16,7 @@ notifications de nouveaux chapitres, journal privé et import de tes propres
 fichiers EPUB/CBZ/PDF.
 
 [![Tauri](https://img.shields.io/badge/Desktop-Tauri_2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
-[![Node](https://img.shields.io/badge/Node-%E2%89%A518-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node](https://img.shields.io/badge/Node-%E2%89%A522.22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Android](https://img.shields.io/badge/Android-APK-3DDC84?logo=android&logoColor=white)](../../actions/workflows/android.yml)
@@ -666,6 +666,10 @@ Les PR sont bienvenues — en particulier de nouvelles extensions
 CI : audit de sécurité npm, vérification de syntaxe, chargement des modules,
 tests unitaires, **lint frontend (ESLint)**, build Docker, plus un contrôle
 hebdomadaire de l'état des sources de scraping.
+
+Avant de contribuer : [guide de contribution](CONTRIBUTING.md) ·
+[code de conduite](CODE_OF_CONDUCT.md) · [politique de sécurité](SECURITY.md)
+(les failles se signalent en privé, jamais dans une issue).
 
 Historique complet des versions : [`CHANGELOG.md`](CHANGELOG.md).
 

@@ -6,6 +6,17 @@ on:
   pull_request:
     branches: [ main ]
 
+# Moindre privilège : la CI ne fait que lire le code. Sans ce bloc, le jeton
+# hérite des droits par défaut du dépôt, qui peuvent inclure l'écriture.
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule la CI devenue obsolète ; sur main, chaque
+# commit garde son run complet.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   backend:
     runs-on: ubuntu-latest
