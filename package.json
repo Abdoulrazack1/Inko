@@ -57,5 +57,9 @@
     "@capacitor/push-notifications": "^8.1.3",
     "@capacitor/screen-orientation": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4"
+  },
+  "//overrides": "tar : @capacitor/cli exige encore ^7.5.3, or les ~20 failles de node-tar (liens symboliques qui sortent du dossier d'extraction, PAX forgés, DoS) ne sont corrigées qu'en 8.x. La CLI n'appelle que tar.extract({ file, cwd }), inchangé en 8. A retirer quand @capacitor/cli acceptera tar 8.",
+  "overrides": {
+    "tar": "^8.1.5"
   }
 }
