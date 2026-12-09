@@ -6,7 +6,7 @@
 
 Ce document remplace et fusionne les quatre volets d'audit produits séparément
 (statique, live, complément, fonctionnel). Il est **complémentaire** de
-`audit.md` (audit de juillet 2026, dont les plans d'action ont été appliqués —
+`audit-2026-07.md` (audit de juillet 2026, dont les plans d'action ont été appliqués —
 voir CHANGELOG 2.3.x) : il ne re-signale pas ce qui a été traité.
 
 ## Méthode

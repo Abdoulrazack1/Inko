@@ -15,9 +15,14 @@ novels traduits, classiques du domaine public via Project Gutenberg) avec
 notifications de nouveaux chapitres, journal privé et import de tes propres
 fichiers EPUB/CBZ/PDF.
 
+[![CI](https://github.com/Abdoulrazack1/Inko/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Abdoulrazack1/Inko/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Abdoulrazack1/Inko/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Abdoulrazack1/Inko/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Abdoulrazack1/Inko/badge)](https://scorecard.dev/viewer/?uri=github.com/Abdoulrazack1/Inko)
+[![Release](https://img.shields.io/github/v/release/Abdoulrazack1/Inko?label=version)](https://github.com/Abdoulrazack1/Inko/releases/latest)
+
 [![Tauri](https://img.shields.io/badge/Desktop-Tauri_2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522.22-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Android](https://img.shields.io/badge/Android-APK-3DDC84?logo=android&logoColor=white)](../../actions/workflows/android.yml)
 [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)](https://web.dev/progressive-web-apps/)
