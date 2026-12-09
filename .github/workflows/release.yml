@@ -9,23 +9,27 @@ on:
 
 permissions:
   contents: write
+  id-token: write       # attestation de provenance (signature Sigstore)
+  attestations: write
 
 jobs:
   windows-installer:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node 22
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
 
       - name: Setup Rust (stable)
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
 
       - name: Cache cargo
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.cargo/registry
@@ -90,8 +94,17 @@ jobs:
           node scripts-ci/notes-release.js "${GITHUB_REF_NAME#v}"
           echo "titre=$(cat RELEASE_TITLE.txt)" >> "$GITHUB_OUTPUT"
 
+      # Preuve que l'installeur publie sort de CE workflow, sur CE commit :
+      # `gh attestation verify Inko-Setup.exe -R Abdoulrazack1/Inko`.
+      - name: Attester la provenance des installeurs
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-path: |
+            desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe
+            Inko-Setup.exe
+
       - name: Upload installers to the release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           name: ${{ steps.notes.outputs.titre }}
           body_path: RELEASE_NOTES.md
