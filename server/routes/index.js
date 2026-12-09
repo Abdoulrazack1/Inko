@@ -2,7 +2,7 @@
 const router  = require('express').Router();
 const auth    = require('../middleware/auth');
 const { adminRequired } = require('../middleware/admin');
-const { authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
+const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const Auth    = require('../controllers/auth.controller');
 const Update  = require('../controllers/update.controller');
 const Manga   = require('../controllers/manga.controller');
@@ -19,6 +19,9 @@ const Local   = require('../controllers/local.controller');
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
+
+// Plafond global, avant toute route : voir `apiLimiter` (middleware/security.js).
+router.use(apiLimiter);
 
 // ── Healthcheck ─────────────────────────────────
 // Audit BUG-03 : cette route renvoyait `ok:true` en dur. Elle est la sonde du

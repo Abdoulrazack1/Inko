@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-2e2347';
+const CACHE_VERSION = 'inko-2.9.0-49f810';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -18,9 +18,9 @@ const OFFLINE_FALLBACK = '/offline.html';
 // Hôtes de couvertures à mettre en cache durable (cache-first)
 function isCoverHost(hostname) {
     return hostname === 'uploads.mangadex.org'
-        || hostname.endsWith('mangadex.network')
+        || hostname === 'mangadex.network' || hostname.endsWith('.mangadex.network')
         || hostname === 'temp.compsci88.com'      // WeebCentral
-        || hostname.endsWith('royalroadcdn.com'); // Royal Road (covers directes)
+        || hostname === 'royalroadcdn.com' || hostname.endsWith('.royalroadcdn.com'); // Royal Road (covers directes)
 }
 
 const STATIC_ASSETS = [

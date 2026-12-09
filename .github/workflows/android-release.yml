@@ -44,13 +44,17 @@ on:
         default: false
 
 permissions:
-  contents: write        # nécessaire pour attacher l'APK à la release
-  id-token: write        # attestation de provenance (signature Sigstore)
-  attestations: write
+  # Lecture seule par défaut ; les droits d'écriture sont donnés au job
+  # qui publie, et à lui seul (Scorecard « Token-Permissions »).
+  contents: read
 
 jobs:
   publication:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # nécessaire pour attacher l'APK à la release
+      id-token: write        # attestation de provenance (signature Sigstore)
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 

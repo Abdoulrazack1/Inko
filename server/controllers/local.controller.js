@@ -77,19 +77,32 @@ function validerVignette(v) {
     return VIGNETTE_RE.test(v) ? v : null;
 }
 
+// Le chemin du fichier reçu est construit par NOTRE `storage` (dossier de
+// l'utilisateur + nom horodaté, extension tirée d'une liste fermée) : il ne
+// peut pas sortir de UPLOAD_ROOT. On le vérifie quand même avant d'y toucher —
+// une régression future de `storage` ne doit pas ouvrir un accès disque.
+function cheminTeleverse(p) {
+    const abs = path.resolve(p);
+    if (!abs.startsWith(UPLOAD_ROOT + path.sep)) throw new Error('chemin hors du dossier des imports');
+    return abs;
+}
+
 // POST /api/library/import/local — téléverse un fichier
 function importLocal(req, res, next) {
     upload(req, res, async (err) => {
         if (err) return res.status(400).json({ error: err.message });
         if (!req.file) return res.status(400).json({ error: 'Aucun fichier reçu' });
+        let fichier;
+        try { fichier = cheminTeleverse(req.file.path); }
+        catch (e) { return res.status(400).json({ error: 'Fichier reçu invalide' }); }
 
         // Vérification du contenu réel avant tout enregistrement (audit SEC-14)
         const extRaw = (path.extname(req.file.originalname) || '').toLowerCase();
         const declared = ALLOWED[extRaw] || 'cbz';
-        const actual = sniffType(req.file.path);
+        const actual = sniffType(fichier);
         const expected = declared === 'pdf' ? 'pdf' : 'zip';   // cbz et epub sont des ZIP
         if (actual !== expected) {
-            fs.unlink(req.file.path, () => {});
+            fs.unlink(fichier, () => {});
             const detail = actual === 'rar'
                 ? 'ce fichier est une archive RAR (CBR), pas un ZIP — convertis-le en CBZ'
                 : `contenu détecté : ${actual}`;
@@ -104,7 +117,7 @@ function importLocal(req, res, next) {
                 [req.user.id]
             );
             if (Number(used.total) + req.file.size > QUOTA_MB * 1024 * 1024) {
-                fs.unlink(req.file.path, () => {});
+                fs.unlink(fichier, () => {});
                 const usedMb = Math.round(Number(used.total) / 1048576);
                 return res.status(413).json({
                     error: `Quota de stockage atteint (${usedMb} Mo utilisés sur ${QUOTA_MB} Mo). Supprime d'anciens imports pour libérer de la place.`,
@@ -129,7 +142,7 @@ function importLocal(req, res, next) {
             );
             res.json({ id: r.insertId, title, type, size: req.file.size, cover });
         } catch (e) {
-            fs.unlink(req.file.path, () => {});   // rollback du fichier si l'insert échoue
+            fs.unlink(fichier, () => {});   // rollback du fichier si l'insert échoue
             next(e);
         }
     });

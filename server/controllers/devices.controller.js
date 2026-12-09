@@ -43,9 +43,10 @@ const PLATEFORMES = new Set(['android', 'ios', 'desktop', 'web']);
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 function tirerCode() {
-    const octets = crypto.randomBytes(8);
+    // `randomInt` et non `randomBytes(n) % 31` : 256 n'est pas un multiple
+    // de 31, le modulo favorisait les premières lettres (alerte CodeQL).
     let s = '';
-    for (let i = 0; i < 8; i++) s += ALPHABET[octets[i] % ALPHABET.length];
+    for (let i = 0; i < 8; i++) s += ALPHABET[crypto.randomInt(ALPHABET.length)];
     return s.slice(0, 4) + '-' + s.slice(4);   // 7F3A-92B1
 }
 

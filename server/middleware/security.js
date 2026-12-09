@@ -242,4 +242,19 @@ const relayLimiter = rateLimit({
     message: { error: 'Trop de requêtes vers les sources. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, plafond };
+// Plafond GLOBAL de l'API, posé avant toutes les routes (alertes CodeQL
+// « Missing rate limiting » : ~200 routes authentifiées, base de données ou
+// disque, n'avaient aucun plafond propre). Ce n'est pas un plafond métier :
+// les limiteurs ci-dessus restent plus stricts là où il le faut. Celui-ci ne
+// sert qu'à couper une boucle folle ou un client qui martèle l'API. Il est
+// large à dessein : un lecteur qui charge 300 planches par minute passe déjà
+// par `imgLimiter`, et reste sous ce plafond-ci.
+const apiLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: plafond(parseInt(process.env.API_RATE_MAX || '1200', 10)),   // 1200/min à distance, 12000 en local
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Trop de requêtes. Patiente quelques secondes.' },
+});
+
+module.exports = { securityHeaders, corsOptions, apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, plafond };

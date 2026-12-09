@@ -26,13 +26,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  # `write` parce que ce workflow publie desormais l'APK dans une pre-release
-  # roulante — voir l'etape « Publier le dernier APK » en bas.
-  contents: write
+  # Lecture seule par défaut ; les droits d'écriture sont donnés au job
+  # qui publie, et à lui seul (Scorecard « Token-Permissions »).
+  contents: read
 
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      # `write` parce que ce workflow publie desormais l'APK dans une pre-release
+      # roulante — voir l'etape « Publier le dernier APK » en bas.
+      contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
