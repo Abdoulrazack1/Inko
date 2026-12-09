@@ -54,7 +54,7 @@ jobs:
           java-version: '21'
 
       - name: Dépendances
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Préparer le contenu embarqué
         run: node scripts-ci/build-mobile-www.js

@@ -29,6 +29,16 @@ updates:
       day: monday
     open-pull-requests-limit: 3
 
+  # Image de base du Dockerfile, épinglée par empreinte : sans cette
+  # entrée, l'empreinte resterait figée et l'image ne recevrait plus
+  # les correctifs de sécurité d'Alpine et de Node.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

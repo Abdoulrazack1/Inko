@@ -56,7 +56,7 @@ jobs:
           cache-dependency-path: server/package-lock.json
 
       - name: Install dependencies
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Security audit (high+)
         run: npm audit --omit=dev --audit-level=high
@@ -156,7 +156,7 @@ jobs:
           node-version: 22
       # Garde-fou anti-catch-muet (audit B-3) : no-empty sur assets/js.
       - name: Install ESLint
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Lint frontend (no-empty)
         run: npm run lint
 
@@ -204,10 +204,10 @@ jobs:
 
       - name: Dépendances du serveur
         working-directory: server
-        run: npm ci || npm install
+        run: npm ci
 
       - name: Dépendances du frontend
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Préparer la base
         working-directory: server

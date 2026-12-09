@@ -56,7 +56,7 @@ jobs:
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
 
       - name: Dépendances
-        run: npm ci || npm install
+        run: npm ci
 
       # Le contenu embarqué est RECONSTRUIT à chaque build : sans ça, l'APK
       # figerait la version du front présente au moment du `cap add`, et
