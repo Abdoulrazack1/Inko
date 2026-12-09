@@ -41,7 +41,11 @@ function compte() {
         }
         return _compte;
     } catch (e) {
-        console.error(`[push] compte de service illisible (${CHEMIN}) : ${e.message}`);
+        // Le code ou le type d'erreur seulement, jamais `e.message` : sur un
+        // JSON mal formé, Node cite un extrait du fichier, donc potentiellement
+        // de la clé privée, qui finirait en clair dans le journal (alerte CodeQL).
+        // Le chemin non plus : il vient d'une variable que CodeQL tient pour secrète.
+        console.error(`[push] compte de service illisible (fichier désigné par FCM_SERVICE_ACCOUNT) : ${e.code || e.name}`);
         return null;
     }
 }
