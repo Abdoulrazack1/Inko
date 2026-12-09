@@ -1,0 +1,40 @@
+name: Source / extension en panne
+description: Une source (MangaDex, Gutenberg, novelbin…) ne répond plus ou renvoie du contenu faux.
+labels: ["extension"]
+body:
+  - type: input
+    id: source
+    attributes:
+      label: Source concernée
+      placeholder: "mangadex"
+    validations:
+      required: true
+  - type: dropdown
+    id: symptome
+    attributes:
+      label: Symptôme
+      options:
+        - Recherche vide ou en erreur
+        - Fiche de série incomplète
+        - Chapitres absents ou dans le désordre
+        - Pages / images qui ne chargent pas
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: exemple
+    attributes:
+      label: Exemple de série ou de lien
+      description: Une série précise permet de reproduire tout de suite.
+  - type: textarea
+    id: details
+    attributes:
+      label: Détails
+      description: Ce que tu vois, depuis quand, et le message d'erreur s'il y en a un.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version d'Inko
+      placeholder: "2.9.0"

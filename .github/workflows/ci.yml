@@ -6,6 +6,17 @@ on:
   pull_request:
     branches: [ main ]
 
+# Moindre privilège : la CI ne fait que lire le code. Sans ce bloc, le jeton
+# hérite des droits par défaut du dépôt, qui peuvent inclure l'écriture.
+permissions:
+  contents: read
+
+# Un nouveau push sur une PR annule la CI devenue obsolète ; sur main, chaque
+# commit garde son run complet.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -35,10 +46,10 @@ jobs:
       DB_USER: root
       DB_PASSWORD: ''
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Setup Node 22
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
           cache: npm
@@ -84,8 +95,8 @@ jobs:
   ext-hashes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       # Audit BUG-11 : la liste STATIC_ASSETS était maintenue à la main et avait
@@ -138,9 +149,9 @@ jobs:
   frontend-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Node 22
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       # Garde-fou anti-catch-muet (audit B-3) : no-empty sur assets/js.
@@ -186,8 +197,8 @@ jobs:
       DB_NAME: inko
       LOCAL_MODE: '1'
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
 
@@ -243,7 +254,7 @@ jobs:
 
       - name: Conserver les traces des échecs
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-traces
           path: test-results/
@@ -253,6 +264,6 @@ jobs:
     runs-on: ubuntu-latest
     needs: backend
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Build Docker image
         run: docker build -t inko:ci .

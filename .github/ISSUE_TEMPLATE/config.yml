@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Faille de sécurité
+    url: https://github.com/Abdoulrazack1/Inko/security/advisories/new
+    about: Ne publie pas de faille dans une issue — signale-la en privé (voir SECURITY.md).
+  - name: Question ou idée à discuter
+    url: https://github.com/Abdoulrazack1/Inko/discussions
+    about: Pour une question d'utilisation ou une idée encore floue, passe par les Discussions.
