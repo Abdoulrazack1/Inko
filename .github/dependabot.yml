@@ -7,9 +7,13 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Mineures et correctifs groupés ; une version MAJEURE arrive seule, dans
+    # sa propre PR : elle demande souvent une migration, et ne doit pas
+    # bloquer les mises à jour sans risque du même lot.
     groups:
       server-deps:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
     open-pull-requests-limit: 5
 
   - package-ecosystem: npm
@@ -17,9 +21,17 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Même principe. Les paquets Capacitor montent de version majeure
+    # ENSEMBLE (ils doivent rester alignés) : ils ont leur propre groupe.
+    # Constaté sur la PR #294 : Capacitor 9 exige Node >= 24 (le projet est
+    # en 22) et son `npm ci` échouait, emportant Playwright et jsdom avec lui.
     groups:
       tooling:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+      capacitor-majeure:
+        patterns: ["@capacitor/*"]
+        update-types: ["major"]
     open-pull-requests-limit: 3
 
   - package-ecosystem: cargo
