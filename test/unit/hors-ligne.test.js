@@ -27,7 +27,9 @@ const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 
 // On lit donc le CODE, pas ce qu'il dit de lui-même.
 const HUB = SOURCE
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .split('\n').map(l => l.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
+    // `\r?\n` : sur un checkout Windows (CRLF), `.*$` butait sur le \r final et les
+    // commentaires // restaient en place — le test lisait alors un commentaire.
+    .split(/\r?\n/).map(l => l.replace(/(^|[^:])\/\/.*$/, '$1')).join('\n');
 
 test('hub.js n’ouvre JAMAIS IndexedDB sans numéro de version', () => {
     // `indexedDB.open(nom)` sans version CRÉE la base si elle n'existe pas —
