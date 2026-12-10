@@ -6,6 +6,11 @@ name: Release
 on:
   push:
     tags: ['v*']
+  # Lancé par « Publier une version » (publier-version.yml) : un tag posé avec
+  # le GITHUB_TOKEN ne déclenche pas `push`. Toujours lancé SUR le tag
+  # (`--ref vX.Y.Z`) ; lancé à la main sur une branche, les jobs s'abstiennent
+  # (voir leur `if`) plutôt que de publier une release nommée d'après la branche.
+  workflow_dispatch:
 
 permissions:
   # Lecture seule par défaut ; les droits d'écriture sont donnés au job
@@ -14,6 +19,7 @@ permissions:
 
 jobs:
   windows-installer:
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     permissions:
       contents: write
@@ -116,3 +122,53 @@ jobs:
             desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe
             Inko-Setup.exe
             SHA256SUMS
+
+  # ── Image Docker versionnée (docs/exploitation.md) ─────────
+  # Sans image publiée, un auto-hébergement ne pouvait revenir en arrière qu'en
+  # recompilant l'ancienne version depuis les sources. Chaque release pousse
+  # désormais trois étiquettes : la version exacte (pour figer ou revenir),
+  # la série mineure (correctifs seulement) et `latest`.
+  # Commandes docker en shell, sans action tierce : rien de plus à épingler.
+  image-docker:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write       # pousser sur ghcr.io
+      id-token: write       # attestation de provenance
+      attestations: write
+    env:
+      IMAGE: ghcr.io/abdoulrazack1/inko
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Construire et pousser l'image
+        id: image
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          SERIE="${VERSION%.*}"
+          # `latest` seulement si c'est la plus haute version publiée : un
+          # correctif sur une ancienne série (2.8.3 après la 2.9.0) ne doit pas
+          # faire reculer les installations qui suivent `latest`.
+          PLUS_HAUTE=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -1)
+          ETIQUETTES="$VERSION $SERIE"
+          if [ "$PLUS_HAUTE" = "$GITHUB_REF_NAME" ]; then ETIQUETTES="$ETIQUETTES latest"; fi
+          echo "étiquettes : $ETIQUETTES"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION" .
+          for t in $ETIQUETTES; do
+            docker tag "$IMAGE:$VERSION" "$IMAGE:$t"
+            docker push "$IMAGE:$t"
+          done
+          DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$VERSION" | cut -d@ -f2)
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "Publiée : $IMAGE:$VERSION ($DIGEST)"
+
+      - name: Attester la provenance de l'image
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4
+        with:
+          subject-name: ghcr.io/abdoulrazack1/inko
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true

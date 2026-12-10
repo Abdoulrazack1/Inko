@@ -15,4 +15,5 @@ Issue liée : <!-- Closes #… -->
 - [ ] Extension modifiée → `npm run gen-ext-hashes`
 - [ ] Nouvelle page → `npm run gen-meta`
 - [ ] Changement visible pour l'utilisateur → entrée dans `CHANGELOG.md`
+- [ ] Migration de base → la version précédente tourne encore sur le nouveau schéma ([docs/exploitation.md](../docs/exploitation.md), section 4)
 - [ ] Aucune donnée personnelle ni secret dans le diff

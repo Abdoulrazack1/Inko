@@ -1,0 +1,142 @@
+name: Surveillance
+
+# Les alertes de production (docs/exploitation.md, « Alertes »). Chaque
+# contrôle ouvre une issue quand il casse et la ferme quand il se rétablit
+# (scripts-ci/alerte.sh) : une notification par changement d'état, jamais
+# une par exécution.
+on:
+  schedule:
+    - cron: '23 7 * * *'     # chaque jour, 07:23 UTC
+  # Juste après une publication, et dès qu'une CI se termine sur main.
+  workflow_run:
+    workflows: ['Release', 'CI', 'CodeQL']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # ── main doit rester vert ──────────────────────────────────
+  # La protection de branche empêche de FUSIONNER du rouge, pas de le
+  # DEVENIR : deux PR vertes séparément peuvent casser ensemble, et une
+  # dépendance peut casser un mardi sans que personne ne pousse rien.
+  main-rouge:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.name != 'Release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      NOM: ${{ github.event.workflow_run.name }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      URL: ${{ github.event.workflow_run.html_url }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts-ci
+
+      - name: Ouvrir ou fermer l'alerte
+        run: |
+          CLE="main-rouge-$(echo "$NOM" | tr 'A-Z ' 'a-z-')"
+          case "$CONCLUSION" in
+            success)
+              bash scripts-ci/alerte.sh fermer "$CLE" "Rétabli : « $NOM » est de nouveau vert sur main ($URL)." ;;
+            failure|timed_out|startup_failure)
+              printf '%s\n' \
+                "« $NOM » a échoué sur \`main\` (commit ${SHA:0:7})." "" \
+                "Exécution : $URL" "" \
+                "**Priorité :** tant que \`main\` est rouge, aucune version ne doit être publiée, et chaque PR fusionnée hérite du problème." \
+                "L'issue se ferme toute seule quand « $NOM » repasse au vert sur \`main\`." > corps.md
+              bash scripts-ci/alerte.sh ouvrir "$CLE" "main est rouge : $NOM" corps.md ;;
+            *)
+              echo "Conclusion « $CONCLUSION » : ni panne ni rétablissement, rien à faire." ;;
+          esac
+
+  # ── Le canal de mise à jour doit livrer ────────────────────
+  # Toutes les applications de bureau installées dépendent de TROIS choses :
+  # la « dernière release » est bien une version de bureau, elle porte
+  # Inko-Setup.exe et SHA256SUMS, et l'empreinte correspond. Chacune a déjà
+  # cassé une fois (une release mobile a pris la place de « dernière » ; une
+  # publication partielle a perdu l'installeur), et à chaque fois personne
+  # ne l'a vu : l'app se tait simplement.
+  canal-mise-a-jour:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.name == 'Release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts-ci
+
+      - name: Contrôler la dernière release
+        id: controle
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          : > constat.md
+          echec() { echo "- $1" >> constat.md; echo "::error::$1"; }
+
+          TAG=$(gh release view --json tagName --jq .tagName)
+          echo "dernière release : $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echec "La « dernière release » est \`$TAG\`, pas une version de bureau (vX.Y.Z) : l'app compare sa version à ce tag et ne voit plus aucune mise à jour."
+          fi
+
+          mkdir -p dl && cd dl
+          if gh release download "$TAG" -p Inko-Setup.exe -p SHA256SUMS --clobber; then
+            # SHA256SUMS est écrit sous Windows (release.yml) : fins de ligne CRLF.
+            # Sans le tr, $2 vaudrait « Inko-Setup.exe\r » et rien ne correspondrait.
+            ATTENDU=$(tr -d '\r' < SHA256SUMS | awk '$2 == "Inko-Setup.exe" {print $1}')
+            OBTENU=$(sha256sum Inko-Setup.exe | cut -d' ' -f1)
+            if [ -z "$ATTENDU" ]; then
+              echec "SHA256SUMS de \`$TAG\` ne contient pas de ligne pour Inko-Setup.exe : l'app refuserait d'installer."
+            elif [ "$ATTENDU" != "$OBTENU" ]; then
+              echec "L'empreinte d'Inko-Setup.exe ne correspond pas à SHA256SUMS dans \`$TAG\` (attendu $ATTENDU, obtenu $OBTENU)."
+            else
+              echo "Inko-Setup.exe : empreinte conforme ($OBTENU)"
+            fi
+          else
+            echec "Impossible de télécharger Inko-Setup.exe et SHA256SUMS depuis \`$TAG\` : le lien permanent de téléchargement rend une erreur."
+          fi
+          cd ..
+          [ ! -s constat.md ]
+
+      - name: Ouvrir ou fermer l'alerte
+        if: always()
+        env:
+          RESULTAT: ${{ steps.controle.outcome }}
+          TAG: ${{ steps.controle.outputs.tag }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$RESULTAT" = "success" ]; then
+            bash scripts-ci/alerte.sh fermer canal-mise-a-jour "Rétabli : \`$TAG\` livre de nouveau un installeur conforme."
+            exit 0
+          fi
+          {
+            echo "Les applications de bureau installées ne peuvent plus se mettre à jour correctement."
+            echo
+            echo "## Constat"
+            if [ -s constat.md ]; then cat constat.md; else echo "- Le contrôle n'a pas pu aboutir : voir l'exécution."; fi
+            echo
+            echo "Exécution : $RUN"
+            echo
+            echo "## Que faire"
+            echo "Voir \`docs/exploitation.md\`, section « Retour arrière ». En général : remettre en avant la dernière version saine avec le workflow **Retour arrière**."
+          } > corps.md
+          bash scripts-ci/alerte.sh ouvrir canal-mise-a-jour "Canal de mise à jour en panne" corps.md

@@ -36,9 +36,19 @@ COPY server/ ./
 COPY *.html manifest.webmanifest service-worker.js /app/frontend/
 COPY assets/ /app/frontend/assets/
 
-# Dossier d'uploads inscriptible + droits au user non-root « node »
-RUN mkdir -p uploads && chown -R node:node /app
+# Dossiers inscriptibles + droits au user non-root « node ». `backups` est
+# créé ICI, et non par l'app au premier dump : un volume Docker nommé reprend
+# le propriétaire du dossier de l'image à sa création. Absent de l'image, il
+# serait créé par root et la sauvegarde nocturne échouerait (docs/exploitation.md).
+RUN mkdir -p uploads backups && chown -R node:node /app
 USER node
+
+# Version de l'image, posée par release.yml (`--build-arg VERSION=…`). En
+# étiquette seulement : APP_VERSION, côté app, signifie « app de bureau ».
+ARG VERSION=dev
+LABEL org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.source="https://github.com/Abdoulrazack1/Inko" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

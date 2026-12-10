@@ -4,6 +4,11 @@
 # Démarrage :  docker compose up -d --build
 # Accès      :  http://localhost:8088
 #
+# Mise à jour, retour arrière, sauvegardes : docs/exploitation.md.
+#   Image publiée :  INKO_VERSION=2.9.0 docker compose pull inko-app
+#                    INKO_VERSION=2.9.0 docker compose up -d
+#   (sans INKO_VERSION : `latest`, la dernière version publiée)
+#
 # ⚠ AVANT LE PREMIER DÉMARRAGE (audit S-1) : crée un fichier .env à côté de ce
 #   fichier avec AU MINIMUM un secret JWT fort — sans lui, le conteneur refuse
 #   de démarrer (plus de secret par défaut devinable) :
@@ -30,6 +35,11 @@ services:
     networks: [inko]
 
   inko-app:
+    # Image versionnée publiée à chaque release (release.yml). Fixer
+    # INKO_VERSION dans .env, c'est choisir sa version — et revenir à la
+    # précédente en changeant un seul nombre. `build` reste là : sans image
+    # publiée (avant la première, ou hors ligne), Compose construit en local.
+    image: ghcr.io/abdoulrazack1/inko:${INKO_VERSION:-latest}
     build:
       context: .
       dockerfile: Dockerfile
@@ -61,6 +71,13 @@ services:
       TRUST_PROXY: 1
     ports:
       - "8088:8080"
+    # Sans ces deux volumes, les sauvegardes nocturnes et les fichiers importés
+    # vivaient DANS le conteneur : chaque mise à jour (qui recrée le conteneur)
+    # les effaçait — les sauvegardes disparaissaient précisément au moment où
+    # l'on pouvait en avoir besoin.
+    volumes:
+      - inko-backups:/app/server/backups
+      - inko-uploads:/app/server/uploads
     networks: [inko]
 
   # (audit B-5) inko-cache/REDIS_URL retirés : aucun code serveur n'utilise
@@ -88,6 +105,8 @@ services:
 
 volumes:
   inko-db-data:
+  inko-backups:
+  inko-uploads:
 
 networks:
   inko:

@@ -1,0 +1,140 @@
+name: Retour arrière
+
+# Retirer une version de bureau défectueuse, en un clic depuis l'onglet
+# Actions (y compris sur téléphone). Procédure complète : docs/exploitation.md.
+#
+# CE QUE ÇA FAIT
+#   1. La version défectueuse devient une « pré-version » : elle n'est plus la
+#      « dernière release ». Rien n'est supprimé — ses fichiers restent
+#      téléchargeables pour l'enquête.
+#   2. La version saine redevient la « dernière release ». C'est elle que
+#      l'app vérifie (`releases/latest`), et elle que sert le lien permanent
+#      `releases/latest/download/Inko-Setup.exe`.
+#   3. L'image Docker `latest` pointe de nouveau vers la version saine.
+#   4. Une issue garde la trace : quoi, quand, et ce qui reste à faire.
+#
+# CE QUE ÇA NE FAIT PAS — et c'est voulu
+#   L'app ne propose jamais une version PLUS ANCIENNE que la sienne. Ce
+#   workflow arrête la propagation ; ceux qui ont déjà installé la version
+#   défectueuse la gardent jusqu'au correctif. La réparation se fait donc EN
+#   AVANT : un revert sur main, puis une version de correctif (x.y.z+1).
+on:
+  workflow_dispatch:
+    inputs:
+      saine:
+        description: 'Version à remettre en avant (ex. 2.8.2)'
+        required: true
+      defectueuse:
+        description: 'Version à retirer (vide = la « dernière release » actuelle)'
+        required: false
+      raison:
+        description: 'En une phrase : ce qui ne va pas'
+        required: true
+
+permissions:
+  contents: read
+
+# Deux retours arrière simultanés se marcheraient dessus.
+concurrency:
+  group: retour-arriere
+  cancel-in-progress: false
+
+jobs:
+  retour-arriere:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # modifier les releases
+      packages: write       # déplacer l'étiquette Docker `latest`
+      issues: write         # tracer l'incident
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      SAINE: ${{ inputs.saine }}
+      DEFECTUEUSE: ${{ inputs.defectueuse }}
+      RAISON: ${{ inputs.raison }}
+      IMAGE: ghcr.io/abdoulrazack1/inko
+    steps:
+      # Tout est vérifié AVANT de toucher quoi que ce soit : un retour arrière
+      # à moitié fait, en plein incident, est pire que pas de retour arrière.
+      - name: Vérifier les deux versions
+        id: verif
+        run: |
+          set -euo pipefail
+          SAINE="v${SAINE#v}"
+          if [ -z "$DEFECTUEUSE" ]; then
+            DEFECTUEUSE=$(gh release view --json tagName --jq .tagName)
+          fi
+          DEFECTUEUSE="v${DEFECTUEUSE#v}"
+          echo "saine       : $SAINE"
+          echo "défectueuse : $DEFECTUEUSE"
+          [ "$SAINE" != "$DEFECTUEUSE" ] || { echo "::error::Les deux versions sont identiques."; exit 1; }
+          case "$SAINE$DEFECTUEUSE" in *mobile*) echo "::error::Ce workflow ne traite que le bureau (tags v*). Mobile : voir docs/exploitation.md."; exit 1;; esac
+
+          # La version saine doit pouvoir servir de mise à jour : installeur au
+          # nom stable ET empreintes, sans quoi l'app refuserait de l'installer.
+          ASSETS=$(gh release view "$SAINE" --json assets --jq '.assets[].name')
+          echo "$ASSETS" | grep -qx 'Inko-Setup.exe' || { echo "::error::$SAINE n'a pas d'Inko-Setup.exe."; exit 1; }
+          echo "$ASSETS" | grep -qx 'SHA256SUMS'     || { echo "::error::$SAINE n'a pas de SHA256SUMS."; exit 1; }
+          gh release view "$DEFECTUEUSE" --json tagName >/dev/null
+
+          echo "saine=$SAINE"             >> "$GITHUB_OUTPUT"
+          echo "defectueuse=$DEFECTUEUSE" >> "$GITHUB_OUTPUT"
+
+      - name: Retirer la version défectueuse, remettre la saine en avant
+        env:
+          S: ${{ steps.verif.outputs.saine }}
+          D: ${{ steps.verif.outputs.defectueuse }}
+        run: |
+          set -euo pipefail
+          # L'ordre compte : d'abord désigner la saine, ensuite seulement
+          # rétrograder l'autre. Dans l'ordre inverse, GitHub choisirait seul
+          # une « dernière release » entre les deux appels — peut-être une mobile.
+          gh release edit "$S" --latest
+          gh release edit "$D" --prerelease --latest=false
+          REEL=$(gh release view --json tagName --jq .tagName)
+          [ "$REEL" = "$S" ] || { echo "::error::La dernière release est $REEL, pas $S."; exit 1; }
+          echo "Dernière release : $REEL"
+
+      # Les releases antérieures à l'image Docker versionnée n'en ont pas :
+      # on le signale sans faire échouer le retour arrière du bureau.
+      - name: Repointer l'image Docker `latest`
+        id: docker
+        env:
+          S: ${{ steps.verif.outputs.saine }}
+        run: |
+          V="${S#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          if docker buildx imagetools inspect "$IMAGE:$V" >/dev/null 2>&1; then
+            docker buildx imagetools create -t "$IMAGE:latest" "$IMAGE:$V"
+            echo "etat=latest → $V" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Pas d'image $IMAGE:$V — Docker inchangé."
+            echo "etat=inchangée (pas d'image $V)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tracer l'incident
+        env:
+          S: ${{ steps.verif.outputs.saine }}
+          D: ${{ steps.verif.outputs.defectueuse }}
+          DOCKER: ${{ steps.docker.outputs.etat }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cat > corps.md <<EOF
+          **Raison :** $RAISON
+
+          | | |
+          |---|---|
+          | Retirée | \`$D\` (désormais pré-version) |
+          | Remise en avant | \`$S\` |
+          | Image Docker | $DOCKER |
+          | Exécution | $RUN |
+
+          ## Reste à faire
+          - [ ] Revert ou correctif sur \`main\`
+          - [ ] Publier une version de correctif **supérieure** à \`$D\` : l'app ne redescend jamais de version, ceux qui ont installé \`$D\` n'en sortiront que par là
+          - [ ] Note dans \`CHANGELOG.md\` pour la version de correctif
+          - [ ] Trois lignes de post-mortem ci-dessous : ce qui s'est passé, pourquoi la CI ne l'a pas vu, ce qui l'empêchera
+          EOF
+          gh label create incident --color B60205 --description "Incident en production" 2>/dev/null || true
+          gh issue create --title "Retour arrière : $D retirée, $S remise en avant" \
+            --label incident --body-file corps.md
