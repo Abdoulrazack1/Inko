@@ -53,8 +53,12 @@ for (const [nom, lireVersion] of SOURCES) {
     else problemes.push(`${nom} porte « ${v ?? 'introuvable'} », attendu « ${version} »`);
 }
 
-const echappee = version.replace(/\./g, '\\.');
-if (new RegExp(`^## ${echappee}(?:\\s|$)`, 'm').test(lire('CHANGELOG.md'))) {
+// Comparaison de texte, pas d'expression régulière construite depuis la
+// saisie : rien à échapper, donc rien à oublier d'échapper.
+const titre = `## ${version}`;
+const sectionPresente = lire('CHANGELOG.md').split(/\r?\n/)
+    .some(l => l === titre || l.startsWith(titre + ' '));
+if (sectionPresente) {
     console.log(`✔ CHANGELOG.md : section « ## ${version} » présente`);
 } else {
     problemes.push(`CHANGELOG.md n'a pas de section « ## ${version} — … » : la release partirait sans notes`);
