@@ -35,6 +35,10 @@ npm run gen-precache        # met à jour la liste du service worker
 ```
 
 Si tu ajoutes une page : `npm run gen-meta` (métadonnées de partage).
+Si tu touches au schéma de base : la version précédente doit encore tourner
+dessus, sinon plus de retour arrière possible. Supprimer ou renommer se fait
+en deux versions (voir [docs/exploitation.md](docs/exploitation.md), qui
+décrit aussi la publication, les alertes et les retours arrière).
 Si tu modifies une extension : `npm run gen-ext-hashes` — **sans ça, la mise à
 jour de cette extension sera rejetée** (vérification d'empreinte fail-closed).
 

@@ -28,10 +28,10 @@ const DIR = path.join(__dirname, '..', 'test', 'unit');
 
 let fichiers = [];
 try {
+    // Noms SEULS, lancés depuis DIR (voir plus bas) : pas de chemins absolus.
     fichiers = fs.readdirSync(DIR)
         .filter(f => f.endsWith('.test.js'))
-        .sort()
-        .map(f => path.join(DIR, f));
+        .sort();
 } catch (e) {
     console.error(`::error::Dossier de tests introuvable : ${DIR}`);
     process.exit(1);
@@ -44,5 +44,12 @@ if (!fichiers.length) {
     process.exit(1);
 }
 
-const r = spawnSync(process.execPath, ['--test', ...fichiers], { stdio: 'inherit' });
+// Lancé DEPUIS le dossier des tests, avec des noms relatifs. Avec des chemins
+// absolus, 142 fichiers sous un dossier profond donnaient 32 669 caractères :
+// au ras de la limite d'une ligne de commande Windows (32 767). Un fichier de
+// plus, et `spawnSync` échouait en ENAMETOOLONG — sortie 1, AUCUN message, la
+// suite semblait muette. Sous Linux (CI) rien ne se voyait.
+const r = spawnSync(process.execPath, ['--test', ...fichiers], { stdio: 'inherit', cwd: DIR });
+// Un lancement impossible doit le DIRE, pas seulement sortir en 1.
+if (r.error) console.error(`::error::Impossible de lancer les tests : ${r.error.code || r.error.message}`);
 process.exit(r.status === null ? 1 : r.status);
