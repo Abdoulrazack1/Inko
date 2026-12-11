@@ -18,6 +18,10 @@
 	# En-têtes de sécurité. Ils ne sont PAS posés par l'app : celle-ci peut
 	# tourner en HTTP local, où forcer HTTPS la rendrait inaccessible.
 	# C'est ici, et seulement ici, qu'on sait qu'on est en HTTPS public.
+	# La CSP, elle, vient de l'app (NODE_ENV=production, déjà dans
+	# docker-compose.yml) : la redéfinir ici en ferait deux, que le
+	# navigateur cumulerait. Pour vérifier ce qui sort réellement (OPS-05) :
+	#   node scripts-ci/verifier-entetes.js https://{$DOMAIN}
 	header {
 		# 180 jours : assez pour protéger, assez court pour ne pas piéger
 		# quelqu'un qui abandonne le domaine. Pas de `preload` — l'inscription
