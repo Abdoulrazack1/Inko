@@ -1286,4 +1286,71 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', carteTonPc);
     else carteTonPc();
+
+    // ── FEA-28 : liseuses (OPDS) ─────────────────────────
+    // Le jeton n'est montré qu'UNE fois, à la création : le serveur n'en garde
+    // que l'empreinte. L'adresse proposée est celle du hub sur le réseau —
+    // jamais 127.0.0.1, qui désignerait la liseuse elle-même.
+    function adresseOpds(liens) {
+        const boucle = /^(localhost|127\.|\[?::1\]?$)/.test(location.hostname);
+        if (!boucle && /^https?:$/.test(location.protocol)) return location.origin + '/api/opds';
+        return (liens || [])[0] || location.origin + '/api/opds';
+    }
+    async function carteOpds() {
+        const carte = document.getElementById('cardOpds');
+        if (!carte || window.INKO_MOI_LOCAL || !window.API?.isLoggedIn?.() || !API.me.opds) return;
+        let etat;
+        try { etat = await API.me.opds(); } catch (e) { return; }   // serveur plus ancien : pas de carte
+        carte.hidden = false;
+        const $ = (id) => document.getElementById(id);
+        const peindre = () => {
+            $('opdsEtat').textContent = etat.actif ? 'Accès ouvert' : 'Accès fermé';
+            $('opdsDetail').textContent = !etat.actif
+                ? 'La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.'
+                : etat.utiliseLe ? `Dernière visite d’une liseuse ${MH.relTime(etat.utiliseLe)}.`
+                    : 'Aucune liseuse ne s’est encore connectée.';
+            $('btnOpdsCreer').textContent = etat.actif ? 'Nouveau jeton' : 'Ouvrir l’accès';
+            $('btnOpdsRevoquer').hidden = !etat.actif;
+        };
+        peindre();
+        $('btnOpdsCreer').addEventListener('click', async () => {
+            if (etat.actif && !await MH.confirm('La liseuse déjà réglée devra recevoir le nouveau jeton.', {
+                title: 'Remplacer le jeton ?', okText: 'Remplacer' })) return;
+            try {
+                const r = await API.me.creerOpds();
+                $('opdsAdresse').textContent = adresseOpds(r.liens);
+                $('opdsUtilisateur').textContent = r.utilisateur;
+                $('opdsJeton').textContent = r.jeton;
+                $('opdsFiche').hidden = false;
+                etat = { ...etat, actif: true, utiliseLe: null };
+                peindre();
+            } catch (e) { MH.toast?.('L’accès n’a pas pu être ouvert — réessaie'); }
+        });
+        $('btnOpdsRevoquer').addEventListener('click', async () => {
+            if (!await MH.confirm('Les liseuses réglées ne pourront plus lire tes fichiers.', {
+                title: 'Fermer l’accès des liseuses ?', danger: true, okText: 'Fermer l’accès' })) return;
+            try { await API.me.revoquerOpds(); } catch (e) { MH.toast?.('L’accès n’a pas pu être fermé — réessaie'); return; }
+            $('opdsFiche').hidden = true;
+            $('opdsJeton').textContent = '';
+            etat = { ...etat, actif: false };
+            peindre();
+            MH.toast?.('Accès des liseuses fermé');
+        });
+        $('btnOpdsCopier').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText($('opdsJeton').textContent);
+                MH.toast?.('Jeton copié');
+            } catch (e) {
+                const r = document.createRange();
+                r.selectNodeContents($('opdsJeton'));
+                const sel = window.getSelection();
+                sel.removeAllRanges(); sel.addRange(r);
+                MH.toast?.('Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C');
+            }
+        });
+    }
+    // En mode local, la session s'ouvre après le chargement : on attend API.ready.
+    const lancerOpds = async () => { try { await window.API?.ready; } catch (e) { /* vu dans carteOpds */ } carteOpds(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerOpds);
+    else lancerOpds();
 })();

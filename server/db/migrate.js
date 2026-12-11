@@ -740,6 +740,20 @@ const MIGRATIONS = [
             await run('ALTER TABLE favorites ADD COLUMN etiquettes VARCHAR(512) DEFAULT NULL');
         }
     } },
+    { version: 31, name: 'opds_access — jeton des liseuses (FEA-28)', apply: async () => {
+        // Une liseuse (KOReader, Moon+…) garde ses identifiants OPDS en clair :
+        // on lui confie un jeton à part, jamais le mot de passe du compte. Un
+        // par compte ; seule son empreinte SHA-256 est stockée, et l'unicité
+        // de l'empreinte sert d'index à l'authentification.
+        await run(`CREATE TABLE IF NOT EXISTS opds_access (
+            user_id      INT NOT NULL PRIMARY KEY,
+            token_hash   CHAR(64) NOT NULL,
+            created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_used_at TIMESTAMP NULL DEFAULT NULL,
+            UNIQUE KEY uq_opds_token (token_hash),
+            CONSTRAINT fk_opds_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

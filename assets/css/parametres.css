@@ -154,3 +154,13 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 
 /* FEA-03 : avant quoi la sauvegarde a été prise */
 .bk-avant { margin-left: var(--sp-1); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-pastille); background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); font-size: var(--t-xs); font-weight: 500; white-space: nowrap; }
+
+/* FEA-28 : liseuses (OPDS) — les trois champs à recopier dans la liseuse */
+.opds-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
+.opds-fiche { margin-top: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-carte); background: var(--bg3); border: 1px solid var(--border2); }
+.opds-fiche[hidden] { display: none; }
+.opds-note { margin: 0 0 var(--sp-2); font-size: var(--t-s); color: var(--text2); }
+.opds-champs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: 0 0 var(--sp-3); font-size: var(--t-s); }
+.opds-champs dt { color: var(--text3); }
+.opds-champs dd { margin: 0; min-width: 0; }
+.opds-champs code { overflow-wrap: anywhere; user-select: all; }

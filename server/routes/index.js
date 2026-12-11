@@ -16,6 +16,7 @@ const Notif   = require('../controllers/notif.controller');
 const Notes   = require('../controllers/notes.controller');
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
+const Opds    = require('../controllers/opds.controller');
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
@@ -325,6 +326,19 @@ router.post  ('/library/import/local',    auth.authRequired, Local.importLocal);
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
+
+// ── FEA-28 : catalogue OPDS des fichiers importés, pour les liseuses ──
+// L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
+// n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce
+// jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une
+// liseuse qui parcourt son catalogue n'est jamais freinée, un essai de
+// jetons au hasard l'est après 12 refus.
+router.get   ('/me/opds',                 auth.authRequired, Opds.etat);
+router.post  ('/me/opds',                 auth.authRequired, Opds.creer);
+router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
+router.get   ('/opds',                    authLimiter, Opds.authOpds, Opds.catalogue);
+router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
+router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
 
 // ── Profils publics ─────────────────────────────
 router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfile);
