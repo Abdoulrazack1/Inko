@@ -2743,7 +2743,7 @@
         pop.className = 'signet-pop';
         pop.setAttribute('role', 'dialog');
         pop.setAttribute('aria-label', 'Note du signet');
-        const page = signet.page || currentPage;
+        const page = Number(signet.page) || currentPage;
         pop.innerHTML = `
             <label class="signet-pop-label" for="signetNote">Une phrase pour ce signet <span>(page ${page}, facultatif)</span></label>
             <input id="signetNote" class="input" maxlength="500" autocomplete="off" placeholder="ex. : la révélation, la case à montrer">

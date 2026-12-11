@@ -5,6 +5,7 @@ public class Intent {
     public static final String ACTION_MAIN = "android.intent.action.MAIN";
     public static final String CATEGORY_LAUNCHER = "android.intent.category.LAUNCHER";
     public static final String EXTRA_TEXT = "android.intent.extra.TEXT";
+    public static final String EXTRA_SUBJECT = "android.intent.extra.SUBJECT";
     public String getAction() { return null; }
     public Intent() {}
     public Intent(Context packageContext, Class<?> cls) {}
