@@ -989,8 +989,12 @@ body.incognito-on::before {
   margin-bottom: 14px;
 }
 .footer-col ul { display: flex; flex-direction: column; gap: var(--sp-2); }
-.footer-col a { font-size: var(--t-s); color: var(--text2); transition: color var(--transition); }
-.footer-col a:hover { color: var(--accent-text, var(--orange)); }
+.footer-col a, .footer-col .footer-lien { font-size: var(--t-s); color: var(--text2); transition: color var(--transition); }
+.footer-col a:hover, .footer-col .footer-lien:hover { color: var(--accent-text, var(--orange)); }
+/* UX-06 : « Raccourcis clavier » ouvre une fenêtre, il ne mène nulle part —
+   c'est un bouton (l'ancre #raccourcis n'existait sur aucune page). Il garde
+   l'allure des liens voisins. */
+.footer-col .footer-lien { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; text-align: left; }
 
 /* ── Les liens de pied de page, au doigt ─────────────────────
    Ils font 17 px de haut : la hauteur d'une ligne de texte de 13 px, sans
@@ -1005,7 +1009,7 @@ body.incognito-on::before {
    sans rien apporter. La zone cliquable grandit, pas le texte. */
 @media (pointer: coarse) {
   .footer-col ul { gap: 0; }
-  .footer-col a {
+  .footer-col a, .footer-col .footer-lien {
     display: flex; align-items: center;
     min-height: 44px;   /* recommandation tactile iOS/Material */
   }

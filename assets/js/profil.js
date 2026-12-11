@@ -198,12 +198,27 @@
             document.getElementById('tab-' + id)?.classList.add('active');
             document.querySelector(`.sidebar-nav-item[data-tab="${id}"]`)?.classList.add('active');
         }
-        items.forEach(i => i.addEventListener('click', e => { e.preventDefault(); activate(i.dataset.tab); }));
+        // UX-06 : les onglets portaient `href="#"`, un lien sans destination.
+        // Ils mènent maintenant à leur panneau (`#tab-…`) : l'adresse se partage, se met en
+        // favori, et un rechargement rouvre le même onglet. `replaceState`
+        // plutôt qu'une navigation : pas de saut de défilement, pas d'entrée
+        // d'historique par clic.
+        const existe = (id) => !!document.getElementById('tab-' + id);
+        const ouvrir = (id) => {
+            activate(id);
+            try { history.replaceState(history.state, '', '#tab-' + id); } catch (e) { /* adresse figée */ }
+        };
+        items.forEach(i => i.addEventListener('click', e => { e.preventDefault(); ouvrir(i.dataset.tab); }));
         document.addEventListener('click', e => {
             const el = e.target.closest('[data-goto]');
-            if (el) { e.preventDefault(); activate(el.dataset.goto); }
+            // « Voir toute la collection » vise un onglet qui n'existe pas
+            // ici : son vrai lien (la bibliothèque) s'applique.
+            if (el && existe(el.dataset.goto)) { e.preventDefault(); ouvrir(el.dataset.goto); }
         });
-        activate('overview');
+        const demande = () => decodeURIComponent(location.hash.slice(1)).replace(/^tab-/, '');
+        activate(existe(demande()) ? demande() : 'overview');
+        // Une adresse collée, ou « précédent », change l'ancre sans recharger.
+        window.addEventListener('hashchange', () => { if (existe(demande())) activate(demande()); });
     }
 
     // ── Hero + Stats ──
