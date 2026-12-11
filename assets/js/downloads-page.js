@@ -309,7 +309,7 @@
             const cover = g.cover || (chaps[0] && chaps[0].cover) || '';
             return `<div class="dl-group" data-manga="${MH.esc(g.mangaId)}">
                 <div class="dl-ghead">
-                    <img class="dl-gcover" src="${MH.esc(cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
+                    <img class="dl-gcover" src="${MH.esc(cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
                     <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
                         <div class="dl-gcount">${chaps.length} chapitre(s)<span data-poids="${MH.esc(g.mangaId)}"></span></div>
                     </div>

@@ -277,7 +277,7 @@
                      l’œuvre. -->
                 <div class="serie-cover">
                     <img src="${MH.cover(manga.coverLarge, manga.cover)}" alt="${MH.esc(manga.title)}"
-                         onerror="this.src='${MH.placeholderCover(manga.id)}'">
+                         data-repli="${MH.placeholderCover(manga.id)}">
                 </div>
                 ${manga.rating?.bayesian ? `<div class="serie-cover-rating">${manga.rating.bayesian.toFixed(2)}</div>` : ''}
             </div>
@@ -1483,7 +1483,7 @@
         row.innerHTML = items.map((m, i) => `
             <a class="sim-card" data-idx="${i}" href="recherche.html?q=${encodeURIComponent(m.title)}">
                 <div class="sim-vignette">
-                    <img src="${MH.esc(MH.proxify(m.cover || ''))}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                    <img src="${MH.esc(MH.proxify(m.cover || ''))}" alt="" loading="lazy" data-repli="cacher">
                 </div>
                 <div class="sim-nom">${MH.esc(m.title)}</div>
                 <div class="sim-badge" data-badge="${i}"></div>

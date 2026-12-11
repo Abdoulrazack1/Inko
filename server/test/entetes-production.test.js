@@ -56,3 +56,20 @@ test('vérificateur : en-têtes révélateurs et CSP trop faible', () => {
     assert.ok(!juger({ server: 'Caddy', 'content-security-policy': "default-src 'self'; object-src 'none'; frame-ancestors 'self'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' }, { https: false }).length,
         'Caddy sans version, en http : rien à redire');
 });
+
+// SEC-03 — plus de script en ligne ni de gestionnaire en attribut ; la même
+// politique en développement, en Report-Only ; les permissions inutiles refusées.
+test('SEC-03 : script-src sans unsafe-inline, attributs on… interdits, Permissions-Policy', () => {
+    const h = entetesSous({ NODE_ENV: 'production' });
+    const dir = (csp, nom) => (csp.split(';').map(d => d.trim()).find(d => d.startsWith(nom + ' ')) || '');
+    assert.doesNotMatch(dir(h['content-security-policy'], 'script-src'), /unsafe-inline/);
+    assert.strictEqual(dir(h['content-security-policy'], 'script-src-attr'), "script-src-attr 'none'");
+    assert.match(h['permissions-policy'], /microphone=\(\)/);
+    assert.match(h['permissions-policy'], /geolocation=\(\)/);
+    assert.match(h['permissions-policy'], /camera=\(self\)/);
+
+    const dev = entetesSous({ NODE_ENV: 'development' });
+    assert.strictEqual(dev['content-security-policy-report-only'], h['content-security-policy'],
+        'le développement observe exactement la politique livrée');
+    assert.strictEqual(entetesSous({ NODE_ENV: 'development', DISABLE_CSP: '1' })['content-security-policy-report-only'], undefined);
+});

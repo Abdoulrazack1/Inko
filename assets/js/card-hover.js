@@ -66,7 +66,7 @@
             <div style="display:flex;gap:0">
                 <img src="${MH.cover(m.cover, m.coverThumb)}" alt=""
                      style="width:96px;height:140px;object-fit:cover;flex-shrink:0;background:var(--bg4,#1f1f26)"
-                     onerror="this.style.visibility='hidden'">
+                     data-repli="cacher">
                 <div style="padding:12px 14px;min-width:0">
                     <div style="font-weight:700;font-size:14.5px;line-height:1.25;margin-bottom:5px">${esc(m.title)}</div>
                     ${m.author ? `<div style="font-size:11.5px;color:var(--text2,#a8a8b3);margin-bottom:6px">${esc(m.author)}</div>` : ''}

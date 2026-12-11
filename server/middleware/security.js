@@ -3,13 +3,14 @@
 // ------------------------------------------------------------
 // Regroupe les protections transverses pour garder server.js lisible.
 // Choix volontaires pour ne PAS casser le frontend vanilla d'Inko :
-//   - CSP/HSTS : activées UNIQUEMENT en production (audit court terme). En
-//     local (Laragon) et desktop on tourne en http avec des handlers inline,
-//     donc elles restent off pour ne rien casser. Échappatoires : DISABLE_CSP=1
-//     / DISABLE_HSTS=1 si un déploiement pose problème.
-//   - La CSP garde 'unsafe-inline' (le front vanilla a des handlers inline) mais
-//     verrouille object-src, base-uri, frame-ancestors et l'allowlist des SDK
-//     tiers réellement utilisés (Google GSI, embeds YouTube, AniList).
+//   - CSP : appliquée en production et dans l'app de bureau ; en
+//     développement, la MÊME politique en « Report-Only » (SEC-03) — ce qui
+//     est testé est ce qui sera livré, et une violation se voit dans la
+//     console au lieu de n'apparaître qu'une fois installé. HSTS : production
+//     seulement. Échappatoires : DISABLE_CSP=1 / DISABLE_HSTS=1.
+//   - Plus AUCUN script en ligne ni gestionnaire en attribut (SEC-03) : la
+//     CSP n'autorise que les fichiers servis. Seuls les STYLES gardent
+//     'unsafe-inline' (les attributs style= sont encore nombreux).
 //   - crossOriginResourcePolicy = cross-origin : le proxy d'images sert des
 //     couvertures consommées par des <img> (parfois cross-origin en mobile).
 // ============================================================
@@ -39,7 +40,7 @@ if (IS_PROD && !CORS_ALLOW_ANY && !(process.env.CORS_ORIGINS || '').trim()) {
 // origines externes aux seuls tiers réellement utilisés par l'app.
 const cspDirectives = {
     defaultSrc: ["'self'"],
-    scriptSrc: ["'self'", "'unsafe-inline'",
+    scriptSrc: ["'self'",
         'https://accounts.google.com', 'https://apis.google.com', 'https://www.youtube.com', 'https://s.ytimg.com'],
     // Gestionnaires en ATTRIBUT (`onclick=`, `onerror=`…). Sans cette ligne,
     // helmet applique son défaut `script-src-attr 'none'` : la CSP autorisait
@@ -56,11 +57,12 @@ const cspDirectives = {
     // On aligne donc la directive sur `scriptSrc`, qui accepte déjà
     // `'unsafe-inline'` : aucune classe de risque nouvelle.
     //
-    // ⚠️ C'est une mesure TRANSITOIRE. Le lecteur (chapitre.js) n'en dépend
-    // plus — il écoute `load`/`error` en capture et délègue ses clics. Les 38
-    // gestionnaires restants (repli de couverture `onerror`, rechargements)
-    // doivent suivre le même chemin, après quoi cette ligne pourra tomber.
-    scriptSrcAttr: ["'unsafe-inline'"],
+    // SEC-03 : la mesure transitoire est levée. Les derniers gestionnaires
+    // (repli de couverture `onerror`, cartes `onclick`) sont devenus des
+    // attributs de DONNÉES (`data-repli`, `data-href`) lus par global.js,
+    // et les scripts en ligne des pages sont des fichiers. Un attribut
+    // `on…=` injecté — la porte des XSS SEC-15 et EPUB — ne s'exécute plus.
+    scriptSrcAttr: ["'none'"],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],  // Google Fonts CSS
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google
@@ -81,16 +83,28 @@ const cspDirectives = {
 };
 
 // En-têtes de sécurité sûrs (noSniff, frameguard, referrerPolicy, etc.)
-const securityHeaders = helmet({
+const casque = helmet({
     contentSecurityPolicy: CSP_ON
         ? { directives: cspDirectives }
-        : false,
+        : (process.env.DISABLE_CSP === '1' ? false : { directives: cspDirectives, reportOnly: true }),
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     hsts: (IS_PROD && process.env.DISABLE_HSTS !== '1')
         ? { maxAge: 15552000, includeSubDomains: true }   // 180 jours
         : false,
 });
+
+// SEC-03 : ce que l'application n'utilise pas, elle le refuse d'avance — un
+// script injecté ne pourra pas demander le micro ni la position. La caméra
+// reste à la page elle-même (scan du QR d'appairage, hub.js), comme l'écran
+// de veille (lecteur) et le plein écran.
+const PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), '
+    + 'serial=(), hid=(), bluetooth=(), midi=(), display-capture=(), '
+    + 'screen-wake-lock=(self), fullscreen=(self)';
+function securityHeaders(req, res, next) {
+    res.setHeader('Permissions-Policy', PERMISSIONS);
+    return casque(req, res, next);
+}
 
 // CORS : par défaut on reflète l'origine (compat desktop/PWA/mobile Capacitor,
 // dont les origines varient : capacitor://, http://localhost, file://…).
