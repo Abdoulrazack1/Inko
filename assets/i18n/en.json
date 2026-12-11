@@ -2519,6 +2519,10 @@
     [
       "^Image enregistrée : (.+)$",
       "Image saved: $1"
+    ],
+    [
+      "^Ce lien vient de (.+), une source qui n’est pas installée ici$",
+      "This link comes from $1, a source that isn’t installed here"
     ]
   ]
 }
