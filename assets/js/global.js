@@ -49,7 +49,46 @@
 
     // Fusion (pas remplacement) : i18n.js se charge AVANT et pose déjà
     // MH.t / MH.loadI18n / MH.setLang sur window.MH (audit N40 v2).
-    window.MH = Object.assign(window.MH || {}, { $, $$, fmt, esc, cover, proxify, BLANK_IMG });
+    // ── SEC-11 : du HTML qui s'échappe PAR DÉFAUT ─────────────
+    //
+    // 342 `innerHTML` tenaient chacun à la discipline de la ligne : une
+    // interpolation sans `esc()` — un titre de source, un nom de liste, venus
+    // de sites tiers — et c'est une injection. `MH.html` renverse la charge :
+    //
+    //   el.innerHTML = MH.html`<li title="${titre}">${titre}</li>`;
+    //
+    // échappe CHAQUE valeur interpolée. Un fragment déjà sûr passe tel quel
+    // s'il vient lui-même de `MH.html` (imbrication, listes) ou de
+    // `MH.brut(x)` — le seul endroit où l'on affirme « ce HTML est de
+    // confiance », et donc le seul à relire. Un tableau est concaténé,
+    // chacun de ses éléments suivant la même règle ; null, undefined et false
+    // ne rendent rien (pour `${cond && MH.html`…`}`).
+    //
+    // ⚠ `MH.cover`, `MH.icon` rendent un texte DÉJÀ échappé ou du balisage
+    // de confiance : dans un `MH.html`, les passer par `MH.brut(...)`, sans
+    // quoi « &amp; » s'afficherait littéralement.
+    //
+    // La règle ESLint `inko/innerhtml-echappe` (eslint-regles/) signale les
+    // gabarits non étiquetés dont une valeur n'est pas manifestement sûre,
+    // et test/unit/sec11-gabarit-html.test.js tient leur nombre en cliquet.
+    class HtmlSur {
+        constructor(s) { this.s = s; }
+        toString() { return this.s; }
+    }
+    const fragment = (v) => {
+        if (v == null || v === false) return '';
+        if (v instanceof HtmlSur) return v.s;
+        if (Array.isArray(v)) return v.map(fragment).join('');
+        return esc(v);
+    };
+    const html = (bouts, ...valeurs) => {
+        let s = bouts[0];
+        for (let i = 0; i < valeurs.length; i++) s += fragment(valeurs[i]) + bouts[i + 1];
+        return new HtmlSur(s);
+    };
+    const brut = (s) => new HtmlSur(s == null ? '' : String(s));
+
+    window.MH = Object.assign(window.MH || {}, { $, $$, fmt, esc, cover, proxify, BLANK_IMG, html, brut });
 
     // ── Un zéro n'est pas un résultat ────────────────────────
     //

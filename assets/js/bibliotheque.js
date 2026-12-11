@@ -1213,7 +1213,7 @@
                     </div>
                     <div class="lib2-info">
                         <div class="lib2-title">${MH.esc(titreLisible(f))}</div>
-                        <div class="lib2-sub">${u > 0 ? `<b class="lib2-nonlus">${u} à lire</b> · ` : ''}${unit} ${MH.chapNum(prog.chapter)}</div>
+                        <div class="lib2-sub">${u > 0 ? `<b class="lib2-nonlus">${u} à lire</b> · ` : ''}${unit} ${MH.esc(MH.chapNum(prog.chapter))}</div>
                     </div>
                 </a>`;
             }).join('')}</div>`;

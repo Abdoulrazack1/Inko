@@ -72,8 +72,8 @@
                     ${m.author ? `<div style="font-size:11.5px;color:var(--text2,#a8a8b3);margin-bottom:6px">${esc(m.author)}</div>` : ''}
                     <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--text3,#6b6b78);margin-bottom:7px">
                         <span style="color:${col};font-weight:600">● ${esc(label)}</span>
-                        ${m.year ? `<span>${m.year}</span>` : ''}
-                        ${m.lastChapter ? `<span>Ch. ${m.lastChapter}</span>` : ''}
+                        ${m.year ? `<span>${esc(m.year)}</span>` : ''}
+                        ${m.lastChapter ? `<span>Ch. ${esc(m.lastChapter)}</span>` : ''}
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:4px">
                         ${(m.tags || []).slice(0, 4).map(g => `<span style="font-size:9.5px;padding:1px 6px;background:var(--bg4,#1f1f26);border-radius:4px;color:var(--text2,#a8a8b3)">${esc(g)}</span>`).join('')}

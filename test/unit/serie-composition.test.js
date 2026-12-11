@@ -64,7 +64,7 @@ test('le statut n’est plus dit deux fois dans le hero', () => {
     // Une pastille posée sur la couverture, et le même mot dans la ligne
     // de méta juste à côté.
     assert.ok(!/MH\.statusBadge/.test(JS), 'la pastille a quitté l’œuvre');
-    assert.match(JS, /class="status-badge status-\$\{manga\.status\}"/,
+    assert.match(JS, /class="status-badge status-\$\{MH\.esc\(manga\.status\)\}"/,
         'le statut reste, dans la ligne de méta');
 });
 

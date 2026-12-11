@@ -1090,7 +1090,7 @@
                 <div class="focus-title">${MH.esc(m.title)}</div>
                 <div class="focus-stats">
                     <div class="focus-stat"><div class="focus-stat-label">Statut</div><div class="focus-stat-value">${m.status === 'completed' ? 'Terminé' : m.status === 'hiatus' ? 'En pause' : 'En cours'}</div></div>
-                    <div class="focus-stat"><div class="focus-stat-label">Année</div><div class="focus-stat-value">${m.year || '—'}</div></div>
+                    <div class="focus-stat"><div class="focus-stat-label">Année</div><div class="focus-stat-value">${MH.esc(m.year || '—')}</div></div>
                 </div>
                 <a class="btn btn-primary btn-sm" style="width:100%;margin-top:10px;justify-content:center" href="serie.html?id=${encodeURIComponent(m.id)}">Voir la fiche</a>`;
         } catch (e) { el.remove(); }

@@ -168,7 +168,7 @@
                         <span class="migr-cand-txt">
                             <span class="migr-cand-titre">${esc(c.titre)}</span>
                             <span class="migr-cand-meta">${esc(c.sourceNom || c.source)}${
-    c.chapitres ? ` · ${c.chapitres} ch.` : ''}${c.annee ? ` · ${c.annee}` : ''}</span>
+    c.chapitres ? ` · ${esc(c.chapitres)} ch.` : ''}${c.annee ? ` · ${esc(c.annee)}` : ''}</span>
                         </span>
                         <span class="migr-score ${classeScore(c.score)}">${c.score}</span>
                     </button>`).join('')}

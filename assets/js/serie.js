@@ -297,10 +297,10 @@
                          une sortie hebdomadaire qu'un abandon de trois ans.
                          Remplie par updateTabsLabels(), avec les chapitres. -->
                     <span class="serie-meta-item" id="lastReleaseMeta" hidden></span>
-                    ${manga.year ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${manga.year}</span>` : ''}
+                    ${manga.year ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(manga.year)}</span>` : ''}
                     <span class="serie-meta-item">
                         <span class="serie-meta-icon"></span>
-                        <span class="status-badge status-${manga.status}">${statusLabel}</span>
+                        <span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span>
                     </span>
                 </div>
                 <p class="serie-desc-short">${MH.esc((manga.description || '').slice(0, 400))}${manga.description?.length > 400 ? '…' : ''}</p>
