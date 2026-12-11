@@ -77,7 +77,7 @@
       <div class="sidebar-section">
         <div class="sidebar-section-label" id="sb-menu">Menu principal</div>
         <nav class="sidebar-nav" aria-labelledby="sb-menu">
-          <a href="#" class="sidebar-nav-item" data-tab="overview">
+          <a href="#tab-overview" class="sidebar-nav-item" data-tab="overview">
             <span class="sidebar-nav-icon">⊞</span> Vue d'ensemble
           </a>
           <!-- Audit N4/F.7 : l'onglet interne (compteurs factices, donuts jamais
@@ -85,10 +85,10 @@
           <a href="bibliotheque.html" class="sidebar-nav-item">
             <span class="sidebar-nav-icon"></span> Ma bibliothèque
           </a>
-          <a href="#" class="sidebar-nav-item" data-tab="history">
+          <a href="#tab-history" class="sidebar-nav-item" data-tab="history">
             <span class="sidebar-nav-icon"></span> Historique
           </a>
-          <a href="#" class="sidebar-nav-item" data-tab="lists">
+          <a href="#tab-lists" class="sidebar-nav-item" data-tab="lists">
             <span class="sidebar-nav-icon">≡</span> Listes de lecture
           </a>
         </nav>
@@ -96,7 +96,7 @@
       <div class="sidebar-section">
         <div class="sidebar-section-label" id="sb-avis">Avis</div>
         <nav class="sidebar-nav" aria-labelledby="sb-avis">
-          <a href="#" class="sidebar-nav-item" data-tab="reviews">
+          <a href="#tab-reviews" class="sidebar-nav-item" data-tab="reviews">
             <span class="sidebar-nav-icon">★</span> Mes avis
           </a>
         </nav>
@@ -104,7 +104,7 @@
       <div class="sidebar-section">
         <div class="sidebar-section-label" id="sb-succes">Succès</div>
         <nav class="sidebar-nav" aria-labelledby="sb-succes">
-          <a href="#" class="sidebar-nav-item" data-tab="badges">
+          <a href="#tab-badges" class="sidebar-nav-item" data-tab="badges">
             <span class="sidebar-nav-icon"></span> Badges
           </a>
           <a href="stats.html" class="sidebar-nav-item">
@@ -243,7 +243,7 @@
           <div class="card badges-card">
             <div class="card-title-row">
               <span class="card-title">Badges récents</span>
-              <a href="#" class="card-link" data-goto="badges">Voir tout</a>
+              <a href="#tab-badges" class="card-link" data-goto="badges">Voir tout</a>
             </div>
             <div class="badges-grid" id="badgesMini"></div>
           </div>
@@ -253,7 +253,7 @@
         <div class="card favs-card">
           <div class="card-title-row">
             <span class="card-title">Favoris récents</span>
-            <a href="#" class="card-link" data-goto="library">Voir toute la collection</a>
+            <a href="bibliotheque.html" class="card-link" data-goto="library">Voir toute la collection</a>
           </div>
           <div class="favs-grid" id="favsGrid"></div>
         </div>
@@ -263,7 +263,7 @@
           <div class="card history-mini-card">
             <div class="card-title-row">
               <span class="card-title">Historique de lecture</span>
-              <a href="#" class="card-link" data-goto="history">Voir tout</a>
+              <a href="#tab-history" class="card-link" data-goto="history">Voir tout</a>
             </div>
             <div id="historyMini"></div>
           </div>
@@ -271,7 +271,7 @@
             <div class="card last-review-card">
               <div class="card-title-row">
                 <span class="card-title">Mon dernier avis</span>
-                <a href="#" class="card-link" data-goto="reviews">Voir tous</a>
+                <a href="#tab-reviews" class="card-link" data-goto="reviews">Voir tous</a>
               </div>
               <div class="review-preview" id="lastReviewBox">
                 <div style="color:var(--text3);font-size:12px">Aucun avis pour l'instant.</div>

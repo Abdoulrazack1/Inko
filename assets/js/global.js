@@ -2516,7 +2516,7 @@
                  (Apache-2.0) est le vrai texte qui régit l'usage du logiciel. -->
             <li><a href="confidentialite.html">Confidentialité</a></li>
             <!-- UX-05 : l'aide des raccourcis se découvre ici aussi. -->
-            <li><a href="#raccourcis" data-aide-raccourcis>Raccourcis clavier (?)</a></li>
+            <li><button type="button" class="footer-lien" data-aide-raccourcis>Raccourcis clavier (?)</button></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a></li>
           </ul>
         </div>

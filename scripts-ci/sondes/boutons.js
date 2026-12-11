@@ -110,7 +110,12 @@ module.exports = {
                                 const couvert = !!top && top !== e && !e.contains(top) && !top.contains(e) && !voulu;
                                 let par = null;
                                 if (couvert) { const s = getComputedStyle(top); par = { el: top.tagName.toLowerCase() + (top.id ? '#' + top.id : '') + (top.className && typeof top.className === 'string' ? '.' + top.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), fond: s.backgroundColor, opacite: s.opacity, pos: s.position, z: s.zIndex }; }
+                                // Retiré de l'arbre d'accessibilité ET du clavier : un doublon
+                                // voulu (la couverture d'une carte, à côté de son lien « Ouvrir »).
+                                // Un nom ne servirait à personne, il n'est jamais annoncé.
+                                const masqueAT = !!e.closest('[aria-hidden="true"]') && e.getAttribute('tabindex') === '-1';
                                 const nomAcc = nom(e);
+                                if (masqueAT) return;
                                 sortie.push({ i, tag: e.tagName.toLowerCase(), type: e.getAttribute('type') || '', role: e.getAttribute('role') || '', nom: nomAcc, href: e.getAttribute('href') || '', desactive: !!e.disabled || e.getAttribute('aria-disabled') === 'true', l: Math.round(r.width), h: Math.round(r.height), couvert, par, sansNom: !nomAcc && !/hidden|submit|reset/.test(e.getAttribute('type') || '') });
                             });
                             window.scrollTo(0, 0);
