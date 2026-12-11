@@ -150,6 +150,10 @@ jobs:
             exit 1
           fi
           echo "hashes.json est à jour."
+      # EXT-15 : dès qu'une clé publique est livrée, les empreintes doivent
+      # être signées — sinon les applications installées refusent toute mise à jour.
+      - name: Empreintes signées (si une clé publique est livrée)
+        run: node scripts-ci/signer-extensions.js --check
 
   frontend-lint:
     runs-on: ubuntu-latest

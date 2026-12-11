@@ -12,6 +12,7 @@ const crypto = require('crypto');
 const axios  = require('axios');
 const extensions = require('../extensions/loader');
 const health     = require('../lib/source-health');
+const signature  = require('../lib/signature-extensions');
 
 // Audit S-2 : on ne tire plus depuis la branche mutable `main` (un commit
 // poussé par erreur ou un compte compromis se propageait instantanément à
@@ -92,8 +93,23 @@ async function getLatestManifest() {
 }
 
 // Empreintes SHA-256 attendues (audit S-2), depuis le même tag que les sources.
+// EXT-15 : quand l'application livre une clé publique, les empreintes ne
+// valent que signées. Le texte EXACT est vérifié (pas un JSON réécrit : un
+// espace de différence change la signature). La signature est lue au même
+// endroit que les empreintes — sinon un mélange local/distant passerait pour
+// une attaque.
 async function getExpectedHashes() {
-    try { return await lireCommunaute('hashes.json'); } catch (e) { return {}; }
+    let texte;
+    try { texte = await lireCommunaute('hashes.json', true); } catch (e) { return {}; }
+    if (signature.active()) {
+        let sig = null;
+        try { sig = await lireCommunaute('hashes.json.sig', true); } catch (e) { /* absente */ }
+        if (!signature.verifier(texte, sig)) {
+            console.error('[ext] ✖ hashes.json : signature absente ou invalide — empreintes ignorées, aucune installation');
+            return {};
+        }
+    }
+    try { return JSON.parse(texte); } catch (e) { return {}; }
 }
 
 // Notes de version (changelog.json), depuis le même endroit que les empreintes.
@@ -389,4 +405,4 @@ function reinstall(req, res, next) {
 
 module.exports = {
     sourceLog, instanceStatus, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,
-    _internes: { notesEntre, lireCommunaute } };
+    _internes: { notesEntre, lireCommunaute, getExpectedHashes } };
