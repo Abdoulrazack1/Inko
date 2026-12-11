@@ -71,7 +71,7 @@
         const suggestion = suggererObjectif(stats.heatmap || {});
 
         // Défi de lecture annuel (UserData) — chapitres lus cette année via la heatmap
-        const yGoal = (window.UserData?.getGoal?.() || {}).yearly || 0;
+        const yGoal = Number((window.UserData?.getGoal?.() || {}).yearly) || 0;
         const curYear = String(new Date().getFullYear());
         const readThisYear = Object.entries(stats.heatmap || {}).reduce((n, [k, v]) => k.startsWith(curYear) ? n + v : n, 0);
         const yPct = yGoal > 0 ? Math.min(100, Math.round((readThisYear / yGoal) * 100)) : 0;
