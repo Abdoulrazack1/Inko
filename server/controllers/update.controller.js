@@ -13,6 +13,7 @@ const fs = require('fs');
 const crypto = require('crypto');           // vérification d'empreinte (audit SEC-03)
 const { spawn, execFile } = require('child_process');
 const axios = require('axios');
+const signature = require('../lib/signature-extensions');   // DSK-02 : SHA256SUMS signé
 
 const REPO = 'Abdoulrazack1/Inko';
 // Repli si l'API GitHub est injoignable : le lien « nom stable ».
@@ -159,11 +160,26 @@ function sha256File(file) {
 async function expectedSha(assets, assetName) {
     const sums = (assets || []).find(a => /^SHA256SUMS(\.txt)?$/i.test(a.name));
     if (!sums || !sums.browser_download_url) return null;
+    const lire = async (url) => String((await axios.get(url, { timeout: 12000, responseType: 'text',
+        transformResponse: [d => d], headers: { 'User-Agent': 'Inko' } })).data);
     try {
-        const r = await axios.get(sums.browser_download_url, { timeout: 12000, responseType: 'text',
-            transformResponse: [d => d], headers: { 'User-Agent': 'Inko' } });
+        const texte = await lire(sums.browser_download_url);
+        // DSK-02 : SHA256SUMS et l'installeur viennent de la MÊME release ;
+        // qui peut publier l'un publie l'autre. Quand l'application livre une
+        // clé publique (EXT-15, même clé), les empreintes ne valent que
+        // signées par le mainteneur. Sinon : aucune empreinte, et seule la
+        // signature Authenticode peut encore autoriser l'installation.
+        if (signature.active()) {
+            const sigAsset = (assets || []).find(a => a.name === sums.name + '.sig');
+            let sig = null;
+            if (sigAsset && sigAsset.browser_download_url) { try { sig = await lire(sigAsset.browser_download_url); } catch (e) { /* injoignable */ } }
+            if (!signature.verifier(texte, sig)) {
+                console.error('[update] ✖ SHA256SUMS non signé ou signature invalide — empreinte ignorée');
+                return null;
+            }
+        }
         // Format standard : "<sha256>  <nom de fichier>"
-        for (const line of String(r.data).split(/\r?\n/)) {
+        for (const line of texte.split(/\r?\n/)) {
             const m = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
             if (m && m[2].trim() === assetName) return m[1].toLowerCase();
         }
@@ -268,4 +284,4 @@ async function runUpdate(_req, res, next) {
     }
 }
 
-module.exports = { runUpdate, download, cheminMorceau, jeterMorceau, morceauUtilisable };
+module.exports = { runUpdate, download, cheminMorceau, jeterMorceau, morceauUtilisable, _internes: { expectedSha } };

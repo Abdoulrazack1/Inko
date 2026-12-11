@@ -3841,6 +3841,25 @@
         return null;
     }
 
+    /**
+     * DSK-02 : les notes d'une release GitHub (Markdown) en quelques lignes
+     * lisibles dans une fenêtre de confirmation : titres, puces et emphase
+     * retirés, liens réduits à leur texte, au plus huit lignes.
+     */
+    function resumerNotes(corps) {
+        return String(corps || '').split(/\r?\n/)
+            .filter(l => !/^\s{0,3}#{1,6}\s/.test(l))   // les titres de section ne sont pas des changements
+            .map(l => l.replace(/^\s{0,3}([-*+]\s+|\d+[.)]\s+|>\s?)/, '')
+                .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+                .replace(/[*_`]{1,3}([^*_`]+)[*_`]{1,3}/g, '$1')
+                .replace(/<[^>]*>/g, '')
+                .trim())
+            .filter(l => l && !/^[-=*_]{3,}$/.test(l) && !/^full changelog/i.test(l))
+            .slice(0, 8)
+            .map(l => (l.length > 140 ? l.slice(0, 139) + '…' : l));
+    }
+    window.MH._resumerNotes = resumerNotes;
+
     window.MH.appUpdates = {
         exeUrl: UPDATE_EXE,
         /* → { current, latest, hasUpdate, echec, deCache }
@@ -3863,14 +3882,15 @@
             const h = await window.API.health();
             if (!h.version) return { current: null, latest: null, hasUpdate: false, echec: null };
 
-            const verdict = (latest, echec, deCache) => ({
+            const verdict = (latest, echec, deCache, notes) => ({
                 current: h.version, latest: latest || null,
                 hasUpdate: !!latest && cmpVer(latest, h.version) > 0,
                 echec: echec || null, deCache: !!deCache,
+                notes: Array.isArray(notes) ? notes : [],
             });
 
             const cache = lireCacheMaj();
-            if (!forcer && cache && Date.now() - cache.at < MAJ_TTL) return verdict(cache.latest, null, true);
+            if (!forcer && cache && Date.now() - cache.at < MAJ_TTL) return verdict(cache.latest, null, true, cache.notes);
 
             let reponse;
             try {
@@ -3904,25 +3924,36 @@
                 return verdict('', 'GitHub a répondu ' + reponse.status);
             }
 
-            let latest = '';
-            try { latest = ((await reponse.json()).tag_name || '').replace(/^v/, ''); }
-            catch (e) { window.MH?.err?.('appUpdates.check', e); }
+            let latest = '', notes = [];
+            try {
+                const j = await reponse.json();
+                latest = (j.tag_name || '').replace(/^v/, '');
+                notes = resumerNotes(j.body);
+            } catch (e) { window.MH?.err?.('appUpdates.check', e); }
             if (!latest) {
                 if (cache) return verdict(cache.latest, 'Réponse GitHub inattendue — relevé daté', true);
                 return verdict('', 'Réponse GitHub inattendue');
             }
 
-            try { localStorage.setItem(CLE_MAJ, JSON.stringify({ latest, at: Date.now() })); }
+            try { localStorage.setItem(CLE_MAJ, JSON.stringify({ latest, notes, at: Date.now() })); }
             catch (e) { /* stockage refusé : on vérifiera à nouveau, sans plus */ }
-            return verdict(latest, null, false);
+            return verdict(latest, null, false, notes);
         },
         download() { window.open(UPDATE_EXE, '_blank'); },
         // Télécharge ET installe directement (app desktop) : le backend récupère
         // l'installeur et le lance ; NSIS ferme Inko, met à jour, relance.
         // Repli navigateur si l'endpoint n'est pas dispo (hors app installée).
-        async install() {
+        async install(info) {
+            // DSK-02 : on installait sans dire CE QUI change. Les notes de la
+            // release (déjà reçues avec le numéro de version) passent avant
+            // la question — c'est là qu'elles servent à décider.
+            let r = info;
+            if (!r) { try { r = await this.check(); } catch (e) { r = null; } }
+            const notes = (r && r.notes) || [];
             const ok = await MH.confirm('Installer la mise à jour maintenant ?', {
-                message: 'Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement.',
+                title: r && r.latest ? 'Inko v' + r.latest : undefined,
+                message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
+                    + 'Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement.',
                 okText: 'Installer maintenant',
             });
             if (!ok) return;
@@ -3962,7 +3993,7 @@
             bar.innerHTML = '<span>🎉 Une nouvelle version d’Inko est disponible — <strong>v' + esc(r.latest) + '</strong> (tu as la v' + esc(r.current) + ')</span>' +
                 '<button id="updDl" style="background:#fff;border:none;color:#17161a;border-radius:8px;padding:6px 16px;cursor:pointer;font-size:12.5px;font-weight:700">⬇ Télécharger</button>' +
                 '<button id="updLater" style="background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px">Plus tard</button>';
-            bar.querySelector('#updDl').onclick = () => MH.appUpdates.install();
+            bar.querySelector('#updDl').onclick = () => MH.appUpdates.install(r);
             bar.querySelector('#updLater').onclick = () => { bar.remove(); try { localStorage.setItem('inko_upd_dismissed', r.latest); } catch (e) { window.MH?.err?.('global.js', e); } };
             document.body.prepend(bar);
         } catch (e) { /* hors-ligne : au prochain lancement */ }
