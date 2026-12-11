@@ -21,13 +21,11 @@ const path = require('path');
 
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const EULA_KEY = 'mh_eula_v2';
-const TOUR_KEY = 'inko_tour_done';
+
+const { passerPremierLancement } = require('../helpers/e2e');
 
 async function ouvrir(page, chemin) {
-    await page.addInitScript(([e, t]) => {
-        try { localStorage.setItem(e, '1'); localStorage.setItem(t, '1'); } catch (err) { /* noop */ }
-    }, [EULA_KEY, TOUR_KEY]);
+    await passerPremierLancement(page);
     await page.goto(chemin, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body').first()).toBeVisible();
     // Les données arrivent après le premier rendu : analyser trop tôt ne

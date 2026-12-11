@@ -30,8 +30,7 @@ function piegeReel(w) {
     if (debut < 0) throw new Error('piegerFocus introuvable dans global.js');
     // La signature déstructure son deuxième argument (`{ surEchap, origine }`) :
     // la première accolade n'est PAS celle du corps. On part de `) {`.
-    let n = 0, j = GLOBAL.indexOf(') {', debut) + 2;
-    for (; j < GLOBAL.length; j++) { if (GLOBAL[j] === '{') n++; else if (GLOBAL[j] === '}' && --n === 0) break; }
+    const j = require('../helpers/extraire').finDuBloc(GLOBAL, GLOBAL.indexOf(') {', debut) + 2);
     // eslint-disable-next-line no-new-func
     return new w.Function('document', 'return ' + GLOBAL.slice(GLOBAL.indexOf('function', debut), j + 1))(w.document);
 }

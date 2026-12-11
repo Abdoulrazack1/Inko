@@ -16,12 +16,7 @@ const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const SRC = lire('assets/js/chapitre.js');
-const extraire = (src, debut) => {
-    const i = src.indexOf(debut);
-    let j = src.indexOf('{', i), n = 0;
-    for (; j < src.length; j++) { if (src[j] === '{') n++; else if (src[j] === '}' && --n === 0) break; }
-    return src.slice(i, j + 1);
-};
+const { extraire } = require('../helpers/extraire');
 // eslint-disable-next-line no-new-func
 const enAvance = new Function(extraire(SRC, 'function autreAppareilEnAvance(') + 'return autreAppareilEnAvance;')();
 const maintenant = Date.now();

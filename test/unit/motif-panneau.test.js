@@ -64,11 +64,7 @@ test('le piège fait les trois choses, et toujours les trois', () => {
     // relit du code sans le lancer ne prouve pas un comportement.
     const debut = GLOBAL.indexOf('window.MH.piegerFocus = function');
     assert.ok(debut > 0, 'piegerFocus doit exister');
-    let n = 0, j = GLOBAL.indexOf(') {', debut) + 2;
-    for (; j < GLOBAL.length; j++) {
-        if (GLOBAL[j] === '{') n++;
-        else if (GLOBAL[j] === '}' && --n === 0) break;
-    }
+    const j = require('../helpers/extraire').finDuBloc(GLOBAL, GLOBAL.indexOf(') {', debut) + 2);
     const source = GLOBAL.slice(GLOBAL.indexOf('function', debut), j + 1);
 
     const dom = new JSDOM('<!doctype html><body><button id="ouvrir">O</button>'
