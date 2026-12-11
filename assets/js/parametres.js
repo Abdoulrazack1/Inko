@@ -1103,7 +1103,24 @@
         if (!err.length) L.push('(aucune)');
         for (const e of err) {
             const quand = new Date(e.at || Date.now()).toISOString().slice(11, 19);
-            L.push(`${quand}  ${e.ctx || '?'} : ${String(e.msg || '').slice(0, 160)}`);
+            L.push(`${quand}  ${e.ctx || '?'} : ${String(e.msg || '').slice(0, 160)}${e.rid ? ` [réf. ${e.rid}]` : ''}`);
+        }
+
+        // ── API-08 : les derniers problèmes vus par le HUB ──
+        // Administrateur seulement (le journal dit qui a fait quoi). Les
+        // références [réf. …] ci-dessus s'y retrouvent.
+        if (window.API?.user?.role === 'admin') {
+            try {
+                const { lignes = [] } = await API.journalHub({ n: 15, niveau: 'avert' });
+                L.push('');
+                L.push(`── journal du hub : ${lignes.length} dernier(s) avertissement(s) ou erreur(s) ──`);
+                if (!lignes.length) L.push('(aucun)');
+                for (const l of lignes) {
+                    const quand = String(l.t || '').slice(5, 19).replace('T', ' ');
+                    const quoi = [l.statut, l.methode, l.route].filter(Boolean).join(' ');
+                    L.push(`${quand}  ${quoi} [réf. ${l.rid || '?'}]${l.message ? ' : ' + String(l.message).slice(0, 160) : ''}`);
+                }
+            } catch (e) { /* hub ancien ou injoignable : le reste du rapport vaut quand même */ }
         }
         return L.join('\n');
     }

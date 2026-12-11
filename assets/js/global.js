@@ -100,7 +100,7 @@
     window.MH.errors = _errRing;
     window.MH.err = function (ctx, e) {
         try {
-            _errRing.push({ at: Date.now(), ctx, msg: e && e.message ? e.message : String(e) });
+            _errRing.push({ at: Date.now(), ctx, msg: e && e.message ? e.message : String(e), ...(e && e.rid ? { rid: e.rid } : {}) });
             if (_errRing.length > 100) _errRing.shift();
             if (console && console.debug) console.debug('[inko]', ctx, e);
         } catch (_) { /* le logger ne doit jamais lever */ }
@@ -1228,7 +1228,7 @@
      * remplit la PAGE est son `h1`. Mettre `h1` partout créerait autant
      * de titres de page qu'il y a de sections vides.
      */
-    window.MH.etatVide = function ({ icone, titre, texte, actions = [], densite, grille, niveau = 2 } = {}) {
+    window.MH.etatVide = function ({ icone, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
         const h = `h${Math.min(6, Math.max(1, Number(niveau) || 2))}`;
         const boutons = actions.map((a, i) => a.href
             ? `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${esc(a.href)}">${esc(a.libelle)}</a>`
@@ -1247,6 +1247,7 @@
                 + (window.MH.icon(icone, 40) || esc(icone)) + '</div>' : ''}
             <${h} class="mh-vide-titre">${esc(titre || '')}</${h}>
             ${texte ? `<div class="mh-vide-texte">${esc(texte)}</div>` : ''}
+            ${reference ? `<div class="mh-vide-ref"><span>Référence</span> <code>${esc(reference)}</code></div>` : ''}
             ${boutons ? `<div class="mh-vide-actions">${boutons}</div>` : ''}`;
 
         // Les gestionnaires sont posés APRÈS l'insertion du balisage, jamais en
@@ -1560,6 +1561,9 @@
                 titre: 'Le serveur a rencontré un problème',
                 texte: duServeur || 'Réessaie dans un instant. Si cela persiste, redémarre Inko sur le PC.',
                 actions: reessayer,
+                // API-08 : la ligne correspondante du journal du hub. Un
+                // « ça plante » accompagné de cette référence se retrouve.
+                reference: e.rid || undefined,
             };
         }
         // Règle 2 : jamais « une erreur est survenue ». Si le serveur a écrit

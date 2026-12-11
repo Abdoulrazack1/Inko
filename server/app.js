@@ -47,13 +47,9 @@ const ROUTE_IMPORT = /^\/api(\/v1)?\/me\/import\/?$/;
 app.use((req, res, next) => (req.method === 'POST' && ROUTE_IMPORT.test(req.path) ? next() : LIMITE_JSON(req, res, next)));
 app.use(cookieParser());
 
-// Logger minimal
-app.use((req, _res, next) => {
-    if (req.path.startsWith('/api/')) {
-        console.log(`${new Date().toISOString().slice(11, 19)} ${req.method} ${req.path}`);
-    }
-    next();
-});
+// API-08 : identifiant de requête (X-Request-Id) et journal JSON-lignes.
+// La console garde sa ligne lisible par requête.
+app.use(require('./lib/journal').requete);
 
 // API
 // Audit AMEL-120 : versionner AVANT d'ouvrir a des clients tiers. Le modele
