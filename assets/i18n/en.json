@@ -2549,6 +2549,10 @@
     [
       "^Dernière visite d’une liseuse (.+)\\.$",
       "Last e-reader visit $1."
+    ],
+    [
+      "^Fans de « (.+) »$",
+      "Fans of “$1”"
     ]
   ]
 }

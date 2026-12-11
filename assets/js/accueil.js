@@ -434,15 +434,45 @@
                 if (a.score > 0) vus.set(id, { m, ...a });
             }
         }
-        const picks = [...vus.values()].sort((x, y) => y.score - x.score).slice(0, 16);
+        // FEA-19 : les recommandations des lecteurs d'AniList pour les séries
+        // aimées renforcent les candidats qu'elles désignent aussi.
+        const idx = await recosAniList(lectures, notes);
+        const picks = R.renforcer([...vus.values()], idx).slice(0, 16);
         if (picks.length < 4) return false;
         ouvrirOngletReco(`${profil[0].tag} + ${profil[1].tag}, d’après tes ${avecTags.length} dernières lectures`);
-        track.innerHTML = picks.map(({ m, communs }) => carte({
+        track.innerHTML = picks.map(({ m, communs, anilist }) => carte({
             id: m.id, source, title: m.title, cover: m.cover || m.coverThumb, manga: m,
-            sous: communs.slice(0, 2).join(' · '),
+            // `sous` est échappé par carte() : pas de MH.esc ici. Court : la carte
+            // coupe à une ligne, et c'est le nom de la série qui compte.
+            sous: anilist ? `Fans de « ${anilist} »` : communs.slice(0, 2).join(' · '),
         })).join('');
         MH.markFavorites?.(track);
         return true;
+    }
+
+    /**
+     * FEA-19 : les trois séries les plus aimées parmi les lectures récentes
+     * (note ≥ 7, ou pas de note mais lue loin), et ce que les lecteurs
+     * d'AniList recommandent pour chacune. Rend l'index de `reco-tags.js` ;
+     * vide si AniList ne répond pas — les genres croisés suffisent alors.
+     */
+    async function recosAniList(lectures, notes) {
+        const R = window.MH?.recoTags;
+        if (!R?.indexAniList || !API.art?.similar) return new Map();
+        const aimees = lectures
+            .filter(l => !Number.isFinite(notes[l.mangaId]) || notes[l.mangaId] >= 7)
+            .sort((a, b) => (notes[b.mangaId] || 0) - (notes[a.mangaId] || 0)
+                || (parseFloat(b.chapter) || 0) - (parseFloat(a.chapter) || 0))
+            .slice(0, 3);
+        const parId = new Map(favoris.map(f => [String(f.mangaId), f]));
+        const recos = await Promise.allSettled(aimees.map(async l => {
+            let titre = parId.get(String(l.mangaId))?.title;
+            if (!titre && l.source) titre = (await API.mangas.getFrom(l.source, l.mangaId))?.title;
+            if (!titre) return null;
+            const r = await API.art.similar(titre);
+            return { origine: titre, titres: (r?.items || []).flatMap(i => i.titres || [i.title]) };
+        }));
+        return R.indexAniList(recos.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value));
     }
 
     // Recommandation nommée : « Parce que tu as lu X ». Même source que X,
