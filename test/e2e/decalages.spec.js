@@ -1,0 +1,81 @@
+// @ts-check
+// ============================================================
+// test/e2e/decalages.spec.js — budget de décalage de mise en page (TST-04)
+// ------------------------------------------------------------
+// Les décalages de 0,4 à 0,8 relevés par l'audit (PER-03) étaient invisibles
+// à toute la suite : aucun test ne regardait la page BOUGER. Ils venaient de
+// défauts qu'un test de texte ne voit pas — une règle CSS trop spécifique qui
+// remettait le lien d'évitement dans le flux, un pied de page qui remontait
+// pendant le chargement, des barres insérées par le script après le premier
+// rendu.
+//
+// On mesure ici ce que le navigateur mesure (PerformanceObserver
+// « layout-shift », hors interaction) et l'on échoue au-delà de 0,1, le seuil
+// « bon » des Web Vitals. Les pages au téléphone sont celles qui tiennent
+// déjà le budget ; « sources » et « accueil » ont un reste connu, voulu
+// (liste des mises à jour, étagère des nouveautés : contenu qui n'existe que
+// s'il y a quelque chose à montrer), suivi à part.
+// ============================================================
+const { test, expect } = require('@playwright/test');
+const { passerPremierLancement } = require('../helpers/e2e');
+
+const BUDGET = 0.1;
+const COUVERTURE = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'img', 'icon-192.png'));
+const BUREAU = ['accueil', 'catalogue', 'bibliotheque', 'sources', 'stats', 'recherche', 'notifications',
+    'profil', 'parametres', 'downloads', 'collections', 'notes', 'import', 'connexion', 'confidentialite', 'reference-api'];
+const TELEPHONE = ['catalogue', 'bibliotheque', 'stats', 'recherche', 'notes', 'profil', 'connexion'];
+
+async function mesurer(page, chemin) {
+    await page.addInitScript(() => {
+        // @ts-ignore
+        window.__cls = 0; window.__pires = [];
+        try {
+            new PerformanceObserver((l) => {
+                for (const e of l.getEntries()) {
+                    // @ts-ignore
+                    if (e.hadRecentInput) continue;
+                    // @ts-ignore
+                    window.__cls += e.value;
+                    // @ts-ignore
+                    const n = (e.sources || []).map((s) => {
+                        const el = s.node;
+                        if (!el || el.nodeType !== 1) return '?';
+                        const nom = (x) => x.tagName.toLowerCase() + (x.id ? '#' + x.id : '') + (typeof x.className === 'string' && x.className ? '.' + x.className.trim().split(/\s+/)[0] : '');
+                        // Le parent dit QUELLE image : « img.img-echec » seul ne s'oublie pas.
+                        const ou = el.parentElement ? ' dans ' + nom(el.parentElement) : '';
+                        return `${nom(el)}${ou} ${Math.round(s.previousRect.y)}→${Math.round(s.currentRect.y)} h${Math.round(s.previousRect.height)}→${Math.round(s.currentRect.height)}`;
+                    });
+                    // @ts-ignore
+                    window.__pires.push(`${Math.round(e.startTime)} ms +${e.value.toFixed(3)} ${n.join(' | ')}`);
+                }
+            }).observe({ type: 'layout-shift', buffered: true });
+        } catch (e) { /* navigateur sans layout-shift */ }
+    });
+    // Les couvertures viennent de sites tiers : leur délai (ou leur panne)
+    // ne doit pas décider du résultat. Chacune reçoit la même petite image,
+    // tout de suite — le cas nominal, que les cartes doivent tenir.
+    await page.route('**/api/img**', r => r.fulfill({ status: 200, contentType: 'image/png', body: COUVERTURE }));
+    await page.goto(chemin, { waitUntil: 'load' });
+    await page.waitForTimeout(3500);
+    // @ts-ignore
+    return page.evaluate(() => ({ cls: window.__cls, pires: window.__pires }));
+}
+
+for (const [nom, largeur, hauteur, pages] of [['bureau', 1920, 1080, BUREAU], ['téléphone', 390, 844, TELEPHONE]]) {
+    test.describe(`décalages — ${nom}`, () => {
+        test.use({ viewport: { width: /** @type {number} */ (largeur), height: /** @type {number} */ (hauteur) } });
+        test.beforeEach(async ({ page }) => {
+            await passerPremierLancement(page);
+            // Première page d'un navigateur froid : polices et feuilles
+            // arrivent en retard et faussent la mesure d'un facteur 5.
+            await page.goto('/liste.html', { waitUntil: 'load' });
+        });
+        for (const p of /** @type {string[]} */ (pages)) {
+            test(`${p} reste sous ${BUDGET}`, async ({ page }) => {
+                test.setTimeout(60_000);
+                const { cls, pires } = await mesurer(page, `/${p}.html`);
+                expect(cls, `CLS ${cls.toFixed(3)} sur ${p} (${nom}) :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
+            });
+        }
+    });
+}
