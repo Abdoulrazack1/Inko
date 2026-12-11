@@ -112,6 +112,8 @@ router.post('/app/avant-fermeture', authLimiter, require('../lib/fermeture').ava
 // Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI :
 // une reference ecrite a la main diverge du code au premier ajout de route —
 // c'est deja ce qui etait arrive ici (96 routes, une poignee documentees).
+// DOC-09 : la même référence, lisible par un humain.
+router.get('/docs', (_req, res) => res.redirect(302, '/reference-api.html'));
 router.get('/openapi.json', (_req, res) => {
     try {
         res.json(require('../openapi.json'));

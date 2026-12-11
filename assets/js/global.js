@@ -2501,6 +2501,8 @@
             <li><a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/issues" target="_blank" rel="noopener noreferrer">Signaler un bug</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/releases" target="_blank" rel="noopener noreferrer">Versions</a></li>
+            <!-- DOC-09 : pour les auto-hébergeurs et les auteurs d'extensions. -->
+            <li><a href="reference-api.html">Référence de l’API</a></li>
             <!-- ARC-10 : « Système de style » (systeme.html) est un outil de
                  développement ; il n'est plus proposé à tous dans le pied de
                  page. La page reste accessible par son adresse. -->

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Référence de l’API</title>
+  <!-- meta:auto -->
+    <meta name="description" content="Toutes les routes du hub Inko, générées depuis le code : méthode, chemin, accès, paramètres.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Référence de l’API">
+    <meta property="og:description" content="Toutes les routes du hub Inko, générées depuis le code : méthode, chemin, accès, paramètres.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Référence de l’API">
+    <meta name="twitter:description" content="Toutes les routes du hub Inko, générées depuis le code : méthode, chemin, accès, paramètres.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0d0f">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/reference-api.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="ra">
+    <h1>Référence de l’API</h1>
+    <p class="ra-chapo">Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.</p>
+
+    <dl class="ra-bases" id="raBases">
+      <dt>Préfixe</dt>
+      <dd><code>/api/v1</code> depuis un client tiers (version figée), <code>/api</code> pour l’interface livrée avec le hub.</dd>
+      <dt>Authentification</dt>
+      <dd>Le cookie de session <code>inko_token</code>, ou l’en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>.</dd>
+      <dt>Erreurs</dt>
+      <dd><code>{ error, code }</code> ; une erreur 5xx porte aussi <code>rid</code>, la référence de la ligne du journal du hub (en-tête <code>X-Request-Id</code>).</dd>
+      <dt>Fichier brut</dt>
+      <dd><a href="/api/openapi.json">openapi.json</a> (OpenAPI 3), à charger dans l’outil de ton choix.</dd>
+    </dl>
+
+    <form class="ra-filtres" id="raFiltres" role="search">
+      <label class="ra-champ">
+        <span>Chercher</span>
+        <input type="search" id="raQ" placeholder="/me/favorites, sauvegarde, OPDS…" autocomplete="off">
+      </label>
+      <label class="ra-champ">
+        <span>Famille</span>
+        <select id="raFamille"><option value="">Toutes</option></select>
+      </label>
+      <label class="ra-champ">
+        <span>Accès</span>
+        <select id="raAcces">
+          <option value="">Tous</option>
+          <option value="aucune">Public</option>
+          <option value="optionnelle">Session facultative</option>
+          <option value="session">Session</option>
+          <option value="admin">Administrateur</option>
+        </select>
+      </label>
+    </form>
+    <p class="ra-compte" id="raCompte" aria-live="polite">Chargement de la référence…</p>
+    <div id="raListe"></div>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/theme.js"></script>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+  <script src="assets/js/reference-api.js"></script>
+</body>
+</html>
