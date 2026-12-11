@@ -2244,7 +2244,12 @@ a[data-nsfw] .manga-card-cover::after,
   /* La zone étendue est CENTRÉE sur le contrôle et ne descend jamais sous
      44 px. « position: relative » est posé sur le contrôle lui-même pour
      ancrer le pseudo-élément. */
-  button, a[href], [role='button'], input[type='checkbox'], input[type='radio'], summary {
+  /* PER-03 : `:where()` ramène la spécificité à zéro. Sans lui, ce sélecteur
+     (0,1,1) battait toute règle de classe (0,1,0) : le lien d'évitement,
+     `position: fixed` hors écran, redevenait `relative` DANS le flux et
+     décalait <main> de 23 px sur chaque page, après coup. Un contrôle qui se
+     positionne lui-même (fixed, absolute, sticky) ancre déjà le ::after. */
+  :where(button, a[href], [role='button'], input[type='checkbox'], input[type='radio'], summary) {
     position: relative;
   }
   button::after, a[href]::after, [role='button']::after,
@@ -2261,7 +2266,7 @@ a[data-nsfw] .manga-card-cover::after,
   }
   /* Le contenu du bouton reste AU-DESSUS de la zone étendue : sans ça, une
      icône ou un dégradé passerait derrière et disparaîtrait. */
-  button > *, a[href] > *, [role='button'] > * { position: relative; z-index: 1; }
+  :where(button, a[href], [role='button']) > * { position: relative; z-index: 1; }
 
   /* MOB-09 : un champ n'a pas de ::after. Pour une case à cocher, c'est son
      libellé qui sert de cible : il atteint au moins 24 px. Un curseur aussi. */
@@ -2309,7 +2314,12 @@ a[data-nsfw] .manga-card-cover::after,
    une carte est déjà bien plus grande que 24 px.
    ═══════════════════════════════════════════════════════════ */
 @media (pointer: fine) {
-  button, a[href], [role='button'], input[type='checkbox'], input[type='radio'], summary {
+  /* PER-03 : `:where()` ramène la spécificité à zéro. Sans lui, ce sélecteur
+     (0,1,1) battait toute règle de classe (0,1,0) : le lien d'évitement,
+     `position: fixed` hors écran, redevenait `relative` DANS le flux et
+     décalait <main> de 23 px sur chaque page, après coup. Un contrôle qui se
+     positionne lui-même (fixed, absolute, sticky) ancre déjà le ::after. */
+  :where(button, a[href], [role='button'], input[type='checkbox'], input[type='radio'], summary) {
     position: relative;
   }
   button::after, a[href]::after, [role='button']::after,
@@ -2324,7 +2334,7 @@ a[data-nsfw] .manga-card-cover::after,
     pointer-events: auto;
     z-index: 0;
   }
-  button > *, a[href] > *, [role='button'] > * { position: relative; z-index: 1; }
+  :where(button, a[href], [role='button']) > * { position: relative; z-index: 1; }
 
   p a[href]::after, li a[href]::after,
   .manga-card::after, .lib2-card::after, .source-card::after,
@@ -2579,6 +2589,14 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
 /* Au téléphone, la réserve de la barre d'onglets l'inclut déjà (plus haut). */
 @media (min-width: 1025px) { body.page-body { padding-bottom: var(--mh-dock-h, 0px); } }
 #btnBackTop { translate: 0 calc(-1 * var(--mh-dock-h, 0px)); }
+
+/* PER-03 : le pied de page ne s'affiche plus pendant le chargement.
+   La page arrive avec un <main> encore vide : le pied de page (300 px)
+   remontait dans l'écran, puis les données le repoussaient dessous. C'était
+   l'essentiel du décalage mesuré (CLS 0,28 sur stats, recherche, sources,
+   référence de l'API). Un écran entier réservé le garde sous la ligne de
+   flottaison dès le premier rendu. Seulement pour les pages qui en ont un. */
+#main:has(~ #footer-slot) { min-height: 100vh; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts-ci/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.

@@ -436,3 +436,50 @@
   font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 400;
   color: var(--text3); font-variant-numeric: tabular-nums;
 }
+
+/* ── Barre des sources (PER-03) ───────────────────────────────
+   Elle naît avec la seule puce « Toutes les sources », puis reçoit une puce
+   par source active. Au téléphone, ces puces passaient à la ligne : la barre
+   grandissait de 24 à 85 px APRÈS le premier rendu et poussait toute la page
+   (CLS 0,27 sur le seul catalogue). Une rangée qui défile latéralement garde
+   la même hauteur quel que soit le nombre de sources. */
+.cat-sourcebar {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: var(--sp-2); margin: 0 0 var(--sp-3);
+  min-height: var(--sp-5);   /* une rangée de puces, avant même la première */
+}
+@media (max-width: 560px) {
+  .cat-sourcebar {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cat-sourcebar::-webkit-scrollbar { display: none; }
+  .cat-sourcebar > .quick-filter-btn { flex: 0 0 auto; }
+}
+
+/* PER-03 : au téléphone, les filtres vivent dans une feuille (IX.6,
+   catalogue.js `initFeuilleFiltres`). Le script masquait la barre latérale
+   APRÈS le premier rendu : 500 px de filtres s'affichaient au-dessus des
+   résultats puis disparaissaient (CLS 0,45). Masquée d'emblée, même
+   frontière que le script (900 px). Le sélecteur ne vise la barre qu'à sa
+   place d'origine : déplacée dans la feuille, elle s'affiche. */
+@media (max-width: 900px) {
+  .catalogue-layout > .filters-sidebar { display: none; }
+}
+
+/* PER-03 : « N résultats » arrive avec la première réponse. Vide, le
+   compteur ne prenait aucune ligne et les boutons de vue montaient à sa
+   place ; rempli, il les repoussait d'une ligne. Sa ligne est réservée. */
+.results-count { min-height: 1.5em; }
+@media (max-width: 768px) {
+  .results-count { flex: 1 0 100%; }
+}
+
+/* PER-03 : le bouton « Filtres » est dans le HTML au lieu d'être inséré
+   par le script en tête de l'en-tête (64 px de décalage au téléphone).
+   Caché en bureau, affiché sous 900 px — la frontière de `initFeuilleFiltres`,
+   qui continue de le régler en ligne quand la fenêtre change de taille. */
+.cat-btn-filtres { display: none; min-height: 44px; }
+@media (max-width: 900px) {
+  .cat-btn-filtres { display: inline-flex; }
+}
