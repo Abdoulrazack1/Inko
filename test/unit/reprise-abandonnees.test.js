@@ -14,11 +14,9 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'server', 'lib', 'updates.js'), 'utf8');
-const debut = SRC.indexOf('function contenuNotification(');
-let j = SRC.indexOf('{', debut), n = 0;
-for (; j < SRC.length; j++) { if (SRC[j] === '{') n++; else if (SRC[j] === '}' && --n === 0) break; }
+const { extraire } = require('../helpers/extraire');
 // eslint-disable-next-line no-new-func
-const contenu = new Function(SRC.slice(debut, j + 1) + 'return contenuNotification;')();
+const contenu = new Function(extraire(SRC, 'function contenuNotification(') + 'return contenuNotification;')();
 
 test('un retour après une pause se dit comme tel, en mois', () => {
     const c = contenu({ title: 'Berserk', status: 'paused', retour: { jours: 410 }, unreadCount: 1 }, { chapter: 375 });
