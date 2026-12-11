@@ -264,6 +264,12 @@ jobs:
       - name: Décalages de mise en page (budget CLS)
         run: npx playwright test test/e2e/decalages.spec.js
 
+      # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
+      # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
+      # aucune source tierce (liste blanche des routes de l'application).
+      - name: Fumée des contrôles
+        run: npx playwright test test/e2e/fumee-controles.spec.js
+
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #
       # Elles sont pourtant nées des deux pannes les plus coûteuses du projet,

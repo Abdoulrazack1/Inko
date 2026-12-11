@@ -11,11 +11,20 @@
 const EULA_KEY = 'mh_eula_v2';
 const TOUR_KEY = 'inko_tour_done';
 
-/** Conditions acceptées et visite vue, avant tout script de la page. */
-async function passerPremierLancement(page) {
-    await page.addInitScript(([e, t]) => {
-        try { localStorage.setItem(e, '1'); localStorage.setItem(t, '1'); } catch (err) { /* noop */ }
-    }, [EULA_KEY, TOUR_KEY]);
+const CONSENT_KEY = 'inko_consent';
+
+/**
+ * Conditions acceptées et visite vue, avant tout script de la page.
+ * `{ consentement: true }` ferme aussi le bandeau de consentement — qui
+ * recouvre le bas de l'écran et ses contrôles (TST-05).
+ */
+async function passerPremierLancement(page, { consentement = false } = {}) {
+    await page.addInitScript(([e, t, c]) => {
+        try {
+            localStorage.setItem(e, '1'); localStorage.setItem(t, '1');
+            if (c) localStorage.setItem(c, '1');
+        } catch (err) { /* noop */ }
+    }, [EULA_KEY, TOUR_KEY, consentement ? CONSENT_KEY : '']);
 }
 
 /**
