@@ -94,7 +94,10 @@ npm install cheerio
    (`scripts-ci/verifier-changelog-extensions.js`).
 3. Regénère les empreintes : `npm run gen-ext-hashes`. Sans empreinte publiée,
    l'installation est refusée (et le bouton est désactivé dans la page Sources).
-4. Réenregistre sa fixture de contrat, depuis une connexion domestique :
+4. Signe les empreintes, si une clé publique est livrée
+   (`server/lib/cle-extensions.pem`, voir « Signature des empreintes » plus bas) :
+   `EXT_CLE_PRIVEE_FICHIER=<ta clé privée> node scripts-ci/signer-extensions.js`.
+5. Réenregistre sa fixture de contrat, depuis une connexion domestique :
    `npm run ext:enregistrer -- <id>`. Le scénario (populaires → fiche →
    chapitres → pages ou texte → recherche) est joué contre le vrai site, puis
    rejoué hors ligne avant d'être écrit dans `test/fixtures/extensions/<id>.json.gz`.
@@ -134,3 +137,24 @@ Une source **nouvelle** doit arriver avec la sienne (ou une raison écrite dans
 |---|---|---|
 | rouge | vert | côté **site** : il a changé, il est tombé, ou il bloque la CI |
 | rouge | rouge | côté **code** : l'extension ne lit plus ce qu'elle lisait |
+
+## Signature des empreintes (EXT-15)
+
+`hashes.json` protège contre une source **corrompue** : le serveur refuse un fichier dont l'empreinte SHA-256 ne correspond pas. Il ne protège pas contre un dépôt **compromis**, puisque le même dépôt publie le code et les empreintes.
+
+La signature couvre ce cas. Le mainteneur signe `hashes.json` avec une clé Ed25519 **privée**, qui ne quitte pas sa machine. Le serveur vérifie `hashes.json.sig` avec la clé **publique** livrée dans l'application (`server/lib/cle-extensions.pem`). Une application déjà installée garde sa clé : un attaquant qui pousse dans le dépôt ne sait pas signer.
+
+**Activation** (une fois) :
+
+```sh
+node scripts-ci/signer-extensions.js --generer <dossier HORS du dépôt>
+EXT_CLE_PRIVEE_FICHIER=<dossier>/inko-extensions-privee.pem node scripts-ci/signer-extensions.js
+git add server/lib/cle-extensions.pem extensions-community/hashes.json.sig
+```
+
+Ensuite, re-signe à chaque `npm run gen-ext-hashes`. La CI (`signer-extensions.js --check`) échoue si la signature ne correspond plus aux empreintes.
+
+- **Avant l'activation** : rien ne change, les empreintes seules sont vérifiées.
+- **Après l'activation** : une signature absente ou fausse vaut refus. Aucune extension ne s'installe ni ne se met à jour.
+- **Clé privée perdue** : il faut générer une nouvelle paire et publier une version de l'application qui livre la nouvelle clé publique. Les installations existantes ne prendront plus de mises à jour d'extensions avant d'avoir reçu cette version.
+- **La clé privée ne va jamais dans la CI** : une CI qui sait signer suffirait à un attaquant qui la compromet.

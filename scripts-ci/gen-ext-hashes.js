@@ -21,3 +21,7 @@ for (const id of fs.readdirSync(DIR)) {
 }
 fs.writeFileSync(path.join(DIR, 'hashes.json'), JSON.stringify(out, null, 2) + '\n');
 console.log(`✔ hashes.json : ${Object.keys(out).length} extension(s)`);
+// EXT-15 : une signature posée sur les anciennes empreintes ne vaut plus.
+if (fs.existsSync(path.join(__dirname, '..', 'server', 'lib', 'cle-extensions.pem'))) {
+    console.log('  → à signer : EXT_CLE_PRIVEE_FICHIER=… node scripts-ci/signer-extensions.js');
+}
