@@ -60,7 +60,7 @@
             const items = l.items || [];
             const covers = items.filter(it => it.cover).slice(0, 4);
             const mosaic = covers.length
-                ? covers.map(it => `<img src="${MH.esc(it.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')
+                ? covers.map(it => `<img src="${MH.esc(it.cover)}" alt="" loading="lazy" data-repli="cacher">`).join('')
                 : `<div class="list-cover-empty">Liste vide</div>`;
             return `
             <div class="list-card">

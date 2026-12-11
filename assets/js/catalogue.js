@@ -667,7 +667,7 @@
             <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(src)}" class="manga-card-link" aria-label="${MH.esc(m.title)}"${MH.nsfwCardAttrs(m, srcNsfw)}></a>
             <div class="manga-card-cover">
                 <img src="${MH.cover(m.cover)}" alt="${MH.esc(m.title)}" loading="lazy" decoding="async"
-                     onerror="this.src='${MH.placeholderCover(m.id)}'">
+                     data-repli="${MH.placeholderCover(m.id)}">
             </div>
             <div class="manga-card-info">${cardInfoHTML(m)}</div>
         </div>`;
@@ -1061,7 +1061,7 @@
             const picks = (data.results || []).slice(0, 3);
             if (!picks.length) { el.closest('.team-picks-section')?.remove(); return; }
             el.innerHTML = picks.map((m, i) => `
-                <div class="team-pick-card" onclick="location.href='serie.html?id=${encodeURIComponent(m.id)}'">
+                <div class="team-pick-card" data-href="serie.html?id=${encodeURIComponent(m.id)}" role="link" tabindex="0">
                     <div class="team-pick-bg" style="background-image:url('${m.cover || ''}')"></div>
                     <div class="team-pick-content">
                         <span class="badge badge-orange team-pick-badge">#${i + 1} POPULAIRE</span>
@@ -1110,7 +1110,7 @@
                 <a class="latest-mini-row" href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(src)}" title="${MH.esc(m.title)}">
                     <span class="latest-mini-rank">${i + 1}</span>
                     <span class="latest-mini-cover">
-                        <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" onerror="this.closest('.latest-mini-cover').classList.add('noimg')">
+                        <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" data-repli="noimg" data-repli-parent=".latest-mini-cover">
                     </span>
                     <span class="latest-mini-info">
                         <span class="latest-mini-title">${MH.esc(m.title)}</span>
@@ -1130,7 +1130,7 @@
             const lists = await API.me.lists();
             if (!lists || !lists.length) { if (section) section.style.display = 'none'; return; }
             el.innerHTML = lists.slice(0, 3).map(l => `
-                <div class="collection-mini-card" onclick="location.href='collection-detail.html?id=${l.id}'">
+                <div class="collection-mini-card" data-href="collection-detail.html?id=${l.id}" role="link" tabindex="0">
                     <div class="collection-mini-cover">
                         ${(l.covers || []).slice(0, 4).map(c => `<img src="${MH.esc(c)}" alt="" loading="lazy">`).join('') || ''}
                     </div>

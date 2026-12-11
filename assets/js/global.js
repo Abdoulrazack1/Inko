@@ -1191,8 +1191,35 @@
      */
     document.addEventListener('error', (e) => {
         const t = e.target;
-        if (t && t.tagName === 'IMG' && t.classList.contains('nt-cover')) t.style.display = 'none';
+        if (!t || t.tagName !== 'IMG') return;
+        if (t.classList.contains('nt-cover')) { t.style.display = 'none'; return; }
+        // SEC-03 : les derniers `onerror=` en attribut deviennent un attribut
+        // de DONNÉES, lu ici. Ce qui permet à la CSP d'interdire tout
+        // gestionnaire en ligne (`script-src-attr 'none'`) :
+        //   data-repli="cacher"   → l'image s'efface, sa place reste ;
+        //   data-repli="masquer"  → l'image sort de la mise en page ;
+        //   data-repli="data:…"   → image de secours (une seule fois) ;
+        //   data-repli-parent=".x" + data-repli="noimg" → classe sur le parent.
+        const r = t.dataset.repli;
+        if (!r) return;
+        if (r === 'cacher') t.style.visibility = 'hidden';
+        else if (r === 'masquer') t.style.display = 'none';
+        else if (r === 'noimg') t.closest(t.dataset.repliParent || '*')?.classList.add('noimg');
+        else if (r.startsWith('data:') && !t.dataset.repliPose) { t.dataset.repliPose = '1'; t.src = r; }
     }, true);
+
+    // SEC-03 : une carte cliquable qui n'est pas un lien (`data-href`) — le
+    // `onclick="location.href=…"` en attribut est interdit par la CSP. Entrée
+    // et Espace l'ouvrent aussi : au clavier, une carte était inatteignable.
+    const ouvrirCarte = (e) => {
+        const c = e.target.closest?.('[data-href]');
+        if (!c || e.target.closest('a, button, input, select, textarea')) return;
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        location.href = c.dataset.href;
+    };
+    document.addEventListener('click', ouvrirCarte);
+    document.addEventListener('keydown', ouvrirCarte);
 
     /* ── P1.6 : un état vide dit QUOI FAIRE ──────────────────
      * Trois pages de l'app rendaient moins de 300 caractères sans rien dire
@@ -3307,7 +3334,7 @@
             } else {
                 dropdown.innerHTML = results.map((m, i) => `
                   <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" id="searchOpt${i}" aria-selected="false">
-                      <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" onerror="this.style.display='none'">
+                      <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" data-repli="masquer">
                       <div class="search-result-info">
                           <div class="title">${esc(m.title)}</div>
                           <div class="meta">${esc(m.author || '')} ${m.year ? `· ${m.year}` : ''}</div>
@@ -3634,7 +3661,7 @@
         ov.addEventListener('click', e => { if (e.target === ov) close(); });
 
         const rowHTML = (it, i) => `<div class="cmd-row" data-i="${i}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;${i===sel?'background:var(--bg4)':''}">
-            ${it.cover ? `<img src="${esc(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" onerror="this.style.visibility='hidden'">` : `<span style="width:30px;text-align:center;font-size:17px">${it.icon||'•'}</span>`}
+            ${it.cover ? `<img src="${esc(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" data-repli="cacher">` : `<span style="width:30px;text-align:center;font-size:17px">${it.icon||'•'}</span>`}
             <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px">${esc(it.label)}</span>
             ${it.tag ? `<span style="font-size:10.5px;color:var(--text3)">${esc(it.tag)}</span>` : ''}</div>`;
         const paint = () => {

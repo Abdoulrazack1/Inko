@@ -654,7 +654,7 @@
             // (correct pour une bibliothèque multi-sources, et plus rapide)
             el.innerHTML = favs.slice(0, 6).map(f => `
                 <a href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}" class="fav-item">
-                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(f.mangaId)}">
                     <div class="fav-item-title">${MH.esc(f.title || f.mangaId)}</div>
                 </a>
             `).join('')
@@ -1095,7 +1095,7 @@
                     cont.innerHTML = top.map(([id, n]) => {
                         const m = byId.get(id) || {};
                         return `<div class="top-series-item">
-                            <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" style="min-width:36px;min-height:50px;border-radius:4px;object-fit:cover;background:var(--bg4)" onerror="this.style.visibility='hidden'">
+                            <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" style="min-width:36px;min-height:50px;border-radius:4px;object-fit:cover;background:var(--bg4)" data-repli="cacher">
                             <div>
                                 <div class="top-series-name">${MH.esc(m.title || id)}</div>
                                 <div class="top-series-count">${n} chapitre${n > 1 ? 's' : ''} cette semaine</div>
