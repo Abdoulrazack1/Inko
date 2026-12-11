@@ -1,0 +1,5 @@
+{
+  "_lisez-moi": "TST-05 : chaque entrée est { cle, raison }. cle est une sous-chaîne de « page.html :: libellé » (recouverts) ou de « page.html :: libellé → message » (exceptions).",
+  "recouverts": [],
+  "exceptions": []
+}
