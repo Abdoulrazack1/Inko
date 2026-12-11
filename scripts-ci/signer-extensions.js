@@ -15,6 +15,11 @@
 //       après gen-ext-hashes.js, chaque fois qu'une extension change.
 //       (EXT_CLE_PRIVEE peut aussi porter la clé PEM elle-même.)
 //
+//   EXT_CLE_PRIVEE_FICHIER=<chemin> node scripts-ci/signer-extensions.js --fichier SHA256SUMS
+//       Signe un autre fichier → <fichier>.sig. Sert aux mises à jour de
+//       l'app de bureau (DSK-02) : télécharger le SHA256SUMS de la release,
+//       le signer, téléverser SHA256SUMS.sig à côté.
+//
 //   node scripts-ci/signer-extensions.js --check
 //       En CI : si une clé publique est livrée, la signature doit
 //       correspondre aux empreintes actuelles. Sans clé, rien à vérifier.
@@ -50,19 +55,19 @@ function generer(dossier) {
     console.log(`✔ clé publique : ${path.relative(RACINE, sig.CHEMIN_CLE)}  (à committer)`);
 }
 
-function signer() {
+function signer(cible = HASHES) {
     const pem = process.env.EXT_CLE_PRIVEE
         || (process.env.EXT_CLE_PRIVEE_FICHIER && fs.readFileSync(process.env.EXT_CLE_PRIVEE_FICHIER, 'utf8'));
     if (!pem) { console.error('✖ EXT_CLE_PRIVEE_FICHIER (ou EXT_CLE_PRIVEE) requis.'); process.exit(2); }
     const cle = crypto.createPrivateKey(pem);
-    const texte = fs.readFileSync(HASHES, 'utf8');
+    const texte = fs.readFileSync(cible, 'utf8');
     const s = sig.signer(texte, cle);
     // Garde-fou : la clé privée doit correspondre à la clé publique livrée.
     if (sig.active() && !sig.verifier(texte, s)) {
         console.error('✖ Cette clé privée ne correspond pas à server/lib/cle-extensions.pem.'); process.exit(1);
     }
-    fs.writeFileSync(SIG, s + '\n');
-    console.log(`✔ ${path.relative(RACINE, SIG)} écrit`);
+    fs.writeFileSync(cible + '.sig', s + '\n');
+    console.log(`✔ ${path.relative(process.cwd(), cible + '.sig')} écrit`);
 }
 
 function verifier() {
@@ -80,4 +85,8 @@ function verifier() {
 
 if (args[0] === '--generer') generer(args[1]);
 else if (args[0] === '--check') verifier();
+else if (args[0] === '--fichier') {
+    if (!args[1]) { console.error('Usage : --fichier <chemin>'); process.exit(2); }
+    signer(path.resolve(args[1]));
+}
 else signer();

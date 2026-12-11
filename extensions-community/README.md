@@ -158,3 +158,17 @@ Ensuite, re-signe à chaque `npm run gen-ext-hashes`. La CI (`signer-extensions.
 - **Après l'activation** : une signature absente ou fausse vaut refus. Aucune extension ne s'installe ni ne se met à jour.
 - **Clé privée perdue** : il faut générer une nouvelle paire et publier une version de l'application qui livre la nouvelle clé publique. Les installations existantes ne prendront plus de mises à jour d'extensions avant d'avoir reçu cette version.
 - **La clé privée ne va jamais dans la CI** : une CI qui sait signer suffirait à un attaquant qui la compromet.
+
+### La même clé pour les mises à jour de l'app de bureau (DSK-02)
+
+L'installeur et son `SHA256SUMS` sont publiés dans la même release : celui qui peut publier l'un peut publier l'autre. Une fois la clé publique livrée, l'app installée n'accepte l'empreinte que si `SHA256SUMS.sig` la signe. Sinon, seule une signature Authenticode valide peut encore autoriser l'installation.
+
+À chaque release, après la publication par la CI :
+
+```sh
+gh release download vX.Y.Z -p SHA256SUMS
+EXT_CLE_PRIVEE_FICHIER=<ta clé privée> node scripts-ci/signer-extensions.js --fichier SHA256SUMS
+gh release upload vX.Y.Z SHA256SUMS.sig
+```
+
+Entre la publication et la signature, la mise à jour intégrée répond « non vérifiable » et propose de réessayer. Rien n'est installé.
