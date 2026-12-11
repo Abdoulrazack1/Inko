@@ -57,9 +57,15 @@ const inko = {
     JSZip: 'readonly', pdfjsLib: 'readonly', YT: 'readonly',
 };
 
+// SEC-11 : règle maison — un innerHTML nourri d'une interpolation non
+// échappée. En avertissement : le cliquet de test/unit/sec11-cliquet.test.js
+// empêche leur nombre de remonter, et chaque passage à MH.html le fait baisser.
+const inkoRegles = { rules: { 'innerhtml-echappe': require('./eslint-regles/innerhtml-echappe') } };
+
 module.exports = [
     {
         files: ['assets/js/**/*.js'],
+        plugins: { inko: inkoRegles },
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'script',
@@ -90,6 +96,8 @@ module.exports = [
             'no-constant-condition': ['error', { checkLoops: false }],
             'valid-typeof': 'error',
             'no-fallthrough': 'error',
+
+            'inko/innerhtml-echappe': 'warn',
         },
     },
     {
