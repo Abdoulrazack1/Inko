@@ -64,6 +64,7 @@ async function similar(req, res, next) {
             items = nodes.map(n => n.mediaRecommendation).filter(Boolean).map(m => ({
                 id: m.id,
                 title: m.title?.romaji || m.title?.english || '',
+                titres: [m.title?.romaji, m.title?.english].filter(Boolean),
                 cover: m.coverImage?.large || m.coverImage?.extraLarge || null,
             })).filter(x => x.title);
         } catch (e) { /* AniList indispo */ }

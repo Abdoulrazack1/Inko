@@ -67,5 +67,60 @@
     }
 
     window.MH = window.MH || {};
-    window.MH.recoTags = { tagsDe, profilTags, pairesCroisees, affinite };
+
+    // ── FEA-19 : ce que recommandent les lecteurs d'AniList ──
+    // Les genres croisés disent « ça te ressemble » ; les recommandations
+    // d'AniList disent « ceux qui ont aimé la même série que toi ont aimé
+    // ça ». Les deux signaux se renforcent : un candidat que les deux
+    // désignent passe devant, et on dit pourquoi.
+    //
+    // Les titres ne se recoupent qu'approximativement d'un catalogue à
+    // l'autre (romaji, anglais, ponctuation) : on compare une forme pliée —
+    // sans casse, sans accents, sans ponctuation.
+    function plierTitre(t) {
+        return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+            .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    /**
+     * `recos` : [{ origine, titres: [..] }] — pour chaque série aimée, les
+     * titres que recommande AniList. Rend une Map titre plié → origine (la
+     * première série aimée qui le recommande).
+     */
+    function indexAniList(recos) {
+        const idx = new Map();
+        for (const r of recos || []) {
+            for (const t of r.titres || []) {
+                const k = plierTitre(t);
+                if (k.length >= 3 && !idx.has(k)) idx.set(k, r.origine);
+            }
+        }
+        return idx;
+    }
+
+    /** L'origine AniList d'un candidat (titre ou titre alternatif), ou null. */
+    function origineAniList(m, idx) {
+        if (!idx || !idx.size) return null;
+        for (const t of [m?.title, ...(Array.isArray(m?.titleAlt) ? m.titleAlt : [m?.titleAlt])]) {
+            const k = plierTitre(t);
+            if (k && idx.has(k)) return idx.get(k);
+        }
+        return null;
+    }
+
+    /**
+     * Renforce les candidats que recommande aussi AniList. `candidats` :
+     * [{ m, score, communs }]. Le bonus double le score et ajoute le meilleur
+     * score de la liste : un candidat désigné par les deux signaux passe
+     * devant tous ceux qui n'en ont qu'un.
+     */
+    function renforcer(candidats, idx) {
+        const max = Math.max(0, ...candidats.map(c => c.score));
+        return candidats.map(c => {
+            const origine = origineAniList(c.m, idx);
+            return origine ? { ...c, score: c.score * 2 + max, anilist: origine } : c;
+        }).sort((a, b) => b.score - a.score);
+    }
+
+    window.MH.recoTags = { tagsDe, profilTags, pairesCroisees, affinite, plierTitre, indexAniList, origineAniList, renforcer };
 })();
