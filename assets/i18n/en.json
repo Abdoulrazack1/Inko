@@ -1754,7 +1754,35 @@
     "Accès des liseuses fermé": "E-reader access closed",
     "Jeton copié": "Token copied",
     "Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C": "Copy blocked by the browser — the token is selected, press Ctrl+C",
-    "Référence": "Reference"
+    "Référence": "Reference",
+    "Inko — Référence de l’API": "Inko — API reference",
+    "Référence de l’API": "API reference",
+    "Préfixe": "Prefix",
+    "depuis un client tiers (version figée),": "from a third-party client (frozen version),",
+    "pour l’interface livrée avec le hub.": "for the interface shipped with the hub.",
+    "Authentification": "Authentication",
+    "Le cookie de session": "The session cookie",
+    ", ou l’en-tête": ", or the header",
+    "Erreurs": "Errors",
+    "; une erreur 5xx porte aussi": "; a 5xx error also carries",
+    ", la référence de la ligne du journal du hub (en-tête": ", the reference of the hub log line (header",
+    "Fichier brut": "Raw file",
+    "(OpenAPI 3), à charger dans l’outil de ton choix.": "(OpenAPI 3), to load into the tool of your choice.",
+    "Chercher": "Search",
+    "Famille": "Group",
+    "Accès": "Access",
+    "Public": "Public",
+    "Session facultative": "Optional session",
+    "Session": "Session",
+    "Administrateur": "Administrator",
+    "Chargement de la référence…": "Loading the reference…",
+    "Paramètre": "Parameter",
+    "Où": "Where",
+    "Type": "Type",
+    "Détail": "Detail",
+    "requis": "required",
+    "/me/favorites, sauvegarde, OPDS…": "/me/favorites, backup, OPDS…",
+    "Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.": "Every route of the hub, generated from the code: this page cannot drift from what the server serves. For self-hosters, third-party clients and extension authors."
   },
   "patterns": [
     [
@@ -2554,6 +2582,14 @@
     [
       "^Fans de « (.+) »$",
       "Fans of “$1”"
+    ],
+    [
+      "^(\\d+) routes · version (.+)$",
+      "$1 routes · version $2"
+    ],
+    [
+      "^(\\d+) route\\(s\\) sur (\\d+)$",
+      "$1 route(s) of $2"
     ]
   ]
 }

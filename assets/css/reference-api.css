@@ -1,0 +1,58 @@
+/* ============================================================
+   reference-api.css — la référence de l'API (DOC-09)
+   ------------------------------------------------------------
+   Une liste dense, à parcourir : la méthode et le chemin d'abord,
+   en chasse fixe, le niveau d'accès en bout de ligne. Les couleurs
+   des méthodes reprennent les teintes sémantiques du thème (lecture
+   verte, écriture bleue, suppression rouge), jamais des couleurs
+   propres à la page.
+   ============================================================ */
+.ra { max-width: 980px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
+.ra h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
+.ra-chapo { color: var(--text2); line-height: 1.6; max-width: 68ch; margin-bottom: var(--sp-5); }
+
+.ra-bases { display: grid; grid-template-columns: max-content 1fr; gap: var(--sp-2) var(--sp-4); margin: 0 0 var(--sp-6); font-size: var(--t-s); }
+.ra-bases dt { color: var(--text3); font-weight: 600; }
+.ra-bases dd { margin: 0; color: var(--text2); min-width: 0; }
+.ra-bases a { color: var(--accent-text, var(--orange)); }
+.ra code { font-family: var(--font-mono); font-size: 0.92em; }
+
+.ra-filtres { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; margin-bottom: var(--sp-3); }
+.ra-champ { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-xs); color: var(--text3); }
+.ra-champ:first-child { flex: 1 1 16rem; }
+.ra-champ input, .ra-champ select { font: inherit; font-size: var(--t-s); color: var(--text); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); }
+.ra-compte { color: var(--text3); font-size: var(--t-s); margin-bottom: var(--sp-4); font-variant-numeric: tabular-nums; }
+
+.ra-famille { margin-bottom: var(--sp-5); }
+.ra-famille h2 { font-size: var(--t-l); margin: 0 0 var(--sp-2); display: flex; align-items: baseline; gap: var(--sp-2); }
+.ra-n { font-size: var(--t-xs); color: var(--text3); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.ra-op { border-top: 1px solid var(--border); }
+.ra-op:last-child { border-bottom: 1px solid var(--border); }
+.ra-op > summary { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; cursor: pointer; list-style: none; }
+.ra-op > summary::-webkit-details-marker { display: none; }
+.ra-op > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-trait); }
+.ra-op[open] > summary { color: var(--text); }
+.ra-methode { flex: 0 0 4.2em; font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.04em; }
+.ra-m-get { color: var(--green-text); }
+.ra-m-post, .ra-m-put, .ra-m-patch { color: var(--blue-text); }
+.ra-m-delete { color: var(--red-text); }
+.ra-chemin { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; color: var(--text); }
+.ra-param { color: var(--accent-text, var(--orange)); }
+.ra-acces { flex: 0 0 auto; margin-left: auto; font-size: var(--t-xs); color: var(--text3); border: 1px solid var(--border); border-radius: var(--r-pastille); padding: 0 var(--sp-2); }
+.ra-a-admin { color: var(--amber-text); border-color: var(--amber); }
+.ra-a-aucune { color: var(--green-text); }
+
+.ra-corps { padding: 0 0 var(--sp-3) calc(4.2em + var(--sp-3)); font-size: var(--t-s); color: var(--text2); }
+.ra-resume { line-height: 1.6; max-width: 72ch; margin: 0 0 var(--sp-2); }
+.ra-table { border-collapse: collapse; width: 100%; margin: var(--sp-2) 0; display: block; overflow-x: auto; }
+.ra-table th, .ra-table td { text-align: left; padding: var(--sp-1) var(--sp-3) var(--sp-1) 0; vertical-align: top; }
+.ra-table th { font-size: var(--t-xs); color: var(--text3); font-weight: 600; }
+.ra-requis { font-size: var(--t-xs); color: var(--amber-text); }
+.ra-reponses { list-style: none; padding: 0; margin: var(--sp-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
+
+@media (max-width: 640px) {
+    .ra-bases { grid-template-columns: 1fr; }
+    .ra-corps { padding-left: 0; }
+    .ra-op > summary { flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+}
