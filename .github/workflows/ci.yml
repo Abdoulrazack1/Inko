@@ -255,6 +255,11 @@ jobs:
       - name: Accessibilité (axe-core, WCAG 2.1 AA)
         run: npx playwright test test/e2e/a11y.spec.js
 
+      # TST-04 : budget de décalage de mise en page (CLS < 0,1). Les décalages
+      # de 0,4 à 0,8 relevés par l'audit étaient invisibles à toute la suite.
+      - name: Décalages de mise en page (budget CLS)
+        run: npx playwright test test/e2e/decalages.spec.js
+
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #
       # Elles sont pourtant nées des deux pannes les plus coûteuses du projet,
