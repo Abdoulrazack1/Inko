@@ -179,7 +179,7 @@
             if (!anchor) return;
             bar = document.createElement('div');
             bar.id = 'sourceBar';
-            bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px';
+            bar.className = 'cat-sourcebar';   // PER-03 : style dans catalogue.css
             anchor.parentNode.insertBefore(bar, anchor);
         }
         const chip = (label, on, data) =>

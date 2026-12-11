@@ -98,12 +98,16 @@
 
       <!-- Header catalogue -->
       <div class="catalogue-header">
+        <!-- PER-03 : présent dès le premier rendu (affiché au téléphone par catalogue.css). -->
+        <button type="button" id="btnFiltresFeuille" class="btn btn-secondary btn-sm cat-btn-filtres">Filtres</button>
         <div class="catalogue-header-left">
           <h1 class="catalogue-title">Catalogue</h1>
           <p class="catalogue-desc" id="catalogueDesc">Parcours les séries de tes sources.</p>
           <!-- Chercher DANS le catalogue affiché, avec les filtres en cours.
                Avant, seule la recherche du header existait : elle quittait
                la page et oubliait les filtres. -->
+          <!-- PER-03 : la barre des sources a sa place dès le premier rendu. -->
+          <div id="sourceBar" class="cat-sourcebar"></div>
           <div class="cat-search">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" id="catSearch" placeholder="Chercher un titre dans ce catalogue…" aria-label="Chercher un titre dans ce catalogue" autocomplete="off">
