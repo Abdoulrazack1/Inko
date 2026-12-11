@@ -78,6 +78,8 @@ services:
     volumes:
       - inko-uploads:/app/server/uploads
       - inko-backups:/app/server/backups
+      # API-08 : le journal du hub survit à la reconstruction du conteneur.
+      - inko-journaux:/app/server/journaux
       # Copie hors machine : un disque externe, un partage NAS, un dossier
       # synchronisé de l'hôte. Ex. : - /mnt/nas/inko:/copie
     networks: [inko]
@@ -109,6 +111,7 @@ volumes:
   inko-db-data:
   inko-uploads:
   inko-backups:
+  inko-journaux:
 
 networks:
   inko:

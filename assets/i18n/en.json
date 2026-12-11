@@ -1753,7 +1753,8 @@
     "L’accès n’a pas pu être fermé — réessaie": "Access could not be closed — try again",
     "Accès des liseuses fermé": "E-reader access closed",
     "Jeton copié": "Token copied",
-    "Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C": "Copy blocked by the browser — the token is selected, press Ctrl+C"
+    "Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C": "Copy blocked by the browser — the token is selected, press Ctrl+C",
+    "Référence": "Reference"
   },
   "patterns": [
     [

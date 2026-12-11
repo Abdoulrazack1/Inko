@@ -640,6 +640,35 @@
         }
       }
     },
+    "/instance/journal": {
+      "get": {
+        "summary": "API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/extensions/{id}/log": {
       "get": {
         "summary": "Ext.sourceLog",

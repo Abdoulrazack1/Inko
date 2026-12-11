@@ -387,6 +387,8 @@
             const err = new Error(data?.error || `HTTP ${res.status}`);
             err.status = res.status;
             err.data = data;
+            // API-08 : la référence de la requête dans le journal du hub.
+            err.rid = res.headers?.get?.('X-Request-Id') || data?.rid || null;
             // Réponse du service worker quand le réseau manque : c'est une
             // coupure, à traiter comme telle (bandeau, réessai, retour).
             if (res.status === 503 && data && data.horsLigne) { err.network = true; _reseauEnPanne = true; }
@@ -728,6 +730,9 @@
         // Sante de l'instance (audit AMEL-116) : /health repond par oui/non,
         // celui-ci dit depuis quand, avec quoi, et si les sauvegardes tournent.
         instance: () => get('/instance'),
+        // API-08 : les dernières lignes du journal du hub (administrateur).
+        journalHub: ({ n = 100, niveau = 'debug' } = {}) =>
+            get(`/instance/journal?n=${encodeURIComponent(n)}&niveau=${encodeURIComponent(niveau)}`),
 
         // ── Auth ──
         auth: {

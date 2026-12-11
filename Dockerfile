@@ -42,7 +42,7 @@ COPY extensions-community/ /app/extensions-community/
 # Dossiers inscriptibles (fichiers importés, sauvegardes, sources installées)
 # + droits au user non-root « node ». uploads et backups sont des VOLUMES dans
 # docker-compose.yml : sans eux, ils disparaissaient à chaque mise à jour.
-RUN mkdir -p uploads backups extensions && chown -R node:node /app
+RUN mkdir -p uploads backups extensions journaux && chown -R node:node /app
 USER node
 
 EXPOSE 8080

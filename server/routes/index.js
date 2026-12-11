@@ -168,6 +168,9 @@ router.get ('/instance',            auth.authRequired, Ext.instanceStatus);
 router.get ('/instance/metrics',
     (req, res, next) => (Metriques.jetonCollecteur(req) ? Metriques.servir(req, res) : next()),
     auth.authRequired, adminRequired, Metriques.servir);
+// API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le
+// diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.
+router.get ('/instance/journal',    auth.authRequired, adminRequired, require('../lib/journal').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
 router.get ('/extensions/:id/test', auth.authRequired, Ext.testSource);
 // Le bac a sable sort vers un site tiers a chaque appel : il passe par le

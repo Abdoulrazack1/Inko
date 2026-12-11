@@ -2370,6 +2370,9 @@ a[data-nsfw] .manga-card-cover::after,
    un niveau de titre dit la structure, pas le corps. */
 .mh-vide-titre { font-family: var(--font-head, inherit); font-size: var(--t-l); font-weight: 700; color: var(--text); margin: 0; }
 .mh-vide-texte { font-size: var(--t-s); line-height: 1.6; color: var(--text2); max-width: 42ch; margin-top: var(--sp-1); }
+/* API-08 : la référence de la requête dans le journal du hub, à recopier. */
+.mh-vide-ref { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-2); }
+.mh-vide-ref code { user-select: all; }
 .mh-vide-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; margin-top: var(--sp-4); }
 @media (max-width: 640px) {
     .mh-etat-vide { padding: 36px 18px; }
