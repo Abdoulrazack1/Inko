@@ -399,14 +399,36 @@ function fetchImage(url, pinnedIp) {
     return p;
 }
 
+// ── PER-05 : ETag ────────────────────────────────────────────
+// `Cache-Control: immutable` suffit tant que le navigateur garde son cache.
+// Quand il l'a vidé (quota, nettoyage, nouvel onglet privé), chaque carte de
+// la bibliothèque redemandait sa couverture EN ENTIER. Avec une empreinte du
+// contenu, la revalidation répond 304, sans corps.
+function etiquette(buf) {
+    return '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 27) + '"';
+}
+
+/** Envoie une image (ou 304 si le navigateur a déjà ce contenu). */
+function envoyerImage(res, buf, type, etat, etag) {
+    const e = etag || etiquette(buf);
+    res.set('Content-Type', type);
+    res.set('Cache-Control', 'public, max-age=604800, immutable');
+    res.set('X-Inko-Cache', etat);
+    res.set('ETag', e);
+    const demande = res.req && res.req.headers && res.req.headers['if-none-match'];
+    // Comparaison faible (RFC 9110 § 13.1.2) : un relais peut avoir ajouté `W/`.
+    if (demande && (demande.trim() === '*' || demande.split(',').map(x => x.trim().replace(/^W\//, '')).includes(e))) {
+        return res.status(304).end();
+    }
+    res.end(buf);
+}
+
 /** Sert l'image depuis la mémoire puis le disque. Rend `true` si servie. */
 async function servirDepuisCache(url, res) {
     const hit = cache.get(url);
     if (hit && hit.expires > Date.now()) {
-        res.set('Content-Type', hit.type);
-        res.set('Cache-Control', 'public, max-age=604800, immutable');
-        res.set('X-Inko-Cache', 'HIT');
-        res.end(hit.buf);
+        hit.etag = hit.etag || etiquette(hit.buf);
+        envoyerImage(res, hit.buf, hit.type, 'HIT', hit.etag);
         return true;
     }
 
@@ -425,16 +447,13 @@ async function servirDepuisCache(url, res) {
                 fsp.unlink(surD.chemin).catch(() => {});
                 return false;
             }
-            res.set('Content-Type', reel);
-            res.set('Cache-Control', 'public, max-age=604800, immutable');
-            res.set('X-Inko-Cache', 'DISK');
             // Remonte en mémoire : relire le fichier à chaque page de la même
             // planche serait payer un accès disque pour rien.
             if (buf.length < MAX_BYTES) {
                 cache.set(url, { buf, type: reel, expires: Date.now() + TTL });
                 cacheBytes += buf.length;
             }
-            res.end(buf);
+            envoyerImage(res, buf, reel, 'DISK');
             return true;
         } catch (e) { /* fichier disparu ou illisible : on retéléchargera */ }
     }
@@ -546,10 +565,7 @@ async function proxy(req, res) {
         cacheBytes += img.buf.length;
         noterSuccesHote(host);
         mortes.delete(url);
-        res.set('Content-Type', img.type);
-        res.set('Cache-Control', 'public, max-age=604800, immutable');
-        res.set('X-Inko-Cache', 'MISS');
-        res.end(img.buf);
+        envoyerImage(res, img.buf, img.type, 'MISS');
     } catch (e) {
         // Une source qui repond par une page d'erreur et une source qui ne
         // repond pas donnent le meme 502 au navigateur, et c'est voulu : le
@@ -621,4 +637,4 @@ async function verifierImage(url) {
     }
 }
 
-module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour };
+module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { envoyerImage, etiquette } };

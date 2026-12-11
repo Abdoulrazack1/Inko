@@ -109,7 +109,8 @@ test('le cache disque deja empoisonne est refuse a la lecture', () => {
     const bloc = src.slice(i, i + 1200);
     assert.match(bloc, /const reel = typeImage\(buf\);/);
     assert.match(bloc, /fsp\.unlink\(surD\.chemin\)/, 'le fichier fautif part');
-    assert.match(bloc, /res\.set\('Content-Type', reel\);/,
+    // PER-05 : l'envoi passe par envoyerImage(), qui pose le Content-Type.
+    assert.match(bloc, /envoyerImage\(res, buf, reel, 'DISK'\);/,
         'ce qui est servi doit etre etiquete d’apres ses octets');
 });
 
