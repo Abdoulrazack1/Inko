@@ -33,7 +33,6 @@
 .filter-section { margin-bottom: 18px; }
 /* Une section masquee l'est parce que la source ne sait pas la traiter :
    `hidden` ne suffit pas quand la regle d'affichage est portee ailleurs. */
-.filter-section[hidden] { display: none; }
 
 /* Recherche de genre : des dizaines de tags, sans quoi trouver
    « Psychological » demande de parcourir toute la liste. */

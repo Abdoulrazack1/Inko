@@ -2170,12 +2170,12 @@
       "Genre: $1"
     ],
     [
-      "^Notifications — (d+|plus de 99) non lues?$",
+      "^Notifications — (\\d+|plus de 99) non lues?$",
       "Notifications — $1 unread"
     ],
     [
-      "^Bibliothèque — (d+) séries? avec des chapitres non lus$",
-      "Library — $1 series with unread chapters"
+      "^— (\\d+) séries? avec des chapitres non lus$",
+      "— $1 series with unread chapters"
     ],
     [
       "^(.+) — voir tous les badges$",
@@ -2202,19 +2202,19 @@
       "Remove the filter $1"
     ],
     [
-      "^Toutes les séries ((d+))$",
+      "^Toutes les séries \\((\\d+)\\)$",
       "All series ($1)"
     ],
     [
-      "^Ta bibliothèque n.est pas vide : (d+) filtre(s) la réduisent à rien — (.+)$",
+      "^Ta bibliothèque n.est pas vide : (\\d+) filtre\\(s\\) la réduisent à rien — (.+)$",
       "Your library is not empty: $1 filter(s) reduce it to nothing — $2"
     ],
     [
-      "^(.+) — (d+) note(s)$",
+      "^(.+) — (\\d+) note\\(s\\)$",
       "$1 — $2 note(s)"
     ],
     [
-      "^(d+) filtre(s) actif(s) : (.+)$",
+      "^(\\d+) filtre\\(s\\) actif\\(s\\) : (.+)$",
       "$1 active filter(s): $2"
     ],
     [

@@ -16,6 +16,13 @@
      dans global.css ne l’atteint pas, il faut la refaire ici. */
   --text: #e9e9ec; --text2: #b0b0b8; --text3: #86868f;
   --border: rgba(233,231,224,.10); --border2: rgba(233,231,224,.18);
+  /* Les jetons DÉRIVÉS aussi : une variable calculée sur :root garde la
+     valeur du thème clair. Le sélecteur de chapitre s'écrivait blanc sur
+     crème. */
+  --champ-fond: var(--bg3); --champ-bordure: var(--border2);
+  --glass-bg: var(--bg2); --glass-border: var(--border2);
+  --accent-text: #f08a4b; --green-text: #7ee2a0; --blue-text: #93bdff;
+  --amber-text: #ffc766; --red-text: #ff9d9d;
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -487,6 +494,7 @@
     gap: var(--sp-1);
     padding: 1px 6px;
     background: var(--bg4);
+    color: var(--text2);
     border: 1px solid var(--border);
     border-radius: var(--r-trait);
     font-family: var(--font-mono);
@@ -969,6 +977,12 @@ body.reader-immersive .reader-pages-area.paged {
 }
 /* La pastille de pagination reste visible en bas de la fenêtre */
 .reader-pages-area.paged .page-counter-badge { position: fixed; bottom: 14px; }
+/* Au téléphone, la barre de navigation donne déjà « Page 1 / 4 », et la
+   pastille fixe s'écrivait par-dessus le titre du chapitre suivant. Elle ne
+   reste qu'en immersif, où la barre disparaît. */
+@media (max-width: 600px) {
+  body:not(.reader-immersive) .reader-pages-area.paged .page-counter-badge { display: none; }
+}
 
 /* ── Enchaînement automatique de chapitre (audit AMEL-15) ── */
 .next-chapter-auto {
@@ -988,12 +1002,6 @@ body.reader-immersive .reader-pages-area.paged {
 }
 .next-chapter-cancel:hover { border-color: var(--accent); color: var(--accent-text); }
 
-/* Case à cocher des réglages lecteur (audit AMEL-17) */
-.rs-check {
-  display: flex; align-items: center; gap: var(--sp-2);
-  font-size: var(--t-s); color: var(--text2); cursor: pointer; margin-bottom: 10px;
-}
-.rs-check input { cursor: pointer; }
 .rs-note { font-size: var(--t-xs); color: var(--text3, var(--text2)); margin: -4px 0 8px 26px; min-height: 0; }
 .rs-note:empty { display: none; }
 

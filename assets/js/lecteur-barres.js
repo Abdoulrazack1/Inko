@@ -89,7 +89,7 @@ window.MHLecteur.barres = function (L) {
                  COURANTE (BUG-01). Ca tenait parce que l'init la pose depuis
                  l'URL, pas parce que le lien etait juste. -->
             <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back">← ${MH.esc(L.manga.title)}</a>
-            <span class="toolbar-sep">/</span>
+            <span class="toolbar-sep" aria-hidden="true">/</span>
             <span class="toolbar-chap">${MH.unitLabel(API.sources.current, { short: true })} ${MH.esc(L.currentChap.chapter)}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
         </div>

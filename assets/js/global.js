@@ -2035,9 +2035,12 @@
             b.setAttribute('aria-hidden', 'true');
             const lien = b.closest('a');
             if (lien) {
-                lien.setAttribute('aria-label', n > 0
-                    ? `Bibliothèque — ${n} série${n > 1 ? 's' : ''} avec des chapitres non lus`
-                    : 'Bibliothèque');
+                // Un texte caché, pas un `aria-label` : il remplacerait le nom
+                // visible, et « cliquer sur Bibliothèque 5 » à la voix ne
+                // trouverait plus le lien (WCAG 2.5.3).
+                let dit = lien.querySelector('.nav-badge-dit');
+                if (!dit) { dit = document.createElement('span'); dit.className = 'sr-only nav-badge-dit'; lien.appendChild(dit); }
+                dit.textContent = n > 0 ? ` — ${n} série${n > 1 ? 's' : ''} avec des chapitres non lus` : '';
             }
         });
     };

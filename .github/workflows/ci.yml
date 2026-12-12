@@ -295,6 +295,29 @@ jobs:
         if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/modules-a-la-demande.spec.js
 
+      # Les textes illisibles : accueil, bibliothèque, fiche et lecteur, dans
+      # les quatre thèmes.
+      - name: Contraste des textes
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/contraste.spec.js
+
+      # TST-04 : 36 images comparées à leur référence. Une image absente est
+      # rendue, et l'étape échoue : la récupérer dans l'artefact ci-dessous.
+      - name: Captures de référence
+        id: captures
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/captures-reference.spec.js --retries=0
+
+      - name: Conserver les captures rendues
+        if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: captures-reference
+          path: |
+            test/e2e/captures-reference.spec.js-snapshots/
+            test-results/
+          retention-days: 7
+
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #
       # Elles sont pourtant nées des deux pannes les plus coûteuses du projet,

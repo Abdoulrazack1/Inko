@@ -203,7 +203,6 @@
     border-bottom: 2px solid transparent; transition: color var(--transition); }
 .decouvrir-onglet:hover { color: var(--text2); }
 .decouvrir-onglet.on { color: var(--text); border-bottom-color: var(--text); }
-.decouvrir-onglet[hidden] { display: none; }
 .shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-3); }
 .shelf-title { font-family: var(--font-head); font-size: var(--t-xl); margin: 0; }
 .shelf-sub { margin: var(--sp-0) 0 0; color: var(--text3); font-size: var(--t-s); }
@@ -225,7 +224,6 @@
 .shelf-track { display: grid; grid-auto-flow: column; grid-auto-columns: 152px; gap: var(--sp-1);
     overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 0 0 6px; }
 .shelf-track::-webkit-scrollbar { display: none; }
-.shelf-track[hidden] { display: none; }
 .shelf-card { position: relative; scroll-snap-align: start; min-width: 0; background: none !important; border: 0 !important; box-shadow: none !important; }
 .shelf-card:hover { transform: none; }
 /* La même grammaire que l’étagère : la couverture EST l’objet. Un rayon
@@ -264,7 +262,6 @@
 .shelf-arrow--prev { left: 0; background: linear-gradient(to left, transparent, rgba(0,0,0,.55)); }
 .shelf-arrow--next { right: 0; }
 .shelf:hover .shelf-arrow, .shelf-arrow:focus-visible { opacity: 1; }
-.shelf-arrow[hidden] { display: none; }
 @media (hover: none) { .shelf-arrow { display: none; } }
 
 @media (max-width: 640px) {
