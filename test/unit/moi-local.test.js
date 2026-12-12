@@ -268,3 +268,26 @@ test('les notes se cherchent et se filtrent avec les paramètres des pages', () 
     assert.equal(p.notes.length, 1);
     assert.equal(p.total, 2);
 });
+
+test('appairé, ce que seul le PC possède vient du PC ; hors ligne, le téléphone répond', () => {
+    const dom = new JSDOM('', { url: 'http://localhost/', runScripts: 'outside-only' });
+    dom.window.INKO_HUB = 'http://pc:8088';
+    dom.window.eval(SRC);
+    const M = dom.window.INKO_MOI_LOCAL;
+    for (const u of ['notifications', 'notifications/unread', 'notif-prefs', 'updates', 'ratings']) {
+        assert.equal(M.repondre('GET', '/me/' + u), M.ABSENT, u);
+    }
+    assert.notEqual(M.repondre('GET', '/me/favorites'), M.ABSENT, 'la bibliothèque reste locale d’abord');
+    dom.window.INKO_HORS_LIGNE = true;
+    assert.equal(M.repondre('GET', '/me/notifications').total, 0);
+});
+
+test('la veille Android lit le champ que le serveur envoie', () => {
+    const fs = require('fs'), path = require('path');
+    const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
+    const java = lire('android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile', 'VeilleWorker.java');
+    const serveur = lire('server', 'controllers', 'notif.controller.js');
+    const lus = [...java.matchAll(/\bn\.opt\w+\("(\w+)"/g)].map((m) => m[1]);
+    assert.ok(lus.length >= 4);
+    for (const champ of lus) assert.match(serveur, new RegExp('\\b' + champ + ': '), champ);
+});

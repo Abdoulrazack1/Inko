@@ -120,6 +120,10 @@
     // maintenir — celle du hub et celle du téléphone.
     const ABSENT = Symbol('absent');
 
+    // Le scan des sources, les notifications qu'il produit et les avis vivent
+    // sur le PC ; rien ne les rapatrie (voir `synchro.js`).
+    const DU_PC = new Set(['notifications', 'notif-prefs', 'notif-watch', 'updates', 'ratings']);
+
     // L'identifiant d'application AniList par défaut, le même que celui du
     // serveur. Le declarer ici permet a AniList de fonctionner sans hub —
     // c'etait sa SEULE dependance : `anilist.js` parle deja directement a
@@ -289,6 +293,10 @@
         const quoi = seg[1];
         const arg = seg[2] ? decodeURIComponent(seg[2]) : null;
         const sous = seg[3] || null;
+
+        // Appairé et PC joignable : ce que lui seul possède vient de lui. Le
+        // magasin répondait d'abord, donc du vide, à la place du PC.
+        if (DU_PC.has(quoi) && window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
 
         switch (quoi) {
 
@@ -615,10 +623,8 @@
 
         // ── Notifications ──────────────────────────────────
         //
-        // Sur le telephone, elles ne viennent pas d'un serveur : c'est le
-        // `VeilleWorker` Android qui interroge les sources toutes les quinze
-        // minutes et depose ici ce qu'il trouve. Le magasin n'est donc pas un
-        // cache d'un etat distant, c'est l'etat lui-meme.
+        // Sans PC seulement : appairé, elles viennent de lui (`DU_PC`), et le
+        // `VeilleWorker` Android les y lit pour les afficher dans le systeme.
         case 'notifications': {
             if (method === 'GET' && arg === 'unread') {
                 return { unread: s.notifications.filter((n) => !n.lu).length };
