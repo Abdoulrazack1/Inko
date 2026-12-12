@@ -938,6 +938,9 @@
                 // chargement de page, lui, s'en contente.
                 const r = await MH.appUpdates.check({ forcer: !!manual });
                 vEl.textContent = r.current ? 'v' + r.current : '(développement)';
+                // Seulement dans l'application installée (DSK-02).
+                const avant = document.getElementById('rangVersionPrecedente');
+                if (avant) avant.hidden = !r.current;
                 if (r.hasUpdate) {
                     st.textContent = 'Nouvelle version disponible : v' + r.latest
                         + (r.echec ? ' (relevé daté)' : '');
@@ -964,6 +967,11 @@
         }
         btnCk?.addEventListener('click', () => check(true));
         btnDl?.addEventListener('click', () => MH.appUpdates.install());
+        const btnAvant = document.getElementById('btnVersionPrecedente');
+        btnAvant?.addEventListener('click', async () => {
+            btnAvant.disabled = true;
+            try { await MH.appUpdates.revenir(); } finally { btnAvant.disabled = false; }
+        });
         check(false);
     })();
 
