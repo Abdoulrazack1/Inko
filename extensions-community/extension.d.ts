@@ -99,6 +99,10 @@ export interface Source {
     type?: 'manga' | 'novel' | 'book';
     unit?: 'chapter' | 'volume';
     capabilities?: Array<'popular' | 'latest' | 'search' | 'manga' | 'chapters' | 'pages' | 'text' | 'tags'>;
+    /** Tris réellement honorés ; absent = la source ne se prononce pas. */
+    sorts?: string[];
+    /** Filtres réellement honorés ; même contrat. */
+    filters?: string[];
     /** Hôtes d'images servis par le proxy en plus du domaine de baseUrl (PERF-08). */
     imageHosts?: string[];
     /** Durée de cache des fiches, en secondes (bornée de 10 s à 24 h). */

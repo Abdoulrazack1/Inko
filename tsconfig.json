@@ -1,0 +1,28 @@
+{
+  // ARC-05 — `npm run types`. Rien n'est compilé : TypeScript ne fait que lire
+  // les commentaires JSDoc des fichiers listés, ceux dont les contrats ont déjà
+  // cassé l'application. Pour en ajouter un : `// @ts-check` en tête, et ici.
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": false,
+    "strict": false,
+    "skipLibCheck": true,
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "ignoreDeprecations": "5.0",
+    "maxNodeModuleJsDepth": 0,
+    "types": ["node"]
+  },
+  "files": [
+    "types/globales.d.ts",
+    "extensions-community/extension.d.ts",
+    "assets/js/api.js",
+    "server/extensions/loader.js",
+    "server/lib/bac-a-sable.js",
+    "server/lib/formes-extensions.js",
+    "server/lib/updates.js"
+  ]
+}

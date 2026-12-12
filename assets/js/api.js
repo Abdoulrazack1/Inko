@@ -1,3 +1,4 @@
+// @ts-check
 // ============================================================
 // api.js — Client API Inko (vers backend Node sur /api)
 // ============================================================
@@ -314,7 +315,7 @@
         const timer = setTimeout(() => ctrl.abort(), timeout);
         const opts = {
             method,
-            credentials: 'include',
+            credentials: /** @type {RequestCredentials} */ ('include'),
             headers: { 'Accept': 'application/json' },
             signal: ctrl.signal,
             // keepalive : la requête survit à la navigation (audit N52/N53 —
@@ -343,7 +344,7 @@
             err.status = 0; err.network = true; _reseauEnPanne = true;
             // Audit BUG-04 : mémorise la dernière erreur pour que l'UI puisse
             // distinguer « pas de session » de « serveur/base en panne ».
-            try { (window.MH = window.MH || {}).lastApiError = err; } catch (_) { /* noop */ }
+            try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
             // Audit M8 : les écritures de lecture faites hors-ligne (marquer
             // lu, progression) étaient simplement perdues — elles sont
             // désormais mises en file et rejouées au retour du réseau.
@@ -365,7 +366,7 @@
             && !/json/i.test(res.headers.get('content-type') || '')) {
             const err = new Error('Réponse inattendue : un portail Wi-Fi ou un proxy s’interpose peut-être. Ouvre une page web pour te connecter au réseau, puis réessaie.');
             err.status = 0; err.network = true; _reseauEnPanne = true; err.portail = true;
-            try { (window.MH = window.MH || {}).lastApiError = err; } catch (_) { /* noop */ }
+            try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
             // sansFile : la rejouée de la file elle-même — elle doit échouer
             // franchement pour que l'entrée reste en file, pas s'y remettre.
             const gardee = sansFile ? null : queueOffline(method, path, body);
@@ -394,7 +395,7 @@
             if (res.status === 503 && data && data.horsLigne) { err.network = true; _reseauEnPanne = true; }
             // Audit BUG-04 : un 5xx (base morte) ne doit pas être présenté
             // comme une session expirée.
-            try { (window.MH = window.MH || {}).lastApiError = err; } catch (_) { /* noop */ }
+            try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
             // Si token Inko invalide → déconnecte.
             // (Les 401 de services tiers liés — AniList, etc. — répondent 424,
             //  on ne purge donc la session que sur un vrai rejet d'auth Inko.)
@@ -949,6 +950,7 @@
 
         // ── User data (auth required) ──
         me: {
+            /** @returns {Promise<Favori[]>} */
             favorites:        ()           => get('/me/favorites').then(a => {
                 (a || []).forEach(f => { if (f.cover) f.cover = proxyCover(f.cover); });
                 // Rafraîchit le miroir hors-ligne à CHAQUE fetch (audit DF3 :
