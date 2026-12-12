@@ -94,7 +94,8 @@ function analyser(code) {
 }
 
 function scriptsDe(page) {
-    const html = fs.readFileSync(path.join(RACINE, page), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const html = fs.readFileSync(path.join(RACINE, page), 'utf8')
+        .split('<!--').map((m, i) => (i ? m.slice(m.indexOf('-->') + 3) : m)).join('');   // sans les commentaires
     return [...html.matchAll(/<script\b[^>]*\bsrc="\/?([^"?]+)[^"]*"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
 }
 

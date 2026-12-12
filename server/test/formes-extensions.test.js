@@ -89,3 +89,10 @@ test('null et undefined sont refusés, pas confondus', () => {
     assert.throws(() => valider('liste', 's', null), /null/);
     assert.throws(() => valider('liste', 's', undefined), /undefined/);
 });
+
+test('listeDe : les quatre formes admises, et jamais autre chose qu’un tableau', () => {
+    const { listeDe } = require('../lib/formes-extensions');
+    const l = [{ id: 'a' }];
+    for (const v of [l, { results: l }, { chapters: l }, { pages: l }]) assert.strictEqual(listeDe(v), l);
+    for (const v of [null, undefined, '', 'abc', 3, {}, { results: 'abc' }, { items: l }]) assert.deepStrictEqual(listeDe(v), []);
+});
