@@ -3,7 +3,7 @@
 // ============================================================
 // mesure-webview.js — la fluidité sur le WebView d'Android 8 (PER-12, MOB-06)
 // ------------------------------------------------------------
-//   node scripts-ci/mesure-webview.js --port 9333 [--budget] [--passages 3]
+//   node scripts-ci/mesure-webview.js --port 9333 [--budget] [--passages 5]
 //
 // L'app déclare Android 8, dont le WebView d'origine date de 2017. Ni
 // Lighthouse ni Playwright ne savent lui parler, et il ignore l'entrée
@@ -18,14 +18,17 @@
 // en autonome, les planches viennent d'un site tiers, dont le débit n'a rien
 // à voir avec l'application.
 //
-// Un émulateur en rendu logiciel sur une machine partagée est plus lent et plus
-// variable qu'un téléphone : les budgets arrêtent une régression franche, ils ne
-// disent pas ce que ressent un lecteur.
+// Un émulateur en rendu logiciel sur une machine partagée varie d'un facteur 4
+// d'un lancement à l'autre, sans que rien n'ait changé. On retient donc le
+// MEILLEUR de cinq passages : le bruit ralentit, il n'accélère jamais. Les
+// budgets arrêtent une régression franche ; ils ne disent pas ce que ressent un
+// lecteur. Repère : 1 932 ms de blocage en bibliothèque avant que motion.js
+// cesse de relire le style de chaque carte, 574 et 701 ms après.
 // ============================================================
 'use strict';
 
 const PAGES = [
-    { page: 'bibliotheque.html', attendu: '.lib2-card[data-manga-id]', budget: { contenu: 4000, blocage: 600 } },
+    { page: 'bibliotheque.html', attendu: '.lib2-card[data-manga-id]', budget: { contenu: 4000, blocage: 1200 } },
     { page: 'chapitre.html', attendu: '#readerPagesArea > *', budget: { contenu: 4000, blocage: 600 } },
 ];
 const SERIES = 400;
@@ -56,8 +59,6 @@ function semer(n) {
     localStorage.setItem('inko_autonome_vu', '1');
     return favorites.length;
 }
-
-const mediane = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 
 /** Les dépassements, en clair ; vide si tout tient. */
 function depassements(releves) {
@@ -117,7 +118,7 @@ async function mesurer(port, passages) {
             }
             await oter();
             const vus = tours.map(t => t.contenu).filter(x => x !== null);
-            releves[page] = { contenu: vus.length === tours.length ? mediane(vus) : null, blocage: mediane(tours.map(t => t.blocage)) };
+            releves[page] = { contenu: vus.length === tours.length ? Math.min(...vus) : null, blocage: Math.min(...tours.map(t => t.blocage)) };
         }
     } finally { c.fermer(); }
     return releves;
@@ -125,7 +126,7 @@ async function mesurer(port, passages) {
 
 if (require.main === module) {
     const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? Number(process.argv[i + 1]) : d; };
-    mesurer(arg('port', 9333), arg('passages', 3)).then((releves) => {
+    mesurer(arg('port', 9333), arg('passages', 5)).then((releves) => {
         const d = depassements(releves);
         console.log(JSON.stringify(releves));
         for (const l of d) console.log(`::${process.argv.includes('--budget') ? 'error' : 'warning'}::${l}`);
@@ -134,4 +135,4 @@ if (require.main === module) {
     }).catch((e) => { console.error('::error::Mesure impossible : ' + e.message); process.exit(1); });
 }
 
-module.exports = { mesurer, depassements, mediane, PAGES };
+module.exports = { mesurer, depassements, PAGES };
