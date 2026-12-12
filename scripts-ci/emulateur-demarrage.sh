@@ -94,7 +94,11 @@ fi
 # Un avertissement n'aurait pas suffi : c'est une app inutilisable. Le contrôle
 # ÉCHOUE donc, et le message dit quoi regarder.
 echo "── erreurs de script dans la page ──"
-if adb logcat -d | grep -E "Capacitor/Console.*(SyntaxError|Uncaught|ReferenceError|TypeError)"; then
+# « Error injecting safe area CSS » n'est pas à nous : sur Android 15, Capacitor
+# pousse les marges du système avant que la page n'existe, puis recommence une
+# fois la page affichée (SystemBars.java). Ce message-là, et lui seul.
+if adb logcat -d | grep -v "Error injecting safe area CSS" \
+    | grep -E "Capacitor/Console.*(SyntaxError|Uncaught|ReferenceError|TypeError)"; then
     echo "::error::Des scripts de l'application ont échoué — l'écran serait mort."
     echo "         Une SyntaxError signale du JavaScript trop récent pour ce WebView :"
     echo "         vérifier la transpilation dans scripts-ci/build-mobile-www.js."
