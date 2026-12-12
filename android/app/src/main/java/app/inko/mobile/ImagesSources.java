@@ -1,0 +1,86 @@
+package app.inko.mobile;
+
+import android.net.Uri;
+import android.net.http.HttpResponseCache;
+import android.util.Log;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebView;
+import com.getcapacitor.Bridge;
+import com.getcapacitor.BridgeWebViewClient;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Les images de MangaDex, demandées par l'application et non par la WebView.
+ *
+ * MangaDex refuse (403) ses images à un agent de navigateur et demande que le
+ * client s'identifie. Le PC le fait déjà (COV-06, image.controller.js) ; sans
+ * PC, la WebView les demandait elle-même et toutes les couvertures restaient
+ * grises. Au passage, sur Android 8 et 9, l'image profite du TLS 1.3 de
+ * {@link Tls13}, que la WebView d'origine ne parle pas.
+ */
+final class ImagesSources extends BridgeWebViewClient {
+
+    private static final String AGENT = "Inko-Android (+https://github.com/Abdoulrazack1/Inko)";
+    private static final String[] HOTES = { "mangadex.org", "mangadex.network" };
+    private static final long CACHE_OCTETS = 100L * 1024 * 1024;
+
+    ImagesSources(Bridge bridge, File dossierCache) {
+        super(bridge);
+        try {
+            // Une réponse rendue ici échappe au cache de la WebView.
+            HttpResponseCache.install(new File(dossierCache, "images-sources"), CACHE_OCTETS);
+        } catch (IOException e) {
+            Log.w("Inko", "Cache d'images indisponible", e);
+        }
+    }
+
+    @Override
+    public WebResourceResponse shouldInterceptRequest(WebView vue, WebResourceRequest demande) {
+        if (concerne(demande)) {
+            try {
+                return chercher(demande.getUrl().toString());
+            } catch (IOException | RuntimeException e) {
+                Log.w("Inko", "Image injoignable : " + demande.getUrl().getHost(), e);
+            }
+        }
+        return super.shouldInterceptRequest(vue, demande);
+    }
+
+    private static boolean concerne(WebResourceRequest demande) {
+        Uri url = demande.getUrl();
+        if (!"GET".equals(demande.getMethod()) || !"https".equals(url.getScheme()) || url.getHost() == null) return false;
+        // L'API passe par un autre chemin ; une page entière n'est pas une image.
+        if (demande.isForMainFrame() || url.getHost().startsWith("api.")) return false;
+        for (String h : HOTES) {
+            if (url.getHost().equals(h) || url.getHost().endsWith("." + h)) return true;
+        }
+        return false;
+    }
+
+    private static WebResourceResponse chercher(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent", AGENT);
+        c.setRequestProperty("Accept", "image/*");
+        int statut = c.getResponseCode();
+        String type = c.getContentType();
+        InputStream corps = statut >= 400 ? c.getErrorStream() : c.getInputStream();
+        // WebResourceResponse refuse les 3xx et une raison vide.
+        if (corps == null || statut < 200 || (statut >= 300 && statut < 400)) throw new IOException("Réponse " + statut);
+        Map<String, String> entetes = new HashMap<>();
+        entetes.put("Access-Control-Allow-Origin", "*");   // enregistrement hors ligne : lu par un canvas
+        String garde = c.getHeaderField("Cache-Control");
+        if (garde != null) entetes.put("Cache-Control", garde);
+        return new WebResourceResponse(
+                type == null ? "application/octet-stream" : type.split(";")[0].trim(), null,
+                statut, statut < 300 ? "OK" : "Refus", entetes, corps);
+    }
+}
