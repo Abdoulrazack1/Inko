@@ -15,19 +15,33 @@
     // ── Modules du lecteur (ARC-02) ───────────────────────────
     // Ils consultent l'état par ces accesseurs, sans pouvoir l'écrire.
     const L = {
+        get CROP_KEY() { return CROP_KEY; },
+        get RATIO_DEFAUT() { return RATIO_DEFAUT; },
+        get READER_BG() { return READER_BG; },
         get annulerEnchainement() { return annulerEnchainement; },
+        get appliquerPivot() { return appliquerPivot; },
         get appliquerZoom() { return appliquerZoom; },
         get armerEnchainement() { return armerEnchainement; },
+        get autoCropActif() { return autoCropActif; },
+        get autoDoubleDesarme() { return autoDoubleDesarme; },
+        set autoDoubleDesarme(v) { autoDoubleDesarme = v; },
         get autoNextActif() { return autoNextActif; },
         get autoTimer() { return autoTimer; },
         get bumpAutoSpeed() { return bumpAutoSpeed; },
         get chapitresTries() { return chapitresTries; },
         get chapters() { return chapters; },
+        get cropCache() { return cropCache; },
         get currentChap() { return currentChap; },
         get currentPage() { return currentPage; },
+        get demi() { return demi; },
+        set demi(v) { demi = v; },
+        get doubleBase() { return doubleBase; },
+        set doubleBase(v) { doubleBase = v; },
         get enqueueLoad() { return enqueueLoad; },
+        get goChapter() { return goChapter; },
         get lirePositionFine() { return lirePositionFine; },
         get manga() { return manga; },
+        get markAllManga() { return markAllManga; },
         get markChapterRead() { return markChapterRead; },
         get markUpToHere() { return markUpToHere; },
         get neighborChapter() { return neighborChapter; },
@@ -38,11 +52,20 @@
         get pages() { return pages; },
         get quitterZoomCase() { return quitterZoomCase; },
         get readMode() { return readMode; },
+        set readMode(v) { readMode = v; },
         get refreshBookmarkBtn() { return refreshBookmarkBtn; },
+        get renderModebar() { return renderModebar; },
+        get renderThumbnails() { return renderThumbnails; },
         get rerender() { return rerender; },
         get rs() { return rs; },
         get scrollOrStep() { return scrollOrStep; },
         get shareChapter() { return shareChapter; },
+        get sleepEchu() { return sleepEchu; },
+        set sleepEchu(v) { sleepEchu = v; },
+        get sleepMins() { return sleepMins; },
+        set sleepMins(v) { sleepMins = v; },
+        get sleepTimerId() { return sleepTimerId; },
+        set sleepTimerId(v) { sleepTimerId = v; },
         get stopAutoScroll() { return stopAutoScroll; },
         get toggleAutoScroll() { return toggleAutoScroll; },
         get toggleBookmark() { return toggleBookmark; },
@@ -53,6 +76,7 @@
         get urlChapitre() { return urlChapitre; },
         get wireDownloadBtn() { return wireDownloadBtn; },
         get zoom() { return zoom; },
+        set zoom(v) { zoom = v; },
         get zoomCaseActif() { return zoomCaseActif; },
         get zoomerSurCase() { return zoomerSurCase; },
     };
@@ -63,6 +87,8 @@
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
     const { applyInitialScroll, armerBarreProgression, centerActiveThumb, renderNavigation, renderNextChapter, renderThumbnails } = window.MHLecteur.reperes(L);
     const { bindKeyboard, chapitresTries, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre } = window.MHLecteur.clavier(L);
+    const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
+    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, surRotation, toggleImmersive, toggleReaderSettings } = window.MHLecteur.reglages(L);
 
     // ── Réglages lecteur (persistés) ──
     // « Hauteur » par défaut : la planche entière tient à l'écran, comme dans
@@ -97,8 +123,10 @@
         rs.nuitAuto = window.Storage?.getPref('reader_nuitAuto') === '1' ? '1' : '0';
     }
     let autoTimer = null;
+    let autoDoubleDesarme = false;
     let sleepMins = 0;       // minuteur de lecture (0 = off)
     let sleepTimerId = null;
+    let sleepEchu = false;
     const READER_BG = { dark: '#0d0d0f', black: '#000000', gray: '#26262b', sepia: '#f1e7d0', light: '#ffffff' };
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -1204,164 +1232,6 @@
         }, { passive: false });
     }
 
-    // ── Gestes tactiles (mobile) — swipe de page + double-tap zoom ──
-    // Absents jusqu'ici malgré un usage mobile probable (audit §4).
-    function bindTouch() {
-        const area = document.getElementById('readerPagesArea');
-        if (!area || area.dataset.touchBound) return;
-        area.dataset.touchBound = '1';
-
-        // Audit AMEL-18 : le double-clic de bureau ne vaut que sur l'image.
-        // Les bandes de navigation (page-zone-prev / page-zone-next) couvrent
-        // 35 % de chaque côté : y double-cliquer tourne deux pages, et le
-        // gestionnaire posé par `bindKeyboard` s'y retire de lui-même puisqu'il
-        // exige `.reader-page-img`. Il ne reste donc actif que dans la bande
-        // centrale. Le geste de bureau à recommander est Ctrl + molette, sans
-        // aucun conflit et ancré au curseur (voir bindWheel).
-        let sx = 0, sy = 0, st = 0, moved = false, lastTap = 0;
-        area.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1) return;
-            sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); moved = false;
-        }, { passive: true });
-        area.addEventListener('touchmove', (e) => {
-            if (e.touches.length !== 1) return;
-            if (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10) moved = true;
-        }, { passive: true });
-        area.addEventListener('touchend', (e) => {
-            const dt = Date.now() - st;
-            const t = e.changedTouches[0];
-            const dx = t.clientX - sx, dy = t.clientY - sy;
-            const adx = Math.abs(dx), ady = Math.abs(dy);
-            // Double-tap → bascule le zoom (immobile + tap rapide)
-            if (!moved && dt < 250) {
-                const now = Date.now();
-                if (now - lastTap < 300) { lastTap = 0; zoomerSurCase({ x: t.clientX, y: t.clientY }, e.target.closest?.('.reader-page-img')); }
-                else lastTap = now;
-                return;
-            }
-            // Swipe horizontal franc → navigation (respecte le sens de lecture)
-            if (adx > 55 && adx > ady * 1.6 && dt < 700) {
-                const rtl = rs.direction === 'rtl';
-                const dir = (dx < 0 ? 1 : -1) * (rtl ? -1 : 1);   // swipe gauche = suivant (LTR)
-                if (readMode === 'scroll') goChapter(dir);        // webtoon : swipe = chapitre
-                else window.navStep(dir);
-            }
-        }, { passive: true });
-
-        // ── Pinch et chrome auto (audit IX.8) ──
-        // Délégués à `lecteur-gestes.js` : ce fichier fait déjà 1 654 lignes,
-        // et une machine à états tactile de plus le rendrait illisible. Le
-        // module reçoit ce dont il a besoin, pas l'objet entier.
-        window.MH?.lecteurGestes?.({
-            zone: area,
-            getZoom: () => zoom,
-            setZoom: (z, point) => appliquerZoom(z, point),
-            estDefilement: () => readMode === 'scroll',
-        });
-    }
-
-    // Point d'entrée unique du zoom. Il ne l'était pas : trois fonctions
-    // écrivaient chacune sa version — celle-ci pour le pinch, `changeZoom`
-    // pour les boutons et le clavier, `toggleTapZoom` pour le double-tap —
-    // avec trois bornes différentes et deux façons d'appliquer l'échelle.
-    // Deux défauts en sortaient, tous deux atteignables au doigt :
-    //
-    //   · pincer jusqu'à 400 % puis toucher « − » retombait à 200 %, parce que
-    //     `changeZoom` plafonnait là. Un « −10 % » qui divise par deux.
-    //   · en défilement, le pinch posait `transform: scale()` sur la colonne
-    //     d'images empilées — précisément ce que `changeZoom` évite depuis un
-    //     correctif, la mise à l'échelle faisant déborder le bas du chapitre
-    //     hors de la zone défilable, donc hors d'atteinte. Le défilement est
-    //     le mode des webtoons et le pinch un geste de téléphone : leur
-    //     croisement était la situation la plus probable, pas la plus rare.
-    //
-    // En défilement le zoom est une LARGEUR, et une largeur ne dépasse pas son
-    // conteneur : la borne y est 100 %. Sans elle, l'étiquette annoncerait
-    // « 150 % » devant une planche qui n'a pas bougé.
-    function appliquerZoom(z, point) {
-        const defilement = readMode === 'scroll';
-        zoom = Math.round(Math.min(defilement ? 100 : 400, Math.max(50, z)));
-        const label = document.getElementById('zoomLabel');
-        if (label) label.textContent = zoom + '%';
-        if (defilement) {
-            document.querySelectorAll('.reader-page-wrapper').forEach(w => {
-                w.style.transform = '';
-                w.style.transformOrigin = '';
-                w.style.width = zoom + '%';
-            });
-        } else {
-            ancrerZoomSur(zoom > 100 ? point : null);
-            document.querySelectorAll('.reader-page-wrapper')
-                .forEach(w => { w.style.transform = `scale(${zoom / 100})`; });
-        }
-        window.Storage?.setPref('zoom', zoom);                      // défaut global
-        if (manga?.id) window.Storage?.setPref('zoom_' + manga.id, zoom);
-    }
-    // ── Zoom ancré (audit AMEL-18) ───────────────────────────
-    // Le zoom partait de `transform-origin: top center` : agrandir éloignait
-    // du détail visé, et il fallait ensuite faire défiler pour le retrouver.
-    // Sur une planche, on zoome pour lire une case précise — le point qu'on
-    // désigne doit rester sous le doigt (ou le curseur).
-    //
-    // `point` est en coordonnées écran ; on le convertit en position dans le
-    // conteneur, ce que `transform-origin` attend.
-    // Fixe le point d'ancrage du zoom à partir d'une coordonnée écran.
-    // `transform-origin` attend une position DANS l'élément : on convertit.
-    function ancrerZoomSur(point) {
-        document.querySelectorAll('.reader-page-wrapper').forEach(w => {
-            if (!point) { w.style.transformOrigin = 'top center'; return; }
-            const r = w.getBoundingClientRect();
-            if (!r.width || !r.height) return;
-            const x = Math.min(100, Math.max(0, ((point.x - r.left) / r.width) * 100));
-            const y = Math.min(100, Math.max(0, ((point.y - r.top) / r.height) * 100));
-            w.style.transformOrigin = `${x.toFixed(2)}% ${y.toFixed(2)}%`;
-        });
-    }
-
-    // `appliquerZoom` remet l'origine au neutre en dessous de 100 % : le
-    // retour à 100 % n'a donc plus besoin d'être traité à part ici.
-    function toggleTapZoom(point) {
-        if (readMode === 'scroll') return;
-        appliquerZoom(zoom > 110 ? 100 : 170, point);
-    }
-
-    // ── Zoom sur la case désignée ────────────────────────────
-    // Double-clic ou double appui sur une planche : on cadre la CASE sous le
-    // pointeur (zoom-case.js trouve ses gouttières) et on la centre. Sans
-    // case reconnaissable, on retombe sur le zoom ancré ci-dessus. Le même
-    // geste, ou Échap, ramène la planche entière.
-    function zoomCaseActif() {
-        return !!document.querySelector('.reader-page-wrapper[data-zoom-case]');
-    }
-    function quitterZoomCase() {
-        document.querySelectorAll('.reader-page-wrapper[data-zoom-case]').forEach(w => delete w.dataset.zoomCase);
-        appliquerZoom(100);
-    }
-    function zoomerSurCase(point, img) {
-        if (readMode === 'scroll') return;
-        if (zoomCaseActif() || zoom > 110) { quitterZoomCase(); return; }
-        const wrapper = img?.closest('.reader-page-wrapper');
-        const zone = document.getElementById('readerPagesArea');
-        const v = window.MH?.zoomCase?.vignette(img);
-        if (!wrapper || !zone || !v) { toggleTapZoom(point); return; }
-        const r0 = img.getBoundingClientRect();
-        const kase = window.MH.zoomCase.detecterCase(v.px, v.w, v.h,
-            ((point.x - r0.left) / r0.width) * v.w, ((point.y - r0.top) / r0.height) * v.h);
-        if (!kase) { toggleTapZoom(point); return; }
-        appliquerZoom(100);                        // mesurer à l'échelle 1
-        const r = img.getBoundingClientRect(), W = wrapper.getBoundingClientRect(), V = zone.getBoundingClientRect();
-        const cw = kase.w * r.width, ch = kase.h * r.height;
-        const s = Math.min(4, Math.max(1.2, Math.min(V.width / cw, V.height / ch) * 0.94));
-        const cx = r.left + (kase.x + kase.w / 2) * r.width, cy = r.top + (kase.y + kase.h / 2) * r.height;
-        const tx = (V.left + V.width / 2) - W.left - s * (cx - W.left);
-        const ty = (V.top + V.height / 2) - W.top - s * (cy - W.top);
-        wrapper.dataset.zoomCase = '1';
-        wrapper.style.transformOrigin = '0 0';
-        wrapper.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${s.toFixed(3)})`;
-        const label = document.getElementById('zoomLabel');
-        if (label) label.textContent = Math.round(s * 100) + '%';
-    }
-
     // ── Notes de lecture (journal) ──
     function notesContext() {
         return {
@@ -1419,365 +1289,5 @@
         const rng = document.getElementById('rsAuto');    if (rng) rng.value = v;
         if (autoTimer) MH.toast?.('Vitesse : ' + v.toFixed(1) + '×');
     }
-
-    // ── Minuteur de lecture (« encore 20 minutes ») ──
-    // Deux défauts dans la première version :
-    //   · le minuteur vivait dans la page. Changer de chapitre recharge le
-    //     lecteur : il était perdu. « Encore 20 minutes » sur des chapitres de
-    //     8 minutes ne se déclenchait donc JAMAIS ;
-    //   · à l'échéance, un voile plein écran tombait au milieu d'une planche,
-    //     parfois au milieu d'une bulle.
-    // L'échéance est désormais notée pour la session (sessionStorage : un
-    // nouvel onglet demain n'hérite pas d'un minuteur d'hier), et le rappel
-    // attend la FIN DU CHAPITRE — le moment naturel pour s'arrêter. Il est
-    // discret (un encart, pas un voile) et l'enchaînement automatique vers le
-    // chapitre suivant est suspendu : c'est lui qui faisait « encore un ».
-    const CLE_MINUTEUR = 'inko_minuteur';
-    let sleepEchu = false;
-    function lireMinuteur() {
-        try { const m = JSON.parse(sessionStorage.getItem(CLE_MINUTEUR) || 'null'); return m && m.fin > 0 ? m : null; }
-        catch (e) { return null; }
-    }
-    function ecrireMinuteur(m) {
-        try { m ? sessionStorage.setItem(CLE_MINUTEUR, JSON.stringify(m)) : sessionStorage.removeItem(CLE_MINUTEUR); }
-        catch (e) { /* stockage bloqué : le minuteur vit au moins jusqu'au chapitre suivant */ }
-    }
-    function armerMinuteur(m, auChargement) {
-        if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; }
-        sleepEchu = false;
-        if (!m) { sleepMins = 0; return; }
-        sleepMins = m.mins;
-        const reste = m.fin - Date.now();
-        if (reste > 0) { sleepTimerId = setTimeout(triggerSleep, reste); return; }
-        // Échu pendant qu'on changeait de chapitre : on est au début d'un
-        // chapitre, c'est déjà un bon moment pour le dire.
-        if (auChargement) { sleepEchu = true; afficherRappelMinuteur(true); }
-        else triggerSleep();
-    }
-    function setSleepTimer(mins) {
-        mins = +mins || 0;
-        const m = mins > 0 ? { mins, fin: Date.now() + mins * 60 * 1000 } : null;
-        ecrireMinuteur(m);
-        armerMinuteur(m);
-        document.getElementById('sleepRappel')?.remove();
-        MH.toast?.(m ? `Minuteur réglé : rappel à la fin du chapitre après ${mins} min` : 'Minuteur désactivé');
-    }
-    function triggerSleep() {
-        sleepTimerId = null;
-        sleepEchu = true;
-        annulerEnchainement();   // pas de « chapitre suivant » automatique une fois l'heure passée
-        if (totalPages && currentPage >= totalPages) afficherRappelMinuteur();
-        // Sinon : updateUIPage l'affichera en arrivant à la dernière page.
-    }
-    function afficherRappelMinuteur(entreDeux) {
-        if (document.getElementById('sleepRappel')) return;
-        const mins = sleepMins;
-        ecrireMinuteur(null);
-        sleepMins = 0;
-        if (autoTimer) stopAutoScroll();
-        const el = document.createElement('div');
-        el.id = 'sleepRappel';
-        el.setAttribute('role', 'status');
-        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:130;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:rgba(20,20,24,.94);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;font-size:13.5px';
-        el.innerHTML = `<span style="color:var(--accent-text, var(--accent));flex:none">${MH.icon('moon', 22)}</span>
-            <span style="flex:1"><span>${mins ? `Tes ${mins} minutes sont passées.` : 'Le temps prévu est passé.'}</span> <span>${entreDeux ? 'Entre deux chapitres' : 'Fin de chapitre'} : un bon moment pour t'arrêter.</span></span>
-            <button class="btn btn-ghost btn-sm" id="sleepEncore">Encore 10 min</button>
-            <a class="btn btn-primary btn-sm" href="accueil.html">Arrêter</a>`;
-        document.body.appendChild(el);
-        el.querySelector('#sleepEncore').onclick = () => { el.remove(); setSleepTimer(10); };
-    }
-
-    // ── Réglages lecteur : application + panneau ──
-    function applyReaderSettings() {
-        const wrap = document.getElementById('readerViewerWrap');
-        if (wrap) {
-            wrap.style.background = READER_BG[rs.bg] || READER_BG.dark;
-            wrap.classList.toggle('reader-onlight', rs.bg === 'light' || rs.bg === 'sepia');
-            wrap.classList.remove('fit-width', 'fit-height', 'fit-original');
-            wrap.classList.add('fit-' + rs.fit);
-        }
-        let dim = document.getElementById('readerDim');
-        if (!dim) {
-            dim = document.createElement('div');
-            dim.id = 'readerDim';
-            dim.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#000;pointer-events:none;z-index:75;transition:opacity var(--transition)';
-            document.body.appendChild(dim);
-        }
-        // La nuit progressive ne remplace pas les curseurs : elle ne peut que
-        // les renforcer. Un réglage manuel plus fort qu'elle reste gagnant.
-        const nuit = rs.nuitAuto === '1' ? nuitProgressive(new Date()) : { chaleur: 0, assombri: 0 };
-        const luminosite = Math.min(rs.brightness, 100 - nuit.assombri);
-        const chaleur = Math.max(+rs.warm || 0, nuit.chaleur);
-        dim.style.opacity = String(Math.max(0, (100 - luminosite) / 100 * 0.72));
-
-        // Filtre confort des yeux (lumière chaude type f.lux)
-        let warm = document.getElementById('readerWarm');
-        if (!warm) {
-            warm = document.createElement('div');
-            warm.id = 'readerWarm';
-            warm.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#ff8a1e;pointer-events:none;z-index:76;mix-blend-mode:multiply;transition:opacity var(--transition)';
-            document.body.appendChild(warm);
-        }
-        warm.style.opacity = String(Math.max(0, Math.min(0.6, chaleur / 100 * 0.6)));
-        const note = document.getElementById('rsNuitNote');
-        if (note) note.textContent = rs.nuitAuto !== '1' ? ''
-            : (nuit.chaleur ? `En ce moment : chaleur ${nuit.chaleur} %, luminosité −${nuit.assombri} %` : 'En ce moment : rien (de jour)');
-    }
-
-    // ── Nuit progressive ─────────────────────────────────────
-    // Les curseurs « luminosité » et « lumière chaude » sont réglés une fois,
-    // de jour ou de nuit, et restent faux le reste du temps : trop sombres à
-    // midi, trop blancs à minuit. La nuit progressive suit l'heure locale :
-    // rien jusqu'à 20 h, une montée douce jusqu'à 23 h, le plein la nuit, puis
-    // une redescente de 5 h à 7 h. Linéaire et réévaluée chaque minute : le
-    // changement ne se voit jamais d'un coup.
-    const NUIT_CHALEUR_MAX = 50, NUIT_ASSOMBRI_MAX = 20;   // en %
-    function nuitProgressive(date) {
-        const h = date.getHours() + date.getMinutes() / 60;
-        let t;
-        if (h >= 23 || h < 5) t = 1;
-        else if (h >= 20) t = (h - 20) / 3;
-        else if (h >= 5 && h < 7) t = 1 - (h - 5) / 2;
-        else t = 0;
-        return { chaleur: Math.round(NUIT_CHALEUR_MAX * t), assombri: Math.round(NUIT_ASSOMBRI_MAX * t) };
-    }
-
-    function saveReaderSetting(key, val, doRerender) {
-        rs[key] = val;
-        window.Storage?.setPref('reader_' + key, val);
-        applyReaderSettings();
-        if (key === 'orientation') appliquerOrientation();
-        if (doRerender) rerender();
-    }
-
-    // ── IX.8 : verrouillage d'orientation ───────────────────
-    // Une rotation involontaire — on se retourne dans son lit — recompose la
-    // planche et fait perdre sa place. Le verrou n'est appliqué QUE dans le
-    // lecteur, et relâché en le quittant : verrouiller toute l'application
-    // pour un confort de lecture serait un effet de bord que personne ne
-    // relierait à ce réglage.
-    function appliquerOrientation() {
-        if (!window.INKO_NATIF) return;
-        window.INKO_NATIF.orientation(rs.orientation === 'libre' ? null : rs.orientation);
-    }
-
-    // ── IX.8 : double page automatique en paysage ───────────
-    // Deux planches côte à côte ne tiennent qu'en paysage ; en portrait elles
-    // deviennent deux timbres. Basculer à la main à chaque rotation est
-    // précisément le genre de geste qu'on cesse de faire au bout de deux
-    // jours, et le réglage reste alors sur la mauvaise valeur.
-    //
-    // Deux garde-fous :
-    //   · le mode DÉFILEMENT n'est jamais touché — c'est celui des webtoons,
-    //     où la double page n'a aucun sens ;
-    //   · un changement de mode FAIT À LA MAIN désarme la bascule pour la
-    //     session. Sans ça, on remettrait « page » en paysage et l'automatisme
-    //     le rebasculerait aussitôt : l'utilisateur perdrait la main sur son
-    //     propre lecteur.
-    //
-    // Le critère est le format RÉEL des planches, pas l'orientation de la
-    // fenêtre. « Paysage » n'en était qu'une approximation, fausse dans les
-    // deux sens. Mesuré : une fenêtre de bureau de 1100 × 1000 est en
-    // paysage, mais deux planches de manga (0,7 de large pour 1 de haut) y
-    // s'affichent à 627 + 627 px dans 1100 : la planche double déborde. On
-    // passe donc en double quand deux planches côte à côte tiennent dans la
-    // largeur à pleine hauteur (2 % de tolérance). Tant qu'aucune planche
-    // n'est mesurée, on suppose le format typique (RATIO_DEFAUT) plutôt que
-    // l'orientation : basculer en double puis revenir aussitôt clignoterait.
-    let autoDoubleDesarme = false;
-    const DOUBLE_HAUTEUR_MIN = 0.98;
-    /** Largeur / hauteur typique (médiane) des planches simples mesurées, ou null. */
-    function formatPlanches(ratios) {
-        const lh = ratios.map(r => 1 / r).filter(x => x > 0 && x <= 1.2).sort((a, b) => a - b);
-        return lh.length ? lh[Math.floor(lh.length / 2)] : null;
-    }
-    function doubleTient(largeur, hauteur, ratios) {
-        if (!largeur || !hauteur) return false;
-        const f = formatPlanches(ratios) || 1 / RATIO_DEFAUT;
-        return largeur / (2 * f * hauteur) >= DOUBLE_HAUTEUR_MIN;
-    }
-    function ratiosConnus() { return formatPlanches([...pageRatios.values()]) !== null; }
-    function surRotation() {
-        if (rs.autoDouble !== '1' || autoDoubleDesarme) return;
-        if (readMode === 'scroll') return;
-        const zone = document.getElementById('readerPagesArea');
-        const largeur = zone?.clientWidth || window.innerWidth;
-        const hauteur = window.innerHeight - Math.max(0, zone?.getBoundingClientRect().top || 0);
-        const voulu = doubleTient(largeur, hauteur, [...pageRatios.values()]) ? 'double' : 'page';
-        if (readMode === voulu) return;
-        readMode = voulu;
-        if (voulu === 'double') doubleBase = currentPage;
-        renderModebar();
-        rerender();
-    }
-
-    // UX-10 : le panneau passe par `MH.surcouche`, comme le menu du lecteur.
-    // Sans elle, le bouton Retour du téléphone quittait le chapitre en
-    // laissant les réglages ouverts.
-    let rendreReglages = null;
-    function toggleReaderSettings() {
-        const ex = document.getElementById('readerSettings');
-        if (ex) {
-            if (rendreReglages) { const r = rendreReglages; rendreReglages = null; r(); }
-            else ex.remove();
-            return;
-        }
-        const panel = document.createElement('div');
-        const fermerReel = () => { rendreReglages = null; panel.remove(); };
-        rendreReglages = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
-        panel.id = 'readerSettings';
-        panel.className = 'reader-settings-pop';
-        const seg = (key, opts, cur) => `<div class="rs-seg" data-key="${key}">` +
-            opts.map(o => `<button data-val="${o.v}" class="${cur == o.v ? 'on' : ''}">${o.l}</button>`).join('') + `</div>`;
-        const q = window.Storage?.getPref('quality') || 'high';
-        panel.innerHTML = `
-            <div class="rs-head"><span>Réglages du lecteur</span><button class="rs-close" id="rsClose" aria-label="Fermer les réglages de lecture">✕</button></div>
-            <label class="rs-label">Fond</label>
-            ${seg('bg', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'gray',l:'Gris'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'}], rs.bg)}
-            <label class="rs-label">Ajustement</label>
-            ${seg('fit', [{v:'original',l:'Original'},{v:'width',l:'Largeur'},{v:'height',l:'Hauteur'}], rs.fit)}
-            <label class="rs-label">Sens de lecture</label>
-            ${seg('direction', [{v:'rtl',l:'← RTL'},{v:'ltr',l:'LTR →'}], rs.direction)}
-            <label class="rs-label">Marges des scans (audit AMEL-17)</label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsAutoCrop" ${autoCropActif() ? 'checked' : ''}>
-                <span>Rogner automatiquement les bordures</span>
-            </label>
-            <label class="rs-label">Luminosité <span id="rsBrightVal">${rs.brightness}%</span></label>
-            <input type="range" id="rsBright" min="40" max="100" value="${rs.brightness}" class="rs-range">
-            <label class="rs-label">Confort des yeux (lumière chaude) <span id="rsWarmVal">${rs.warm || 0}%</span></label>
-            <input type="range" id="rsWarm" min="0" max="100" value="${rs.warm || 0}" class="rs-range">
-            <label class="rs-check">
-                <input type="checkbox" id="rsNuitAuto" ${rs.nuitAuto === '1' ? 'checked' : ''}>
-                <span>Nuit progressive selon l'heure</span>
-            </label>
-            <div class="rs-note" id="rsNuitNote" aria-live="polite"></div>
-            <label class="rs-label">Écart entre pages <span id="rsGapVal">${rs.gap}px</span></label>
-            <input type="range" id="rsGap" min="0" max="40" value="${rs.gap}" class="rs-range">
-            <label class="rs-label">Vitesse défilement auto <span id="rsAutoVal">${(+rs.autospeed || 1.4).toFixed(1)}×</span></label>
-            <input type="range" id="rsAuto" min="0.4" max="6" step="0.2" value="${rs.autospeed}" class="rs-range">
-            <label class="rs-label">Orientation de l'écran</label>
-            ${seg('orientation', [{v:'libre',l:'Libre'},{v:'portrait',l:'Portrait'},{v:'landscape',l:'Paysage'}], rs.orientation)}
-            <label class="rs-check">
-                <input type="checkbox" id="rsAutoDouble" ${rs.autoDouble === '1' ? 'checked' : ''}>
-                <span>Double page automatique quand deux planches tiennent</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsDecouper" ${rs.decouper === '1' ? 'checked' : ''}>
-                <span>Découper les planches doubles en deux pages</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsPivoter" ${rs.pivoter === '1' ? 'checked' : ''}>
-                <span>Pivoter les planches paysage sur un écran en portrait</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsContinu" ${rs.continu === '1' ? 'checked' : ''}>
-                <span>Enchaîner les chapitres en défilement</span>
-            </label>
-            <label class="rs-label">Qualité des images</label>
-            ${seg('quality', [{v:'high',l:'Haute'},{v:'saver',l:'Éco'}], q)}
-            <label class="rs-label">Minuteur de lecture</label>
-            <div class="rs-seg" id="rsSleep">
-                ${[['0','Off'],['10','10m'],['20','20m'],['30','30m'],['45','45m'],['60','60m']].map(([v,l]) =>
-                    `<button data-sleep="${v}" class="${String(sleepMins)===v?'on':''}">${l}</button>`).join('')}
-            </div>
-            <div class="rs-foot">
-                <a class="btn btn-ghost btn-sm" id="rsComparer" style="width:100%;margin-bottom:6px"
-                   href="comparer.html?manga=${encodeURIComponent(manga.id)}&chapter=${encodeURIComponent(currentChap.id)}&source=${encodeURIComponent(API.sources.current)}">Comparer avec une autre source</a>
-                <button class="btn btn-secondary btn-sm" id="rsMarkAll" style="width:100%">Marquer tout le manga comme lu</button>
-                <div class="rs-shortcuts">← → pages · ↑ ↓ / molette défile puis tourne · Début/Fin première/dernière · N/P chapitre · F plein écran · I immersif · B signet · A défilement auto · [ ] vitesse · S réglages</div>
-            </div>`;
-        document.body.appendChild(panel);
-        applyReaderSettings();   // remplit la note de la nuit progressive
-
-        panel.querySelectorAll('.rs-seg').forEach(sg => {
-            const key = sg.dataset.key;
-            sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-                sg.querySelectorAll('button').forEach(x => x.classList.remove('on'));
-                b.classList.add('on');
-                const val = b.dataset.val;
-                if (key === 'quality') { window.Storage?.setPref('quality', val); rerender(); renderThumbnails(); return; }
-                saveReaderSetting(key, val, ['gap', 'fit', 'direction'].includes(key));
-            }));
-        });
-        // Audit AMEL-17 : bascule du recadrage. Le cache de mesures est vidé
-        // à chaque changement, sinon désactiver puis réactiver resservirait des
-        // marges calculées pour d'autres pages.
-        panel.querySelector('#rsDecouper')?.addEventListener('change', e => {
-            saveReaderSetting('decouper', e.target.checked ? '1' : '0');
-            demi = null;              // on repart de la planche entiere
-            rerender();
-        });
-        panel.querySelector('#rsAutoDouble')?.addEventListener('change', e => {
-            saveReaderSetting('autoDouble', e.target.checked ? '1' : '0');
-            // Reprise immediate : cocher la case en paysage doit basculer tout
-            // de suite, sinon le reglage a l'air sans effet et on le decoche.
-            autoDoubleDesarme = false;
-            surRotation();
-        });
-        panel.querySelector('#rsAutoCrop')?.addEventListener('change', e => {
-            window.Storage?.setPref(CROP_KEY, e.target.checked ? '1' : '0');
-            cropCache.clear();
-            document.querySelectorAll('.reader-page-img').forEach(im => {
-                im.style.clipPath = ''; im.style.marginTop = ''; im.style.marginBottom = '';
-            });
-            rerender();
-        });
-        panel.querySelector('#rsBright').addEventListener('input', e => {
-            document.getElementById('rsBrightVal').textContent = e.target.value + '%';
-            saveReaderSetting('brightness', +e.target.value, false);
-        });
-        panel.querySelector('#rsWarm').addEventListener('input', e => {
-            document.getElementById('rsWarmVal').textContent = e.target.value + '%';
-            saveReaderSetting('warm', +e.target.value, false);
-        });
-        panel.querySelector('#rsPivoter')?.addEventListener('change', e => {
-            saveReaderSetting('pivoter', e.target.checked ? '1' : '0', false);
-            appliquerPivot();
-        });
-        panel.querySelector('#rsContinu')?.addEventListener('change', e => {
-            saveReaderSetting('continu', e.target.checked ? '1' : '0', false);
-        });
-        panel.querySelector('#rsNuitAuto')?.addEventListener('change', e => {
-            saveReaderSetting('nuitAuto', e.target.checked ? '1' : '0', false);
-        });
-        panel.querySelector('#rsGap').addEventListener('input', e => {
-            document.getElementById('rsGapVal').textContent = e.target.value + 'px';
-            saveReaderSetting('gap', +e.target.value, true);
-        });
-        panel.querySelector('#rsAuto').addEventListener('input', e => {
-            document.getElementById('rsAutoVal').textContent = (+e.target.value).toFixed(1) + '×';
-            saveReaderSetting('autospeed', +e.target.value, false);
-        });
-        panel.querySelector('#rsSleep')?.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-            panel.querySelectorAll('#rsSleep button').forEach(x => x.classList.remove('on'));
-            b.classList.add('on');
-            setSleepTimer(+b.dataset.sleep);
-        }));
-        panel.querySelector('#rsClose').addEventListener('click', toggleReaderSettings);
-        panel.querySelector('#rsMarkAll').addEventListener('click', markAllManga);
-    }
-
-    // ── Mode immersif (masque l'interface pour une lecture sans distraction) ──
-    function toggleImmersive() {
-        const on = document.body.classList.toggle('reader-immersive');
-        const btn = document.getElementById('btnImmersive');
-        if (btn) btn.classList.toggle('on', on);
-        MH.toast?.(on ? 'Mode immersif — I ou Échap pour quitter' : 'Interface affichée');
-    }
-
-    // ── Garder l'écran allumé pendant la lecture (Wake Lock) ──
-    let wakeLock = null;
-    async function requestWakeLock() {
-        try {
-            if ('wakeLock' in navigator) {
-                wakeLock = await navigator.wakeLock.request('screen');
-                wakeLock.addEventListener?.('release', () => { wakeLock = null; });
-            }
-        } catch (e) { /* refusé ou non supporté : sans gravité */ }
-    }
-    document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && !wakeLock) requestWakeLock();
-    });
 
 })();

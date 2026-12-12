@@ -14,7 +14,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+const SRC = require('../helpers/source-lecteur').sourceLecteur();
 const extraire = (debut) => require('../helpers/extraire').extraire(SRC, debut);
 // eslint-disable-next-line no-new-func
 const { formatPlanches, doubleTient } = new Function(
