@@ -10,8 +10,8 @@
 # (écosystème docker) propose la nouvelle empreinte en pull request.
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS deps
 WORKDIR /app/server
-COPY server/package.json server/package-lock.json* server/.npmrc ./
-RUN npm ci --omit=dev || npm install --omit=dev
+COPY server/package.json server/package-lock.json server/.npmrc ./
+RUN npm ci --omit=dev
 
 # ── Stage 2 : front minifié (PER-01) ──
 # esbuild vient du lockfile de la racine ; rien de ce stage ne reste dans
@@ -55,6 +55,13 @@ COPY extensions-community/ /app/extensions-community/
 # docker-compose.yml : sans eux, ils disparaissaient à chaque mise à jour.
 RUN mkdir -p uploads backups extensions journaux && chown -R node:node /app
 USER node
+
+# Version de l'image, posée par release.yml (`--build-arg VERSION=…`). En
+# étiquette seulement : APP_VERSION, côté app, signifie « app de bureau ».
+ARG VERSION=dev
+LABEL org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.source="https://github.com/Abdoulrazack1/Inko" \
+      org.opencontainers.image.licenses="Apache-2.0"
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

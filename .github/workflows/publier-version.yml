@@ -1,0 +1,141 @@
+name: Publier une version
+
+# Publier une version de bureau en un clic depuis l'onglet Actions, au lieu
+# de pousser un tag à la main. Procédure : docs/exploitation.md, section 1.
+#
+# Le tag n'est posé qu'APRÈS toutes les vérifications. Ce qu'il fallait
+# retenir de tête devient bloquant :
+#   · le numéro est valide, nouveau, et supérieur à toutes les versions
+#     publiées (un correctif d'ancienne série volerait la « dernière release ») ;
+#   · les sept fichiers qui portent la version sont d'accord avec lui ;
+#   · le CHANGELOG a sa section (les notes de la release en sont tirées) ;
+#   · la CI et CodeQL sont verts sur le commit publié.
+#
+# Puis le tag est posé et le workflow « Release » lancé sur ce tag.
+#
+# Pourquoi lancer Release explicitement : un tag créé avec le GITHUB_TOKEN ne
+# déclenche AUCUN workflow (GitHub l'interdit, pour éviter les boucles). Seul
+# un `workflow_dispatch` passe — d'où celui de release.yml.
+#
+# L'app Android garde sa propre ligne de tags (`mobile-v*`) et n'est pas
+# concernée.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version à publier (ex. 2.9.1)'
+        required: true
+      essai:
+        description: 'Essai : tout vérifier, ne rien publier'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publier-version
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # poser le tag
+      actions: write        # lire les exécutions de CI, lancer Release
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      SAISIE: ${{ inputs.version }}
+    steps:
+      # Toujours main, quelle que soit la branche choisie dans le formulaire :
+      # on ne publie que ce qui y est entré par une PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Numéro valide et nouveau
+        id: num
+        run: |
+          set -euo pipefail
+          V="${SAISIE#v}"
+          if ! [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::« $SAISIE » n'est pas un numéro X.Y.Z."; exit 1
+          fi
+          TAG="v$V"
+          TAGS=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##')
+          if echo "$TAGS" | grep -qx "$TAG"; then
+            echo "::error::$TAG existe déjà. Une version publiée ne se republie pas : choisir le numéro suivant."; exit 1
+          fi
+          PLUS_HAUTE=$(printf '%s\n' $TAGS "$TAG" | sort -V | tail -1)
+          if [ "$PLUS_HAUTE" != "$TAG" ]; then
+            echo "::error::$TAG est inférieure à $PLUS_HAUTE, déjà publiée. Elle deviendrait la « dernière release » et ferait reculer le lien de téléchargement (docs/exploitation.md, section 1)."; exit 1
+          fi
+          echo "version=$V"            >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG"              >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "✔ $TAG est nouvelle et supérieure à toutes les versions publiées."
+
+      - name: Fichiers de version et CHANGELOG
+        run: node scripts-ci/verifier-version.js "${{ steps.num.outputs.version }}"
+
+      # Le commit exact qu'on va publier, pas « la dernière exécution » :
+      # entre deux, quelqu'un a pu fusionner autre chose.
+      - name: CI et CodeQL verts sur ce commit
+        env:
+          SHA: ${{ steps.num.outputs.sha }}
+        run: |
+          set -euo pipefail
+          KO=0
+          for wf in ci.yml codeql.yml; do
+            # Une ligne « statut/conclusion url », ou rien si aucune exécution.
+            R=$(gh run list --workflow "$wf" --branch main --commit "$SHA" --limit 1 \
+                  --json status,conclusion,url \
+                  --jq '.[] | .status + "/" + (.conclusion // "") + " " + .url')
+            if [ -z "$R" ]; then
+              echo "::error::$wf n'a pas tourné sur ${SHA:0:7}."; KO=1; continue
+            fi
+            ETAT="${R%% *}"
+            URL="${R#* }"
+            if [ "$ETAT" = "completed/success" ]; then
+              echo "✔ $wf vert sur ${SHA:0:7}"
+            else
+              echo "::error::$wf est « $ETAT » sur ${SHA:0:7} ($URL). Attendre ou réparer main."; KO=1
+            fi
+          done
+          exit $KO
+
+      - name: Poser le tag et lancer Release
+        if: ${{ !inputs.essai }}
+        env:
+          TAG: ${{ steps.num.outputs.tag }}
+          SHA: ${{ steps.num.outputs.sha }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null
+          echo "✔ tag $TAG posé sur ${SHA:0:7}"
+          gh workflow run release.yml --ref "$TAG"
+          echo "✔ Release lancé sur $TAG"
+
+      - name: Résumé
+        if: always()
+        env:
+          TAG: ${{ steps.num.outputs.tag }}
+          ESSAI: ${{ inputs.essai }}
+          ISSUE: ${{ job.status }}
+          RELEASES: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/release.yml
+        run: |
+          {
+            if [ "$ISSUE" != "success" ]; then
+              echo "### ✖ ${TAG:-$SAISIE} non publiée"
+              echo "Une vérification a échoué : voir l'étape en rouge. Rien n'a été publié."
+            elif [ "$ESSAI" = "true" ]; then
+              echo "### ✔ $TAG prête — essai, rien n'a été publié"
+              echo "Relancer sans cocher « Essai » pour publier."
+            else
+              echo "### ✔ $TAG en cours de publication"
+              echo "Suivre le [workflow Release]($RELEASES). La surveillance du canal de mise à jour tournera à la fin."
+              echo "Pendant l'heure qui suit : rester joignable. En cas de problème, workflow **Retour arrière**."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -39,6 +39,10 @@ npm run gen-precache        # met à jour la liste du service worker
 ```
 
 Si tu ajoutes une page : `npm run gen-meta` (métadonnées de partage).
+Si tu touches au schéma de base : la version précédente doit encore tourner
+dessus, sinon plus de retour arrière possible. Supprimer ou renommer se fait
+en deux versions (voir [docs/exploitation.md](docs/exploitation.md), qui
+décrit aussi la publication, les alertes et les retours arrière).
 Si tu modifies une extension : `npm run gen-ext-hashes` — **sans ça, la mise à
 jour de cette extension sera rejetée** (vérification d'empreinte fail-closed).
 
@@ -95,8 +99,12 @@ site lent ne doit pas figer un scan de bibliothèque entier.
 
 ## Signaler un bug
 
-Dis ce que tu attendais, ce qui s'est passé, et comment le reproduire. Précise
-le mode d'exécution (navigateur, desktop, Docker) et la version.
+Ouvre une issue avec le modèle **Bug** (ou **Source / extension en panne** si
+une source ne répond plus) : il demande ce que tu attendais, ce qui s'est passé,
+comment le reproduire, le mode d'exécution et la version.
+
+En participant au projet, tu t'engages à respecter le
+[code de conduite](CODE_OF_CONDUCT.md).
 
 Pour une **faille de sécurité**, n'ouvre pas d'issue publique : voir
 [SECURITY.md](SECURITY.md).

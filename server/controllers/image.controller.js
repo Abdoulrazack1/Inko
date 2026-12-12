@@ -338,7 +338,7 @@ function curlUneFois(url, pinnedIp) {
     // La variance mesurée du CDN atteint 3× d'un moment à l'autre : un plafond
     // calé au plus juste redeviendrait trop court à la première mauvaise heure.
     const MAX_TRANSFERT = process.env.IMG_TIMEOUT_S || '60';
-    const args = ['-s', '--compressed',
+    const args = ['-s', '--proto', '=http,https', '--compressed',
         '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', UA, '-e', origin,
         '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8',
         '-w', MARQUE.toString() + '%{http_code} %{redirect_url}'];
@@ -346,7 +346,7 @@ function curlUneFois(url, pinnedIp) {
     if (pinnedIp && host && port) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
     args.push(url);
     return new Promise((resolve, reject) => {
-        execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024, windowsHide: true }, (err, stdout) => {
+        execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024 + 4096, windowsHide: true }, (err, stdout) => {
             if (err) return reject(err);
             const i = stdout ? stdout.lastIndexOf(MARQUE) : -1;
             if (i < 0) return resolve({ corps: stdout, code: 200, vers: '' });

@@ -123,7 +123,7 @@ function requete(req, res, next) {
     const t0 = process.hrtime.bigint();
     req.rid = identifiant(req.get('X-Request-Id'));
     res.setHeader('X-Request-Id', req.rid);
-    console.log(`${new Date().toISOString().slice(11, 19)} ${req.method} ${req.path} [${req.rid}]`);
+    console.log(`${new Date().toISOString().slice(11, 19)} ${req.method} ${req.path.replace(/[\r\n]/g, '')} [${req.rid}]`);
     res.on('finish', () => {
         const statut = res.statusCode;
         ecrire(statut >= 500 ? 'erreur' : statut >= 400 ? 'avert' : 'info', null, {

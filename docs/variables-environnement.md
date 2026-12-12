@@ -65,6 +65,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `SEARCH_RATE_MAX` | recherches multi-sources par minute (`30`) |
 | `RELAY_RATE_MAX` | appels vers les sources par minute (`180`) |
 | `IMG_RATE_MAX` | images relayées par minute (`300`) |
+| `API_RATE_MAX` | toutes les requêtes à l'API par minute, en dernier recours (`1200` à distance, dix fois plus en local) |
 | `ACCOUNT_WRITE_RATE_MAX` | écritures par session et par minute (`300`) |
 | `LOCAL_RATE_FACTOR` | multiplicateur des plafonds pour la boucle locale (`10`) |
 | `FAV_SUPPRESSION_MAX` | retraits de favoris à l'unité tolérés d'affilée (`20`) |

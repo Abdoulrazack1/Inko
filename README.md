@@ -15,6 +15,8 @@ ouvert apporte les sources ; le reste — lecteur, suivi, notifications, hors-li
 statistiques — est intégré.
 
 [![CI](https://github.com/Abdoulrazack1/Inko/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdoulrazack1/Inko/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Abdoulrazack1/Inko/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Abdoulrazack1/Inko/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Abdoulrazack1/Inko/badge)](https://scorecard.dev/viewer/?uri=github.com/Abdoulrazack1/Inko)
 [![Version](https://img.shields.io/github/v/release/Abdoulrazack1/Inko?label=version&color=c1531b)](https://github.com/Abdoulrazack1/Inko/releases/latest)
 [![Licence](https://img.shields.io/badge/licence-Apache_2.0-D22128)](LICENSE)
 [![Node](https://img.shields.io/badge/Node-%E2%89%A522-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
@@ -1254,7 +1256,7 @@ des réparations de sources, qui sont ce qui vieillit le plus vite.
    empreintes (`npm run gen-ext-hashes`), mets à jour `changelog.json`.
 4. Ouvre la PR avec la mesure qui a motivé le changement.
 
-Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · Politique de sécurité :
+Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](CODE_OF_CONDUCT.md) · Politique de sécurité :
 [`SECURITY.md`](SECURITY.md) · Audit en cours : [`docs/AUDIT-2026-11-24.md`](docs/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
 
 ---
