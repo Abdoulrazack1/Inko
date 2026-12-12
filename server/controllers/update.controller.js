@@ -23,15 +23,52 @@ const FALLBACK_URL = `https://github.com/${REPO}/releases/latest/download/Inko-S
 // on ne dépend plus du seul asset « Inko-Setup.exe » (qui peut manquer si une
 // publication a partiellement échoué). On interroge l'API GitHub et on prend le
 // meilleur .exe disponible — priorité au nom stable, sinon l'installeur versionné.
+function choisirInstalleur(assets) {
+    const exes = (assets || []).filter(a => /\.exe$/i.test(a.name));
+    return exes.find(a => /^Inko-Setup\.exe$/i.test(a.name)) || exes.find(a => /setup/i.test(a.name)) || exes[0] || null;
+}
+
+// ── DSK-02 : revenir à la version précédente ─────────────────
+// La cible est CALCULÉE ici, jamais reçue du client : la version publiée juste
+// en dessous de celle qui tourne. Laisser choisir n'importe laquelle
+// permettrait de réinstaller une vieille version aux failles connues, et les
+// migrations ne sont garanties compatibles que d'une version à la suivante
+// (docs/exploitation.md, section 4).
+const rang = (v) => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
+function comparer(a, b) {
+    const x = rang(a), y = rang(b);
+    for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
+    return 0;
+}
+async function versionPrecedente(actuelle) {
+    const r = await axios.get(`https://api.github.com/repos/${REPO}/releases?per_page=50`,
+        { timeout: 12000, headers: { 'User-Agent': 'Inko', Accept: 'application/vnd.github+json' } });
+    const choix = (Array.isArray(r.data) ? r.data : [])
+        .filter(x => !x.draft && !x.prerelease && /^v\d+\.\d+\.\d+$/.test(x.tag_name || ''))
+        .filter(x => comparer(x.tag_name, actuelle) < 0)
+        .sort((a, b) => comparer(b.tag_name, a.tag_name))[0];
+    const exe = choix && choisirInstalleur(choix.assets);
+    if (!exe || !exe.browser_download_url) return null;
+    return { url: exe.browser_download_url, tag: choix.tag_name, assets: choix.assets, name: exe.name, date: choix.published_at || null };
+}
+
+// GET /api/app/version-precedente — de quoi poser la question avant d'agir.
+async function precedente(_req, res) {
+    if (!process.env.APP_VERSION || process.platform !== 'win32') return res.json({ version: null });
+    try {
+        const p = await versionPrecedente(process.env.APP_VERSION);
+        res.json({ version: p ? p.tag.replace(/^v/, '') : null, date: p ? p.date : null });
+    } catch (e) {
+        res.status(502).json({ error: 'GitHub ne répond pas : impossible de retrouver la version précédente.' });
+    }
+}
+
 async function resolveInstallerUrl() {
     try {
         const r = await axios.get(`https://api.github.com/repos/${REPO}/releases/latest`,
             { timeout: 12000, headers: { 'User-Agent': 'Inko', Accept: 'application/vnd.github+json' } });
         const assets = (r.data && r.data.assets) || [];
-        const exes = assets.filter(a => /\.exe$/i.test(a.name));
-        const stable = exes.find(a => /^Inko-Setup\.exe$/i.test(a.name));
-        const setup  = exes.find(a => /setup/i.test(a.name));
-        const chosen = stable || setup || exes[0];
+        const chosen = choisirInstalleur(assets);
         if (chosen && chosen.browser_download_url) {
             // `assets` et `name` sont remontés pour permettre la vérification
             // d'empreinte (audit SEC-03).
@@ -204,7 +241,8 @@ function authenticodeValid(file) {
 }
 
 // POST /api/app/update — télécharge le dernier installeur puis le lance.
-async function runUpdate(_req, res, next) {
+// Corps `{ precedente: true }` : la version d'avant, mêmes vérifications.
+async function runUpdate(req, res, next) {
     try {
         if (!process.env.APP_VERSION) {
             return res.status(400).json({ error: 'Mise à jour intégrée disponible uniquement dans l’app installée.' });
@@ -213,7 +251,13 @@ async function runUpdate(_req, res, next) {
             return res.status(400).json({ error: 'Mise à jour automatique disponible sur Windows uniquement.' });
         }
 
-        const { url, assets, name } = await resolveInstallerUrl();
+        let cible;
+        if (req.body && req.body.precedente === true) {
+            try { cible = await versionPrecedente(process.env.APP_VERSION); }
+            catch (e) { return res.status(502).json({ error: 'GitHub ne répond pas : impossible de retrouver la version précédente.' }); }
+            if (!cible) return res.status(404).json({ error: 'Aucune version antérieure n’est publiée.' });
+        } else cible = await resolveInstallerUrl();
+        const { url, assets, name } = cible;
         const dest = path.join(os.tmpdir(), 'Inko-Setup.exe');
         // L'installeur COMPLET d'une tentative précédente part ; le morceau
         // en cours, lui, reste : c'est tout l'objet de la reprise.
@@ -284,4 +328,4 @@ async function runUpdate(_req, res, next) {
     }
 }
 
-module.exports = { runUpdate, download, cheminMorceau, jeterMorceau, morceauUtilisable, _internes: { expectedSha } };
+module.exports = { runUpdate, precedente, download, cheminMorceau, jeterMorceau, morceauUtilisable, _internes: { expectedSha, versionPrecedente } };

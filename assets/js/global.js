@@ -3750,6 +3750,7 @@
             return avecMaj('check')(options);
         },
         install: avecMaj('install'),
+        revenir: avecMaj('revenir'),
         download: avecMaj('download'),
     };
     (async function () {
