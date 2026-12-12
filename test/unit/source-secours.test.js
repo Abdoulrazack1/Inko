@@ -68,5 +68,6 @@ test('candidates : images, activées, capables de chercher', () => {
 test('le lecteur garde la série d\'origine et le dit', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
     assert.match(src, /const s = await lireAilleurs\(mangaId, chapterId\);\s*if \(!s\) throw netErr;/);
-    assert.match(src, /Ta progression reste sur la série d’origine/);
+    const annexes = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'lecteur-annexes.js'), 'utf8');
+    assert.match(annexes, /Ta progression reste sur la série d’origine/);
 });
