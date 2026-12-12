@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Tls13.installer();   // avant la première requête de la page
         // Enregistré AVANT super.onCreate, et ce n'est pas un détail : c'est
         // `onCreate` qui construit le pont à partir du `Bridge.Builder`.
         // Enregistrer après reviendrait à ajouter le greffon à un constructeur
