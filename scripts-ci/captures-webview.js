@@ -79,7 +79,9 @@ async function traverser({ port, dossier, adb }) {
             for (let i = 0; i < 20; i++) {
                 await new Promise((ok) => setTimeout(ok, 1000));
                 try { r = await c.evaluer(relever, attendu); } catch (e) { continue; }   // page en cours de changement
-                if (i >= 3 && r.page === '/' + page && r.contenu) break;
+                // Le catalogue vient d'une source : on laisse ses couvertures arriver.
+                const attendreImages = page === 'catalogue.html' && r.contenu && !r.couvertures && i < 15;
+                if (i >= 3 && r.page === '/' + page && r.contenu && !attendreImages) break;
             }
             const d = r ? defauts(page, r) : [`${page} : la page ne répond pas`];
             tous.push(...d);
