@@ -2,5 +2,6 @@ package com.getcapacitor;
 import android.content.Context;
 public class Plugin {
     public Context getContext() { return null; }
+    public androidx.appcompat.app.AppCompatActivity getActivity() { return null; }
     protected void handleOnPause() {}
 }
