@@ -133,7 +133,6 @@
   --orange2:     var(--accent);
   --orange-glow: transparent;
 
-
   /* Echelle typographique (§13). AVANT : 36 tailles distinctes pour 989
      declarations, dont 838 entassees entre 10 et 15 px — onze tailles dans
      une bande de cinq pixels, demi-pixels compris (10,5 · 11,5 · 12,5 ·
@@ -388,7 +387,7 @@ html[data-theme="dark"], html[data-theme="amoled"] {
 
 /* Contenu ROMAN → l'accent bascule sur Ai (indigo). Via [data-content="novel"]
    (posé sur <body> des pages roman) ou .is-novel (sur une carte/section roman). */
-[data-content="novel"], .is-novel { --accent: var(--ai); }
+[data-content="novel"] { --accent: var(--ai); }
 
 /* ── Seconde édition « Sumi » (sombre), déclinée à partir de la claire ────── */
 html[data-theme="dark"] {
@@ -663,18 +662,6 @@ h1, h2, h3, .section-title, .lib2-head h1 { font-family: var(--font-head); lette
    meme selecteur universel, dont l'un ne servait a rien. `scroll-behavior`,
    qui n'existait que dans celui-ci, a ete repris dans l'autre. */
 
-/* ── Liquid glass : surface flottante translucide (hero, overlays, rails) ──
-   Verre liquide : fond translucide + réfraction (blur+saturate) + arête
-   spéculaire en haut. À réserver aux éléments FLOTTANTS (pas les grilles
-   entières : backdrop-filter en masse coûte cher). */
-.liquid-glass {
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-inner), var(--shadow-2);
-}
-
 /* ── Signature §13.6 : la corne de page pliée ──────────────────
    Un pli triangulaire sur le coin sup. droit de toute couverture qui a un
    signet ou une progression de lecture. La texture screentone (points nets,
@@ -892,14 +879,6 @@ body.incognito-on::before {
 .header-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .user-label { line-height: 1; }
 .user-sublabel { font-size: var(--t-xs); color: var(--text3); display: block; }   /* audit A11Y-02 : 3.29:1 avant */
-.btn-connect {
-  height: 34px; padding: 0 var(--sp-4);
-  background: var(--orange); color: var(--sur-couleur);
-  border-radius: var(--r-feuille); font-size: var(--t-s); font-weight: 600;
-  transition: background var(--transition);
-  flex-shrink: 0;
-}
-.btn-connect:hover { background: var(--orange2); }
 
 /* ── Page padding for fixed header ─────────────────────────── */
 .page-body { padding-top: var(--header-h); }
@@ -957,24 +936,6 @@ body.incognito-on::before {
 }
 .footer-logo .logo-icon { width: 26px; height: 26px; font-size: var(--t-s); }
 .footer-desc { font-size: var(--t-s); color: var(--text2); line-height: 1.6; }
-.footer-stay { margin-top: var(--sp-2); }
-.footer-stay h4 { font-size: var(--t-s); font-weight: 600; margin-bottom: var(--sp-2); }
-.footer-email-form { display: flex; gap: 6px; }
-.footer-email-form input {
-  flex: 1; height: 34px; background: var(--bg3);
-  border: 1px solid var(--border); border-radius: var(--radius2);
-  color: var(--text); padding: 0 10px; font-size: var(--t-s);
-}
-.footer-email-form input:focus { outline: none; border-color: var(--orange); }
-.footer-email-form input::placeholder { color: var(--text3); }
-.footer-email-form button {
-  height: 34px; padding: 0 14px;
-  background: var(--bg4); border: 1px solid var(--border);
-  border-radius: var(--radius2); color: var(--text);
-  font-size: var(--t-s); font-weight: 500;
-  transition: background var(--transition);
-}
-.footer-email-form button:hover { background: var(--orange); border-color: var(--orange); }
 /* Une petite capitale espacée est le signe le plus sûr d’un gabarit, et
    elle se lit moins bien que la même chose en bas de casse. Le titre de
    colonne garde son rôle par sa graisse et sa couleur. */
@@ -1020,9 +981,6 @@ body.incognito-on::before {
   display: flex; align-items: center; justify-content: space-between;
 }
 .footer-bottom p { font-size: var(--t-s); color: var(--text3); }
-.footer-socials { display: flex; gap: var(--sp-3); }
-.footer-socials a { font-size: var(--t-l); color: var(--text3); transition: color var(--transition); }
-.footer-socials a:hover { color: var(--accent-text, var(--orange)); }
 
 /* ╔══════════════════════════════════════════════════════════╗
    ║  COMPOSANTS PARTAGÉS                                      ║
@@ -1035,14 +993,7 @@ body.incognito-on::before {
   font-size: var(--pastille-taille); font-weight: var(--pastille-graisse); letter-spacing: .04em;
   text-transform: uppercase; line-height: 1.6;
 }
-.badge-hot    { background: rgba(239,68,68,.15); color: var(--red-text); }
-.badge-new    { background: rgba(34,197,94,.15); color: var(--green); }
-.badge-exclu  { background: rgba(59,130,246,.15); color: var(--blue); }
-.badge-top    { background: rgba(255,107,26,.15); color: var(--accent-text, var(--orange)); }
 .badge-orange { background: var(--orange); color: var(--sur-couleur); }
-.badge-termine { background: rgba(107,114,128,.2); color: var(--badge-grey); }   /* audit A11Y-02 : #9ca3af donnait 1.60:1 */
-.badge-cours  { background: rgba(34,197,94,.1); color: var(--green); }
-.badge-pause  { background: rgba(245,158,11,.1); color: var(--amber); }
 
 /* Rating stars */
 .stars { display: inline-flex; gap: 1px; color: var(--amber-text, var(--amber)); font-size: var(--t-s); }   /* A11Y-15 */
@@ -1191,10 +1142,6 @@ html[data-densite="spacieux"] {
   transition: transform var(--transition3);
 }
 .manga-card:hover .manga-card-cover img { transform: scale(1.07); }
-.manga-card-badges {
-  position: absolute; top: 8px; left: 8px;
-  display: flex; flex-direction: column; gap: var(--sp-1);
-}
 /* Le calque de survol — un voile noir, un bouton « Lire » en aplat
    d’accent ombré et un second en verre dépoli — retiré. La carte
    ENTIÈRE est déjà un lien vers la série (.manga-card-link, inset 0) :
@@ -1224,9 +1171,6 @@ html[data-densite="spacieux"] {
   display: flex; align-items: center; justify-content: space-between;
   font-size: var(--t-xs); color: var(--text3);
 }
-.manga-card-rating { display: flex; align-items: center; gap: var(--sp-1); color: var(--text2); }
-.manga-card-rating svg { color: var(--amber); }
-.manga-card-chapter { font-size: var(--t-xs); color: var(--text3); }
 
 /* Progress bar */
 /* ── La jauge de progression ────────────────────────
@@ -1361,7 +1305,6 @@ html[data-densite="spacieux"] {
 .btn-ghost[aria-disabled="true"]:hover { background: none; color: var(--text2); border-color: var(--border); }
 .btn-danger[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--red) 14%, transparent); border-color: color-mix(in srgb, var(--red) 34%, transparent); }
 
-
 /* ── Pastilles et puces : deux familles, pas trente-quatre dessins ──
    Releve dans les feuilles : 34 regles de marque ou de puce, et entre
    elles 12 tailles, 17 rembourrages, 10 rayons, 4 graisses.
@@ -1395,6 +1338,7 @@ html[data-densite="spacieux"] {
   --puce-rembourrage: 4px 10px;
   --puce-rayon:       999px;
   --puce-graisse:     500;
+  --puce-graisse-on:  600;   /* la puce allumée */
 }
 
 /* ── La grille de cartes ───────────────────────────
@@ -1435,9 +1379,6 @@ html[data-densite="spacieux"] {
      texte sur fond sombre. On l'éclaircit pour cet usage précis. */
   color: color-mix(in srgb, var(--accent) 62%, var(--text));
 }
-.tag-orange {
-  background: var(--accent); border-color: var(--accent); color: var(--sur-couleur);
-}
 
 /* ── Champs de saisie : focus élégant à l'accent (aucun glow) ── */
 /* ── Le champ de saisie ────────────────────────────
@@ -1470,7 +1411,6 @@ html[data-densite="spacieux"] {
 }
 /* Les densites, comme pour la carte : ce qui change d'un champ a l'autre
    est sa place, pas sa nature. */
-.champ--large   { --champ-rembourrage: 12px 16px; --champ-taille: 15px; --champ-rayon: 11px; }
 .champ--compact,
 /* Les sélecteurs de barre d’outils. `.reader-chap-select` était déclaré
    DEUX fois — `chapitre.css` en 0 10px / 12px, `lecture.css` en 0 8px /
@@ -1514,13 +1454,12 @@ input:disabled, select:disabled, textarea:disabled {
 /* L'aide est permanente, l'erreur apparait. Les deux se rattachent au
    champ par `aria-describedby` : sans ce lien, un lecteur d'ecran lit le
    champ puis passe, et le message reste a l'ecran sans etre lu. */
-.champ-aide, .champ-erreur {
+.champ-erreur {
   display: block;
   margin-top: var(--sp-1);
   font-size: var(--t-xs);
   line-height: 1.45;
 }
-.champ-aide   { color: var(--text3); }
 .champ-erreur { color: var(--red-text); font-weight: 500; }
 .champ-erreur:empty { display: none; }
 
@@ -1538,9 +1477,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   border-radius: var(--radius);
   box-shadow: var(--shadow-1);
 }
-
-/* Divider */
-.divider { height: 1px; background: var(--border); margin: 20px 0; }
 
 /* Loading skeleton */
 /* Le miroitement était un dégradé animé — trente et un dégradés sur la
@@ -1795,12 +1731,6 @@ html[data-densite="dense"] .manga-card-actions .card-fav-btn { opacity: 1; }
 
 /* Responsive container */
 .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--sp-5); }
-.container-wide { max-width: 1440px; margin: 0 auto; padding: 0 var(--sp-5); }
-
-/* Grid layouts */
-.manga-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-4); }
-.manga-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-4); }
-.manga-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-4); }
 
 /* Horizontal scroll */
 .h-scroll {
@@ -1809,18 +1739,6 @@ html[data-densite="dense"] .manga-card-actions .card-fav-btn { opacity: 1; }
   scrollbar-width: none;
 }
 .h-scroll::-webkit-scrollbar { display: none; }
-
-/* Arrow nav */
-.arrow-nav { display: flex; gap: 6px; }
-.arrow-btn {
-  width: 28px; height: 28px; border-radius: 50%;
-  background: var(--bg3); border: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--text2); font-size: var(--t-s);
-  transition: var(--transition-etat);
-}
-.arrow-btn:hover { background: var(--bg4); color: var(--text); border-color: var(--border2); }
-.arrow-btn:disabled { opacity: 0.3; pointer-events: none; }
 
 /* ── Contenu adulte flouté (audit N20) ───────────────────── */
 a[data-nsfw] .manga-card-cover,
@@ -1995,8 +1913,6 @@ a[data-nsfw] .manga-card-cover::after,
     grid-template-columns: 1fr 1fr;
     gap: 28px;
   }
-  .manga-grid-5 { grid-template-columns: repeat(4, 1fr); }
-  .manga-grid-4 { grid-template-columns: repeat(3, 1fr); }
 }
 
 /* ── Mobile landscape (≤ 768px) ─────────────────────────── */
@@ -2008,9 +1924,6 @@ a[data-nsfw] .manga-card-cover::after,
     grid-template-columns: 1fr;
     gap: var(--sp-5);
   }
-  .manga-grid-5 { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .manga-grid-4 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .manga-grid-3 { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .section-header { flex-wrap: wrap; gap: var(--sp-2); }
 }
 
@@ -2022,12 +1935,8 @@ a[data-nsfw] .manga-card-cover::after,
   .header-icon-btn { width: 30px; height: 30px; }
   /* 16 px au minimum : à 14, le titre et les libellés de coin touchent
      presque le bord de l’écran. */
-  .container, .container-wide { padding: 0 var(--sp-4); }
-  .manga-grid-5,
-  .manga-grid-4 { grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); }
-  .manga-grid-3 { grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); }
+  .container { padding: 0 var(--sp-4); }
   .btn { height: 34px; font-size: var(--t-s); }
-  .footer-email-form { flex-direction: column; }
   .footer-inner { padding: 0 14px; }
 }
 /* ══════════════════════════════════════════════════════════
@@ -2111,10 +2020,9 @@ a[data-nsfw] .manga-card-cover::after,
 
 /* ── Fluidité : rendu des cartes ─────────────────────────── */
 /* Fond de remplacement pendant le chargement des covers (zéro flash blanc) */
-.manga-card-cover img, .trending-cover img, .se-cover img, .resume-cover img { background: var(--bg3); }
+.manga-card-cover img, .se-cover img { background: var(--bg3); }
 /* Les cartes hors écran ne sont ni mises en page ni peintes */
 .manga-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
-
 
 /* -- Reduced motion ------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
@@ -2214,7 +2122,6 @@ a[data-nsfw] .manga-card-cover::after,
 .undo-bar-action:disabled { opacity: .6; cursor: default; }
 .undo-bar-close { flex: 0 0 auto; color: var(--text3); font-size: var(--t-m); padding: var(--sp-0) var(--sp-1); }
 .undo-bar-close:hover { color: var(--text); }
-
 
 /* ═══════════════════════════════════════════════════════════
    MOB-02 — cibles tactiles (audit AMEL-84, jamais traité)
@@ -2348,8 +2255,6 @@ a[data-nsfw] .manga-card-cover::after,
   }
 }
 
-
-
 /* ROB-03 : attente écrite en dur dans les pages qui dépendent d'un seul
    appel. Le rendu la remplace ; sans réponse, elle dit au moins ce qui se
    passe au lieu d'une page blanche. */
@@ -2468,15 +2373,6 @@ a[data-nsfw] .manga-card-cover::after,
 
   /* (Le rapport 2:3 de l’audit IX.5 n’est plus une exception tactile :
      il est devenu le défaut de la carte, en haut de cette feuille.) */
-
-  /* Statut en haut à DROITE (IX.6) : le coin gauche est réservé au signal
-     « non lu », qui doit rester au même endroit sur toutes les cartes de
-     l'application pour être lisible d'un balayage du regard. */
-  .manga-card-badges {
-    left: auto; right: 5px; top: 5px;
-    align-items: flex-end;
-  }
-  .manga-card-badges .badge { font-size: var(--pastille-taille); padding: var(--pastille-rembourrage); }
 
   /* Titre sur DEUX lignes. Sur 109 px de large, une seule ligne coupée à
      l'ellipse ne montre souvent que le premier mot : deux tomes d'une même
@@ -2604,7 +2500,7 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts-ci/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   14 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   13 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
@@ -2616,8 +2512,6 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
     .focus-cover { height: 0; padding-top: 56.25%; }
     .focus-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .results-grid.list-view .manga-card-cover { padding-top: 0; }
-    .cd-serie-cover { height: 0; padding-top: 150%; }
-    .cd-serie-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .cd-serie-card-cover { height: 0; padding-top: 150%; }
     .cd-serie-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .list-card-cover { height: 0; padding-top: 62.5%; }

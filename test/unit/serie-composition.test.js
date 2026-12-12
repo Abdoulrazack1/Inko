@@ -84,8 +84,8 @@ test('mille cent quatre-vingt-quatorze rangées, une seule liste', () => {
 });
 
 test('un panneau est un fond OU un filet, pas les deux', () => {
-    for (const sel of ['.chapters-block', '.characters-block', '.sidebar-progress',
-        '.sidebar-stats,\n.sidebar-tags,\n.sidebar-reviews', '.character-card']) {
+    for (const sel of ['.chapters-block', '.sidebar-progress',
+        '.sidebar-stats,\n.sidebar-tags,\n.sidebar-reviews']) {
         const r = regle(sel);
         assert.ok(r, sel);
         assert.ok(!/border: 1px solid/.test(r), `${sel} portait les deux`);
@@ -125,20 +125,18 @@ test('« Tu aimeras aussi » a quitté les styles en ligne', () => {
 });
 
 test('plus de petite capitale espacée sur la fiche', () => {
-    // .badge-new reste : la PR des pastilles (#149) le tient.
     const fautes = [];
     for (const m of CSS.matchAll(/([^\n{}]*)\{([^}]*)\}/g)) {
         if (/text-transform:\s*uppercase/.test(m[2])) fautes.push(m[1].trim());
     }
-    assert.deepEqual(fautes, ['.badge-new'],
+    assert.deepEqual(fautes, [],
         `à passer en bas de casse :\n  ${fautes.join('\n  ')}`);
 });
 
 test('rien ne descend sous onze pixels sur la fiche', () => {
     const fautes = [];
     for (const m of CSS.matchAll(/([^\n{}]*)\{([^}]*font-size:\s*([\d.]+)px[^}]*)\}/g)) {
-        // .badge-new (9px) appartient à #149, qui le passe au jeton de pastille.
-        if (Number(m[3]) < 11 && !/badge-new/.test(m[1])) fautes.push(`${m[1].trim()} — ${m[3]}px`);
+        if (Number(m[3]) < 11) fautes.push(`${m[1].trim()} — ${m[3]}px`);
     }
     assert.deepEqual(fautes, [], `sous le plancher :\n  ${fautes.join('\n  ')}`);
 });

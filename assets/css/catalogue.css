@@ -81,17 +81,15 @@
    (idem). Quarante-trois pilules bordées dans la colonne de gauche.
    Un seul objet, et l’actif marqué comme partout ailleurs désormais :
    un pas de clarté, l’encre pleine, un filet d’accent à gauche. */
-.filter-tag, .filter-status-btn, .lang-btn, .quick-filter-btn {
+.filter-tag, .filter-status-btn, .quick-filter-btn {
   padding: var(--puce-rembourrage); background: var(--bg3); border: 0;
   border-radius: var(--puce-rayon); font-size: var(--puce-taille); color: var(--text2);
   font-family: inherit; cursor: pointer;
   transition: color var(--transition), background var(--transition);
 }
-.filter-tag:hover, .filter-status-btn:hover,
-.lang-btn:hover, .quick-filter-btn:hover { background: var(--bg4); color: var(--text); }
-.filter-tag.active, .filter-status-btn.active,
-.lang-btn.active, .quick-filter-btn.active {
-  background: var(--bg4); color: var(--text); font-weight: 600;
+.filter-tag:hover, .filter-status-btn:hover, .quick-filter-btn:hover { background: var(--bg4); color: var(--text); }
+.filter-tag.active, .filter-status-btn.active, .quick-filter-btn.active {
+  background: var(--bg4); color: var(--text); font-weight: var(--puce-graisse-on);
   box-shadow: inset 2px 0 0 var(--accent);
 }
 /* Audit AMEL-05 : troisième état, « exclu ». Il ne doit pas ressembler à
@@ -110,23 +108,12 @@
 
 .filter-status { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
 
-.filter-rating { padding: 0 var(--sp-0); }
-.filter-rating input[type="range"] {
-  width: 100%; accent-color: var(--orange); cursor: pointer;
-}
-.rating-vals {
-  display: flex; justify-content: space-between;
-  font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-1);
-}
-
 .filter-checkboxes { display: flex; flex-direction: column; gap: 6px; }
 .filter-checkbox {
   display: flex; align-items: center; gap: var(--sp-2);
   font-size: var(--t-s); cursor: pointer;
 }
 .filter-checkbox input { accent-color: var(--orange); width: 14px; height: 14px; }
-
-.filter-langs { display: flex; gap: var(--sp-1); }
 
 /* ── Dernières sorties (sidebar) ─────────────────────────────── */
 .latest-mini { display: flex; flex-direction: column; gap: var(--sp-0); }
@@ -178,22 +165,10 @@
   margin-bottom: 6px;
 }
 .catalogue-desc { font-size: var(--t-s); color: var(--text2); max-width: 520px; line-height: 1.5; margin-bottom: var(--sp-3); }
-.catalogue-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.catalogue-chip {
-  display: flex; align-items: center; gap: 6px;
-  padding: var(--pastille-rembourrage); background: var(--bg3); border: 0;
-  border-radius: var(--pastille-rayon); font-size: var(--pastille-taille); color: var(--text2);
-}
-.catalogue-chip svg, .catalogue-chip-icon { color: var(--accent-text, var(--orange)); font-size: var(--pastille-taille); }
-.catalogue-quick-filters { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-bottom: 10px; }
 .catalogue-actions-bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .catalogue-active-filters { font-size: var(--t-xs); color: var(--accent-text, var(--orange)); font-weight: 500; }
 
 /* Focus du moment */
-.catalogue-focus {
-  background: var(--bg3); border-radius: var(--radius);
-  padding: 14px; width: 220px; flex-shrink: 0;
-}
 .focus-label {
   font-size: var(--t-xs); font-weight: 700; color: var(--text2); margin-bottom: 6px;
 }
@@ -209,15 +184,9 @@
 .focus-stat { }
 .focus-stat-label { font-size: var(--t-xs); color: var(--text3); }
 .focus-stat-value { font-size: var(--t-s); font-weight: 600; }
-.focus-badge {
-  position: absolute; top: 8px; right: 8px;
-}
 
 /* ── Team picks ─────────────────────────────────────────────── */
 .team-picks-section { margin-bottom: 28px; }
-.team-picks-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3);
-}
 .team-pick-card {
   background: var(--bg3); border-radius: var(--radius); overflow: hidden;
   display: flex; flex-direction: column; position: relative;
@@ -272,11 +241,6 @@
 .results-grid.list-view .manga-card-cover { width: 80px; flex-shrink: 0; aspect-ratio: auto; height: 110px; }
 .results-grid.list-view .manga-card-info { flex: 1; padding: var(--sp-3); }
 
-/* Catalogue card extra info */
-.manga-card-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-1); }
-/* Rien sous 11 px : une donnée qu’on n’arrive pas à lire ne sert personne. */
-.manga-card-tag { font-size: var(--pastille-taille); color: var(--text3); }
-
 /* Pagination */
 .pagination { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 40px; }
 .page-btn {
@@ -309,24 +273,6 @@
 .collection-mini-title { font-size: var(--t-s); font-weight: 600; margin-bottom: var(--sp-0); line-height: 1.3; }
 .collection-mini-meta { font-size: var(--t-xs); color: var(--text2); }
 
-/* Reviews grid */
-.reviews-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
-.review-card {
-  background: var(--bg3); border-radius: var(--radius); padding: 14px;
-}
-/* Capitales espacées ET orange de marque, pour un titre de série :
-   deux façons d’écrire fort la même chose. Le gras suffit. */
-.review-card-manga { font-size: var(--t-s); font-weight: 700; color: var(--text); margin-bottom: 6px; }
-.review-card-stars { margin-bottom: 6px; }
-.review-card-text { font-size: var(--t-s); color: var(--text2); line-height: 1.5; font-style: italic; }
-.review-card-user { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-2); display: flex; align-items: center; gap: 6px; }
-.review-avatar {
-  width: 22px; height: 22px; border-radius: 50%;
-  background: var(--bg4); display: flex; align-items: center;
-  justify-content: center; font-size: var(--t-xs); font-weight: 700; color: var(--text2);
-  flex-shrink: 0;
-}
-
 /* ╔══════════════════════════════════════════════════════════╗
    ║  RESPONSIVE — catalogue.css                              ║
    ╚══════════════════════════════════════════════════════════╝ */
@@ -341,20 +287,14 @@
     max-height: none;
   }
   /* Plus de palier : la grille se reporte d’elle-même. */
-  .team-picks-grid { grid-template-columns: repeat(2, 1fr); }
   .collections-mini-grid { grid-template-columns: repeat(2, 1fr); }
-  .reviews-grid { grid-template-columns: repeat(2, 1fr); }
-  .catalogue-focus { width: auto; }
 }
 
 /* ── Mobile landscape (≤ 768px) ─────────────────────────── */
 @media (max-width: 768px) {
   .results-grid { grid-template-columns: repeat(3, 1fr); gap: var(--grille-gouttiere-dense); }
-  .team-picks-grid { grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); }
   .collections-mini-grid { grid-template-columns: 1fr; }
-  .reviews-grid { grid-template-columns: 1fr; }
   .results-header { flex-wrap: wrap; gap: 10px; }
-  .catalogue-quick-filters { gap: var(--sp-1); }
   .catalogue-actions-bar { flex-wrap: wrap; }
   .catalogue-title { font-size: var(--t-xl); }
   .filter-section { margin-bottom: var(--sp-3); }
@@ -364,13 +304,12 @@
 @media (max-width: 480px) {
   .results-grid { grid-template-columns: repeat(2, 1fr); gap: var(--grille-gouttiere-dense); }
   .results-grid.list-view { grid-template-columns: 1fr; }
-  .team-picks-grid { grid-template-columns: 1fr; }
   .pagination { gap: var(--sp-1); }
   .page-btn { width: 30px; height: 30px; font-size: var(--t-s); }
   .catalogue-title { font-size: var(--t-xl); }
   .catalogue-desc { font-size: var(--t-s); }
   .filter-tags { gap: var(--sp-1); }
-  .filter-tag, .filter-status-btn, .lang-btn, .quick-filter-btn { font-size: var(--puce-taille); padding: var(--puce-rembourrage); }
+  .filter-tag, .filter-status-btn, .quick-filter-btn { font-size: var(--puce-taille); padding: var(--puce-rembourrage); }
 }
 
 /* ══ Échelle de colonnes TACTILE (audit IX.5) ═══════════

@@ -232,33 +232,6 @@
 .modebar-reseau { margin-left: var(--sp-2); padding: var(--sp-0) var(--sp-2); border: 1px solid var(--border2); border-radius: var(--r-pastille); font-size: var(--t-xs); font-weight: 600; color: var(--amber-text); white-space: nowrap; flex-shrink: 0; cursor: help; }
 
 /* ══════════════════════════════════════════════════════════
-   NOTE TRADUCTEUR
-══════════════════════════════════════════════════════════ */
-.translator-note {
-    margin: var(--sp-3) auto;
-    max-width: 920px;
-    padding: 0 20px;
-}
-.translator-note > div {
-    background: rgba(245,158,11,0.04);
-    border: 1px solid rgba(245,158,11,0.18);
-    border-radius:  var(--r-controle);
-    padding: 10px 14px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-}
-.translator-note-icon { color: var(--amber); font-size: var(--t-m); flex-shrink: 0; margin-top: 1px; }
-/* Quatre libellés de ce fichier étaient des petites capitales
-   espacées, dont trois sous le plancher de 11 px — à 9,5 px, en
-   capitales, avec 0,1 em d’approche, on ne lit plus un mot : on
-   reconnaît une forme. */
-.translator-note-title { font-size: var(--t-s); font-weight: 700; color: var(--amber); margin-bottom: var(--sp-0); }
-.translator-note-text { font-size: var(--t-s); color: var(--text2); line-height: 1.5; }
-.translator-note-close { margin-left: auto; color: var(--text3); font-size: var(--t-l); flex-shrink: 0; cursor: pointer; line-height: 1; }
-.translator-note-close:hover { color: var(--text); }
-
-/* ══════════════════════════════════════════════════════════
    LAYOUT PRINCIPAL
 ══════════════════════════════════════════════════════════ */
 .reader-viewer-wrap {
@@ -400,31 +373,7 @@
     min-height: 520px;
     text-align: center;
 }
-.reader-loading-ring {
-    width: 44px; height: 44px;
-    border: 3px solid rgba(255,107,26,0.12);
-    border-top: 3px solid var(--orange);
-    border-radius: 50%;
-    animation: spin 0.75s linear infinite;
-}
-.reader-loading-manga {
-    font-family: var(--font-head);
-    font-size: var(--t-m); font-weight: 700; color: var(--text); margin-bottom: var(--sp-0);
-}
 .reader-loading-info { font-size: var(--t-s); color: var(--text3); }
-
-/* Erreur */
-.reader-error {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--sp-3);
-    padding: 60px var(--sp-5);
-    text-align: center;
-}
-.reader-error-icon { font-size: var(--t-3xl); opacity: 0.5; }
-.reader-error-text { font-size: var(--t-s); color: var(--text2); max-width: 280px; line-height: 1.5; }
-.reader-error-text a { color: var(--accent-text, var(--orange)); text-decoration: underline; }
 
 /* ══════════════════════════════════════════════════════════
    MINIATURES
@@ -605,8 +554,7 @@
     margin-bottom: var(--sp-5);
 }
 
-.reader-details-block,
-.reader-comments-block {
+.reader-details-block {
     background: var(--bg3);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -625,25 +573,6 @@
     justify-content: space-between;
 }
 
-.detail-stats {
-    display: grid;
-    grid-template-columns: repeat(4,1fr);
-    gap: var(--sp-2);
-    margin-bottom: var(--sp-3);
-}
-.detail-stat { text-align: center; }
-.detail-stat-num {
-    font-family: var(--font-head);
-    font-size: var(--t-m);
-    font-weight: 800;
-    color: var(--text);
-}
-.detail-stat-label {
-    font-size: var(--t-xs);
-    color: var(--text3);
-    margin-top: var(--sp-0);
-}
-
 .detail-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-2) 0; }
 .detail-summary {
     font-size: var(--t-s);
@@ -652,7 +581,6 @@
     margin-top: 10px;
 }
 
-.comments-count { font-size: var(--t-xs); color: var(--text2); margin-bottom: var(--sp-3); }
 .comment-input-area {
     width: 100%;
     min-height: 68px;
@@ -686,15 +614,6 @@
 }
 .reader-panel::-webkit-scrollbar { display: none; }
 
-.reader-panel-block {
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    transition: border-color var(--transition);
-}
-.reader-panel-block:hover { border-color: var(--border2); }
-
 .panel-block-title {
     font-size: var(--t-s);
     font-weight: 700;
@@ -704,48 +623,6 @@
     align-items: center;
     justify-content: space-between;
 }
-
-.ambiance-block {
-    background: linear-gradient(135deg, #0e0816, #0b0d1a);
-    border-color: rgba(138,43,226,0.15) !important;
-}
-.ambiance-track { font-size: var(--t-s); font-weight: 600; color: var(--text); margin-bottom: var(--sp-2); }
-.ambiance-controls { display: flex; gap: 6px; }
-.ambiance-btn {
-    width: 32px; height: 32px;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.1);
-    font-size: var(--t-s);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: var(--transition-etat);
-    color: var(--text2);
-}
-.ambiance-btn:hover {
-    background: rgba(138,43,226,0.2);
-    border-color: rgba(138,43,226,0.4);
-    color: #a855f7;
-}
-
-.casting-grid { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-.casting-char { text-align: center; flex: 1; min-width: 52px; }
-.casting-avatar {
-    width: 44px; height: 44px;
-    border-radius: 50%;
-    margin: 0 auto var(--sp-1);
-    background: var(--bg4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--t-l);
-    font-weight: 800;
-    color: var(--text2);
-    overflow: hidden;
-}
-.casting-name { font-size: var(--t-xs); font-weight: 600; color: var(--text); line-height: 1.3; }
 
 /* Même classe que dans `serie.css` : même épaisseur. */
 .progress-bar-big {
@@ -798,7 +675,6 @@
 @media (max-width: 600px) {
     .reader-thumbnails { display: none; }
     .reader-shortcuts { display: none; }
-    .detail-stats { grid-template-columns: repeat(2,1fr); }
 }
 /* ── Additional responsive fixes ─────────────────────────── */
 @media (max-width: 480px) {
@@ -812,7 +688,6 @@
   .reader-modebar { height: 34px; padding: 0 var(--sp-3); }
   .modebar-info { display: none; }
   .modebar-reseau { margin-left: auto; }
-  .reader-nav-row { padding: 10px var(--sp-3); gap: var(--sp-2); }
   .reader-nav-btn { height: 44px; padding: 0 14px; font-size: var(--t-s); }   /* cible tactile ≥44px (a11y, audit A13) */
   /* `.reader-page-wrapper` est parti d'ici : il ne s'appliquait plus.
      Une règle inconditionnelle de MÊME spécificité, écrite 340 lignes
@@ -822,7 +697,6 @@
      mobile pensée puis tuée en silence par une édition ultérieure. */
   .reader-next-chapter { flex-wrap: wrap; gap: 10px; }
   .page-zone-arrow { width: 32px; height: 32px; font-size: var(--t-m); }
-  .translator-note { padding: 0 var(--sp-3); }
 }
 
 /* ── Lecteur pro : ajustement des images ── */

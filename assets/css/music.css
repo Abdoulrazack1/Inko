@@ -21,8 +21,6 @@
 #inko-music .im-station .eq i{width:3px;background:#fff;border-radius: var(--r-trait);animation:imEq .9s ease-in-out infinite}
 #inko-music .im-station .eq i:nth-child(2){animation-delay:.2s}.im-station .eq i:nth-child(3){animation-delay:.4s}
 @keyframes imEq{0%,100%{height:4px}50%{height:14px}}
-#inko-music .im-embed{margin-top:var(--sp-3);border-radius: var(--r-carte);overflow:hidden}
-#inko-music .im-embed iframe{width:100%;border:none;display:block}
 #inko-music .im-row{display:flex;gap:var(--sp-2);margin-bottom:10px}
 #inko-music .im-input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--sur-couleur);padding:var(--sp-2) var(--sp-3);border-radius: var(--r-controle);font-size: var(--t-s)}
 #inko-music .im-input:focus{outline:none;border-color:var(--orange,#ff6b1a)}
@@ -40,14 +38,6 @@
 #inko-music .im-li img{width:34px;height:34px;border-radius: var(--r-controle);object-fit:cover;flex-shrink:0;background:rgba(255,255,255,.06)}
 #inko-music .im-li .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-#inko-music .im-spprof img{width:40px;height:40px;border-radius:50%;object-fit:cover}
-
-#inko-music .im-spprof-ph svg{width:22px;height:22px}
-
-#inko-music .im-spprof-meta .nm{font-size: var(--t-s);font-weight:700;color:var(--sur-couleur);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#inko-music .im-spprof-meta .sb{font-size: var(--t-xs);color:#1db954;font-weight:600}
-
-#inko-music .im-spprof-x:hover{background:rgba(255,255,255,.16);color:var(--sur-couleur)}
 /* Barre */
 #inko-music .im-bar{pointer-events:auto;width:min(960px,calc(100vw - 24px));height:64px;display:flex;align-items:center;gap:var(--sp-3);padding:0 14px;background:rgba(18,18,22,.60);backdrop-filter:blur(26px) saturate(1.9);-webkit-backdrop-filter:blur(26px) saturate(1.9);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 40px rgba(0,0,0,.5);border-radius: var(--r-carte);margin:0 0 var(--sp-3)}
 #inko-music.open .im-bar{border-radius:0 0 14px 14px;margin-top:0}
