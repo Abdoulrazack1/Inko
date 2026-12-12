@@ -98,6 +98,12 @@ const PUBLIQUES = {
         variables: (v) => ({ id: Number(v.id) }),
         valide: (v) => Number.isInteger(v.id) && v.id > 0,
     },
+    // Numéros MyAnimeList, par lot : l'export vers MyAnimeList et Kitsu (FEA-17).
+    mal: {
+        query: 'query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: MANGA) { id idMal } } }',
+        variables: (v) => ({ ids: String(v.ids || '').split(',').filter(Boolean).map(Number) }),
+        valide: (v) => v.ids.length > 0 && v.ids.length <= 50 && v.ids.every(n => Number.isInteger(n) && n > 0),
+    },
     fiche: {
         query: 'query ($id: Int) { Media(id: $id) { id siteUrl title { romaji english native } } }',
         variables: (v) => ({ id: Number(v.id) }),

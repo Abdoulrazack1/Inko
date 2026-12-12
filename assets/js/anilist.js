@@ -71,7 +71,7 @@
     // serveur (APK autonome), il n'y a pas de relais : appel direct, comme
     // le dit la page Confidentialité.
     // Résolu à l'appel : SEARCH_Q et SCORE_Q sont déclarées plus bas.
-    const requete = (nom) => ({ recherche: SEARCH_Q, note: SCORE_Q, fiche: FICHE_Q })[nom];
+    const requete = (nom) => ({ recherche: SEARCH_Q, note: SCORE_Q, fiche: FICHE_Q, mal: MAL_Q })[nom];
     async function publique(nom, variables) {
         if (window.INKO_AUTONOME || !window.API?.base) return gql(requete(nom), variables, false);
         const qs = new URLSearchParams(Object.entries(variables).map(([k, v]) => [k, String(v)])).toString();
@@ -142,7 +142,12 @@
         try {
             const d = await publique('recherche', { s: term });
             return d?.Page?.media || [];
-        } catch (e) { return []; }
+        } catch (e) {
+            // « Trop de requêtes » n'est pas « introuvable » : la synchronisation
+            // et l'export savent attendre, encore faut-il qu'ils l'apprennent.
+            if (e.status === 429) throw e;
+            return [];
+        }
     }
 
     // ── Score moyen AniList (audit AMEL-49) ──────────────────
@@ -257,6 +262,20 @@
         return fallback;
     }
 
+    /** L'id AniList si un titre correspond exactement, sinon `null`. */
+    async function lienExact(title) {
+        if (!title) return null;
+        const id = (await getLink(title))?.id || await mediaId(title);
+        return id && (await getLink(title))?.exact ? id : null;
+    }
+    const MAL_Q = 'query ($ids:[Int]){ Page(perPage:50){ media(id_in:$ids, type:MANGA){ id idMal } } }';
+    /** Numéros MyAnimeList d'au plus 50 fiches : { idAniList: idMal }. */
+    async function numerosMal(ids) {
+        const autonome = window.INKO_AUTONOME || !window.API?.base;
+        const d = await publique('mal', { ids: autonome ? ids : ids.join(',') });
+        return Object.fromEntries((d?.Page?.media || []).filter(m => m.idMal).map(m => [m.id, m.idMal]));
+    }
+
     async function syncEntry(mid, { progress, status, score } = {}) {
         if (!mid || !isLinked()) return false;
         const vars = { mediaId: mid };
@@ -289,6 +308,6 @@
         return window.API.anilist.setConfig(clientId);
     }
 
-    window.AniList = { getConfig, setConfig, clearConfigCache, isLinked, user, token, me, connect, disconnect, syncEntry, syncByTitle, mediaId, publicScore, STATUS_MAP,
+    window.AniList = { getConfig, setConfig, clearConfigCache, isLinked, user, token, me, connect, disconnect, syncEntry, syncByTitle, mediaId, lienExact, numerosMal, publicScore, STATUS_MAP,
         getLink, setLink, mediaInfo, searchMedia };   // rattachement corrigeable (audit N56)
 })();
