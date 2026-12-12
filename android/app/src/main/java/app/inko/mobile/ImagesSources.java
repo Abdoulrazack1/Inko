@@ -3,6 +3,8 @@ package app.inko.mobile;
 import android.net.Uri;
 import android.net.http.HttpResponseCache;
 import android.util.Log;
+import android.webkit.ServiceWorkerClient;
+import android.webkit.ServiceWorkerController;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
@@ -39,6 +41,22 @@ final class ImagesSources extends BridgeWebViewClient {
         } catch (IOException e) {
             Log.w("Inko", "Cache d'images indisponible", e);
         }
+        suivreServiceWorker();
+    }
+
+    /**
+     * Sur un moteur récent, le service worker redemande lui-même les images, et
+     * ses requêtes n'arrivent pas à la WebView (couvertures affichées sur
+     * Android 8, grises sur Android 15). Remplace l'écoute posée par Capacitor,
+     * d'où le passage par la même méthode pour tout le reste.
+     */
+    private void suivreServiceWorker() {
+        ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebResourceRequest demande) {
+                return ImagesSources.this.shouldInterceptRequest(null, demande);
+            }
+        });
     }
 
     @Override
@@ -50,7 +68,7 @@ final class ImagesSources extends BridgeWebViewClient {
                 Log.w("Inko", "Image injoignable : " + demande.getUrl().getHost(), e);
             }
         }
-        return super.shouldInterceptRequest(vue, demande);
+        return super.shouldInterceptRequest(vue, demande);   // n'utilise pas la vue
     }
 
     private static boolean concerne(WebResourceRequest demande) {
