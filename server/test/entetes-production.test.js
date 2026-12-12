@@ -71,5 +71,7 @@ test('SEC-03 : script-src sans unsafe-inline, attributs on… interdits, Permiss
     const dev = entetesSous({ NODE_ENV: 'development' });
     assert.strictEqual(dev['content-security-policy-report-only'], h['content-security-policy'],
         'le développement observe exactement la politique livrée');
-    assert.strictEqual(entetesSous({ NODE_ENV: 'development', DISABLE_CSP: '1' })['content-security-policy-report-only'], undefined);
+    const coupee = entetesSous({ NODE_ENV: 'production', DISABLE_CSP: '1' });
+    assert.strictEqual(coupee['content-security-policy'], undefined, 'DISABLE_CSP ne bloque plus rien…');
+    assert.ok(coupee['content-security-policy-report-only'], '… mais continue de signaler');
 });

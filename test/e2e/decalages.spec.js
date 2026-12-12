@@ -55,6 +55,9 @@ async function mesurer(page, chemin) {
     // ne doit pas décider du résultat. Chacune reçoit la même petite image,
     // tout de suite — le cas nominal, que les cartes doivent tenir.
     await page.route('**/api/img**', r => r.fulfill({ status: 200, contentType: 'image/png', body: COUVERTURE }));
+    // Les polices arrivent après le premier rendu, comme sur une machine lente
+    // (et en CI) : sans ce retard, le poste de développement ne voyait rien.
+    await page.route('**/*.woff2', async r => { await new Promise(k => setTimeout(k, 150)); await r.continue(); });
     await page.goto(chemin, { waitUntil: 'load' });
     await page.waitForTimeout(3500);
     // @ts-ignore
@@ -79,3 +82,21 @@ for (const [nom, largeur, hauteur, pages] of [['bureau', 1920, 1080, BUREAU], ['
         }
     });
 }
+
+// La police de repli n'a pas la même chasse d'un système à l'autre : sous
+// Linux, la barre des sources passait à la ligne, puis élargissait la colonne
+// (la grille sautait de cinq à six colonnes). Ici on élargit les lettres au
+// lieu de compter sur la machine pour révéler le défaut.
+test('catalogue : des puces plus larges ne déplacent ni la recherche ni la grille', async ({ page }) => {
+    await passerPremierLancement(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/catalogue.html', { waitUntil: 'load' });
+    await page.waitForSelector('#sourceBar button');
+    const releve = () => page.evaluate(() => {
+        const r = (s) => { const b = /** @type {Element} */ (document.querySelector(s)).getBoundingClientRect(); return [b.x, b.y, b.width].map(Math.round); };
+        return { recherche: r('.cat-search'), entete: r('.catalogue-header'), grille: r('#resultsGrid') };
+    });
+    const avant = await releve();
+    await page.addStyleTag({ content: '#sourceBar button { letter-spacing: .3em }' });
+    expect(await releve()).toEqual(avant);
+});

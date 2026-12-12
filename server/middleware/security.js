@@ -84,9 +84,8 @@ const cspDirectives = {
 
 // En-têtes de sécurité sûrs (noSniff, frameguard, referrerPolicy, etc.)
 const casque = helmet({
-    contentSecurityPolicy: CSP_ON
-        ? { directives: cspDirectives }
-        : (process.env.DISABLE_CSP === '1' ? false : { directives: cspDirectives, reportOnly: true }),
+    // DISABLE_CSP n'éteint que le blocage : les violations restent signalées.
+    contentSecurityPolicy: { directives: cspDirectives, reportOnly: !CSP_ON },
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     hsts: (IS_PROD && process.env.DISABLE_HSTS !== '1')

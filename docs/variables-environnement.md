@@ -37,7 +37,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `CORS_ALLOW_ANY` | `1` : toute origine (développement seulement) |
 | `TRUST_PROXY` | nombre de mandataires de confiance devant le serveur (Caddy, Nginx) |
 | `COOKIE_SECURE` | `1` : cookie de session `Secure` même si la requête arrive en HTTP |
-| `DISABLE_CSP` | `1` : coupe la CSP (dépannage) |
+| `DISABLE_CSP` | `1` : la CSP ne bloque plus rien, elle signale seulement dans la console (dépannage) |
 | `DISABLE_HSTS` | `1` : coupe HSTS en production |
 | `LOCAL_MODE` | `1` : un seul compte local connecté automatiquement (app de bureau) |
 | `INSCRIPTIONS` | `fermees` : plus d'inscription libre après le premier compte |

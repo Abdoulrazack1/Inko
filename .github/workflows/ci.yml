@@ -259,24 +259,29 @@ jobs:
 
       # Sources simulées (page.route) : ce test ne dépend d'aucun site tiers.
       - name: Lecteur en défilement — la page annoncée est celle qu'on lit
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/defilement-page.spec.js
 
       - name: Accessibilité (axe-core, WCAG 2.1 AA)
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/a11y.spec.js
 
       # TST-04 : budget de décalage de mise en page (CLS < 0,1). Les décalages
       # de 0,4 à 0,8 relevés par l'audit étaient invisibles à toute la suite.
       - name: Décalages de mise en page (budget CLS)
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/decalages.spec.js
 
       # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
       # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
       # aucune source tierce (liste blanche des routes de l'application).
       - name: Fumée des contrôles
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/fumee-controles.spec.js
 
       # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
       - name: Modules chargés à la demande
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/modules-a-la-demande.spec.js
 
       # Ces deux suites existaient, passaient — et rien ne les lançait.
@@ -301,11 +306,13 @@ jobs:
       # PER-01 : sur le front MINIFIÉ, celui que livrent l'app de bureau et
       # l'image Docker. Le reste de la suite éprouve les sources.
       - name: CSP active, front minifié (mode desktop/production)
+        if: ${{ !cancelled() }}
         run: |
           npm run build:web
           FRONTEND_DIR="$PWD/dist/web" npx playwright test test/e2e/csp.spec.js
 
       - name: On teste bien l'arbre de travail, pas un serveur déjà en place
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/serveur-sous-test.spec.js
 
       - name: Conserver les traces des échecs

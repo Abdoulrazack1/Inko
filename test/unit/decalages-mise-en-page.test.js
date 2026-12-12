@@ -37,7 +37,8 @@ test('catalogue : barre des sources et bouton « Filtres » présents dès le pr
     const recherche = CAT_HTML.indexOf('<div class="cat-search">');
     assert.ok(barre !== -1 && barre < recherche, 'la barre précède la recherche, comme quand le script l’insérait');
     assert.match(CAT_CSS, /\.cat-sourcebar \{[^}]*min-height: var\(--sp-5\)/);
-    assert.match(CAT_CSS, /@media \(max-width: 560px\) \{\s*\.cat-sourcebar \{\s*flex-wrap: nowrap; overflow-x: auto;/);
+    assert.match(CAT_CSS, /\n\.cat-sourcebar \{\s*display: flex; flex-wrap: nowrap; overflow-x: auto;/,
+        'une seule rangée à toute largeur : à la ligne ou non selon la police, la page sautait');
 
     assert.match(CAT_HTML, /<button type="button" id="btnFiltresFeuille" class="[^"]*cat-btn-filtres">Filtres<\/button>/);
     // Même frontière que `initFeuilleFiltres` (matchMedia 900 px).
