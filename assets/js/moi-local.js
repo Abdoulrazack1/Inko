@@ -388,7 +388,7 @@
                 for (const [m, p] of Object.entries(s.progress)) out[m] = formes.progres(p);
                 return out;
             }
-            if (method === 'GET' && sous === 'history') return { history: [] };
+            if (method === 'GET' && sous === 'history') return [];
             if (method === 'PUT' && arg) {
                 const d = corps || {};
                 s.progress[arg] = {

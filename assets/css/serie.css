@@ -467,6 +467,12 @@
   margin-top: var(--sp-3);
   display: flex !important;
 }
+.positions { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+.positions summary { cursor: pointer; padding: var(--sp-1) 0; }
+.positions ol { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.positions li { display: flex; justify-content: space-between; gap: var(--sp-3); }
+.positions li a { padding: 6px 0; color: var(--text); }
+.positions li span { padding: 6px 0; color: var(--text3); }
 
 .sidebar-stats,
 .sidebar-tags,

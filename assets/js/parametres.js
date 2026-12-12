@@ -257,6 +257,7 @@
             } catch (e) { MH.toastErreur(e); }
         });
 
+        renderMotDePasse(body);
         renderSessions();
         renderBackups();
         renderFileSync();
@@ -264,6 +265,42 @@
         renderGestes();
         renderDesktop();
         renderInstance();
+    }
+
+    // ── MOT DE PASSE (FON-05) ───────────────────────────────
+    // Le serveur savait le changer, aucun écran ne le demandait : il fallait
+    // passer par « mot de passe oublié ». Absent en mode local.
+    async function renderMotDePasse(body) {
+        const p = await API.auth.providers().catch(() => null);
+        if (!p || !p.motDePasse) return;
+        const form = document.createElement('form');
+        form.id = 'formMotDePasse';
+        form.innerHTML = `
+            <div class="set-field">
+                <label for="mdpActuel">Mot de passe actuel</label>
+                <input class="set-input" id="mdpActuel" name="currentPassword" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="set-field">
+                <label for="mdpNouveau">Nouveau mot de passe</label>
+                <input class="set-input" id="mdpNouveau" name="newPassword" type="password" autocomplete="new-password" required>
+            </div>
+            <p class="set-row-desc" id="mdpMessage" role="status" style="margin-bottom:10px">Tes autres appareils seront déconnectés.</p>
+            <button class="btn btn-secondary btn-sm" type="submit">Changer le mot de passe</button>`;
+        body.appendChild(form);
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const bouton = form.querySelector('button');
+            const message = document.getElementById('mdpMessage');
+            bouton.disabled = true;
+            try {
+                await API.auth.changePassword({ currentPassword: form.currentPassword.value, newPassword: form.newPassword.value });
+                form.reset();
+                message.textContent = 'Mot de passe changé. Tes autres appareils sont déconnectés.';
+                renderSessions();
+            } catch (err) {
+                message.textContent = err.network ? 'Le serveur ne répond pas.' : (err.message || 'Le changement a échoué.');
+            } finally { bouton.disabled = false; }
+        });
     }
 
     // ── SANTE DE L'INSTANCE (audit AMEL-116) ────────────────
