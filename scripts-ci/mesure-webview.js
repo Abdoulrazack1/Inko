@@ -135,4 +135,4 @@ if (require.main === module) {
     }).catch((e) => { console.error('::error::Mesure impossible : ' + e.message); process.exit(1); });
 }
 
-module.exports = { mesurer, depassements, PAGES };
+module.exports = { mesurer, depassements, connecter, PAGES };
