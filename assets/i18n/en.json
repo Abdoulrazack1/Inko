@@ -1267,6 +1267,12 @@
     "Tout lu": "All read",
     "Tout marquer lu": "Mark all read",
     "Mettre à jour les extensions": "Update extensions",
+    "Emporter ta liste vers MyAnimeList ou Kitsu": "Take your list to MyAnimeList or Kitsu",
+    "Crée le fichier que leur page d’import accepte : statut, chapitres lus et notes. Les titres sont cherchés sur AniList.": "Creates the file their import page accepts: status, chapters read and ratings. Titles are looked up on AniList.",
+    "Créer le fichier": "Create the file",
+    "Recherche des séries…": "Looking up series…",
+    "Aucune série reconnue : pas de fichier.": "No series recognised: no file.",
+    "série(s) dans le fichier.": "series in the file.",
     "Garder la liste des titres ici : recherche immédiate, même sans réseau.": "Keep the list of titles here: instant search, even offline.",
     "Télécharger la liste (6 Mo)": "Download the list (6 MB)",
     "Liste des titres à jour": "Title list up to date",
@@ -1791,6 +1797,14 @@
     "Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.": "Every route of the hub, generated from the code: this page cannot drift from what the server serves. For self-hosters, third-party clients and extension authors."
   },
   "patterns": [
+    [
+      "^(\\d+) série\\(s\\) laissée\\(s\\) de côté, faute de correspondance sûre$",
+      "$1 series left out, no certain match"
+    ],
+    [
+      "^Recherche des séries : (\\d+) / (\\d+)$",
+      "Looking up series: $1 / $2"
+    ],
     [
       "^(.+) titres cherchables hors ligne, relevés le (.+)\\.$",
       "$1 titles searchable offline, retrieved on $2."

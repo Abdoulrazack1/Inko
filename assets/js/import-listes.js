@@ -39,7 +39,9 @@
         if (doc.querySelector('parsererror')) throw new Error('Fichier XML illisible');
         const txt = (el, sel) => (el.querySelector(sel)?.textContent || '').trim();
         return [...doc.querySelectorAll('myanimelist > manga')].map(m => ({
-            titre: txt(m, 'series_title'),
+            // Un export de MANGAS dit `manga_title` ; `series_title` est le nom
+            // des animes, gardé pour les outils qui l'emploient partout.
+            titre: txt(m, 'manga_title, series_title'),
             titresAlt: [],
             statut: STATUT_MAL[txt(m, 'my_status').toLowerCase()] || null,
             chapitres: parseInt(txt(m, 'my_read_chapters'), 10) || 0,

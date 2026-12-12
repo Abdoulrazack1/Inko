@@ -26,7 +26,7 @@ const versJs = (x) => JSON.parse(JSON.stringify(x));   // tableaux d'un autre re
 const MAL = `<?xml version="1.0" encoding="UTF-8" ?>
 <myanimelist>
   <myinfo><user_name>test</user_name></myinfo>
-  <manga><series_title><![CDATA[Berserk]]></series_title><my_read_chapters>364</my_read_chapters><my_score>9</my_score><my_status>Reading</my_status></manga>
+  <manga><manga_mangadb_id>2</manga_mangadb_id><manga_title><![CDATA[Berserk]]></manga_title><my_read_chapters>364</my_read_chapters><my_score>9</my_score><my_status>Reading</my_status></manga>
   <manga><series_title><![CDATA[Vagabond]]></series_title><my_read_chapters>0</my_read_chapters><my_score>0</my_score><my_status>On-Hold</my_status></manga>
   <manga><series_title><![CDATA[Plan]]></series_title><my_read_chapters>0</my_read_chapters><my_score>0</my_score><my_status>Plan to Read</my_status></manga>
 </myanimelist>`;
