@@ -416,6 +416,7 @@
 .doublons-intro { font-size: var(--t-s); color: var(--text2); margin: 0 0 var(--sp-3); }
 .doublons-groupe { border-top: 1px solid var(--border); padding: 10px 0; }
 .doublons-titre { font-weight: 600; margin-bottom: 6px; }
+.rattr-titre { color: var(--text); font-weight: 500; }
 .doublons-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: var(--sp-1) 0; font-size: var(--t-s); color: var(--text2); }
 
 /* Note d’un signet : la phrase qu’on a voulu retenir. */
