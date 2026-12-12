@@ -275,6 +275,10 @@ jobs:
       - name: Fumée des contrôles
         run: npx playwright test test/e2e/fumee-controles.spec.js
 
+      # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
+      - name: Modules chargés à la demande
+        run: npx playwright test test/e2e/modules-a-la-demande.spec.js
+
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #
       # Elles sont pourtant nées des deux pannes les plus coûteuses du projet,
