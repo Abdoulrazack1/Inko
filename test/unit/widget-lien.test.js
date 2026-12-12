@@ -25,7 +25,7 @@ const ROOT = path.join(__dirname, '..', '..');
 
 /** La fonction d'encodage, extraite du lecteur (elle vit dans une IIFE). */
 function encodeurDuLecteur() {
-    const src = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'chapitre.js'), 'utf8');
+    const src = require('../helpers/source-lecteur').sourceLecteur();
     const m = /function encoderStrict\(v\) \{([\s\S]*?)\n {4}\}/.exec(src);
     assert.ok(m, 'encoderStrict doit exister dans chapitre.js');
     return new Function('v', m[1]);

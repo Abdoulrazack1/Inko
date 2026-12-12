@@ -33,7 +33,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const IMAGES = lire('assets', 'js', 'chapitre.js');
+const IMAGES = require('../helpers/source-lecteur').sourceLecteur();
 const ROMANS = lire('assets', 'js', 'lecture.js');
 const CSS = lire('assets', 'css', 'chapitre.css');
 

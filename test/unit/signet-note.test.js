@@ -17,7 +17,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const SRC = lire('assets/js/chapitre.js');
+const SRC = require('../helpers/source-lecteur').sourceLecteur();
 const ANNEXES = lire('assets/js/lecteur-annexes.js');
 const bloc = ANNEXES.slice(ANNEXES.indexOf('    function signetCourant()'), ANNEXES.indexOf('    // ── Téléchargement hors-ligne'));
 

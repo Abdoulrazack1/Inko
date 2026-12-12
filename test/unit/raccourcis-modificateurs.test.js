@@ -51,7 +51,7 @@ test('la saisie dans un champ ou une zone éditable est ignorée', () => {
 });
 
 test('les trois lecteurs appliquent la règle', () => {
-    assert.match(lire('chapitre.js'), /document\.addEventListener\('keydown', e => \{\n\s+if \(MH\.toucheIgnoree\(e\)\) return;/);
+    assert.match(require('../helpers/source-lecteur').sourceLecteur(), /document\.addEventListener\('keydown', e => \{\n\s+if \(MH\.toucheIgnoree\(e\)\) return;/);
     assert.match(lire('lecture.js'), /if \(MH\.toucheIgnoree\(e\)\) return;\n\s+switch \(e\.key\)/);
     // localreader.html ne charge pas global.js : la règle y est écrite en clair.
     assert.match(lire('localreader.js'), /e\.ctrlKey \|\| e\.metaKey \|\| e\.altKey/);

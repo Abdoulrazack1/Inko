@@ -1,0 +1,213 @@
+// lecteur-reperes.js — se repérer dans le chapitre : barre de progression, miniatures, page précédente et suivante, chapitre suivant
+//
+// Sorti de chapitre.js (ARC-02). `L` est l'état du lecteur, en LECTURE SEULE :
+// ces fonctions le consultent, seul chapitre.js le modifie.
+window.MHLecteur = window.MHLecteur || {};
+window.MHLecteur.reperes = function (L) {
+    'use strict';
+
+    // ── Barre de progression cliquable (audit AMEL-19) ───────
+    // Sur un chapitre de 326 pages, la navigation n'existait qu'en séquentiel
+    // ou par saisie du numéro. La barre affichait déjà la position : elle
+    // devient le moyen de la CHANGER, ce que tout lecteur suppose d'une barre
+    // de progression.
+    //
+    // Câblée une seule fois (marqueur data-arme) : updateUIPage est appelée à
+    // chaque page, on ne veut pas empiler 326 écouteurs.
+    function armerBarreProgression() {
+        const bar = document.querySelector('.reader-progressbar');
+        if (!bar || bar.dataset.arme === '1') return;
+        bar.dataset.arme = '1';
+        bar.setAttribute('role', 'slider');
+        bar.setAttribute('aria-label', 'Progression dans le chapitre');
+        bar.tabIndex = 0;
+
+        const pageSousCurseur = (e) => {
+            const r = bar.getBoundingClientRect();
+            const ratio = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+            return Math.min(L.totalPages, Math.max(1, Math.round(ratio * L.totalPages) || 1));
+        };
+        bar.addEventListener('click', (e) => {
+            const n = pageSousCurseur(e);
+            if (typeof window.goToPage === 'function') window.goToPage(n);
+        });
+        // Aperçu au survol : sauter à l'aveugle dans 326 pages n'aiderait pas.
+        bar.addEventListener('mousemove', (e) => {
+            bar.title = `Aller à la page ${pageSousCurseur(e)} sur ${L.totalPages}`;
+        });
+        // Au clavier, la barre se comporte comme le curseur qu'elle annonce.
+        bar.addEventListener('keydown', (e) => {
+            const pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1
+                : e.key === 'PageDown' ? 10 : e.key === 'PageUp' ? -10 : 0;
+            if (!pas) return;
+            e.preventDefault();
+            const n = Math.min(L.totalPages, Math.max(1, L.currentPage + pas));
+            if (typeof window.goToPage === 'function') window.goToPage(n);
+        });
+    }
+
+    // Recentre la miniature active dans SA bande horizontale uniquement
+    // (ne touche jamais au scroll de la fenêtre → corrige les sauts de page)
+    function centerActiveThumb() {
+        const strip = document.getElementById('readerThumbnails');
+        const thumb = strip?.querySelector('.reader-thumb.active');
+        if (!strip || !thumb) return;
+        const target = thumb.offsetLeft - (strip.clientWidth / 2) + (thumb.clientWidth / 2);
+        strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+
+    // Positionne la fenêtre au bon endroit à l'ouverture (corrige « ne démarre pas à la 1re page »)
+    // `page` explicite : au changement de mode, l'observateur de
+    // defilement repose `currentPage` a 1 des que les premieres planches
+    // entrent dans la fenetre — avant que ce minuteur ne parte. Lire
+    // `currentPage` ici ramenait donc en haut, ce qui etait precisement le
+    // defaut qu'on corrige.
+    function applyInitialScroll(page) {
+        // À l'ouverture (pas au changement de mode, où `page` est donné) :
+        // la position fine notée sur cet appareil, si elle désigne la même
+        // planche à une près — l'observateur compte une planche comme « vue »
+        // dès 30 % visible, la page sauvegardée peut donc précéder l'ancre.
+        let cible = page || L.currentPage;
+        const fine = page ? null : L.lirePositionFine();
+        if (fine && Math.abs(fine.p - cible) <= 1) cible = fine.p;
+        const frac = fine && fine.p === cible ? fine.f : 0;
+        if (L.readMode !== 'scroll' || !(cible > 1 || frac > 0)) {
+            window.scrollTo(0, 0);   // démarre toujours en haut (page 1 visible)
+            return;
+        }
+        // Viser UNE fois ne suffit pas : la hauteur des planches bouge pendant
+        // que les premieres images arrivent, et la cible glisse sous le
+        // curseur. Mesure sur Blue Lock, 73 pages : un seul `scrollIntoView`
+        // a 250 ms posait le defilement a 10 815 px sur un chapitre qui n'en
+        // fait que 11 109 — le bas du chapitre, pas la page 20.
+        //
+        // On rectifie donc pendant une seconde et demie, et on s'arrete des
+        // que le lecteur defile lui-meme : reprendre la main sur son propre
+        // defilement serait pire que de rater la page.
+        // On s'arrete au premier geste du lecteur, pas au premier mouvement
+        // du defilement : les images qui arrivent au-dessus font bouger
+        // `scrollY` toutes seules, et prendre ca pour un geste faisait
+        // abandonner l'ancrage des la premiere planche chargee.
+        let essais = 0, rendu = false;
+        const lacher = () => { rendu = true; };
+        const GESTES = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+        GESTES.forEach(g => window.addEventListener(g, lacher, { once: true, passive: true }));
+        const arreter = () => GESTES.forEach(g => window.removeEventListener(g, lacher));
+        const viser = () => {
+            if (rendu || L.readMode !== 'scroll') { arreter(); return; }
+            const img = document.querySelector(`.reader-page-img[data-page="${cible}"]`);
+            if (img) {
+                const r = img.getBoundingClientRect();
+                const ecart = r.top + frac * r.height;   // 0 : la ligne lue est en haut de l'écran
+                if (Math.abs(ecart) > 8) window.scrollBy(0, ecart);
+            }
+            if (++essais < 14) setTimeout(viser, 130);
+            else arreter();
+        };
+        setTimeout(viser, 120);
+    }
+
+    // ── Miniatures ──
+    function renderThumbnails() {
+        const el = document.getElementById('readerThumbnails');
+        if (!el) return;
+        el.innerHTML = L.pages.map((p, i) => `
+            <div class="reader-thumb ${i + 1 === L.currentPage ? 'active' : ''}" data-page="${i + 1}" data-act="page" data-arg="${i + 1}">
+                <img src="${MH.cover(p.urlSaver, p.url)}" alt="p${i+1}" loading="lazy">
+                <div class="reader-thumb-num">${i + 1}</div>
+            </div>`).join('');
+    }
+
+    // ── Navigation ──
+    function renderNavigation() {
+        const el = document.getElementById('readerNavigation');
+        if (!el) return;
+        el.innerHTML = `
+        <button class="reader-nav-btn reader-nav-edge" data-act="page" data-arg="1" ${L.currentPage <= 1 ? 'disabled' : ''} title="Première page (Début)">⤒</button>
+        <button class="reader-nav-btn" data-act="page" data-arg="${L.currentPage - 1}" ${L.currentPage <= 1 ? 'disabled' : ''}>← Précédent</button>
+        <div class="reader-nav-center">
+            <div class="reader-nav-page">Page <strong>${L.currentPage}</strong> / ${L.totalPages}</div>
+            <input type="range" class="reader-scrub" id="pageScrub" min="1" max="${L.totalPages}" value="${L.currentPage}"
+                   style="${L.rs.direction === 'rtl' && L.readMode !== 'scroll' ? 'direction:rtl' : ''}"
+                   title="Aller à la page…" aria-label="Aller à la page">
+            <div class="reader-shortcuts">
+                <span class="shortcut-key">← →</span> pages &nbsp;
+                <span class="shortcut-key">B</span> signet &nbsp;
+                <span class="shortcut-key">I</span> immersif &nbsp;
+                <span class="shortcut-key">F</span> plein écran
+            </div>
+        </div>
+        <button class="reader-nav-btn" data-act="page" data-arg="${L.currentPage + 1}" ${L.currentPage >= L.totalPages ? 'disabled' : ''}>Suivant →</button>
+        <button class="reader-nav-btn reader-nav-edge" data-act="page" data-arg="${L.totalPages}" ${L.currentPage >= L.totalPages ? 'disabled' : ''} title="Dernière page (Fin)">⤓</button>`;
+        const scrub = el.querySelector('#pageScrub');
+        if (scrub) {
+            scrub.addEventListener('input', () => window.goToPage(+scrub.value));
+            // IX.8 : le curseur déplaçait bien, mais À L'AVEUGLE. Sur un
+            // chapitre de 40 planches, chercher la page où la scène change
+            // revenait à balayer au hasard, lâcher, regarder, recommencer —
+            // chaque essai déclenchant un vrai chargement. La vignette remplace
+            // cette boucle par un seul geste continu.
+            window.MH?.lecteurCurseur?.equiper(scrub, () => L.pages);
+        }
+    }
+
+    // ── Next chapter ──
+    function renderNextChapter() {
+        const el = document.getElementById('readerNextChapter');
+        if (!el) return;
+        // Même voisin que les touches N et la transition de fin : ce bloc
+        // triait par `a.chapter - b.chapter`, qui rend NaN sur « Extra » ou
+        // « Bonus 1 » — il pouvait annoncer un autre chapitre que celui où
+        // menait la flèche.
+        const next = L.neighborChapter(1);
+        if (!next) { el.innerHTML = finDeSerie(); return; }
+        el.innerHTML = `
+        <div class="reader-next-chapter">
+            <div class="next-chapter-cover">
+                <img src="${MH.cover(L.manga.coverThumb, L.manga.cover)}" alt="" loading="lazy">
+            </div>
+            <div class="next-chapter-info">
+                <div class="next-chapter-label">À suivre</div>
+                <div class="next-chapter-title">Chapitre ${MH.esc(next.chapter)}${next.title ? ' — ' + MH.esc(next.title) : ''}</div>
+            </div>
+            <a href="chapitre.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(next.id)}" class="btn btn-primary" id="btnNextChapterCTA">Lire →</a>
+        </div>
+        <label class="next-chapter-auto">
+            <input type="checkbox" id="autoNextChap" ${L.autoNextActif() ? 'checked' : ''}>
+            <span>Enchaîner automatiquement</span>
+        </label>`;
+        document.getElementById('autoNextChap')?.addEventListener('change', (e) => {
+            window.Storage?.setPref('reader_autonext', e.target.checked ? '1' : '0');
+            if (e.target.checked) L.armerEnchainement(next);
+            else L.annulerEnchainement();
+        });
+        if (L.autoNextActif()) L.armerEnchainement(next);
+    }
+
+    // Au dernier chapitre, le bloc « À suivre » disparaissait et la flèche
+    // suivante restait grisée sans un mot : on ne savait pas si la série
+    // était finie, en pause, ou si le suivant manquait.
+    function finDeSerie() {
+        const statut = L.manga?.status;
+        const titre = statut === 'completed' ? 'Série terminée'
+            : statut === 'cancelled' ? 'Série arrêtée'
+            : statut === 'hiatus' ? 'Série en pause'
+            : 'Tu es à jour';
+        const texte = statut === 'completed' ? `Tu as lu le dernier chapitre de ${MH.esc(L.manga.title)}.`
+            : statut === 'cancelled' ? "La publication a été arrêtée : il n'y aura pas de suite."
+            : `C'est le dernier chapitre paru pour l'instant.`;
+        return `
+        <div class="reader-next-chapter reader-fin-serie" role="status">
+            <div class="next-chapter-cover">
+                <img src="${MH.cover(L.manga.coverThumb, L.manga.cover)}" alt="" loading="lazy">
+            </div>
+            <div class="next-chapter-info">
+                <div class="next-chapter-label">${titre}</div>
+                <div class="next-chapter-title">${texte}</div>
+            </div>
+            <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="btn btn-ghost">Voir la fiche</a>
+        </div>`;
+    }
+
+    return { applyInitialScroll, armerBarreProgression, centerActiveThumb, renderNavigation, renderNextChapter, renderThumbnails };
+};

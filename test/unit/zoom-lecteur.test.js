@@ -70,7 +70,7 @@ function monterLecteur() {
     w.MH = { initPage() {}, err() {}, poserEtatVide() {}, messageErreur: () => ({}) };
     w.fetch = async () => { throw new Error('aucun appel réseau attendu ici'); };
 
-    for (const f of ['lecteur-recadrage.js', 'lecteur-prechargement.js', 'lecteur-annexes.js', 'chapitre.js']) w.eval(lire(f));
+    for (const f of require('../helpers/source-lecteur').fichiersLecteur()) w.eval(lire(f));
     return {
         w,
         ecritures,
@@ -122,7 +122,7 @@ test('zoomer avant qu’une série soit chargée n’échoue pas', () => {
 // ── La mémoire par série ────────────────────────────────────
 
 test('le zoom est mémorisé par série, le global servant de défaut', () => {
-    const src = lire('chapitre.js');
+    const src = require('../helpers/source-lecteur').sourceLecteur();
 
     const global = src.indexOf('if (prefs.zoom)');
     const serie = src.indexOf("if (prefs['zoom_' + mangaId])");
@@ -139,7 +139,7 @@ test('le zoom par série suit la convention déjà posée par le mode de lecture
     // `readMode` est mémorisé par série depuis longtemps, avec exactement cette
     // forme de clé. Une seconde convention pour la même idée rendrait les
     // préférences illisibles — et impossibles à purger ensemble.
-    const src = lire('chapitre.js');
+    const src = require('../helpers/source-lecteur').sourceLecteur();
     assert.match(src, /prefs\['readMode_' \+ mangaId\]/);
     assert.match(src, /prefs\['zoom_' \+ mangaId\]/);
 });
@@ -147,7 +147,7 @@ test('le zoom par série suit la convention déjà posée par le mode de lecture
 // ── La non-régression du défilement ─────────────────────────
 
 test('en défilement, le zoom est une largeur — jamais un transform', () => {
-    const src = lire('chapitre.js');
+    const src = require('../helpers/source-lecteur').sourceLecteur();
     const corps = /function appliquerZoom\(z, point\) \{([\s\S]*?)\n    \}/.exec(src);
     assert.ok(corps, 'appliquerZoom doit rester repérable');
     const body = corps[1];
@@ -167,7 +167,7 @@ test('en défilement, le zoom est une largeur — jamais un transform', () => {
 });
 
 test('plus aucune copie du zoom en dehors du point d’entrée', () => {
-    const src = lire('chapitre.js');
+    const src = require('../helpers/source-lecteur').sourceLecteur();
 
     // Si ce compte repasse à trois, c'est que quelqu'un a réécrit une variante
     // locale — et les deux défauts ci-dessus reviennent avec elle.
@@ -190,7 +190,7 @@ test('changer de mode renormalise le zoom avant de redessiner', () => {
     // Passer en défilement avec 150 % en mémoire afficherait une planche à
     // 100 % sous une étiquette « 150 % » : les bornes dépendent du mode, donc
     // le zoom doit être repassé dans la moulinette au changement.
-    const src = lire('chapitre.js');
+    const src = require('../helpers/source-lecteur').sourceLecteur();
     const ordre = /appliquerZoom\(zoom\);\n            renderPage\(currentPage\);/;
     assert.match(src, ordre,
         'la renormalisation vient AVANT le rendu, sinon le rendu utilise l’ancienne valeur');
