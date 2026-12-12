@@ -57,7 +57,7 @@ test('une planche sans gouttière (pleine page) ne cadre rien : on garde le zoom
 });
 
 test('le lecteur cadre la case au double-clic et au double appui, Échap ramène la planche', () => {
-    const lecteur = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+    const lecteur = require('../helpers/source-lecteur').sourceLecteur();
     assert.match(lecteur, /addEventListener\('dblclick'[\s\S]{0,200}zoomerSurCase\(\{ x: e\.clientX, y: e\.clientY \}, img\)/);
     assert.match(lecteur, /lastTap = 0; zoomerSurCase\(/);
     assert.match(lecteur, /if \(zoomCaseActif\(\)\) \{ quitterZoomCase\(\); return; \}/);

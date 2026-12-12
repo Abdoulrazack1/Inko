@@ -289,7 +289,7 @@ test('les deux lecteurs nomment leurs flèches de chapitre de la même façon', 
     // La symétrie EST le test : dès que les deux vues divergent, l'une des
     // deux a été oubliée — c'est exactement ce qui était arrivé.
     for (const f of ['chapitre.js', 'lecture.js']) {
-        const src = lireJs(f);
+        const src = f === 'chapitre.js' ? require('../helpers/source-lecteur').sourceLecteur() : lireJs(f);
         for (const id of ['btnPrevChap', 'btnNextChap']) {
             const bouton = new RegExp(`<button[^>]*id="${id}"[^>]*>`).exec(src)
                 || new RegExp(`<button[^>]*${id}[^>]*>`).exec(src);
