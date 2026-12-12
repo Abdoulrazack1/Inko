@@ -1800,6 +1800,7 @@
             ${resumeChap ? `<button class="btn btn-primary sidebar-resume-btn" id="sidebarResumeBtn">
                 ${chapRead > 0 ? '↻ Reprendre' : '▶ Commencer'}
             </button>` : ''}
+            <details class="positions" id="positions" hidden><summary>Positions précédentes</summary><ol id="positionsListe"></ol></details>
         </div>
 
         <!-- Notes -->
@@ -1831,6 +1832,24 @@
 
         renderRating();
         renderNote();
+        renderPositions();
+    }
+
+    // ── POSITIONS PRÉCÉDENTES (FON-05) ──
+    // Un chapitre ouvert par erreur déplace la position : le serveur garde les
+    // vingt dernières, mais rien ne permettait de les retrouver.
+    async function renderPositions() {
+        const bloc = document.getElementById('positions');
+        if (!bloc || !API.isLoggedIn()) return;
+        const histo = await API.me.progressHistory(manga.id).catch(() => null);
+        // Le plus récent d'abord ; un aller-retour ne répète pas le chapitre.
+        const vus = new Set([progress?.chapterId]);
+        const avant = (Array.isArray(histo) ? histo : []).filter((h) => !vus.has(h.chapterId) && vus.add(h.chapterId));
+        if (!avant.length) return;
+        document.getElementById('positionsListe').innerHTML = avant.map((h) => `<li>
+            <a href="${MH.esc(MH.readerHref(manga.id, h.chapterId, h.source || API.sources.current))}">${h.chapter != null && h.chapter !== '' ? `Chapitre ${MH.esc(String(h.chapter))}` : 'Chapitre'}</a>
+            <span>${MH.esc(MH.date(h.at, 'courte'))}</span></li>`).join('');
+        bloc.hidden = false;
     }
 
     // ── NOTE PERSONNELLE (UserData : sync + miroir local) ──

@@ -122,6 +122,31 @@ test('auth.login : accepte le bon mot de passe, refuse le mauvais', async (t) =>
     assert.equal(ko.res.statusCode, 401);
 });
 
+test('auth.changePassword : une faute de frappe ne vaut pas une session morte (FON-05)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const inscrit = rr({ body: { username: 'Change', email: 'change@test.local', password: 'phrase de test longue' } });
+    await Auth.register(inscrit.req, inscrit.res, nextThrow);
+    const u = inscrit.res.body.user;
+    const changer = async (currentPassword) => {
+        const { req, res } = rr({ user: u, body: { currentPassword, newPassword: 'une autre phrase de test' } });
+        await Auth.changePassword(req, res, nextThrow);
+        return res;
+    };
+    // 401 ferait jeter la session au client (api.js).
+    assert.equal((await changer('faute de frappe')).statusCode, 403);
+    const ok = await changer('phrase de test longue');
+    assert.equal(ok.statusCode, 200);
+    assert.ok(ok.body.token, 'un jeton neuf : l’ancien est révoqué');
+
+    const entrer = async (password) => {
+        const { req, res } = rr({ body: { email: 'change@test.local', password } });
+        await Auth.login(req, res, nextThrow);
+        return res.statusCode;
+    };
+    assert.equal(await entrer('phrase de test longue'), 401);
+    assert.equal(await entrer('une autre phrase de test'), 200);
+});
+
 test('user.setProgress : persiste et restitue totalPages (audit HIST2)', async (t) => {
     if (!available) return t.skip('MySQL indisponible');
     const u = await createUser('Lecteur P', 'prog@test.local');

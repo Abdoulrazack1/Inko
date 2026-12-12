@@ -267,7 +267,9 @@ async function login(req, res, next) {
 // Indique au front quels fournisseurs SSO sont configurés
 function providers(_req, res) {
     const id = getGoogleClientId();
-    res.json({ google: !!id, googleClientId: id || null });
+    // En mode local, le compte porte un mot de passe tiré au sort que personne
+    // ne connaît : l'écran ne propose de le changer que s'il sert.
+    res.json({ google: !!id, googleClientId: id || null, motDePasse: !localModeEnabled() });
 }
 
 // Configuration du Client ID Google depuis l'app (Paramètres). Authentifié.
@@ -461,7 +463,9 @@ async function changePassword(req, res, next) {
         if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
 
         const ok = await bcrypt.compare(currentPassword, user.password_hash);
-        if (!ok) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
+        // 403 et non 401 : la session, elle, est valable. Sur un 401 le client
+        // la jette — une faute de frappe déconnectait l'utilisateur.
+        if (!ok) return res.status(403).json({ error: 'Mot de passe actuel incorrect' });
 
         const hash = await bcrypt.hash(newPassword, 10);
         await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, req.user.id]);
@@ -540,7 +544,7 @@ async function deleteAccount(req, res, next) {
         const { origineAdmiseEnLocal } = require('../middleware/security');
         const surPlace = localModeEnabled() && estLocale(req) && origineAdmiseEnLocal(req.headers && req.headers.origin);
         const ok = (surPlace && password === 'SUPPRIMER') || await bcrypt.compare(password, user.password_hash);
-        if (!ok) return res.status(401).json({ error: surPlace ? 'Tape SUPPRIMER, ou ton mot de passe, pour confirmer' : 'Mot de passe incorrect' });
+        if (!ok) return res.status(403).json({ error: surPlace ? 'Tape SUPPRIMER, ou ton mot de passe, pour confirmer' : 'Mot de passe incorrect' });
 
         // OPS-09 : le dernier administrateur pouvait disparaître, laissant une
         // instance que plus personne ne peut gérer.

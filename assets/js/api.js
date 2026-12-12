@@ -792,7 +792,12 @@
             },
             async requestReset(email)   { return post('/auth/forgot', { email }); },
             async resetPassword(payload){ return post('/auth/reset',  payload); },
-            async changePassword(payload){ return put('/auth/password', payload); },
+            async changePassword(payload) {
+                const r = await put('/auth/password', payload);
+                // L'ancien jeton vient d'être révoqué avec toutes les sessions.
+                if (r && r.token) { _token = r.token; persist(); }
+                return r;
+            },
             async updateProfile(payload) {
                 const r = await put('/auth/profile', payload);
                 if (r.user) { _user = r.user; persist(); }
