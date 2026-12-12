@@ -233,6 +233,11 @@ jobs:
       - name: Dépendances du frontend
         run: npm install --no-audit --no-fund
 
+      # ARC-05 : ici plutôt qu'avec le lint, parce que ce job a les dépendances
+      # du serveur ET du frontend, que TypeScript doit toutes deux lire.
+      - name: Types (JSDoc relu par TypeScript)
+        run: npm run types
+
       # DSK-10 : le chemin d'installation que suit le serveur au démarrage
       # (lib/embedded-db.js) n'était jamais exercé. Il jouait schema.sql sans
       # choisir de base, et une installation neuve ne démarrait pas — pendant

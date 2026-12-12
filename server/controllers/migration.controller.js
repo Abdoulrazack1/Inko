@@ -167,7 +167,7 @@ async function migrer(req, res, next) {
         let chapitresCible = [];
         try {
             const r = await planifier(cible.id, 'haute', () => avecDelai(cible.getChapters(vers.mangaId, {}), DELAI_SOURCE_MS, vers.source));
-            chapitresCible = Array.isArray(r) ? r : (r?.chapters || r?.results || []);
+            chapitresCible = require('../lib/formes-extensions').listeDe(r);
             health.recordOk(cible.id);
         } catch (e) {
             health.recordFail(cible.id, e);

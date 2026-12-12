@@ -1,3 +1,4 @@
+// @ts-check
 // ============================================================
 // lib/updates.js — Détection des nouveaux chapitres (audit §15)
 // ------------------------------------------------------------
@@ -13,9 +14,12 @@
 //   · vérification possible d'une seule série (fiche série)
 //   · cooldown serveur sur les scans complets (15 min / utilisateur)
 // ============================================================
-const { pool } = require('../config/db');
+// mysql2 rend [lignes, champs] pour un SELECT, [résultat, champs] pour une
+// écriture : seul le SQL dit lequel, d'où `any`.
+const { pool } = /** @type {{ pool: { query(sql: string, valeurs?: any[]): Promise<[any, any]> } }} */ (require('../config/db'));
 const extensions = require('../extensions/loader');
 const { planifier } = require('./ordonnanceur');
+const { listeDe } = require('./formes-extensions');
 const { createNotification, purgerNotificationsLues, RETENTION_JOURS } = require('./notify');
 
 // Concurrence bornée (reprend le mapLimit du controller, ici partagé)
@@ -134,6 +138,11 @@ const MEMO_TTL = parseInt(process.env.UPDATES_MEMO_MS || String(20 * 60 * 1000),
 const memoSeries = new BoundedCache({ max: 5000, ttl: MEMO_TTL });
 const MEMO_FORCE_MS = 3 * 60 * 1000;
 
+/**
+ * @param {import('../../extensions-community/extension').Source} src
+ * @param {string} mangaId @param {string} lang
+ * @param {{ force?: boolean, prio?: 'haute'|'normale'|'basse' }} [options]
+ */
 async function chapitresDe(src, mangaId, lang, { force = false, prio = 'normale' } = {}) {
     const cle = `${src.id}:${mangaId}:${lang}`;
     // Un clic manuel (force) revérifie, sauf ce qui vient de l'être : deux
@@ -144,7 +153,7 @@ async function chapitresDe(src, mangaId, lang, { force = false, prio = 'normale'
     // de la source (quand elle ralentit après un 429) n'est pas une panne.
     const data = await planifier(src.id, prio, () => withTimeout(src.getChapters(mangaId, { lang }), PER_SERIES_MS),
         { patient: prio !== 'haute' });
-    const chaps = (data && data.results || []).map(c => ({
+    const chaps = listeDe(data).map(c => ({
         id: c.id, chapter: c.chapter, title: c.title, publishedAt: c.publishedAt,
     }));
     memoSeries.set(cle, { chaps, at: Date.now() });
@@ -510,6 +519,19 @@ async function backgroundScan() {
 // `scanUpdates` verrait `null`, sortirait de sa boucle et rendrait un
 // resultat VIDE — un scan qui a bien tourne, presente comme n'ayant rien
 // trouve. C'est pire que de garder la memoire.
+/**
+ * @typedef {object} Job
+ * @property {string} id
+ * @property {'en_cours'|'fini'} etat  un échec est « fini », avec `erreur`
+ * @property {number} faits            séries vérifiées
+ * @property {number} total
+ * @property {number} startedAt
+ * @property {number} [finishedAt]
+ * @property {{ annule: boolean }} jeton  partagé avec le scan, qui le relit
+ * @property {any} [resultat]
+ * @property {string} [erreur]
+ */
+/** @type {Map<number, Job>} */
 const jobs = new Map();   // uid -> job
 
 // Dix minutes : le client finit d'interroger en quelques dizaines de
@@ -533,6 +555,7 @@ function purgerJobs() {
     for (const [uid] of finis.slice(0, jobs.size - MAX_JOBS)) jobs.delete(uid);
 }
 
+/** Ce que le client reçoit. @param {Job|null} [j] */
 function vueJob(j) {
     if (!j) return null;
     return {
@@ -556,6 +579,7 @@ function lancerScan(uid, opts = {}) {
     purgerJobs();
     const courant = jobs.get(uid);
     if (courant && courant.etat === 'en_cours') return vueJob(courant);
+    /** @type {Job} */
     const j = { id: Date.now().toString(36), etat: 'en_cours', faits: 0, total: 0, startedAt: Date.now(), jeton: { annule: false } };
     jobs.set(uid, j);
     scanUserUpdates(uid, { ...opts, jeton: j.jeton, onProgress: ({ faits, total }) => { j.faits = faits; j.total = total; } })

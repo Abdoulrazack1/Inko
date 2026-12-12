@@ -18,6 +18,7 @@
     "test:a11y": "playwright test test/e2e/a11y.spec.js",
     "lint": "eslint assets/js service-worker.js",
     "lint:fix": "eslint assets/js service-worker.js --fix",
+    "types": "tsc -p .",
     "lint:serveur": "eslint server scripts-ci extensions-community",
     "release": "node scripts-ci/release.js",
     "version:verifier": "node scripts-ci/release.js --verifier",
@@ -57,7 +58,8 @@
     "axe-core": "^4.14.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.14.0",
-    "jsdom": "^31.0.0"
+    "jsdom": "^31.0.0",
+    "typescript": "5.9.3"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",

@@ -94,3 +94,18 @@ test('arrêter sans scan en cours ne fait rien', async (t) => {
     const r = U.annulerScan(999999);
     assert.deepStrictEqual(r, { etat: 'aucun' });
 });
+
+test('les trois formes de liste du contrat sont lues (ARC-05)', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const chap = [{ id: 'c7', chapter: 7, title: null }];
+    const avant = loader.get;
+    const [r] = await pool.query("INSERT INTO users (username, email, password_hash) VALUES ('Formes', 'formes@exemple.test', 'x')");
+    try {
+        for (const [nom, forme] of Object.entries({ results: { results: chap }, chapters: { chapters: chap }, tableau: chap })) {
+            loader.get = () => ({ id: 'forme-' + nom, name: nom, async getChapters() { return forme; } });
+            await pool.query('INSERT INTO favorites (user_id, manga_id, source, title, status) VALUES (?, ?, ?, ?, ?)', [r.insertId, 'f-' + nom, 'forme-' + nom, nom, 'reading']);
+            const { updates } = await U.scanUserUpdates(r.insertId, { mangaId: 'f-' + nom, force: true });
+            assert.strictEqual(updates[0]?.latest?.chapter, 7, `forme « ${nom} » : ses chapitres ne sont pas vus`);
+        }
+    } finally { loader.get = avant; }
+});
