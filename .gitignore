@@ -11,6 +11,7 @@ server/.env
 server/.env.local
 server/uploads/
 server/backups/
+server/catalogues/
 server/journaux/
 server/config/google.json
 server/config/anilist.json

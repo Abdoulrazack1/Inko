@@ -403,6 +403,18 @@ function reinstall(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// ── Catalogue Gutenberg gardé sur place (FEA-10) ─────────────
+const catalogue = require('../lib/catalogue-local');
+function catalogueLocal(_req, res) { res.json(catalogue.etat()); }
+async function telechargerCatalogue(_req, res) {
+    try { res.json(await catalogue.telecharger()); }
+    catch (e) { res.status(502).json({ error: require('../lib/message-public').messagePublic(e, 'catalogue').message }); }
+}
+function supprimerCatalogue(_req, res, next) {
+    try { res.json(catalogue.supprimer()); } catch (e) { next(e); }
+}
+
 module.exports = {
+    catalogueLocal, telechargerCatalogue, supprimerCatalogue,
     sourceLog, instanceStatus, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,
     _internes: { notesEntre, lireCommunaute, getExpectedHashes } };

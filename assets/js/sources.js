@@ -157,6 +157,7 @@
                 </div>
                 ${hotesHTML(s)}
                 ${pastilleSante(santeParId.get(s.id))}
+                ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
                 ${disabled
@@ -223,6 +224,8 @@
             group('Mangas', 'Lecture en images', mangas) +
             group('Romans', 'Light novels & web novels — lecture en texte', novels) +
             reinstallSection;
+
+        catalogueLocal(document.getElementById('catalogueLocal'), isAdmin);
 
         // Désinstaller (retire l'extension, persiste, recharge le serveur)
         el.querySelectorAll('[data-uninstall-src]').forEach(btn => {
@@ -414,6 +417,32 @@
     function hote(u) {
         try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return String(u || '').trim(); }
     }
+// ── Les titres de Gutenberg, sur le hub (FEA-10) ────────
+    //
+    // Chercher sans réseau, et sans attendre Gutendex. Le téléchargement est
+    // un geste explicite : rien ne part tant que personne n'a appuyé.
+    async function catalogueLocal(el, isAdmin) {
+        if (!el) return;
+        let etat;
+        try { etat = await API.sources.catalogue(); }
+        catch (e) { return; }                        // sans hub : rien à proposer
+        if (!etat.present && !isAdmin) return;
+        el.innerHTML = etat.present
+            ? `<span>${MH.esc(etat.titres.toLocaleString(document.documentElement.lang || 'fr'))} titres cherchables hors ligne, relevés le ${MH.esc(MH.date(etat.date))}.</span>
+               ${isAdmin ? '<button class="btn btn-secondary btn-sm" data-cat="prendre">Mettre à jour</button><button class="btn btn-ghost btn-sm" data-cat="effacer">Supprimer</button>' : ''}`
+            : `<span>Garder la liste des titres ici : recherche immédiate, même sans réseau.</span>
+               <button class="btn btn-secondary btn-sm" data-cat="prendre">Télécharger la liste (6 Mo)</button>`;
+        el.hidden = false;
+        const agir = (quoi, fn, fait) => el.querySelector(`[data-cat="${quoi}"]`)?.addEventListener('click', async (ev) => {
+            const b = ev.currentTarget;
+            b.disabled = true; b.textContent = 'En cours…';
+            try { await fn(); MH.toast(fait); } catch (e) { MH.toastErreur(e); }
+            catalogueLocal(el, isAdmin);
+        });
+        agir('prendre', () => API.sources.telechargerCatalogue(), 'Liste des titres à jour');
+        agir('effacer', () => API.sources.supprimerCatalogue(), 'Liste des titres supprimée');
+    }
+
     function hotesHTML(s) {
         const site = hote(s.baseUrl);
         const images = (s.imageHosts || []).map(h => String(h || '').trim().toLowerCase())

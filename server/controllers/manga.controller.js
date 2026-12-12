@@ -10,6 +10,7 @@ const health     = require('../lib/source-health');
 const listesCache = require('../lib/listes-cache');
 const BoundedCache = require('../lib/bounded-cache');
 const { planifier, prioDe } = require('../lib/ordonnanceur');
+const catalogueLocal = require('../lib/catalogue-local');
 
 // Tout appel à une source passe par l'ordonnanceur (voir lib/ordonnanceur.js) :
 // le lecteur n'attend plus derrière une rafale de recherches de fond.
@@ -201,6 +202,9 @@ async function search(req, res, next) {
         // son entree de cache.
         const limit = borner(limiteBrute, 12, LIMITE_RECHERCHE);
         const offset = bornerOffset(offsetBrut);
+        // Le catalogue gardé sur place (FEA-10) répond sans réseau.
+        const local = catalogueLocal.chercher(src.id, { q, limit, offset });
+        if (local) return res.json(appliquerExclusions(local, exclus));
         const k = `s:${src.id}:${JSON.stringify({ q, limit, offset, rest })}`;
         const r = await cached(searchCache, k,
             () => health.track(src.id, () => viaFile(src, prioDe(req), () => src.search({ q, limit, offset, filters: rest }), 'liste'), 'recherche'),
@@ -220,6 +224,8 @@ async function searchAll(req, res, next) {
         const sources = extensions.getAll().filter(s => supports(s, 'search'));
         const groups = await Promise.all(sources.map(async s => {
             const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
+            const local = catalogueLocal.chercher(s.id, { q, limit });
+            if (local) return { ...base, items: local.results, total: local.total };
             let timer = null;   // nettoyé quoi qu'il arrive (audit B5 : timer qui traînait 15 s)
             try {
                 const prio = prioDe(req);
