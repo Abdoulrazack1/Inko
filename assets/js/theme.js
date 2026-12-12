@@ -111,7 +111,11 @@
             }
         }
         // 45 % d'accent : à 55 %, le vert tombait à 4,3:1 sur les surfaces claires.
-        root.setProperty('--accent-text', `color-mix(in srgb, ${accent} 45%, var(--text))`);
+        // Sans `color-mix` (Android 8), la propriété serait vidée à l'usage et
+        // l'onglet actif perdrait sa couleur : l'accent nu vaut mieux.
+        const melange = `color-mix(in srgb, ${accent} 45%, var(--text))`;
+        const lu = !window.CSS || !CSS.supports || CSS.supports('color', 'color-mix(in srgb, red, red)');
+        root.setProperty('--accent-text', lu ? melange : accent);
     }
     /** Luminance relative WCAG d'une couleur #rrggbb, ou null. */
     function luminance(hex) {

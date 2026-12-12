@@ -479,6 +479,23 @@
         }), false);
     };
 
+    // ── Barres du système à la couleur du thème ─────────────
+    // Capacitor les accorde au thème du téléphone ; celui d'Inko se choisit
+    // dans l'application. La couleur est LUE dans la page plutôt que recopiée
+    // ici : un sixième thème suivra tout seul.
+    N.peindreBarres = function () {
+        const B = P().InkoBarres;
+        if (!B) return Promise.resolve(false);
+        return sûr(async () => {
+            const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+            const m = /^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(bg);
+            if (!m) return false;
+            const [r, v, b] = [1, 2, 3].map((i) => parseInt(m[i], 16));
+            await B.peindre({ fond: bg, sombre: (r * 299 + v * 587 + b * 114) / 1000 < 128 });
+            return true;
+        }, false);
+    };
+
     window.INKO_NATIF = N;
 
     // Le retour physique s'installe tout de suite : c'est le seul greffon dont
@@ -486,6 +503,10 @@
     // fenêtre où le bouton retour quitte l'app depuis n'importe quel écran.
     if (dansApp) {
         N.installerRetour();
+        // Les jetons viennent de la feuille de style : on attend qu'elle soit lue.
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', N.peindreBarres);
+        else N.peindreBarres();
+        new MutationObserver(N.peindreBarres).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         // Après le chargement : avant, `location.href` serait écrasé par la
         // navigation en cours.
         if (document.readyState === 'complete') suivreRaccourci();

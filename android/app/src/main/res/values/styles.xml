@@ -13,6 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Sans lui, les barres du systeme sont blanches le temps que la page
+             charge et annonce son theme (BarresPlugin). -->
+        <item name="android:windowBackground">@color/inko_fond</item>
     </style>
 
 
