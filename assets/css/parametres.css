@@ -77,6 +77,8 @@
 }
 .set-input:focus { outline: none; border-color: var(--orange); }
 .set-field { margin-bottom: 14px; }
+.mod-titre { font-size: var(--t-s); margin: var(--sp-4) 0 var(--sp-2); }
+.mod-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; }
 .set-field label { display: block; font-size: var(--t-s); color: var(--text2); margin-bottom: 6px; }
 .seg { display: inline-flex; background: var(--bg3); border-radius: var(--r-controle); padding: var(--sp-1); gap: var(--sp-0); }
 .seg button {

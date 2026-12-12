@@ -449,6 +449,19 @@
       <div id="instanceList" style="margin-top:12px"></div>
     </div>
 
+    <!-- FON-05 : administrateur d'une instance à plusieurs comptes (moderation.js). -->
+    <div class="set-card" id="moderationCard" hidden>
+      <h2>Comptes et signalements</h2>
+      <div class="sub">Visible par les administrateurs seulement.</div>
+      <h3 class="mod-titre">Commentaires signalés</h3>
+      <div id="modSignalements"></div>
+      <h3 class="mod-titre">Derniers commentaires</h3>
+      <div id="modRecents"></div>
+      <h3 class="mod-titre">Comptes</h3>
+      <input type="search" class="set-input" id="modRecherche" placeholder="Pseudo ou adresse e-mail…" aria-label="Chercher un compte" autocomplete="off">
+      <div id="modComptes"></div>
+    </div>
+
     <!-- APPLICATION DE BUREAU (audit AMEL-93) -->
     <!-- Masquee hors de l'app Tauri : proposer « demarrer au login » dans un
          navigateur serait une promesse que rien ne peut tenir. -->
@@ -564,6 +577,7 @@
   <script src="assets/js/global.js"></script>
   <script src="assets/js/anilist.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
+  <script src="assets/js/moderation.js"></script>
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/import-listes.js"></script>
   <script src="assets/js/appairage.js"></script>
