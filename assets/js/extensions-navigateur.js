@@ -35,12 +35,50 @@
 
     const chargees = new Map();
 
+    /**
+     * Un site qui refuse n'est pas redemandé pendant une minute.
+     *
+     * Les extensions ont leurs propres pauses, mais en mémoire : sur le
+     * téléphone chaque page les recharge, et SushiScan recevait sept requêtes
+     * refusées à chaque écran ouvert. Trois refus de suite suffisent ; la
+     * première réponse normale remet le compte à zéro.
+     */
+    const PAUSE_MS = 60_000, REFUS_MAX = 3;
+    const refus = {
+        lire(hote) { try { return JSON.parse(sessionStorage.getItem('inko-refus:' + hote)) || null; } catch (e) { return null; } },
+        enPause(hote) { const r = this.lire(hote); return r && r.n >= REFUS_MAX && Date.now() - r.le < PAUSE_MS ? r : null; },
+        noter(hote, statut) {
+            const r = this.lire(hote);
+            const n = r && Date.now() - r.le < PAUSE_MS ? r.n + 1 : 1;
+            try { sessionStorage.setItem('inko-refus:' + hote, JSON.stringify({ n, statut, le: Date.now() })); } catch (e) { /* stockage refusé : pas de pause */ }
+        },
+        oublier(hote) { try { sessionStorage.removeItem('inko-refus:' + hote); } catch (e) { /* idem */ } },
+    };
+
     /** Un client HTTP à l'interface d'axios, servi par le natif. */
     function fabriquerAxios() {
         async function requete(config) {
             const url = config.url.startsWith('http')
                 ? config.url
                 : (config.baseURL || '').replace(/\/+$/, '') + config.url;
+            const hote = new URL(url).host;
+            const pause = refus.enPause(hote);
+            if (pause) {
+                const e = new Error(`${hote} refuse les demandes (${pause.statut}) : nouvel essai dans une minute`);
+                e.response = { status: pause.statut, data: '' };
+                throw e;
+            }
+            try {
+                const r = await envoyer(config, url);
+                refus.oublier(hote);
+                return r;
+            } catch (e) {
+                if ([403, 429, 503].includes(e.response?.status)) refus.noter(hote, e.response.status);
+                throw e;
+            }
+        }
+
+        async function envoyer(config, url) {
 
             const Http = window.Capacitor?.Plugins?.CapacitorHttp;
             const entetes = { ...(config.headers || {}) };
