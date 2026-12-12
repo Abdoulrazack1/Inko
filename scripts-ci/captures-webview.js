@@ -75,12 +75,13 @@ async function traverser({ port, dossier, adb }) {
         for (const { page, attendu } of PAGES) {
             await c.appeler('Page.navigate', { url: `${origine}/${page}` });
             // Une machine lente n'est pas un défaut : on laisse 20 s au contenu.
-            let r;
+            let r, avant = 0;
             for (let i = 0; i < 20; i++) {
                 await new Promise((ok) => setTimeout(ok, 1000));
                 try { r = await c.evaluer(relever, attendu); } catch (e) { continue; }   // page en cours de changement
                 // Le catalogue vient d'une source : on laisse ses couvertures arriver.
-                const attendreImages = page === 'catalogue.html' && r.contenu && !r.couvertures && i < 15;
+                const attendreImages = page === 'catalogue.html' && i < 15 && (!r.couvertures || r.couvertures > avant);
+                avant = r.couvertures;
                 if (i >= 3 && r.page === '/' + page && r.contenu && !attendreImages) break;
             }
             const d = r ? defauts(page, r) : [`${page} : la page ne répond pas`];
