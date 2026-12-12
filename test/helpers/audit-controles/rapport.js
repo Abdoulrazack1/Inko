@@ -1,6 +1,9 @@
 // rapport.js — le relevé des contrôles mis en Markdown
 'use strict';
 
+/** Un libellé ne doit pas casser le tableau. */
+const cellule = (t) => t.replace(/[\\|]/g, '\\/** @returns {{ texte');
+
 /** @returns {{ texte: string, communs: number }} */
 function composer(parMode) {
     const L = [];
@@ -69,7 +72,7 @@ function composer(parMode) {
         L.push('| Page | Ce qui est annoncé | Élément |');
         L.push('|---|---|---|');
         for (const c of anonymes.values()) {
-            L.push(`| \`${c.page}\` | \`${c.libelle.replace(/\|/g, '\\|')}\` | \`${c.tag}\` |`);
+            L.push(`| \`${c.page}\` | \`${cellule(c.libelle)}\` | \`${c.tag}\` |`);
         }
     }
     L.push('');
@@ -87,7 +90,7 @@ function composer(parMode) {
         L.push('');
         L.push('| Page | Contrôle | Élément |');
         L.push('|---|---|---|');
-        for (const c of communs) L.push(`| \`${c.page}\` | ${c.libelle.replace(/\|/g, '\\|')} | \`${c.tag}\` |`);
+        for (const c of communs) L.push(`| \`${c.page}\` | ${cellule(c.libelle)} | \`${c.tag}\` |`);
     }
     L.push('');
 
@@ -105,7 +108,7 @@ function composer(parMode) {
         else {
             L.push('| Page | Contrôle | Élément |');
             L.push('|---|---|---|');
-            for (const c of seulAutonome) L.push(`| \`${c.page}\` | ${c.libelle.replace(/\|/g, '\\|')} | \`${c.tag}\` |`);
+            for (const c of seulAutonome) L.push(`| \`${c.page}\` | ${cellule(c.libelle)} | \`${c.tag}\` |`);
         }
         L.push('');
     }
@@ -193,7 +196,7 @@ function composer(parMode) {
             L.push('|---|---|---|');
             for (const c of r.controles) {
                 const v = c.verdict === 'INERTE' ? '**INERTE**' : c.verdict;
-                L.push(`| ${c.libelle.replace(/\|/g, '\\|')} | \`${c.tag}\` | ${v} |`);
+                L.push(`| ${cellule(c.libelle)} | \`${c.tag}\` | ${v} |`);
             }
             L.push('');
         }
