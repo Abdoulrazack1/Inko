@@ -47,6 +47,6 @@ test('la page est branchée : sources d\'images seulement, retour au lecteur, en
     assert.match(js, /!MH\.isNovelSource\?\.\(s\.id\)/);
     assert.match(js, /API\.mangas\.pagesFor\(/);
     assert.match(lire('assets/js/api.js'), /pagesFor: \(source, chapterId\) =>/);
-    assert.match(lire('assets/js/chapitre.js'), /href="comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
+    assert.match(require('../helpers/source-lecteur').sourceLecteur(), /href="comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
     assert.match(lire('comparer.html'), /<script src="assets\/js\/comparer\.js"><\/script>/);
 });

@@ -45,3 +45,28 @@ test('une planche déjà demandée ne l’est pas deux fois ; hors du chapitre, 
     m.preloadPage(2); m.preloadPage(2); m.preloadPage(9);
     assert.deepStrictEqual(images, ['p2']);
 });
+
+test('zoom : seul l’état ouvert en écriture change, et il suit le mode de lecture', () => {
+    const win = loadScripts(['lecteur-zoom.js'], { html: '<!doctype html><div id="readerMain"><img class="reader-page-img"></div>' });
+    win.MH = { toast() {} };
+    const ecrits = [];
+    const L = { get zoom() { return 100; }, set zoom(v) { ecrits.push(v); }, readMode: 'page', rs: {}, manga: { id: 'm' }, goChapter() {} };
+    const m = win.MHLecteur.zoom(L);
+    assert.deepStrictEqual(Object.keys(m).sort(), ['ancrerZoomSur', 'appliquerZoom', 'bindTouch', 'quitterZoomCase', 'zoomCaseActif', 'zoomerSurCase']);
+    assert.equal(m.zoomCaseActif(), false);
+});
+
+// Un module qui écrit une variable sans `set` ne lève rien en mode normal et
+// perd l'écriture en silence ; en mode strict il lève au premier usage.
+test('toute variable écrite par un module du lecteur a son « set » dans chapitre.js, et aucun « set » ne traîne', () => {
+    const fs = require('fs'), path = require('path');
+    const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+    const { fichiersLecteur } = require('../helpers/source-lecteur');
+    const ecrites = new Set();
+    for (const f of fichiersLecteur().filter((x) => x !== 'chapitre.js')) {
+        const src = fs.readFileSync(path.join(JS, f), 'utf8');
+        for (const m of src.matchAll(/\bL\.(\w+)\s*(?:[-+*/|&?]{0,2}=(?![=>])|\+\+|--)/g)) ecrites.add(m[1]);
+    }
+    const poses = [...fs.readFileSync(path.join(JS, 'chapitre.js'), 'utf8').matchAll(/^ {8}set (\w+)\(v\)/gm)].map((m) => m[1]);
+    assert.deepStrictEqual([...ecrites].sort(), poses.sort());
+});

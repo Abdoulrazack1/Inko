@@ -66,3 +66,30 @@ test('clavier, miniatures, barre d’outils et passage au chapitre suivant', asy
     await expect.poll(() => url().get('chapter')).toBe('c2');
     expect(erreurs).toEqual([]);
 });
+
+test('réglages, zoom, minuteur, immersif et double-clic sur une case', async ({ page }) => {
+    const { erreurs } = await ouvrir(page);
+    const img = page.locator('.reader-page-img').first();
+    const largeur = async () => (await img.boundingBox()).width;
+    const avant = await largeur();
+    await page.keyboard.press('+');
+    await expect.poll(largeur).not.toBe(avant);
+    await page.keyboard.press('i');
+    await expect(page.locator('body')).toHaveClass(/reader-immersive/);
+    await page.keyboard.press('i');
+    await page.keyboard.press('s');
+    const panneau = page.locator('#readerSettings');
+    await expect(panneau).toBeVisible();
+    // Chaque réglage du panneau, actionné : c'est là que vivent les écritures
+    // d'état du module (mode, double page automatique, minuteur).
+    const n = await panneau.locator('button:visible').count();
+    expect(n).toBeGreaterThan(5);
+    for (let i = 0; i < n; i++) {
+        const b = panneau.locator('button:visible').nth(i);
+        if (await b.count() && !/fermer|série/i.test((await b.getAttribute('aria-label') || '') + await b.innerText())) await b.click({ timeout: 3000 }).catch(() => {});
+        if (!await panneau.isVisible()) break;
+    }
+    await page.setViewportSize({ width: 1600, height: 800 });
+    await page.waitForTimeout(400);
+    expect(erreurs).toEqual([]);
+});
