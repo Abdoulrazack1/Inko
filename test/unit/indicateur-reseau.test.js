@@ -5,7 +5,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const C = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'chapitre.js'), 'utf8').replace(/\r\n/g, '\n');
+const C = ['lecteur-prechargement.js', 'chapitre.js']
+    .map((f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 
 function decrire() {
     const debut = C.indexOf('    function decrireReseau(');
