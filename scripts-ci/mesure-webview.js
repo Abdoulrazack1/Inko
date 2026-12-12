@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global WebSocket */
 // ============================================================
 // mesure-webview.js — la fluidité sur le WebView d'Android 8 (PER-12, MOB-06)
 // ------------------------------------------------------------
@@ -50,7 +51,7 @@ function sonde(attendu) {
 /** Une bibliothèque de téléphone autonome, comme `moi-local.js` l'enregistre. */
 function semer(n) {
     const favorites = [];
-    for (let i = 0; i < n; i++) favorites.push({ mangaId: 'mesure-' + i, title: 'Série ' + i, cover: '', source: 'mangadex', category: 'reading', addedAt: new Date(1.7e12 + i * 1e6).toISOString() });
+    for (let i = 0; i < n; i++) favorites.push({ mangaId: 'mesure-' + i, title: 'Série ' + i, cover: location.origin + '/assets/img/icon-192.png', source: 'mangadex', category: 'reading', addedAt: new Date(1.7e12 + i * 1e6).toISOString() });
     localStorage.setItem('inko_moi_local', JSON.stringify({ version: 1, favorites }));
     localStorage.setItem('inko_autonome_vu', '1');
     return favorites.length;
