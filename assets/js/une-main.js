@@ -48,10 +48,7 @@
     let minuteur = null;
 
     function styles() {
-        if (document.getElementById('mh-une-main-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-une-main-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-une-main-css', `
         /* ── Pourquoi un rembourrage et NON un \`transform\` sur le corps ──
            Le réflexe est de translater \`body\`. Mesuré, il casse tout : un
            élément transformé devient le BLOC CONTENEUR de ses descendants
@@ -90,8 +87,7 @@
             background:linear-gradient(to bottom,var(--bg,#111),transparent);
             color:var(--text3,#888);font-size:12.5px;
             font-family:system-ui,-apple-system,sans-serif}
-        .mh-une-main-bande::before{content:'▲';margin-right:7px;font-size:10px}`;
-        document.head.appendChild(s);
+        .mh-une-main-bande::before{content:'▲';margin-right:7px;font-size:10px}`);
     }
 
     let bande = null;

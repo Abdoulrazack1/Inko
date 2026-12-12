@@ -75,3 +75,27 @@ test('SEC-03 : script-src sans unsafe-inline, attributs on… interdits, Permiss
     assert.strictEqual(coupee['content-security-policy'], undefined, 'DISABLE_CSP ne bloque plus rien…');
     assert.ok(coupee['content-security-policy-report-only'], '… mais continue de signaler');
 });
+
+// SEC-03 — les balises <style> : aucune, sauf celles des pages autonomes, par
+// empreinte. Modifier l'une d'elles sans mettre l'empreinte à jour laisserait
+// la page sans habillage dans l'app installée ; ce test le dit avant.
+test('SEC-03 : style-src-elem sans unsafe-inline, empreintes des pages à jour, aucun <style> créé par un script', () => {
+    const fs = require('fs'), path = require('path'), crypto = require('crypto');
+    const racine = path.join(__dirname, '..', '..');
+    const csp = entetesSous({ NODE_ENV: 'production' })['content-security-policy'];
+    const elem = csp.split(';').map(d => d.trim()).find(d => d.startsWith('style-src-elem '));
+    assert.doesNotMatch(elem, /unsafe-inline/);
+    const voulues = [];
+    for (const p of fs.readdirSync(racine).filter(f => f.endsWith('.html'))) {
+        const html = fs.readFileSync(path.join(racine, p), 'utf8').replace(/\r\n/g, '\n');
+        for (const m of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) {
+            const e = "'sha256-" + crypto.createHash('sha256').update(m[1]).digest('base64') + "'";
+            voulues.push(e);
+            assert.ok(elem.includes(e), `${p} : empreinte absente de la CSP, attendue ${e}`);
+        }
+    }
+    assert.equal((elem.match(/sha256-/g) || []).length, voulues.length, 'aucune empreinte périmée');
+    const js = path.join(racine, 'assets', 'js');
+    const fautifs = fs.readdirSync(js).filter(f => f.endsWith('.js') && f !== 'theme.js' && /createElement\(['"]style['"]\)/.test(fs.readFileSync(path.join(js, f), 'utf8')));
+    assert.deepStrictEqual(fautifs, [], 'passer par MH.poserStyle');
+});
