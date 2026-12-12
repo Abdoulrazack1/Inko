@@ -47,10 +47,10 @@ export interface Chapter {
     id: string;
     chapter: number | null;
     volume?: string;
-    title?: string;
+    title?: string | null;
     lang?: string;
     pages?: number;
-    publishedAt?: string;
+    publishedAt?: string | null;
 }
 
 /** getChapters : un tableau, `{ results }` ou `{ chapters }` sont acceptés. */
@@ -71,7 +71,7 @@ export interface PagesPayload {
 
 /** getText : `content` est du HTML, assaini par le hub avant affichage. */
 export interface TextPayload {
-    title?: string;
+    title?: string | null;
     content: string;
 }
 

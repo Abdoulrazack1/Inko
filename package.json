@@ -22,6 +22,8 @@
     "release": "node scripts-ci/release.js",
     "version:verifier": "node scripts-ci/release.js --verifier",
     "gen-ext-hashes": "node scripts-ci/gen-ext-hashes.js",
+    "ext:nouvelle": "node scripts-ci/nouvelle-extension.js",
+    "ext:essayer": "node scripts-ci/essayer-extension.js",
     "ext:enregistrer": "node scripts-ci/contrats-extensions/enregistrer.js",
     "check-sources": "node scripts-ci/check-sources.js",
     "gen-precache": "node scripts-ci/gen-precache.js",
