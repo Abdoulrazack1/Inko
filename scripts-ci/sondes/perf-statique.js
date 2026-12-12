@@ -10,7 +10,7 @@ module.exports = {
         const tableau = [];
         for (const p of pages) {
             const t = ctx.lire(p), r = ctx.rel(p);
-            const scripts = [...t.matchAll(/<script\b([^>]*)>/g)].filter(m => /\bsrc=/.test(m[1])).map(m => ({ src: (/src=["']([^"']+)/.exec(m[1]) || [])[1], defer: /\bdefer\b|\basync\b|type=["']module/.test(m[1]) }));
+            const scripts = [...t.matchAll(/<script\b([^>]*)>/gi)].filter(m => /\bsrc=/.test(m[1])).map(m => ({ src: (/src=["']([^"']+)/.exec(m[1]) || [])[1], defer: /\bdefer\b|\basync\b|type=["']module/.test(m[1]) }));
             const css = [...t.matchAll(/<link[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)/g)].map(m => m[1]);
             const jsKo = scripts.reduce((s, x) => s + taille(x.src || ''), 0), cssKo = css.reduce((s, x) => s + taille(x), 0);
             tableau.push({ page: r, scripts: scripts.length, js_ko: ctx.kb(jsKo), css_ko: ctx.kb(cssKo), bloquants: scripts.filter(x => !x.defer && !/^https?:/.test(x.src || '')).length });

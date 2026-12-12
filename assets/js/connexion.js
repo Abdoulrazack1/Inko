@@ -15,7 +15,7 @@
     // Retour : seulement une page de l'application, jamais une autre adresse.
     function destination() {
         const r = param('retour') || '';
-        return /^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(r) && !/^connexion\.html/i.test(r) ? r : 'accueil.html';
+        return /^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(r) && !/^connexion\.html/i.test(r) ? './' + r : './accueil.html';   // « ./ » : reste ici, quoi qu'il arrive
     }
 
     const FORMULAIRES = ['cxConnexion', 'cxInscription', 'cxOubli', 'cxReinit'];

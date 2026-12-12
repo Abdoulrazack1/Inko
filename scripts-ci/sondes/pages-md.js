@@ -83,7 +83,7 @@ for (const [fichier, [nom, role, fonctions]] of Object.entries(ROLE)) {
     if (autres.length) {
         L.push('**Autres constats sur cette page**', '', '| | Constat | Origine |', '|---|---|---|');
         const vus = new Set();
-        for (const f of autres) { const cle = f.id + f.titre; if (vus.has(cle)) continue; vus.add(cle); if (vus.size > 14) break; L.push(`| ${ICONE[f.gravite]} | ${f.titre.replace(/\|/g, '\\|').slice(0, 150)} | \`${f.id}\` |`); }
+        for (const f of autres) { const cle = f.id + f.titre; if (vus.has(cle)) continue; vus.add(cle); if (vus.size > 14) break; L.push(`| ${ICONE[f.gravite]} | ${f.titre.replace(/[\\|]/g, '\\$&').slice(0, 150)} | \`${f.id}\` |`); }
         L.push('');
     }
     if (!constats.length) L.push('✅ Aucun défaut relevé par les sondes sur cette page.', '');
@@ -111,7 +111,7 @@ for (const [cle, v] of Object.entries(inv)) {
     I.push(`${v.controles} contrôles, ${v.clics} cliqués.`, '', '| Type | Libellé | Destination | Taille | Effet du clic |', '|---|---|---|---:|---|');
     for (const c of v.liste || []) {
         const e = c.effet; const eff = !e ? '—' : [e.nav ? 'navigue → ' + (c.effet.va || '') : '', e.dialogue ? 'ouvre une fenêtre' : '', e.mut ? 'modifie la page (' + e.mut + ')' : '', e.reqs ? e.reqs + ' requête(s)' : '', e.ko ? '⚠ ' + e.ko + ' en échec' : '', e.err ? '⚠ erreur JS' : '', (!e.nav && !e.mut && !e.dialogue && !e.reqs) ? '**aucun effet**' : ''].filter(Boolean).join(' · ');
-        I.push(`| ${c.tag}${c.type ? '[' + c.type + ']' : ''}${c.couvert ? ' ⚠ recouvert' : ''} | ${(c.nom || '(sans nom)').replace(/\|/g, '\\|')} | ${(c.href || '').slice(0, 60).replace(/\|/g, '\\|')} | ${c.l}×${c.h} | ${eff} |`);
+        I.push(`| ${c.tag}${c.type ? '[' + c.type + ']' : ''}${c.couvert ? ' ⚠ recouvert' : ''} | ${(c.nom || '(sans nom)').replace(/[\\|]/g, '\\$&')} | ${(c.href || '').slice(0, 60).replace(/[\\|]/g, '\\$&')} | ${c.l}×${c.h} | ${eff} |`);
     }
     I.push('');
 }

@@ -282,7 +282,7 @@ test('une redirection vers un hôte qui résout en privé est refusée', async (
         const res = await appeler('https://mangadex.org/vers-interne.png');
         assert.strictEqual(res.statut, 502);
         assert.strictEqual(appelsCurl.length, 1);
-        assert.ok(appelsDns.includes('interne.mangadex.org'), 'la cible doit être résolue et vérifiée');
+        assert.ok(appelsDns.some((h) => h === 'interne.mangadex.org'), 'la cible doit être résolue et vérifiée');
     } finally {
         dns.promises.lookup = lookupPublic;
     }

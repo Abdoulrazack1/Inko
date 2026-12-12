@@ -8,17 +8,19 @@ const https = require('https');
 
 const IGNORES = /^(127\.|192\.168\.|10\.|localhost|www\.w3\.org|.*\.exemple\.com|.*\.example\.com|.*\.test$|tauri\.localhost|schemas\.|json\.schemastore)/;
 const certificat = (hote, port) => new Promise((ok) => {
-    const s = tls.connect({ host: hote, port, servername: hote, rejectUnauthorized: false, timeout: 9000 }, () => {
+    const s = tls.connect({ host: hote, port, servername: hote, timeout: 9000 }, () => {
         const c = s.getPeerCertificate();
         ok({ valide: s.authorized, raison: s.authorizationError ? String(s.authorizationError) : '', fin: c && c.valid_to ? new Date(c.valid_to) : null, emetteur: c && c.issuer && c.issuer.O, protocole: s.getProtocol() });
         s.end();
     });
     s.on('timeout', () => { s.destroy(); ok({ erreur: 'délai dépassé' }); });
-    s.on('error', (e) => ok({ erreur: e.code || e.message }));
+    // Certificat refusé (périmé, mauvais nom, chaîne incomplète) : la connexion
+    // échoue, et c'est justement ce que la sonde veut relever.
+    s.on('error', (e) => ok(/CERT|SIGNATURE|ALTNAME|ISSUER/.test(e.code || '') ? { valide: false, raison: e.code, fin: null } : { erreur: e.code || e.message }));
 });
 const tete = (url) => new Promise((ok) => {
     let fini = false; const rendre = (v) => { if (!fini) { fini = true; ok(v); } };
-    const r = https.request(url, { method: 'GET', timeout: 9000, rejectUnauthorized: false, headers: { 'user-agent': 'Mozilla/5.0 (compatible; controle-liens/1.0)', accept: '*/*', range: 'bytes=0-0' } }, (res) => { rendre({ statut: res.statusCode, vers: res.headers.location || '', type: res.headers['content-type'] || '' }); res.destroy(); });
+    const r = https.request(url, { method: 'GET', timeout: 9000, headers: { 'user-agent': 'Mozilla/5.0 (compatible; controle-liens/1.0)', accept: '*/*', range: 'bytes=0-0' } }, (res) => { rendre({ statut: res.statusCode, vers: res.headers.location || '', type: res.headers['content-type'] || '' }); res.destroy(); });
     r.on('timeout', () => { r.destroy(); rendre({ erreur: 'délai dépassé' }); });
     r.on('error', (e) => rendre({ erreur: e.code || e.message }));
     r.end();
@@ -34,7 +36,7 @@ module.exports = {
         fichiers.push(...require('fs').readdirSync(ctx.racine).filter(f => /\.(html|webmanifest)$/.test(f)).map(f => ctx.abs(f)));
         fichiers.push(ctx.abs('server', 'app.js'), ctx.abs('desktop-tauri', 'src-tauri', 'tauri.conf.json'));
         for (const f of fichiers) {
-            if (/changelog\.json|hashes\.json|package-lock|[\\/](resources|target|vendor)[\\/]|\.min\.js$/.test(f)) continue;
+            if (/changelog\.json|hashes\.json|package-lock|[\\/](resources|target|vendor)[\\/]|(?:\.min\.js$)/.test(f)) continue;
             ctx.chercher(ctx.lire(f), /https?:\/\/[a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-z]{2,}(?::\d+)?(?:\/[^\s'"`<>)\\]*)?/g, (m, ligne) => {
                 const u = m[0].replace(/[.,;:]+$/, '');
                 if (!urls.has(u)) urls.set(u, []);
@@ -59,7 +61,7 @@ module.exports = {
             const c = await certificat(h, ports.includes(443) ? 443 : ports[0]);
             if (c.erreur) { resultats[h] = c.erreur; T(source ? 'haute' : 'moyenne', 'CERT-INJOIGNABLE', `${h} : connexion sécurisée impossible (${c.erreur})`, c.erreur, 'Vérifier l\'adresse ; prévoir un repli.'); return; }
             const jours = c.fin ? Math.round((c.fin - Date.now()) / 86400000) : null;
-            if (!c.valide) T('haute', 'CERT-INVALIDE', `${h} : certificat refusé (${c.raison})`, `Expire le ${c.fin && c.fin.toISOString().slice(0, 10)}`, 'Changer de domaine ; afficher l\'état de la source.');
+            if (!c.valide) T('haute', 'CERT-INVALIDE', `${h} : certificat refusé (${c.raison})`, `${c.fin ? 'Expire le ' + c.fin.toISOString().slice(0, 10) : c.raison}`, 'Changer de domaine ; afficher l\'état de la source.');
             else if (jours !== null && jours < 15) T('moyenne', 'CERT-BIENTOT', `${h} : certificat qui expire dans ${jours} jour(s)`, `Émetteur ${c.emetteur}`, 'Surveiller ; alerter dans la page Système.');
             const r = await tete(`https://${h}${ports.includes(443) ? '' : ':' + ports[0]}/`);
             resultats[h] = `${c.valide ? 'valide' : 'refusé'} · ${jours} j · HTTP ${r.statut || r.erreur}`;

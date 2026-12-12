@@ -12,7 +12,7 @@ const DEPOT = new RegExp(RACINE.split(/[\\/]+/).map(echapper).join(SEP) + SEP, '
 function propre(texte) {
     return String(texte)
         .replace(DEPOT, '')
-        .replace(/[A-Z]:(\\\\|\\|\/)+Users(\\\\|\\|\/)+[^\\/"'\s]+/gi, '~')
+        .replace(/[A-Z]:[\\/]+Users[\\/]+[^\\/"'\s]+/gi, '~')
         .replace(/\/(home|Users)\/[^/"'\s]+/g, '~')
         .replace(/\b(192\.168|10\.\d{1,3}|172\.(1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b(?!\/\d)/g, '(adresse locale)')
         .replace(/eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}/g, '(jeton)')

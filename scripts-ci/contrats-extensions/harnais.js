@@ -123,7 +123,9 @@ function installer(mode, requetes = {}, { fichiersTemp = {} } = {}) {
             const out = {};
             for (const n of fs.readdirSync(tmp)) {
                 const f = path.join(tmp, n);
-                if (fs.statSync(f).isFile() && fs.statSync(f).size < 2 * 1024 * 1024) out[n] = fs.readFileSync(f, 'utf8');
+                let contenu;
+                try { contenu = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }   // un dossier, ou effacé entre-temps
+                if (contenu.length < 2 * 1024 * 1024) out[n] = contenu;
             }
             return out;
         },

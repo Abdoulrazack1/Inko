@@ -347,9 +347,9 @@ async function logout(req, res) {
     // accepté trente jours, par exemple s'il avait été copié. La session est
     // désormais fermée côté serveur.
     try {
-        const jeton = jetonPresente(req);
-        const p = jeton ? jwt.verify(jeton, SECRET) : null;
-        if (p && p.jti) {
+        // Sans jeton, ou avec un jeton falsifié, `verify` lève : rien à fermer.
+        const p = jwt.verify(jetonPresente(req), SECRET);
+        if (p.jti) {
             await pool.query('UPDATE sessions SET revoked_at = NOW() WHERE id = ? AND user_id = ? AND revoked_at IS NULL', [p.jti, p.uid]);
         }
     } catch (e) { /* jeton déjà invalide : rien à fermer */ }

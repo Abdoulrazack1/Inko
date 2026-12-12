@@ -44,7 +44,7 @@ module.exports = {
         for (const f of ['CODE_OF_CONDUCT.md', '.github/ISSUE_TEMPLATE', '.github/PULL_REQUEST_TEMPLATE.md']) if (!fs.existsSync(ctx.abs(f))) ctx.trouver({ gravite: 'basse', id: 'DOC-COMMUNAUTE', categorie: 'docs', titre: `${f} absent (gabarit communautaire)`, correctif: 'Utile dès que des contributeurs d\'extensions arrivent.', effort: 'S' });
         // changelog à jour ?
         const pkg = JSON.parse(ctx.lire(ctx.abs('package.json')));
-        if (!new RegExp(`\\[?${pkg.version.replace(/\./g, '\\.')}\\]?`).test(ctx.lire(ctx.abs('CHANGELOG.md')))) ctx.trouver({ gravite: 'moyenne', id: 'DOC-CHANGELOG-RETARD', categorie: 'docs', titre: `CHANGELOG sans entrée pour ${pkg.version}`, fichier: 'CHANGELOG.md', effort: 'S' });
+        if (!ctx.lire(ctx.abs('CHANGELOG.md')).includes(pkg.version)) ctx.trouver({ gravite: 'moyenne', id: 'DOC-CHANGELOG-RETARD', categorie: 'docs', titre: `CHANGELOG sans entrée pour ${pkg.version}`, fichier: 'CHANGELOG.md', effort: 'S' });
         // README en français seulement
         ctx.trouver({ gravite: 'info', id: 'DOC-LANGUE', categorie: 'docs', titre: 'README uniquement en français', correctif: 'Une version EN (README.en.md) ouvre le projet aux contributeurs d\'extensions internationaux.', effort: 'M' });
     },

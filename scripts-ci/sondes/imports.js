@@ -139,7 +139,7 @@ module.exports = {
             await q.close(); await c.close();
 
             // ── isolement, quota, suppression ──
-            const reg = await J.api('POST', '/auth/register', { username: 'Autre', email: 'autre@exemple.test', password: 'Zq7!' + Math.random().toString(36).slice(2, 12) });
+            const reg = await J.api('POST', '/auth/register', { username: 'Autre', email: 'autre@exemple.test', password: 'Zq7!' + require('crypto').randomBytes(8).toString('hex') });
             const k = reg.json && reg.json.token;
             if (k) {
                 const lire = await fetch(`${J.url}/api/library/local/${sain.json.id}/file`, { headers: { authorization: 'Bearer ' + k } });

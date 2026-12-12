@@ -8,7 +8,6 @@ on:
   pull_request:
 
 # CI-02 : GITHUB_TOKEN en lecture seule (il avait l'écriture par défaut).
-# hérite des droits par défaut du dépôt, qui peuvent inclure l'écriture.
 permissions:
   contents: read
 
