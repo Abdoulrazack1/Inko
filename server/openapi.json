@@ -902,6 +902,89 @@
         }
       }
     },
+    "/catalogue-local": {
+      "get": {
+        "summary": "FEA-10 : les titres de Gutenberg gardés sur place. Le télécharger ou l'effacer vaut pour toute l'instance : réservé à l'administrateur.",
+        "operationId": "Ext_catalogueLocal",
+        "tags": [
+          "catalogue-local"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /catalogue-local",
+        "operationId": "Ext_telechargerCatalogue",
+        "tags": [
+          "catalogue-local"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /catalogue-local",
+        "operationId": "Ext_supprimerCatalogue",
+        "tags": [
+          "catalogue-local"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/extensions/uninstalled": {
       "get": {
         "summary": "GET /extensions/uninstalled",

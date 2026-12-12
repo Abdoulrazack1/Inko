@@ -823,6 +823,10 @@
             uninstall:  (id) => post('/extensions/' + encodeURIComponent(id) + '/uninstall'),
             reinstall:  (id) => post('/extensions/' + encodeURIComponent(id) + '/reinstall'),
             uninstalled:()   => get('/extensions/uninstalled'),
+            // Titres de Gutenberg gardés sur le hub (FEA-10).
+            catalogue:            () => get('/catalogue-local'),
+            telechargerCatalogue: () => post('/catalogue-local'),
+            supprimerCatalogue:   () => del('/catalogue-local'),
             // Source active : préférence locale, défaut = WeebCentral
             // (pages des titres populaires lisibles, contrairement à MangaDex
             //  qui en licencie beaucoup en externalUrl). Modifiable via /sources.

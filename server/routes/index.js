@@ -187,6 +187,11 @@ router.post('/extensions/update',   auth.authRequired, adminRequired, Ext.applyU
 // Sans conséquence en mode local (compte unique = admin de facto).
 router.post('/extensions/:id/uninstall', auth.authRequired, adminRequired, Ext.uninstall);
 router.post('/extensions/:id/reinstall', auth.authRequired, adminRequired, Ext.reinstall);
+// FEA-10 : les titres de Gutenberg gardés sur place. Le télécharger ou
+// l'effacer vaut pour toute l'instance : réservé à l'administrateur.
+router.get   ('/catalogue-local', auth.authRequired, Ext.catalogueLocal);
+router.post  ('/catalogue-local', auth.authRequired, adminRequired, Ext.telechargerCatalogue);
+router.delete('/catalogue-local', auth.authRequired, adminRequired, Ext.supprimerCatalogue);
 router.get ('/extensions/uninstalled', auth.authRequired, (_q, res) => res.json(require('../extensions/loader').uninstalledList()));
 
 // ── Proxy de couvertures (cache + anti-hotlink) ───

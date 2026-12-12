@@ -1267,6 +1267,10 @@
     "Tout lu": "All read",
     "Tout marquer lu": "Mark all read",
     "Mettre à jour les extensions": "Update extensions",
+    "Garder la liste des titres ici : recherche immédiate, même sans réseau.": "Keep the list of titles here: instant search, even offline.",
+    "Télécharger la liste (6 Mo)": "Download the list (6 MB)",
+    "Liste des titres à jour": "Title list up to date",
+    "Liste des titres supprimée": "Title list deleted",
     "Chercher des mises à jour d’extensions": "Look for extension updates",
     "Chercher une nouvelle version": "Look for a new version",
     "Installer la nouvelle version": "Install the new version",
@@ -1787,6 +1791,10 @@
     "Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.": "Every route of the hub, generated from the code: this page cannot drift from what the server serves. For self-hosters, third-party clients and extension authors."
   },
   "patterns": [
+    [
+      "^(.+) titres cherchables hors ligne, relevés le (.+)\\.$",
+      "$1 titles searchable offline, retrieved on $2."
+    ],
     [
       "^Vérifier les nouveaux chapitres de mes séries — dernière recherche à l'instant$",
       "Check my series for new chapters — last checked just now"
