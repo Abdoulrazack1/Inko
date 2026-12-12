@@ -126,6 +126,131 @@
     // graphql.anilist.co, ou CORS est autorise.
     const ANILIST_CLIENT_ID_DEFAUT = '43908';
 
+    // ── La forme des réponses ───────────────────────────────
+    //
+    // Les pages ne savent pas qui répond : PC ou téléphone, la forme doit être
+    // la même. Elle ne l'était pas — `{ bookmarks: […] }` au lieu d'un tableau,
+    // des statistiques aux noms différents — et les pages lisaient du vide.
+    // On traduit à la SORTIE : le magasin garde son format, dont la
+    // synchronisation dépend. `contrat-telephone.db.test.js` compare les deux.
+    const numero = (v) => (v == null || v === '' ? null : (Number.isFinite(+v) ? +v : v));
+    const nul = (v) => (v === undefined || v === '' ? null : v);
+    const fuseau = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
+    /** Le jour de l'appareil, pas celui de Greenwich : 0 h 30 compte pour aujourd'hui. */
+    function jourDe(d) {
+        const x = new Date(d);
+        return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+    }
+    const FREQUENCES = [0, 4, 12, 24, 72];   // celles que la page propose (notif.controller.js)
+
+    const formes = {
+        favori: (s) => (f) => ({
+            etiquettes: [], category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
+            rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
+            ...f,
+            status: (s.library[f.mangaId] || {}).status || f.status || null,
+            notify: !!s.notifWatch[f.mangaId],
+        }),
+        progres: (p) => ({ ...p, chapter: numero(p.chapter) }),
+        lu: (x) => ({ ...x, chapter: numero(x.chapter) }),
+        liste: (l) => ({
+            description: null, rules: null, smart: false, ...l,
+            isPublic: !!(l.isPublic !== undefined ? l.isPublic : l.public),
+            mangaIds: (l.items || []).map((x) => x.mangaId),
+        }),
+        note: (n) => ({
+            kind: 'note', mood: null, page: null, chapterId: null, source: null, cover: null, mangaTitle: null,
+            ...n,
+            pinned: !!n.pinned, chapterNum: numero(n.chapterNum), updatedAt: n.updatedAt || n.createdAt,
+        }),
+        signet: (b) => ({
+            mangaId: b.mangaId, chapterId: b.chapterId, source: nul(b.source), title: nul(b.title), cover: nul(b.cover),
+            chapterNum: numero(b.chapterNum), page: b.page || 1, label: nul(b.label), note: b.note || '',
+            at: new Date(b.at).getTime(),
+        }),
+        evenement: (s) => (e) => {
+            const f = s.favorites.find((x) => String(x.mangaId) === String(e.mangaId)) || {};
+            const p = s.progress[e.mangaId] || {};
+            const meta = e.chapter == null ? null : { chapter: numero(e.chapter), ...(e.page ? { page: e.page } : {}) };
+            return {
+                id: e.id, type: e.type, mangaId: e.mangaId, source: f.source || p.source || null,
+                chapterId: nul(e.chapterId), metadata: meta, at: e.at, origine: null, title: f.title || e.title || null,
+            };
+        },
+        notification: (n) => ({
+            id: n.id, type: n.type || 'chapter', title: n.title, body: n.body || '', link: n.link || n.lien || null,
+            actor: null, image: n.image || null, read: !!n.lu, at: n.at, count: n.count || 1,
+        }),
+    };
+
+    function statistiques(s) {
+        const lus = [].concat(...Object.values(s.readChapters));
+        const mois = Date.now() - 30 * 86400000, an = Date.now() - 365 * 86400000;
+        const heatmap = {};
+        for (const x of lus) {
+            const t = x.readAt ? new Date(x.readAt).getTime() : 0;
+            if (t > an) { const j = jourDe(t); heatmap[j] = (heatmap[j] || 0) + 1; }
+        }
+        // Suites de jours : arithmétique sur les clés, à midi UTC, sans changement d'heure.
+        const veille = (j) => { const d = new Date(j + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+        let j = jourDe(Date.now()), current = 0, longest = 0;
+        if (!heatmap[j]) j = veille(j);
+        while (heatmap[j]) { current++; j = veille(j); }
+        let suite = 0;
+        for (const k of Object.keys(heatmap).sort()) { suite = heatmap[veille(k)] ? suite + 1 : 1; longest = Math.max(longest, suite); }
+        return {
+            totals: {
+                favorites: s.favorites.length,
+                library: s.favorites.filter((f) => formes.favori(s)(f).status).length,
+                chapters_read: lus.length,
+                chapters_this_month: lus.filter((x) => x.readAt && new Date(x.readAt).getTime() > mois).length,
+                series_read: Object.values(s.readChapters).filter((l) => l.length).length,
+                ratings: 0,
+            },
+            heatmap, streak: { current, longest }, timezone: fuseau(), local: true,
+        };
+    }
+
+    function repartition(s, nombre) {
+        const n = Math.min(Math.max(nombre || 12, 1), 36), ici = new Date(), months = [], bySource = {};
+        for (let i = n - 1; i >= 0; i--) months.push(jourDe(new Date(ici.getFullYear(), ici.getMonth() - i, 1)).slice(0, 7));
+        let total = 0;
+        for (const [m, l] of Object.entries(s.readChapters)) {
+            const f = s.favorites.find((x) => String(x.mangaId) === m) || {};
+            const source = f.source || (s.progress[m] || {}).source || 'inconnue';
+            for (const x of l) {
+                const i = x.readAt ? months.indexOf(jourDe(x.readAt).slice(0, 7)) : -1;
+                if (i === -1) continue;
+                (bySource[source] = bySource[source] || new Array(n).fill(0))[i]++;
+                total++;
+            }
+        }
+        return { months, bySource, total, genresAvailable: false };
+    }
+
+    function activite(s, jours) {
+        const limite = Date.now() - Math.min(Math.max(jours || 60, 1), 365) * 86400000;
+        const parJour = {};
+        for (const [m, l] of Object.entries(s.readChapters)) {
+            for (const x of l) {
+                if (!x.readAt || new Date(x.readAt).getTime() < limite) continue;
+                const jour = parJour[jourDe(x.readAt)] = parJour[jourDe(x.readAt)] || {};
+                (jour[m] = jour[m] || []).push(numero(x.chapter));
+            }
+        }
+        return {
+            jours: Object.keys(parJour).sort().reverse().map((jour) => ({
+                jour,
+                series: Object.entries(parJour[jour]).map(([mangaId, ch]) => {
+                    const f = s.favorites.find((x) => String(x.mangaId) === mangaId) || {};
+                    const chs = [...new Set(ch.filter((x) => typeof x === 'number'))].sort((a, b) => a - b);
+                    return { mangaId, titre: f.title || null, cover: f.cover || null, source: f.source || (s.progress[mangaId] || {}).source || null,
+                        chapitres: chs.length, de: chs.length ? chs[0] : null, a: chs.length ? chs[chs.length - 1] : null };
+                }).sort((a, b) => b.chapitres - a.chapitres),
+            })),
+        };
+    }
+
     function repondre(method, chemin, corps) {
         const s = lire();
         const [p, requete] = String(chemin).split('?');
@@ -206,7 +331,7 @@
                 }
                 return ABSENT;
             }
-            if (method === 'GET') return s.favorites.slice();
+            if (method === 'GET') return s.favorites.map(formes.favori(s));
             if (method === 'POST' && arg === 'bulk-remove') {
                 const ids = [...new Set(((corps || {}).mangaIds || []).map(String))];
                 if (!ids.length || Number((corps || {}).confirmer) !== ids.length) return { ok: false };
@@ -250,7 +375,11 @@
 
         // ── Progression de lecture ─────────────────────────
         case 'progress': {
-            if (method === 'GET' && !arg) return { ...s.progress };
+            if (method === 'GET' && !arg) {
+                const out = {};
+                for (const [m, p] of Object.entries(s.progress)) out[m] = formes.progres(p);
+                return out;
+            }
             if (method === 'GET' && sous === 'history') return { history: [] };
             if (method === 'PUT' && arg) {
                 const d = corps || {};
@@ -271,7 +400,7 @@
         case 'read-chapters': {
             if (method === 'GET') {
                 const out = {};
-                for (const [m, l] of Object.entries(s.readChapters)) out[m] = l.map(x => ({ ...x }));
+                for (const [m, l] of Object.entries(s.readChapters)) out[m] = l.map(formes.lu);
                 return out;
             }
             const aLu = (l, cid) => l.some(x => x.chapterId === cid);
@@ -308,26 +437,32 @@
         // ── Notes de lecture ───────────────────────────────
         case 'notes': {
             if (method === 'GET' && arg === 'stats') {
-                return { total: s.notes.length, series: new Set(s.notes.map((n) => n.mangaId)).size };
+                const moods = {};
+                for (const n of s.notes) if (n.mood) moods[n.mood] = (moods[n.mood] || 0) + 1;
+                return { total: s.notes.length, series: new Set(s.notes.map((n) => n.mangaId)).size, moods };
             }
             if (method === 'GET') {
-                const m = q.get('mangaId');
-                const l = m ? s.notes.filter((n) => String(n.mangaId) === String(m)) : s.notes;
-                return { notes: l.slice(), total: l.length };
+                const m = q.get('manga') || q.get('mangaId');
+                const cherche = (q.get('q') || '').trim().toLowerCase();
+                const debut = +q.get('offset') || 0, limite = +q.get('limit') || 500;
+                const l = s.notes.filter((n) => (!m || String(n.mangaId) === String(m))
+                    && (!cherche || ((n.body || '') + ' ' + (n.mangaTitle || '')).toLowerCase().includes(cherche)))
+                    .map(formes.note).sort((a, b) => (b.pinned - a.pinned) || String(b.createdAt).localeCompare(String(a.createdAt)));
+                return { notes: l.slice(debut, debut + limite), total: l.length };
             }
             if (method === 'POST') {
                 const n = { id: id(), createdAt: maintenant(), ...(corps || {}) };
                 s.notes.unshift(n);
                 ecrire();
-                return n;
+                return { ok: true, id: n.id, note: formes.note(n) };
             }
             if (method === 'PUT' && arg) {
-                const n = s.notes.find((x) => x.id === arg);
+                const n = s.notes.find((x) => String(x.id) === arg);
                 if (n) { Object.assign(n, corps || {}, { updatedAt: maintenant() }); ecrire(); }
-                return { ok: !!n };
+                return { ok: !!n, note: n ? formes.note(n) : null };
             }
             if (method === 'DELETE' && arg) {
-                s.notes = s.notes.filter((x) => x.id !== arg);
+                s.notes = s.notes.filter((x) => String(x.id) !== arg);   // un numéro, si la note vient du PC
                 ecrire();
                 return { ok: true };
             }
@@ -336,15 +471,15 @@
 
         // ── Listes / collections ───────────────────────────
         case 'lists': {
-            if (method === 'GET') return s.lists.slice();
+            if (method === 'GET') return s.lists.map(formes.liste);
             if (method === 'POST' && !arg) {
                 const l = { id: id(), items: [], createdAt: maintenant(), ...(corps || {}) };
                 s.lists.unshift(l);
                 ecrire();
-                return l;
+                return formes.liste(l);
             }
             const liste = arg ? s.lists.find((x) => String(x.id) === String(arg)) : null;
-            if (method === 'PUT' && liste && !sous) { Object.assign(liste, corps || {}); ecrire(); return liste; }
+            if (method === 'PUT' && liste && !sous) { Object.assign(liste, corps || {}); ecrire(); return formes.liste(liste); }
             if (method === 'DELETE' && arg && !sous) {
                 s.lists = s.lists.filter((x) => String(x.id) !== String(arg));
                 ecrire();
@@ -373,9 +508,14 @@
 
         // ── Bibliothèque (statut / note personnelle) ───────
         case 'library': {
-            if (method === 'GET') return { ...s.library };
+            if (method === 'GET') {
+                return Object.entries(s.library).map(([mangaId, b]) => {
+                    const f = s.favorites.find((x) => String(x.mangaId) === mangaId) || {};
+                    return { mangaId, status: b.status || null, rating: null, addedAt: f.addedAt || b.updatedAt || null, updatedAt: b.updatedAt || f.addedAt || null };
+                });
+            }
             if (method === 'PUT' && arg) {
-                s.library[arg] = { ...(s.library[arg] || {}), ...(corps || {}) };
+                s.library[arg] = { ...(s.library[arg] || {}), ...(corps || {}), updatedAt: maintenant() };
                 ecrire();
                 return { ok: true };
             }
@@ -384,16 +524,28 @@
 
         // ── Marque-pages ───────────────────────────────────
         case 'bookmarks': {
-            if (method === 'GET') return { bookmarks: s.bookmarks.slice() };
-            if (method === 'POST') { s.bookmarks.unshift({ id: id(), at: maintenant(), ...(corps || {}) }); ecrire(); return { ok: true }; }
-            if (method === 'DELETE' && arg) { s.bookmarks = s.bookmarks.filter((b) => b.id !== arg); ecrire(); return { ok: true }; }
+            // Un signet par chapitre : le reposer le déplace, comme sur le PC.
+            const meme = (b, m, ch) => String(b.mangaId) === String(m) && String(b.chapterId) === String(ch);
+            if (method === 'GET') return s.bookmarks.map(formes.signet);
+            if (method === 'POST') {
+                const b = corps || {};
+                s.bookmarks = s.bookmarks.filter((x) => !meme(x, b.mangaId, b.chapterId));
+                s.bookmarks.unshift({ ...b, id: id(), at: maintenant() });
+                ecrire();
+                return { ok: true };
+            }
+            if (method === 'DELETE' && arg && sous) {
+                s.bookmarks = s.bookmarks.filter((b) => !meme(b, arg, decodeURIComponent(sous)));
+                ecrire();
+                return { ok: true };
+            }
             return ABSENT;
         }
 
         // ── Réglages ───────────────────────────────────────
         case 'settings': {
             if (method === 'GET') return { ...s.settings };
-            if (method === 'PUT') { s.settings = { ...s.settings, ...(corps || {}) }; ecrire(); return { ok: true }; }
+            if (method === 'PUT') { s.settings = { ...s.settings, ...(corps || {}) }; ecrire(); return { ...s.settings }; }
             return ABSENT;
         }
 
@@ -407,8 +559,8 @@
         // ── Journal, statistiques ──────────────────────────
         case 'events': {
             if (method !== 'GET') return ABSENT;
-            const limite = +q.get('limit') || 50;
-            return { events: s.events.slice(0, limite) };
+            const limite = +q.get('limit') || 200;
+            return s.events.slice(0, limite).map(formes.evenement(s));
         }
 
         // ── Temps de lecture ───────────────────────────────
@@ -423,10 +575,8 @@
                 const retenus = Object.entries(s.tempsLecture)
                     .filter(([j]) => new Date(j).getTime() > limite)
                     .sort((a, b) => a[0].localeCompare(b[0]));
-                return {
-                    jours: retenus.map(([jour, secondes]) => ({ jour, secondes })),
-                    total: retenus.reduce((n, [, sec]) => n + sec, 0),
-                };
+                const totalSecondes = Object.values(s.tempsLecture).reduce((n, x) => n + x, 0);
+                return { mesure: totalSecondes > 0, totalSecondes, fenetre: jours, parJour: retenus.map(([jour, secondes]) => ({ jour, secondes })) };
             }
             if (method === 'POST') {
                 // Borne haute : un onglet laisse ouvert toute la nuit
@@ -435,7 +585,7 @@
                 // compteur — c'est l'appelant qui doit envoyer souvent.
                 const sec = Math.max(0, Math.min(600, Number((corps || {}).secondes) || 0));
                 if (!sec) return { ok: true, ignore: true };
-                const jour = new Date().toISOString().slice(0, 10);
+                const jour = jourDe(Date.now());
                 s.tempsLecture[jour] = (s.tempsLecture[jour] || 0) + sec;
                 ecrire();
                 return { ok: true };
@@ -445,31 +595,22 @@
 
         case 'stats': {
             if (method !== 'GET') return ABSENT;
-            if (arg === 'distribution') return { distribution: [] };
-            const lus = Object.values(s.readChapters).reduce((n, l) => n + l.length, 0);
-            return {
-                chaptersRead: lus,
-                mangasRead: Object.keys(s.progress).length,
-                favorites: s.favorites.length,
-                notes: s.notes.length,
-                lists: s.lists.length,
-                secondesLues: Object.values(s.tempsLecture).reduce((n, x) => n + x, 0),
-                // Le hub calcule bien plus (temps de lecture, séries terminées,
-                // séries par mois). Rendre zéro serait FAUX ; on rend ce qu'on
-                // sait, et l'interface doit dire d'où ça vient.
-                local: true,
-            };
+            return arg === 'distribution' ? repartition(s, +q.get('months')) : statistiques(s);
         }
 
+        case 'journal':
+            return method === 'GET' && arg === 'activite' ? activite(s, +q.get('jours')) : ABSENT;
+
+        // Les avis et leur moyenne sont tenus par le PC.
         case 'ratings':
-            return method === 'GET' ? { ratings: [] } : ABSENT;
+            return method === 'GET' ? [] : ABSENT;
 
         // ── Mises à jour des séries suivies ────────────────
         case 'updates':
             // Le scan de toutes les sources appartient au hub. Répondre « rien
             // de neuf » serait un mensonge ; on dit que ce n'est pas fait ici.
             return method === 'GET'
-                ? { updates: [], frais: false, local: true, raison: 'sans-hub' }
+                ? { updates: [], failures: [], scanned: 0, skipped: 0, repris: 0, checkedAt: null, frais: false, local: true, raison: 'sans-hub' }
                 : ABSENT;
 
         // ── Notifications ──────────────────────────────────
@@ -480,13 +621,13 @@
         // cache d'un etat distant, c'est l'etat lui-meme.
         case 'notifications': {
             if (method === 'GET' && arg === 'unread') {
-                return { count: s.notifications.filter((n) => !n.lu).length };
+                return { unread: s.notifications.filter((n) => !n.lu).length };
             }
             if (method === 'GET' && !arg) {
                 const limite = +q.get('limit') || 30;
                 const debut = +q.get('offset') || 0;
                 return {
-                    notifications: s.notifications.slice(debut, debut + limite),
+                    items: s.notifications.slice(debut, debut + limite).map(formes.notification),
                     total: s.notifications.length,
                     unread: s.notifications.filter((n) => !n.lu).length,
                 };
@@ -505,7 +646,13 @@
         }
 
         case 'notif-prefs': {
-            if (method === 'GET') return { ...s.notifPrefs };
+            if (method === 'GET') {
+                return {
+                    ...s.notifPrefs, lastScan: null, retentionDays: null, choices: FREQUENCES,
+                    local: true,   // la page masque le réglage : c'est le PC qui cherche les nouveautés
+                    followed: s.favorites.length, watched: Object.keys(s.notifWatch).length,
+                };
+            }
             if (method === 'PUT') {
                 // Borne : Android n'accepte pas de travail periodique en
                 // dessous de quinze minutes, et au-dela d'une semaine la

@@ -32,7 +32,7 @@ function chargerMoi() {
 
 test('les notifications se déposent, se listent et se marquent lues', () => {
     const M = chargerMoi();
-    assert.deepEqual(M.repondre('GET', '/me/notifications').notifications, []);
+    assert.deepEqual(M.repondre('GET', '/me/notifications').items, []);
 
     M.deposerNotification({ mangaId: 'm1', title: 'Nouveau chapitre', chapter: 12 });
     M.deposerNotification({ mangaId: 'm2', title: 'Autre série', chapter: 3 });
@@ -40,9 +40,9 @@ test('les notifications se déposent, se listent et se marquent lues', () => {
     const l = M.repondre('GET', '/me/notifications');
     assert.equal(l.total, 2);
     assert.equal(l.unread, 2);
-    assert.equal(M.repondre('GET', '/me/notifications/unread').count, 2);
+    assert.equal(M.repondre('GET', '/me/notifications/unread').unread, 2);
 
-    M.repondre('POST', `/me/notifications/${l.notifications[0].id}/read`);
+    M.repondre('POST', `/me/notifications/${l.items[0].id}/read`);
     assert.equal(M.repondre('GET', '/me/notifications').unread, 1);
 
     M.repondre('POST', '/me/notifications/read-all');

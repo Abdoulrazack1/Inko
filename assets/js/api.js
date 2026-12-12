@@ -1347,6 +1347,17 @@
             try { window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: _user } })); } catch (e) { window.MH?.err?.('api.js', e); }
             return true;
         } catch (e) {
+            // Téléphone sans PC (ou PC éteint avant la première session) : les
+            // données personnelles vivent sur l'appareil (`moi-local.js`), et
+            // c'est lui, la session. Sans cela `isLoggedIn()` restait faux :
+            // « Connecte-toi pour ajouter des favoris », bibliothèque annoncée
+            // vide — tout le magasin local était inatteignable. Rien n'est
+            // retenu : au prochain chargement, un PC appairé reprend la main.
+            if (window.INKO_AUTONOME && window.INKO_MOI_LOCAL) {
+                _user = { id: 'appareil', username: 'Lecteur', role: 'user', local: true };
+                try { window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: _user } })); } catch (err) { window.MH?.err?.('api.js', err); }
+                return true;
+            }
             // FON-03 / OPS-08 : la connexion automatique est refusée (instance à
             // plusieurs comptes, ou appareil qui n'est pas l'ordinateur) et il
             // n'y a pas de session. On mène à l'écran de connexion, plutôt que

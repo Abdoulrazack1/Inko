@@ -70,7 +70,7 @@
         if (!bloc || !sel) return;
         let p;
         try { p = await API.notifications.prefs(); } catch (e) { return; }   // bloc masqué : mieux qu'un réglage inopérant
-        if (!p || !Number.isFinite(p.everyHours)) return;   // ROB-03 : réponse vide = pas de réglage
+        if (!p || p.local || !Number.isFinite(p.everyHours)) return;   // ROB-03 : réponse vide = pas de réglage
         sel.value = String(p.everyHours);
         bloc.hidden = false;
 

@@ -233,7 +233,7 @@
         if (nameEl)   nameEl.textContent   = u.username;
         // Audit P7 : le handle dérivé du pseudo n'était pas unique (deux
         // « John Doe » affichaient le même @john_doe). Suffixe #id = unique.
-        if (handleEl) handleEl.textContent = '@' + u.username.toLowerCase().replace(/\s+/g, '_') + (u.id ? '#' + u.id : '');
+        if (handleEl) handleEl.textContent = '@' + u.username.toLowerCase().replace(/\s+/g, '_') + (u.id && !u.local ? '#' + u.id : '');
         if (sinceEl)  sinceEl.textContent  = u.createdAt
             ? 'Membre depuis ' + MH.date(u.createdAt, 'moisCourt')
             : '';
