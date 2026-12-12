@@ -1125,10 +1125,10 @@
         const el = document.getElementById('collectionsMiniGrid');
         const section = el?.closest('.catalogue-collections');
         if (!el) return;
-        if (!API.isLoggedIn()) { if (section) section.style.display = 'none'; return; }
+        if (!API.isLoggedIn()) return;
         try {
             const lists = await API.me.lists();
-            if (!lists || !lists.length) { if (section) section.style.display = 'none'; return; }
+            if (!lists || !lists.length) return;   // la section reste masquée
             el.innerHTML = lists.slice(0, 3).map(l => `
                 <div class="collection-mini-card" data-href="collection-detail.html?id=${l.id}" role="link" tabindex="0">
                     <div class="collection-mini-cover">
@@ -1139,7 +1139,8 @@
                         <div class="collection-mini-meta">${l.count || 0} série(s)</div>
                     </div>
                 </div>`).join('');
-        } catch (e) { if (section) section.style.display = 'none'; }
+            if (section) section.hidden = false;
+        } catch (e) { window.MH?.err?.('catalogue.js', e); }
     }
 
     // ══ Événements (tous bindés UNE fois) ═════════════════════

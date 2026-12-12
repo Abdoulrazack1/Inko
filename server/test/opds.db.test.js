@@ -116,7 +116,9 @@ test('le flux liste les fichiers du compte, au format OPDS, avec titres échapp�
     assert.match(x, new RegExp(`rel="http://opds-spec.org/acquisition" href="/api/opds/fichier/${livre}" type="application/vnd.comicbook\\+zip" length="${octetsLivre.length}"`));
     assert.match(x, new RegExp(`rel="http://opds-spec.org/image/thumbnail" href="/api/opds/vignette/${livre}"`));
     assert.ok(!x.includes('voisine'), 'jamais les fichiers d’un autre compte');
-    const e = (await app('GET', '/me/opds', A)).json;
+    // Notée SANS faire attendre la liseuse : elle peut l'être juste après la réponse.
+    let e;
+    for (let i = 0; i < 40 && !e?.utiliseLe; i++) { if (i) await new Promise(r => setTimeout(r, 50)); e = (await app('GET', '/me/opds', A)).json; }
     assert.ok(e.utiliseLe, 'la dernière visite est notée');
 });
 

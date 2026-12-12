@@ -55,6 +55,9 @@ async function mesurer(page, chemin) {
     // ne doit pas décider du résultat. Chacune reçoit la même petite image,
     // tout de suite — le cas nominal, que les cartes doivent tenir.
     await page.route('**/api/img**', r => r.fulfill({ status: 200, contentType: 'image/png', body: COUVERTURE }));
+    // Les polices arrivent après le premier rendu, comme sur une machine lente
+    // (et en CI) : sans ce retard, le poste de développement ne voyait rien.
+    await page.route('**/*.woff2', async r => { await new Promise(k => setTimeout(k, 150)); await r.continue(); });
     await page.goto(chemin, { waitUntil: 'load' });
     await page.waitForTimeout(3500);
     // @ts-ignore

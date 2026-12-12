@@ -3266,8 +3266,12 @@
     }
 
     /* ── Bandeau de consentement (RGPD, audit P1/P6) ─────── */
-    function showConsentBanner() {
+    async function showConsentBanner() {
         try { if (localStorage.getItem('inko_consent')) return; } catch (e) { return; }
+        // Ancré en bas, il changeait de hauteur quand les polices arrivaient : le
+        // plus gros décalage des pages au téléphone. On les attend, une seconde
+        // au plus.
+        if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1000))]);
         if (document.getElementById('inkoConsent')) return;
         const bar = document.createElement('div');
         bar.id = 'inkoConsent';
@@ -3921,7 +3925,9 @@
             .map(l => l.replace(/^\s{0,3}([-*+]\s+|\d+[.)]\s+|>\s?)/, '')
                 .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
                 .replace(/[*_`]{1,3}([^*_`]+)[*_`]{1,3}/g, '$1')
-                .replace(/<[^>]*>/g, '')
+                // Les balises, sans regex : « <scr<b>ipt> » en laisserait une derrière
+                // elle. Un « < » seul (« Android < 8 ») garde son texte.
+                .split('<').map((m, i) => (i ? m.slice(m.indexOf('>') + 1) : m)).join('').replace(/>/g, '')
                 .trim())
             .filter(l => l && !/^[-=*_]{3,}$/.test(l) && !/^full changelog/i.test(l))
             .slice(0, 8)
