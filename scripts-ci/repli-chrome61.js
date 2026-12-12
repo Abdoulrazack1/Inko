@@ -31,6 +31,18 @@ const LARGEUR = 411, HAUTEUR = 731;
 const SANS_GAP = '@supports not (appearance: none)';
 const AVEC = { melange: '@supports (color: color-mix(in srgb, red, red))', bornes: '@supports (width: min(1px, 2px))' };
 
+/** Sans expression rationnelle : `/*` répétés sans fermeture la feraient s'emballer. */
+function sansCommentaires(css) {
+    let out = '', i = 0;
+    for (;;) {
+        const d = css.indexOf('/*', i), fin = d < 0 ? -1 : css.indexOf('*/', d + 2);
+        if (d < 0) return out + css.slice(i);
+        out += css.slice(i, d);
+        if (fin < 0) return out;
+        i = fin + 2;
+    }
+}
+
 // ── Lecture ─────────────────────────────────────────────────
 /** Découpe au premier niveau, hors parenthèses et guillemets. */
 function decouper(texte, sep) {
@@ -65,7 +77,7 @@ function lire(css) {
         return { tete, decls: decouper(dedans, ';').map((d) => { const k = d.indexOf(':'); return [d.slice(0, k).trim(), d.slice(k + 1).trim()]; }) };
     };
     const out = []; let tampon = '', q = null;
-    css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    css = sansCommentaires(css);
     while (i < css.length) {
         const c = css[i++];
         if (q) { tampon += c; if (c === '\\') tampon += css[i++]; else if (c === q) q = null; continue; }
@@ -300,7 +312,7 @@ function replierDansJs(js, ctx) {
         const trous = [];
         const plein = css.replace(/\$\{[^{}]*\}/g, (t) => `TROU${trous.push(t) - 1}X`);
         // Une feuille commence par un sélecteur et ne contient ni balise ni échappement.
-        if (/[<\\]|\$\{/.test(plein) || !/^\s*(\/\*[\s\S]*?\*\/\s*)*[.#@*\w[:][^;{}]*\{[^{}]*:/.test(plein)) return tout;
+        if (/[<\\]|\$\{/.test(plein) || !/^[.#@*\w[:][^;{}]*\{[^{}]*:/.test(sansCommentaires(plein).trim())) return tout;
         return a + replier(plein, { ...ctx, sources: [] }).replace(/TROU(\d+)X/g, (_, k) => trous[k]) + b;
     });
 }
