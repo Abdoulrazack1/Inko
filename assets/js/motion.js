@@ -52,7 +52,13 @@
         cards.forEach(c => {
             if (c.dataset.revealed) return;
             c.dataset.revealed = '1';
-            gsap.set(c, { opacity: 0, y: 18 });
+            // Des écritures seules. `gsap.set` LIT le style calculé de chaque carte
+            // avant d'écrire : à 400 séries, le navigateur refaisait la mise en
+            // page 400 fois (2 à 5 s de gel sur Android 8, PER-12), pour des
+            // cartes en grande majorité hors de l'écran. GSAP n'intervient plus
+            // que sur celles qui apparaissent.
+            c.style.opacity = '0';
+            c.style.transform = 'translateY(18px)';
             if (obs) obs.observe(c);
             else gsap.to(c, { opacity: 1, y: 0, duration: 0.4 });
         });
