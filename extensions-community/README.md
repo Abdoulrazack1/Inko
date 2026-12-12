@@ -47,6 +47,22 @@ Pour la désactiver : supprime le dossier `server/extensions/<id>/`.
 
 ## Développer ta propre extension
 
+Deux commandes suffisent pour démarrer, sans lancer Inko :
+
+```bash
+npm run ext:nouvelle -- ma-source --nom "Ma Source" --lang fr --type manga
+npm run ext:essayer -- ma-source
+```
+
+La première crée un squelette qui rend une œuvre d'exemple, en mémoire : il
+passe la seconde tel quel. On remplace ensuite une méthode à la fois.
+`ext:essayer` déroule une œuvre, un chapitre, une page, et nomme l'étape qui
+échoue ou la forme de réponse que le hub refuserait. `--recherche "titre"`
+part d'une recherche, `--dossier` (à la création) travaille hors du dépôt.
+
+⚠️ `ext:essayer` **exécute** le code de l'extension, avec tes droits : ne
+l'utilise pas sur un fichier que tu n'as pas lu.
+
 Voir [`../server/lib/source-interface.js`](../server/lib/source-interface.js)
 pour le contrat complet, et [`../server/extensions/README.md`](../server/extensions/README.md)
 pour un modèle.
