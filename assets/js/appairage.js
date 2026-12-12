@@ -300,7 +300,10 @@
 (function reglageUneMain() {
     const ligne = document.getElementById('rowUneMain');
     const cases = document.getElementById('chkUneMain');
-    if (!ligne || !cases || !window.MH?.uneMain) return;
+    if (!ligne || !cases) return;
+    // Chargé à la demande sur un écran tactile, donc souvent APRÈS ce script :
+    // le réglage restait caché, et le mode impossible à activer (ARC-06).
+    if (!window.MH?.uneMain) { window.addEventListener('inko:une-main', reglageUneMain, { once: true }); return; }
     ligne.hidden = false;
     cases.checked = window.MH.uneMain.arme();
     cases.addEventListener('change', () => {

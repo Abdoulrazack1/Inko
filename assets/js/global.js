@@ -3649,16 +3649,19 @@
     // aucune raison de se piloter lui-même.
     window.MH.ouvrirTelecommande = async function () {
         if (!window.API?.isLoggedIn()) { MH.toast('Connecte-toi pour piloter un écran'); return; }
-        if (!window.MH.telecommande) {
-            try {
+        // Le panneau s'ouvre DANS une feuille : sans feuille.js, que seules cinq
+        // pages chargent, il rendait la main sans rien afficher (ARC-06).
+        try {
+            for (const [pret, src] of [['feuille', 'assets/js/feuille.js'], ['telecommande', 'assets/js/telecommande.js']]) {
+                if (window.MH[pret]) continue;
                 await new Promise((ok, ko) => {
                     const sc = document.createElement('script');
-                    sc.src = 'assets/js/telecommande.js';
+                    sc.src = src;
                     sc.onload = ok; sc.onerror = ko;
                     document.head.appendChild(sc);
                 });
-            } catch (e) { MH.toast('Télécommande indisponible hors ligne'); return; }
-        }
+            }
+        } catch (e) { MH.toast('Télécommande indisponible hors ligne'); return; }
         return window.MH.telecommande?.ouvrir();
     };
 

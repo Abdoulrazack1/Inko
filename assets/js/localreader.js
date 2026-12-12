@@ -3,6 +3,20 @@
 (function () {
     'use strict';
 
+    // Cette page se passe de global.js (l'en-tête, la recherche, la palette) :
+    // elle perdait aussi ses messages — « Rien à lire dans ce chapitre » ne
+    // s'affichait jamais — et ses erreurs, avalées par `MH?.err?.` (ARC-06).
+    window.MH = window.MH || {};
+    window.MH.err = window.MH.err || ((ou, e) => console.warn('[inko]', ou, e));
+    window.MH.toast = window.MH.toast || ((texte, duree = 2500) => {
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.setAttribute('role', 'alert');
+        el.textContent = texte;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), duree);
+    });
+
     const params = new URLSearchParams(location.search);
     const id   = params.get('id');
     const type = (params.get('type') || '').toLowerCase();
