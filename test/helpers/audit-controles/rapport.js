@@ -2,7 +2,7 @@
 'use strict';
 
 /** Un libellé ne doit pas casser le tableau. */
-const cellule = (t) => t.replace(/[\\|]/g, '\\/** @returns {{ texte');
+const cellule = (t) => t.replace(/[\\|]/g, (c) => '\\' + c);
 
 /** @returns {{ texte: string, communs: number }} */
 function composer(parMode) {
