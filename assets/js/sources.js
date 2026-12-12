@@ -86,7 +86,7 @@
                 await render();      // recharge la liste (nouvelles versions)
                 await check();       // rafraîchit l'état des MAJ
             } catch (e) { MH.toast?.('Erreur : ' + e.message); }
-            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Tout mettre à jour'; } }
+            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Mettre à jour les extensions'; } }
         }
 
         btn.addEventListener('click', check);
