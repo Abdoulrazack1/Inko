@@ -221,6 +221,22 @@ function ecritureDeLApplication(req) {
     return ORIGINES_WEBVIEW.has(origine) || ORIGINES_MOBILE.has(origine) || declarees.includes(origine);
 }
 
+/**
+ * Protection CSRF de TOUTE l'API, posée juste après la lecture des cookies.
+ * `authRequired` fait déjà ce contrôle ; mais une route ajoutée demain qui
+ * lirait le cookie sans passer par lui en serait privée. Ne concerne que les
+ * écritures qui portent le cookie de session et pas d'en-tête Authorization
+ * (une autre page ne peut pas poser cet en-tête sans l'accord du CORS).
+ */
+function protectionCsrf(req, res, next) {
+    const lecture = /^(GET|HEAD|OPTIONS)$/.test(req.method || 'GET');
+    const parCookie = !!(req.cookies && (req.cookies.inko_token || req.cookies.token));
+    const bearer = String(req.headers.authorization || '').startsWith('Bearer ');
+    req.csrfVerifie = lecture || !parCookie || bearer || ecritureDeLApplication(req);
+    if (req.csrfVerifie) return next();
+    res.status(403).json({ error: 'Requête refusée : elle ne vient pas de l’application.', code: 'ORIGINE_REFUSEE' });
+}
+
 // Anti brute-force sur l'authentification (login/register/reset).
 // Plus strict par défaut (audit S3) ; ajustable via AUTH_RATE_MAX.
 const authLimiter = rateLimit({
@@ -349,4 +365,4 @@ const apiLimiter = rateLimit({
     message: { error: 'Trop de requêtes. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };
+module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };

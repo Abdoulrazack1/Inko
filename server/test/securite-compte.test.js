@@ -72,3 +72,20 @@ test('SEC-27 : un téléphone appairé n’émet pas de code d’appairage', () 
     pasDepuisUnAppareil({}, reponse(), () => { suite2 = true; });
     assert.equal(suite2, true, 'l’ordinateur garde la main');
 });
+
+test('protection CSRF globale : une écriture par cookie venue d’ailleurs est refusée sur toute route', () => {
+    const { protectionCsrf } = require('../middleware/security');
+    const jouer = (method, headers, cookies = { inko_token: 'x' }) => {
+        let passe = false, statut = 200;
+        protectionCsrf({ method, headers: { host: '127.0.0.1:8088', ...headers }, cookies },
+            { status(s) { statut = s; return this; }, json() {} }, () => { passe = true; });
+        return passe ? 'passe' : statut;
+    };
+    const ailleurs = { origin: 'http://127.0.0.1:8162', 'content-type': 'application/x-www-form-urlencoded' };
+    assert.equal(jouer('POST', ailleurs), 403);
+    assert.equal(jouer('DELETE', ailleurs), 403);
+    assert.equal(jouer('GET', ailleurs), 'passe');
+    assert.equal(jouer('POST', ailleurs, {}), 'passe', 'sans cookie, rien à usurper');
+    assert.equal(jouer('POST', { ...ailleurs, authorization: 'Bearer x' }), 'passe');
+    assert.equal(jouer('POST', { origin: 'http://127.0.0.1:8088' }), 'passe');
+});

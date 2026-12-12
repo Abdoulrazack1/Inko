@@ -313,9 +313,21 @@ async function resolveSafeHost(host) {
 const MARQUE = Buffer.from('\n@@INKO-PROXY@@');
 const MAX_SAUTS = 4;
 
-function curlUneFois(url, pinnedIp) {
-    let origin = '', host = '', port = '';
-    try { const u = new URL(url); origin = u.origin + '/'; host = u.hostname; port = u.port || (u.protocol === 'https:' ? '443' : '80'); } catch { /* laissé vide */ }
+// Dernier contrôle, au plus près de l'appel réseau : quel que soit le chemin
+// qui a mené ici, curl ne reçoit qu'une adresse RECOMPOSÉE à partir d'un hôte
+// autorisé. Identifiants (`user:pass@`) et fragment n'y survivent pas.
+function adresseVerifiee(url) {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) throw new Error('adresse refusée : ' + u.protocol);
+    const host = u.hostname;
+    if (!hostAllowed(host)) throw new Error('adresse refusée : ' + host);
+    const tls = u.protocol === 'https:';
+    const origin = (tls ? 'https://' : 'http://') + host + (u.port ? ':' + Number(u.port) : '') + '/';
+    return { host, port: u.port || (tls ? '443' : '80'), origin, adresse: origin + u.pathname.slice(1) + u.search };
+}
+
+async function curlUneFois(url, pinnedIp) {
+    const { host, port, origin, adresse } = adresseVerifiee(url);
     // --resolve host:port:ip force curl à taper l'IP vérifiée par Node, tout en
     // gardant le SNI/Host d'origine (donc le certificat TLS reste validé).
     // Deux délais, pas un seul — et c'est la correction.
@@ -338,13 +350,15 @@ function curlUneFois(url, pinnedIp) {
     // La variance mesurée du CDN atteint 3× d'un moment à l'autre : un plafond
     // calé au plus juste redeviendrait trop court à la première mauvaise heure.
     const MAX_TRANSFERT = process.env.IMG_TIMEOUT_S || '60';
-    const args = ['-s', '--proto', '=http,https', '--compressed',
+    // `--globoff` : sans lui, curl développe « [1-100] » et « {a,b} » dans
+    // l'adresse — une seule demande en lançait des centaines.
+    const args = ['-s', '--globoff', '--proto', '=http,https', '--compressed',
         '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', UA, '-e', origin,
         '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8',
         '-w', MARQUE.toString() + '%{http_code} %{redirect_url}'];
     args[args.indexOf('-A') + 1] = uaPour(host);   // COV-06 : MangaDex veut un UA qui identifie le client
-    if (pinnedIp && host && port) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
-    args.push(url);
+    if (pinnedIp) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
+    args.push(adresse);
     return new Promise((resolve, reject) => {
         execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024 + 4096, windowsHide: true }, (err, stdout) => {
             if (err) return reject(err);

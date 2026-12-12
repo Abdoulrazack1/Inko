@@ -378,3 +378,11 @@ test('une image de moins de 64 octets est traitée comme un échec', async () =>
         childProcess.execFile = reel;
     }
 });
+
+test('curl reçoit une adresse recomposée : sans identifiants, et sans développement des crochets', async () => {
+    await appeler('https://u:p@mangadex.org/serie[1-100].png?v=1#x');
+    assert.strictEqual(appelsCurl.length, 1);
+    const { args } = appelsCurl[0];
+    assert.strictEqual(args[args.length - 1], 'https://mangadex.org/serie[1-100].png?v=1');
+    assert.ok(args.includes('--globoff'));
+});

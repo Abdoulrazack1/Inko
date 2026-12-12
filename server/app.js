@@ -9,7 +9,7 @@ const { ping }     = require('./config/db');
 const routes       = require('./routes');
 const extensions   = require('./extensions/loader');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
-const { securityHeaders, corsOptions, compteLimiter, sansCache } = require('./middleware/security');
+const { securityHeaders, protectionCsrf, corsOptions, compteLimiter, sansCache } = require('./middleware/security');
 
 const app  = express();
 // Défaut aligné sur le frontend (api.js suppose 8088 hors même-origine) — audit §8
@@ -46,6 +46,7 @@ const LIMITE_JSON = express.json({ limit: '2mb' });
 const ROUTE_IMPORT = /^\/api(\/v1)?\/me\/import\/?$/;
 app.use((req, res, next) => (req.method === 'POST' && ROUTE_IMPORT.test(req.path) ? next() : LIMITE_JSON(req, res, next)));
 app.use(cookieParser());
+app.use(protectionCsrf);
 
 // API-08 : identifiant de requête (X-Request-Id) et journal JSON-lignes.
 // La console garde sa ligne lisible par requête.
