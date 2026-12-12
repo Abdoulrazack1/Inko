@@ -178,7 +178,7 @@
     const estCourbe = (v) => /^(cubic-bezier|ease|linear|steps)/.test(v);
     const estLongueur = (v) => /^-?[\d.]+(px|rem|ch|em)$/.test(v);
 
-    const echapper = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const echapper = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     // ── Rendu : chaque jeton se montre en FAISANT son travail ──
     // Un tableau de codes hexadécimaux ne dit rien de ce qu'on a entre les

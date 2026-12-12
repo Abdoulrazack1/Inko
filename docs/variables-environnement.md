@@ -124,7 +124,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `INKO_UPLOADS_DIR` | dossier des fichiers importés (`server/uploads`, ou `%APPDATA%\Inko\uploads` dans l'app installée) |
 | `INKO_LOG_DIR` | dossier du journal JSON-lignes du hub, `inko.jsonl` tournant à 2 Mo (`server/journaux`, ou `%APPDATA%\Inko\journaux` dans l'app installée) — API-08 |
 | `LOCAL_IMPORT_QUOTA_MB` | quota de fichiers importés par compte |
-| `FRONTEND_DIR` | dossier des pages servies (la racine du dépôt) |
+| `FRONTEND_DIR` | dossier des pages servies (la racine du dépôt). `npm run build:web` en produit une version minifiée dans `dist/web`, celle que livrent l’image Docker et l’app de bureau — PER-01 |
 
 ## Mises à jour de l'application de bureau
 
