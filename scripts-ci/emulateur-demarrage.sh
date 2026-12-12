@@ -173,3 +173,12 @@ fi
 
 adb exec-out screencap -p > /tmp/demarrage.png
 echo "✔ capture prise ($(stat -c%s /tmp/demarrage.png 2>/dev/null || echo '?') octets)"
+
+# ── Fluidité sur ce WebView (PER-12, MOB-06) ────────────────
+# L'APK de debug laisse son WebView se déboguer : on parle à son protocole par
+# un port relayé. Le nom du socket porte le numéro du processus.
+echo "── fluidite de la bibliotheque et du lecteur ──"
+PID=$(adb shell pidof "$PAQUET" | tr -d '\r' | awk '{print $1}')
+adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
+node scripts-ci/mesure-webview.js --port 9333 --budget
+adb exec-out screencap -p > /tmp/fluidite.png

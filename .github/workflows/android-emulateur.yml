@@ -12,6 +12,7 @@ name: APK — démarrage sur émulateur
 #   · le processus tourne-t-il encore après le démarrage ?
 #   · logcat contient-il une exception fatale ?
 #   · l'écran affiche-t-il quelque chose ? (capture en pièce jointe)
+#   · la bibliothèque (400 séries) et le lecteur tiennent-ils leur budget ?
 #
 # Séparé du job de build : un émulateur coûte ~10 min, là où le build en prend 2.
 # On ne veut pas payer ça à chaque poussée sur une feuille de style.
@@ -30,6 +31,7 @@ on:
       - 'assets/js/**'
       - 'scripts-ci/build-mobile-www.js'
       - 'scripts-ci/emulateur-demarrage.sh'
+      - 'scripts-ci/mesure-webview.js'
       - '.github/workflows/android-emulateur.yml'
 
 permissions:
