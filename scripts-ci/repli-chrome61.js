@@ -224,6 +224,10 @@ function appliquer(etat, decls) {
 
 const nul = (v) => !v || /^(0|0px|normal)$/.test(v);
 
+// `icone` : « <svg> Filtres ». Le texte nu est un élément flex, mais aucun
+// sélecteur ne le voit ; l'icône, seule BALISE du bouton, porte donc la marge.
+const QUI = { tous: '*', suite: '* + *', icone: 'svg:only-child' };
+
 /** Les marges qui tiennent lieu de `gap`, pour un conteneur dans un état donné. `avant` : ce qu'une règle plus large a déjà posé. */
 function marges(sel, e, avant) {
     const g = e.flex && !(nul(e.colonne) && nul(e.ligne)) ? e : null;
@@ -232,12 +236,12 @@ function marges(sel, e, avant) {
     if (g) {
         const col = /^column/.test(g.sens || 'row'), env = /reverse$/.test(g.sens || '');
         if (g.retour && !col) { if (!nul(g.colonne)) pose['tous:margin-right'] = g.colonne; if (!nul(g.ligne)) pose['tous:margin-bottom'] = g.ligne; }
-        else { const v = col ? g.ligne : g.colonne; if (!nul(v)) pose['suite:' + (col ? (env ? 'margin-bottom' : 'margin-top') : (env ? 'margin-right' : 'margin-left'))] = v; }
+        else { const v = col ? g.ligne : g.colonne; if (!nul(v)) { pose['suite:' + (col ? (env ? 'margin-bottom' : 'margin-top') : (env ? 'margin-right' : 'margin-left'))] = v; if (!col && !env) pose['icone:margin-right'] = v; } }
     }
     for (const k of Object.keys(avant || {})) if (!(k in pose)) pose[k] = '0';
     for (const [k, v] of Object.entries(pose)) {
         const [qui, prop] = k.split(':');
-        out.push({ tete: `${sel} > ${qui === 'tous' ? '*' : '* + *'}`, decls: [[prop, v]] });
+        out.push({ tete: `${sel} > ${QUI[qui]}`, decls: [[prop, v]] });
     }
     return { regles: out, pose: Object.fromEntries(Object.entries(pose).filter(([, v]) => v !== '0')) };
 }

@@ -14,10 +14,10 @@ const sansGap = (css, ctx) => { const n = lire(replier(css, ctx)).find((x) => /n
 const poses = (l) => l.map((r) => `${r.tete} ${r.decls[0].join(':')}`);
 
 test('gap devient une marge entre frères, selon le sens', () => {
-    assert.deepEqual(poses(sansGap('.a{display:flex;gap:8px}')), ['.a > * + * margin-left:8px']);
+    assert.deepEqual(poses(sansGap('.a{display:flex;gap:8px}')), ['.a > * + * margin-left:8px', '.a > svg:only-child margin-right:8px']);
     assert.deepEqual(poses(sansGap('.a{display:flex;flex-direction:column;gap:8px 2px}')), ['.a > * + * margin-top:8px']);
     assert.deepEqual(poses(sansGap('.a{display:flex;flex-wrap:wrap;gap:4px 6px}')), ['.a > * margin-right:6px', '.a > * margin-bottom:4px']);
-    assert.deepEqual(poses(sansGap('.a{display:flex;gap:var(--sp-2)}')), ['.a > * + * margin-left:var(--sp-2)']);
+    assert.deepEqual(poses(sansGap('.a{display:flex;gap:var(--sp-2)}')), ['.a > * + * margin-left:var(--sp-2)', '.a > svg:only-child margin-right:var(--sp-2)']);
 });
 
 test('une grille garde son gap : ce moteur le lit', () => {
@@ -25,16 +25,16 @@ test('une grille garde son gap : ce moteur le lit', () => {
 });
 
 test('une variante ou une requête média qui change le sens annule la marge d’avant', () => {
-    assert.deepEqual(poses(sansGap('.a{display:flex;gap:8px} .a.col{flex-direction:column}')).slice(1),
-        ['.a.col > * + * margin-top:8px', '.a.col > * + * margin-left:0']);
-    const media = sansGap('.a{display:flex;gap:8px} @media (max-width:600px){.a{display:block}}')[1];
-    assert.deepEqual(poses(media.enfants), ['.a > * + * margin-left:0']);
+    assert.deepEqual(poses(sansGap('.a{display:flex;gap:8px} .a.col{flex-direction:column}')).slice(2),
+        ['.a.col > * + * margin-top:8px', '.a.col > * + * margin-left:0', '.a.col > svg:only-child margin-right:0']);
+    const media = sansGap('.a{display:flex;gap:8px} @media (max-width:600px){.a{display:block}}')[2];
+    assert.deepEqual(poses(media.enfants), ['.a > * + * margin-left:0', '.a > svg:only-child margin-right:0']);
 });
 
 test('les conteneurs connus d’une feuille servent à la suivante', () => {
     const ctx = { etats: new Map() };
     replier('.barre{display:flex;gap:8px}', ctx);
-    assert.deepEqual(poses(sansGap('.barre{gap:2px}', ctx)), ['.barre > * + * margin-left:2px']);
+    assert.deepEqual(poses(sansGap('.barre{gap:2px}', ctx)), ['.barre > * + * margin-left:2px', '.barre > svg:only-child margin-right:2px']);
 });
 
 test('color-mix : calculé, sans figer un thème', () => {
