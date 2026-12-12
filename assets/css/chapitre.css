@@ -684,14 +684,27 @@
     .reader-thumbnails { display: none; }
     .reader-shortcuts { display: none; }
 }
+/* Doublon du bouton de la barre, pour le téléphone seulement. */
+@media (min-width: 481px) { .reader-pop-telephone { display: none; } }
+
 /* ── Additional responsive fixes ─────────────────────────── */
 @media (max-width: 480px) {
   .reader-toolbar { padding: 0 var(--sp-2); gap: 6px; height: 46px; }
-  .toolbar-back { padding: var(--sp-1) var(--sp-2); font-size: var(--t-xs); }
+  /* Tout doit tenir à 320 px. Dix contrôles sur une ligne débordaient : le
+     menu « ⋯ » était hors de l'écran sur tous les téléphones, les réglages
+     aussi sous 400 px. Le plein écran passe dans « ⋯ », le chapitre voisin
+     se choisit dans la liste (ou en bas de page), et le retour garde sa
+     flèche — son titre reste lu par les lecteurs d'écran. */
+  .reader-toolbar .toolbar-left { flex: none; }
+  .reader-toolbar .toolbar-back { justify-content: center; min-width: 32px; height: 32px; padding: 0; font-size: var(--t-m); }
+  .toolbar-back-titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .reader-toolbar .toolbar-center { flex: 1; min-width: 0; }
+  .reader-toolbar .toolbar-right { gap: var(--sp-1); }
+  #btnPrevChap, #btnNextChap, #btnFullscreen { display: none; }
   .toolbar-sep { display: none; }
   .toolbar-chap { display: none; }
   .toolbar-source { display: none; }
-  .reader-chap-select { max-width: 130px; --champ-taille: 11px; }
+  .reader-chap-select { max-width: none; width: 100%; min-width: 0; --champ-taille: 11px; }
   .reader-zoom-label { display: none; }
   .reader-modebar { height: 34px; padding: 0 var(--sp-3); }
   .modebar-info { display: none; }

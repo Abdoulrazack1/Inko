@@ -67,6 +67,18 @@ test('clavier, miniatures, barre d’outils et passage au chapitre suivant', asy
     expect(erreurs).toEqual([]);
 });
 
+for (const largeur of [320, 390, 480]) {
+    test(`barre du lecteur à ${largeur} px : tout bouton est à l'écran`, async ({ page }) => {
+        await page.setViewportSize({ width: largeur, height: 800 });
+        await ouvrir(page);
+        const hors = await page.evaluate(() => [...document.querySelectorAll('.reader-toolbar button, .reader-toolbar select, .reader-toolbar a')]
+            .map((e) => ({ id: e.id || e.className, r: e.getBoundingClientRect() })).filter(({ r }) => r.width && (r.left < 0 || r.right > window.innerWidth || r.width < 24)).map((x) => x.id));
+        expect(hors).toEqual([]);
+        await page.locator('#btnReaderMore').click();
+        await expect(page.locator('#btnFullscreenMenu')).toBeVisible();
+    });
+}
+
 test('réglages, zoom, minuteur, immersif et double-clic sur une case', async ({ page }) => {
     const { erreurs } = await ouvrir(page);
     const img = page.locator('.reader-page-img').first();

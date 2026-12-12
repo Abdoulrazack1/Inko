@@ -88,7 +88,7 @@ window.MHLecteur.barres = function (L) {
                  porte : un identifiant sans sa source part a la source
                  COURANTE (BUG-01). Ca tenait parce que l'init la pose depuis
                  l'URL, pas parce que le lien etait juste. -->
-            <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back">← ${MH.esc(L.manga.title)}</a>
+            <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">←</span> <span class="toolbar-back-titre">${MH.esc(L.manga.title)}</span></a>
             <span class="toolbar-sep" aria-hidden="true">/</span>
             <span class="toolbar-chap">${MH.unitLabel(API.sources.current, { short: true })} ${MH.esc(L.currentChap.chapter)}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
@@ -125,6 +125,7 @@ window.MHLecteur.barres = function (L) {
                     <button class="reader-pop-item" id="btnMarkRead" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Marquer lu jusqu'ici</span></button>
                     <button class="reader-pop-item" id="btnAutoScroll" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>Défilement automatique</span><kbd>A</kbd></button>
                     <button class="reader-pop-item" id="btnImmersive" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg><span>Mode immersif</span><kbd>I</kbd></button>
+                    <button class="reader-pop-item reader-pop-telephone" id="btnFullscreenMenu" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>Plein écran</span></button>
                     <button class="reader-pop-item" id="btnShare" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager ce chapitre</span></button>
                     <div class="reader-pop-zoom">
                         <span>Zoom</span>
@@ -139,6 +140,7 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('btnZoomOut')?.addEventListener('click', () => window.changeZoom(-10));
         document.getElementById('btnZoomIn')?.addEventListener('click', () => window.changeZoom(10));
         document.getElementById('btnFullscreen')?.addEventListener('click', () => window.toggleFullscreen());
+        document.getElementById('btnFullscreenMenu')?.addEventListener('click', () => window.toggleFullscreen());
         document.getElementById('btnReaderSettings')?.addEventListener('click', L.toggleReaderSettings);
         document.getElementById('btnAutoScroll')?.addEventListener('click', L.toggleAutoScroll);
         document.getElementById('btnMarkRead')?.addEventListener('click', L.markUpToHere);
