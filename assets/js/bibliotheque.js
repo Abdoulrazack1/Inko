@@ -1985,6 +1985,7 @@
             });
             pop.addEventListener('click', (e) => e.stopPropagation());
         });
+        document.getElementById('btnLibRattrapage')?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
         // Une action du menu « ⋯ » le referme.
         document.getElementById('libMoreMenu')?.addEventListener('click', (e) => { if (e.target.closest('.lib-menu-item')) fermer(); });
         document.addEventListener('click', fermer);
