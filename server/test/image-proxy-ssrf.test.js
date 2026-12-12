@@ -160,10 +160,7 @@ for (const url of IP_INTERNES) {
     });
 }
 
-test('IPv4 mappée en IPv6 vers une adresse interne refusée', {
-    todo: 'défaut connu : ipIsPrivate ne reconnaît que ::ffff:a.b.c.d, or new URL '
-        + 'normalise en ::ffff:7f00:1 — retirer ce todo une fois ipIsPrivate corrigée',
-}, async () => {
+test('IPv4 mappée en IPv6 vers une adresse interne refusée', async () => {
     // `new URL` normalise `::ffff:127.0.0.1` en `::ffff:7f00:1` : la forme
     // pointée que le contrôleur attend n'arrive donc jamais telle quelle.
     // Contournement SSRF : 200 au lieu de 403 (IMG_PROXY_OPEN=1, ou domaine

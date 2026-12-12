@@ -187,6 +187,11 @@ jobs:
       - name: Tests frontend
         run: npm test
 
+      # TST-09 : on fausse une règle à la fois dans les modules purs, et un test
+      # doit le remarquer. Le score de chaque module ne redescend pas.
+      - name: Tests de mutation (modules purs)
+        run: npm run mutations -- --check
+
   # Audit QUAL-03 + QUAL-05 : zéro test e2e et aucun contrôle a11y automatisé.
   # Les huit bugs que l'audit cite (BUG-01, 05, 06, 07, 08, 09, 14, 15) avaient
   # tous le même profil — code valide, tests serveur verts, et pourtant un

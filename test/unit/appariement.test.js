@@ -183,3 +183,85 @@ test('variantesDeTitre : le dédoublonnage ne confond pas composite et partie la
     assert.strictEqual(v.length, 3);
     assert.notStrictEqual(v[0], v[1]);
 });
+
+// ── TST-09 : les trous trouvés par scripts-ci/mutations.js ──────────
+test('scoreTitre : chaque barreau de l’échelle, dans l’ordre', () => {
+    const cas = [
+        ['Solo Leveling', 'solo leveling', 0],
+        ['Solo-Leveling!', 'Sololeveling', 1],
+        ['Solo Leveling Ragnarok', 'Solo Leveling', 2],
+        ['Solo Levelings', 'Solo Leveling', 3],
+        ['La Solo Leveling suite', 'Solo Leveling', 4],
+        ['Voici Solo Leveling', 'Solo Leveling', 4],
+        ['Antisolo Levelings', 'Solo Leveling', 5],
+        ['Leveling up, solo', 'Solo Leveling', 6],
+        ['Leveling', 'Solo Leveling', 7],
+        ['Autre chose', 'Solo', 7],
+    ];
+    for (const [titre, q, attendu] of cas) assert.strictEqual(A.scoreTitre(titre, q), attendu, `${titre} / ${q}`);
+});
+
+test('scoreTitre : deux titres sans caractère latin ne sont PAS « identiques »', () => {
+    // Une fois normalisés, 狂探 et 我只想 valent tous deux « ». Sans la garde,
+    // n'importe quelle œuvre chinoise serait un appariement parfait.
+    assert.strictEqual(A.scoreTitre('我只想安静地打游戏', '狂探'), 9);
+    assert.strictEqual(A.scoreTitre('', ''), 9);
+    assert.ok(A.scoreCandidat({ titre: '我只想' }, { titre: '狂探' }) < 20);
+});
+
+test('scoreCandidat : les points, au barème', () => {
+    const ref = { titre: 'Solo Leveling', chapitres: 100, annee: 2018 };
+    const note = (c, r = ref) => A.scoreCandidat({ titre: 'Solo Leveling', chapitres: 100, annee: 2018, ...c }, r);
+    assert.strictEqual(note({}), 100);
+    // Chapitres : écart relatif au plus grand des deux, nul à 50 %.
+    assert.strictEqual(note({ chapitres: 90 }), 95);
+    assert.strictEqual(note({ chapitres: 75 }), 88);
+    assert.strictEqual(note({ chapitres: 125 }), 90);
+    assert.strictEqual(note({ chapitres: 50 }), 75);
+    assert.strictEqual(note({ chapitres: 10 }), 75, 'jamais de points négatifs');
+    // Année : 15, 10, 5, puis rien.
+    for (const [an, pts] of [[2017, 95], [2019, 95], [2016, 90], [2021, 90], [2022, 85], [1990, 85]]) assert.strictEqual(note({ annee: an }), pts, String(an));
+    // Inconnu d'un côté OU de l'autre : 12 pour les chapitres, 7 pour l'année.
+    for (const inconnu of [0, undefined, 'abc', -3, Infinity]) {
+        assert.strictEqual(note({ chapitres: inconnu }), 87, 'chapitres ' + inconnu);
+        assert.strictEqual(note({}, { ...ref, chapitres: inconnu }), 87, 'référence ' + inconnu);
+        assert.strictEqual(note({ annee: inconnu }), 92, 'année ' + inconnu);
+        assert.strictEqual(note({}, { ...ref, annee: inconnu }), 92, 'année de référence ' + inconnu);
+    }
+    assert.strictEqual(note({ chapitres: 1 }, { ...ref, chapitres: 1 }), 100, 'un seul chapitre est une information');
+    assert.strictEqual(note({ annee: 1900 }), 92);
+    assert.strictEqual(note({ annee: 1901 }, { ...ref, annee: 1901 }), 100);
+    // Titre : 60 points, par septièmes.
+    assert.strictEqual(note({ titre: 'Solo Leveling Ragnarok' }), 83);
+    assert.strictEqual(note({ titre: 'Rien à voir' }), 40);
+});
+
+test('classer : à note égale, le titre le plus proche ; liste absente → vide', () => {
+    assert.deepStrictEqual(A.classer(null, { titre: 'x' }), []);
+    const egaux = A.classer([{ titre: 'Autre chose', id: 'loin' }, { titre: '', id: 'vide' }], { titre: 'Solo' });
+    assert.strictEqual(egaux[0].score, egaux[1].score);
+    // 60 - 26 = 34 : un titre moins bon rattrapé exactement par les chapitres.
+    const ref = { titre: 'Solo', chapitres: 100, annee: 2018 };
+    const r = A.classer([
+        { id: 'moins-bon-titre', titre: 'Le Solo noir', chapitres: 100, annee: 2018 },
+        { id: 'bon-titre', titre: 'Solos', chapitres: 84, annee: 2018 },
+    ], ref);
+    assert.strictEqual(r[0].score, r[1].score, 'cas construit pour être à égalité');
+    assert.strictEqual(r[0].id, 'bon-titre');
+});
+
+test('apparierChapitres : doublons, numéros vides et ordre des absents', () => {
+    const r = A.apparierChapitres(
+        [{ chapterId: 'a', chapter: 10 }, { chapterId: 'a2', chapter: '10v2' }, { chapterId: 'b', chapterNumber: 9 }, { chapterId: 'c', chapter: 2 }, { chapterId: 'x', chapter: 'prologue' }, { chapterId: 'd', chapter: 30 }],
+        [{ id: 'N10', number: 10 }, { id: 'N10-vieux', number: '10v1' }, { id: 'P', number: 'prologue' }, { chapterId: 'N30', chapter: 30 }],
+    );
+    assert.deepStrictEqual(r.reportes, [
+        { numero: 10, ancienId: 'a', nouvelId: 'N10' },
+        { numero: 30, ancienId: 'd', nouvelId: 'N30' },
+    ]);
+    assert.deepStrictEqual(r.absents, [2, 9]);
+    assert.strictEqual(A.normaliserNumero(0), 0);
+    assert.strictEqual(A.normaliserNumero(-1), -1, 'un nombre passe tel quel');
+    assert.strictEqual(A.normaliserNumero(NaN), null);
+    assert.strictEqual(A.normaliserNumero(undefined), null);
+});
