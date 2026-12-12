@@ -111,14 +111,13 @@
     background:var(--bg3); border:0; color:var(--text2); cursor:pointer; font-weight:var(--puce-graisse);
     transition:color var(--transition), background var(--transition); }
 .lib2-chip:hover { color:var(--text); background:var(--bg4); }
-.lib2-chip.on { background:var(--bg4); color:var(--text); font-weight:var(--puce-graisse-on, 600);
+.lib2-chip.on { background:var(--bg4); color:var(--text); font-weight:var(--puce-graisse-on);
     box-shadow:inset 2px 0 0 var(--accent); }
 .lib2-chip .cnt { opacity:.85; margin-left:var(--sp-1); font-size:var(--t-xs); }
 /* Le fond actif n’est plus un aplat d’accent mais un pas de clarté :
    le compteur y prend l’encre du texte, pas du blanc pur. */
 .lib2-chip.on .cnt, .lib2-chip.active .cnt,
 .lib2-kind.on .cnt, .lib2-kind.active .cnt { opacity:1; color:var(--text2); }
-.lib2-chip-add { color:var(--text3); border-style:dashed; }
 /* Le statut était la troisième marque posée sur la couverture, en
    capitales de 9 px. Il descend sous elle et garde sa couleur, qui est
    sa donnée : une pastille de 6 px avant le mot suffit à la porter. */
@@ -229,7 +228,6 @@
 .upd-lien { color:inherit; text-decoration:none; }
 /* Un chapitre lu par la machine (hanko) : un filet à gauche de la rangée. */
 .upd-row--hanko { box-shadow:inset 3px 0 0 var(--hanko); }
-
 
 /* ── MOB-01 / MOB-02 : la bibliothèque au doigt ──────────────
    Aucune media query n'existait dans ce fichier. Les onglets de vue

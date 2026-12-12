@@ -205,11 +205,11 @@ test('genre et statut ont la même forme', () => {
 });
 
 test('un filtre s’allume d’une seule façon', () => {
-    // Quatre familles de boutons pour le même geste. Elles partagent
+    // Trois familles de boutons pour le même geste. Elles partagent
     // désormais une règle, et une seule.
-    const fam = ['.filter-tag', '.filter-status-btn', '.lang-btn', '.quick-filter-btn'];
-    const commune = /\n\.filter-tag, \.filter-status-btn, \.lang-btn, \.quick-filter-btn \{([^}]*)\}/.exec(CAT);
-    assert.ok(commune, 'une règle les porte toutes les quatre');
+    const fam = ['.filter-tag', '.filter-status-btn', '.quick-filter-btn'];
+    const commune = /\n\.filter-tag, \.filter-status-btn, \.quick-filter-btn \{([^}]*)\}/.exec(CAT);
+    assert.ok(commune, 'une règle les porte toutes les trois');
     // Depuis #149, le rayon d’une puce vient de SA famille (--puce-rayon)
     // et non de l’échelle générale. Ce test avait été écrit avant elle.
     assert.match(commune[1], /border-radius: var\(--puce-rayon\)/, 'un seul rayon, celui de la famille');
@@ -220,7 +220,7 @@ test('un filtre s’allume d’une seule façon', () => {
         assert.ok(!seule, `${sel} n’a plus de règle à elle seule`);
     }
     // L'actif se marque par la clarté et un filet d'accent, jamais par un aplat.
-    const actif = /\n\.filter-tag\.active, \.filter-status-btn\.active,\n\.lang-btn\.active, \.quick-filter-btn\.active \{([^}]*)\}/.exec(CAT);
+    const actif = /\n\.filter-tag\.active, \.filter-status-btn\.active, \.quick-filter-btn\.active \{([^}]*)\}/.exec(CAT);
     assert.ok(actif, 'et une règle pour leur état actif');
     assert.match(actif[1], /background: var\(--bg4\)/, 'un pas de clarté');
     assert.ok(!/var\(--orange\)|var\(--accent\)(?!\))/.test(actif[1].replace(/inset 2px 0 0 var\(--accent\)/, '')),
@@ -230,7 +230,7 @@ test('un filtre s’allume d’une seule façon', () => {
 });
 
 test('un panneau est un fond OU un filet, pas les deux', () => {
-    for (const sel of ['.filters-sidebar', '.catalogue-focus', '.team-pick-card', '.collection-mini-card']) {
+    for (const sel of ['.filters-sidebar', '.team-pick-card', '.collection-mini-card']) {
         const r = regle(CAT, sel);
         assert.ok(r, sel);
         assert.match(r, /background: var\(--bg[23]\)/, `${sel} : un pas de clarté`);
