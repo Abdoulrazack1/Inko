@@ -1163,6 +1163,12 @@
                 post('/me/backups/' + encodeURIComponent(file) + '/preview', { passphrase }),
             backupRestore:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/restore', { passphrase }),
+            // FEA-05 : copie chiffrée sur un WebDAV (administrateur).
+            distante:          ()  => get('/app/sauvegarde-distante'),
+            distanteRegler:    (c) => put('/app/sauvegarde-distante', c),
+            distanteOublier:   ()  => del('/app/sauvegarde-distante'),
+            distanteCopier:    ()  => request('POST', '/app/sauvegarde-distante/copier', {}, { timeout: 200000, sansFile: true }),
+            distanteRecuperer: ()  => request('POST', '/app/sauvegarde-distante/recuperer', {}, { timeout: 200000, sansFile: true }),
         },
 
         comments: {
