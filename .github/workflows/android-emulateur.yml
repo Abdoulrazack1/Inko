@@ -62,6 +62,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle   # sans lui, chaque construction retéléchargeait tout : Maven a fini par répondre 429
 
       - name: Dépendances
         run: npm ci
