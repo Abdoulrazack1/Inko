@@ -63,6 +63,6 @@ test('Échap et Tab referment et rendent le focus au bouton', () => {
 });
 
 test('le menu de reprise s\'en sert, et le bouton annonce son menu', () => {
-    assert.match(GLOBAL, /window\.MH\.menuClavier\(menu, btn, fermerMenuReprise\)/);
+    assert.match(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'js', 'menu-reprise.js'), 'utf8'), /window\.MH\.menuClavier\(menu, btn, fermerMenuReprise\)/);
     assert.match(GLOBAL, /id="btnContinue"[^>]*aria-haspopup="menu"/);
 });
