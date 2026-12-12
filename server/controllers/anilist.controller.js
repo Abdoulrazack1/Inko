@@ -43,10 +43,21 @@ const _simCache = new BoundedCache({ max: 500, ttl: SIM_TTL });
 const SIM_QUERY = `query ($s: String) {
   Media(search: $s, type: MANGA, sort: SEARCH_MATCH) {
     recommendations(sort: RATING_DESC, perPage: 14) {
-      nodes { mediaRecommendation { id title { romaji english } coverImage { large extraLarge } } }
+      nodes { mediaRecommendation { id isAdult title { romaji english } coverImage { large extraLarge } } }
     }
   }
 }`;
+
+/** Les réponses d'AniList, avec ce qu'il faut pour respecter le réglage « contenu adulte ». */
+function suggestions(nodes) {
+    return nodes.map(n => n.mediaRecommendation).filter(Boolean).map(m => ({
+        id: m.id,
+        title: m.title?.romaji || m.title?.english || '',
+        titres: [m.title?.romaji, m.title?.english].filter(Boolean),
+        cover: m.coverImage?.large || m.coverImage?.extraLarge || null,
+        contentRating: m.isAdult ? 'adult' : null,
+    })).filter(x => x.title);
+}
 
 async function similar(req, res, next) {
     try {
@@ -61,12 +72,7 @@ async function similar(req, res, next) {
                 { query: SIM_QUERY, variables: { s: title } },
                 { headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, timeout: 12000 });
             const nodes = r.data?.data?.Media?.recommendations?.nodes || [];
-            items = nodes.map(n => n.mediaRecommendation).filter(Boolean).map(m => ({
-                id: m.id,
-                title: m.title?.romaji || m.title?.english || '',
-                titres: [m.title?.romaji, m.title?.english].filter(Boolean),
-                cover: m.coverImage?.large || m.coverImage?.extraLarge || null,
-            })).filter(x => x.title);
+            items = suggestions(nodes);
         } catch (e) { /* AniList indispo */ }
         const data = { items };
         _simCache.set(key, data);
@@ -154,4 +160,4 @@ function setConfig(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { config, similar, setConfig, publique, _internes: { PUBLIQUES } };
+module.exports = { config, similar, setConfig, publique, _internes: { PUBLIQUES, suggestions, SIM_QUERY } };
