@@ -288,8 +288,13 @@ jobs:
       #
       # Un test qu'on n'exécute pas ne protège de rien ; celui-ci donnait en
       # plus l'impression contraire.
-      - name: CSP active (mode desktop/production)
-        run: npx playwright test test/e2e/csp.spec.js
+      #
+      # PER-01 : sur le front MINIFIÉ, celui que livrent l'app de bureau et
+      # l'image Docker. Le reste de la suite éprouve les sources.
+      - name: CSP active, front minifié (mode desktop/production)
+        run: |
+          npm run build:web
+          FRONTEND_DIR="$PWD/dist/web" npx playwright test test/e2e/csp.spec.js
 
       - name: On teste bien l'arbre de travail, pas un serveur déjà en place
         run: npx playwright test test/e2e/serveur-sous-test.spec.js
@@ -319,6 +324,14 @@ jobs:
           n=$(docker run --rm --entrypoint sh inko:ci -c 'ls -d /app/extensions-community/*/ | wc -l')
           echo "sources dans l'image : $n"
           test "$n" -ge 5
+
+      # PER-01 : le front de l'image est le build minifié, pas les sources.
+      - name: L'image sert le front minifié
+        run: |
+          n=$(docker run --rm --entrypoint sh inko:ci -c 'cat /app/frontend/assets/js/*.js | wc -c')
+          m=$(cat assets/js/*.js | wc -c)
+          echo "JS : $m octets de sources, $n dans l'image"
+          test "$n" -gt 0 && test "$n" -lt $((m * 6 / 10))
 
       # DEP-03 : web-push 4 est un module ES, que Node charge par require()
       # depuis la 22.12 seulement. L'image doit le charger.

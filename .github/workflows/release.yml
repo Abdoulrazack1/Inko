@@ -46,6 +46,10 @@ jobs:
         working-directory: desktop-tauri
         run: npm ci
 
+      # PER-01 : prep.js minifie le front avec esbuild, dépendance de la racine.
+      - name: Install root dependencies (front minification)
+        run: npm ci --ignore-scripts
+
       - name: Build Tauri app (prep + cargo + NSIS)
         working-directory: desktop-tauri
         run: npm run build

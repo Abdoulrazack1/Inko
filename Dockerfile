@@ -13,7 +13,19 @@ WORKDIR /app/server
 COPY server/package.json server/package-lock.json* server/.npmrc ./
 RUN npm ci --omit=dev || npm install --omit=dev
 
-# ── Stage 2 : image finale ──
+# ── Stage 2 : front minifié (PER-01) ──
+# esbuild vient du lockfile de la racine ; rien de ce stage ne reste dans
+# l'image finale, hors le résultat.
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS web
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY *.html manifest.webmanifest service-worker.js ./
+COPY assets/ ./assets/
+COPY scripts-ci/build-web.js ./scripts-ci/
+RUN node scripts-ci/build-web.js --sortie /frontend
+
+# ── Stage 3 : image finale ──
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
 # curl est REQUIS : extensions (NovelFull, NovelBin…) et proxy d'images
 # l'utilisent pour contourner les empreintes TLS anti-bot (Cloudflare).
@@ -31,8 +43,7 @@ COPY server/ ./
 # Frontend statique (servi par Express en prod via FRONTEND_DIR)
 # Toutes les pages via glob : plus de liste a maintenir quand une page
 # apparait ou disparait (c'est ce qui cassait le build Docker du CI)
-COPY *.html manifest.webmanifest service-worker.js /app/frontend/
-COPY assets/ /app/frontend/assets/
+COPY --from=web /frontend/ /app/frontend/
 # OPS-07 : les sources. `server/extensions/*/` est ignoré par git (ce sont les
 # copies INSTALLÉES) : une image construite depuis un dépôt propre n'en avait
 # donc aucune — zéro source, catalogue vide. Le chargeur installe au démarrage

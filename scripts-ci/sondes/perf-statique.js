@@ -27,7 +27,10 @@ module.exports = {
         const js = [...ctx.parcourir(ctx.abs('assets', 'js'), ctx.ext('.js'))];
         const total = js.reduce((s, p) => s + fs.statSync(p).size, 0);
         ctx.mesure('js_applicatif_ko', ctx.kb(total));
-        if (total > 1.2 * 1024 * 1024) ctx.trouver({ gravite: 'moyenne', id: 'PERF-PAS-MINIFIE', categorie: 'performance', titre: `${ctx.kb(total)} Ko de JS applicatif servi tel quel (aucune minification)`, correctif: 'esbuild --minify dans le build web/desktop ; l\'APK le fait déjà (transpilation chrome61) : même chaîne pour le web. Gain attendu ~55 % + gzip.', effort: 'M' });
+        // PER-01 : le dépôt garde des sources commentées ; ce qui compte est ce
+        // que livrent l'image et l'installeur.
+        const livre = /build-web\.js/.test(ctx.lire(ctx.abs('Dockerfile')) || '') && /build-web\.js/.test(ctx.lire(ctx.abs('desktop-tauri', 'prep.js')) || '');
+        if (!livre && total > 1.2 * 1024 * 1024) ctx.trouver({ gravite: 'moyenne', id: 'PERF-PAS-MINIFIE', categorie: 'performance', titre: `${ctx.kb(total)} Ko de JS applicatif servi tel quel (aucune minification)`, correctif: 'esbuild --minify dans le build web/desktop ; l\'APK le fait déjà (transpilation chrome61) : même chaîne pour le web. Gain attendu ~55 % + gzip.', effort: 'M' });
         const sw = ctx.lire(ctx.abs('service-worker.js'));
         const pre = (/PRECACHE\s*=\s*\[([\s\S]*?)\]/.exec(sw) || [, ''])[1];
         const nbPre = (pre.match(/['"]/g) || []).length / 2;
