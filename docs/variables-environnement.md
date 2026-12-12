@@ -121,6 +121,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `BACKUP_KEEP` | sauvegardes quotidiennes gardées (`14`) |
 | `BACKUP_PASSPHRASE` | chiffre les sauvegardes (l'app installée en tire une au sort) |
 | `BACKUP_COPIE_DIR` | copie de chaque sauvegarde hors de la machine (dossier synchronisé, disque externe, partage monté), toujours chiffrée ; sur un serveur, exige `BACKUP_PASSPHRASE` (OPS-03) |
+| `BACKUP_WEBDAV_URL`, `BACKUP_WEBDAV_USER`, `BACKUP_WEBDAV_PASSWORD` | copie de chaque sauvegarde sur un WebDAV (Nextcloud, NAS), chiffrée avec `BACKUP_PASSPHRASE` ; se règle aussi dans Paramètres (FEA-05) |
 | `DISABLE_BACKUPS` | `1` : pas de sauvegarde quotidienne |
 | `INKO_UPLOADS_DIR` | dossier des fichiers importés (`server/uploads`, ou `%APPDATA%\Inko\uploads` dans l'app installée) |
 | `INKO_LOG_DIR` | dossier du journal JSON-lignes du hub, `inko.jsonl` tournant à 2 Mo (`server/journaux`, ou `%APPDATA%\Inko\journaux` dans l'app installée) — API-08 |

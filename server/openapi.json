@@ -4546,6 +4546,156 @@
         }
       }
     },
+    "/app/sauvegarde-distante": {
+      "get": {
+        "summary": "GET /app/sauvegarde-distante",
+        "operationId": "Distante_lire",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT /app/sauvegarde-distante",
+        "operationId": "Distante_regler",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /app/sauvegarde-distante",
+        "operationId": "Distante_oublier",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/app/sauvegarde-distante/copier": {
+      "post": {
+        "summary": "POST /app/sauvegarde-distante/copier",
+        "operationId": "Distante_copier",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/app/sauvegarde-distante/recuperer": {
+      "post": {
+        "summary": "POST /app/sauvegarde-distante/recuperer",
+        "operationId": "Distante_recuperer",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/me/backups/{file}/restore": {
       "post": {
         "summary": "POST /me/backups/:file/restore",

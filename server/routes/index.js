@@ -414,6 +414,13 @@ router.get   ('/me/history/export',       auth.authRequired, User.exportHistory)
 // Sauvegardes : lister, previsualiser, restaurer SON compte (audit AMEL-73)
 router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil, User.listBackups);   // SEC-27
 router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
+// FEA-05 : copie chiffrée sur un WebDAV. Réglage de toute l'instance.
+const Distante = require('../controllers/sauvegarde-distante.controller');
+router.get   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Distante.lire);
+router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.regler);
+router.delete('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.oublier);
+router.post  ('/app/sauvegarde-distante/copier',    auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.copier);
+router.post  ('/app/sauvegarde-distante/recuperer', auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.recuperer);
 router.post  ('/me/backups/:file/restore', auth.authRequired, pasDepuisUnAppareil, writeLimiter, User.restoreBackup);
 router.delete('/me/history/:mangaId',     auth.authRequired, User.deleteHistoryEntry);
 
