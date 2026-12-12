@@ -209,12 +209,20 @@
     // Menus déroulants de la fiche : un seul ouvert à la fois, fermés par un
     // clic ailleurs ou Échap, focus rendu au bouton qui les a ouverts.
     let menusBranches = false;
+    // UX-10 : un menu ouvert est une surcouche — le bouton Retour du
+    // téléphone le ferme au lieu de quitter la fiche. Une seule à la fois,
+    // partagée par toutes les passes de `renderHero`.
+    let rendreMenu = null;
     function brancherMenus(root) {
-        const fermerTout = (sauf) => root.querySelectorAll('.serie-pop').forEach(pop => {
+        const masquerTout = (sauf) => root.querySelectorAll('.serie-pop').forEach(pop => {
             if (pop === sauf) return;
             pop.hidden = true;
             pop.closest('[data-pop-wrap]')?.querySelector('[aria-haspopup]')?.setAttribute('aria-expanded', 'false');
         });
+        const fermerTout = (sauf) => {
+            if (rendreMenu && !sauf) { const r = rendreMenu; rendreMenu = null; r(); }
+            masquerTout(sauf);
+        };
         const ouvrir = (btn, pop) => {
             if (!btn || !pop) return;
             const deja = !pop.hidden;
@@ -222,6 +230,8 @@
             if (deja) return;
             pop.hidden = false;
             btn.setAttribute('aria-expanded', 'true');
+            const fermerReel = () => { rendreMenu = null; masquerTout(); };
+            rendreMenu = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
             pop.querySelector('button:not([hidden])')?.focus({ preventScroll: true });
         };
         root.querySelector('#btnMore')?.addEventListener('click', (e) => { e.stopPropagation(); ouvrir(e.currentTarget, root.querySelector('#moreMenu')); });
@@ -267,7 +277,7 @@
                      l’œuvre. -->
                 <div class="serie-cover">
                     <img src="${MH.cover(manga.coverLarge, manga.cover)}" alt="${MH.esc(manga.title)}"
-                         onerror="this.src='${MH.placeholderCover(manga.id)}'">
+                         data-repli="${MH.placeholderCover(manga.id)}">
                 </div>
                 ${manga.rating?.bayesian ? `<div class="serie-cover-rating">${manga.rating.bayesian.toFixed(2)}</div>` : ''}
             </div>
@@ -287,10 +297,10 @@
                          une sortie hebdomadaire qu'un abandon de trois ans.
                          Remplie par updateTabsLabels(), avec les chapitres. -->
                     <span class="serie-meta-item" id="lastReleaseMeta" hidden></span>
-                    ${manga.year ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${manga.year}</span>` : ''}
+                    ${manga.year ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(manga.year)}</span>` : ''}
                     <span class="serie-meta-item">
                         <span class="serie-meta-icon"></span>
-                        <span class="status-badge status-${manga.status}">${statusLabel}</span>
+                        <span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span>
                     </span>
                 </div>
                 <p class="serie-desc-short">${MH.esc((manga.description || '').slice(0, 400))}${manga.description?.length > 400 ? '…' : ''}</p>
@@ -420,11 +430,12 @@
                 if (!libStatus) {
                     try { await API.me.setLibrary(manga.id, 'reading'); libStatus = 'reading'; } catch (er) { window.MH?.err?.('serie.js', er); }
                 }
-                MH.toast('Ajoutée à ta bibliothèque');
+                // FEA-22 : déjà suivie sur une autre source ? On le dit tout de suite.
+                if (!MH.signalerDoublonAjout(manga.title, API.sources.current, manga.id)) MH.toast('Ajoutée à ta bibliothèque');
                 renderHero();   // fait apparaître alertes, épingle, changement de source
                 const b2 = document.getElementById('btnFavorite');
                 const m2 = document.getElementById('libMenu');
-                if (b2 && m2) { m2.hidden = false; b2.setAttribute('aria-expanded', 'true'); }
+                if (b2 && m2) menus.ouvrir(b2, m2);   // UX-10 : même chemin, donc fermable par Retour
             } catch (err) { MH.toastErreur(err); btn.disabled = false; }
         });
 
@@ -433,10 +444,15 @@
                 { okText: 'Retirer', title: 'Retirer de la bibliothèque' });
             if (!ok) return;
             try {
-                await API.me.removeFavorite(manga.id);
+                const r = await API.me.removeFavorite(manga.id);
+                const statutAvant = libStatus;
                 favorited = false; libStatus = null;
-                MH.toast('Retirée de ta bibliothèque');
                 renderHero();
+                // UX-09 : annulable, comme le retrait en lot de la bibliothèque.
+                MH.annulerRetrait(r && r.lot, 'Retirée de ta bibliothèque', () => {
+                    favorited = true; libStatus = statutAvant;
+                    renderHero();
+                });
             } catch (err) { MH.toastErreur(err); }
         });
 
@@ -829,7 +845,17 @@
                 <h2 class="chapters-block-title">Explorer</h2>
             </div>
             <div id="lieesRow" style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px 8px"></div>
-        </div>`;
+        </div>
+        <!-- FON-01 : publier, répondre, signaler, supprimer et paginer étaient
+             écrits (ici et côté serveur), mais aucun élément ne les accueillait
+             et rien ne lançait le chargement : la section n'existait sur aucune page. -->
+        <section class="chapters-block" id="commentsBlock" aria-labelledby="commentsTitre">
+            <div class="chapters-block-header">
+                <h2 class="chapters-block-title" id="commentsTitre">Commentaires <span class="comment-count-badge" id="commentCount"></span></h2>
+            </div>
+            <div id="commentForm"></div>
+            <div id="commentsList"></div>
+        </section>`;
         el.querySelectorAll('[data-goto="chapitres"]').forEach(btn => {
             btn.addEventListener('click', e => {
                 e.preventDefault();
@@ -841,6 +867,7 @@
         loadSimilar();
         chargerAutresSources();
         rendreLiees();
+        loadComments().catch(e => window.MH?.err?.('serie.js', e));
     }
 
     // ── Comparaison avec AniList (audit AMEL-49) ─────────────
@@ -1450,13 +1477,16 @@
             catch (e) { similarItems = []; }
         }
         if (!similarItems.length) return;   // rien de pertinent : on ne montre pas un bloc vide
-        const items = similarItems.slice(0, 12);
+        // Même règle que l'accueil : le contenu adulte n'est pas suggéré tant
+        // qu'il n'est pas autorisé dans les Paramètres.
+        const items = similarItems.filter((m) => MH.nsfwAllowed() || !MH.isAdultManga(m)).slice(0, 12);
+        if (!items.length) return;
         if (sub) sub.textContent = `Parce que tu lis « ${manga.title} »`;
 
         row.innerHTML = items.map((m, i) => `
             <a class="sim-card" data-idx="${i}" href="recherche.html?q=${encodeURIComponent(m.title)}">
                 <div class="sim-vignette">
-                    <img src="${MH.esc(m.cover || '')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+                    <img src="${MH.esc(MH.proxify(m.cover || ''))}" alt="" loading="lazy" data-repli="cacher">
                 </div>
                 <div class="sim-nom">${MH.esc(m.title)}</div>
                 <div class="sim-badge" data-badge="${i}"></div>
@@ -1623,7 +1653,7 @@
                             `<option value="${v}" ${(window.Storage?.getPref('readingLang')||'fr,en')===v?'selected':''}>${l}</option>`).join('')}
                     </select>
                     <button class="chap-sort-btn ic-btn" id="chapRandom" title="Ouvrir un chapitre au hasard">${MH.icon('dice', 14)} Au hasard</button>
-                    <button class="chap-sort-btn" id="chapCheckNew" title="Vérifier maintenant s'il y a de nouveaux chapitres sur cette série">↻ Vérifier</button>
+                    <button class="chap-sort-btn" id="chapCheckNew" title="Vérifier maintenant s'il y a de nouveaux chapitres sur cette série">↻ Vérifier les chapitres</button>
                     <button class="chap-sort-btn" id="chapMarkAll" title="Marquer tous les chapitres comme lus">✓ Tout lu</button>
                     <!-- Audit AMEL-99 : le téléchargement n'existait que DANS le
                          lecteur, chapitre par chapitre. Préparer un trajet
@@ -1773,6 +1803,7 @@
             ${resumeChap ? `<button class="btn btn-primary sidebar-resume-btn" id="sidebarResumeBtn">
                 ${chapRead > 0 ? '↻ Reprendre' : '▶ Commencer'}
             </button>` : ''}
+            <details class="positions" id="positions" hidden><summary>Positions précédentes</summary><ol id="positionsListe"></ol></details>
         </div>
 
         <!-- Notes -->
@@ -1804,6 +1835,24 @@
 
         renderRating();
         renderNote();
+        renderPositions();
+    }
+
+    // ── POSITIONS PRÉCÉDENTES (FON-05) ──
+    // Un chapitre ouvert par erreur déplace la position : le serveur garde les
+    // vingt dernières, mais rien ne permettait de les retrouver.
+    async function renderPositions() {
+        const bloc = document.getElementById('positions');
+        if (!bloc || !API.isLoggedIn()) return;
+        const histo = await API.me.progressHistory(manga.id).catch(() => null);
+        // Le plus récent d'abord ; un aller-retour ne répète pas le chapitre.
+        const vus = new Set([progress?.chapterId]);
+        const avant = (Array.isArray(histo) ? histo : []).filter((h) => !vus.has(h.chapterId) && vus.add(h.chapterId));
+        if (!avant.length) return;
+        document.getElementById('positionsListe').innerHTML = avant.map((h) => `<li>
+            <a href="${MH.esc(MH.readerHref(manga.id, h.chapterId, h.source || API.sources.current))}">${h.chapter != null && h.chapter !== '' ? `Chapitre ${MH.esc(String(h.chapter))}` : 'Chapitre'}</a>
+            <span>${MH.esc(MH.date(h.at, 'courte'))}</span></li>`).join('');
+        bloc.hidden = false;
     }
 
     // ── NOTE PERSONNELLE (UserData : sync + miroir local) ──

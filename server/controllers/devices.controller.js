@@ -268,4 +268,4 @@ async function retirerJetonPush(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { emettreCode, appairer, lister, revoquer, enregistrerJetonPush, retirerJetonPush };
+module.exports = { emettreCode, appairer, lister, revoquer, enregistrerJetonPush, retirerJetonPush, adressesLocales };

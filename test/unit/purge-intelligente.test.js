@@ -16,11 +16,9 @@ const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const DL = lire('assets/js/downloads.js');
-const i = DL.indexOf('        planPurge(chapitres, contexte,');
-let j = DL.indexOf('{', DL.indexOf(') {', i)), n = 0;
-for (; j < DL.length; j++) { if (DL[j] === '{') n++; else if (DL[j] === '}' && --n === 0) break; }
+const { extraire } = require('../helpers/extraire');
 // eslint-disable-next-line no-new-func
-const planPurge = new Function('return function ' + DL.slice(i, j + 1).trim())();
+const planPurge = new Function('return function ' + extraire(DL, '        planPurge(chapitres, contexte,', { corps: true }).trim())();
 
 const ch = (mangaId, num, savedAt) => ({ chapterId: `${mangaId}${num}`, mangaId, chapterNum: num, savedAt });
 const CHAPITRES = [ch('A', 3, 5), ch('A', 4, 1), ch('A', 5, 2), ch('A', 6, 3), ch('A', 7, 4), ch('B', 1, 0), ch('B', 2, 6)];

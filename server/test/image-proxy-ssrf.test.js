@@ -173,10 +173,7 @@ for (const url of IP_INTERNES) {
     });
 }
 
-test('IPv4 mappée en IPv6 vers une adresse interne refusée', {
-    todo: 'défaut connu : ipIsPrivate ne reconnaît que ::ffff:a.b.c.d, or new URL '
-        + 'normalise en ::ffff:7f00:1 — retirer ce todo une fois ipIsPrivate corrigée',
-}, async () => {
+test('IPv4 mappée en IPv6 vers une adresse interne refusée', async () => {
     // `new URL` normalise `::ffff:127.0.0.1` en `::ffff:7f00:1` : la forme
     // pointée que le contrôleur attend n'arrive donc jamais telle quelle.
     // Contournement SSRF : 200 au lieu de 403 (IMG_PROXY_OPEN=1, ou domaine
@@ -275,17 +272,17 @@ test('une redirection vers une IP privée est refusée, sans la contacter', asyn
 });
 
 test('une redirection vers un hôte qui résout en privé est refusée', async () => {
-    redirections.set('https://mangadex.org/vers-interne.png', 'https://interne.exemple/x.png');
+    redirections.set('https://mangadex.org/vers-interne.png', 'https://interne.mangadex.org/x.png');
     const lookupPublic = dns.promises.lookup;
     dns.promises.lookup = async (hote) => {
         appelsDns.push(hote);
-        return hote === 'interne.exemple' ? [{ address: '10.1.2.3', family: 4 }] : reponseDns;
+        return hote === 'interne.mangadex.org' ? [{ address: '10.1.2.3', family: 4 }] : reponseDns;
     };
     try {
         const res = await appeler('https://mangadex.org/vers-interne.png');
         assert.strictEqual(res.statut, 502);
         assert.strictEqual(appelsCurl.length, 1);
-        assert.ok(appelsDns.includes('interne.exemple'), 'la cible doit être résolue et vérifiée');
+        assert.ok(appelsDns.some((h) => h === 'interne.mangadex.org'), 'la cible doit être résolue et vérifiée');
     } finally {
         dns.promises.lookup = lookupPublic;
     }
@@ -380,4 +377,12 @@ test('une image de moins de 64 octets est traitée comme un échec', async () =>
     } finally {
         childProcess.execFile = reel;
     }
+});
+
+test('curl reçoit une adresse recomposée : sans identifiants, et sans développement des crochets', async () => {
+    await appeler('https://u:p@mangadex.org/serie[1-100].png?v=1#x');
+    assert.strictEqual(appelsCurl.length, 1);
+    const { args } = appelsCurl[0];
+    assert.strictEqual(args[args.length - 1], 'https://mangadex.org/serie[1-100].png?v=1');
+    assert.ok(args.includes('--globoff'));
 });

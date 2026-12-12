@@ -117,7 +117,8 @@
                     window.MH?.toast?.(`Stockage presque plein (${Math.round(st.usage / 1048576)} Mo utilisés) — supprime d'anciens téléchargements.`);
                     throw new Error('Stockage de l\'appareil presque plein');
                 }
-                if (st.quota && st.usage / st.quota > 0.75) {
+                // FEA-13 : un téléchargement d'avance ne parle pas — il n'a pas été demandé.
+                if (st.quota && st.usage / st.quota > 0.75 && !info.auto) {
                     window.MH?.toast?.('Attention : le stockage de l\'appareil se remplit.');
                 }
             } catch (e) {
@@ -129,7 +130,7 @@
             // volontiers refusée, et l'utilisateur n'a aucune raison de la voir
             // avant d'avoir voulu garder quelque chose.
             const persistant = await this.demanderPersistance();
-            if (!persistant) {
+            if (!persistant && !info.auto) {
                 // On ne bloque PAS : un téléchargement non persistant reste
                 // utile aujourd'hui. Mais on le dit — promettre du hors-ligne
                 // que le système peut effacer sans prévenir serait mentir.
@@ -278,6 +279,9 @@
                     cover: info.cover || '', source: info.source || '',
                     pages: urls, count: urls.length, savedAt: Date.now(),
                     incomplete: failed > 0, failed,
+                    // FEA-13 : gardé d'avance par le lecteur, pas à la main. Seul
+                    // ce qui porte cette marque peut être retiré automatiquement.
+                    ...(info.auto ? { auto: true } : {}),
                     // Parallèle à `pages`, index par index. Absent hors de
                     // l'APK, et c'est ce qui rend la lecture sûre : un `null`
                     // ou un tableau vide fait simplement retomber sur l'URL.

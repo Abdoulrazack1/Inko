@@ -14,7 +14,7 @@
 .st-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-4); }
 .st-card .v { font-size: var(--t-2xl); font-weight: 800; font-family: var(--font-head); line-height: 1; }
 .st-card .l { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-2); }
-.st-card.accent .v { color: var(--orange); }
+.st-card.accent .v { color: var(--accent-text, var(--orange)); }
 .st-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-feuille); padding: var(--sp-5); margin-bottom: var(--sp-5); }
 .st-panel h2 { font-size: var(--t-m); font-weight: 600; margin-bottom: var(--sp-4); }
 /* Heatmap */

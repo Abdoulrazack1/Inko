@@ -15,10 +15,8 @@ const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const DL = lire('assets/js/downloads.js');
-const i = DL.indexOf('        async poidsChapitre(mangaId) {');
-let j = DL.indexOf('{', i), n = 0;
-for (; j < DL.length; j++) { if (DL[j] === '{') n++; else if (DL[j] === '}' && --n === 0) break; }
-const corps = DL.slice(i, j + 1).replace('async poidsChapitre(mangaId)', 'async function poidsChapitre(mangaId)');
+const corps = require('../helpers/extraire').extraire(DL, '        async poidsChapitre(mangaId) {')
+    .replace('async poidsChapitre(mangaId)', 'async function poidsChapitre(mangaId)');
 const avec = (tailles) => {
     // eslint-disable-next-line no-new-func
     const f = new Function(corps + 'return poidsChapitre;')();

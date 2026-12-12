@@ -12,6 +12,7 @@ const crypto = require('crypto');
 const axios  = require('axios');
 const extensions = require('../extensions/loader');
 const health     = require('../lib/source-health');
+const signature  = require('../lib/signature-extensions');
 
 // Audit S-2 : on ne tire plus depuis la branche mutable `main` (un commit
 // poussé par erreur ou un compte compromis se propageait instantanément à
@@ -55,42 +56,65 @@ function cmpVer(a, b) {
     return 0;
 }
 
-async function getLatestManifest() {
-    const local = path.join(COMMUNITY_DIR, 'versions.json');
-    if (fs.existsSync(local)) {
-        try { return JSON.parse(fs.readFileSync(local, 'utf8')); } catch (e) {}
-    }
-    try {
+// ── DSK-08 : d'où viennent les dernières versions ──────────
+// L'application installée EMBARQUE extensions-community/ (pour installer ses
+// sources au premier démarrage). Lu en premier, ce dossier faisait comparer
+// la version installée… à la copie livrée avec elle : « tout est à jour »,
+// toujours, et aucun correctif de source n'arrivait entre deux versions de
+// l'application (la réparation de SushiScan en aurait exigé une).
+// Installée, l'application interroge donc d'abord la dernière version publiée,
+// et ne retombe sur sa copie que hors ligne. Depuis les sources, le dossier
+// local reste la référence (c'est là qu'on développe les extensions).
+const distantDAbord = () => !!process.env.APP_VERSION || process.env.EXT_SOURCE === 'distant';
+
+async function lireCommunaute(chemin, enTexte = false) {
+    const local = async () => {
+        const p = path.join(COMMUNITY_DIR, ...chemin.split('/'));
+        const t = fs.readFileSync(p, 'utf8');
+        return enTexte ? t : JSON.parse(t);
+    };
+    const distant = async () => {
         const ref = await resolveRef();
-        const r = await axios.get(rawUrl(ref, 'extensions-community/versions.json'), { timeout: 10000 });
-        return typeof r.data === 'object' ? r.data : JSON.parse(r.data);
-    } catch (e) { return {}; }
+        const r = await axios.get(rawUrl(ref, 'extensions-community/' + chemin.split('/').map(encodeURIComponent).join('/')),
+            { timeout: enTexte ? 20000 : 10000, responseType: 'text', transformResponse: [(d) => d] });
+        const t = typeof r.data === 'string' ? r.data : String(r.data);
+        return enTexte ? t : JSON.parse(t);
+    };
+    const ordre = distantDAbord() ? [distant, local] : [local, distant];
+    let derniere;
+    for (const essai of ordre) {
+        try { return await essai(); } catch (e) { derniere = e; }
+    }
+    throw derniere;
+}
+
+async function getLatestManifest() {
+    try { return await lireCommunaute('versions.json'); } catch (e) { return {}; }
 }
 
 // Empreintes SHA-256 attendues (audit S-2), depuis le même tag que les sources.
+// EXT-15 : quand l'application livre une clé publique, les empreintes ne
+// valent que signées. Le texte EXACT est vérifié (pas un JSON réécrit : un
+// espace de différence change la signature). La signature est lue au même
+// endroit que les empreintes — sinon un mélange local/distant passerait pour
+// une attaque.
 async function getExpectedHashes() {
-    const local = path.join(COMMUNITY_DIR, 'hashes.json');
-    if (fs.existsSync(local)) {
-        try { return JSON.parse(fs.readFileSync(local, 'utf8')); } catch (e) {}
+    let texte;
+    try { texte = await lireCommunaute('hashes.json', true); } catch (e) { return {}; }
+    if (signature.active()) {
+        let sig = null;
+        try { sig = await lireCommunaute('hashes.json.sig', true); } catch (e) { /* absente */ }
+        if (!signature.verifier(texte, sig)) {
+            console.error('[ext] ✖ hashes.json : signature absente ou invalide — empreintes ignorées, aucune installation');
+            return {};
+        }
     }
-    try {
-        const ref = await resolveRef();
-        const r = await axios.get(rawUrl(ref, 'extensions-community/hashes.json'), { timeout: 10000 });
-        return typeof r.data === 'object' ? r.data : JSON.parse(r.data);
-    } catch (e) { return {}; }
+    try { return JSON.parse(texte); } catch (e) { return {}; }
 }
 
 // Notes de version (changelog.json), depuis le même endroit que les empreintes.
 async function getChangelog() {
-    const local = path.join(COMMUNITY_DIR, 'changelog.json');
-    if (fs.existsSync(local)) {
-        try { return JSON.parse(fs.readFileSync(local, 'utf8')); } catch (e) {}
-    }
-    try {
-        const ref = await resolveRef();
-        const r = await axios.get(rawUrl(ref, 'extensions-community/changelog.json'), { timeout: 10000 });
-        return typeof r.data === 'object' ? r.data : JSON.parse(r.data);
-    } catch (e) { return {}; }
+    try { return await lireCommunaute('changelog.json'); } catch (e) { return {}; }
 }
 /** Les notes des versions entre l'installée (exclue) et la dernière (incluse), la plus récente d'abord. */
 function notesEntre(entrees, actuelle, derniere) {
@@ -109,16 +133,9 @@ const ALLOW_UNVERIFIED = process.env.ALLOW_UNVERIFIED_EXTENSIONS === '1';
 
 // Récupère la source d'une extension et VÉRIFIE son empreinte.
 async function getLatestSource(id, expectedHash) {
-    const local = path.join(COMMUNITY_DIR, id, 'index.js');
-    let src;
-    if (fs.existsSync(local)) {
-        src = fs.readFileSync(local, 'utf8');
-    } else {
-        const ref = await resolveRef();
-        const r = await axios.get(rawUrl(ref, `extensions-community/${encodeURIComponent(id)}/index.js`),
-            { timeout: 20000, responseType: 'text', transformResponse: [(d) => d] });
-        src = typeof r.data === 'string' ? r.data : String(r.data);
-    }
+    // Même ordre que le manifeste et les empreintes : une source prise ailleurs
+    // que son empreinte serait refusée, ce qui est le comportement voulu.
+    const src = await lireCommunaute(id + '/index.js', true);
     if (!expectedHash) {
         if (!ALLOW_UNVERIFIED) {
             throw new Error(
@@ -189,7 +206,7 @@ async function applyUpdates(req, res, next) {
                 fs.writeFileSync(path.join(dir, 'index.js'), src);
                 updated.push(id);
                 verifiees[id] = hashes[id] || null;   // l'empreinte contrôlée par getLatestSource
-            } catch (e) { failed.push({ id, error: e.message }); }
+            } catch (e) { failed.push({ id, error: require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }   // SEC-05
         }
         extensions.reload();
         res.json({ ok: true, updated, failed, verifiees });
@@ -218,7 +235,7 @@ async function bacASable(req, res, next) {
         } catch (e) {
             // Même choix que `testSource` : un échec attendu est un 200
             // avec le message brut, pas une 5xx. Le front l'affiche tel quel.
-            res.json({ ok: false, error: e.message });
+            res.json({ ok: false, error: require('../lib/message-public').messagePublic(e, 'ext').message });   // SEC-05
         }
     } catch (e) { next(e); }
 }
@@ -234,7 +251,7 @@ async function testSource(req, res, next) {
         } catch (e) {
             // Échec attendu (source cassée) : 200 avec ok:false + message brut,
             // pas une 5xx — le front affiche l'erreur telle quelle.
-            res.json({ ok: false, error: e.message });
+            res.json({ ok: false, error: require('../lib/message-public').messagePublic(e, 'ext').message });   // SEC-05
         }
     } catch (e) { next(e); }
 }
@@ -327,8 +344,12 @@ async function instanceStatus(_req, res, next) {
                 chiffrees: bk.chiffrementActif(),
                 derniere: derniere ? { fichier: derniere.file, at: derniere.at, ageJours } : null,
                 dossier: bk.BACKUP_DIR,
+                // OPS-03 : la copie hors machine, si BACKUP_COPIE_DIR est posée
+                copie: process.env.BACKUP_COPIE_DIR ? (bk.derniereCopie() || { dossier: process.env.BACKUP_COPIE_DIR, le: null }) : null,
             },
             disque,
+            integrite: require('../lib/integrite-base').dernierEtat(),   // DSK-06
+            couvertures: require('../lib/reparation-couvertures').dernierePasse(),   // COV-03
         });
     } catch (e) { next(e); }
 }
@@ -382,6 +403,18 @@ function reinstall(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// ── Catalogue Gutenberg gardé sur place (FEA-10) ─────────────
+const catalogue = require('../lib/catalogue-local');
+function catalogueLocal(_req, res) { res.json(catalogue.etat()); }
+async function telechargerCatalogue(_req, res) {
+    try { res.json(await catalogue.telecharger()); }
+    catch (e) { res.status(502).json({ error: require('../lib/message-public').messagePublic(e, 'catalogue').message }); }
+}
+function supprimerCatalogue(_req, res, next) {
+    try { res.json(catalogue.supprimer()); } catch (e) { next(e); }
+}
+
 module.exports = {
+    catalogueLocal, telechargerCatalogue, supprimerCatalogue,
     sourceLog, instanceStatus, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,
-    _internes: { notesEntre } };
+    _internes: { notesEntre, lireCommunaute, getExpectedHashes } };

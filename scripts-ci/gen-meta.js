@@ -44,6 +44,7 @@ const DESCRIPTIONS = {
     'systeme.html':           'Le système de style d’Inko, lu dans les feuilles réellement servies : couleurs, typographie, rayons, élévations, espacement.',
     'confidentialite.html':   'Ce qu\'Inko stocke, pourquoi, et ce qu\'il ne fait pas : aucune télémétrie, aucune publicité.',
     'anilist.html':           'Connexion du compte AniList pour synchroniser ta progression.',
+    'reference-api.html':     'Toutes les routes du hub Inko, générées depuis le code : méthode, chemin, accès, paramètres.',
     'offline.html':           'Tu es hors ligne — tes téléchargements restent accessibles.',
 };
 

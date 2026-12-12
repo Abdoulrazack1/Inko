@@ -7,8 +7,10 @@
 // ============================================================
 const extensions = require('../extensions/loader');
 const health     = require('../lib/source-health');
+const listesCache = require('../lib/listes-cache');
 const BoundedCache = require('../lib/bounded-cache');
 const { planifier, prioDe } = require('../lib/ordonnanceur');
+const catalogueLocal = require('../lib/catalogue-local');
 
 // Tout appel à une source passe par l'ordonnanceur (voir lib/ordonnanceur.js) :
 // le lecteur n'attend plus derrière une rafale de recherches de fond.
@@ -146,21 +148,24 @@ function noterSiVide(id, resultat) {
     return resultat;
 }
 
-async function popular(req, res, next) {
+// API-03 : les listes de catalogue passent par lib/listes-cache.js — la
+// dernière liste connue est servie tout de suite et rafraîchie derrière.
+// `X-Inko-Cache` dit laquelle on a reçue (HIT, STALE, MISS) et `Age` son âge.
+async function liste(req, res, next, genre, capacite, etiquette) {
     try {
         const src = resolveSource(req);
-        if (!supports(src, 'popular')) return notSupported(res, src, 'popular');
-        res.json(noterSiVide(src.id, await health.track(src.id, () => viaFile(src, prioDe(req), () => src.popular(req.query), 'liste'), 'populaires')));
+        if (!supports(src, capacite)) return notSupported(res, src, capacite);
+        const prio = prioDe(req);
+        const r = await listesCache.servir(listesCache.cleDe(src.id, genre, req.query), () =>
+            health.track(src.id, () => viaFile(src, prio, () => src[capacite](req.query), 'liste'), etiquette)
+                .then(v => noterSiVide(src.id, v)), { frais: ttlDe(src, listesCache.FRAIS_MS) });
+        res.set('X-Inko-Cache', r.etat);
+        if (r.ageMs) res.set('Age', String(Math.floor(r.ageMs / 1000)));
+        res.json(r.valeur);
     } catch (e) { next(e); }
 }
-
-async function latest(req, res, next) {
-    try {
-        const src = resolveSource(req);
-        if (!supports(src, 'latest')) return notSupported(res, src, 'latest');
-        res.json(noterSiVide(src.id, await health.track(src.id, () => viaFile(src, prioDe(req), () => src.latest(req.query), 'liste'), 'nouveautes')));
-    } catch (e) { next(e); }
-}
+const popular = (req, res, next) => liste(req, res, next, 'populaires', 'popular', 'populaires');
+const latest = (req, res, next) => liste(req, res, next, 'nouveautes', 'latest', 'nouveautes');
 
 // Audit AMEL-05 : exclusion de genres. Le catalogue n'offrait que l'inclusion,
 // alors que l'exclusion est le besoin réel quand on filtre (« du shonen, mais
@@ -197,6 +202,9 @@ async function search(req, res, next) {
         // son entree de cache.
         const limit = borner(limiteBrute, 12, LIMITE_RECHERCHE);
         const offset = bornerOffset(offsetBrut);
+        // Le catalogue gardé sur place (FEA-10) répond sans réseau.
+        const local = catalogueLocal.chercher(src.id, { q, limit, offset });
+        if (local) return res.json(appliquerExclusions(local, exclus));
         const k = `s:${src.id}:${JSON.stringify({ q, limit, offset, rest })}`;
         const r = await cached(searchCache, k,
             () => health.track(src.id, () => viaFile(src, prioDe(req), () => src.search({ q, limit, offset, filters: rest }), 'liste'), 'recherche'),
@@ -216,6 +224,8 @@ async function searchAll(req, res, next) {
         const sources = extensions.getAll().filter(s => supports(s, 'search'));
         const groups = await Promise.all(sources.map(async s => {
             const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
+            const local = catalogueLocal.chercher(s.id, { q, limit });
+            if (local) return { ...base, items: local.results, total: local.total };
             let timer = null;   // nettoyé quoi qu'il arrive (audit B5 : timer qui traînait 15 s)
             try {
                 const prio = prioDe(req);
@@ -228,7 +238,7 @@ async function searchAll(req, res, next) {
                 return { ...base, items: (r.results || []).slice(0, +limit), total: r.total };
             } catch (e) {
                 health.recordFail(s.id, e);
-                return { ...base, items: [], error: e.message };
+                return { ...base, items: [], error: require('../lib/message-public').messagePublic(e, 'recherche').message };   // SEC-05
             } finally {
                 clearTimeout(timer);
             }

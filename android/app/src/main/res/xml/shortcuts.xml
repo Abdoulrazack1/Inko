@@ -11,8 +11,29 @@
   demanderaient d'être republiés à chaque lancement, et disparaîtraient donc
   après une mise à jour du système tant que l'app n'a pas été rouverte —
   exactement quand on cherche un raccourci.
+
+  FEA-24 : « Reprendre » en tête — c'est le geste le plus fréquent. Il arrive
+  sur `accueil.html?reprendre=1`, que la page remplace aussitôt par la dernière
+  planche lue (FEA-16, global.js). Le manifeste PWA a été réaligné sur ces
+  quatre-là : il proposait Catalogue et Profil, et son « Reprendre » visait
+  `#resume`, que rien ne lisait — il n'ouvrait que l'accueil.
 -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="reprendre"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/raccourci_reprendre_court"
+        android:shortcutLongLabel="@string/raccourci_reprendre_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="app.inko.mobile"
+            android:targetClass="app.inko.mobile.MainActivity">
+            <extra android:name="inko_page" android:value="accueil.html?reprendre=1" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
 
     <shortcut
         android:shortcutId="bibliotheque"

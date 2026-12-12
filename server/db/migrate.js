@@ -90,6 +90,20 @@ async function tableExists(table) {
     return r.n > 0;
 }
 
+async function contrainteExiste(table, nom) {
+    const [[r]] = await pool.query(
+        `SELECT COUNT(*) AS n FROM information_schema.table_constraints
+         WHERE table_schema = DATABASE() AND table_name = ? AND constraint_name = ?`, [table, nom]);
+    return r.n > 0;
+}
+
+async function indexExiste(table, nom) {
+    const [[r]] = await pool.query(
+        `SELECT COUNT(*) AS n FROM information_schema.statistics
+         WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?`, [table, nom]);
+    return r.n > 0;
+}
+
 async function columnType(table, col) {
     const [[r]] = await pool.query(
         `SELECT COLUMN_TYPE AS t FROM information_schema.columns
@@ -126,14 +140,21 @@ const MIGRATIONS = [
             await run('ALTER TABLE users ADD COLUMN token_version INT NOT NULL DEFAULT 0');
         }
     } },
-    { version: 5, name: 'intégrité des notes + colonne morte library.rating (audit DB-03/DB-04)', apply: async () => {
+    { version: 5, name: 'intégrité des notes + colonne morte library.rating (audit DB-03/DB-04)',
+      destructive: 'DROP COLUMN library.rating — non réversible', apply: async () => {
         // DB-04 : `ratings.rating` est un TINYINT sans borne — la validation
         // 1..5 était purement applicative, donc contournable par tout accès
         // direct à la base (script, restauration, correction manuelle).
         // On borne d'abord les valeurs existantes, puis on pose la contrainte.
         await run('UPDATE ratings SET rating = 5 WHERE rating > 5');
         await run('UPDATE ratings SET rating = 1 WHERE rating < 1');
-        await run('ALTER TABLE ratings ADD CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 5)');
+        // DAT-17 : rejouée sur une base à jour, cette ligne échouait (« Duplicate
+        // check constraint name », absent des erreurs anodines) et bloquait
+        // toutes les migrations suivantes. On ne pose la contrainte que si elle
+        // manque.
+        if (!(await contrainteExiste('ratings', 'chk_rating_range'))) {
+            await run('ALTER TABLE ratings ADD CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 5)');
+        }
 
         // DB-03 : `library.rating` n'est écrite NULLE PART dans le code — la
         // table `ratings` a pris le relais (avec review, horodatage et index).
@@ -150,7 +171,8 @@ const MIGRATIONS = [
         }
     } },
     { version: 6, name: 'anilist_links sort du blob de réglages (audit PERF-09)', apply: anilistLinksTable },
-    { version: 7, name: 'fusion de library dans favorites (audit DB-02)', apply: mergeLibraryIntoFavorites },
+    { version: 7, name: 'fusion de library dans favorites (audit DB-02)',
+      destructive: 'DROP TABLE library après fusion — non réversible', apply: mergeLibraryIntoFavorites },
     { version: 8, name: 'local_imports.cover — vignette extraite du fichier (audit AMEL-25)', apply: async () => {
         // La bibliothèque locale n'affichait qu'une icône de type et un titre
         // déduit du NOM DE FICHIER. Les EPUB portent pourtant leur titre et
@@ -629,14 +651,12 @@ const MIGRATIONS = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
 
-    // Le rythme de parution d'une série (hebdomadaire, mensuel, irrégulier, à
-    // l'arrêt), calculé par le scan sur les dates des derniers chapitres.
-    { version: 27, name: 'favoris : rythme de parution', apply: async () => {
-        if (!(await columnExists('favorites', 'rythme'))) {
-            await run('ALTER TABLE favorites ADD COLUMN rythme VARCHAR(16) DEFAULT NULL');
-        }
-        if (!(await columnExists('favorites', 'rythme_jours'))) {
-            await run('ALTER TABLE favorites ADD COLUMN rythme_jours SMALLINT DEFAULT NULL');
+    // Un signet ne retenait qu'une position. Ce qu'on veut retrouver, c'est
+    // souvent POURQUOI on l'a posé (« la révélation », « la case à montrer ») :
+    // une phrase, à côté de la position.
+    { version: 25, name: 'signets : une note (une phrase) en plus de la position', apply: async () => {
+        if (!(await columnExists('bookmarks', 'note'))) {
+            await run('ALTER TABLE bookmarks ADD COLUMN note VARCHAR(500) DEFAULT NULL');
         }
     } },
 
@@ -661,13 +681,78 @@ const MIGRATIONS = [
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
 
-    // Un signet ne retenait qu'une position. Ce qu'on veut retrouver, c'est
-    // souvent POURQUOI on l'a posé (« la révélation », « la case à montrer ») :
-    // une phrase, à côté de la position.
-    { version: 25, name: 'signets : une note (une phrase) en plus de la position', apply: async () => {
-        if (!(await columnExists('bookmarks', 'note'))) {
-            await run('ALTER TABLE bookmarks ADD COLUMN note VARCHAR(500) DEFAULT NULL');
+    // Le rythme de parution d'une série (hebdomadaire, mensuel, irrégulier, à
+    // l'arrêt), calculé par le scan sur les dates des derniers chapitres.
+    { version: 27, name: 'favoris : rythme de parution', apply: async () => {
+        if (!(await columnExists('favorites', 'rythme'))) {
+            await run('ALTER TABLE favorites ADD COLUMN rythme VARCHAR(16) DEFAULT NULL');
         }
+        if (!(await columnExists('favorites', 'rythme_jours'))) {
+            await run('ALTER TABLE favorites ADD COLUMN rythme_jours SMALLINT DEFAULT NULL');
+        }
+    } },
+
+    // ── La corbeille de la bibliothèque (audit DAT-01 / DAT-02) ──
+    // Le 9 novembre, 993 retraits en deux minutes ont vidé une bibliothèque de
+    // 495 séries : le serveur n'avait aucune raison de refuser, aucun retour
+    // arrière, et rien pour dire d'où venait la demande. Chaque retrait passe
+    // désormais par une corbeille de 30 jours (la ligne ENTIÈRE, en JSON : une
+    // colonne ajoutée plus tard y sera conservée sans nouvelle migration), et
+    // chaque événement note son origine.
+    { version: 28, name: 'favoris : corbeille de 30 jours et origine des événements', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS favorites_corbeille (
+            id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+            user_id     INT NOT NULL,
+            manga_id    VARCHAR(191) NOT NULL,
+            donnees     LONGTEXT NOT NULL,
+            lot         CHAR(36) NOT NULL,
+            origine     VARCHAR(96) DEFAULT NULL,
+            supprime_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_corbeille_user (user_id, supprime_le),
+            INDEX idx_corbeille_lot (user_id, lot),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+        if (!(await columnExists('events', 'origine'))) {
+            await run('ALTER TABLE events ADD COLUMN origine VARCHAR(96) DEFAULT NULL');
+        }
+    } },
+    { version: 29, name: 'réalignement sur une installation neuve (audit DAT-18)', apply: async () => {
+        // Une base ancienne différait d'une installation neuve : l'index
+        // `favorites (user_id, status)` de schema.sql n'y avait jamais été
+        // posé (les filtres par statut de la bibliothèque balayaient tout).
+        if (await tableExists('favorites') && !(await indexExiste('favorites', 'idx_status'))) {
+            await run('ALTER TABLE favorites ADD INDEX idx_status (user_id, status)');
+        }
+        // Et une table `spotify_accounts` subsistait, avec des colonnes de
+        // jetons, alors que plus aucun code ne la lit ni ne l'écrit. Elle
+        // n'est supprimée que VIDE : des données inattendues ne se perdent
+        // jamais sur une migration.
+        if (await tableExists('spotify_accounts')) {
+            const [[r]] = await pool.query('SELECT COUNT(*) AS n FROM spotify_accounts');
+            if (r.n === 0) await run('DROP TABLE spotify_accounts');
+            else console.warn(`[migrate] spotify_accounts conservée : ${r.n} ligne(s) — à examiner avant suppression`);
+        }
+    } },
+    // FEA-21 : des étiquettes qui se cumulent (« à relire », « prêté »), à
+    // côté de la catégorie qui, elle, range. Tableau JSON en texte.
+    { version: 30, name: 'favoris : étiquettes personnelles', apply: async () => {
+        if (!(await columnExists('favorites', 'etiquettes'))) {
+            await run('ALTER TABLE favorites ADD COLUMN etiquettes VARCHAR(512) DEFAULT NULL');
+        }
+    } },
+    { version: 31, name: 'opds_access — jeton des liseuses (FEA-28)', apply: async () => {
+        // Une liseuse (KOReader, Moon+…) garde ses identifiants OPDS en clair :
+        // on lui confie un jeton à part, jamais le mot de passe du compte. Un
+        // par compte ; seule son empreinte SHA-256 est stockée, et l'unicité
+        // de l'empreinte sert d'index à l'authentification.
+        await run(`CREATE TABLE IF NOT EXISTS opds_access (
+            user_id      INT NOT NULL PRIMARY KEY,
+            token_hash   CHAR(64) NOT NULL,
+            created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_used_at TIMESTAMP NULL DEFAULT NULL,
+            UNIQUE KEY uq_opds_token (token_hash),
+            CONSTRAINT fk_opds_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
     } },
 ];
 
@@ -908,7 +993,11 @@ async function ensureSchema() {
     // l'ordre, et le tableau le contredisait. La premiere migration qui
     // dependra d'une precedente echouera sur une installation NEUVE
     // uniquement — le pire endroit pour trouver ca.
+    //
+    // DAT-11 : le tableau est désormais rangé (test migrations-ordre), et le
+    // tri reste — c'est lui qui fait foi.
     const ordonnees = [...MIGRATIONS].sort((x, y) => x.version - y.version);
+    await sauvegarderAvantDestruction(ordonnees.filter(m => !appliquees.has(m.version) && m.destructive));
     for (const m of ordonnees) {
         if (appliquees.has(m.version)) continue;
         // Audit DB-05 : la version n'est enregistrée QUE si la migration a
@@ -923,6 +1012,32 @@ async function ensureSchema() {
         }
         await run(`INSERT IGNORE INTO schema_migrations (version, name) VALUES (${m.version}, ${pool.escape(m.name)})`);
         console.log(`[migrate] migration ${m.version} appliquée : ${m.name}`);
+    }
+}
+
+/**
+ * DAT-11 : une migration marquée `destructive` (DROP COLUMN, DROP TABLE) ne
+ * se défait pas. Avant de l'appliquer à une base qui a des comptes, on fait
+ * une sauvegarde « avant-migration » (lib/backup.js, même format que la
+ * sauvegarde quotidienne, restaurable par restore-backup.js). Si elle échoue,
+ * on n'applique PAS : mieux vaut un schéma en retard, signalé en rouge au
+ * démarrage, qu'une donnée perdue sans copie. MIGRATE_SANS_SAUVEGARDE=1 passe
+ * outre, en connaissance de cause.
+ */
+async function sauvegarderAvantDestruction(destructrices) {
+    if (!destructrices.length || process.env.MIGRATE_SANS_SAUVEGARDE === '1') return null;
+    let comptes = 0;
+    try { [[{ n: comptes }]] = await pool.query('SELECT COUNT(*) AS n FROM users'); }
+    catch (e) { return null; }   // base neuve : rien à perdre
+    if (!comptes) return null;
+    const quoi = destructrices.map(m => `${m.version} (${m.destructive})`).join(', ');
+    try {
+        const r = await require('../lib/backup').runBackup({ etiquette: 'migration' });
+        console.log(`[migrate] sauvegarde avant migration non réversible ${quoi} : ${r.file}`);
+        return r;
+    } catch (e) {
+        throw new Error(`sauvegarde impossible avant la migration non réversible ${quoi} : ${e.message}. `
+            + 'Rien n’a été appliqué. MIGRATE_SANS_SAUVEGARDE=1 pour passer outre.');
     }
 }
 
@@ -1045,4 +1160,5 @@ async function legacySchema() {
     ) ENGINE=InnoDB`);
 }
 
-module.exports = { ensureSchema, MIGRATIONS };
+module.exports = {
+    ensureSchema, MIGRATIONS, _sauvegarderAvantDestruction: sauvegarderAvantDestruction };

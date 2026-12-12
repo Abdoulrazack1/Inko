@@ -198,12 +198,27 @@
             document.getElementById('tab-' + id)?.classList.add('active');
             document.querySelector(`.sidebar-nav-item[data-tab="${id}"]`)?.classList.add('active');
         }
-        items.forEach(i => i.addEventListener('click', e => { e.preventDefault(); activate(i.dataset.tab); }));
+        // UX-06 : les onglets portaient `href="#"`, un lien sans destination.
+        // Ils mènent maintenant à leur panneau (`#tab-…`) : l'adresse se partage, se met en
+        // favori, et un rechargement rouvre le même onglet. `replaceState`
+        // plutôt qu'une navigation : pas de saut de défilement, pas d'entrée
+        // d'historique par clic.
+        const existe = (id) => !!document.getElementById('tab-' + id);
+        const ouvrir = (id) => {
+            activate(id);
+            try { history.replaceState(history.state, '', '#tab-' + id); } catch (e) { /* adresse figée */ }
+        };
+        items.forEach(i => i.addEventListener('click', e => { e.preventDefault(); ouvrir(i.dataset.tab); }));
         document.addEventListener('click', e => {
             const el = e.target.closest('[data-goto]');
-            if (el) { e.preventDefault(); activate(el.dataset.goto); }
+            // « Voir toute la collection » vise un onglet qui n'existe pas
+            // ici : son vrai lien (la bibliothèque) s'applique.
+            if (el && existe(el.dataset.goto)) { e.preventDefault(); ouvrir(el.dataset.goto); }
         });
-        activate('overview');
+        const demande = () => decodeURIComponent(location.hash.slice(1)).replace(/^tab-/, '');
+        activate(existe(demande()) ? demande() : 'overview');
+        // Une adresse collée, ou « précédent », change l'ancre sans recharger.
+        window.addEventListener('hashchange', () => { if (existe(demande())) activate(demande()); });
     }
 
     // ── Hero + Stats ──
@@ -218,7 +233,7 @@
         if (nameEl)   nameEl.textContent   = u.username;
         // Audit P7 : le handle dérivé du pseudo n'était pas unique (deux
         // « John Doe » affichaient le même @john_doe). Suffixe #id = unique.
-        if (handleEl) handleEl.textContent = '@' + u.username.toLowerCase().replace(/\s+/g, '_') + (u.id ? '#' + u.id : '');
+        if (handleEl) handleEl.textContent = '@' + u.username.toLowerCase().replace(/\s+/g, '_') + (u.id && !u.local ? '#' + u.id : '');
         if (sinceEl)  sinceEl.textContent  = u.createdAt
             ? 'Membre depuis ' + MH.date(u.createdAt, 'moisCourt')
             : '';
@@ -568,7 +583,7 @@
             if (mini) {
                 const unlocked = BADGES.filter(b => b.ok);
                 mini.innerHTML = unlocked.length
-                    ? unlocked.slice(-4).map(b => `<div class="badge-item" title="${b.name} — ${b.desc}" style="color:var(--accent)">${MH.icon(b.ico, 24)}</div>`).join('')
+                    ? unlocked.slice(-4).map(b => `<div class="badge-item" title="${b.name} — ${b.desc}" style="color:var(--accent-text, var(--accent))">${MH.icon(b.ico, 24)}</div>`).join('')
                     : '<div style="color:var(--text3);font-size:12px;padding:6px 0">Lis ton premier chapitre pour débloquer un badge !</div>';
             }
         } catch (e) { el.innerHTML = ''; }
@@ -639,7 +654,7 @@
             // (correct pour une bibliothèque multi-sources, et plus rapide)
             el.innerHTML = favs.slice(0, 6).map(f => `
                 <a href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}" class="fav-item">
-                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(f.mangaId)}">
                     <div class="fav-item-title">${MH.esc(f.title || f.mangaId)}</div>
                 </a>
             `).join('')
@@ -981,7 +996,7 @@
                     return `
                     <div class="timeline-item">
                         <div class="timeline-dot green"></div>
-                        <div class="timeline-time">${new Date(item.at).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' })}</div>
+                        <div class="timeline-time">${new Date(item.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { hour:'2-digit', minute:'2-digit' })}</div>
                         <div class="timeline-cover"><img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy"></div>
                         <div class="timeline-info">
                             <div class="timeline-manga-name">${MH.esc(m.title)}</div>
@@ -1080,7 +1095,7 @@
                     cont.innerHTML = top.map(([id, n]) => {
                         const m = byId.get(id) || {};
                         return `<div class="top-series-item">
-                            <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" style="min-width:36px;min-height:50px;border-radius:4px;object-fit:cover;background:var(--bg4)" onerror="this.style.visibility='hidden'">
+                            <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" style="min-width:36px;min-height:50px;border-radius:4px;object-fit:cover;background:var(--bg4)" data-repli="cacher">
                             <div>
                                 <div class="top-series-name">${MH.esc(m.title || id)}</div>
                                 <div class="top-series-count">${n} chapitre${n > 1 ? 's' : ''} cette semaine</div>

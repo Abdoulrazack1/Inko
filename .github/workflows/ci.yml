@@ -3,11 +3,11 @@ name: CI
 on:
   push:
     branches: [ main ]
+  # Toutes les pull requests, pas seulement celles qui visent main : une PR
+  # empilée sur une autre doit être vérifiée avant d'y être fusionnée.
   pull_request:
-    branches: [ main ]
 
-# Moindre privilège : la CI ne fait que lire le code. Sans ce bloc, le jeton
-# hérite des droits par défaut du dépôt, qui peuvent inclure l'écriture.
+# CI-02 : GITHUB_TOKEN en lecture seule (il avait l'écriture par défaut).
 permissions:
   contents: read
 
@@ -20,6 +20,7 @@ concurrency:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # CI-03 : un job bloqué consommait 6 h
     defaults:
       run:
         working-directory: server
@@ -82,10 +83,16 @@ jobs:
       # déclenchait la panne. Et ces suites partagent UNE base `inko_test`
       # que l'une d'elles supprime et recrée : les sérialiser est de toute
       # façon la seule exécution correcte. Coût mesuré : 6 secondes.
-      - name: Unit + integration tests
-        run: npm test
+      # TST-06 : la même suite, mesurée (couverture native de Node, lcov).
+      - name: Unit + integration tests (avec couverture)
+        run: npm run test:couverture
         env:
           REQUIRE_DB_TESTS: '1'
+
+      # Un fichier qu'aucun test ne charge compte à 0 %, et le taux ne peut pas
+      # baisser de plus de 0,5 point sous docs/audit/couverture.json.
+      - name: Cliquet de couverture
+        run: node ../scripts-ci/couverture.js lcov.info --cliquet
 
   # Audit SEC-07 : extensions-community/hashes.json avait été généré AVANT la
   # dernière modification des extensions et jamais régénéré — 4 empreintes sur 9
@@ -94,6 +101,7 @@ jobs:
   # garde-fou, la dérive revient au premier correctif appliqué à une source.
   ext-hashes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10   # CI-03 : un job bloqué consommait 6 h
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -133,6 +141,9 @@ jobs:
 
       - name: Chaque version d'extension a ses notes (changelog)
         run: node scripts-ci/verifier-changelog-extensions.js
+      # DOC-02 : toute variable lue par le serveur est documentée.
+      - name: Variables d'environnement documentées
+        run: node scripts-ci/verifier-variables.js
 
       - name: Regénérer les empreintes
         run: node scripts-ci/gen-ext-hashes.js
@@ -145,9 +156,14 @@ jobs:
             exit 1
           fi
           echo "hashes.json est à jour."
+      # EXT-15 : dès qu'une clé publique est livrée, les empreintes doivent
+      # être signées — sinon les applications installées refusent toute mise à jour.
+      - name: Empreintes signées (si une clé publique est livrée)
+        run: node scripts-ci/signer-extensions.js --check
 
   frontend-lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 15   # CI-03 : un job bloqué consommait 6 h
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Setup Node 22
@@ -159,6 +175,14 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Lint frontend (no-empty)
         run: npm run lint
+      # CI-06 : serveur, scripts et extensions — en avertissements pour
+      # l'instant (30 relevés, 0 erreur) : visibles dans le journal, sans
+      # bloquer, le temps de les résorber et de durcir les règles.
+      - name: Lint serveur, scripts et extensions (avertissements)
+        run: npm run lint:serveur
+      # CI-09 : la version est écrite en douze endroits ; ils avaient dérivé.
+      - name: Versions alignées
+        run: npm run version:verifier
 
       # Audit QUAL-02 : 7 900 lignes de JS frontend sans un seul test. Les
       # fonctions couvertes ici sont celles dont une régression ne casse rien
@@ -169,6 +193,11 @@ jobs:
       - name: Tests frontend
         run: npm test
 
+      # TST-09 : on fausse une règle à la fois dans les modules purs, et un test
+      # doit le remarquer. Le score de chaque module ne redescend pas.
+      - name: Tests de mutation (modules purs)
+        run: npm run mutations -- --check
+
   # Audit QUAL-03 + QUAL-05 : zéro test e2e et aucun contrôle a11y automatisé.
   # Les huit bugs que l'audit cite (BUG-01, 05, 06, 07, 08, 09, 14, 15) avaient
   # tous le même profil — code valide, tests serveur verts, et pourtant un
@@ -176,6 +205,7 @@ jobs:
   # peut les voir. Chromium uniquement : l'app est distribuée en WebView2.
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # CI-03 : un job bloqué consommait 6 h
     services:
       mysql:
         image: mysql:8
@@ -209,6 +239,23 @@ jobs:
       - name: Dépendances du frontend
         run: npm ci --no-audit --no-fund
 
+      # ARC-05 : ici plutôt qu'avec le lint, parce que ce job a les dépendances
+      # du serveur ET du frontend, que TypeScript doit toutes deux lire.
+      - name: Types (JSDoc relu par TypeScript)
+        run: npm run types
+
+      # DSK-10 : le chemin d'installation que suit le serveur au démarrage
+      # (lib/embedded-db.js) n'était jamais exercé. Il jouait schema.sql sans
+      # choisir de base, et une installation neuve ne démarrait pas — pendant
+      # que la CI, elle, préparait sa base par db/init.js. On le rejoue ici sur
+      # une base vierge, avant toute publication.
+      - name: Installation neuve (chemin réel du serveur)
+        working-directory: server
+        env:
+          DB_NAME: inko_installation_neuve
+        run: |
+          node -e "require('./lib/embedded-db').ensureDatabase().then(async () => { const c = await require('mysql2/promise').createConnection({ host: '127.0.0.1', user: 'root', database: process.env.DB_NAME }); const [[r]] = await c.query('SELECT COUNT(*) AS n FROM users'); console.log('installation neuve : base créée, users =', r.n); await c.end(); }).catch((e) => { console.error(e); process.exit(1); })"
+
       - name: Préparer la base
         working-directory: server
         run: node db/init.js
@@ -223,10 +270,30 @@ jobs:
 
       # Sources simulées (page.route) : ce test ne dépend d'aucun site tiers.
       - name: Lecteur en défilement — la page annoncée est celle qu'on lit
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/defilement-page.spec.js
 
       - name: Accessibilité (axe-core, WCAG 2.1 AA)
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/a11y.spec.js
+
+      # TST-04 : budget de décalage de mise en page (CLS < 0,1). Les décalages
+      # de 0,4 à 0,8 relevés par l'audit étaient invisibles à toute la suite.
+      - name: Décalages de mise en page (budget CLS)
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/decalages.spec.js
+
+      # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
+      # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
+      # aucune source tierce (liste blanche des routes de l'application).
+      - name: Fumée des contrôles
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/fumee-controles.spec.js
+
+      # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
+      - name: Modules chargés à la demande
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/modules-a-la-demande.spec.js
 
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #
@@ -246,10 +313,17 @@ jobs:
       #
       # Un test qu'on n'exécute pas ne protège de rien ; celui-ci donnait en
       # plus l'impression contraire.
-      - name: CSP active (mode desktop/production)
-        run: npx playwright test test/e2e/csp.spec.js
+      #
+      # PER-01 : sur le front MINIFIÉ, celui que livrent l'app de bureau et
+      # l'image Docker. Le reste de la suite éprouve les sources.
+      - name: CSP active, front minifié (mode desktop/production)
+        if: ${{ !cancelled() }}
+        run: |
+          npm run build:web
+          FRONTEND_DIR="$PWD/dist/web" npx playwright test test/e2e/csp.spec.js
 
       - name: On teste bien l'arbre de travail, pas un serveur déjà en place
+        if: ${{ !cancelled() }}
         run: npx playwright test test/e2e/serveur-sous-test.spec.js
 
       - name: Conserver les traces des échecs
@@ -262,8 +336,31 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # CI-03 : un job bloqué consommait 6 h
     needs: backend
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Build Docker image
         run: docker build -t inko:ci .
+
+      # OPS-07 : une image construite depuis un dépôt propre n'embarquait
+      # AUCUNE source (les copies installées sont ignorées par git) : le
+      # catalogue était vide. On vérifie qu'elles sont bien dans l'image.
+      - name: L'image contient les sources de référence
+        run: |
+          n=$(docker run --rm --entrypoint sh inko:ci -c 'ls -d /app/extensions-community/*/ | wc -l')
+          echo "sources dans l'image : $n"
+          test "$n" -ge 5
+
+      # PER-01 : le front de l'image est le build minifié, pas les sources.
+      - name: L'image sert le front minifié
+        run: |
+          n=$(docker run --rm --entrypoint sh inko:ci -c 'cat /app/frontend/assets/js/*.js | wc -c')
+          m=$(cat assets/js/*.js | wc -c)
+          echo "JS : $m octets de sources, $n dans l'image"
+          test "$n" -gt 0 && test "$n" -lt $((m * 6 / 10))
+
+      # DEP-03 : web-push 4 est un module ES, que Node charge par require()
+      # depuis la 22.12 seulement. L'image doit le charger.
+      - name: L'image charge web-push (module ES)
+        run: docker run --rm --entrypoint node inko:ci -e "require('/app/server/node_modules/web-push').generateVAPIDKeys(); console.log('web-push OK sur Node', process.version)"

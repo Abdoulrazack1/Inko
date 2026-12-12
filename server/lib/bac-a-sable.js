@@ -1,3 +1,4 @@
+// @ts-check
 'use strict';
 // ============================================================
 // bac-a-sable.js — essayer une extension sur UNE série, sans l'activer
@@ -26,6 +27,12 @@
 // charge pour le site d'en face : une œuvre, un chapitre, une page, et
 // un délai par étape. Le site d'une source est tenu par quelqu'un.
 
+/** @typedef {import('../../extensions-community/extension').Source} Source */
+/**
+ * Une etape de l'essai. `valeur` ne sort pas d'ici : elle sert a la suivante.
+ * @typedef {{ etape: string, ok: boolean, ms: number, detail?: string, erreur?: string, valeur?: any }} Etape
+ */
+
 const PAS_DE_DELAI = Number(process.env.SANDBOX_STEP_TIMEOUT_MS || 20000);
 
 /** Borne une promesse dans le temps, sans laisser traîner le minuteur. */
@@ -37,7 +44,10 @@ function avecDelai(p, ms, quoi) {
     return Promise.race([p, limite]).finally(() => clearTimeout(t));
 }
 
-/** Une étape : son nom, ce qu'elle a produit, ou pourquoi elle a échoué. */
+/**
+ * Une étape : son nom, ce qu'elle a produit, ou pourquoi elle a échoué.
+ * @returns {Promise<Etape>}
+ */
 async function etape(nom, attendu, f) {
     const t0 = Date.now();
     try {
@@ -55,20 +65,14 @@ async function etape(nom, attendu, f) {
 // m'a repris ici : mon premier lecteur n'acceptait que `{ chapters }` et
 // annoncait « aucun chapitre » sur une serie qui en a 556. Un outil de
 // diagnostic qui se trompe est pire que pas d'outil.
-function liste(r) {
-    if (Array.isArray(r)) return r;
-    if (r && Array.isArray(r.results)) return r.results;
-    if (r && Array.isArray(r.chapters)) return r.chapters;
-    if (r && Array.isArray(r.pages)) return r.pages;
-    return [];
-}
+const { listeDe: liste } = require('./formes-extensions');
 const premier = (r) => liste(r)[0];
 
 /**
  * Déroule la chaîne sur une œuvre.
- * @param {object} src  l'extension, telle que le chargeur l'expose
+ * @param {Source|null} src  l'extension, telle que le chargeur l'expose
  * @param {string} q    ce qu'on cherche ; vide = on prend ce que la source met en avant
- * @returns {{id, titre, etapes: Array, verdict: string}}
+ * @returns {Promise<{id?: string, titre?: string, etapes: Etape[], verdict: string}>}
  */
 async function essayer(src, q) {
     if (!src) throw new Error('source inconnue');
@@ -140,7 +144,7 @@ async function essayer(src, q) {
     // rapportait l'echec comme un defaut de la source, alors qu'il
     // s'etait trompe de porte. Les extensions declarent `type` :
     // 'novel' ou 'book' pour du texte, autre chose pour des planches.
-    const type = String(src.type || src.format || '').toLowerCase();
+    const type = String(src.type || '').toLowerCase();
     const roman = typeof src.getText === 'function'
         && (type === 'novel' || type === 'book' || typeof src.getPages !== 'function');
     const contenu = roman

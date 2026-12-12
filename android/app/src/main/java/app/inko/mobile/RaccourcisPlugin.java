@@ -50,6 +50,24 @@ public class RaccourcisPlugin extends Plugin {
         // recopier à la main sur un clavier de téléphone.
         if (Intent.ACTION_SEND.equals(intent.getAction())) {
             String texte = intent.getStringExtra(Intent.EXTRA_TEXT);
+            // FEA-24 — un LIEN partagé (le cas du navigateur : Chrome met
+            // l'adresse seule dans EXTRA_TEXT, le titre dans EXTRA_SUBJECT).
+            // Il passe entier : la recherche reconnaît une page de série et
+            // l'ouvre directement. Le titre l'accompagne pour le cas où le
+            // lien ne vient d'aucune source connue — on cherche alors le titre.
+            java.util.regex.Matcher url = texte == null ? null
+                    : java.util.regex.Pattern.compile("https?://\\S{1,400}").matcher(texte);
+            if (url != null && url.find()) {
+                String sujet = intent.getStringExtra(Intent.EXTRA_SUBJECT);
+                String titre = sujet != null ? sujet.trim()
+                        : texte.replace(url.group(), " ").split("\r?\n", 2)[0].trim();
+                if (titre.length() > 120) titre = titre.substring(0, 120);
+                enAttente = "recherche.html?q=" + java.net.URLEncoder.encode(url.group(),
+                        java.nio.charset.StandardCharsets.UTF_8)
+                        + (titre.isEmpty() ? "" : "&titre=" + java.net.URLEncoder.encode(titre,
+                        java.nio.charset.StandardCharsets.UTF_8));
+                return;
+            }
             if (texte != null) {
                 // Borné : un partage peut contenir un article entier, et une
                 // recherche sur trois mille caractères ne rendra jamais rien.
@@ -82,8 +100,10 @@ public class RaccourcisPlugin extends Plugin {
         if (page == null || page.isEmpty()) return;
         // Le raccourci vient de NOTRE manifeste, mais une application tierce
         // peut fabriquer la même intention. On n'accepte donc qu'un nom de
-        // fichier simple : ni chemin, ni schéma, ni hôte.
-        if (!page.matches("[A-Za-z0-9_-]+\\.html")) return;
+        // fichier simple : ni chemin, ni schéma, ni hôte. Un seul paramètre
+        // admis, et nommé : `?reprendre=1`, celui du raccourci « Reprendre »
+        // (FEA-24) — la page le remplace par la dernière planche (FEA-16).
+        if (!page.matches("[A-Za-z0-9_-]+\\.html(\\?reprendre=1)?")) return;
         enAttente = page;
     }
 

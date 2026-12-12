@@ -244,28 +244,29 @@ test('une pastille de couleur s’annonce par son nom, pas par son code', () => 
 // retrouvés sur leur DERNIÈRE option (webtoon, scroll, saver, « + JA »), ce
 // qu'aucun choix humain n'explique et qu'un parcours de gauche à droite
 // explique entièrement.
-test('l’audit des contrôles rend les réglages qu’il a modifiés', () => {
-    const src = normal(fs.readFileSync(
+test('l’audit des contrôles rend les réglages qu’il a modifiés', async () => {
+    const { lireReglages, rendreReglages } = require('../helpers/audit-controles/serveurs.js');
+    let compte = { theme: 'amoled', density: 'cosy' };
+    const rep = (corps) => ({ ok: () => true, json: async () => corps });
+    const browser = { newContext: async () => ({
+        request: {
+            post: async () => rep({}),
+            get: async () => rep({ ...compte }),
+            // Côté serveur, la fusion est un JSON_MERGE_PATCH : seul null efface.
+            put: async (_u, { data }) => {
+                compte = Object.fromEntries(Object.entries({ ...compte, ...data }).filter(([, v]) => v !== null));
+                return rep({});
+            },
+        },
+        close: async () => {},
+    }) };
 
-        path.join(__dirname, '..', 'e2e', 'audit-controles.spec.js'), 'utf8'));
-    assert.match(src, /async function lireReglages\(browser\)/,
-        'les réglages doivent être relevés avant la première page');
-    assert.match(src, /async function rendreReglages\(browser, avant\)/,
-        'et reposés après la dernière');
-
-    // La restitution doit passer par le `finally` de la MESURE : un plantage
-    // ne doit pas laisser le compte dans l'état où l'audit l'a mis. On ancre
-    // sur la fermeture du serveur — plusieurs `finally` cohabitent ici, et
-    // viser le premier venu ferait passer le test sur le mauvais bloc.
-    const fin = /serveur\.close\(ok\)\);([\s\S]{0,700})/.exec(src);
-    assert.ok(fin, 'le finally de la mesure doit rester lisible');
-    assert.match(fin[1], /rendreReglages\(browser, reglagesAvant\)/,
-        'la restitution doit survivre à l’échec de la mesure');
-
-    // Une clé CRÉÉE par l'audit doit disparaître, pas rester : côté serveur la
-    // fusion est un JSON_MERGE_PATCH, qui n'efface que sur null.
-    assert.match(src, /patch\[k\] = null/,
-        'les clés ajoutées par l’audit doivent être effacées, pas laissées');
+    const avant = await lireReglages(browser, 'http://h');
+    compte = { theme: 'clair', density: 'cosy', accent: '#3b82f6' };   // l'audit est passé
+    assert.strictEqual(await rendreReglages(browser, 'http://h', avant), true);
+    assert.deepStrictEqual(compte, { theme: 'amoled', density: 'cosy' },
+        'valeur rendue, et clé créée par l’audit effacée');
+    assert.strictEqual(await rendreReglages(browser, 'http://h', null), false, 'rien de relevé : rien à écrire');
 });
 
 // ── Le chapitre suivant, préparé au bon moment ──────────────
@@ -419,7 +420,7 @@ test('l’accueil n’affiche une série de lecture que si elle existe', () => {
     // Le champ doit exister côté serveur, sinon le repli affiche un vide.
     const ctl = normal(fs.readFileSync(
 
-        path.join(__dirname, '..', '..', 'server', 'controllers', 'user.controller.js'), 'utf8'));
+        path.join(__dirname, '..', '..', 'server', 'controllers', 'compte', 'activite.js'), 'utf8'));   // ARC-03
     assert.match(ctl, /AS chapters_this_month/,
         'le serveur doit réellement fournir ce champ');
 });

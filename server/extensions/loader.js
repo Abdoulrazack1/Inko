@@ -1,3 +1,4 @@
+// @ts-check
 // ============================================================
 // loader.js — Charge dynamiquement les extensions
 // ============================================================
@@ -10,6 +11,8 @@ const path = require('path');
 const { validateSource } = require('../lib/source-interface');
 
 const EXT_DIR = __dirname;
+/** @typedef {import('../../extensions-community/extension').Source} Source */
+/** @type {Map<string, Source>} */
 const registry = new Map(); // id → source
 
 // Liste des extensions DÉSINSTALLÉES par l'utilisateur (issue #2). Stockée dans
@@ -179,6 +182,7 @@ function getAll() {
     return [...loadAll().values()];
 }
 
+/** @param {string} id @returns {Source|null} */
 function get(id) {
     return loadAll().get(id) || null;
 }

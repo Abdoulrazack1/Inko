@@ -22,7 +22,16 @@
         // avant tout `await`. Placée après `UserData.ready()` et `getFavSet()`
         // — deux appels réseau — elle n'apparaissait qu'à 1,6 s : mesurée, elle
         // n'avait plus rien d'« instantanée ni hors-ligne ».
-        const qInitial = new URLSearchParams(location.search).get('q') || '';
+        // FEA-24 : un lien de série partagé vers Inko ouvre la série, au lieu
+        // de chercher l'URL comme un titre. Le partage arrive en `q` (Android,
+        // champ de recherche) ou en `url` (cible de partage de la PWA, qui
+        // envoie titre, texte et adresse séparément) ; `titre` sert quand le
+        // lien ne vient d'aucune source connue — on cherche alors le titre.
+        const params = new URLSearchParams(location.search);
+        const lienPartage = [params.get('url'), params.get('q')].find(v => v && MH.lienSerie?.(v));
+        if (lienPartage && await ouvrirSiLien(lienPartage)) return;
+        let qInitial = params.get('q') || '';
+        if ((!qInitial || /^\s*https?:\/\//i.test(qInitial)) && params.get('titre')) qInitial = params.get('titre');
         if (qInitial) rechercheLocale(qInitial, reqSeq);
 
         const input = document.getElementById('seInput');
@@ -52,6 +61,17 @@
         });
         input.focus();
 
+        // ROB-02 : la recherche demandée par l'adresse partait APRÈS les
+        // réglages, les signets et les favoris, chargés l'un après l'autre.
+        // Serveur en panne, chacun réessayait : 3 à 4 s de squelettes avant
+        // même de chercher, et autant avant le message d'erreur. Elle part
+        // désormais tout de suite ; favoris et historique se raccrochent
+        // quand ils arrivent (le cœur « déjà suivie » est un décor, pas un
+        // préalable).
+        const q = qInitial;
+        const lancee = !!(q && input.value === '');
+        if (lancee) { input.value = q; run(q); }
+
         await window.UserData?.ready?.();
         try { favSet = await MH.getFavSet(); } catch (e) { window.MH?.err?.('recherche.js', e); }
 
@@ -59,8 +79,14 @@
         // taper pendant que les donnees arrivent. Reposer `?q=` par-dessus
         // effacerait cette saisie — on ne le fait donc que si le champ est
         // reste intact.
-        const q = qInitial;
-        if (q && (input.value === '' || input.value === q)) { input.value = q; submit(q); }
+        if (lancee) {
+            window.UserData?.pushSearch?.(q);
+            renderHistory();
+            if (dernierRendu && groupesRecus.length) {
+                lastMerged = mergeByTitle(groupesRecus, dernierRendu.q);
+                renderResults(dernierRendu.q, dernierRendu.opts);
+            }
+        } else if (q && (input.value === '' || input.value === q)) { input.value = q; submit(q); }
         else if (!input.value.trim()) { renderHistory(); renderSuggestions(); }
     });
 
@@ -122,7 +148,7 @@
                     persoHtml = `<div class="se-group"><div class="se-ghead"><span class="se-gname">Depuis ta bibliothèque</span></div>
                         <div class="se-perso-row">${favs.map(f => `
                             <a class="se-card se-perso-card" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                                <div class="se-cover"><img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" onerror="this.src='${MH.placeholderCover(f.mangaId)}'"></div>
+                                <div class="se-cover"><img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(f.mangaId)}"></div>
                                 <div class="se-title">${MH.esc(f.title || f.mangaId)}</div>
                             </a>`).join('')}</div></div>`;
                 }
@@ -135,7 +161,7 @@
             const popHtml = list.length ? `<div class="se-group"><div class="se-ghead"><span class="se-gname">Populaires</span></div>
                 <div class="se-grid">${list.map(m => `
                     <a class="se-card" href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current)}">
-                        <div class="se-cover"><img src="${MH.cover(m.cover, m.coverThumb, MH.placeholderCover(m.id))}" alt="${MH.esc(m.title||'')}" loading="lazy" onerror="this.src='${MH.placeholderCover(m.id)}'"></div>
+                        <div class="se-cover"><img src="${MH.cover(m.cover, m.coverThumb, MH.placeholderCover(m.id))}" alt="${MH.esc(m.title||'')}" loading="lazy" data-repli="${MH.placeholderCover(m.id)}"></div>
                         <div class="se-title">${MH.esc(m.title || m.id)}</div>
                     </a>`).join('')}</div></div>` : '';
             out.innerHTML = persoHtml + popHtml;
@@ -143,9 +169,30 @@
     }
 
     // Recherche explicite : mémorise dans l'historique + URL, puis lance.
+    // ── FEA-24 : « Ouvrir dans Inko » depuis un lien ──
+    // Seulement si la source est installée : sinon la fiche s'ouvrirait sur
+    // une erreur, et la recherche ordinaire reste la meilleure réponse.
+    async function ouvrirSiLien(texte) {
+        const l = MH.lienSerie?.(texte);
+        if (!l) return false;
+        let ids = [];
+        try { ids = ((await API.sources.list()) || []).map(s => s.id); } catch (e) { return false; }
+        const source = [l.source, ...l.autres].find(s => ids.includes(s));
+        if (!source) {
+            MH.toast?.(`Ce lien vient de ${l.source}, une source qui n’est pas installée ici`, 4000);
+            return false;
+        }
+        location.replace(`serie.html?id=${encodeURIComponent(l.id)}&source=${encodeURIComponent(source)}`);
+        return true;
+    }
+
     function submit(q) {
         q = (q || '').trim();
         if (!q) return;
+        if (MH.lienSerie?.(q)) { ouvrirSiLien(q).then(ok => { if (!ok) lancerRecherche(q); }); return; }
+        lancerRecherche(q);
+    }
+    function lancerRecherche(q) {
         clearTimeout(liveTimer);
         window.UserData?.pushSearch?.(q);
         history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q));
@@ -391,9 +438,13 @@
     }
 
     const STATUS_LABEL = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
-    const STATUS_COLOR = { ongoing: '#22c55e', completed: '#3b82f6', hiatus: '#f59e0b', cancelled: '#ef4444' };
+    // A11Y-15 : ces pastilles portent du texte blanc. Les teintes « 500 »
+    // tombaient entre 2,2:1 et 3,8:1 ; les « 700 » tiennent toutes 4,5:1.
+    const STATUS_COLOR = { ongoing: '#15803d', completed: '#1d4ed8', hiatus: '#b45309', cancelled: '#b91c1c' };
 
+    let dernierRendu = null;   // ROB-02 : pour re-rendre quand les favoris arrivent
     function renderResults(q, opts = {}) {
+        dernierRendu = { q, opts };
         const out = document.getElementById('seResults');
         const sub = document.getElementById('seSub');
         // Filtrage par type (une œuvre matche si au moins une de ses sources correspond)
@@ -536,6 +587,9 @@
             const chip = e.target.closest('.se-src-chip');
             const href = chip ? chip.dataset.href : card.dataset.href;
             if (!href) return;
+            // Ouvrir dans un nouvel onglet (Ctrl, Maj, clic du milieu) reste au
+            // navigateur : c'est ce que les vrais liens rendent possible.
+            if (!card.dataset.nsfw && (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) return;
             e.preventDefault();
             // Confirmation contenu adulte (audit N20)
             if (card.dataset.nsfw && !MH.nsfwAllowed?.()) {
@@ -561,15 +615,15 @@
         const multi = w.sources.length > 1 ? `<div class="se-multi">${w.sources.length} sources</div>` : '';
         const meta = [w.year, w.status && STATUS_LABEL[w.status]].filter(Boolean).join(' · ');
         const srcChips = w.sources.map(s =>
-            `<span class="se-src-chip ${s.isNovel ? 'novel' : ''}" data-href="${serieHref(s.source, s.id)}">${MH.esc(s.sourceName || s.source)}</span>`).join('');
+            `<a class="se-src-chip ${s.isNovel ? 'novel' : ''}" href="${serieHref(s.source, s.id)}" data-href="${serieHref(s.source, s.id)}">${MH.esc(s.sourceName || s.source)}</a>`).join('');
         const nsfw = w.adult && !MH.nsfwAllowed?.() ? ' data-nsfw="1"' : '';
         return `
         <div class="se-card" data-href="${primaryHref}"${nsfw}>
             <div class="se-cover">
-                <img src="${MH.cover(w.cover, MH.placeholderCover(primary.id))}" alt="${MH.esc(w.title || '')}" loading="lazy" onerror="this.src='${MH.placeholderCover(primary.id)}'">
+                <img src="${MH.cover(w.cover, MH.placeholderCover(primary.id))}" alt="${MH.esc(w.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(primary.id)}">
                 ${st}${lib}${multi}
             </div>
-            <div class="se-title">${MH.esc(w.title || primary.id)}</div>
+            <div class="se-title"><a class="se-card-lien" href="${primaryHref}">${MH.esc(w.title || primary.id)}</a></div>
             ${meta ? `<div class="se-meta">${MH.esc(meta)}</div>` : ''}
             <div class="se-sources">${srcChips}</div>
         </div>`;

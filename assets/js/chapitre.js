@@ -439,14 +439,14 @@
                  l'URL, pas parce que le lien etait juste. -->
             <a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back">← ${MH.esc(manga.title)}</a>
             <span class="toolbar-sep">/</span>
-            <span class="toolbar-chap">${MH.unitLabel(API.sources.current, { short: true })} ${currentChap.chapter}</span>
+            <span class="toolbar-chap">${MH.unitLabel(API.sources.current, { short: true })} ${MH.esc(currentChap.chapter)}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
         </div>
         <div class="toolbar-center">
             <button class="reader-icon-btn" ${!prevChap ? 'disabled' : ''} id="btnPrevChap" title="Chapitre précédent (←)" aria-label="Chapitre précédent">‹</button>
             <select class="reader-chap-select" id="chapSelect">
                 ${asc.slice().reverse().map(c =>
-                    `<option value="${c.id}" ${c.id === currentChap.id ? 'selected' : ''}>${MH.unitLabel(API.sources.current, { short: true })} ${c.chapter}${c.title ? ' — ' + c.title : ''}${dateCourte(c)}</option>`
+                    `<option value="${MH.esc(c.id)}" ${c.id === currentChap.id ? 'selected' : ''}>${MH.unitLabel(API.sources.current, { short: true })} ${MH.esc(c.chapter)}${c.title ? ' — ' + MH.esc(c.title) : ''}${dateCourte(c)}</option>`
                 ).join('')}
             </select>
             <button class="reader-icon-btn" ${!nextChap ? 'disabled' : ''} id="btnNextChap" title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
@@ -562,7 +562,7 @@
             <button class="modebar-btn ${m.id === readMode ? 'active' : ''}" data-mode="${m.id}">${m.label}</button>`
         ).join('') + `<span class="modebar-info">
             ${totalPages} pages · <span class="modebar-pct">0% lu</span>
-        </span>`;
+        </span><span class="modebar-reseau" role="status" hidden></span>`;
         el.addEventListener('click', e => {
             const btn = e.target.closest('[data-mode]');
             if (!btn) return;
@@ -1195,6 +1195,7 @@
         // C'est ici qu'il sert, pas au chargement de la page — où l'on est à
         // la planche 1 et où le cache mémoire a tout le temps d'évincer.
         if (totalPages && p >= totalPages - 2) preloadNextChapter({ profond: true });
+        afficherReseau(fenetre);
         document.querySelectorAll('.reader-thumb').forEach((t, i) => t.classList.toggle('active', i + 1 === p));
         centerActiveThumb();   // recentre la miniature SANS jamais bouger la fenêtre
         const pct = document.querySelector('.modebar-pct');
@@ -1546,7 +1547,7 @@
             </div>
             <div class="next-chapter-info">
                 <div class="next-chapter-label">À suivre</div>
-                <div class="next-chapter-title">Chapitre ${next.chapter}${next.title ? ' — ' + MH.esc(next.title) : ''}</div>
+                <div class="next-chapter-title">Chapitre ${MH.esc(next.chapter)}${next.title ? ' — ' + MH.esc(next.title) : ''}</div>
             </div>
             <a href="chapitre.html?manga=${encodeURIComponent(manga.id)}&chapter=${encodeURIComponent(next.id)}" class="btn btn-primary" id="btnNextChapterCTA">Lire →</a>
         </div>
@@ -2197,6 +2198,20 @@
         // (B bibliothèque, H accueil, ? aide…) ne doivent pas partir en même temps.
         window.MH?.reserverTouches?.(['n', 'N', 'p', 'P', 'b', 'B', 'h', 'H', 's', 'S', '?', 'a', 'A',
             'j', 'J', 'i', 'I', 'f', 'F', '+', '-', '=', '[', ']', ' ']);
+        // LEC-01 : une case ou un curseur des réglages a le focus après un
+        // clic — et `toucheIgnoree` écarte tout INPUT. Échap ne fermait donc
+        // plus le panneau. Dans le panneau, Échap le ferme toujours (aucun de
+        // ses champs n'a d'usage propre de cette touche). Écouteur à part,
+        // posé AVANT le principal : celui-ci garde sa règle en première ligne.
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+            const panneau = document.getElementById('readerSettings');
+            if (!panneau || !panneau.contains(e.target)) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();   // le principal ne doit pas traiter ce même Échap
+            toggleReaderSettings();
+            document.getElementById('btnReaderSettings')?.focus({ preventScroll: true });
+        });
         document.addEventListener('keydown', e => {
             if (MH.toucheIgnoree(e)) return;
             const rtl = rs.direction === 'rtl';
@@ -2338,7 +2353,7 @@
         el.id = 'sleepRappel';
         el.setAttribute('role', 'status');
         el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:130;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:rgba(20,20,24,.94);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;font-size:13.5px';
-        el.innerHTML = `<span style="color:var(--accent);flex:none">${MH.icon('moon', 22)}</span>
+        el.innerHTML = `<span style="color:var(--accent-text, var(--accent));flex:none">${MH.icon('moon', 22)}</span>
             <span style="flex:1"><span>${mins ? `Tes ${mins} minutes sont passées.` : 'Le temps prévu est passé.'}</span> <span>${entreDeux ? 'Entre deux chapitres' : 'Fin de chapitre'} : un bon moment pour t'arrêter.</span></span>
             <button class="btn btn-ghost btn-sm" id="sleepEncore">Encore 10 min</button>
             <a class="btn btn-primary btn-sm" href="accueil.html">Arrêter</a>`;
@@ -2470,10 +2485,20 @@
         rerender();
     }
 
+    // UX-10 : le panneau passe par `MH.surcouche`, comme le menu du lecteur.
+    // Sans elle, le bouton Retour du téléphone quittait le chapitre en
+    // laissant les réglages ouverts.
+    let rendreReglages = null;
     function toggleReaderSettings() {
         const ex = document.getElementById('readerSettings');
-        if (ex) { ex.remove(); return; }
+        if (ex) {
+            if (rendreReglages) { const r = rendreReglages; rendreReglages = null; r(); }
+            else ex.remove();
+            return;
+        }
         const panel = document.createElement('div');
+        const fermerReel = () => { rendreReglages = null; panel.remove(); };
+        rendreReglages = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
         panel.id = 'readerSettings';
         panel.className = 'reader-settings-pop';
         const seg = (key, opts, cur) => `<div class="rs-seg" data-key="${key}">` +
@@ -2718,7 +2743,7 @@
         pop.className = 'signet-pop';
         pop.setAttribute('role', 'dialog');
         pop.setAttribute('aria-label', 'Note du signet');
-        const page = signet.page || currentPage;
+        const page = Number(signet.page) || currentPage;
         pop.innerHTML = `
             <label class="signet-pop-label" for="signetNote">Une phrase pour ce signet <span>(page ${Number(page) || ''}, facultatif)</span></label>
             <input id="signetNote" class="input" maxlength="500" autocomplete="off" placeholder="ex. : la révélation, la case à montrer">
@@ -2795,6 +2820,9 @@
             if (st === 'running') { window.Downloads.pause(currentChap.id); btn.title = 'Reprendre le téléchargement'; MH.toast?.('Téléchargement en pause'); return; }
             if (st === 'paused')  { window.Downloads.resume(currentChap.id); btn.title = 'Mettre en pause'; MH.toast?.('Téléchargement repris'); return; }
             if (await window.Downloads.has(currentChap.id)) {
+                // UX-08 : un appui effaçait le chapitre gardé, sans demander —
+                // alors que le bouton annonçait encore « Télécharger ».
+                if (!await MH.confirm('Retirer ce chapitre des téléchargements ? Il ne sera plus lisible sans réseau.', { danger: true, okText: 'Retirer' })) return;
                 await window.Downloads.remove(currentChap.id);
                 setDlIcon(false); MH.toast?.('Téléchargement supprimé');
                 return;
@@ -2815,7 +2843,8 @@
                 setDlIcon(false);
                 MH.toast?.(e.message === '__cancelled__' ? 'Téléchargement annulé' : 'Erreur : ' + e.message);
             }
-            finally { btn.title = 'Télécharger pour lire hors-ligne'; }
+            // UX-08 : le libellé revenait à « Télécharger » même après un succès.
+            finally { btn.title = await window.Downloads.has(currentChap.id) ? 'Téléchargé — retirer des téléchargements' : 'Télécharger pour lire hors-ligne'; }
         };
         // Appui long / clic droit sur le bouton = annuler le téléchargement en cours
         btn.oncontextmenu = (e) => {
@@ -2837,7 +2866,9 @@
     let dureesPages = [];   // ms des dernières images chargées
 
     function noterDureePage(ms) {
-        if (!(ms > 0)) return;
+        // Sous 40 ms, la planche sortait du cache : cela ne dit rien de la
+        // liaison, et ces mesures tiraient la médiane vers « rapide ».
+        if (!(ms >= 40)) return;
         dureesPages.push(ms);
         if (dureesPages.length > 8) dureesPages.shift();
     }
@@ -2857,18 +2888,47 @@
         return 3;
     }
 
+    // FEA-15 : la fenêtre s'adaptait en silence. Sur une liaison lente, on
+    // attend une planche sans savoir pourquoi ; le dire évite de croire le
+    // lecteur cassé. Rien ne s'affiche quand tout va bien.
+    function decrireReseau(enLigne, fenetre) {
+        if (!enLigne) return { court: 'Hors ligne', long: 'Hors ligne : seules les planches déjà chargées ou téléchargées s’affichent.' };
+        if (fenetre <= 1) return { court: 'Liaison lente', long: 'Liaison lente : une seule planche est préparée d’avance, pour ne pas ralentir celle que tu lis.' };
+        return null;
+    }
+    if (window.MH) window.MH._decrireReseau = decrireReseau;   // exposé pour les tests
+    function afficherReseau(fenetre = fenetrePrechargement()) {
+        const el = document.querySelector('.modebar-reseau');
+        if (!el) return;
+        const d = decrireReseau(navigator.onLine !== false, fenetre);
+        el.hidden = !d;
+        el.textContent = d ? d.court : '';
+        el.title = d ? d.long : '';
+    }
+    window.addEventListener('online', () => afficherReseau());
+    window.addEventListener('offline', () => afficherReseau());
+
+    // Une planche déjà demandée ne l'est plus. La redemander à chaque page
+    // tournée la faisait sortir du cache en ~10 ms (observé en sonde, au
+    // milieu de planches à 2,8 s) : ces durées tiraient la médiane vers
+    // « rapide », et une liaison lente finissait reconnue comme rapide.
+    const pagesDemandees = new Set();
     function preloadPage(num) {
         const p = pages[num - 1];
         if (!p) return;
+        const src = pageSrc(p);
+        if (pagesDemandees.has(src)) return;
+        pagesDemandees.add(src);
         const t0 = performance.now();
         const im = new Image();
+        im.onerror = () => pagesDemandees.delete(src);   // un échec pourra être retenté
         im.onload = () => {
             noterDureePage(performance.now() - t0);
             // Le format des planches à venir, connu AVANT qu'on les affiche :
             // le mode double sait d'avance qu'une panoramique doit rester seule.
             if (im.naturalWidth) pageRatios.set(num - 1, im.naturalHeight / im.naturalWidth);
         };
-        im.src = pageSrc(p);
+        im.src = src;
     }
     // ── Le chapitre suivant, préparé pour de bon ────────────────
     //

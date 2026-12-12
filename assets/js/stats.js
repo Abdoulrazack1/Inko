@@ -71,7 +71,7 @@
         const suggestion = suggererObjectif(stats.heatmap || {});
 
         // Défi de lecture annuel (UserData) — chapitres lus cette année via la heatmap
-        const yGoal = +((window.UserData?.getGoal?.() || {}).yearly || 0);   // nombre : il finit dans du HTML
+        const yGoal = Number((window.UserData?.getGoal?.() || {}).yearly) || 0;
         const curYear = String(new Date().getFullYear());
         const readThisYear = Object.entries(stats.heatmap || {}).reduce((n, [k, v]) => k.startsWith(curYear) ? n + v : n, 0);
         const yPct = yGoal > 0 ? Math.min(100, Math.round((readThisYear / yGoal) * 100)) : 0;
@@ -87,7 +87,7 @@
                         Ton rythme : ${suggestion.mediane} chapitre(s)/semaine sur les ${suggestion.semaines} dernières semaines.
                         ${goal === suggestion.propose ? 'Ton objectif y correspond.'
         : `<button type="button" id="goalSuggest" data-v="${suggestion.propose}"
-                                style="background:none;border:none;padding:0;color:var(--orange);font:inherit;cursor:pointer;text-decoration:underline">Viser ${suggestion.propose}/semaine</button>`}
+                                style="background:none;border:none;padding:0;color:var(--accent-text, var(--orange));font:inherit;cursor:pointer;text-decoration:underline">Viser ${suggestion.propose}/semaine</button>`}
                     </div>` : ''}
                     <div style="height:9px;border-radius:6px;background:var(--bg4);overflow:hidden;margin-top:10px" aria-hidden="true">
                         <div id="goalFill" style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--graph-1),var(--orange));transition:width var(--transition2)"></div>
@@ -175,6 +175,8 @@
 
         chargerRepartition();
         resoudreTitresRetro(prog);
+        completerRetroHeures();
+        document.getElementById('retroImage')?.addEventListener('click', enregistrerRetroImage);
     }
 
     // Médiane hebdomadaire des 8 dernières semaines COMPLÈTES, calculée sur la
@@ -391,7 +393,10 @@
         const parMois = {};
         jours.forEach(k => { parMois[k.slice(0, 7)] = (parMois[k.slice(0, 7)] || 0) + hm[k]; });
         const moisFort = Object.keys(parMois).reduce((a, k) => (parMois[k] > parMois[a] ? k : a));
-        const nomMois = NOMS_MOIS[parseInt(moisFort.slice(5), 10) - 1];
+        // I18N-03 : le nom du mois suit la langue de l'interface.
+        const nomMois = MH.lang === 'en'
+            ? new Date(Date.UTC(2000, parseInt(moisFort.slice(5), 10) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
+            : NOMS_MOIS[parseInt(moisFort.slice(5), 10) - 1];
 
         // Séries les plus lues cette année. Comptées sur read_chapters et non
         // sur les événements : ces derniers sont plafonnés à 120, ce qui ne
@@ -415,6 +420,12 @@
             ['Mois le plus dense', `${nomMois} · ${MH.fmt(parMois[moisFort])} chapitres`],
             ['Plus longue série', `${stats.streak?.longest || 0} jours d’affilée`],
         ];
+        // FEA-23 : la même matière, gardée pour l'image (titres résolus au clic).
+        derniereRetro = {
+            annee, chapitres, heatmap: hm,
+            cases: [lignes[1], lignes[4], lignes[2], lignes[3]],
+            top: top.map(([id, n]) => ({ id, n, titre: titreDe(id) })),
+        };
         const texte = [
             `Ma rétrospective Inko ${annee}`,
             `${MH.fmt(chapitres)} chapitres lus en ${jours.length} jours de lecture`,
@@ -425,7 +436,7 @@
 
         return `<div class="st-panel" id="retroPanel">
             <h2>Rétrospective ${annee}</h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px">
+            <div class="retro-cases" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px">
                 ${lignes.map(([l, v]) => `<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px">
                     <div style="font-size:11px;color:var(--text3)">${MH.esc(l)}</div>
                     <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${MH.esc(String(v))}</div>
@@ -438,6 +449,8 @@
                 </ol></div>` : ''}
             <button class="btn btn-sm" id="retroShare" style="margin-top:14px"
                 data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
+            <button class="btn btn-sm" id="retroImage" style="margin-top:14px;margin-left:var(--sp-2)"
+                title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button>
         </div>`;
     }
     // Un slug d'URL se lit presque : « fullmetal-alchemist-perfect-edition »
@@ -481,6 +494,49 @@
         });
         if (!noms.length) return;
         btn.dataset.texte = btn.dataset.texte.replace(/Top séries : .*$/, 'Top séries : ' + noms.join(', '));
+    }
+
+    // ── FEA-23 : les heures de lecture, et l'image ──
+    // Le temps de lecture est MESURÉ dans les lecteurs (reading_time). On ne
+    // l'affiche que s'il existe : une estimation n'a pas sa place dans un
+    // bilan qu'on partage. S'il existe, il prend dans l'image la place de la
+    // plus longue série — les heures, c'est ce que l'année a coûté.
+    let derniereRetro = null;
+    async function completerRetroHeures() {
+        const grille = document.querySelector('#retroPanel .retro-cases');
+        if (!grille || !derniereRetro || !API.me.tempsLecture || !MH.retroImage) return;
+        let r;
+        try { r = await API.me.tempsLecture(365); } catch (e) { return; }
+        const sec = MH.retroImage.secondesAnnee(r?.parJour, derniereRetro.annee);
+        if (!r?.mesure || !sec) return;
+        const duree = MH.retroImage.libelleDuree(sec);
+        const carte = document.createElement('div');
+        carte.style.cssText = 'background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px';
+        carte.title = 'Mesuré dans les lecteurs, quand l’onglet est visible.';
+        carte.innerHTML = `<div style="font-size:11px;color:var(--text3)">Heures de lecture</div>
+            <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${MH.esc(duree)}</div>`;
+        grille.appendChild(carte);
+        derniereRetro.cases[1] = ['Heures de lecture', duree];
+        const btn = document.getElementById('retroShare');
+        if (btn && !/Temps de lecture/.test(btn.dataset.texte)) {
+            btn.dataset.texte = btn.dataset.texte.replace(/\n(Plus longue série[^\n]*)/, `\n$1\nTemps de lecture : ${duree}`);
+        }
+    }
+    async function enregistrerRetroImage(e) {
+        if (!derniereRetro || !MH.retroImage) return;
+        const btn = e.currentTarget;
+        // Les titres résolus après le rendu (resoudreTitresRetro) sont à l'écran.
+        const top = derniereRetro.top.map(s => ({
+            ...s,
+            titre: document.querySelector(`[data-retroid="${CSS.escape(s.id)}"] .retro-titre`)?.textContent || s.titre,
+        }));
+        btn.disabled = true;
+        try {
+            await MH.retroImage.enregistrer({ ...derniereRetro, top });
+            MH.toast?.(`Image enregistrée : inko-retrospective-${derniereRetro.annee}.png`);
+        } catch (err) {
+            MH.toast?.('L’image n’a pas pu être créée sur cet appareil', 4000);
+        } finally { btn.disabled = false; }
     }
 
     // « 2026-08-06 » ne se lit pas dans une retrospective : on ecrit la date.
@@ -530,8 +586,8 @@
             const part = Math.min(1, d.val / d.goal);
             const manque = Math.max(0, d.goal - d.val);
             return `<div class="st-badge ${d.ok ? 'on' : ''}" title="${MH.esc(d.desc)}${d.ok ? ' ✓' : ` · plus que ${manque}`}"
-            style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:12px;background:var(--bg3);border:1px solid ${!d.ok && d === prochain ? 'var(--orange)' : 'var(--border2)'};text-align:center;${d.ok ? '' : 'opacity:.62'}">
-            <span style="font-size:26px;line-height:1;${d.ok ? '' : 'filter:grayscale(1)'}">${d.ico}</span>
+            style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:12px;background:var(--bg3);border:1px solid ${!d.ok && d === prochain ? 'var(--orange)' : 'var(--border2)'};text-align:center">
+            <span style="font-size:26px;line-height:1;${d.ok ? '' : 'filter:grayscale(1);opacity:.62'}">${d.ico}</span>
             <span style="font-size:11.5px;font-weight:600;color:var(--text)">${MH.esc(d.name)}</span>
             <span style="font-size:10px;color:var(--text3)">${MH.esc(d.desc)}</span>
             ${d.ok

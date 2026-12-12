@@ -13,6 +13,7 @@ const fs = require('fs');
 const crypto = require('crypto');           // vérification d'empreinte (audit SEC-03)
 const { spawn, execFile } = require('child_process');
 const axios = require('axios');
+const signature = require('../lib/signature-extensions');   // DSK-02 : SHA256SUMS signé
 
 const REPO = 'Abdoulrazack1/Inko';
 // Repli si l'API GitHub est injoignable : le lien « nom stable ».
@@ -122,10 +123,14 @@ function download(url, dest) {
             //
             // Ce repli ne sait pas reprendre : il repart du début, dans le
             // même morceau, qu'il écrase.
+            //
+            // DSK-07 : avec -Command, PowerShell RECOLLE les arguments au texte
+            // du script au lieu de les passer à param() : la commande échouait
+            // toujours à l'analyse (rejoué). Les valeurs passent désormais par
+            // l'environnement, qui n'est jamais interprété comme du code.
             execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command',
-                'param($u,$o) Invoke-WebRequest -Uri $u -OutFile $o -UseBasicParsing',
-                '-u', url, '-o', part],
-                { windowsHide: true, timeout: 0 }, (e2) => (e2 ? reject(e2) : fini(resolve, reject)));
+                'Invoke-WebRequest -Uri $env:INKO_URL -OutFile $env:INKO_SORTIE -UseBasicParsing'],
+                { windowsHide: true, timeout: 0, env: { ...process.env, INKO_URL: url, INKO_SORTIE: part } }, (e2) => (e2 ? reject(e2) : fini(resolve, reject)));
         });
     });
 }
@@ -155,11 +160,26 @@ function sha256File(file) {
 async function expectedSha(assets, assetName) {
     const sums = (assets || []).find(a => /^SHA256SUMS(\.txt)?$/i.test(a.name));
     if (!sums || !sums.browser_download_url) return null;
+    const lire = async (url) => String((await axios.get(url, { timeout: 12000, responseType: 'text',
+        transformResponse: [d => d], headers: { 'User-Agent': 'Inko' } })).data);
     try {
-        const r = await axios.get(sums.browser_download_url, { timeout: 12000, responseType: 'text',
-            transformResponse: [d => d], headers: { 'User-Agent': 'Inko' } });
+        const texte = await lire(sums.browser_download_url);
+        // DSK-02 : SHA256SUMS et l'installeur viennent de la MÊME release ;
+        // qui peut publier l'un publie l'autre. Quand l'application livre une
+        // clé publique (EXT-15, même clé), les empreintes ne valent que
+        // signées par le mainteneur. Sinon : aucune empreinte, et seule la
+        // signature Authenticode peut encore autoriser l'installation.
+        if (signature.active()) {
+            const sigAsset = (assets || []).find(a => a.name === sums.name + '.sig');
+            let sig = null;
+            if (sigAsset && sigAsset.browser_download_url) { try { sig = await lire(sigAsset.browser_download_url); } catch (e) { /* injoignable */ } }
+            if (!signature.verifier(texte, sig)) {
+                console.error('[update] ✖ SHA256SUMS non signé ou signature invalide — empreinte ignorée');
+                return null;
+            }
+        }
         // Format standard : "<sha256>  <nom de fichier>"
-        for (const line of String(r.data).split(/\r?\n/)) {
+        for (const line of texte.split(/\r?\n/)) {
             const m = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
             if (m && m[2].trim() === assetName) return m[1].toLowerCase();
         }
@@ -171,9 +191,11 @@ async function expectedSha(assets, assetName) {
 // chaîne de certification est de confiance sur cette machine.
 function authenticodeValid(file) {
     return new Promise((resolve) => {
+        // DSK-07 : même défaut que le téléchargement de secours — la valeur
+        // passe par l'environnement (vérifié : « Valid » sur un binaire signé).
         execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command',
-            'param($p) (Get-AuthenticodeSignature -LiteralPath $p).Status', '-p', file],
-            { windowsHide: true, timeout: 30000 }, (err, stdout) => {
+            '(Get-AuthenticodeSignature -LiteralPath $env:INKO_FICHIER).Status'],
+            { windowsHide: true, timeout: 30000, env: { ...process.env, INKO_FICHIER: file } }, (err, stdout) => {
                 if (err) return resolve({ ok: false, status: 'erreur de vérification' });
                 const status = String(stdout || '').trim();
                 resolve({ ok: status === 'Valid', status: status || 'inconnu' });
@@ -241,6 +263,16 @@ async function runUpdate(_req, res, next) {
         }
         console.log(`[update] installeur vérifié par : ${verifiedBy}`);
 
+        // DSK-06 : une sauvegarde instantanée AVANT d'installer. Si la nouvelle
+        // version abîme la base (migration en échec, arrêt brutal), il existe
+        // un point de retour daté de juste avant — restaurable depuis
+        // Paramètres › Données. Un échec ici ne bloque pas la mise à jour :
+        // la sauvegarde quotidienne existe toujours.
+        try {
+            const s = await require('../lib/backup').runBackup({ etiquette: 'maj' });
+            console.log(`[update] sauvegarde avant mise à jour : ${require('path').basename(s.file)}`);
+        } catch (e) { console.warn(`[update] ⚠ sauvegarde avant mise à jour impossible : ${e.message}`); }
+
         // Lance l'installeur en mode silencieux : NSIS ferme Inko, installe la
         // nouvelle version et la relance. Détaché pour survivre à la fermeture.
         const child = spawn(dest, ['/S'], { detached: true, stdio: 'ignore', windowsHide: false });
@@ -252,4 +284,4 @@ async function runUpdate(_req, res, next) {
     }
 }
 
-module.exports = { runUpdate, download, cheminMorceau, jeterMorceau, morceauUtilisable };
+module.exports = { runUpdate, download, cheminMorceau, jeterMorceau, morceauUtilisable, _internes: { expectedSha } };

@@ -43,8 +43,8 @@
                 box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.id, isNew: true }))].map(u => `
                     <div class="source-card" style="padding:12px 16px">
                         <div class="source-meta">
-                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#22c55e">NOUVEAU</span>' : ''}</div>
-                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--orange)">v${u.latest}</strong>`}</div>
+                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#15803d">NOUVEAU</span>' : ''}</div>
+                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--accent-text, var(--orange))">v${u.latest}</strong>`}</div>
                             ${notesVersion(u.notes)}
                             ${empreinteLigne(u.empreinte)}
                         </div>
@@ -86,7 +86,7 @@
                 await render();      // recharge la liste (nouvelles versions)
                 await check();       // rafraîchit l'état des MAJ
             } catch (e) { MH.toast?.('Erreur : ' + e.message); }
-            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Tout mettre à jour'; } }
+            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Mettre à jour les extensions'; } }
         }
 
         btn.addEventListener('click', check);
@@ -157,6 +157,7 @@
                 </div>
                 ${hotesHTML(s)}
                 ${pastilleSante(santeParId.get(s.id))}
+                ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
                 ${disabled
@@ -223,6 +224,8 @@
             group('Mangas', 'Lecture en images', mangas) +
             group('Romans', 'Light novels & web novels — lecture en texte', novels) +
             reinstallSection;
+
+        catalogueLocal(document.getElementById('catalogueLocal'), isAdmin);
 
         // Désinstaller (retire l'extension, persiste, recharge le serveur)
         el.querySelectorAll('[data-uninstall-src]').forEach(btn => {
@@ -339,7 +342,7 @@
                         return;
                     }
                     const lignes = j.entries.map(e => {
-                        const h = new Date(e.at).toLocaleTimeString('fr-FR');
+                        const h = new Date(e.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
                         const op = e.op ? ` ${e.op}` : '';
                         return e.ok
                             ? `${h}${op} — ok en ${e.ms} ms`
@@ -414,6 +417,32 @@
     function hote(u) {
         try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return String(u || '').trim(); }
     }
+// ── Les titres de Gutenberg, sur le hub (FEA-10) ────────
+    //
+    // Chercher sans réseau, et sans attendre Gutendex. Le téléchargement est
+    // un geste explicite : rien ne part tant que personne n'a appuyé.
+    async function catalogueLocal(el, isAdmin) {
+        if (!el) return;
+        let etat;
+        try { etat = await API.sources.catalogue(); }
+        catch (e) { return; }                        // sans hub : rien à proposer
+        if (!etat.present && !isAdmin) return;
+        el.innerHTML = etat.present
+            ? `<span>${MH.esc(etat.titres.toLocaleString(document.documentElement.lang || 'fr'))} titres cherchables hors ligne, relevés le ${MH.esc(MH.date(etat.date))}.</span>
+               ${isAdmin ? '<button class="btn btn-secondary btn-sm" data-cat="prendre">Mettre à jour</button><button class="btn btn-ghost btn-sm" data-cat="effacer">Supprimer</button>' : ''}`
+            : `<span>Garder la liste des titres ici : recherche immédiate, même sans réseau.</span>
+               <button class="btn btn-secondary btn-sm" data-cat="prendre">Télécharger la liste (6 Mo)</button>`;
+        el.hidden = false;
+        const agir = (quoi, fn, fait) => el.querySelector(`[data-cat="${quoi}"]`)?.addEventListener('click', async (ev) => {
+            const b = ev.currentTarget;
+            b.disabled = true; b.textContent = 'En cours…';
+            try { await fn(); MH.toast(fait); } catch (e) { MH.toastErreur(e); }
+            catalogueLocal(el, isAdmin);
+        });
+        agir('prendre', () => API.sources.telechargerCatalogue(), 'Liste des titres à jour');
+        agir('effacer', () => API.sources.supprimerCatalogue(), 'Liste des titres supprimée');
+    }
+
     function hotesHTML(s) {
         const site = hote(s.baseUrl);
         const images = (s.imageHosts || []).map(h => String(h || '').trim().toLowerCase())
@@ -449,8 +478,12 @@
         const etat = casse ? 'Ne repond plus'
             : muette ? 'Repond, mais ne renvoie rien'
                 : fragile ? 'Instable' : 'Operationnelle';
-        const detail = casse && h.error ? ` — ${h.error.slice(0, 90)}`
-            : muette ? ' — le site a probablement change' : '';
+        // EXT-12 : en pause (EXT-11), elle n'est plus appelée pendant un
+        // moment ; on dit quand elle sera réessayée, et que « Tester » force.
+        const pause = h.pauseMs > 0
+            ? ` — mise en pause, nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s (« Tester » réessaie tout de suite)` : '';
+        const detail = pause || (casse && h.error ? ` — ${h.error.slice(0, 90)}`
+            : muette ? ' — le site a probablement change' : '');
         const quand = h.okAt ? ` · dernier succes ${ilYA(h.okAt)}` : '';
         return `<div class="src-sante" style="color:${couleur}">
             <span class="src-sante-point" style="background:${couleur}"></span>${MH.esc(etat)}${MH.esc(detail)}

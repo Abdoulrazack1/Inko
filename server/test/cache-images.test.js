@@ -129,3 +129,38 @@ test('cache=seul sert depuis le cache ou rend 404, sans jamais toucher la source
     // Et la résolution DNS anti-SSRF n'a lieu que pour un vrai téléchargement.
     assert.ok(SRC.indexOf('const safe = await resolveSafeHost(host);') > i);
 });
+
+// PER-05 : une couverture déjà reçue se revalide en 304, sans corps.
+test('ETag sur /api/img : empreinte du contenu, 304 si le navigateur l’a déjà', () => {
+    const { envoyerImage, etiquette } = require('../controllers/image.controller')._internes;
+    const buf = Buffer.from('une couverture');
+    const fausse = (inm) => {
+        const r = { entetes: {}, statut: 200, corps: null, req: { headers: inm ? { 'if-none-match': inm } : {} } };
+        r.set = (k, v) => { r.entetes[k] = v; return r; };
+        r.status = (s) => { r.statut = s; return r; };
+        r.end = (b) => { r.corps = b === undefined ? null : b; return r; };
+        return r;
+    };
+    const e = etiquette(buf);
+    assert.match(e, /^"[A-Za-z0-9_-]{27}"$/);
+    assert.strictEqual(etiquette(Buffer.from('une autre')) === e, false, 'un autre contenu, une autre empreinte');
+
+    const premier = fausse();
+    envoyerImage(premier, buf, 'image/webp', 'MISS');
+    assert.strictEqual(premier.statut, 200);
+    assert.strictEqual(premier.entetes.ETag, e);
+    assert.strictEqual(premier.entetes['Cache-Control'], 'public, max-age=604800, immutable');
+    assert.ok(premier.corps.equals(buf));
+
+    for (const inm of [e, `W/${e}`, `"autre", ${e}`, '*']) {
+        const r = fausse(inm);
+        envoyerImage(r, buf, 'image/webp', 'HIT', e);
+        assert.strictEqual(r.statut, 304, inm);
+        assert.strictEqual(r.corps, null, 'pas de corps sur un 304');
+    }
+    const change = fausse('"perime"');
+    envoyerImage(change, buf, 'image/webp', 'DISK');
+    assert.strictEqual(change.statut, 200);
+    // Les trois chemins (mémoire, disque, téléchargement) passent par là.
+    assert.strictEqual((SRC.match(/(?<!function )envoyerImage\(res, /g) || []).length, 3);
+});

@@ -34,9 +34,11 @@ function monter({ reponseReseau } = {}) {
     // rien ne doit partir. On le rend visible plutôt que de le laisser
     // échouer silencieusement.
     const sorties = [];
+    // Une vraie réponse fetch a toujours text() (MOB-13 lit le corps en texte).
+    const avecTexte = (r) => (r && !r.text && r.json ? { ...r, text: async () => JSON.stringify(await r.json()) } : r);
     w.fetch = async (url, opts) => {
         sorties.push(String(url));
-        if (reponseReseau) return reponseReseau(url, opts);
+        if (reponseReseau) return avecTexte(await reponseReseau(url, opts));
         throw new Error('appel réseau inattendu : ' + url);
     };
     w.INKO_AUTONOME = true;
@@ -227,4 +229,31 @@ test('sans les modules embarqués, l’API refuse au lieu d’appeler dans le vi
     await assert.rejects(() => w.API.mangas.popular({}), (e) => e.autonome === true);
     assert.deepEqual(sorties, [],
         'même sans les modules, rien ne doit partir vers localhost:8088');
+});
+
+// ── La session, sans laquelle rien de personnel n'est atteint ──
+
+test('sans PC, l’appareil EST la session : favoris, bibliothèque et notes s’ouvrent', async () => {
+    const { API, sorties } = monter();
+    assert.equal(await API.ready, true);
+    assert.equal(API.isLoggedIn(), true, 'sinon chaque page répond « Connecte-toi »');
+    assert.ok(API.user.username, 'l’en-tête en prend l’initiale');
+    await API.me.addFavorite('m1', { title: 'Une série', source: 'mangadex' });
+    assert.equal((await API.me.favorites()).length, 1);
+    assert.deepEqual(sorties, []);
+});
+
+test('cette session n’est pas retenue : un PC appairé ensuite reprend la main', async () => {
+    const { w, API } = monter();
+    await API.ready;
+    assert.ok(!JSON.stringify({ ...w.localStorage }).includes('"appareil"'));
+});
+
+test('sans magasin local, personne n’est connecté', async () => {
+    const dom = new JSDOM('', { url: 'http://localhost/', runScripts: 'outside-only' });
+    dom.window.INKO_AUTONOME = true;
+    dom.window.fetch = async () => { throw new Error('réseau'); };
+    dom.window.eval(lire('api.js'));
+    assert.equal(await dom.window.API.ready, false);
+    assert.equal(dom.window.API.isLoggedIn(), false);
 });

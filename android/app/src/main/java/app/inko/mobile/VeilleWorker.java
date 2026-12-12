@@ -92,7 +92,7 @@ public class VeilleWorker extends Worker {
                 int id = n.optInt("id", 0);
                 if (id <= dernierVu) continue;          // déjà vue
                 if (plusGrand < id) plusGrand = id;
-                if (n.optInt("is_read", 0) == 1) continue;   // lue ailleurs entre-temps
+                if (n.optBoolean("read", false)) continue;   // lue ailleurs entre-temps
                 // Au plus cinq d'un coup : au retour de vacances, la
                 // bibliothèque peut avoir trente chapitres de retard, et trente
                 // notifications empilées ne s'utilisent pas — elles se balaient.

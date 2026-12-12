@@ -25,10 +25,10 @@
 //
 // ── Ce que ce script NE couvre pas, et il faut le dire ──
 //
-// esbuild abaisse de la SYNTAXE. Il n'ajoute aucune prothèse d'API et ne
-// réécrit pas une fonctionnalité CSS absente. `color-mix()`, `gap` dans un
-// conteneur flex, `:is()` sont postérieurs à Chrome 61 et resteront tels
-// quels : le WebView les ignore, en silence. Ce ne sont pas des erreurs
+// esbuild abaisse de la SYNTAXE. Il n'ajoute aucune prothèse d'API. Pour
+// `gap` en flexbox, `color-mix()` et `min/max/clamp()`, un repli est écrit par
+// `repli-chrome61.js` ; l'original reste sous `@supports`, et c'est lui qu'on
+// compte ici. Le reste (`backdrop-filter`, `:is()`) est ignoré en silence. Ce ne sont pas des erreurs
 // fatales — une déclaration ignorée dégrade, un fichier qui ne se parse
 // pas disparaît — alors ils sont COMPTÉS, pas refusés. Les refuser
 // demanderait de les remplacer, ce qui est un autre travail.
@@ -164,7 +164,7 @@ function principal() {
 
     for (const [nom, n] of [...signales].sort((a, b) => b[1] - a[1])) {
         const d = SIGNALES_CSS.find((r) => r[1] === nom);
-        console.log(`  · ${nom} (${d ? d[2] : '?'}) — ${n} déclaration(s) ignorée(s) sur Android 8, sans erreur`);
+        console.log(`  · ${nom} (${d ? d[2] : '?'}) — ${n} déclaration(s) hors de portée d’Android 8 (repli : repli-chrome61.js, sauf backdrop-filter)`);
     }
 
     if (fatals.length) {

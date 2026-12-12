@@ -84,10 +84,25 @@ function slugFromNovelUrl(url) {
     const m = (url || '').match(/\/category\/translatedtales\/([^/]+)\/?/);
     return m ? m[1] : null;
 }
+// Préfixe des chapitres publiés hors de l'arborescence de l'œuvre (voir
+// chapterIdFromUrl). Sans « / » : il ne se confond avec aucun slug.
+const PREFIXE_WEB = 'web~';
+
 function chapterIdFromUrl(url) {
     // https://chireads.com/translatedtales/<slug>/<chap>/<yyyy>/<mm>/<jj>/ → tout après /translatedtales/
     const m = (url || '').match(/\/translatedtales\/(.+?)\/?$/);
-    return m ? m[1] : null;
+    if (m) return m[1];
+    // EXT-03 : depuis la refonte, les premiers chapitres d'une œuvre peuvent
+    // vivre sous /sur-le-web/<chap>/<date>/ — hors du slug de l'œuvre.
+    const w = (url || '').match(/\/sur-le-web\/(.+?)\/?$/);
+    return w ? PREFIXE_WEB + w[1] : null;
+}
+
+/** Chemin du site pour un identifiant de chapitre. */
+function cheminChapitre(chapterId) {
+    return String(chapterId).startsWith(PREFIXE_WEB)
+        ? `/sur-le-web/${String(chapterId).slice(PREFIXE_WEB.length)}/`
+        : `/translatedtales/${chapterId}/`;
 }
 
 // Parse un listing (.news-list ul li)
@@ -165,7 +180,7 @@ module.exports = {
     lang:         'fr',
     baseUrl:      BASE,
     nsfw:         false,
-    version:      '1.2.2',
+    version:      '1.2.3',
     unit:      'chapter',
     type:         'novel',
     description:  'Chireads — novels chinois traduits en FRANÇAIS par des équipes de fantrad (xianxia, romance, intrigue). Lecture en texte.',
@@ -198,14 +213,20 @@ module.exports = {
         const html = await fetchHtml(`/category/translatedtales/${id}/`, 300_000);
         const $ = cheerio.load(html);
 
-        const title = $('h3.inform-title').first().text().replace(/\s+/g, ' ').trim();
-        const meta  = $('.inform-inform-data h6').first().text();
-        const authorM = meta.match(/Auteur\s*:\s*([^|]+?)(?:Fantrad|Statut|$)/);
-        const description = $('.inform-txt-show').first().text().replace(/\s+/g, ' ').trim();
-        const cover = $('.inform-product img').attr('src') || '';
+        // EXT-03 : le site a été refondu (classes `refresh-detail-*`). Les
+        // anciens sélecteurs rendaient une fiche sans titre et sans chapitre ;
+        // ils restent en repli au cas où des pages n'auraient pas migré.
+        const texte = (sel) => $(sel).first().text().replace(/\s+/g, ' ').trim();
+        const title = texte('#refresh-detail-title') || texte('h3.inform-title');
+        const meta  = $('.refresh-detail-meta').first().text().replace(/\s+/g, ' ')
+            || $('.inform-inform-data h6').first().text();
+        const authorM = meta.match(/Auteur\s*:?\s*([^|]+?)\s*(?:Fantrad|Statut|$)/);
+        const description = texte('#refresh-detail-summary-content') || texte('.inform-txt-show');
+        const cover = $('.refresh-detail-cover img').attr('src') || $('.inform-product img').attr('src') || '';
         // Statut de parution : texte libre ("1 chapitre le mercredi", "Terminé"…)
         let status = 'ongoing';
         if (/termin|complet|fini/i.test(meta)) status = 'completed';
+        else if (/en pause|abandonn|recherche traducteur/i.test(meta)) status = 'hiatus';
 
         return {
             id, title, titleAlt: '', author: authorM ? authorM[1].replace(/ /g, ' ').trim() : '',
@@ -228,10 +249,15 @@ module.exports = {
         const $ = cheerio.load(html);
         const out = [];
         const seen = new Set();
-        $('.chapitre-table a, .chapitre a[href*="/translatedtales/"]').each((_, a) => {
+        // EXT-03 : liste de la refonte d'abord, anciens blocs en repli. Un
+        // chapitre « /sur-le-web/ » n'appartient à l'œuvre que parce qu'il est
+        // dans SA liste : il n'est accepté que de là.
+        $('.refresh-detail-chapter-list a, .chapitre-table a, .chapitre a[href*="/translatedtales/"]').each((_, a) => {
             const href = $(a).attr('href') || '';
             const cid = chapterIdFromUrl(href);
-            if (!cid || !cid.startsWith(id + '/') || seen.has(cid)) return;
+            const dansLaListe = $(a).closest('.refresh-detail-chapter-list').length > 0;
+            const appartient = cid && (cid.startsWith(id + '/') || (dansLaListe && cid.startsWith(PREFIXE_WEB)));
+            if (!appartient || seen.has(cid)) return;
             seen.add(cid);
             const label = ($(a).attr('title') || $(a).text()).replace(/\s+/g, ' ').trim();
             const numM = label.match(/chapitre\s*([\d.]+)/i);
@@ -255,7 +281,7 @@ module.exports = {
 
     async getText(chapterId) {
         requireCheerio();
-        const html = await fetchHtml(`/translatedtales/${chapterId}/`, 10 * 60_000);
+        const html = await fetchHtml(cheminChapitre(chapterId), 10 * 60_000);
         const $ = cheerio.load(html);
         // La page contient PLUSIEURS blocs #content.article-font (texte du
         // chapitre + pied de page Discord) : on garde le plus fourni.

@@ -51,6 +51,7 @@ permissions:
 jobs:
   publication:
     runs-on: ubuntu-latest
+    timeout-minutes: 45   # CI-03 : un job bloqué consommait 6 h
     permissions:
       contents: write        # nécessaire pour attacher l'APK à la release
       id-token: write        # attestation de provenance (signature Sigstore)

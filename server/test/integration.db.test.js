@@ -8,6 +8,8 @@
 // AVANT tout require de config/db (le pool lit l'env au require).
 process.env.DB_NAME = 'inko_test';
 process.env.NODE_ENV = 'test';
+// DAT-14 : l'import fait une sauvegarde préalable — jamais dans le vrai dossier.
+process.env.BACKUP_DIR = process.env.BACKUP_DIR || require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'inko-sauv-test-'));
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
@@ -118,6 +120,31 @@ test('auth.login : accepte le bon mot de passe, refuse le mauvais', async (t) =>
     const ko = rr({ body: { email: 'kaito@test.local', password: 'mauvais' } });
     await Auth.login(ko.req, ko.res, nextThrow);
     assert.equal(ko.res.statusCode, 401);
+});
+
+test('auth.changePassword : une faute de frappe ne vaut pas une session morte (FON-05)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const inscrit = rr({ body: { username: 'Change', email: 'change@test.local', password: 'phrase de test longue' } });
+    await Auth.register(inscrit.req, inscrit.res, nextThrow);
+    const u = inscrit.res.body.user;
+    const changer = async (currentPassword) => {
+        const { req, res } = rr({ user: u, body: { currentPassword, newPassword: 'une autre phrase de test' } });
+        await Auth.changePassword(req, res, nextThrow);
+        return res;
+    };
+    // 401 ferait jeter la session au client (api.js).
+    assert.equal((await changer('faute de frappe')).statusCode, 403);
+    const ok = await changer('phrase de test longue');
+    assert.equal(ok.statusCode, 200);
+    assert.ok(ok.body.token, 'un jeton neuf : l’ancien est révoqué');
+
+    const entrer = async (password) => {
+        const { req, res } = rr({ body: { email: 'change@test.local', password } });
+        await Auth.login(req, res, nextThrow);
+        return res.statusCode;
+    };
+    assert.equal(await entrer('phrase de test longue'), 401);
+    assert.equal(await entrer('une autre phrase de test'), 200);
 });
 
 test('user.setProgress : persiste et restitue totalPages (audit HIST2)', async (t) => {
@@ -846,11 +873,23 @@ test('sauvegardes : on ne restaure QUE son propre compte (audit AMEL-73)', async
         assert.equal(p.res.body.accounts, 2);
         assert.equal(p.res.body.mine.favorites, 2);
         assert.equal(p.res.body.mine.username, 'bk_moi');
+        assert.deepEqual(p.res.body.retour, { favorites: 2, readChapters: 1, apercu: ['A', 'B'] });
+
+        // FEA-03 : l'aperçu dit ce que la restauration CHANGERAIT. Une série
+        // déjà suivie ne « revient » pas.
+        await pool.query("INSERT INTO favorites (user_id, manga_id, title) VALUES (?, 'aa', 'A')", [u.id]);
+        const p2 = rr({ user: u, params: { file: nom }, body: {} });
+        await User.previewBackup(p2.req, p2.res, nextThrow);
+        assert.deepEqual(p2.res.body.retour, { favorites: 1, readChapters: 1, apercu: ['B'] });
+        assert.equal(p2.res.body.actuel.favorites, 1);
 
         // Restauration : mes donnees arrivent, celles de l'autre compte non
         const r = rr({ user: u, params: { file: nom }, body: {} });
         await User.restoreBackup(r.req, r.res, nextThrow);
         assert.equal(r.res.body.imported.favorites, 2);
+        const p3 = rr({ user: u, params: { file: nom }, body: {} });
+        await User.previewBackup(p3.req, p3.res, nextThrow);
+        assert.deepEqual(p3.res.body.retour, { favorites: 0, readChapters: 0, apercu: [] }, 'restaurée : plus rien ne reviendrait');
 
         const [mesFavs] = await pool.query(
             'SELECT manga_id FROM favorites WHERE user_id = ? ORDER BY manga_id', [u.id]);
@@ -1565,6 +1604,36 @@ test('listes intelligentes : « pas ouverte depuis N jours » et note minimale e
     assert.equal(par['Actives'].rules.sourceActive, true, 'le drapeau est rendu au client, qui l’applique');
 });
 
+test('listes intelligentes : « au moins N chapitres non lus » (FEA-20)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const u = await createUser('Non Lus', 'nonlus@test.local');
+    await pool.query(
+        `INSERT INTO favorites (user_id, manga_id, source, title, last_chapter, unread_count) VALUES
+            (?, 'retard',  'weebcentral', 'En retard', 120, 19),
+            (?, 'ajour',   'weebcentral', 'À jour', 50, 0),
+            (?, 'neuve',   'weebcentral', 'Jamais lue', 8, 8),
+            (?, 'sauts',   'weebcentral', 'Numéros qui sautent', 1100, 2),
+            (?, 'inconnu', 'weebcentral', 'Pas encore vérifiée', 300, NULL)`, [u.id, u.id, u.id, u.id, u.id]);
+    // Un autre compte suit la même série avec 40 non lus : ça ne compte pas ici.
+    const autre = await createUser('Non Lus Autre', 'nonlus2@test.local');
+    await pool.query("INSERT INTO favorites (user_id, manga_id, source, title, unread_count) VALUES (?, 'ajour', 'weebcentral', 'À jour', 40)", [autre.id]);
+
+    const r = rr({ user: u, body: { name: 'Qui s’accumulent', rules: { nonLusMin: 5 } } });
+    await User.createList(r.req, r.res, nextThrow);
+    assert.equal(r.res.statusCode, 200, JSON.stringify(r.res.body));
+    const g = rr({ user: u });
+    await User.getLists(g.req, g.res, nextThrow);
+    const liste = g.res.body.find(l => l.name === 'Qui s’accumulent');
+    assert.deepStrictEqual(liste.rules, { nonLusMin: 5 });
+    assert.deepStrictEqual(liste.items.map(i => i.id).sort(), ['neuve', 'retard'],
+        '19 et 8 non lus entrent ; à jour, numéros qui sautent (2 vrais non-lus) et pas encore vérifiée non');
+    const ko = rr({ user: u, body: { name: 'Bornes', rules: { nonLusMin: -3 } } });
+    await User.createList(ko.req, ko.res, nextThrow);
+    const g2 = rr({ user: u });
+    await User.getLists(g2.req, g2.res, nextThrow);
+    assert.equal(g2.res.body.find(l => l.name === 'Bornes').rules, null, 'une borne invalide n’est pas enregistrée');
+});
+
 test('progression par appareil : chaque appareil garde sa position, sans reculer', async (t) => {
     if (!available) return t.skip('MySQL indisponible');
     const u = await createUser('Deux Ecrans', 'deuxecrans@test.local');
@@ -1618,4 +1687,44 @@ test('signets : la note et la page sont gardées, la note est bornée et effaça
     r = rr({ user: u });
     await User.getBookmarks(r.req, r.res, nextThrow);
     assert.equal(r.res.body[0].note, '');
+});
+
+test('étiquettes personnelles : forme unique, en masse, et elles voyagent avec la série (FEA-21)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const u = await createUser('Etiquettes', 'etiquettes@test.local');
+    await pool.query(
+        `INSERT INTO favorites (user_id, manga_id, source, title) VALUES
+            (?, 'e1', 'weebcentral', 'Un'), (?, 'e2', 'weebcentral', 'Deux')`, [u.id, u.id]);
+    const poser = async (corps) => { const r = rr({ user: u, body: corps }); await User.setEtiquettesBulk(r.req, r.res, nextThrow); return r.res; };
+
+    const a = await poser({ mangaIds: ['e1', 'e2', 'pas-suivie'], ajouter: ['À relire', '#à-relire', '  Prêté à Léa  ', '<script>'] });
+    assert.equal(a.statusCode, 200);
+    assert.deepStrictEqual(a.body.ajouter, ['à-relire', 'prêté-à-léa', 'script'], 'une seule forme ; rien d’exécutable');
+    assert.equal(a.body.count, 2, 'une série non suivie n’est ni créée ni comptée');
+    const [[pas]] = await pool.query("SELECT COUNT(*) AS n FROM favorites WHERE user_id = ? AND manga_id = 'pas-suivie'", [u.id]);
+    assert.equal(pas.n, 0);
+
+    const b = await poser({ mangaIds: ['e2'], retirer: ['prêté-à-léa', 'script'] });
+    assert.equal(b.body.count, 1);
+    assert.equal((await poser({ mangaIds: ['e1'] })).statusCode, 400, 'rien à faire : refusé, pas ignoré en silence');
+
+    const g = rr({ user: u });
+    await User.getFavorites(g.req, g.res, nextThrow);
+    const par = Object.fromEntries(g.res.body.map(f => [f.mangaId, f.etiquettes]));
+    assert.deepStrictEqual(par, { e1: ['à-relire', 'prêté-à-léa', 'script'], e2: ['à-relire'] });
+
+    // Elles voyagent avec la ligne : export complet, et retour de corbeille.
+    const exp = rr({ user: u });
+    await User.exportData(exp.req, exp.res, nextThrow);
+    assert.equal(exp.res.body.tables.favorites.find(f => f.manga_id === 'e2').etiquettes, '["à-relire"]');
+    const corbeille = require('../lib/corbeille');
+    const cx = await pool.getConnection();
+    try {
+        await cx.beginTransaction();
+        const r = await corbeille.retirer(cx, u.id, ['e1'], null);
+        await corbeille.restaurer(cx, u.id, { lot: r.lot });
+        await cx.commit();
+    } finally { cx.release(); }
+    const [[revenue]] = await pool.query("SELECT etiquettes FROM favorites WHERE user_id = ? AND manga_id = 'e1'", [u.id]);
+    assert.equal(revenue.etiquettes, '["à-relire","prêté-à-léa","script"]', 'une série remise de la corbeille garde ses étiquettes');
 });

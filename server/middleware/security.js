@@ -3,13 +3,14 @@
 // ------------------------------------------------------------
 // Regroupe les protections transverses pour garder server.js lisible.
 // Choix volontaires pour ne PAS casser le frontend vanilla d'Inko :
-//   - CSP/HSTS : activées UNIQUEMENT en production (audit court terme). En
-//     local (Laragon) et desktop on tourne en http avec des handlers inline,
-//     donc elles restent off pour ne rien casser. Échappatoires : DISABLE_CSP=1
-//     / DISABLE_HSTS=1 si un déploiement pose problème.
-//   - La CSP garde 'unsafe-inline' (le front vanilla a des handlers inline) mais
-//     verrouille object-src, base-uri, frame-ancestors et l'allowlist des SDK
-//     tiers réellement utilisés (Google GSI, embeds YouTube, AniList).
+//   - CSP : appliquée en production et dans l'app de bureau ; en
+//     développement, la MÊME politique en « Report-Only » (SEC-03) — ce qui
+//     est testé est ce qui sera livré, et une violation se voit dans la
+//     console au lieu de n'apparaître qu'une fois installé. HSTS : production
+//     seulement. Échappatoires : DISABLE_CSP=1 / DISABLE_HSTS=1.
+//   - Plus AUCUN script en ligne ni gestionnaire en attribut (SEC-03) : la
+//     CSP n'autorise que les fichiers servis. Seuls les STYLES gardent
+//     'unsafe-inline' (les attributs style= sont encore nombreux).
 //   - crossOriginResourcePolicy = cross-origin : le proxy d'images sert des
 //     couvertures consommées par des <img> (parfois cross-origin en mobile).
 // ============================================================
@@ -39,7 +40,7 @@ if (IS_PROD && !CORS_ALLOW_ANY && !(process.env.CORS_ORIGINS || '').trim()) {
 // origines externes aux seuls tiers réellement utilisés par l'app.
 const cspDirectives = {
     defaultSrc: ["'self'"],
-    scriptSrc: ["'self'", "'unsafe-inline'",
+    scriptSrc: ["'self'",
         'https://accounts.google.com', 'https://apis.google.com', 'https://www.youtube.com', 'https://s.ytimg.com'],
     // Gestionnaires en ATTRIBUT (`onclick=`, `onerror=`…). Sans cette ligne,
     // helmet applique son défaut `script-src-attr 'none'` : la CSP autorisait
@@ -56,11 +57,12 @@ const cspDirectives = {
     // On aligne donc la directive sur `scriptSrc`, qui accepte déjà
     // `'unsafe-inline'` : aucune classe de risque nouvelle.
     //
-    // ⚠️ C'est une mesure TRANSITOIRE. Le lecteur (chapitre.js) n'en dépend
-    // plus — il écoute `load`/`error` en capture et délègue ses clics. Les 38
-    // gestionnaires restants (repli de couverture `onerror`, rechargements)
-    // doivent suivre le même chemin, après quoi cette ligne pourra tomber.
-    scriptSrcAttr: ["'unsafe-inline'"],
+    // SEC-03 : la mesure transitoire est levée. Les derniers gestionnaires
+    // (repli de couverture `onerror`, cartes `onclick`) sont devenus des
+    // attributs de DONNÉES (`data-repli`, `data-href`) lus par global.js,
+    // et les scripts en ligne des pages sont des fichiers. Un attribut
+    // `on…=` injecté — la porte des XSS SEC-15 et EPUB — ne s'exécute plus.
+    scriptSrcAttr: ["'none'"],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],  // Google Fonts CSS
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google
@@ -71,19 +73,37 @@ const cspDirectives = {
     objectSrc: ["'none'"],
     baseUri: ["'self'"],
     frameAncestors: ["'self'"],
+    // OPS-06 : helmet ajoute par défaut `upgrade-insecure-requests`. Sur un
+    // hub joint en http depuis le réseau (téléphone, autre PC), le navigateur
+    // réclamait alors chaque fichier en https, que le hub ne sert pas :
+    // aucune page ne fonctionnait, alors que tout marchait sur la machine
+    // elle-même. Le passage en https est l'affaire du relais qui le fournit
+    // (Caddyfile), pas de l'application.
+    upgradeInsecureRequests: null,
 };
 
 // En-têtes de sécurité sûrs (noSniff, frameguard, referrerPolicy, etc.)
-const securityHeaders = helmet({
-    contentSecurityPolicy: CSP_ON
-        ? { directives: cspDirectives }
-        : false,
+const casque = helmet({
+    // DISABLE_CSP n'éteint que le blocage : les violations restent signalées.
+    contentSecurityPolicy: { directives: cspDirectives, reportOnly: !CSP_ON },
     crossOriginEmbedderPolicy: false,
     crossOriginResourcePolicy: { policy: 'cross-origin' },
     hsts: (IS_PROD && process.env.DISABLE_HSTS !== '1')
         ? { maxAge: 15552000, includeSubDomains: true }   // 180 jours
         : false,
 });
+
+// SEC-03 : ce que l'application n'utilise pas, elle le refuse d'avance — un
+// script injecté ne pourra pas demander le micro ni la position. La caméra
+// reste à la page elle-même (scan du QR d'appairage, hub.js), comme l'écran
+// de veille (lecteur) et le plein écran.
+const PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), '
+    + 'serial=(), hid=(), bluetooth=(), midi=(), display-capture=(), '
+    + 'screen-wake-lock=(self), fullscreen=(self)';
+function securityHeaders(req, res, next) {
+    res.setHeader('Permissions-Policy', PERMISSIONS);
+    return casque(req, res, next);
+}
 
 // CORS : par défaut on reflète l'origine (compat desktop/PWA/mobile Capacitor,
 // dont les origines varient : capacitor://, http://localhost, file://…).
@@ -124,16 +144,19 @@ const ORIGINES_MOBILE = new Set([
 function corsOptions() {
     const allow = (process.env.CORS_ORIGINS || '')
         .split(',').map(s => s.trim()).filter(Boolean);
-    // En prod sans liste blanche : permissif UNIQUEMENT si CORS_ALLOW_ANY=1
-    // (audit S-1). Sinon on n'autorise que les requêtes sans Origin (apps
-    // natives, curl, same-origin) et on bloque tout site tiers.
-    // Audit SEC-09 : IS_DESKTOP manquait ici. Le sidecar desktop tourne sans
-    // NODE_ENV=production — c'est précisément pour ça que IS_DESKTOP existe
-    // deux dizaines de lignes plus haut, pour la CSP. Sans lui, n'importe quelle
-    // page web visitée pouvait interroger http://127.0.0.1:8088 et lister les
-    // sources installées (le cookie SameSite=Lax protégeait les endpoints
-    // authentifiés, pas les publics).
-    const permissiveOk = !(IS_PROD || IS_DESKTOP) || CORS_ALLOW_ANY;
+    // Fermé par défaut, PARTOUT (audit SEC-01, 24 novembre).
+    //
+    // SEC-09 avait fermé le mode permissif en production et en desktop ; il
+    // restait ouvert « en développement », c'est-à-dire sur tout serveur lancé
+    // à la main. Il réfléchissait alors n'importe quelle origine AVEC les
+    // identifiants — et `/auth/local` rend le jeton du propriétaire à qui
+    // appelle depuis la machine : une page web quelconque, ouverte pendant que
+    // le serveur tournait, pouvait le lire. Démontré.
+    //
+    // Hors production et desktop, seule la boucle locale reste admise (un front
+    // servi par un autre serveur de la machine). `CORS_ALLOW_ANY=1` est
+    // l'unique échappatoire, et elle est explicite.
+    const boucleAdmise = !(IS_PROD || IS_DESKTOP);
     return {
         credentials: true,
         origin(origin, cb) {
@@ -154,9 +177,64 @@ function corsOptions() {
             if (IS_DESKTOP && ORIGINES_WEBVIEW.has(origin)) return cb(null, true);
             if (ORIGINES_MOBILE.has(origin)) return cb(null, true);   // P2.1 : l'app Android
             if (allow.length) return cb(null, allow.includes(origin));   // liste blanche stricte
-            return cb(null, permissiveOk);               // permissif seulement hors prod ou opt-in
+            if (CORS_ALLOW_ANY) return cb(null, true);                   // opt-in explicite
+            return cb(null, boucleAdmise && ORIGINE_BOUCLE.test(origin));
         },
     };
+}
+
+/** `http://localhost`, `127.0.0.1` ou `[::1]`, avec ou sans port. */
+const ORIGINE_BOUCLE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/i;
+
+/**
+ * Qui peut demander la connexion automatique (`/auth/local`) ? Une page de la
+ * machine, l'application (webview de bureau, Android) ou une origine déclarée.
+ * Un appel sans en-tête `Origin` vient d'un client natif ou d'un outil local.
+ * Volontairement PAS « même hôte » : une page tierce dont le nom de domaine
+ * pointe vers 127.0.0.1 (DNS rebinding) aurait le même hôte que le serveur.
+ */
+function origineAdmiseEnLocal(origin) {
+    if (!origin) return true;
+    const declarees = (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    return ORIGINE_BOUCLE.test(origin) || ORIGINES_WEBVIEW.has(origin) || ORIGINES_MOBILE.has(origin) || declarees.includes(origin);
+}
+
+/**
+ * SEC-32 — une écriture authentifiée par COOKIE doit venir de l'application.
+ *
+ * Le cookie est « SameSite=Lax », et les ports ne comptent pas pour « même
+ * site » : une page servie par un autre programme local (http://127.0.0.1:8162)
+ * envoyait un formulaire à /api/me/clear-history, le cookie partait avec, et
+ * tout l'historique de lecture était effacé. Rejoué.
+ *
+ * Volontairement plus strict qu'`origineAdmiseEnLocal` : la boucle locale à
+ * N'IMPORTE QUEL port n'est pas une garantie ici. Sont admis : la même origine
+ * que le serveur, la webview et l'application mobile, les origines déclarées.
+ * Sans en-tête Origin (client natif, outil), seul un corps JSON passe : un
+ * formulaire HTML ne peut pas en envoyer d'un autre site.
+ */
+function ecritureDeLApplication(req) {
+    const origine = req.headers && req.headers.origin;
+    if (!origine) return /application\/json/i.test((req.headers && req.headers['content-type']) || '');
+    try { if (new URL(origine).host === String(req.headers.host || '').toLowerCase()) return true; } catch (e) { return false; }
+    const declarees = (process.env.CORS_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    return ORIGINES_WEBVIEW.has(origine) || ORIGINES_MOBILE.has(origine) || declarees.includes(origine);
+}
+
+/**
+ * Protection CSRF de TOUTE l'API, posée juste après la lecture des cookies.
+ * `authRequired` fait déjà ce contrôle ; mais une route ajoutée demain qui
+ * lirait le cookie sans passer par lui en serait privée. Ne concerne que les
+ * écritures qui portent le cookie de session et pas d'en-tête Authorization
+ * (une autre page ne peut pas poser cet en-tête sans l'accord du CORS).
+ */
+function protectionCsrf(req, res, next) {
+    const lecture = /^(GET|HEAD|OPTIONS)$/.test(req.method || 'GET');
+    const parCookie = !!(req.cookies && (req.cookies.inko_token || req.cookies.token));
+    const bearer = String(req.headers.authorization || '').startsWith('Bearer ');
+    req.csrfVerifie = lecture || !parCookie || bearer || ecritureDeLApplication(req);
+    if (req.csrfVerifie) return next();
+    res.status(403).json({ error: 'Requête refusée : elle ne vient pas de l’application.', code: 'ORIGINE_REFUSEE' });
 }
 
 // Anti brute-force sur l'authentification (login/register/reset).
@@ -242,6 +320,36 @@ const relayLimiter = rateLimit({
     message: { error: 'Trop de requêtes vers les sources. Patiente quelques secondes.' },
 });
 
+// SEC-06 : 56 routes d'écriture n'avaient aucun plafond propre (300 DELETE
+// acceptés en 0,7 s). Un plafond PAR COMPTE sur toutes les écritures de
+// /me/* : la clé est le jeton de session (empreinte), pas l'adresse — en
+// local, tout le monde est 127.0.0.1. Sans jeton, l'adresse. L'import, qui
+// écrit beaucoup d'un coup mais en UNE requête, n'est pas gêné ; les routes
+// sensibles gardent leur limiteur strict en plus.
+const crypto = require('crypto');
+const { ipKeyGenerator } = require('express-rate-limit');
+const compteLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: plafond(parseInt(process.env.ACCOUNT_WRITE_RATE_MAX || '300', 10)),   // 300/min à distance (un statut en lot = une requête par série), 3000 en local
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: (req) => req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS',
+    keyGenerator: (req) => {
+        const h = req.headers.authorization;
+        const jeton = req.cookies?.inko_token || req.cookies?.token || (h && h.startsWith('Bearer ') ? h.slice(7) : null);
+        return jeton ? 'compte:' + crypto.createHash('sha256').update(jeton).digest('hex').slice(0, 32) : ipKeyGenerator(req.ip || '');
+    },
+    message: { error: 'Trop de modifications d’affilée. Patiente une minute.', code: 'ECRITURES_EN_RAFALE' },
+});
+
+// SEC-07 : les réponses du compte (bibliothèque, export, sessions…) ne
+// portaient aucun Cache-Control : un proxy ou un poste partagé pouvait les
+// garder. Rien de ce qui est propre à un compte n'est mis en cache.
+function sansCache(req, res, next) {
+    res.set('Cache-Control', 'no-store');
+    next();
+}
+
 // Plafond GLOBAL de l'API, posé avant toutes les routes (alertes CodeQL
 // « Missing rate limiting » : ~200 routes authentifiées, base de données ou
 // disque, n'avaient aucun plafond propre). Ce n'est pas un plafond métier :
@@ -257,4 +365,4 @@ const apiLimiter = rateLimit({
     message: { error: 'Trop de requêtes. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, plafond };
+module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };

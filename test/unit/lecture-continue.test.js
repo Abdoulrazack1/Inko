@@ -20,12 +20,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
-const extraire = (debut) => {
-    const i = SRC.indexOf(debut);
-    let j = SRC.indexOf('{', i), n = 0;
-    for (; j < SRC.length; j++) { if (SRC[j] === '{') n++; else if (SRC[j] === '}' && --n === 0) break; }
-    return SRC.slice(i, j + 1);
-};
+const extraire = (debut) => require('../helpers/extraire').extraire(SRC, debut);
 
 test('la suite se prépare à l\'avant-dernière planche, en défilement seulement, si l\'option est active', () => {
     assert.match(SRC, /if \(readMode === 'scroll' && rs\.continu === '1' && p >= totalPages - 1\) preparerSuite\(\);/);

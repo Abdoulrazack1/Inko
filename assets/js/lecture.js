@@ -45,12 +45,23 @@
         serif: "'Bitter', Georgia, 'Times New Roman', serif",   // §13 : serif à faible contraste, pensée écran
         sans:  "'Segoe UI', system-ui, -apple-system, sans-serif",
         mono:  "'Cascadia Code', Consolas, monospace",
+        // FEA-12 : une police pensée pour la lisibilité (dyslexie, basse
+        // vision). Rien n'est téléchargé : Atkinson Hyperlegible ou
+        // OpenDyslexic servent s'ils sont installés sur l'appareil, sinon
+        // Verdana — grand œil, lettres bien distinctes. L'espacement accru
+        // (classe novel-aere) fait l'autre moitié du travail.
+        aere:  "'Atkinson Hyperlegible', 'Atkinson Hyperlegible Next', 'OpenDyslexic', Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif",
     };
     const THEMES = {
         dark:  { bg: '#0d0d0f', fg: '#d8d8de' },
         black: { bg: '#000000', fg: '#c9c9cf' },
         sepia: { bg: '#f1e7d0', fg: '#3b2f1d' },
         light: { bg: '#ffffff', fg: '#24242a' },
+        // FEA-12 : contraste maximal, dans les deux sens. L'e-ink coupe en
+        // plus toute animation : sur une liseuse, chaque transition est un
+        // rafraîchissement d'écran raté.
+        contraste: { bg: '#000000', fg: '#ffffff' },
+        eink:      { bg: '#ffffff', fg: '#000000' },
     };
     function loadSettings() {
         ['size', 'lh', 'width', 'font', 'theme', 'mode'].forEach(k => {
@@ -89,6 +100,8 @@
         // colonnes étant entièrement CSS. Le JS ne s'occupe que de la mesure de
         // progression et du changement d'axe.
         w.classList.toggle('novel-paged', ns.mode === 'pages');
+        w.classList.toggle('novel-aere', ns.font === 'aere');
+        document.body.classList.toggle('lecture-eink', ns.theme === 'eink');
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -338,6 +351,7 @@
         zone.normalize();
         rechercheHits = [];
         rechercheIdx = -1;
+        dessinerCitations();   // FEA-14 : les nœuds ont changé
     }
 
     function surligner(terme) {
@@ -387,6 +401,7 @@
             if (curseur < brut.length) frag.appendChild(document.createTextNode(brut.slice(curseur)));
             noeud.parentNode.replaceChild(frag, noeud);
         }
+        dessinerCitations();   // FEA-14 : les nœuds ont changé
 
         if (rechercheHits.length) allerAuHit(0);
         majCompteurRecherche();
@@ -539,13 +554,153 @@
         window.addEventListener('scroll', retirer, { passive: true });
     }
 
+    // ── FEA-14 : les passages cités restent visibles ─────────
+    // « Citer dans le journal » (AMEL-44) range un passage dans une note
+    // (« « extrait » » en tête du texte). En rouvrant le chapitre, rien ne
+    // disait plus où il était. On le retrouve dans le texte et on le surligne.
+    //
+    // Par la Custom Highlight API, pas en enveloppant le texte dans des
+    // balises : le DOM du chapitre ne bouge pas, donc la recherche (F), la
+    // synthèse vocale et les ancres du sommaire continuent de s'y repérer.
+    // Un navigateur sans cette API (vieille WebView Android) n'affiche
+    // rien de plus — et rien de moins non plus.
+    //
+    // La citation a été prise espaces écrasés (`\s+` → un espace) et au plus
+    // CITATION_MAX caractères (puis « … ») ; on compare de la même façon, sans
+    // casse ni accents (`plier`, à longueur constante). Un passage à cheval
+    // sur plusieurs paragraphes est suivi d'un paragraphe au suivant.
+    const ATTACHE_CITATION = 60;      // on cherche le début, pas tout le passage
+
+    /** Les passages cités dans les notes de CE chapitre. */
+    function citationsDe(notes, chapterId) {
+        const out = [];
+        for (const n of notes || []) {
+            if (n.chapterId !== chapterId) continue;
+            const m = /^«\s*([\s\S]+?)\s*»/.exec(String(n.body || '').trim());
+            if (!m) continue;
+            const t = m[1].replace(/…$/, '').replace(/\s+/g, ' ').trim();
+            if (t.length >= CITATION_MIN) out.push(t);
+        }
+        return out;
+    }
+
+    /** Texte d'un bloc, espaces écrasés, et pour chaque caractère son nœud et sa position. */
+    function texteAplati(bloc) {
+        const carte = [];
+        let texte = '';
+        const it = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = it.nextNode())) {
+            const v = n.nodeValue || '';
+            for (let k = 0; k < v.length; k++) {
+                const blanc = /\s/.test(v[k]);
+                if (blanc && (!texte.length || texte[texte.length - 1] === ' ')) continue;
+                texte += blanc ? ' ' : v[k];
+                carte.push([n, k]);
+            }
+        }
+        if (texte.endsWith(' ')) { texte = texte.slice(0, -1); carte.pop(); }   // retour à la ligne final
+        return { texte: plier(texte), carte };
+    }
+
+    /** Les plages (Range) à surligner pour ces citations, dans `zone`. */
+    function plagesCitees(zone, citations) {
+        const blocs = [...zone.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre')]
+            .filter(b => !b.querySelector('p, li'));
+        const aplatis = blocs.map(texteAplati).filter(a => a.texte.length);
+        // Les blocs mis bout à bout, séparés d'un espace — exactement comme la
+        // sélection les avait aplatis. On cherche là-dedans, puis on découpe.
+        const debuts = [];
+        let tout = '';
+        for (const a of aplatis) { if (tout) tout += ' '; debuts.push(tout.length); tout += a.texte; }
+        const plages = [];
+        for (const c of citations) {
+            const cible = plier(c);
+            const at = tout.indexOf(cible.slice(0, ATTACHE_CITATION));
+            if (at < 0) continue;                  // le texte a changé à la source
+            const fin = Math.min(tout.length, at + cible.length);
+            aplatis.forEach((a, k) => {
+                const i = Math.max(at, debuts[k]) - debuts[k];
+                const j = Math.min(fin, debuts[k] + a.texte.length) - debuts[k];
+                if (j <= i) return;
+                const r = document.createRange();
+                r.setStart(a.carte[i][0], a.carte[i][1]);
+                r.setEnd(a.carte[j - 1][0], a.carte[j - 1][1] + 1);
+                plages.push(r);
+            });
+        }
+        return plages;
+    }
+
+    // Les citations du chapitre, gardées : la recherche (F) découpe et recolle
+    // les nœuds de texte, ce qui vide les plages — on les redessine alors
+    // sans redemander les notes au serveur.
+    let citationsCourantes = [];
+    const highlightDispo = () => !!(window.CSS && CSS.highlights && typeof window.Highlight === 'function');
+    function dessinerCitations() {
+        if (!highlightDispo()) return;
+        const zone = document.getElementById('novelContent');
+        const plages = zone && citationsCourantes.length ? plagesCitees(zone, citationsCourantes) : [];
+        if (plages.length) CSS.highlights.set('inko-cite', new window.Highlight(...plages));
+        else CSS.highlights.delete('inko-cite');
+    }
+    async function surlignerCitations() {
+        if (!highlightDispo()) return;
+        if (!currentChap || !window.API?.isLoggedIn?.()) return;
+        let notes = [];
+        try { notes = (await API.me.notes({ manga: manga.id })).notes || []; } catch (e) { return; }
+        citationsCourantes = citationsDe(notes, currentChap.id);
+        dessinerCitations();
+    }
+    // Une note ajoutée, modifiée ou retirée depuis le panneau : on redessine.
+    window.addEventListener('notes:change', () => { surlignerCitations(); });
+
     // ── Synthèse vocale (Text-to-Speech, Web Speech API) ──
+    //
+    // FEA-11 : ce qu'un livre audio fait et que la synthèse ne faisait pas.
+    //  · la VITESSE (0,75× à 2×), retenue sur l'appareil ;
+    //  · une MINUTERIE de sommeil (10 à 45 min) : on s'endort, la voix se tait ;
+    //  · la REPRISE AU MOT PRÈS : `onboundary` donne la position dans le
+    //    paragraphe ; à l'arrêt elle est gardée, et « Lecture audio » reprend
+    //    au début du mot où l'on s'était arrêté — pas au début du paragraphe,
+    //    qui peut faire une page.
+    // Une petite barre reste à l'écran pendant la lecture : vitesse, minuterie,
+    // arrêt. Sans elle, ces réglages vivraient dans un panneau qu'on n'ouvre
+    // pas les yeux fermés.
+    const VITESSES = [0.75, 1, 1.25, 1.5, 2];
+    const MINUTERIES = [0, 10, 20, 30, 45];
+    const CLE_REPRISE = 'inko_tts_reprise';
+    /** Le début du mot qui contient la position `i` (ou le suit, sur un blanc). */
+    function debutDuMot(texte, i) {
+        let k = Math.max(0, Math.min(i, texte.length));
+        while (k > 0 && !/\s/.test(texte[k - 1])) k--;
+        return k;
+    }
+    const suivante = (liste, v) => liste[(liste.indexOf(v) + 1) % liste.length] ?? liste[0];
+    function vitesseVoix() {
+        const v = parseFloat(window.Storage?.getPref?.('tts_vitesse'));
+        return VITESSES.includes(v) ? v : 1;
+    }
+    const libelleVitesse = (v) => String(v).replace('.', ',') + '×';
+    /** Note (ou oublie, si `pos` est nul) l'endroit d'un chapitre ; garde les `max` plus récents. */
+    function noterReprise(reprises, chapterId, pos, maintenant, max = 30) {
+        const id = String(chapterId);
+        const liste = Object.entries(reprises && typeof reprises === 'object' ? reprises : {}).filter(([c]) => c !== id);
+        if (pos) liste.push([id, { idx: pos.idx, position: pos.position, t: maintenant }]);
+        liste.sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+        return Object.fromEntries(liste.slice(0, max));
+    }
+
     const TTS = (function () {
         const synth = window.speechSynthesis;
         let paras = [];          // <p>/<h1> à lire
         let idx = -1;
+        let base = 0;            // le paragraphe courant est dit à partir de ce caractère
+        let position = 0;        // dernier caractère annoncé par onboundary (dans le paragraphe)
         let playing = false;
+        let courante = null;     // l'énoncé en cours : un énoncé annulé ne fait plus avancer
         let keepAlive = null;
+        let minuterie = 0, finMinuterie = 0, chrono = null, affichage = null;
 
         function collect() {
             const root = document.getElementById('novelContent');
@@ -562,46 +717,132 @@
             paras.forEach(p => p.classList.remove('tts-reading'));
             if (el) { el.classList.add('tts-reading'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         }
-        function speakFrom(i) {
-            if (i >= paras.length) { stop(); return; }
+        function speakFrom(i, depuis = 0) {
+            if (i >= paras.length) { stop({ fin: true }); return; }
             idx = i;
             const el = paras[i];
-            highlight(el);
-            const u = new SpeechSynthesisUtterance(el.textContent.trim());
+            if (depuis === 0) highlight(el);
+            const texte = el.textContent.replace(/\s+$/, '');
+            base = debutDuMot(texte, depuis);
+            position = base;
+            const u = new SpeechSynthesisUtterance(texte.slice(base));
             const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-            u.rate = 1; u.pitch = 1;
-            u.onend = () => { if (playing) speakFrom(idx + 1); };
-            u.onerror = () => { if (playing) speakFrom(idx + 1); };
+            u.rate = vitesseVoix(); u.pitch = 1;
+            u.onboundary = (ev) => { if (Number.isFinite(ev.charIndex)) position = base + ev.charIndex; };
+            u.onend = () => { if (playing && u === courante) speakFrom(idx + 1); };
+            u.onerror = () => { if (playing && u === courante) speakFrom(idx + 1); };
+            courante = u;
             synth.speak(u);
         }
         function setBtn(on) {
             const b = document.getElementById('btnNovelTTS');
             if (b) b.classList.toggle('active', on);
         }
+
+        // ── La reprise : où l'on s'était arrêté, chapitre par chapitre ──
+        function reprises() {
+            try { return JSON.parse(localStorage.getItem(CLE_REPRISE) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function retenir(pos) {
+            if (!currentChap) return;
+            try { localStorage.setItem(CLE_REPRISE, JSON.stringify(noterReprise(reprises(), currentChap.id, pos, Date.now()))); } catch (e) { /* stockage refusé */ }
+        }
+        function reprise() {
+            try {
+                const r = reprises()[currentChap?.id];
+                if (!r || !paras[r.idx]) return null;
+                // Seulement si ce paragraphe est encore sous les yeux : après
+                // avoir défilé ailleurs, on lit là où l'on regarde.
+                const haut = paras[r.idx].getBoundingClientRect().top;
+                if (haut < -window.innerHeight || haut > 2 * window.innerHeight) return null;
+                return r;
+            } catch (e) { return null; }
+        }
+
+        // ── La barre : vitesse, minuterie, arrêt ──
+        function majBarre() {
+            const b = document.getElementById('ttsBar');
+            if (!b) return;
+            b.querySelector('[data-tts="vitesse"]').textContent = libelleVitesse(vitesseVoix());
+            const reste = minuterie ? Math.max(0, Math.ceil((finMinuterie - Date.now()) / 60000)) : 0;
+            const m = b.querySelector('[data-tts="minuterie"]');
+            m.textContent = minuterie ? `Arrêt dans ${reste} min` : 'Minuterie';
+            m.setAttribute('aria-pressed', minuterie ? 'true' : 'false');
+        }
+        function barre() {
+            if (document.getElementById('ttsBar')) { majBarre(); return; }
+            const b = document.createElement('div');
+            b.id = 'ttsBar';
+            b.className = 'tts-bar';
+            b.setAttribute('role', 'group');
+            b.setAttribute('aria-label', 'Lecture audio');
+            b.innerHTML = `<button type="button" data-tts="vitesse" title="Vitesse de la voix"></button>
+                <button type="button" data-tts="minuterie" title="S’arrêter tout seul au bout de…" aria-pressed="false"></button>
+                <button type="button" data-tts="stop" title="Arrêter la lecture audio" aria-label="Arrêter la lecture audio">■</button>`;
+            b.querySelector('[data-tts="vitesse"]').addEventListener('click', () => {
+                window.Storage?.setPref?.('tts_vitesse', String(suivante(VITESSES, vitesseVoix())));
+                majBarre();
+                // La nouvelle vitesse s'entend tout de suite, au mot près.
+                if (playing) { const p = position; courante = null; synth.cancel(); speakFrom(idx, p); }
+            });
+            b.querySelector('[data-tts="minuterie"]').addEventListener('click', () => {
+                minuterie = suivante(MINUTERIES, minuterie);
+                clearTimeout(chrono);
+                if (minuterie) {
+                    finMinuterie = Date.now() + minuterie * 60000;
+                    chrono = setTimeout(() => { stop(); MH.toast?.('Lecture audio arrêtée : minuterie écoulée'); }, minuterie * 60000);
+                }
+                majBarre();
+            });
+            b.querySelector('[data-tts="stop"]').addEventListener('click', () => stop());
+            document.body.appendChild(b);
+            clearInterval(affichage);
+            affichage = setInterval(majBarre, 30000);
+            majBarre();
+        }
+
         function start() {
             if (!('speechSynthesis' in window)) { MH.toast?.('Synthèse vocale non supportée'); return; }
             collect();
             if (!paras.length) { MH.toast?.('Rien à lire'); return; }
             playing = true; setBtn(true);
-            // Reprend au paragraphe le plus proche du centre de l'écran
-            let startAt = 0;
-            const mid = window.scrollY + window.innerHeight / 2;
-            for (let i = 0; i < paras.length; i++) { if (paras[i].offsetTop <= mid) startAt = i; }
-            speakFrom(startAt);
+            const r = reprise();
+            if (r) {
+                speakFrom(r.idx, r.position);
+                highlight(paras[r.idx]);
+            } else {
+                // Reprend au paragraphe le plus proche du centre de l'écran
+                let startAt = 0;
+                const mid = window.scrollY + window.innerHeight / 2;
+                for (let i = 0; i < paras.length; i++) { if (paras[i].offsetTop <= mid) startAt = i; }
+                speakFrom(startAt);
+            }
             // Certains navigateurs suspendent la synthèse après ~15 s : keep-alive.
             clearInterval(keepAlive);
             keepAlive = setInterval(() => { if (playing && !synth.speaking) return; if (playing) { synth.pause(); synth.resume(); } }, 10000);
-            MH.toast?.('Lecture audio ▶');
+            barre();
+            MH.toast?.(r ? 'Lecture audio ▶ — reprise où tu t’étais arrêté' : 'Lecture audio ▶');
         }
-        function stop() {
+        function stop({ fin = false } = {}) {
+            if (playing) {
+                // Fin du chapitre : rien à reprendre. Sinon, on retient le mot.
+                retenir(fin || idx < 0 ? null : { idx, position });
+            }
             playing = false; setBtn(false);
-            clearInterval(keepAlive);
+            clearInterval(keepAlive); clearInterval(affichage); clearTimeout(chrono);
+            minuterie = 0;
+            courante = null;
             try { synth.cancel(); } catch (e) { window.MH?.err?.('lecture.js', e); }
             highlight(null);
+            document.getElementById('ttsBar')?.remove();
         }
         function toggle() { playing ? stop() : start(); }
 
-        window.addEventListener('beforeunload', () => { try { synth.cancel(); } catch (e) { window.MH?.err?.('lecture.js', e); } });
+        // Chapitre suivant = nouvelle page : on retient le mot avant de partir.
+        // `pagehide` en plus : sur mobile, `beforeunload` ne vient pas toujours.
+        const enPartant = () => { if (playing && idx >= 0) retenir({ idx, position }); try { synth.cancel(); } catch (e) { window.MH?.err?.('lecture.js', e); } };
+        window.addEventListener('beforeunload', enPartant);
+        window.addEventListener('pagehide', enPartant);
         return { toggle, stop };
     })();
 
@@ -632,6 +873,7 @@
         indexerSections(el);
         majTempsRestant();
         armerCitation();   // audit AMEL-44
+        surlignerCitations();   // FEA-14
     }
 
     // ── Sommaire du texte (audit AMEL-20) ────────────────────
@@ -1058,9 +1300,9 @@
             <div class="ns-label"><span>Largeur de colonne</span><span id="nsWidthVal">${ns.width} caractères</span></div>
             <input type="range" id="nsWidth" class="ns-range" min="45" max="100" step="5" value="${ns.width}">
             <div class="ns-label"><span>Police</span></div>
-            ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'}], ns.font)}
+            ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}], ns.font)}
             <div class="ns-label"><span>Thème</span></div>
-            ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'}], ns.theme)}
+            ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Mode de lecture</span></div>
             ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}`;
         document.body.appendChild(panel);

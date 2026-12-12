@@ -91,7 +91,8 @@ test('le proxy ne deduit plus le type de l’URL', () => {
         'la deduction par extension ne doit plus exister');
     assert.match(src, /const type = typeImage\(stdout\);/,
         'le type vient des octets recus');
-    assert.match(src, /if \(!type\) \{[\s\S]{0,200}reject\(new Error\('reponse non-image/,
+    // (SEC-18 : le téléchargement est devenu asynchrone — l'échec est levé)
+    assert.match(src, /if \(!type\) \{[\s\S]{0,200}(reject\(new Error|throw new Error)\('reponse non-image/,
         'une reponse non-image doit echouer, pas etre servie ni mise en cache');
     // L'extension reste lue, mais seulement pour le message : savoir ce
     // qu'on attendait aide a comprendre ce qu'on a eu.
@@ -108,7 +109,8 @@ test('le cache disque deja empoisonne est refuse a la lecture', () => {
     const bloc = src.slice(i, i + 1200);
     assert.match(bloc, /const reel = typeImage\(buf\);/);
     assert.match(bloc, /fsp\.unlink\(surD\.chemin\)/, 'le fichier fautif part');
-    assert.match(bloc, /res\.set\('Content-Type', reel\);/,
+    // PER-05 : l'envoi passe par envoyerImage(), qui pose le Content-Type.
+    assert.match(bloc, /envoyerImage\(res, buf, reel, 'DISK'\);/,
         'ce qui est servi doit etre etiquete d’apres ses octets');
 });
 

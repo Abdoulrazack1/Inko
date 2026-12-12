@@ -76,9 +76,24 @@ const CIBLE = 'chrome61';   // le WebView livré avec Android 8.0
 let esbuild = null;
 try { esbuild = require('esbuild'); } catch (e) { /* absent : on copiera tel quel */ }
 
+// Ce qu'esbuild n'abaisse pas (gap en flexbox, color-mix, min/max/clamp) : voir
+// `repli-chrome61.js`. Les feuilles partagent ce qu'on sait de chaque conteneur.
+const { replier, replierDansJs, jetonsDe } = require('./repli-chrome61');
+const lireSource = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
+const CTX = {
+    jetons: jetonsDe(lireSource('assets', 'css', 'global.css')),
+    etats: new Map(),
+};
+replier(lireSource('assets', 'css', 'global.css'), CTX);   // les conteneurs communs d'abord : les pages les modifient
+// Les `style="…gap…"` des pages et des scripts, pour la feuille commune.
+const AVEC_STYLES = [
+    ...fs.readdirSync(RACINE).filter((f) => f.endsWith('.html')).map((f) => lireSource(f)),
+    ...fs.readdirSync(path.join(RACINE, 'assets', 'js')).filter((f) => f.endsWith('.js')).map((f) => lireSource('assets', 'js', f)),
+];
+
 function transpiler(src, dst) {
     if (!esbuild) { fs.copyFileSync(src, dst); return false; }
-    const code = fs.readFileSync(src, 'utf8');
+    const code = replierDansJs(fs.readFileSync(src, 'utf8'), CTX);
     const r = esbuild.transformSync(code, {
         target: CIBLE,
         format: 'iife',       // ces fichiers sont déjà des IIFE : on préserve la forme
@@ -104,7 +119,15 @@ function transpilerCss(src, dst) {
         loader: 'css',
         legalComments: 'inline',
     });
-    fs.writeFileSync(dst, r.code);
+    const css = replier(r.code, path.basename(src) === 'global.css' ? { ...CTX, sources: AVEC_STYLES } : CTX);
+    // Une accolade ou un guillemet de travers ferait jeter la feuille entière,
+    // sans une erreur : on relit ce qu'on vient d'écrire.
+    const relu = esbuild.transformSync(css, { loader: 'css' }).warnings;
+    if (relu.length) {
+        console.error(`::error::${path.basename(src)} : repli illisible — ${relu[0].text} (ligne ${relu[0].location.line})`);
+        process.exit(1);
+    }
+    fs.writeFileSync(dst, css);
     return true;
 }
 
@@ -134,7 +157,7 @@ function transpilerEnLigne(html, nom) {
         .replace(/(<script(?![^>]*\ssrc=)[^>]*>)([\s\S]*?)(<\/script>)/gi,
             (tout, ouv, code, fer) => (code.trim() ? ouv + abaisser(code, 'js') + fer : tout))
         .replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/gi,
-            (tout, ouv, code, fer) => (code.trim() ? ouv + abaisser(code, 'css') + fer : tout));
+            (tout, ouv, code, fer) => (code.trim() ? ouv + replier(abaisser(code, 'css'), CTX) + fer : tout));
 }
 
 function copierDossier(src, dst) {

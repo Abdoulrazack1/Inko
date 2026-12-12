@@ -179,14 +179,14 @@
             if (!anchor) return;
             bar = document.createElement('div');
             bar.id = 'sourceBar';
-            bar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px';
+            bar.className = 'cat-sourcebar';   // PER-03 : style dans catalogue.css
             anchor.parentNode.insertBefore(bar, anchor);
         }
         const chip = (label, on, data) =>
             `<button class="quick-filter-btn ${on ? 'active' : ''}" aria-pressed="${!!on}" ${data}>${MH.esc(label)}</button>`;
         bar.innerHTML =
-            chip('Toutes les sources', allSources, 'data-allsrc="1"') +
-            enabledSources().map(s => chip(s.name, !allSources && s.id === API.sources.current, `data-src="${MH.esc(s.id)}"`)).join('');
+            chip('Toutes', allSources, 'data-allsrc="1" title="Toutes les sources"') +
+            enabledSources().map(s => chip(s.name, !allSources && s.id === API.sources.current, `data-src="${MH.esc(s.id)}" title="${MH.esc(s.name)}"`)).join('');
         bar.querySelectorAll('[data-allsrc]').forEach(b => b.addEventListener('click', async () => {
             allSources = true;
             try { localStorage.setItem('inko_cat_allsrc', '1'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
@@ -667,7 +667,7 @@
             <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(src)}" class="manga-card-link" aria-label="${MH.esc(m.title)}"${MH.nsfwCardAttrs(m, srcNsfw)}></a>
             <div class="manga-card-cover">
                 <img src="${MH.cover(m.cover)}" alt="${MH.esc(m.title)}" loading="lazy" decoding="async"
-                     onerror="this.src='${MH.placeholderCover(m.id)}'">
+                     data-repli="${MH.placeholderCover(m.id)}">
             </div>
             <div class="manga-card-info">${cardInfoHTML(m)}</div>
         </div>`;
@@ -748,7 +748,7 @@
         if (etat === 'echec') return 'Voir les résultats';
         // Nombre entier, pas `MH.fmt` : « Voir 1k résultats » sur un bouton
         // qui doit dire ce qu'on va trouver est trop vague.
-        const n = (v) => Number(v).toLocaleString('fr-FR');
+        const n = (v) => Number(v).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
         const charges = lastResults.length;
         if (!charges) return 'Aucun résultat';
         if (estBorneBasse(charges, lastTotal) && !allSources) return `Voir les résultats (${n(charges)}+)`;
@@ -1061,7 +1061,7 @@
             const picks = (data.results || []).slice(0, 3);
             if (!picks.length) { el.closest('.team-picks-section')?.remove(); return; }
             el.innerHTML = picks.map((m, i) => `
-                <div class="team-pick-card" onclick="location.href='serie.html?id=${encodeURIComponent(m.id)}'">
+                <div class="team-pick-card" data-href="serie.html?id=${encodeURIComponent(m.id)}" role="link" tabindex="0">
                     <div class="team-pick-bg" style="background-image:url('${m.cover || ''}')"></div>
                     <div class="team-pick-content">
                         <span class="badge badge-orange team-pick-badge">#${i + 1} POPULAIRE</span>
@@ -1090,7 +1090,7 @@
                 <div class="focus-title">${MH.esc(m.title)}</div>
                 <div class="focus-stats">
                     <div class="focus-stat"><div class="focus-stat-label">Statut</div><div class="focus-stat-value">${m.status === 'completed' ? 'Terminé' : m.status === 'hiatus' ? 'En pause' : 'En cours'}</div></div>
-                    <div class="focus-stat"><div class="focus-stat-label">Année</div><div class="focus-stat-value">${m.year || '—'}</div></div>
+                    <div class="focus-stat"><div class="focus-stat-label">Année</div><div class="focus-stat-value">${MH.esc(m.year || '—')}</div></div>
                 </div>
                 <a class="btn btn-primary btn-sm" style="width:100%;margin-top:10px;justify-content:center" href="serie.html?id=${encodeURIComponent(m.id)}">Voir la fiche</a>`;
         } catch (e) { el.remove(); }
@@ -1110,7 +1110,7 @@
                 <a class="latest-mini-row" href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(src)}" title="${MH.esc(m.title)}">
                     <span class="latest-mini-rank">${i + 1}</span>
                     <span class="latest-mini-cover">
-                        <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" onerror="this.closest('.latest-mini-cover').classList.add('noimg')">
+                        <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" data-repli="noimg" data-repli-parent=".latest-mini-cover">
                     </span>
                     <span class="latest-mini-info">
                         <span class="latest-mini-title">${MH.esc(m.title)}</span>
@@ -1125,12 +1125,12 @@
         const el = document.getElementById('collectionsMiniGrid');
         const section = el?.closest('.catalogue-collections');
         if (!el) return;
-        if (!API.isLoggedIn()) { if (section) section.style.display = 'none'; return; }
+        if (!API.isLoggedIn()) return;
         try {
             const lists = await API.me.lists();
-            if (!lists || !lists.length) { if (section) section.style.display = 'none'; return; }
+            if (!lists || !lists.length) return;   // la section reste masquée
             el.innerHTML = lists.slice(0, 3).map(l => `
-                <div class="collection-mini-card" onclick="location.href='collection-detail.html?id=${l.id}'">
+                <div class="collection-mini-card" data-href="collection-detail.html?id=${l.id}" role="link" tabindex="0">
                     <div class="collection-mini-cover">
                         ${(l.covers || []).slice(0, 4).map(c => `<img src="${MH.esc(c)}" alt="" loading="lazy">`).join('') || ''}
                     </div>
@@ -1139,7 +1139,8 @@
                         <div class="collection-mini-meta">${l.count || 0} série(s)</div>
                     </div>
                 </div>`).join('');
-        } catch (e) { if (section) section.style.display = 'none'; }
+            if (section) section.hidden = false;
+        } catch (e) { window.MH?.err?.('catalogue.js', e); }
     }
 
     // ══ Événements (tous bindés UNE fois) ═════════════════════

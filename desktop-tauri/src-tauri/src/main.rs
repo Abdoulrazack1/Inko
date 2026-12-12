@@ -51,6 +51,62 @@ fn definir_autostart(app: tauri::AppHandle, actif: bool) -> Result<bool, String>
     Ok(m.is_enabled().unwrap_or(actif))
 }
 
+// DSK-12 : un secret propre à CE lancement. Le sidecar le reçoit par son
+// environnement ; l'écran de démarrage le demande ici et n'ouvre la fenêtre
+// que si le serveur qui répond sur 127.0.0.1:8088 le connaît. Sans lui,
+// n'importe quel programme installé sur ce port (ou une ancienne instance)
+// recevait la fenêtre et ses droits.
+// Pas de dépendance ajoutée : les RandomState de std sont graines par l'OS.
+fn jeton_aleatoire() -> String {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    let mut sortie = String::new();
+    for i in 0..4u64 {
+        let mut h = RandomState::new().build_hasher();
+        h.write_u64(i);
+        h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+        h.write_u32(std::process::id());
+        sortie.push_str(&format!("{:016x}", h.finish()));
+    }
+    sortie
+}
+struct JetonLancement(String);
+
+// DAT-06 : « Quitter Inko » tue le sidecar (TerminateProcess sous Windows) :
+// aucun code Node ne tourne à ce moment-là. On demande donc d'abord au
+// serveur la sauvegarde du jour (il ne la fait que si elle manque), et on
+// attend sa réponse, 30 s au plus. Requête HTTP écrite à la main sur
+// std::net : pas de dépendance ajoutée pour un seul appel local.
+fn sauvegarder_avant_fermeture(jeton: &str) {
+    use std::io::Read;
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::Duration;
+    let adresse = SocketAddr::from(([127, 0, 0, 1], PORT));
+    let mut flux = match TcpStream::connect_timeout(&adresse, Duration::from_secs(2)) {
+        Ok(f) => f,
+        Err(e) => { log(&format!("[inko] sauvegarde avant fermeture : serveur injoignable ({e})")); return; }
+    };
+    let _ = flux.set_read_timeout(Some(Duration::from_secs(30)));
+    let _ = flux.set_write_timeout(Some(Duration::from_secs(5)));
+    let requete = format!(
+        "POST /api/app/avant-fermeture HTTP/1.1\r\nHost: 127.0.0.1:{PORT}\r\nX-Inko-Lancement: {jeton}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    );
+    if let Err(e) = flux.write_all(requete.as_bytes()) {
+        log(&format!("[inko] sauvegarde avant fermeture : envoi impossible ({e})"));
+        return;
+    }
+    let mut reponse = String::new();
+    let _ = flux.read_to_string(&mut reponse);
+    let statut = reponse.lines().next().unwrap_or("(pas de réponse)");
+    let corps = reponse.split("\r\n\r\n").nth(1).unwrap_or("");
+    log(&format!("[inko] sauvegarde avant fermeture : {statut} {corps}"));
+}
+
+#[tauri::command]
+fn jeton_lancement(etat: tauri::State<JetonLancement>) -> String {
+    etat.0.clone()
+}
+
 fn main() {
     tauri::Builder::default()
         // Doit etre enregistre EN PREMIER : c'est lui qui decide si ce
@@ -67,6 +123,8 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_shell::init())
+        // DSK-05 : notifications Windows natives (nouveaux chapitres, fenêtre réduite).
+        .plugin(tauri_plugin_notification::init())
         // Audit AMEL-93 : le mode « hub » suppose une app toujours active —
         // les autres appareils de la maison tapent sur ce serveur. Sans
         // demarrage au login, il faut penser a ouvrir Inko avant de lire sur
@@ -76,7 +134,7 @@ fn main() {
         // decider tout seul qu'un logiciel se lance a l'ouverture de session
         // n'est pas une amelioration, c'est une intrusion.
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart])
+        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement])
         .setup(|app| {
             let resource_dir = app.path().resource_dir()?;
             // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
@@ -89,6 +147,9 @@ fn main() {
             let frontend  = strip(resource_dir.join("resources").join("frontend"));
             log(&format!("[inko] server.js={}", server_js));
 
+            let jeton = jeton_aleatoire();
+            app.manage(JetonLancement(jeton.clone()));
+
             // Lance le backend Node (sidecar) avec l'environnement de l'app.
             let sidecar = app
                 .shell()
@@ -96,6 +157,7 @@ fn main() {
                 .map_err(|e| { log(&format!("[inko] sidecar() error: {e}")); e })?
                 .args([server_js])
                 .env("APP_VERSION", env!("CARGO_PKG_VERSION"))
+                .env("INKO_LANCEMENT", jeton)
                 .env("PORT", PORT.to_string())
                 .env("LOCAL_MODE", "1")
                 .env("FRONTEND_DIR", frontend)
@@ -130,8 +192,10 @@ fn main() {
             // continuer en arriere-plan, avec un menu explicite — et « Quitter
             // Inko » reste la sortie franche, distincte du bouton de fermeture.
             let ouvrir  = MenuItem::with_id(app, "ouvrir", "Ouvrir Inko", true, None::<&str>)?;
+            // FEA-16 : ouvrir directement la dernière planche lue.
+            let reprendre = MenuItem::with_id(app, "reprendre", "Reprendre la lecture", true, None::<&str>)?;
             let quitter = MenuItem::with_id(app, "quitter", "Quitter Inko", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&ouvrir, &quitter])?;
+            let menu = Menu::with_items(app, &[&ouvrir, &reprendre, &quitter])?;
             let _ = TrayIconBuilder::with_id("inko-tray")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Inko — serveur actif")
@@ -145,9 +209,27 @@ fn main() {
                             let _ = w.set_focus();
                         }
                     }
+                    // La page sait trouver la dernière lecture (?reprendre=1,
+                    // global.js) : la fenêtre n'a qu'à y aller.
+                    "reprendre" => {
+                        if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.unminimize();
+                            let _ = w.set_focus();
+                            let _ = w.eval("location.href = '/accueil.html?reprendre=1'");
+                        }
+                    }
                     // Quitter par le menu doit VRAIMENT quitter : c'est le seul
                     // geste qui arrete le serveur volontairement.
-                    "quitter" => { app.exit(0); }
+                    "quitter" => {
+                        // La fenêtre disparaît tout de suite ; la sauvegarde
+                        // du jour (DAT-06) se fait avant que le serveur soit tué.
+                        if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
+                        if let Some(j) = app.try_state::<JetonLancement>() {
+                            sauvegarder_avant_fermeture(&j.0);
+                        }
+                        app.exit(0);
+                    }
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {

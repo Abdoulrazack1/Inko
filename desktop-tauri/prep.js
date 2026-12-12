@@ -95,7 +95,21 @@ for (const f of fs.readdirSync(ROOT)) {
         fs.copyFileSync(path.join(ROOT, f), path.join(RES, 'frontend', f));
     }
 }
-robocopy(path.join(ROOT, 'assets'), path.join(RES, 'frontend', 'assets'));
+// PER-10 : `assets/screenshots/` (8,7 Mo) sert au README, jamais à l'app ;
+// elles partaient pourtant dans chaque installeur. Exclues, et vérifiées
+// comme `backups` : une exclusion oubliée ne se voit pas.
+robocopy(path.join(ROOT, 'assets'), path.join(RES, 'frontend', 'assets'), ['/XD', 'screenshots']);
+if (fs.existsSync(path.join(RES, 'frontend', 'assets', 'screenshots'))) {
+    throw new Error('[prep] ABANDON : « assets/screenshots » (captures du README) s’est retrouvé dans le bundle.');
+}
+// PER-01 / ARC-09 : l'app embarque le front minifié. esbuild vient des
+// dépendances de la RACINE : absent, le build s'arrête plutôt que de livrer
+// les sources sans le dire.
+console.log('[prep] minification du front…');
+try { require.resolve('esbuild', { paths: [ROOT] }); } catch (e) {
+    throw new Error('[prep] ABANDON : esbuild introuvable. Lancer « npm ci » à la racine du dépôt.');
+}
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'build-web.js')}" --sur-place "${path.join(RES, 'frontend')}"`, { stdio: 'inherit' });
 
 // ── MariaDB embarquée (l'app doit marcher sans MySQL sur le PC) ──
 // Téléchargée une fois puis mise en cache ; seuls ~29 Mo utiles sont

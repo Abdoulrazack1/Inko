@@ -101,7 +101,7 @@ test('marquer deux fois le même chapitre ne le compte pas deux fois', () => {
     M.repondre('POST', '/me/read-chapters', { mangaId: 'm', chapterId: 'c1' });
     M.repondre('POST', '/me/read-chapters', { mangaId: 'm', chapterId: 'c1' });
     assert.deepEqual((M.repondre('GET', '/me/read-chapters').m || []).map(x => x.chapterId), ['c1']);
-    assert.equal(M.repondre('GET', '/me/stats').chaptersRead, 1);
+    assert.equal(M.repondre('GET', '/me/stats').totals.chapters_read, 1);
 });
 
 test('notes : créer, modifier, filtrer par série, supprimer', () => {
@@ -161,7 +161,7 @@ test('les statistiques se disent locales', () => {
     const M = charger();
     M.repondre('POST', '/me/favorites', { mangaId: 'a' });
     const s = M.repondre('GET', '/me/stats');
-    assert.equal(s.favorites, 1);
+    assert.equal(s.totals.favorites, 1);
     assert.equal(s.local, true, 'l’interface doit pouvoir dire d’où viennent ces chiffres');
 });
 
@@ -219,4 +219,75 @@ test('chapitres lus : le format du serveur ({ chapterId }), et les anciennes don
     const c3 = w.INKO_MOI_LOCAL.repondre('GET', '/me/read-chapters').m.find(x => x.chapterId === 'c3');
     assert.equal(c3.chapter, 3);
     assert.ok(c3.readAt);
+});
+
+// ── La même forme que le PC ─────────────────────────────────
+
+test('un signet par chapitre : le reposer le déplace, le retirer l’enlève', () => {
+    const M = charger();
+    M.repondre('POST', '/me/bookmarks', { mangaId: 'a/b', chapterId: 'c 1', page: 2 });
+    M.repondre('POST', '/me/bookmarks', { mangaId: 'a/b', chapterId: 'c 1', page: 9 });
+    const l = M.repondre('GET', '/me/bookmarks');
+    assert.equal(l.length, 1);
+    assert.equal(l[0].page, 9);
+    assert.equal(typeof l[0].at, 'number');
+    M.repondre('DELETE', '/me/bookmarks/' + encodeURIComponent('a/b') + '/' + encodeURIComponent('c 1'));
+    assert.equal(M.repondre('GET', '/me/bookmarks').length, 0);
+});
+
+test('le statut posé se lit sur le favori et dans la bibliothèque', () => {
+    const M = charger();
+    M.repondre('POST', '/me/favorites', { mangaId: 'a', source: 'mangadex' });
+    M.repondre('PUT', '/me/library/a', { status: 'paused' });
+    assert.equal(M.repondre('GET', '/me/favorites')[0].status, 'paused');
+    assert.equal(M.repondre('GET', '/me/library')[0].status, 'paused');
+});
+
+test('les statistiques comptent les suites de jours et les mois', () => {
+    const M = charger();
+    const jour = (n) => new Date(Date.now() - n * 86400000).toISOString();
+    M._etat().readChapters = { m: [0, 1, 2, 10, 11].map((n) => ({ chapterId: 'c' + n, chapter: '' + n, readAt: jour(n) })) };
+    const s = M.repondre('GET', '/me/stats');
+    assert.equal(s.streak.current, 3);
+    assert.equal(s.streak.longest, 3);
+    assert.equal(s.totals.chapters_this_month, 5);
+    assert.equal(Object.keys(s.heatmap).length, 5);
+    const d = M.repondre('GET', '/me/stats/distribution?months=6');
+    assert.equal(d.months.length, 6);
+    assert.equal(d.total, 5);
+    assert.equal(d.bySource.inconnue.reduce((a, b) => a + b, 0), 5);
+});
+
+test('les notes se cherchent et se filtrent avec les paramètres des pages', () => {
+    const M = charger();
+    M.repondre('POST', '/me/notes', { mangaId: 'a', body: 'Le château brûle' });
+    M.repondre('POST', '/me/notes', { mangaId: 'b', body: 'Autre chose' });
+    assert.equal(M.repondre('GET', '/me/notes?manga=a').total, 1);
+    assert.equal(M.repondre('GET', '/me/notes?q=CH%C3%82TEAU').notes[0].mangaId, 'a');
+    const p = M.repondre('GET', '/me/notes?limit=1&offset=1');
+    assert.equal(p.notes.length, 1);
+    assert.equal(p.total, 2);
+});
+
+test('appairé, ce que seul le PC possède vient du PC ; hors ligne, le téléphone répond', () => {
+    const dom = new JSDOM('', { url: 'http://localhost/', runScripts: 'outside-only' });
+    dom.window.INKO_HUB = 'http://pc:8088';
+    dom.window.eval(SRC);
+    const M = dom.window.INKO_MOI_LOCAL;
+    for (const u of ['notifications', 'notifications/unread', 'notif-prefs', 'updates', 'ratings']) {
+        assert.equal(M.repondre('GET', '/me/' + u), M.ABSENT, u);
+    }
+    assert.notEqual(M.repondre('GET', '/me/favorites'), M.ABSENT, 'la bibliothèque reste locale d’abord');
+    dom.window.INKO_HORS_LIGNE = true;
+    assert.equal(M.repondre('GET', '/me/notifications').total, 0);
+});
+
+test('la veille Android lit le champ que le serveur envoie', () => {
+    const fs = require('fs'), path = require('path');
+    const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
+    const java = lire('android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile', 'VeilleWorker.java');
+    const serveur = lire('server', 'controllers', 'notif.controller.js');
+    const lus = [...java.matchAll(/\bn\.opt\w+\("(\w+)"/g)].map((m) => m[1]);
+    assert.ok(lus.length >= 4);
+    for (const champ of lus) assert.match(serveur, new RegExp('\\b' + champ + ': '), champ);
 });

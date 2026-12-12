@@ -19,7 +19,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'hub.js'), 'utf8');
+// Une extraction Windows (text=auto) rend le fichier en CRLF ; sans cette
+// normalisation, `.` ne franchit pas le \r et les commentaires restaient.
+const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'hub.js'), 'utf8').replace(/\r\n/g, '\n');
 
 // Les commentaires de ce module CITENT les pièges qu'il évite — dont
 // « indexedDB.open(nom) sans version ». Les analyser reviendrait à échouer sur

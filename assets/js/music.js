@@ -167,7 +167,24 @@
     }
     // Réserve la place du dock sous le contenu (audit A15 : le dock fixe
     // cachait le bas de page, surtout en mobile).
-    function setBodyPad(on) { try { document.body.style.paddingBottom = on ? '84px' : ''; } catch (e) { window.MH?.err?.('music.js', e); } }
+    // UX-07 : la réserve était fixée à 84 px — la barre seule. Ouvert, le
+    // panneau monte à 460 px et couvrait le bas de la page ; et le retour en
+    // haut et les astuces se posaient dessus. La hauteur RÉELLE du dock est
+    // publiée dans --mh-dock-h, que la réserve de la page et les éléments
+    // flottants utilisent (global.css, onboarding.js), et suivie à chaque
+    // changement de taille.
+    let roDock = null;
+    function setBodyPad(on) {
+        try {
+            const poser = () => {
+                const visible = on && root && root.style.display !== 'none' && !root.classList.contains('min');
+                document.documentElement.style.setProperty('--mh-dock-h', (visible ? Math.ceil(root.getBoundingClientRect().height) : 0) + 'px');
+            };
+            poser();
+            if (on && !roDock && window.ResizeObserver && root) { roDock = new ResizeObserver(poser); roDock.observe(root); }
+            if (!on && roDock) { roDock.disconnect(); roDock = null; }
+        } catch (e) { window.MH?.err?.('music.js', e); }
+    }
     // ══════════════════════ Construction a la demande ══════════════════
     //
     // `music.js` est injecte sur TOUTES les pages par `global.js`, et

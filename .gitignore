@@ -11,6 +11,8 @@ server/.env
 server/.env.local
 server/uploads/
 server/backups/
+server/catalogues/
+server/journaux/
 server/config/google.json
 server/config/anilist.json
 server/config/vapid.json
@@ -93,3 +95,15 @@ android/app/google-services.json
 # Produits par scripts-ci/notes-release.js pendant une publication
 RELEASE_NOTES.md
 RELEASE_TITLE.txt
+
+# Résultats intermédiaires des sondes (la campagne les régénère ; seul
+# docs/audit/sondes.json fait foi)
+docs/audit/sondes-partiel.json
+docs/audit/sondes-precedente.json
+docs/audit/sondes-boutons.json
+
+# CI-07 : relevé produit par scripts-ci/sondes/seuil.js (artefact nocturne)
+docs/audit/seuil-dernier.json
+
+# TST-06 : rapport de couverture du serveur (CI)
+server/lcov.info

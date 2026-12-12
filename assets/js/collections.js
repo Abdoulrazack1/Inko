@@ -60,7 +60,7 @@
             const items = l.items || [];
             const covers = items.filter(it => it.cover).slice(0, 4);
             const mosaic = covers.length
-                ? covers.map(it => `<img src="${MH.esc(it.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')
+                ? covers.map(it => `<img src="${MH.esc(it.cover)}" alt="" loading="lazy" data-repli="cacher">`).join('')
                 : `<div class="list-cover-empty">Liste vide</div>`;
             return `
             <div class="list-card">
@@ -100,12 +100,27 @@
     async function deleteList(id) {
         const l = lists.find(x => String(x.id) === String(id));
         if (!l) return;
-        if (!await MH.confirm(`Supprimer la liste « ${l.name} » ? Cette action est définitive.`, { danger: true, okText: 'Supprimer' })) return;
+        // UX-01 : la question « définitive ? » laisse place à « Annuler » :
+        // la liste est recréée avec ses réglages et son contenu, dans l'ordre.
+        // (Une liste intelligente n'a pas de contenu propre : ses règles suffisent.)
         try {
             await API.me.deleteList(id);
-            MH.toast?.('Liste supprimée');
             load();
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            if (!MH.annuler) { MH.toast?.('Liste supprimée'); return; }
+            MH.annuler(`Liste « ${l.name} » supprimée`, {
+                surAnnulation: async () => {
+                    const r = await API.me.createList({ name: l.name, description: l.description || '', isPublic: !!l.isPublic, rules: l.rules || undefined });
+                    if (!l.smart && r && r.id && Array.isArray(l.items)) {
+                        for (const it of l.items) {
+                            // (le serveur retire lui-même l'enveloppe du proxy d'images)
+                            await API.me.addToList(r.id, it.id, { source: it.source, title: it.title, cover: it.cover });
+                        }
+                        if (l.items.length > 1) await API.me.reorderList(r.id, l.items.map(it => it.id));
+                    }
+                    load();
+                },
+            });
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
     }
 
     // ── Modale ──
@@ -125,6 +140,7 @@
         document.getElementById('listRuleCategory').value = regles?.category || '';
         document.getElementById('listRuleRating').value = regles?.minRating ? String(regles.minRating) : '';
         document.getElementById('listRuleInactif').value = regles?.inactifJours ? String(regles.inactifJours) : '';
+        document.getElementById('listRuleNonLus').value = regles?.nonLusMin ? String(regles.nonLusMin) : '';
         document.getElementById('listRuleSourceActive').checked = !!regles?.sourceActive;
         const modal = document.getElementById('listModal');
         modal.style.display = 'flex';
@@ -165,11 +181,13 @@
             const cat = document.getElementById('listRuleCategory').value.trim();
             const note = document.getElementById('listRuleRating').value;
             const inactif = document.getElementById('listRuleInactif').value;
+            const nonLus = document.getElementById('listRuleNonLus').value;
             const regles = {};
             if (statuts.length) regles.status = statuts;
             if (cat) regles.category = cat;
             if (note) regles.minRating = +note;
             if (inactif) regles.inactifJours = +inactif;
+            if (nonLus) regles.nonLusMin = +nonLus;
             if (document.getElementById('listRuleSourceActive').checked) regles.sourceActive = true;
             if (!Object.keys(regles).length) {
                 MH.toast?.('Choisis au moins un critere, sinon la liste prendrait toute ta bibliotheque');

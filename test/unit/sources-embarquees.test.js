@@ -29,7 +29,8 @@ function charger() {
     const appels = [];
     w.fetch = async (url) => {
         appels.push(url);
-        return { ok: true, json: async () => ({ total: 1, data: [reponseManga()] }) };
+        const corps = { total: 1, data: [reponseManga()] };
+        return { ok: true, json: async () => corps, text: async () => JSON.stringify(corps) };
     };
     w.eval(SRC);
     return { w, appels, M: w.INKO_SOURCES_EMBARQUEES };

@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-49f810';
+const CACHE_VERSION = 'inko-2.9.0-459040';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -35,6 +35,7 @@ const STATIC_ASSETS = [
     '/assets/css/collections.css',
     '/assets/css/comparer.css',
     '/assets/css/confidentialite.css',
+    '/assets/css/connexion.css',
     '/assets/css/downloads.css',
     '/assets/css/fonts.css',
     '/assets/css/global.css',
@@ -48,6 +49,7 @@ const STATIC_ASSETS = [
     '/assets/css/parametres.css',
     '/assets/css/profil.css',
     '/assets/css/recherche.css',
+    '/assets/css/reference-api.css',
     '/assets/css/serie.css',
     '/assets/css/sources.css',
     '/assets/css/stats.css',
@@ -58,9 +60,11 @@ const STATIC_ASSETS = [
     '/assets/img/icon-512.png',
     '/assets/img/icon.svg',
     '/assets/js/accueil.js',
+    '/assets/js/anilist-retour.js',
     '/assets/js/anilist.js',
     '/assets/js/api.js',
     '/assets/js/appairage.js',
+    '/assets/js/barre-fenetre.js',
     '/assets/js/bibliotheque.js',
     '/assets/js/card-hover.js',
     '/assets/js/cartes-gestes.js',
@@ -69,22 +73,27 @@ const STATIC_ASSETS = [
     '/assets/js/collection-detail.js',
     '/assets/js/collections.js',
     '/assets/js/comparer.js',
+    '/assets/js/connexion.js',
     '/assets/js/dl-file.js',
     '/assets/js/doublons.js',
     '/assets/js/downloads-page.js',
     '/assets/js/downloads.js',
     '/assets/js/eula.js',
+    '/assets/js/export-mal.js',
     '/assets/js/feuille.js',
     '/assets/js/global.js',
+    '/assets/js/hors-ligne.js',
     '/assets/js/i18n.js',
     '/assets/js/import-listes.js',
     '/assets/js/import.js',
     '/assets/js/lecteur-curseur.js',
     '/assets/js/lecteur-gestes.js',
     '/assets/js/lecture.js',
+    '/assets/js/lien-serie.js',
     '/assets/js/liste.js',
     '/assets/js/localreader.js',
     '/assets/js/migration.js',
+    '/assets/js/moderation.js',
     '/assets/js/music.js',
     '/assets/js/notes-ui.js',
     '/assets/js/notes.js',
@@ -94,11 +103,16 @@ const STATIC_ASSETS = [
     '/assets/js/prechauffe.js',
     '/assets/js/profil.js',
     '/assets/js/pwa.js',
+    '/assets/js/racine.js',
+    '/assets/js/rattrapage.js',
     '/assets/js/recherche.js',
     '/assets/js/reco-tags.js',
+    '/assets/js/reference-api.js',
+    '/assets/js/retro-image.js',
     '/assets/js/sauvegarde-chiffree.js',
     '/assets/js/serie.js',
     '/assets/js/source-secours.js',
+    '/assets/js/sources-mortes.js',
     '/assets/js/sources.js',
     '/assets/js/stats.js',
     '/assets/js/storage.js',
@@ -118,6 +132,7 @@ const STATIC_ASSETS = [
     '/collections.html',
     '/comparer.html',
     '/confidentialite.html',
+    '/connexion.html',
     '/downloads.html',
     '/import.html',
     '/index.html',
@@ -131,6 +146,7 @@ const STATIC_ASSETS = [
     '/parametres.html',
     '/profil.html',
     '/recherche.html',
+    '/reference-api.html',
     '/serie.html',
     '/sources.html',
     '/stats.html',
@@ -244,7 +260,8 @@ async function networkFirst(req, cacheName, event) {
             const off = await caches.match(OFFLINE_FALLBACK);
             if (off) return off;
         }
-        return Response.json({ error: 'Hors ligne' }, { status: 503 });
+        // horsLigne : api.js y reconnaît une coupure, pas une panne du serveur.
+        return Response.json({ error: 'Hors ligne', horsLigne: true }, { status: 503 });
     }
 }
 

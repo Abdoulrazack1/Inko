@@ -200,4 +200,7 @@
         },
         CLE,
     };
+    // global.js charge ce fichier APRÈS la page : le réglage qui l'attend
+    // (appairage.js) ne peut pas le trouver en s'exécutant.
+    window.dispatchEvent(new CustomEvent('inko:une-main'));
 })();

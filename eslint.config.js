@@ -57,9 +57,15 @@ const inko = {
     JSZip: 'readonly', pdfjsLib: 'readonly', YT: 'readonly',
 };
 
+// SEC-11 : règle maison — un innerHTML nourri d'une interpolation non
+// échappée. En avertissement : le cliquet de test/unit/sec11-cliquet.test.js
+// empêche leur nombre de remonter, et chaque passage à MH.html le fait baisser.
+const inkoRegles = { rules: { 'innerhtml-echappe': require('./eslint-regles/innerhtml-echappe') } };
+
 module.exports = [
     {
         files: ['assets/js/**/*.js'],
+        plugins: { inko: inkoRegles },
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'script',
@@ -90,6 +96,8 @@ module.exports = [
             'no-constant-condition': ['error', { checkLoops: false }],
             'valid-typeof': 'error',
             'no-fallthrough': 'error',
+
+            'inko/innerhtml-echappe': 'warn',
         },
     },
     {
@@ -107,6 +115,54 @@ module.exports = [
         rules: {
             'no-empty': ['error', { allowEmptyCatch: false }],
             'no-undef': 'error',
+        },
+    },
+    {
+        // CI-06 : les ≈ 10 000 lignes du serveur, les scripts de CI et les
+        // extensions n'étaient jamais lintés. On commence en AVERTISSEMENTS
+        // (`npm run lint:serveur`, non bloquant), pour mesurer avant de durcir
+        // répertoire par répertoire — comme le front l'a été (QUAL-04).
+        files: ['server/**/*.js', 'scripts-ci/**/*.js', 'extensions-community/**/*.js'],
+        ignores: ['server/node_modules/**', 'server/extensions/*/**'],
+        languageOptions: {
+            ecmaVersion: 2023,
+            sourceType: 'commonjs',
+            globals: {
+                require: 'readonly', module: 'writable', exports: 'writable', process: 'readonly',
+                __dirname: 'readonly', __filename: 'readonly', Buffer: 'readonly', console: 'readonly',
+                setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly',
+                setImmediate: 'readonly', clearImmediate: 'readonly', URL: 'readonly', URLSearchParams: 'readonly',
+                fetch: 'readonly', AbortController: 'readonly', AbortSignal: 'readonly', TextEncoder: 'readonly',
+                TextDecoder: 'readonly', structuredClone: 'readonly', queueMicrotask: 'readonly',
+                performance: 'readonly', Headers: 'readonly', Response: 'readonly', Request: 'readonly',
+                FormData: 'readonly', Blob: 'readonly', crypto: 'readonly', globalThis: 'readonly',
+                // Code évalué dans une page par les sondes (Playwright) et les tests.
+                window: 'readonly', document: 'readonly', navigator: 'readonly', location: 'readonly',
+                localStorage: 'readonly', getComputedStyle: 'readonly', innerWidth: 'readonly', innerHeight: 'readonly',
+            },
+        },
+        rules: {
+            'no-empty': ['warn', { allowEmptyCatch: true }],
+            'no-undef': 'warn',
+            'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^_' }],
+            'no-dupe-keys': 'warn',
+            'no-unreachable': 'warn',
+            'no-self-assign': 'warn',
+            'valid-typeof': 'warn',
+            'no-fallthrough': 'warn',
+        },
+    },
+    {
+        // Les sondes et la capture du README passent des fonctions à
+        // `page.evaluate` : ce code s'exécute DANS la page. Globales du
+        // navigateur et de l'app, pour ces fichiers seulement — le serveur ne
+        // doit pas pouvoir écrire `document` sans avertissement.
+        files: ['scripts-ci/**/*.js'],
+        languageOptions: {
+            globals: {
+                ...browser, ...inko, scrollY: 'readonly', DOMException: 'readonly',
+                PerformanceObserver: 'readonly', OffscreenCanvas: 'readonly',
+            },
         },
     },
 ];

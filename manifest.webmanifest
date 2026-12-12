@@ -36,19 +36,24 @@
   ],
   "shortcuts": [
     {
-      "name": "Catalogue",
-      "short_name": "Catalogue",
-      "url": "/catalogue.html"
-    },
-    {
-      "name": "Mon profil",
-      "short_name": "Profil",
-      "url": "/profil.html"
-    },
-    {
-      "name": "Reprendre",
+      "name": "Reprendre la lecture",
       "short_name": "Reprendre",
-      "url": "/accueil.html#resume"
+      "url": "/accueil.html?reprendre=1"
+    },
+    {
+      "name": "Ma bibliothèque",
+      "short_name": "Biblio",
+      "url": "/bibliotheque.html"
+    },
+    {
+      "name": "Rechercher une série",
+      "short_name": "Chercher",
+      "url": "/recherche.html"
+    },
+    {
+      "name": "Mes téléchargements",
+      "short_name": "Hors ligne",
+      "url": "/downloads.html"
     }
   ],
   "screenshots": [
@@ -93,9 +98,9 @@
     "action": "/recherche.html",
     "method": "GET",
     "params": {
-      "title": "q",
+      "title": "titre",
       "text": "q",
-      "url": "q"
+      "url": "url"
     }
   }
 }

@@ -1,3 +1,4 @@
+// @ts-check
 // ============================================================
 // api.js — Client API Inko (vers backend Node sur /api)
 // ============================================================
@@ -236,7 +237,8 @@
         return ECRITURES_HISTORIQUE.some((re) => re.test(path));
     }
 
-    async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false } = {}) {
+    let _reseauEnPanne = false;
+    async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false } = {}) {
         if (ecritureDHistorique(method, path) && invite()) {
             return { ok: true, invite: true, ignore: path };
         }
@@ -313,7 +315,7 @@
         const timer = setTimeout(() => ctrl.abort(), timeout);
         const opts = {
             method,
-            credentials: 'include',
+            credentials: /** @type {RequestCredentials} */ ('include'),
             headers: { 'Accept': 'application/json' },
             signal: ctrl.signal,
             // keepalive : la requête survit à la navigation (audit N52/N53 —
@@ -328,6 +330,9 @@
         // dit. Le geste demandé (ajouter un favori, poser un statut) est
         // toujours exécuté : seule sa trace dans l'historique est omise.
         if (method !== 'GET' && estRequetePrivee(path)) opts.headers['X-Inko-Private'] = '1';
+        // FEA-04 : chaque écriture dit de quel client elle vient ; le serveur
+        // le note dans l'origine de l'événement (DAT-02), le journal le rend.
+        if (method !== 'GET') opts.headers['X-Inko-Client'] = window.Capacitor?.isNativePlatform?.() ? 'android' : (window.__TAURI__ ? 'bureau' : 'web');
 
         let res;
         try {
@@ -336,18 +341,45 @@
             const err = new Error(e && e.name === 'AbortError'
                 ? 'Délai dépassé — le serveur met trop de temps à répondre.'
                 : 'Connexion impossible — vérifie ta connexion réseau.');
-            err.status = 0; err.network = true;
+            err.status = 0; err.network = true; _reseauEnPanne = true;
             // Audit BUG-04 : mémorise la dernière erreur pour que l'UI puisse
             // distinguer « pas de session » de « serveur/base en panne ».
-            try { (window.MH = window.MH || {}).lastApiError = err; } catch (_) { /* noop */ }
+            try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
             // Audit M8 : les écritures de lecture faites hors-ligne (marquer
             // lu, progression) étaient simplement perdues — elles sont
             // désormais mises en file et rejouées au retour du réseau.
-            queueOffline(method, path, body);
+            // sansFile : la rejouée de la file elle-même — elle doit échouer
+            // franchement pour que l'entrée reste en file, pas s'y remettre.
+            const gardee = sansFile ? null : queueOffline(method, path, body);
+            if (gardee && gardee.resout) return enAttente();   // DAT-20
             try { window.dispatchEvent(new CustomEvent('api:error', { detail: err })); } catch (_) { window.MH?.err?.('api.js', _); }
             throw err;
         } finally {
             clearTimeout(timer);
+        }
+        // ROB-01 : un portail Wi-Fi d'hôtel ou un proxy répond 200 avec sa
+        // propre page HTML. Le corps illisible devenait `null`, rendu comme un
+        // SUCCÈS : sept pages plantaient alors sur « Cannot read properties of
+        // null ». Une réponse réussie qui n'est pas du JSON est une erreur de
+        // réseau, et se traite comme telle (file hors ligne comprise).
+        if (res.ok && res.status !== 204 && res.headers && typeof res.headers.get === 'function'
+            && !/json/i.test(res.headers.get('content-type') || '')) {
+            const err = new Error('Réponse inattendue : un portail Wi-Fi ou un proxy s’interpose peut-être. Ouvre une page web pour te connecter au réseau, puis réessaie.');
+            err.status = 0; err.network = true; _reseauEnPanne = true; err.portail = true;
+            try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
+            // sansFile : la rejouée de la file elle-même — elle doit échouer
+            // franchement pour que l'entrée reste en file, pas s'y remettre.
+            const gardee = sansFile ? null : queueOffline(method, path, body);
+            if (gardee && gardee.resout) return enAttente();   // DAT-20
+            try { window.dispatchEvent(new CustomEvent('api:error', { detail: err })); } catch (_) { window.MH?.err?.('api.js', _); }
+            throw err;
+        }
+        // Le serveur répond de nouveau après une panne réseau : l'écran peut
+        // retirer son bandeau (HL-SILENCE), la file repart.
+        if (_reseauEnPanne) {
+            _reseauEnPanne = false;
+            try { window.dispatchEvent(new CustomEvent('api:retour')); } catch (_) { /* noop */ }
+            setTimeout(flushOfflineQueue, 500);
         }
         let data = null;
         try { data = await res.json(); } catch (e) { data = null; }
@@ -356,9 +388,14 @@
             const err = new Error(data?.error || `HTTP ${res.status}`);
             err.status = res.status;
             err.data = data;
+            // API-08 : la référence de la requête dans le journal du hub.
+            err.rid = res.headers?.get?.('X-Request-Id') || data?.rid || null;
+            // Réponse du service worker quand le réseau manque : c'est une
+            // coupure, à traiter comme telle (bandeau, réessai, retour).
+            if (res.status === 503 && data && data.horsLigne) { err.network = true; _reseauEnPanne = true; }
             // Audit BUG-04 : un 5xx (base morte) ne doit pas être présenté
             // comme une session expirée.
-            try { (window.MH = window.MH || {}).lastApiError = err; } catch (_) { /* noop */ }
+            try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
             // Si token Inko invalide → déconnecte.
             // (Les 401 de services tiers liés — AniList, etc. — répondent 424,
             //  on ne purge donc la session que sur un vrai rejet d'auth Inko.)
@@ -462,9 +499,27 @@
     // (INSERT IGNORE côté serveur). Rejouées dans l'ordre au retour du
     // réseau ; entrées > 7 jours abandonnées ; file bornée à 200.
     const OFFLINE_KEY = 'inko_offline_queue_v1';
+    // DAT-20 : réseau coupé, cinq gestes — seuls progression et chapitres lus
+    // revenaient. Suivre, retirer, classer, poser un signet ou écrire une
+    // note étaient perdus, et l'écran affichait une erreur (le cœur se
+    // dé-cochait). Ces écritures sont désormais gardées elles aussi :
+    // chacune est rejouable (PUT écrase ; ajout et retrait d'un favori ou
+    // d'un signet sont idempotents côté serveur). `resout` : l'appel rend
+    // `{ ok: true, enAttente: true }` au lieu d'échouer, pour que l'écran
+    // garde le geste au lieu de l'annuler. La progression et les chapitres
+    // lus gardent leur comportement d'origine (l'appelant gère déjà l'échec).
     const OFFLINE_OK = [
-        { method: 'PUT',  re: /^\/me\/progress\// },
-        { method: 'POST', re: /^\/me\/read-chapters(\/bulk)?$/ },
+        { method: 'PUT',    re: /^\/me\/progress\// },
+        { method: 'POST',   re: /^\/me\/read-chapters(\/bulk)?$/ },
+        { method: 'POST',   re: /^\/me\/favorites$/, resout: true },
+        { method: 'DELETE', re: /^\/me\/favorites\/[^/]+$/, resout: true },
+        { method: 'PUT',    re: /^\/me\/favorites\/[^/]+\/category$/, resout: true },
+        { method: 'PUT',    re: /^\/me\/library\/[^/]+$/, resout: true },
+        { method: 'POST',   re: /^\/me\/bookmarks$/, resout: true },
+        { method: 'DELETE', re: /^\/me\/bookmarks\/[^/]+\/[^/]+$/, resout: true },
+        { method: 'POST',   re: /^\/me\/notes$/, resout: true },
+        { method: 'PUT',    re: /^\/me\/notes\/[^/]+$/, resout: true },
+        { method: 'DELETE', re: /^\/me\/notes\/[^/]+$/, resout: true },
     ];
     function readQueue() {
         try { return JSON.parse(localStorage.getItem(OFFLINE_KEY) || '[]'); }
@@ -474,15 +529,40 @@
         try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(q.slice(-200))); }
         catch (e) { window.MH?.err?.('api.js', e); }
     }
+    // Œuvre visée par un ajout / retrait de favori : le retrait la porte dans
+    // l'adresse, l'ajout dans le corps.
+    const favoriVise = (e) => e.method === 'POST' && e.path === '/me/favorites'
+        ? String(e.body?.mangaId ?? '')
+        : (e.method === 'DELETE' && /^\/me\/favorites\/[^/]+$/.test(e.path) ? decodeURIComponent(e.path.split('/')[3]) : null);
+    /** @returns {null|{resout:boolean}} la règle appliquée, ou null si rien n'est gardé */
     function queueOffline(method, path, body) {
-        if (!OFFLINE_OK.some(r => r.method === method && r.re.test(path))) return;
+        const regle = OFFLINE_OK.find(r => r.method === method && r.re.test(path));
+        if (!regle) return null;
         const q = readQueue();
-        // Dédoublonne la progression : une seule entrée par œuvre (la dernière gagne)
-        const filtered = method === 'PUT' ? q.filter(e => !(e.method === 'PUT' && e.path === path)) : q;
-        filtered.push({ method, path, body, at: Date.now() });
+        const entree = { method, path, body, at: Date.now() };
+        const cible = favoriVise(entree);
+        // Une seule entrée par adresse écrasée (PUT, DELETE : la dernière
+        // gagne) ; pour un favori, le geste contraire encore en attente
+        // s'efface — suivre puis retirer hors ligne ne rejoue que le retrait.
+        const filtered = q.filter(e => {
+            if ((method === 'PUT' || method === 'DELETE') && e.method === method && e.path === path) return false;
+            if (cible != null && favoriVise(e) === cible) return false;
+            return true;
+        });
+        filtered.push(entree);
         writeQueue(filtered);
         // Dès qu'il y a quelque chose à envoyer, on surveille le retour du hub.
         surveillerFile();
+        return { resout: !!regle.resout };
+    }
+    /** Ce que rend un appel gardé pour plus tard — et ce que l'écran en dit. */
+    let _dernierAvisFile = 0;
+    function enAttente() {
+        if (Date.now() - _dernierAvisFile > 8000) {
+            _dernierAvisFile = Date.now();
+            try { window.MH?.toast?.('Hors ligne : c’est noté, ce sera envoyé au retour du réseau.'); } catch (_) { /* noop */ }
+        }
+        return { ok: true, enAttente: true };
     }
     let _flushing = false;
     async function flushOfflineQueue() {
@@ -493,14 +573,14 @@
         //
         // Il reste utile dans un sens : `false` signifie vraiment hors ligne.
         // On garde donc ce court-circuit, et on ajoute le nôtre.
-        if (_flushing || !navigator.onLine || !_token) return;
+        if (_flushing || !navigator.onLine || (!_token && !_user)) return;   // session par cookie aussi
         if (window.INKO_HORS_LIGNE) return;
         const q = readQueue().filter(e => Date.now() - e.at < 7 * 86400000);
         if (!q.length) { writeQueue([]); return; }
         _flushing = true;
         const remaining = [];
         for (const e of q) {
-            try { await request(e.method, e.path, e.body); }
+            try { await request(e.method, e.path, e.body, { sansFile: true }); }
             catch (err) {
                 if (err.network) { remaining.push(e); }   // toujours hors-ligne : on garde
                 // erreur applicative (4xx/5xx) : on abandonne l'entrée (pas de boucle)
@@ -651,6 +731,9 @@
         // Sante de l'instance (audit AMEL-116) : /health repond par oui/non,
         // celui-ci dit depuis quand, avec quoi, et si les sauvegardes tournent.
         instance: () => get('/instance'),
+        // API-08 : les dernières lignes du journal du hub (administrateur).
+        journalHub: ({ n = 100, niveau = 'debug' } = {}) =>
+            get(`/instance/journal?n=${encodeURIComponent(n)}&niveau=${encodeURIComponent(niveau)}`),
 
         // ── Auth ──
         auth: {
@@ -709,7 +792,12 @@
             },
             async requestReset(email)   { return post('/auth/forgot', { email }); },
             async resetPassword(payload){ return post('/auth/reset',  payload); },
-            async changePassword(payload){ return put('/auth/password', payload); },
+            async changePassword(payload) {
+                const r = await put('/auth/password', payload);
+                // L'ancien jeton vient d'être révoqué avec toutes les sessions.
+                if (r && r.token) { _token = r.token; persist(); }
+                return r;
+            },
             async updateProfile(payload) {
                 const r = await put('/auth/profile', payload);
                 if (r.user) { _user = r.user; persist(); }
@@ -735,6 +823,10 @@
             uninstall:  (id) => post('/extensions/' + encodeURIComponent(id) + '/uninstall'),
             reinstall:  (id) => post('/extensions/' + encodeURIComponent(id) + '/reinstall'),
             uninstalled:()   => get('/extensions/uninstalled'),
+            // Titres de Gutenberg gardés sur le hub (FEA-10).
+            catalogue:            () => get('/catalogue-local'),
+            telechargerCatalogue: () => post('/catalogue-local'),
+            supprimerCatalogue:   () => del('/catalogue-local'),
             // Source active : préférence locale, défaut = WeebCentral
             // (pages des titres populaires lisibles, contrairement à MangaDex
             //  qui en licencie beaucoup en externalUrl). Modifiable via /sources.
@@ -867,6 +959,7 @@
 
         // ── User data (auth required) ──
         me: {
+            /** @returns {Promise<Favori[]>} */
             favorites:        ()           => get('/me/favorites').then(a => {
                 (a || []).forEach(f => { if (f.cover) f.cover = proxyCover(f.cover); });
                 // Rafraîchit le miroir hors-ligne à CHAQUE fetch (audit DF3 :
@@ -881,6 +974,16 @@
                 cover:  meta.cover || null,
             }),
             removeFavorite:   (mangaId)    => del('/me/favorites/' + encodeURIComponent(mangaId)),
+            // Retrait en lot : atomique et annulable (corbeille de 30 jours,
+            // audit DAT-03). `confirmer` redit le nombre attendu. La sauvegarde
+            // préalable peut prendre du temps sur une grosse instance.
+            removeFavorites:  (mangaIds)   => request('POST', '/me/favorites/bulk-remove',
+                { mangaIds, confirmer: new Set(mangaIds.map(String)).size }, { timeout: 120000 }),
+            corbeille:        ()           => get('/me/favorites/corbeille'),
+            restaurerCorbeille: (corps)    => post('/me/favorites/corbeille/restaurer', corps),
+            // Complète le titre ou la couverture MANQUANTS d'un favori (COV-02).
+            completerFavori:  (mangaId, fiche) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/meta', fiche),
+            reparerCouvertures: (mangaIds) => request('POST', '/me/favorites/reparer-couvertures', { mangaIds }, { timeout: 90000 }),
             setCategory:      (mangaId, payload) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/category', payload),
             // opts : string (lang, rétro-compat) ou { lang, scope: 'active'|'all', manga }
             updates: (opts) => {
@@ -935,9 +1038,13 @@
                 return job || { updates: [], failures: [] };
             },
 
+            // UPD-07 : arrêter le scan en cours (les séries déjà en vol finissent).
+            annulerScan:      ()           => request('DELETE', '/me/updates/scan'),
             renameCategory:   (from, to)   => request('POST', '/me/categories/rename', { from, to }),
             deleteCategory:   (name)       => request('POST', '/me/categories/delete', { name }),
             setCategoryBulk:  (mangaIds, category) => request('POST', '/me/favorites/category-bulk', { mangaIds, category }),
+            // FEA-21 : ajoute et retire des étiquettes sur une sélection.
+            etiquettes:       (mangaIds, ajouter = [], retirer = []) => request('POST', '/me/favorites/etiquettes', { mangaIds, ajouter, retirer }),
 
             library:          ()           => get('/me/library'),
             setLibrary:       (mangaId, status, rating) =>
@@ -1019,6 +1126,10 @@
             ajouterTempsLecture: (secondes) =>
                 request('POST', '/me/temps-lecture', { secondes }, { keepalive: true }).catch(() => {}),
             tempsLecture:     (jours = 30) => get('/me/temps-lecture?jours=' + jours),
+            // FEA-28 : l'accès OPDS des liseuses (jeton dédié, montré une fois)
+            opds:             ()           => get('/me/opds'),
+            creerOpds:        ()           => request('POST', '/me/opds', {}),
+            revoquerOpds:     ()           => del('/me/opds'),
             // Répartition des lectures par source et par mois (audit AMEL-57)
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),
 
@@ -1244,6 +1355,34 @@
             await API.auth.local();
             try { window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: _user } })); } catch (e) { window.MH?.err?.('api.js', e); }
             return true;
-        } catch (e) { return false; }   // serveur down / mode local désactivé
+        } catch (e) {
+            // Téléphone sans PC (ou PC éteint avant la première session) : les
+            // données personnelles vivent sur l'appareil (`moi-local.js`), et
+            // c'est lui, la session. Sans cela `isLoggedIn()` restait faux :
+            // « Connecte-toi pour ajouter des favoris », bibliothèque annoncée
+            // vide — tout le magasin local était inatteignable. Rien n'est
+            // retenu : au prochain chargement, un PC appairé reprend la main.
+            if (window.INKO_AUTONOME && window.INKO_MOI_LOCAL) {
+                _user = { id: 'appareil', username: 'Lecteur', role: 'user', local: true };
+                try { window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: _user } })); } catch (err) { window.MH?.err?.('api.js', err); }
+                return true;
+            }
+            // FON-03 / OPS-08 : la connexion automatique est refusée (instance à
+            // plusieurs comptes, ou appareil qui n'est pas l'ordinateur) et il
+            // n'y a pas de session. On mène à l'écran de connexion, plutôt que
+            // de laisser chaque page dire « connexion requise » sans issue.
+            // Pas en mode autonome (aucun hub par conception), ni depuis les
+            // pages qui se lisent sans compte.
+            if (e && e.status === 403 && !window.INKO_AUTONOME) {
+                // Le jeton n'est pas gardé dans la page (SEC-06) : une session
+                // ouverte vit dans le cookie. On la demande avant de conclure.
+                if (await API.auth.me()) return true;
+                const page = (location.pathname.split('/').pop() || '').toLowerCase();
+                if (!/^(connexion|confidentialite|offline|index|u)\.html$/.test(page)) {
+                    location.replace('connexion.html?retour=' + encodeURIComponent(page + location.search));
+                }
+            }
+            return false;   // serveur down / mode local désactivé
+        }
     })();
 })();

@@ -60,6 +60,22 @@
         <domain includeSubdomains="true">mangadex.org</domain>
         <domain includeSubdomains="true">mangadex.network</domain>
         <domain includeSubdomains="true">anilist.co</domain>
+        <!-- MOB-02 : la page Confidentialité annonçait le clair interdit vers
+             TOUTES les sources du mode autonome ; seules les trois premières
+             l'étaient. La liste suit désormais la page. -->
+        <domain includeSubdomains="true">weebcentral.com</domain>
+        <domain includeSubdomains="true">compsci88.com</domain>
+        <domain includeSubdomains="true">planeptune.us</domain>
+        <domain includeSubdomains="true">lastation.us</domain>
+        <domain includeSubdomains="true">lowee.us</domain>
+        <domain includeSubdomains="true">sushiscan.net</domain>
+        <domain includeSubdomains="true">sushiscan.fr</domain>
+        <domain includeSubdomains="true">chireads.com</domain>
+        <domain includeSubdomains="true">novelfull.com</domain>
+        <domain includeSubdomains="true">novel-bin.com</domain>
+        <domain includeSubdomains="true">royalroad.com</domain>
+        <domain includeSubdomains="true">gutenberg.org</domain>
+        <domain includeSubdomains="true">gutendex.com</domain>
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>

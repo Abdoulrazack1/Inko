@@ -4,6 +4,10 @@ Merci de vouloir aider. Ce document dit comment le projet fonctionne — pas des
 règles pour le plaisir, juste ce qu'il faut savoir pour que ta contribution
 passe sans aller-retours inutiles.
 
+Les échanges suivent le [code de conduite](CODE_OF_CONDUCT.md). Pour signaler
+un problème, les modèles d'issue demandent ce qui permet de le résoudre — pour
+une source, le rapport du bouton **Essayer** de la page Sources.
+
 ## Démarrer
 
 ```bash

@@ -38,15 +38,32 @@
 .lib2-grid.lib2-grid--compact { grid-template-columns:repeat(auto-fill, minmax(var(--grille-carte-dense),1fr)); gap:var(--grille-gouttiere-dense); }
 .lib2-grid--compact { --carte-titre: var(--t-s); }
 .lib2-grid--compact .lib2-sub, .lib2-grid--compact .lib2-cat { display:none; }
-.lib2-card { position:relative; cursor:pointer; transition: transform var(--transition2); }
+.lib2-card { position:relative; cursor:pointer; transition: transform var(--transition2);
+    contain: layout style; }   /* ajouter des cartes ne remet pas en page les autres */
 /* La couverture EST l’objet : ni rayon, ni ombre. Cinq cents cartes
    arrondies et ombrées font cinq cents objets ; cinq cents couvertures
    serrées font une bibliothèque. */
 .lib2-cover { aspect-ratio:var(--carte-ratio); overflow:hidden; background:var(--bg4); position:relative; }
 .lib2-cover img { width:100%; height:100%; object-fit:cover; transition: transform var(--transition3); }
+/* COV-05 : la couverture arrive en fondu, à sa place déjà réservée (aspect-ratio
+   ci-dessus) ; le dessin de secours, lui, apparaît sans effet. */
+.lib2-cover img.img-arrivee:not([src^="data:"]) { animation: lib-cover-fondu .28s ease-out; }
+@keyframes lib-cover-fondu { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .lib2-cover img.img-arrivee { animation: none; } }
 .lib2-grid .lib2-card:hover { transform:translateY(-4px); }
 .lib2-grid .lib2-card:hover .lib2-cover { box-shadow:var(--shadow-3); }
 .lib2-grid .lib2-card:hover .lib2-cover img { transform:scale(1.06); }
+/* PER-04 : une carte hors écran n'est ni mise en page ni peinte. Mesuré sur
+   600 favoris (300 cartes montées) : mise en page complète 10,8 → 3,7 ms, et
+   aucune carte visible laissée blanche après défilement. `auto` retient la
+   taille réelle une fois la carte vue ; l'estimation d'avant est la hauteur
+   mesurée (290 px en bureau, 224 px sur un téléphone de 390 px), pour que la
+   page ne change pas de hauteur au défilement.
+   Survolée ou au focus, la carte est à l'écran : on lève la contention, sinon
+   l'ombre de la couverture et l'anneau de focus seraient rognés à ses bords. */
+.lib2-grid .lib2-card { content-visibility:auto; contain-intrinsic-size:auto 290px; }
+@media (max-width: 640px) { .lib2-grid .lib2-card { contain-intrinsic-size:auto 224px; } }
+.lib2-grid .lib2-card:hover, .lib2-grid .lib2-card:focus-within { content-visibility:visible; }
 /* ── Rien ne se pose plus sur la couverture ────────────────
    Une pastille rouge ombrée en haut à gauche de CHAQUE couverture, sur une
    page qui en affiche cinq cents : l’écran était moucheré de rouge, et
@@ -95,22 +112,29 @@
     background:var(--bg3); border:0; color:var(--text2); cursor:pointer; font-weight:var(--puce-graisse);
     transition:color var(--transition), background var(--transition); }
 .lib2-chip:hover { color:var(--text); background:var(--bg4); }
-.lib2-chip.on { background:var(--bg4); color:var(--text); font-weight:var(--puce-graisse-on, 600);
+.lib2-chip.on { background:var(--bg4); color:var(--text); font-weight:var(--puce-graisse-on);
     box-shadow:inset 2px 0 0 var(--accent); }
 .lib2-chip .cnt { opacity:.85; margin-left:var(--sp-1); font-size:var(--t-xs); }
 /* Le fond actif n’est plus un aplat d’accent mais un pas de clarté :
    le compteur y prend l’encre du texte, pas du blanc pur. */
 .lib2-chip.on .cnt, .lib2-chip.active .cnt,
 .lib2-kind.on .cnt, .lib2-kind.active .cnt { opacity:1; color:var(--text2); }
-.lib2-chip-add { color:var(--text3); border-style:dashed; }
 /* Le statut était la troisième marque posée sur la couverture, en
    capitales de 9 px. Il descend sous elle et garde sa couleur, qui est
    sa donnée : une pastille de 6 px avant le mot suffit à la porter. */
-.lib2-statut { display:inline-flex; align-items:center; gap:var(--sp-1); }
+/* Contraste : la teinte du statut (calibrée pour porter du blanc) ne
+   tenait pas en TEXTE sur le fond sombre (2,8:1). Elle reste sur la
+   pastille ; le mot prend l'encre secondaire. */
+.lib2-statut { display:inline-flex; align-items:center; gap:var(--sp-1); color:var(--text2); }
 .lib2-statut::before { content:""; width:6px; height:6px; border-radius:50%;
-    background:currentColor; flex:0 0 auto; }
+    background:var(--statut, currentColor); flex:0 0 auto; }
 /* Rien sous 11 px : une donnée qu’on n’arrive pas à lire ne sert personne. */
 .lib2-cat { font-size: var(--t-xs); color:var(--text3); margin-top:1px; }
+/* FEA-21 : étiquettes personnelles ; un clic filtre la bibliothèque */
+.lib2-tags { display:flex; flex-wrap:wrap; gap: var(--sp-1); margin-top: var(--sp-1); }
+.lib2-tag { padding: 0 var(--sp-1); border: 1px solid var(--border2); border-radius: var(--r-pastille); background: none; color: var(--text2); font-size: var(--t-xs); line-height: 1.6; cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib2-tag:hover, .lib2-tag:focus-visible { color: var(--text); border-color: var(--text3); }
+.lib2-grid--compact .lib2-tags { display:none; }
 
 /* Segment Mangas / Romans : même grammaire que la bascule Grille/Liste,
    qui est la même chose — un boîtier, et l’actif marqué par la clarté. */
@@ -206,7 +230,6 @@
 /* Un chapitre lu par la machine (hanko) : un filet à gauche de la rangée. */
 .upd-row--hanko { box-shadow:inset 3px 0 0 var(--hanko); }
 
-
 /* ── MOB-01 / MOB-02 : la bibliothèque au doigt ──────────────
    Aucune media query n'existait dans ce fichier. Les onglets de vue
    (Bibliothèque · Mises à jour · Signets · Téléchargements) forment une
@@ -265,7 +288,7 @@
   padding: var(--puce-rembourrage);
   background: color-mix(in srgb, var(--orange) 12%, transparent);
   border: 1px solid var(--orange); border-radius: var(--puce-rayon);
-  color: var(--orange); font: inherit; font-size: var(--puce-taille); cursor: pointer;
+  color: var(--accent-text, var(--orange)); font: inherit; font-size: var(--puce-taille); cursor: pointer;
 }
 .lib2-resume-chip:hover { background: var(--orange); color: var(--sur-couleur); }
 .lib2-resume-tout {
@@ -293,7 +316,11 @@
 .lib-cat .cnt { font-size: var(--t-xs); font-weight: 600; color: var(--text3); background: var(--bg3); border-radius:  var(--r-carte); padding: 1px var(--sp-2); }
 .lib-cat:hover { color: var(--text); }
 .lib-cat.on { color: var(--text); }
-.lib-cat.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius:  var(--r-trait); background: var(--accent); }
+/* Le trait de l'onglet actif est un ::after de bouton : il hérite donc de la
+   zone tactile globale (top: 50 %, translate, 24 px minimum) et devenait un
+   pavé orange de 24 px qui masquait « Tout ». Sa géométrie est entière ici. */
+.lib-cat.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius:  var(--r-trait); background: var(--accent);
+  top: auto; width: auto; min-width: 0; min-height: 0; transform: none; pointer-events: none; }
 .lib-cat.on .cnt { background: color-mix(in srgb, var(--accent) 18%, var(--bg3)); color: var(--text); }
 .lib-cat-edit { flex: 0 0 auto; margin-left: auto; width: 34px; height: 34px; border-radius:  var(--r-controle); border: 0; background: none; color: var(--text3); cursor: pointer; }
 .lib-cat-edit:hover { color: var(--text); background: var(--bg3); }
@@ -328,7 +355,17 @@
 .lib-menu-item:hover, .lib-menu-item:focus-visible { background: var(--bg3); }
 .lib-menu-item svg { flex: 0 0 auto; color: var(--text3); }
 .lib-menu-sep { height: 1px; background: var(--border); margin: 6px var(--sp-1); }
-.lib-refresh-status { font-size: var(--t-s); color: var(--text3); display: inline-flex; align-items: center; gap: 6px; }
+/* Le bouton de vérification et son bilan (audit UPD-04). Le bilan est posé
+   SOUS le bouton, hors du flux : il apparaît sans rien déplacer. La largeur
+   minimale et les chiffres tabulaires évitent que le compteur fasse respirer
+   la barre à chaque pas. */
+.lib-maj { position: relative; display: inline-flex; }
+#btnLibRefresh { min-width: 15.5em; justify-content: center; font-variant-numeric: tabular-nums; }
+#btnLibRefresh.en-cours { cursor: progress; }
+#btnLibRefresh.en-cours svg { animation: lib-maj-tourne 0.9s linear infinite; }
+@keyframes lib-maj-tourne { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { #btnLibRefresh.en-cours svg { animation: none; } }
+.lib-refresh-status { position: absolute; top: 100%; right: 0; white-space: nowrap; line-height: 1.2; font-size: var(--t-s); color: var(--text3); display: inline-flex; align-items: center; gap: 6px; }
 
 /* ── Gestion des catégories (feuille) ───────────────────────────────── */
 .lib-catmgr-add { display: flex; gap: var(--sp-2); margin-bottom: 14px; }
@@ -355,6 +392,8 @@
 /* Vue chronologique des sorties (onglet « Mises à jour »). */
 .upd-chrono { margin: var(--sp-1) 0 22px; }
 .upd-chrono-titre { font-size: var(--t-m); font-weight: 700; margin: 0 0 var(--sp-2); }
+/* FEA-18 : une estimation se dit comme telle. */
+.upd-avenir-note { font-size: var(--t-xs); color: var(--text3); margin: 0 0 var(--sp-1); }
 .upd-chrono-tranche { font-size: var(--t-s); font-weight: 600; color: var(--text2); margin: 14px 0 6px; }
 .upd-chrono-tranche .cnt { font-weight: 500; margin-left: var(--sp-1); }
 .upd-chrono-ligne { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 6px var(--sp-2); border-radius: var(--r-carte); color: inherit; text-decoration: none; }
@@ -377,6 +416,7 @@
 .doublons-intro { font-size: var(--t-s); color: var(--text2); margin: 0 0 var(--sp-3); }
 .doublons-groupe { border-top: 1px solid var(--border); padding: 10px 0; }
 .doublons-titre { font-weight: 600; margin-bottom: 6px; }
+.rattr-titre { color: var(--text); font-weight: 500; }
 .doublons-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: var(--sp-1) 0; font-size: var(--t-s); color: var(--text2); }
 
 /* Note d’un signet : la phrase qu’on a voulu retenir. */
@@ -385,6 +425,7 @@
 /* Le miroir local : la bibliotheque qu'on a, quand le serveur n'est pas la.
    La bordure d'accent a gauche dit « ceci n'est pas l'etat courant » sans
    prendre la place d'un message d'erreur, puisque rien n'est casse. */
+.lib2-source-morte,
 .lib2-miroir {
   display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
   background: var(--bg2); border: 1px solid var(--border);
@@ -392,4 +433,14 @@
   padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
   font-size: var(--t-s); color: var(--text2);
 }
-.lib2-miroir > span { flex: 1 1 200px; min-width: 0; }
+.lib2-miroir > span,
+.lib2-source-morte > span { flex: 1 1 200px; min-width: 0; }
+/* FEA-08 : plusieurs sources muettes, plusieurs bandeaux : pas collés. */
+.lib2-source-morte + .lib2-source-morte { margin-top: calc(-1 * var(--sp-2)); }
+
+/* PER-13 : au-delà de 300 cartes, la suite vient au défilement ou par ce bouton. */
+.lib-plus { display: flex; justify-content: center; padding: var(--sp-4) 0; min-height: 1px; }
+.lib-plus:empty { padding: 0; }
+
+/* UPD-07 : arrêter la vérification en cours. */
+.lib-scan-stop { margin-left: var(--sp-2); border: 0; background: none; color: var(--accent-text, var(--accent)); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }

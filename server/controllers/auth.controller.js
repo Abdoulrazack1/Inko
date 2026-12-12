@@ -33,13 +33,19 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // Secure empêcherait de le poser — COOKIE_SECURE=0 permet aussi de forcer
 // le mode non-Secure pour un hub LAN en http pur.
 // L'auth repose de toute façon aussi sur le token Bearer (localStorage).
-const COOKIE_OPTS = {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure:   process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE !== '0',
-    maxAge:   30 * 24 * 3600 * 1000,
-    path:     '/',
-};
+//
+// Rejoué sur la configuration Docker : depuis le réseau en http, le cookie
+// « Secure » était refusé par le navigateur et la session ne tenait pas.
+// « Secure » suit donc le protocole RÉEL de la requête (`req.secure`, fiable
+// derrière un relais avec TRUST_PROXY) ; COOKIE_SECURE=1 ou 0 force l'un ou
+// l'autre.
+function cookieOpts(req) {
+    const force = process.env.COOKIE_SECURE;
+    const secure = force === '1' ? true
+        : force === '0' ? false
+        : process.env.NODE_ENV === 'production' && !!(req && req.secure);
+    return { httpOnly: true, sameSite: 'lax', secure, maxAge: 30 * 24 * 3600 * 1000, path: '/' };
+}
 // Audit SEC-11 : les cookies ne sont PAS isolés par port. Sur une machine de
 // développement, tous les projets servis depuis localhost partagent le même
 // jar : un cookie générique nommé « token » posé par un autre projet écrasait
@@ -128,7 +134,7 @@ async function localAuth(req, res, next) {
         }
 
         const token = await sign(owner, req);
-        res.cookie(COOKIE_NAME, token, COOKIE_OPTS);
+        res.cookie(COOKIE_NAME, token, cookieOpts(req));
         res.json({ user: publicUser(owner), token, localMode: true });
     } catch (e) { next(e); }
 }
@@ -169,6 +175,17 @@ async function sessionVivante(token, owner) {
 async function register(req, res, next) {
     try {
         const { username, email, password } = req.body || {};
+        // API-14 : un nombre ou un tableau à la place d'un texte levait
+        // « .trim is not a function » (500). Refus net, avant tout.
+        if ([username, email, password].some(v => v != null && typeof v !== 'string'))
+            return res.status(400).json({ error: 'Saisie invalide', code: 'SAISIE_INVALIDE' });
+        // OPS-01 : sur un hub exposé, n'importe qui pouvait créer un compte.
+        // INSCRIPTIONS=fermees les ferme — sauf pour le tout premier compte,
+        // sans lequel personne ne pourrait jamais entrer.
+        if (/^ferm/i.test(process.env.INSCRIPTIONS || '')) {
+            const [[n]] = await pool.query('SELECT COUNT(*) AS n FROM users');
+            if (n.n > 0) return res.status(403).json({ error: 'Les inscriptions sont fermées sur ce hub. Demande un compte à la personne qui l’administre.', code: 'INSCRIPTIONS_FERMEES' });
+        }
         if (!username || username.trim().length < 2)
             return res.status(400).json({ error: "Nom d'utilisateur trop court (2 caractères min)" });
         // Audit S3 (défense en profondeur) : pseudo = lettres/chiffres/espaces
@@ -210,10 +227,17 @@ async function register(req, res, next) {
             }
             throw e;
         }
+        // OPS-09 : sur une instance neuve, personne n'était administrateur — et
+        // aucun écran ne permettait d'en nommer un. Le premier compte créé
+        // alors qu'aucun administrateur n'existe le devient.
+        await pool.query(
+            `UPDATE users SET role = 'admin' WHERE id = ?
+               AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE role = 'admin') AS a)`,
+            [result.insertId]);
         const [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [result.insertId]);
 
         const token = await sign(user, req);
-        res.cookie(COOKIE_NAME, token, COOKIE_OPTS);
+        res.cookie(COOKIE_NAME, token, cookieOpts(req));
         res.json({ user: publicUser(user), token });
     } catch (e) { next(e); }
 }
@@ -230,9 +254,12 @@ async function login(req, res, next) {
 
         const ok = await bcrypt.compare(password, user.password_hash);
         if (!ok) return res.status(401).json({ error: 'Identifiants incorrects' });
+        // OPS-09 : un compte suspendu recevait encore un jeton à la connexion
+        // (inutilisable ensuite, mais la porte devait rester fermée d'emblée).
+        if (user.banned) return res.status(403).json({ error: 'Compte suspendu', code: 'BANNED' });
 
         const token = await sign(user, req);
-        res.cookie(COOKIE_NAME, token, COOKIE_OPTS);
+        res.cookie(COOKIE_NAME, token, cookieOpts(req));
         res.json({ user: publicUser(user), token });
     } catch (e) { next(e); }
 }
@@ -240,7 +267,9 @@ async function login(req, res, next) {
 // Indique au front quels fournisseurs SSO sont configurés
 function providers(_req, res) {
     const id = getGoogleClientId();
-    res.json({ google: !!id, googleClientId: id || null });
+    // En mode local, le compte porte un mot de passe tiré au sort que personne
+    // ne connaît : l'écran ne propose de le changer que s'il sert.
+    res.json({ google: !!id, googleClientId: id || null, motDePasse: !localModeEnabled() });
 }
 
 // Configuration du Client ID Google depuis l'app (Paramètres). Authentifié.
@@ -304,7 +333,7 @@ async function googleAuth(req, res, next) {
             [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [r.insertId]);
         }
         const token = await sign(user, req);
-        res.cookie(COOKIE_NAME, token, COOKIE_OPTS);
+        res.cookie(COOKIE_NAME, token, cookieOpts(req));
         res.json({ user: publicUser(user), token });
     } catch (e) { next(e); }
 }
@@ -313,7 +342,17 @@ async function me(req, res) {
     res.json({ user: publicUser(req.user) });
 }
 
-async function logout(_req, res) {
+async function logout(req, res) {
+    // SEC-17 : se déconnecter n'effaçait que le cookie. Le jeton restait
+    // accepté trente jours, par exemple s'il avait été copié. La session est
+    // désormais fermée côté serveur.
+    try {
+        // Sans jeton, ou avec un jeton falsifié, `verify` lève : rien à fermer.
+        const p = jwt.verify(jetonPresente(req), SECRET);
+        if (p.jti) {
+            await pool.query('UPDATE sessions SET revoked_at = NOW() WHERE id = ? AND user_id = ? AND revoked_at IS NULL', [p.jti, p.uid]);
+        }
+    } catch (e) { /* jeton déjà invalide : rien à fermer */ }
     res.clearCookie(COOKIE_NAME, { path: '/' });
         res.clearCookie(LEGACY_COOKIE_NAME, { path: '/' });   // audit SEC-11 : purge l'ancien nom
     res.json({ ok: true });
@@ -332,7 +371,20 @@ async function requestReset(req, res, next) {
         // On répond désormais honnêtement, AVANT toute consultation du compte
         // (donc sans révéler son existence). Le recours reste la CLI
         // `npm run reset-password` côté serveur.
-        if (process.env.NODE_ENV === 'production' && !mailer.isConfigured()) {
+        // SEC-14 : sans serveur de messagerie, le jeton était rendu DANS LA
+        // RÉPONSE à quiconque le demandait, dès que NODE_ENV n'était pas
+        // « production » — c'est-à-dire sur l'application installée. Depuis un
+        // autre appareil du réseau : trois requêtes et le compte propriétaire,
+        // administrateur, changeait de mot de passe. Rejoué.
+        // Le jeton n'est plus rendu qu'à la machine elle-même, par une page de
+        // l'application ; ailleurs, la réponse est celle de la production.
+        const { estLocale } = require('../lib/reseau');
+        const { origineAdmiseEnLocal } = require('../middleware/security');
+        // Et seulement en mode local, où l'ordinateur appartient au seul
+        // propriétaire : sur une instance à plusieurs comptes, un programme de
+        // la machine pourrait réinitialiser le compte de n'importe qui.
+        const surPlace = localModeEnabled() && estLocale(req) && origineAdmiseEnLocal(req.headers && req.headers.origin);
+        if (!mailer.isConfigured() && (process.env.NODE_ENV === 'production' || !surPlace)) {
             return res.status(503).json({
                 error: 'La réinitialisation par email n\'est pas configurée sur ce serveur. Contacte l\'administrateur (commande : npm run reset-password).',
             });
@@ -375,15 +427,16 @@ async function resetPassword(req, res, next) {
         const polReset = politique.verifier(newPassword);
         if (!polReset.ok) return res.status(400).json({ error: polReset.error });
 
-        const [[reset]] = await pool.query(
-            'SELECT * FROM password_resets WHERE email = ? AND token = ? AND used = 0 AND expires_at > NOW()',
+        // Le lien est CONSOMMÉ d'abord, en une seule écriture : lu puis marqué
+        // en deux temps, il a servi six fois sur six envois simultanés (rejoué).
+        const [pris] = await pool.query(
+            'UPDATE password_resets SET used = 1 WHERE email = ? AND token = ? AND used = 0 AND expires_at > NOW()',
             [email.toLowerCase(), token]
         );
-        if (!reset) return res.status(400).json({ error: 'Lien expiré ou invalide' });
+        if (!pris.affectedRows) return res.status(400).json({ error: 'Lien expiré ou invalide' });
 
         const hash = await bcrypt.hash(newPassword, 10);
         await pool.query('UPDATE users SET password_hash = ? WHERE email = ?', [hash, email.toLowerCase()]);
-        await pool.query('UPDATE password_resets SET used = 1 WHERE email = ? AND token = ?', [email.toLowerCase(), token]);
         // Audit SEC-05 : c'est LE cas d'usage de la révocation — réinitialiser
         // son mot de passe doit déconnecter l'intrus, pas seulement changer le
         // secret. Sans cela, un jeton volé restait valide 30 jours.
@@ -410,7 +463,9 @@ async function changePassword(req, res, next) {
         if (!user) return res.status(404).json({ error: 'Utilisateur introuvable' });
 
         const ok = await bcrypt.compare(currentPassword, user.password_hash);
-        if (!ok) return res.status(401).json({ error: 'Mot de passe actuel incorrect' });
+        // 403 et non 401 : la session, elle, est valable. Sur un 401 le client
+        // la jette — une faute de frappe déconnectait l'utilisateur.
+        if (!ok) return res.status(403).json({ error: 'Mot de passe actuel incorrect' });
 
         const hash = await bcrypt.hash(newPassword, 10);
         await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, req.user.id]);
@@ -419,7 +474,7 @@ async function changePassword(req, res, next) {
         // l'utilisateur qui vient légitimement de changer son mot de passe.
         const tv = await revokeTokens(req.user.id);
         const fresh = await sign({ id: req.user.id, email: req.user.email, token_version: tv }, req);
-        res.cookie(COOKIE_NAME, fresh, COOKIE_OPTS);
+        res.cookie(COOKIE_NAME, fresh, cookieOpts(req));
         res.json({ ok: true, token: fresh });
     } catch (e) { next(e); }
 }
@@ -428,6 +483,8 @@ async function changePassword(req, res, next) {
 async function updateProfile(req, res, next) {
     try {
         const { username, avatar } = req.body || {};
+        if ((username != null && typeof username !== 'string') || (avatar != null && typeof avatar !== 'string'))
+            return res.status(400).json({ error: 'Saisie invalide', code: 'SAISIE_INVALIDE' });   // API-14
         const sets = [], vals = [];
         if (username !== undefined) {
             if (!username || username.trim().length < 2)
@@ -480,8 +537,23 @@ async function deleteAccount(req, res, next) {
             return res.status(403).json({ error: 'Le compte démo ne peut pas être supprimé sur cette instance' });
 
         if (!password) return res.status(400).json({ error: 'Mot de passe requis pour confirmer' });
-        const ok = await bcrypt.compare(password, user.password_hash);
-        if (!ok) return res.status(401).json({ error: 'Mot de passe incorrect' });
+        // FON-04 : le compte propriétaire du mode local est créé avec un mot de
+        // passe tiré au sort, que personne ne connaît : il ne pouvait JAMAIS
+        // être supprimé. Sur l'ordinateur lui-même, taper « SUPPRIMER » suffit.
+        const { estLocale } = require('../lib/reseau');
+        const { origineAdmiseEnLocal } = require('../middleware/security');
+        const surPlace = localModeEnabled() && estLocale(req) && origineAdmiseEnLocal(req.headers && req.headers.origin);
+        const ok = (surPlace && password === 'SUPPRIMER') || await bcrypt.compare(password, user.password_hash);
+        if (!ok) return res.status(403).json({ error: surPlace ? 'Tape SUPPRIMER, ou ton mot de passe, pour confirmer' : 'Mot de passe incorrect' });
+
+        // OPS-09 : le dernier administrateur pouvait disparaître, laissant une
+        // instance que plus personne ne peut gérer.
+        if (user.role === 'admin') {
+            const [[r]] = await pool.query("SELECT SUM(role = 'admin') AS admins, COUNT(*) AS comptes FROM users WHERE id <> ?", [user.id]);
+            if (Number(r.comptes) > 0 && Number(r.admins) === 0) {
+                return res.status(409).json({ error: 'Tu es le dernier administrateur : nomme d’abord un autre administrateur.', code: 'DERNIER_ADMIN' });
+            }
+        }
 
         // Purge complète (RGPD art. 17, audit P2) : la cascade FK nettoie les
         // tables liées, mais pas les resets (clé email) ni les fichiers disque.
@@ -489,7 +561,7 @@ async function deleteAccount(req, res, next) {
         await pool.query('DELETE FROM password_resets WHERE email = ?', [user.email]).catch(() => {});
         try {
             const fs = require('fs'), path = require('path');
-            fs.rmSync(path.join(__dirname, '..', 'uploads', String(req.user.id)), { recursive: true, force: true });
+            fs.rmSync(path.join(require('../lib/dossiers').dossierImports(), String(req.user.id)), { recursive: true, force: true });
         } catch (e) { /* pas d'uploads */ }
         res.clearCookie(COOKIE_NAME, { path: '/' });
         res.clearCookie(LEGACY_COOKIE_NAME, { path: '/' });   // audit SEC-11 : purge l'ancien nom

@@ -9,7 +9,7 @@ const { ping }     = require('./config/db');
 const routes       = require('./routes');
 const extensions   = require('./extensions/loader');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
-const { securityHeaders, corsOptions } = require('./middleware/security');
+const { securityHeaders, protectionCsrf, corsOptions, compteLimiter, sansCache } = require('./middleware/security');
 
 const app  = express();
 // Défaut aligné sur le frontend (api.js suppose 8088 hors même-origine) — audit §8
@@ -23,20 +23,34 @@ if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PRO
 // chapitre/serie ~64 Ko) tombent à ~1/4 sur le réseau. Gain direct au 1er
 // chargement et sur mobile/hub distant.
 app.use(compression());
+// SEC-31 : seule une connexion de la machine elle-même peut venir d'une page
+// dont le domaine a été redirigé vers 127.0.0.1. Ses noms d'hôte sont donc
+// vérifiés ; un appareil du réseau ou un relais déclaré n'est pas concerné.
+{
+    const { IP_LOCALES, estRelayee, hoteAdmis } = require('./lib/reseau');
+    app.use((req, res, next) => {
+        const socket = (req.socket && req.socket.remoteAddress) || '';
+        if (!IP_LOCALES.has(socket) || estRelayee(req) || hoteAdmis(req.headers.host)) return next();
+        res.status(421).type('text/plain; charset=utf-8')
+            .send('Nom d’hôte non reconnu. Ouvre Inko par http://127.0.0.1, ou déclare ce nom dans INKO_HOTES.');
+    });
+}
 app.use(securityHeaders);
 app.use(cors(corsOptions()));
-app.use(express.json({ limit: '12mb' }));   // import de sauvegarde possible
+// SEC-21 : la limite de 12 Mo, posée pour l'import, valait pour TOUTES les
+// routes et s'appliquait avant toute authentification : n'importe qui pouvait
+// faire lire 11 Mo au serveur par requête. 2 Mo partout (réglages et
+// bibliothèques volumineuses compris) ; l'import lit son corps lui-même,
+// une fois le compte vérifié (routes/index.js).
+const LIMITE_JSON = express.json({ limit: '2mb' });
+const ROUTE_IMPORT = /^\/api(\/v1)?\/me\/import\/?$/;
+app.use((req, res, next) => (req.method === 'POST' && ROUTE_IMPORT.test(req.path) ? next() : LIMITE_JSON(req, res, next)));
 app.use(cookieParser());
+app.use(protectionCsrf);
 
-// Logger minimal
-app.use((req, _res, next) => {
-    if (req.path.startsWith('/api/')) {
-        // Chemin nettoyé des retours à la ligne : sinon une URL forgée pourrait
-        // écrire de fausses lignes dans le journal (alerte CodeQL « Log injection »).
-        console.log(`${new Date().toISOString().slice(11, 19)} ${req.method} ${req.path.replace(/[\r\n]/g, '')}`);
-    }
-    next();
-});
+// API-08 : identifiant de requête (X-Request-Id) et journal JSON-lignes.
+// La console garde sa ligne lisible par requête.
+app.use(require('./lib/journal').requete);
 
 // API
 // Audit AMEL-120 : versionner AVANT d'ouvrir a des clients tiers. Le modele
@@ -46,6 +60,10 @@ app.use((req, _res, next) => {
 // `/api` reste monte et le restera : c'est ce qu'utilise le frontend embarque,
 // qui est livre AVEC le serveur et ne peut donc pas se desynchroniser. Le
 // prefixe versionne existe pour ceux qui n'ont pas cette garantie.
+// SEC-07 / SEC-06 : réponses du compte jamais mises en cache ; écritures du
+// compte plafonnées par session (middleware/security.js).
+app.use(['/api/me', '/api/v1/me', '/api/auth', '/api/v1/auth'], sansCache);
+app.use(['/api/me', '/api/v1/me'], compteLimiter);
 app.use('/api/v1', routes);
 app.use('/api', routes);
 
@@ -64,7 +82,9 @@ app.use((req, res, next) => {
     if (BLOCKED_DIRS.test(req.path)) return res.status(404).json({ error: 'Not found' });
     next();
 });
-app.use(express.static(FRONTEND_DIR, {
+const { estPublic, pagesDe } = require('./lib/fichiers-publics');
+const PAGES = pagesDe(FRONTEND_DIR);
+const servirPublic = express.static(FRONTEND_DIR, {
     extensions: ['html'],
     index: 'accueil.html',
     etag: true,
@@ -82,7 +102,10 @@ app.use(express.static(FRONTEND_DIR, {
             res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         }
     },
-}));
+});
+// Liste BLANCHE (audit SEC-02) : tout le reste tombe dans le repli ci-dessous
+// (page d'accueil pour une adresse sans extension, 404 pour un fichier).
+app.use((req, res, next) => (estPublic(req.path, PAGES) ? servirPublic(req, res, next) : next()));
 
 // Fallback : si la requête n'est pas /api/* et que le fichier n'existe pas → accueil
 app.get(/^(?!\/api).*$/, (req, res, next) => {
@@ -112,6 +135,7 @@ app.use(errorHandler);
             console.error('          MIGRATE_TOLERANT=1 pour ignorer les erreurs de migration.');
             console.error('════════════════════════════════════════════════════');
         }
+        require('./lib/integrite-base').planifier();   // DSK-06 : app installée seulement, différé
     } catch (e) {
         console.error('MySQL inaccessible — vérifiez Laragon et lancez `npm run init-db`');
         console.error('   ' + e.message);
@@ -142,6 +166,8 @@ app.use(errorHandler);
         try {
             await pool.query('DELETE FROM password_resets WHERE expires_at < NOW() - INTERVAL 1 DAY');
             await pool.query('DELETE FROM events WHERE created_at < NOW() - INTERVAL 400 DAY');
+            // La corbeille de la bibliothèque garde 30 jours (audit DAT-01).
+            await require('./lib/corbeille').purger(pool);
         } catch (e) { /* DB down : réessaiera au prochain cycle */ }
     }
     housekeeping();
@@ -166,7 +192,17 @@ app.use(errorHandler);
     // créer une par page, et ce passage quotidien emporte ce qui a expiré.
     require('./lib/sessions').planifier();
 
-    const serveur = app.listen(PORT, async () => {
+    // OPS-10 : avec Express 5, cette fonction est AUSSI appelée en cas
+    // d'erreur d'écoute, avec l'erreur en argument. Elle l'ignorait : sur un
+    // port déjà pris, le serveur annonçait « Inko backend → … » et restait en
+    // vie sans rien écouter. Rejoué.
+    const serveur = app.listen(PORT, async (erreur) => {
+        if (erreur) {
+            console.error(erreur.code === 'EADDRINUSE'
+                ? `[inko] ✖ le port ${PORT} est déjà utilisé — une autre copie d'Inko tourne peut-être. Ferme-la, ou choisis un autre PORT.`
+                : `[inko] ✖ impossible d'écouter sur le port ${PORT} : ${erreur.message}`);
+            process.exit(1);
+        }
         console.log(`Inko backend → http://localhost:${PORT}`);
         console.log(`   API base  → http://localhost:${PORT}/api`);
         console.log(`   Frontend  → http://localhost:${PORT}/accueil.html`);

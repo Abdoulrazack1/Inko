@@ -89,16 +89,24 @@ test('le repli n’est pas plus lent que l’echec qu’il remplace', () => {
     }
 });
 
-test('le bac à sable choisit la porte sur le TYPE déclaré', () => {
+test('le bac à sable choisit la porte sur le TYPE déclaré', async () => {
     // Project Gutenberg expose `getPages` uniquement pour lever une
     // erreur explicative. Deviner le type d'apres les methodes presentes
     // faisait appeler la mauvaise, et le bac a sable rapportait l'echec
     // comme un defaut de la source — alors qu'il s'etait trompe de porte.
-    const src = fs.readFileSync(path.join(RACINE, 'server', 'lib', 'bac-a-sable.js'), 'utf8')
-        .replace(/\r\n/g, '\n');
-    assert.match(src, /const type = String\(src\.type \|\| src\.format \|\| ''\)\.toLowerCase\(\);/);
-    assert.match(src, /type === 'novel' \|\| type === 'book'/,
-        'les deux types de texte que l’application connait');
+    const { essayer } = require('../../server/lib/bac-a-sable');
+    for (const type of ['novel', 'book']) {
+        const r = await essayer({
+            id: 'x', type,
+            popular: async () => ({ results: [{ id: '1', title: 'Moby Dick' }] }),
+            getManga: async () => ({ id: '1', title: 'Moby Dick' }),
+            getChapters: async () => ({ results: [{ id: 'c1', chapter: 1 }] }),
+            getPages: async () => { throw new Error('un livre n’a pas de planches'); },
+            getText: async () => ({ content: 'Appelez-moi Ismaël. '.repeat(20) }),
+        });
+        assert.deepEqual(r.etapes.filter(e => !e.ok), [], type);
+        assert.equal(r.etapes.at(-1).etape, 'texte du chapitre');
+    }
     for (const f of LES_DEUX) {
         assert.match(lire(f), /type:\s*'book'/, f + ' : la source doit declarer son type');
     }

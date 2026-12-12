@@ -95,6 +95,32 @@ SELECT d.nom, t.plateforme, t.created_at
 FROM device_push_tokens t JOIN devices d ON d.id = t.device_id;
 ```
 
+### Sur l'écran verrouillé
+
+Une notification dit ce qu'on lit : c'est une donnée personnelle. Le canal
+« Nouveaux chapitres » est créé **privé**, et le hub envoie ses messages en
+`visibility: PRIVATE`. Le titre de l'œuvre n'apparaît donc sur l'écran
+verrouillé que si la personne autorise le contenu sensible dans les réglages
+d'Android (sinon : « Contenu masqué »). Android fige un canal à sa création :
+une installation antérieure garde l'ancien réglage, modifiable dans
+**Android › Applications › Inko › Notifications**.
+
+### Vers ntfy, Gotify ou un webhook
+
+Un hub auto-hébergé a souvent déjà son canal de notification. Inko y relaie
+les siennes, en plus du Web Push et de FCM :
+
+```
+NOTIF_SORTANTE_URL=https://ntfy.sh/mon-sujet-secret
+NOTIF_SORTANTE_FORMAT=ntfy          # ou gotify, ou json (webhook, défaut)
+NOTIF_SORTANTE_JETON=tk_…           # facultatif
+```
+
+Seules les notifications des **administrateurs** partent par ce canal : il
+appartient à l'instance et à la personne qui l'a réglé. Sur un hub à
+plusieurs comptes, ce que lisent les autres n'y apparaît jamais. Un canal
+injoignable ne retarde rien de plus de dix secondes et ne fait rien échouer.
+
 ---
 
 ## Ce qui a été construit, et pourquoi ainsi

@@ -24,6 +24,20 @@
 
     const CLE = 'inko_hub_url';
 
+    // API-10 : la version du contrat que CETTE app parle, et la plus ancienne
+    // qu'elle accepte d'un hub. Le hub annonce les siennes dans /api/health
+    // (server/lib/contrat-api.js). Un hub d'avant ce contrat n'annonce rien :
+    // il parle le contrat 1.
+    const API_CLIENT = 1;
+    const API_HUB_MIN = 1;
+    /** 'app' : l'app est trop ancienne pour ce hub ; 'hub' : l'inverse ; null : compatibles. */
+    function ecartDeContrat(j) {
+        const api = Number(j && j.api) || 1, apiMin = Number(j && j.apiMin) || 1;
+        if (apiMin > API_CLIENT) return 'app';
+        if (api < API_HUB_MIN) return 'hub';
+        return null;
+    }
+
     function lire() {
         try { return localStorage.getItem(CLE) || null; } catch (e) { return null; }
     }
@@ -101,7 +115,7 @@
             // Un hub plus ancien ne renvoie pas d'identite : on ne bloque pas
             // pour autant. Refuser de fonctionner avec un serveur qui n'a pas
             // encore ete mis a jour transformerait une amelioration en panne.
-            return { ok: true, version: j.version || null, hubId: j.hubId || null };
+            return { ok: true, version: j.version || null, hubId: j.hubId || null, ecart: ecartDeContrat(j) };
         } catch (e) {
             return { ok: false, raison: e.name === 'AbortError'
                 ? 'pas de réponse en 6 secondes'
@@ -612,8 +626,38 @@
         return true;
     }
 
+    /**
+     * API-10 : l'app et le hub ne parlent plus le même contrat. On ne bloque
+     * pas — une partie peut encore marcher, et refuser transformerait une mise
+     * à jour en panne — mais on dit QUOI mettre à jour, au lieu de laisser une
+     * page planter sur un champ absent sans que rien ne désigne la cause.
+     */
+    function bandeauContrat(ecart, versionHub) {
+        if (document.getElementById('inko-contrat')) return;
+        const el = document.createElement('div');
+        el.id = 'inko-contrat';
+        el.setAttribute('role', 'alert');
+        el.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;'
+            + 'top:calc(env(safe-area-inset-top, 0px) + 12px);'
+            + 'z-index:2147482000;display:flex;gap:10px;align-items:center;'
+            + 'padding:10px 12px;border-radius:12px;background:#3a2a12;border:1px solid #8a6420;'
+            + 'color:#f3e6cc;font-size:12.5px;line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
+            + 'box-shadow:0 8px 24px rgba(0,0,0,.35)';
+        const texte = ecart === 'app'
+            ? '<b>Mets l’app à jour</b> — ton PC fait tourner une version d’Inko'
+                + (versionHub ? ' (' + esc(versionHub) + ')' : '') + ' trop récente pour elle : certaines pages peuvent échouer.'
+            : '<b>Mets Inko à jour sur ton PC</b> — sa version' + (versionHub ? ' (' + esc(versionHub) + ')' : '')
+                + ' est trop ancienne pour cette app : certaines pages peuvent échouer.';
+        el.innerHTML = '<span style="flex:1;min-width:0">' + texte + '</span>'
+            + '<button type="button" aria-label="Fermer" style="min-width:40px;min-height:40px;background:none;'
+            + 'border:none;color:#f3e6cc;font-size:18px;cursor:pointer">×</button>';
+        document.body.appendChild(el);
+        el.querySelector('button').addEventListener('click', () => el.remove());
+    }
+
     window.addEventListener('load', async () => {
         const r = await tester(window.INKO_HUB);
+        if (r.ok && r.ecart) bandeauContrat(r.ecart, r.version);
         if (r.ok) return;
 
         // Avant de conclure à une panne : le hub a peut-être simplement changé

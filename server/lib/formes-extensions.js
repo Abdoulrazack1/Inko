@@ -66,6 +66,20 @@ const FORMES = {
 };
 
 /**
+ * La liste portee par une reponse, quelle que soit celle des formes admises :
+ * tableau nu, `{ results }`, `{ chapters }` ou `{ pages }`. Chaque lecteur avait
+ * la sienne ; celle de `updates.js` oubliait deux formes, et une source qui
+ * suivait pourtant le contrat n'avait jamais de nouveaute signalee (ARC-05).
+ * @param {any} v
+ * @returns {any[]}
+ */
+function listeDe(v) {
+    if (Array.isArray(v)) return v;
+    for (const k of ['results', 'chapters', 'pages']) if (v && Array.isArray(v[k])) return v[k];
+    return [];
+}
+
+/**
  * Verifie la forme, ou leve une erreur qui NOMME la source et ce qu'elle a
  * rendu. L'erreur porte `upstream` : `source-health` la compte alors au
  * debit de la source, et non du hub.
@@ -86,4 +100,4 @@ function valider(forme, sourceId, valeur) {
     throw e;
 }
 
-module.exports = { valider, FORMES, decrire };
+module.exports = { valider, listeDe, FORMES, decrire };

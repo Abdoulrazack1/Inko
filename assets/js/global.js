@@ -31,9 +31,19 @@
     // Les PAGES DE CHAPITRE restent en direct : proxifier un volume de 326
     // planches ferait transiter des centaines de Mo par le serveur, ce qui
     // pénaliserait un hub modeste (Raspberry Pi, NAS) pour un gain marginal.
+    /** L'adresse d'origine d'une image passée par `/api/img`, ou null. */
+    const sansProxy = (u) => {
+        const m = /\/api\/img\?(?:.*&)?u=([^&]+)/.exec(u || '');
+        try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
+    };
     const proxify = (u) => {
         if (!u || typeof u !== 'string') return u;
         if (u.startsWith('data:') || u.startsWith('blob:')) return u;
+        // Téléphone sans PC : le proxy est SUR le PC. Chaque couverture y partait
+        // quand même, et toutes les grilles restaient grises. Appairé mais PC
+        // éteint, on garde l'adresse du proxy — celles déjà vues sont en cache —
+        // et l'échec bascule sur l'originale (écoute `error`, plus bas).
+        if (window.INKO_AUTONOME && !window.INKO_HUB) return sansProxy(u) || u;
         if (u.startsWith('/') || u.includes('/api/img?')) return u;   // déjà local ou proxifié
         if (!/^https?:\/\//i.test(u)) return u;
         try {
@@ -49,7 +59,46 @@
 
     // Fusion (pas remplacement) : i18n.js se charge AVANT et pose déjà
     // MH.t / MH.loadI18n / MH.setLang sur window.MH (audit N40 v2).
-    window.MH = Object.assign(window.MH || {}, { $, $$, fmt, esc, cover, proxify, BLANK_IMG });
+    // ── SEC-11 : du HTML qui s'échappe PAR DÉFAUT ─────────────
+    //
+    // 342 `innerHTML` tenaient chacun à la discipline de la ligne : une
+    // interpolation sans `esc()` — un titre de source, un nom de liste, venus
+    // de sites tiers — et c'est une injection. `MH.html` renverse la charge :
+    //
+    //   el.innerHTML = MH.html`<li title="${titre}">${titre}</li>`;
+    //
+    // échappe CHAQUE valeur interpolée. Un fragment déjà sûr passe tel quel
+    // s'il vient lui-même de `MH.html` (imbrication, listes) ou de
+    // `MH.brut(x)` — le seul endroit où l'on affirme « ce HTML est de
+    // confiance », et donc le seul à relire. Un tableau est concaténé,
+    // chacun de ses éléments suivant la même règle ; null, undefined et false
+    // ne rendent rien (pour `${cond && MH.html`…`}`).
+    //
+    // ⚠ `MH.cover`, `MH.icon` rendent un texte DÉJÀ échappé ou du balisage
+    // de confiance : dans un `MH.html`, les passer par `MH.brut(...)`, sans
+    // quoi « &amp; » s'afficherait littéralement.
+    //
+    // La règle ESLint `inko/innerhtml-echappe` (eslint-regles/) signale les
+    // gabarits non étiquetés dont une valeur n'est pas manifestement sûre,
+    // et test/unit/sec11-gabarit-html.test.js tient leur nombre en cliquet.
+    class HtmlSur {
+        constructor(s) { this.s = s; }
+        toString() { return this.s; }
+    }
+    const fragment = (v) => {
+        if (v == null || v === false) return '';
+        if (v instanceof HtmlSur) return v.s;
+        if (Array.isArray(v)) return v.map(fragment).join('');
+        return esc(v);
+    };
+    const html = (bouts, ...valeurs) => {
+        let s = bouts[0];
+        for (let i = 0; i < valeurs.length; i++) s += fragment(valeurs[i]) + bouts[i + 1];
+        return new HtmlSur(s);
+    };
+    const brut = (s) => new HtmlSur(s == null ? '' : String(s));
+
+    window.MH = Object.assign(window.MH || {}, { $, $$, fmt, esc, cover, proxify, BLANK_IMG, html, brut });
 
     // ── Un zéro n'est pas un résultat ────────────────────────
     //
@@ -100,7 +149,7 @@
     window.MH.errors = _errRing;
     window.MH.err = function (ctx, e) {
         try {
-            _errRing.push({ at: Date.now(), ctx, msg: e && e.message ? e.message : String(e) });
+            _errRing.push({ at: Date.now(), ctx, msg: e && e.message ? e.message : String(e), ...(e && e.rid ? { rid: e.rid } : {}) });
             if (_errRing.length > 100) _errRing.shift();
             if (console && console.debug) console.debug('[inko]', ctx, e);
         } catch (_) { /* le logger ne doit jamais lever */ }
@@ -330,7 +379,7 @@
      * `assets/js/`, HUIT formes distinctes réparties dans quatorze
      * fichiers et vingt-quatre appels.
      *
-     * Et deux de ces formes rendent la MÊME chaîne. `toLocaleDateString('fr-FR')`
+     * Et deux de ces formes rendent la MÊME chaîne. `toLocaleDateString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))`
      * et `{ day:'2-digit', month:'2-digit', year:'numeric' }` donnent tous
      * deux « 05/11/2026 » — dix-sept appels écrits de deux façons pour un
      * résultat identique. Ce n'est pas une divergence encore visible,
@@ -354,11 +403,15 @@
      * Une date absente ou illisible rend '' — jamais « Invalid Date »,
      * qui s'est déjà affiché tel quel dans des interfaces.
      */
+    // I18N-03 : dates, heures et nombres étaient formatés en fr-FR codé en dur —
+    // « févr. 2026 » restait tel quel dans l'interface anglaise. Un seul point
+    // décide de la locale d'affichage ; les TRIS (localeCompare) n'en dépendent pas.
+    window.MH.locale = () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
     window.MH.date = function (v, role = 'courte') {
         if (v == null || v === '') return '';
         const d = v instanceof Date ? v : new Date(v);
         if (Number.isNaN(d.getTime())) return '';
-        return d.toLocaleDateString('fr-FR', FORMATS_DATE[role] || FORMATS_DATE.courte);
+        return d.toLocaleDateString(window.MH.locale(), FORMATS_DATE[role] || FORMATS_DATE.courte);
     };
     window.MH.formatsDate = Object.keys(FORMATS_DATE);
 
@@ -1022,21 +1075,6 @@
         return html + '</span>';
     };
 
-    window.MH.statusBadge = function (status) {
-        const map = {
-            ongoing:   ['badge-cours', 'En cours'],
-            completed: ['badge-termine', 'Terminé'],
-            hiatus:    ['badge-pause', 'Pause'],
-            cancelled: ['badge-pause', 'Annulé'],
-            // Legacy / fr
-            en_cours:  ['badge-cours', 'En cours'],
-            termine:   ['badge-termine', 'Terminé'],
-            pause:     ['badge-pause', 'Pause'],
-        };
-        const [cls, label] = map[status] || ['badge-termine', status || '—'];
-        return `<span class="badge ${cls}">${label}</span>`;
-    };
-
     // ── Contenu adulte (audit N20) ──────────────────────────────
     // Réglage global (désactivé par défaut, parametres.html) : tant qu'il est
     // désactivé, les œuvres classées adultes sont floutées et l'ouverture
@@ -1202,8 +1240,38 @@
      */
     document.addEventListener('error', (e) => {
         const t = e.target;
-        if (t && t.tagName === 'IMG' && t.classList.contains('nt-cover')) t.style.display = 'none';
+        if (!t || t.tagName !== 'IMG') return;
+        // Le PC de l'appairage ne répond pas : la source, elle, répond peut-être.
+        const directe = window.INKO_AUTONOME && sansProxy(t.src);
+        if (directe && /^https:/.test(directe)) { e.stopImmediatePropagation(); t.src = directe; return; }
+        if (t.classList.contains('nt-cover')) { t.style.display = 'none'; return; }
+        // SEC-03 : les derniers `onerror=` en attribut deviennent un attribut
+        // de DONNÉES, lu ici. Ce qui permet à la CSP d'interdire tout
+        // gestionnaire en ligne (`script-src-attr 'none'`) :
+        //   data-repli="cacher"   → l'image s'efface, sa place reste ;
+        //   data-repli="masquer"  → l'image sort de la mise en page ;
+        //   data-repli="data:…"   → image de secours (une seule fois) ;
+        //   data-repli-parent=".x" + data-repli="noimg" → classe sur le parent.
+        const r = t.dataset.repli;
+        if (!r) return;
+        if (r === 'cacher') t.style.visibility = 'hidden';
+        else if (r === 'masquer') t.style.display = 'none';
+        else if (r === 'noimg') t.closest(t.dataset.repliParent || '*')?.classList.add('noimg');
+        else if (r.startsWith('data:') && !t.dataset.repliPose) { t.dataset.repliPose = '1'; t.src = r; }
     }, true);
+
+    // SEC-03 : une carte cliquable qui n'est pas un lien (`data-href`) — le
+    // `onclick="location.href=…"` en attribut est interdit par la CSP. Entrée
+    // et Espace l'ouvrent aussi : au clavier, une carte était inatteignable.
+    const ouvrirCarte = (e) => {
+        const c = e.target.closest?.('[data-href]');
+        if (!c || e.target.closest('a, button, input, select, textarea')) return;
+        if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        location.href = c.dataset.href;
+    };
+    document.addEventListener('click', ouvrirCarte);
+    document.addEventListener('keydown', ouvrirCarte);
 
     /* ── P1.6 : un état vide dit QUOI FAIRE ──────────────────
      * Trois pages de l'app rendaient moins de 300 caractères sans rien dire
@@ -1239,7 +1307,7 @@
      * remplit la PAGE est son `h1`. Mettre `h1` partout créerait autant
      * de titres de page qu'il y a de sections vides.
      */
-    window.MH.etatVide = function ({ icone, titre, texte, actions = [], densite, grille, niveau = 2 } = {}) {
+    window.MH.etatVide = function ({ icone, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
         const h = `h${Math.min(6, Math.max(1, Number(niveau) || 2))}`;
         const boutons = actions.map((a, i) => a.href
             ? `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${esc(a.href)}">${esc(a.libelle)}</a>`
@@ -1258,6 +1326,7 @@
                 + (window.MH.icon(icone, 40) || esc(icone)) + '</div>' : ''}
             <${h} class="mh-vide-titre">${esc(titre || '')}</${h}>
             ${texte ? `<div class="mh-vide-texte">${esc(texte)}</div>` : ''}
+            ${reference ? `<div class="mh-vide-ref"><span>Référence</span> <code>${esc(reference)}</code></div>` : ''}
             ${boutons ? `<div class="mh-vide-actions">${boutons}</div>` : ''}`;
 
         // Les gestionnaires sont posés APRÈS l'insertion du balisage, jamais en
@@ -1383,6 +1452,45 @@
         _barreAnnulation?.fermer();
     };
 
+    /** UX-09 : un retrait de la bibliothèque, même à l'unité, s'annule.
+     *  Le serveur range la série dans la corbeille et renvoie son `lot` ;
+     *  sans lot (serveur ancien, rien retiré), on se contente du message. */
+    window.MH.annulerRetrait = function (lot, message, apres) {
+        if (!lot || !window.API?.me?.restaurerCorbeille) { window.MH.toast?.(message); return; }
+        window.MH.annuler(message, {
+            surAnnulation: async () => {
+                await window.API.me.restaurerCorbeille({ lot });
+                if (typeof apres === 'function') await apres();
+                window.MH.toast?.('Remise dans ta bibliothèque');
+            },
+        });
+    };
+
+    /** UX-01 : une note supprimée se recrée à l'identique (date d'origine et
+     *  épingle comprises). Rend la nouvelle note. */
+    /** DAT-08 / API-02 : ce qu'un import a écarté, en une phrase (vide si rien). */
+    window.MH.resumeIgnores = function (imported) {
+        const l = (imported && imported.ignores) || [];
+        if (!l.length) return '';
+        const total = Object.entries(imported).filter(([k]) => k.endsWith('_ignorees')).reduce((n, [, v]) => n + (v || 0), 0) || l.length;
+        const ex = l[0];
+        return `${total} ligne${total > 1 ? 's' : ''} écartée${total > 1 ? 's' : ''} (par exemple « ${ex.table} », ligne ${ex.index + 1} : ${ex.raison}).`;
+    };
+
+    window.MH.recreerNote = async function (n) {
+        const r = await window.API.me.addNote({
+            mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
+            chapterId: n.chapterId, chapterNum: n.chapterNum, page: n.page,
+            body: n.body, mood: n.mood, kind: n.kind, createdAt: n.createdAt,
+        });
+        const nouvelle = r && r.note;
+        if (nouvelle && n.pinned) {
+            try { await window.API.me.updateNote(nouvelle.id, { pinned: true }); nouvelle.pinned = true; }
+            catch (e) { window.MH?.err?.('global.js', e); }
+        }
+        return nouvelle || null;
+    };
+
     /* ── Le catalogue des gestes sur les cartes ──────────────
      * Les deux balayages étaient écrits en dur dans `cartes-gestes.js` —
      * droite marquait la série lue, gauche téléchargeait, et l'icône du
@@ -1465,6 +1573,21 @@
         const duServeur = brut && !CODE_TECHNIQUE.test(brut) ? brut : '';
 
         const reessayer = ctx.onRetry ? [{ libelle: 'Réessayer', onClick: ctx.onRetry }] : [];
+        // UX-03 / EXT-11 : une panne de source doit proposer une ISSUE, pas
+        // seulement la constater. Si l'on sait de quelle œuvre il s'agit (le
+        // contexte, ou la copie locale de la bibliothèque), on propose de la
+        // chercher sur les autres sources.
+        const titre = ctx.titre || (() => {
+            try {
+                const p = new URLSearchParams(location.search);
+                const id = ctx.mangaId || p.get('id') || p.get('manga');
+                const favs = window.Storage?.getCachedLibrary?.()?.favs || [];
+                return id ? (favs.find(x => String(x.mangaId) === String(id))?.title || '') : '';
+            } catch (_) { return ''; }
+        })();
+        const ailleurs = titre
+            ? [{ libelle: 'Chercher ailleurs', href: 'recherche.html?q=' + encodeURIComponent(titre) }]
+            : [{ libelle: 'Changer de source', href: 'sources.html' }];
 
         // HUB_INJOIGNABLE — le réseau, pas le serveur
         if (e.horsLigne || e.network || st === 0) {
@@ -1489,7 +1612,7 @@
                 icone: '🔑', code: e.data?.code || 'SESSION',
                 titre: 'Session terminée',
                 texte: duServeur || 'Reconnecte-toi pour continuer.',
-                actions: [{ libelle: 'Se connecter', href: 'login.html' }],
+                actions: [{ libelle: 'Se connecter', href: 'connexion.html?retour=' + encodeURIComponent(location.pathname.replace(/^.*\//, '') + location.search) }],
             };
         }
         // SOURCE_LIMITEE — attendre suffit, ne pas proposer de réessayer tout de suite
@@ -1498,16 +1621,17 @@
                 icone: '⏳', code: 'SOURCE_LIMITEE',
                 titre: `${nomSource} limite les requêtes`,
                 texte: duServeur || 'Réessaie dans un instant — la source refuse temporairement les appels.',
-                actions: [...reessayer, { libelle: 'Changer de source', href: 'sources.html' }],
+                actions: [...reessayer, ...ailleurs],
             };
         }
         // SOURCE_INDISPONIBLE — la panne est EN AMONT, pas chez nous
         if (st === 502 || st === 503 || st === 504) {
+            const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
-                icone: '🌐', code: 'SOURCE_INDISPONIBLE',
-                titre: `${nomSource} ne répond pas`,
+                icone: '🌐', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
+                titre: enPause ? `${nomSource} est au repos` : `${nomSource} ne répond pas`,
                 texte: duServeur || 'Le site consulté est injoignable pour l’instant. Ce n’est pas ta connexion.',
-                actions: [...reessayer, { libelle: 'Changer de source', href: 'sources.html' }],
+                actions: [...reessayer, ...ailleurs],
             };
         }
         if (st >= 500) {
@@ -1516,6 +1640,9 @@
                 titre: 'Le serveur a rencontré un problème',
                 texte: duServeur || 'Réessaie dans un instant. Si cela persiste, redémarre Inko sur le PC.',
                 actions: reessayer,
+                // API-08 : la ligne correspondante du journal du hub. Un
+                // « ça plante » accompagné de cette référence se retrouve.
+                reference: e.rid || undefined,
             };
         }
         // Règle 2 : jamais « une erreur est survenue ». Si le serveur a écrit
@@ -1747,16 +1874,6 @@
         return el;
     };
 
-    // Sortie explicite, pour le cas où le conteneur n'est pas rempli mais
-    // simplement abandonné (recherche annulée, navigation).
-    window.MH.finSquelette = function (cible) {
-        const el = typeof cible === 'string' ? document.getElementById(cible) : cible;
-        if (!el) return null;
-        el.removeAttribute('aria-busy');
-        if (el._mhObs) { el._mhObs.disconnect(); el._mhObs = null; }
-        return el;
-    };
-
     window.MH.markFavorites = async function (root) {
         if (!window.API?.isLoggedIn()) return;
         const set = await window.MH.getFavSet();
@@ -1794,8 +1911,23 @@
      * longtemps par le repli des lecteurs (« Lecture hors-ligne »).
      */
     (function reseauPerdu() {
-        const TRES_LONG = 86400000;     // on ferme a la main, pas au minuteur
         let bandeau = null;
+
+        // Son propre bandeau, et pas MH.bandeau : celui-là n'en garde qu'un
+        // à la fois, et le premier message passager (« action impossible »…)
+        // effaçait l'état hors ligne alors qu'il durait encore.
+        function poser(message) {
+            let el = document.getElementById('mh-hors-ligne');
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'mh-hors-ligne';
+                el.className = 'mh-hors-ligne';
+                el.setAttribute('role', 'status');
+                (document.body || document.documentElement).appendChild(el);
+            }
+            el.textContent = message;
+            return { fermer: () => el.remove() };
+        }
 
         const dansUnLecteur = () => !!document.querySelector(
             '.reader-page-img, .novel-content, #readerPagesArea');
@@ -1805,7 +1937,7 @@
             const message = dansUnLecteur()
                 ? 'Réseau perdu. Les planches déjà chargées restent lisibles.'
                 : 'Réseau perdu. Ta bibliothèque et tes chapitres téléchargés restent accessibles.';
-            bandeau = window.MH.bandeau(message, { duree: TRES_LONG });
+            bandeau = poser(message);
         }
 
         function surRetour() {
@@ -1818,6 +1950,72 @@
 
         window.addEventListener('offline', surPerte);
         window.addEventListener('online', () => { if (bandeau) surRetour(); });
+
+        // HL-SILENCE : deux cas restaient muets. Une page ouverte DÉJÀ hors
+        // ligne (pas de transition, donc pas d'`offline`), et le hub seul
+        // injoignable — Wi-Fi présent, `navigator.onLine` vrai, mais rien au
+        // bout. api.js signale l'un (`api:error` réseau) et le retour
+        // (`api:retour`) ; les gestes faits entre-temps sont en file.
+        // Les lecteurs ont leur propre repli au démarrage sans réseau
+        // (« Lecture hors-ligne ») : ce bandeau ne s'y superpose pas.
+        const pageDeLecture = /\/(chapitre|lecture)\.html$/.test(location.pathname);
+        const surPanneServeur = (e) => {
+            if (pageDeLecture || !e.detail || !e.detail.network || bandeau) return;
+            bandeau = poser(navigator.onLine === false
+                ? 'Hors ligne. Tes gestes sont gardés et seront envoyés au retour du réseau.'
+                : 'Serveur injoignable. Tes gestes sont gardés et seront envoyés dès qu’il répondra.');
+        };
+        window.addEventListener('api:error', surPanneServeur);
+        window.addEventListener('api:retour', () => { if (bandeau) surRetour(); });
+        if (navigator.onLine === false && !pageDeLecture) {
+            // Ce bloc peut tourner après DOMContentLoaded (script en fin de
+            // page, ou appelé depuis initPage) : ne pas attendre un événement
+            // déjà passé.
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => surPerte());
+            else surPerte();
+        }
+    })();
+
+    /* ── ROB-04 : un changement fait sur un autre appareil ──────────
+     * Une série suivie, retirée ou lue depuis le téléphone n'apparaissait
+     * sur l'ordinateur qu'après un rechargement manuel — rien ne le disait.
+     *
+     * Le journal du compte (`events`) dit déjà ce qui s'est passé. On note
+     * le dernier événement connu quand l'onglet passe en arrière-plan ; au
+     * retour (après 30 s au moins), un événement plus récent ne peut venir
+     * que d'AILLEURS : cet onglet ne faisait rien pendant ce temps.
+     *
+     * La page peut s'actualiser elle-même (la bibliothèque le fait) en
+     * annulant l'événement `inko:changements-ailleurs` ; sinon, un bandeau
+     * propose de recharger. Rien dans les lecteurs : on ne coupe pas une
+     * lecture pour ça. Une seule requête, et seulement au retour. */
+    (function changementsAilleurs() {
+        const DELAI_MIN = 30000;
+        const pageDeLecture = /\/(chapitre|lecture|localreader)\.html$/.test(location.pathname);
+        let connu = null, cacheLe = 0;
+        const connecte = () => !!window.API?.isLoggedIn?.();
+        async function dernier() {
+            const l = await window.API.me.events(1);
+            return Array.isArray(l) && l[0] ? String(l[0].id) : '';
+        }
+        document.addEventListener('visibilitychange', async () => {
+            if (!connecte()) return;
+            if (document.visibilityState === 'hidden') {
+                cacheLe = Date.now();
+                try { connu = await dernier(); } catch (e) { connu = null; }
+                return;
+            }
+            if (connu == null || !cacheLe || Date.now() - cacheLe < DELAI_MIN) return;
+            let id;
+            try { id = await dernier(); } catch (e) { return; }
+            if (!id || id === connu) return;
+            connu = id;
+            const ev = new CustomEvent('inko:changements-ailleurs', { cancelable: true });
+            window.dispatchEvent(ev);
+            if (ev.defaultPrevented || pageDeLecture) return;
+            window.MH.bandeau?.('Des changements ont été faits sur un autre appareil.',
+                { action: 'Recharger', onAction: () => location.reload(), duree: 15000 });
+        });
     })();
 
     window.MH.updateLibBadge = function () {
@@ -1990,7 +2188,7 @@
     function majTitreRefresh() {
         let quand = 0;
         try { quand = +localStorage.getItem('inko_lib_lastcheck') || 0; } catch (e) { quand = 0; }
-        const base = 'Actualiser mes séries (nouveaux chapitres)';
+        const base = 'Vérifier les nouveaux chapitres de mes séries';   // UX-02 : vérifier = chapitres
         const texte = quand
             ? `${base} — dernière recherche ${window.MH.relTime(new Date(quand).toISOString())}`
             : `${base} — jamais recherché`;
@@ -2328,7 +2526,7 @@
             <a href="catalogue.html" class="${['catalogue','serie','chapitre'].includes(activePage) ? 'active' : ''}" data-i18n="nav.catalog">Catalogue</a>
             <a href="bibliotheque.html" class="${activePage === 'bibliotheque' ? 'active' : ''}" style="position:relative"><span data-i18n="nav.library">Bibliothèque</span><span class="nav-badge" id="navLibBadge" style="display:none"></span></a>
             <a href="notes.html" class="${activePage === 'notes' ? 'active' : ''}">Journal</a>
-            <a href="#" id="navRandom" data-i18n="nav.random">Aléatoire</a>
+            <a href="catalogue.html" id="navRandom" role="button" data-i18n="nav.random">Aléatoire</a>
             <a href="sources.html" class="${activePage === 'sources' ? 'active' : ''}" data-i18n="nav.sources">Sources</a>
           </nav>
           <div class="header-search">
@@ -2339,7 +2537,7 @@
           <div class="header-actions">
             <button class="header-icon-btn" id="btnIncognito" title="Mode incognito (lecture privée)">${window.MH.icon('incognito', 17)}</button>
             <button class="header-icon-btn" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></button>
-            <button class="header-icon-btn" id="btnRefresh" title="Actualiser mes séries (nouveaux chapitres)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+            <button class="header-icon-btn" id="btnRefresh" title="Vérifier les nouveaux chapitres de mes séries" aria-label="Vérifier les nouveaux chapitres de mes séries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
             <button class="header-icon-btn" id="btnMusic" title="Musique (s'ouvre dans une fenêtre qui reste en lecture)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             ${bell}
             ${adminBtn}
@@ -2382,7 +2580,11 @@
             <li><a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/issues" target="_blank" rel="noopener noreferrer">Signaler un bug</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/releases" target="_blank" rel="noopener noreferrer">Versions</a></li>
-            <li><a href="systeme.html">Système de style</a></li>
+            <!-- DOC-09 : pour les auto-hébergeurs et les auteurs d'extensions. -->
+            <li><a href="reference-api.html">Référence de l’API</a></li>
+            <!-- ARC-10 : « Système de style » (systeme.html) est un outil de
+                 développement ; il n'est plus proposé à tous dans le pied de
+                 page. La page reste accessible par son adresse. -->
           </ul>
         </div>
         <div class="footer-col">
@@ -2392,6 +2594,8 @@
                  confidentialité. Deux libellés, une seule page : la licence
                  (Apache-2.0) est le vrai texte qui régit l'usage du logiciel. -->
             <li><a href="confidentialite.html">Confidentialité</a></li>
+            <!-- UX-05 : l'aide des raccourcis se découvre ici aussi. -->
+            <li><button type="button" class="footer-lien" data-aide-raccourcis>Raccourcis clavier (?)</button></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a></li>
           </ul>
         </div>
@@ -2524,7 +2728,34 @@
     }
     window.MH.bandeauInvite = bandeauInvite;
 
+    // UX-12 / DSK-09 : « Confidentialité » et « Système » chargent global.js et
+    // portent l'emplacement de l'en-tête, mais n'appelaient jamais initPage :
+    // pas de navigation (aucun lien du tout sur « Système ») et, dans
+    // l'application Windows, aucun bouton pour fermer ou déplacer la fenêtre.
+    // Une page qui ne l'a pas appelé une fois ses propres scripts passés
+    // reçoit donc l'en-tête commun.
+    // ROB-03 : une attente écrite dans la page (`.mh-attente`) qui dure encore
+    // après 5 s n'est plus un chargement ordinaire. On le dit, plutôt que de
+    // laisser croire que la page est figée.
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+        document.querySelectorAll('.mh-attente').forEach(el => {
+            if (!el.isConnected || el.querySelector('.mh-attente-lent')) return;
+            const s = document.createElement('span');
+            s.className = 'mh-attente-lent';
+            s.textContent = ' Le serveur met du temps à répondre…';
+            el.appendChild(s);
+        });
+    }, 5000));
+
+    let _pageInitialisee = false;
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
+        if (_pageInitialisee) return;
+        if (document.getElementById('header-slot')) window.MH.initPage('');
+        else injectTitlebar();
+    }, 0));
+
     window.MH.initPage = function (activePage) {
+        _pageInitialisee = true;
         injectTitlebar();
         const headerSlot = document.getElementById('header-slot');
         const footerSlot = document.getElementById('footer-slot');
@@ -2633,7 +2864,7 @@
                 <a href="${esc(n.link || '#')}" data-nid="${n.id}" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;background:${n.read ? 'transparent' : 'rgba(255,140,66,.07)'}">
                     ${n.image
                         ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="flex:0 0 auto;width:34px;height:46px;object-fit:cover;border-radius:6px;background:var(--bg3)">`
-                        : `<div style="flex:0 0 auto;color:var(--accent)">${window.MH.icon(iconName, 16)}</div>`}
+                        : `<div style="flex:0 0 auto;color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 16)}</div>`}
                     <div style="min-width:0">
                         <div style="font-size:12.5px;font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
                         ${n.body ? `<div style="font-size:11.5px;color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
@@ -2646,7 +2877,7 @@
             <a class="nt-item ${n.read ? '' : 'unread'}" href="${esc(n.link || '#')}" data-nid="${n.id}">
                 ${n.image
                     ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="width:38px;height:52px;object-fit:cover;border-radius:7px;background:var(--bg3);flex:0 0 auto">`
-                    : `<div class="nt-ico" style="color:var(--accent)">${window.MH.icon(iconName, 18)}</div>`}
+                    : `<div class="nt-ico" style="color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 18)}</div>`}
                 <div class="nt-body">
                     <div class="nt-title">${esc(n.title || '')}${pastille}</div>
                     ${n.body ? `<div class="nt-text">${esc(n.body)}</div>` : ''}
@@ -2666,7 +2897,7 @@
             <strong style="font-size:13.5px">Notifications</strong>
             <span style="display:flex;gap:12px;align-items:center">
                 <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
-                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--orange);font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
+                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
                 <a href="notifications.html" style="color:var(--text3);font-size:11.5px;text-decoration:none">Voir tout →</a>
             </span></div>`;
         if (!data.items.length) {
@@ -2688,7 +2919,114 @@
             renderNotifDropdown();
         });
     }
+    /* ── FEA-22 : dire le doublon AU MOMENT de l'ajout ──────────
+     *
+     * Le bandeau de la bibliothèque (doublons.js) repère après coup une même
+     * œuvre suivie sur deux sources. Au moment où l'on ajoute la seconde, on
+     * le dit tout de suite — sans l'empêcher : suivre deux sources peut être
+     * voulu (l'une est en avance, l'autre traduit en français).
+     * Même normalisation que doublons.js, sur le miroir local de la
+     * bibliothèque : aucun appel au serveur.
+     */
+    function normTitre(t) {
+        return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+    }
+    window.MH.dejaSuivieAilleurs = function (titre, source, mangaId) {
+        const cle = normTitre(titre);
+        if (cle.length < 3) return null;
+        const lib = window.Storage?.getCachedLibrary?.();
+        const favs = (lib && lib.favs) || [];
+        return favs.find(f => f && String(f.mangaId) !== String(mangaId)
+            && (f.source || '') !== (source || '') && normTitre(f.title) === cle) || null;
+    };
+    window.MH.signalerDoublonAjout = function (titre, source, mangaId) {
+        const autre = window.MH.dejaSuivieAilleurs(titre, source, mangaId);
+        if (!autre) return false;
+        const nom = window.MH.sourceName ? window.MH.sourceName(autre.source) : autre.source;
+        window.MH.toast(`Tu suis déjà « ${autre.title} » sur ${nom} — la bibliothèque te proposera de les fusionner.`, 6000);
+        return true;
+    };
+
+    /* ── FEA-16 : reprise instantanée ──────────────────────────
+     *
+     * « Reprendre la lecture » (menu de la zone de notification de l'app de
+     * bureau, ou toute adresse portant ?reprendre=1) ouvre directement la
+     * dernière planche lue, sans passer par l'accueil. Le choix est le même
+     * que celui de l'étagère « Reprendre » : la progression la plus récente.
+     */
+    function derniereLecture(progression) {
+        return Object.entries(progression || {})
+            .map(([mangaId, p]) => ({ mangaId, ...p }))
+            .filter(e => e.chapterId)
+            .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))[0] || null;
+    }
+    window.MH._derniereLecture = derniereLecture;   // exposé pour les tests
+    (async function reprendreSiDemande() {
+        let demande = false;
+        try { demande = new URLSearchParams(location.search).get('reprendre') === '1'; } catch (e) { return; }
+        if (!demande) return;
+        // En mode local, la session s'ouvre APRÈS le chargement : on attend la
+        // première authentification (API.ready), sinon rien n'est repris.
+        try { await window.API?.ready; } catch (e) { /* vu ci-dessous */ }
+        if (!window.API?.isLoggedIn?.()) return;
+        try {
+            const e = derniereLecture(await window.API.me.progress());
+            if (e) { location.replace(window.MH.readerHref(e.mangaId, e.chapterId, e.source, e.page)); return; }
+            window.MH.toast?.('Rien à reprendre pour l’instant');
+        } catch (err) { window.MH?.err?.('global.js', err); }
+    })();
+
+    /* ── DSK-05 : une notification Windows quand Inko vit réduit ──
+     *
+     * L'app de bureau se réduit dans la zone de notification (AMEL-93), et la
+     * cloche n'interroge le hub que page VISIBLE. Le scan de fond trouvait
+     * donc de nouveaux chapitres que personne ne voyait avant de rouvrir la
+     * fenêtre. Dans l'app de bureau seulement, fenêtre masquée, on consulte
+     * les notifications non lues toutes les cinq minutes et on annonce celles
+     * arrivées depuis — jamais l'historique, jamais deux fois.
+     *
+     * `choisirAnnonces` est pure : elle décide, le reste ne fait qu'appeler.
+     */
+    function choisirAnnonces(items, dejaVu) {
+        const neuves = (items || []).filter(n => n && !n.read && Number(n.id) > dejaVu)
+            .sort((a, b) => Number(a.id) - Number(b.id));
+        const vu = neuves.reduce((m, n) => Math.max(m, Number(n.id)), dejaVu);
+        if (!neuves.length) return { vu, annonces: [] };
+        // Au-delà de trois, une seule annonce qui résume : pas une rafale.
+        const annonces = neuves.length > 3
+            ? [{ title: 'Inko', body: `${neuves.length} nouveautés dans ta bibliothèque` }]
+            : neuves.map(n => ({ title: n.title || 'Inko', body: n.body || '' }));
+        return { vu, annonces };
+    }
+    window.MH._choisirAnnonces = choisirAnnonces;   // exposé pour les tests
+
+    function notificationsBureau() {
+        const T = window.__TAURI__;
+        if (!T || window.MH._notifBureau) return;
+        window.MH._notifBureau = true;
+        const envoyer = (o) => (T.notification?.sendNotification
+            ? T.notification.sendNotification(o)
+            : T.core?.invoke?.('plugin:notification|notify', { options: o }));
+        let vu = -1;   // -1 : pas encore de point de départ
+        const lire = async () => {
+            if (!window.API?.isLoggedIn?.()) return null;
+            try { return (await window.API.notifications.list(20)).items || []; } catch (e) { return null; }
+        };
+        // Point de départ : ce qui existe à l'ouverture est déjà dans la cloche.
+        lire().then(items => { if (items) vu = choisirAnnonces(items, 0).vu; });
+        setInterval(async () => {
+            if (vu < 0 || document.visibilityState === 'visible') return;
+            const items = await lire();
+            if (!items) return;
+            const r = choisirAnnonces(items, vu);
+            vu = r.vu;
+            for (const a of r.annonces) { try { await envoyer(a); } catch (e) { window.MH?.err?.('global.js', e); } }
+            if (r.annonces.length) window.MH.refreshNotifBadge?.();
+        }, 5 * 60 * 1000);
+    }
+
     function initNotifications() {
+        notificationsBureau();
         const btn = document.getElementById('btnNotif');
         if (!btn || !window.API?.isLoggedIn?.()) return;
         const refreshBadge = () =>
@@ -2816,6 +3154,12 @@
                 + ' .latte, .sim-card, .note-card, .nt-item, .history-entry');
             if (!dansUneCarte && !/\/api\/img|covers?/.test(img.src || '')) return;
             img.dataset.secoursPose = '1';
+            // La page qui sait réparer (la bibliothèque) est prévenue : le
+            // dessin n'est que l'attente d'une vraie couverture (audit COV-01).
+            const carte = img.closest('[data-manga-id]');
+            if (carte && /\/api\/img|^https?:/.test(img.getAttribute('src') || '')) {
+                document.dispatchEvent(new CustomEvent('mh:couverture-absente', { detail: { mangaId: carte.dataset.mangaId } }));
+            }
             const graine = img.dataset.seed
                 || img.closest('[data-id]')?.dataset.id
                 || img.alt
@@ -2935,8 +3279,12 @@
     }
 
     /* ── Bandeau de consentement (RGPD, audit P1/P6) ─────── */
-    function showConsentBanner() {
+    async function showConsentBanner() {
         try { if (localStorage.getItem('inko_consent')) return; } catch (e) { return; }
+        // Ancré en bas, il changeait de hauteur quand les polices arrivaient : le
+        // plus gros décalage des pages au téléphone. On les attend, une seconde
+        // au plus.
+        if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1000))]);
         if (document.getElementById('inkoConsent')) return;
         const bar = document.createElement('div');
         bar.id = 'inkoConsent';
@@ -3042,7 +3390,7 @@
             } else {
                 dropdown.innerHTML = results.map((m, i) => `
                   <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" id="searchOpt${i}" aria-selected="false">
-                      <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" onerror="this.style.display='none'">
+                      <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" data-repli="masquer">
                       <div class="search-result-info">
                           <div class="title">${esc(m.title)}</div>
                           <div class="meta">${esc(m.author || '')} ${m.year ? `· ${m.year}` : ''}</div>
@@ -3050,7 +3398,7 @@
                   </a>`).join('');
             }
             if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--orange);font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
+                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
             }
             openDropdown();
         }
@@ -3206,6 +3554,10 @@
         document.addEventListener('click', async e => {
             const btn = e.target.closest('#navRandom');
             if (!btn) return;
+            // A11Y-13 : le lien menait à « # ». Il mène désormais au catalogue
+            // (sans JavaScript, ou ouvert dans un nouvel onglet) ; un clic
+            // simple tire une série au hasard, comme avant.
+            if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button === 1) return;
             e.preventDefault();
             try {
                 const data = await API.mangas.popular({ limit: 50 });
@@ -3264,12 +3616,17 @@
                 btn.setAttribute('aria-pressed', String(willFav));
             }
             try {
-                if (willFav) await API.me.addFavorite(id, meta);
-                else         await API.me.removeFavorite(id);
+                const r = willFav ? await API.me.addFavorite(id, meta) : await API.me.removeFavorite(id);
                 // Met à jour le cache partagé
                 const set = await MH.getFavSet();
                 if (willFav) set.add(String(id)); else set.delete(String(id));
-                MH.toast(willFav ? 'Ajouté aux favoris' : 'Retiré des favoris');
+                // FEA-22 : déjà suivie sur une autre source ? On le dit tout de suite.
+                if (willFav && !MH.signalerDoublonAjout(meta.title, meta.source, id)) MH.toast('Ajouté aux favoris');
+                else MH.annulerRetrait(r && r.lot, 'Retiré des favoris', async () => {   // UX-09
+                    (await MH.getFavSet()).add(String(id));
+                    if (isIcon) MH.setFavButtonState(btn, true);
+                    else { btn.classList.add('is-fav'); btn.textContent = 'Suivi'; btn.setAttribute('aria-pressed', 'true'); }
+                });
             } catch (err) {
                 // Rollback visuel en cas d'échec
                 btn.classList.toggle('is-fav', !willFav);
@@ -3309,16 +3666,19 @@
     // aucune raison de se piloter lui-même.
     window.MH.ouvrirTelecommande = async function () {
         if (!window.API?.isLoggedIn()) { MH.toast('Connecte-toi pour piloter un écran'); return; }
-        if (!window.MH.telecommande) {
-            try {
+        // Le panneau s'ouvre DANS une feuille : sans feuille.js, que seules cinq
+        // pages chargent, il rendait la main sans rien afficher (ARC-06).
+        try {
+            for (const [pret, src] of [['feuille', 'assets/js/feuille.js'], ['telecommande', 'assets/js/telecommande.js']]) {
+                if (window.MH[pret]) continue;
                 await new Promise((ok, ko) => {
                     const sc = document.createElement('script');
-                    sc.src = 'assets/js/telecommande.js';
+                    sc.src = src;
                     sc.onload = ok; sc.onerror = ko;
                     document.head.appendChild(sc);
                 });
-            } catch (e) { MH.toast('Télécommande indisponible hors ligne'); return; }
-        }
+            }
+        } catch (e) { MH.toast('Télécommande indisponible hors ligne'); return; }
         return window.MH.telecommande?.ouvrir();
     };
 
@@ -3339,6 +3699,8 @@
             { label: 'Lecture aléatoire', icon: I('dice'), act: () => document.getElementById('navRandom')?.click() },
             { label: 'Reprendre ma lecture', icon: I('play'), act: async () => { const t = await window.MH.lastReadTarget?.(); if (t) location.href = t.href; else MH.toast('Aucune lecture en cours'); } },
             { label: 'Télécommande', icon: I('play'), act: () => window.MH.ouvrirTelecommande() },
+            // UX-05 : l'aide existait (touche ?) mais rien ne la montrait.
+            { label: 'Raccourcis clavier (?)', icon: I('gear'), act: () => window.MH.executerRaccourci('aide') },
         ];
         const ov = document.createElement('div');
         ov.id = 'cmdPalette';
@@ -3358,7 +3720,7 @@
         ov.addEventListener('click', e => { if (e.target === ov) close(); });
 
         const rowHTML = (it, i) => `<div class="cmd-row" data-i="${i}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;${i===sel?'background:var(--bg4)':''}">
-            ${it.cover ? `<img src="${esc(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" onerror="this.style.visibility='hidden'">` : `<span style="width:30px;text-align:center;font-size:17px">${it.icon||'•'}</span>`}
+            ${it.cover ? `<img src="${esc(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" data-repli="cacher">` : `<span style="width:30px;text-align:center;font-size:17px">${it.icon||'•'}</span>`}
             <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px">${esc(it.label)}</span>
             ${it.tag ? `<span style="font-size:10.5px;color:var(--text3)">${esc(it.tag)}</span>` : ''}</div>`;
         const paint = () => {
@@ -3489,6 +3851,12 @@
         window.Storage?.setPref(CLE_RACCOURCIS, '{}');
     };
     window.MH.actionRaccourci = (touche) => mapRaccourcis()[touche] || null;
+    document.addEventListener('click', (e) => {
+        const lien = e.target.closest('[data-aide-raccourcis]');
+        if (!lien) return;
+        e.preventDefault();
+        window.MH.executerRaccourci('aide');
+    });
     window.MH.executerRaccourci = async function (action) {
         switch (action) {
             case 'recherche':    document.getElementById('headerSearch')?.focus(); break;
@@ -3559,6 +3927,27 @@
         return null;
     }
 
+    /**
+     * DSK-02 : les notes d'une release GitHub (Markdown) en quelques lignes
+     * lisibles dans une fenêtre de confirmation : titres, puces et emphase
+     * retirés, liens réduits à leur texte, au plus huit lignes.
+     */
+    function resumerNotes(corps) {
+        return String(corps || '').split(/\r?\n/)
+            .filter(l => !/^\s{0,3}#{1,6}\s/.test(l))   // les titres de section ne sont pas des changements
+            .map(l => l.replace(/^\s{0,3}([-*+]\s+|\d+[.)]\s+|>\s?)/, '')
+                .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+                .replace(/[*_`]{1,3}([^*_`]+)[*_`]{1,3}/g, '$1')
+                // Les balises, sans regex : « <scr<b>ipt> » en laisserait une derrière
+                // elle. Un « < » seul (« Android < 8 ») garde son texte.
+                .split('<').map((m, i) => (i ? m.slice(m.indexOf('>') + 1) : m)).join('').replace(/>/g, '')
+                .trim())
+            .filter(l => l && !/^[-=*_]{3,}$/.test(l) && !/^full changelog/i.test(l))
+            .slice(0, 8)
+            .map(l => (l.length > 140 ? l.slice(0, 139) + '…' : l));
+    }
+    window.MH._resumerNotes = resumerNotes;
+
     window.MH.appUpdates = {
         exeUrl: UPDATE_EXE,
         /* → { current, latest, hasUpdate, echec, deCache }
@@ -3581,14 +3970,15 @@
             const h = await window.API.health();
             if (!h.version) return { current: null, latest: null, hasUpdate: false, echec: null };
 
-            const verdict = (latest, echec, deCache) => ({
+            const verdict = (latest, echec, deCache, notes) => ({
                 current: h.version, latest: latest || null,
                 hasUpdate: !!latest && cmpVer(latest, h.version) > 0,
                 echec: echec || null, deCache: !!deCache,
+                notes: Array.isArray(notes) ? notes : [],
             });
 
             const cache = lireCacheMaj();
-            if (!forcer && cache && Date.now() - cache.at < MAJ_TTL) return verdict(cache.latest, null, true);
+            if (!forcer && cache && Date.now() - cache.at < MAJ_TTL) return verdict(cache.latest, null, true, cache.notes);
 
             let reponse;
             try {
@@ -3622,25 +4012,36 @@
                 return verdict('', 'GitHub a répondu ' + reponse.status);
             }
 
-            let latest = '';
-            try { latest = ((await reponse.json()).tag_name || '').replace(/^v/, ''); }
-            catch (e) { window.MH?.err?.('appUpdates.check', e); }
+            let latest = '', notes = [];
+            try {
+                const j = await reponse.json();
+                latest = (j.tag_name || '').replace(/^v/, '');
+                notes = resumerNotes(j.body);
+            } catch (e) { window.MH?.err?.('appUpdates.check', e); }
             if (!latest) {
                 if (cache) return verdict(cache.latest, 'Réponse GitHub inattendue — relevé daté', true);
                 return verdict('', 'Réponse GitHub inattendue');
             }
 
-            try { localStorage.setItem(CLE_MAJ, JSON.stringify({ latest, at: Date.now() })); }
+            try { localStorage.setItem(CLE_MAJ, JSON.stringify({ latest, notes, at: Date.now() })); }
             catch (e) { /* stockage refusé : on vérifiera à nouveau, sans plus */ }
-            return verdict(latest, null, false);
+            return verdict(latest, null, false, notes);
         },
         download() { window.open(UPDATE_EXE, '_blank'); },
         // Télécharge ET installe directement (app desktop) : le backend récupère
         // l'installeur et le lance ; NSIS ferme Inko, met à jour, relance.
         // Repli navigateur si l'endpoint n'est pas dispo (hors app installée).
-        async install() {
+        async install(info) {
+            // DSK-02 : on installait sans dire CE QUI change. Les notes de la
+            // release (déjà reçues avec le numéro de version) passent avant
+            // la question — c'est là qu'elles servent à décider.
+            let r = info;
+            if (!r) { try { r = await this.check(); } catch (e) { r = null; } }
+            const notes = (r && r.notes) || [];
             const ok = await MH.confirm('Installer la mise à jour maintenant ?', {
-                message: 'Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement.',
+                title: r && r.latest ? 'Inko v' + r.latest : undefined,
+                message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
+                    + 'Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement.',
                 okText: 'Installer maintenant',
             });
             if (!ok) return;
@@ -3680,7 +4081,7 @@
             bar.innerHTML = '<span>🎉 Une nouvelle version d’Inko est disponible — <strong>v' + esc(r.latest) + '</strong> (tu as la v' + esc(r.current) + ')</span>' +
                 '<button id="updDl" style="background:#fff;border:none;color:#17161a;border-radius:8px;padding:6px 16px;cursor:pointer;font-size:12.5px;font-weight:700">⬇ Télécharger</button>' +
                 '<button id="updLater" style="background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px">Plus tard</button>';
-            bar.querySelector('#updDl').onclick = () => MH.appUpdates.install();
+            bar.querySelector('#updDl').onclick = () => MH.appUpdates.install(r);
             bar.querySelector('#updLater').onclick = () => { bar.remove(); try { localStorage.setItem('inko_upd_dismissed', r.latest); } catch (e) { window.MH?.err?.('global.js', e); } };
             document.body.prepend(bar);
         } catch (e) { /* hors-ligne : au prochain lancement */ }

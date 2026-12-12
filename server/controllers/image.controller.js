@@ -14,6 +14,17 @@ const net = require('net');
 const dns = require('dns').promises;
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+// COV-06 : MangaDex renvoie un UA de navigateur vers son défi anti-robot
+// (« if this isn't a browser, don't send a browser UA ») — toutes les
+// couvertures MangaDex rendaient 302 puis 502, mesuré 0/8 le 4 décembre. Sa
+// règle officielle demande un UA qui IDENTIFIE le client, comme l'extension
+// le fait déjà pour l'API : on s'y conforme pour ses hôtes d'images.
+const UA_CLIENT = `Inko/${process.env.APP_VERSION || require('../package.json').version} (+https://github.com/Abdoulrazack1/Inko)`;
+const HOTES_UA_CLIENT = ['mangadex.org', 'mangadex.network'];
+function uaPour(host) {
+    const h = String(host || '').toLowerCase();
+    return HOTES_UA_CLIENT.some(d => h === d || h.endsWith('.' + d)) ? UA_CLIENT : UA;
+}
 
 const TTL    = 7 * 24 * 3600 * 1000;   // 7 jours
 const MAX    = 500;                     // nb max d'entrées en cache
@@ -294,25 +305,29 @@ async function resolveSafeHost(host) {
     }
 }
 
-// Marque posée par `curl -w` après le corps : elle porte le code HTTP et,
-// pour une redirection, l'adresse visée. Le corps est binaire, on la cherche
-// donc par la FIN (`lastIndexOf`) — une image ne peut pas la contrefaire.
-// Elle ne doit PAS commencer par « @ » : pour `-w`, « @fichier » veut dire
-// « lire le format dans ce fichier ».
-const MARQUE_CURL = '~~inko-curl~~';
-const MAX_REDIRECTIONS = 4;
+// SEC-18 — `curl -L` suivait les redirections lui-même : seul le PREMIER hôte
+// passait par la liste blanche et la vérification d'adresse (`--resolve` ne
+// vaut que pour lui). Un domaine autorisé qui redirige vers 169.254.169.254 ou
+// le réseau interne emmenait le proxy où il voulait. Les sauts sont désormais
+// suivis ICI, chacun revérifié comme une demande neuve.
+const MARQUE = Buffer.from('\n@@INKO-PROXY@@');
+const MAX_SAUTS = 4;
 
-// Un seul appel curl, SANS suivre les redirections (pas de `-L`).
-//
-// Avec `-L`, curl suivait seul jusqu'à quatre redirections : la vérification
-// anti-SSRF (`resolveSafeHost`) ne portait que sur la PREMIÈRE adresse. Une
-// source autorisée — ou quiconque contrôle une de ses pages — pouvait
-// répondre `302 Location: http://169.254.169.254/…` et le proxy allait
-// chercher les métadonnées cloud ou un service du réseau local. C'est
-// maintenant `fetchImage` qui suit, en revérifiant chaque saut.
-function curlUneFois(url, pinnedIp, origin) {
-    let host = '', port = '';
-    try { const u = new URL(url); host = u.hostname; port = u.port || (u.protocol === 'https:' ? '443' : '80'); } catch { /* laissé vide */ }
+// Dernier contrôle, au plus près de l'appel réseau : quel que soit le chemin
+// qui a mené ici, curl ne reçoit qu'une adresse RECOMPOSÉE à partir d'un hôte
+// autorisé. Identifiants (`user:pass@`) et fragment n'y survivent pas.
+function adresseVerifiee(url) {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) throw new Error('adresse refusée : ' + u.protocol);
+    const host = u.hostname;
+    if (!hostAllowed(host)) throw new Error('adresse refusée : ' + host);
+    const tls = u.protocol === 'https:';
+    const origin = (tls ? 'https://' : 'http://') + host + (u.port ? ':' + Number(u.port) : '') + '/';
+    return { host, port: u.port || (tls ? '443' : '80'), origin, adresse: origin + u.pathname.slice(1) + u.search };
+}
+
+async function curlUneFois(url, pinnedIp) {
+    const { host, port, origin, adresse } = adresseVerifiee(url);
     // --resolve host:port:ip force curl à taper l'IP vérifiée par Node, tout en
     // gardant le SNI/Host d'origine (donc le certificat TLS reste validé).
     // Deux délais, pas un seul — et c'est la correction.
@@ -335,73 +350,99 @@ function curlUneFois(url, pinnedIp, origin) {
     // La variance mesurée du CDN atteint 3× d'un moment à l'autre : un plafond
     // calé au plus juste redeviendrait trop court à la première mauvaise heure.
     const MAX_TRANSFERT = process.env.IMG_TIMEOUT_S || '60';
-    const args = ['-s', '--proto', '=http,https', '--compressed',
+    // `--globoff` : sans lui, curl développe « [1-100] » et « {a,b} » dans
+    // l'adresse — une seule demande en lançait des centaines.
+    const args = ['-s', '--globoff', '--proto', '=http,https', '--compressed',
         '--connect-timeout', '10', '-m', MAX_TRANSFERT, '-A', UA, '-e', origin,
         '-H', 'Accept: image/avif,image/webp,image/*,*/*;q=0.8',
-        '-w', MARQUE_CURL + '%{http_code} %{redirect_url}'];
-    if (pinnedIp && host && port) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
-    args.push(url);
+        '-w', MARQUE.toString() + '%{http_code} %{redirect_url}'];
+    args[args.indexOf('-A') + 1] = uaPour(host);   // COV-06 : MangaDex veut un UA qui identifie le client
+    if (pinnedIp) args.push('--resolve', `${host}:${port}:${pinnedIp}`);
+    args.push(adresse);
     return new Promise((resolve, reject) => {
-        // 10 Mo suffisent largement pour une couverture/page (audit S6 : 25 Mo
-        // × 500 entrées = pire cas mémoire intenable sur NAS/Raspberry Pi).
-        execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024 + 4096, windowsHide: true }, (err, sortie) => {
+        execFile('curl', args, { encoding: 'buffer', maxBuffer: 10 * 1024 * 1024 + 4096, windowsHide: true }, (err, stdout) => {
             if (err) return reject(err);
-            const i = sortie ? sortie.lastIndexOf(MARQUE_CURL) : -1;
-            if (i < 0) return reject(new Error('reponse curl illisible'));
-            const [code, redirection = ''] = sortie.subarray(i + MARQUE_CURL.length).toString('utf8').trim().split(' ');
-            if (/^3\d\d$/.test(code) && redirection) return resolve({ redirection });
-            const stdout = sortie.subarray(0, i);
-            if (stdout.length < 64) return reject(new Error('image vide'));
-            // `curl -s` sans `-f` rend 0 sur un 404 : c'est le CORPS
-            // qui dit si la source a livre une image ou une excuse.
-            const type = typeImage(stdout);
-            if (!type) {
-                return reject(new Error('reponse non-image (.' + extensionAnnoncee(url)
-                    + ' annoncee) : ' + apercu(stdout)));
-            }
-            resolve({ buf: stdout, type, expires: Date.now() + TTL });
+            const i = stdout ? stdout.lastIndexOf(MARQUE) : -1;
+            if (i < 0) return resolve({ corps: stdout, code: 200, vers: '' });
+            const [code, ...reste] = stdout.slice(i + MARQUE.length).toString('utf8').trim().split(' ');
+            resolve({ corps: stdout.slice(0, i), code: parseInt(code, 10) || 0, vers: reste.join(' ').trim() });
         });
     });
 }
 
+async function telecharger(url, pinnedIp) {
+    let courant = url, ip = pinnedIp;
+    for (let saut = 0; ; saut++) {
+        const r = await curlUneFois(courant, ip);
+        if (r.code >= 300 && r.code < 400 && r.vers) {
+            if (saut >= MAX_SAUTS) throw new Error('trop de redirections');
+            let suivant;
+            try { suivant = new URL(r.vers, courant); } catch (e) { throw new Error('redirection illisible'); }
+            if (!/^https?:$/.test(suivant.protocol)) throw new Error('redirection refusée : ' + suivant.protocol);
+            if (!hostAllowed(suivant.hostname)) throw new Error('redirection refusée : ' + suivant.hostname);
+            const sur = await resolveSafeHost(suivant.hostname);
+            if (!sur.ok) throw new Error('redirection refusée : adresse interne');
+            courant = suivant.href; ip = sur.ip;
+            continue;
+        }
+        return r.corps;
+    }
+}
+
+
 function fetchImage(url, pinnedIp) {
     if (inflight.has(url)) return inflight.get(url);
-    let origin = '';
-    try { origin = new URL(url).origin + '/'; } catch { /* laissé vide */ }
     // Le jeton est pris AVANT de lancer curl, et rendu quoi qu'il arrive.
     // `inflight` dedoublonne deja les URL identiques en amont : ce qui attend
     // ici, ce sont des images reellement differentes.
     let rendreJeton = null;
     const p = AMONT.prendre().then(async (rendre) => {
         rendreJeton = rendre;
-        let courante = url;
-        let ip = pinnedIp;
-        for (let saut = 0; saut <= MAX_REDIRECTIONS; saut++) {
-            const r = await curlUneFois(courante, ip, origin);
-            if (!r.redirection) return r;
-            // Chaque saut repasse par le même contrôle que l'adresse de départ :
-            // http(s) seulement, et aucune adresse privée, locale ou de lien local.
-            const suivante = new URL(r.redirection, courante);
-            if (!/^https?:$/.test(suivante.protocol)) throw new Error('redirection hors http(s) refusee');
-            const sur = await resolveSafeHost(suivante.hostname);
-            if (!sur.ok) throw new Error('redirection vers une adresse privee refusee : ' + suivante.hostname);
-            courante = suivante.href;
-            ip = sur.ip;
+        const stdout = await telecharger(url, pinnedIp);
+        if (!stdout || stdout.length < 64) throw new Error('image vide');
+        // `curl -s` sans `-f` rend 0 sur un 404 : c'est le CORPS qui dit si
+        // la source a livre une image ou une excuse.
+        const type = typeImage(stdout);
+        if (!type) {
+            throw new Error('reponse non-image (.' + extensionAnnoncee(url)
+                + ' annoncee) : ' + apercu(stdout));
         }
-        throw new Error('trop de redirections');
+        return { buf: stdout, type, expires: Date.now() + TTL };
     }).finally(() => { if (rendreJeton) rendreJeton(); inflight.delete(url); });
     inflight.set(url, p);
     return p;
+}
+
+// ── PER-05 : ETag ────────────────────────────────────────────
+// `Cache-Control: immutable` suffit tant que le navigateur garde son cache.
+// Quand il l'a vidé (quota, nettoyage, nouvel onglet privé), chaque carte de
+// la bibliothèque redemandait sa couverture EN ENTIER. Avec une empreinte du
+// contenu, la revalidation répond 304, sans corps.
+function etiquette(buf) {
+    return '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 27) + '"';
+}
+
+/** Envoie une image (ou 304 si le navigateur a déjà ce contenu). */
+function envoyerImage(res, buf, type, etat, etag) {
+    const e = etag || etiquette(buf);
+    res.set('Content-Type', type);
+    res.set('Cache-Control', 'public, max-age=604800, immutable');
+    res.set('X-Inko-Cache', etat);
+    res.set('ETag', e);
+    const demande = res.req && res.req.headers && res.req.headers['if-none-match'];
+    // Comparaison faible (RFC 9110 § 13.1.2) : un relais peut avoir ajouté `W/`.
+    if (demande && (demande.trim() === '*' || demande.split(',').map(x => x.trim().replace(/^W\//, '')).includes(e))) {
+        return res.status(304).end();
+    }
+    res.end(buf);
 }
 
 /** Sert l'image depuis la mémoire puis le disque. Rend `true` si servie. */
 async function servirDepuisCache(url, res) {
     const hit = cache.get(url);
     if (hit && hit.expires > Date.now()) {
-        res.set('Content-Type', hit.type);
-        res.set('Cache-Control', 'public, max-age=604800, immutable');
-        res.set('X-Inko-Cache', 'HIT');
-        res.end(hit.buf);
+        hit.etag = hit.etag || etiquette(hit.buf);
+        envoyerImage(res, hit.buf, hit.type, 'HIT', hit.etag);
         return true;
     }
 
@@ -420,16 +461,13 @@ async function servirDepuisCache(url, res) {
                 fsp.unlink(surD.chemin).catch(() => {});
                 return false;
             }
-            res.set('Content-Type', reel);
-            res.set('Cache-Control', 'public, max-age=604800, immutable');
-            res.set('X-Inko-Cache', 'DISK');
             // Remonte en mémoire : relire le fichier à chaque page de la même
             // planche serait payer un accès disque pour rien.
             if (buf.length < MAX_BYTES) {
                 cache.set(url, { buf, type: reel, expires: Date.now() + TTL });
                 cacheBytes += buf.length;
             }
-            res.end(buf);
+            envoyerImage(res, buf, reel, 'DISK');
             return true;
         } catch (e) { /* fichier disparu ou illisible : on retéléchargera */ }
     }
@@ -540,10 +578,8 @@ async function proxy(req, res) {
         cache.set(url, img);
         cacheBytes += img.buf.length;
         noterSuccesHote(host);
-        res.set('Content-Type', img.type);
-        res.set('Cache-Control', 'public, max-age=604800, immutable');
-        res.set('X-Inko-Cache', 'MISS');
-        res.end(img.buf);
+        mortes.delete(url);
+        envoyerImage(res, img.buf, img.type, 'MISS');
     } catch (e) {
         // Une source qui repond par une page d'erreur et une source qui ne
         // repond pas donnent le meme 502 au navigateur, et c'est voulu : le
@@ -554,7 +590,8 @@ async function proxy(req, res) {
             if (!proxy._nonImage) proxy._nonImage = new Set();
             if (!proxy._nonImage.has(host)) {
                 proxy._nonImage.add(host);
-                console.warn(`[img] ${host} a repondu autre chose qu'une image : ${e.message}`);
+                const ligne = `[img] ${host} a repondu autre chose qu'une image : ${e.message}`;
+                console.warn(ligne.replace(/\n|\r/g, ''));
             }
         }
         // Audit B-8 : on renvoyait un GIF 1×1 « valide » → le onerror des <img>
@@ -563,6 +600,7 @@ async function proxy(req, res) {
         // On renvoie désormais un vrai échec sans corps image : le onerror des
         // cartes (this.src = placeholderCover) prend le relais proprement.
         noterEchecHote(host);
+        noterMorte(url);
         res.status(502)
            .set('Cache-Control', 'no-store')
            .set('X-Inko-Proxy', 'source-error')
@@ -570,4 +608,48 @@ async function proxy(req, res) {
     }
 }
 
-module.exports = { proxy };
+// COV-03 : les adresses de couverture qui viennent d'échouer, pour que la
+// passe de fond (lib/reparation-couvertures.js) aille d'abord à elles. Bornée :
+// 2 000 adresses, oubliées après 24 h ou dès qu'elles répondent de nouveau.
+const MORTES_MAX = 2000, MORTES_TTL = 24 * 3600 * 1000;
+const mortes = new Map();   // url -> horodatage
+function noterMorte(url) {
+    mortes.delete(url);
+    mortes.set(url, Date.now());
+    if (mortes.size > MORTES_MAX) mortes.delete(mortes.keys().next().value);
+}
+function adressesMortes() {
+    const limite = Date.now() - MORTES_TTL;
+    for (const [u, t] of mortes) if (t < limite) mortes.delete(u);
+    return [...mortes.keys()];
+}
+
+/**
+ * Cette adresse donne-t-elle VRAIMENT une image ? Mêmes gardes que le proxy
+ * (hôtes autorisés, anti-SSRF, disjoncteur, contrôle des octets), et ce qui est
+ * téléchargé rejoint le cache : la vérification ne coûte pas un second appel.
+ * Sert à la réparation des couvertures (`lib/reparation-couvertures.js`).
+ */
+async function verifierImage(url) {
+    if (!url || !/^https?:\/\//i.test(url)) return false;
+    let host;
+    try { host = new URL(url).hostname; } catch (e) { return false; }
+    if (!hostAllowed(host)) return false;
+    if (await surDisque(url)) return true;
+    if (cache.has(url)) return true;
+    if (hoteEnPause(host)) return false;
+    const safe = await resolveSafeHost(host);
+    if (!safe.ok) return false;
+    try {
+        const img = await fetchImage(url, safe.ip);
+        poserSurDisque(url, img.buf, img.type).then(evincer).catch(() => {});
+        noterSuccesHote(host);
+        mortes.delete(url);
+        return true;
+    } catch (e) {
+        noterEchecHote(host);
+        return false;
+    }
+}
+
+module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { envoyerImage, etiquette } };

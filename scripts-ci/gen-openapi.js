@@ -42,8 +42,10 @@ function commentaireAvant(src, index) {
         if (l.startsWith('//')) bloc.unshift(l.replace(/^\/\/\s?/, ''));
         else break;
     }
-    // Les separateurs decoratifs (── ══) ne documentent rien.
-    return bloc.filter(l => !/^[─═\-= ]*$/.test(l)).join(' ').trim() || null;
+    // Les separateurs decoratifs (── ══) ne documentent rien, et un titre de
+    // section (`── Auth ────`) nomme un GROUPE de routes, pas celle-ci : il
+    // se retrouvait en tête du résumé de la première route du groupe (DOC-09).
+    return bloc.filter(l => !/^[─═\-= ]*$/.test(l) && !/^[─═]{2,}.*[─═]{2,}$/.test(l)).join(' ').trim() || null;
 }
 
 function analyser() {
@@ -87,7 +89,10 @@ function construire() {
         const p = versOpenApiPath(r.chemin);
         paths[p] = paths[p] || {};
         paths[p][r.methode] = {
-            summary: r.resume || r.handler || `${r.methode.toUpperCase()} ${r.chemin}`,
+            // Sans commentaire, `METHODE /chemin` : le nom du contrôleur
+            // (`Auth.register`) est déjà dans operationId, et ne dit rien à
+            // qui lit la référence (DOC-09).
+            summary: r.resume || `${r.methode.toUpperCase()} ${r.chemin}`,
             operationId: r.handler ? r.handler.replace('.', '_') : undefined,
             tags: [r.chemin.split('/')[1] || 'racine'],
             security: r.auth === 'aucune' ? [] : [{ cookieAuth: [] }, { bearerAuth: [] }],

@@ -12,8 +12,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { pool } = require('../config/db');
 
-const BACKUP_DIR = process.env.BACKUP_DIR || path.join(__dirname, '..', 'backups');
+const BACKUP_DIR = require('./dossiers').dossierSauvegardes();   // DAT-24 : hors du dossier d'installation
 const KEEP = Math.max(2, parseInt(process.env.BACKUP_KEEP || '14', 10) || 14);
+const KEEP_AVANT = 10;   // instantanés pris avant une action destructrice (DAT-06)
 
 // ── Audit SEC-15 : chiffrement des sauvegardes ───────────────
 // Le dump contient l'email et TOUTE la bibliothèque de chaque compte, en clair
@@ -93,12 +94,18 @@ async function buildUserExport(u) {
     const [[settingsRow]] = await pool.query('SELECT data FROM user_settings WHERE user_id = ?', [uid]);
     return {
         user: { id: uid, username: u.username, email: u.email },
+        // Les clés historiques restent : une version antérieure doit pouvoir
+        // relire ce fichier. `tables` (DAT-15) est la photographie complète.
         favorites, library, progress, readChapters, ratings, lists, listItems,
         settings: settingsRow ? (typeof settingsRow.data === 'string' ? JSON.parse(settingsRow.data) : settingsRow.data) : {},
+        ...(await require('./compte-donnees').exporter(uid)),
     };
 }
 
-async function runBackup() {
+// `etiquette` : instantané pris AVANT une action destructrice (audit DAT-06).
+// Il a son propre nom et sa propre rotation : dix retraits en lot ne doivent
+// pas chasser deux semaines de sauvegardes quotidiennes.
+async function runBackup({ etiquette } = {}) {
     const [users] = await pool.query('SELECT id, username, email FROM users');
     const accounts = [];
     for (const u of users) {
@@ -115,18 +122,72 @@ async function runBackup() {
     // Extension distincte : on voit d'un coup d'œil ce qui est chiffré, et le
     // script de restauration sait quoi faire sans deviner (audit SEC-15).
     const ext = PASSPHRASE ? 'json.enc' : 'json';
-    const file = path.join(BACKUP_DIR, `inko-backup-${day}.${ext}`);
+    const marque = etiquette ? String(etiquette).replace(/[^a-z0-9-]/gi, '').slice(0, 24) : '';
+    const file = path.join(BACKUP_DIR, marque
+        ? `inko-avant-${marque}-${new Date().toISOString().replace(/[:.]/g, '-')}.${ext}`
+        : `inko-backup-${day}.${ext}`);
     const json = JSON.stringify(payload);
     fs.writeFileSync(file, PASSPHRASE ? encrypt(json, PASSPHRASE) : json);   // écrase le dump du jour si relancé
     // Le dump reste lisible par le seul propriétaire (POSIX ; sans effet sur
     // Windows, où le dossier de l'app fait déjà la séparation).
     try { fs.chmodSync(file, 0o600); } catch (e) { /* système de fichiers sans permissions */ }
-    // Rotation : garde les KEEP plus récents (les deux formats confondus)
-    const all = fs.readdirSync(BACKUP_DIR).filter(f => /^inko-backup-.*\.json(\.enc)?$/.test(f)).sort();
-    all.slice(0, Math.max(0, all.length - KEEP)).forEach(f => {
-        try { fs.unlinkSync(path.join(BACKUP_DIR, f)); } catch (e) { /* déjà supprimé */ }
-    });
-    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE };
+    tourner(BACKUP_DIR);
+    const copie = copierHorsMachine(file, json);
+    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE, ...(copie ? { copie } : {}) };
+}
+
+// Rotation : garde les KEEP quotidiennes les plus récentes (les deux formats
+// confondus) ; les instantanés « avant … » ont leur propre quota.
+function tourner(dossier) {
+    const effacer = (f) => { try { fs.unlinkSync(path.join(dossier, f)); } catch (e) { /* déjà supprimé */ } };
+    const quotidiennes = fs.readdirSync(dossier).filter(f => /^inko-backup-.*\.json(\.enc)?$/.test(f)).sort();
+    quotidiennes.slice(0, Math.max(0, quotidiennes.length - KEEP)).forEach(effacer);
+    const instantanes = fs.readdirSync(dossier).filter(f => /^inko-avant-.*\.json(\.enc)?$/.test(f))
+        .map(f => ({ f, t: fs.statSync(path.join(dossier, f)).mtimeMs }))
+        .sort((a, b) => a.t - b.t || a.f.localeCompare(b.f));
+    instantanes.slice(0, Math.max(0, instantanes.length - KEEP_AVANT)).forEach(x => effacer(x.f));
+}
+
+// ── OPS-03 : une copie hors de la machine ────────────────────
+// Toutes les sauvegardes vivaient sur le disque qu'elles protègent : un disque
+// qui lâche, un PC volé, et il ne reste rien. BACKUP_COPIE_DIR désigne un
+// second dossier — un dossier synchronisé (OneDrive, Nextcloud…), un disque
+// externe, un partage réseau monté — où chaque sauvegarde est recopiée, avec
+// la même rotation.
+//
+// SEC-08 : la copie quitte la machine, elle est donc TOUJOURS chiffrée.
+//   · app de bureau : la clé de l'installation (SEC-04), déjà dans le profil ;
+//   · serveur : BACKUP_PASSPHRASE est exigée. Une clé tirée au sort vivrait
+//     dans le conteneur et disparaîtrait à sa recréation : des copies
+//     illisibles, découvertes le jour où on en a besoin. On refuse plutôt,
+//     en le disant.
+// Une copie qui échoue (dossier non monté, disque plein) ne fait jamais
+// échouer la sauvegarde locale : l'échec est retenu et affiché.
+let derniereCopie = null;
+function copierHorsMachine(fichier, json) {
+    const dossier = process.env.BACKUP_COPIE_DIR;
+    if (!dossier) return null;
+    const le = new Date().toISOString();
+    if (!PASSPHRASE) {
+        derniereCopie = { le, ok: false, dossier, erreur: 'BACKUP_PASSPHRASE requise : une copie hors machine n’est jamais écrite en clair' };
+        console.error('[backup] copie hors machine refusée : pose BACKUP_PASSPHRASE (la copie est toujours chiffrée)');
+        return derniereCopie;
+    }
+    try {
+        fs.mkdirSync(dossier, { recursive: true });
+        const nom = path.basename(fichier).replace(/\.json$/, '.json.enc');
+        const local = fs.readFileSync(fichier);
+        const octets = isEncrypted(local) ? local : encrypt(json, PASSPHRASE);
+        const cible = path.join(dossier, nom);
+        fs.writeFileSync(cible + '.part', octets);
+        fs.renameSync(cible + '.part', cible);   // jamais de copie à moitié écrite sous le vrai nom
+        tourner(dossier);
+        derniereCopie = { le, ok: true, dossier, fichier: nom };
+    } catch (e) {
+        derniereCopie = { le, ok: false, dossier, erreur: e.code || e.message };
+        console.error(`[backup] copie hors machine impossible (${dossier}) : ${e.code || e.message}`);
+    }
+    return derniereCopie;
 }
 
 // Planification : premier passage 5 min après le démarrage (laisse la DB
@@ -164,12 +225,15 @@ function scheduleBackups() {
 function listerSauvegardes() {
     try {
         return fs.readdirSync(BACKUP_DIR)
-            .filter(f => /^inko-backup-.*\.json(\.enc)?$/.test(f))
-            .sort().reverse()
+            .filter(f => /^inko-(backup|avant)-.*\.json(\.enc)?$/.test(f))
             .map(f => {
                 const st = fs.statSync(path.join(BACKUP_DIR, f));
-                return { file: f, size: st.size, at: st.mtime, encrypted: f.endsWith('.enc') };
-            });
+                // FEA-03 : un instantané dit avant QUOI il a été pris — c'est
+                // celui-là qu'on cherche après un retrait malheureux.
+                const avant = /^inko-avant-([a-z0-9]+)-/i.exec(f);
+                return { file: f, size: st.size, at: st.mtime, encrypted: f.endsWith('.enc'), avant: avant ? avant[1] : null };
+            })
+            .sort((a, b) => b.at - a.at || b.file.localeCompare(a.file));
     } catch (e) { return []; }
 }
 
@@ -205,4 +269,5 @@ module.exports = {
     runBackup, scheduleBackups, encrypt, decrypt, isEncrypted,
     listerSauvegardes, lireSauvegarde, BACKUP_DIR,
     chiffrementActif: () => !!PASSPHRASE,
+    derniereCopie: () => derniereCopie,
 };

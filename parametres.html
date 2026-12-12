@@ -128,6 +128,31 @@
       </div>
     </div>
 
+    <!-- LISEUSES (FEA-28) : catalogue OPDS des fichiers importés -->
+    <div class="set-card" id="cardOpds" hidden>
+      <h2>Liseuses (OPDS)</h2>
+      <div class="sub">Lis tes fichiers importés (EPUB, CBZ, PDF) depuis KOReader, Moon+ Reader, Librera ou Panels, sur le même réseau.</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label" id="opdsEtat">Accès fermé</div>
+          <div class="set-row-desc" id="opdsDetail">La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.</div>
+        </div>
+        <div class="opds-actions">
+          <button class="btn btn-primary btn-sm" id="btnOpdsCreer">Ouvrir l’accès</button>
+          <button class="btn btn-secondary btn-sm" id="btnOpdsRevoquer" hidden>Fermer l’accès</button>
+        </div>
+      </div>
+      <div class="opds-fiche" id="opdsFiche" hidden>
+        <p class="opds-note">À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le jeton ne sera plus affiché : note-le maintenant.</p>
+        <dl class="opds-champs">
+          <dt>Adresse</dt><dd><code id="opdsAdresse"></code></dd>
+          <dt>Nom d’utilisateur</dt><dd><code id="opdsUtilisateur"></code></dd>
+          <dt>Mot de passe</dt><dd><code id="opdsJeton"></code></dd>
+        </dl>
+        <button class="btn btn-secondary btn-sm" id="btnOpdsCopier">Copier le jeton</button>
+      </div>
+    </div>
+
     <!-- LECTEUR -->
     <div class="set-card">
       <h2>Lecture</h2>
@@ -314,8 +339,8 @@
           <div class="set-row-desc" id="appUpdateStatus">Les mises à jour sont vérifiées automatiquement.</div>
         </div>
         <div style="display:flex;gap:8px">
-          <button class="btn btn-secondary btn-sm" id="btnCheckUpdate">Vérifier</button>
-          <button class="btn btn-primary btn-sm" id="btnDownloadUpdate" style="display:none">Télécharger la mise à jour</button>
+          <button class="btn btn-secondary btn-sm" id="btnCheckUpdate">Chercher une nouvelle version</button>
+          <button class="btn btn-primary btn-sm" id="btnDownloadUpdate" style="display:none">Installer la nouvelle version</button>
         </div>
       </div>
       <div class="set-row">
@@ -363,6 +388,15 @@
     <div class="set-card">
       <h2>Données</h2>
       <div class="sub">Exporte ou réinitialise tes données.</div>
+      <!-- FEA-04 : qui a changé la bibliothèque, quand, et depuis quel appareil. -->
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Journal de la bibliothèque</div>
+          <div class="set-row-desc">Les ajouts, retraits et changements de statut récents, et depuis quel appareil</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnJournalVoir" aria-expanded="false" aria-controls="journalSortie">Afficher</button>
+      </div>
+      <ol id="journalSortie" class="journal-biblio" hidden></ol>
       <div class="set-row">
         <div>
           <div class="set-row-label">Exporter mes données</div>
@@ -388,14 +422,22 @@
       </div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Importer depuis MyAnimeList ou AniList</div>
-          <div class="set-row-desc">Export « Manga List » de MyAnimeList (.xml ou .xml.gz) ou collection AniList (.json)</div>
+          <div class="set-row-label">Importer depuis MyAnimeList, AniList ou Mihon</div>
+          <div class="set-row-desc">Export « Manga List » de MyAnimeList (.xml ou .xml.gz), collection AniList (.json), ou sauvegarde Mihon / Tachiyomi (.tachibk)</div>
         </div>
         <button class="btn btn-secondary btn-sm" id="btnImportListe">Choisir le fichier</button>
-        <input type="file" id="importListeFichier" accept=".xml,.gz,.json,application/xml,application/json,application/gzip" style="display:none"
-               aria-label="Export MyAnimeList ou AniList à importer">
+        <input type="file" id="importListeFichier" accept=".xml,.gz,.json,.tachibk,.proto,application/xml,application/json,application/gzip,application/octet-stream" style="display:none"
+               aria-label="Export MyAnimeList, AniList ou sauvegarde Mihon à importer">
       </div>
       <div class="set-row import-liste-zone" id="importListeZone" hidden></div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Emporter ta liste vers MyAnimeList ou Kitsu</div>
+          <div class="set-row-desc">Crée le fichier que leur page d’import accepte : statut, chapitres lus et notes. Les titres sont cherchés sur AniList.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnExportMal">Créer le fichier</button>
+      </div>
+      <div class="set-row import-liste-zone" id="exportMalZone" role="status" hidden></div>
       <div class="set-row">
         <div>
           <div class="set-row-label">Effacer l'historique de lecture</div>
@@ -413,6 +455,19 @@
       <h2>Santé de l’instance</h2>
       <div class="sub" id="instanceSub"></div>
       <div id="instanceList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- FON-05 : administrateur d'une instance à plusieurs comptes (moderation.js). -->
+    <div class="set-card" id="moderationCard" hidden>
+      <h2>Comptes et signalements</h2>
+      <div class="sub">Visible par les administrateurs seulement.</div>
+      <h3 class="mod-titre">Commentaires signalés</h3>
+      <div id="modSignalements"></div>
+      <h3 class="mod-titre">Derniers commentaires</h3>
+      <div id="modRecents"></div>
+      <h3 class="mod-titre">Comptes</h3>
+      <input type="search" class="set-input" id="modRecherche" placeholder="Pseudo ou adresse e-mail…" aria-label="Chercher un compte" autocomplete="off">
+      <div id="modComptes"></div>
     </div>
 
     <!-- APPLICATION DE BUREAU (audit AMEL-93) -->
@@ -484,6 +539,8 @@
       <h2>Sauvegardes automatiques</h2>
       <div class="sub" id="backupSub"></div>
       <div id="backupList" style="margin-top:12px"></div>
+      <!-- DAT-19 : rien ne disait que les fichiers importés n'y sont pas. -->
+      <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes : ils restent sur le disque du hub, dans le dossier <code>server/uploads</code>. Copie-le à part pour les garder.</p>
     </div>
 
     <!-- SESSIONS ACTIVES (audit AMEL-69) -->
@@ -522,13 +579,16 @@
 
   <script src="assets/js/api.js"></script>
   <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
   <script src="assets/js/theme.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/anilist.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
+  <script src="assets/js/moderation.js"></script>
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/import-listes.js"></script>
+  <script src="assets/js/export-mal.js"></script>
   <script src="assets/js/appairage.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

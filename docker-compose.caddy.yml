@@ -14,6 +14,9 @@
 #                   ACME_EMAIL=toi@exemple.fr      (avis d'expiration)
 #                   CORS_ORIGINS=https://inko.exemple.fr
 #   4. docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
+#   5. Vérifie ce que l'instance émet VRAIMENT (OPS-05) — CSP de l'app,
+#      HSTS de Caddy, aucun en-tête qui trahit le serveur :
+#        node scripts-ci/verifier-entetes.js https://inko.exemple.fr
 #
 # PRE-REQUIS : Docker Compose v2.24 ou plus recent. Le tag `!reset` ci-dessous
 # en depend — sans lui, Compose AJOUTE les ports au lieu de les remplacer, et
@@ -38,7 +41,7 @@ services:
       - "8080"
 
   inko-caddy:
-    image: caddy:2-alpine
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     container_name: inko-caddy
     restart: unless-stopped
     depends_on:

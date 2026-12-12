@@ -167,12 +167,12 @@ async function migrer(req, res, next) {
         let chapitresCible = [];
         try {
             const r = await planifier(cible.id, 'haute', () => avecDelai(cible.getChapters(vers.mangaId, {}), DELAI_SOURCE_MS, vers.source));
-            chapitresCible = Array.isArray(r) ? r : (r?.chapters || r?.results || []);
+            chapitresCible = require('../lib/formes-extensions').listeDe(r);
             health.recordOk(cible.id);
         } catch (e) {
             health.recordFail(cible.id, e);
             return res.status(502).json({
-                error: `La source d’arrivée n’a pas répondu (${e.message}) — réessaie dans un moment.`,
+                error: `La source d’arrivée n’a pas répondu (${require('../lib/message-public').messagePublic(e, 'migration').message}) — réessaie dans un moment.`,   // SEC-05
                 code: 'CIBLE_INJOIGNABLE',
             });
         }

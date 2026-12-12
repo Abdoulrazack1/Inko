@@ -34,6 +34,18 @@
             });
         }
 
+        // FEA-13 : combien préparer par série. Propre à l'appareil (setPref seul).
+        const parSerie = document.getElementById('dlPrechauffeN');
+        if (parSerie) {
+            parSerie.value = String(window.MH?.prechauffe?.parSerie?.() || 2);
+            parSerie.addEventListener('change', async () => {
+                window.Storage?.setPref?.('prechauffeN', parSerie.value);
+                if (window.Storage?.getPref?.('prechauffe') !== '1') { MH.toast?.('Enregistré — coche « Préparer » pour l’activer'); return; }
+                const r = await window.MH?.prechauffe?.lancer({ force: true }).catch(() => null);
+                MH.toast?.(r?.lance && r.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Enregistré ✓');
+            });
+        }
+
         document.getElementById('dlPurge')?.addEventListener('click', purgerLus);
         const budget = document.getElementById('dlBudget');
         if (budget) {
@@ -136,11 +148,11 @@
                 <div class="dl-chap">
                     <span class="tag">${actif ? '↓' : i + 1}</span>
                     <span class="grow">${MH.esc(titre)}${
-                        actif ? `<span style="color:var(--accent);font-size:11px;margin-left:6px">${
+                        actif ? `<span style="color:var(--accent-text, var(--accent));font-size:11px;margin-left:6px">${
                             enCours.total ? `${pct}% · ${enCours.fait}/${enCours.total} pages` : 'demarrage…'}</span>` : ''}${
                         it.bloque ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" title="${
                             MH.esc(it.erreur || '')}">⚠ ${MH.esc(it.erreur || 'echec')}</span>` : ''}</span>
-                    ${it.bloque ? `<button class="btn btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent)">Relancer</button>` : ''}
+                    ${it.bloque ? `<button class="btn btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
                     <button class="btn btn-sm" data-dlqup="${MH.esc(it.chapterId)}" aria-label="Monter dans la file" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>
                     <button class="btn btn-sm" data-dlqdown="${MH.esc(it.chapterId)}" aria-label="Descendre dans la file" title="Descendre"${i === items.length - 1 ? ' disabled' : ''}>↓</button>
                     <button class="btn btn-sm" data-dlqdel="${MH.esc(it.chapterId)}" aria-label="Retirer de la file" title="Retirer de la file">✕</button>
@@ -297,7 +309,7 @@
             const cover = g.cover || (chaps[0] && chaps[0].cover) || '';
             return `<div class="dl-group" data-manga="${MH.esc(g.mangaId)}">
                 <div class="dl-ghead">
-                    <img class="dl-gcover" src="${MH.esc(cover)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
+                    <img class="dl-gcover" src="${MH.esc(cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
                     <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
                         <div class="dl-gcount">${chaps.length} chapitre(s)<span data-poids="${MH.esc(g.mangaId)}"></span></div>
                     </div>
@@ -311,6 +323,7 @@
                         <span class="tag">${c.kind === 'novel' ? 'texte' : 'manga'}</span>
                         <a class="grow" href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" style="text-decoration:none;color:inherit">
                             ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}
+                            ${c.auto ? '<span class="dl-auto" title="Préparé d’avance ; retiré une fois dépassé">d’avance</span>' : ''}
                             ${incomplete ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">⚠ ${c.failed} page(s) manquante(s)</span>` : ''}
                         </a>
                         <!-- Depuis quand cette copie dort ici.
@@ -320,7 +333,7 @@
                              manque — et cette page prévient justement que le
                              système peut tout effacer. -->
                         ${dateTelechargement(c)}
-                        ${incomplete ? `<button class="btn btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent)">Relancer</button>` : ''}
+                        ${incomplete ? `<button class="btn btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
                         <button class="btn btn-sm" data-delchap="${MH.esc(c.chapterId)}" aria-label="Supprimer le téléchargement de ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}" title="Supprimer ce téléchargement">✕</button>
                     </div>`; }).join('')}
             </div>`;

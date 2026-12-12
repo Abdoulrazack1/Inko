@@ -14,12 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DL = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'downloads.js'), 'utf8');
-const methode = (debut) => {
-    const i = DL.indexOf(debut);
-    let j = DL.indexOf('{', DL.indexOf(') {', i)), n = 0;
-    for (; j < DL.length; j++) { if (DL[j] === '{') n++; else if (DL[j] === '}' && --n === 0) break; }
-    return DL.slice(i, j + 1).trim();
-};
+const methode = (debut) => require('../helpers/extraire').extraire(DL, debut, { corps: true }).trim();
 // eslint-disable-next-line no-new-func
 const o = new Function(`return { ${methode('nomPage(chapitre, index, type)')}, ${methode('comicInfo(titre, chapitres)')} };`)();
 

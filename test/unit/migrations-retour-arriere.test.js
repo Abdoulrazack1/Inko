@@ -34,7 +34,12 @@ const DESTRUCTIF = /\b(?:DROP\s+(?:TABLE|COLUMN|INDEX|CHECK|FOREIGN\s+KEY|PRIMAR
 //   · DROP CHECK …       — contrainte retirée, l'ancien code n'en dépend pas.
 //   · DELETE FROM sessions — purge de sessions expirées ou révoquées.
 //   · DROP TABLE library — supprimée APRÈS vérification de la copie.
+//   · DROP COLUMN library.rating — le libellé de la précédente (DAT-11).
+//   · DROP TABLE spotify_accounts — seulement si elle est VIDE, et la 2.9.0
+//                          publiée ne la lit ni ne l'écrit plus.
 const CONNUES = [
+    'DROP COLUMN library.rating',
+    'DROP TABLE spotify_accounts',
     'MODIFY',
     'DROP COLUMN rating',
     'DROP CHECK chk_rating_range',

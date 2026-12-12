@@ -33,6 +33,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30   # CI-03 : un job bloqué consommait 6 h
     permissions:
       # `write` parce que ce workflow publie desormais l'APK dans une pre-release
       # roulante — voir l'etape « Publier le dernier APK » en bas.

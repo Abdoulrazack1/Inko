@@ -22,16 +22,9 @@
 
 const { test, expect } = require('@playwright/test');
 
-const EULA_KEY = 'mh_eula_v2';
-const TOUR_KEY = 'inko_tour_done';
 
-async function ouvrir(page, chemin) {
-    await page.addInitScript(([e, t]) => {
-        try { localStorage.setItem(e, '1'); localStorage.setItem(t, '1'); } catch (err) { /* noop */ }
-    }, [EULA_KEY, TOUR_KEY]);
-    await page.goto(chemin, { waitUntil: 'domcontentloaded' });
-    await page.waitForTimeout(2500);
-}
+// Sans les surcouches du premier lancement (conditions, visite guidée).
+const { ouvrir } = require('../helpers/e2e');
 
 /** Le nom accessible d'un repère : aria-label, ou le texte de aria-labelledby. */
 const NOMS = function () {

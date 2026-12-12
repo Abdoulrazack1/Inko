@@ -1,0 +1,46 @@
+name: Sondes nocturnes
+
+# CI-07 : un audit qui n'est pas rejoué se périme en un mois. Chaque nuit,
+# les sondes STATIQUES (sans serveur ni navigateur) sont rejouées ; le job
+# échoue si les trouvailles « critique » ou « haute » dépassent la référence
+# de docs/audit/baseline.json. Le détail est publié en artefact.
+# CI-08 : nomenclature des composants (SBOM CycloneDX) du serveur et de la
+# racine, publiée avec.
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sondes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Dépendances
+        run: |
+          npm ci --no-audit --no-fund
+          cd server && npm ci --no-audit --no-fund
+      - name: Sondes statiques et seuil
+        run: node scripts-ci/sondes/seuil.js
+      - name: SBOM (CycloneDX)
+        if: always()
+        run: |
+          mkdir -p sbom
+          npm sbom --sbom-format cyclonedx --omit dev > sbom/inko-racine.cdx.json
+          cd server && npm sbom --sbom-format cyclonedx --omit dev > ../sbom/inko-serveur.cdx.json
+      - name: Publier le relevé et le SBOM
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sondes-et-sbom
+          path: |
+            docs/audit/seuil-dernier.json
+            sbom/
+          retention-days: 30

@@ -19,7 +19,7 @@
 
 services:
   inko-db:
-    image: mysql:8
+    image: mysql:8@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
     container_name: inko-db
     restart: unless-stopped
     environment:
@@ -69,15 +69,29 @@ services:
       # CORS_ORIGINS: "https://inko.exemple.com"
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       TRUST_PROXY: 1
+      # OPS-08 : dans un conteneur, aucune requête ne vient de « la machine » :
+      # la connexion automatique n'entrait donc jamais. Instance à comptes :
+      # le premier compte créé sur connexion.html devient administrateur.
+      LOCAL_MODE: '0'
+      # Une fois les comptes de la maison créés : INSCRIPTIONS=fermees
+      INSCRIPTIONS: ${INSCRIPTIONS:-ouvertes}
+      # OPS-03 / SEC-08 : sauvegardes chiffrées, et copiées hors du volume.
+      # Les deux sont optionnels ; la copie exige la phrase (jamais en clair).
+      #   BACKUP_PASSPHRASE=une-longue-phrase   (dans .env — gardez-la AILLEURS aussi)
+      #   BACKUP_COPIE_DIR=/copie               (et décommentez le montage plus bas)
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+      BACKUP_COPIE_DIR: ${BACKUP_COPIE_DIR:-}
     ports:
       - "8088:8080"
-    # Sans ces deux volumes, les sauvegardes nocturnes et les fichiers importés
-    # vivaient DANS le conteneur : chaque mise à jour (qui recrée le conteneur)
-    # les effaçait — les sauvegardes disparaissaient précisément au moment où
-    # l'on pouvait en avoir besoin.
+    # DAT-25 : fichiers importés et sauvegardes vivaient DANS le conteneur, que
+    # `docker compose up --build` remplace : tout partait à chaque mise à jour.
     volumes:
-      - inko-backups:/app/server/backups
       - inko-uploads:/app/server/uploads
+      - inko-backups:/app/server/backups
+      # API-08 : le journal du hub survit à la reconstruction du conteneur.
+      - inko-journaux:/app/server/journaux
+      # Copie hors machine : un disque externe, un partage NAS, un dossier
+      # synchronisé de l'hôte. Ex. : - /mnt/nas/inko:/copie
     networks: [inko]
 
   # (audit B-5) inko-cache/REDIS_URL retirés : aucun code serveur n'utilise
@@ -105,8 +119,9 @@ services:
 
 volumes:
   inko-db-data:
-  inko-backups:
   inko-uploads:
+  inko-backups:
+  inko-journaux:
 
 networks:
   inko:

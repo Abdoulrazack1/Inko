@@ -8,6 +8,7 @@
 // ============================================================
 (function () {
     'use strict';
+    let dernieresNotes = [];   // dernière liste affichée : de quoi recréer une note supprimée (UX-01)
 
     // Étiquettes d'humeur en TEXTE (pas d'emoji) + couleur.
     const MOODS = [
@@ -94,7 +95,7 @@
         const el = root.querySelector('#notesList');
         el.innerHTML = `<div class="notes-empty"><span class="spinner-inline"></span></div>`;
         let notes = [];
-        try { notes = (await API.me.notes({ manga: ctx.mangaId })).notes || []; }
+        try { notes = (await API.me.notes({ manga: ctx.mangaId })).notes || []; dernieresNotes = notes; }
         catch (e) {
             // Taxonomie P1.6 : dire ce qui se passe, et proposer une sortie.
             // Le motif remplacé (« Erreur : <message> » en rouge) donnait un
@@ -156,7 +157,7 @@
         ta.value = n.body; ta.focus();
         root.querySelector('#notesCharCount').textContent = `${n.body.length}/5000`;
         root.querySelector('#notesCancelEdit').style.display = '';
-        root.querySelector('#notesSave').textContent = 'Mettre à jour';
+        root.querySelector('#notesSave').textContent = 'Enregistrer';   // UX-02 : « Mettre à jour » = extensions et application (docs/lexique.md)
         paintMoods();
     }
 
@@ -182,24 +183,36 @@
                 await API.me.updateNote(editingId, { body, mood: selectedMood });
                 MH.toast?.('Note mise à jour');
             } else {
-                await API.me.addNote({
+                const r = await API.me.addNote({
                     mangaId: ctx.mangaId, source: ctx.source, mangaTitle: ctx.mangaTitle, cover: ctx.cover,
                     chapterId: ctx.chapterId, chapterNum: ctx.chapterNum, page: ctx.page,
                     body, mood: selectedMood,
                 });
+                // DAT-20 : hors ligne, la note est gardée en file (api.js l'a
+                // dit). Relire la liste au serveur échouerait et afficherait
+                // une erreur par-dessus.
+                if (r && r.enAttente) { resetComposer(); return; }
                 MH.toast?.('Note enregistrée dans ton journal');
             }
             resetComposer();
             await loadList();
             updateBadge();
+            // FEA-14 : le lecteur de romans redessine ses passages cités.
+            window.dispatchEvent(new CustomEvent('notes:change'));
         } catch (err) { MH.toast?.('Erreur : ' + err.message); }
         finally { save.disabled = false; }
     }
 
+    // UX-01 : annulable au lieu d'être confirmée.
     async function removeNote(id) {
-        if (!await MH.confirm('Supprimer cette note ?', { danger: true, okText: 'Supprimer' })) return;
-        try { await API.me.removeNote(id); await loadList(); updateBadge(); MH.toast?.('Note supprimée'); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        const avant = dernieresNotes.find(x => String(x.id) === String(id));
+        try {
+            await API.me.removeNote(id); await loadList(); updateBadge(); window.dispatchEvent(new CustomEvent('notes:change'));
+            if (!avant || !MH.annuler) { MH.toast?.('Note supprimée'); return; }
+            MH.annuler('Note supprimée', {
+                surAnnulation: async () => { await MH.recreerNote(avant); await loadList(); updateBadge(); },
+            });
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
     }
 
     // Badge (compteur) sur le bouton Notes du lecteur, si présent.

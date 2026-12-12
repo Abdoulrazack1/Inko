@@ -1,7 +1,7 @@
 {
   "name": "inko-server",
   "//version": "Audit QUAL-07 : bloquée à 1.0.0 alors que le reste du projet (racine, desktop-tauri, tauri.conf) était en 2.3.4. Alignée.",
-  "version": "2.5.7",
+  "version": "2.9.0",
   "description": "Backend Inko — Express + MySQL, lecteur manga/novel multi-sources",
   "main": "server.js",
   "type": "commonjs",
@@ -15,14 +15,15 @@
     "url": "https://github.com/Abdoulrazack1/Inko/issues"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.22.2"
   },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "init-db": "node db/init.js",
     "reset-password": "node scripts/reset-password.js",
-    "test": "node --test --test-concurrency=1"
+    "test": "node --test --test-concurrency=1",
+    "test:couverture": "node --test --test-concurrency=1 --experimental-test-coverage --test-coverage-exclude=\"test/**\" --test-coverage-exclude=\"node_modules/**\" --test-coverage-exclude=\"../**\" --test-reporter=dot --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info"
   },
   "dependencies": {
     "axios": "^1.21.0",
@@ -40,6 +41,6 @@
     "multer": "^2.5.0",
     "mysql2": "^3.24.6",
     "nodemailer": "^10.3.1",
-    "web-push": "^3.6.7"
+    "web-push": "^4.0.0"
   }
 }

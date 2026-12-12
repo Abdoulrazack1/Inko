@@ -18,27 +18,8 @@
         MH.initPage('notes');
         await (window.API?.ready || Promise.resolve());   // session locale auto
         if (!API.isLoggedIn()) { showLoggedOut(); return; }
-        await MH.loadSourceTypes?.();
-        await loadStats();
-        API.me.journalActivite(90).then(async r => {
-            activiteJours = r.jours || [];
-            if (vue === 'carnet') render(requete());
-            // Séries lues mais absentes de la bibliothèque : titre et couverture
-            // demandés à leur source, une fois (10 au plus).
-            const manquantes = new Map();
-            activiteJours.forEach(j => j.series.forEach(s => { if (!s.titre && s.source) manquantes.set(s.mangaId, s); }));
-            const liste = [...manquantes.values()].slice(0, 10);
-            if (!liste.length) return;
-            const res = await Promise.allSettled(liste.map(s => API.mangas.getFrom(s.source, s.mangaId)));
-            const infos = new Map();
-            res.forEach((x, i) => { if (x.status === 'fulfilled' && x.value?.title) infos.set(liste[i].mangaId, x.value); });
-            activiteJours.forEach(j => j.series.forEach(s => {
-                const m = infos.get(s.mangaId);
-                if (m) { s.titre = m.title; s.cover = s.cover || m.coverThumb || m.cover; }
-            }));
-            if (vue === 'carnet') render(requete());
-        }).catch(e => window.MH?.err?.('notes.js', e));
-        await loadNotes();
+        // Brancher d'abord, charger ensuite (audit UPD-01) : filtres, export et
+        // « Récit » ne dépendent que du HTML ; ils répondaient après les chiffres.
         brancherJournal();
         document.getElementById('jrExportMd')?.addEventListener('click', exporterMarkdown);
         brancherFiltres();
@@ -60,6 +41,27 @@
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => render(e.target.value.trim().toLowerCase()), 200);
         });
+        await MH.loadSourceTypes?.();
+        await loadStats();
+        API.me.journalActivite(90).then(async r => {
+            activiteJours = r.jours || [];
+            if (vue === 'carnet') render(requete());
+            // Séries lues mais absentes de la bibliothèque : titre et couverture
+            // demandés à leur source, une fois (10 au plus).
+            const manquantes = new Map();
+            activiteJours.forEach(j => j.series.forEach(s => { if (!s.titre && s.source) manquantes.set(s.mangaId, s); }));
+            const liste = [...manquantes.values()].slice(0, 10);
+            if (!liste.length) return;
+            const res = await Promise.allSettled(liste.map(s => API.mangas.getFrom(s.source, s.mangaId)));
+            const infos = new Map();
+            res.forEach((x, i) => { if (x.status === 'fulfilled' && x.value?.title) infos.set(liste[i].mangaId, x.value); });
+            activiteJours.forEach(j => j.series.forEach(s => {
+                const m = infos.get(s.mangaId);
+                if (m) { s.titre = m.title; s.cover = s.cover || m.coverThumb || m.cover; }
+            }));
+            if (vue === 'carnet') render(requete());
+        }).catch(e => window.MH?.err?.('notes.js', e));
+        await loadNotes();
     });
 
     function showLoggedOut() {
@@ -70,6 +72,9 @@
     async function loadStats() {
         try {
             const s = await API.me.notesStats();
+            // ROB-03 : une réponse vide affichait « undefined note ».
+            if (!s || typeof s.total !== "number") return;
+            s.series = Number(s.series) || 0;
             const topMood = Object.entries(s.moods || {}).sort((a, b) => b[1] - a[1])[0];
             document.getElementById('jrStats').innerHTML = `
                 <div class="jr-stat"><b class="${MH.classeChiffre(s.total)}">${s.total}</b><span>note${s.total > 1 ? 's' : ''}</span></div>
@@ -387,7 +392,7 @@
         <section class="jr-group">
             <div class="jr-group-head">
                 <a class="jr-group-cover" href="${serieHref}">
-                    <img src="${MH.cover(m.cover, MH.placeholderCover(m.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(m.mangaId)}'">
+                    <img src="${MH.cover(m.cover, MH.placeholderCover(m.mangaId))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(m.mangaId)}">
                 </a>
                 <div>
                     <h3 class="jr-group-title"><a href="${serieHref}">${MH.esc(m.mangaTitle || m.mangaId)}</a></h3>
@@ -407,7 +412,7 @@
         const read = (n.chapterId)
             ? (MH.readerHref ? MH.readerHref(n.mangaId, n.chapterId, n.source, n.page) : '#')
             : `serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}`;
-        const when = MH.fullDate ? MH.fullDate(n.createdAt) : new Date(n.createdAt).toLocaleString('fr-FR');
+        const when = MH.fullDate ? MH.fullDate(n.createdAt) : new Date(n.createdAt).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
         return `
         <article class="jr-note${n.pinned ? ' is-pinned' : ''}" data-id="${n.id}">
             <div class="jr-note-head">
@@ -460,7 +465,7 @@
         const auj = jourLocal(new Date()), hier = jourLocal(Date.now() - 864e5);
         if (j === auj) return "Aujourd'hui";
         if (j === hier) return 'Hier';
-        const s = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+        const s = d.toLocaleDateString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
     function renderCarnet(notes) {
@@ -575,14 +580,27 @@
         }));
     }
 
+    // UX-01 : plus de question avant ; « Annuler » après (la note est recréée
+    // à l'identique, date et épingle comprises).
     async function removeNote(id) {
-        if (!await MH.confirm('Supprimer cette note ?', { danger: true, okText: 'Supprimer' })) return;
+        const avant = allNotes.find(x => String(x.id) === String(id));
+        const rafraichir = async () => {
+            await loadStats();
+            render((document.getElementById('jrSearch').value || '').trim().toLowerCase());
+        };
         try {
             await API.me.removeNote(id);
             allNotes = allNotes.filter(x => String(x.id) !== String(id));
-            await loadStats();
-            render((document.getElementById('jrSearch').value || '').trim().toLowerCase());
-            MH.toast?.('Note supprimée');
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            notesTotal = Math.max(0, notesTotal - 1);
+            await rafraichir();
+            if (!avant || !MH.annuler) { MH.toast?.('Note supprimée'); return; }
+            MH.annuler('Note supprimée', {
+                surAnnulation: async () => {
+                    const n = await MH.recreerNote(avant);
+                    if (n) { allNotes.push(n); allNotes.sort((a, b) => (b.pinned - a.pinned) || (new Date(b.createdAt) - new Date(a.createdAt))); notesTotal++; }
+                    await rafraichir();
+                },
+            });
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
     }
 })();

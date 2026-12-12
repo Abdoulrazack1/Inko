@@ -169,6 +169,10 @@
     let selectMode = false;    // mode sélection multiple (audit §10.3)
     const selected = new Set(); // mangaIds sélectionnés
 
+    // ADA-TITRE-VIDE : un titre fait d'espaces (source mal renseignée)
+    // donnait une carte muette. `||` ne le rattrapait pas : " " est vrai.
+    const titreLisible = (f) => String(f.title || '').trim() || f.mangaId || 'Sans titre';
+
     // Audit A11Y-02 : ces pastilles portent du texte BLANC en 9px sur un aplat
     // plein — le contraste dépend donc entièrement du fond. Les teintes vives
     // d'origine donnaient 2.28:1 (vert), 2.15:1 (ambre) et 3.68:1 (bleu), pour
@@ -193,7 +197,11 @@
 
         initTabs();
         try { viewMode = window.Storage?.getPref?.('libView') === 'list' ? 'list' : 'grid'; } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
-        await loadLibrary();
+        // ── Brancher D'ABORD, charger ENSUITE (audit UPD-01) ──
+        // Les écouteurs ne dépendent que du HTML. Branchés après le chargement,
+        // ils manquaient tant que le réseau n'avait pas répondu : « Mettre à
+        // jour » restait sans effet de 7 à 20 s après l'ouverture de la page
+        // (quatre essais mesurés), et tous les autres boutons avec lui.
         bindUpdates();
         wireNotifyButton();
         wireLibRefresh();
@@ -204,8 +212,44 @@
         wireGridDelegation();
         wirePopovers();
         document.getElementById('btnLibCats')?.addEventListener('click', ouvrirGestionCategories);
+        chargement = loadLibrary();
+        await chargement;
         maybeAutoCheck();
     });
+
+    // ── Les couvertures mortes se réparent (audit COV-01/02) ──
+    // Le navigateur signale celles qu'il n'a pas pu afficher ; on les envoie au
+    // serveur par petits paquets, une fois chacune, et l'on repeint avec ce
+    // qu'il a trouvé et enregistré.
+    const aReparer = new Set(), dejaSignalees = new Set();
+    let reparationPrevue = null;
+    document.addEventListener('mh:couverture-absente', (e) => {
+        const id = String(e.detail?.mangaId || '');
+        if (!id || dejaSignalees.has(id)) return;
+        dejaSignalees.add(id); aReparer.add(id);
+        if (!reparationPrevue) reparationPrevue = setTimeout(reparerSignalees, 1500);
+    });
+    async function reparerSignalees() {
+        reparationPrevue = null;
+        await chargement;
+        const lot = [...aReparer].slice(0, 20);
+        lot.forEach(id => aReparer.delete(id));
+        if (!lot.length || !API.me.reparerCouvertures) return;
+        try {
+            const r = await API.me.reparerCouvertures(lot);
+            const neuves = r?.couvertures || {};
+            let n = 0;
+            favs.forEach(f => { if (neuves[f.mangaId]) { f.cover = proxyCouverture(neuves[f.mangaId]); n++; } });
+            if (n) { window.Storage?.cacheLibrary?.(favs); render(); }
+        } catch (e) { window.MH?.err?.('bibliotheque.js', e); return; }   // hub ancien ou limite atteinte : on s'arrête
+        if (aReparer.size && !reparationPrevue) reparationPrevue = setTimeout(reparerSignalees, 4000);
+    }
+    const proxyCouverture = (u) => (API.img ? API.img(u) : u);
+
+    // Promesse du premier chargement : « Aléatoire » l'attend au lieu de
+    // conclure à une bibliothèque vide.
+    let chargement = Promise.resolve();
+    let seriesConnues = false;   // avant cela, « aucune série » voudrait seulement dire « pas encore »
 
     // Déconnecté : on affiche le miroir local de la bibliothèque (lecture seule)
     // pour que les séries ne « disparaissent » jamais. La synchro revient au login.
@@ -251,6 +295,7 @@
         banner.querySelector('#libMiroirReessayer').addEventListener('click', () => location.reload());
 
         favs = cache.favs.slice();
+        seriesConnues = true;
         renderSummary();
         renderFilters();
         render();
@@ -264,14 +309,15 @@
         const KEY = 'inko_lib_lastcheck';
         let last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
         if (Date.now() - last < 6 * 3600 * 1000) return;
-        const status = document.getElementById('libRefreshStatus');
-        if (status) status.innerHTML = '<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span> Recherche de nouveautés…';
+        // En silence (audit UPD-09) : personne n'a rien demandé, aucun texte ne
+        // doit surgir ni se disputer la barre avec une vérification lancée au clic.
         try {
-            await fetchUpdates(undefined, { statusEl: status });
+            const data = await fetchUpdates();
             render();
             try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
-            if (status) status.textContent = `À jour · ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
-        } catch (e) { if (status) status.textContent = ''; }
+            const nouveaux = (data.updates || []).filter(u => u.hasNew).length;
+            if (nouveaux) MH.toast?.(`${nouveaux} série(s) avec de nouveaux chapitres`);
+        } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
     }
 
     // ── Mise à jour des chapitres depuis l'onglet Bibliothèque (§15) ──
@@ -282,15 +328,25 @@
         const pct = total ? Math.round(faits / total * 100) : 0;
         el.innerHTML = `<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span>
             Vérification… ${total ? `<strong>${faits}</strong> / ${total}` : ''}
-            <span class="lib-scan-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>`;
+            <span class="lib-scan-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>
+            <button type="button" class="lib-scan-stop" data-scan-stop>Arrêter</button>`;
     }
+    // UPD-07 : « Arrêter » — le serveur laisse les séries pas encore
+    // commencées ; le résultat partiel s'affiche comme un scan normal.
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-scan-stop]');
+        if (!b) return;
+        b.disabled = true; b.textContent = 'Arrêt…';
+        try { await API.me.annulerScan(); MH.toast?.('Vérification arrêtée — les séries déjà vues sont à jour'); }
+        catch (err) { MH.toastErreur ? MH.toastErreur(err) : MH.toast?.(err.message); b.disabled = false; b.textContent = 'Arrêter'; }
+    });
 
-    async function fetchUpdates(scope, { force = false, statusEl = null } = {}) {
+    async function fetchUpdates(scope, { force = false, statusEl = null, onProgress = null } = {}) {
         const data = await API.me.scanUpdates({
             lang: window.Storage?.getPref('readingLang') || 'fr,en',
             scope: scope || (includeFinished() ? 'all' : 'active'),
             force,
-        }, (p) => afficherAvancement(statusEl, p));
+        }, onProgress || ((p) => afficherAvancement(statusEl, p)));
         (data.updates || []).forEach(u => {
             updatesByManga[u.mangaId] = { unreadCount: u.unreadCount, latest: u.latest, hasNew: u.hasNew };
             const f = favs.find(x => x.mangaId === u.mangaId);
@@ -365,12 +421,16 @@
         const n = favs.length;
         const aVerifier = favs.filter(nonVerifiee).length;
         el.textContent = `${n} série${n > 1 ? 's' : ''}`
-            + (totalUnread > 0 ? ` · ${totalUnread.toLocaleString('fr-FR')} chapitre${totalUnread > 1 ? 's' : ''} non lu${totalUnread > 1 ? 's' : ''}` : '')
+            + (totalUnread > 0 ? ` · ${totalUnread.toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))} chapitre${totalUnread > 1 ? 's' : ''} non lu${totalUnread > 1 ? 's' : ''}` : '')
             + (aVerifier ? ` · ${aVerifier} jamais vérifiée${aVerifier > 1 ? 's' : ''}` : (totalUnread ? '' : ' · à jour'));
     }
 
     // Densité d'affichage (compact/confort) + Export de la bibliothèque
     function wireLibExtras() {
+        // appelé à l'ouverture ET par le miroir local : une seule fois, sinon
+        // chaque bouton agirait en double
+        if (wireLibExtras.fait) return;
+        wireLibExtras.fait = true;
         const grid = document.getElementById('libGrid');
         const dBtn = document.getElementById('btnLibDensity');
         const gridIcon = MH.icon('grid', 15);
@@ -404,17 +464,21 @@
                 // Le même bouton accepte désormais les deux formats, reconnus
                 // au CONTENU et non à l'extension : un fichier renommé reste
                 // lisible, et un JSON déguisé en .csv ne casse pas.
+                let delaiRecharge = 700;
                 if (/^\s*[[{]/.test(texte)) {
                     const data = JSON.parse(texte);
                     if (!await MH.confirm('Restaurer cette sauvegarde ? Tes favoris, progression et listes seront fusionnés avec les données importées.', { okText: 'Restaurer' })) { iFile.value = ''; return; }
-                    await API.me.importData(data);
-                    MH.toast?.('Sauvegarde restaurée');
+                    const r = await API.me.importData(data);
+                    const ecartees = MH.resumeIgnores ? MH.resumeIgnores(r && r.imported) : '';
+                    MH.toast?.('Sauvegarde restaurée' + (ecartees ? ' — ' + ecartees : ''), ecartees ? 8000 : undefined);
+                    if (ecartees) delaiRecharge = 7000;   // le temps de lire ce qui a été écarté
                 } else {
                     await importerCsv(texte);
                 }
-                setTimeout(() => window.location.reload(), 700);
+                setTimeout(() => window.location.reload(), delaiRecharge);
             } catch (e) {
-                MH.toast?.('Fichier invalide : ' + e.message);
+                // DAT-08 : un import refusé l'est entièrement ; le message le dit.
+                MH.toast?.(e && e.data && e.data.code === 'IMPORT_REFUSE' ? e.message : 'Fichier invalide : ' + e.message);
             } finally { iFile.value = ''; }
         });
 
@@ -439,7 +503,11 @@
         // en plus de la sauvegarde JSON complète. BOM + « ; » pour Excel FR.
         document.getElementById('btnLibExportCsv')?.addEventListener('click', () => {
             if (!favs.length) { MH.toast?.('Ta bibliothèque est vide'); return; }
-            const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+            // SEC-26 : un titre qui commence par = + - @ est lu comme une
+            // FORMULE par le tableur. Les titres viennent des sources et des
+            // fichiers importés : une apostrophe en tête les neutralise, et
+            // l'import ci-dessous la retire.
+            const esc = v => { const s = String(v ?? ''); return `"${(/^[=+\-@\t\r]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`; };
             // Audit AMEL-34 : deux colonnes étaient MORTES. `f.rating` n'existe
             // plus (la note vit dans la table `ratings` depuis la migration 5)
             // et `f.last_chapter` n'a jamais été le bon nom — l'API renvoie
@@ -487,7 +555,10 @@
             else if (c !== '\r') champ += c;
         }
         if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
-        return lignes.filter(l => l.some(v => String(v).trim()));
+        // L'apostrophe posée à l'export devant une valeur qui ressemble à une
+        // formule (SEC-26) n'appartient pas au titre : l'aller-retour la retire.
+        return lignes.filter(l => l.some(v => String(v).trim()))
+            .map(l => l.map(v => (/^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v)));
     }
 
     async function importerCsv(texte) {
@@ -547,7 +618,8 @@
     function wireLibRandom() {
         const btn = document.getElementById('btnLibRandom');
         if (!btn) return;
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
+            await chargement;   // cliqué pendant le chargement : on attend les séries
             const pool = favsOfKind();
             if (!pool.length) { MH.toast?.('Ta bibliothèque est vide'); return; }
             const f = pool[Math.floor(Math.random() * pool.length)];
@@ -555,29 +627,52 @@
             const href = prog?.chapterId
                 ? MH.readerHref(f.mangaId, prog.chapterId, f.source || prog.source)
                 : `serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}`;
-            MH.toast?.(`Au hasard : ${f.title || f.mangaId}`);
+            MH.toast?.(`Au hasard : ${titreLisible(f)}`);
             setTimeout(() => { window.location.href = href; }, 400);
         });
     }
+    // ── « Vérifier les chapitres » (audit UPD-03 à UPD-06) ──
+    // Le retour est immédiat et vit DANS le bouton : plus rien ne surgit dans
+    // la barre pour pousser la page (208 px de décalage mesurés). Le résultat
+    // dit aussi ce qui n'a PAS pu être vérifié, au lieu d'annoncer « à jour »
+    // quand un quart des sources ne répond pas.
     function wireLibRefresh() {
         const btn = document.getElementById('btnLibRefresh');
         const status = document.getElementById('libRefreshStatus');
         if (!btn) return;
+        const texte = btn.querySelector('.lib-maj-texte');
+        const repos = texte ? texte.textContent : '';
+        const dire = (t) => { if (texte) texte.textContent = t; };
         btn.addEventListener('click', async () => {
+            if (btn.classList.contains('en-cours')) return;
+            btn.classList.add('en-cours');
+            btn.setAttribute('aria-busy', 'true');
             btn.disabled = true;
-            if (status) status.innerHTML = '<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span> Vérification…';
+            dire('Vérification…');
+            if (status) status.textContent = '';
             try {
-                const data = await fetchUpdates(undefined, { force: true, statusEl: status });
+                const data = await fetchUpdates(undefined, {
+                    force: true,
+                    onProgress: ({ faits, total }) => { if (total) dire(`${faits} / ${total}`); },
+                });
                 const ups = data.updates || [];
                 const totalNew = ups.reduce((n, u) => n + (u.hasNew ? 1 : 0), 0);
                 const totalUnread = ups.reduce((n, u) => n + (u.unreadCount || 0), 0);
+                const echecs = (data.failures || []).length;
                 render();
-                if (status) status.textContent = `À jour · ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`;
-                MH.toast(totalNew ? `${totalNew} série(s) avec de nouveaux chapitres` : (totalUnread ? `${totalUnread} chapitre(s) non lu(s)` : 'Bibliothèque à jour'));
+                const heure = new Date().toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { hour: '2-digit', minute: '2-digit' });
+                if (status) status.textContent = echecs ? `Vérifié à ${heure} · ${echecs} injoignable(s)` : `Vérifié à ${heure}`;
+                const bilan = totalNew ? `${totalNew} série(s) avec de nouveaux chapitres`
+                    : (totalUnread ? `${totalUnread} chapitre(s) non lu(s)` : (echecs ? 'Aucun nouveau chapitre trouvé' : 'Bibliothèque à jour'));
+                MH.toast(echecs ? `${bilan} — ${echecs} série(s) injoignable(s)` : bilan);
             } catch (e) {
-                if (status) status.textContent = '';
                 MH.toastErreur(e);
-            } finally { btn.disabled = false; }
+            } finally {
+                btn.classList.remove('en-cours');
+                btn.removeAttribute('aria-busy');
+                btn.disabled = false;
+                dire(repos);
+            }
         });
     }
 
@@ -597,6 +692,7 @@
                 Object.entries(panels).forEach(([k, id]) => {
                     const el = document.getElementById(id); if (el) el.style.display = (k === t) ? '' : 'none';
                 });
+                if (t === 'updates') renderAVenir();     // FEA-18
                 if (t === 'updates') renderChronologie();
                 if (t === 'downloads') renderDownloads();
                 if (t === 'bookmarks') renderBookmarks();
@@ -623,7 +719,7 @@
             return `
             <div class="upd-row">
                 <a class="upd-cover" href="${href}">
-                    <img src="${MH.cover(b.cover, MH.placeholderCover(b.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(b.mangaId)}'">
+                    <img src="${MH.cover(b.cover, MH.placeholderCover(b.mangaId))}" alt="" loading="lazy" decoding="async">
                 </a>
                 <div class="upd-info">
                     <a class="upd-name upd-lien" href="${href}">${MH.esc(b.title || b.mangaId)}</a>
@@ -637,8 +733,13 @@
             </div>`;
         }).join('');
         el.querySelectorAll('[data-bmdel]').forEach(btn => btn.addEventListener('click', () => {
+            // UX-01 : un signet retiré se remet d'un geste.
+            const avant = items.find(b => String(b.mangaId) === btn.dataset.bmdel && String(b.chapterId) === btn.dataset.bmchap);
             window.UserData.removeBookmark(btn.dataset.bmdel, btn.dataset.bmchap);
             renderBookmarks();
+            if (avant && MH.annuler) {
+                MH.annuler('Signet retiré', { surAnnulation: () => { window.UserData.addBookmark({ ...avant }); renderBookmarks(); } });
+            }
         }));
     }
 
@@ -666,13 +767,13 @@
             return `
             <div class="upd-row">
                 <a class="upd-cover" href="${readHref}">
-                    <img src="${MH.cover(g.cover, MH.placeholderCover(g.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(g.mangaId)}'">
+                    <img src="${MH.cover(g.cover, MH.placeholderCover(g.mangaId))}" alt="" loading="lazy" decoding="async">
                 </a>
                 <div class="upd-info">
                     <a class="upd-name upd-lien" href="${readHref}">${MH.esc(g.title || g.mangaId)}</a>
                     <div class="upd-meta">${g.chapters.length} chapitre(s) · ${g.chapters.slice(0, 5).map(c => 'Ch.' + c.chapterNum).join(', ')}${g.chapters.length > 5 ? '…' : ''}</div>
                 </div>
-                <button class="btn btn-sm upd-danger" data-dlmanga="${g.mangaId}">Supprimer</button>
+                <button class="btn btn-sm upd-danger" data-dlmanga="${MH.esc(g.mangaId)}">Supprimer</button>
             </div>`;
         }).join('');
         listEl.querySelectorAll('[data-dlmanga]').forEach(b => b.addEventListener('click', async () => {
@@ -699,6 +800,7 @@
                 API.me.settings().catch(() => ({})),
             ]);
             favs = favoris;
+            seriesConnues = true;
             readByManga = allRead;
             progressByManga = allProg;
             const lc = reglages?.libCategories ?? reglages?.data?.libCategories;
@@ -709,7 +811,7 @@
             // parce que le serveur est eteint, c'est la panne qu'on croit
             // avoir a la place de celle qu'on a.
             if (afficherMiroirLocal()) return;
-            MH.poserEtatErreur(grid, e, { onRetry: () => render() });
+            MH.poserEtatErreur(grid, e, { onRetry: () => { chargement = loadLibrary(); } });
             if (grid.firstChild) grid.firstChild.style.gridColumn = '1/-1';
             return;
         }
@@ -723,6 +825,12 @@
             </div>`;
             return;
         }
+
+        // FEA-08 : une source qui ne donne plus rien depuis une semaine le dit
+        // ici, avec la migration de ses séries à portée de clic. Sans attendre :
+        // la grille n'a pas besoin de cette réponse pour s'afficher.
+        window.MH.sourcesMortes?.signaler(document.getElementById('tabLibrary'), favs)
+            .catch(e => window.MH?.err?.('bibliotheque.js', e));
 
         // Pour les favoris sans titre/cover stockés (anciens), on complète via
         // l'API en interrogeant LA SOURCE DU FAVORI (audit N49 : l'ancien code
@@ -742,24 +850,49 @@
         // La même œuvre suivie sur deux sources : signalée, fusion proposée.
         window.MH?.doublons?.signaler(document.getElementById('libDoublons'), favs, progressByManga);
 
-        const missing = favs.filter(f => !f.title || !f.cover);
-        if (missing.length) {
-            await Promise.allSettled(missing.slice(0, 40).map(async f => {
+        // Sans `await` : la page est prête, la suite se fait derrière.
+        completerFiches(favs.filter(f => !f.title || !f.cover));
+    }
+
+    // ── Compléter les fiches sans titre ni couverture ───────
+    //
+    // Quatre à la fois, quarante au plus, et surtout : ce qu'on trouve est
+    // ENREGISTRÉ (audit UPD-02 / COV-02). Avant, la même recherche repartait à
+    // chaque ouverture de la bibliothèque, et la page l'attendait.
+    async function completerFiches(manquantes) {
+        const file = manquantes.slice(0, 40);
+        if (!file.length) return;
+        let trouvees = 0;
+        const travailler = async () => {
+            while (file.length) {
+                const f = file.shift();
                 try {
                     // BUG-01 : le repli « best-effort » interrogeait la source
                     // COURANTE. Il ne complétait donc pas la fiche, il y
                     // recopiait le titre et la couverture d'une AUTRE œuvre,
                     // sans que rien ne le signale. Un favori sans source reste
                     // affiché tel quel — incomplet et visiblement incomplet.
-                    if (!f.source) return;
+                    if (!f.source) continue;
                     const m = await API.mangas.getFrom(f.source, f.mangaId);
-                    f.title = f.title || m.title;
-                    f.cover = f.cover || m.cover || m.coverThumb;
+                    const ajout = {};
+                    if (!f.title && m.title) { f.title = m.title; ajout.title = m.title; }
+                    const image = m.cover || m.coverThumb;
+                    if (!f.cover && image) { f.cover = image; ajout.cover = image; }
+                    if (ajout.title || ajout.cover) {
+                        trouvees++;
+                        await API.me.completerFavori(f.mangaId, ajout).catch(e => window.MH?.err?.('bibliotheque.js', e));
+                    }
                 } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
-            }));
+            }
+        };
+        await Promise.all([travailler(), travailler(), travailler(), travailler()]);
+        if (trouvees) {
             window.Storage?.cacheLibrary?.(favs);
             render();
         }
+        // La source n'avait pas d'image : le serveur cherchera ailleurs (COV-01).
+        manquantes.slice(0, 40).filter(f => !f.cover && f.title).forEach(f =>
+            document.dispatchEvent(new CustomEvent('mh:couverture-absente', { detail: { mangaId: f.mangaId } })));
     }
 
     // Non-lus EXACTS uniquement : ceux du scan en cours, sinon ceux que le
@@ -826,9 +959,74 @@
                     const u = unreadCount(f);
                     const unit = MH.unitLabel(f.source, { short: true });
                     return `<a class="upd-chrono-ligne" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy">
-                        <span class="upd-chrono-nom">${MH.esc(f.title || f.mangaId)}</span>
+                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
+                        <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
                         <span class="upd-chrono-meta">${f.lastChapter != null ? `${MH.esc(unit)} ${MH.esc(String(f.lastChapter))}` : ''}${u > 0 ? ` · <strong>${u} non lu${u > 1 ? 's' : ''}</strong>` : ''} · ${MH.esc(MH.relTime(f.latestAt))}</span>
+                    </a>`;
+                }).join('')}
+            </div>`).join('');
+    }
+
+    // ── FEA-18 : à venir — la prochaine sortie, estimée ──────────
+    // Le rythme de parution est déjà mesuré sur chaque favori (migration 27 :
+    // écart médian entre les dix dernières sorties, « hebdo » ou « mensuel »
+    // quand il est régulier). Dernière sortie + écart = la prochaine, à un
+    // jour ou deux près. On ne l'affiche QUE pour un rythme régulier : pour
+    // une série irrégulière ou à l'arrêt, une date serait une invention.
+    //
+    // Une sortie attendue et pas encore vue passe « En retard », mais pas
+    // indéfiniment : au-delà d'un écart entier de retard, la série est
+    // probablement en pause, et la garder ici serait du bruit.
+    const TRANCHES_AVENIR = [
+        { libelle: 'En retard', jusqua: -1 },
+        { libelle: 'Aujourd’hui', jusqua: 0 },
+        { libelle: 'Demain', jusqua: 1 },
+        { libelle: 'Cette semaine', jusqua: 7 },
+        { libelle: 'Dans deux semaines', jusqua: 14 },
+    ];
+    const RYTHMES_DATABLES = new Set(['hebdo', 'mensuel']);
+    /** Sorties attendues dans les 14 jours, par tranche, la plus proche d'abord. */
+    function grouperAVenir(liste, maintenant = new Date()) {
+        const JOUR = 86400000;
+        const minuit = new Date(maintenant); minuit.setHours(0, 0, 0, 0);
+        const groupes = TRANCHES_AVENIR.map(t => ({ libelle: t.libelle, items: [] }));
+        const datees = [];
+        for (const f of liste || []) {
+            if (!RYTHMES_DATABLES.has(f.rythme) || !(f.rythmeJours > 0)) continue;
+            if (f.status === 'completed' || f.status === 'dropped') continue;
+            const derniere = new Date(f.latestAt).getTime();
+            if (!Number.isFinite(derniere)) continue;
+            const attendu = new Date(derniere + f.rythmeJours * JOUR);
+            const jourAttendu = new Date(attendu); jourAttendu.setHours(0, 0, 0, 0);
+            const dans = Math.round((jourAttendu - minuit) / JOUR);
+            if (dans < 0 && -dans > f.rythmeJours) continue;   // probablement en pause
+            datees.push({ f, attendu, dans });
+        }
+        datees.sort((a, b) => a.attendu - b.attendu);
+        for (const d of datees) {
+            const i = TRANCHES_AVENIR.findIndex(t => (t.jusqua < 0 ? d.dans < 0 : d.dans <= t.jusqua));
+            if (i >= 0) groupes[i].items.push({ ...d.f, attendu: d.attendu.toISOString(), dans: d.dans });
+        }
+        return groupes.filter(g => g.items.length);
+    }
+    function renderAVenir() {
+        const el = document.getElementById('updAVenir');
+        if (!el) return;
+        const groupes = grouperAVenir(favsOfKind());
+        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
+        el.innerHTML = `<h2 class="upd-chrono-titre" id="updAVenirTitre">À venir</h2>
+            <p class="upd-avenir-note">Estimé d’après le rythme des dernières sorties, à un jour ou deux près.</p>`
+            + groupes.map(g => `<div class="upd-chrono-groupe">
+                <h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
+                ${g.items.map(f => {
+                    const unit = MH.unitLabel(f.source, { short: true });
+                    const suivant = f.lastChapter != null && Number.isFinite(Number(f.lastChapter)) ? `${unit} ${Math.floor(Number(f.lastChapter)) + 1} · ` : '';
+                    const quand = f.dans < 0 ? `attendu le ${MH.date(f.attendu)}` : `vers le ${MH.date(f.attendu)}`;
+                    return `<a class="upd-chrono-ligne" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
+                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
+                        <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
+                        <span class="upd-chrono-meta">${MH.esc(suivant)}<span>${MH.esc(quand)}</span> · <span>${MH.esc(libelleRythme(f))}</span></span>
                     </a>`;
                 }).join('')}
             </div>`).join('');
@@ -1011,12 +1209,11 @@
                 return `
                 <a class="lib2-card lib2-resume-card" href="${href}">
                     <div class="lib2-cover">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy"
-                             onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
                     </div>
                     <div class="lib2-info">
-                        <div class="lib2-title">${MH.esc(f.title || f.mangaId)}</div>
-                        <div class="lib2-sub">${u > 0 ? `<b class="lib2-nonlus">${u} à lire</b> · ` : ''}${unit} ${MH.chapNum(prog.chapter)}</div>
+                        <div class="lib2-title">${MH.esc(titreLisible(f))}</div>
+                        <div class="lib2-sub">${u > 0 ? `<b class="lib2-nonlus">${u} à lire</b> · ` : ''}${unit} ${MH.esc(MH.chapNum(prog.chapter))}</div>
                     </div>
                 </a>`;
             }).join('')}</div>`;
@@ -1031,6 +1228,8 @@
 
     function render() {
         const grid = document.getElementById('libGrid');
+        // un clic pendant le chargement laisse le squelette en place
+        if (!seriesConnues && !favs.length) return;
         grid.classList.toggle('lib2-grid', viewMode !== 'list');
         grid.classList.toggle('lib2-list', viewMode === 'list');
         // Le résumé des filtres se rafraîchit ICI, et non dans `renderFilters`
@@ -1058,7 +1257,11 @@
         // Set des mangas ayant au moins un signet (audit §10.3 : icône signet sur la carte)
         const bmSet = new Set((window.UserData?.getBookmarks?.() || []).map(b => b.mangaId));
 
-        let list = favsOfKind().filter(f => !q || (f.title || '').toLowerCase().includes(q));
+        // FEA-21 : « #prêté » dans la recherche filtre sur l'étiquette.
+        const tagQ = q.startsWith('#') ? q.slice(1).trim() : null;
+        let list = favsOfKind().filter(f => !q || (tagQ !== null
+            ? (!tagQ || (f.etiquettes || []).includes(tagQ))
+            : (f.title || '').toLowerCase().includes(q)));
         if (filter.type === 'status')   list = list.filter(f => f.status === filter.value);
         if (catTab === '__none') list = list.filter(f => !f.category);
         else if (catTab !== '__all') list = list.filter(f => f.category === catTab);
@@ -1198,7 +1401,11 @@
     //
     // Aucun appel réseau supplémentaire : la liste est déjà entièrement en
     // mémoire, seul le travail DOM est étalé.
-    const CHUNK = 60;
+    // Au téléphone, six cartes tiennent à l'écran : des tranches de 60 gelaient
+    // l'affichage 200 ms chacune sur Android 8 (PER-12).
+    const PETIT = window.matchMedia('(max-width: 640px)').matches;
+    const CHUNK = PETIT ? 18 : 60;
+    const AUTO_MAX = PETIT ? 90 : 300;   // PER-13 : au-delà, on ajoute au défilement ou au bouton
     const idle = window.requestIdleCallback
         ? (fn) => window.requestIdleCallback(fn, { timeout: 500 })
         : (fn) => setTimeout(fn, 32);
@@ -1220,10 +1427,22 @@
         renderedCount += slice.length;
         if (renderedCount >= renderList.length) return;
 
+        // PER-13 : poser TOUTES les tranches pendant les temps morts menait,
+        // pour 2 000 séries, à 26 000 éléments (16 s de rendu mesurés) — et
+        // à tout reconstruire à chaque lettre tapée dans le filtre. Le rendu
+        // automatique s'arrête donc à AUTO_MAX cartes ; au-delà, le défilement
+        // en ajoute, et un BOUTON visible garantit l'accès au contenu même si
+        // l'observateur ne se déclenche pas (la raison d'être, plus haut, de
+        // ne pas dépendre de lui).
+        const reste = renderList.length - renderedCount;
         // La sentinelle vit DANS la grille : la sortir la placerait hors du
         // flux observé et l'observateur ne se déclencherait jamais.
         grid.insertAdjacentHTML('beforeend',
-            '<div id="libGridSentinel" style="grid-column:1/-1;height:1px"></div>');
+            `<div id="libGridSentinel" class="lib-plus" style="grid-column:1/-1">`
+            + (renderedCount >= AUTO_MAX
+                ? `<button type="button" class="btn btn-secondary btn-sm" id="libPlus">Afficher ${Math.min(CHUNK, reste)} de plus · ${reste} restante${reste > 1 ? 's' : ''}</button>`
+                : '')
+            + `</div>`);
         const sentinel = document.getElementById('libGridSentinel');
         if (!chunkObserver) {
             chunkObserver = new IntersectionObserver((entries) => {
@@ -1231,8 +1450,14 @@
             }, { rootMargin: '600px' });
         }
         chunkObserver.observe(sentinel);
-        idle(() => appendChunk(token));
+        if (renderedCount < AUTO_MAX) idle(() => appendChunk(token));
     }
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('#libPlus')) return;
+        appendChunk(renderToken);
+        // Le focus suit : il resterait sinon sur un bouton qui vient d'être retiré.
+        document.getElementById('libPlus')?.focus({ preventScroll: true });
+    });
 
     function cardHTML(f, bmSet) {
             const prog = progressByManga[f.mangaId];
@@ -1241,7 +1466,7 @@
             // Le statut était posé SUR la couverture. Il descend dans la
             // ligne de méta, où sa couleur devient une pastille de 6 px.
             const st = f.status && STATUS[f.status]
-                ? `<span class="lib2-statut" style="color:${STATUS[f.status][1]}">${STATUS[f.status][0]}</span>` : '';
+                ? `<span class="lib2-statut" style="--statut:${STATUS[f.status][1]}">${STATUS[f.status][0]}</span>` : '';
             // Progression de lecture : chapitres lus / total connu
             const readN = (readByManga[f.mangaId] || []).length;
             const total = Math.max(readN + u, readN, Math.round(f.lastChapter || 0));
@@ -1260,17 +1485,16 @@
             // (Le commentaire reste ici : dans le gabarit, il partait 500 fois
             // dans le DOM.)
             return `
-            <a class="lib2-card ${selectMode ? 'selectable' : ''} ${isSel ? 'selected' : ''}" href="${href}" data-manga-id="${f.mangaId}" data-src="${MH.esc(f.source || '')}">
+            <a class="lib2-card ${selectMode ? 'selectable' : ''} ${isSel ? 'selected' : ''}" href="${MH.esc(href)}" data-manga-id="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}">
                 <div class="lib2-cover">
-                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy"
-                         onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
                     ${selectMode ? `<div class="lib2-check">${isSel ? '✓' : ''}</div>` : ''}
                     ${(hasBm || prog) ? `<div class="dog-ear ${MH.isNovelSource(f.source) ? 'novel' : ''}" title="${hasBm ? 'Contient un signet' : 'Reprise de lecture possible'}"></div>` : ''}
                     ${progBar}
                 </div>
                 <div class="lib2-info">
                     <div class="lib2-ligne">
-                        <div class="lib2-title">${MH.esc(f.title || f.mangaId)}</div>
+                        <div class="lib2-title">${MH.esc(titreLisible(f))}</div>
                         <button class="lib2-pin ${isPin ? 'on' : ''}" data-pin="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}"
                         title="${isPin ? 'Désépingler' : 'Épingler en haut'}" aria-label="Épingler">${MH.icon('pin', 15)}</button>
                         <button class="lib2-del" data-del="${MH.esc(f.mangaId)}" data-title="${MH.esc(f.title || '')}"
@@ -1283,6 +1507,7 @@
                         ${MH.isNovelSource(f.source) ? ' · roman' : ''}
                     </div>
                     ${f.category ? `<div class="lib2-cat">${MH.esc(f.category)}</div>` : ''}
+                    ${(f.etiquettes || []).length ? `<div class="lib2-tags">${f.etiquettes.map(t => `<button type="button" class="lib2-tag" data-tag="${MH.esc(t)}" title="Voir les séries étiquetées #${MH.esc(t)}">#${MH.esc(t)}</button>`).join('')}</div>` : ''}
                     ${tri === 'rythme' ? `<div class="lib2-cat lib2-rythme">${MH.esc(libelleRythme(f) || 'Rythme pas encore connu')}</div>` : ''}
                 </div>
             </a>`;
@@ -1299,6 +1524,13 @@
         if (!grid) return;
 
         grid.addEventListener('click', async (e) => {
+            const tag = !selectMode && e.target.closest('.lib2-tag');
+            if (tag) {
+                e.preventDefault(); e.stopPropagation();
+                const champ = document.getElementById('libSearch');
+                if (champ) { champ.value = '#' + tag.dataset.tag; render(); champ.focus(); }
+                return;
+            }
             const pin = e.target.closest('.lib2-pin');
             if (pin) {
                 e.preventDefault(); e.stopPropagation();
@@ -1315,13 +1547,17 @@
                 const id = del.dataset.del;
                 if (!await MH.confirm(`Retirer « ${del.dataset.title || id} » de ta bibliothèque ?`, { danger: true, okText: 'Retirer' })) return;
                 try {
-                    await API.me.removeFavorite(id);
+                    const r = await API.me.removeFavorite(id);
                     favs = favs.filter(f => f.mangaId !== id);
                     try { const set = await MH.getFavSet?.(); set?.delete(String(id)); } catch (er) { window.MH?.err?.('bibliotheque.js', er); }
                     window.Storage?.cacheLibrary?.(favs);
-                    MH.toast?.('Retiré de ta bibliothèque');
                     renderSummary(); renderFilters(); render();
-                } catch (err) { MH.toast?.('Erreur : ' + err.message); }
+                    // UX-09 : le retrait à l'unité s'annule comme le retrait en lot.
+                    MH.annulerRetrait(r && r.lot, 'Retiré de ta bibliothèque', async () => {
+                        await loadLibrary();
+                        renderSummary(); renderFilters(); render();
+                    });
+                } catch (err) { MH.toastErreur ? MH.toastErreur(err) : MH.toast?.('Erreur : ' + err.message); }
                 return;
             }
 
@@ -1348,6 +1584,17 @@
     });
     document.addEventListener('change', e => { if (e.target.id === 'libSort') render(); });
 
+    // ROB-04 : changé sur un autre appareil → la bibliothèque se relit
+    // elle-même, sans demander de recharger la page (global.js).
+    window.addEventListener('inko:changements-ailleurs', async (e) => {
+        e.preventDefault();
+        try {
+            await loadLibrary();
+            renderSummary(); renderFilters(); render();
+            MH.toast?.('Bibliothèque actualisée : changements faits sur un autre appareil');
+        } catch (err) { window.MH?.err?.('bibliotheque.js', err); }
+    });
+
     // ── Vue Grille / Liste (audit §10.3) ──
     function wireViewToggle() {
         const box = document.getElementById('libViewToggle');
@@ -1368,6 +1615,7 @@
         document.getElementById('bulkDelete')?.addEventListener('click', bulkDelete);
         document.getElementById('bulkStatus')?.addEventListener('click', bulkStatus);
         document.getElementById('bulkCategory')?.addEventListener('click', bulkCategory);   // audit AMEL-33
+        document.getElementById('bulkEtiquettes')?.addEventListener('click', bulkEtiquettes);   // FEA-21
         document.getElementById('bulkAll')?.addEventListener('click', () => {
             // Tout ce qui est affiché (filtres + onglet), pas toute la bibliothèque.
             const tous = renderList.map(f => f.mangaId);
@@ -1406,21 +1654,55 @@
         const c = document.getElementById('bulkCount');
         if (c) c.textContent = `${done} / ${total}…`;
     }
+    // Retrait en lot (audit DAT-03, incident du 9 novembre) : un seul appel,
+    // tout ou rien, et un « Annuler ». La question dit quand TOUTE la
+    // bibliothèque est visée — « retirer 497 série(s) » ne le disait pas.
     async function bulkDelete() {
         if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
-        if (!await MH.confirm(`Retirer ${selected.size} série(s) de ta bibliothèque ?`, { danger: true, okText: 'Retirer' })) return;
         const ids = [...selected];
-        let done = 0;
-        for (const id of ids) {
-            bulkProgress(++done, ids.length);   // retour visuel (audit N50)
-            try { await API.me.removeFavorite(id); favs = favs.filter(f => f.mangaId !== id); }
-            catch (e) { /* on continue */ }
+        const tout = ids.length > 1 && ids.length >= favs.length;
+        const ok = await MH.confirm(
+            tout ? `Retirer TOUTE ta bibliothèque (${ids.length} séries sur ${favs.length}) ?`
+                : `Retirer ${ids.length} série(s) de ta bibliothèque ?`,
+            { title: 'Retirer de la bibliothèque', danger: true, okText: tout ? `Retirer les ${ids.length}` : 'Retirer' });
+        if (!ok) return;
+        const compte = document.getElementById('bulkCount');
+        if (compte) compte.textContent = `Retrait de ${ids.length}…`;
+        let lot = null;
+        let retires = ids;
+        try {
+            const r = await API.me.removeFavorites(ids);
+            lot = r && r.lot;
+        } catch (e) {
+            if (e.status !== 404) { MH.toastErreur(e); renderSummary(); return; }
+            // un PC pas encore mis à jour n'a pas le retrait en lot : un par un,
+            // en ne comptant que ce qui a réellement été retiré
+            retires = [];
+            let done = 0;
+            for (const id of ids) {
+                bulkProgress(++done, ids.length);
+                try { await API.me.removeFavorite(id); retires.push(id); }
+                catch (x) { window.MH?.err?.('bibliotheque.js', x); }
+            }
         }
-        try { const set = await MH.getFavSet?.(); ids.forEach(id => set?.delete(String(id))); } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
+        const partis = new Set(retires.map(String));
+        favs = favs.filter(f => !partis.has(String(f.mangaId)));
+        try { const set = await MH.getFavSet?.(); partis.forEach(id => set?.delete(id)); } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
         window.Storage?.cacheLibrary?.(favs);
-        MH.toast?.(`${ids.length} série(s) retirée(s)`);
+        if (!favs.length) window.Storage?.clearLibraryCache?.();   // vidée à la demande : le miroir suit
         setSelectMode(false);
         renderSummary(); renderFilters(); render();
+        const message = `${partis.size} série(s) retirée(s)` + (partis.size < ids.length ? ` — ${ids.length - partis.size} en échec` : '');
+        if (lot && MH.annuler) {
+            MH.annuler(message, {
+                surAnnulation: async () => {
+                    const r = await API.me.restaurerCorbeille({ lot });
+                    await loadLibrary();
+                    renderSummary(); renderFilters(); render();
+                    MH.toast?.(`${r.restaures} série(s) remise(s) dans ta bibliothèque`);
+                },
+            });
+        } else MH.toast?.(message);
     }
     async function bulkStatus() {
         if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
@@ -1453,6 +1735,35 @@
     // les cartes, mais ne pouvait être posée QUE série par série depuis la
     // fiche. Ranger 358 séries à la main n'est pas une option ; c'est
     // exactement ce à quoi sert la sélection multiple.
+    // ── Étiquettes en masse (audit FEA-21) ───────────────────
+    // « à-relire, prêté » ajoute ; « -prêté » retire. Le serveur rend les
+    // étiquettes sous leur forme unique (minuscules, sans #) : c'est celle-là
+    // qu'on applique localement, pour que l'affichage et la base concordent.
+    async function bulkEtiquettes() {
+        if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
+        const saisie = await MH.prompt(`Étiquettes pour ${selected.size} série(s), séparées par des virgules. Un moins devant en retire une (ex. à-relire, -prêté).`,
+            { title: 'Étiquettes', placeholder: 'à-relire, prêté', okText: 'Appliquer' });
+        if (saisie === null || !String(saisie).trim()) return;
+        const morceaux = String(saisie).split(/[,;]/).map(x => x.trim()).filter(Boolean);
+        const ajouter = morceaux.filter(x => !x.startsWith('-'));
+        const retirer = morceaux.filter(x => x.startsWith('-')).map(x => x.slice(1));
+        const ids = [...selected];
+        try {
+            const r = await API.me.etiquettes(ids, ajouter, retirer);
+            ids.forEach(id => {
+                const f = favs.find(x => x.mangaId === id);
+                if (!f) return;
+                const apres = (f.etiquettes || []).filter(t => !(r.retirer || []).includes(t));
+                for (const a of (r.ajouter || [])) if (!apres.includes(a)) apres.push(a);
+                f.etiquettes = apres.slice(0, 12);
+            });
+            window.Storage?.cacheLibrary?.(favs);
+            MH.toast?.(`Étiquettes mises à jour sur ${r.count} série(s)`);
+        } catch (e) { MH.toastErreur?.(e); return; }
+        setSelectMode(false);
+        render();
+    }
+
     async function bulkCategory() {
         if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
         // On CHOISIT parmi les catégories existantes (retaper un nom à
@@ -1545,9 +1856,14 @@
             return;
         }
         const tab = (val, label, count) => `<button type="button" role="tab" class="lib-cat${catTab === val ? ' on' : ''}" aria-selected="${catTab === val}" data-cat="${MH.esc(val)}">${MH.esc(label)}<span class="cnt">${count}</span></button>`;
-        el.innerHTML = tab('__all', 'Tout', base.length)
+        // A11Y : une liste d'onglets ne contient que des onglets. Le bouton
+        // « Gérer » vit à côté, hors du tablist (display: contents garde la
+        // mise en page d'origine).
+        el.innerHTML = '<div class="lib-cats-onglets" role="tablist" aria-label="Catégories" style="display:contents">'
+            + tab('__all', 'Tout', base.length)
             + cats.map(c => tab(c, c, n(f => f.category === c))).join('')
             + (sansCat && sansCat !== base.length ? tab('__none', 'Sans catégorie', sansCat) : '')
+            + '</div>'
             + `<button type="button" class="lib-cat-edit" id="libCatEdit" title="Gérer les catégories" aria-label="Gérer les catégories">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>`;
         el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
@@ -1669,6 +1985,7 @@
             });
             pop.addEventListener('click', (e) => e.stopPropagation());
         });
+        document.getElementById('btnLibRattrapage')?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
         // Une action du menu « ⋯ » le referme.
         document.getElementById('libMoreMenu')?.addEventListener('click', (e) => { if (e.target.closest('.lib-menu-item')) fermer(); });
         document.addEventListener('click', fermer);
@@ -1719,6 +2036,7 @@
                     const f = favs.find(x => x.mangaId === u.mangaId);
                     if (f && u.latest?.publishedAt) { f.latestAt = u.latest.publishedAt; f.lastChapter = u.latest.chapter; }
                 });
+                renderAVenir();
                 renderChronologie();
 
                 if (!ups.length && !fails.length) {
@@ -1734,7 +2052,7 @@
                 const failsHtml = fails.map(f => `
                     <div class="upd-row upd-row--hanko">
                         <a class="upd-cover" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                            <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" onerror="this.src='${MH.placeholderCover(f.mangaId)}'">
+                            <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
                         </a>
                         <div class="upd-info">
                             <div class="upd-name upd-lien">${MH.esc(f.title)} <span class="upd-echec">Échec</span></div>
@@ -1746,14 +2064,13 @@
                     return `
                     <div class="upd-row">
                         <a class="upd-cover" href="serie.html?id=${encodeURIComponent(u.mangaId)}&source=${src}">
-                            <img src="${MH.cover(u.cover, MH.placeholderCover(u.mangaId))}" alt="" loading="lazy"
-                                 onerror="this.src='${MH.placeholderCover(u.mangaId)}'">
+                            <img src="${MH.cover(u.cover, MH.placeholderCover(u.mangaId))}" alt="" loading="lazy" decoding="async">
                         </a>
                         <div class="upd-info">
                             <div class="upd-name upd-lien">${MH.esc(u.title)} ${u.hasNew ? '<span class="upd-new">Nouveau</span>' : ''}${u.retour ? ` <span class="upd-retour">De retour après ${Math.max(2, Math.round(u.retour.jours / 30))} mois</span>` : ''}</div>
                             <div class="upd-meta">
                                 ${u.latest ? `Dernier : Ch. ${u.latest.chapter}` : ''}
-                                ${u.unreadCount > 0 ? ` · <strong style="color:var(--orange)">${u.unreadCount} non lu(s)</strong>` : ' · à jour'}
+                                ${u.unreadCount > 0 ? ` · <strong style="color:var(--accent-text, var(--orange))">${u.unreadCount} non lu(s)</strong>` : ' · à jour'}
                             </div>
                         </div>
                         <div class="upd-actions">

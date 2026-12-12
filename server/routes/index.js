@@ -1,7 +1,7 @@
 // routes/index.js — assemble toutes les routes
 const router  = require('express').Router();
 const auth    = require('../middleware/auth');
-const { adminRequired } = require('../middleware/admin');
+const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
 const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const Auth    = require('../controllers/auth.controller');
 const Update  = require('../controllers/update.controller');
@@ -16,12 +16,41 @@ const Notif   = require('../controllers/notif.controller');
 const Notes   = require('../controllers/notes.controller');
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
+const Opds    = require('../controllers/opds.controller');
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
 
 // Plafond global, avant toute route : voir `apiLimiter` (middleware/security.js).
 router.use(apiLimiter);
+
+// OPS-04 : chaque requête est comptée par motif de route (lib/metriques.js).
+const Metriques = require('../lib/metriques');
+router.use(Metriques.mesurer);
+
+// ── SEC-10 : les paramètres de chemin sont validés AU BORD ──
+// 49 usages de `req.params.*` sans contrôle : un `:mangaId` de 10 000
+// caractères atteignait la base et les journaux. Les requêtes étaient
+// paramétrées (aucune injection), mais rien ne bornait ce qui entrait. Une
+// règle par NOM de paramètre, appliquée à toutes les routes qui le portent :
+// mesurées sur la base réelle, les plus longues valeurs font 61 caractères
+// (œuvre) et 48 (chapitre).
+{
+    const { idOeuvreValide } = require('../controllers/compte/commun');
+    const refuser = (res) => res.status(400).json({ error: 'Paramètre d’adresse invalide', code: 'PARAM_INVALIDE' });
+    const borne = (max) => (req, res, next, v) =>
+        (typeof v === 'string' && v.length > 0 && v.length <= max && !/[\u0000-\u001f]/.test(v) ? next() : refuser(res));
+    router.param('mangaId', (req, res, next, v) => (idOeuvreValide(v) ? next() : refuser(res)));
+    router.param('sourceId', (req, res, next, v) => (/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(v) ? next() : refuser(res)));
+    router.param('commentId', (req, res, next, v) => (/^\d{1,12}$/.test(v) ? next() : refuser(res)));
+    // `:id` désigne selon la route un nombre (liste, note) ou un identifiant
+    // de source (œuvre, chapitre) : on borne, sans imposer de forme.
+    router.param('id', borne(512));
+    router.param('chapterId', borne(512));
+    router.param('file', borne(200));
+    router.param('username', borne(64));
+    router.param('nom', borne(128));
+}
 
 // ── Healthcheck ─────────────────────────────────
 // Audit BUG-03 : cette route renvoyait `ok:true` en dur. Elle est la sonde du
@@ -44,7 +73,11 @@ async function dbHealthy() {
     _healthCache = { at: Date.now(), dbOk: ok };
     return ok;
 }
-router.get('/health', async (_req, res) => {
+function memeSecret(a, b) {
+    const A = Buffer.from(a), B = Buffer.from(b);
+    return A.length === B.length && require('crypto').timingSafeEqual(A, B);
+}
+router.get('/health', async (req, res) => {
     const dbOk = await dbHealthy();
     // VIII.44 / P2.8 : l'identité du hub voyage avec sa santé, parce que c'est
     // le seul appel qu'un appareil fait AVANT de faire confiance à une adresse.
@@ -56,21 +89,34 @@ router.get('/health', async (_req, res) => {
         ok: dbOk,
         db: dbOk ? 'up' : 'down',
         time: Date.now(),
+        // API-10 : le contrat servi, lu par l'app avant tout (lib/contrat-api.js)
+        api: require('../lib/contrat-api').API,
+        apiMin: require('../lib/contrat-api').API_MIN,
         ...(id ? { hubId: id } : {}),
         ...(dbOk ? {} : { error: 'Base de données injoignable' }),
         ...(process.env.APP_VERSION ? { version: process.env.APP_VERSION } : {}),
         ...(process.env.INKO_DB_FALLBACK === '1' ? { dbFallback: true } : {}),
+        // DSK-12 : l'écran de démarrage prouve qu'il parle au serveur qu'il a
+        // lancé. Le secret n'est jamais renvoyé, seulement « ok » ou « autre ».
+        ...(process.env.INKO_LANCEMENT && req.query.lancement
+            ? { lancement: memeSecret(String(req.query.lancement), process.env.INKO_LANCEMENT) ? 'ok' : 'autre' }
+            : {}),
     });
 });
 // MAJ intégrée (app desktop). authRequired (audit S2) : sans lui, n'importe
 // quelle page web ouverte pendant que l'app tourne pouvait POST ici (CSRF
 // simple request) et déclencher fermeture + réinstallation silencieuse.
-router.post('/app/update', auth.authRequired, Update.runUpdate);
+router.post('/app/update', auth.authRequired, adminRequired, Update.runUpdate);   // SEC-19
+// DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la
+// sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).
+router.post('/app/avant-fermeture', authLimiter, require('../lib/fermeture').avantFermeture);
 
 // ── Reference de l'API (audit AMEL-119) ──────────
 // Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI :
 // une reference ecrite a la main diverge du code au premier ajout de route —
 // c'est deja ce qui etait arrive ici (96 routes, une poignee documentees).
+// DOC-09 : la même référence, lisible par un humain.
+router.get('/docs', (_req, res) => res.redirect(302, '/reference-api.html'));
 router.get('/openapi.json', (_req, res) => {
     try {
         res.json(require('../openapi.json'));
@@ -89,8 +135,8 @@ router.get ('/auth/providers',      Auth.providers);
 // serveur avec des jetons bidons. `skipSuccessfulRequests` ne compte que les
 // echecs : une connexion Google valide n'est jamais penalisee.
 router.post('/auth/google',         authLimiter, Auth.googleAuth);
-router.get ('/auth/google-config',  auth.authRequired, Auth.getGoogleConfig);
-router.put ('/auth/google-config',  auth.authRequired, Auth.setGoogleConfig);
+router.get ('/auth/google-config',  auth.authRequired, adminRequired, Auth.getGoogleConfig);   // SEC-19 : réglage de toute l'instance
+router.put ('/auth/google-config',  auth.authRequired, adminRequired, Auth.setGoogleConfig);
 router.post('/auth/local',          auth.localOnly, authLimiter, Auth.localAuth);   // SEC-01 : boucle locale uniquement
 router.post('/auth/register',       authLimiter, Auth.register);
 router.post('/auth/login',          authLimiter, Auth.login);
@@ -122,6 +168,14 @@ router.get ('/extensions/health',   auth.authRequired, Ext.healthStatus);
 // sert de sonde Docker. Celui-ci dit depuis quand, avec quoi, et si les
 // sauvegardes tournent encore.
 router.get ('/instance',            auth.authRequired, Ext.instanceStatus);
+// OPS-04 : format Prometheus. Un collecteur présente METRICS_TOKEN ; sinon,
+// une session d'administrateur.
+router.get ('/instance/metrics',
+    (req, res, next) => (Metriques.jetonCollecteur(req) ? Metriques.servir(req, res) : next()),
+    auth.authRequired, adminRequired, Metriques.servir);
+// API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le
+// diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.
+router.get ('/instance/journal',    auth.authRequired, adminRequired, require('../lib/journal').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
 router.get ('/extensions/:id/test', auth.authRequired, Ext.testSource);
 // Le bac a sable sort vers un site tiers a chaque appel : il passe par le
@@ -136,6 +190,11 @@ router.post('/extensions/update',   auth.authRequired, adminRequired, Ext.applyU
 // Sans conséquence en mode local (compte unique = admin de facto).
 router.post('/extensions/:id/uninstall', auth.authRequired, adminRequired, Ext.uninstall);
 router.post('/extensions/:id/reinstall', auth.authRequired, adminRequired, Ext.reinstall);
+// FEA-10 : les titres de Gutenberg gardés sur place. Le télécharger ou
+// l'effacer vaut pour toute l'instance : réservé à l'administrateur.
+router.get   ('/catalogue-local', auth.authRequired, Ext.catalogueLocal);
+router.post  ('/catalogue-local', auth.authRequired, adminRequired, Ext.telechargerCatalogue);
+router.delete('/catalogue-local', auth.authRequired, adminRequired, Ext.supprimerCatalogue);
 router.get ('/extensions/uninstalled', auth.authRequired, (_q, res) => res.json(require('../extensions/loader').uninstalledList()));
 
 // ── Proxy de couvertures (cache + anti-hotlink) ───
@@ -146,8 +205,9 @@ router.get('/artwork',              relayLimiter, Artwork.artwork);
 
 // ── AniList (suivi : config OAuth implicite) ──────
 router.get('/anilist/config',       AniList.config);
-router.put('/anilist/config',       auth.authRequired, AniList.setConfig);
+router.put('/anilist/config',       auth.authRequired, adminRequired, AniList.setConfig);   // SEC-19
 router.get('/anilist/similar',      relayLimiter, AniList.similar);
+router.get('/anilist/public/:nom',  relayLimiter, AniList.publique);   // SEC-29
 
 // ── Mangas (relais vers source active, ?source=<id> pour cibler) ──
 router.get('/mangas/search',        relayLimiter, Manga.search);
@@ -174,7 +234,15 @@ router.get('/sources/:sourceId/chapters/:id/text',   relayLimiter, Manga.text);
 router.get   ('/me/favorites',            auth.authRequired, User.getFavorites);
 router.post  ('/me/favorites',            auth.authRequired, User.addFavorite);
 router.delete('/me/favorites/:mangaId',   auth.authRequired, User.removeFavorite);
+// Retrait en lot (atomique, précédé d'une sauvegarde) et corbeille de 30 jours
+// (audit DAT-01 / DAT-03, incident du 9 novembre).
+router.post  ('/me/favorites/bulk-remove',          auth.authRequired, writeLimiter, User.removeFavoritesBulk);
+router.get   ('/me/favorites/corbeille',            auth.authRequired, User.getCorbeille);
+router.post  ('/me/favorites/corbeille/restaurer',  auth.authRequired, writeLimiter, User.restaurerCorbeille);
+// Chaque appel peut sortir vers une source et AniList : même limiteur que les relais.
+router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimiter, User.reparerCouvertures);
 router.put   ('/me/favorites/:mangaId/category', auth.authRequired, User.setFavoriteCategory);
+router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
 
 router.get   ('/me/library',              auth.authRequired, User.getLibrary);
 router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);
@@ -224,7 +292,7 @@ router.delete('/me/bookmarks/:mangaId/:chapterId', auth.authRequired, User.remov
 // émis par un compte authentifié. `authLimiter` la protège du balayage —
 // 31^8 combinaisons, mais un attaquant sur le réseau ne doit pas pouvoir
 // essayer sans fin.
-router.post  ('/devices/pair-code',       auth.authRequired, writeLimiter, Devices.emettreCode);
+router.post  ('/devices/pair-code',       auth.authRequired, pasDepuisUnAppareil, writeLimiter, Devices.emettreCode);   // SEC-27
 router.post  ('/devices/pair',            authLimiter,       Devices.appairer);
 router.get   ('/devices',                 auth.authRequired, Devices.lister);
 router.delete('/devices/:id',             auth.authRequired, Devices.revoquer);
@@ -271,6 +339,19 @@ router.post  ('/library/import/local',    auth.authRequired, Local.importLocal);
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
+
+// ── FEA-28 : catalogue OPDS des fichiers importés, pour les liseuses ──
+// L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
+// n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce
+// jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une
+// liseuse qui parcourt son catalogue n'est jamais freinée, un essai de
+// jetons au hasard l'est après 12 refus.
+router.get   ('/me/opds',                 auth.authRequired, Opds.etat);
+router.post  ('/me/opds',                 auth.authRequired, Opds.creer);
+router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
+router.get   ('/opds',                    authLimiter, Opds.authOpds, Opds.catalogue);
+router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
+router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
 
 // ── Profils publics ─────────────────────────────
 router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfile);
@@ -325,14 +406,14 @@ router.put   ('/me/anilist-links',        auth.authRequired, User.setAnilistLink
 
 // ── Données ─────────────────────────────────────
 router.get   ('/me/export',               auth.authRequired, User.exportData);
-router.post  ('/me/import',               auth.authRequired, User.importData);
+router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '12mb' }), User.importData);   // SEC-21
 router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);
 // Historique : suppression ciblee et export dedie (audit AMEL-112/113)
 router.get   ('/me/history/export',       auth.authRequired, User.exportHistory);
 // Sauvegardes : lister, previsualiser, restaurer SON compte (audit AMEL-73)
-router.get   ('/me/backups',              auth.authRequired, User.listBackups);
-router.post  ('/me/backups/:file/preview', auth.authRequired, User.previewBackup);
-router.post  ('/me/backups/:file/restore', auth.authRequired, writeLimiter, User.restoreBackup);
+router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil, User.listBackups);   // SEC-27
+router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
+router.post  ('/me/backups/:file/restore', auth.authRequired, pasDepuisUnAppareil, writeLimiter, User.restoreBackup);
 router.delete('/me/history/:mangaId',     auth.authRequired, User.deleteHistoryEntry);
 
 router.get   ('/me/events',               auth.authRequired, User.getEvents);
@@ -349,7 +430,9 @@ router.post  ('/me/updates/scan',         auth.authRequired, User.startUpdatesSc
 router.post  ('/me/categories/rename',    auth.authRequired, User.renameCategory);
 router.post  ('/me/categories/delete',    auth.authRequired, User.deleteCategory);
 router.post  ('/me/favorites/category-bulk', auth.authRequired, User.setCategoryBulk);
+router.post  ('/me/favorites/etiquettes', auth.authRequired, writeLimiter, User.setEtiquettesBulk);   // FEA-21
 router.get   ('/me/updates/scan',         auth.authRequired, User.getUpdatesScan);
+router.delete('/me/updates/scan',         auth.authRequired, User.annulerUpdatesScan);   // UPD-07
 
 
 module.exports = router;

@@ -257,6 +257,7 @@
             } catch (e) { MH.toastErreur(e); }
         });
 
+        renderMotDePasse(body);
         renderSessions();
         renderBackups();
         renderFileSync();
@@ -264,6 +265,43 @@
         renderGestes();
         renderDesktop();
         renderInstance();
+        window.MH.moderation?.monter();
+    }
+
+    // ── MOT DE PASSE (FON-05) ───────────────────────────────
+    // Le serveur savait le changer, aucun écran ne le demandait : il fallait
+    // passer par « mot de passe oublié ». Absent en mode local.
+    async function renderMotDePasse(body) {
+        const p = await API.auth.providers().catch(() => null);
+        if (!p || !p.motDePasse) return;
+        const form = document.createElement('form');
+        form.id = 'formMotDePasse';
+        form.innerHTML = `
+            <div class="set-field">
+                <label for="mdpActuel">Mot de passe actuel</label>
+                <input class="set-input" id="mdpActuel" name="currentPassword" type="password" autocomplete="current-password" required>
+            </div>
+            <div class="set-field">
+                <label for="mdpNouveau">Nouveau mot de passe</label>
+                <input class="set-input" id="mdpNouveau" name="newPassword" type="password" autocomplete="new-password" required>
+            </div>
+            <p class="set-row-desc" id="mdpMessage" role="status" style="margin-bottom:10px">Tes autres appareils seront déconnectés.</p>
+            <button class="btn btn-secondary btn-sm" type="submit">Changer le mot de passe</button>`;
+        body.appendChild(form);
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const bouton = form.querySelector('button');
+            const message = document.getElementById('mdpMessage');
+            bouton.disabled = true;
+            try {
+                await API.auth.changePassword({ currentPassword: form.currentPassword.value, newPassword: form.newPassword.value });
+                form.reset();
+                message.textContent = 'Mot de passe changé. Tes autres appareils sont déconnectés.';
+                renderSessions();
+            } catch (err) {
+                message.textContent = err.network ? 'Le serveur ne répond pas.' : (err.message || 'Le changement a échoué.');
+            } finally { bouton.disabled = false; }
+        });
     }
 
     // ── SANTE DE L'INSTANCE (audit AMEL-116) ────────────────
@@ -274,6 +312,9 @@
         if (!carte || !liste) return;
         let d;
         try { d = await API.instance(); } catch (e) { return; }
+        // ROB-03 : une réponse vide (proxy, serveur ancien) levait une exception
+        // et affichait « Node undefined ». Carte masquée plutôt que fausse.
+        if (!d || !d.base || !d.sauvegardes || !d.extensions) return;
         carte.style.display = '';
 
         const mo = (o) => (o == null ? '—' : (o / 1073741824 >= 1
@@ -284,8 +325,10 @@
             return Math.round(s / 86400) + ' j';
         };
         if (sous) {
-            sous.textContent = `Version ${d.version || 'dev'} · Node ${d.node} · en ligne depuis ${duree(d.uptimeSec)}`
-                + ` · ${d.memoireMo} Mo de memoire`;
+            sous.textContent = [`Version ${d.version || 'dev'}`,
+                d.node && `Node ${d.node}`,
+                Number.isFinite(d.uptimeSec) && `en ligne depuis ${duree(d.uptimeSec)}`,
+                Number.isFinite(d.memoireMo) && `${d.memoireMo} Mo de memoire`].filter(Boolean).join(' · ');
         }
 
         // La sauvegarde est le seul poste ou l'AGE compte plus que l'etat :
@@ -306,6 +349,21 @@
                     ? `${d.sauvegardes.total} fichier(s) · derniere il y a ${age} j`
                         + (d.sauvegardes.chiffrees ? ' · chiffrees' : ' · EN CLAIR')
                     : 'aucune sauvegarde trouvee'],
+            // OPS-03 : la copie hors machine (BACKUP_COPIE_DIR), quand elle est configurée.
+            ...(d.sauvegardes.copie ? [[!d.sauvegardes.copie.le ? 'warn' : d.sauvegardes.copie.ok ? 'ok' : 'err', 'Copie hors machine',
+                !d.sauvegardes.copie.le ? 'pas encore faite depuis le démarrage'
+                    : d.sauvegardes.copie.ok ? `chiffrée, dernière copie ${MH.date(d.sauvegardes.copie.le)}`
+                        : `en échec : ${d.sauvegardes.copie.erreur}`]] : []),
+            // DSK-06 : tables abîmées détectées au démarrage (app installée).
+            ...(d.integrite && d.integrite.verifieLe ? [[d.integrite.abimees.length ? 'err' : 'ok', 'Intégrité de la base',
+                d.integrite.abimees.length
+                    ? `tables abîmées : ${d.integrite.abimees.map(a => a.table).join(', ')} — restaure une sauvegarde ci-dessous`
+                    : 'tables vérifiées au démarrage']] : []),
+            // COV-03 : la passe de fond qui répare les couvertures absentes ou mortes.
+            ...(d.couvertures ? [[d.couvertures.introuvables && !d.couvertures.reparees ? 'warn' : 'ok', 'Couvertures',
+                d.couvertures.examinees
+                    ? `${MH.fmt(d.couvertures.reparees)} réparée(s), ${MH.fmt(d.couvertures.introuvables)} introuvable(s) à la dernière passe`
+                    : 'aucune couverture manquante ni morte connue']] : []),
             ...(d.disque ? [[d.disque.libre / d.disque.total < 0.1 ? 'warn' : 'ok', 'Disque',
                 `${mo(d.disque.libre)} libres sur ${mo(d.disque.total)}`]] : []),
         ];
@@ -488,6 +546,28 @@
     // Restauration en trois temps : voir ce qui existe, previsualiser CE QUI
     // VA ENTRER, puis confirmer. Un bouton « restaurer » sans apercu demande
     // de faire confiance a un nom de fichier.
+    // FEA-03 : avant quoi un instantané a été pris. Après un retrait
+    // malheureux, c'est « avant un retrait en lot » qu'on cherche.
+    const AVANT_SAUVEGARDE = {
+        retrait: 'avant un retrait en lot', restauration: 'avant une restauration',
+        import: 'avant un import', maj: 'avant une mise à jour', migration: 'avant une migration de la base',
+    };
+    // Ce que la restauration CHANGERAIT, pas seulement ce que le fichier contient.
+    function phraseRetour(p) {
+        const r = p.retour;
+        if (!r) return null;   // serveur antérieur à FEA-03
+        if (!r.favorites && !r.readChapters) return '';
+        const morceaux = [];
+        if (r.favorites) {
+            const noms = (r.apercu || []).map(t => `« ${t} »`).join(', ');
+            const reste = r.favorites - (r.apercu || []).length;
+            morceaux.push(`${r.favorites} série(s) reviendraient${noms ? ' : ' + noms : ''}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
+        }
+        if (r.readChapters) morceaux.push(`${r.readChapters} chapitre(s) seraient de nouveau marqués lus`);
+        return morceaux.join(' ; ') + '.';
+    }
+    window.MH._phraseRetour = phraseRetour;   // exposé pour les tests
+
     async function renderBackups() {
         const carte = document.getElementById('backupCard');
         const liste = document.getElementById('backupList');
@@ -495,7 +575,7 @@
         if (!carte || !liste) return;
         let d;
         try { d = await API.me.backups(); } catch (e) { return; }
-        if (!d.items.length) return;   // rien a montrer : une section vide n'informe pas
+        if (!d || !Array.isArray(d.items) || !d.items.length) return;   // ROB-03   // rien a montrer : une section vide n'informe pas
         carte.style.display = '';
 
         if (sous) {
@@ -505,7 +585,7 @@
         liste.innerHTML = d.items.map(b => `
             <div class="set-row" data-bk="${MH.esc(b.file)}">
                 <div>
-                    <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString('fr-FR'))}${b.encrypted ? ' · chiffree' : ''}</div>
+                    <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR')))}${b.encrypted ? ' · chiffree' : ''}${AVANT_SAUVEGARDE[b.avant] ? ` <span class="bk-avant">${MH.esc(AVANT_SAUVEGARDE[b.avant])}</span>` : ''}</div>
                     <div class="set-row-desc">${MH.esc(b.file)} · ${(b.size / 1024).toFixed(0)} Ko</div>
                 </div>
                 <button class="btn btn-secondary btn-sm" data-bk-restore="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Restaurer</button>
@@ -523,16 +603,25 @@
                 b.disabled = true;
                 try {
                     const p = await API.me.backupPreview(file, phrase);
+                    const retour = phraseRetour(p);
+                    if (retour === '') {
+                        toast('Rien ne reviendrait : tout ce que contient cette sauvegarde est déjà dans ta bibliothèque.', 5000);
+                        return;
+                    }
                     const ok = await MH.confirm(
                         `Restaurer ta sauvegarde du ${MH.date(p.createdAt || Date.now())} ?`,
                         { okText: 'Restaurer',
-                            message: `Elle contient ${p.mine.favorites} favori(s), ${p.mine.readChapters} chapitre(s) lu(s), `
+                            message: (retour ? retour + ' ' : '')
+                                + (p.actuel ? `Tu as aujourd'hui ${p.actuel.favorites} série(s) suivie(s). ` : '')
+                                + `Elle contient ${p.mine.favorites} favori(s), ${p.mine.readChapters} chapitre(s) lu(s), `
                                 + `${p.mine.progress} progression(s), ${p.mine.ratings} note(s), ${p.mine.lists} liste(s). `
                                 + "La restauration FUSIONNE : rien de ce que tu as aujourd'hui ne sera supprimé." });
                     if (!ok) return;
                     const r = await API.me.backupRestore(file, phrase);
                     const n = r.imported || {};
-                    toast(`Restaure : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`);
+                    // DAT-14 : l'état d'avant a été photographié ; on le dit, c'est le filet.
+                    toast(`Restaure : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`
+                        + (r.sauvegarde ? ' · état précédent sauvegardé (voir la liste ci-dessus)' : ''), r.sauvegarde ? 6000 : 3500);
                 } catch (e) { MH.toastErreur(e); }
                 finally { b.disabled = false; }
             });
@@ -757,7 +846,9 @@
                 }
                 const r = await API.me.importData(data);
                 const c = r.imported || {};
-                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓`, 3500);
+                const ecartees = MH.resumeIgnores ? MH.resumeIgnores(c) : '';
+                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓` + (ecartees ? ` — ${ecartees}` : '')
+                    + (r.sauvegarde ? ' · état précédent sauvegardé' : ''), ecartees ? 8000 : 3500);   // DAT-14
             } catch (e) { MH.toastErreur(e); }
             finally { importFile.value = ''; }
         });
@@ -770,7 +861,7 @@
         });
 
         document.getElementById('btnDeleteAccount')?.addEventListener('click', async () => {
-            const password = await MH.prompt('Supprimer le compte', { message: 'Action irréversible. Entre ton mot de passe pour confirmer.', placeholder: 'Mot de passe', okText: 'Supprimer' });
+            const password = await MH.prompt('Supprimer le compte', { message: 'Action irréversible. Entre ton mot de passe pour confirmer — ou, sur l’ordinateur qui héberge Inko, tape SUPPRIMER.', placeholder: 'Mot de passe ou SUPPRIMER', okText: 'Supprimer' });
             if (password === null) return;
             try {
                 await API.auth.deleteAccount(password);
@@ -785,6 +876,7 @@
         // Bouton "Ouvrir le lecteur" de musique
         document.getElementById('btnReplayTour')?.addEventListener('click', () => MH.startTour());
         document.getElementById('btnDiagVoir')?.addEventListener('click', afficherDiagnostic);
+        document.getElementById('btnJournalVoir')?.addEventListener('click', afficherJournal);
         document.getElementById('btnDiagCopier')?.addEventListener('click', copierDiagnostic);
 
     // ── Vider le cache ──
@@ -841,7 +933,7 @@
         async function check(manual) {
             try {
                 if (manual) { btnCk.disabled = true; st.textContent = 'Vérification…'; }
-                // Appuyer sur « Vérifier », c'est demander une réponse
+                // Appuyer sur le bouton, c'est demander une réponse
                 // FRAÎCHE : on court-circuite le cache de six heures. Le
                 // chargement de page, lui, s'en contente.
                 const r = await MH.appUpdates.check({ forcer: !!manual });
@@ -1049,7 +1141,24 @@
         if (!err.length) L.push('(aucune)');
         for (const e of err) {
             const quand = new Date(e.at || Date.now()).toISOString().slice(11, 19);
-            L.push(`${quand}  ${e.ctx || '?'} : ${String(e.msg || '').slice(0, 160)}`);
+            L.push(`${quand}  ${e.ctx || '?'} : ${String(e.msg || '').slice(0, 160)}${e.rid ? ` [réf. ${e.rid}]` : ''}`);
+        }
+
+        // ── API-08 : les derniers problèmes vus par le HUB ──
+        // Administrateur seulement (le journal dit qui a fait quoi). Les
+        // références [réf. …] ci-dessus s'y retrouvent.
+        if (window.API?.user?.role === 'admin') {
+            try {
+                const { lignes = [] } = await API.journalHub({ n: 15, niveau: 'avert' });
+                L.push('');
+                L.push(`── journal du hub : ${lignes.length} dernier(s) avertissement(s) ou erreur(s) ──`);
+                if (!lignes.length) L.push('(aucun)');
+                for (const l of lignes) {
+                    const quand = String(l.t || '').slice(5, 19).replace('T', ' ');
+                    const quoi = [l.statut, l.methode, l.route].filter(Boolean).join(' ');
+                    L.push(`${quand}  ${quoi} [réf. ${l.rid || '?'}]${l.message ? ' : ' + String(l.message).slice(0, 160) : ''}`);
+                }
+            } catch (e) { /* hub ancien ou injoignable : le reste du rapport vaut quand même */ }
         }
         return L.join('\n');
     }
@@ -1057,6 +1166,62 @@
     // Le bouton BASCULE : il affiche, puis il masque. Sans aria-expanded il
     // annonce « Afficher » dans les deux etats, et rien ne dit qu'un panneau
     // s'est ouvert plus bas. Meme defaut que la cloche de notifications.
+    /* ── FEA-04 : le journal de la bibliothèque, lisible ──────
+     *
+     * Le 9 novembre, 993 retraits en deux minutes ont vidé une bibliothèque,
+     * et rien ne disait d'où ils venaient. Chaque événement porte désormais
+     * son origine (DAT-02) ; ce journal la rend en clair, en regroupant ce qui
+     * s'est passé dans la même minute, depuis le même appareil :
+     *   « 12:11 — 497 séries retirées, depuis cet ordinateur ».
+     */
+    const VERBES_JOURNAL = {
+        favorite: ['série ajoutée', 'séries ajoutées'],
+        unfavorite: ['série retirée', 'séries retirées'],
+        status_change: ['statut changé', 'statuts changés'],
+        rating: ['note posée', 'notes posées'],
+    };
+    function provenance(origine) {
+        if (!origine) return '';
+        const [client, , lieu = ''] = String(origine).split(' · ');
+        if (/automate/.test(origine)) return 'depuis un programme automatique';
+        if (client === 'android') return 'depuis le téléphone';
+        if (client === 'bureau') return 'depuis l’application de bureau';
+        return lieu.startsWith('local') ? 'depuis cet ordinateur' : 'depuis un autre appareil du réseau';
+    }
+    function regrouperJournal(evenements) {
+        const groupes = [];
+        for (const e of evenements || []) {
+            if (!VERBES_JOURNAL[e.type]) continue;
+            const minute = String(e.at || '').slice(0, 16);
+            const dernier = groupes[groupes.length - 1];
+            if (dernier && dernier.type === e.type && dernier.minute === minute && dernier.origine === (e.origine || null)) dernier.n++;
+            else groupes.push({ type: e.type, minute, at: e.at, origine: e.origine || null, n: 1, titre: e.title || null });
+        }
+        return groupes.map(g => {
+            const [un, plusieurs] = VERBES_JOURNAL[g.type];
+            const quoi = g.n === 1 ? (g.titre ? `${un} : « ${g.titre} »` : `1 ${un}`) : `${g.n} ${plusieurs}`;
+            const ou = provenance(g.origine);
+            return { at: g.at, quoi, ou, texte: [quoi, ou].filter(Boolean).join(', '), n: g.n, type: g.type };
+        });
+    }
+    window.MH._regrouperJournal = regrouperJournal;   // exposé pour les tests
+
+    async function afficherJournal() {
+        const zone = document.getElementById('journalSortie');
+        const bouton = document.getElementById('btnJournalVoir');
+        if (!zone) return;
+        const dire = (ouvert) => { if (!bouton) return; bouton.setAttribute('aria-expanded', String(ouvert)); bouton.textContent = ouvert ? 'Masquer' : 'Afficher'; };
+        if (!zone.hidden) { zone.hidden = true; dire(false); return; }
+        let lignes = [];
+        try { lignes = regrouperJournal(await API.me.events(500)).slice(0, 40); }
+        catch (e) { MH.toastErreur(e); return; }
+        zone.innerHTML = lignes.length
+            ? lignes.map(l => `<li class="${l.type === 'unfavorite' && l.n >= 10 ? 'journal-alerte' : ''}"><time datetime="${MH.esc(l.at)}">${MH.esc(MH.date(l.at))} ${MH.esc(new Date(l.at).toLocaleTimeString(MH.locale ? MH.locale() : 'fr-FR', { hour: '2-digit', minute: '2-digit' }))}</time> — <span>${MH.esc(l.quoi)}</span>${l.ou ? `<span class="journal-ou">${MH.esc(l.ou)}</span>` : ''}</li>`).join('')
+            : '<li>Aucun changement récent dans la bibliothèque.</li>';
+        zone.hidden = false;
+        dire(true);
+    }
+
     async function afficherDiagnostic() {
         const zone = document.getElementById('diagSortie');
         if (!zone) return;
@@ -1176,4 +1341,71 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', carteTonPc);
     else carteTonPc();
+
+    // ── FEA-28 : liseuses (OPDS) ─────────────────────────
+    // Le jeton n'est montré qu'UNE fois, à la création : le serveur n'en garde
+    // que l'empreinte. L'adresse proposée est celle du hub sur le réseau —
+    // jamais 127.0.0.1, qui désignerait la liseuse elle-même.
+    function adresseOpds(liens) {
+        const boucle = /^(localhost|127\.|\[?::1\]?$)/.test(location.hostname);
+        if (!boucle && /^https?:$/.test(location.protocol)) return location.origin + '/api/opds';
+        return (liens || [])[0] || location.origin + '/api/opds';
+    }
+    async function carteOpds() {
+        const carte = document.getElementById('cardOpds');
+        if (!carte || window.INKO_MOI_LOCAL || !window.API?.isLoggedIn?.() || !API.me.opds) return;
+        let etat;
+        try { etat = await API.me.opds(); } catch (e) { return; }   // serveur plus ancien : pas de carte
+        carte.hidden = false;
+        const $ = (id) => document.getElementById(id);
+        const peindre = () => {
+            $('opdsEtat').textContent = etat.actif ? 'Accès ouvert' : 'Accès fermé';
+            $('opdsDetail').textContent = !etat.actif
+                ? 'La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.'
+                : etat.utiliseLe ? `Dernière visite d’une liseuse ${MH.relTime(etat.utiliseLe)}.`
+                    : 'Aucune liseuse ne s’est encore connectée.';
+            $('btnOpdsCreer').textContent = etat.actif ? 'Nouveau jeton' : 'Ouvrir l’accès';
+            $('btnOpdsRevoquer').hidden = !etat.actif;
+        };
+        peindre();
+        $('btnOpdsCreer').addEventListener('click', async () => {
+            if (etat.actif && !await MH.confirm('La liseuse déjà réglée devra recevoir le nouveau jeton.', {
+                title: 'Remplacer le jeton ?', okText: 'Remplacer' })) return;
+            try {
+                const r = await API.me.creerOpds();
+                $('opdsAdresse').textContent = adresseOpds(r.liens);
+                $('opdsUtilisateur').textContent = r.utilisateur;
+                $('opdsJeton').textContent = r.jeton;
+                $('opdsFiche').hidden = false;
+                etat = { ...etat, actif: true, utiliseLe: null };
+                peindre();
+            } catch (e) { MH.toast?.('L’accès n’a pas pu être ouvert — réessaie'); }
+        });
+        $('btnOpdsRevoquer').addEventListener('click', async () => {
+            if (!await MH.confirm('Les liseuses réglées ne pourront plus lire tes fichiers.', {
+                title: 'Fermer l’accès des liseuses ?', danger: true, okText: 'Fermer l’accès' })) return;
+            try { await API.me.revoquerOpds(); } catch (e) { MH.toast?.('L’accès n’a pas pu être fermé — réessaie'); return; }
+            $('opdsFiche').hidden = true;
+            $('opdsJeton').textContent = '';
+            etat = { ...etat, actif: false };
+            peindre();
+            MH.toast?.('Accès des liseuses fermé');
+        });
+        $('btnOpdsCopier').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText($('opdsJeton').textContent);
+                MH.toast?.('Jeton copié');
+            } catch (e) {
+                const r = document.createRange();
+                r.selectNodeContents($('opdsJeton'));
+                const sel = window.getSelection();
+                sel.removeAllRanges(); sel.addRange(r);
+                MH.toast?.('Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C');
+            }
+        });
+    }
+    // En mode local, la session s'ouvre après le chargement : on attend API.ready.
+    const lancerOpds = async () => { try { await window.API?.ready; } catch (e) { /* vu dans carteOpds */ } carteOpds(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerOpds);
+    else lancerOpds();
 })();

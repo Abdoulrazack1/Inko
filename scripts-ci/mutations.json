@@ -1,0 +1,55 @@
+{
+  "type-image": {
+    "fichier": "server/lib/type-image.js",
+    "tests": [
+      "server/test/modules-purs.test.js",
+      "test/unit/proxy-image-octets.test.js"
+    ],
+    "seuil": 98
+  },
+  "bounded-cache": {
+    "fichier": "server/lib/bounded-cache.js",
+    "tests": [
+      "server/test/modules-purs.test.js"
+    ],
+    "seuil": 86
+  },
+  "couverture": {
+    "fichier": "server/lib/couverture.js",
+    "tests": [
+      "server/test/modules-purs.test.js"
+    ],
+    "seuil": 86
+  },
+  "formes-extensions": {
+    "fichier": "server/lib/formes-extensions.js",
+    "tests": [
+      "server/test/modules-purs.test.js",
+      "server/test/formes-extensions.test.js",
+      "server/test/exemples-extensions.test.js"
+    ],
+    "seuil": 100
+  },
+  "etiquettes": {
+    "fichier": "server/lib/etiquettes.js",
+    "tests": [
+      "server/test/modules-purs.test.js",
+      "server/test/etiquettes.test.js"
+    ],
+    "seuil": 96
+  },
+  "appariement": {
+    "fichier": "server/lib/appariement.js",
+    "tests": [
+      "test/unit/appariement.test.js"
+    ],
+    "seuil": 90
+  },
+  "password-policy": {
+    "fichier": "server/lib/password-policy.js",
+    "tests": [
+      "server/test/modules-purs.test.js"
+    ],
+    "seuil": 98
+  }
+}

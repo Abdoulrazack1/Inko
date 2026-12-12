@@ -9,6 +9,8 @@
          Le libelle COURT tient sur l'icone (Android le tronque a ~10
          caracteres) ; le LONG s'affiche dans le menu d'appui long. Les
          confondre donne « Bibliot... » dans le menu, ou un menu illisible. -->
+    <string name="raccourci_reprendre_court">Reprendre</string>
+    <string name="raccourci_reprendre_long">Reprendre la lecture</string>
     <string name="raccourci_bibliotheque_court">Biblio</string>
     <string name="raccourci_bibliotheque_long">Ma bibliotheque</string>
     <string name="raccourci_recherche_court">Chercher</string>

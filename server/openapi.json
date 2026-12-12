@@ -61,7 +61,7 @@
             "bearerAuth": []
           }
         ],
-        "x-auth": "session",
+        "x-auth": "admin",
         "parameters": [],
         "responses": {
           "200": {
@@ -69,13 +69,49 @@
           },
           "401": {
             "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/app/avant-fermeture": {
+      "post": {
+        "summary": "DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).",
+        "tags": [
+          "app"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "summary": "Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI : une reference ecrite a la main diverge du code au premier ajout de route — c'est deja ce qui etait arrive ici (96 routes, une poignee documentees). DOC-09 : la même référence, lisible par un humain.",
+        "tags": [
+          "docs"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
           }
         }
       }
     },
     "/openapi.json": {
       "get": {
-        "summary": "── Reference de l'API (audit AMEL-119) ────────── Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI : une reference ecrite a la main diverge du code au premier ajout de route — c'est deja ce qui etait arrive ici (96 routes, une poignee documentees).",
+        "summary": "GET /openapi.json",
         "tags": [
           "openapi.json"
         ],
@@ -91,7 +127,7 @@
     },
     "/auth/providers": {
       "get": {
-        "summary": "── Auth ─────────────────────────────────────────",
+        "summary": "GET /auth/providers",
         "operationId": "Auth_providers",
         "tags": [
           "auth"
@@ -126,7 +162,7 @@
     },
     "/auth/google-config": {
       "get": {
-        "summary": "Auth.getGoogleConfig",
+        "summary": "GET /auth/google-config",
         "operationId": "Auth_getGoogleConfig",
         "tags": [
           "auth"
@@ -139,7 +175,7 @@
             "bearerAuth": []
           }
         ],
-        "x-auth": "session",
+        "x-auth": "admin",
         "parameters": [],
         "responses": {
           "200": {
@@ -147,11 +183,14 @@
           },
           "401": {
             "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
           }
         }
       },
       "put": {
-        "summary": "Auth.setGoogleConfig",
+        "summary": "PUT /auth/google-config",
         "operationId": "Auth_setGoogleConfig",
         "tags": [
           "auth"
@@ -164,7 +203,7 @@
             "bearerAuth": []
           }
         ],
-        "x-auth": "session",
+        "x-auth": "admin",
         "parameters": [],
         "responses": {
           "200": {
@@ -172,13 +211,16 @@
           },
           "401": {
             "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
           }
         }
       }
     },
     "/auth/local": {
       "post": {
-        "summary": "Auth.localAuth",
+        "summary": "POST /auth/local",
         "operationId": "Auth_localAuth",
         "tags": [
           "auth"
@@ -197,7 +239,7 @@
     },
     "/auth/register": {
       "post": {
-        "summary": "Auth.register",
+        "summary": "POST /auth/register",
         "operationId": "Auth_register",
         "tags": [
           "auth"
@@ -215,7 +257,7 @@
     },
     "/auth/login": {
       "post": {
-        "summary": "Auth.login",
+        "summary": "POST /auth/login",
         "operationId": "Auth_login",
         "tags": [
           "auth"
@@ -233,7 +275,7 @@
     },
     "/auth/logout": {
       "post": {
-        "summary": "Auth.logout",
+        "summary": "POST /auth/logout",
         "operationId": "Auth_logout",
         "tags": [
           "auth"
@@ -277,7 +319,7 @@
     },
     "/auth/sessions/others": {
       "delete": {
-        "summary": "Auth.revokeOtherSessions",
+        "summary": "DELETE /auth/sessions/others",
         "operationId": "Auth_revokeOtherSessions",
         "tags": [
           "auth"
@@ -304,7 +346,7 @@
     },
     "/auth/sessions/{id}": {
       "delete": {
-        "summary": "Auth.revokeSession",
+        "summary": "DELETE /auth/sessions/:id",
         "operationId": "Auth_revokeSession",
         "tags": [
           "auth"
@@ -340,7 +382,7 @@
     },
     "/auth/password-strength": {
       "post": {
-        "summary": "Auth.passwordStrength",
+        "summary": "POST /auth/password-strength",
         "operationId": "Auth_passwordStrength",
         "tags": [
           "auth"
@@ -358,7 +400,7 @@
     },
     "/auth/me": {
       "get": {
-        "summary": "Auth.me",
+        "summary": "GET /auth/me",
         "operationId": "Auth_me",
         "tags": [
           "auth"
@@ -385,7 +427,7 @@
     },
     "/auth/forgot": {
       "post": {
-        "summary": "Auth.requestReset",
+        "summary": "POST /auth/forgot",
         "operationId": "Auth_requestReset",
         "tags": [
           "auth"
@@ -403,7 +445,7 @@
     },
     "/auth/reset": {
       "post": {
-        "summary": "Auth.resetPassword",
+        "summary": "POST /auth/reset",
         "operationId": "Auth_resetPassword",
         "tags": [
           "auth"
@@ -421,7 +463,7 @@
     },
     "/auth/password": {
       "put": {
-        "summary": "Auth.changePassword",
+        "summary": "PUT /auth/password",
         "operationId": "Auth_changePassword",
         "tags": [
           "auth"
@@ -448,7 +490,7 @@
     },
     "/auth/profile": {
       "put": {
-        "summary": "Auth.updateProfile",
+        "summary": "PUT /auth/profile",
         "operationId": "Auth_updateProfile",
         "tags": [
           "auth"
@@ -475,7 +517,7 @@
     },
     "/auth/delete": {
       "post": {
-        "summary": "Auth.deleteAccount",
+        "summary": "POST /auth/delete",
         "operationId": "Auth_deleteAccount",
         "tags": [
           "auth"
@@ -502,7 +544,7 @@
     },
     "/sources": {
       "get": {
-        "summary": "── Sources (extensions installées) ───────────────",
+        "summary": "GET /sources",
         "operationId": "Manga_listSources",
         "tags": [
           "sources"
@@ -519,7 +561,7 @@
     },
     "/extensions/updates": {
       "get": {
-        "summary": "── Extensions : mises à jour (modèle Mihon) ────── Audit SRC1 : updates/uninstalled exigent désormais au moins une session.",
+        "summary": "Audit SRC1 : updates/uninstalled exigent désormais au moins une session.",
         "operationId": "Ext_checkUpdates",
         "tags": [
           "extensions"
@@ -598,9 +640,54 @@
         }
       }
     },
+    "/instance/metrics": {
+      "get": {
+        "summary": "OPS-04 : format Prometheus. Un collecteur présente METRICS_TOKEN ; sinon, une session d'administrateur.",
+        "tags": [
+          "instance"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/instance/journal": {
+      "get": {
+        "summary": "API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/extensions/{id}/log": {
       "get": {
-        "summary": "Ext.sourceLog",
+        "summary": "GET /extensions/:id/log",
         "operationId": "Ext_sourceLog",
         "tags": [
           "extensions"
@@ -636,7 +723,7 @@
     },
     "/extensions/{id}/test": {
       "get": {
-        "summary": "Ext.testSource",
+        "summary": "GET /extensions/:id/test",
         "operationId": "Ext_testSource",
         "tags": [
           "extensions"
@@ -778,7 +865,7 @@
     },
     "/extensions/{id}/reinstall": {
       "post": {
-        "summary": "Ext.reinstall",
+        "summary": "POST /extensions/:id/reinstall",
         "operationId": "Ext_reinstall",
         "tags": [
           "extensions"
@@ -802,6 +889,89 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/catalogue-local": {
+      "get": {
+        "summary": "FEA-10 : les titres de Gutenberg gardés sur place. Le télécharger ou l'effacer vaut pour toute l'instance : réservé à l'administrateur.",
+        "operationId": "Ext_catalogueLocal",
+        "tags": [
+          "catalogue-local"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /catalogue-local",
+        "operationId": "Ext_telechargerCatalogue",
+        "tags": [
+          "catalogue-local"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /catalogue-local",
+        "operationId": "Ext_supprimerCatalogue",
+        "tags": [
+          "catalogue-local"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "Succès"
@@ -843,7 +1013,7 @@
     },
     "/img": {
       "get": {
-        "summary": "── Proxy de couvertures (cache + anti-hotlink) ───",
+        "summary": "GET /img",
         "operationId": "Image_proxy",
         "tags": [
           "img"
@@ -861,7 +1031,7 @@
     },
     "/artwork": {
       "get": {
-        "summary": "── Artwork officiel (AniList) pour le hero ───────",
+        "summary": "GET /artwork",
         "operationId": "Artwork_artwork",
         "tags": [
           "artwork"
@@ -879,7 +1049,7 @@
     },
     "/anilist/config": {
       "get": {
-        "summary": "── AniList (suivi : config OAuth implicite) ──────",
+        "summary": "GET /anilist/config",
         "operationId": "AniList_config",
         "tags": [
           "anilist"
@@ -894,7 +1064,7 @@
         }
       },
       "put": {
-        "summary": "AniList.setConfig",
+        "summary": "PUT /anilist/config",
         "operationId": "AniList_setConfig",
         "tags": [
           "anilist"
@@ -907,7 +1077,7 @@
             "bearerAuth": []
           }
         ],
-        "x-auth": "session",
+        "x-auth": "admin",
         "parameters": [],
         "responses": {
           "200": {
@@ -915,13 +1085,16 @@
           },
           "401": {
             "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
           }
         }
       }
     },
     "/anilist/similar": {
       "get": {
-        "summary": "AniList.similar",
+        "summary": "GET /anilist/similar",
         "operationId": "AniList_similar",
         "tags": [
           "anilist"
@@ -937,9 +1110,36 @@
         }
       }
     },
+    "/anilist/public/{nom}": {
+      "get": {
+        "summary": "GET /anilist/public/:nom",
+        "operationId": "AniList_publique",
+        "tags": [
+          "anilist"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "nom",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/mangas/search": {
       "get": {
-        "summary": "── Mangas (relais vers source active, ?source=<id> pour cibler) ──",
+        "summary": "GET /mangas/search",
         "operationId": "Manga_search",
         "tags": [
           "mangas"
@@ -957,7 +1157,7 @@
     },
     "/search-all": {
       "get": {
-        "summary": "Manga.searchAll",
+        "summary": "GET /search-all",
         "operationId": "Manga_searchAll",
         "tags": [
           "search-all"
@@ -975,7 +1175,7 @@
     },
     "/mangas/popular": {
       "get": {
-        "summary": "Manga.popular",
+        "summary": "GET /mangas/popular",
         "operationId": "Manga_popular",
         "tags": [
           "mangas"
@@ -993,7 +1193,7 @@
     },
     "/mangas/latest": {
       "get": {
-        "summary": "Manga.latest",
+        "summary": "GET /mangas/latest",
         "operationId": "Manga_latest",
         "tags": [
           "mangas"
@@ -1011,7 +1211,7 @@
     },
     "/mangas/tags": {
       "get": {
-        "summary": "Manga.tags",
+        "summary": "GET /mangas/tags",
         "operationId": "Manga_tags",
         "tags": [
           "mangas"
@@ -1029,7 +1229,7 @@
     },
     "/mangas/{id}": {
       "get": {
-        "summary": "Manga.getOne",
+        "summary": "GET /mangas/:id",
         "operationId": "Manga_getOne",
         "tags": [
           "mangas"
@@ -1056,7 +1256,7 @@
     },
     "/mangas/{id}/chapters": {
       "get": {
-        "summary": "Manga.chapters",
+        "summary": "GET /mangas/:id/chapters",
         "operationId": "Manga_chapters",
         "tags": [
           "mangas"
@@ -1083,7 +1283,7 @@
     },
     "/chapters/{id}/pages": {
       "get": {
-        "summary": "Manga.pages",
+        "summary": "GET /chapters/:id/pages",
         "operationId": "Manga_pages",
         "tags": [
           "chapters"
@@ -1110,7 +1310,7 @@
     },
     "/chapters/{id}/text": {
       "get": {
-        "summary": "Manga.text",
+        "summary": "GET /chapters/:id/text",
         "operationId": "Manga_text",
         "tags": [
           "chapters"
@@ -1137,7 +1337,7 @@
     },
     "/sources/{sourceId}/mangas/search": {
       "get": {
-        "summary": "── Routes scoping par source : /sources/:sourceId/mangas/* ──",
+        "summary": "GET /sources/:sourceId/mangas/search",
         "operationId": "Manga_search",
         "tags": [
           "sources"
@@ -1164,7 +1364,7 @@
     },
     "/sources/{sourceId}/mangas/popular": {
       "get": {
-        "summary": "Manga.popular",
+        "summary": "GET /sources/:sourceId/mangas/popular",
         "operationId": "Manga_popular",
         "tags": [
           "sources"
@@ -1191,7 +1391,7 @@
     },
     "/sources/{sourceId}/mangas/latest": {
       "get": {
-        "summary": "Manga.latest",
+        "summary": "GET /sources/:sourceId/mangas/latest",
         "operationId": "Manga_latest",
         "tags": [
           "sources"
@@ -1218,7 +1418,7 @@
     },
     "/sources/{sourceId}/mangas/tags": {
       "get": {
-        "summary": "Manga.tags",
+        "summary": "GET /sources/:sourceId/mangas/tags",
         "operationId": "Manga_tags",
         "tags": [
           "sources"
@@ -1245,7 +1445,7 @@
     },
     "/sources/{sourceId}/mangas/{id}": {
       "get": {
-        "summary": "Manga.getOne",
+        "summary": "GET /sources/:sourceId/mangas/:id",
         "operationId": "Manga_getOne",
         "tags": [
           "sources"
@@ -1280,7 +1480,7 @@
     },
     "/sources/{sourceId}/mangas/{id}/chapters": {
       "get": {
-        "summary": "Manga.chapters",
+        "summary": "GET /sources/:sourceId/mangas/:id/chapters",
         "operationId": "Manga_chapters",
         "tags": [
           "sources"
@@ -1315,7 +1515,7 @@
     },
     "/sources/{sourceId}/chapters/{id}/pages": {
       "get": {
-        "summary": "Manga.pages",
+        "summary": "GET /sources/:sourceId/chapters/:id/pages",
         "operationId": "Manga_pages",
         "tags": [
           "sources"
@@ -1350,7 +1550,7 @@
     },
     "/sources/{sourceId}/chapters/{id}/text": {
       "get": {
-        "summary": "Manga.text",
+        "summary": "GET /sources/:sourceId/chapters/:id/text",
         "operationId": "Manga_text",
         "tags": [
           "sources"
@@ -1385,7 +1585,7 @@
     },
     "/me/favorites": {
       "get": {
-        "summary": "── User data (auth required) ───────────────────",
+        "summary": "GET /me/favorites",
         "operationId": "User_getFavorites",
         "tags": [
           "me"
@@ -1431,7 +1631,7 @@
         }
       },
       "post": {
-        "summary": "User.addFavorite",
+        "summary": "POST /me/favorites",
         "operationId": "User_addFavorite",
         "tags": [
           "me"
@@ -1458,7 +1658,7 @@
     },
     "/me/favorites/{mangaId}": {
       "delete": {
-        "summary": "User.removeFavorite",
+        "summary": "DELETE /me/favorites/:mangaId",
         "operationId": "User_removeFavorite",
         "tags": [
           "me"
@@ -1492,10 +1692,157 @@
         }
       }
     },
+    "/me/favorites/bulk-remove": {
+      "post": {
+        "summary": "Retrait en lot (atomique, précédé d'une sauvegarde) et corbeille de 30 jours (audit DAT-01 / DAT-03, incident du 9 novembre).",
+        "operationId": "User_removeFavoritesBulk",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/favorites/corbeille": {
+      "get": {
+        "summary": "GET /me/favorites/corbeille",
+        "operationId": "User_getCorbeille",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/favorites/corbeille/restaurer": {
+      "post": {
+        "summary": "POST /me/favorites/corbeille/restaurer",
+        "operationId": "User_restaurerCorbeille",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/favorites/reparer-couvertures": {
+      "post": {
+        "summary": "Chaque appel peut sortir vers une source et AniList : même limiteur que les relais.",
+        "operationId": "User_reparerCouvertures",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/favorites/{mangaId}/category": {
       "put": {
-        "summary": "User.setFavoriteCategory",
+        "summary": "PUT /me/favorites/:mangaId/category",
         "operationId": "User_setFavoriteCategory",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "mangaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/favorites/{mangaId}/meta": {
+      "put": {
+        "summary": "PUT /me/favorites/:mangaId/meta",
+        "operationId": "User_completerFavori",
         "tags": [
           "me"
         ],
@@ -1530,7 +1877,7 @@
     },
     "/me/library": {
       "get": {
-        "summary": "User.getLibrary",
+        "summary": "GET /me/library",
         "operationId": "User_getLibrary",
         "tags": [
           "me"
@@ -1578,7 +1925,7 @@
     },
     "/me/library/{mangaId}": {
       "put": {
-        "summary": "User.setLibraryStatus",
+        "summary": "PUT /me/library/:mangaId",
         "operationId": "User_setLibraryStatus",
         "tags": [
           "me"
@@ -1614,7 +1961,7 @@
     },
     "/me/progress": {
       "get": {
-        "summary": "User.getAllProgress",
+        "summary": "GET /me/progress",
         "operationId": "User_getAllProgress",
         "tags": [
           "me"
@@ -1641,7 +1988,7 @@
     },
     "/me/progress/{mangaId}": {
       "put": {
-        "summary": "User.setProgress",
+        "summary": "PUT /me/progress/:mangaId",
         "operationId": "User_setProgress",
         "tags": [
           "me"
@@ -1675,7 +2022,7 @@
         }
       },
       "delete": {
-        "summary": "User.deleteProgress",
+        "summary": "DELETE /me/progress/:mangaId",
         "operationId": "User_deleteProgress",
         "tags": [
           "me"
@@ -1747,7 +2094,7 @@
     },
     "/me/progress/{mangaId}/appareils": {
       "get": {
-        "summary": "User.getProgressAppareils",
+        "summary": "GET /me/progress/:mangaId/appareils",
         "operationId": "User_getProgressAppareils",
         "tags": [
           "me"
@@ -1783,7 +2130,7 @@
     },
     "/me/read-chapters": {
       "get": {
-        "summary": "User.getReadChapters",
+        "summary": "GET /me/read-chapters",
         "operationId": "User_getReadChapters",
         "tags": [
           "me"
@@ -1808,7 +2155,7 @@
         }
       },
       "post": {
-        "summary": "User.markChapter",
+        "summary": "POST /me/read-chapters",
         "operationId": "User_markChapter",
         "tags": [
           "me"
@@ -1835,7 +2182,7 @@
     },
     "/me/read-chapters/bulk": {
       "post": {
-        "summary": "User.markChaptersBulk",
+        "summary": "POST /me/read-chapters/bulk",
         "operationId": "User_markChaptersBulk",
         "tags": [
           "me"
@@ -1889,7 +2236,7 @@
     },
     "/me/lists": {
       "get": {
-        "summary": "User.getLists",
+        "summary": "GET /me/lists",
         "operationId": "User_getLists",
         "tags": [
           "me"
@@ -1914,7 +2261,7 @@
         }
       },
       "post": {
-        "summary": "User.createList",
+        "summary": "POST /me/lists",
         "operationId": "User_createList",
         "tags": [
           "me"
@@ -1941,7 +2288,7 @@
     },
     "/me/lists/{id}": {
       "put": {
-        "summary": "User.updateList",
+        "summary": "PUT /me/lists/:id",
         "operationId": "User_updateList",
         "tags": [
           "me"
@@ -1975,7 +2322,7 @@
         }
       },
       "delete": {
-        "summary": "User.deleteList",
+        "summary": "DELETE /me/lists/:id",
         "operationId": "User_deleteList",
         "tags": [
           "me"
@@ -2011,7 +2358,7 @@
     },
     "/me/lists/{id}/items": {
       "post": {
-        "summary": "User.addToList",
+        "summary": "POST /me/lists/:id/items",
         "operationId": "User_addToList",
         "tags": [
           "me"
@@ -2047,7 +2394,7 @@
     },
     "/me/lists/{id}/items/{mangaId}": {
       "delete": {
-        "summary": "User.removeFromList",
+        "summary": "DELETE /me/lists/:id/items/:mangaId",
         "operationId": "User_removeFromList",
         "tags": [
           "me"
@@ -2152,7 +2499,7 @@
         }
       },
       "post": {
-        "summary": "User.addBookmark",
+        "summary": "POST /me/bookmarks",
         "operationId": "User_addBookmark",
         "tags": [
           "me"
@@ -2179,7 +2526,7 @@
     },
     "/me/bookmarks/{mangaId}/{chapterId}": {
       "delete": {
-        "summary": "User.removeBookmark",
+        "summary": "DELETE /me/bookmarks/:mangaId/:chapterId",
         "operationId": "User_removeBookmark",
         "tags": [
           "me"
@@ -2223,7 +2570,7 @@
     },
     "/devices/pair-code": {
       "post": {
-        "summary": "── Migration entre sources (audit XIII.1) ────────────────── Trois sources ne répondent plus et 13 séries en dépendent : leur progression existe mais l'œuvre est inatteignable. Ces routes transforment la perte sèche en déménagement, réversible sept jours. `searchLimiter` sur les candidats : un appel interroge TOUTES les autres sources installées à la fois. `writeLimiter` sur la migration, qui écrit dans six tables. La recherche de candidats est bornée par le limiteur le plus strict des deux parce que c'est elle qui part vers l'extérieur. ── Appairage d'appareils (audit VIII.5.1) ────────────────── `/devices/pair` est la SEULE route sans authentification ici : c'est le code d'appairage qui fait foi, et il est à usage unique, valable 2 minutes, émis par un compte authentifié. `authLimiter` la protège du balayage — 31^8 combinaisons, mais un attaquant sur le réseau ne doit pas pouvoir essayer sans fin.",
+        "summary": "Trois sources ne répondent plus et 13 séries en dépendent : leur progression existe mais l'œuvre est inatteignable. Ces routes transforment la perte sèche en déménagement, réversible sept jours. `searchLimiter` sur les candidats : un appel interroge TOUTES les autres sources installées à la fois. `writeLimiter` sur la migration, qui écrit dans six tables. La recherche de candidats est bornée par le limiteur le plus strict des deux parce que c'est elle qui part vers l'extérieur. `/devices/pair` est la SEULE route sans authentification ici : c'est le code d'appairage qui fait foi, et il est à usage unique, valable 2 minutes, émis par un compte authentifié. `authLimiter` la protège du balayage — 31^8 combinaisons, mais un attaquant sur le réseau ne doit pas pouvoir essayer sans fin.",
         "operationId": "Devices_emettreCode",
         "tags": [
           "devices"
@@ -2251,7 +2598,7 @@
     },
     "/devices/pair": {
       "post": {
-        "summary": "Devices.appairer",
+        "summary": "POST /devices/pair",
         "operationId": "Devices_appairer",
         "tags": [
           "devices"
@@ -2269,7 +2616,7 @@
     },
     "/devices": {
       "get": {
-        "summary": "Devices.lister",
+        "summary": "GET /devices",
         "operationId": "Devices_lister",
         "tags": [
           "devices"
@@ -2296,7 +2643,7 @@
     },
     "/devices/{id}": {
       "delete": {
-        "summary": "Devices.revoquer",
+        "summary": "DELETE /devices/:id",
         "operationId": "Devices_revoquer",
         "tags": [
           "devices"
@@ -2332,7 +2679,7 @@
     },
     "/me/remote/stream": {
       "get": {
-        "summary": "P2.5 : le jeton de notification d'un appareil. Place AVANT `/devices/:id` serait inutile ici (les methodes different), mais l'ordre reste explicite. ── P3.1 : la télécommande ─────────────────────────────── L'écran qui LIT s'abonne au flux ; l'appareil qui PILOTE y poste des commandes. Les deux exigent une session, et le flux n'est indexé que par utilisateur : une commande ne sort jamais du compte qui l'a émise. Pas de `writeLimiter` sur les commandes : tourner les pages vite est l'usage normal d'une télécommande, et un plafond de formulaire ferait ignorer un appui sur deux. Le garde-fou est ailleurs — une commande ne va qu'aux appareils du même compte, et rien n'est stocké.",
+        "summary": "P2.5 : le jeton de notification d'un appareil. Place AVANT `/devices/:id` serait inutile ici (les methodes different), mais l'ordre reste explicite. L'écran qui LIT s'abonne au flux ; l'appareil qui PILOTE y poste des commandes. Les deux exigent une session, et le flux n'est indexé que par utilisateur : une commande ne sort jamais du compte qui l'a émise. Pas de `writeLimiter` sur les commandes : tourner les pages vite est l'usage normal d'une télécommande, et un plafond de formulaire ferait ignorer un appui sur deux. Le garde-fou est ailleurs — une commande ne va qu'aux appareils du même compte, et rien n'est stocké.",
         "operationId": "Remote_flux",
         "tags": [
           "me"
@@ -2359,7 +2706,7 @@
     },
     "/me/remote": {
       "post": {
-        "summary": "Remote.commander",
+        "summary": "POST /me/remote",
         "operationId": "Remote_commander",
         "tags": [
           "me"
@@ -2386,7 +2733,7 @@
     },
     "/me/remote/ecrans": {
       "get": {
-        "summary": "Remote.ecrans",
+        "summary": "GET /me/remote/ecrans",
         "operationId": "Remote_ecrans",
         "tags": [
           "me"
@@ -2413,7 +2760,7 @@
     },
     "/devices/push-token": {
       "post": {
-        "summary": "Devices.enregistrerJetonPush",
+        "summary": "POST /devices/push-token",
         "operationId": "Devices_enregistrerJetonPush",
         "tags": [
           "devices"
@@ -2439,7 +2786,7 @@
         }
       },
       "delete": {
-        "summary": "Devices.retirerJetonPush",
+        "summary": "DELETE /devices/push-token",
         "operationId": "Devices_retirerJetonPush",
         "tags": [
           "devices"
@@ -2466,7 +2813,7 @@
     },
     "/me/migrate": {
       "get": {
-        "summary": "Migration.liste",
+        "summary": "GET /me/migrate",
         "operationId": "Migration_liste",
         "tags": [
           "me"
@@ -2491,7 +2838,7 @@
         }
       },
       "post": {
-        "summary": "Migration.migrer",
+        "summary": "POST /me/migrate",
         "operationId": "Migration_migrer",
         "tags": [
           "me"
@@ -2519,7 +2866,7 @@
     },
     "/me/migrate/candidats": {
       "get": {
-        "summary": "Migration.candidats",
+        "summary": "GET /me/migrate/candidats",
         "operationId": "Migration_candidats",
         "tags": [
           "me"
@@ -2547,7 +2894,7 @@
     },
     "/me/migrate/{id}/annuler": {
       "post": {
-        "summary": "Migration.annuler",
+        "summary": "POST /me/migrate/:id/annuler",
         "operationId": "Migration_annuler",
         "tags": [
           "me"
@@ -2611,7 +2958,7 @@
     },
     "/comments/{mangaId}": {
       "get": {
-        "summary": "User.getComments",
+        "summary": "GET /comments/:mangaId",
         "operationId": "User_getComments",
         "tags": [
           "comments"
@@ -2665,7 +3012,7 @@
         }
       },
       "post": {
-        "summary": "User.addComment",
+        "summary": "POST /comments/:mangaId",
         "operationId": "User_addComment",
         "tags": [
           "comments"
@@ -2702,7 +3049,7 @@
     },
     "/comments/{commentId}/report": {
       "post": {
-        "summary": "User.reportComment",
+        "summary": "POST /comments/:commentId/report",
         "operationId": "User_reportComment",
         "tags": [
           "comments"
@@ -2739,7 +3086,7 @@
     },
     "/comments/{commentId}": {
       "delete": {
-        "summary": "User.deleteComment",
+        "summary": "DELETE /comments/:commentId",
         "operationId": "User_deleteComment",
         "tags": [
           "comments"
@@ -2775,7 +3122,7 @@
     },
     "/library/import/local": {
       "post": {
-        "summary": "── Import local (EPUB / PDF / CBZ) ───────────── Audit BUG-17 : ce commentaire annonçait « CBR » — un format que le contrôleur REFUSE explicitement (le lecteur ne sait pas lire le RAR) — et omettait le PDF, qui lui est réellement accepté. Voir ALLOWED dans local.controller.js, seule source de vérité.",
+        "summary": "Audit BUG-17 : ce commentaire annonçait « CBR » — un format que le contrôleur REFUSE explicitement (le lecteur ne sait pas lire le RAR) — et omettait le PDF, qui lui est réellement accepté. Voir ALLOWED dans local.controller.js, seule source de vérité.",
         "operationId": "Local_importLocal",
         "tags": [
           "library"
@@ -2802,7 +3149,7 @@
     },
     "/library/local": {
       "get": {
-        "summary": "Local.listLocal",
+        "summary": "GET /library/local",
         "operationId": "Local_listLocal",
         "tags": [
           "library"
@@ -2829,7 +3176,7 @@
     },
     "/library/local/{id}/file": {
       "get": {
-        "summary": "Local.getLocalFile",
+        "summary": "GET /library/local/:id/file",
         "operationId": "Local_getLocalFile",
         "tags": [
           "library"
@@ -2865,7 +3212,7 @@
     },
     "/library/local/{id}": {
       "delete": {
-        "summary": "Local.deleteLocal",
+        "summary": "DELETE /library/local/:id",
         "operationId": "Local_deleteLocal",
         "tags": [
           "library"
@@ -2899,9 +3246,158 @@
         }
       }
     },
+    "/me/opds": {
+      "get": {
+        "summary": "L'accès se gère depuis l'application (session ordinaire). Le flux, lui, n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une liseuse qui parcourt son catalogue n'est jamais freinée, un essai de jetons au hasard l'est après 12 refus.",
+        "operationId": "Opds_etat",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /me/opds",
+        "operationId": "Opds_creer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /me/opds",
+        "operationId": "Opds_revoquer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/opds": {
+      "get": {
+        "summary": "GET /opds",
+        "operationId": "Opds_authOpds",
+        "tags": [
+          "opds"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/opds/fichier/{id}": {
+      "get": {
+        "summary": "GET /opds/fichier/:id",
+        "operationId": "Opds_authOpds",
+        "tags": [
+          "opds"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/opds/vignette/{id}": {
+      "get": {
+        "summary": "GET /opds/vignette/:id",
+        "operationId": "Opds_authOpds",
+        "tags": [
+          "opds"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/users/profile/{username}": {
       "get": {
-        "summary": "── Profils publics ─────────────────────────────",
+        "summary": "GET /users/profile/:username",
         "operationId": "Profile_publicProfile",
         "tags": [
           "users"
@@ -2963,7 +3459,7 @@
     },
     "/me/notifications": {
       "get": {
-        "summary": "── Notifications in-app + Web Push ─────────────",
+        "summary": "GET /me/notifications",
         "operationId": "Notif_list",
         "tags": [
           "me"
@@ -3011,7 +3507,7 @@
     },
     "/me/notifications/unread": {
       "get": {
-        "summary": "Notif.unreadCount",
+        "summary": "GET /me/notifications/unread",
         "operationId": "Notif_unreadCount",
         "tags": [
           "me"
@@ -3038,7 +3534,7 @@
     },
     "/me/notifications/read-all": {
       "post": {
-        "summary": "Notif.markAllRead",
+        "summary": "POST /me/notifications/read-all",
         "operationId": "Notif_markAllRead",
         "tags": [
           "me"
@@ -3065,7 +3561,7 @@
     },
     "/me/notifications/{id}/read": {
       "post": {
-        "summary": "Notif.markRead",
+        "summary": "POST /me/notifications/:id/read",
         "operationId": "Notif_markRead",
         "tags": [
           "me"
@@ -3126,7 +3622,7 @@
         }
       },
       "put": {
-        "summary": "Notif.setPrefs",
+        "summary": "PUT /me/notif-prefs",
         "operationId": "Notif_setPrefs",
         "tags": [
           "me"
@@ -3153,7 +3649,7 @@
     },
     "/me/notif-watch/{mangaId}": {
       "put": {
-        "summary": "Notif.setWatch",
+        "summary": "PUT /me/notif-watch/:mangaId",
         "operationId": "Notif_setWatch",
         "tags": [
           "me"
@@ -3189,7 +3685,7 @@
     },
     "/push/vapid": {
       "get": {
-        "summary": "Notif.vapid",
+        "summary": "GET /push/vapid",
         "operationId": "Notif_vapid",
         "tags": [
           "push"
@@ -3206,7 +3702,7 @@
     },
     "/me/push/subscribe": {
       "post": {
-        "summary": "Notif.subscribe",
+        "summary": "POST /me/push/subscribe",
         "operationId": "Notif_subscribe",
         "tags": [
           "me"
@@ -3233,7 +3729,7 @@
     },
     "/admin/stats": {
       "get": {
-        "summary": "── Administration & modération (role=admin) ────",
+        "summary": "GET /admin/stats",
         "operationId": "Admin_stats",
         "tags": [
           "admin"
@@ -3263,7 +3759,7 @@
     },
     "/admin/users": {
       "get": {
-        "summary": "Admin.listUsers",
+        "summary": "GET /admin/users",
         "operationId": "Admin_listUsers",
         "tags": [
           "admin"
@@ -3293,7 +3789,7 @@
     },
     "/admin/users/{id}/role": {
       "put": {
-        "summary": "Admin.setUserRole",
+        "summary": "PUT /admin/users/:id/role",
         "operationId": "Admin_setUserRole",
         "tags": [
           "admin"
@@ -3332,7 +3828,7 @@
     },
     "/admin/users/{id}/ban": {
       "put": {
-        "summary": "Admin.setUserBan",
+        "summary": "PUT /admin/users/:id/ban",
         "operationId": "Admin_setUserBan",
         "tags": [
           "admin"
@@ -3371,7 +3867,7 @@
     },
     "/admin/reports": {
       "get": {
-        "summary": "Admin.listReports",
+        "summary": "GET /admin/reports",
         "operationId": "Admin_listReports",
         "tags": [
           "admin"
@@ -3401,7 +3897,7 @@
     },
     "/admin/reports/{id}/resolve": {
       "post": {
-        "summary": "Admin.resolveReport",
+        "summary": "POST /admin/reports/:id/resolve",
         "operationId": "Admin_resolveReport",
         "tags": [
           "admin"
@@ -3440,7 +3936,7 @@
     },
     "/ratings/{mangaId}": {
       "get": {
-        "summary": "── Ratings ─────────────────────────────────────",
+        "summary": "GET /ratings/:mangaId",
         "operationId": "User_getMangaRating",
         "tags": [
           "ratings"
@@ -3474,7 +3970,7 @@
         }
       },
       "put": {
-        "summary": "User.setMangaRating",
+        "summary": "PUT /ratings/:mangaId",
         "operationId": "User_setMangaRating",
         "tags": [
           "ratings"
@@ -3508,7 +4004,7 @@
         }
       },
       "delete": {
-        "summary": "User.deleteMangaRating",
+        "summary": "DELETE /ratings/:mangaId",
         "operationId": "User_deleteMangaRating",
         "tags": [
           "ratings"
@@ -3544,7 +4040,7 @@
     },
     "/me/notes": {
       "get": {
-        "summary": "── Journal de lecture : notes personnelles ──",
+        "summary": "GET /me/notes",
         "operationId": "Notes_listNotes",
         "tags": [
           "me"
@@ -3569,7 +4065,7 @@
         }
       },
       "post": {
-        "summary": "Notes.createNote",
+        "summary": "POST /me/notes",
         "operationId": "Notes_createNote",
         "tags": [
           "me"
@@ -3596,7 +4092,7 @@
     },
     "/me/notes/stats": {
       "get": {
-        "summary": "Notes.notesStats",
+        "summary": "GET /me/notes/stats",
         "operationId": "Notes_notesStats",
         "tags": [
           "me"
@@ -3623,7 +4119,7 @@
     },
     "/me/journal/activite": {
       "get": {
-        "summary": "Notes.activite",
+        "summary": "GET /me/journal/activite",
         "operationId": "Notes_activite",
         "tags": [
           "me"
@@ -3650,7 +4146,7 @@
     },
     "/me/notes/{id}": {
       "put": {
-        "summary": "Notes.updateNote",
+        "summary": "PUT /me/notes/:id",
         "operationId": "Notes_updateNote",
         "tags": [
           "me"
@@ -3684,7 +4180,7 @@
         }
       },
       "delete": {
-        "summary": "Notes.deleteNote",
+        "summary": "DELETE /me/notes/:id",
         "operationId": "Notes_deleteNote",
         "tags": [
           "me"
@@ -3720,7 +4216,7 @@
     },
     "/me/ratings": {
       "get": {
-        "summary": "User.getMyRatings",
+        "summary": "GET /me/ratings",
         "operationId": "User_getMyRatings",
         "tags": [
           "me"
@@ -3747,7 +4243,7 @@
     },
     "/me/settings": {
       "get": {
-        "summary": "── Settings synchronisés ───────────────────────",
+        "summary": "GET /me/settings",
         "operationId": "User_getSettings",
         "tags": [
           "me"
@@ -3772,7 +4268,7 @@
         }
       },
       "put": {
-        "summary": "User.setSettings",
+        "summary": "PUT /me/settings",
         "operationId": "User_setSettings",
         "tags": [
           "me"
@@ -3824,7 +4320,7 @@
         }
       },
       "put": {
-        "summary": "User.setAnilistLinks",
+        "summary": "PUT /me/anilist-links",
         "operationId": "User_setAnilistLinks",
         "tags": [
           "me"
@@ -3851,7 +4347,7 @@
     },
     "/me/export": {
       "get": {
-        "summary": "── Données ─────────────────────────────────────",
+        "summary": "GET /me/export",
         "operationId": "User_exportData",
         "tags": [
           "me"
@@ -3878,8 +4374,7 @@
     },
     "/me/import": {
       "post": {
-        "summary": "User.importData",
-        "operationId": "User_importData",
+        "summary": "POST /me/import",
         "tags": [
           "me"
         ],
@@ -3905,7 +4400,7 @@
     },
     "/me/clear-history": {
       "post": {
-        "summary": "User.clearHistory",
+        "summary": "POST /me/clear-history",
         "operationId": "User_clearHistory",
         "tags": [
           "me"
@@ -3986,7 +4481,7 @@
     },
     "/me/backups/{file}/preview": {
       "post": {
-        "summary": "User.previewBackup",
+        "summary": "POST /me/backups/:file/preview",
         "operationId": "User_previewBackup",
         "tags": [
           "me"
@@ -4022,7 +4517,7 @@
     },
     "/me/backups/{file}/restore": {
       "post": {
-        "summary": "User.restoreBackup",
+        "summary": "POST /me/backups/:file/restore",
         "operationId": "User_restoreBackup",
         "tags": [
           "me"
@@ -4059,7 +4554,7 @@
     },
     "/me/history/{mangaId}": {
       "delete": {
-        "summary": "User.deleteHistoryEntry",
+        "summary": "DELETE /me/history/:mangaId",
         "operationId": "User_deleteHistoryEntry",
         "tags": [
           "me"
@@ -4095,7 +4590,7 @@
     },
     "/me/events": {
       "get": {
-        "summary": "User.getEvents",
+        "summary": "GET /me/events",
         "operationId": "User_getEvents",
         "tags": [
           "me"
@@ -4148,7 +4643,7 @@
         }
       },
       "get": {
-        "summary": "User.getTempsLecture",
+        "summary": "GET /me/temps-lecture",
         "operationId": "User_getTempsLecture",
         "tags": [
           "me"
@@ -4175,7 +4670,7 @@
     },
     "/me/stats": {
       "get": {
-        "summary": "User.getStats",
+        "summary": "GET /me/stats",
         "operationId": "User_getStats",
         "tags": [
           "me"
@@ -4202,7 +4697,7 @@
     },
     "/me/stats/distribution": {
       "get": {
-        "summary": "User.getStatsDistribution",
+        "summary": "GET /me/stats/distribution",
         "operationId": "User_getStatsDistribution",
         "tags": [
           "me"
@@ -4229,7 +4724,7 @@
     },
     "/me/updates": {
       "get": {
-        "summary": "User.checkUpdates",
+        "summary": "GET /me/updates",
         "operationId": "User_checkUpdates",
         "tags": [
           "me"
@@ -4256,7 +4751,7 @@
     },
     "/me/updates/scan": {
       "post": {
-        "summary": "User.startUpdatesScan",
+        "summary": "POST /me/updates/scan",
         "operationId": "User_startUpdatesScan",
         "tags": [
           "me"
@@ -4281,8 +4776,33 @@
         }
       },
       "get": {
-        "summary": "User.getUpdatesScan",
+        "summary": "GET /me/updates/scan",
         "operationId": "User_getUpdatesScan",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /me/updates/scan",
+        "operationId": "User_annulerUpdatesScan",
         "tags": [
           "me"
         ],
@@ -4308,7 +4828,7 @@
     },
     "/me/categories/rename": {
       "post": {
-        "summary": "User.renameCategory",
+        "summary": "POST /me/categories/rename",
         "operationId": "User_renameCategory",
         "tags": [
           "me"
@@ -4335,7 +4855,7 @@
     },
     "/me/categories/delete": {
       "post": {
-        "summary": "User.deleteCategory",
+        "summary": "POST /me/categories/delete",
         "operationId": "User_deleteCategory",
         "tags": [
           "me"
@@ -4362,7 +4882,7 @@
     },
     "/me/favorites/category-bulk": {
       "post": {
-        "summary": "User.setCategoryBulk",
+        "summary": "POST /me/favorites/category-bulk",
         "operationId": "User_setCategoryBulk",
         "tags": [
           "me"
@@ -4376,6 +4896,34 @@
           }
         ],
         "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/favorites/etiquettes": {
+      "post": {
+        "summary": "POST /me/favorites/etiquettes",
+        "operationId": "User_setEtiquettesBulk",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
         "parameters": [],
         "responses": {
           "200": {

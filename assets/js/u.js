@@ -11,9 +11,20 @@
         // ?preview=1 : voir son propre profil comme un inconnu (audit AMEL-62)
         const apercu = new URLSearchParams(location.search).get('preview') === '1';
         let p;
-        try { p = await API.users.profile(username, { preview: apercu }); }
-        catch (e) {
-            body.innerHTML = msg('Profil introuvable', `Aucun utilisateur nommé « ${MH.esc(username)} ».`);
+        try {
+            p = await API.users.profile(username, { preview: apercu });
+            // ROB-03 : une réponse vide affichait une page « Profil de … ? » muette.
+            if (!p || !p.username) throw Object.assign(new Error('Réponse du serveur incomplète'), { status: 502 });
+        } catch (e) {
+            // Seul un 404 dit que le profil n'existe pas. Réseau coupé ou
+            // serveur en panne : le dire, avec « Réessayer ».
+            if (e && e.status === 404) {
+                body.innerHTML = msg('Profil introuvable', `Aucun utilisateur nommé « ${MH.esc(username)} ».`);
+            } else if (MH.poserEtatErreur) {
+                MH.poserEtatErreur(body, e, { onRetry: () => location.reload() });
+            } else {
+                body.innerHTML = msg('Profil indisponible', MH.esc((e && e.message) || 'Le serveur ne répond pas.'));
+            }
             return;
         }
         // A11Y-01 : le titre lu porte le pseudo. Sans ca, tous les profils
@@ -124,7 +135,7 @@
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
                 ${lists.map(l => `<a href="liste.html?id=${encodeURIComponent(l.id)}"
                     style="display:flex;justify-content:space-between;gap:12px;padding:11px 13px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;text-decoration:none;color:inherit">
-                    <div style="min-width:0">
+                    <div style="min-width:0;overflow-wrap:anywhere">
                         <div style="font-size:13.5px;font-weight:600">${MH.esc(l.name)}</div>
                         ${l.description ? `<div style="font-size:12px;color:var(--text3);margin-top:2px">${MH.esc(l.description)}</div>` : ''}
                     </div>
@@ -163,7 +174,7 @@
         return `<div class="up-panel" style="border-style:dashed">
             <div style="font-size:12.5px;color:var(--text3)">
                 Masqué pour les autres : ${off.map(k => noms[k]).join(', ')}.
-                <a href="profil.html#confidentialite" style="color:var(--orange)">Modifier</a>
+                <a href="profil.html#confidentialite" style="color:var(--accent-text, var(--orange))">Modifier</a>
             </div>
         </div>`;
     }

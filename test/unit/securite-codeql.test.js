@@ -23,19 +23,12 @@ test('le proxy d’images ne laisse plus curl suivre seul les redirections', () 
     assert.match(corps, /'--proto', '=http,https'/);
 });
 
-test('chaque redirection repasse par resolveSafeHost', () => {
-    const src = lire('server', 'controllers', 'image.controller.js');
-    const i = src.indexOf('function fetchImage(');
-    const corps = src.slice(i, i + 2500);
-    assert.match(corps, /for \(let saut = 0; saut <= MAX_REDIRECTIONS; saut\+\+\)/);
-    assert.match(corps, /await resolveSafeHost\(suivante\.hostname\)/);
-    assert.match(corps, /if \(!sur\.ok\) throw/);
-});
-
+// Le suivi des redirections (hôte autorisé, adresse publique, nombre de sauts)
+// est éprouvé par exécution dans server/test/image-proxy-ssrf.test.js.
 test('la marque de curl -w ne commence pas par @ (sinon curl lit un fichier)', () => {
     const src = lire('server', 'controllers', 'image.controller.js');
-    const m = src.match(/const MARQUE_CURL = '([^']+)'/);
-    assert.ok(m, 'MARQUE_CURL doit exister');
+    const m = src.match(/const MARQUE = Buffer\.from\('([^']+)'\)/);
+    assert.ok(m, 'MARQUE doit exister');
     assert.ok(!m[1].startsWith('@'));
 });
 

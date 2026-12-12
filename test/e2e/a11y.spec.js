@@ -21,13 +21,11 @@ const path = require('path');
 
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
-const EULA_KEY = 'mh_eula_v2';
-const TOUR_KEY = 'inko_tour_done';
+
+const { passerPremierLancement } = require('../helpers/e2e');
 
 async function ouvrir(page, chemin) {
-    await page.addInitScript(([e, t]) => {
-        try { localStorage.setItem(e, '1'); localStorage.setItem(t, '1'); } catch (err) { /* noop */ }
-    }, [EULA_KEY, TOUR_KEY]);
+    await passerPremierLancement(page);
     await page.goto(chemin, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('body').first()).toBeVisible();
     // Les données arrivent après le premier rendu : analyser trop tôt ne
@@ -246,4 +244,29 @@ test('les boutons favori annoncent leur état (A11Y-08)', async ({ page }) => {
         return boutons.filter(b => !b.hasAttribute('aria-pressed')).length;
     });
     expect(sansEtat, 'un bouton à bascule doit exposer aria-pressed').toBe(0);
+});
+
+// Le panneau du lecteur de musique se fermait en hauteur nulle et opacité
+// nulle : invisible, mais ses boutons restaient dans le parcours au clavier
+// et annoncés par les lecteurs d'écran.
+test('a11y — panneau musique fermé : ses boutons sont hors du parcours au clavier', async ({ page }) => {
+    await passerPremierLancement(page);
+    await page.goto('/accueil.html', { waitUntil: 'domcontentloaded' });
+    await page.locator('#btnMusic').waitFor({ timeout: 15000 });
+    await page.evaluate(() => window.MH.openMusic());
+    const panneau = page.locator('#inko-music .im-panel');
+    await panneau.waitFor({ state: 'attached', timeout: 15000 });
+    const onglet = panneau.locator('button').first();
+
+    // Par script : au premier lancement, le bandeau de consentement est posé dessus.
+    const basculer = () => page.evaluate(() => document.getElementById('im-exp').click());
+    await basculer();
+    await expect(onglet).toBeHidden();
+    await onglet.evaluate((b) => b.focus());
+    expect(await onglet.evaluate((b) => b === document.activeElement)).toBe(false);
+
+    await basculer();
+    await expect(onglet).toBeVisible();
+    await onglet.evaluate((b) => b.focus());
+    expect(await onglet.evaluate((b) => b === document.activeElement)).toBe(true);
 });

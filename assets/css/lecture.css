@@ -11,7 +11,7 @@
 }
 .toolbar-left { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
 .toolbar-back {
-  color: var(--orange); text-decoration: none; font-size: 13px; font-weight: 600;
+  color: var(--accent-text, var(--orange)); text-decoration: none; font-size: 13px; font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px;
 }
 .toolbar-sep  { color: var(--text3); }
@@ -67,6 +67,15 @@
 }
 .novel-content p { margin: 0 0 1.05em; }
 
+/* FEA-12 : police aérée — l'espacement compte autant que le dessin des
+   lettres (recommandations de la British Dyslexia Association). */
+.novel-wrap.novel-aere .novel-content { letter-spacing: .035em; word-spacing: .16em; }
+.novel-wrap.novel-aere .novel-content p { margin-bottom: 1.5em; }
+/* FEA-12 : e-ink — aucune animation, aucune transition, aucun lissage. */
+body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
+  transition: none !important; animation: none !important; scroll-behavior: auto !important; box-shadow: none !important;
+}
+
 /* Audit PERF-04 — NON RÉSOLU, et voici pourquoi.
    Le lecteur de texte injecte le chapitre ENTIER d'un coup. Sur un livre
    complet — Gutenberg ne découpe pas, « Moby Dick » arrive en un seul
@@ -90,7 +99,7 @@
 .novel-content img { max-width: 100%; height: auto; border-radius:  var(--r-controle); margin: 1em 0; }
 .novel-content table { border-collapse: collapse; margin: 1em 0; max-width: 100%; }
 .novel-content td, .novel-content th { border: 1px solid currentColor; padding: 6px 10px; }
-.novel-content a { color: var(--orange); }
+.novel-content a { color: var(--accent-text, var(--orange)); }
 .novel-content em { opacity: .95; }
 
 .novel-loading {
@@ -106,7 +115,7 @@
   border-radius: var(--radius); padding: 18px 20px; margin-top: 30px;
 }
 .novel-next-info { flex: 1; min-width: 180px; }
-.novel-next-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--orange); margin-bottom: var(--sp-1); }
+.novel-next-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-text, var(--orange)); margin-bottom: var(--sp-1); }
 .novel-next-title { font-size: 14.5px; font-weight: 700; }
 
 /* Panneau de réglages typo */
@@ -130,13 +139,40 @@
 .ns-seg button.on { background: var(--orange); border-color: var(--orange); color: var(--sur-couleur); }
 
 /* Synthèse vocale (TTS) : paragraphe en cours de lecture + bouton actif */
-.reader-icon-btn.active { color: var(--orange); }
+.reader-icon-btn.active { color: var(--accent-text, var(--orange)); }
 .tts-reading {
   background: rgba(255,140,66,.14);
   box-shadow: 0 0 0 6px rgba(255,140,66,.14);
   border-radius:  var(--r-trait);
   transition: background var(--transition);
 }
+
+/* FEA-11 : la barre de la lecture audio — vitesse, minuterie, arrêt.
+   Visible seulement pendant la lecture ; en bas à droite, comme un mini-lecteur :
+   le bas-centre est aux toasts, qui la recouvraient.
+   Pas d'env() : le WebView d'Android 8 jetterait la déclaration entière. */
+.tts-bar {
+  position: fixed; right: var(--sp-4); bottom: var(--sp-5); z-index: 9300;
+  display: flex; align-items: center; gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--glass-bg, var(--bg2));
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border, var(--border));
+  border-radius: var(--r-pastille);
+  box-shadow: var(--e-flottant);
+  max-width: calc(100% - 2 * var(--sp-4));
+}
+.tts-bar button {
+  padding: var(--sp-1) var(--sp-3);
+  font: inherit; font-size: var(--t-s); font-variant-numeric: tabular-nums;
+  color: var(--text); background: transparent;
+  border: 1px solid transparent; border-radius: var(--r-pastille);
+  cursor: pointer; white-space: nowrap;
+}
+.tts-bar button:hover { background: var(--bg3); }
+.tts-bar button[aria-pressed="true"] { color: var(--accent-text, var(--orange)); border-color: currentColor; }
+.tts-bar [data-tts="stop"] { color: var(--text2); }
 
 @media (max-width: 600px) {
   .reader-toolbar { flex-wrap: wrap; }
@@ -271,6 +307,14 @@
   color: inherit;
   border-radius:  var(--r-trait);
   padding: 0 1px;
+}
+/* FEA-14 : passages cités dans le journal (Custom Highlight API, le DOM ne bouge pas).
+   Teinte légère ET soulignement : sur le thème e-ink, sans couleur, le trait reste. */
+::highlight(inko-cite) {
+  background-color: rgba(193, 83, 27, .16);
+  text-decoration: underline;
+  text-decoration-color: rgba(193, 83, 27, .75);
+  text-decoration-thickness: from-font;
 }
 .novel-content mark.nf-hit.on {
   background: var(--orange, #c1531b);

@@ -21,6 +21,14 @@ function readToken(req) {
 async function authRequired(req, res, next) {
     const token = readToken(req);
     if (!token) return res.status(401).json({ error: 'Non authentifié' });
+    // SEC-32 : sans en-tête Authorization, seul le cookie authentifie — et un
+    // cookie part aussi avec un formulaire envoyé par une autre page. Une
+    // écriture doit alors prouver qu'elle vient de l'application.
+    const bearer = String(req.headers.authorization || '').startsWith('Bearer ');
+    if (!bearer && !/^(GET|HEAD|OPTIONS)$/.test(req.method || 'GET')
+        && !require('./security').ecritureDeLApplication(req)) {
+        return res.status(403).json({ error: 'Requête refusée : elle ne vient pas de l’application.', code: 'ORIGINE_REFUSEE' });
+    }
     try {
         const payload = jwt.verify(token, SECRET);
         const [[user]] = await pool.query(
@@ -132,18 +140,35 @@ async function authRequired(req, res, next) {
         req.user = user;
         next();
     } catch (e) {
-        return res.status(401).json({ error: 'Token invalide ou expiré' });
+        // ROB-05 : la vérification du jeton ET la lecture en base partageaient
+        // ce `catch`. Base indisponible = « jeton invalide » (401), et le
+        // client effaçait la session : une panne de MySQL déconnectait tout le
+        // monde. Rejoué. Seul un jeton refusé répond 401 désormais.
+        if (e && /^(JsonWebTokenError|TokenExpiredError|NotBeforeError)$/.test(e.name)) {
+            return res.status(401).json({ error: 'Token invalide ou expiré' });
+        }
+        return res.status(503).json({ error: 'Le serveur ne joint pas sa base de données. Réessaie dans un instant.', code: 'BASE_INDISPONIBLE' });
     }
 }
 
+// FON-06 : cette fonction ne posait que `req.userId`, alors que les contrôleurs
+// lisent `req.user` (rôle, identifiant). Tout lecteur connecté était donc pris
+// pour un visiteur : il ne voyait ni les commentaires « réservés à l'instance »
+// — la portée par défaut — ni les siens. Rejoué sur une instance à trois
+// comptes. On applique désormais EXACTEMENT la vérification d'`authRequired`
+// (révocation, appareil, bannissement), mais un refus ne bloque pas : il fait
+// de la requête celle d'un visiteur.
 function authOptional(req, _res, next) {
-    const token = readToken(req);
-    if (!token) return next();
-    try {
-        const payload = jwt.verify(token, SECRET);
-        req.userId = payload.uid;
-    } catch (e) { /* ignore */ }
-    next();
+    if (!readToken(req)) return next();
+    let suivi = false;
+    const commeVisiteur = () => { if (suivi) return; suivi = true; req.user = undefined; next(); };
+    const refus = { status() { return { json: commeVisiteur, end: commeVisiteur }; }, set() { return refus; } };
+    authRequired(req, refus, () => {
+        if (suivi) return;
+        suivi = true;
+        req.userId = req.user && req.user.id;
+        next();
+    }).catch(commeVisiteur);
 }
 
 // Cache d'anti-martelage pour `last_seen_at` (audit AMEL-69).
@@ -184,6 +209,8 @@ async function sign(user, req, opts = {}) {
                     sessions.echeance(),
                     opts.deviceId || null]
             );
+            // DAT-10 : au-delà de 10 sessions de navigateur, les plus anciennes partent.
+            if (!opts.deviceId) await sessions.borner(user.id);
         } catch (e) { delete payload.jti; }
     }
     return jwt.sign(payload, SECRET, { expiresIn: process.env.JWT_EXPIRES || '30d' });
@@ -225,10 +252,16 @@ async function revokeTokens(userId) {
 // La définition de « local » vit dans `lib/reseau.js` : le limiteur de relais
 // (BUG-13) s'appuie sur la MÊME, et deux copies auraient fini par diverger.
 const { estLocale } = require('../lib/reseau');
+const { origineAdmiseEnLocal } = require('./security');
 
 function localOnly(req, res, next) {
     if (process.env.INKO_LOCAL_ANY_HOST === '1') return next();
-    if (estLocale(req)) return next();
+    // « Depuis la machine » ne suffit pas (audit SEC-01) : une page web
+    // quelconque ouverte dans un navigateur de CETTE machine vient aussi de la
+    // boucle locale. On vérifie donc qui parle : un navigateur annonce
+    // toujours l'origine d'une requête POST venue d'ailleurs.
+    const origine = req.headers && req.headers.origin;
+    if (estLocale(req) && origineAdmiseEnLocal(origine)) return next();
     return res.status(403).json({
         error: 'La connexion automatique n’est possible que depuis cet ordinateur.',
         code: 'LOCAL_ONLY',

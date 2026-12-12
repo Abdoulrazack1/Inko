@@ -130,7 +130,8 @@ test('`force` ne coupe pas la reprise, et c’est écrit', () => {
 test('le compte des reprises remonte jusqu’au résultat', () => {
     // « 412 vérifiées » après une interruption, sans dire pourquoi c'est allé
     // si vite, ressemble à un scan bâclé.
-    assert.match(SRC, /return \{ updates, failures, scanned: targets\.length, skipped, repris \};/);
+    // UPD-07 : un scan arrêté ne compte pas les séries laissées comme vérifiées.
+    assert.match(SRC, /return \{ updates, failures, scanned: targets\.length - annulees, skipped, repris, \.\.\.\(annulees \? \{ annulees \} : \{\}\) \};/);
     const lib = fs.readFileSync(
         path.join(__dirname, '..', '..', 'assets', 'js', 'bibliotheque.js'), 'utf8');
     assert.match(lib, /data\.repris \? ` · \$\{data\.repris\} reprise\(s\) du scan interrompu`/,

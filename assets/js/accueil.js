@@ -18,6 +18,14 @@
     let favSet = new Set();
 
     document.addEventListener('DOMContentLoaded', async () => {
+        // PER-03 : le squelette de « Reprendre » n'arrivait qu'après deux
+        // `await` : le premier rendu montait « Découvrir » à sa place, puis le
+        // squelette (300 px) la repoussait (CLS 0,31 au téléphone). La session
+        // est relue de façon synchrone par api.js : on sait déjà qui est là.
+        if (window.API?.isLoggedIn?.()) {
+            const zone = document.getElementById('homeContinue');
+            if (zone && !zone.firstChild) zone.innerHTML = '<div class="cont-skel"></div>';
+        }
         MH.initPage('accueil');
         await (window.API?.ready || Promise.resolve());
         await MH.loadSourceTypes();
@@ -270,7 +278,7 @@
         if (sub) {
             const total = avec.reduce((n, f) => n + f.unreadCount, 0);
             sub.textContent = avec.length
-                ? `${avec.length} série${avec.length > 1 ? 's' : ''} · ${total.toLocaleString('fr-FR')} chapitre${total > 1 ? 's' : ''} à lire`
+                ? `${avec.length} série${avec.length > 1 ? 's' : ''} · ${total.toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))} chapitre${total > 1 ? 's' : ''} à lire`
                 : jamais ? 'Pas encore vérifié — lance une vérification pour voir ce qui est sorti' : 'Tout est lu. Rien de nouveau pour l’instant.';
         }
         if (!avec.length) { track.innerHTML = ''; track.hidden = true; return; }
@@ -434,23 +442,57 @@
                 if (a.score > 0) vus.set(id, { m, ...a });
             }
         }
-        const picks = [...vus.values()].sort((x, y) => y.score - x.score).slice(0, 16);
+        // FEA-19 : les recommandations des lecteurs d'AniList pour les séries
+        // aimées renforcent les candidats qu'elles désignent aussi.
+        const idx = await recosAniList(lectures, notes);
+        const picks = R.renforcer([...vus.values()], idx).slice(0, 16);
         if (picks.length < 4) return false;
         ouvrirOngletReco(`${profil[0].tag} + ${profil[1].tag}, d’après tes ${avecTags.length} dernières lectures`);
-        track.innerHTML = picks.map(({ m, communs }) => carte({
+        track.innerHTML = picks.map(({ m, communs, anilist }) => carte({
             id: m.id, source, title: m.title, cover: m.cover || m.coverThumb, manga: m,
-            sous: communs.slice(0, 2).join(' · '),
+            // `sous` est échappé par carte() : pas de MH.esc ici. Court : la carte
+            // coupe à une ligne, et c'est le nom de la série qui compte.
+            sous: anilist ? `Fans de « ${anilist} »` : communs.slice(0, 2).join(' · '),
         })).join('');
         MH.markFavorites?.(track);
         return true;
     }
 
+    /**
+     * FEA-19 : les trois séries les plus aimées parmi les lectures récentes
+     * (note ≥ 7, ou pas de note mais lue loin), et ce que les lecteurs
+     * d'AniList recommandent pour chacune. Rend l'index de `reco-tags.js` ;
+     * vide si AniList ne répond pas — les genres croisés suffisent alors.
+     */
+    async function recosAniList(lectures, notes) {
+        const R = window.MH?.recoTags;
+        if (!R?.indexAniList || !API.art?.similar) return new Map();
+        const aimees = lectures
+            .filter(l => !Number.isFinite(notes[l.mangaId]) || notes[l.mangaId] >= 7)
+            .sort((a, b) => (notes[b.mangaId] || 0) - (notes[a.mangaId] || 0)
+                || (parseFloat(b.chapter) || 0) - (parseFloat(a.chapter) || 0))
+            .slice(0, 3);
+        const parId = new Map(favoris.map(f => [String(f.mangaId), f]));
+        const recos = await Promise.allSettled(aimees.map(async l => {
+            let titre = parId.get(String(l.mangaId))?.title;
+            if (!titre && l.source) titre = (await API.mangas.getFrom(l.source, l.mangaId))?.title;
+            if (!titre) return null;
+            const r = await API.art.similar(titre);
+            return { origine: titre, titres: (r?.items || []).filter(visible).flatMap(i => i.titres || [i.title]) };
+        }));
+        return R.indexAniList(recos.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value));
+    }
+
     // Recommandation nommée : « Parce que tu as lu X ». Même source que X,
     // pour que la recherche par genre porte sur le bon catalogue.
     async function rendreReco(populaires) {
-        const section = document.getElementById('shelfReco');
+        // FON-02 : « Pour toi » n'apparaissait jamais. La fonction cherchait
+        // `#shelfReco`, une section qui n'existe plus depuis que les trois
+        // rayons sont devenus les onglets de « Découvrir » : elle s'arrêtait
+        // à la première ligne. L'onglet et sa piste suffisent.
+        const section = document.getElementById('shelfDecouvrir');
         const track = document.getElementById('shelfRecoTrack');
-        const sub = document.getElementById('shelfRecoSub');
+        const sub = document.getElementById('shelfDecouvrirSub');
         if (!section || !track || !API.isLoggedIn()) return;
         try {
             const prog = await API.me.progress();

@@ -70,7 +70,7 @@
     function lighten(hex, amt) {
         const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
         if (!m) return '#ff8c42';
-        const c = [1,2,3].map(i => Math.min(255, Math.round(parseInt(m[i],16) + 255 * amt)));
+        const c = [1,2,3].map(i => Math.max(0, Math.min(255, Math.round(parseInt(m[i],16) + 255 * amt))));
         return '#' + c.map(x => x.toString(16).padStart(2,'0')).join('');
     }
     function applyAccent(hex) {
@@ -82,12 +82,47 @@
         // « non défini » pour que les comptes existants héritent aussi du nouveau design.
         if (!accent || accent === '#c1531b' || accent.toLowerCase() === '#ff6b1a') {
             root.removeProperty('--accent'); root.removeProperty('--orange'); root.removeProperty('--orange2'); root.removeProperty('--orange-glow');
+            root.removeProperty('--sur-couleur'); root.removeProperty('--accent-text');
             return;
         }
         root.setProperty('--accent', accent);
         root.setProperty('--orange', accent);
         root.setProperty('--orange2', lighten(accent, 0.12));
         root.setProperty('--orange-glow', 'transparent');   // §13 : aucun glow
+        // A11Y-01 : les jetons de texte étaient calibrés pour l'accent par
+        // défaut. Sur un vert, un rose ou un jaune choisis, le blanc des
+        // boutons principaux tombait à 2:1. Le texte POSÉ sur l'accent prend
+        // la couleur (blanc ou encre) qui contraste le plus ; l'accent
+        // utilisé COMME texte est mêlé à l'encre de la page.
+        const lum = luminance(accent);
+        if (lum != null) {
+            const blanc = 1.05 / (lum + 0.05), encre = (lum + 0.05) / (0.0115 + 0.05);   // encre ≈ #1a1a1e
+            if (blanc >= 4.5 || encre >= 4.5) {
+                root.setProperty('--sur-couleur', blanc >= encre ? '#fff' : '#1a1a1e');
+            } else {
+                // Ni blanc ni encre n'atteignent 4,5:1 (un violet moyen : 4,2
+                // et 4,0). On assombrit l'APLAT juste assez pour le blanc,
+                // en gardant la teinte choisie.
+                let fond = accent;
+                for (let i = 0; i < 12 && 1.05 / (luminance(fond) + 0.05) < 4.5; i++) fond = lighten(fond, -0.03);
+                root.setProperty('--accent', fond);
+                root.setProperty('--orange', fond);
+                root.setProperty('--sur-couleur', '#fff');
+            }
+        }
+        // 45 % d'accent : à 55 %, le vert tombait à 4,3:1 sur les surfaces claires.
+        // Sans `color-mix` (Android 8), la propriété serait vidée à l'usage et
+        // l'onglet actif perdrait sa couleur : l'accent nu vaut mieux.
+        const melange = `color-mix(in srgb, ${accent} 45%, var(--text))`;
+        const lu = !window.CSS || !CSS.supports || CSS.supports('color', 'color-mix(in srgb, red, red)');
+        root.setProperty('--accent-text', lu ? melange : accent);
+    }
+    /** Luminance relative WCAG d'une couleur #rrggbb, ou null. */
+    function luminance(hex) {
+        const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+        if (!m) return null;
+        const c = [1, 2, 3].map(i => { const v = parseInt(m[i], 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     }
     applyAccent();
 
@@ -148,8 +183,8 @@
         novel_size:  (v) => Number.isFinite(+v) && +v >= 12 && +v <= 32,
         novel_lh:    (v) => Number.isFinite(+v) && +v >= 1.2 && +v <= 2.6,
         novel_width: (v) => Number.isFinite(+v) && +v >= 40 && +v <= 100,
-        novel_font:  (v) => ['serif', 'sans', 'mono'].includes(v),
-        novel_theme: (v) => ['dark', 'black', 'sepia', 'light'].includes(v),
+        novel_font:  (v) => ['serif', 'sans', 'mono', 'aere'].includes(v),
+        novel_theme: (v) => ['dark', 'black', 'sepia', 'light', 'contraste', 'eink'].includes(v),
         novel_mode:  (v) => ['scroll', 'pages'].includes(v),
     };
 

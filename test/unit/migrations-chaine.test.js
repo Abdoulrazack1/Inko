@@ -69,22 +69,23 @@ test('les versions se suivent sans trou', () => {
 });
 
 test('elles sont appliquees DANS L’ORDRE DES VERSIONS, pas du tableau', () => {
-    // L'invariant que l'essai a rendu necessaire. Le tableau est
-    // aujourd'hui desordonne (…24, 27, 26, 25) et peut le redevenir a
-    // chaque fusion : c'est le tri qui protege, pas la discipline.
+    // L'invariant que l'essai a rendu necessaire. Le tableau a ete
+    // desordonne (…24, 27, 26, 25) et peut le redevenir a chaque fusion :
+    // c'est le tri qui protege, pas la discipline.
     assert.match(SRC, /const ordonnees = \[\.\.\.MIGRATIONS\]\.sort\(\(x, y\) => x\.version - y\.version\);/);
     assert.match(SRC, /for \(const m of ordonnees\) \{/);
     assert.ok(!/for \(const m of MIGRATIONS\) \{/.test(SRC),
         'plus aucune boucle sur le tableau brut');
 });
 
-test('le tableau EST desordonne : le tri n’est pas decoratif', () => {
-    // Si ce test tombe parce que quelqu'un a range le tableau, tant
-    // mieux — mais le tri doit rester, pour la prochaine fusion.
+test('le tableau est range, ET le tri reste (DAT-11)', () => {
+    // Ce test exigeait un tableau desordonne, pour prouver que le tri n'etait
+    // pas decoratif, et demandait d'etre mis a jour le jour ou on le
+    // rangerait. C'est fait : le fichier ne trompe plus qui ajoute la
+    // suivante, et le tri (test precedent) protege toujours de la prochaine
+    // fusion faite sans se relire.
     const v = versionsDeclarees();
-    const trie = [...v].sort((a, b) => a - b);
-    assert.notDeepEqual(v, trie,
-        'le tableau est range : garder le tri quand meme, et mettre ce test a jour');
+    assert.deepEqual(v, [...v].sort((a, b) => a - b), 'le fichier doit ranger les migrations dans l’ordre');
 });
 
 test('une migration qui echoue n’est pas enregistree comme appliquee', () => {
