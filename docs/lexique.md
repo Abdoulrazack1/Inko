@@ -8,8 +8,9 @@ trois actions différentes).
 
 | Verbe | Sens, et seulement celui-là | Exemples |
 |---|---|---|
+| **Chercher** | demander s’il existe une **nouvelle version** d'une extension ou de l'application | « Chercher une nouvelle version » (Inko), « Chercher des mises à jour d’extensions » |
 | **Vérifier** | chercher de **nouveaux chapitres** auprès des sources | « Vérifier les chapitres », « Vérifier les nouveaux chapitres de mes séries », « Vérifier maintenant » |
-| **Mettre à jour** | installer une **nouvelle version** d'une extension ou de l'application | « Mettre à jour » (Sources), « Vérifier les mises à jour » |
+| **Mettre à jour** | installer une **nouvelle version** d'une extension ou de l'application | « Mettre à jour les extensions », « Installer la nouvelle version » |
 | **Actualiser** | **recharger la vue** courante, sans rien demander aux sources | « ↻ Actualiser » (notifications) |
 | **Synchroniser** | aligner les données **entre appareils** ou avec un **service lié** | « Synchroniser maintenant », « Synchroniser avec AniList » |
 | **Enregistrer** | garder une saisie (note, réglage, nom de liste) | bouton d'une note modifiée |

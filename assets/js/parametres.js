@@ -933,7 +933,7 @@
         async function check(manual) {
             try {
                 if (manual) { btnCk.disabled = true; st.textContent = 'Vérification…'; }
-                // Appuyer sur « Vérifier », c'est demander une réponse
+                // Appuyer sur le bouton, c'est demander une réponse
                 // FRAÎCHE : on court-circuite le cache de six heures. Le
                 // chargement de page, lui, s'en contente.
                 const r = await MH.appUpdates.check({ forcer: !!manual });
