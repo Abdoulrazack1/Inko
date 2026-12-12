@@ -39,9 +39,14 @@ adb logcat -c || echo "(logcat non vidé — sans conséquence sur ce contrôle)
 echo "── démarrage ──"
 adb shell am start -n "$PAQUET/.MainActivity"
 
-# 12 s : le temps qu'un WebView charge 123 fichiers depuis les assets. En
-# dessous, on constaterait « pas encore prêt » plutôt que « cassé ».
-sleep 12
+# On attend l'écran d'ouverture plutôt qu'une durée : 12 s suffisaient sur
+# Android 8 et pas toujours sur Android 15, où le contrôle concluait « aucun
+# écran » à une application encore en train de s'ouvrir.
+for _ in $(seq 1 45); do
+    sleep 2
+    if grep -qE "inko-hub. (accueil-autonome|ecran-configuration)-affiche|inko-hub. etat=configure|FATAL EXCEPTION" < <(journal); then break; fi
+done
+sleep 2
 
 echo "── le processus tourne-t-il encore ? ──"
 if ! adb shell pidof "$PAQUET" > /dev/null 2>&1; then
@@ -144,33 +149,17 @@ else
     exit 1
 fi
 
-# ── AUDIT VISUEL : au-dela de l'ecran d'accueil ─────────────
-#
-# Le controle precedent s'arretait au premier ecran. Il a donc valide une
-# application dont le catalogue etait VIDE : zero couverture, zero chapitre,
-# la page des sources sans rien dedans. Tout passait parce que rien ne
-# regardait ce qui vient APRES.
-#
-# On traverse donc l'application comme un utilisateur : on ecarte l'accueil,
-# on visite les pages qui doivent afficher du contenu, et on capture chacune.
+adb exec-out screencap -p > /tmp/01-bienvenue.png
+
+# L'APK de debug laisse son WebView se déboguer : on parle à son protocole par
+# un port relayé. Le nom du socket porte le numéro du processus.
+PID=$(adb shell pidof "$PAQUET" | tr -d '\r' | awk '{print $1}')
+adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
+
+# ── Traversée : chaque page montre-t-elle son contenu ? (MOB-07) ──
 echo "── traversee de l'application ──"
-
-# `input tap` sur le bouton « Commencer sans ordinateur ». Sa position est
-# connue : ~85 % de la hauteur, centre horizontalement (mesure sur la capture
-# 1080x1920 du meme ecran).
-adb shell input tap 540 1128
-sleep 3
-adb exec-out screencap -p > /tmp/01-accueil.png
-echo "  capture : accueil"
-
-# Ce que la page a REELLEMENT charge, et ce qui a echoue.
 adb logcat -c 2>/dev/null || true
-for page in accueil catalogue sources; do
-    adb shell am start -a android.intent.action.VIEW         -d "http://localhost/$page.html" -n app.inko.mobile/.MainActivity >/dev/null 2>&1 || true
-    sleep 6
-    adb exec-out screencap -p > "/tmp/page-$page.png"
-    echo "  capture : $page"
-done
+node scripts-ci/captures-webview.js --port 9333 --dossier /tmp
 
 echo "── ce que la console a dit ──"
 journal | grep -iE "Capacitor/Console" | tail -40 | sed 's/.*Console: //' || true
@@ -182,14 +171,6 @@ else
     echo "::warning::aucune trace de chargement d'extensions — la page des sources sera vide."
 fi
 
-adb exec-out screencap -p > /tmp/demarrage.png
-echo "✔ capture prise ($(stat -c%s /tmp/demarrage.png 2>/dev/null || echo '?') octets)"
-
 # ── Fluidité sur ce WebView (PER-12, MOB-06) ────────────────
-# L'APK de debug laisse son WebView se déboguer : on parle à son protocole par
-# un port relayé. Le nom du socket porte le numéro du processus.
 echo "── fluidite de la bibliotheque et du lecteur ──"
-PID=$(adb shell pidof "$PAQUET" | tr -d '\r' | awk '{print $1}')
-adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
 node scripts-ci/mesure-webview.js --port 9333 --budget
-adb exec-out screencap -p > /tmp/fluidite.png

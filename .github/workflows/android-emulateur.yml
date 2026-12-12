@@ -32,6 +32,7 @@ on:
       - 'scripts-ci/build-mobile-www.js'
       - 'scripts-ci/emulateur-demarrage.sh'
       - 'scripts-ci/mesure-webview.js'
+      - 'scripts-ci/captures-webview.js'
       - '.github/workflows/android-emulateur.yml'
 
 permissions:
