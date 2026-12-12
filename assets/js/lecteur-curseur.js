@@ -46,10 +46,7 @@
     let minuteur = null, dernierNum = 0;
 
     function styles() {
-        if (document.getElementById('mh-curseur-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-curseur-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-curseur-css', `
         .mh-vignette{position:fixed;z-index:2147481500;
             width:${LARGEUR}px;
             background:var(--bg2,#1a1a1e);border:1px solid var(--border,#333);
@@ -67,8 +64,7 @@
             font-variant-numeric:tabular-nums}
         /* Pendant le chargement, la boîte garde sa taille : sans ça la bulle
            grandit sous le doigt à chaque planche et devient illisible. */
-        .mh-vignette img.mh-vide{background:var(--bg4,#26262b)}`;
-        document.head.appendChild(s);
+        .mh-vignette img.mh-vide{background:var(--bg4,#26262b)}`);
     }
 
     function creer() {

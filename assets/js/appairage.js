@@ -23,10 +23,7 @@
     const esc = (s) => window.MH?.esc ? window.MH.esc(s) : String(s ?? '');
 
     function styles() {
-        if (document.getElementById('mh-appairage-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-appairage-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-appairage-css', `
         .appr-modal{width:min(460px,95vw)}
         .appr-qr{display:flex;justify-content:center;padding:18px;background:#fff;border-radius:14px;margin:14px 0}
         .appr-qr img,.appr-qr canvas{display:block;image-rendering:pixelated}
@@ -44,8 +41,7 @@
         .appr-item-txt{flex:1 1 auto;min-width:0}
         .appr-item-nom{font-size:13.5px;font-weight:600;color:var(--text,#eee)}
         .appr-item-meta{font-size:11.5px;color:var(--text3,#888);margin-top:2px}
-        .appr-vide{font-size:13px;color:var(--text2,#bbb);line-height:1.6;padding:10px 0}`;
-        document.head.appendChild(s);
+        .appr-vide{font-size:13px;color:var(--text2,#bbb);line-height:1.6;padding:10px 0}`);
     }
 
     function veiler(largeurClasse) {

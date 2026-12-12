@@ -250,7 +250,7 @@
 
             const sec = document.createElement('section');
             sec.className = 'sy-fam';
-            sec.innerHTML = `<h2>${f.titre}</h2><p class="sy-quoi">${f.quoi}</p>`;
+            sec.innerHTML = `<h2>${echapper(f.titre)}</h2><p class="sy-quoi">${echapper(f.quoi)}</p>`;
             const grille = document.createElement('div');
             grille.className = 'sy-grille';
             for (const n of noms) { grille.appendChild(vignette(n, val(n), f.titre)); montres.add(n); }

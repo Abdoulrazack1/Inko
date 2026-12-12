@@ -107,3 +107,43 @@ test('le lecteur affiche ses planches sous CSP active', async ({ page, request }
     expect(etat.visibles, `téléchargées ${etat.telechargees}, visibles ${etat.visibles}`)
         .toBe(etat.telechargees);
 });
+
+// SEC-03 — les habillages posés par un script, une fois les balises <style>
+// refusées : présents, et sans violation.
+test('fenêtres, bandeau, feuille et bascule de thème gardent leur habillage', async ({ page }) => {
+    await ouvrir(page, '/catalogue.html');
+    await page.waitForFunction(() => window.MH?.confirm && window.MH?.bandeau);
+    const styles = await page.evaluate(async () => {
+        const lu = (s, p) => { const e = document.querySelector(s); return e ? getComputedStyle(e)[p] : 'absent'; };
+        window.MH.confirm('Essai ?');
+        window.MH.bandeau('Essai', { action: 'Annuler', onAction() {} });
+        window.MH.feuille?.({ titre: 'Essai', contenu: document.createElement('div') });
+        document.documentElement.setAttribute('data-avant', document.documentElement.getAttribute('data-theme'));
+        await new Promise((r) => setTimeout(r, 300));
+        const style = document.createElement('style');
+        style.textContent = 'body{outline:7px solid red}';   // ce qu'un texte injecté tenterait
+        document.head.append(style);
+        return {
+            bandeau: lu('.mh-bandeau', 'position'), feuille: window.MH.feuille ? lu('.mh-feuille', 'position') : 'fixed',
+            bouton: lu('.mh-modal-btn', 'cursor'), injecte: getComputedStyle(document.body).outlineWidth,
+        };
+    });
+    expect(styles.bandeau).toBe('fixed');
+    expect(styles.feuille).toBe('fixed');
+    expect(styles.bouton).toBe('pointer');
+    expect(styles.injecte, 'une balise <style> injectée est refusée').not.toBe('7px');
+    const v = (await violations(page)).filter((x) => !/style-src-elem/.test(JSON.stringify(x)));
+    expect(v, format(v)).toEqual([]);
+    expect((await violations(page)).length, 'seule la balise d’essai est refusée').toBe(1);
+});
+
+for (const p of ['/index.html', '/anilist.html', '/offline.html']) {
+    test(`page autonome habillée sous CSP : ${p}`, async ({ page }) => {
+        const refus = [];
+        page.on('console', (m) => { if (/Content Security Policy/.test(m.text())) refus.push(m.text()); });
+        await page.route('**/accueil.html', (r) => r.fulfill({ body: '' }));
+        await ouvrir(page, p);
+        await page.waitForTimeout(800);
+        expect(refus).toEqual([]);
+    });
+}

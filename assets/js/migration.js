@@ -39,10 +39,7 @@
     ];
 
     function stylesMasse() {
-        if (document.getElementById('migr-masse-css')) return;
-        const st = document.createElement('style');
-        st.id = 'migr-masse-css';
-        st.textContent = `
+        window.MH.poserStyle('migr-masse-css', `
         .migr-masse{width:min(760px,94vw)!important;max-width:none!important}
         .migr-cible{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13.5px}
         .migr-cible select,.migr-ligne select{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text);padding:0 8px}
@@ -55,16 +52,12 @@
         .migr-ligne-titre{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .migr-ligne-titre small{display:block;font-weight:400;color:var(--text3);font-size:11.5px}
         .migr-rien{font-size:12px;color:var(--text3)}
-        @media (max-width:560px){.migr-ligne{grid-template-columns:22px 1fr}.migr-ligne select,.migr-rien{grid-column:2}}`;
-        document.head.appendChild(st);
+        @media (max-width:560px){.migr-ligne{grid-template-columns:22px 1fr}.migr-ligne select,.migr-rien{grid-column:2}}`);
     }
 
     function styles() {
         stylesMasse();
-        if (document.getElementById('mh-migr-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-migr-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-migr-css', `
         .migr-modal{width:min(560px,95vw);max-height:88vh;overflow:auto}
         .migr-sub{font-size:12.5px;color:var(--text3,#888);margin:-2px 0 14px}
         .migr-liste{display:flex;flex-direction:column;gap:7px;margin:6px 0 4px}
@@ -86,8 +79,7 @@
         .migr-sect{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text3,#888);margin:16px 0 6px}
         .migr-avert{font-size:12px;line-height:1.5;color:#e0a83a;background:rgba(200,150,30,.10);
             border-radius:9px;padding:9px 11px;margin-top:12px}
-        .migr-vide{font-size:13px;color:var(--text2,#bbb);line-height:1.55;padding:6px 0}`;
-        document.head.appendChild(s);
+        .migr-vide{font-size:13px;color:var(--text2,#bbb);line-height:1.55;padding:6px 0}`);
     }
 
     function veiler() {

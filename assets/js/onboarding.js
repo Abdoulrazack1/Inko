@@ -218,11 +218,7 @@
     // être posés par l'une OU l'autre. Avant, une astuce montrée seule sortait
     // en texte brut sous le pied de page.
     function injecterStyles() {
-        if (document.getElementById('itrStyles')) return;
-        const st = document.createElement('style');
-        st.id = 'itrStyles';
-        st.textContent = CSS;
-        document.head.appendChild(st);
+        window.MH.poserStyle('itrStyles', CSS);
     }
 
     function start() {
