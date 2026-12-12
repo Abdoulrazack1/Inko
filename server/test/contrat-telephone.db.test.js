@@ -4,10 +4,11 @@
 // notifications s'affichaient vides. On fait ici les MÊMES gestes des deux
 // côtés, et l'on compare champ par champ. Base jetable, obligatoire en CI.
 'use strict';
-// Le serveur range une lecture au jour de Paris (STATS_TZ), le téléphone au jour
+// Le serveur range une lecture au jour de Paris par défaut, le téléphone au jour
 // de l'appareil. La CI vit en UTC : entre 23 h et minuit, les deux jours
-// différaient et ce test échouait.
-process.env.TZ = 'Europe/Paris';
+// différaient et ce test échouait. Les deux côtés comptent ici dans le fuseau
+// de la machine.
+process.env.STATS_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
 process.env.DB_NAME = 'inko_test_contrat';
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || require('crypto').randomBytes(32).toString('hex');
