@@ -186,7 +186,7 @@
             `<button class="quick-filter-btn ${on ? 'active' : ''}" aria-pressed="${!!on}" ${data}>${MH.esc(label)}</button>`;
         bar.innerHTML =
             chip('Toutes', allSources, 'data-allsrc="1" title="Toutes les sources"') +
-            enabledSources().map(s => chip(s.name, !allSources && s.id === API.sources.current, `data-src="${MH.esc(s.id)}"`)).join('');
+            enabledSources().map(s => chip(s.name, !allSources && s.id === API.sources.current, `data-src="${MH.esc(s.id)}" title="${MH.esc(s.name)}"`)).join('');
         bar.querySelectorAll('[data-allsrc]').forEach(b => b.addEventListener('click', async () => {
             allSources = true;
             try { localStorage.setItem('inko_cat_allsrc', '1'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
