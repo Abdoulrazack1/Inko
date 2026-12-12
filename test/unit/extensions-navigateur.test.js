@@ -161,3 +161,30 @@ test('le même identifiant n’est chargé qu’une fois', () => {
     const b = E.charger('memo', 'module.exports = { id: "memo", n: Math.random() };');
     assert.equal(a.n, b.n, 'le second chargement doit rendre la même instance');
 });
+
+test('un site qui refuse trois fois est laissé tranquille une minute, même d’une page à l’autre', async () => {
+    const { w, E } = monter();
+    let statut = 403; const demandes = [];
+    w.fetch = async (u) => { demandes.push(u); return { ok: statut < 400, status: statut, text: async () => 'corps' }; };
+    const source = `module.exports = { id: 'essai', lire: (u) => require('axios').get(u) };`;
+    const essayer = (ext, u = 'https://refus.test/x') => ext.lire(u).then((r) => r.data, (e) => e.response.status);
+
+    const page1 = E.charger('essai', source);
+    for (let i = 0; i < 5; i++) assert.equal(await essayer(page1), 403);
+    assert.equal(demandes.length, 3, 'les deux dernières ne partent pas');
+
+    // Nouvelle page : tout est rechargé, sauf le stockage de session.
+    w.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'extensions-navigateur.js'), 'utf8'));
+    const page2 = w.INKO_EXTENSIONS.charger('essai', source);
+    assert.equal(await essayer(page2), 403);
+    assert.equal(demandes.length, 3);
+    await essayer(page2, 'https://autre.test/x');
+    assert.equal(demandes.length, 4, 'les autres sites ne sont pas touchés');
+
+    // Une minute plus tard, on réessaie ; une réponse normale efface l'ardoise.
+    const avant = JSON.parse(w.sessionStorage.getItem('inko-refus:refus.test'));
+    w.sessionStorage.setItem('inko-refus:refus.test', JSON.stringify({ ...avant, le: Date.now() - 61_000 }));
+    statut = 200;
+    assert.equal(await essayer(page2), 'corps');
+    assert.equal(w.sessionStorage.getItem('inko-refus:refus.test'), null);
+});
