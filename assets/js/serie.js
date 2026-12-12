@@ -1477,7 +1477,10 @@
             catch (e) { similarItems = []; }
         }
         if (!similarItems.length) return;   // rien de pertinent : on ne montre pas un bloc vide
-        const items = similarItems.slice(0, 12);
+        // Même règle que l'accueil : le contenu adulte n'est pas suggéré tant
+        // qu'il n'est pas autorisé dans les Paramètres.
+        const items = similarItems.filter((m) => MH.nsfwAllowed() || !MH.isAdultManga(m)).slice(0, 12);
+        if (!items.length) return;
         if (sub) sub.textContent = `Parce que tu lis « ${manga.title} »`;
 
         row.innerHTML = items.map((m, i) => `

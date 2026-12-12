@@ -478,7 +478,7 @@
             if (!titre && l.source) titre = (await API.mangas.getFrom(l.source, l.mangaId))?.title;
             if (!titre) return null;
             const r = await API.art.similar(titre);
-            return { origine: titre, titres: (r?.items || []).flatMap(i => i.titres || [i.title]) };
+            return { origine: titre, titres: (r?.items || []).filter(visible).flatMap(i => i.titres || [i.title]) };
         }));
         return R.indexAniList(recos.filter(r => r.status === 'fulfilled' && r.value).map(r => r.value));
     }

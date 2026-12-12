@@ -37,3 +37,14 @@ test('les trois requêtes relayées ne demandent rien de personnel', () => {
         assert.ok(!/Viewer|MediaList|mediaListEntry|User\b/.test(def.query), nom + ' : requête publique seulement');
     }
 });
+
+test('les suggestions disent lesquelles sont pour adultes', () => {
+    const { suggestions, SIM_QUERY } = A._internes;
+    assert.match(SIM_QUERY, /isAdult/);
+    const r = suggestions([
+        { mediaRecommendation: { id: 1, isAdult: true, title: { romaji: 'A' } } },
+        { mediaRecommendation: { id: 2, isAdult: false, title: { romaji: 'B' } } },
+        { mediaRecommendation: null },
+    ]);
+    assert.deepStrictEqual(r.map(x => x.contentRating), ['adult', null]);
+});
