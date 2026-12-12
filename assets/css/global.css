@@ -1864,7 +1864,8 @@ a[data-nsfw] .manga-card-cover::after,
      3,96:1 en sombre — sous AA des deux cotes. Le raisonnement etait deja
      ecrit pour les etiquettes ; la barre de navigation mobile avait ete
      oubliee. */
-  .mnav-item.active { color: color-mix(in srgb, var(--accent) 62%, var(--text)); }
+  /* Jeton calibré à 4,5:1 : le mélange calculé tombait à 3,65:1 sur Android 8. */
+  .mnav-item.active { color: var(--accent-text); }
   .mnav-icon { position: relative; display: flex; }
   .mnav-icon svg { width: 21px; height: 21px; }
   .mnav-icon .nav-badge { top: -5px; right: -10px; }
