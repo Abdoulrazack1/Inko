@@ -101,7 +101,8 @@ test('les chapitres sont téléchargés UN PAR UN, dans l’ordre', async () => 
         m.telecharges.push(info.chapterId);
     };
     m.F.ajouter([chapitre(1), chapitre(2), chapitre(3)]);
-    await attendre(200);
+    // Attendre le résultat, pas un délai : 200 ms ne suffisaient pas sur une machine chargée.
+    for (let i = 0; i < 100 && m.telecharges.length < 3; i++) await attendre(20);
 
     assert.equal(maxSimultanes, 1, 'jamais deux téléchargements en même temps');
     assert.deepEqual(m.telecharges, ['ch1', 'ch2', 'ch3'], 'et dans l’ordre de la file');
