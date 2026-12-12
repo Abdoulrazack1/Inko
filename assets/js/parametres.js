@@ -265,6 +265,7 @@
         renderGestes();
         renderDesktop();
         renderInstance();
+        window.MH.moderation?.monter();
     }
 
     // ── MOT DE PASSE (FON-05) ───────────────────────────────
