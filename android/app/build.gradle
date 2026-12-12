@@ -74,6 +74,12 @@ android {
         }
     }
 
+    // Conscrypt porte une bibliotheque native par architecture. Aucun telephone
+    // sous Android 8 ou 9 n'a de processeur x86 32 bits.
+    packagingOptions {
+        jniLibs { excludes += ['lib/x86/libconscrypt_jni.so'] }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
@@ -97,6 +103,9 @@ dependencies {
     // facon sanctionnee par Android de faire du travail periodique qui survive
     // au mode Doze et au redemarrage — et elle ne depend d'aucun service Google.
     implementation "androidx.work:work-runtime:2.9.1"
+    // TLS 1.3 sur Android 8 et 9 (voir Tls13.java) : MangaDex n'accepte plus
+    // que lui. Pile TLS d'Android, licence Apache 2.
+    implementation "org.conscrypt:conscrypt-android:2.10.0"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
