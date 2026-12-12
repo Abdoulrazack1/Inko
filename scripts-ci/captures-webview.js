@@ -47,6 +47,8 @@ function relever(attendu) {
         page: location.pathname, contenu: vus.length,
         largeur: document.documentElement.scrollWidth, fenetre: window.innerWidth,
         hauteur: window.innerHeight, ecran: screen.height,
+        // Couvertures venues d'une source, réellement décodées.
+        couvertures: Array.from(document.images).filter((i) => i.naturalWidth > 1 && /^https?:/.test(i.currentSrc) && i.currentSrc.indexOf(location.origin) !== 0).length,
         // Un message d'erreur affiché : dit dans le journal, sans faire échouer
         // (il peut venir d'un site tiers injoignable depuis la CI).
         message: Array.from(document.querySelectorAll('.mh-etat-vide')).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' | ').slice(0, 300),
@@ -81,7 +83,7 @@ async function traverser({ port, dossier, adb }) {
             }
             const d = r ? defauts(page, r) : [`${page} : la page ne répond pas`];
             tous.push(...d);
-            console.log(`  ${d.length ? '✖' : '✔'} ${page} ${r ? `(${r.fenetre}×${r.hauteur}, écran ${r.ecran})` : ''}${r && r.message ? ' — « ' + r.message + ' »' : ''}`);
+            console.log(`  ${d.length ? '✖' : '✔'} ${page} ${r ? `(${r.fenetre}×${r.hauteur}, écran ${r.ecran}, couvertures ${r.couvertures})` : ''}${r && r.message ? ' — « ' + r.message + ' »' : ''}`);
             if (adb) fs.writeFileSync(path.join(dossier, `page-${page.replace('.html', '')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
         }
     } finally { c.fermer(); }
