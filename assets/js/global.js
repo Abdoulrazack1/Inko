@@ -2362,72 +2362,11 @@
         aller(0);
     };
 
+    // ARC-01 : le menu lui-même est dans menu-reprise.js.
     async function ouvrirMenuReprise(btn) {
-        fermerMenuReprise();
-        if (!window.API?.isLoggedIn?.()) { MH.toast('Connecte-toi pour retrouver tes lectures'); return; }
-        let entrees = [];
-        try {
-            const progress = await API.me.progress();
-            // Même filtre que `lastReadTarget` (BUG-11) : une entrée sans
-            // source ouvrirait le mauvais lecteur, et `getFrom` refuse de
-            // toute façon de la résoudre depuis BUG-01.
-            entrees = Object.entries(progress)
-                .map(([id, p]) => ({ mangaId: id, ...p }))
-                .filter(e => e.chapterId && e.source)
-                .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-                .slice(0, 6);
-        } catch (e) { MH.toast('Lectures récentes indisponibles'); return; }
-        if (!entrees.length) { MH.toast('Aucune lecture en cours pour le moment'); return; }
-
-        const fiches = await Promise.allSettled(
-            entrees.map(e => API.mangas.getFrom(e.source, e.mangaId)));
-
-        // Repli sur le miroir local de la bibliothèque quand la source ne
-        // répond pas : afficher « 01J76XYD7E91K8QP6CY0Y53900 » dans un menu de
-        // reprise n'aide personne à choisir, alors que le titre est déjà connu
-        // hors-ligne.
-        let cache = [];
-        try { cache = window.Storage?.getCachedLibrary?.()?.favs || []; } catch (e) { cache = []; }
-        const titreDeSecours = (id) => cache.find(f => String(f.mangaId) === String(id));
-
-        const menu = document.createElement('div');
-        menu.id = 'mhContinueMenu';
-        menu.className = 'mh-continue-menu';
-        menu.setAttribute('role', 'menu');
-        menu.innerHTML = entrees.map((e, i) => {
-            const m = fiches[i].status === 'fulfilled' ? fiches[i].value : null;
-            const secours = m ? null : titreDeSecours(e.mangaId);
-            const titre = m?.title || secours?.title || e.mangaId;
-            const unite = MH.unitLabel(e.source, { short: true });
-            return `<a role="menuitem" class="mh-cm-item" href="${MH.readerHref(e.mangaId, e.chapterId, e.source)}">
-                <img src="${MH.cover(m?.coverThumb, m?.cover, secours?.cover, MH.placeholderCover(e.mangaId))}" alt="" loading="lazy">
-                <span class="mh-cm-txt">
-                    <span class="mh-cm-title">${MH.esc(titre)}</span>
-                    <span class="mh-cm-sub">${unite} ${MH.chapNum(e.chapter)} · ${MH.relTime(e.updatedAt)}</span>
-                </span>
-            </a>`;
-        }).join('');
-
-        const r = btn.getBoundingClientRect();
-        menu.style.top  = (r.bottom + 8) + 'px';
-        // Aligné à droite du bouton, borné à la fenêtre : près du bord droit,
-        // un menu ancré à gauche déborderait hors de l'écran.
-        menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
-        document.body.appendChild(menu);
-        window.MH.menuClavier(menu, btn, fermerMenuReprise);
-
-        // Fermeture au clic extérieur ou à Échap — enregistrées APRÈS coup pour
-        // que le clic qui vient d'ouvrir le menu ne le referme pas aussitôt.
-        setTimeout(() => {
-            const dehors = (ev) => { if (!ev.target.closest('#mhContinueMenu')) { fermerMenuReprise(); nettoyer(); } };
-            const echap  = (ev) => { if (ev.key === 'Escape') { fermerMenuReprise(); nettoyer(); } };
-            const nettoyer = () => {
-                document.removeEventListener('click', dehors);
-                document.removeEventListener('keydown', echap);
-            };
-            document.addEventListener('click', dehors);
-            document.addEventListener('keydown', echap);
-        }, 0);
+        try { await MH.charger('assets/js/menu-reprise.js'); }
+        catch (e) { MH.toast('Lectures récentes indisponibles'); return; }
+        return window.MH.ouvrirMenuReprise(btn);
     }
 
     /* ── Header HTML ─────────────────────────────────────── */
@@ -3286,132 +3225,34 @@
         } catch (e) { window.MH.toast?.('Push : ' + e.message); return false; }
     };
 
-    /* ── Live search ─────────────────────────────────────── */
+    /* ── Recherche instantanée ───────────────────────────────
+       ARC-01 : suggestions et clavier sont dans recherche-rapide.js, chargé
+       quand on entre dans le champ. Sans lui (hors ligne), Entrée ouvre quand
+       même la page de recherche. */
     function initSearch() {
-        const input    = document.getElementById('headerSearch');
+        const input = document.getElementById('headerSearch');
         const dropdown = document.getElementById('searchDropdown');
         if (!input || !dropdown) return;
-
-        // Audit R2 : sémantique ARIA combobox — le champ est annoncé comme
-        // « recherche avec suggestions », le dropdown comme listbox, et
-        // l'option active est suivie via aria-activedescendant.
+        // Audit R2 : le champ s'annonce comme « recherche avec suggestions »
+        // avant même qu'on y entre.
         input.setAttribute('role', 'combobox');
         input.setAttribute('aria-expanded', 'false');
         input.setAttribute('aria-controls', 'searchDropdown');
         input.setAttribute('aria-autocomplete', 'list');
         dropdown.setAttribute('role', 'listbox');
 
-        let selIdx = -1;   // option surlignée au clavier (audit R1)
-
-        function openDropdown()  { dropdown.classList.add('open');    input.setAttribute('aria-expanded', 'true'); }
-        function closeDropdown() { dropdown.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); selIdx = -1; input.removeAttribute('aria-activedescendant'); }
-
-        function options() { return [...dropdown.querySelectorAll('a.search-result-item')]; }
-        function highlight() {
-            const opts = options();
-            opts.forEach((o, i) => {
-                o.classList.toggle('kbd-active', i === selIdx);
-                o.style.background = i === selIdx ? 'var(--bg4)' : '';
-                o.setAttribute('aria-selected', i === selIdx ? 'true' : 'false');
-            });
-            if (selIdx >= 0 && opts[selIdx]) {
-                input.setAttribute('aria-activedescendant', opts[selIdx].id);
-                opts[selIdx].scrollIntoView({ block: 'nearest' });
-            } else input.removeAttribute('aria-activedescendant');
-        }
-
-        function render(results, q) {
-            selIdx = -1;
-            if (!results.length) {
-                window.MH.poserEtatVide(dropdown, {
-                    titre: 'Aucun résultat', densite: 'compact',
-                    texte: q ? `Rien ne correspond à « ${q} ».` : '',
-                });
-            } else {
-                dropdown.innerHTML = results.map((m, i) => `
-                  <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" id="searchOpt${i}" aria-selected="false">
-                      <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" data-repli="masquer">
-                      <div class="search-result-info">
-                          <div class="title">${esc(m.title)}</div>
-                          <div class="meta">${esc(m.author || '')} ${m.year ? `· ${m.year}` : ''}</div>
-                      </div>
-                  </a>`).join('');
-            }
-            if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
-            }
-            openDropdown();
-        }
-
-        let timeout, lastQ;
-        let popularCache = null;   // audit R4 : les suggestions « populaires » du focus ne sont chargées qu'une fois
-        // Audit R3 : quand le catalogue est en mode « Toutes les sources »,
-        // la recherche rapide interroge l'agrégat multi-sources — fini le
-        // « Aucun résultat » sur un titre présent sur une autre source.
-        function allSourcesMode() {
-            try { return localStorage.getItem('inko_cat_allsrc') === '1'; } catch (e) { return false; }
-        }
-        async function go(q) {
-            lastQ = q;
-            try {
-                let results;
-                if (q && allSourcesMode() && API.mangas.searchAll) {
-                    const data = await API.mangas.searchAll(q, 4);
-                    // Dédoublonne par titre normalisé, 6 suggestions max
-                    const seen = new Set();
-                    results = (data.results || []).filter(m => {
-                        const k = (m.title || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-                        if (!k || seen.has(k)) return false;
-                        seen.add(k); return true;
-                    }).slice(0, 6);
-                } else if (q) {
-                    const data = await API.mangas.search({ q, limit: 6 });
-                    results = data.results || [];
-                } else {
-                    if (!popularCache) popularCache = (await API.mangas.popular({ limit: 6 })).results || [];
-                    results = popularCache;
-                }
-                if (q === lastQ) render(results, q);
-            } catch(e) {
-                dropdown.innerHTML = `<div style="padding:14px;text-align:center;color:#ef4444;font-size:12.5px">Erreur de recherche</div>`;
-                openDropdown();
-            }
-        }
-
-        input.addEventListener('focus', () => go(input.value.trim()));
-        input.addEventListener('input', () => {
-            clearTimeout(timeout);
-            const q = input.value.trim();
-            timeout = setTimeout(() => go(q), 250);
+        let pret = false;
+        input.addEventListener('focus', function entrer() {
+            MH.charger('assets/js/recherche-rapide.js').then(() => {
+                if (pret) return;
+                pret = true;
+                input.removeEventListener('focus', entrer);
+                window.MH.rechercheRapide(input, dropdown);
+            }, () => { /* hors ligne : on réessaiera au prochain focus */ });
         });
-        document.addEventListener('click', e => {
-            if (!input.closest('.header-search').contains(e.target)) closeDropdown();
-        });
-        input.addEventListener('keydown', e => {
-            const open = dropdown.classList.contains('open');
-            // Audit R1 : navigation clavier dans les suggestions
-            if (e.key === 'ArrowDown' && open) {
-                e.preventDefault();
-                selIdx = Math.min(options().length - 1, selIdx + 1);
-                highlight(); return;
-            }
-            if (e.key === 'ArrowUp' && open) {
-                e.preventDefault();
-                selIdx = Math.max(-1, selIdx - 1);
-                highlight(); return;
-            }
-            if (e.key === 'Escape') { closeDropdown(); input.blur(); return; }
-            if (e.key === 'Enter') {
-                const opts = options();
-                if (open && selIdx >= 0 && opts[selIdx]) {
-                    closeDropdown();
-                    window.location.href = opts[selIdx].href;   // suggestion choisie au clavier
-                    return;
-                }
-                if (input.value.trim()) {
-                    closeDropdown();
-                    window.location.href = `recherche.html?q=${encodeURIComponent(input.value.trim())}`;
-                }
+        input.addEventListener('keydown', (e) => {
+            if (!pret && e.key === 'Enter' && input.value.trim()) {
+                window.location.href = `recherche.html?q=${encodeURIComponent(input.value.trim())}`;
             }
         });
     }
