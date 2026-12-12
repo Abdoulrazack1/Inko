@@ -443,14 +443,22 @@
    grandissait de 24 à 85 px APRÈS le premier rendu et poussait toute la page
    (CLS 0,27 sur le seul catalogue). Une rangée qui défile latéralement garde
    la même hauteur quel que soit le nombre de sources. */
+/* Toujours UNE rangée : à neuf sources, la dernière puce passait à la ligne ou
+   non selon la police chargée, et toute la page suivait. Les puces se
+   resserrent d'abord (nom entier au survol), puis la barre défile. */
 .cat-sourcebar {
-  display: flex; flex-wrap: wrap; align-items: center;
+  display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center;
   gap: var(--sp-2); margin: 0 0 var(--sp-3);
   min-height: var(--sp-5);   /* une rangée de puces, avant même la première */
 }
+.cat-sourcebar > .quick-filter-btn {
+  flex: 0 1 auto; min-width: 6em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  outline-offset: -2px;   /* la barre rogne ce qui dépasse, l'anneau de focus compris */
+}
 @media (max-width: 560px) {
   .cat-sourcebar {
-    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
   .cat-sourcebar::-webkit-scrollbar { display: none; }
