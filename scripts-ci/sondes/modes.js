@@ -64,7 +64,7 @@ module.exports = {
                             const p = await c.newPage();
                             try {
                                 await p.goto(`${base}/accueil.html`, { waitUntil: 'load', timeout: 15000 }); await p.waitForTimeout(800);
-                                const inscrit = await p.evaluate(async () => { const r = await fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Reseau' + Math.floor(Math.random() * 1e6), email: 'r' + Date.now() + '@exemple.test', password: 'Zq7!' + crypto.randomUUID().slice(0, 8) }) }); return r.status; });
+                                const inscrit = await p.evaluate(async () => { const r = await fetch('/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username: 'Reseau' + crypto.randomUUID().slice(0, 6), email: 'r' + Date.now() + '@exemple.test', password: 'Zq7!' + crypto.randomUUID().slice(0, 8) }) }); return r.status; });
                                 const biscuits = (await c.cookies()).map(k => k.name);
                                 const moi = await p.evaluate(async () => (await fetch('/api/auth/me')).status);
                                 releves[config.cle]['session depuis ' + d] = { inscription: inscrit, cookies: biscuits, moi };

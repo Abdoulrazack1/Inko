@@ -35,6 +35,12 @@
     const VERSION = 1;
 
     // ── Le magasin ──────────────────────────────────────────
+    // Copie de `o` avec (ou sans) une clé venue de l'adresse demandée. Passer par
+    // des paires, et non par `o[cle] = …`, garde une clé comme « __proto__ »
+    // à l'état de simple donnée.
+    const sans = (o, cle) => Object.fromEntries(Object.entries(o).filter(([c]) => c !== String(cle)));
+    const avec = (o, cle, valeur) => Object.fromEntries([...Object.entries(o).filter(([c]) => c !== String(cle)), [String(cle), valeur]]);
+
     function vide() {
         return {
             version: VERSION,
@@ -391,16 +397,16 @@
             if (method === 'GET' && sous === 'history') return [];
             if (method === 'PUT' && arg) {
                 const d = corps || {};
-                s.progress[arg] = {
+                s.progress = avec(s.progress, arg, {
                     chapterId: d.chapterId, chapter: d.chapter, page: d.page,
                     totalPages: d.totalPages ?? null, source: d.source ?? null,
                     updatedAt: d.clientAt || maintenant(),
-                };
+                });
                 journal('read', { mangaId: arg, chapter: d.chapter, page: d.page });
                 ecrire();
                 return { ok: true };
             }
-            if (method === 'DELETE' && arg) { delete s.progress[arg]; ecrire(); return { ok: true }; }
+            if (method === 'DELETE' && arg) { s.progress = sans(s.progress, arg); ecrire(); return { ok: true }; }
             return ABSENT;
         }
 
@@ -523,7 +529,7 @@
                 });
             }
             if (method === 'PUT' && arg) {
-                s.library[arg] = { ...(s.library[arg] || {}), ...(corps || {}), updatedAt: maintenant() };
+                s.library = avec(s.library, arg, { ...(s.library[arg] || {}), ...(corps || {}), updatedAt: maintenant() });
                 ecrire();
                 return { ok: true };
             }
@@ -678,8 +684,8 @@
 
         case 'notif-watch': {
             if (method !== 'PUT' || !arg) return ABSENT;
-            if ((corps || {}).notify) s.notifWatch[arg] = true;
-            else delete s.notifWatch[arg];
+            if ((corps || {}).notify) s.notifWatch = avec(s.notifWatch, arg, true);
+            else s.notifWatch = sans(s.notifWatch, arg);
             ecrire();
             return { ok: true };
         }

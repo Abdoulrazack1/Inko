@@ -576,7 +576,8 @@ async function proxy(req, res) {
             if (!proxy._nonImage) proxy._nonImage = new Set();
             if (!proxy._nonImage.has(host)) {
                 proxy._nonImage.add(host);
-                console.warn(`[img] ${host} a repondu autre chose qu'une image : ${e.message.replace(/[\r\n]+/g, ' ')}`);
+                const ligne = `[img] ${host} a repondu autre chose qu'une image : ${e.message}`;
+                console.warn(ligne.replace(/\n|\r/g, ' '));
             }
         }
         // Audit B-8 : on renvoyait un GIF 1×1 « valide » → le onerror des <img>

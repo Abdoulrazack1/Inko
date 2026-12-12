@@ -684,12 +684,11 @@
     const libelleVitesse = (v) => String(v).replace('.', ',') + '×';
     /** Note (ou oublie, si `pos` est nul) l'endroit d'un chapitre ; garde les `max` plus récents. */
     function noterReprise(reprises, chapterId, pos, maintenant, max = 30) {
-        const m = { ...(reprises && typeof reprises === 'object' ? reprises : {}) };
-        delete m[chapterId];
-        if (pos) m[chapterId] = { idx: pos.idx, position: pos.position, t: maintenant };
-        const cles = Object.keys(m).sort((a, b) => (m[b].t || 0) - (m[a].t || 0));
-        for (const c of cles.slice(max)) delete m[c];
-        return m;
+        const id = String(chapterId);
+        const liste = Object.entries(reprises && typeof reprises === 'object' ? reprises : {}).filter(([c]) => c !== id);
+        if (pos) liste.push([id, { idx: pos.idx, position: pos.position, t: maintenant }]);
+        liste.sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
+        return Object.fromEntries(liste.slice(0, max));
     }
 
     const TTS = (function () {
