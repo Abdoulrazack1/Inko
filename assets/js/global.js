@@ -31,9 +31,19 @@
     // Les PAGES DE CHAPITRE restent en direct : proxifier un volume de 326
     // planches ferait transiter des centaines de Mo par le serveur, ce qui
     // pénaliserait un hub modeste (Raspberry Pi, NAS) pour un gain marginal.
+    /** L'adresse d'origine d'une image passée par `/api/img`, ou null. */
+    const sansProxy = (u) => {
+        const m = /\/api\/img\?(?:.*&)?u=([^&]+)/.exec(u || '');
+        try { return m ? decodeURIComponent(m[1]) : null; } catch (e) { return null; }
+    };
     const proxify = (u) => {
         if (!u || typeof u !== 'string') return u;
         if (u.startsWith('data:') || u.startsWith('blob:')) return u;
+        // Téléphone sans PC : le proxy est SUR le PC. Chaque couverture y partait
+        // quand même, et toutes les grilles restaient grises. Appairé mais PC
+        // éteint, on garde l'adresse du proxy — celles déjà vues sont en cache —
+        // et l'échec bascule sur l'originale (écoute `error`, plus bas).
+        if (window.INKO_AUTONOME && !window.INKO_HUB) return sansProxy(u) || u;
         if (u.startsWith('/') || u.includes('/api/img?')) return u;   // déjà local ou proxifié
         if (!/^https?:\/\//i.test(u)) return u;
         try {
@@ -1231,6 +1241,9 @@
     document.addEventListener('error', (e) => {
         const t = e.target;
         if (!t || t.tagName !== 'IMG') return;
+        // Le PC de l'appairage ne répond pas : la source, elle, répond peut-être.
+        const directe = window.INKO_AUTONOME && sansProxy(t.src);
+        if (directe && /^https:/.test(directe)) { e.stopImmediatePropagation(); t.src = directe; return; }
         if (t.classList.contains('nt-cover')) { t.style.display = 'none'; return; }
         // SEC-03 : les derniers `onerror=` en attribut deviennent un attribut
         // de DONNÉES, lu ici. Ce qui permet à la CSP d'interdire tout

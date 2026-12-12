@@ -185,6 +185,24 @@ test('cover ne double PAS le proxy sur une URL déjà proxifiée', () => {
     assert.strictEqual(MH.cover('/api/img?u=x', null), '/api/img?u=x');
 });
 
+test('téléphone sans PC : la couverture vient de la source, jamais d’un proxy absent', () => {
+    const w = win;
+    const u = 'https://uploads.mangadex.org/covers/a/b.jpg';
+    w.INKO_AUTONOME = true;
+    try {
+        assert.strictEqual(w.MH.cover(u, null), u);
+        assert.strictEqual(w.MH.cover('http://pc:8088/api/img?u=' + encodeURIComponent(u), null), u);
+        w.INKO_HUB = 'http://pc:8088';
+        assert.match(w.MH.cover(u, null), /\/img\?u=/, 'appairé, le PC reste le chemin normal');
+        // …et s'il ne répond pas, l'image va chercher l'originale, une fois.
+        const img = w.document.createElement('img');
+        img.src = 'http://pc:8088/api/img?u=' + encodeURIComponent(u);
+        w.document.body.appendChild(img);
+        img.dispatchEvent(new w.Event('error'));
+        assert.strictEqual(img.src, u);
+    } finally { delete w.INKO_AUTONOME; delete w.INKO_HUB; }
+});
+
 test('cover laisse intactes les URL locales et data:', () => {
     assert.strictEqual(MH.cover('data:image/png;base64,AA', null), 'data:image/png;base64,AA');
     assert.strictEqual(MH.cover('/assets/img/x.png', null), '/assets/img/x.png');
