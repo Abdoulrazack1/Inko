@@ -1401,8 +1401,11 @@
     //
     // Aucun appel réseau supplémentaire : la liste est déjà entièrement en
     // mémoire, seul le travail DOM est étalé.
-    const CHUNK = 60;
-    const AUTO_MAX = 300;        // PER-13 : au-delà, on ajoute au défilement ou au bouton
+    // Au téléphone, six cartes tiennent à l'écran : des tranches de 60 gelaient
+    // l'affichage 200 ms chacune sur Android 8 (PER-12).
+    const PETIT = window.matchMedia('(max-width: 640px)').matches;
+    const CHUNK = PETIT ? 18 : 60;
+    const AUTO_MAX = PETIT ? 90 : 300;   // PER-13 : au-delà, on ajoute au défilement ou au bouton
     const idle = window.requestIdleCallback
         ? (fn) => window.requestIdleCallback(fn, { timeout: 500 })
         : (fn) => setTimeout(fn, 32);
