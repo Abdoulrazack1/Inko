@@ -39,6 +39,12 @@ permissions:
 
 jobs:
   demarrage:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 26 : le plancher que l'app déclare. 35 : Android 15, qui dessine
+        # l'app SOUS les barres du système sans lui demander (MOB-07).
+        api: [26, 35]
     runs-on: ubuntu-latest
     timeout-minutes: 45   # CI-03 : un job bloqué consommait 6 h
     steps:
@@ -88,9 +94,9 @@ jobs:
       - name: Démarrer l'app sur un émulateur
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          # API 26 : le plancher que l'app déclare. Vérifier là où ça casse en
+          # Vérifier d'abord sur le plancher (API 26), là où ça casse en
           # premier a plus de valeur que sur la dernière version d'Android.
-          api-level: 26
+          api-level: ${{ matrix.api }}
           # `google_apis` et non `default` : l'image `default` d'API 26
           # N'EMBARQUE PAS DE WEBVIEW. L'app s'y lançait sans pouvoir rien
           # afficher, et le contrôle passait quand même — c'est ce qui a mis
@@ -108,7 +114,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: apk-demarrage
+          name: apk-demarrage-api${{ matrix.api }}
           path: /tmp/*.png
           if-no-files-found: warn
           retention-days: 14
