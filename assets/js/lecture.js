@@ -40,7 +40,7 @@
     // (Segoe UI) et 1,00 (mono) : le libellé « caractères » est donc juste à
     // 7 % près. Corriger par un facteur selon la police coûterait plus de
     // machinerie que l'écart n'en vaut, pour un réglage qu'on ajuste à l'œil.
-    const ns = { size: 17, lh: 1.85, width: 60, font: 'serif', theme: 'dark', mode: 'scroll' };
+    const ns = { size: 17, lh: 1.85, width: 60, font: 'serif', theme: 'dark', mode: 'scroll', para: 1, marge: null, justif: '0', cesure: '0' };
     const FONTS = {
         serif: "'Bitter', Georgia, 'Times New Roman', serif",   // §13 : serif à faible contraste, pensée écran
         sans:  "'Segoe UI', system-ui, -apple-system, sans-serif",
@@ -64,13 +64,15 @@
         eink:      { bg: '#ffffff', fg: '#000000' },
     };
     function loadSettings() {
-        ['size', 'lh', 'width', 'font', 'theme', 'mode'].forEach(k => {
+        ['size', 'lh', 'width', 'font', 'theme', 'mode', 'para', 'marge', 'justif', 'cesure'].forEach(k => {
             const v = window.Storage?.getPref('novel_' + k);
             if (v !== undefined && v !== null && v !== '') ns[k] = v;
         });
         ns.size  = +ns.size  || 17;
         ns.lh    = +ns.lh    || 1.85;
         ns.width = +ns.width || 60;
+        ns.para  = Number.isFinite(+ns.para) ? +ns.para : 1;
+        ns.marge = +ns.marge || null;   // rien de choisi : la feuille de style décide selon l'écran
         // Reprise d'un reglage ecrit AVANT le passage en caracteres : il
         // valait entre 540 et 980 pixels. Sans cette conversion, 720
         // serait relu comme 720 caracteres — une colonne dix fois trop
@@ -101,6 +103,11 @@
         // progression et du changement d'axe.
         w.classList.toggle('novel-paged', ns.mode === 'pages');
         w.classList.toggle('novel-aere', ns.font === 'aere');
+        // ROM-04 : espace entre paragraphes, marges, justification, césure.
+        w.style.setProperty('--novel-para', String(ns.para));
+        if (ns.marge) w.style.setProperty('--novel-marge', ns.marge + 'px');
+        w.classList.toggle('novel-justifie', ns.justif === '1');
+        w.classList.toggle('novel-cesure', ns.cesure === '1');
         document.body.classList.toggle('lecture-eink', ns.theme === 'eink');
     }
 
@@ -852,6 +859,10 @@
         if (!el) return;
         const title = textData.title || currentChap.title || ('Chapitre ' + currentChap.chapter);
         el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + (textData.content || '');
+        // La césure et la lecture vocale du système suivent la langue du TEXTE,
+        // pas celle de l'interface.
+        el.lang = currentChap.lang || manga.langs?.[0] || '';
+        if (!el.lang) el.removeAttribute('lang');
         // Le contenu utile d'un lecteur de romans, c'est le texte.
         MH.contenuPret?.('lecture');
         // Sécurité : retire tout script résiduel (le serveur assainit déjà)
@@ -1289,6 +1300,7 @@
         const panel = document.createElement('div');
         panel.id = 'novelSettings';
         panel.className = 'novel-settings-pop';
+        const marge = ns.marge || (window.innerWidth <= 600 ? 16 : 20);
         const seg = (key, opts, cur) => `<div class="ns-seg" data-key="${key}">` +
             opts.map(o => `<button data-val="${o.v}" class="${cur == o.v ? 'on' : ''}">${o.l}</button>`).join('') + `</div>`;
         panel.innerHTML = `
@@ -1305,6 +1317,14 @@
             ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Mode de lecture</span></div>
             ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}`;
+        panel.querySelector('[data-key="font"]').previousElementSibling.insertAdjacentHTML('beforebegin', MH.html`<div class="ns-label"><span>Espace entre paragraphes</span><span id="nsParaVal">${Math.round(ns.para * 100)} %</span></div>
+            <input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">
+            <div class="ns-label"><span>Marges de l'écran</span><span id="nsMargeVal">${marge}px</span></div>
+            <input type="range" id="nsMarge" class="ns-range" min="4" max="60" step="4" value="${marge}" aria-label="Marges de l'écran">
+            <div class="ns-label"><span>Alignement</span></div>
+            ${MH.brut(seg('justif', [{v:'0',l:'À gauche'},{v:'1',l:'Justifié'}], ns.justif))}
+            <div class="ns-label"><span>Couper les mots longs</span></div>
+            ${MH.brut(seg('cesure', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.cesure))}`);
         document.body.appendChild(panel);
 
         panel.querySelector('#nsClose').addEventListener('click', () => panel.remove());
@@ -1319,6 +1339,14 @@
         panel.querySelector('#nsWidth').addEventListener('input', e => {
             document.getElementById('nsWidthVal').textContent = e.target.value + ' caractères';
             saveSetting('width', +e.target.value);
+        });
+        panel.querySelector('#nsPara').addEventListener('input', e => {
+            document.getElementById('nsParaVal').textContent = Math.round(e.target.value * 100) + ' %';
+            saveSetting('para', +e.target.value);
+        });
+        panel.querySelector('#nsMarge').addEventListener('input', e => {
+            document.getElementById('nsMargeVal').textContent = e.target.value + 'px';
+            saveSetting('marge', +e.target.value);
         });
         panel.querySelectorAll('.ns-seg').forEach(sg => {
             const key = sg.dataset.key;

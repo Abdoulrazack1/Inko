@@ -46,7 +46,7 @@
   --novel-font: Georgia, 'Times New Roman', serif;
   background: var(--novel-bg);
   min-height: calc(100vh - 120px);
-  padding: 36px 20px 80px;
+  padding: 36px var(--novel-marge, 20px) 80px;
   transition: background var(--transition2);
 }
 .novel-content {
@@ -65,12 +65,15 @@
   margin-bottom: 28px;
   color: inherit;
 }
-.novel-content p { margin: 0 0 1.05em; }
+.novel-content p { margin: 0 0 calc(1.05em * var(--novel-para, 1)); }
+/* ROM-04 : la césure suit la langue du texte (attribut lang). */
+.novel-justifie .novel-content p { text-align: justify; }
+.novel-cesure .novel-content p { hyphens: auto; }
 
 /* FEA-12 : police aérée — l'espacement compte autant que le dessin des
    lettres (recommandations de la British Dyslexia Association). */
 .novel-wrap.novel-aere .novel-content { letter-spacing: .035em; word-spacing: .16em; }
-.novel-wrap.novel-aere .novel-content p { margin-bottom: 1.5em; }
+.novel-wrap.novel-aere .novel-content p { margin-bottom: calc(1.5em * var(--novel-para, 1)); }
 /* FEA-12 : e-ink — aucune animation, aucune transition, aucun lissage. */
 body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   transition: none !important; animation: none !important; scroll-behavior: auto !important; box-shadow: none !important;
@@ -177,7 +180,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 @media (max-width: 600px) {
   .reader-toolbar { flex-wrap: wrap; }
   .toolbar-back { max-width: 160px; }
-  .novel-wrap { padding: 22px 14px 60px; }
+  .novel-wrap { padding: 22px var(--novel-marge, 14px) 60px; }
   .novel-settings-pop { right: 8px; left: 8px; width: auto; }
 }
 

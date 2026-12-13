@@ -42,6 +42,14 @@ window.MHLecteur.prechargement = function (L) {
         return 3;
     }
 
+    // LEC-10 : un nombre choisi l'emporte sur la mesure, sauf quand
+    // l'appareil demande d'économiser les données.
+    function fenetreVoulue() {
+        const n = +L.rs?.avance;
+        if (!(n > 0)) return fenetrePrechargement();
+        return navigator.connection?.saveData ? 1 : n;
+    }
+
     // FEA-15 : la fenêtre s'adaptait en silence. Sur une liaison lente, on
     // attend une planche sans savoir pourquoi ; le dire évite de croire le
     // lecteur cassé. Rien ne s'affiche quand tout va bien.
@@ -123,5 +131,5 @@ window.MHLecteur.prechargement = function (L) {
         }).catch(() => { chapSuivantPrepare = { id: null, profond: false }; });   // un échec doit pouvoir être retenté
     }
 
-    return { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage };
+    return { afficherReseau, fenetrePrechargement: fenetreVoulue, preloadNextChapter, preloadPage };
 };

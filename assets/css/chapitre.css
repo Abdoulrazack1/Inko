@@ -1148,3 +1148,17 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   background: var(--bg3, #1f1f26); color: var(--text, #f0f0f2); font-size: var(--t-s); font-weight: 600;
 }
 .reader-suite-img { display: block; }
+/* LEC-07 : filtres de couleur choisis par le lecteur. */
+.reader-page-img { filter: var(--filtre-planche, none); }
+
+/* LEC-06 : l'heure, quand le plein écran cache celle de l'appareil. */
+.lecteur-heure {
+  position: fixed; z-index: 77;
+  right: 8px;
+  right: calc(8px + env(safe-area-inset-right, 0px));
+  bottom: 6px;
+  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 2px var(--sp-2); border-radius: var(--r-controle);
+  background: rgba(0, 0, 0, .6); color: var(--sur-couleur); font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}

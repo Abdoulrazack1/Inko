@@ -73,6 +73,13 @@
         get toggleReaderSettings() { return toggleReaderSettings; },
         get totalPages() { return totalPages; },
         get updateAutoBtn() { return updateAutoBtn; },
+        get decalDouble() { return decalDouble; },
+        get decalerDouble() { return decalerDouble; },
+        get brancherReglages() { return brancherReglages; },
+        get enregistrerReglage() { return enregistrerReglage; },
+        get appliquerFiltres() { return appliquerFiltres; },
+        get majHeure() { return majHeure; },
+        get reglagesHtml() { return reglagesHtml; },
         get urlChapitre() { return urlChapitre; },
         get wireDownloadBtn() { return wireDownloadBtn; },
         get zoom() { return zoom; },
@@ -80,6 +87,7 @@
         get zoomCaseActif() { return zoomCaseActif; },
         get zoomerSurCase() { return zoomerSurCase; },
     };
+    const { appliquerFiltres, brancherReglages, enregistrerReglage, estLu, majHeure, reglagesHtml, reglagesSerie } = window.MHLecteur.confort(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
     const { lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
@@ -105,12 +113,15 @@
         decouper: '0',
         // Passer en double page quand l'ecran devient large : c'est le seul
         // moment ou deux planches tiennent sans devenir illisibles.
-        autoDouble: '0' };
+        autoDouble: '0',
+        gris: '0', inverse: '0', contraste: 100, saturation: 100,   // LEC-07
+        seuilLu: 'fin', avance: 'auto', heure: '1' };               // LEC-09, LEC-10, LEC-06
     function loadReaderSettings() {
         // `orientation`, `decouper` et `autoDouble` étaient enregistrés mais
         // jamais relus : cochés, ils retombaient à leur défaut à l'ouverture
         // du chapitre suivant.
-        ['bg', 'brightness', 'gap', 'fit', 'direction', 'autospeed', 'warm', 'orientation', 'decouper', 'autoDouble'].forEach(k => {
+        ['bg', 'brightness', 'gap', 'fit', 'direction', 'autospeed', 'warm', 'orientation', 'decouper', 'autoDouble',
+            'gris', 'inverse', 'contraste', 'saturation', 'seuilLu', 'avance', 'heure'].forEach(k => {
             const v = window.Storage?.getPref('reader_' + k);
             if (v !== undefined && v !== null && v !== '') rs[k] = v;
         });
@@ -163,6 +174,8 @@
         if (prefs['zoom_' + mangaId]) zoom = prefs['zoom_' + mangaId];
         loadReaderSettings();
         if (prefs.readingDir) rs.direction = prefs.readingDir;
+        Object.assign(rs, reglagesSerie(mangaId) || {});   // FIC-09 : la série l'emporte
+        decalDouble = prefs['decal_' + mangaId] === '1';
         // Nuit progressive : réévaluée chaque minute (armée ici, à l'entrée du
         // lecteur, et non au chargement du module).
         setInterval(() => { if (rs.nuitAuto === '1') applyReaderSettings(); }, 60 * 1000);
@@ -851,8 +864,12 @@
         return !!r && r < 1 / 1.2;         // même seuil que estDouble()
     }
     /** Combien de pages afficher à partir de `num` : 1 ou 2. */
-    function uniteDouble(num, total, large) {
+    // LEC-12 : quand la couverture compte comme une page, toutes les paires
+    // sont décalées d'une. `seule` laisse la page 1 sans voisine.
+    let decalDouble = false;
+    function uniteDouble(num, total, large, seule = false) {
         if (num >= total || large(num) || large(num + 1)) return 1;
+        if (num === 1 && seule) return 1;
         return 2;
     }
     /** Début de l'unité qui précède `num`, sans jamais réafficher `num`. */
@@ -864,12 +881,23 @@
     }
     let doubleCount = 2;   // pages affichées par la planche courante
 
+    /** Décale les paires d'une page, ici et pour les prochains chapitres de la série. */
+    function decalerDouble() {
+        decalDouble = !decalDouble;
+        window.Storage?.setPref('decal_' + manga?.id, decalDouble ? '1' : '0');
+        if (readMode !== 'double') return decalDouble;
+        // La paire lue reste à l'écran : on avance d'une page, ou on revient.
+        const base = decalDouble ? (doubleBase === 1 ? 1 : doubleBase + 1) : doubleBase - 1;
+        renderDouble(Math.min(Math.max(1, base), totalPages));
+        return decalDouble;
+    }
+
     function renderDouble(num, n) {
         const el = document.getElementById('readerPagesArea');
         if (!el) return;
         if (num < 1) num = 1;
         doubleBase = num;              // ancre de la planche
-        doubleCount = n || uniteDouble(num, totalPages, pageLarge);
+        doubleCount = n || uniteDouble(num, totalPages, pageLarge, decalDouble);
         el.classList.remove('reader-scrollmode');
         el.classList.add('paged');     // défilement interne si la planche dépasse l'écran
         const cur  = pages[num - 1];   // page courante (num)
@@ -897,9 +925,17 @@
             if (!im.naturalWidth) return;
             pageRatios.set(+im.dataset.idx, im.naturalHeight / im.naturalWidth);
             if (readMode === 'double' && doubleBase === num && n !== 1
-                && uniteDouble(num, totalPages, pageLarge) !== doubleCount) renderDouble(num);
+                && uniteDouble(num, totalPages, pageLarge, decalDouble) !== doubleCount) renderDouble(num);
         }, { once: true }));
         updateUIPage(next ? num + 1 : num);
+    }
+
+    // Au-delà du seuil, chaque page tournée repasse ici : un seul envoi par chapitre.
+    let dernierLu = null;
+    function marquerUneFois() {
+        if (dernierLu === currentChap?.id) return;
+        dernierLu = currentChap?.id;
+        markChapterRead();
     }
 
     function updateUIPage(p) {
@@ -928,7 +964,8 @@
 
         if (sleepEchu && p >= totalPages) afficherRappelMinuteur();
         // Sauvegarde progression (debounce)
-        if (p === totalPages && API.isLoggedIn()) markChapterRead();
+        if (estLu(p, totalPages, rs.seuilLu) && API.isLoggedIn()) marquerUneFois();
+        majHeure();
         debouncedSave();
 
         // Audit AMEL-15 : c'est ICI que la fin du chapitre est constatée.
