@@ -2045,6 +2045,13 @@ a[data-nsfw] .manga-card-cover::after,
 .manga-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 
 /* -- Reduced motion ------------------------------------------ */
+/* A11-04 : le même repos, choisi dans l'application. */
+[data-mouvement="reduit"] *, [data-mouvement="reduit"] *::before, [data-mouvement="reduit"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

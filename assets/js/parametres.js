@@ -11,6 +11,7 @@
         initSegments();
         initAccent();
         brancherApparence();
+        brancherReglagesFichier();
         brancherRechercheReglages();
         bindData();
         bindConnections();
@@ -162,6 +163,30 @@
             MH.toast?.(r.refuses.length
                 ? `${r.appliques.length} réglage(s) appliqué(s), ${r.refuses.length} refusé(s) : ${r.refuses.join(', ')}`
                 : `Apparence importée — ${r.appliques.length} réglage(s)`);
+        });
+    }
+
+    // ── PAGE-16 : tous les réglages, dans un fichier ──
+    function brancherReglagesFichier() {
+        const champ = document.getElementById('reglagesFichier');
+        if (!champ || !window.MHExports) return;
+        document.getElementById('btnReglagesExport').addEventListener('click', () => { window.MHExports.exporterReglages(); MH.toast?.('Réglages enregistrés'); });
+        document.getElementById('btnReglagesImport').addEventListener('click', () => champ.click());
+        champ.addEventListener('change', async () => {
+            const f = champ.files && champ.files[0];
+            champ.value = '';
+            if (!f) return;
+            let d;
+            try { d = JSON.parse(await f.text()); } catch (e) { MH.toast?.('Fichier illisible : ce n’est pas du JSON'); return; }
+            const r = window.MHExports.appliquerReglages(d), cles = Object.keys(r.appliques);
+            if (r.erreur) { MH.toast?.(r.erreur); return; }
+            if (!cles.length) { MH.toast?.('Aucun réglage reconnu dans ce fichier'); return; }
+            cles.forEach(k => TOUCHEES.add(k));
+            initSegments();
+            initAccent();
+            // Le serveur garde sa copie, qui l'emporterait à la prochaine visite.
+            if (API.isLoggedIn()) { try { await API.me.saveSettings(r.appliques); } catch (e) { MH.toastErreur(e); return; } }
+            MH.toast?.(r.refuses.length ? `${cles.length} réglage(s) appliqué(s), ${r.refuses.length} refusé(s)` : `Réglages importés — ${cles.length}`);
         });
     }
 
@@ -569,6 +594,18 @@
     }
     window.MH._phraseRetour = phraseRetour;   // exposé pour les tests
 
+    // SAU-05 : la carte reste visible pour qui peut sauvegarder, même sans aucune copie.
+    function brancherSauvegarde(carte) {
+        const b = document.getElementById('btnSauvegarder');
+        if (!b || API.user?.role !== 'admin') return;
+        b.hidden = false; carte.style.display = '';
+        b.onclick = async () => {
+            b.disabled = true;
+            try { await API.me.backupCreer(); MH.toast?.('Sauvegarde faite'); await renderBackups(); } catch (e) { MH.toastErreur(e); }
+            b.disabled = false;
+        };
+    }
+
     window.MH._renderBackups = () => renderBackups();
     async function renderBackups() {
         const carte = document.getElementById('backupCard');
@@ -577,7 +614,9 @@
         if (!carte || !liste) return;
         let d;
         try { d = await API.me.backups(); } catch (e) { return; }
-        if (!d || !Array.isArray(d.items) || !d.items.length) return;   // ROB-03   // rien a montrer : une section vide n'informe pas
+        if (!d || !Array.isArray(d.items)) return;
+        brancherSauvegarde(carte);
+        if (!d.items.length) return;   // ROB-03   // rien a montrer : une section vide n'informe pas
         carte.style.display = '';
 
         if (sous) {
@@ -731,6 +770,7 @@
             { id: 'segLang',    key: 'readingLang', def: 'fr,en' },
             { id: 'segTheme',   key: 'theme',       def: 'dark' },
             { id: 'segDensite', key: 'densite',     def: 'confortable' },
+            { id: 'segAnimations', key: 'animations', def: 'systeme' },
         ];
         map.forEach(({ id, key, def }) => {
             const seg = document.getElementById(id);
@@ -746,6 +786,7 @@
                     // Appliquée tout de suite : on choisit une densité en
                     // la regardant, pas en imaginant ce qu'elle donnera.
                     if (key === 'densite') window.Theme.applyDensite(b.dataset.val);
+                    if (key === 'animations') window.Theme.applyMouvement();
                     toast('Enregistré ✓', 1200);
                 };
             });

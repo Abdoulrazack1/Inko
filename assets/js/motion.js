@@ -8,7 +8,7 @@
 (function () {
     'use strict';
 
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = window.MH?.mouvementReduit?.();
     const gsap = window.gsap;
     if (!gsap || reduced) {
         // Pas d'animation : on s'assure que rien ne reste masqué.
