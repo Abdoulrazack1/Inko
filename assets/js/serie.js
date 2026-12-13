@@ -1032,8 +1032,10 @@
         const n = await choisirQuantite(nonTelecharges);
         if (!n) return;
 
-        const lot = nonTelecharges.slice(0, n);
+        mettreEnFile(nonTelecharges.slice(0, n));
+    }
 
+    function mettreEnFile(lot) {
         // La file vit DESORMAIS hors de cette page (voir `dl-file.js`).
         //
         // La boucle qui etait ici mourait en silence des qu'on quittait la
@@ -1549,7 +1551,7 @@
         const isRead = readChapsSet.has(c.id);
         const isBm = window.UserData?.hasBookmark?.(manga.id, c.id);
         return `
-        <a href="${MH.readerHref(manga.id, c.id, API.sources.current)}" class="chapter-row${isRead ? ' chapter-row--read' : ''}">
+        <a href="${MH.readerHref(manga.id, c.id, API.sources.current)}" data-chap="${MH.esc(c.id)}" class="chapter-row${isRead ? ' chapter-row--read' : ''}">
             <div class="chapter-num">${MH.unitLabel(API.sources.current, { short: true })} ${c.chapter}</div>
             <div class="chapter-title-text">${MH.esc(titreUtile(c))}</div>
             <div class="chapter-meta">
@@ -1641,7 +1643,7 @@
         // preference ecrite par une version anterieure — retombe sur 'all'
         // plutot que de filtrer sur rien.
         const filtreEnregistre = window.Storage?.getPref(PREF_FILTRE);
-        let readFilter = ['all', 'unread', 'read'].includes(filtreEnregistre) ? filtreEnregistre : 'all';
+        let readFilter = ['all', 'unread', 'read', 'signets', 'telecharges'].includes(filtreEnregistre) ? filtreEnregistre : 'all';
         el.innerHTML = `
         <div class="chapters-block">
             <div class="chapters-block-header">
@@ -1659,14 +1661,18 @@
                          lecteur, chapitre par chapitre. Préparer un trajet
                          demandait d'ouvrir chaque chapitre l'un après l'autre. -->
                     <button class="chap-sort-btn" id="chapDlRange" title="Télécharger une plage de chapitres pour le hors-ligne">↓ Télécharger…</button>
+                    <button class="chap-sort-btn" id="chapSelect" aria-pressed="false" title="Choisir plusieurs chapitres (Maj pour une plage)">Sélectionner</button>
                     <button class="chap-sort-btn" id="chapSortBtn">${chapSortAsc ? '↑ Ancien' : '↓ Récent'}</button>
                 </div>
             </div>
-            <div class="chap-filters" id="chapFilters" style="display:flex;gap:6px;margin-bottom:10px">
+            <div class="chap-filters" id="chapFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
                 <button class="chap-filter ${readFilter === 'all' ? 'on' : ''}" data-rf="all">Tous</button>
                 <button class="chap-filter ${readFilter === 'unread' ? 'on' : ''}" data-rf="unread">Non lus</button>
                 <button class="chap-filter ${readFilter === 'read' ? 'on' : ''}" data-rf="read">Lus</button>
+                <button class="chap-filter ${readFilter === 'signets' ? 'on' : ''}" data-rf="signets">Avec signet</button>
+                <button class="chap-filter ${readFilter === 'telecharges' ? 'on' : ''}" data-rf="telecharges">Téléchargés</button>
             </div>
+            <p class="chap-manquants" id="chapManquants" hidden></p>
             <div class="chapters-list" id="chapsList"></div>
             ${noteAilleurs()}
         </div>`;
@@ -1739,6 +1745,37 @@
             finally { markAll.disabled = false; markAll.textContent = lbl; }
         });
 
+        const VIDES = { unread: 'Tout est lu ✓', read: 'Aucun chapitre lu', signets: 'Aucun signet dans cette série', telecharges: 'Aucun chapitre téléchargé sur cet appareil' };
+        // L'appareil répond après le premier affichage : la liste n'attend pas.
+        let telecharges = new Set();
+        window.Downloads?.list?.().then(l => {
+            telecharges = new Set(l.filter(c => c.mangaId === manga.id).map(c => c.chapterId));
+            if (readFilter === 'telecharges') render();
+        }).catch(() => {});
+        const trous = window.MHChapitres.decrireManquants(chapters), ligne = el.querySelector('#chapManquants');
+        ligne.hidden = !trous;
+        ligne.textContent = trous ? `Absents de cette source : ${trous}` : '';
+        const choix = window.MHChapitres.selection(el, {
+            chapitres: () => chapters,
+            telecharger: window.DlFile && !MH.isNovelSource(API.sources.current) ? mettreEnFile : null,
+            marquer: async (lot, lu) => {
+                if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
+                // Seuls les chapitres qui changent vraiment : c'est eux qu'« Annuler » rendra.
+                const change = lot.filter(c => readChapsSet.has(c.id) !== lu);
+                if (!change.length) { MH.toast?.(lu ? 'Ces chapitres étaient déjà lus' : 'Ces chapitres étaient déjà non lus'); return; }
+                const poser = async (oui) => {
+                    if (oui) await API.me.markChaptersBulk(manga.id, change.map(c => ({ chapterId: c.id, chapter: c.chapter })));
+                    else await API.me.unmarkChaptersBulk(manga.id, change.map(c => c.id));
+                    change.forEach(c => (oui ? readChapsSet.add(c.id) : readChapsSet.delete(c.id)));
+                    renderSidebar();
+                };
+                await poser(lu);
+                render();
+                const s = change.length > 1 ? 's' : '';
+                MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: async () => { await poser(!lu); renderTab('chapitres'); } });
+            },
+        });
+
         function render() {
             const q = chapFilter.toLowerCase();
             let filtered = chapters.filter(c =>
@@ -1746,10 +1783,13 @@
             );
             if (readFilter === 'unread') filtered = filtered.filter(c => !readChapsSet.has(c.id));
             else if (readFilter === 'read') filtered = filtered.filter(c => readChapsSet.has(c.id));
+            else if (readFilter === 'signets') filtered = filtered.filter(c => window.UserData?.hasBookmark?.(manga.id, c.id));
+            else if (readFilter === 'telecharges') filtered = filtered.filter(c => telecharges.has(c.id));
             if (chapSortAsc) filtered = [...filtered].reverse();
             if (countEl) countEl.textContent = filtered.length;
             list.innerHTML = filtered.map(c => renderChapterRow(c)).join('')
-                || `<div class="chapters-empty">${readFilter === 'unread' ? 'Tout est lu ✓' : (readFilter === 'read' ? 'Aucun chapitre lu' : 'Aucun chapitre trouvé')}</div>`;
+                || MH.html`<div class="chapters-empty">${VIDES[readFilter] || 'Aucun chapitre trouvé'}</div>`;
+            choix?.peindre();
         }
 
         if (input) {

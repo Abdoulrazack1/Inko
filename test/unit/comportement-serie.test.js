@@ -134,3 +134,66 @@ test('retrait refusé par le serveur : la note reste affichée', async (t) => {
     assert.match(p.texte('#rateHint'), /3,0\/5/);
     assert.equal(p.$('.undo-bar'), null);
 });
+
+// ── Liste des chapitres : agir sur plusieurs, voir les manquants ──
+const { numerosManquants, decrireManquants } = require('../helpers/dom').loadScripts(['serie-chapitres.js'], {}).MHChapitres;
+const nums = (...l) => l.map((chapter) => ({ chapter }));
+
+test('numéros absents : trous repérés, un 10.5 vaut 10, rien d’inventé', () => {
+    assert.equal(decrireManquants(nums(1, 2, 3)), '');
+    assert.equal(decrireManquants(nums(5, 1, 3, 2, 9)), '4, 6–8');
+    assert.equal(decrireManquants(nums(9, '10.5', 11, null, 'Bonus')), '');
+    assert.equal(decrireManquants(nums(1, 3, 5, 7, 9, 11, 13, 15)), '2, 4, 6, 8, 10 et 2 autres intervalles');
+    assert.equal(numerosManquants(nums(0, 1000)).n, 999);
+});
+
+async function listeOuverte(t, lus = [], n = 6) {
+    const p = await ouvrir(t, { n, sup: {
+        'GET /me/read-chapters': { m1: lus.map((x) => ({ chapterId: `c${x}`, chapter: x })) },
+        'POST /me/read-chapters/bulk': { ok: true }, 'POST /me/read-chapters/unmark-bulk': { ok: true },
+    } });
+    (await p.attendre(() => p.$('[data-tab="chapitres"]'), 'l’onglet')).click();
+    await p.attendre(() => p.$('#chapSelect') && p.w.document.querySelectorAll('.chapter-row--read').length === lus.length, 'la liste');
+    p.toucher = (x, maj) => p.$(`.chapter-row[data-chap="c${x}"]`).dispatchEvent(new p.w.MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: !!maj }));
+    p.agir = (k) => p.$(`[data-sel="${k}"]`).click();
+    return p;
+}
+
+test('choisir une plage avec Maj et la marquer lue ; « Annuler » ne rend que ce qui a changé', async (t) => {
+    const p = await listeOuverte(t, [3]);
+    p.$('#chapSelect').click();
+    p.toucher(5); p.toucher(2, true);
+    assert.match(p.texte('.chap-selection-n'), /^4 chapitres$/);
+    p.agir('lus');
+    await p.attendre(() => p.$('.undo-bar'), 'la barre d’annulation');
+    assert.deepEqual(p.envois('POST', '/me/read-chapters/bulk')[0].corps.chapters.map((c) => c.chapterId), ['c5', 'c4', 'c2']);
+    assert.equal(p.w.document.querySelectorAll('.chapter-row--read').length, 4);
+    assert.equal(p.$('.chap-selection').hidden, true, 'la sélection se referme');
+    p.$('.undo-bar button').click();
+    await p.attendre(() => p.envois('POST', '/me/read-chapters/unmark-bulk').length, 'le retour en arrière');
+    assert.deepEqual(p.envois('POST', '/me/read-chapters/unmark-bulk')[0].corps.chapterIds, ['c5', 'c4', 'c2']);
+});
+
+test('« Lu jusqu’ici » marque les précédents, et demande un seul chapitre', async (t) => {
+    const p = await listeOuverte(t);
+    p.$('#chapSelect').click();
+    assert.equal(p.$('[data-sel="jusqu-ici"]').disabled, true);
+    p.toucher(3);
+    assert.equal(p.$('[data-sel="jusqu-ici"]').disabled, false);
+    p.toucher(4);
+    assert.equal(p.$('[data-sel="jusqu-ici"]').disabled, true);
+    p.toucher(4); p.agir('jusqu-ici');
+    await p.attendre(() => p.envois('POST', '/me/read-chapters/bulk').length, 'l’envoi');
+    assert.deepEqual(p.envois('POST', '/me/read-chapters/bulk')[0].corps.chapters.map((c) => +c.chapter).sort(), [1, 2, 3]);
+});
+
+test('serveur en panne : rien n’est annoncé lu, la sélection reste', async (t) => {
+    const p = await ouvrir(t, { n: 3, sup: { 'POST /me/read-chapters/bulk': { statut: 500, corps: { error: 'panne' } } } });
+    (await p.attendre(() => p.$('[data-tab="chapitres"]'), 'l’onglet')).click();
+    (await p.attendre(() => p.$('#chapSelect'), 'le bouton')).click();
+    p.$('.chapter-row[data-chap="c2"]').click();
+    p.$('[data-sel="lus"]').click();
+    await p.attendre(() => p.envois('POST', '/me/read-chapters/bulk').length && !p.$('[data-sel="lus"]').disabled, 'la main rendue');
+    assert.equal(p.w.document.querySelectorAll('.chapter-row--read').length, 0);
+    assert.match(p.texte('.chap-selection-n'), /^1 chapitre$/);
+});
