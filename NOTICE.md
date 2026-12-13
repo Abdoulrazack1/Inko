@@ -80,7 +80,24 @@ Inko**.
 
 ## Licence
 
-Voir [LICENSE](./LICENSE) — MIT License.
+Voir [LICENSE](./LICENSE) — Apache License 2.0.
+
+### Composants tiers livrés
+
+Chaque version publiée embarque `assets/licences.txt` : la liste de tout ce
+qu'elle contient, avec le texte de chaque licence. On la lit dans l'application,
+Paramètres › Application › Licences des composants. Elle est écrite à la
+construction par `scripts-ci/gen-licences.js`, d'après ce qui est réellement
+embarqué.
+
+| Composant | Livré dans | Licence |
+|---|---|---|
+| MariaDB Server (binaires officiels, non modifiés) | installeur Windows | GPL-2.0 — [code source de chaque version](https://archive.mariadb.org/) |
+| Node.js | installeur Windows, image Docker | MIT |
+| Bibliothèques Rust de la fenêtre (Tauri et ses dépendances) | installeur Windows | MIT, Apache-2.0 et voisines |
+| Paquets npm du serveur | installeur Windows, image Docker | MIT pour l'essentiel ; `web-push` est sous MPL-2.0 |
+| Capacitor, AndroidX, Conscrypt, Cordova, Firebase Messaging | APK | MIT ou Apache-2.0 |
+| Polices Archivo Narrow, Bitter, IBM Plex Sans | partout | OFL-1.1 |
 
 ### Bibliothèques tierces copiées dans le dépôt
 

@@ -149,6 +149,7 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .journal-biblio { margin: var(--sp-2) 0 var(--sp-1); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6); background: var(--bg3); border: 1px solid var(--border2);
   border-radius: var(--r-carte); font-size: var(--t-s); line-height: 1.6; color: var(--text2); max-height: 320px; overflow: auto; }
 .journal-biblio time { color: var(--text3); font-variant-numeric: tabular-nums; }
+.licences-texte { max-height: 360px; overflow: auto; margin: var(--sp-3) 0 0; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-s, 6px); font-size: var(--t-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
 .journal-biblio .journal-ou::before { content: ", "; }
 .journal-biblio .journal-alerte { color: var(--red-text, var(--text)); font-weight: 600; }
 
