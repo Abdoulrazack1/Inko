@@ -46,3 +46,6 @@
   .nt-actions .btn { flex: 1 1 auto; min-height: 44px; }
   .nt-item { gap: var(--sp-3); }
 }
+.nt-serie { max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pastille); font: inherit; font-size: var(--t-s);
+  background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); }
+.nt-serie[hidden] { display: none; }
