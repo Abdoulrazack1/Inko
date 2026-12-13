@@ -440,7 +440,7 @@
         });
 
         document.getElementById('btnUnfav')?.addEventListener('click', async () => {
-            const ok = await MH.confirm(`Retirer « ${MH.esc(manga.title)} » de ta bibliothèque ? Ta progression et tes chapitres lus sont conservés.`,
+            const ok = await MH.confirm(`Retirer « ${manga.title} » de ta bibliothèque ? Ta progression et tes chapitres lus sont conservés.`,
                 { okText: 'Retirer', title: 'Retirer de la bibliothèque' });
             if (!ok) return;
             try {
@@ -1532,7 +1532,7 @@
     function upgradeSimCard(card, match) {
         card.setAttribute('href', `serie.html?id=${encodeURIComponent(match.id)}&source=${encodeURIComponent(match.source)}`);
         const badge = card.querySelector('.sim-badge');
-        if (badge) { badge.style.display = ''; badge.textContent = '✓ ' + MH.esc(match.sourceName || match.source); }
+        if (badge) { badge.style.display = ''; badge.textContent = '✓ ' + (match.sourceName || match.source); }
     }
 
     // Beaucoup de sources titrent « Chapter 1193 » : répété à côté de
@@ -1772,8 +1772,11 @@
         const el = document.getElementById('serieSidebar');
         if (!el) return;
         const chapRead = readChapsSet.size;
-        const total = chapters.length || parseInt(manga.lastChapter) || 1;
-        const pct = Math.min(100, Math.round((chapRead / total) * 100));
+        // Zéro chapitre connu : on ne sait pas ce qu'il reste. L'écran annonçait
+        // « 0 / 1, 1 restant, 4 min » pour une série sans chapitre.
+        const total = chapters.length || parseInt(manga.lastChapter) || 0;
+        const compteLus = total ? chapRead + ' / ' + total : String(chapRead);
+        const pct = total ? Math.min(100, Math.round((chapRead / total) * 100)) : 0;
         const resumeChap = progress?.chapterId || chapters[chapters.length - 1]?.id;
 
         el.innerHTML = `
@@ -1781,12 +1784,12 @@
             <div class="sidebar-progress-header"><div class="sidebar-progress-title">Ma progression</div></div>
             <div class="progress-stat">
                 <span class="progress-label">Chapitres lus</span>
-                <span class="progress-val">${chapRead} / ${total}</span>
+                <span class="progress-val">${compteLus}</span>
             </div>
-            <div class="progress-stat">
+            ${total ? `<div class="progress-stat">
                 <span class="progress-label">Restant à lire</span>
                 <span class="progress-val">${Math.max(0, total - chapRead)}${total - chapRead <= 0 ? ' · à jour ✓' : ''}</span>
-            </div>
+            </div>` : ''}
             ${(() => {
                 const remain = Math.max(0, total - chapRead);
                 if (!remain) return '';
