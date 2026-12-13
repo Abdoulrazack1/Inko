@@ -122,9 +122,10 @@ test.describe('Accueil', () => {
         test.skip(!c.sourcesEnLigne, 'sources distantes injoignables depuis cet environnement');
         await ouvrir(page, '/accueil.html');
         await expect(page.locator('#homeContinue > *').first()).toBeVisible({ timeout: 20_000 });
-        for (const id of ['#shelfPopularTrack', '#shelfLatestTrack']) {
-            await expect(page.locator(id + ' .shelf-card:not(.shelf-card--skel)').first()).toBeVisible({ timeout: 20_000 });
-        }
+        // Deux onglets depuis la 2.8 : « Dernières sorties » n'est visible qu'une fois choisi.
+        await expect(page.locator('#shelfPopularTrack .shelf-card:not(.shelf-card--skel)').first()).toBeVisible({ timeout: 20_000 });
+        await page.getByRole('tab', { name: 'Dernières sorties' }).click();
+        await expect(page.locator('#shelfLatestTrack .shelf-card:not(.shelf-card--skel)').first()).toBeVisible({ timeout: 20_000 });
     });
 });
 
@@ -254,6 +255,7 @@ test.describe('Catalogue', () => {
         await expect(page.locator('#catalogueGrid .manga-card, #resultsGrid .manga-card').first()).toBeVisible({ timeout: 20_000 });
         const b = page.locator('#catLoadMore');
         if (await b.count()) { await b.click({ force: true }); await page.waitForTimeout(3500); }
+        await expect(page.locator('#resultsCount')).not.toHaveText('', { timeout: 20_000 });   // écrit après la grille
         const texte = (await page.locator('#resultsCount').innerText()).replace(/\s+/g, ' ');
         const charges = await page.locator('#catalogueGrid .manga-card, #resultsGrid .manga-card').count();
         const m = texte.match(/sur ([0-9  ]+)/);
