@@ -1,5 +1,6 @@
 // controllers/profile.controller.js — profil public /u/:username
 const { pool } = require('../config/db');
+const { formateurJour, serieEnCours } = require('../lib/jours');
 
 function computeBadges(t, streak) {
     const b = [];
@@ -91,15 +92,10 @@ async function publicProfile(req, res, next) {
                     (SELECT COUNT(*) FROM ratings WHERE user_id = ?)                 AS ratings`,
             [u.id, u.id, u.id, u.id]
         );
-        // Streak de jours d'affilée
-        const [days] = await pool.query(
-            'SELECT DATE(read_at) AS day FROM read_chapters WHERE user_id = ? GROUP BY DATE(read_at)', [u.id]
-        );
-        const set = new Set(days.map(d => d.day.toISOString().slice(0, 10)));
-        const iso = d => d.toISOString().slice(0, 10);
-        let streak = 0; const cur = new Date();
-        if (!set.has(iso(cur))) cur.setDate(cur.getDate() - 1);
-        while (set.has(iso(cur))) { streak++; cur.setDate(cur.getDate() - 1); }
+        // Jours d'affilée : le même calcul que les statistiques.
+        const [lus] = await pool.query('SELECT read_at FROM read_chapters WHERE user_id = ?', [u.id]);
+        const jourDe = formateurJour();
+        const streak = serieEnCours(lus.map(l => jourDe(l.read_at)));
 
         // Audit BUG-09 : `lists.is_public` existait, le bouton « publique » de
         // l'interface le positionnait bien en base… et AUCUNE route ne l'exposait
