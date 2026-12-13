@@ -118,3 +118,58 @@ test('mettre à jour : le bouton se libère, même quand la vérification échou
     assert.equal(b.getAttribute('aria-busy'), null);
     assert.equal(b.textContent.trim(), repos);
 });
+
+// ── Retrouver vite : vues, index A→Z, clic droit ──
+test('enregistrer une vue, la retrouver, la supprimer et annuler', async (t) => {
+    const p = await ouvrir(t, 3, { 'PUT /me/settings': {} });
+    await p.attendre(() => p.cartes().length === 3, 'trois cartes');
+    const tri = p.$('#libSort'); tri.value = 'title'; tri.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+    assert.equal(p.$('#libVues').hidden, true, 'rien tant qu’il n’y en a pas');
+    p.$('#btnLibVue').click();
+    (await p.attendre(() => p.$('.mh-modal input'), 'le nom')).value = 'Par <titre>';
+    await p.repondre('ok');
+    const puce = await p.attendre(() => p.$('#libVues [data-vue]'), 'la vue');
+    assert.equal(puce.textContent, 'Par <titre>');
+    assert.ok(puce.classList.contains('on'), 'c’est la vue affichée');
+    assert.deepEqual(JSON.parse(JSON.parse(p.w.localStorage.getItem('mh_prefs')).lib_vues), [{ nom: 'Par <titre>', q: 'tri=title', cat: '__all' }]);
+    assert.equal(p.envois('PUT', '/me/settings').length > 0, true, 'elle suit le compte');
+    p.$('[data-vue-x]').click();
+    assert.equal(p.$('#libVues').hidden, true);
+    (await p.attendre(() => p.$('.undo-bar button'), 'annuler')).click();
+    await p.attendre(() => p.$('#libVues [data-vue]'), 'la vue revenue');
+});
+
+test('index A→Z : seulement trié par titre, et il atteint une carte pas encore rendue', async (t) => {
+    const favs = Array.from({ length: 130 }, (_, i) => ({ mangaId: `m${i}`, title: `${String.fromCharCode(65 + Math.floor(i / 5))}itre ${i}`, source: 'mangadex', status: 'reading', cover: '' }));
+    favs.push({ mangaId: 'z', title: 'Éden', source: 'mangadex', status: 'reading', cover: '' });
+    const p = await ouvrir(t, 0, { 'GET /me/favorites': favs });
+    await p.attendre(() => p.cartes().length > 10, 'les cartes');
+    assert.equal(p.$('#libIndex').hidden, true);
+    const tri = p.$('#libSort'); tri.value = 'title'; tri.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+    assert.equal(p.$('#libIndex').hidden, false);
+    assert.equal(p.$('#libIndex').textContent.trim(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'É se range avec E');
+    p.$('#libIndex [data-lettre="Z"]').click();
+    assert.equal(p.w.document.activeElement.dataset.mangaId, 'm125');
+});
+
+test('clic droit sur une carte : le menu ; Maj rend celui du navigateur', async (t) => {
+    const p = await ouvrir(t, 2);
+    await p.attendre(() => p.cartes().length === 2, 'deux cartes');
+    const droit = (shiftKey) => { const e = new p.w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, shiftKey }); p.$('#libGrid .lib2-card').dispatchEvent(e); return e.defaultPrevented; };
+    assert.equal(droit(true), false);
+    assert.equal(p.$('.mh-menu-carte'), null);
+    assert.equal(droit(false), true);
+    assert.match(p.texte('.mh-menu-carte'), /Ouvrir la série.*nouvel onglet.*Ranger dans une catégorie/s);
+});
+
+test('un simple rafraîchissement garde les cartes déjà posées ; un nouveau tri repart du début', async (t) => {
+    const p = await ouvrir(t, 400);
+    await p.attendre(() => p.$('#libPlus'), 'le bouton « de plus »');
+    const avant = p.cartes().length;
+    p.$('#libPlus').click();
+    const apres = p.cartes().length;
+    assert.ok(apres > avant);
+    p.$('#libSearch').dispatchEvent(new p.w.Event('input', { bubbles: true }));   // même recherche : même liste
+    await new Promise((r) => setTimeout(r, 400));
+    assert.ok(p.cartes().length >= apres, `${p.cartes().length} cartes au lieu de ${apres}`);
+});

@@ -31,11 +31,11 @@
     'use strict';
     if (window.MH?.cartesGestes) return;
 
-    // Inerte au pointeur fin, et volontairement. Sur bureau les mêmes actions
-    // existent déjà (le cœur, la fiche série) : un second chemin ne ferait que
-    // deux endroits à tenir à jour. Et un « appui long » à la souris est un clic
-    // qu'on ne relâche pas — personne ne le fait exprès.
-    if (!window.matchMedia || !matchMedia('(hover: none)').matches) return;
+    // Les GESTES sont inertes au pointeur fin, et volontairement : un « appui
+    // long » à la souris est un clic qu'on ne relâche pas. Le MENU, lui, s'ouvre
+    // aussi au clic droit et à la touche Menu, sur les cartes de la bibliothèque
+    // (BIB-05). Maj + clic droit rend le menu du navigateur.
+    const TACTILE = !!window.matchMedia && matchMedia('(hover: none)').matches;
 
     const CARTES = '.manga-card, .lib2-card';
     const APPUI_LONG = 500;   // ms avant que l'appui devienne un menu
@@ -289,6 +289,7 @@ Laisse vide pour retirer la catégorie.`
 
         const entrees = [
             ctx.href && { ico: '📖', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
+            !TACTILE && ctx.href && { ico: '↗', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
             dansLaBiblio && { ico: '🗂', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
             coeur && {
                 ico: estFav ? '💔' : '❤️',
@@ -502,6 +503,15 @@ Laisse vide pour retirer la catégorie.`
     }
 
     styles();
+    if (!TACTILE) {
+        document.addEventListener('contextmenu', (e) => {
+            const carte = e.target.closest?.('.lib2-card');
+            if (!carte || e.shiftKey || !window.MH?.feuille) return;
+            e.preventDefault();
+            menu(contexte(carte));
+        });
+        return;
+    }
     document.addEventListener('touchstart', surDebut, { passive: true });
     document.addEventListener('touchmove', surBouge, { passive: true });
     document.addEventListener('touchend', surFin, { passive: true });
