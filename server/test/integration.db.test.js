@@ -12,6 +12,9 @@ process.env.NODE_ENV = 'test';
 process.env.BACKUP_DIR = process.env.BACKUP_DIR || require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'inko-sauv-test-'));
 
 const { test, before, after } = require('node:test');
+// Le scan se termine par la réparation des couvertures, qui interroge de vrais
+// sites : ce test durait de 19 s à un blocage complet de la CI.
+require('../lib/reparation-couvertures').lancerPasse = async () => {};
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
