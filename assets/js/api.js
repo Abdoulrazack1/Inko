@@ -1100,6 +1100,7 @@
                 if (Array.isArray(l.items))  l.items.forEach(it => { if (it.cover) it.cover = proxyCover(it.cover); });
             }); return a; }),
             createList:       (data)       => post('/me/lists', data),
+            copierListes:     (depuis, name) => post('/me/lists/copier', { depuis, name }),
             updateList:       (id, data)   => put('/me/lists/' + id, data),
             deleteList:       (id)         => del('/me/lists/' + id),
             addToList:        (id, mangaId, meta = {}) => post(`/me/lists/${id}/items`, {
@@ -1193,6 +1194,7 @@
             unread:    ()           => get('/me/notifications/unread'),
             markRead:  (id)         => post('/me/notifications/' + id + '/read'),
             markAll:   ()           => post('/me/notifications/read-all'),
+            effacer:   (portee)     => del('/me/notifications?portee=' + portee),
             subscribe: (sub)        => post('/me/push/subscribe', sub),
             vapid:     ()           => get('/push/vapid'),
             // Fréquence de scan et séries surveillées (audit AMEL-54)

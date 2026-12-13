@@ -33,6 +33,16 @@
       <button class="btn btn-primary" id="btnNewList" style="padding:0 20px">+ Nouvelle liste</button>
     </div>
 
+    <div class="lists-outils" id="listsOutils" hidden>
+      <input type="search" class="list-modal-input" id="listsRecherche" placeholder="Chercher une liste ou un titre" aria-label="Chercher dans mes listes">
+      <select class="list-modal-input" id="listsTri" aria-label="Trier mes listes">
+        <option value="recentes">Plus récentes</option>
+        <option value="nom">Par nom</option>
+        <option value="taille">Plus remplies</option>
+      </select>
+      <button type="button" class="btn btn-secondary" id="btnFusionner">Fusionner…</button>
+    </div>
+
     <div id="listsState"></div>
     <div class="lists-grid" id="listsGrid"></div>
 
@@ -118,6 +128,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/listes-outils.js"></script>
   <script src="assets/js/collections.js"></script>
 </body>
 </html>

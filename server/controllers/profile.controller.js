@@ -184,7 +184,7 @@ async function publicList(req, res, next) {
         if (!Number.isFinite(id)) return res.status(404).json({ error: 'Liste introuvable' });
 
         const [[l]] = await pool.query(
-            `SELECT l.id, l.name, l.description, l.created_at, u.username AS owner
+            `SELECT l.id, l.name, l.description, l.created_at, l.user_id, l.rules, u.username AS owner
              FROM lists l JOIN users u ON u.id = l.user_id
              WHERE l.id = ? AND l.is_public = 1`, [id]);
         if (!l) return res.status(404).json({ error: 'Liste introuvable' });
@@ -199,14 +199,14 @@ async function publicList(req, res, next) {
             if (st?.privacy?.privateProfile) return res.status(404).json({ error: 'Liste introuvable' });
         }
 
-        const [items] = await pool.query(
-            `SELECT manga_id, source, title, cover, position
-             FROM list_items WHERE list_id = ? ORDER BY position, added_at`, [id]);
+        // Une liste intelligente n'a pas de lignes : partagée, elle s'affichait vide.
+        const { contenuDeListe, lireRegles } = require('./compte/listes');
+        const items = await contenuDeListe(id, l.user_id, lireRegles(l.rules));
 
         res.json({
             id: l.id, name: l.name, description: l.description,
             owner: l.owner, createdAt: l.created_at,
-            items: items.map(i => ({ id: i.manga_id, source: i.source, title: i.title, cover: i.cover })),
+            items,
         });
     } catch (e) { next(e); }
 }

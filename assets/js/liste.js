@@ -48,10 +48,19 @@
                     ${items.length} titre${items.length > 1 ? 's' : ''}
                     ${liste.owner ? ` · par <a href="u.html?u=${encodeURIComponent(liste.owner)}">${MH.esc(liste.owner)}</a>` : ''}
                 </div>
+                ${items.length && API.isLoggedIn() ? '<button type="button" class="btn btn-secondary btn-sm" id="plCopier">Copier chez moi</button>' : ''}
             </div>
             ${items.length
         ? `<div class="pl-grid">${items.map(carte).join('')}</div>`
         : `<div class="pl-state">Cette liste est encore vide.</div>`}`;
+        document.getElementById('plCopier')?.addEventListener('click', async (e) => {
+            const b = e.currentTarget;
+            b.disabled = true;
+            try {
+                await API.me.copierListes([liste.id], liste.name);
+                b.textContent = 'Copiée dans tes listes';
+            } catch (err) { b.disabled = false; MH.toastErreur(err); }
+        });
     });
 
     function carte(m) {
