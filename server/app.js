@@ -180,6 +180,11 @@ app.use(errorHandler);
     const { backgroundScan } = require('./lib/updates');
     setTimeout(backgroundScan, 90 * 1000).unref();
     setInterval(backgroundScan, 4 * 3600 * 1000).unref();
+    // MAJ-02 : ce que les heures calmes ou le résumé ont retenu. Au démarrage
+    // aussi : l'application était peut-être fermée à l'heure dite.
+    const { livrer } = require('./lib/notif-horaires');
+    setTimeout(livrer, 30 * 1000).unref();
+    setInterval(livrer, 5 * 60 * 1000).unref();
 
     // Sauvegarde automatique quotidienne (audit N35) : dump JSON de tous les
     // comptes dans server/backups/ avec rotation — désactivable via

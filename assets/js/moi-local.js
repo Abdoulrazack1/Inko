@@ -159,7 +159,7 @@
             perso: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
-            notify: !!s.notifWatch[f.mangaId],
+            notify: !!s.notifWatch[f.mangaId], groupee: false,
         }),
         progres: (p) => ({ ...p, chapter: numero(p.chapter) }),
         lu: (x) => ({ ...x, chapter: numero(x.chapter) }),
@@ -667,7 +667,7 @@
         case 'notif-prefs': {
             if (method === 'GET') {
                 return {
-                    ...s.notifPrefs, lastScan: null, retentionDays: null, choices: FREQUENCES,
+                    ...s.notifPrefs, calme: null, resume: null, lastScan: null, retentionDays: null, choices: FREQUENCES,
                     local: true,   // la page masque le réglage : c'est le PC qui cherche les nouveautés
                     followed: s.favorites.length, watched: Object.keys(s.notifWatch).length,
                 };
