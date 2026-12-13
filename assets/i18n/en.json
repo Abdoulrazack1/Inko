@@ -1818,7 +1818,27 @@
     "Détail": "Detail",
     "requis": "required",
     "/me/favorites, sauvegarde, OPDS…": "/me/favorites, backup, OPDS…",
-    "Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.": "Every route of the hub, generated from the code: this page cannot drift from what the server serves. For self-hosters, third-party clients and extension authors."
+    "Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.": "Every route of the hub, generated from the code: this page cannot drift from what the server serves. For self-hosters, third-party clients and extension authors.",
+    "Garder fond, sens, ajustement et couleurs pour cette série seulement": "Keep background, direction, fit and colours for this series only",
+    "Couleurs": "Colours",
+    "Niveaux de gris": "Greyscale",
+    "Inverser (planches blanches la nuit)": "Invert (white pages at night)",
+    "Saturation": "Saturation",
+    "Compter le chapitre comme lu": "Count the chapter as read",
+    "Dernière page": "Last page",
+    "À 90 %": "At 90%",
+    "À la main": "Manually",
+    "Planches préparées d'avance": "Pages loaded ahead",
+    "Heure et batterie en plein écran": "Clock and battery in full screen",
+    "Décaler les doubles pages d'une planche (pour cette série)": "Shift double pages by one page (for this series)",
+    "Réglages gardés pour cette série": "Settings kept for this series",
+    "Cette série reprendra les réglages généraux": "This series will go back to the general settings",
+    "Espace entre paragraphes": "Paragraph spacing",
+    "Marges de l'écran": "Screen margins",
+    "Alignement": "Alignment",
+    "À gauche": "Left",
+    "Justifié": "Justified",
+    "Couper les mots longs": "Hyphenate long words"
   },
   "patterns": [
     [

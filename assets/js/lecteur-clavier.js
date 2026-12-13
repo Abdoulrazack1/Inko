@@ -14,7 +14,7 @@ window.MHLecteur.clavier = function (L) {
             if (target) goChapter(delta);
             return;
         }
-        if (delta > 0 && API.isLoggedIn()) L.markChapterRead();
+        if (delta > 0 && L.rs.seuilLu !== 'manuel' && API.isLoggedIn()) L.markChapterRead();
         const ov = document.createElement('div');
         ov.id = 'chapTransition';
         ov.className = 'chap-transition';
