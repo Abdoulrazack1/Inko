@@ -761,6 +761,14 @@ const MIGRATIONS = [
             CONSTRAINT fk_opds_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // BIB-07/08 : titre, auteur, résumé, genres et couverture choisis par
+    // l'utilisateur, posés par-dessus la fiche de la source. MEDIUMTEXT : une
+    // image importée y tient, réduite par le navigateur.
+    { version: 32, name: 'favoris : fiche personnelle', apply: async () => {
+        if (!(await columnExists('favorites', 'perso'))) {
+            await run('ALTER TABLE favorites ADD COLUMN perso MEDIUMTEXT DEFAULT NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

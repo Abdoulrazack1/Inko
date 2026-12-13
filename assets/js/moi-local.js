@@ -156,7 +156,7 @@
     const formes = {
         favori: (s) => (f) => ({
             etiquettes: [], category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
-            rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
+            perso: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
             notify: !!s.notifWatch[f.mangaId],
@@ -378,6 +378,13 @@
                     ecrire();
                 }
                 return { ok: true, modifie: !!f };
+            }
+            if (method === 'PUT' && sous === 'perso') {
+                const f = s.favorites.find((x) => String(x.mangaId) === String(arg));
+                if (!f) return { ok: false };
+                f.perso = Object.keys(corps || {}).length ? { ...corps } : null;
+                ecrire();
+                return { ok: true, perso: f.perso };
             }
             if (method === 'PUT' && sous === 'category') {
                 const f = s.favorites.find((x) => String(x.mangaId) === String(arg));

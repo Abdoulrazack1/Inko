@@ -193,17 +193,19 @@ async function migrer(userId, de, vers, conserver, chapitresCible) {
             // `INSERT … ON DUPLICATE` plutôt qu'un UPDATE, car l'utilisateur
             // peut déjà avoir la série en favori sur la source d'arrivée.
             await conn.query(
-                `INSERT INTO favorites (user_id, manga_id, source, title, cover, category, status, status_updated_at, last_chapter)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                `INSERT INTO favorites (user_id, manga_id, source, title, cover, category, status, status_updated_at, last_chapter, etiquettes, perso)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                  ON DUPLICATE KEY UPDATE source = VALUES(source),
                      title = COALESCE(VALUES(title), title),
                      cover = COALESCE(VALUES(cover), cover),
                      category = COALESCE(VALUES(category), category),
-                     status = COALESCE(VALUES(status), status)`,
+                     status = COALESCE(VALUES(status), status),
+                     etiquettes = COALESCE(VALUES(etiquettes), etiquettes),
+                     perso = COALESCE(VALUES(perso), perso)`,
                 [userId, vers.mangaId, vers.source,
                     vers.titre || avant.favori.title, vers.cover || avant.favori.cover,
                     avant.favori.category, avant.favori.status, dateOuNull(avant.favori.status_updated_at),
-                    avant.favori.last_chapter]);
+                    avant.favori.last_chapter, avant.favori.etiquettes ?? null, avant.favori.perso ?? null]);
             if (!memeId) {
                 await conn.query('DELETE FROM favorites WHERE user_id = ? AND manga_id = ?', [userId, de.mangaId]);
             }

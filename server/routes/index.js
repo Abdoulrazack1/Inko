@@ -249,6 +249,7 @@ router.post  ('/me/favorites/corbeille/restaurer',  auth.authRequired, writeLimi
 router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimiter, User.reparerCouvertures);
 router.put   ('/me/favorites/:mangaId/category', auth.authRequired, User.setFavoriteCategory);
 router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
+router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, User.definirPerso);
 
 router.get   ('/me/library',              auth.authRequired, User.getLibrary);
 router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);

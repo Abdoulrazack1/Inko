@@ -23,6 +23,8 @@ interface Favori {
     rythme: 'hebdo' | 'mensuel' | 'irregulier' | 'arret' | null;
     rythmeJours: number | null;
     etiquettes: string[];
+    /** Fiche personnelle (BIB-07) ; null : celle de la source. */
+    perso: { title?: string, titleAlt?: string, author?: string, description?: string, tags?: string[], cover?: string } | null;
     latestAt: string | null;
     checkedAt: string | null;
 }

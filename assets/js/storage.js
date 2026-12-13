@@ -80,7 +80,9 @@
         cacheLibrary(favs) {
             try {
                 const slim = (favs || []).map(f => ({
-                    mangaId: f.mangaId, title: f.title, cover: f.cover,
+                    mangaId: f.mangaId, title: f.title,
+                    // Une image importée (data:) remplirait vite ce stockage.
+                    cover: /^data:/.test(f.cover || '') ? (f.coverSource || null) : f.cover,
                     source: f.source, status: f.status, category: f.category,
                     lastChapter: f.lastChapter,
                 }));

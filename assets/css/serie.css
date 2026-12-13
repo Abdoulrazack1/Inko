@@ -838,6 +838,17 @@
 .dl-choix-note { font-size: var(--t-s); color: var(--text3); margin: 0; }
 .dl-choix-alerte { font-size: var(--t-s); color: var(--hanko, #c0392b); margin: var(--sp-2) 0 0; }
 
+/* Modifier la fiche et la couverture (BIB-07, BIB-08). */
+.mh-modal.perso-modal { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; }
+.perso-couvertures { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 3px; }
+.perso-couv { flex: 0 0 84px; padding: 0; background: none; border: 0; color: var(--text2); font: inherit; font-size: var(--t-xs); cursor: pointer; }
+.perso-couv img { display: block; width: 84px; height: 112px; object-fit: cover; background: var(--bg4); margin-bottom: var(--sp-1); }
+.perso-couv[aria-pressed="true"] { color: var(--text); font-weight: 700; }
+.perso-couv[aria-pressed="true"] img { outline: 3px solid var(--accent); }
+.perso-import { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin-top: var(--sp-2); }
+.perso-import .list-modal-input { flex: 1 1 180px; width: auto; }
+.perso-fichier:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* Les chapitres que la source reference sans les heberger. Un filet, pas
    une alerte : ce n'est pas une panne, c'est l'editeur qui publie
    ailleurs. Sans cette phrase, « 1 chapitre » sur One Piece se lit comme
