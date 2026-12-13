@@ -1838,7 +1838,21 @@
     "Alignement": "Alignment",
     "À gauche": "Left",
     "Justifié": "Justified",
-    "Couper les mots longs": "Hyphenate long words"
+    "Couper les mots longs": "Hyphenate long words",
+    "Avec signet": "Bookmarked",
+    "Téléchargés": "Downloaded",
+    "Marquer lus": "Mark as read",
+    "Marquer non lus": "Mark as unread",
+    "Lu jusqu'ici": "Read up to here",
+    "Terminer": "Done",
+    "Touche les chapitres à choisir": "Tap the chapters to select",
+    "Aucun signet dans cette série": "No bookmarks in this series",
+    "Aucun chapitre téléchargé sur cet appareil": "No chapters downloaded on this device",
+    "Marque ce chapitre et tous les précédents": "Marks this chapter and all earlier ones",
+    "Choisir plusieurs chapitres (Maj pour une plage)": "Select several chapters (Shift for a range)",
+    "Chapitres sélectionnés": "Selected chapters",
+    "Ces chapitres étaient déjà lus": "These chapters were already read",
+    "Ces chapitres étaient déjà non lus": "These chapters were already unread"
   },
   "patterns": [
     [
@@ -2658,6 +2672,22 @@
     [
       "^(\\d+) route\\(s\\) sur (\\d+)$",
       "$1 route(s) of $2"
+    ],
+    [
+      "^(\\d+) chapitre$",
+      "$1 chapter"
+    ],
+    [
+      "^Absents de cette source : (.+)$",
+      "Missing from this source: $1"
+    ],
+    [
+      "^(\\d+) chapitres? marqués? comme lus?\\.$",
+      "$1 chapter(s) marked as read."
+    ],
+    [
+      "^(\\d+) chapitres? marqués? non lus?\\.$",
+      "$1 chapter(s) marked as unread."
     ]
   ]
 }
