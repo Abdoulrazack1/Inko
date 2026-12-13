@@ -117,7 +117,9 @@ execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'build-web.js')
 const MARIADB_VER = '11.8.8';
 const CACHE = path.join(__dirname, '.cache');
 const MDB_MIN = path.join(CACHE, 'mariadb-min-' + MARIADB_VER);
-if (!fs.existsSync(path.join(MDB_MIN, 'bin', 'mariadbd.exe'))) {
+// Un cache d'avant DOC-05 n'a pas les textes de licence : on le refait.
+const MDB_LICENCES = ['COPYING', 'THIRDPARTY', 'README.md'];
+if (!['bin/mariadbd.exe', ...MDB_LICENCES].every((f) => fs.existsSync(path.join(MDB_MIN, f)))) {
     console.log('[prep] téléchargement MariaDB ' + MARIADB_VER + '…');
     fs.mkdirSync(CACHE, { recursive: true });
     const zip = path.join(CACHE, 'mariadb.zip');
@@ -132,6 +134,8 @@ if (!fs.existsSync(path.join(MDB_MIN, 'bin', 'mariadbd.exe'))) {
             fs.copyFileSync(path.join(full, 'bin', f), path.join(MDB_MIN, 'bin', f));
         }
     }
+    // La GPL-2.0 demande que son texte suive les binaires.
+    for (const f of MDB_LICENCES) fs.copyFileSync(path.join(full, f), path.join(MDB_MIN, f));
     // mariadb-install-db cherche le binaire sous son nom historique
     fs.copyFileSync(path.join(MDB_MIN, 'bin', 'mariadbd.exe'), path.join(MDB_MIN, 'bin', 'mysqld.exe'));
     for (const d of ['english', 'charsets']) {
@@ -153,5 +157,10 @@ console.log('[prep] sidecar node…');
 fs.mkdirSync(BIN, { recursive: true });
 const nodeExe = process.execPath;
 fs.copyFileSync(nodeExe, path.join(BIN, 'node-x86_64-pc-windows-msvc.exe'));
+
+// DOC-05 : licences de tout ce qui part dans l'installeur. Un composant dont la
+// licence est inconnue arrête le build.
+console.log('[prep] licences…');
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'gen-licences.js')}" --cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
 
 console.log('[prep] OK');
