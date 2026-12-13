@@ -418,6 +418,7 @@ router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);
 router.get   ('/me/history/export',       auth.authRequired, User.exportHistory);
 // Sauvegardes : lister, previsualiser, restaurer SON compte (audit AMEL-73)
 router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil, User.listBackups);   // SEC-27
+router.post  ('/me/backups',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, User.creerBackup);   // SAU-05
 router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
 // FEA-05 : copie chiffrée sur un WebDAV. Réglage de toute l'instance.
 const Distante = require('../controllers/sauvegarde-distante.controller');

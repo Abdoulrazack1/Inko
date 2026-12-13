@@ -182,6 +182,28 @@
     }
     applyDensite();
 
+    // ── A11-04 : réduire les animations, en plus du réglage du système ──
+    const systemeReduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+    const mouvementReduit = () => window.Storage?.getPref('animations') === 'reduites' || systemeReduit();
+    function applyMouvement() {
+        if (window.Storage?.getPref('animations') === 'reduites') document.documentElement.setAttribute('data-mouvement', 'reduit');
+        else document.documentElement.removeAttribute('data-mouvement');
+    }
+    applyMouvement();
+    window.MH.mouvementReduit = mouvementReduit;
+    // Un défilement demandé en `smooth` par un script ignore le CSS, donc
+    // aussi le réglage du système : on l'aplanit à l'entrée, une fois.
+    const aplanir = (cible, nom) => {
+        const origine = cible && cible[nom];
+        if (typeof origine !== 'function') return;
+        cible[nom] = function (o, ...suite) {
+            const doux = o && typeof o === 'object' && o.behavior === 'smooth' && mouvementReduit();
+            return origine.call(this, doux ? { ...o, behavior: 'auto' } : o, ...suite);
+        };
+    };
+    ['scrollTo', 'scrollBy', 'scrollIntoView'].forEach(n => aplanir(window.Element?.prototype, n));
+    ['scrollTo', 'scrollBy'].forEach(n => aplanir(window, n));
+
     // Applique immédiatement (avant DOMContentLoaded → pas de flash)
     apply();
 
@@ -292,6 +314,7 @@
         },
         current() { return window.Storage?.getPref('theme') || 'light'; },
         applyDensite,
+        applyMouvement,
         densites: DENSITES.slice(),
         currentDensite() { return window.Storage?.getPref('densite') || 'confortable'; },
     };

@@ -1852,7 +1852,23 @@
     "Choisir plusieurs chapitres (Maj pour une plage)": "Select several chapters (Shift for a range)",
     "Chapitres sélectionnés": "Selected chapters",
     "Ces chapitres étaient déjà lus": "These chapters were already read",
-    "Ces chapitres étaient déjà non lus": "These chapters were already unread"
+    "Ces chapitres étaient déjà non lus": "These chapters were already unread",
+    "Animations": "Animations",
+    "« Système » suit le réglage de ton appareil": "“System” follows your device setting",
+    "Système": "System",
+    "Réduites": "Reduced",
+    "Emporter tous mes réglages": "Take all my settings with me",
+    "Apparence, lecture, romans, bibliothèque et notifications. Ni compte, ni mot de passe.": "Appearance, reading, novels, library and notifications. No account, no password.",
+    "Fichier de réglages à importer": "Settings file to import",
+    "Réglages enregistrés": "Settings saved",
+    "Ce fichier ne contient pas des réglages Inko.": "This file does not contain Inko settings.",
+    "Ce fichier vient d’une version plus récente d’Inko.": "This file comes from a newer version of Inko.",
+    "Emporter mes statistiques": "Take my statistics with me",
+    "CSV : une ligne par série, pour un tableur. JSON : les totaux et le détail jour par jour.": "CSV: one row per series, for a spreadsheet. JSON: totals and day-by-day detail.",
+    "Statistiques enregistrées": "Statistics saved",
+    "Sauvegarder maintenant": "Back up now",
+    "Sauvegarde faite": "Backup done",
+    "Ta bibliothèque n’a encore aucune sauvegarde.": "Your library has no backup yet."
   },
   "patterns": [
     [
@@ -2688,6 +2704,18 @@
     [
       "^(\\d+) chapitres? marqués? non lus?\\.$",
       "$1 chapter(s) marked as unread."
+    ],
+    [
+      "^Dernière sauvegarde il y a (\\d+) jours\\.$",
+      "Last backup $1 days ago."
+    ],
+    [
+      "^Réglages importés — (\\d+)$",
+      "Settings imported — $1"
+    ],
+    [
+      "^(\\d+) réglage\\(s\\) appliqué\\(s\\), (\\d+) refusé\\(s\\)$",
+      "$1 setting(s) applied, $2 rejected"
     ]
   ]
 }

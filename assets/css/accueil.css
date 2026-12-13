@@ -273,3 +273,11 @@
   .cont-skel, .shelf-card--skel .shelf-cover { animation: none; }
   .shelf-cover img { transition: none; }
 }
+/* SAU-05 : la dernière sauvegarde est trop vieille. */
+.home-alerte {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2);
+  margin-bottom: var(--sp-4); padding: var(--sp-3);
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r-controle);
+  box-shadow: inset 3px 0 0 var(--accent); font-size: var(--t-s);
+}
+.home-alerte[hidden] { display: none; }
