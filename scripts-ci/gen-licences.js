@@ -153,7 +153,7 @@ function maven() {
 
 // ── Mise en forme : un même texte n'est écrit qu'une fois ───
 function rediger(sections) {
-    const TRAIT = '='.repeat(72);
+    const TRAIT = '='.repeat(32);
     const sortie = ['INKO — LICENCES DES COMPOSANTS LIVRÉS', '', 'Inko est sous licence Apache 2.0. Cette copie contient aussi les composants',
         'ci-dessous, chacun sous sa propre licence.', ''];
     for (const { titre, composants } of sections) {
@@ -166,7 +166,7 @@ function rediger(sections) {
         }
         for (const { texte, liste } of parTexte.values()) {
             for (const c of liste) sortie.push(`• ${c.nom} — ${c.licence}`, `  ${c.url}`);
-            sortie.push('', texte, '', '-'.repeat(72), '');
+            sortie.push('', texte, '', '-'.repeat(32), '');
         }
     }
     sortie.push(TRAIT, 'APACHE LICENSE 2.0', TRAIT, '', apache(), '');
