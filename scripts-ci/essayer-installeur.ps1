@@ -25,9 +25,15 @@ try {
     Write-Host "  ok   démarrée : $($sante | ConvertTo-Json -Compress)"
 
     if ((Invoke-WebRequest "$base/accueil.html" -TimeoutSec 20).StatusCode -ne 200) { throw 'accueil.html ne s''ouvre pas' }
-    $sources = @(Invoke-RestMethod "$base/api/sources" -TimeoutSec 30)
+    $sources = @((Invoke-WebRequest "$base/api/sources" -TimeoutSec 30).Content | ConvertFrom-Json | ForEach-Object { $_ })
     if ($sources.Count -lt 5) { throw "seulement $($sources.Count) source(s) chargée(s)" }
     Write-Host "  ok   $($sources.Count) sources chargées"
+
+    # La base livrée est MariaDB : une requête propre à MySQL y bloque le schéma.
+    $lignes = Get-Content $journal
+    if ($lignes -match 'migration échouée|PAS À JOUR|ER_PARSE_ERROR') { throw 'le schéma de la base embarquée n''est pas à jour' }
+    if (-not ($lignes -match '\[migrate\]')) { throw 'aucune trace des migrations dans le journal' }
+    Write-Host '  ok   schéma à jour sur la base embarquée'
 
     $licences = (Invoke-WebRequest "$base/assets/licences.txt" -TimeoutSec 20).Content
     foreach ($mot in 'MariaDB', 'GNU GENERAL PUBLIC LICENSE', 'express', 'tauri') {

@@ -190,7 +190,7 @@ test('profile.publicProfile : le profil privé ne fuit plus avatar/bio/date (aud
     const u = await createUser('Discret', 'prive@test.local');
     await pool.query('UPDATE users SET bio = ?, avatar = ? WHERE id = ?', ['ma bio perso', 'D', u.id]);
     await pool.query(
-        'INSERT INTO user_settings (user_id, data) VALUES (?, CAST(? AS JSON))',
+        'INSERT INTO user_settings (user_id, data) VALUES (?, ?)',
         [u.id, JSON.stringify({ privacy: { privateProfile: true } })]
     );
     const { req, res } = rr({ params: { username: 'Discret' } });   // visiteur anonyme

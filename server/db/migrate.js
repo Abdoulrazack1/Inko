@@ -229,13 +229,20 @@ const MIGRATIONS = [
             `SELECT COUNT(*) AS n FROM information_schema.table_constraints
              WHERE table_schema = DATABASE() AND table_name = 'ratings'
                AND constraint_name = 'chk_rating_range'`);
-        if (c.n) await run('ALTER TABLE ratings DROP CHECK chk_rating_range');
+        // DROP CONSTRAINT, et pas DROP CHECK : MariaDB, la base livrée avec l'app
+        // de bureau, ne connaît pas la seconde forme. Les deux bases acceptent
+        // la première. Toute installation sans MySQL restait bloquée ici.
+        if (c.n) await run('ALTER TABLE ratings DROP CONSTRAINT chk_rating_range');
 
         // Ne double QUE ce qui est encore sur 5 : la migration doit pouvoir
         // être rejouée sans transformer un 8 en 16.
         const [[m]] = await pool.query('SELECT COALESCE(MAX(rating), 0) AS max FROM ratings');
         if (m.max > 0 && m.max <= 5) {
-            const [r] = await pool.query('UPDATE ratings SET rating = rating * 2');
+            // Les étapes 11 et 12 sont sorties ensemble. Là où la 12 est restée
+            // bloquée (MariaDB), une note posée après la 11 l'a été par une
+            // interface déjà sur 10 : la doubler la fausserait.
+            const [r] = await pool.query(`UPDATE ratings SET rating = rating * 2
+                WHERE updated_at <= COALESCE((SELECT applied_at FROM schema_migrations WHERE version = 11), NOW())`);
             console.log(`[migrate] ${r.affectedRows} note(s) converties de /5 vers /10`);
         }
         await run('ALTER TABLE ratings ADD CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 10)');
