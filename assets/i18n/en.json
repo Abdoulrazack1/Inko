@@ -1897,7 +1897,27 @@
     "Supprimer la vue": "Delete view",
     "Aller à une lettre": "Jump to a letter",
     "Aller aux autres titres": "Go to other titles",
-    "Ouvrir dans un nouvel onglet": "Open in a new tab"
+    "Ouvrir dans un nouvel onglet": "Open in a new tab",
+    "Modifier la fiche et la couverture…": "Edit details and cover…",
+    "Modifier la fiche": "Edit details",
+    "Un champ vide reprend ce que dit la source.": "An empty field uses what the source says.",
+    "Titre alternatif": "Alternative title",
+    "Genres, séparés par des virgules": "Genres, separated by commas",
+    "Importer une image": "Import an image",
+    "Adresse d’une image": "Image address",
+    "Revenir à la source": "Back to the source version",
+    "Fiche enregistrée": "Details saved",
+    "Fiche de la source rétablie": "Source details restored",
+    "Importée": "Imported",
+    "Image illisible : choisis un fichier JPEG, PNG ou WebP.": "Unreadable image: choose a JPEG, PNG or WebP file.",
+    "Colle une adresse qui commence par https://": "Paste an address starting with https://",
+    "Auteur": "Author",
+    "Résumé": "Summary",
+    "Couverture": "Cover",
+    "Actuelle": "Current",
+    "Utiliser": "Use",
+    "Source": "Source",
+    "Titre": "Title"
   },
   "patterns": [
     [

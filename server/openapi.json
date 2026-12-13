@@ -1906,6 +1906,43 @@
         }
       }
     },
+    "/me/favorites/{mangaId}/perso": {
+      "put": {
+        "summary": "PUT /me/favorites/:mangaId/perso",
+        "operationId": "User_definirPerso",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "mangaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/library": {
       "get": {
         "summary": "GET /me/library",

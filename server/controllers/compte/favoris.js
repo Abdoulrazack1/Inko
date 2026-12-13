@@ -5,6 +5,7 @@ const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
 const corbeille = require('../../lib/corbeille');
 const etiquettes = require('../../lib/etiquettes');
+const fichePerso = require('../../lib/fiche-perso');
 const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -34,6 +35,7 @@ async function getFavorites(req, res, next) {
             unreadCount: r.unread_count ?? null,
             rythme: r.rythme ?? null, rythmeJours: r.rythme_jours ?? null,
             etiquettes: etiquettes.lire(r.etiquettes),   // FEA-21
+            perso: fichePerso.lire(r.perso),   // BIB-07
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
         }));
@@ -139,6 +141,23 @@ async function completerFavori(req, res, next) {
              WHERE user_id = ? AND manga_id = ?`,
             [titre || null, image, req.user.id, req.params.mangaId]);
         res.json({ ok: true, modifie: r.changedRows > 0 });
+    } catch (e) { next(e); }
+}
+
+// PUT /me/favorites/:mangaId/perso — sa propre fiche (BIB-07, BIB-08)
+// Remplace toute la fiche personnelle ; vide, elle rend la version de la source.
+async function definirPerso(req, res, next) {
+    try {
+        const corps = req.body || {};
+        if (corps.cover && !fichePerso.image(corps.cover)) {
+            return res.status(400).json({ error: 'Couverture refusée : image JPEG, PNG ou WebP légère, ou adresse http(s).', code: 'COUVERTURE_INVALIDE' });
+        }
+        const perso = fichePerso.normaliser(corps);
+        const [[suivie]] = await pool.query('SELECT 1 AS n FROM favorites WHERE user_id = ? AND manga_id = ?', [req.user.id, req.params.mangaId]);
+        if (!suivie) return res.status(404).json({ error: 'Série absente de la bibliothèque' });
+        await pool.query('UPDATE favorites SET perso = ? WHERE user_id = ? AND manga_id = ?',
+            [perso ? JSON.stringify(perso) : null, req.user.id, req.params.mangaId]);
+        res.json({ ok: true, perso });
     } catch (e) { next(e); }
 }
 
@@ -327,6 +346,7 @@ module.exports = {
     getCorbeille,
     restaurerCorbeille,
     completerFavori,
+    definirPerso,
     reparerCouvertures,
     getLibrary,
     setLibraryStatus,

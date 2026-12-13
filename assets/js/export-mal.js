@@ -67,7 +67,7 @@ ${lignes.join('\n')}
         const trouves = [], sansNumero = [];
         let faits = 0;
         for (const f of favs) {
-            const lien = await patient(() => window.AniList.lienExact(f.title), onPause);
+            const lien = await patient(() => window.AniList.lienExact(f.titreSource || f.title), onPause);
             if (lien) trouves.push({ f, anilist: lien }); else sansNumero.push(f.title || f.mangaId);
             onProgress?.(++faits, favs.length);
         }
