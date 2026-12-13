@@ -9,6 +9,7 @@ const { pool } = require('../config/db');
 const jwt    = require('jsonwebtoken');
 const SECRET = require('../lib/secret');
 const { sign, revokeTokens } = require('../middleware/auth');
+const { enTransaction } = require('../lib/transaction');
 
 // Client ID Google : priorité à la variable d'environnement, sinon fichier de
 // config modifiable depuis l'app (Paramètres → Connexion Google) — pas besoin
@@ -429,21 +430,26 @@ async function resetPassword(req, res, next) {
 
         // Le lien est CONSOMMÉ d'abord, en une seule écriture : lu puis marqué
         // en deux temps, il a servi six fois sur six envois simultanés (rejoué).
-        const [pris] = await pool.query(
-            'UPDATE password_resets SET used = 1 WHERE email = ? AND token = ? AND used = 0 AND expires_at > NOW()',
-            [email.toLowerCase(), token]
-        );
-        if (!pris.affectedRows) return res.status(400).json({ error: 'Lien expiré ou invalide' });
-
-        const hash = await bcrypt.hash(newPassword, 10);
-        await pool.query('UPDATE users SET password_hash = ? WHERE email = ?', [hash, email.toLowerCase()]);
-        // Audit SEC-05 : c'est LE cas d'usage de la révocation — réinitialiser
-        // son mot de passe doit déconnecter l'intrus, pas seulement changer le
-        // secret. Sans cela, un jeton volé restait valide 30 jours.
-        const [[u]] = await pool.query('SELECT id FROM users WHERE email = ?', [email.toLowerCase()]);
-        if (u) await revokeTokens(u.id);
-        // Audit SEC-12 : invalide aussi les autres jetons de reset en attente.
-        await pool.query('UPDATE password_resets SET used = 1 WHERE email = ?', [email.toLowerCase()]);
+        // DAT-09 : tout ou rien. Une coupure au milieu brûlait le lien sans
+        // changer le mot de passe, ou le changeait sans déconnecter l'intrus.
+        const fait = await enTransaction(async (cx) => {
+            const [pris] = await cx.query(
+                'UPDATE password_resets SET used = 1 WHERE email = ? AND token = ? AND used = 0 AND expires_at > NOW()',
+                [email.toLowerCase(), token]
+            );
+            if (!pris.affectedRows) return false;
+            const hash = await bcrypt.hash(newPassword, 10);
+            await cx.query('UPDATE users SET password_hash = ? WHERE email = ?', [hash, email.toLowerCase()]);
+            // Audit SEC-05 : c'est LE cas d'usage de la révocation — réinitialiser
+            // son mot de passe doit déconnecter l'intrus, pas seulement changer le
+            // secret. Sans cela, un jeton volé restait valide 30 jours.
+            const [[u]] = await cx.query('SELECT id FROM users WHERE email = ?', [email.toLowerCase()]);
+            if (u) await revokeTokens(u.id, cx);
+            // Audit SEC-12 : invalide aussi les autres jetons de reset en attente.
+            await cx.query('UPDATE password_resets SET used = 1 WHERE email = ?', [email.toLowerCase()]);
+            return true;
+        });
+        if (!fait) return res.status(400).json({ error: 'Lien expiré ou invalide' });
 
         res.json({ ok: true });
     } catch (e) { next(e); }
@@ -468,11 +474,13 @@ async function changePassword(req, res, next) {
         if (!ok) return res.status(403).json({ error: 'Mot de passe actuel incorrect' });
 
         const hash = await bcrypt.hash(newPassword, 10);
-        await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, req.user.id]);
         // Audit SEC-05 : révoque les jetons émis avant le changement, puis
         // ré-authentifie la session courante pour ne pas déconnecter
         // l'utilisateur qui vient légitimement de changer son mot de passe.
-        const tv = await revokeTokens(req.user.id);
+        const tv = await enTransaction(async (cx) => {
+            await cx.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, req.user.id]);
+            return revokeTokens(req.user.id, cx);
+        });
         const fresh = await sign({ id: req.user.id, email: req.user.email, token_version: tv }, req);
         res.cookie(COOKIE_NAME, fresh, cookieOpts(req));
         res.json({ ok: true, token: fresh });

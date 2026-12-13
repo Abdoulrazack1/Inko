@@ -218,12 +218,14 @@ async function sign(user, req, opts = {}) {
 
 // Invalide TOUS les jetons émis pour ce compte (changement/réinitialisation de
 // mot de passe, suppression de compte). Retourne la nouvelle version.
-async function revokeTokens(userId) {
+// `cx` : la connexion d'une transaction en cours. Sans elle, une coupure entre
+// le nouveau mot de passe et cette révocation laissait l'intrus connecté.
+async function revokeTokens(userId, cx = pool) {
     // Les lignes de session deviennent caduques avec le changement de version :
     // les garder afficherait des sessions mortes dans la liste.
-    await pool.query('DELETE FROM sessions WHERE user_id = ?', [userId]).catch(() => {});
-    await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [userId]);
-    const [[row]] = await pool.query('SELECT token_version FROM users WHERE id = ?', [userId]);
+    await cx.query('DELETE FROM sessions WHERE user_id = ?', [userId]);
+    await cx.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [userId]);
+    const [[row]] = await cx.query('SELECT token_version FROM users WHERE id = ?', [userId]);
     return row ? row.token_version : 0;
 }
 
