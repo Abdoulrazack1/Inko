@@ -38,7 +38,7 @@
 
     // Liste fermée, comme pour l'apparence : un fichier échangé ne pose que des
     // réglages, jamais une session, un mode invité ou une valeur à rallonge.
-    const REGLAGE = /^(animations|autoMarkRead|comment_portee|dlBudget|journal_(recit|vue)|lib(CatTab|Density|View)|noti(fications|fyNewChapters)|prechauffeN?|quality|readMode|readingDir|readingLang|serie_chap_(tri_asc|filtre)|tts_vitesse|weeklyGoal|zoom|(reader|novel)_[a-z]{2,20})$/i;
+    const REGLAGE = /^(animations|autoMarkRead|comment_portee|dl(Budget|AutoN|Wifi|Secteur|Plage|ApresLecture)|journal_(recit|vue)|lib(CatTab|Density|View)|noti(fications|fyNewChapters)|prechauffeN?|quality|readMode|readingDir|readingLang|serie_chap_(tri_asc|filtre)|tts_vitesse|weeklyGoal|zoom|(reader|novel)_[a-z]{2,20})$/i;
     const anodin = (v) => typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && /^[\w ,.#-]{0,40}$/.test(v));
 
     function reglages() {

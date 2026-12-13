@@ -348,6 +348,8 @@
                             ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" aria-pressed="${libNotify}"
                                 title="${libNotify ? 'Ne plus être averti des nouveaux chapitres' : 'Être averti des nouveaux chapitres'}">
                                 <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libNotify ? 'Activées' : 'En sourdine'}</span></button>` : ''}
+                            ${favorited && !MH.isNovelSource(favSource || API.sources.current) ? `<button class="serie-pop-item" id="btnDlAuto" role="menuitem" aria-pressed="${!!window.MHDl?.serieAuto(manga.id)}"
+                                title="Garder les prochains chapitres sur cet appareil"><span>Téléchargement automatique</span><span class="serie-pop-val">${window.MHDl?.serieAuto(manga.id) ? 'Activé' : 'Désactivé'}</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" role="menuitem" data-migrer="${MH.esc(manga.id)}"
                                 data-migrer-source="${MH.esc(favSource || API.sources.current || '')}" data-migrer-titre="${MH.esc(manga.title || '')}"
@@ -554,6 +556,15 @@
                 MH.toast(libNotify ? 'Tu seras averti des nouveaux chapitres' : 'Série mise en sourdine');
             } catch (err) { MH.toastErreur(err); }
             finally { btn.disabled = false; }
+        });
+
+        document.getElementById('btnDlAuto')?.addEventListener('click', async (e) => {
+            const b = e.currentTarget, actif = window.MHDl.basculerSerie(manga.id);
+            b.setAttribute('aria-pressed', String(actif));
+            b.querySelector('.serie-pop-val').textContent = actif ? 'Activé' : 'Désactivé';
+            if (!actif) { MH.toast('Téléchargement automatique désactivé'); return; }
+            const r = await MH.prechauffe?.lancer({ force: true }).catch(() => null);
+            MH.toast(r?.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Les prochains chapitres seront gardés sur cet appareil');
         });
 
         document.getElementById('btnPerso')?.addEventListener('click', () => window.MHPerso.ouvrir({
