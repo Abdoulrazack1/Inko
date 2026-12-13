@@ -840,7 +840,7 @@
 
 /* Modifier la fiche et la couverture (BIB-07, BIB-08). */
 .mh-modal.perso-modal { width: min(560px, 94vw); max-height: 90vh; overflow-y: auto; }
-.perso-couvertures { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 3px; }
+.perso-couvertures { display: flex; gap: var(--sp-2); overflow-x: auto; padding: var(--sp-1); }
 .perso-couv { flex: 0 0 84px; padding: 0; background: none; border: 0; color: var(--text2); font: inherit; font-size: var(--t-xs); cursor: pointer; }
 .perso-couv img { display: block; width: 84px; height: 112px; object-fit: cover; background: var(--bg4); margin-bottom: var(--sp-1); }
 .perso-couv[aria-pressed="true"] { color: var(--text); font-weight: 700; }

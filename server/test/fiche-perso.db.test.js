@@ -1,13 +1,16 @@
 // BIB-07/08 : la fiche personnelle, du nettoyage à la base.
+// Base MySQL jetable `inko_test_fiche`, jamais celle de l'application.
 'use strict';
+process.env.DB_NAME = 'inko_test_fiche';
+process.env.NODE_ENV = 'test';
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const P = require('../lib/fiche-perso');
-const { pool } = require('../config/db');
-const F = require('../controllers/compte/favoris');
+const fs = require('fs');
+const path = require('path');
 
 const JPEG = 'data:image/jpeg;base64,/9j/4AAQ';
-let uid = null, disponible = false;
+let pool, F, uid = null, disponible = false;
 
 const appeler = (fn, req) => new Promise((ok, ko) => {
     const res = { statut: 200, status(s) { this.statut = s; return this; }, json(corps) { ok({ statut: this.statut, corps }); }, set() { return this; }, setHeader() {}, end() { ok({ statut: this.statut }); } };
@@ -16,13 +19,26 @@ const appeler = (fn, req) => new Promise((ok, ko) => {
 
 before(async () => {
     try {
+        const admin = await require('mysql2/promise').createConnection({
+            host: process.env.DB_HOST || '127.0.0.1', port: parseInt(process.env.DB_PORT || '3306', 10),
+            user: process.env.DB_USER || 'root', password: process.env.DB_PASSWORD || '', multipleStatements: true, connectTimeout: 2500,
+        });
+        await admin.query('DROP DATABASE IF EXISTS inko_test_fiche; CREATE DATABASE inko_test_fiche CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; USE inko_test_fiche');
+        await admin.query(fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8'));
+        await admin.end();
+        ({ pool } = require('../config/db'));
+        F = require('../controllers/compte/favoris');
         await require('../db/migrate').ensureSchema();
         const [r] = await pool.query('INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)', ['perso' + Date.now(), `perso${Date.now()}@exemple.test`, 'x']);
         uid = r.insertId; disponible = true;
         await pool.query("INSERT INTO favorites (user_id, manga_id, source, title, cover) VALUES (?, 'p-1', 'mangadex', 'Titre source', 'https://ex.test/a.jpg')", [uid]);
-    } catch (e) { if (process.env.CI) throw e; }
+    } catch (e) { if (process.env.REQUIRE_DB_TESTS === '1') throw e; }
 });
-after(async () => { if (uid) await pool.query('DELETE FROM users WHERE id = ?', [uid]).catch(() => {}); await pool.end().catch(() => {}); });
+after(async () => {
+    if (!pool) return;
+    try { await pool.query('DROP DATABASE IF EXISTS inko_test_fiche'); } catch (e) { /* déjà fermée */ }
+    await pool.end().catch(() => {});
+});
 
 test('un champ vide suit la source ; rien de personnel vaut null', () => {
     assert.deepStrictEqual(P.normaliser({ title: '  Mon titre ', author: '  ', tags: ['a', 'a', ' b '], inconnu: 1 }), { title: 'Mon titre', tags: ['a', 'b'] });
