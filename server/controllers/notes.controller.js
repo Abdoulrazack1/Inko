@@ -7,6 +7,7 @@
 // ============================================================
 const { pool } = require('../config/db');
 const couverture = require('../lib/couverture');   // SEC-22
+const { formateurJour } = require('../lib/jours');
 
 const MOODS = ['love', 'wow', 'laugh', 'cry', 'angry', 'think', 'fear', 'meh'];
 
@@ -159,8 +160,7 @@ async function activite(req, res, next) {
     try {
         const uid = req.user.id;
         const jours = Math.min(Math.max(parseInt(req.query.jours || '60', 10) || 60, 1), 365);
-        const TZ = process.env.STATS_TZ || 'Europe/Paris';
-        const jourDe = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d));
+        const jourDe = formateurJour();
         const [lus] = await pool.query(
             `SELECT manga_id, chapter_number AS ch, read_at AS at FROM read_chapters
              WHERE user_id = ? AND read_at >= NOW() - INTERVAL ? DAY`, [uid, jours]);
