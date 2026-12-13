@@ -1251,6 +1251,7 @@
         }
         sauverFiltres();
         ecrireURL();
+        window.MHVues.peindre();
         renderResume();
         const q = (document.getElementById('libSearch').value || '').toLowerCase();
         const sort = tri;
@@ -1312,6 +1313,7 @@
             // rien dire. Vu en cherchant « zzzqqq » : la grille se vidait et
             // la region live gardait « 496 series ».
             annoncerResultats(0, q);
+            window.MHVues.index({ liste: [], actif: false });
             // Une bibliothèque vide et un filtre trop étroit ne se soignent
             // pas pareil : le premier s'emplit depuis le catalogue, le second
             // en relâchant le filtre. Les confondre laisse sans issue.
@@ -1339,9 +1341,16 @@
             return;
         }
 
+        // Même liste, même ordre : c'est un rafraîchissement (pastilles, scan), pas
+        // un nouveau filtre. Repartir de la première tranche faisait perdre sa
+        // place à qui avait défilé loin.
+        const suite = list.map(f => f.mangaId).join('\n');
+        const garder = suite === derniereSuite ? { n: renderedCount, y: window.scrollY } : null;
+        derniereSuite = suite;
         renderList = list;
         renderBmSet = bmSet;
         renderedCount = 0;
+        window.MHVues.index({ liste: list, actif: sort === 'title', estEpingle: (f) => !pinned(f), aller: allerA });
         annoncerResultats(list.length, q);
         // Le rendu repart de zéro : l'observateur pointe sur une sentinelle qui
         // va disparaître, et des tranches du rendu précédent peuvent encore être
@@ -1351,6 +1360,8 @@
         const token = ++renderToken;
         grid.innerHTML = '';
         appendChunk(token);
+        while (garder && renderedCount < garder.n && renderedCount < renderList.length) appendChunk(token);
+        if (garder?.y && window.scrollY !== garder.y) window.scrollTo(0, garder.y);
     }
 
     // ── Dire combien il reste (audit : annoncer les changements de liste) ──
@@ -1412,6 +1423,7 @@
     let renderList = [];
     let renderBmSet = new Set();
     let renderedCount = 0;
+    let derniereSuite = '';       // identités affichées, dans l'ordre
     let renderToken = 0;          // invalide les tranches d'un rendu abandonné
     let chunkObserver = null;
 
@@ -1458,6 +1470,19 @@
         // Le focus suit : il resterait sinon sur un bouton qui vient d'être retiré.
         document.getElementById('libPlus')?.focus({ preventScroll: true });
     });
+
+    // Le rendu est par tranches : la carte visée n'existe peut-être pas encore.
+    function allerA(i) {
+        while (renderedCount <= i && renderedCount < renderList.length) appendChunk(renderToken);
+        const carte = document.querySelectorAll('#libGrid .lib2-card')[i];
+        if (!carte) return;
+        // Les cartes hors écran ont une hauteur ESTIMÉE : en arrivant, celles du
+        // dessus se mesurent et la cible glisse. On vise donc plusieurs images de suite.
+        let reste = 4;
+        const viser = () => { carte.scrollIntoView({ block: 'center' }); if (--reste) requestAnimationFrame(viser); };
+        viser();
+        carte.focus({ preventScroll: true });
+    }
 
     function cardHTML(f, bmSet) {
             const prog = progressByManga[f.mangaId];
@@ -1985,6 +2010,7 @@
             });
             pop.addEventListener('click', (e) => e.stopPropagation());
         });
+        window.MHVues.brancher();
         document.getElementById('btnLibRattrapage')?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
         // Une action du menu « ⋯ » le referme.
         document.getElementById('libMoreMenu')?.addEventListener('click', (e) => { if (e.target.closest('.lib-menu-item')) fermer(); });
