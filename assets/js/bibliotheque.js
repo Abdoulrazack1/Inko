@@ -1345,7 +1345,7 @@
         // un nouveau filtre. Repartir de la première tranche faisait perdre sa
         // place à qui avait défilé loin.
         const suite = list.map(f => f.mangaId).join('\n');
-        const garder = suite === derniereSuite ? { n: renderedCount, y: window.scrollY } : null;
+        const garder = suite === derniereSuite ? { n: renderedCount, ou: window.MHVues.ancre() } : null;
         derniereSuite = suite;
         renderList = list;
         renderBmSet = bmSet;
@@ -1361,7 +1361,7 @@
         grid.innerHTML = '';
         appendChunk(token);
         while (garder && renderedCount < garder.n && renderedCount < renderList.length) appendChunk(token);
-        if (garder?.y && window.scrollY !== garder.y) window.scrollTo(0, garder.y);
+        if (garder) window.MHVues.reprendre(garder.ou);
     }
 
     // ── Dire combien il reste (audit : annoncer les changements de liste) ──
@@ -1476,11 +1476,7 @@
         while (renderedCount <= i && renderedCount < renderList.length) appendChunk(renderToken);
         const carte = document.querySelectorAll('#libGrid .lib2-card')[i];
         if (!carte) return;
-        // Les cartes hors écran ont une hauteur ESTIMÉE : en arrivant, celles du
-        // dessus se mesurent et la cible glisse. On vise donc plusieurs images de suite.
-        let reste = 4;
-        const viser = () => { carte.scrollIntoView({ block: 'center' }); if (--reste) requestAnimationFrame(viser); };
-        viser();
+        window.MHVues.viserCarte(carte.dataset.mangaId);
         carte.focus({ preventScroll: true });
     }
 

@@ -77,5 +77,45 @@
         el.onclick = (e) => { const b = e.target.closest('[data-lettre]'); if (b) o.aller(m.get(b.dataset.lettre)); };
     }
 
-    window.MHVues = { brancher, index, lettre, peindre, positions };
+    // ── Tenir sa place ──────────────────────────────────────
+    // Les cartes hors écran ont une hauteur ESTIMÉE (content-visibility) : en
+    // arrivant, celles du dessus se mesurent et la cible glisse. Une position en
+    // pixels ne vaut donc rien ; on vise une CARTE, jusqu'à ce que plus rien ne
+    // bouge, et on la recherche à chaque fois : la grille peut être redessinée.
+    const carteDe = (id) => [...document.querySelectorAll('#libGrid .lib2-card')].find((c) => c.dataset.mangaId === id);
+    let visee = 0, cible = null;
+    function tenir(id, haut) {
+        const jeton = ++visee;
+        cible = { id, haut };
+        let reste = 40, stable = 0;
+        const lacher = () => { visee++; cible = null; };   // un geste de l'utilisateur prime
+        ['wheel', 'touchmove', 'keydown'].forEach((ev) => window.addEventListener(ev, lacher, { once: true, passive: true }));
+        (function viser() {
+            if (jeton !== visee) return;
+            const c = carteDe(id);
+            if (!c) return;
+            const ecart = c.getBoundingClientRect().top - haut;
+            if (Math.abs(ecart) >= 1) window.scrollBy({ top: ecart, behavior: 'instant' });   // la feuille de style demande un défilement doux
+            stable = Math.abs(ecart) < 1 ? stable + 1 : 0;
+            if (--reste && stable < 6) requestAnimationFrame(viser); else cible = null;
+        })();
+    }
+    /** La première carte visible, et le focus s'il est dans la grille. */
+    function ancre() {
+        const actif = document.activeElement?.closest?.('#libGrid .lib2-card')?.dataset.mangaId;
+        if (cible) return { ...cible, actif };   // on était en train d'y aller
+        if (window.scrollY < 40) return { actif };
+        for (const c of document.querySelectorAll('#libGrid .lib2-card')) {
+            const r = c.getBoundingClientRect();
+            if (r.top >= 0 && r.top < window.innerHeight) return { id: c.dataset.mangaId, haut: r.top, actif };
+        }
+        return { actif };
+    }
+    function reprendre(a) {
+        if (a.actif) carteDe(a.actif)?.focus({ preventScroll: true });
+        if (a.id) tenir(a.id, a.haut);
+    }
+    const viserCarte = (id) => tenir(id, Math.round(window.innerHeight / 4));
+
+    window.MHVues = { ancre, reprendre, viserCarte, brancher, index, lettre, peindre, positions };
 })();

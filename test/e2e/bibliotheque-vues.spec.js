@@ -17,7 +17,7 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
     await expect(page.locator('#libVues [data-vue]')).toHaveText('Par titre');
     for (const [lettre, id] of [['Y', 'v120'], ['C', 'v10']]) {
         await page.locator(`#libIndex [data-lettre="${lettre}"]`).click();
-        await expect(page.locator(`[data-manga-id="${id}"]`)).toBeInViewport();
+        await expect(page.locator(`[data-manga-id="${id}"]`)).toBeInViewport({ ratio: 0.9 });
     }
     if (width > 1000) {
         await page.locator('[data-manga-id="v10"]').click({ button: 'right' });
