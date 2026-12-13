@@ -37,7 +37,7 @@ function writeUninstalled(set) {
 // Canal officiel (vérifié par SHA-256 à l'installation/MAJ) — audit S13
 const OFFICIAL_IDS = new Set([
     'mangadex', 'weebcentral', 'sushiscan', 'novelfull', 'novelbin',
-    'royalroad', 'chireads', 'gutenberg', 'gutenberg-fr',
+    'royalroad', 'chireads', 'gutenberg', 'gutenberg-fr', 'wikisource',
 ]);
 
 // ── Audit SEC-08 : vérification d'empreinte AU CHARGEMENT ────
