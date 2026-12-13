@@ -1914,7 +1914,8 @@
                 <label style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px">Mon avis</label>
                 <textarea id="reviewText" rows="4" maxlength="4000" aria-label="Ton avis sur cette œuvre" placeholder="Qu'as-tu pensé de cette œuvre ? (ton avis reste privé pour l'instant)"
                     style="width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius2);padding:10px 12px;font-size:13px;line-height:1.5;resize:vertical;font-family:var(--font-read)">${MH.esc(myReview)}</textarea>
-                <div style="display:flex;justify-content:flex-end;margin-top:8px">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px">
+                    <button class="btn btn-ghost btn-sm" id="btnRetirerNote" ${maNote10 ? '' : 'hidden'}>Retirer ma note</button>
                     <button class="btn btn-primary btn-sm" id="btnSaveReview">Enregistrer mon avis</button>
                 </div>
             </div>` : ''}`;
@@ -1929,6 +1930,7 @@
 
         // `note` est sur 10 ; chaque etoile vaut 2, sa moitie gauche 1.
         let note10 = maNote10;
+        let avisEnregistre = myReview || null;
         const remplissages = [...body.querySelectorAll('.rate-star-fill')];
         const peindre = (v10) => remplissages.forEach(f => {
             const n = +f.dataset.fill;
@@ -1944,6 +1946,8 @@
                     const review = document.getElementById('reviewText')?.value.trim() || null;
                     await API.ratings.set(manga.id, { rating: v, review });
                     note10 = v; peindre(v);
+                    avisEnregistre = review;
+                    document.getElementById('btnRetirerNote').hidden = false;
                     const hint = document.getElementById('rateHint');
                     if (hint) hint.textContent = `Ta note : ${(v / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer`;
                     // La comparaison au public n'a de sens qu'avec la note
@@ -1963,9 +1967,22 @@
             e.target.disabled = true; const lbl = e.target.textContent; e.target.textContent = '…';
             try {
                 await API.ratings.set(manga.id, { rating: note10, review: review || null });
+                avisEnregistre = review || null;
                 MH.toast('Ton avis est enregistré');
             } catch (err) { MH.toastErreur(err); }
             finally { e.target.disabled = false; e.target.textContent = lbl; }
+        });
+
+        // La note et l'avis forment un tout : ils partent, et reviennent, ensemble.
+        document.getElementById('btnRetirerNote').addEventListener('click', async (e) => {
+            const avant = { rating: note10, review: avisEnregistre };
+            e.target.disabled = true;
+            try { await API.ratings.remove(manga.id); }
+            catch (err) { e.target.disabled = false; MH.toastErreur(err); return; }
+            await renderRating();
+            MH.annuler(avant.review ? 'Note et avis retirés' : 'Note retirée', {
+                surAnnulation: async () => { await API.ratings.set(manga.id, avant); await renderRating(); },
+            });
         });
     }
 })();
