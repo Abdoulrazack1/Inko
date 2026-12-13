@@ -1212,8 +1212,10 @@
             vapid:     ()           => get('/push/vapid'),
             // Fréquence de scan et séries surveillées (audit AMEL-54)
             prefs:     ()           => get('/me/notif-prefs'),
-            setPrefs:  (everyHours) => put('/me/notif-prefs', { everyHours }),
-            watch:     (mangaId, on)=> put('/me/notif-watch/' + encodeURIComponent(mangaId), { notify: !!on }),
+            /** Une fréquence seule, ou { everyHours, calme, resume } (MAJ-02). */
+            setPrefs:  (p) => put('/me/notif-prefs', typeof p === 'object' ? { ...p, fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone } : { everyHours: p }),
+            /** true, false, ou 'groupee' : annoncée dans le résumé du jour (MAJ-03). */
+            watch:     (mangaId, on)=> put('/me/notif-watch/' + encodeURIComponent(mangaId), { notify: on === 'groupee' ? on : !!on }),
         },
 
         // ── Import local (EPUB / CBZ / CBR) ──

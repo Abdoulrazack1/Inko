@@ -769,6 +769,17 @@ const MIGRATIONS = [
             await run('ALTER TABLE favorites ADD COLUMN perso MEDIUMTEXT DEFAULT NULL');
         }
     } },
+    // MAJ-02/03 : heures calmes (« 22-7 »), heure du résumé quotidien, fuseau
+    // du compte (un serveur hébergé vit en UTC), et l'heure d'arrivée d'une
+    // notification différée.
+    { version: 33, name: 'notifications : heures calmes et résumé', apply: async () => {
+        for (const [c, type] of [['notif_calme', 'VARCHAR(5)'], ['notif_resume', 'TINYINT'], ['notif_fuseau', 'VARCHAR(64)']]) {
+            if (!(await columnExists('users', c))) await run(`ALTER TABLE users ADD COLUMN ${c} ${type} DEFAULT NULL`);
+        }
+        if (!(await columnExists('notifications', 'differee_au'))) {
+            await run('ALTER TABLE notifications ADD COLUMN differee_au DATETIME DEFAULT NULL, ADD INDEX idx_notif_differee (differee_au)');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

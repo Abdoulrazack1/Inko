@@ -30,6 +30,7 @@ async function getFavorites(req, res, next) {
             // Audit AMEL-54 : surveillée pour les nouveaux chapitres ou en
             // sourdine — distinct du fait de suivre la série.
             notify: r.notify !== 0,
+            groupee: r.notify === 2,   // MAJ-03 : annoncée dans le résumé du jour
             addedAt: r.added_at,
             // Migration 22 : null tant que la série n'a pas été vérifiée.
             unreadCount: r.unread_count ?? null,

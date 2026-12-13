@@ -1942,7 +1942,16 @@
     "Les prochains chapitres seront gardés sur cet appareil": "The next chapters will be kept on this device",
     "Garder les prochains chapitres sur cet appareil": "Keep the next chapters on this device",
     "Aucune série choisie : active-le depuis le menu d’une série, ou coche une catégorie.": "No series chosen: turn it on from a series menu, or tick a category.",
-    "Ces réglages ne valent que pour cet appareil, et agissent quand Inko est ouvert. Un chapitre automatique ne passe jamais par le réseau mobile.": "These settings apply to this device only, and work while Inko is open. An automatic chapter never uses mobile data."
+    "Ces réglages ne valent que pour cet appareil, et agissent quand Inko est ouvert. Un chapitre automatique ne passe jamais par le réseau mobile.": "These settings apply to this device only, and work while Inko is open. An automatic chapter never uses mobile data.",
+    "dès qu’ils sortent": "as soon as they are out",
+    "Heures calmes, de": "Quiet hours, from",
+    "Début des heures calmes": "Quiet hours start",
+    "Fin des heures calmes": "Quiet hours end",
+    "Pendant les heures calmes, rien n’arrive : ni son, ni pastille. Tout est annoncé d’un coup à la fin.": "During quiet hours nothing arrives: no sound, no badge. Everything is announced at once when they end.",
+    "Groupées": "Grouped",
+    "Immédiates": "Immediate",
+    "Annoncés une fois par jour, dans le résumé": "Announced once a day, in the summary",
+    "Immédiates, groupées dans le résumé du jour, ou en sourdine": "Immediate, grouped in the daily summary, or muted"
   },
   "patterns": [
     [
