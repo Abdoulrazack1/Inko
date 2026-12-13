@@ -48,11 +48,23 @@
         });
     }
 
+    const dedans = (l) => new Set(Object.values(l || {}).flatMap(x => (x || []).map(c => c.chapterId)));
+
     async function menage(prog) {
         const positions = {};
         Object.entries(prog || {}).forEach(([id, p]) => { const n = parseFloat(p?.chapter); if (Number.isFinite(n)) positions[id] = n; });
         let retires = 0;
-        for (const m of depasses(await window.Downloads.list(), positions)) {
+        const metas = await window.Downloads.list(), aRetirer = new Set(depasses(metas, positions));
+        // DL-02 : sans les signets ou les lectures, on ne sait pas ce qu'il
+        // faut garder : on ne retire alors rien de plus.
+        const signets = await window.API.me.bookmarks?.().then(l => new Set((l || []).map(b => b.chapterId))).catch(() => null);
+        const n = window.MHDl?.apresLecture?.();
+        if (n != null && signets) {
+            const lus = dedans(await window.API.me.readChapters());
+            window.MHDl.lusARetirer(metas, { lus, positions, signets }, n).forEach(m => aRetirer.add(m));
+        }
+        for (const m of aRetirer) {
+            if (signets?.has(m.chapterId)) continue;
             try { await window.Downloads.remove(m.chapterId); retires++; } catch (e) { /* la suivante */ }
         }
         return retires;
@@ -66,12 +78,20 @@
     }
 
     /** Les `n` chapitres qui suivent la position, pas encore téléchargés. */
-    function chapitresAPrechauffer(chapitres, position, dejaLa, n = PAR_SERIE) {
-        const num = (c) => parseFloat(c.chapter);
-        return (chapitres || [])
-            .filter(c => Number.isFinite(num(c)) && num(c) > position && !dejaLa.has(c.id))
+    // La fenêtre se compte AVANT d'écarter ce qui est là : sinon chaque passage
+    // en ajoutait `n` de plus. Et un numéro publié par deux équipes, ou en deux
+    // langues, n'y tient qu'une place.
+    function chapitresAPrechauffer(chapitres, position, dejaLa, n = PAR_SERIE, langue = '') {
+        const num = (c) => parseFloat(c.chapter), parNumero = new Map();
+        const vaut = (c) => (dejaLa.has(c.id) ? 2 : 0) + (langue && c.lang === langue ? 1 : 0);
+        (chapitres || []).filter(c => Number.isFinite(num(c)) && num(c) > position).forEach(c => {
+            const avant = parNumero.get(num(c));
+            if (!avant || vaut(c) > vaut(avant)) parNumero.set(num(c), c);
+        });
+        return [...parNumero.values()]
             .sort((a, b) => num(a) - num(b))
-            .slice(0, n);
+            .slice(0, n)
+            .filter(c => !dejaLa.has(c.id));
     }
 
     async function etat() {
@@ -87,36 +107,48 @@
     function actif() { return window.Storage?.getPref?.('prechauffe') === '1'; }
 
     async function lancer({ force = false } = {}) {
-        if (!actif() || !window.API?.isLoggedIn?.() || !window.DlFile || !window.Downloads) return { lance: false, raison: 'inactif' };
+        const suivies = !!window.MHDl?.autoActif?.(), retire = window.MHDl?.apresLecture?.() != null;
+        if (!(actif() || suivies || retire) || !window.API?.isLoggedIn?.() || !window.DlFile || !window.Downloads) return { lance: false, raison: 'inactif' };
         let dernier = 0;
         try { dernier = Number(localStorage.getItem(CLE_DERNIER)) || 0; } catch (e) { /* stockage bloqué */ }
         // Le ménage d'abord : il ne dépend ni du secteur ni du réseau.
         let menageAt = 0;
         try { menageAt = Number(localStorage.getItem(CLE_MENAGE)) || 0; } catch (e) { /* stockage bloqué */ }
         let prog = null;
-        if (force || Date.now() - menageAt >= MENAGE) {
+        if (force || Date.now() - menageAt >= (retire ? MENAGE / 12 : MENAGE)) {
             try { localStorage.setItem(CLE_MENAGE, String(Date.now())); } catch (e) { /* tant pis */ }
             try { prog = await window.API.me.progress(); await menage(prog); } catch (e) { window.MH?.err?.('prechauffe.js', e); }
         }
         if (!force && Date.now() - dernier < INTERVALLE) return { lance: false, raison: 'recent' };
-        if (!conditionsReunies(await etat())) return { lance: false, raison: 'conditions' };
+        // Les séries choisies (DL-01) attendent dans la file, qui applique ses
+        // propres conditions ; les « prochains chapitres » exigent secteur et Wi-Fi.
+        const prepare = actif() && conditionsReunies(await etat());
+        if (!prepare && !suivies) return { lance: false, raison: 'conditions' };
         try { localStorage.setItem(CLE_DERNIER, String(Date.now())); } catch (e) { /* tant pis */ }
 
         if (!prog) prog = await window.API.me.progress();
         const n = parSerie();
-        const series = Object.entries(prog || {}).map(([id, p]) => ({ mangaId: id, ...p }))
+        const series = !prepare ? [] : Object.entries(prog || {}).map(([id, p]) => ({ mangaId: id, ...p }))
             .filter(p => p.source && !window.MH?.isNovelSource?.(p.source) && Number.isFinite(parseFloat(p.chapter)))
             .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-            .slice(0, SERIES);
+            .slice(0, SERIES).map(s => ({ ...s, n }));
         const dejaLa = new Set((await window.Downloads.list()).map(c => c.chapterId));
         // La progression ne porte ni titre ni couverture : la file les affiche.
         const fiches = new Map();
         try { ((await window.API.me.favorites()) || []).forEach(f => fiches.set(f.mangaId, f)); } catch (e) { /* sans titres */ }
+        for (const f of window.MHDl?.seriesAuto?.([...fiches.values()]) || []) {
+            if (window.MH?.isNovelSource?.(f.source)) continue;
+            const deja = series.find(s => s.mangaId === f.mangaId), voulu = window.MHDl.avance();
+            if (deja) deja.n = Math.max(deja.n, voulu);
+            // Jamais commencée : à partir du premier chapitre.
+            else series.push({ mangaId: f.mangaId, source: f.source, chapter: prog?.[f.mangaId]?.chapter ?? -1, n: voulu });
+        }
+        const langues = window.Storage?.getPref?.('readingLang') || 'fr,en';
         let ajoutes = 0;
         for (const s of series) {
             try {
-                const r = await window.API.mangas.chaptersFor(s.source, s.mangaId, { lang: window.Storage?.getPref?.('readingLang') || 'fr,en' });
-                const lot = chapitresAPrechauffer(r.results || [], parseFloat(s.chapter), dejaLa, n);
+                const r = await window.API.mangas.chaptersFor(s.source, s.mangaId, { lang: langues });
+                const lot = chapitresAPrechauffer(r.results || [], parseFloat(s.chapter), dejaLa, s.n, String(langues).split(',')[0]);
                 ajoutes += window.DlFile.ajouter(lot.map(c => ({ auto: true,
                     chapterId: c.id, mangaId: s.mangaId, chapterNum: c.chapter,
                     mangaTitle: fiches.get(s.mangaId)?.title || '', cover: fiches.get(s.mangaId)?.cover || '', source: s.source,
