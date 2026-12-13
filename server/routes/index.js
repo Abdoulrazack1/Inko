@@ -3,6 +3,7 @@ const router  = require('express').Router();
 const auth    = require('../middleware/auth');
 const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
 const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
+const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const Auth    = require('../controllers/auth.controller');
 const Update  = require('../controllers/update.controller');
 const Manga   = require('../controllers/manga.controller');
@@ -23,6 +24,7 @@ const Remote    = require('../controllers/remote.controller');      // audit P3.
 
 // Plafond global, avant toute route : voir `apiLimiter` (middleware/security.js).
 router.use(apiLimiter);
+router.use(saisieSaine);
 
 // OPS-04 : chaque requête est comptée par motif de route (lib/metriques.js).
 const Metriques = require('../lib/metriques');
@@ -127,6 +129,9 @@ router.get('/openapi.json', (_req, res) => {
 });
 
 // ── Auth ─────────────────────────────────────────
+// TST-02 : un mot de passe envoyé en objet ou en nombre faisait planter le
+// hachage (500). Tous les champs d'identité sont du texte, sur toute route.
+router.use('/auth', champsTexte('username', 'email', 'password', 'currentPassword', 'newPassword', 'token'));
 router.get ('/auth/providers',      Auth.providers);
 // `authLimiter` ici comme sur login/register/reset : c'est le seul point
 // d'entree d'authentification qui n'en avait pas, et il est le plus couteux.
@@ -327,7 +332,7 @@ router.post  ('/me/migrate/:id/annuler',  auth.authRequired, writeLimiter,  Migr
 // Elle exige désormais une session, comme le reste de /me/*.
 router.get   ('/comments-recent',  auth.authRequired, User.getRecentComments);
 router.get   ('/comments/:mangaId',       auth.authOptional, User.getComments);
-router.post  ('/comments/:mangaId',       auth.authRequired, writeLimiter, User.addComment);
+router.post  ('/comments/:mangaId',       auth.authRequired, writeLimiter, champsTexte('text'), User.addComment);
 router.post  ('/comments/:commentId/report', auth.authRequired, writeLimiter, User.reportComment);
 router.delete('/comments/:commentId',     auth.authRequired, User.deleteComment);
 
