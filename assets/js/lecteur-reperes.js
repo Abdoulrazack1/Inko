@@ -175,7 +175,15 @@ window.MHLecteur.reperes = function (L) {
         <label class="next-chapter-auto">
             <input type="checkbox" id="autoNextChap" ${L.autoNextActif() ? 'checked' : ''}>
             <span>Enchaîner automatiquement</span>
+        </label>
+        <label class="next-chapter-auto">
+            <input type="checkbox" id="sauterLus" ${window.Storage?.getPref('reader_sauter_lus') === '1' ? 'checked' : ''}>
+            <span>Sauter les chapitres déjà lus</span>
         </label>`;
+        document.getElementById('sauterLus')?.addEventListener('change', (e) => {
+            window.Storage?.setPref('reader_sauter_lus', e.target.checked ? '1' : '0');
+            L.chargerLus();
+        });
         document.getElementById('autoNextChap')?.addEventListener('change', (e) => {
             window.Storage?.setPref('reader_autonext', e.target.checked ? '1' : '0');
             if (e.target.checked) L.armerEnchainement(next);

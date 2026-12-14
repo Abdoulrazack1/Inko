@@ -91,7 +91,7 @@ window.MHLecteur.recadrage = function (L) {
         }
     }
 
-    // Échec de chargement : bascule éco → sinon bouton Réessayer
+    // Échec de chargement : bascule éco → sinon le bloc d'échec
     window.imgFail = function (img) {
         const p = L.pages[+img.dataset.idx];
         if (!p) return;
@@ -122,21 +122,7 @@ window.MHLecteur.recadrage = function (L) {
                 return;
             }
         }
-        if (img.nextElementSibling?.classList.contains('reader-img-fail')) return;
-        const div = document.createElement('div');
-        div.className = 'reader-img-fail';
-        div.innerHTML = `<div class="reader-img-fail-msg">Page ${+img.dataset.idx + 1} introuvable</div>
-            <button class="btn btn-secondary btn-sm">Réessayer</button>`;
-        div.querySelector('button').onclick = () => {
-            delete img.dataset.triedSaver;
-            div.remove();
-            img.style.display = '';
-            img.dataset.state = '';        // repasse en « à charger » (défilement virtualisé)
-            img.removeAttribute('src');
-            L.enqueueLoad(img);              // repasse par la file bornée
-        };
-        img.style.display = 'none';
-        img.after(div);
+        L.afficherEchec(img);   // lecteur-planche.js
     };
 
     return { CROP_KEY, armerRecadrage, autoCropActif, cropCache };

@@ -127,5 +127,5 @@
         });
     }
 
-    window.MHPerso = { appliquer, differences, ouvrir };
+    window.MHPerso = { appliquer, differences, ouvrir, reduire };
 })();
