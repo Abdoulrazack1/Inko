@@ -25,7 +25,7 @@ module.exports = {
         ctx.mesure('acces_anonyme', { routes_protegees_testees: testees, ouvertes, fuites_techniques: fuites });
 
         // 2. fichiers qui ne doivent JAMAIS sortir
-        const sensibles = ['/.env', '/server/.env', '/server/config/google.json', '/server/config/vapid.json', '/server/config/secret.key', '/server/backups/', '/server/uploads/', '/.git/config', '/package.json', '/server/package.json', '/node_modules/.package-lock.json', '/%2e%2e/%2e%2e/windows/win.ini', '/..%5c..%5cserver%5c.env', '/server%2f.env', '/SERVER/.ENV', '/server\\.env', '/docs/audit/sondes.json', '/AUDIT-INKO-2026-07-28.md', '/Dockerfile', '/scripts-ci/gen-openapi.js', '/test/unit/api.test.js'];
+        const sensibles = ['/.env', '/server/.env', '/server/config/google.json', '/server/config/vapid.json', '/server/config/secret.key', '/server/backups/', '/server/uploads/', '/.git/config', '/package.json', '/server/package.json', '/node_modules/.package-lock.json', '/%2e%2e/%2e%2e/windows/win.ini', '/..%5c..%5cserver%5c.env', '/server%2f.env', '/SERVER/.ENV', '/server\\.env', '/docs/audit/sondes.json', '/AUDIT-INKO-2026-07-28.md', '/Dockerfile', '/scripts-ci/build/gen-openapi.js', '/test/unit/api.test.js'];
         const exposes = [];
         for (const p of sensibles) {
             const rep = await requete(base, p);
@@ -38,7 +38,7 @@ module.exports = {
             const critique = /\.env|secret|vapid|google|backups|\.git/.test(e);
             ctx.trouver({ gravite: critique ? 'critique' : 'moyenne', id: 'ACCES-FICHIER-EXPOSE', categorie: 'sécurité', titre: `Fichier servi publiquement : ${e}`, correctif: 'BLOCKED_DIRS étendu à tout ce qui n\'est pas assets/ + pages (liste blanche plutôt que liste noire) ; ne servir qu\'un dossier public dédié.', effort: 'S' });
         }
-        const autresExposes = ['/package.json', '/Dockerfile', '/scripts-ci/gen-openapi.js', '/test/unit/api.test.js', '/AUDIT-INKO-2026-07-28.md'].filter(p => exposes.some(e => e.startsWith(p)));
+        const autresExposes = ['/package.json', '/Dockerfile', '/scripts-ci/build/gen-openapi.js', '/test/unit/api.test.js', '/AUDIT-INKO-2026-07-28.md'].filter(p => exposes.some(e => e.startsWith(p)));
         if (autresExposes.length) ctx.trouver({ gravite: 'basse', id: 'ACCES-DEPOT-SERVI', categorie: 'sécurité', titre: 'Le serveur sert la racine du dépôt entière (code, tests, docs d\'audit)', detail: autresExposes.join('\n'), correctif: 'Liste blanche : pages *.html, assets/, manifest, service-worker.js uniquement.', effort: 'S' });
 
         // 3. en-têtes de sécurité

@@ -92,7 +92,7 @@ jobs:
       # Un fichier qu'aucun test ne charge compte à 0 %, et le taux ne peut pas
       # baisser de plus de 0,5 point sous docs/audit/couverture.json.
       - name: Cliquet de couverture
-        run: node ../scripts-ci/couverture.js lcov.info --cliquet
+        run: node ../scripts-ci/qualite/couverture.js lcov.info --cliquet
 
   # Audit SEC-07 : extensions-community/hashes.json avait été généré AVANT la
   # dernière modification des extensions et jamais régénéré — 4 empreintes sur 9
