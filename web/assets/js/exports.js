@@ -63,5 +63,5 @@
     }
     const exporterReglages = () => enregistrerFichier(`inko-reglages-${jour()}.json`, JSON.stringify(reglages(), null, 2), 'application/json');
 
-    window.MHExports = { appliquerReglages, csv, exporterReglages, exporterStats, reglages, statsEnCsv };
+    window.MHExports = { appliquerReglages, csv, enregistrerFichier, exporterReglages, exporterStats, reglages, statsEnCsv };
 })();
