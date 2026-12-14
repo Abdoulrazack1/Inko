@@ -1960,7 +1960,19 @@
     "jamais": "never",
     "Rien à lire dans ce groupe": "Nothing to read in this group",
     "Tu pourras annuler juste après.": "You can undo right after.",
-    "Tout est déjà téléchargé": "Everything is already downloaded"
+    "Tout est déjà téléchargé": "Everything is already downloaded",
+    "Lire sur une autre source": "Read on another source",
+    "Copier le diagnostic": "Copy diagnostics",
+    "Enregistrer l’image": "Save image",
+    "Partager l’image": "Share image",
+    "Copier l’image": "Copy image",
+    "Définir comme couverture": "Set as cover",
+    "Recharger la planche": "Reload page",
+    "Image copiée": "Image copied",
+    "Couverture changée ✓": "Cover changed ✓",
+    "Sauter les chapitres déjà lus": "Skip chapters already read",
+    "Aucune autre source ne propose ce chapitre": "No other source offers this chapter",
+    "Ajoute d’abord la série à ta bibliothèque": "Add the series to your library first"
   },
   "patterns": [
     [

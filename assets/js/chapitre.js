@@ -18,6 +18,8 @@
         get CROP_KEY() { return CROP_KEY; },
         get RATIO_DEFAUT() { return RATIO_DEFAUT; },
         get READER_BG() { return READER_BG; },
+        get afficherEchec() { return afficherEchec; },
+        get annoncerSecours() { return annoncerSecours; },
         get annulerEnchainement() { return annulerEnchainement; },
         get appliquerPivot() { return appliquerPivot; },
         get appliquerZoom() { return appliquerZoom; },
@@ -56,6 +58,9 @@
         get refreshBookmarkBtn() { return refreshBookmarkBtn; },
         get renderModebar() { return renderModebar; },
         get renderThumbnails() { return renderThumbnails; },
+        get remplacerPages() { return remplacerPages; },
+        get chargerLus() { return chargerLus; },
+        get suiteChangee() { return () => { annulerEnchainement(); renderToolbar(); renderNextChapter(); refreshBookmarkBtn(); }; },
         get rerender() { return rerender; },
         get rs() { return rs; },
         get scrollOrStep() { return scrollOrStep; },
@@ -90,11 +95,12 @@
     const { appliquerFiltres, brancherReglages, enregistrerReglage, estLu, majHeure, reglagesHtml, reglagesSerie } = window.MHLecteur.confort(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
-    const { lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
+    const { afficherEchec, installer: installerMenuPlanche } = window.MHLecteur.planche(L);
+    const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
     const { applyInitialScroll, armerBarreProgression, centerActiveThumb, renderNavigation, renderNextChapter, renderThumbnails } = window.MHLecteur.reperes(L);
-    const { bindKeyboard, chapitresTries, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre } = window.MHLecteur.clavier(L);
+    const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre } = window.MHLecteur.clavier(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
     const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, surRotation, toggleImmersive, toggleReaderSettings } = window.MHLecteur.reglages(L);
 
@@ -400,6 +406,8 @@
             bindKeyboard();
             bindWheel();
             bindTouch();
+            installerMenuPlanche(document.getElementById('readerPagesArea'));
+            chargerLus();
             applyInitialScroll();
             proposerAutreAppareil();   // AVANT d'écrire notre propre position
             saveProgress();
@@ -1280,6 +1288,15 @@
     function openNotes() { window.NotesUI?.open(notesContext()); }
 
     // Re-render selon le mode courant (utilisé après changement de réglage)
+    /** Les planches du même chapitre, venues d'une autre source. */
+    function remplacerPages(liste) {
+        pages = liste;
+        totalPages = liste.length;
+        pageRatios.clear();
+        currentPage = Math.min(currentPage, totalPages);
+        rerender();
+        renderThumbnails();
+    }
     function rerender() {
         if (readMode === 'scroll') renderScroll();
         else if (readMode === 'double') renderDouble(doubleBase);

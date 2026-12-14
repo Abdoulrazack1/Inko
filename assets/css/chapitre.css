@@ -816,6 +816,11 @@
   border-radius:  var(--r-controle); margin: var(--sp-2) auto; max-width: 480px;
 }
 .reader-img-fail-msg { font-size: var(--t-s); }
+.reader-img-fail-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.menu-planche { position: fixed; z-index: 9500; display: flex; flex-direction: column; min-width: 220px; max-width: calc(100vw - 16px); padding: 6px; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); box-shadow: var(--shadow-3); }
+.menu-planche button { min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.menu-planche button:hover, .menu-planche button:focus-visible { background: var(--bg3); }
+.reader-page-img { -webkit-touch-callout: none; }
 
 /* Scrubber de pages */
 .reader-scrub {

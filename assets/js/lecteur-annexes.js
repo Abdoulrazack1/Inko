@@ -6,6 +6,19 @@ window.MHLecteur = window.MHLecteur || {};
 window.MHLecteur.annexes = function (L) {
     'use strict';
 
+    /** Dit que les planches viennent d'ailleurs, et que la progression ne bouge pas. */
+    function annoncerSecours(source, nomSource) {
+        if (document.getElementById('bandeauSecours')) return;
+        const b = document.createElement('div');
+        b.id = 'bandeauSecours';
+        b.className = 'bandeau-secours';
+        b.setAttribute('role', 'status');
+        b.innerHTML = `<span>${MH.esc(MH.sourceName?.(source) || source)} ne répond pas : ce chapitre est lu sur <strong>${MH.esc(nomSource)}</strong>. Ta progression reste sur la série d’origine.</span>
+            <button type="button" aria-label="Fermer">✕</button>`;
+        b.querySelector('button').addEventListener('click', () => b.remove());
+        document.body.appendChild(b);
+    }
+
     // ── Source de secours ──────────────────────────────────
     // Le titre et le numéro du chapitre, depuis ce qui répond encore : la fiche
     // et la liste de la source (une panne d'images les laisse souvent
@@ -25,17 +38,7 @@ window.MHLecteur.annexes = function (L) {
         const trouve = await SS.chercher({ titre, numero, enPanne: source, API, MH });
         if (!trouve) return null;
         // Le bandeau est posé APRÈS le rendu (il survit au remplacement du contenu).
-        setTimeout(() => {
-            if (document.getElementById('bandeauSecours')) return;
-            const b = document.createElement('div');
-            b.id = 'bandeauSecours';
-            b.className = 'bandeau-secours';
-            b.setAttribute('role', 'status');
-            b.innerHTML = `<span>${MH.esc(MH.sourceName?.(source) || source)} ne répond pas : ce chapitre est lu sur <strong>${MH.esc(trouve.nomSource)}</strong>. Ta progression reste sur la série d’origine.</span>
-                <button type="button" aria-label="Fermer">✕</button>`;
-            b.querySelector('button').addEventListener('click', () => b.remove());
-            document.body.appendChild(b);
-        }, 0);
+        setTimeout(() => annoncerSecours(source, trouve.nomSource), 0);
         return {
             m: fiche || { id: mangaId, title: titre, cover: '', coverThumb: '', tags: [], description: '', status: null, langs: [] },
             chapsData: { results: liste || [{ id: chapterId, chapter: numero }] },
@@ -290,5 +293,5 @@ window.MHLecteur.annexes = function (L) {
         };
     }
 
-    return { lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn };
+    return { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn };
 };
