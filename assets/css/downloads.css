@@ -43,3 +43,8 @@
 .tag { font-size: var(--puce-taille); padding: var(--puce-rembourrage);
   border-radius: var(--puce-rayon); font-weight: var(--puce-graisse);
   background: var(--bg4); color: var(--text2); }
+/* PAGE-12 : chercher et trier les téléchargements */
+.dl-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.dl-outils[hidden], .dl-group[hidden] { display: none; }
+.dl-outils input { flex: 1 1 200px; min-width: 0; margin: 0; }
+.dl-outils select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2); }

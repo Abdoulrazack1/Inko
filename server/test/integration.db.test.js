@@ -193,7 +193,7 @@ test('profile.publicProfile : le profil privé ne fuit plus avatar/bio/date (aud
     const u = await createUser('Discret', 'prive@test.local');
     await pool.query('UPDATE users SET bio = ?, avatar = ? WHERE id = ?', ['ma bio perso', 'D', u.id]);
     await pool.query(
-        'INSERT INTO user_settings (user_id, data) VALUES (?, ?)',
+        'REPLACE INTO user_settings (user_id, data) VALUES (?, ?)',
         [u.id, JSON.stringify({ privacy: { privateProfile: true } })]
     );
     const { req, res } = rr({ params: { username: 'Discret' } });   // visiteur anonyme
@@ -498,6 +498,8 @@ test('publicProfile : chaque section a son réglage, privateProfile prime (audit
     if (!available) return t.skip('MySQL indisponible');
     const u = await createUser('prof_a', 'prof_a@test.local');
     const autre = await createUser('prof_b', 'prof_b@test.local');
+    // Un compte d'avant SOC-01 : sans réglage. Un compte neuf, lui, naît privé.
+    await pool.query('DELETE FROM user_settings WHERE user_id = ?', [u.id]);
     await pool.query('INSERT INTO read_chapters (user_id, manga_id, chapter_id, chapter_number) VALUES (?,?,?,?)',
         [u.id, 'm1', 'c1', 1]);
     await pool.query('INSERT INTO favorites (user_id, manga_id, title, status) VALUES (?,?,?,?)',

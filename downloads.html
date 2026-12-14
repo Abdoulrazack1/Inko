@@ -72,6 +72,11 @@
     </details>
     <div class="dl-bar" id="dlBar" style="display:none"><div></div></div>
     <div id="dlQueue"></div>
+    <div class="dl-outils" id="dlOutils" hidden>
+      <input type="search" id="dlCherche" class="list-modal-input" placeholder="Chercher une série" aria-label="Chercher dans les téléchargements">
+      <select id="dlTri" aria-label="Trier les téléchargements"><option value="poids">Les plus lourds</option><option value="titre">Par titre</option><option value="recent">Les plus récents</option><option value="ancien">Les plus anciens</option></select>
+      <span class="dl-budget-note" id="dlTrouve" role="status"></span>
+    </div>
     <div id="dlBody"><div class="dl-empty"><div class="spinner-inline"></div></div></div>
   </div>
   </main>

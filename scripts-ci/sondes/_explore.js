@@ -16,7 +16,7 @@ async function ouvrir(ctx, { base, port, local = true } = {}) {
 }
 
 /** Toutes les pages de la racine (offline.html exclue). */
-const pages = (ctx) => fs.readdirSync(ctx.racine).filter(f => f.endsWith('.html') && f !== 'offline.html').sort();
+const pages = (ctx) => fs.readdirSync(ctx.racine).filter(f => f.endsWith('.html') && !['offline.html', '404.html'].includes(f)).sort();
 
 /** Contexte navigateur : consentements fermés, aucun appel externe, écritures sensibles interceptées. */
 async function contexte(nav, J, { mobile = false, largeur, hauteur, theme, accent, langue, sombre, externes, calme = false } = {}) {

@@ -137,7 +137,7 @@ test('fenêtres, bandeau, feuille et bascule de thème gardent leur habillage', 
     expect((await violations(page)).length, 'seule la balise d’essai est refusée').toBe(1);
 });
 
-for (const p of ['/index.html', '/anilist.html', '/offline.html']) {
+for (const p of ['/index.html', '/anilist.html', '/offline.html', '/404.html']) {
     test(`page autonome habillée sous CSP : ${p}`, async ({ page }) => {
         const refus = [];
         page.on('console', (m) => { if (/Content Security Policy/.test(m.text())) refus.push(m.text()); });

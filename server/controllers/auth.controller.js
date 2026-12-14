@@ -67,6 +67,14 @@ function publicUser(u) {
 // (= les données existantes ne sont JAMAIS perdues), sinon on en crée un.
 // Le propriétaire est promu admin (gestion des extensions en local).
 
+// SOC-01 : un compte NEUF naît privé ; ce qui se montre se choisit ensuite dans le
+// profil. Les comptes existants gardent leur réglage : les rendre privés d'office
+// casserait les listes et profils déjà partagés.
+async function profilPrive(uid) {
+    try { await pool.query('INSERT IGNORE INTO user_settings (user_id, data) VALUES (?, ?)', [uid, JSON.stringify({ privacy: { privateProfile: true } })]); }
+    catch (e) { console.warn('[auth] profil privé par défaut non posé :', e.message); }
+}
+
 function localModeEnabled() {
     // Activé par défaut : Inko est une app personnelle. Mettre LOCAL_MODE=0
     // pour ré-exposer une instance multi-comptes (les endpoints login/register
@@ -97,6 +105,7 @@ async function resolveOwner() {
         const [r] = await pool.query(
             'INSERT INTO users (username, email, password_hash, avatar) VALUES (?, ?, ?, ?)',
             ['Lecteur', 'owner@inko.local', randomHash, 'L']);
+        await profilPrive(r.insertId);
         [[owner]] = await pool.query('SELECT * FROM users WHERE id = ?', [r.insertId]);
     }
     try {
@@ -228,6 +237,7 @@ async function register(req, res, next) {
             }
             throw e;
         }
+        await profilPrive(result.insertId);
         // OPS-09 : sur une instance neuve, personne n'était administrateur — et
         // aucun écran ne permettait d'en nommer un. Le premier compte créé
         // alors qu'aucun administrateur n'existe le devient.
@@ -331,6 +341,7 @@ async function googleAuth(req, res, next) {
                 'INSERT INTO users (username, email, password_hash, avatar) VALUES (?, ?, ?, ?)',
                 [username || 'Lecteur', email, randomHash, avatar]
             );
+            await profilPrive(r.insertId);
             [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [r.insertId]);
         }
         const token = await sign(user, req);

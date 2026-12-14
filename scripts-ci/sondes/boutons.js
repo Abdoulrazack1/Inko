@@ -56,7 +56,7 @@ module.exports = {
                 'collection-detail.html': listeId ? `collection-detail.html?id=${listeId}` : null,
                 'u.html': 'u.html?u=Lecteur',
             };
-            const toutes = fs.readdirSync(ctx.racine).filter(f => f.endsWith('.html') && f !== 'offline.html').sort();
+            const toutes = fs.readdirSync(ctx.racine).filter(f => f.endsWith('.html') && !['offline.html', '404.html'].includes(f)).sort();
             const filtre = (process.env.BOUTONS_PAGES || '').split(',').filter(Boolean);
             const pages = filtre.length ? toutes.filter(p => filtre.includes(p)) : toutes;
             const MAX = +(process.env.BOUTONS_MAX || 60);
