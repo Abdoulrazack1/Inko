@@ -19,14 +19,14 @@ process.env.SONDES_RACINE = RACINE;
 const ecrire = (f, t) => { const p = path.join(RACINE, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); };
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
 
-ecrire('page.html', '<!DOCTYPE html>\r\n<html lang="fr">\r\n<head><title>x</title></head>\r\n<body>\r\n<p>Chargement... Tu es prêt ? Oui : vas-y !</p>\r\n<input placeholder="Chercher...">\r\n<script>const a = "Attends... : ?";</script>\r\n<code>a ? b : c...</code>\r\n<!-- note... : -->\r\n</body>\r\n</html>\r\n');
-ecrire('assets/css/global.css', ':root { --x: 1px; }\n');
+ecrire('web/page.html', '<!DOCTYPE html>\r\n<html lang="fr">\r\n<head><title>x</title></head>\r\n<body>\r\n<p>Chargement... Tu es prêt ? Oui : vas-y !</p>\r\n<input placeholder="Chercher...">\r\n<script>const a = "Attends... : ?";</script>\r\n<code>a ? b : c...</code>\r\n<!-- note... : -->\r\n</body>\r\n</html>\r\n');
+ecrire('web/assets/css/global.css', ':root { --x: 1px; }\n');
 
-const N = require('../../scripts-ci/qualite/sondes/ux-notes');
-const { CORRECTEURS_UX, surLeTexte } = require('../../scripts-ci/qualite/sondes/correcteurs/ux');
+const N = require('../../scripts/qualite/sondes/ux-notes');
+const { CORRECTEURS_UX, surLeTexte } = require('../../scripts/qualite/sondes/correcteurs/ux');
 const par = (nom) => CORRECTEURS_UX.find(c => c.nom === nom);
 
-const releve = (id, gravite, extra = {}) => ({ sonde: 'ux-ecrans', dimension: 'hierarchie', id, gravite, effort: 'S', titre: `page.html : ${id}`, fichier: 'page.html', ...extra });
+const releve = (id, gravite, extra = {}) => ({ sonde: 'ux-ecrans', dimension: 'hierarchie', id, gravite, effort: 'S', titre: `page.html : ${id}`, fichier: 'web/page.html', ...extra });
 
 test('une dimension non mesurée n’a pas de note', () => {
     const e = N.noter([], ['ux-ecrans']);
@@ -83,21 +83,21 @@ test('surLeTexte ne touche ni aux balises, ni aux scripts, ni au code, ni aux co
 test('correcteurs : plan honnête, idempotents, fins de ligne conservées', async () => {
     for (const nom of ['points-de-suspension', 'espaces-fines', 'zoom-saisie']) {
         const c = par(nom);
-        const avant = ['page.html', 'assets/css/global.css'].map(lire);
+        const avant = ['web/page.html', 'web/assets/css/global.css'].map(lire);
         const plan = await c.plan();
-        assert.deepStrictEqual(['page.html', 'assets/css/global.css'].map(lire), avant, `${nom} : plan() ne doit rien écrire`);
+        assert.deepStrictEqual(['web/page.html', 'web/assets/css/global.css'].map(lire), avant, `${nom} : plan() ne doit rien écrire`);
         assert.ok(plan.length > 0, `${nom} : devrait trouver quelque chose`);
         const faits = await c.appliquer();
         assert.deepStrictEqual(faits.map(x => x.fichier), plan.map(x => x.fichier));
         assert.deepStrictEqual(await c.appliquer(), [], `${nom} : second passage sans effet`);
     }
-    const page = lire('page.html');
+    const page = lire('web/page.html');
     assert.ok(page.includes('Chargement… Tu es prêt ? Oui : vas-y !'));
     assert.ok(page.includes('const a = "Attends... : ?";'), 'le script reste intact');
     assert.ok(page.includes('<code>a ? b : c...</code>'), 'le code reste intact');
     assert.ok(page.includes('placeholder="Chercher..."'), 'les attributs restent intacts');
     assert.ok(page.includes('\r\n') && !/[^\r]\n/.test(page), 'CRLF conservé');
-    assert.ok(lire('assets/css/global.css').includes('font-size: max(16px, 1em)'));
+    assert.ok(lire('web/assets/css/global.css').includes('font-size: max(16px, 1em)'));
 });
 
 test.after(() => fs.rmSync(RACINE, { recursive: true, force: true }));

@@ -19,7 +19,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'moi-local.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'moi-local.js'), 'utf8');
 
 function charger({ stockageCasse = false } = {}) {
     // `runScripts: 'outside-only'` : sans lui, `w.eval` s'exécute dans le

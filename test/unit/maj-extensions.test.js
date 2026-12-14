@@ -17,7 +17,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'sources.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'sources.js'), 'utf8');
 
 test('la page montre les notes et l\'empreinte, et n\'invite pas à une installation qui serait refusée', () => {
     assert.match(SRC, /\$\{notesVersion\(u\.notes\)\}/);
@@ -26,7 +26,7 @@ test('la page montre les notes et l\'empreinte, et n\'invite pas à une installa
 });
 
 test('chaque extension a des notes pour sa version actuelle (contrôle de la CI)', () => {
-    const sortie = execFileSync(process.execPath, [path.join(ROOT, 'scripts-ci', 'extensions', 'verifier-changelog-extensions.js')], { encoding: 'utf8' });
+    const sortie = execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'extensions', 'verifier-changelog-extensions.js')], { encoding: 'utf8' });
     assert.match(sortie, /changelog des extensions à jour/);
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8'), /verifier-changelog-extensions\.js/);
 });

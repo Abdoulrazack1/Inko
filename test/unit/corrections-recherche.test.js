@@ -33,7 +33,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 const lire = (f) => fs.readFileSync(path.join(JS, f), 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire('global.js');
 const RECHERCHE = lire('recherche.js');

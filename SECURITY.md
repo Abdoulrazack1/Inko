@@ -56,7 +56,7 @@ contourner, c'est exactement ce qui nous intéresse :
 |---|---|
 | Secret JWT refusé s'il est faible ou laissé au placeholder (arrêt en production) | `server/lib/secret.js` |
 | Révocation des sessions au changement/réinitialisation de mot de passe | `server/middleware/auth.js` |
-| Échappement HTML systématique, y compris dans les attributs | `assets/js/global.js` |
+| Échappement HTML systématique, y compris dans les attributs | `web/assets/js/global.js` |
 | Anti-SSRF du proxy d'images : plages privées IPv4/IPv6, CGNAT, IPv4 mappée, liste blanche de domaines | `server/controllers/image.controller.js` |
 | Vérification d'empreinte SHA-256 **fail-closed** des extensions | `server/controllers/extensions.controller.js` |
 | Vérification de l'installeur (SHA256SUMS + signature Authenticode) avant exécution | `server/controllers/update.controller.js` |

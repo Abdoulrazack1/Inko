@@ -47,10 +47,10 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8')
 const AUTONOMES = ['anilist.html', 'index.html', 'offline.html'];
 
 test('seules les pages autonomes gardent un bloc <style>', () => {
-    const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
+    const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
     assert.ok(pages.length > 20, `${pages.length} pages trouvées`);
     const fautives = pages.filter((p) => !AUTONOMES.includes(p)
-        && /<style[\s>]/.test(lire(p)));
+        && /<style[\s>]/.test(lire('web', p)));
     assert.deepEqual(fautives, [],
         `styles à sortir vers assets/css/ :\n  ${fautives.join('\n  ')}`);
 });
@@ -60,19 +60,19 @@ test('et une page autonome l’est vraiment', () => {
     // raison de garder son bloc — et l'exception ci-dessus devient un
     // trou par lequel tout repasse.
     for (const p of AUTONOMES) {
-        const src = lire(p);
+        const src = lire('web', p);
         assert.ok(!/<link rel="stylesheet"/.test(src),
             `${p} charge une feuille : son bloc <style> doit en sortir`);
     }
 });
 
 test('chaque page qui a sa feuille la charge', () => {
-    const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
+    const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
     const manquants = [];
     for (const p of pages) {
         const nom = p.replace(/\.html$/, '');
-        if (!fs.existsSync(path.join(RACINE, 'assets', 'css', `${nom}.css`))) continue;
-        if (!lire(p).includes(`assets/css/${nom}.css`)) manquants.push(p);
+        if (!fs.existsSync(path.join(RACINE, 'web', 'assets', 'css', `${nom}.css`))) continue;
+        if (!lire('web', p).includes(`assets/css/${nom}.css`)) manquants.push(p);
     }
     assert.deepEqual(manquants, [],
         `feuille présente mais pas liée :\n  ${manquants.join('\n  ')}`);
@@ -83,7 +83,7 @@ test('le repli Android 8 se pose sur un conteneur, jamais sur l’image', () => 
     // le ratio, puis positionne son enfant `> img` par-dessus. Posé sur
     // une BALISE IMG, il lui donne une boîte de contenu haute de zéro :
     // la couverture disparaît. C'est ce que `liste.html` allait produire.
-    const css = lire('assets', 'css', 'global.css');
+    const css = lire('web', 'assets', 'css', 'global.css');
     const bloc = /@supports not \(aspect-ratio[^)]*\) \{([\s\S]*?)\n\}/.exec(css);
     assert.ok(bloc, 'le bloc de repli');
     const fautifs = [];
@@ -100,14 +100,14 @@ test('la gouttière d’une page vient d’un jeton', () => {
     // 26, 28 ou 30 px en haut, 20 ou 22 sur les côtés, 80 ou 90 en bas.
     // Personne ne l'avait choisi — elles ne se voyaient pas les unes les
     // autres.
-    const css = lire('assets', 'css', 'global.css');
+    const css = lire('web', 'assets', 'css', 'global.css');
     for (const j of ['--page-haut', '--page-cote', '--page-bas']) {
         assert.ok(new RegExp(`${j}:`).test(css), `${j} est défini`);
     }
     const fautives = [];
-    for (const f of fs.readdirSync(path.join(RACINE, 'assets', 'css'))) {
+    for (const f of fs.readdirSync(path.join(RACINE, 'web', 'assets', 'css'))) {
         if (!f.endsWith('.css')) continue;
-        const src = lire('assets', 'css', f);
+        const src = lire('web', 'assets', 'css', f);
         // Le motif exact qui divergeait : un bloc centré à largeur maximale
         // qui pose aussi sa marge VERTICALE. Un conteneur qui ne gère que
         // les côtés (`padding: 0 var(--sp-5)`) n'est pas une gouttière de
@@ -127,13 +127,13 @@ test('une panne de page ne laisse pas un panneau vide à côté d’elle', () =>
     // pannes de DÉMARRAGE — adresse incomplète, chapitre illisible —
     // écrivaient leur message dans la colonne A et rendaient la main. La
     // colonne B restait un panneau gris de 123 px, vide, sans un mot.
-    const js = lire('assets', 'js', 'comparer.js');
+    const js = lire('web', 'assets', 'js', 'comparer.js');
     assert.match(js, /function panneDePage\(message\)/);
     const f = /function panneDePage\(message\) \{([\s\S]*?)\n    \}/.exec(js);
     assert.ok(f, 'la fonction');
     assert.match(f[1], /\$\('cmpB'\)\.hidden = true/, 'la seconde colonne s’efface');
     assert.match(f[1], /cmp-colonnes--seule/, 'et la première prend la largeur');
-    assert.match(lire('assets', 'css', 'comparer.css'),
+    assert.match(lire('web', 'assets', 'css', 'comparer.css'),
         /\.cmp-colonnes--seule \{ grid-template-columns: 1fr; \}/);
     // Les deux pannes de démarrage y passent. Une panne par COLONNE
     // reste dans sa colonne, elle : là, l'autre a du contenu.
@@ -147,7 +147,7 @@ test('une page porte son titre même quand elle n’a rien à montrer', () => {
     // connaît pas Inko. Sur ses trois chemins qui n'aboutissent pas, elle
     // n'avait AUCUN `h1` — ses seuls titres étaient les trois colonnes du
     // pied de page.
-    const js = lire('assets', 'js', 'liste.js');
+    const js = lire('web', 'assets', 'js', 'liste.js');
     const f = /function etat\(wrap, message\) \{([\s\S]*?)\n    \}/.exec(js);
     assert.ok(f, 'la fonction d’état');
     assert.match(f[1], /<h1 class="pl-name pl-name--etat">/,
@@ -155,7 +155,7 @@ test('une page porte son titre même quand elle n’a rien à montrer', () => {
 
     // Même mesure, même défaut sur `collection-detail.html` : ses deux
     // chemins qui n'aboutissent pas n'avaient pas de `h1` non plus.
-    const cd = lire('assets', 'js', 'collection-detail.js');
+    const cd = lire('web', 'assets', 'js', 'collection-detail.js');
     const g = /function renderGuard\(msg\) \{([\s\S]*?)\n    \}/.exec(cd);
     assert.ok(g, 'la fonction de garde');
     assert.match(g[1], /<h1 class="cd-garde-titre">/);

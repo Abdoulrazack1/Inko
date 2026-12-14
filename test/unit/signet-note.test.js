@@ -18,7 +18,7 @@ const { JSDOM } = require('jsdom');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const SRC = require('../helpers/source-lecteur').sourceLecteur();
-const ANNEXES = lire('assets/js/lecteur-annexes.js');
+const ANNEXES = lire('web/assets/js/lecteur-annexes.js');
 const bloc = ANNEXES.slice(ANNEXES.indexOf('    function signetCourant()'), ANNEXES.indexOf('    // ── Téléchargement hors-ligne'));
 
 function monter({ existants = [], page = 3 } = {}) {
@@ -67,15 +67,15 @@ test('sur un signet existant : note préremplie, page d\'origine gardée, retrai
 });
 
 test('les touches du lecteur ne déclenchent plus les raccourcis globaux', () => {
-    const global = lire('assets/js/global.js');
+    const global = lire('web/assets/js/global.js');
     assert.match(global, /if \(touchesReservees\.has\(e\.key\)\) return;\s*const action = MH\.actionRaccourci\(e\.key\);/);
     assert.match(SRC, /reserverTouches\?\.\(\[[^\]]*'b', 'B', 'h', 'H'[^\]]*'\?'/);
-    assert.match(lire('assets/js/lecture.js'), /reserverTouches\?\.\(\[/);
+    assert.match(lire('web/assets/js/lecture.js'), /reserverTouches\?\.\(\[/);
     assert.match(SRC, /case 'b': case 'B': e\.preventDefault\(\); toggleBookmark\(\);/);
 });
 
 test('la bibliothèque rouvre la page marquée et montre la phrase', () => {
-    const biblio = lire('assets/js/bibliotheque.js');
+    const biblio = lire('web/assets/js/bibliotheque.js');
     assert.match(biblio, /MH\.readerHref\(b\.mangaId, b\.chapterId, b\.source, b\.page\)/);
     assert.match(biblio, /<q class="bm-note">\$\{MH\.esc\(b\.note\)\}<\/q>/);
 });

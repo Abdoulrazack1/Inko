@@ -22,7 +22,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'telecommande.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'telecommande.js'), 'utf8');
 
 /**
  * Charge le module dans un DOM neuf, avec un `EventSource` factice dont on
@@ -140,7 +140,7 @@ test('le lecteur branche les huit actions du serveur, et rien d’autre', () => 
     assert.ok(bloc, 'la liste blanche du serveur doit être lisible');
     const serveur = [...bloc[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
 
-    const lecteur = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'chapitre.js'), 'utf8');
+    const lecteur = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
     const branche = /telecommande\?\.ecouter\(\{([\s\S]*?)\n {8}\}\)/.exec(lecteur);
     assert.ok(branche, 'le lecteur doit s’abonner');
     const cotePage = [...branche[1].matchAll(/'([a-z-]+)'\s*:/g)].map((m) => m[1]);

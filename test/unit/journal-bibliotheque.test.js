@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const P = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'parametres.js'), 'utf8').replace(/\r\n/g, '\n');
+const P = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'parametres.js'), 'utf8').replace(/\r\n/g, '\n');
 
 function regrouper() {
     const m = /    const VERBES_JOURNAL = \{[\s\S]*?\n    window\.MH\._regrouperJournal = regrouperJournal;/.exec(P);
@@ -48,7 +48,7 @@ test('une autre minute, un autre appareil ou un autre geste ouvrent une nouvelle
 });
 
 test('le client se nomme à chaque écriture, et le serveur rend l’origine', () => {
-    const api = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8');
     assert.match(api, /opts\.headers\['X-Inko-Client'\] = window\.Capacitor\?\.isNativePlatform\?\.\(\) \? 'android' : \(window\.__TAURI__ \? 'bureau' : 'web'\);/);
     const ctrl = fs.readFileSync(path.join(ROOT, 'server', 'controllers', 'compte', 'activite.js'), 'utf8');
     assert.match(ctrl, /origine: r\.origine \|\| null,/);

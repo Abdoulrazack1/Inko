@@ -29,7 +29,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const DIR = path.join(__dirname, '..', '..', 'assets', 'css');
+const DIR = path.join(__dirname, '..', '..', 'web', 'assets', 'css');
 
 /**
  * Découpe une feuille en règles, en notant si chacune est dans un

@@ -28,9 +28,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const CSS = path.join(__dirname, '..', '..', 'assets', 'css');
+const CSS = path.join(__dirname, '..', '..', 'web', 'assets', 'css');
 const R = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const GLOBAL = R('assets', 'css', 'global.css');
+const GLOBAL = R('web', 'assets', 'css', 'global.css');
 // Le repli Android 8 est généré À PARTIR des règles : il répète forcément
 // des valeurs littérales, et n'a pas à être relu comme une déclaration.
 const SANS_REPLI = GLOBAL.split('/* ══ REPLI aspect-ratio')[0];
@@ -121,6 +121,6 @@ test('le repli Android 8 résout le jeton au lieu de disparaître', () => {
         assert.ok(m, `${sel} doit avoir son repli`);
         assert.equal(m[1], '150', `${sel} : 2/3 vaut 150 %, pas ${m[1]} %`);
     }
-    assert.match(R('scripts-ci', 'build', 'gen-repli-aspect-ratio.js'), /\^var\\\(/,
+    assert.match(R('scripts', 'build', 'gen-repli-aspect-ratio.js'), /\^var\\\(/,
         'le générateur doit savoir résoudre un var() — sinon la boîte fait 0 px sur Android 8');
 });

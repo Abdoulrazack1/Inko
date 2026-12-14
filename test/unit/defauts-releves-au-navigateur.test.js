@@ -16,9 +16,9 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const GLOBAL_JS = lire('assets', 'js', 'global.js');
-const GLOBAL_CSS = lire('assets', 'css', 'global.css');
-const SERIE_JS = lire('assets', 'js', 'serie.js');
+const GLOBAL_JS = lire('web', 'assets', 'js', 'global.js');
+const GLOBAL_CSS = lire('web', 'assets', 'css', 'global.css');
+const SERIE_JS = lire('web', 'assets', 'js', 'serie.js');
 
 test('le plan de la page ne saute pas de niveau de titre', () => {
     // Mesuré sur les 24 pages qui portent le pied de page commun :
@@ -98,7 +98,7 @@ test('le titre d’un état vide est un vrai titre', () => {
 
     // Les deux lecteurs remplacent TOUTE leur surface : là, c'est le h1.
     for (const f of ['lecture.js', 'chapitre.js']) {
-        const src = f === 'chapitre.js' ? require('../helpers/source-lecteur').sourceLecteur() : lire('assets', 'js', f);
+        const src = f === 'chapitre.js' ? require('../helpers/source-lecteur').sourceLecteur() : lire('web', 'assets', 'js', f);
         assert.match(src, /m\.niveau = 1;/, `${f} — branche « Error »`);
         assert.match(src, /niveau: 1,\n\s+icone: '\\u\{1F517\}'/, `${f} — branche littérale`);
     }

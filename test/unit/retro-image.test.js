@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const racine = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(racine, 'assets', 'js', 'retro-image.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(racine, 'web', 'assets', 'js', 'retro-image.js'), 'utf8');
 function charger() {
     const window = {};
     new Function('window', SRC)(window);
@@ -50,11 +50,11 @@ test('carte d’activité : 53 semaines × 7 jours, lundi en haut, niveaux relat
 });
 
 test('branchements : bouton, heures mesurées, script chargé', () => {
-    const stats = fs.readFileSync(path.join(racine, 'assets', 'js', 'stats.js'), 'utf8');
+    const stats = fs.readFileSync(path.join(racine, 'web', 'assets', 'js', 'stats.js'), 'utf8');
     assert.match(stats, /id="retroImage"/);
     assert.match(stats, /addEventListener\('click', enregistrerRetroImage\)/);
     assert.match(stats, /API\.me\.tempsLecture\(365\)/);
     assert.match(stats, /if \(!r\?\.mesure \|\| !sec\) return;/, 'jamais une estimation dans un bilan partagé');
-    const html = fs.readFileSync(path.join(racine, 'stats.html'), 'utf8');
+    const html = fs.readFileSync(path.join(racine, 'web', 'stats.html'), 'utf8');
     assert.ok(html.indexOf('retro-image.js') > 0 && html.indexOf('retro-image.js') < html.indexOf('assets/js/stats.js'));
 });

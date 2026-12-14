@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'moderation.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'moderation.js'), 'utf8');
 
 const COMPTES = [
     { id: 1, username: 'Moi', email: 'moi@test.local', role: 'admin', banned: false, chaptersRead: 3, comments: 0 },

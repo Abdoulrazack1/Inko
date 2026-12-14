@@ -18,7 +18,7 @@ const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8')
 const store = {};
 const window = {};
 // eslint-disable-next-line no-new-func
-new Function('window', 'localStorage', lire('assets/js/reco-tags.js'))(window,
+new Function('window', 'localStorage', lire('web/assets/js/reco-tags.js'))(window,
     { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } });
 const { profilTags, pairesCroisees, affinite, tagsDe } = window.MH.recoTags;
 
@@ -62,7 +62,7 @@ test('« croisés » : au moins deux genres du profil, et un genre noyé dans do
 test('les genres d\'une fiche ouverte sont mis en cache par api.js et relus ici', () => {
     store.inko_tags_series = JSON.stringify({ 'mangadex|42': ['Action', 'Drama'] });
     assert.deepStrictEqual(tagsDe('mangadex', '42'), ['Action', 'Drama']);
-    const api = lire('assets/js/api.js');
+    const api = lire('web/assets/js/api.js');
     assert.match(api, /\.then\(mapManga\)\.then\(m => noterTagsSerie\(m, source\)\)/);
-    assert.match(lire('assets/js/accueil.js'), /if \(await rendreRecoCroisee\(prog, section, track, sub\)\) return;/);
+    assert.match(lire('web/assets/js/accueil.js'), /if \(await rendreRecoCroisee\(prog, section, track, sub\)\) return;/);
 });

@@ -40,7 +40,7 @@ function chargerAPI(reponses = {}) {
         });
     };
 
-    win.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8'));
+    win.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8'));
     return { win, API: win.API, appels, gets: () => appels.filter(a => a.methode === 'GET') };
 }
 
@@ -123,7 +123,7 @@ test('un échec n’est pas resservi depuis le cache', async () => {
             ? Promise.reject(new TypeError('réseau coupé'))
             : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve([{ mangaId: 'a' }]) });
     };
-    win.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8'));
+    win.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8'));
 
     await assert.rejects(() => win.API.me.favorites(), 'les deux tentatives échouent → l’appel doit rejeter');
     const ok = await win.API.me.favorites();

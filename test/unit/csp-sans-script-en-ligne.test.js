@@ -9,10 +9,10 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
 const pages = [
-    ...fs.readdirSync(RACINE).filter(f => f.endsWith('.html')),
+    ...fs.readdirSync(path.join(RACINE, 'web')).filter(f => f.endsWith('.html')).map(f => 'web/' + f),
     'desktop-tauri/ui/index.html',
 ];
-const scripts = fs.readdirSync(path.join(RACINE, 'assets', 'js')).filter(f => f.endsWith('.js')).map(f => 'assets/js/' + f);
+const scripts = fs.readdirSync(path.join(RACINE, 'web', 'assets', 'js')).filter(f => f.endsWith('.js')).map(f => 'web/assets/js/' + f);
 // Hors commentaires : une ligne qui commence par // ou * en est un.
 const code = (s) => s.split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n');
 const GESTIONNAIRE = /<[a-z][^>]*\son[a-z]+\s*=\s*["']/i;
@@ -31,10 +31,10 @@ test('aucune page ni aucun gabarit JS n’écrit de gestionnaire on…= en attri
 });
 
 test('les remplaçants sont bien lus par global.js', () => {
-    const g = lire('assets/js/global.js');
+    const g = lire('web/assets/js/global.js');
     assert.match(g, /const r = t\.dataset\.repli;/);
     assert.match(g, /document\.addEventListener\('keydown', ouvrirCarte\);/);
-    assert.match(lire('assets/js/catalogue.js'), /data-href="serie\.html\?id=/);
+    assert.match(lire('web/assets/js/catalogue.js'), /data-href="serie\.html\?id=/);
 });
 
 test('la CSP de la webview Tauri n’autorise plus le script en ligne', () => {

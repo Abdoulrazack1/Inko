@@ -32,8 +32,8 @@ function monter({ reponses = {} } = {}) {
         if (!trouve) return { ok: false, status: 404, text: async () => '' };
         return { ok: true, status: 200, text: async () => trouve[1] };
     };
-    w.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'cheerio-navigateur.js'), 'utf8'));
-    w.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'extensions-navigateur.js'), 'utf8'));
+    w.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'cheerio-navigateur.js'), 'utf8'));
+    w.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'extensions-navigateur.js'), 'utf8'));
     return { w, appels, E: w.INKO_EXTENSIONS };
 }
 
@@ -174,7 +174,7 @@ test('un site qui refuse trois fois est laissé tranquille une minute, même d�
     assert.equal(demandes.length, 3, 'les deux dernières ne partent pas');
 
     // Nouvelle page : tout est rechargé, sauf le stockage de session.
-    w.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'extensions-navigateur.js'), 'utf8'));
+    w.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'extensions-navigateur.js'), 'utf8'));
     const page2 = w.INKO_EXTENSIONS.charger('essai', source);
     assert.equal(await essayer(page2), 403);
     assert.equal(demandes.length, 3);

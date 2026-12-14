@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { loadGlobal } = require('../helpers/dom');
 
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 const attendre = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
 /** jsdom ne charge pas les <script src> : on les exécute à sa place, et on les compte. */

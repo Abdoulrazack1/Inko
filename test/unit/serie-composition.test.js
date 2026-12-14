@@ -20,9 +20,9 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const CSS = lire('assets', 'css', 'serie.css').replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'serie.js').replace(/\r\n/g, '\n');
-const HTML = lire('serie.html').replace(/\r\n/g, '\n');
+const CSS = lire('web', 'assets', 'css', 'serie.css').replace(/\r\n/g, '\n');
+const JS = lire('web', 'assets', 'js', 'serie.js').replace(/\r\n/g, '\n');
+const HTML = lire('web', 'serie.html').replace(/\r\n/g, '\n');
 
 const regle = (sel) => {
     const m = new RegExp('\\n' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{([^}]*)\\}').exec(CSS);

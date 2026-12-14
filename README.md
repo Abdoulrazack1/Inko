@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/img/icon.svg" width="96" alt="Inko">
+<img src="web/assets/img/icon.svg" width="96" alt="Inko">
 
 # Inko
 
@@ -73,16 +73,16 @@ statistiques — est intégré.
 
 ## Aperçu
 
-<img src="assets/screenshots/home.png" width="100%" alt="Accueil : l'étagère « Reprendre » et les nouveaux chapitres">
+<img src="docs/images/home.png" width="100%" alt="Accueil : l'étagère « Reprendre » et les nouveaux chapitres">
 
 <table>
 <tr>
-<td width="50%"><img src="assets/screenshots/reader.png" alt="Lecteur de manga"></td>
-<td width="50%"><img src="assets/screenshots/music.png" alt="Lecteur de musique d'ambiance"></td>
+<td width="50%"><img src="docs/images/reader.png" alt="Lecteur de manga"></td>
+<td width="50%"><img src="docs/images/music.png" alt="Lecteur de musique d'ambiance"></td>
 </tr>
 <tr>
-<td width="50%"><img src="assets/screenshots/catalogue.png" alt="Catalogue avec aperçu au survol"></td>
-<td width="50%"><img src="assets/screenshots/serie.png" alt="Fiche d'une série"></td>
+<td width="50%"><img src="docs/images/catalogue.png" alt="Catalogue avec aperçu au survol"></td>
+<td width="50%"><img src="docs/images/serie.png" alt="Fiche d'une série"></td>
 </tr>
 </table>
 
@@ -910,12 +910,10 @@ règles pensées pour le doigt restent enfermées dans `hover: none`.
 
 ```
 Inko/
-├── *.html                  # 26 pages — vanilla JS, aucun framework
-├── assets/
-│   ├── css/                # global.css (design system) + 1 feuille par page
-│   ├── js/                 # api.js, global.js, un module par page, gestes tactiles…
-│   ├── i18n/               # traductions FR / EN
-│   └── vendor/             # bibliothèques tierces locales
+├── web/                    # le front, servi tel quel — vanilla JS, aucun framework
+│   ├── *.html              # une page par écran
+│   ├── service-worker.js   # hors-ligne (précache généré)
+│   └── assets/             # css/ · js/ · i18n/ · font/ · img/ · vendor/
 ├── server/                 # Express + MySQL (embarqué dans l'app de bureau)
 │   ├── controllers/        # manga, user, notes, devices, extensions, images…
 │   ├── extensions/         # copie d'exécution des sources (chargées à chaud)
@@ -927,8 +925,7 @@ Inko/
 ├── extensions-community/   # SOURCE DE VÉRITÉ des extensions + hashes.json + changelog
 ├── android/                # coque Capacitor + greffons Java
 ├── desktop-tauri/          # application Windows (Tauri 2)
-├── scripts-ci/             # outils par rôle : build, mobile, release, extensions, qualite
-├── outillage/              # types des globales du front, règle ESLint maison
+├── scripts/                # outils par rôle : build, mobile, release, extensions, qualite
 ├── test/{unit,e2e}/        # tests du front et parcours Playwright
 └── docs/                   # guides, conception, audits, UX (index : docs/README.md)
 ```
@@ -941,7 +938,7 @@ lecture, listes, notifications et abonnements push, appareils appairés, imports
 locaux, migrations de source. Le schéma de base est dans `server/db/schema.sql` ;
 **27 migrations** additives et rejouables le font évoluer, appliquées **dans l'ordre
 de leurs numéros**. La mise à jour depuis une base de deux versions en arrière est
-vérifiée sur une base jetable (`node scripts-ci/build/essai-migrations.js`).
+vérifiée sur une base jetable (`node scripts/build/essai-migrations.js`).
 
 ### API REST
 
@@ -1031,7 +1028,7 @@ npm run test:e2e                  # parcours Playwright
 npm run test:a11y                 # accessibilité (axe-core)
 
 npm run gen-precache -- --check   # et les autres générateurs, en --check
-node scripts-ci/mobile/mesure-demarrage.js   # où part le temps de démarrage du serveur
+node scripts/mobile/mesure-demarrage.js   # où part le temps de démarrage du serveur
 ```
 
 ### Principes d'ingénierie
@@ -1206,7 +1203,7 @@ pare-feu Windows peut bloquer le port `8088` : autorise-le pour les réseaux pri
 
 Paramètres → **Diagnostic** produit un rapport copiable qui inclut le **temps au
 premier contenu utile** des dernières pages visitées. Côté serveur,
-`node scripts-ci/mobile/mesure-demarrage.js --modules` détaille où part le démarrage.
+`node scripts/mobile/mesure-demarrage.js --modules` détaille où part le démarrage.
 </details>
 
 <details>

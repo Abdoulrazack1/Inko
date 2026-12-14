@@ -45,7 +45,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const API = lire('assets', 'js', 'api.js');
+const API = lire('web', 'assets', 'js', 'api.js');
 
 /** Charge le filtre depuis la source reelle. */
 function filtre(actif) {
@@ -122,7 +122,7 @@ test('le filtre est AVANT tout le reste de la requête', () => {
 });
 
 test('le bandeau est permanent, sans croix, et survit au redémarrage', () => {
-    const g = lire('assets', 'js', 'global.js');
+    const g = lire('web', 'assets', 'js', 'global.js');
     const i = g.indexOf('    function bandeauInvite() {');
     assert.notEqual(i, -1);
     const b = g.slice(i, g.indexOf('\n    }', i));
@@ -138,13 +138,13 @@ test('le bandeau est permanent, sans croix, et survit au redémarrage', () => {
 });
 
 test('le réglage dit ce qu’il coûte, au moment du clic', () => {
-    const p = lire('assets', 'js', 'parametres.js');
+    const p = lire('web', 'assets', 'js', 'parametres.js');
     assert.match(p, /segInvite/);
     assert.match(p, /plus rien n’est inscrit dans l’historique/);
     assert.match(p, /de nouveau enregistrées/, 'et le retour au normal se dit aussi');
     assert.match(p, /window\.MH\?\.bandeauInvite\?\.\(\)/,
         'le bandeau apparaît sans recharger la page');
-    const h = lire('parametres.html');
+    const h = lire('web', 'parametres.html');
     assert.match(h, /Mode invité/);
     assert.match(h, /Les favoris,\s*\n?\s*les notes et les réglages/,
         'la page dit ce que le mode NE bloque pas');

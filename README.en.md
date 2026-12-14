@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/img/icon.svg" width="96" alt="Inko">
+<img src="web/assets/img/icon.svg" width="96" alt="Inko">
 
 # Inko
 

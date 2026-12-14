@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'theme.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'theme.js'), 'utf8');
 const CSS = '/* note { */ .a{color:red} @media (min-width: 1px){ .b{color:blue} .c{color:green} } .d{width:min(1px,2px)}';
 
 // theme.js pose lui-même une feuille au chargement (bascule sans transition) :

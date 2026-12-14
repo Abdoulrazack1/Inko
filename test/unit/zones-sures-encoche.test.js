@@ -38,11 +38,11 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const CSS_DIR = path.join(RACINE, 'assets', 'css');
+const CSS_DIR = path.join(RACINE, 'web', 'assets', 'css');
 
-const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
+const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
 const couvre = pages.filter((p) => /viewport-fit\s*=\s*cover/
-    .test(fs.readFileSync(path.join(RACINE, p), 'utf8')));
+    .test(fs.readFileSync(path.join(RACINE, 'web', p), 'utf8')));
 
 /** Les règles `position: fixed|sticky` ancrées à un bord haut ou bas. */
 function collesAuBord() {

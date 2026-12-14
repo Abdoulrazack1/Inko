@@ -138,7 +138,7 @@ test.describe('Audit i18n — ce qui reste en français quand l’interface est 
         test.setTimeout(15 * 60 * 1000);
         if (!fs.existsSync(PAQUET)) test.skip(true, 'paquet mobile absent');
 
-        const dico = JSON.parse(fs.readFileSync(path.join(RACINE, 'assets', 'i18n', 'en.json'), 'utf8'));
+        const dico = JSON.parse(fs.readFileSync(path.join(RACINE, 'web', 'assets', 'i18n', 'en.json'), 'utf8'));
         // Le dictionnaire mêle des clés `data-i18n` et la table « FR exact →
         // EN ». On aplatit tout : seules les VALEURS nous intéressent, ce sont
         // elles qu'on doit retrouver à l'écran une fois traduit.

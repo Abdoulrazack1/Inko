@@ -21,7 +21,7 @@ const path = require('path');
 
 // Une extraction Windows (text=auto) rend le fichier en CRLF ; sans cette
 // normalisation, `.` ne franchit pas le \r et les commentaires restaient.
-const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'hub.js'), 'utf8').replace(/\r\n/g, '\n');
+const SOURCE = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'hub.js'), 'utf8').replace(/\r\n/g, '\n');
 
 // Les commentaires de ce module CITENT les pièges qu'il évite — dont
 // « indexedDB.open(nom) sans version ». Les analyser reviendrait à échouer sur
@@ -100,9 +100,9 @@ test('aucun gestionnaire en ligne dans hub.js (DESK-01)', () => {
 // en texte brut — a l'endroit precis ou une page avait ete ecrite pour lui.
 // Aucune exception, aucun test rouge : juste un 404 dans la console du
 // telephone, releve par l'audit des controles.
-const SW = fs.readFileSync(path.join(__dirname, '..', '..', 'service-worker.js'), 'utf8');
+const SW = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'service-worker.js'), 'utf8');
 const BUILD = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'scripts', 'mobile', 'build-mobile-www.js'), 'utf8');
 
 /** Les pages HTML que le service worker declare precacher. */
 function pagesPrecachees() {
@@ -134,9 +134,9 @@ test('aucune page pré-cachée par le worker n’est retirée du paquet mobile',
         + 'dans l’APK elles répondront 404 : ' + orphelines.join(', '));
 });
 
-test('chaque page pré-cachée existe réellement à la racine', () => {
+test('chaque page pré-cachée existe réellement dans web/', () => {
     const racine = path.join(__dirname, '..', '..');
-    const absentes = pagesPrecachees().filter((f) => !fs.existsSync(path.join(racine, f)));
+    const absentes = pagesPrecachees().filter((f) => !fs.existsSync(path.join(racine, 'web', f)));
     assert.deepEqual(absentes, [],
         'le worker pré-cache des pages qui n’existent pas : ' + absentes.join(', '));
 });

@@ -28,10 +28,10 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const CSS = lire('assets', 'css', 'accueil.css').replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'css', 'global.css').replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'accueil.js');
-const HTML = lire('accueil.html');
+const CSS = lire('web', 'assets', 'css', 'accueil.css').replace(/\r\n/g, '\n');
+const GLOBAL = lire('web', 'assets', 'css', 'global.css').replace(/\r\n/g, '\n');
+const JS = lire('web', 'assets', 'js', 'accueil.js');
+const HTML = lire('web', 'accueil.html');
 
 const regle = (src, sel) => {
     const m = new RegExp('(^|\\n)[^\\n{}]*\\' + sel + '(?![a-z0-9-])[^\\n{}]*\\{([^}]*)\\}').exec(src);
@@ -133,7 +133,7 @@ test('les sections que je n\'avais pas regardées', () => {
         'quand il n’y a rien à montrer, il n’y a pas de boîte à dessiner');
 
     // Le pied répétait la navigation du haut.
-    const g = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'global.js'), 'utf8');
+    const g = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'global.js'), 'utf8');
     assert.ok(!/<h4>Explorer<\/h4>/.test(g), 'la colonne qui redisait la barre du haut');
     assert.ok(!/style="background:none;border:1px solid var\(--border2\)/.test(g),
         'les boutons de langue portaient leur dessin en attribut');
@@ -151,7 +151,7 @@ test("rien n’est posé par-dessus l’œuvre", () => {
     // pastille teintée est le signe le plus sûr d'une interface
     // fabriquée en série. Le projet avait déjà tranché pour le doigt :
     // ces actions passent par l'appui long, « où elles ont de la place ».
-    const cat = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'catalogue.js'), 'utf8');
+    const cat = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'catalogue.js'), 'utf8');
     for (const [nom, src, couv] of [['accueil.js', JS, 'shelf-cover'], ['catalogue.js', cat, 'manga-card-cover']]) {
         // Le gabarit est une chaîne de template : on découpe de l'ouverture
         // de la couverture jusqu'à la fermeture de son conteneur.

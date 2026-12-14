@@ -34,7 +34,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const SRC = lire('assets', 'js', 'bibliotheque.js');
+const SRC = lire('web', 'assets', 'js', 'bibliotheque.js');
 
 function fn(nom) {
     const i = SRC.indexOf('    function ' + nom + '(');
@@ -93,7 +93,7 @@ test('le style du miroir vit dans la feuille, pas dans une chaine', () => {
     const m = fn('afficherMiroirLocal');
     assert.ok(!/cssText/.test(m), 'plus de style en dur');
     assert.match(m, /banner\.className = 'lib2-miroir';/);
-    const css = lire('assets', 'css', 'bibliotheque.css');
+    const css = lire('web', 'assets', 'css', 'bibliotheque.css');
     assert.match(css, /\.lib2-miroir \{/);
     assert.match(css, /border-left: 3px solid var\(--orange\)/);
     assert.ok(!/#[0-9a-f]{3,6}/i.test(css.slice(css.indexOf('.lib2-miroir'), css.indexOf('.lib2-miroir') + 400)),

@@ -9,10 +9,10 @@ on:
       - 'desktop-tauri/**'
       - 'server/package-lock.json'
       - 'package-lock.json'
-      - 'scripts-ci/build/gen-licences.js'
-      - 'scripts-ci/build/build-web.js'
-      - 'scripts-ci/release/essayer-installeur.ps1'
-      - 'scripts-ci/release/verifier-installeur.js'
+      - 'scripts/build/gen-licences.js'
+      - 'scripts/build/build-web.js'
+      - 'scripts/release/essayer-installeur.ps1'
+      - 'scripts/release/verifier-installeur.js'
       - '.github/workflows/installeur.yml'
   workflow_dispatch:
 
@@ -63,6 +63,6 @@ jobs:
         shell: pwsh
         run: |
           $setup = (Get-ChildItem "desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1).FullName
-          node scripts-ci/release/verifier-installeur.js $setup
+          node scripts/release/verifier-installeur.js $setup
           if ($LASTEXITCODE) { exit 1 }
-          ./scripts-ci/release/essayer-installeur.ps1 -Setup $setup
+          ./scripts/release/essayer-installeur.ps1 -Setup $setup

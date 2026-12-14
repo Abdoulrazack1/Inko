@@ -17,7 +17,7 @@ jamais un test de comportement.
 Pour voir la classe de chaque fichier, et les modules qu'aucun test n'exécute :
 
 ```
-node scripts-ci/qualite/classer-tests.js --liste
+node scripts/qualite/classer-tests.js --liste
 ```
 
 ## Écrire un test de comportement

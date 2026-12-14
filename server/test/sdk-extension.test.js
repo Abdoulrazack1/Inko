@@ -7,8 +7,8 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { creer } = require('../../scripts-ci/extensions/nouvelle-extension');
-const { essayer, trouver } = require('../../scripts-ci/extensions/essayer-extension');
+const { creer } = require('../../scripts/extensions/nouvelle-extension');
+const { essayer, trouver } = require('../../scripts/extensions/essayer-extension');
 
 const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-sdk-'));
 test.after(() => fs.rmSync(dossier, { recursive: true, force: true }));

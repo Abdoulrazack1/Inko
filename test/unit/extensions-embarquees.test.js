@@ -20,7 +20,7 @@ const crypto = require('crypto');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'sources-embarquees.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'sources-embarquees.js'), 'utf8');
 const PAQUET = path.join(ROOT, 'mobile', 'www', 'extensions');
 
 test('les extensions sont embarquées avec leurs empreintes', () => {
@@ -133,7 +133,7 @@ test('le chargement ne dépend pas de l’ordre des balises', () => {
 });
 
 test('l’adaptateur est injecté AVANT ceux qui s’en servent', () => {
-    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
+    const build = fs.readFileSync(path.join(ROOT, 'scripts', 'mobile', 'build-mobile-www.js'), 'utf8');
     const b = /const balises = \[([\s\S]*?)\];/.exec(build)[1];
     assert.ok(b.indexOf('cheerio-navigateur') < b.indexOf('extensions-navigateur'),
         'cheerio avant l’adaptateur qui l’utilise');

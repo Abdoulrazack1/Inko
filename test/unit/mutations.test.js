@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const { muter, appliquer, MODULES } = require('../../scripts-ci/qualite/mutations');
+const { muter, appliquer, MODULES } = require('../../scripts/qualite/mutations');
 
 test('mutations : chaque règle produit un code différent et toujours analysable', () => {
     const code = "function f(a, b) { if (a > 1 && !b) return true; return 'x' + a; }\nmodule.exports = f;";

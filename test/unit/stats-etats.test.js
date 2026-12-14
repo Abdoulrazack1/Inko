@@ -27,7 +27,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'stats.js'), 'utf8')
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'stats.js'), 'utf8')
     .replace(/\r\n/g, '\n');
 
 const bloc = () => {

@@ -38,7 +38,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-const GLOBAL = lire(path.join(RACINE, 'assets', 'css', 'global.css'));
+const GLOBAL = lire(path.join(RACINE, 'web', 'assets', 'css', 'global.css'));
 
 const PAS = ['xs', 's', 'm', 'l', 'xl', '2xl', '3xl'];
 
@@ -92,10 +92,10 @@ const compter = (fichiers) => fichiers
     .map((f) => (lire(f).match(/font-size:\s*[0-9.]+px/g) || []).length)
     .reduce((a, b) => a + b, 0);
 
-const sous = (dir, filtre) => fs.readdirSync(path.join(RACINE, dir))
+const sous = (dir, filtre) => fs.readdirSync(path.join(RACINE, 'web', dir))
     .filter((f) => !VITRINE.includes(f))
     .filter(filtre)
-    .map((f) => path.join(RACINE, dir, f));
+    .map((f) => path.join(RACINE, 'web', dir, f));
 
 test('la dette des feuilles ne remonte pas', () => {
     const n = compter(sous(path.join('assets', 'css'), (f) => f.endsWith('.css')));

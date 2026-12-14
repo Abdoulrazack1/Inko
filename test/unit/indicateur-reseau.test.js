@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const C = ['lecteur-prechargement.js', 'chapitre.js']
-    .map((f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
+    .map((f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n')).join('\n');
 
 function decrire() {
     const debut = C.indexOf('    function decrireReseau(');

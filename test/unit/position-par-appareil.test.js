@@ -15,8 +15,8 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const SRC = lire('assets/js/chapitre.js');
-const ANNEXES = lire('assets/js/lecteur-annexes.js');
+const SRC = lire('web/assets/js/chapitre.js');
+const ANNEXES = lire('web/assets/js/lecteur-annexes.js');
 const { extraire } = require('../helpers/extraire');
 // eslint-disable-next-line no-new-func
 const enAvance = new Function(extraire(ANNEXES, 'function autreAppareilEnAvance(') + 'return autreAppareilEnAvance;')();
@@ -51,7 +51,7 @@ test('la proposition est demandée AVANT d\'écrire notre propre position, jamai
 });
 
 test('chaque écriture de progression dit de quel appareil elle vient', () => {
-    const api = lire('assets/js/api.js');
+    const api = lire('web/assets/js/api.js');
     assert.match(api, /clientAt: new Date\(\)\.toISOString\(\), appareil: idAppareil\(\), \.\.\.payload/);
     assert.match(lire('server/routes/index.js'), /'\/me\/progress\/:mangaId\/appareils'/);
 });

@@ -52,7 +52,7 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(
 
 // ── Le comportement de l'aide, charge depuis la source reelle ──
 function charger() {
-    const src = lire('assets', 'js', 'global.js');
+    const src = lire('web', 'assets', 'js', 'global.js');
     const i = src.indexOf('        window.MH.surcouche = function (fermerReel) {');
     assert.notEqual(i, -1, 'MH.surcouche doit rester reperable');
     const bloc = src.slice(i, src.indexOf('\n        };', i) + 11);
@@ -154,7 +154,7 @@ test('sans MH.retour, la surcouche se ferme quand meme', () => {
     // `global.js` peut etre charge sans que le bloc d'historique ait tourne
     // (page minimale, test, WebView bride). La fermeture ne doit pas
     // dependre de lui.
-    const src = lire('assets', 'js', 'global.js');
+    const src = lire('web', 'assets', 'js', 'global.js');
     const i = src.indexOf('        window.MH.surcouche = function (fermerReel) {');
     const bloc = src.slice(i, src.indexOf('\n        };', i) + 11);
     const window = { MH: {} };
@@ -178,7 +178,7 @@ test('les vraies surcouches passent par MH.surcouche', () => {
         'bibliotheque.js': 1,   // filtres et menu « ... » partagent la fermeture
     };
     for (const [f, n] of Object.entries(ATTENDU)) {
-        const src = lire('assets', 'js', f);
+        const src = lire('web', 'assets', 'js', f);
         const trouve = (src.match(/MH\.surcouche\(/g) || []).length;
         assert.equal(trouve, n, f + ' : ' + trouve + ' appel(s) a MH.surcouche, ' + n + ' attendu(s)');
     }
@@ -192,17 +192,17 @@ test('les fermetures qui ne sont pas des surcouches n’en deviennent pas', () =
         ['parametres.js', /if \(e\.key === 'Escape' && champ\.value\)/],
         ['catalogue.js', /if \(e\.key === 'Escape' && input\.value\)/],
     ]) {
-        assert.match(lire('assets', 'js', f), motif, f + ' : le vidage de champ doit rester tel quel');
+        assert.match(lire('web', 'assets', 'js', f), motif, f + ' : le vidage de champ doit rester tel quel');
     }
     // L'infobulle de survol ne se declare pas non plus.
-    assert.ok(!lire('assets', 'js', 'card-hover.js').includes('MH.surcouche'),
+    assert.ok(!lire('web', 'assets', 'js', 'card-hover.js').includes('MH.surcouche'),
         'une infobulle au survol n’est pas un ecran qu’on a ouvert');
 });
 
 test('MH.surcouche est declaree a cote de MH.retour, pas ailleurs', () => {
     // Les deux forment un seul mecanisme ; les separer rouvrirait la porte
     // a une troisieme facon de faire.
-    const src = lire('assets', 'js', 'global.js');
+    const src = lire('web', 'assets', 'js', 'global.js');
     const iRetour = src.indexOf('window.MH.retour = {');
     const iSur = src.indexOf('window.MH.surcouche = function');
     assert.ok(iRetour !== -1 && iSur > iRetour, 'MH.surcouche suit MH.retour');

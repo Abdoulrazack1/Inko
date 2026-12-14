@@ -17,9 +17,9 @@
     "types": ["node"]
   },
   "files": [
-    "outillage/types/globales.d.ts",
+    "scripts/qualite/types/globales.d.ts",
     "extensions-community/extension.d.ts",
-    "assets/js/api.js",
+    "web/assets/js/api.js",
     "server/extensions/loader.js",
     "server/lib/bac-a-sable.js",
     "server/lib/formes-extensions.js",

@@ -41,7 +41,7 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(
 
 // ── Le comportement des deux aides, charge depuis la source reelle ──
 function aides() {
-    const src = lire('assets', 'js', 'global.js');
+    const src = lire('web', 'assets', 'js', 'global.js');
     const i = src.indexOf('    const estZero = (v) =>');
     assert.notEqual(i, -1, 'le bloc des aides doit rester reperable');
     const j = src.indexOf('\n    };', src.indexOf('window.MH.chiffre = function')) + 7;
@@ -93,27 +93,27 @@ test('MH.chiffre pose le texte et la classe sur l’element', () => {
 });
 
 test('la classe est declaree une fois, dans la feuille partagee', () => {
-    const css = lire('assets', 'css', 'global.css');
+    const css = lire('web', 'assets', 'css', 'global.css');
     // Doublee : deux feuilles de page colorent deja leur chiffre, l'une
     // par l'ordre de chargement, l'autre par la specificite. Sans ce
     // doublement la classe etait posee et sans effet.
     assert.match(css, /\.chiffre-zero\.chiffre-zero \{ color: var\(--text3\); \}/,
         'une seule declaration, dans global.css, et assez lourde pour gagner');
     for (const [f, sel] of [['collection-detail.css', '.cd-stat-num'], ['notes.css', '.jr-stat b']]) {
-        assert.match(lire('assets', 'css', f), new RegExp(sel.replace(/[.*]/g, '\\$&') + '[^}]*color:'),
+        assert.match(lire('web', 'assets', 'css', f), new RegExp(sel.replace(/[.*]/g, '\\$&') + '[^}]*color:'),
             f + ' colore encore son chiffre : c’est ce que le doublement paie');
     }
     // Et nulle part ailleurs : la decision ne doit pas se redessiner page
     // par page — c'est exactement le defaut qu'on corrige.
-    for (const f of fs.readdirSync(path.join(RACINE, 'assets', 'css'))) {
+    for (const f of fs.readdirSync(path.join(RACINE, 'web', 'assets', 'css'))) {
         if (!f.endsWith('.css') || f === 'global.css') continue;
-        assert.ok(!lire('assets', 'css', f).includes('.chiffre-zero'),
+        assert.ok(!lire('web', 'assets', 'css', f).includes('.chiffre-zero'),
             f + ' redefinit .chiffre-zero');
     }
 });
 
 test('l’accent ne se pose plus sur un zero', () => {
-    const src = lire('assets', 'js', 'stats.js');
+    const src = lire('web', 'assets', 'js', 'stats.js');
     assert.match(src, /<div class="st-card \$\{v === 0 \? '' : c\}">/,
         'la tuile perd sa couleur de marque quand elle n’a rien a dire');
     assert.match(src, /<div class="v \$\{MH\.classeChiffre\(v\)\}">/);
@@ -130,7 +130,7 @@ test('les tuiles de chiffres passent toutes par l’aide', () => {
         'collection-detail.js': ['.cd-stat-num'],
     };
     for (const [f, selecteurs] of Object.entries(ECRANS)) {
-        const src = lire('assets', 'js', f);
+        const src = lire('web', 'assets', 'js', f);
         for (const sel of selecteurs) {
             const nom = sel.slice(1);
             const motif = new RegExp("querySelector\\('" + sel + "'\\)[^\\n]*\\.textContent\\s*=");
@@ -138,13 +138,13 @@ test('les tuiles de chiffres passent toutes par l’aide', () => {
                 f + ' : ' + nom + ' pose encore son texte sans passer par MH.chiffre');
         }
     }
-    assert.match(lire('assets', 'js', 'notes.js'), /<b class="\$\{MH\.classeChiffre\(s\.total\)\}">/);
-    assert.match(lire('assets', 'js', 'notes.js'), /<b class="\$\{MH\.classeChiffre\(s\.series\)\}">/);
-    assert.match(lire('assets', 'js', 'collection-detail.js'),
+    assert.match(lire('web', 'assets', 'js', 'notes.js'), /<b class="\$\{MH\.classeChiffre\(s\.total\)\}">/);
+    assert.match(lire('web', 'assets', 'js', 'notes.js'), /<b class="\$\{MH\.classeChiffre\(s\.series\)\}">/);
+    assert.match(lire('web', 'assets', 'js', 'collection-detail.js'),
         /class="cd-stat-num \$\{MH\.classeChiffre\(items\.length\)\}"/);
     // Sept tuiles, huit appels : le temps de lecture est ecrit deux fois —
     // l'estimation d'abord, la mesure quand la route repond.
-    assert.equal((lire('assets', 'js', 'profil.js').match(/MH\.chiffre\(/g) || []).length, 8,
+    assert.equal((lire('web', 'assets', 'js', 'profil.js').match(/MH\.chiffre\(/g) || []).length, 8,
         'les sept tuiles de chiffres du profil, dont une ecrite deux fois');
 });
 
@@ -152,7 +152,7 @@ test('l’encre attenuee reste lisible dans les quatre editions', () => {
     // L'attenuation ne vaut que si elle n'efface pas. Seuil AA pour du
     // texte, meme si ces chiffres sont assez gros pour relever du seuil
     // des grands caracteres : on prend le plus exigeant.
-    const css = lire('assets', 'css', 'global.css');
+    const css = lire('web', 'assets', 'css', 'global.css');
     const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
     const L = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

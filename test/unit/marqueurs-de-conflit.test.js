@@ -88,13 +88,13 @@ test('le service worker se parse', () => {
     // Le test précédent attrape les marqueurs ; celui-ci attrape tout le
     // reste. Un service worker qui ne parse pas ne s'installe pas, et
     // l'application perd son cache hors-ligne sans un mot.
-    const src = fs.readFileSync(path.join(RACINE, 'service-worker.js'), 'utf8');
+    const src = fs.readFileSync(path.join(RACINE, 'web', 'service-worker.js'), 'utf8');
     assert.doesNotThrow(() => new Function(src),
         'service-worker.js ne se parse pas');
 });
 
 test('une seule version de cache, et elle est générée', () => {
-    const src = fs.readFileSync(path.join(RACINE, 'service-worker.js'), 'utf8');
+    const src = fs.readFileSync(path.join(RACINE, 'web', 'service-worker.js'), 'utf8');
     const versions = src.match(/^const CACHE_VERSION = '[^']*';$/gm) || [];
     assert.equal(versions.length, 1,
         `${versions.length} déclarations de CACHE_VERSION :\n  ${versions.join('\n  ')}`);
@@ -107,11 +107,11 @@ test('les gabarits se referment', () => {
     // Un marqueur dans du HTML passe inaperçu : le navigateur l'affiche en
     // texte au lieu de se plaindre. On compte donc les balises ouvrantes
     // et fermantes des conteneurs qu'une fusion coupe le plus souvent.
-    const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
-    assert.ok(pages.length > 5, 'les pages sont bien à la racine');
+    const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
+    assert.ok(pages.length > 5, 'les pages sont bien dans web/');
     const fautes = [];
     for (const p of pages) {
-        const src = fs.readFileSync(path.join(RACINE, p), 'utf8');
+        const src = fs.readFileSync(path.join(RACINE, 'web', p), 'utf8');
         for (const balise of ['head', 'body', 'main']) {
             const o = (src.match(new RegExp(`<${balise}[\\s>]`, 'g')) || []).length;
             const c = (src.match(new RegExp(`</${balise}>`, 'g')) || []).length;

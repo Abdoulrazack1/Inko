@@ -12,20 +12,20 @@ const path = require('path');
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
 
 test('le pied de page n’a plus de lien vers une ancre inexistante', () => {
-    const g = lire('assets', 'js', 'global.js');
+    const g = lire('web', 'assets', 'js', 'global.js');
     assert.ok(!g.includes('href="#raccourcis"'));
     assert.match(g, /<button type="button" class="footer-lien" data-aide-raccourcis>Raccourcis clavier \(\?\)<\/button>/);
-    assert.match(lire('assets', 'css', 'global.css'), /\.footer-col \.footer-lien \{ background: none; border: 0;/);
+    assert.match(lire('web', 'assets', 'css', 'global.css'), /\.footer-col \.footer-lien \{ background: none; border: 0;/);
 });
 
 test('profil : chaque lien a une destination réelle', () => {
-    const html = lire('profil.html');
+    const html = lire('web', 'profil.html');
     for (const m of html.matchAll(/<a href="#([^"]*)" class="(?:sidebar-nav-item|card-link)"/g)) {
         assert.ok(m[1], 'href="#" vide');
         assert.ok(html.includes(`id="${m[1]}"`), `l’ancre #${m[1]} doit exister`);
     }
     assert.match(html, /<a href="bibliotheque\.html" class="card-link" data-goto="library">/);
-    const js = lire('assets', 'js', 'profil.js');
+    const js = lire('web', 'assets', 'js', 'profil.js');
     assert.match(js, /if \(el && existe\(el\.dataset\.goto\)\)/, 'un onglet inexistant laisse le vrai lien s’appliquer');
     assert.match(js, /addEventListener\('hashchange'/);
 });

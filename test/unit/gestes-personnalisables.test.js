@@ -25,10 +25,10 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'js', 'global.js');
-const GESTES = lire('assets', 'js', 'cartes-gestes.js');
-const PARAM_JS = lire('assets', 'js', 'parametres.js');
-const PARAM_HTML = lire('parametres.html');
+const GLOBAL = lire('web', 'assets', 'js', 'global.js');
+const GESTES = lire('web', 'assets', 'js', 'cartes-gestes.js');
+const PARAM_JS = lire('web', 'assets', 'js', 'parametres.js');
+const PARAM_HTML = lire('web', 'parametres.html');
 
 test('le catalogue vit là où la page des réglages peut le lire', () => {
     // `cartes-gestes.js` n'est chargé que sur les pages qui ont des

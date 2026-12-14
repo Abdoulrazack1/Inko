@@ -120,7 +120,7 @@ test('« Réessayer » n’est proposé que si l’appelant sait rejouer', () =>
 // le moindre geste possible.
 const fs = require('fs');
 const path = require('path');
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 
 /** `Erreur : ${…}` — le motif que P1.6 a remplacé. */
 const ANCIEN_MOTIF = /Erreur\s*:\s*\$\{/;

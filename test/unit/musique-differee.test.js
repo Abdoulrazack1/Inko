@@ -20,7 +20,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'music.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'music.js'), 'utf8');
 
 /**
  * Charge `music.js` avec un état de lecteur donné, comme le ferait une page.

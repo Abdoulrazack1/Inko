@@ -17,8 +17,8 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'feuille.js'), 'utf8');
-const GLOBAL = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'global.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'feuille.js'), 'utf8');
+const GLOBAL = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'global.js'), 'utf8');
 
 // Le piège de focus a été EXTRAIT de `feuille.js` vers `global.js` : huit
 // autres panneaux en avaient besoin et le refaisaient à moitié. On

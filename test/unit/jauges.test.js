@@ -22,7 +22,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const CSS = path.join(__dirname, '..', '..', 'assets', 'css');
+const CSS = path.join(__dirname, '..', '..', 'web', 'assets', 'css');
 const FEUILLES = fs.readdirSync(CSS).filter(f => f.endsWith('.css'))
     .map(f => [f, fs.readFileSync(path.join(CSS, f), 'utf8').replace(/\r\n/g, '\n')]);
 const TOUT = FEUILLES.map(([, s]) => s).join('\n');

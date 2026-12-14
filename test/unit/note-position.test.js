@@ -44,7 +44,7 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (f) => fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n');
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire('global.js');
 const NOTES = lire('notes.js');
 const NOTES_UI = lire('notes-ui.js');

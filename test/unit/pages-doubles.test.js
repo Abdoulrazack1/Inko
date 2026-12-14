@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
 const extraire = (debut) => require('../helpers/extraire').extraire(SRC, debut);
 // eslint-disable-next-line no-new-func
 const { uniteDouble, uniteAvant } = new Function(
@@ -56,7 +56,7 @@ test('sans panoramique : rien ne change, deux par deux', () => {
 
 test('le format est connu d\'avance (préchargement) et revérifié au chargement', () => {
     assert.match(require('../helpers/extraire').extraire(
-        fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'lecteur-prechargement.js'), 'utf8'), 'function preloadPage('), /L\.pageRatios\.set\(num - 1, im\.naturalHeight \/ im\.naturalWidth\)/);
+        fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'lecteur-prechargement.js'), 'utf8'), 'function preloadPage('), /L\.pageRatios\.set\(num - 1, im\.naturalHeight \/ im\.naturalWidth\)/);
     assert.match(extraire('function renderDouble('), /uniteDouble\(num, totalPages, pageLarge, decalDouble\) !== doubleCount\) renderDouble\(num\)/);
     assert.match(SRC, /const target = dir > 0 \? doubleBase \+ doubleCount : \(avant \? avant\.base : 0\);/);
 });

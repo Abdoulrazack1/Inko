@@ -34,5 +34,5 @@ trois actions différentes).
 
 - Le bouton dit **ce qui va se passer**, pas l'état actuel.
 - Un geste destructif dit s'il est **annulable** ; un geste annulable propose « Annuler ».
-- L'anglais suit ce lexique (`assets/i18n/en.json`) : *Check* (chapitres),
+- L'anglais suit ce lexique (`web/assets/i18n/en.json`) : *Check* (chapitres),
   *Update* (extensions, application), *Refresh* (vue), *Sync* (appareils).

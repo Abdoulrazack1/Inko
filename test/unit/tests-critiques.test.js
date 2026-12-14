@@ -5,7 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
-const { inventaire, modulesExecutes } = require('../../scripts-ci/qualite/classer-tests');
+const { inventaire, modulesExecutes } = require('../../scripts/qualite/classer-tests');
 const RACINE = path.join(__dirname, '..', '..');
 
 test('les modules critiques ont chacun un test de comportement', () => {
@@ -14,7 +14,7 @@ test('les modules critiques ont chacun un test de comportement', () => {
     const tests = inventaire();
     const executes = modulesExecutes(tests);
     for (const [, module, fichier] of lignes) {
-        assert.ok(fs.existsSync(path.join(RACINE, 'assets', 'js', module)), `${module} n'existe plus`);
+        assert.ok(fs.existsSync(path.join(RACINE, 'web', 'assets', 'js', module)), `${module} n'existe plus`);
         const t = tests.find((x) => x.fichier === fichier);
         assert.ok(t, `${fichier} n'existe plus : ${module} n'a plus de test`);
         assert.notEqual(t.classe, 'décision', `${fichier} ne fait que lire le source`);

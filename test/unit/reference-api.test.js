@@ -14,7 +14,7 @@ const lire = (...p) => fs.readFileSync(path.join(racine, ...p), 'utf8');
 function charger() {
     const window = { MH: { esc: (s) => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`) } };
     const document = { readyState: 'loading', addEventListener() {} };
-    new Function('window', 'document', 'location', lire('assets', 'js', 'reference-api.js'))(window, document, { hash: '' });
+    new Function('window', 'document', 'location', lire('web', 'assets', 'js', 'reference-api.js'))(window, document, { hash: '' });
     return window.MH.referenceApi;
 }
 
@@ -54,11 +54,11 @@ test('filtres : mots (tous requis), famille, accès', () => {
 });
 
 test('branchements : page, /api/docs, pied de page', () => {
-    const page = lire('reference-api.html');
+    const page = lire('web', 'reference-api.html');
     assert.match(page, /<script src="assets\/js\/reference-api\.js"><\/script>/);
     assert.match(page, /<link rel="stylesheet" href="assets\/css\/reference-api\.css">/);
     assert.match(lire('server', 'routes', 'index.js'), /router\.get\('\/docs', \(_req, res\) => res\.redirect\(302, '\/reference-api\.html'\)\);/);
-    assert.match(lire('assets', 'js', 'global.js'), /<li><a href="reference-api\.html">Référence de l’API<\/a><\/li>/);
+    assert.match(lire('web', 'assets', 'js', 'global.js'), /<li><a href="reference-api\.html">Référence de l’API<\/a><\/li>/);
     // Rien de chargé depuis un CDN : la CSP le refuse, et hors ligne il manque.
     assert.ok(!/https?:\/\//.test(page.replace(/<!-- meta:auto -->[\s\S]*?<!-- meta:auto -->/, '')), 'aucune ressource externe');
 });

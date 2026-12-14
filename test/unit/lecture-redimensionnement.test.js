@@ -34,7 +34,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const lire = (f) => fs.readFileSync(path.join(RACINE, 'assets', 'js', f), 'utf8')
+const lire = (f) => fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', f), 'utf8')
     .replace(/\r\n/g, '\n');
 const LECTURE = lire('lecture.js');
 

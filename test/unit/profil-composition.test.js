@@ -26,8 +26,8 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const CSS = lire('assets', 'css', 'profil.css').replace(/\r\n/g, '\n');
-const HTML = lire('profil.html').replace(/\r\n/g, '\n');
+const CSS = lire('web', 'assets', 'css', 'profil.css').replace(/\r\n/g, '\n');
+const HTML = lire('web', 'profil.html').replace(/\r\n/g, '\n');
 const SANS_COMMENTAIRES = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
 
 const regle = (sel) => {

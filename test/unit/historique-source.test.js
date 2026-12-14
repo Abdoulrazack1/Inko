@@ -33,7 +33,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'profil.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'profil.js'), 'utf8');
 
 // Le balisage que les filtres exigent — celui de profil.html, réduit.
 const PAGE = `<!doctype html><html><body>

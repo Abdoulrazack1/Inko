@@ -42,12 +42,12 @@ flowchart LR
 
 | Pièce | Où | Ce qu'elle fait |
 |---|---|---|
-| Pages | `*.html`, `assets/js/`, `assets/css/` | JavaScript sans framework ni étape de build. `api.js` parle au hub, `global.js` porte les outils communs (`MH.*`), une page = un module. `service-worker.js` garde la coquille hors ligne. |
+| Pages | `web/*.html`, `web/assets/js/`, `web/assets/css/` | JavaScript sans framework ni étape de build. `api.js` parle au hub, `global.js` porte les outils communs (`MH.*`), une page = un module. `service-worker.js` garde la coquille hors ligne. |
 | Hub | `server/` | Express. `app.js` monte les en-têtes de sécurité, le CORS, les plafonds, puis `routes/index.js`. Il sert aussi les pages, sur **liste blanche** (`lib/fichiers-publics.js`). |
 | Base | `server/db/` | `schema.sql` pour une base neuve, `migrate.js` pour la faire évoluer : migrations numérotées, rejouables, appliquées dans l'ordre des versions, sauvegarde avant toute migration non réversible. |
 | Sources | `extensions-community/`, copiées dans `server/extensions/` | Un module par site : `popular`, `search`, `getManga`, `getChapters`, `getPages` ou `getText`. Empreintes (`hashes.json`), changelog, fixtures de contrat. |
 | Application Windows | `desktop-tauri/` | Fenêtre WebView2, serveur Node en *sidecar*, MariaDB réduite embarquée. Installeur NSIS. |
-| Application Android | `android/`, `mobile/`, `assets/js/hub.js`, `moi-local.js`, `synchro.js`, `sources-embarquees.js` | Autonome : stockage local et sources interrogées par le téléphone ; se synchronise avec le PC quand il est joignable. |
+| Application Android | `android/`, `mobile/`, `web/assets/js/hub.js`, `moi-local.js`, `synchro.js`, `sources-embarquees.js` | Autonome : stockage local et sources interrogées par le téléphone ; se synchronise avec le PC quand il est joignable. |
 | Auto-hébergement | `Dockerfile`, `docker-compose*.yml`, `Caddyfile` | Hub et base en conteneurs, Caddy en frontal TLS. |
 
 ## Les parcours qui comptent
@@ -152,6 +152,6 @@ non réversible, un import ou une restauration. Un import est tout ou rien.
 ## Pour aller plus loin
 
 - Variables d'environnement : [`variables-environnement.md`](../guides/variables-environnement.md)
-- Référence de l'API : `server/openapi.json` (généré par `scripts-ci/build/gen-openapi.js`)
+- Référence de l'API : `server/openapi.json` (généré par `scripts/build/gen-openapi.js`)
 - Écrire une source : [`extensions-community/README.md`](../../extensions-community/README.md)
 - Audit en cours : [`AUDIT-2026-11-24.md`](../audit/AUDIT-2026-11-24.md)

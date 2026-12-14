@@ -126,7 +126,7 @@ test('le plafond suit la feuille de style, et on le dit', () => {
     // suive, la réserve redevient fausse — en silence.
     assert.match(SRC, /const PLAFOND_VH = 0\.88;/);
     const css = fs.readFileSync(
-        path.join(__dirname, '..', '..', 'assets', 'css', 'chapitre.css'), 'utf8');
+        path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'chapitre.css'), 'utf8');
     assert.match(css, /\.reader-page-img \{[\s\S]*?max-height: 88vh;/,
         'la feuille doit toujours plafonner à 88vh');
 });

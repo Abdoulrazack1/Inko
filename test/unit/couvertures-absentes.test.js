@@ -52,7 +52,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'js', 'global.js');
+const GLOBAL = lire('web', 'assets', 'js', 'global.js');
 const PROXY = lire('server', 'controllers', 'image.controller.js');
 
 /** Charge `placeholderCover` depuis la source reelle. */

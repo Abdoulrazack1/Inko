@@ -33,7 +33,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 const lire = (f) => fs.readFileSync(path.join(JS, f), 'utf8');
 const GLOBAL = lire('global.js');
 
@@ -76,7 +76,7 @@ test('le composant sait faire autre chose qu\'un écran entier', () => {
         'sans densité compacte, un creux de huit pixels ne peut pas l’employer');
     assert.match(GLOBAL, /grille \? ' mh-etat-vide--grille'/,
         'et il doit savoir occuper la largeur d’une grille qu’il remplace');
-    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'css', 'global.css'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'global.css'), 'utf8');
     assert.match(css, /\.mh-etat-vide--compact \{[^}]*min-height: 0/,
         'la hauteur minimale de 220 px est ce qui le rendait inutilisable en petit');
     assert.match(css, /\.mh-etat-vide--grille \{[^}]*grid-column: 1 \/ -1/);

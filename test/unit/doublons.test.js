@@ -18,7 +18,7 @@ const path = require('path');
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const window = {};
 // eslint-disable-next-line no-new-func
-new Function('window', 'document', lire('assets/js/doublons.js'))(window, undefined);
+new Function('window', 'document', lire('web/assets/js/doublons.js'))(window, undefined);
 const { detecterDoublons } = window.MH.doublons;
 
 test('même titre, sources différentes : un doublon, le plus avancé en tête', () => {
@@ -49,7 +49,7 @@ test('un spin-off n\'est pas la même série, un titre trop court ne rapproche r
 });
 
 test('la bibliothèque signale, la fusion passe par la migration avec tout à reporter', () => {
-    assert.match(lire('assets/js/bibliotheque.js'), /MH\?\.doublons\?\.signaler\(document\.getElementById\('libDoublons'\), favs, progressByManga\)/);
-    assert.match(lire('bibliotheque.html'), /id="libDoublons" hidden/);
-    assert.match(lire('assets/js/doublons.js'), /conserver: \['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'\]/);
+    assert.match(lire('web/assets/js/bibliotheque.js'), /MH\?\.doublons\?\.signaler\(document\.getElementById\('libDoublons'\), favs, progressByManga\)/);
+    assert.match(lire('web/bibliotheque.html'), /id="libDoublons" hidden/);
+    assert.match(lire('web/assets/js/doublons.js'), /conserver: \['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'\]/);
 });

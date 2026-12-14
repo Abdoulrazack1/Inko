@@ -7,7 +7,7 @@
 // devinable : les migrations sont additives et rejouables, mais rien ne
 // le verifiait sur une vraie base.
 //
-// Fait, sur une base JETABLE (`scripts-ci/build/essai-migrations.js`) :
+// Fait, sur une base JETABLE (`scripts/build/essai-migrations.js`) :
 //
 //   A. socle schema.sql + toutes les migrations     -> schema A
 //   B. A, moins les DEUX dernieres versions,
@@ -100,7 +100,7 @@ test('une migration qui echoue n’est pas enregistree comme appliquee', () => {
 });
 
 test('l’essai sur base jetable existe, et ne touche pas la base de travail', () => {
-    const s = lire('scripts-ci', 'build', 'essai-migrations.js');
+    const s = lire('scripts', 'build', 'essai-migrations.js');
     assert.match(s, /const BASE = 'inko_essai_migr';/,
         'un nom en dur : une variable d’environnement mal posee ne doit pas rediriger la destruction');
     assert.match(s, /DROP DATABASE IF EXISTS/);

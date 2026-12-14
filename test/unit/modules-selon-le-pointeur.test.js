@@ -24,15 +24,15 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'js', 'global.js');
+const GLOBAL = lire('web', 'assets', 'js', 'global.js');
 
 const CONDITIONNELS = ['une-main.js', 'tirer-rafraichir.js'];
 
 test('aucun gabarit ne les déclare plus', () => {
-    const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
+    const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
     const fautifs = [];
     for (const p of pages) {
-        const src = lire(p);
+        const src = lire('web', p);
         for (const m of CONDITIONNELS) {
             if (src.includes(`assets/js/${m}`)) fautifs.push(`${p} — ${m}`);
         }
@@ -48,7 +48,7 @@ test('c’est la même condition que leur propre garde', () => {
     assert.ok(bloc, 'le chargeur');
     assert.match(bloc[1], /!matchMedia\('\(hover: none\)'\)\.matches\) return/);
     for (const m of CONDITIONNELS) {
-        assert.match(lire('assets', 'js', m), /!matchMedia\('\(hover: none\)'\)\.matches\) return/,
+        assert.match(lire('web', 'assets', 'js', m), /!matchMedia\('\(hover: none\)'\)\.matches\) return/,
             `${m} garde la même condition`);
     }
     assert.match(bloc[1], /\['une-main\.js', 'tirer-rafraichir\.js'\]/);
@@ -58,12 +58,12 @@ test('le précache les garde, lui', () => {
     // Ce qui est conditionnel est le CHARGEMENT, pas la disponibilité
     // hors ligne : un téléphone en a besoin, et il ne doit pas dépendre
     // du réseau pour l'obtenir. Un scan du HTML ne les voit plus.
-    const gen = lire('scripts-ci', 'build', 'gen-precache.js');
+    const gen = lire('scripts', 'build', 'gen-precache.js');
     for (const m of CONDITIONNELS) {
         assert.match(gen, new RegExp(`'/assets/js/${m.replace('.', '\\.')}'`),
             `${m} est listé explicitement`);
     }
-    const sw = lire('service-worker.js');
+    const sw = lire('web', 'service-worker.js');
     for (const m of CONDITIONNELS) {
         assert.ok(sw.includes(`/assets/js/${m}`), `${m} est dans le service worker`);
     }
@@ -86,8 +86,8 @@ test('les deux modules à cartes restent déclarés par les pages', () => {
     for (const m of ['cartes-gestes.js', 'card-hover.js']) {
         assert.ok(!bloc.includes(m), `${m} n’est pas chargé globalement`);
     }
-    const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
-    const avecCartes = pages.filter((p) => lire(p).includes('assets/js/cartes-gestes.js'));
+    const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
+    const avecCartes = pages.filter((p) => lire('web', p).includes('assets/js/cartes-gestes.js'));
     assert.ok(avecCartes.length > 0 && avecCartes.length < pages.length / 2,
         `déclaré sur ${avecCartes.length} pages des ${pages.length} — les pages à cartes`);
 });

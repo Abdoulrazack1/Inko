@@ -33,8 +33,8 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'sources.js');
-const CSS = lire('assets', 'css', 'sources.css');
+const JS = lire('web', 'assets', 'js', 'sources.js');
+const CSS = lire('web', 'assets', 'css', 'sources.css');
 
 test('la carte montre les hôtes, pas seulement le site', () => {
     assert.match(JS, /function hotesHTML\(s\) \{/);

@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = path.join(__dirname, '..', '..', 'web');
 
 /**
  * @param {string} nom  ex. 'bibliotheque.html'

@@ -28,8 +28,8 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const CSS = lire('assets', 'css', 'bibliotheque.css').replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'bibliotheque.js');
+const CSS = lire('web', 'assets', 'css', 'bibliotheque.css').replace(/\r\n/g, '\n');
+const JS = lire('web', 'assets', 'js', 'bibliotheque.js');
 
 const regle = (sel) => {
     const m = new RegExp('(^|\\n)[^\\n{}]*\\' + sel + '(?![a-z0-9-])[^\\n{}]*\\{([^}]*)\\}').exec(CSS);
@@ -96,7 +96,7 @@ test('plus de petite capitale espacée', () => {
 // trois autres onglets étaient des cartes bordées et arrondies ; la barre
 // d'actions groupées était du verre posé sur la grille de couvertures.
 
-const HTML = lire('bibliotheque.html');
+const HTML = lire('web', 'bibliotheque.html');
 
 test('ni l’épingle ni la croix ne se posent sur l’œuvre', () => {
     const r = regle('.lib2-pin, .lib2-del');

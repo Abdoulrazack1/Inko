@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'downloads.js'), 'utf8').replace(/\r\n/g, '\n');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'downloads.js'), 'utf8').replace(/\r\n/g, '\n');
 
 function fetchPage(reponses, base = '/api') {
     const i = SRC.indexOf('async function fetchPage(url) {');

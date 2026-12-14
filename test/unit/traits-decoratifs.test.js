@@ -5,7 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'css', f), 'utf8').replace(/\r\n/g, '\n');
+const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'css', f), 'utf8').replace(/\r\n/g, '\n');
 const regle = (css, sel) => { const i = css.indexOf(sel + ' {'); assert.ok(i >= 0, sel); return css.slice(i, css.indexOf('}', i)); };
 const REMISE = ['top: auto', 'transform: none', 'min-width: 0', 'min-height: 0', 'pointer-events: none'];
 
@@ -20,6 +20,6 @@ test('la barre d’avancement du scan reste une barre', () => {
 });
 
 test('la sonde qui le surveille est inscrite au lanceur', () => {
-    const L = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts-ci', 'qualite', 'sondes', 'lancer.js'), 'utf8');
+    const L = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'qualite', 'sondes', 'lancer.js'), 'utf8');
     assert.strictEqual((L.match(/'traits-decoratifs'/g) || []).length, 2, 'dans SONDES et DYNAMIQUES');
 });

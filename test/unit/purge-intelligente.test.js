@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const DL = lire('assets/js/downloads.js');
+const DL = lire('web/assets/js/downloads.js');
 const { extraire } = require('../helpers/extraire');
 // eslint-disable-next-line no-new-func
 const planPurge = new Function('return function ' + extraire(DL, '        planPurge(chapitres, contexte,', { corps: true }).trim())();
@@ -47,6 +47,6 @@ test('jamais le chapitre en cours ni ce qui le suit, quel que soit l\'objectif',
 });
 
 test('hors ligne, la page ne devine pas ce qui a été lu : elle ne supprime rien', () => {
-    const page = lire('assets/js/downloads-page.js');
+    const page = lire('web/assets/js/downloads-page.js');
     assert.match(page, /try \{ contexte = await contextePurge\(\); \} catch \(e\) \{[\s\S]{0,160}rien n’a été supprimé/);
 });

@@ -14,7 +14,7 @@ function bureau({ tauri = true, items = [] } = {}) {
     const w = loadGlobal({ api: { isLoggedIn: () => true, notifications: { list: async () => ({ items: etat.items }), unread: async () => ({ unread: 0 }) } } });
     if (tauri) w.__TAURI__ = { notification: { sendNotification: (o) => etat.envoyees.push(o) } };
     w.setInterval = (f) => { etat.minuteries.push(f); return 1; };
-    w.eval(lire('assets', 'js', 'notifs-systeme.js'));
+    w.eval(lire('web', 'assets', 'js', 'notifs-systeme.js'));
     etat.visible = (v) => Object.defineProperty(w.document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
     etat.w = w;
     return etat;

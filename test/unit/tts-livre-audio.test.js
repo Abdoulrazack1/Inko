@@ -9,7 +9,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'lecture.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'lecture.js'), 'utf8');
 const i = SRC.indexOf('    const VITESSES = ['), j = SRC.indexOf('    const TTS = (function', i);
 assert.ok(i > 0 && j > i, 'bloc des aides TTS repérable');
 const aides = (prefs = {}) => new Function('window',
@@ -60,6 +60,6 @@ test('branchements : vitesse appliquée, position suivie, barre, minuterie', () 
     assert.match(SRC, /b\.id = 'ttsBar';/);
     assert.match(SRC, /document\.getElementById\('ttsBar'\)\?\.remove\(\);/, 'la barre disparaît à l’arrêt');
     assert.match(SRC, /window\.addEventListener\('pagehide', enPartant\);/);
-    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'css', 'lecture.css'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'lecture.css'), 'utf8');
     assert.match(css, /\.tts-bar \{[^}]*position: fixed/);
 });

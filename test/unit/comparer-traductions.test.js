@@ -16,7 +16,7 @@ const path = require('path');
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const window = {};
 // eslint-disable-next-line no-new-func
-new Function('window', 'document', lire('assets/js/comparer.js'))(window, undefined);
+new Function('window', 'document', lire('web/assets/js/comparer.js'))(window, undefined);
 const { norm, chapitreEquivalent, positionCorrespondante } = window.MH.comparer;
 
 test('la même œuvre est reconnue malgré la casse, les accents et la ponctuation', () => {
@@ -43,10 +43,10 @@ test('le défilement suit la PROPORTION du chapitre, d\'une colonne à l\'autre'
 });
 
 test('la page est branchée : sources d\'images seulement, retour au lecteur, entrée dans le lecteur', () => {
-    const js = lire('assets/js/comparer.js');
+    const js = lire('web/assets/js/comparer.js');
     assert.match(js, /!MH\.isNovelSource\?\.\(s\.id\)/);
     assert.match(js, /API\.mangas\.pagesFor\(/);
-    assert.match(lire('assets/js/api.js'), /pagesFor: \(source, chapterId\) =>/);
+    assert.match(lire('web/assets/js/api.js'), /pagesFor: \(source, chapterId\) =>/);
     assert.match(require('../helpers/source-lecteur').sourceLecteur(), /href="comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
-    assert.match(lire('comparer.html'), /<script src="assets\/js\/comparer\.js"><\/script>/);
+    assert.match(lire('web/comparer.html'), /<script src="assets\/js\/comparer\.js"><\/script>/);
 });

@@ -7,7 +7,7 @@ const path = require('path');
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8').replace(/\r\n/g, '\n');
 
 test('« #prêté » dans la recherche filtre sur l’étiquette, sinon sur le titre', () => {
-    const B = lire('assets', 'js', 'bibliotheque.js');
+    const B = lire('web', 'assets', 'js', 'bibliotheque.js');
     const debut = B.indexOf("        const tagQ = q.startsWith('#')");
     const fin = B.indexOf('        if (filter.type === \'status\')', debut);
     assert.ok(debut > 0 && fin > debut);
@@ -23,10 +23,10 @@ test('« #prêté » dans la recherche filtre sur l’étiquette, sinon sur le t
 });
 
 test('chaque étiquette est un bouton, échappé, qui remplit la recherche', () => {
-    const B = lire('assets', 'js', 'bibliotheque.js');
+    const B = lire('web', 'assets', 'js', 'bibliotheque.js');
     assert.match(B, /class="lib2-tag" data-tag="\$\{MH\.esc\(t\)\}"/);
     assert.match(B, /champ\.value = '#' \+ tag\.dataset\.tag; render\(\);/);
-    assert.match(lire('bibliotheque.html'), /id="bulkEtiquettes">Étiquettes…</);
+    assert.match(lire('web', 'bibliotheque.html'), /id="bulkEtiquettes">Étiquettes…</);
     assert.match(B, /const retirer = morceaux\.filter\(x => x\.startsWith\('-'\)\)\.map\(x => x\.slice\(1\)\);/);
-    assert.match(lire('assets', 'js', 'api.js'), /etiquettes: +\(mangaIds, ajouter = \[\], retirer = \[\]\) => request\('POST', '\/me\/favorites\/etiquettes'/);
+    assert.match(lire('web', 'assets', 'js', 'api.js'), /etiquettes: +\(mangaIds, ajouter = \[\], retirer = \[\]\) => request\('POST', '\/me\/favorites\/etiquettes'/);
 });

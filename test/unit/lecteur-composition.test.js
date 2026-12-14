@@ -21,7 +21,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CSS = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'css', 'chapitre.css'), 'utf8'
+    path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'chapitre.css'), 'utf8'
 ).replace(/\r\n/g, '\n');
 // Les commentaires de ce fichier citent ce qu'ils ont remplacé : on mesure
 // les déclarations, pas la prose.

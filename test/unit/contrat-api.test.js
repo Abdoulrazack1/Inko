@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const hub = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'hub.js'), 'utf8').replace(/\r\n/g, '\n');
+const hub = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'hub.js'), 'utf8').replace(/\r\n/g, '\n');
 const routes = fs.readFileSync(path.join(ROOT, 'server', 'routes', 'index.js'), 'utf8');
 const contrat = require(path.join(ROOT, 'server', 'lib', 'contrat-api'));
 

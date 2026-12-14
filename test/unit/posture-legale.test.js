@@ -39,8 +39,8 @@ function domainesContactes() {
     const ajoute = (src) => {
         for (const m of codeSeul(src).matchAll(/['"`]https:\/\/([a-z0-9.-]+)/gi)) hotes.add(m[1]);
     };
-    for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'js'))) {
-        if (f.endsWith('.js')) ajoute(lire(path.join('assets', 'js', f)));
+    for (const f of fs.readdirSync(path.join(ROOT, 'web', 'assets', 'js'))) {
+        if (f.endsWith('.js')) ajoute(lire(path.join('web', 'assets', 'js', f)));
     }
     const ext = path.join(ROOT, 'extensions-community');
     for (const d of fs.readdirSync(ext)) {
@@ -59,9 +59,9 @@ test('aucune télémétrie n’est introduite', () => {
     // commentaire — un contrôle qui crie au loup finit désactivé.
     const pisteurs = /(google-analytics|googletagmanager|sentry|mixpanel|amplitude|segment|hotjar|matomo|plausible)\.(io|com|net|sh)/i;
     const fautifs = [];
-    for (const f of fs.readdirSync(path.join(ROOT, 'assets', 'js'))) {
+    for (const f of fs.readdirSync(path.join(ROOT, 'web', 'assets', 'js'))) {
         if (!f.endsWith('.js')) continue;
-        if (pisteurs.test(codeSeul(lire(path.join('assets', 'js', f))))) fautifs.push(f);
+        if (pisteurs.test(codeSeul(lire(path.join('web', 'assets', 'js', f))))) fautifs.push(f);
     }
     assert.deepEqual(fautifs, [], `mesure d’audience détectée : ${fautifs.join(', ')}`);
 });
@@ -69,7 +69,7 @@ test('aucune télémétrie n’est introduite', () => {
 test('la page de confidentialité liste les domaines réellement contactés', () => {
     // Sans ce contrôle, ajouter une source ferait silencieusement partir
     // l'adresse IP de l'utilisateur vers un domaine que rien n'annonce.
-    const page = lire('confidentialite.html');
+    const page = lire('web/confidentialite.html');
     // Ceux qui ne relèvent pas de la lecture (mises à jour, aide) sont hors
     // du périmètre de cette section, qui décrit les SOURCES.
     const horsPerimetre = new Set(['api.github.com', 'github.com', 'youtube.com', 'www.youtube.com',
@@ -87,7 +87,7 @@ test('la page annonce l’exposition d’adresse IP du mode autonome', () => {
     // C'est le changement matériel apporté par l'autonomie : avec un hub, les
     // sites ne voient que SON adresse ; sans hub, ils voient celle de
     // l'utilisateur et peuvent y associer un historique de lecture.
-    const page = lire('confidentialite.html');
+    const page = lire('web/confidentialite.html');
     assert.match(page, /adresse IP/i, 'l’exposition d’IP doit être annoncée');
     assert.match(page, /Mode autonome/i);
     assert.match(page, /Connexion au hub/i, 'la sortie doit être indiquée');
@@ -106,7 +106,7 @@ test('la notice ne prétend plus que la distribution est sans extensions', () =>
 test('les extensions sont bien embarquées — la notice dit vrai', () => {
     // Le contrôle inverse du précédent : si un jour on cessait de les
     // embarquer, la notice redeviendrait fausse dans l'autre sens.
-    const build = lire('scripts-ci/mobile/build-mobile-www.js');
+    const build = lire('scripts/mobile/build-mobile-www.js');
     assert.match(build, /EXTENSIONS_SRC/, 'le paquet mobile doit embarquer les extensions');
     const tauri = lire('desktop-tauri/src-tauri/tauri.conf.json');
     assert.match(tauri, /extensions-community/, 'l’installeur aussi');
@@ -117,7 +117,7 @@ test('la vérification d’empreinte annoncée existe des DEUX côtés', () => {
     // publié ». Une promesse vérifiable doit être vérifiée.
     assert.match(lire('NOTICE.md'), /SHA-256/);
     assert.ok(fs.existsSync(path.join(ROOT, 'extensions-community', 'hashes.json')));
-    assert.match(lire('assets/js/sources-embarquees.js'), /vue !== empreintes\[id\]/,
+    assert.match(lire('web/assets/js/sources-embarquees.js'), /vue !== empreintes\[id\]/,
         'le téléphone doit refuser une empreinte qui ne correspond pas');
 });
 

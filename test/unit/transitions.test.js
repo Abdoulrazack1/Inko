@@ -32,15 +32,15 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 
-const fichiers = (dossier, ext) => fs.readdirSync(path.join(RACINE, dossier))
+const fichiers = (dossier, ext) => fs.readdirSync(path.join(RACINE, 'web', dossier))
     .filter(f => f.endsWith(ext))
-    .map(f => [path.posix.join(dossier, f), lire(path.join(RACINE, dossier, f))]);
+    .map(f => [path.posix.join(dossier, f), lire(path.join(RACINE, 'web', dossier, f))]);
 
 const SOURCES = [
     ...fichiers('assets/css', '.css'),
     ...fichiers('assets/js', '.js'),
-    ...fs.readdirSync(RACINE).filter(f => f.endsWith('.html'))
-        .map(f => [f, lire(path.join(RACINE, f))]),
+    ...fs.readdirSync(path.join(RACINE, 'web')).filter(f => f.endsWith('.html'))
+        .map(f => [f, lire(path.join(RACINE, 'web', f))]),
 ];
 
 // Les commentaires de ces fichiers citent ce qu'ils ont remplacé : on mesure
@@ -51,7 +51,7 @@ const SANS_COMMENTAIRES = SOURCES.map(([n, s]) => [n, s.replace(/\/\*[\s\S]*?\*\
 const DECL = /(?<![-\w])transition:\s*([^;{}"'`]+)/g;
 
 test('les trois durées sont nommées, et elles sont trois', () => {
-    const global = lire(path.join(RACINE, 'assets', 'css', 'global.css'));
+    const global = lire(path.join(RACINE, 'web', 'assets', 'css', 'global.css'));
     assert.match(global, /--transition:\s*150ms var\(--ease-out\)/, 'réponse');
     assert.match(global, /--transition2:\s*280ms var\(--ease-out\)/, 'déplacement');
     assert.match(global, /--transition3:\s*500ms var\(--ease-out\)/, 'parcours');
@@ -105,7 +105,7 @@ test('la virgule de la forme abrégée sépare des transitions COMPLÈTES', () =
 });
 
 test('l’état d’un contrôle est défini une seule fois', () => {
-    const global = lire(path.join(RACINE, 'assets', 'css', 'global.css'));
+    const global = lire(path.join(RACINE, 'web', 'assets', 'css', 'global.css'));
     const m = /--transition-etat:([\s\S]*?);/.exec(global);
     assert.ok(m, '--transition-etat existe');
     const props = [...m[1].matchAll(/([a-z-]+)\s+150ms/g)].map(x => x[1]);

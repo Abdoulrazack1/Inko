@@ -17,7 +17,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const lire = (f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8');
 const FICHIERS = lire('fichiers-locaux.js');
 const MOI = lire('moi-local.js');
 
@@ -148,7 +148,7 @@ test('une base indisponible rend une liste vide, pas une page morte', () => {
 test('le téléversement reste local en mode autonome', () => {
     // Le XHR d'origine vise le hub : sa barre de progression défilerait vers
     // un échec.
-    const api = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8');
+    const api = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8');
     const up = /async upload\(file, meta, onProgress\) \{([\s\S]*?)\n {16}\}/.exec(api);
     assert.ok(up, 'upload() doit être lisible');
     assert.match(up[1], /INKO_AUTONOME && window\.INKO_FICHIERS_LOCAUX/);
@@ -171,7 +171,7 @@ test('le lecteur lit depuis IndexedDB plutôt que par URL', () => {
 });
 
 test('les modules du mode autonome gardent leur ordre de chargement', () => {
-    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
+    const build = fs.readFileSync(path.join(ROOT, 'scripts', 'mobile', 'build-mobile-www.js'), 'utf8');
     const b = /const balises = \[([\s\S]*?)\];/.exec(build)[1];
     const ordre = ['natif.js', 'hub.js', 'sources-embarquees.js', 'moi-local.js', 'fichiers-locaux.js'];
     let pos = -1;

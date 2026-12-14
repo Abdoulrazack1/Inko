@@ -26,7 +26,7 @@ const pathDefilement = require('path');
 
 testDefilement('le défilement est rendu au retour, sans voler la main', () => {
     const src = fsDefilement.readFileSync(
-        pathDefilement.join(__dirname, '..', '..', 'assets', 'js', 'global.js'), 'utf8'
+        pathDefilement.join(__dirname, '..', '..', 'web', 'assets', 'js', 'global.js'), 'utf8'
     ).replace(/\r\n/g, '\n');
 
     const bloc = /function memoriserDefilement\(\)([\s\S]*?)\n    \}\n/.exec(src);
@@ -78,7 +78,7 @@ const pathConfirm = require('path');
 
 testConfirm('MH.confirm affiche le message passé en option', () => {
     const src = fsConfirm.readFileSync(
-        pathConfirm.join(__dirname, '..', '..', 'assets', 'js', 'global.js'), 'utf8'
+        pathConfirm.join(__dirname, '..', '..', 'web', 'assets', 'js', 'global.js'), 'utf8'
     ).replace(/\r\n/g, '\n');
 
     const bloc = /window\.MH\.confirm = \(message, opts = \{\}\) => mhModal\(\{([\s\S]*?)\}\);/.exec(src);
@@ -94,7 +94,7 @@ testConfirm('MH.confirm affiche le message passé en option', () => {
     // Et la garde qui compte vraiment : aucun appelant ne doit plus voir son
     // explication disparaître. Si ce compte tombe à zéro, c'est que quelqu'un
     // a « nettoyé » les appels — et le correctif ci-dessus devient inutile.
-    const dossier = pathConfirm.join(__dirname, '..', '..', 'assets', 'js');
+    const dossier = pathConfirm.join(__dirname, '..', '..', 'web', 'assets', 'js');
     let appels = 0;
     for (const f of fsConfirm.readdirSync(dossier).filter((x) => x.endsWith('.js'))) {
         const s = fsConfirm.readFileSync(pathConfirm.join(dossier, f), 'utf8');
@@ -113,7 +113,7 @@ const { loadGlobal } = require('../helpers/dom');
 // Un seul chargement pour tout le fichier : global.js n'a pas d'état mutable
 // partagé entre ces fonctions, et recharger un DOM par test coûterait ~1 s pièce.
 const win = loadGlobal();
-win.eval(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'js', 'cloche.js'), 'utf8'));
+win.eval(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'web', 'assets', 'js', 'cloche.js'), 'utf8'));
 const MH = win.MH;
 
 // Vérifie l'injection sur le DOM RÉSULTANT, pas sur la chaîne HTML.
@@ -330,7 +330,7 @@ test('UserData.ready fusionne au lieu de remplacer', () => {
     const fs = require('fs');
     const path = require('path');
     const src = fs.readFileSync(
-        path.join(__dirname, '..', '..', 'assets', 'js', 'userdata.js'), 'utf8');
+        path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'userdata.js'), 'utf8');
 
     const bloc = /const \{ bookmarks: _ignore, \.\.\.reste \} = s\.userdata;([\s\S]*?)persistLocal\(\);/.exec(src);
     assert.ok(bloc, 'la reprise des réglages doit rester lisible');
@@ -344,7 +344,7 @@ test('UserData déclare la file « à lire ensuite » dans ses valeurs par défa
     const fs = require('fs');
     const path = require('path');
     const src = fs.readFileSync(
-        path.join(__dirname, '..', '..', 'assets', 'js', 'userdata.js'), 'utf8');
+        path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'userdata.js'), 'utf8');
     // Sans entrée dans DEFAULTS, `file()` rendrait `undefined` sur un profil
     // neuf, et l'accueil planterait avant d'avoir affiché quoi que ce soit.
     // `[^}]*` ne franchirait pas l'accolade de `notes: {}` — on lit la ligne.
@@ -370,7 +370,7 @@ test('UserData déclare la file « à lire ensuite » dans ses valeurs par défa
 test('une vérification de mise à jour ratée ne se déguise pas en « à jour »', () => {
     const fs = require('fs');
     const path = require('path');
-    const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+    const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
     const global_ = fs.readFileSync(path.join(JS, 'mise-a-jour.js'), 'utf8');
     const param = fs.readFileSync(path.join(JS, 'parametres.js'), 'utf8');
 

@@ -28,7 +28,7 @@ const path = require('path');
 // Normalise les fins de ligne : git réécrit la copie de travail en CRLF sous
 // Windows, et les expressions ci-dessous attendent « \n ».
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'bibliotheque.js'), 'utf8')
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8')
     .replace(/\r\n/g, '\n');
 
 const corps = (nom) => {

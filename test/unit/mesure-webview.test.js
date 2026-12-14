@@ -3,7 +3,7 @@
 // Ici, ce qu'elle en conclut : un contenu jamais apparu n'est pas « 0 ms ».
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { depassements, PAGES } = require('../../scripts-ci/mobile/mesure-webview');
+const { depassements, PAGES } = require('../../scripts/mobile/mesure-webview');
 
 const tenu = () => Object.fromEntries(PAGES.map(p => [p.page, { contenu: p.budget.contenu, blocage: p.budget.blocage }]));
 
@@ -32,7 +32,7 @@ test('l’apparition des cartes n’écrit que du style : GSAP n’en relit aucu
     w.IntersectionObserver = function (f) { this.observe = (c) => vues.push(c); this.unobserve = () => {}; w.__voir = (l) => f(l.map((target) => ({ target, isIntersecting: true })), this); };
     const compter = () => { appels++; };
     w.gsap = { set: compter, to: compter, fromTo: compter, registerPlugin() {} };
-    w.eval(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'assets', 'js', 'motion.js'), 'utf8'));
+    w.eval(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'web', 'assets', 'js', 'motion.js'), 'utf8'));
     if (w.document.readyState === 'loading') w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
     assert.equal(vues.length, 400);
     assert.ok(appels <= 2, appels + ' appels pour 400 cartes');

@@ -11,7 +11,7 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
-const MOTEUR = lire('assets', 'js', 'extensions-navigateur.js');
+const MOTEUR = lire('web', 'assets', 'js', 'extensions-navigateur.js');
 const SUSHI = lire('extensions-community', 'sushiscan', 'index.js');
 
 function fenetre() {
@@ -73,7 +73,7 @@ test('SushiScan rechargée sur une nouvelle page ne refait PAS son index adulte'
 test('une page HTML de MangaDex donne un message lisible, pas une erreur JSON', async () => {
     const w = fenetre();
     w.fetch = async () => ({ ok: true, status: 200, text: async () => '<!doctype html><title>Just a moment…</title>', json: async () => { throw new SyntaxError('Unexpected token \'<\''); } });
-    w.eval(lire('assets', 'js', 'sources-embarquees.js'));
+    w.eval(lire('web', 'assets', 'js', 'sources-embarquees.js'));
     const M = w.INKO_SOURCES_EMBARQUEES;
     await assert.rejects(M.defaut.popular({ limit: 1 }), (e) => {
         assert.match(e.message, /une page au lieu de données/);
@@ -85,7 +85,7 @@ test('une page HTML de MangaDex donne un message lisible, pas une erreur JSON', 
 test('avec le client natif, le statut est vérifié AVANT de lire le corps', async () => {
     const w = fenetre();
     w.Capacitor = { Plugins: { CapacitorHttp: { request: async () => ({ status: 503, data: '<html>maintenance</html>' }) } } };
-    w.eval(lire('assets', 'js', 'sources-embarquees.js'));
+    w.eval(lire('web', 'assets', 'js', 'sources-embarquees.js'));
     await assert.rejects(w.INKO_SOURCES_EMBARQUEES.defaut.popular({ limit: 1 }), /momentanément indisponible/);
 });
 

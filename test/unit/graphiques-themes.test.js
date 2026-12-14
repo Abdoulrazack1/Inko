@@ -34,7 +34,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const CSS = lire('assets', 'css', 'global.css');
+const CSS = lire('web', 'assets', 'css', 'global.css');
 
 const lin = (c) => {
     c /= 255;
@@ -117,7 +117,7 @@ test('les critères rejettent bien les couleurs remplacées', () => {
 
 // ── Les pages prennent les jetons ──
 test('stats.js ne porte plus sa propre palette', () => {
-    const src = lire('assets', 'js', 'stats.js');
+    const src = lire('web', 'assets', 'js', 'stats.js');
     // L'ORDRE d'attribution a été réglé sur la distinguabilité sous
     // daltonisme (voir `signaux-non-colores.test.js`) ; ce qu'on exige ici
     // c'est que les huit jetons y passent tous, une fois chacun, et que
@@ -136,7 +136,7 @@ test('stats.js ne porte plus sa propre palette', () => {
 });
 
 test('profil.js ne porte plus de couleur littérale de texte', () => {
-    const src = lire('assets', 'js', 'profil.js');
+    const src = lire('web', 'assets', 'js', 'profil.js');
     assert.ok(!/color:#[0-9a-f]{3,6}/i.test(src),
         'étoiles et messages d’erreur passent par --amber-text et --red-text');
     assert.match(src, /var\(--amber-text\)/, 'les étoiles doivent prendre --amber-text');

@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const fs = require('node:fs');
 const path = require('node:path');
-const { replier, replierDansJs, lire, enPixels, melanger } = require('../../scripts-ci/build/repli-chrome61');
+const { replier, replierDansJs, lire, enPixels, melanger } = require('../../scripts/build/repli-chrome61');
 
 const plat = (css) => css.replace(/\s+/g, ' ');
 const sansGap = (css, ctx) => { const n = lire(replier(css, ctx)).find((x) => /not \(appearance/.test(x.tete || '')); return n ? n.enfants : []; };
@@ -72,7 +72,7 @@ test('les feuilles tenues par un script passent aussi, les gabarits HTML non', (
 
 test('toutes les feuilles du dépôt se relisent après repli', () => {
     const esbuild = require('esbuild');
-    const dir = path.join(__dirname, '..', '..', 'assets', 'css');
+    const dir = path.join(__dirname, '..', '..', 'web', 'assets', 'css');
     for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.css'))) {
         const brut = esbuild.transformSync(fs.readFileSync(path.join(dir, f), 'utf8'), { target: 'chrome61', loader: 'css' }).code;
         assert.deepEqual(esbuild.transformSync(replier(brut), { loader: 'css' }).warnings.map((w) => w.text), [], f);
@@ -86,7 +86,7 @@ test('les barres suivent le thème de l’application, et son changement', async
     let bg = '#111113';
     w.getComputedStyle = () => ({ getPropertyValue: () => ' ' + bg });
     w.Capacitor = { isNativePlatform: () => true, Plugins: { InkoBarres: { peindre: (o) => { appels.push(o); return Promise.resolve(); } } } };
-    w.eval(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'natif.js'), 'utf8'));
+    w.eval(fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'natif.js'), 'utf8'));
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(appels[0].fond, '#111113');
     assert.equal(appels[0].sombre, true);

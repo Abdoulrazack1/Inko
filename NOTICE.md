@@ -87,7 +87,7 @@ Voir [LICENSE](./LICENSE) — Apache License 2.0.
 Chaque version publiée embarque `assets/licences.txt` : la liste de tout ce
 qu'elle contient, avec le texte de chaque licence. On la lit dans l'application,
 Paramètres › Application › Licences des composants. Elle est écrite à la
-construction par `scripts-ci/build/gen-licences.js`, d'après ce qui est réellement
+construction par `scripts/build/gen-licences.js`, d'après ce qui est réellement
 embarqué.
 
 | Composant | Livré dans | Licence |
@@ -101,7 +101,7 @@ embarqué.
 
 ### Bibliothèques tierces copiées dans le dépôt
 
-Servies depuis `assets/vendor/` (la CSP de l'application interdit les scripts externes,
+Servies depuis `web/assets/vendor/` (la CSP de l'application interdit les scripts externes,
 et l'APK doit fonctionner sans réseau). Chacune garde sa licence, dont l'en-tête est
 conservé dans le fichier.
 

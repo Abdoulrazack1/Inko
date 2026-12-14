@@ -33,7 +33,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const BUILD = lire('scripts-ci', 'mobile', 'build-mobile-www.js');
+const BUILD = lire('scripts', 'mobile', 'build-mobile-www.js');
 
 test('le build calcule l’accessibilite depuis les pages, de proche en proche', () => {
     const i = BUILD.indexOf('function ecarterLesOrphelins(dir) {');
@@ -74,15 +74,15 @@ test('hero3d.js n’est reclame par aucune page du depot', () => {
     // La mesure qui a declenche tout ca, refaite a chaque execution. Si ce
     // test tombe parce qu'une page rappelle hero3d.js, tant mieux : le
     // build la suivra et rembarquera three.min.js tout seul.
-    const pages = fs.readdirSync(RACINE).filter((f) => f.endsWith('.html'));
+    const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
     for (const p of pages) {
-        assert.ok(!lire(p).includes('hero3d'),
+        assert.ok(!lire('web', p).includes('hero3d'),
             p + ' cite hero3d.js — mettre ce test a jour, il n’est plus orphelin');
     }
     // Et three.min.js n'a pas d'autre appelant que lui.
-    const jsDir = path.join(RACINE, 'assets', 'js');
+    const jsDir = path.join(RACINE, 'web', 'assets', 'js');
     const citants = fs.readdirSync(jsDir)
-        .filter((f) => f.endsWith('.js') && lire('assets', 'js', f).includes('vendor/three.min.js'));
+        .filter((f) => f.endsWith('.js') && lire('web', 'assets', 'js', f).includes('vendor/three.min.js'));
     assert.deepEqual(citants, ['hero3d.js'],
         'three.min.js ne doit avoir que hero3d.js pour appelant : ' + citants.join(', '));
 });

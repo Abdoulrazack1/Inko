@@ -12,7 +12,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'zoom-case.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'zoom-case.js'), 'utf8');
 const window = {};
 // eslint-disable-next-line no-new-func
 new Function('window', 'document', SRC)(window, {});
@@ -63,5 +63,5 @@ test('le lecteur cadre la case au double-clic et au double appui, Échap ramène
     assert.match(lecteur, /if \(zoomCaseActif\(\)\) \{ quitterZoomCase\(\); return; \}/);
     // Sans case reconnaissable : le zoom ancré existant, pas rien.
     assert.match(lecteur, /if \(!kase\) \{ toggleTapZoom\(point\); return; \}/);
-    assert.match(fs.readFileSync(path.join(__dirname, '..', '..', 'chapitre.html'), 'utf8'), /<script src="assets\/js\/zoom-case\.js"><\/script>/);
+    assert.match(fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'chapitre.html'), 'utf8'), /<script src="assets\/js\/zoom-case\.js"><\/script>/);
 });

@@ -69,11 +69,11 @@ app.use('/api', routes);
 
 // Static frontend (sert tout sauf /api/*).
 // FRONTEND_DIR est défini par Electron en prod (resources/frontend/).
-// Sinon fallback dev : dossier parent du server (inko/).
-const FRONTEND_DIR = process.env.FRONTEND_DIR || path.join(__dirname, '..');
+// Sinon (dépôt cloné) : le dossier web/, à côté de server/.
+const FRONTEND_DIR = process.env.FRONTEND_DIR || path.join(__dirname, '..', 'web');
 
-// Audit S1 : quand FRONTEND_DIR retombe sur la racine du dépôt (quick-start
-// `cd Inko/server && npm start` sans variable d'env), express.static servirait
+// Audit S1 : si FRONTEND_DIR désigne la racine du dépôt (c'était le défaut
+// jusqu'à ce que le front ait son dossier), express.static servirait
 // TOUT le dépôt — y compris server/backups/*.json (dump de tous les comptes)
 // et server/config/vapid.json (clé privée Web Push). On refuse explicitement
 // les dossiers qui n'ont rien à faire côté client, quel que soit le mode.

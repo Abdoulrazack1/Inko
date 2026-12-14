@@ -27,7 +27,7 @@ for (const p of [path.join(ROOT, 'server', 'node_modules', 'cheerio'), 'cheerio'
 
 // Le module s'appuie sur `DOMParser`, absent de Node : on le prend de JSDOM.
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { runScripts: 'outside-only' });
-dom.window.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'cheerio-navigateur.js'), 'utf8'));
+dom.window.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'cheerio-navigateur.js'), 'utf8'));
 const faux = dom.window.INKO_CHEERIO;
 
 const HTML = `

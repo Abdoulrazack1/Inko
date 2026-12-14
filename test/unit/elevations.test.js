@@ -33,7 +33,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const CSS_DIR = path.join(RACINE, 'assets', 'css');
+const CSS_DIR = path.join(RACINE, 'web', 'assets', 'css');
 const lire = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire(path.join(CSS_DIR, 'global.css'));
 

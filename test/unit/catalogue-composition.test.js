@@ -29,9 +29,9 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const CAT = lire('assets', 'css', 'catalogue.css').replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'css', 'global.css').replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'catalogue.js').replace(/\r\n/g, '\n');
+const CAT = lire('web', 'assets', 'css', 'catalogue.css').replace(/\r\n/g, '\n');
+const GLOBAL = lire('web', 'assets', 'css', 'global.css').replace(/\r\n/g, '\n');
+const JS = lire('web', 'assets', 'js', 'catalogue.js').replace(/\r\n/g, '\n');
 
 const regle = (css, sel) => {
     const m = new RegExp('\\n' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{([^}]*)\\}').exec(css);
@@ -135,7 +135,7 @@ test('sur une carte étroite, on choisit — et on le dit', () => {
         'le cœur reste');
     // Et le « + » est MASQUÉ, jamais retiré du balisage : le menu d'appui
     // long propose « Ajouter à une liste » en cliquant ce bouton-là.
-    const gestes = lire('assets', 'js', 'cartes-gestes.js');
+    const gestes = lire('web', 'assets', 'js', 'cartes-gestes.js');
     assert.match(gestes, /\.card-list-btn\[data-addlist\]/);
     assert.match(gestes, /libelle: 'Ajouter à une liste', act: \(\) => listes\.click\(\)/);
 });
@@ -146,7 +146,7 @@ test('le squelette réserve exactement ce que la carte occupera', () => {
     // avant : 300 px réservés pour une carte de 344 — la grille sautait
     // de 44 px au remplacement. Après : 344 contre 344, et 236 contre 236
     // à 375 px.
-    const js = lire('assets', 'js', 'global.js');
+    const js = lire('web', 'assets', 'js', 'global.js');
     const sq = /: '<div class="manga-card mh-sq"[\s\S]*?'<\/div><\/div>';/.exec(js);
     assert.ok(sq, 'le gabarit du squelette');
     for (const rangee of ['manga-card-title', 'manga-card-author', 'manga-card-pied']) {

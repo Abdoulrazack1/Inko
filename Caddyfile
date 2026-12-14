@@ -21,7 +21,7 @@
 	# La CSP, elle, vient de l'app (NODE_ENV=production, déjà dans
 	# docker-compose.yml) : la redéfinir ici en ferait deux, que le
 	# navigateur cumulerait. Pour vérifier ce qui sort réellement (OPS-05) :
-	#   node scripts-ci/qualite/verifier-entetes.js https://{$DOMAIN}
+	#   node scripts/qualite/verifier-entetes.js https://{$DOMAIN}
 	header {
 		# 180 jours : assez pour protéger, assez court pour ne pas piéger
 		# quelqu'un qui abandonne le domaine. Pas de `preload` — l'inscription

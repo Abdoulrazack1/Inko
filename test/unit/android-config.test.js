@@ -37,7 +37,7 @@ function domainesInterditsEnClair() {
 }
 
 test('MOB-02 : chaque domaine annoncé par la page Confidentialité est couvert', () => {
-    const page = lire('confidentialite.html');
+    const page = lire('web', 'confidentialite.html');
     const section = /Domaines contactés directement<\/strong>([\s\S]*?)<\/li>/.exec(page);
     assert.ok(section, 'la liste des domaines du mode autonome');
     const annonces = [...section[1].matchAll(/<code>([^<]+)<\/code>/g)].map((m) => m[1].trim());

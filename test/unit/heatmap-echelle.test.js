@@ -32,7 +32,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const CSS = lire('assets', 'css', 'global.css');
+const CSS = lire('web', 'assets', 'css', 'global.css');
 
 // ── Contraste WCAG ──
 const lin = (c) => {
@@ -166,7 +166,7 @@ const CONSOMMATEURS = [
 
 for (const [nom, chemin, minimum] of CONSOMMATEURS) {
     test(nom + ' prend les jetons, ne recopie pas l’échelle', () => {
-        const src = lire(...chemin);
+        const src = lire('web', ...chemin);
         const jetons = (src.match(/var\(--hm[0-4]\)/g) || []).length;
         assert.ok(jetons >= minimum,
             nom + ' : ' + jetons + ' référence(s) à var(--hm*), ' + minimum + ' attendues');

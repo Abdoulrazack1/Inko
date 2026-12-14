@@ -29,7 +29,7 @@ Le classement suit **(nombre de modifications sur 6 mois × taille)**, pas
 l'esthétique. Un fichier laid qu'on ne touche jamais ne coûte rien ; un fichier
 correct qu'on modifie chaque semaine coûte à chaque fois.
 
-### A. `assets/js/global.js` — 1 998 lignes, 73 modifications
+### A. `web/assets/js/global.js` — 1 998 lignes, 73 modifications
 
 Le point chaud n°1, et de loin (score 146 000, le double du suivant). Il est
 chargé par **toutes les pages** et contient au moins huit sujets sans rapport :

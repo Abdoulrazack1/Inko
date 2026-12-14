@@ -8,9 +8,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const { minifierJs, minifierCss } = require('../../scripts-ci/build/build-web.js');
+const { minifierJs, minifierCss } = require('../../scripts/build/build-web.js');
 
-const A = path.join(__dirname, '..', '..', 'assets');
+const A = path.join(__dirname, '..', '..', 'web', 'assets');
 const ko = (code) => zlib.gzipSync(code, { level: 9 }).length / 1024;
 const lire = (f) => fs.readFileSync(path.join(A, f), 'utf8');
 

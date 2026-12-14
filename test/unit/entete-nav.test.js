@@ -31,7 +31,7 @@ const fs = require('fs');
 const path = require('path');
 
 const CSS = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'css', 'global.css'), 'utf8'
+    path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'global.css'), 'utf8'
 ).replace(/\r\n/g, '\n');
 const SANS_COMMENTAIRES = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
 

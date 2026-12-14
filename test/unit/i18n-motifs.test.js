@@ -4,7 +4,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { patterns } = require('../../assets/i18n/en.json');
+const { patterns } = require('../../web/assets/i18n/en.json');
 const traduire = (t) => { for (const [m, r] of patterns) if (new RegExp(m).test(t)) return t.replace(new RegExp(m), r); return null; };
 
 test('aucun motif n’a perdu ses échappements', () => {

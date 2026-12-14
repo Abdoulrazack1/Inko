@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'rattrapage.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'rattrapage.js'), 'utf8');
 
 const LOT = { lot: 'L1', supprimeLe: '2026-12-01T10:00:00Z', nombre: 5, apercu: ['Naruto', '<b>Bleach</b>', 'Vinland', 'Gantz'], mangaIds: [] };
 const MIG = { id: 7, manga_id: 'a', id_apres: 'b', source_avant: 'weebcentral', source_apres: 'mangadex', created_at: '2026-12-10T10:00:00Z' };

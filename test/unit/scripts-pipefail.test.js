@@ -6,10 +6,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const CI = path.join(__dirname, '..', '..', 'scripts-ci');
+const CI = path.join(__dirname, '..', '..', 'scripts');
 
 test('aucun script sous pipefail n’envoie un tube dans grep -q', () => {
-    // scripts-ci/ est rangé par thème : on descend dans les sous-dossiers.
+    // scripts/ est rangé par thème : on descend dans les sous-dossiers.
     const lister = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
         e.isDirectory() ? lister(path.join(dir, e.name)) : [path.join(dir, e.name)]));
     const scripts = lister(CI).filter((f) => f.endsWith('.sh'))

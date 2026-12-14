@@ -25,8 +25,8 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'sources-embarquees.js'), 'utf8');
-const lire = (f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'sources-embarquees.js'), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8');
 
 function charger(reponse) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' });

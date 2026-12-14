@@ -16,7 +16,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n');
+const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', f), 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire('global.js');
 
 function toucheIgnoree() {

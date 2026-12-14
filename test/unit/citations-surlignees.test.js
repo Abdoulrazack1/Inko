@@ -10,7 +10,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'lecture.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'lecture.js'), 'utf8');
 const morceau = (de, a) => {
     const i = SRC.indexOf(de), j = SRC.indexOf(a, i);
     assert.ok(i > 0 && j > i, `bloc repérable : ${de}`);
@@ -67,8 +67,8 @@ test('branché au rendu du chapitre et aux changements du journal, sans toucher 
     assert.match(SRC, /CSS\.highlights\.set\('inko-cite', new window\.Highlight\(\.\.\.plages\)\)/);
     assert.strictEqual(SRC.split('dessinerCitations();   // FEA-14 : les nœuds ont changé').length - 1, 2,
         'redessiné après chaque passage de la recherche (F), qui découpe les nœuds de texte');
-    const ui = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'notes-ui.js'), 'utf8');
+    const ui = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'notes-ui.js'), 'utf8');
     assert.strictEqual((ui.match(/dispatchEvent\(new CustomEvent\('notes:change'\)\)/g) || []).length, 2, 'ajout/modification et suppression');
-    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'css', 'lecture.css'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'lecture.css'), 'utf8');
     assert.match(css, /::highlight\(inko-cite\) \{[^}]*text-decoration: underline/);
 });

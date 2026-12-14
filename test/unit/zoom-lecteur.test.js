@@ -30,7 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 // Normalise les fins de ligne : git réécrit la copie de travail en CRLF sous
 // Windows, et les expressions ci-dessous attendent « \n ».
 const normal = (s) => s.replace(/\r\n/g, '\n');

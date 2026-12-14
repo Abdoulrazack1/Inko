@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const R = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const GLOBAL = R('assets', 'css', 'global.css');
+const GLOBAL = R('web', 'assets', 'css', 'global.css');
 
 test('--font-mono est défini une fois, au même endroit que les trois autres rôles', () => {
     const def = GLOBAL.match(/--font-mono\s*:[^;]+;/g) || [];
@@ -66,24 +66,24 @@ test('aucune pile monospace en clair dans ce que l\'application habille', () => 
             });
         }
     };
-    for (const d of ['assets/css', 'assets/js']) parcourir(path.join(__dirname, '..', '..', d));
+    for (const d of ['web/assets/css', 'web/assets/js']) parcourir(path.join(__dirname, '..', '..', d));
     assert.deepEqual(fautes, [], `à router vers var(--font-mono) :\n${fautes.join('\n')}`);
 });
 
 test('le jeton est appelé sans repli : un repli masquerait sa disparition', () => {
-    for (const f of [['assets', 'css', 'notes.css'], ['assets', 'css', 'chapitre.css']]) {
+    for (const f of [['web', 'assets', 'css', 'notes.css'], ['web', 'assets', 'css', 'chapitre.css']]) {
         assert.ok(!/var\(--font-mono\s*,/.test(R(...f)),
             `${f.at(-1)} : si le jeton sautait, le repli rendrait la panne invisible`);
     }
 });
 
 test('les écrans servis sans la feuille de l\'application gardent leur pile en clair', () => {
-    for (const [f, src] of [['index.html', R('index.html')], ['offline.html', R('offline.html')]]) {
+    for (const [f, src] of [['index.html', R('web', 'index.html')], ['offline.html', R('web', 'offline.html')]]) {
         assert.equal(/<link[^>]+global\.css/.test(src), false,
             `${f} ne charge pas global.css : un jeton n’y vaudrait rien`);
         assert.match(src, /font-family\s*:\s*system-ui/, `${f} nomme sa pile`);
     }
-    const hub = R('assets', 'js', 'hub.js');
+    const hub = R('web', 'assets', 'js', 'hub.js');
     assert.ok(!/var\(--font-/.test(hub),
         'le voile de hub.js est posé en ligne exprès : il ne doit rien devoir à la feuille de la page');
     assert.match(hub, /font-family:system-ui/, 'et il nomme sa pile');

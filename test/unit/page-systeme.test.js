@@ -24,9 +24,9 @@ const fs = require('fs');
 const path = require('path');
 
 const R = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const JS = R('assets', 'js', 'systeme.js');
-const HTML = R('systeme.html');
-const GLOBAL = R('assets', 'css', 'global.css');
+const JS = R('web', 'assets', 'js', 'systeme.js');
+const HTML = R('web', 'systeme.html');
+const GLOBAL = R('web', 'assets', 'css', 'global.css');
 
 test('la page lit les feuilles servies, elle ne porte pas leur liste', () => {
     assert.match(JS, /fetch\('\/service-worker\.js'/,
@@ -80,9 +80,9 @@ test('ce que le script pose ou construit n\'est pas compté comme un trou', () =
 });
 
 test('la page est enregistrée là où les autres le sont', () => {
-    assert.match(R('scripts-ci', 'build', 'gen-meta.js'), /'systeme\.html':/, 'métadonnées de partage');
+    assert.match(R('scripts', 'build', 'gen-meta.js'), /'systeme\.html':/, 'métadonnées de partage');
     assert.match(R('test', 'e2e', 'csp.spec.js'), /systeme\.html/, 'couverture CSP');
     // ARC-10 : outil de développement, il n'est plus proposé à tous dans le
     // pied de page ; la page reste servie et testée.
-    assert.ok(!/href="systeme\.html"/.test(R('assets', 'js', 'global.js')), 'plus proposée dans le pied de page');
+    assert.ok(!/href="systeme\.html"/.test(R('web', 'assets', 'js', 'global.js')), 'plus proposée dans le pied de page');
 });

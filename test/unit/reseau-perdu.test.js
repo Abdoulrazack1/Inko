@@ -27,7 +27,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'js', 'global.js');
+const GLOBAL = lire('web', 'assets', 'js', 'global.js');
 const BLOC = /\(function reseauPerdu\(\) \{([\s\S]*?)\n    \}\)\(\);/.exec(GLOBAL);
 
 test('quelqu’un écoute enfin la perte du réseau', () => {
@@ -73,7 +73,7 @@ test('le chargement déjà hors ligne garde son propre traitement', () => {
     // `offline` ne se déclenche qu'à la TRANSITION. Le cas « on démarre
     // sans réseau » est traité depuis longtemps par le repli des
     // lecteurs, et ce bandeau ne doit pas s'y superposer.
-    assert.match(lire('assets', 'js', 'chapitre.js'), /Lecture hors-ligne/);
+    assert.match(lire('web', 'assets', 'js', 'chapitre.js'), /Lecture hors-ligne/);
     assert.match(BLOC[1], /pageDeLecture = /);
     assert.match(BLOC[1], /navigator\.onLine === false && !pageDeLecture/);
 });

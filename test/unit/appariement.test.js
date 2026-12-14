@@ -184,7 +184,7 @@ test('variantesDeTitre : le dédoublonnage ne confond pas composite et partie la
     assert.notStrictEqual(v[0], v[1]);
 });
 
-// ── TST-09 : les trous trouvés par scripts-ci/qualite/mutations.js ──────────
+// ── TST-09 : les trous trouvés par scripts/qualite/mutations.js ──────────
 test('scoreTitre : chaque barreau de l’échelle, dans l’ordre', () => {
     const cas = [
         ['Solo Leveling', 'solo leveling', 0],

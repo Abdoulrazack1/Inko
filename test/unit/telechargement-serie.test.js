@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const DL = lire('assets/js/downloads.js');
+const DL = lire('web/assets/js/downloads.js');
 const corps = require('../helpers/extraire').extraire(DL, '        async poidsChapitre(mangaId) {')
     .replace('async poidsChapitre(mangaId)', 'async function poidsChapitre(mangaId)');
 const avec = (tailles) => {
@@ -38,7 +38,7 @@ test('sinon la moyenne de tous les téléchargements, sinon une valeur prudente 
 });
 
 test('la fiche propose toute la série, le poids de chaque choix et l\'espace libre', () => {
-    const s = lire('assets/js/serie.js');
+    const s = lire('web/assets/js/serie.js');
     assert.match(s, /`Toute la série \(\$\{total\} chapitre/);
     assert.match(s, /≈ \$\{fmt\(v \* poids\.octets\)\}/);
     assert.match(s, /valeur\(\) \* poids\.octets > libre \* 0\.9/);

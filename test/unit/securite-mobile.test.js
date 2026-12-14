@@ -19,9 +19,9 @@ const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
 const lire = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const SOURCES = lire('assets/js/sources-embarquees.js');
-const MOI = lire('assets/js/moi-local.js');
-const API = lire('assets/js/api.js');
+const SOURCES = lire('web/assets/js/sources-embarquees.js');
+const MOI = lire('web/assets/js/moi-local.js');
+const API = lire('web/assets/js/api.js');
 
 function chargerMoi() {
     const dom = new JSDOM('<!doctype html><html><body></body></html>',
@@ -154,7 +154,7 @@ test('les hôtes contactés en direct sont interdits de trafic en clair', () => 
     const domaines = [...bloc[1].matchAll(/<domain[^>]*>([^<]+)<\/domain>/g)].map((m) => m[1].trim());
 
     // Tous les hôtes réellement appelés doivent être couverts.
-    const code = lire('assets/js/sources-embarquees.js') + lire('assets/js/anilist.js');
+    const code = lire('web/assets/js/sources-embarquees.js') + lire('web/assets/js/anilist.js');
     const hotes = new Set([...code.matchAll(/https:\/\/([a-z0-9.-]+)/g)].map((m) => m[1]));
     const nus = [...hotes].filter((h) => !domaines.some((d) => h === d || h.endsWith('.' + d)));
     assert.deepEqual(nus, [], `hôtes contactés sans exigence HTTPS : ${nus.join(', ')}`);
@@ -185,7 +185,7 @@ test('le mode autonome est évalué AVANT toute requête sortante', () => {
 test('les pages injectées dans le paquet mobile gardent leur ordre', () => {
     // `api.js` consulte `INKO_SOURCES_EMBARQUEES` et `INKO_MOI_LOCAL` : chargés
     // après lui, ils existeraient trop tard pour le premier appel de la page.
-    const build = lire('scripts-ci/mobile/build-mobile-www.js');
+    const build = lire('scripts/mobile/build-mobile-www.js');
     const b = /const balises = \[([\s\S]*?)\];/.exec(build)[1];
     const ordre = ['natif.js', 'hub.js', 'sources-embarquees.js', 'moi-local.js'];
     let pos = -1;

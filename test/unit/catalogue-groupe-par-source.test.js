@@ -18,9 +18,9 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const JS = fs.readFileSync(path.join(RACINE, 'assets', 'js', 'catalogue.js'), 'utf8')
+const JS = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'catalogue.js'), 'utf8')
     .replace(/\r\n/g, '\n');
-const CSS = fs.readFileSync(path.join(RACINE, 'assets', 'css', 'catalogue.css'), 'utf8')
+const CSS = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'css', 'catalogue.css'), 'utf8')
     .replace(/\r\n/g, '\n');
 
 // On charge la vraie fonction, comme le fait la page.

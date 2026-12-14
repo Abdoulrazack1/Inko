@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'recherche.js'), 'utf8')
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'recherche.js'), 'utf8')
     .replace(/\r\n/g, '\n');
 
 test('la liste d’attente est tenue, et vidée au fil des réponses', () => {

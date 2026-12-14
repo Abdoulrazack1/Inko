@@ -26,7 +26,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'api.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'api.js'), 'utf8');
 
 /**
  * Monte `api.js` avec un serveur simulé dont le scan dure `dureeMs`.

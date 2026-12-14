@@ -7,7 +7,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const { window } = new JSDOM('');
-const charger = (f, ...noms) => new Function(...noms, fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', f), 'utf8'));
+const charger = (f, ...noms) => new Function(...noms, fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', f), 'utf8'));
 charger('export-mal.js', 'window', 'document')(window, undefined);
 charger('import-listes.js', 'window', 'document', 'DOMParser')(window, undefined, window.DOMParser);
 const { composer, rassembler } = window.MH.exportMal;

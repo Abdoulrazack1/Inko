@@ -60,7 +60,7 @@ test('zoom : seul l’état ouvert en écriture change, et il suit le mode de le
 // perd l'écriture en silence ; en mode strict il lève au premier usage.
 test('toute variable écrite par un module du lecteur a son « set » dans chapitre.js, et aucun « set » ne traîne', () => {
     const fs = require('fs'), path = require('path');
-    const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+    const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
     const { fichiersLecteur } = require('../helpers/source-lecteur');
     const ecrites = new Set();
     for (const f of fichiersLecteur().filter((x) => x !== 'chapitre.js')) {

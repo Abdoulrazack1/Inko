@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const C = require('../../scripts-ci/qualite/couverture');
+const C = require('../../scripts/qualite/couverture');
 
 test('le lcov est lu fichier par fichier', () => {
     const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'inko-lcov-')), 'lcov.info');

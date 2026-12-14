@@ -105,7 +105,7 @@ test('aucun env() sans repli : sur Android 8 la déclaration entière est jetée
 // produit cassé. Celui-ci ferme cette porte-là.
 
 test('chaque aspect-ratio a son repli généré dans global.css', () => {
-    const global = fs.readFileSync(path.join(ROOT, 'assets', 'css', 'global.css'), 'utf8');
+    const global = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'css', 'global.css'), 'utf8');
     const coupe = global.split(/@supports\s+not\s*\(\s*aspect-ratio/);
     assert.strictEqual(coupe.length, 2,
         'Le bloc de repli aspect-ratio a disparu de global.css (→ npm run gen-repli-ar). '
@@ -130,7 +130,7 @@ test('le module de gestes reste inerte au pointeur fin', () => {
     // sur bureau, EXISTENT DÉJÀ (le cœur au survol, la fiche série). S'ils
     // s'installaient aussi à la souris, un simple glissé sur une carte
     // marquerait une série entière comme lue.
-    const code = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'cartes-gestes.js'), 'utf8');
+    const code = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'cartes-gestes.js'), 'utf8');
     const sortie = code.indexOf("matchMedia('(hover: none)').matches");
     const premierEcouteur = code.indexOf('addEventListener');
     assert.ok(sortie > -1, 'cartes-gestes.js ne teste plus `hover: none`.');
@@ -141,7 +141,7 @@ test('le module de gestes reste inerte au pointeur fin', () => {
 });
 
 test('un balayage destructif propose toujours son annulation', () => {
-    const code = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'cartes-gestes.js'), 'utf8');
+    const code = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'cartes-gestes.js'), 'utf8');
     // On ne marque QUE l'écart, et on ne démarque QUE ce même écart : c'est ce
     // qui rend l'annulation exacte. Le marquage en masse existant envoie tous
     // les chapitres sans regarder lesquels étaient déjà lus — l'annuler aurait
@@ -189,7 +189,7 @@ test('les jetons de verre ont une valeur de repli OPAQUE', () => {
     // La parade est `@supports`, compris depuis Chrome 28. Le jeton est donc
     // défini DEUX fois : opaque à la racine, en verre à l'intérieur du
     // `@supports`. Ce test vérifie que la première définition existe encore.
-    const css = fs.readFileSync(path.join(ROOT, 'assets', 'css', 'global.css'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'css', 'global.css'), 'utf8');
 
     // Ce qui précède le premier `@supports (background: color-mix…)`.
     const avant = css.split(/@supports\s*\(\s*background:\s*color-mix/)[0];

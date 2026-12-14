@@ -24,7 +24,7 @@ const { JSDOM } = require('jsdom');
 // qu'une fusion retouche le fichier, la découpe part de travers, et les cinq
 // tests tombent sur « verifier is not defined » — une panne de l'outil prise
 // pour une panne du code. Tous les autres tests du dépôt le font déjà.
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'downloads.js'), 'utf8')
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'downloads.js'), 'utf8')
     .replace(/\r\n/g, '\n');
 
 // Extrait `verifier` et l'exécute contre un magasin et un cache simulés.
@@ -76,7 +76,7 @@ test('un chapitre réparé redevient complet', async () => {
 test('la page des téléchargements vérifie après affichage, un chapitre à la fois', () => {
     // Même raison qu'en tête de fichier : les motifs ci-dessous contiennent
     // des sauts de ligne, et la copie de travail est en CRLF sous Windows.
-    const page = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'downloads-page.js'), 'utf8')
+    const page = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'downloads-page.js'), 'utf8')
         .replace(/\r\n/g, '\n');
     assert.match(page, /mesurerPoids\(\);\n\s+verifierIntegrite\(groups\);/);
     assert.match(page, /for \(const c of g\.chapters \|\| \[\]\) \{[\s\S]*?await window\.Downloads\.verifier\(c\.chapterId\)/);

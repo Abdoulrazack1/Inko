@@ -19,7 +19,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'dl-file.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'dl-file.js'), 'utf8');
 
 const attendre = (ms) => new Promise(r => setTimeout(r, ms));
 

@@ -11,7 +11,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
 const i = SRC.indexOf('    const TRANCHES_AVENIR = [');
 const j = SRC.indexOf('    function renderAVenir(');
 assert.ok(i > 0 && j > i, 'le bloc « à venir » doit rester repérable');
@@ -62,7 +62,7 @@ test('un écart entier de retard : c’est une pause, elle sort de la liste ; au
 });
 
 test('la page a sa section, rendue avec l’onglet Mises à jour', () => {
-    const html = fs.readFileSync(path.join(__dirname, '..', '..', 'bibliotheque.html'), 'utf8');
+    const html = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'bibliotheque.html'), 'utf8');
     assert.match(html, /<section id="updAVenir"[^>]*aria-labelledby="updAVenirTitre"[^>]*hidden>/);
     assert.ok(SRC.split('renderAVenir();').length - 1 >= 2, 'rendue à l’ouverture de l’onglet et après une vérification');
 });

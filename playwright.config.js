@@ -92,7 +92,7 @@ module.exports = defineConfig({
     // rien à voir avec les tests qui échouaient.
     webServer: [{
         // la base d'essai est préparée avant que le serveur ne l'ouvre
-        command: 'node scripts-ci/build/preparer-base-e2e.js && node server/server.js',
+        command: 'node scripts/build/preparer-base-e2e.js && node server/server.js',
         url: `${BASE}/api/health`,
         // jamais de serveur repris : on ne sait pas quelle base il sert
         reuseExistingServer: false,

@@ -45,7 +45,7 @@ function loadScripts(files, { html, url = 'http://localhost:8088/accueil.html' }
     window.MH = { poserStyle() {} };
 
     for (const f of files) {
-        window.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8'));
+        window.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8'));
     }
     return window;
 }
@@ -79,7 +79,7 @@ function loadGlobal(over = {}) {
     const win = loadScripts([], {});
     win.API = fakeAPI(over.api);
     win.Storage = over.storage || { getPref: () => null, setPref: () => {}, cacheLibrary: () => {} };
-    const code = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'global.js'), 'utf8');
+    const code = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'global.js'), 'utf8');
     win.eval(code);
     return win;
 }

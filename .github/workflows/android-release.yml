@@ -94,20 +94,20 @@ jobs:
             console.log('versionCode :', b[0]*10000+b[1]*100+b[2])"
 
       - name: Préparer le contenu embarqué
-        run: node scripts-ci/mobile/build-mobile-www.js
+        run: node scripts/mobile/build-mobile-www.js
 
       # Le paquet est relu APRES construction : la transpilation vers
       # chrome61 ne voyait que des fichiers, donc tout bloc ecrit DANS une
       # page y echappait. `offline.html` portait ainsi un `?.` — la page
       # montree quand tout le reste a deja echoue.
       - name: Verifier la compatibilite Android 8 du paquet
-        run: node scripts-ci/mobile/verifier-android8.js --check
+        run: node scripts/mobile/verifier-android8.js --check
 
       - name: Synchroniser Capacitor
         run: npx cap sync android
 
       - name: Vérifier le contenu embarqué
-        run: node scripts-ci/mobile/verifier-apk.js --assets
+        run: node scripts/mobile/verifier-apk.js --assets
 
       # Le keystore arrive en base64 dans un secret et n'existe que le temps du
       # job. `INKO_KEYSTORE_B64` absent ⇒ pas de fichier ⇒ build.gradle ne
@@ -142,9 +142,9 @@ jobs:
       - name: Vérifier l'APK produit
         run: |
           if [ "${{ steps.cle.outputs.signe }}" = "oui" ]; then
-            node scripts-ci/mobile/verifier-apk.js --apk --signature-requise
+            node scripts/mobile/verifier-apk.js --apk --signature-requise
           else
-            node scripts-ci/mobile/verifier-apk.js --apk
+            node scripts/mobile/verifier-apk.js --apk
           fi
 
       # Le keystore ne doit pas survivre au job, même en cas d'échec plus haut.

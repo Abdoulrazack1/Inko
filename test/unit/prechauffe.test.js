@@ -16,7 +16,7 @@ const path = require('path');
 const window = {};
 // eslint-disable-next-line no-new-func
 new Function('window', 'document', 'navigator', 'localStorage',
-    fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'prechauffe.js'), 'utf8'))(window, undefined, {}, {});
+    fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'prechauffe.js'), 'utf8'))(window, undefined, {}, {});
 const { conditionsReunies, chapitresAPrechauffer } = window.MH.prechauffe;
 const versJs = (x) => JSON.parse(JSON.stringify(x));
 
@@ -38,7 +38,7 @@ test('les deux chapitres qui suivent la position, dans l\'ordre, sans ce qui est
 });
 
 test('au plus une fois toutes les six heures, et désactivé par défaut', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'prechauffe.js'), 'utf8');
+    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'prechauffe.js'), 'utf8');
     assert.match(src, /const INTERVALLE = 6 \* 3600 \* 1000;/);
     assert.match(src, /getPref\?\.\('prechauffe'\) === '1'/);
 });
@@ -54,7 +54,7 @@ function charger(prefs = {}, { metas = [], progression = {} } = {}) {
         Downloads: { list: async () => metas, remove: async (id) => { retires.push(id); } },
     };
     new Function('window', 'document', 'navigator', 'localStorage',
-        fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'prechauffe.js'), 'utf8'))(
+        fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'prechauffe.js'), 'utf8'))(
         w, undefined, {}, { getItem: (k) => ls.get(k) ?? null, setItem: (k, v) => ls.set(k, String(v)) });
     return { P: w.MH.prechauffe, retires };
 }
@@ -83,8 +83,8 @@ test('le ménage passe même sur batterie, et la file reçoit la marque « auto 
     const r = await P.lancer({ force: true });
     assert.deepStrictEqual(retires, ['a9']);
     assert.equal(r.raison, 'conditions', 'pas de batterie connue : rien n’est mis en file');
-    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'prechauffe.js'), 'utf8');
+    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'prechauffe.js'), 'utf8');
     assert.match(src, /ajouter\(lot\.map\(c => \(\{ auto: true,/);
-    const file = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'dl-file.js'), 'utf8');
+    const file = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'dl-file.js'), 'utf8');
     assert.equal((file.match(/auto \? \{ auto: true \} : \{\}/g) || []).length, 2, 'la marque traverse la file jusqu’au téléchargement');
 });

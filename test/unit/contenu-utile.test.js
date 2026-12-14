@@ -40,7 +40,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const GLOBAL = lire('assets', 'js', 'global.js');
+const GLOBAL = lire('web', 'assets', 'js', 'global.js');
 
 /** Charge les deux aides depuis la source reelle, avec un stockage en memoire. */
 function charger() {
@@ -132,7 +132,7 @@ test('chaque page qui compte declare son contenu', () => {
         'lecture.js': 1,
     };
     for (const [f, n] of Object.entries(ATTENDU)) {
-        const src = lire('assets', 'js', f);
+        const src = lire('web', 'assets', 'js', f);
         const trouve = (src.match(/contenuPret\?\.\(|accueilPret\(\);/g) || []).length;
         assert.ok(trouve >= n, f + ' : ' + trouve + ' marque(s), ' + n + ' attendu(s)');
     }
@@ -141,7 +141,7 @@ test('chaque page qui compte declare son contenu', () => {
 test('le relevé est dans le diagnostic copiable, pas seulement en memoire', () => {
     // Un « c’est lent chez moi » accompagne de dix chiffres se repare ;
     // l’autre, non.
-    const src = lire('assets', 'js', 'parametres.js');
+    const src = lire('web', 'assets', 'js', 'parametres.js');
     assert.match(src, /MH\?\.mesuresContenu\?\.\(\)/);
     assert.match(src, /temps au premier contenu utile/);
     assert.ok(src.indexOf('mesuresContenu') < src.indexOf('dernière(s) erreur(s)'),

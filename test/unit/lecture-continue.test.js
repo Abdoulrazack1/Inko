@@ -19,7 +19,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
 const extraire = (debut) => require('../helpers/extraire').extraire(SRC, debut);
 
 test('la suite se prépare à l\'avant-dernière planche, en défilement seulement, si l\'option est active', () => {

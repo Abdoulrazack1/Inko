@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const L = require('../../scripts-ci/build/gen-licences');
+const L = require('../../scripts/build/gen-licences');
 const RACINE = path.resolve(__dirname, '..', '..');
 
 test('web : bibliothèques, polices et textes complets', () => {

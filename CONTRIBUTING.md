@@ -73,8 +73,10 @@ plus. Elles doivent être rejouables sans effet de bord.
 ## Structure
 
 ```
-assets/js/       modules front, un par page + global.js partagé
-assets/css/      styles, variables de thème dans global.css
+web/             le front, servi tel quel : une page HTML par écran
+  assets/js/     modules, un par page + global.js partagé
+  assets/css/    styles, variables de thème dans global.css
+  assets/i18n/   traductions (clé = texte français exact)
 server/
   controllers/   logique par domaine
   middleware/    auth, sécurité, erreurs
@@ -82,10 +84,10 @@ server/
   db/            schéma + migrations versionnées
   extensions/    sources chargées au runtime (gitignorées)
 extensions-community/   sources de référence, versionnées + hashes.json
-scripts-ci/      outils rangés par rôle : build/ mobile/ release/ extensions/ qualite/
-                 (voir scripts-ci/README.md)
+scripts/         outils rangés par rôle : build/ mobile/ release/ extensions/ qualite/
+                 (voir scripts/README.md)
 desktop-tauri/   application desktop (Rust + sidecar Node)
-outillage/       types TypeScript des globales (types/) et règle ESLint maison (regles-eslint/)
+android/         application Android (Capacitor + greffons Java)
 docs/            guides/ conception/ audit/ ux/ communication/ (voir docs/README.md)
 test/            unit/ (rapides, sans base) · e2e/ (navigateur) · fixtures/ · helpers/
 ```

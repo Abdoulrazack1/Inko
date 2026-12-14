@@ -20,8 +20,8 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8').replace(/\r\n/g, '\n');
-const CSS = lire('assets/css/chapitre.css');
-const JS = lire('assets/js/chapitre.js');
+const CSS = lire('web/assets/css/chapitre.css');
+const JS = lire('web/assets/js/chapitre.js');
 
 test('une planche en attente n\'est plus invisible', () => {
     assert.ok(!/\.reader-page-img \{ opacity: 0;/.test(CSS), 'plus d\'opacité 0 en attente');

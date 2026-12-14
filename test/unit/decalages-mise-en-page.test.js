@@ -9,9 +9,9 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const GLOBAL = lire('assets', 'css', 'global.css');
-const CAT_CSS = lire('assets', 'css', 'catalogue.css');
-const CAT_HTML = lire('catalogue.html');
+const GLOBAL = lire('web', 'assets', 'css', 'global.css');
+const CAT_CSS = lire('web', 'assets', 'css', 'catalogue.css');
+const CAT_HTML = lire('web', 'catalogue.html');
 
 test('la zone de clic étendue ne force plus « position: relative » sur les contrôles positionnés', () => {
     // Spécificité (0,1,1) : elle battait `.skip-link { position: fixed }` —
@@ -42,7 +42,7 @@ test('catalogue : barre des sources et bouton « Filtres » présents dès le pr
 
     assert.match(CAT_HTML, /<button type="button" id="btnFiltresFeuille" class="[^"]*cat-btn-filtres">Filtres<\/button>/);
     // Même frontière que `initFeuilleFiltres` (matchMedia 900 px).
-    assert.match(lire('assets', 'js', 'catalogue.js'), /matchMedia\('\(max-width: 900px\)'\)/);
+    assert.match(lire('web', 'assets', 'js', 'catalogue.js'), /matchMedia\('\(max-width: 900px\)'\)/);
     assert.match(CAT_CSS, /@media \(max-width: 900px\) \{\s*\.cat-btn-filtres \{ display: inline-flex; \}/);
     assert.match(CAT_CSS, /@media \(max-width: 900px\) \{\s*\.catalogue-layout > \.filters-sidebar \{ display: none; \}/,
         'masquée à sa place d’origine seulement : déplacée dans la feuille, elle doit s’afficher');

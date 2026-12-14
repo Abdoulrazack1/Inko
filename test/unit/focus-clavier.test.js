@@ -21,9 +21,9 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const CSS = fs.readdirSync(path.join(RACINE, 'assets', 'css'))
+const CSS = fs.readdirSync(path.join(RACINE, 'web', 'assets', 'css'))
     .filter(f => f.endsWith('.css'))
-    .map(f => [f, fs.readFileSync(path.join(RACINE, 'assets', 'css', f), 'utf8')
+    .map(f => [f, fs.readFileSync(path.join(RACINE, 'web', 'assets', 'css', f), 'utf8')
         .replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '')]);
 
 test('l’anneau du système est posé une fois, et il l’est', () => {

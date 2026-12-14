@@ -28,9 +28,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const GLOBAL = lire('assets', 'js', 'global.js');
+const GLOBAL = lire('web', 'assets', 'js', 'global.js');
 
 // Le lecteur garde sa roue, et c'est juste : il attend une page entière
 // dont il ne connaît ni le nombre d'images ni leur taille. Un squelette
@@ -76,10 +76,10 @@ test('une attente qui connaît sa forme finale ne montre plus une roue', () => {
 });
 
 test('la carte d\'un rayon a une hauteur fixe, sinon rien ne peut la préfigurer', () => {
-    const css = lire('assets', 'css', 'accueil.css');
+    const css = lire('web', 'assets', 'css', 'accueil.css');
     assert.match(css, /\.shelf-name \{[^}]*min-height:/,
         'sans hauteur figée, le titre fait une ou deux lignes selon l’œuvre');
-    const g = lire('assets', 'css', 'global.css');
+    const g = lire('web', 'assets', 'css', 'global.css');
     assert.match(g, /\.shelf-card--skel \.shelf-meta \{[^}]*min-height:/,
         'et la ligne de méta du squelette doit valoir celle de la vraie carte');
 });

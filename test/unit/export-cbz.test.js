@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const DL = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'downloads.js'), 'utf8');
+const DL = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'downloads.js'), 'utf8');
 const methode = (debut) => require('../helpers/extraire').extraire(DL, debut, { corps: true }).trim();
 // eslint-disable-next-line no-new-func
 const o = new Function(`return { ${methode('nomPage(chapitre, index, type)')}, ${methode('comicInfo(titre, chapitres)')} };`)();

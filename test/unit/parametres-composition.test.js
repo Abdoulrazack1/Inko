@@ -20,11 +20,11 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8');
-const HTML = lire('parametres.html').replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'parametres.js').replace(/\r\n/g, '\n');
+const HTML = lire('web', 'parametres.html').replace(/\r\n/g, '\n');
+const JS = lire('web', 'assets', 'js', 'parametres.js').replace(/\r\n/g, '\n');
 
 test('la page a enfin une feuille de style', () => {
-    const chemin = path.join(__dirname, '..', '..', 'assets', 'css', 'parametres.css');
+    const chemin = path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'parametres.css');
     assert.ok(fs.existsSync(chemin), 'assets/css/parametres.css existe');
     assert.ok(!/<style>/.test(HTML), 'et le gabarit n’en porte plus');
     assert.match(HTML, /<link rel="stylesheet" href="assets\/css\/parametres\.css">/);
@@ -34,7 +34,7 @@ test('la page a enfin une feuille de style', () => {
     assert.ok(CSS.includes('@media (max-width: 640px)'), 'les media queries aussi');
 });
 
-const CSS = lire('assets', 'css', 'parametres.css').replace(/\r\n/g, '\n');
+const CSS = lire('web', 'assets', 'css', 'parametres.css').replace(/\r\n/g, '\n');
 const regle = (sel) => {
     const m = new RegExp('\\n' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' \\{([^}]*)\\}').exec(CSS);
     return m ? m[1] : null;

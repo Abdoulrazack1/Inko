@@ -24,8 +24,8 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const GLOBAL_JS = lire('assets', 'js', 'global.js');
-const GLOBAL_CSS = lire('assets', 'css', 'global.css');
+const GLOBAL_JS = lire('web', 'assets', 'js', 'global.js');
+const GLOBAL_CSS = lire('web', 'assets', 'css', 'global.css');
 
 const corps = /window\.MH\.annuler = function[\s\S]*?\n    \};/.exec(GLOBAL_JS);
 
@@ -87,10 +87,10 @@ test('les quatre gestes destructeurs l’utilisent', () => {
         ['downloads-page.js', /MH\.annuler\(`\$\{quoi\} supprimé/],
     ];
     for (const [f, motif] of attendus) {
-        assert.match(lire('assets', 'js', f), motif, `${f} propose une annulation`);
+        assert.match(lire('web', 'assets', 'js', f), motif, `${f} propose une annulation`);
     }
     // La fiche série ne construit plus la sienne à la main.
-    const serie = lire('assets', 'js', 'serie.js');
+    const serie = lire('web', 'assets', 'js', 'serie.js');
     assert.ok(!/undoMarkBar|undoMarkGo|undoMarkClose/.test(serie),
         'les identifiants en dur ont disparu');
 });
@@ -99,7 +99,7 @@ test('une œuvre remise dans une liste revient À SA PLACE', () => {
     // `addToList` ajoute en queue. Sans le `reorderList` qui suit,
     // « annuler » déplacerait l'œuvre au lieu de la rendre — une
     // annulation qui laisse une trace n'en est pas une.
-    const cd = lire('assets', 'js', 'collection-detail.js');
+    const cd = lire('web', 'assets', 'js', 'collection-detail.js');
     assert.match(cd, /const ordreAvant = items\.map/);
     assert.match(cd, /API\.me\.reorderList\(list\.id, ordreAvant\)/);
     assert.match(cd, /list\.items\.splice\(i, 0, retiree\)/);
@@ -118,7 +118,7 @@ test('marquer une série lue ne défait que ce que CE clic a fait', async () => 
         },
     } };
     // eslint-disable-next-line no-new-func
-    new Function('window', 'document', lire('assets', 'js', 'nouveautes.js'))(window, {});
+    new Function('window', 'document', lire('web', 'assets', 'js', 'nouveautes.js'))(window, {});
     const r = await window.MHNouveautes.marquer([{ mangaId: 'm', source: 's' }]);
     assert.equal(r.total, 1);
     await r.annuler();
@@ -130,7 +130,7 @@ test('un bouton qui retélécharge ne s’appelle pas « Annuler »', () => {
     // reprendre, seulement les retélécharger. Ça coûte du temps et du
     // réseau — et c'est une très mauvaise surprise en données mobiles. Le
     // bouton dit donc ce qu'il fait.
-    const dl = lire('assets', 'js', 'downloads-page.js');
+    const dl = lire('web', 'assets', 'js', 'downloads-page.js');
     assert.match(dl, /libelle: 'Retélécharger'/);
     // Et les métadonnées sont prises AVANT la suppression : après, il n'y
     // a plus rien à partir de quoi reconstruire.

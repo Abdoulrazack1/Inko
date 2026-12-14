@@ -48,7 +48,7 @@ test('le code d’appairage est tiré sans biais de modulo', () => {
 
 test('le service worker compare les hôtes de couverture exactement', () => {
     // `endsWith('mangadex.network')` acceptait aussi « evilmangadex.network ».
-    const src = lire('service-worker.js');
+    const src = lire('web', 'service-worker.js');
     assert.ok(!/endsWith\('mangadex\.network'\)/.test(src));
     assert.ok(!/endsWith\('royalroadcdn\.com'\)/.test(src));
     assert.match(src, /endsWith\('\.mangadex\.network'\)/);

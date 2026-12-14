@@ -20,8 +20,8 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const JS = lire('assets', 'js', 'accueil.js');
-const CSS = lire('assets', 'css', 'accueil.css');
+const JS = lire('web', 'assets', 'js', 'accueil.js');
+const CSS = lire('web', 'assets', 'css', 'accueil.css');
 
 test('la latte porte ce qu’il faut au pied', () => {
     // Le lien de reprise est déjà son `href` — et c'est lui qui sait si

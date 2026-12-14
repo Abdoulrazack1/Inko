@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const SRC = fs.readFileSync(path.join(RACINE, 'assets', 'js', 'global.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'global.js'), 'utf8');
 // Le bloc ESC_MAP/esc puis le bloc HtmlSur/html/brut, exécutés tels quels.
 const debut = SRC.indexOf("    const ESC_MAP = {");
 const finEsc = SRC.indexOf('\n', SRC.indexOf('    const esc = s =>'));
@@ -32,7 +32,7 @@ test('imbrication, listes, brut, valeurs vides', () => {
 
 test('la règle ESLint repère l’oubli et accepte les formes sûres', () => {
     const { RuleTester } = require('eslint');
-    const regle = require(path.join(RACINE, 'outillage', 'regles-eslint', 'innerhtml-echappe.js'));
+    const regle = require(path.join(RACINE, 'scripts', 'qualite', 'regles-eslint', 'innerhtml-echappe.js'));
     new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'script' } }).run('innerhtml-echappe', regle, {
         valid: [
             'el.innerHTML = `<b>${MH.esc(t)}</b>`;',
@@ -58,7 +58,7 @@ const PLAFOND = 199;
 test(`cliquet : au plus ${PLAFOND} interpolations non manifestement sûres dans du HTML`, async () => {
     const { ESLint } = require('eslint');
     const eslint = new ESLint({ cwd: RACINE });
-    const res = await eslint.lintFiles(['assets/js/**/*.js']);
+    const res = await eslint.lintFiles(['web/assets/js/**/*.js']);
     const sites = res.flatMap(r => r.messages.filter(m => m.ruleId === 'inko/innerhtml-echappe')
         .map(m => `${path.relative(RACINE, r.filePath)}:${m.line}`));
     assert.ok(sites.length <= PLAFOND,

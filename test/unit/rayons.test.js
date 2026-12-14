@@ -33,7 +33,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-const CSS_DIR = path.join(RACINE, 'assets', 'css');
+const CSS_DIR = path.join(RACINE, 'web', 'assets', 'css');
 const GLOBAL = lire(path.join(CSS_DIR, 'global.css'));
 
 const PAS = { 'r-trait': 3, 'r-controle': 8, 'r-carte': 12, 'r-feuille': 20, 'r-pastille': 999 };
@@ -98,10 +98,10 @@ const VITRINE = ['systeme.html'];
 
 test('la dette des pages et des scripts ne remonte pas', () => {
     const fichiers = [
-        ...fs.readdirSync(RACINE).filter((f) => f.endsWith('.html') && !VITRINE.includes(f))
-            .map((f) => path.join(RACINE, f)),
-        ...fs.readdirSync(path.join(RACINE, 'assets', 'js')).filter((f) => f.endsWith('.js'))
-            .map((f) => path.join(RACINE, 'assets', 'js', f)),
+        ...fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html') && !VITRINE.includes(f))
+            .map((f) => path.join(RACINE, 'web', f)),
+        ...fs.readdirSync(path.join(RACINE, 'web', 'assets', 'js')).filter((f) => f.endsWith('.js'))
+            .map((f) => path.join(RACINE, 'web', 'assets', 'js', f)),
     ];
     const n = fichiers
         .map((f) => (lire(f).match(/border-radius:\s*[0-9.]+px/g) || []).length)

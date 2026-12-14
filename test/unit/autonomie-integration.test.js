@@ -19,7 +19,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const lire = (f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8');
 
 /**
  * Monte l'application comme le fait le paquet mobile : moteur de sources et
@@ -120,7 +120,7 @@ test('API.sources.list() rend un TABLEAU — la forme que les six pages lisent',
     // rendait de nouveau un objet. On epingle donc aussi le contrat du moteur
     // lui-meme : sans ca, la garde de `list()` masquerait la regression et ce
     // test ne protegerait plus rien.
-    const src = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8');
     const route = /if \(chemin === '\/sources'\) return ([^;]+);/.exec(src);
     assert.ok(route, 'la route /sources du moteur embarque doit rester lisible');
     assert.equal(route[1].trim(), 'moteur.liste',
@@ -138,7 +138,7 @@ test('list() encaisse l’ancienne forme { sources } sans casser les pages', () 
     assert.deepEqual(normalise({ erreur: 'x' }), []);
 
     // Et la garde est bien PRESENTE dans api.js, pas seulement dans ce test.
-    const src = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8');
+    const src = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8');
     const decl = /list:\s*\(\)\s*=>\s*get\('\/sources'\)([\s\S]{0,220})/.exec(src);
     assert.ok(decl, 'API.sources.list doit rester lisible');
     assert.match(decl[1], /Array\.isArray/,

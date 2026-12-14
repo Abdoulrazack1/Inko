@@ -17,7 +17,7 @@ const path = require('path');
 
 const window = {};
 // eslint-disable-next-line no-new-func
-new Function('window', fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'source-secours.js'), 'utf8'))(window);
+new Function('window', fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'source-secours.js'), 'utf8'))(window);
 const { chercher, chapitreDeMemeNumero, candidates } = window.MH.sourceSecours;
 
 function apiFactice({ parSource }) {
@@ -66,8 +66,8 @@ test('candidates : images, activées, capables de chercher', () => {
 });
 
 test('le lecteur garde la série d\'origine et le dit', () => {
-    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+    const src = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
     assert.match(src, /const s = await lireAilleurs\(mangaId, chapterId\);\s*if \(!s\) throw netErr;/);
-    const annexes = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'lecteur-annexes.js'), 'utf8');
+    const annexes = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'lecteur-annexes.js'), 'utf8');
     assert.match(annexes, /Ta progression reste sur la série d’origine/);
 });

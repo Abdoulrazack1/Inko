@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', f), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', f), 'utf8');
 
 function pcFactice() {
     const pc = {

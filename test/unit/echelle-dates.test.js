@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const JS = path.join(RACINE, 'assets', 'js');
+const JS = path.join(RACINE, 'web', 'assets', 'js');
 const lire = (f) => fs.readFileSync(path.join(JS, f), 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire('global.js');
 

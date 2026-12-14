@@ -14,7 +14,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
 const extraire = (debut) => require('../helpers/extraire').extraire(SRC, debut);
 // eslint-disable-next-line no-new-func
 const taillePivot = new Function(extraire('function taillePivot(') + 'return taillePivot;')();
@@ -40,7 +40,7 @@ test('pivot seulement en mode page, écran en portrait, planche large, option co
 });
 
 test('le CSS ramène la boîte à son empreinte pivotée', () => {
-    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'css', 'chapitre.css'), 'utf8');
+    const css = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'css', 'chapitre.css'), 'utf8');
     const i = css.lastIndexOf('.reader-page-img.pivotee {');
     assert.ok(i > css.lastIndexOf('.fit-height .reader-page-img'), 'après les règles d\'ajustement en !important');
     assert.match(css.slice(i), /margin: calc\(\(var\(--pivot-l\) - var\(--pivot-h\)\) \/ 2\) calc\(\(var\(--pivot-h\) - var\(--pivot-l\)\) \/ 2\);/);

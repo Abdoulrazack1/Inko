@@ -26,7 +26,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const CSS = path.join(__dirname, '..', '..', 'assets', 'css');
+const CSS = path.join(__dirname, '..', '..', 'web', 'assets', 'css');
 // Les commentaires sont retirés avant l'analyse : une accolade citée dans
 // une explication déséquilibrait la pile des requêtes média, et une règle
 // gardée par `(hover: none)` se retrouvait comptée comme nue.

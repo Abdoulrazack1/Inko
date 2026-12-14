@@ -15,17 +15,17 @@ const path = require('path');
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 
 test('le formulaire propose et relit les deux nouvelles règles', () => {
-    const html = lire('collections.html');
+    const html = lire('web/collections.html');
     assert.match(html, /id="listRuleInactif"[\s\S]*value="30">30 jours/);
     assert.match(html, /id="listRuleSourceActive"/);
-    const js = lire('assets/js/collections.js');
+    const js = lire('web/assets/js/collections.js');
     assert.match(js, /if \(inactif\) regles\.inactifJours = \+inactif;/);
     assert.match(js, /regles\.sourceActive = true;/);
     assert.match(js, /getElementById\('listRuleInactif'\)\.value = regles\?\.inactifJours/);
 });
 
 test('« source active » retire les séries des sources désactivées sur CET appareil', async () => {
-    const api = lire('assets/js/api.js');
+    const api = lire('web/assets/js/api.js');
     const i = api.indexOf("lists:            ()");
     const debut = api.indexOf('a => {', i);
     const corps = api.slice(debut, api.indexOf('return a; }', debut) + 'return a; }'.length);
@@ -47,9 +47,9 @@ test('le serveur compare les étoiles du formulaire aux notes sur 10', () => {
 });
 
 test('FEA-20 : le formulaire propose, envoie et relit « chapitres non lus »', () => {
-    const html = lire('collections.html');
+    const html = lire('web/collections.html');
     assert.match(html, /id="listRuleNonLus"[\s\S]*value="5">Au moins 5/);
-    const js = lire('assets/js/collections.js');
+    const js = lire('web/assets/js/collections.js');
     assert.match(js, /if \(nonLus\) regles\.nonLusMin = \+nonLus;/);
     assert.match(js, /getElementById\('listRuleNonLus'\)\.value = regles\?\.nonLusMin/);
 });

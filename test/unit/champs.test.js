@@ -28,7 +28,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const CSS = path.join(RACINE, 'assets', 'css');
+const CSS = path.join(RACINE, 'web', 'assets', 'css');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 const FEUILLES = fs.readdirSync(CSS).filter(f => f.endsWith('.css'))
     .map(f => [f, fs.readFileSync(path.join(CSS, f), 'utf8')]);
@@ -77,7 +77,7 @@ test('deux champs restent hors contrat, et c\'est voulu', () => {
     // thèmes comme la chrome d'un lecteur vidéo ; ses blancs en dur y sont
     // justes. `.nf-champ` est une recherche posée à même une barre d'outils,
     // sans fond ni bordure. Les router les casserait.
-    const musique = lire('assets/css/music.css');
+    const musique = lire('web/assets/css/music.css');
     assert.match(musique, /\.im-panel\{[^}]*background:rgba\(18,18,22/,
         'le panneau de musique est sombre en toutes éditions — c’est ce qui justifie l’exception');
     assert.ok(!/\.im-input[^}]*var\(--champ-/.test(musique),
@@ -87,7 +87,7 @@ test('deux champs restent hors contrat, et c\'est voulu', () => {
 test('un champ refusé le dit à l\'œil ET à la voix', () => {
     assert.match(TOUT, /\[aria-invalid="true"\][^{]*\{[^}]*border-color:\s*var\(--red\)/,
         'l’erreur doit se voir');
-    const js = lire('assets', 'js', 'global.js');
+    const js = lire('web', 'assets', 'js', 'global.js');
     assert.match(js, /window\.MH\.champErreur\s*=/, 'et une seule façon de la poser');
     const f = js.slice(js.indexOf('window.MH.champErreur'), js.indexOf('window.MH.champValide'));
     assert.match(f, /setAttribute\('aria-invalid', 'true'\)/, 'annoncée comme invalide');
@@ -97,11 +97,11 @@ test('un champ refusé le dit à l\'œil ET à la voix', () => {
 });
 
 test('les trois refus passent par le champ, plus par un toast ni par le silence', () => {
-    const col = lire('assets', 'js', 'collections.js');
+    const col = lire('web', 'assets', 'js', 'collections.js');
     assert.match(col, /MH\.champErreur\?\.\(champNom, 'Donne un nom à ta liste'\)/);
     assert.ok(!/toast\?\.\('Donne un nom à ta liste'\)/.test(col), 'plus de toast pour ce refus');
 
-    const bib = lire('assets', 'js', 'bibliotheque.js');
+    const bib = lire('web', 'assets', 'js', 'bibliotheque.js');
     assert.ok(!/toast\?\.\('Cette catégorie existe déjà'\)/.test(bib), 'plus de toast ici non plus');
     assert.equal((bib.match(/MH\.champErreur\?\./g) || []).length, 3,
         'trois refus : nom vide à deux endroits, et le doublon');

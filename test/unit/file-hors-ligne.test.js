@@ -32,7 +32,7 @@ function chargerAPI() {
         return Promise.resolve({ ok: true, status: 200, headers: { get: () => 'application/json' }, json: () => Promise.resolve({ ok: true }) });
     };
     win.localStorage.setItem('inko_session', JSON.stringify({ token: 't', user: { id: 1, username: 'x' } }));
-    win.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8'));
+    win.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8'));
     const file = () => JSON.parse(win.localStorage.getItem(CLE) || '[]');
     return { win, API: win.API, etat, file };
 }

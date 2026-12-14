@@ -20,7 +20,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'stats.js'), 'utf8').replace(/\r\n/g, '\n');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'stats.js'), 'utf8').replace(/\r\n/g, '\n');
 const fn = (nom) => {
     const i = SRC.indexOf(`    function ${nom}(`);
     assert.notEqual(i, -1, `${nom} doit rester repérable`);

@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
 const i = SRC.indexOf('    const TRANCHES = [');
 const j = SRC.indexOf('    function renderChronologie(');
 // eslint-disable-next-line no-new-func

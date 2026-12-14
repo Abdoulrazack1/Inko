@@ -34,8 +34,8 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
 const IMAGES = require('../helpers/source-lecteur').sourceLecteur();
-const ROMANS = lire('assets', 'js', 'lecture.js');
-const CSS = lire('assets', 'css', 'chapitre.css');
+const ROMANS = lire('web', 'assets', 'js', 'lecture.js');
+const CSS = lire('web', 'assets', 'css', 'chapitre.css');
 
 const barreGauche = (src, nom) => {
     const i = src.indexOf('<div class="toolbar-left">');

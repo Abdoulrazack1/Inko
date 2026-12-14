@@ -17,7 +17,7 @@ const path = require('path');
 const contexte = { crypto: globalThis.crypto, TextEncoder, TextDecoder, btoa, atob, Uint8Array, JSON, Error, Date, String };
 contexte.globalThis = contexte;
 // eslint-disable-next-line no-new-func
-new Function('globalThis', 'document', fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'sauvegarde-chiffree.js'), 'utf8'))(contexte, undefined);
+new Function('globalThis', 'document', fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'sauvegarde-chiffree.js'), 'utf8'))(contexte, undefined);
 const { chiffrer, dechiffrer, estChiffree } = contexte.MH.sauvegardeChiffree;
 
 const DONNEES = { favorites: [{ mangaId: 'b1', title: 'Berserk — mon avis très personnel' }], progress: { b1: { chapter: 364 } } };

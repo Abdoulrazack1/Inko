@@ -13,7 +13,7 @@ const racine = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(racine, ...p), 'utf8');
 function charger() {
     const window = {};
-    new Function('window', 'URL', lire('assets', 'js', 'lien-serie.js'))(window, URL);
+    new Function('window', 'URL', lire('web', 'assets', 'js', 'lien-serie.js'))(window, URL);
     return window.MH.lienSerie;
 }
 
@@ -59,13 +59,13 @@ test('ni série ni source connue : null, et la recherche ordinaire reprend la ma
 });
 
 test('branchements : recherche, partage PWA, raccourci « Reprendre »', () => {
-    const rech = lire('assets', 'js', 'recherche.js');
+    const rech = lire('web', 'assets', 'js', 'recherche.js');
     assert.match(rech, /\[params\.get\('url'\), params\.get\('q'\)\]\.find\(v => v && MH\.lienSerie\?\.\(v\)\)/);
     assert.match(rech, /if \(MH\.lienSerie\?\.\(q\)\) \{ ouvrirSiLien\(q\)/, 'coller un lien dans le champ fait pareil');
-    const html = lire('recherche.html');
+    const html = lire('web', 'recherche.html');
     assert.ok(html.indexOf('lien-serie.js') > 0 && html.indexOf('lien-serie.js') < html.indexOf('assets/js/recherche.js'));
 
-    const man = JSON.parse(lire('manifest.webmanifest'));
+    const man = JSON.parse(lire('web', 'manifest.webmanifest'));
     assert.deepStrictEqual(man.share_target.params, { title: 'titre', text: 'q', url: 'url' },
         'trois champs séparés : un même nom pour les trois ne gardait que le titre');
     const xml = lire('android', 'app', 'src', 'main', 'res', 'xml', 'shortcuts.xml');
@@ -81,7 +81,7 @@ test('branchements : recherche, partage PWA, raccourci « Reprendre »', () => {
 
     // « Reprendre » s'appuie sur FEA-16 : ?reprendre=1 remplacé (replace, pas
     // href) par la dernière planche — revenir en arrière ne relance pas le lecteur.
-    const glob = lire('assets', 'js', 'global.js');
+    const glob = lire('web', 'assets', 'js', 'global.js');
     assert.match(glob, /get\('reprendre'\) === '1'/);
     assert.match(glob, /location\.replace\(window\.MH\.readerHref\(/);
 });

@@ -45,7 +45,7 @@ const crypto = require('crypto');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const BUILD = lire('scripts-ci', 'mobile', 'build-mobile-www.js');
+const BUILD = lire('scripts', 'mobile', 'build-mobile-www.js');
 
 function bloc() {
     const i = BUILD.indexOf('function embarquerExtensions(src, dest) {');
@@ -113,7 +113,7 @@ test('le telephone verifie toujours avant d’executer', () => {
     // La chaine ci-dessus n'a de valeur que si le client s'en sert
     // encore. Le jour ou ce controle disparait, le reste ne protege plus
     // rien.
-    const src = lire('assets', 'js', 'sources-embarquees.js');
+    const src = lire('web', 'assets', 'js', 'sources-embarquees.js');
     assert.match(src, /const vue = await empreinte\(source\);/);
     assert.match(src, /if \(vue !== empreintes\[id\]\) \{ refusees\.push/,
         'une empreinte qui ne correspond pas doit ecarter l’extension');

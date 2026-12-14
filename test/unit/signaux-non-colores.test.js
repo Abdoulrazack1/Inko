@@ -95,7 +95,7 @@ const SEUIL = 20;
 
 // ── Les palettes, relevees dans le CSS reel ──
 function palettes() {
-    const css = lire('assets', 'css', 'global.css');
+    const css = lire('web', 'assets', 'css', 'global.css');
     const out = [];
     const blocs = [...css.matchAll(/--graph-1:\s*#[0-9a-f]{6}[\s\S]{0,400}?--graph-8:\s*#[0-9a-f]{6}/gi)];
     for (const b of blocs) {
@@ -151,7 +151,7 @@ function minK(pal, ordre, k) {
 test('l’ordre d’attribution retenu n’est jamais pire que l’ordre naturel', () => {
     const ORDRE = [2, 6, 8, 4, 3, 5, 7, 1];
     const NATUREL = [1, 2, 3, 4, 5, 6, 7, 8];
-    const src = lire('assets', 'js', 'stats.js');
+    const src = lire('web', 'assets', 'js', 'stats.js');
     const m = /const PALETTE = \[([\d, ]+)\]\.map/.exec(src);
     assert.ok(m, 'stats.js doit deriver sa palette des jetons');
     assert.deepEqual(m[1].split(',').map((n) => Number(n.trim())), ORDRE,
@@ -187,7 +187,7 @@ test('le gain du reordonnancement s’epuise au-dela de trois sources', () => {
 
 test('la page de statistiques offre un canal non colore', () => {
     // La mesure ci-dessus ne vaut que si les chiffres sont atteignables.
-    const src = lire('assets', 'js', 'stats.js');
+    const src = lire('web', 'assets', 'js', 'stats.js');
     assert.match(src, /class="st-chiffres-bouton" aria-expanded="false"/,
         'un bouton, annonce replie');
     assert.match(src, /function tableauRepartition\(d, sources, id\)/,
@@ -199,7 +199,7 @@ test('la page de statistiques offre un canal non colore', () => {
     // sinon la tabulation part dans le vide.
     assert.match(src, /if \(ouvert\) boite\.removeAttribute\('tabindex'\);/);
     assert.match(src, /else boite\.setAttribute\('tabindex', '0'\);/);
-    const css = lire('assets', 'css', 'stats.css');
+    const css = lire('web', 'assets', 'css', 'stats.css');
     assert.match(css, /\.st-chiffres-bouton\s*\{/, 'le bouton doit etre style');
     assert.match(css, /\.st-chiffres-table th\[scope="row"\]/,
         'les en-tetes de ligne se lisent a gauche');

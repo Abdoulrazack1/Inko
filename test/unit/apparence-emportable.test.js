@@ -35,7 +35,7 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(
 
 /** Charge `theme.js` dans un faux document, avec un `Storage` en memoire. */
 function charger(prefs = {}) {
-    const src = lire('assets', 'js', 'theme.js');
+    const src = lire('web', 'assets', 'js', 'theme.js');
     const sac = { ...prefs };
     const attrs = {};
     const racine = {
@@ -158,7 +158,7 @@ test('la page des reglages se resynchronise apres un import', () => {
     // Sinon les segments afficheraient l'ancien choix : la page mentirait
     // sur son propre etat, et c'est exactement le defaut qu'on a corrige
     // ailleurs cette semaine (le pied de l'etagere, la pastille muette).
-    const src = lire('assets', 'js', 'parametres.js');
+    const src = lire('web', 'assets', 'js', 'parametres.js');
     const i = src.indexOf('function brancherApparence() {');
     assert.notEqual(i, -1, 'brancherApparence doit rester reperable');
     const b = src.slice(i, src.indexOf('\n    }\n', i));
@@ -182,7 +182,7 @@ test('FEA-12 : la police aérée et les thèmes contraste / e-ink s’emportent 
 });
 
 test('FEA-12 : le lecteur propose ces réglages et sait les appliquer', () => {
-    const L = lire('assets', 'js', 'lecture.js');
+    const L = lire('web', 'assets', 'js', 'lecture.js');
     assert.match(L, /\{v:'aere',l:'Aérée'\}/);
     assert.match(L, /\{v:'contraste',l:'Contraste'\},\{v:'eink',l:'E-ink'\}/);
     assert.match(L, /aere: +"'Atkinson Hyperlegible'.*Verdana/, 'aucune police téléchargée : celles du système');
@@ -190,7 +190,7 @@ test('FEA-12 : le lecteur propose ces réglages et sait les appliquer', () => {
     assert.match(L, /eink: +\{ bg: '#ffffff', fg: '#000000' \}/);
     assert.match(L, /w\.classList\.toggle\('novel-aere', ns\.font === 'aere'\);/);
     assert.match(L, /document\.body\.classList\.toggle\('lecture-eink', ns\.theme === 'eink'\);/);
-    const css = lire('assets', 'css', 'lecture.css');
+    const css = lire('web', 'assets', 'css', 'lecture.css');
     assert.match(css, /\.novel-wrap\.novel-aere \.novel-content \{ letter-spacing: \.035em; word-spacing: \.16em; \}/);
     assert.match(css, /body\.lecture-eink \*[^{]*\{\s*transition: none !important; animation: none !important;/);
 });

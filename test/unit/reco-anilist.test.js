@@ -14,7 +14,7 @@ const lire = (...p) => fs.readFileSync(path.join(racine, ...p), 'utf8');
 function charger() {
     const window = {};
     const localStorage = { getItem: () => null, setItem() {} };
-    new Function('window', 'localStorage', lire('assets', 'js', 'reco-tags.js'))(window, localStorage);
+    new Function('window', 'localStorage', lire('web', 'assets', 'js', 'reco-tags.js'))(window, localStorage);
     return window.MH.recoTags;
 }
 
@@ -52,7 +52,7 @@ test('un candidat désigné par les deux signaux passe devant, et on sait pourqu
 });
 
 test('branchements : accueil, serveur (titres romaji ET anglais)', () => {
-    const acc = lire('assets', 'js', 'accueil.js');
+    const acc = lire('web', 'assets', 'js', 'accueil.js');
     assert.match(acc, /const idx = await recosAniList\(lectures, notes\);/);
     assert.match(acc, /R\.renforcer\(\[\.\.\.vus\.values\(\)\], idx\)/);
     // carte() échappe `sous` : un MH.esc ici l'échapperait deux fois.

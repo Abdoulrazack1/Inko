@@ -24,7 +24,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 // Normalise les fins de ligne : git reecrit la copie de travail en CRLF
 // sous Windows, et toutes les expressions ci-dessous attendent « \n ».
 const normal = (s) => s.replace(/\r\n/g, '\n');
@@ -459,7 +459,7 @@ test('la page Réglages se cherche, sans révéler ce que l’app masque', () =>
 
     // Un filtrage silencieux ne dit rien à qui ne voit pas la liste rétrécir.
     const html = fs.readFileSync(
-        path.join(__dirname, '..', '..', 'parametres.html'), 'utf8').replace(/\r\n/g, '\n');
+        path.join(__dirname, '..', '..', 'web', 'parametres.html'), 'utf8').replace(/\r\n/g, '\n');
     assert.match(html, /id="setSearchEmpty"[^>]*role="status"/,
         'l’absence de résultat doit être annoncée');
 });

@@ -13,7 +13,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const ROOT = path.join(__dirname, '..', '..');
-const lire = (f) => fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8');
 
 /** Un PC factice : garde ce qu'on lui envoie, rend son propre état. */
 function pcFactice() {

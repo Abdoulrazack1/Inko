@@ -26,7 +26,7 @@ const lire = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 // ── 1. Les modules tactiles s'effacent AVANT de s'installer ──
 // Un module qui pose ses écouteurs puis teste le pointeur a déjà changé le
 // comportement de la page. Le test doit précéder l'installation.
-for (const module of ['assets/js/cartes-gestes.js', 'assets/js/une-main.js', 'assets/js/tirer-rafraichir.js']) {
+for (const module of ['web/assets/js/cartes-gestes.js', 'web/assets/js/une-main.js', 'web/assets/js/tirer-rafraichir.js']) {
     test(`${path.basename(module)} sort avant tout écouteur au pointeur fin`, () => {
         const code = lire(module);
         const sortie = code.indexOf("matchMedia('(hover: none)').matches");
@@ -50,15 +50,15 @@ for (const module of ['assets/js/cartes-gestes.js', 'assets/js/une-main.js', 'as
 // C'est l'erreur la plus tentante : « il manque un script sur cette page ».
 test('hub.js et natif.js ne sont jamais chargés par une page du dépôt', () => {
     const fautifs = [];
-    for (const f of fs.readdirSync(ROOT).filter(n => n.endsWith('.html'))) {
-        const html = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    for (const f of fs.readdirSync(path.join(ROOT, 'web')).filter(n => n.endsWith('.html'))) {
+        const html = fs.readFileSync(path.join(ROOT, 'web', f), 'utf8');
         for (const m of ['assets/js/hub.js', 'assets/js/natif.js']) {
             if (html.includes(m)) fautifs.push(`${f} → ${m}`);
         }
     }
     assert.deepStrictEqual(fautifs, [],
         'Ces scripts n’existent que dans l’APK et sont injectés par '
-        + 'scripts-ci/mobile/build-mobile-www.js sur une copie. Chargés par le site, hub.js '
+        + 'scripts/mobile/build-mobile-www.js sur une copie. Chargés par le site, hub.js '
         + 'enverrait les appels d’API vers un hub qui n’existe pas.');
 });
 
@@ -75,7 +75,7 @@ test('les règles pensées pour le doigt sont sous `hover: none`', () => {
         [/\.manga-card\s+\.card-fav-btn[^{]*\{[^}]*display:\s*none/, 'cœur masqué'],
         [/-webkit-line-clamp:\s*2[^}]*\}/, 'titre sur deux lignes'],
     ];
-    const css = lire('assets/css/global.css');
+    const css = lire('web/assets/css/global.css');
 
     // On découpe le fichier en blocs `@media (hover: none)` pour savoir ce qui
     // est dedans. Analyse volontairement simple : ces blocs ne sont pas
@@ -118,7 +118,7 @@ test('l’échelle de colonnes tactile ne déborde pas sur le bureau', () => {
     // fenêtre de bureau. Elle se reconnaît à son `minmax(0, 1fr)`, posé pour
     // que les colonnes puissent rétrécir sous leur contenu (un `1fr` seul vaut
     // `minmax(auto, 1fr)` et déborde).
-    const css = lire('assets/css/catalogue.css');
+    const css = lire('web/assets/css/catalogue.css');
     const tactile = /@media([^{]*)\{[^@]*?\.results-grid\s*\{[^}]*minmax\(0,\s*1fr\)/g;
     let m, verifies = 0;
     while ((m = tactile.exec(css))) {

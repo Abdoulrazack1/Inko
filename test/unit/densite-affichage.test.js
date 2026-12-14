@@ -36,10 +36,10 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const CSS = lire('assets', 'css', 'global.css');
-const THEME = lire('assets', 'js', 'theme.js');
-const PARAM_JS = lire('assets', 'js', 'parametres.js');
-const PARAM_HTML = lire('parametres.html');
+const CSS = lire('web', 'assets', 'css', 'global.css');
+const THEME = lire('web', 'assets', 'js', 'theme.js');
+const PARAM_JS = lire('web', 'assets', 'js', 'parametres.js');
+const PARAM_HTML = lire('web', 'parametres.html');
 
 const regle = (sel) => {
     const m = new RegExp('\\n' + sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}').exec(CSS);
@@ -164,7 +164,7 @@ test('toutes les grilles lisent les mêmes deux jetons', () => {
         ['collection-detail.css', '.cd-series-grid'],
     ];
     for (const [f, sel] of grilles) {
-        const src = lire('assets', 'css', f);
+        const src = lire('web', 'assets', 'css', f);
         const m = new RegExp(sel.replace('.', '\\.') + '\\s*\\{[^}]*\\}').exec(src);
         assert.ok(m, `${f} — ${sel}`);
         assert.match(m[0], /var\(--grille-carte/, `${sel} prend la largeur au jeton`);

@@ -21,7 +21,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'downloads.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'downloads.js'), 'utf8');
 
 /**
  * Monte `downloads.js` avec un Cache API et un réseau simulés.

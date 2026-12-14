@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', f), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', f), 'utf8');
 
 function monter({ prefs = {}, reseau = 'wifi', modules = ['dl-regles.js'], prepa } = {}) {
     const w = new JSDOM('<!doctype html>', { url: 'http://localhost/', runScripts: 'outside-only' }).window;

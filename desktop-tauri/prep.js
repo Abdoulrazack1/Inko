@@ -90,18 +90,10 @@ console.log(`[prep] ${refs.length} source(s) de reference embarquee(s)`);
 
 console.log('[prep] frontend…');
 fs.mkdirSync(path.join(RES, 'frontend'), { recursive: true });
-for (const f of fs.readdirSync(ROOT)) {
-    if (/\.(html|webmanifest)$/.test(f) || f === 'service-worker.js' || f === 'LICENSE' || f === 'NOTICE.md') {
-        fs.copyFileSync(path.join(ROOT, f), path.join(RES, 'frontend', f));
-    }
-}
-// PER-10 : `assets/screenshots/` (8,7 Mo) sert au README, jamais à l'app ;
-// elles partaient pourtant dans chaque installeur. Exclues, et vérifiées
-// comme `backups` : une exclusion oubliée ne se voit pas.
-robocopy(path.join(ROOT, 'assets'), path.join(RES, 'frontend', 'assets'), ['/XD', 'screenshots']);
-if (fs.existsSync(path.join(RES, 'frontend', 'assets', 'screenshots'))) {
-    throw new Error('[prep] ABANDON : « assets/screenshots » (captures du README) s’est retrouvé dans le bundle.');
-}
+// Le front est `web/`, et lui seul : les captures du README vivent dans
+// `docs/images/`, hors de portée de cette copie (PER-10).
+robocopy(path.join(ROOT, 'web'), path.join(RES, 'frontend'));
+for (const f of ['LICENSE', 'NOTICE.md']) fs.copyFileSync(path.join(ROOT, f), path.join(RES, 'frontend', f));
 // PER-01 / ARC-09 : l'app embarque le front minifié. esbuild vient des
 // dépendances de la RACINE : absent, le build s'arrête plutôt que de livrer
 // les sources sans le dire.
@@ -109,7 +101,7 @@ console.log('[prep] minification du front…');
 try { require.resolve('esbuild', { paths: [ROOT] }); } catch (e) {
     throw new Error('[prep] ABANDON : esbuild introuvable. Lancer « npm ci » à la racine du dépôt.');
 }
-execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'build', 'build-web.js')}" --sur-place "${path.join(RES, 'frontend')}"`, { stdio: 'inherit' });
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts', 'build', 'build-web.js')}" --sur-place "${path.join(RES, 'frontend')}"`, { stdio: 'inherit' });
 
 // ── MariaDB embarquée (l'app doit marcher sans MySQL sur le PC) ──
 // Téléchargée une fois puis mise en cache ; seuls ~29 Mo utiles sont
@@ -161,6 +153,6 @@ fs.copyFileSync(nodeExe, path.join(BIN, 'node-x86_64-pc-windows-msvc.exe'));
 // DOC-05 : licences de tout ce qui part dans l'installeur. Un composant dont la
 // licence est inconnue arrête le build.
 console.log('[prep] licences…');
-execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'build', 'gen-licences.js')}" --cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts', 'build', 'gen-licences.js')}" --cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
 
 console.log('[prep] OK');

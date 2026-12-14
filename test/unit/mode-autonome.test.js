@@ -18,9 +18,9 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..', '..');
-const hub = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'hub.js'), 'utf8');
-const api = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'api.js'), 'utf8');
-const globalJs = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'global.js'), 'utf8');
+const hub = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'hub.js'), 'utf8');
+const api = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8');
+const globalJs = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'global.js'), 'utf8');
 
 test('sans hub, l’app ne pose plus d’écran bloquant d’office', () => {
     // La branche « aucun hub configuré » ne doit plus appeler `ecran('')`

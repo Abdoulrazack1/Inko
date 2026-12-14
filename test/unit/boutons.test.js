@@ -31,7 +31,7 @@ const fs = require('fs');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const CSS = path.join(RACINE, 'assets', 'css');
+const CSS = path.join(RACINE, 'web', 'assets', 'css');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 
 const FEUILLES = fs.readdirSync(CSS)
@@ -39,10 +39,10 @@ const FEUILLES = fs.readdirSync(CSS)
     .map(f => fs.readFileSync(path.join(CSS, f), 'utf8'))
     .join('\n');
 
-const PAGES = fs.readdirSync(RACINE).filter(f => f.endsWith('.html'));
-const SCRIPTS = fs.readdirSync(path.join(RACINE, 'assets', 'js'))
+const PAGES = fs.readdirSync(path.join(RACINE, 'web')).filter(f => f.endsWith('.html'));
+const SCRIPTS = fs.readdirSync(path.join(RACINE, 'web', 'assets', 'js'))
     .filter(f => f.endsWith('.js'))
-    .map(f => lire('assets', 'js', f))
+    .map(f => lire('web', 'assets', 'js', f))
     .join('\n');
 
 test('toute variante employée est définie dans une feuille partagée', () => {
@@ -55,7 +55,7 @@ test('toute variante employée est définie dans une feuille partagée', () => {
         }
     };
     moisson(SCRIPTS);
-    for (const p of PAGES) moisson(lire(p));
+    for (const p of PAGES) moisson(lire('web', p));
 
     const orphelines = [...employees].filter(c => !new RegExp('\\.' + c + '\\b').test(FEUILLES));
     assert.deepEqual(orphelines.sort(), [],
@@ -67,7 +67,7 @@ test('aucune page ne redessine un bouton du système dans son propre <style>', (
     // donc ses boutons à elle, plus courts, moins arrondis, moins gras.
     const fautes = [];
     for (const p of PAGES) {
-        for (const bloc of lire(p).match(/<style>[\s\S]*?<\/style>/g) || []) {
+        for (const bloc of lire('web', p).match(/<style>[\s\S]*?<\/style>/g) || []) {
             for (const m of bloc.matchAll(/(^|[\s,{}])(\.btn(?:-[a-z-]+)?)\s*[,{:]/g)) {
                 // Une page a le droit de POSER un bouton dans sa mise en
                 // page — l'étirer dans une rangée, lui garantir 44 px sous
@@ -108,7 +108,7 @@ test('un bouton désactivé ne se soulève plus sous la souris', () => {
 });
 
 test('les boutons de danger sont dans le système', () => {
-    const page = lire('parametres.html');
+    const page = lire('web', 'parametres.html');
     for (const id of ['btnClearHistory', 'btnRevokeOthers', 'btnDeleteAccount']) {
         const m = new RegExp(`<button class="([^"]*)" id="${id}"`).exec(page);
         assert.ok(m, `${id} doit exister`);

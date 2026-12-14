@@ -158,7 +158,7 @@ test('le rapport est rendu en TEXTE, jamais en HTML', () => {
     // Il contient des titres d'oeuvres et des messages d'erreur venus
     // d'un site tiers. Les rendre en HTML ouvrirait une injection dans la
     // page des reglages, en echange d'un gras.
-    const s = lire('assets', 'js', 'sources.js');
+    const s = lire('web', 'assets', 'js', 'sources.js');
     const i = s.indexOf('    function rapportBac(r) {');
     assert.notEqual(i, -1, 'rapportBac doit rester repérable');
     const b = s.slice(i, s.indexOf('\n    }', i));

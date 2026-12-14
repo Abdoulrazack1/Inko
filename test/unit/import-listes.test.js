@@ -18,7 +18,7 @@ const { JSDOM } = require('jsdom');
 const { window } = new JSDOM('');
 // eslint-disable-next-line no-new-func
 new Function('window', 'document', 'DOMParser',
-    fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'import-listes.js'), 'utf8'))(window, undefined, window.DOMParser);
+    fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'import-listes.js'), 'utf8'))(window, undefined, window.DOMParser);
 const { lireExport, correspondance, noteSurDix } = window.MH.importListes;
 window.DecompressionStream = globalThis.DecompressionStream;   // jsdom ne l’a pas, Node si
 const versJs = (x) => JSON.parse(JSON.stringify(x));   // tableaux d'un autre realm (jsdom)

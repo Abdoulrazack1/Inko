@@ -43,8 +43,8 @@ test('une sortie groupée ne fausse pas l\'écart ; trop peu de dates : on ne di
 });
 
 test('la bibliothèque propose le tri et l\'ordre attendu', () => {
-    assert.match(lire('bibliotheque.html'), /<option value="rythme">Rythme de parution<\/option>/);
-    const js = lire('assets/js/bibliotheque.js');
+    assert.match(lire('web/bibliotheque.html'), /<option value="rythme">Rythme de parution<\/option>/);
+    const js = lire('web/assets/js/bibliotheque.js');
     assert.match(js, /hebdo: \[0, 'Chaque semaine'\], mensuel: \[1, 'Chaque mois'\], irregulier: \[2, 'Irrégulier'\], arret: \[3, 'À l’arrêt'\]/);
     assert.match(js, /if \(sort === 'rythme'\) list\.sort\(\(a, b\) => ordreRythme\(a\) - ordreRythme\(b\)/);
 });

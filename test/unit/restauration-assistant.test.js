@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const P = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'parametres.js'), 'utf8').replace(/\r\n/g, '\n');
+const P = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'parametres.js'), 'utf8').replace(/\r\n/g, '\n');
 
 function phraseRetour() {
     const m = /    function phraseRetour\(p\) \{[\s\S]*?\n    window\.MH\._phraseRetour = phraseRetour;/.exec(P);
