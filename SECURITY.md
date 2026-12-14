@@ -59,6 +59,7 @@ contourner, c'est exactement ce qui nous intéresse :
 | Échappement HTML systématique, y compris dans les attributs | `assets/js/global.js` |
 | Anti-SSRF du proxy d'images : plages privées IPv4/IPv6, CGNAT, IPv4 mappée, liste blanche de domaines | `server/controllers/image.controller.js` |
 | Vérification d'empreinte SHA-256 **fail-closed** des extensions | `server/controllers/extensions.controller.js` |
+| Signature Ed25519 des empreintes — **en sommeil** tant qu'aucune clé publique n'est livrée | [`docs/signature-extensions.md`](docs/signature-extensions.md) |
 | Vérification de l'installeur (SHA256SUMS + signature Authenticode) avant exécution | `server/controllers/update.controller.js` |
 | Rate-limiting différencié : auth, écritures, recherche, images, relais | `server/middleware/security.js` |
 | CSP et HSTS actives en production **et** en mode desktop | `server/middleware/security.js` |
