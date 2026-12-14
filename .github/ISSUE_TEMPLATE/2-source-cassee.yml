@@ -1,6 +1,6 @@
 name: Une source ne marche plus
 description: Une source (SushiScan, WeebCentral, MangaDex…) ne rend plus rien, ou plus tout.
-labels: [source]
+labels: [extension]
 body:
   - type: markdown
     attributes:
