@@ -716,6 +716,36 @@
         }
       }
     },
+    "/instance/reparer": {
+      "post": {
+        "summary": "HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/extensions/{id}/log": {
       "get": {
         "summary": "GET /extensions/:id/log",

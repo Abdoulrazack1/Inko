@@ -399,6 +399,13 @@
         </div>
         <button class="btn btn-secondary btn-sm" id="btnReplayTour">Revoir la visite</button>
       </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Quoi de neuf</div>
+          <div class="set-row-desc">Ce qui a changé, version par version</div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="versions.html">Voir</a>
+      </div>
       <!-- Diagnostic — « ça marche pas » ne se corrige pas.
            `MH.errors` retient déjà les cent dernières erreurs JavaScript ;
            rien ne les avait jamais montrées. Sur une application qu'on héberge
@@ -491,6 +498,17 @@
       <h2>Santé de l’instance</h2>
       <div class="sub" id="instanceSub"></div>
       <div id="instanceList" style="margin-top:12px"></div>
+      <div class="set-row" id="santeReparer" hidden>
+        <div>
+          <div class="set-row-label">Vérifier et réparer</div>
+          <div class="set-row-desc">Relit la base, fait la sauvegarde qui manque, cherche les couvertures et réessaie les sources en panne. Rien n’est effacé.</div>
+        </div>
+        <div class="sante-gestes">
+          <button type="button" class="btn btn-primary btn-sm" id="btnSante">Vérifier et réparer</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSanteCopier">Copier le diagnostic</button>
+        </div>
+      </div>
+      <ul class="sante-resultat" id="santeResultat" role="status" hidden></ul>
     </div>
 
     <!-- JOURNAL DU SERVEUR (HUB-05) -->
@@ -678,6 +696,7 @@
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/moderation.js"></script>
   <script src="assets/js/emplacements.js"></script>
+  <script src="assets/js/sante.js"></script>
   <script src="assets/js/journal-serveur.js"></script>
   <script src="assets/js/sauvegarde-distante.js"></script>
   <script src="assets/js/exports.js"></script>

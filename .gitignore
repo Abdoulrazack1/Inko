@@ -61,6 +61,7 @@ desktop-tauri/src-tauri/icons/ios/
 tools/
 
 # Ressources d'icone desktop (source, a versionner)
+!scripts/build/
 !desktop/build/
 !desktop/build/icon.*
 

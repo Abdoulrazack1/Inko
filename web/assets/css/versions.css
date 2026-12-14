@@ -1,0 +1,16 @@
+/* versions.css — « Quoi de neuf » (HUB-03) */
+.ve-page { max-width: 760px; padding-block: var(--sp-5); }
+.ve-page h1 { font-family: var(--font-head); margin: 0; }
+.ve-sous { color: var(--text3); margin: var(--sp-1) 0 var(--sp-5); }
+.ve-version { padding-block: var(--sp-5); border-top: 1px solid var(--border); line-height: 1.6; color: var(--text2); overflow-wrap: anywhere; }
+.ve-version:focus { outline: none; }
+.ve-version h2 { font-size: var(--t-l); margin: 0; color: var(--text); }
+.ve-version h3 { font-size: var(--t-m); margin: var(--sp-4) 0 var(--sp-2); color: var(--text); }
+.ve-titre { font-weight: 600; color: var(--text); margin: var(--sp-1) 0 var(--sp-3); }
+.ve-version strong { color: var(--text); }
+.ve-version p, .ve-version li { margin-block: var(--sp-2); }
+.ve-version ul { margin: 0; padding-left: var(--sp-5); }
+.ve-version code, .ve-version pre { font-family: var(--font-mono); font-size: var(--t-s); background: var(--bg3); border-radius: var(--r-trait); }
+.ve-version code { padding: 1px var(--sp-1); }
+.ve-version pre { padding: var(--sp-3); overflow-x: auto; }
+.ve-ici { font-size: var(--t-xs); font-weight: 600; color: var(--green-text); margin-left: var(--sp-2); }

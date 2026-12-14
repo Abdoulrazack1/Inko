@@ -739,6 +739,7 @@
         // Sante de l'instance (audit AMEL-116) : /health repond par oui/non,
         // celui-ci dit depuis quand, avec quoi, et si les sauvegardes tournent.
         instance: () => get('/instance'),
+        reparerInstance: () => request('POST', '/instance/reparer', {}, { timeout: 90000 }),
         // API-08 : les dernières lignes du journal du hub (administrateur).
         journalHub: ({ n = 100, niveau = 'debug' } = {}) =>
             get(`/instance/journal?n=${encodeURIComponent(n)}&niveau=${encodeURIComponent(niveau)}`),

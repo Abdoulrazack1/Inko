@@ -690,21 +690,23 @@
 
     /* ── Toast ───────────────────────────────────────────── */
     window.MH.toast = function (msg, duration = 2500) {
+        let file = document.getElementById('mh-toasts');
+        if (!file) {
+            file = document.createElement('div');
+            file.id = 'mh-toasts';
+            document.body.appendChild(file);
+        }
+        // DS-08 : deux messages se recouvraient exactement, seul le dernier se
+        // lisait. Ils s'empilent, trois au plus ; le même, répété, repart à zéro.
+        const pareil = [...file.children].find((x) => x.textContent === String(msg));
+        pareil?.remove();
+        while (file.children.length >= 3) file.firstElementChild.remove();
         const el = document.createElement('div');
         el.className = 'toast';
         el.setAttribute('role', 'alert');          // lecteurs d'écran (audit A12)
-        el.setAttribute('aria-live', 'assertive');
         el.textContent = msg;
-        Object.assign(el.style, {
-            position: 'fixed', bottom: '24px', right: '24px', zIndex: '9999',
-            background: '#ff6b1a', color: '#fff', padding: '10px 18px',
-            borderRadius: '8px', fontSize: '13.5px', fontWeight: '500',
-            boxShadow: '0 4px 16px rgba(255,107,26,.4)', opacity: '1',
-            transition: 'opacity .3s', pointerEvents: 'none',
-            fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
-        });
-        document.body.appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, duration);
+        file.appendChild(el);
+        setTimeout(() => { el.classList.add('part'); setTimeout(() => el.remove(), 300); }, duration);
     };
 
     /* ── Bandeau (snackbar) ──────────────────────────────────
@@ -1733,7 +1735,9 @@
         // déjà le geste utile (« Impossible de joindre le serveur »,
         // « Session terminée »). Le détail et les actions restent l'affaire
         // de `poserEtatErreur`, qui dispose d'une vraie surface.
-        window.MH.toast(m.titre, 3600);
+        // DS-08 : avec un geste à rejouer, le message le propose.
+        if (typeof ctx.onRetry === 'function') window.MH.bandeau(m.titre, { action: 'Réessayer', onAction: ctx.onRetry, duree: 8000 });
+        else window.MH.toast(m.titre, 3600);
         return m.code;
     };
 
