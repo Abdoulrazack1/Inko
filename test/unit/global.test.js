@@ -370,7 +370,7 @@ test('une vérification de mise à jour ratée ne se déguise pas en « à jour 
     const fs = require('fs');
     const path = require('path');
     const JS = path.join(__dirname, '..', '..', 'assets', 'js');
-    const global_ = fs.readFileSync(path.join(JS, 'global.js'), 'utf8');
+    const global_ = fs.readFileSync(path.join(JS, 'mise-a-jour.js'), 'utf8');
     const param = fs.readFileSync(path.join(JS, 'parametres.js'), 'utf8');
 
     // Le résultat doit porter la RAISON de l'échec, pas seulement son absence.
