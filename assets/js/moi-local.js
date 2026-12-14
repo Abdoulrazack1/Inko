@@ -565,8 +565,11 @@
 
         // ── Réglages ───────────────────────────────────────
         case 'settings': {
-            if (method === 'GET') return { ...s.settings };
-            if (method === 'PUT') { s.settings = { ...s.settings, ...(corps || {}) }; ecrire(); return { ...s.settings }; }
+            // Même défaut que le hub (SOC-01), rendu mais jamais écrit : il ne doit
+            // pas écraser le réglage d'un compte existant à la synchronisation.
+            const rendre = () => ({ privacy: { privateProfile: true }, ...s.settings });
+            if (method === 'GET') return rendre();
+            if (method === 'PUT') { s.settings = { ...s.settings, ...(corps || {}) }; ecrire(); return rendre(); }
             return ABSENT;
         }
 

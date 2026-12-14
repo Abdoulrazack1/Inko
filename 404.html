@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Page introuvable</title>
+  <!-- meta:auto -->
+    <meta name="description" content="Cette adresse ne mène nulle part dans Inko.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Page introuvable">
+    <meta property="og:description" content="Cette adresse ne mène nulle part dans Inko.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Page introuvable">
+    <meta name="twitter:description" content="Cette adresse ne mène nulle part dans Inko.">
+    <!-- meta:auto -->
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <!-- Adresses ABSOLUES : cette page répond aussi à /a/b/c. -->
+  <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/introuvable.css">
+</head>
+<body class="intro-page">
+  <main class="intro-boite" id="main" tabindex="-1">
+    <img src="/assets/img/icon.svg" alt="" class="intro-logo">
+    <h1>Page introuvable</h1>
+    <p>Cette adresse ne mène nulle part dans Inko. Le lien est peut-être incomplet, ou la page a changé de nom.</p>
+    <form class="intro-recherche" action="/recherche.html" method="get" role="search">
+      <label class="sr-only" for="introQ">Chercher une série</label>
+      <input type="search" id="introQ" name="q" class="list-modal-input" placeholder="Chercher une série" required>
+      <button type="submit" class="btn btn-primary">Chercher</button>
+    </form>
+    <nav class="intro-liens" aria-label="Retour">
+      <button type="button" class="btn btn-secondary" id="introRetour" hidden>Page précédente</button>
+      <a class="btn btn-secondary" href="/accueil.html">Accueil</a>
+      <a class="btn btn-secondary" href="/bibliotheque.html">Ma bibliothèque</a>
+    </nav>
+  </main>
+  <script src="/assets/js/storage.js"></script>
+  <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/i18n.js"></script>
+  <script src="/assets/js/introuvable.js"></script>
+</body>
+</html>
