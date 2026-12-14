@@ -172,3 +172,15 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .emplacement > div:first-child { min-width: 0; }
 .emplacement-ou { display: block; font-size: var(--t-xs); color: var(--text2); overflow-wrap: anywhere; margin-top: var(--sp-0); }
 .emplacement-actions { display: flex; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+
+/* Journal du serveur (HUB-05). */
+#jsDetails { margin-top: var(--sp-3); }
+#jsDetails > summary { cursor: pointer; font-weight: 600; }
+.js-outils { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-2); align-items: center; }
+.js-outils .set-input { width: auto; flex: 1 1 160px; min-width: 0; }
+.js-liste { list-style: none; margin: var(--sp-2) 0 0; padding: 0; max-height: 420px; overflow-y: auto; }
+.js-ligne { padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); font-size: var(--t-s); overflow-wrap: anywhere; }
+.js-tete, .js-message, .js-quoi { display: block; }
+.js-tete time, .js-quoi { color: var(--text3); font-size: var(--t-xs); }
+.js-erreur strong { color: var(--red-text); }
+.js-avert strong { color: var(--amber-text); }
