@@ -68,6 +68,7 @@
         [/^\w+ \/me\/notes/, 'Note'],
         [/^\w+ \/me\/library\//, 'Statut de lecture'],
         [/^\w+ \/me\/lists/, 'Liste'],
+        [/^DELETE \/me\/history/, 'Retrait de l’historique'],
     ];
     function libelleDe(op) {
         const cle = op.m + ' ' + op.c;
@@ -80,7 +81,7 @@
 
     // Ce qui voyage. Les réglages de l'appareil (thème, lecteur), les
     // notifications locales et AniList restent propres au téléphone.
-    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library)(\/|$|\?)/;
+    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library|history)(\/|$|\?)/;
 
     // ── 1. La boîte d'envoi ────────────────────────────────
     const repondreOrigine = ML.repondre;

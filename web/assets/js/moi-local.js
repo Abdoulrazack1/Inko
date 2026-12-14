@@ -153,6 +153,9 @@
     }
     const FREQUENCES = [0, 4, 12, 24, 72];   // celles que la page propose (notif.controller.js)
 
+    /** Posé ici (`mangaId`) ou venu du PC par la synchronisation (`id`). */
+    const idItem = (x) => String(x.mangaId ?? x.id);
+
     const formes = {
         favori: (s) => (f) => ({
             etiquettes: [], category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
@@ -166,7 +169,10 @@
         liste: (l) => ({
             description: null, rules: null, smart: false, ...l,
             isPublic: !!(l.isPublic !== undefined ? l.isPublic : l.public),
-            mangaIds: (l.items || []).map((x) => x.mangaId),
+            // Les pages lisent `id`, comme le PC le rend : sans lui, chaque série
+            // d'une liste faite au téléphone ouvrait une fiche « undefined ».
+            items: (l.items || []).map((x) => ({ addedAt: null, cover: null, ...x, id: idItem(x) })),
+            mangaIds: (l.items || []).map(idItem),
         }),
         note: (n) => ({
             kind: 'note', mood: null, page: null, chapterId: null, source: null, cover: null, mangaTitle: null,
@@ -219,6 +225,41 @@
             },
             heatmap, streak: { current, longest }, timezone: fuseau(), local: true,
         };
+    }
+
+    /** Ce qu'on a lu entre deux jours compris (STA-02). */
+    function periode(s, du, au) {
+        const series = new Set(), jours = new Set();
+        let chapitres = 0;
+        for (const [m, l] of Object.entries(s.readChapters)) for (const x of l) {
+            const j = x.readAt ? jourDe(x.readAt) : '';
+            if (!j || j < du || j > au) continue;
+            chapitres++; series.add(m); jours.add(j);
+        }
+        const mesures = Object.entries(s.tempsLecture).filter(([j]) => j >= du && j <= au);
+        return { du, au, chapitres, series: series.size, jours: jours.size,
+            secondes: mesures.length ? mesures.reduce((n, [, v]) => n + v, 0) : null };
+    }
+
+    /** Toutes les lectures, page par page : même contrat que le PC (STA-04). */
+    function historique(s, q) {
+        const plier = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const cherche = plier(q.get('q')).trim(), avant = q.get('avant') ? +q.get('avant') : null, apres = q.get('apres');
+        const tout = [];
+        for (const [m, l] of Object.entries(s.readChapters)) {
+            const f = s.favorites.find((x) => String(x.mangaId) === m) || {};
+            const dansListe = f.title ? null : s.lists.flatMap((x) => x.items || []).find((x) => idItem(x) === m && x.title);
+            const titre = f.title || (dansListe && dansListe.title) || null;
+            if (cherche && !plier(titre).includes(cherche) && !plier(m).includes(cherche)) continue;
+            for (const x of l) if (x.readAt) tout.push({
+                mangaId: m, chapterId: x.chapterId, chapitre: numero(x.chapter), luLe: Math.floor(new Date(x.readAt).getTime() / 1000) * 1000,
+                titre, cover: f.cover || null, source: f.source || (s.progress[m] || {}).source || null,
+            });
+        }
+        tout.sort((a, b) => b.luLe - a.luLe || (a.chapterId < b.chapterId ? 1 : -1));
+        const retenus = avant == null ? tout : tout.filter((x) => x.luLe < avant * 1000 || (apres && x.luLe === avant * 1000 && x.chapterId < apres));
+        const lectures = retenus.slice(0, 60), der = lectures[lectures.length - 1];
+        return { lectures, suite: retenus.length > 60 ? { avant: der.luLe / 1000, apres: der.chapterId } : null };
     }
 
     function repartition(s, nombre) {
@@ -508,19 +549,21 @@
             }
             if (method === 'POST' && liste && sous === 'items') {
                 const it = corps || {};
-                if (!liste.items.some((x) => String(x.mangaId) === String(it.mangaId))) liste.items.push(it);
+                liste.items = liste.items || [];
+                if (!liste.items.some((x) => idItem(x) === String(it.mangaId))) liste.items.push({ ...it, addedAt: maintenant() });
                 ecrire();
                 return { ok: true };
             }
             if (method === 'DELETE' && liste && sous === 'items') {
                 const cible = seg[4] ? decodeURIComponent(seg[4]) : null;
-                liste.items = liste.items.filter((x) => String(x.mangaId) !== String(cible));
+                liste.items = (liste.items || []).filter((x) => idItem(x) !== String(cible));
                 ecrire();
                 return { ok: true };
             }
             if (method === 'PUT' && liste && sous === 'order') {
                 const ordre = (corps || {}).mangaIds || [];
-                liste.items.sort((a, b) => ordre.indexOf(String(a.mangaId)) - ordre.indexOf(String(b.mangaId)));
+                const rang = (x) => { const i = ordre.indexOf(idItem(x)); return i < 0 ? ordre.length : i; };
+                (liste.items || []).sort((a, b) => rang(a) - rang(b));
                 ecrire();
                 return { ok: true };
             }
@@ -619,7 +662,22 @@
 
         case 'stats': {
             if (method !== 'GET') return ABSENT;
+            if (arg === 'periode') return periode(s, q.get('du') || '', q.get('au') || '');
             return arg === 'distribution' ? repartition(s, +q.get('months')) : statistiques(s);
+        }
+
+        case 'history': {
+            if (method === 'GET' && !arg) return historique(s, q);
+            if (method !== 'DELETE' || !arg) return ABSENT;
+            // Comme le PC : la position n'est effacée que si elle pointe ce chapitre.
+            const ch = q.get('chapterId');
+            const avant = s.readChapters[arg] || [];
+            s.readChapters[arg] = ch ? avant.filter((x) => x.chapterId !== ch) : [];
+            if (!s.readChapters[arg].length) delete s.readChapters[arg];
+            if (!ch || String((s.progress[arg] || {}).chapterId) === ch) delete s.progress[arg];
+            s.events = s.events.filter((e) => String(e.mangaId) !== arg || (ch && String(e.chapterId) !== ch));
+            ecrire();
+            return { ok: true };
         }
 
         case 'journal':

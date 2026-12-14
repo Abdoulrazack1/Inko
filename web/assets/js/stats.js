@@ -120,6 +120,7 @@
             <div class="st-cards">
                 ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
             </div>
+            <div class="st-panel" id="stPeriode"></div>
             ${badgesPanel(t, streak, favs)}
             ${statusPanel(favs)}
             <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
@@ -183,6 +184,7 @@
             }
         });
 
+        window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
         chargerRepartition();
         resoudreTitresRetro(prog);
         completerRetroHeures();
