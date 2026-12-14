@@ -118,7 +118,8 @@ test('rien n’est proposé quand la bibliothèque est vide', () => {
 test('la correction attend la fin de la recherche', () => {
     // La proposer pendant qu'une source répond encore ferait renoncer pour
     // rien : la source lente a peut-être la réponse.
-    assert.match(RECHERCHE, /const correction = opts\.enCours \? null : corrigerRequete\(q\);/);
+    // Une recherche arrêtée n’est pas finie non plus (PAGE-05).
+    assert.match(RECHERCHE, /const correction = opts\.enCours \|\| opts\.arretee \? null : corrigerRequete\(q\);/);
 });
 
 test('le titre proposé est un bouton qui relance la recherche', () => {

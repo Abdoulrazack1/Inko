@@ -1839,7 +1839,6 @@
     "Cette base est gérée par ton serveur MySQL.": "This database is managed by your MySQL server.",
     "Pas encore créé.": "Not created yet.",
     "Copier": "Copy",
-    "Ouvrir": "Open",
     "Chemin copié": "Path copied",
     "Chemin sélectionné : Ctrl+C pour le copier": "Path selected: press Ctrl+C to copy it",
     "Ce dossier n’existe pas encore.": "This folder does not exist yet.",
@@ -1857,15 +1856,20 @@
     "Lignes du journal": "Log entries",
     "Avertissement": "Warning",
     "Information": "Information",
-    "Détail": "Detail",
     "C’est plus long que d’habitude.": "This is taking longer than usual.",
+    "Sources interrogées": "Sources searched",
+    "Arrêter la recherche": "Stop searching",
+    "Garde au moins une source": "Keep at least one source",
+    "Personnaliser l’accueil": "Customize the home page",
+    "Un bloc sans contenu ne s’affiche pas, même coché.": "A block with nothing to show stays hidden, even when ticked.",
+    "Tous les blocs sont masqués. Le bouton « Personnaliser l’accueil » les fait revenir.": "Every block is hidden. Use “Customize the home page” to bring them back.",
+    "Rétablir": "Reset",
     "Pas chargé": "Not loaded",
     "Zones tactiles": "Tap zones",
     "Côtés": "Sides",
     "En L": "L-shaped",
     "Liseuse": "E-reader",
     "Bords": "Edges",
-    "Aucune": "None",
     "Ailleurs sur la planche : afficher ou masquer la barre.": "Anywhere else on the page: show or hide the toolbar.",
     "Inverser les zones": "Swap the zones",
     "Suivante": "Next",
@@ -2209,6 +2213,10 @@
     [
       "^Recherche de « (.+) »…$",
       "Searching for “$1”…"
+    ],
+    [
+      "^(\\d+) sources? sur (\\d+)$",
+      "$1 of $2 sources"
     ],
     [
       "^(\\d+)% lu · ~(\\d+) min$",

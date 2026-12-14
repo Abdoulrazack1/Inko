@@ -35,6 +35,8 @@
         if (qInitial) rechercheLocale(qInitial, reqSeq);
 
         const input = document.getElementById('seInput');
+        prochainesSources();
+        document.getElementById('seArreter')?.addEventListener('click', () => arreter());
 
         // Les ECOUTEURS D'ABORD, les donnees ensuite.
         //
@@ -52,7 +54,7 @@
         input.addEventListener('input', () => {
             const v = input.value.trim();
             clearTimeout(liveTimer);
-            if (v.length < 2) { reqSeq++; renderHistory(); renderSuggestions(); return; }
+            if (v.length < 2) { reqSeq++; boutonArret(false); renderHistory(); renderSuggestions(); return; }
             liveTimer = setTimeout(() => run(v), 300);
         });
         input.addEventListener('keydown', e => {
@@ -205,6 +207,24 @@
     let sourcesEnEchec = [];
     let groupesRecus = [];
 
+    // PAGE-05 : la liste des sources cherchables, et le choix qu'on en fait.
+    const cherchables = (sources) => sources.filter(s => (MH.isSourceEnabled ? MH.isSourceEnabled(s.id) : true)
+        && (s.capabilities || []).includes('search'));
+    function montrerSources(sources) {
+        window.MHRechercheSources?.peindre(sources, () => {
+            // Plusieurs cases d'affilée : une seule recherche, à la fin.
+            clearTimeout(liveTimer);
+            const v = document.getElementById('seInput').value.trim();
+            if (v) liveTimer = setTimeout(() => run(v), 600);
+        });
+    }
+    async function prochainesSources() {
+        try { montrerSources(cherchables((await API.sources.list()) || [])); } catch (e) { /* pas de choix à proposer */ }
+    }
+    /** Ce qui est arrivé reste à l'écran ; ce qui traîne n'est plus attendu. */
+    let arreter = () => {};
+    const boutonArret = (visible) => { const b = document.getElementById('seArreter'); if (b) b.hidden = !visible; };
+
     async function run(q) {
         q = (q || '').trim();
         if (!q) return;
@@ -216,6 +236,7 @@
         MH.squelette(out, { n: 12, type: 'carte' });
         sourcesEnEchec = [];
         groupesRecus = [];
+        boutonArret(false);   // reparaît dès que les sources sont interrogées
 
         // Audit AMEL-12 : la bibliothèque est déjà en cache côté client. On
         // l'affiche IMMÉDIATEMENT, avant tout appel réseau — c'est souvent ce
@@ -225,8 +246,8 @@
         let sources = [];
         try { sources = (await API.sources.list()) || []; } catch (e) { /* voir repli */ }
         if (my !== reqSeq) return;
-        const actives = sources.filter(s => (MH.isSourceEnabled ? MH.isSourceEnabled(s.id) : true)
-            && (s.capabilities || []).includes('search'));
+        const possibles = cherchables(sources);
+        const actives = window.MHRechercheSources?.retenues(possibles) || possibles;
 
         if (!actives.length) {
             // Repli sur l'appel agrégé si la liste des sources est indisponible :
@@ -263,6 +284,14 @@
         // decider — attendre, ou chercher ailleurs.
         let enAttente = actives.map(s => s.name || s.id);
         let repondues = 0;
+        arreter = () => {
+            if (my !== reqSeq) return;
+            reqSeq++;
+            boutonArret(false);
+            lastMerged = mergeByTitle(groupesRecus, q);
+            renderResults(q, { arretee: enAttente });
+        };
+        boutonArret(true);
         await Promise.all(actives.map(async (s) => {
             try {
                 const r = await API.mangas.searchFor(s.id, { q, limit: 36 });
@@ -280,6 +309,7 @@
                 const nom = s.name || s.id;
                 enAttente = enAttente.filter(n => n !== nom);
                 lastMerged = mergeByTitle(groupesRecus, q);
+                if (repondues === actives.length) boutonArret(false);
                 renderResults(q, { enCours: repondues < actives.length, attendues: enAttente });
             }
         }));
@@ -521,15 +551,15 @@
               + ` et <strong>${quiManque[quiManque.length - 1]}</strong> répondent encore`;
         const bandeauEnCours = opts.enCours
             ? `<div class="se-loading se-partiel"><div class="spinner-inline"></div> ${phraseAttente}…</div>`
-            : '';
+            : opts.arretee ? `<div class="se-loading se-partiel" role="status">Recherche arrêtée avant la réponse de ${opts.arretee.map(n => `<strong>${MH.esc(n)}</strong>`).join(', ')}. <button type="button" class="btn btn-ghost btn-sm se-relancer">Relancer</button></div>` : '';
 
-        sub.textContent = `${works.length} œuvre(s) pour « ${q} »${opts.enCours ? ' (recherche en cours)' : ''}.`;
+        sub.textContent = `${works.length} œuvre(s) pour « ${q} »${opts.enCours ? ' (recherche en cours)' : opts.arretee ? ' (recherche arrêtée)' : ''}.`;
         if (!opts.enCours) MH.announce?.(`${works.length} résultat(s) pour ${q}`);   // audit A11Y-06
         if (!works.length) {
             // Une correction n'a de sens qu'une fois la recherche finie : la
             // proposer pendant qu'une source répond encore ferait renoncer
             // pour rien.
-            const correction = opts.enCours ? null : corrigerRequete(q);
+            const correction = opts.enCours || opts.arretee ? null : corrigerRequete(q);
             const filtres = typeFilter !== 'all' || statutFiltre !== 'all';
             const htmlCorr = correction
                 ? `<div class="se-corr">Voulais-tu dire
@@ -538,12 +568,13 @@
                 : '';
             MH.contenuPret?.('recherche');
             out.innerHTML = chips + bandeauEchec + bandeauEnCours
-                + (opts.enCours ? '' : `<div class="se-empty">Aucun résultat ${filtres ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.</div>${htmlCorr}`);
+                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">Aucun résultat ${filtres ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.</div>${htmlCorr}`);
         } else {
             out.innerHTML = chips + bandeauEchec
                 + `<div class="se-grid">${works.map(renderWorkCard).join('')}</div>` + bandeauEnCours;
         }
 
+        out.querySelector('.se-relancer')?.addEventListener('click', () => run(q));
         out.querySelectorAll('.se-fail-retry').forEach(b => b.addEventListener('click', async () => {
             const id = b.dataset.retrySrc;
             const nom = b.dataset.retryNom || id;

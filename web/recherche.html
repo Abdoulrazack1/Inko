@@ -32,7 +32,14 @@
              aria-label="Rechercher un manga sur toutes les sources">
       <button class="se-go" id="seGo">Rechercher</button>
     </div>
-    <div class="se-sub" id="seSub">Tape un titre : Inko cherche sur toutes tes sources installées en même temps.</div>
+    <div class="se-etat">
+      <div class="se-sub" id="seSub">Tape un titre : Inko cherche sur toutes tes sources installées en même temps.</div>
+      <button type="button" class="btn btn-ghost btn-sm" id="seArreter" hidden>Arrêter la recherche</button>
+    </div>
+    <details class="se-choix" id="seSources" hidden>
+      <summary id="seSourcesTitre">Toutes les sources</summary>
+      <div class="se-choix-liste" id="seSourcesListe" role="group" aria-label="Sources interrogées"></div>
+    </details>
     <div class="se-hist" id="seHist" style="display:none"></div>
     <!-- Audit AMEL-12 : la bibliothèque est déjà en cache client. Elle
          s'affiche avant tout appel réseau, et fonctionne hors-ligne. -->
@@ -49,6 +56,7 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/lien-serie.js"></script>
+  <script src="assets/js/recherche-sources.js"></script>
   <script src="assets/js/recherche.js"></script>
   <script src="assets/js/card-hover.js"></script>
   <script src="assets/js/eula.js"></script>
