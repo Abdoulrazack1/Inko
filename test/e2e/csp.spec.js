@@ -62,7 +62,7 @@ test('la CSP est bien active pendant ce test', async ({ request }) => {
 const PAGES = [
     '/accueil.html', '/catalogue.html', '/bibliotheque.html', '/recherche.html',
     '/parametres.html', '/profil.html', '/notifications.html', '/sources.html',
-    '/collections.html', '/stats.html', '/notes.html', '/downloads.html',
+    '/collections.html', '/stats.html', '/notes.html', '/historique.html', '/downloads.html',
     '/liste.html', '/import.html', '/u.html', '/confidentialite.html', '/systeme.html',
 ];
 

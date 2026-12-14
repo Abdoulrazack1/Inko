@@ -14,5 +14,6 @@ module.exports = {
     ...require('./compte/activite'),
     ...require('./compte/reglages'),
     ...require('./compte/donnees'),
+    ...require('./compte/historique'),
     ...require('./compte/nouveautes'),
 };

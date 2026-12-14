@@ -535,7 +535,6 @@
 .timeline-status.relecture { color: var(--accent-text, var(--orange)); }
 .timeline-status.arc { color: #a78bfa; }
 .timeline-footer { font-size: var(--t-s); color: var(--text3); margin-top: 14px; border-top: 1px solid var(--border); padding-top: var(--sp-3); }
-.timeline-nav { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
 
 .top-series-item { display: flex; align-items: center; gap: 10px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
 .top-series-item:last-child { border-bottom: none; }

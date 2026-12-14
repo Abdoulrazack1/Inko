@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Historique de lecture</title>
+  <!-- meta:auto -->
+    <meta name="description" content="Tous les chapitres que tu as lus, jour par jour, depuis le premier.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Historique de lecture">
+    <meta property="og:description" content="Tous les chapitres que tu as lus, jour par jour, depuis le premier.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Historique de lecture">
+    <meta name="twitter:description" content="Tous les chapitres que tu as lus, jour par jour, depuis le premier.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#eeece6">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/historique.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container hi-page">
+    <h1>Historique de lecture</h1>
+    <p class="hi-sous">Tous les chapitres que tu as lus, du plus récent au plus ancien.</p>
+    <div class="hi-outils">
+      <label><span>Série</span><input type="search" id="hiRecherche" placeholder="Rechercher une série…" autocomplete="off"></label>
+      <label><span>Remonter jusqu’au</span><input type="date" id="hiDate"></label>
+    </div>
+    <div id="hiListe"></div>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/historique.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

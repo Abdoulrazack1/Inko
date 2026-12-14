@@ -1,0 +1,23 @@
+/* historique.css — tout ce qu'on a lu (STA-04) */
+.hi-page { max-width: 860px; padding-block: var(--sp-5); }
+.hi-page h1 { font-family: var(--font-head); margin: 0; }
+.hi-sous { color: var(--text3); margin: var(--sp-1) 0 var(--sp-4); }
+.hi-outils { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.hi-outils label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.hi-outils label:first-child { flex: 1 1 240px; }
+.hi-outils input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font: inherit; width: 100%; }
+.hi-jour h2 { font-size: var(--t-m); margin: var(--sp-5) 0 var(--sp-2); }
+.hi-series, .hi-chapitres { list-style: none; margin: 0; padding: 0; }
+.hi-serie { display: flex; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.hi-couv { width: 48px; height: 68px; object-fit: cover; border-radius: var(--r-controle); background: var(--bg3); flex: none; }
+.hi-corps { flex: 1; min-width: 0; }
+.hi-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.hi-titre { min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--text); text-decoration: none; }
+.hi-titre:hover { text-decoration: underline; }
+.hi-tete .btn { flex: none; }
+.hi-chapitres { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.hi-chapitres li { display: inline-flex; align-items: center; border: 1px solid var(--border2); border-radius: var(--r-controle); }
+.hi-chapitres a { padding: var(--sp-1) 0 var(--sp-1) var(--sp-3); color: var(--text2); text-decoration: none; font-size: var(--t-s); }
+.hi-chapitres a:hover { color: var(--text); }
+.hi-chapitres button { min-width: 36px; min-height: 36px; border: 0; background: none; color: var(--text3); cursor: pointer; font-size: var(--t-m); }
+.hi-suite { text-align: center; margin: var(--sp-5) 0; }
