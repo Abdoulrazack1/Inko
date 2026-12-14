@@ -41,6 +41,20 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      # La base livrée avec l'app de bureau (MARIADB_VER de desktop-tauri/prep.js).
+      # Sans elle ici, deux requêtes propres à MySQL sont parties en production :
+      # le schéma restait bloqué à l'étape 11 et aucun réglage ne s'enregistrait.
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     env:
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
@@ -88,6 +102,12 @@ jobs:
         run: npm run test:couverture
         env:
           REQUIRE_DB_TESTS: '1'
+
+      - name: Les mêmes tests sur MariaDB (base de l'app de bureau)
+        run: npm test
+        env:
+          REQUIRE_DB_TESTS: '1'
+          DB_PORT: 3307
 
       # Un fichier qu'aucun test ne charge compte à 0 %, et le taux ne peut pas
       # baisser de plus de 0,5 point sous docs/audit/couverture.json.

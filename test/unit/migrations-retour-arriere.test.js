@@ -42,7 +42,7 @@ const CONNUES = [
     'DROP TABLE spotify_accounts',
     'MODIFY',
     'DROP COLUMN rating',
-    'DROP CHECK chk_rating_range',
+    'DROP CONSTRAINT chk_rating_range',
     'DELETE FROM sessions',
     'DROP TABLE library',
 ];
