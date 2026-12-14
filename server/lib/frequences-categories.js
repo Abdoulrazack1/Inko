@@ -36,10 +36,9 @@ function aVerifier(f, parCategorie, { tacheDeFond = false, maintenant = Date.now
 async function renommer(uid, ancien, nouveau) {
     const p = await duCompte(uid);
     if (!Object.hasOwn(p, ancien)) return;
-    const h = p[ancien];
-    delete p[ancien];
-    if (nouveau && !Object.hasOwn(p, nouveau)) p[nouveau] = h;
-    await pool.query('UPDATE users SET notif_categories = ? WHERE id = ?', [ecrire(p), uid]);
+    const reste = Object.entries(p).filter(([c]) => c !== ancien);
+    if (nouveau && !Object.hasOwn(p, nouveau)) reste.push([nouveau, p[ancien]]);
+    await pool.query('UPDATE users SET notif_categories = ? WHERE id = ?', [ecrire(Object.fromEntries(reste)), uid]);
 }
 
 module.exports = { CHOIX, normaliser, lire, ecrire, duCompte, aVerifier, renommer };
