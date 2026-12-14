@@ -97,6 +97,12 @@ Regarde `extensions-community/mangadex/` (API propre) ou `weebcentral/`
 (scraping cheerio) comme modèles. Prévois un **timeout** et un **réessai** : un
 site lent ne doit pas figer un scan de bibliothèque entier.
 
+## Les branches `ux-*`
+
+Les branches `ux-*` (et leurs PR fermées sans fusion) sont conservées exprès : elles
+gardent les essais de l'audit d'interface. Ne les supprime pas lors d'un nettoyage de
+branches ; seules les branches **fusionnées** se suppriment.
+
 ## Signaler un bug
 
 Ouvre une issue avec le modèle **Bug** (ou **Source / extension en panne** si
