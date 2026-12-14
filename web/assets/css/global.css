@@ -2140,6 +2140,14 @@ a[data-nsfw] .manga-card-cover::after,
   border-radius: var(--radius); box-shadow: var(--shadow-3);
   font-size: var(--t-s); color: var(--text);
 }
+/* DS-02 : le message d'attente. En haut : le bas est déjà pris par la
+   navigation, le dock musical et le bandeau de première visite. */
+.attente-longue {
+  position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 9600;
+  display: flex; align-items: center; gap: var(--sp-3); width: max-content; max-width: calc(100vw - 24px);
+  padding: var(--sp-3) var(--sp-4); background: var(--bg2); color: var(--text); font-size: var(--t-s);
+  border: 1px solid var(--border2); border-radius: var(--radius); box-shadow: var(--shadow-3);
+}
 .undo-bar-action {
   flex: 0 0 auto;
   background: var(--accent); color: var(--sur-couleur);
