@@ -107,6 +107,32 @@ async function getStats(req, res, next) {
 // consultation ou via une table à alimenter — hors de proportion avec ce que
 // la question rapporte. La répartition par genre est donc absente, et c'est
 // délibéré.
+// ── STA-02 : ce qu'on a lu entre deux jours, bornes comprises ──
+async function getStatsPeriode(req, res, next) {
+    try {
+        const { du, au } = req.query;
+        const ok = (j) => typeof j === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j) && !Number.isNaN(Date.parse(j));
+        if (!ok(du) || !ok(au) || du > au) return res.status(400).json({ error: 'Période invalide' });
+        const uid = req.user.id, jourDe = formateurJour();
+        // Un jour de marge de chaque côté, puis le découpage à l'heure du lecteur.
+        const [lus] = await pool.query(
+            `SELECT manga_id, read_at FROM read_chapters
+             WHERE user_id = ? AND read_at >= DATE_SUB(?, INTERVAL 1 DAY) AND read_at < DATE_ADD(?, INTERVAL 2 DAY)`,
+            [uid, du, au]);
+        const series = new Set(), jours = new Set();
+        let chapitres = 0;
+        for (const l of lus) {
+            const j = jourDe(l.read_at);
+            if (j < du || j > au) continue;
+            chapitres++; series.add(l.manga_id); jours.add(j);
+        }
+        const [[temps]] = await pool.query(
+            'SELECT COALESCE(SUM(seconds), 0) AS s, COUNT(*) AS n FROM reading_time WHERE user_id = ? AND day BETWEEN ? AND ?', [uid, du, au]);
+        // `null` et non 0 : une période d'avant la mesure n'a pas « zéro minute ».
+        res.json({ du, au, chapitres, series: series.size, jours: jours.size, secondes: temps.n ? Number(temps.s) : null });
+    } catch (e) { next(e); }
+}
+
 async function getStatsDistribution(req, res, next) {
     try {
         const uid = req.user.id;
@@ -271,6 +297,7 @@ module.exports = {
     getEvents,
     getStats,
     getStatsDistribution,
+    getStatsPeriode,
     getMangaRating,
     setMangaRating,
     deleteMangaRating,

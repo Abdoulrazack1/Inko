@@ -145,7 +145,7 @@
         }
         el.innerHTML = `
             <div class="cd-barre"><span><strong>${items.length}</strong> série(s)</span>
-                <label><span>Trier</span> <select id="cdTri">${Object.entries(window.MHListe.TRIS).map(([v, l]) => `<option value="${v}"${v === tri ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
+                <label><span>Trier</span> <select id="cdTri">${Object.entries(window.MHListe.TRIS).map(([v, l]) => `<option value="${MH.esc(v)}"${v === tri ? ' selected' : ''}>${MH.esc(l)}</option>`).join('')}</select></label></div>
             <div class="cd-series-grid">
                 ${window.MHListe.trier(items, tri).map(m => `
                 <div class="cd-serie-card" ${tri === 'manuel' ? 'draggable="true"' : ''} data-id="${MH.esc(m.id)}">
