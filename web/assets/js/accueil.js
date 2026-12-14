@@ -180,6 +180,8 @@
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
                     <span class="etagere-cta-texte">Reprendre ${MH.esc(une.title)}</span></a>
                 <a class="btn btn-ghost etagere-fiche" href="${fiche(une)}">Voir la fiche</a>
+                <button class="etagere-retirer" type="button" data-terminer="${MH.esc(une.mangaId)}" ${parId.has(String(une.mangaId)) ? '' : 'hidden'}
+                    title="Classer la série comme terminée">Terminée</button>
                 <button class="etagere-retirer" type="button" data-retirer="${MH.esc(une.mangaId)}"
                     title="Retirer de \u00ab\u00a0Reprendre\u00a0\u00bb" aria-label="Retirer \u00ab\u00a0${MH.esc(une.title)}\u00a0\u00bb de \u00ab\u00a0Reprendre\u00a0\u00bb">Retirer</button>
             </div>`;
@@ -207,7 +209,8 @@
             cta:     zone.querySelector('.etagere-cta'),
             texte:   zone.querySelector('.etagere-cta-texte'),
             fiche:   zone.querySelector('.etagere-fiche'),
-            retirer: zone.querySelector('.etagere-retirer'),
+            retirer: zone.querySelector('[data-retirer]'),
+            terminer: zone.querySelector('[data-terminer]'),
         };
         let vise = null;
         function viser(latte) {
@@ -218,6 +221,9 @@
             pied.texte.textContent = `Reprendre ${titre}`;
             pied.fiche.href = latte.dataset.fiche || pied.fiche.href;
             pied.retirer.dataset.retirer = latte.dataset.id || '';
+            // PAGE-02 : un statut se pose sur une série de la bibliothèque.
+            pied.terminer.dataset.terminer = latte.dataset.id || '';
+            pied.terminer.hidden = !parId.has(latte.dataset.id || '');
             pied.retirer.setAttribute('aria-label',
                 `Retirer \u00ab\u00a0${titre}\u00a0\u00bb de \u00ab\u00a0Reprendre\u00a0\u00bb`);
         }
@@ -234,6 +240,16 @@
         });
         etagere?.addEventListener('focusout', (ev) => {
             if (!etagere.contains(ev.relatedTarget)) defaut();
+        });
+
+        pied.terminer.addEventListener('click', async () => {
+            const id = pied.terminer.dataset.terminer;
+            try {
+                await API.me.setLibrary(id, 'completed');
+                await API.me.removeProgress(id);
+                MH.toast('Série classée comme terminée');
+                chargerReprise();
+            } catch (e) { MH.toastErreur(e); }
         });
 
         zone.querySelectorAll('[data-retirer]').forEach(b => b.addEventListener('click', async (ev) => {
