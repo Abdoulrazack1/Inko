@@ -3,6 +3,12 @@
 Toutes les versions notables de l'application. Les installeurs Windows sont
 publiés sur [la page des releases](https://github.com/Abdoulrazack1/Inko/releases).
 
+## Non publié
+
+<!-- Chaque PR qui change quelque chose pour l'utilisateur ajoute sa ligne ICI,
+     dans la PR elle-même. Au moment de publier, ce titre devient
+     « ## X.Y.Z — titre de la version » (voir docs/exploitation.md, § 1). -->
+
 ## 2.9.0 — Des sources qui répondent, et une app qui dit ce qu'elle fait
 
 **Les sources.** Cinq des neuf fonctionnent désormais de bout en bout, contre deux
