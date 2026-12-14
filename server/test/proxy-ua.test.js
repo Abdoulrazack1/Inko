@@ -33,3 +33,14 @@ test('le contrôle CI des couvertures est branché dans sources-health.yml', () 
     const script = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'qualite', 'check-couvertures.js'), 'utf8');
     assert.match(script, /COUV_SEUIL_PCT \|\| 5\)/, 'seuil d’alerte à 5 %');
 });
+
+// Les livres viennent de wikisource.org, leurs couvertures de wikimedia.org :
+// l'hôte était refusé (403), puis un faux navigateur y recevait 429.
+test('les couvertures de Wikisource sont permises, et demandées sous notre nom', () => {
+    const { hostAllowed } = require('../controllers/image.controller')._internes;
+    for (const h of ['upload.wikimedia.org', 'thumb.wikimedia.org']) {
+        assert.equal(hostAllowed(h), true, h);
+        assert.match(_uaPour(h), /^Inko\//, h);
+    }
+    assert.equal(hostAllowed('wikimedia.org.pirate.test'), false);
+});

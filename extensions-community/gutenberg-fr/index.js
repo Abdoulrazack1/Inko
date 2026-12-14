@@ -121,7 +121,7 @@ async function getJsonOuSansTri(base, extra, ttl) {
     }
 }
 
-async function browse({ limit = PER, offset = 0 } = {}, extra = '') {
+async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '') {
     const off = Math.max(0, +offset || 0);
     const lim = Math.max(1, +limit || PER);
     let page  = Math.floor(off / PER) + 1;
@@ -129,7 +129,7 @@ async function browse({ limit = PER, offset = 0 } = {}, extra = '') {
     const acc = [];
     let total = 0, more = true;
     for (let n = 0; n < 4 && acc.length < lim && more; n++, page++) {
-        const data = await getJsonOuSansTri(`${API}/books/?languages=${LANG}&page=${page}`, extra);
+        const data = await getJsonOuSansTri(`${API}/books/?languages=${LANG}&page=${page}${filtre}`, extra);
         const results = (data.results || []).map(mapBook);
         total = data.count || total;
         acc.push(...results.slice(skip));
@@ -172,7 +172,7 @@ module.exports = {
     lang:         'fr',
     baseUrl:      API,
     nsfw:         false,
-    version:      '1.0.3',
+    version:      '1.0.4',
     unit:         'chapter',
     type:         'book',
     description:  'Livres du domaine public en français — ~4 000 classiques (Hugo, Zola, Balzac, Dumas, Verne, Flaubert, Maupassant…) via Project Gutenberg. Lecture en texte intégral, 100 % légal et gratuit.',
@@ -187,7 +187,9 @@ module.exports = {
 
     async search({ q, limit = PER, offset = 0 } = {}) {
         if (!q) return this.popular({ limit, offset });
-        return browse({ limit, offset }, `&search=${encodeURIComponent(q)}`);
+        // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
+        // mot cherché disparaissait dès qu'un tri avait échoué une fois.
+        return browse({ limit, offset }, '', `&search=${encodeURIComponent(q)}`);
     },
 
     // Le slash final, ici aussi : `/books/78027` PEND (22 s), `/books/78027/`
