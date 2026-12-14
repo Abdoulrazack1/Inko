@@ -21,6 +21,27 @@ Il te faut **MySQL 8** (ou MariaDB) et **Node 18+**. `curl` doit être dans le
 PATH : plusieurs extensions et le proxy d'images s'en servent pour contourner
 les empreintes TLS anti-bot. Le serveur te prévient au démarrage s'il manque.
 
+## Le fil d'une PR
+
+Le projet a un seul mainteneur et une CI d'environ dix minutes. Ce rythme se
+prête mal aux PR empilées les unes sur les autres : au 14 décembre 2026, vingt-neuf
+PR (#344 à #373) attendaient, chacune contenant les précédentes, sans une ligne
+au journal des changements. Pour que ça ne se reproduise pas :
+
+1. **Une branche = un sujet, créée depuis `main`** — jamais depuis une autre
+   branche de travail. Nom : `feat/…`, `fix/…`, `refactor/…`, `test/…`,
+   `docs/…`, `ci/…`, `perf/…`, `chore/…`.
+2. **Au plus trois PR ouvertes à la fois.** Fusionner avant d'en commencer une
+   quatrième. Une PR qui attend, c'est du travail que personne n'utilise, et un
+   conflit de plus à résoudre plus tard.
+3. **Le journal se remplit dans la PR**, pas à la publication : une ligne sous
+   `## Non publié` dans `CHANGELOG.md` pour tout ce que l'utilisateur voit.
+4. **`main` doit toujours pouvoir être publiée.** Quand `## Non publié` a de
+   quoi faire une version, on publie (voir `docs/exploitation.md`, § 1),
+   plutôt que d'attendre « encore une fonction ».
+5. Le workflow *Rappels de PR* signale (sans bloquer) une PR empilée ou sans
+   ligne au journal.
+
 ## Avant d'ouvrir une PR
 
 ```bash

@@ -1,0 +1,60 @@
+name: Rappels de PR
+
+# Deux rappels, jamais un blocage : ils écrivent des annotations jaunes dans
+# le résumé de la PR et laissent le contrôle vert. La règle qu'ils servent est
+# dans CONTRIBUTING.md, « Le fil d'une PR ».
+#
+#   · PR EMPILÉE — elle embarque les commits d'une autre PR. C'est ce qui a
+#     laissé vingt-neuf PR en attente en décembre 2026, chacune contenant les
+#     précédentes : on ne peut plus en fusionner une sans relire toutes les autres.
+#   · SANS JOURNAL — un `feat`, `fix` ou `perf` qui ne touche pas à
+#     CHANGELOG.md, alors que les notes de chaque release en sont tirées.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rappels-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  rappels:
+    runs-on: ubuntu-latest
+    # Dependabot a ses propres PR ; elles n'ont ni journal ni pile.
+    if: github.actor != 'dependabot[bot]'
+    env:
+      TITRE: ${{ github.event.pull_request.title }}
+      BASE: ${{ github.event.pull_request.base.sha }}
+      TETE: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Empilée ?
+        run: |
+          # Commits de la PR, hors fusions. Au-delà de 12 : le plus souvent le
+          # travail d'une autre PR (seuil arbitraire : à ajuster si une PR d'un
+          # seul sujet le dépasse légitimement).
+          N=$(git rev-list --count --no-merges "$BASE..$TETE")
+          echo "Commits propres à la PR : $N"
+          if [ "$N" -gt 12 ]; then
+            echo "::warning title=PR peut-être empilée::$N commits. Si cette branche est partie d'une autre PR, fusionner la précédente d'abord, puis rebaser celle-ci sur main (CONTRIBUTING.md, « Le fil d'une PR »)."
+          fi
+
+      - name: Journal des changements
+        run: |
+          case "$TITRE" in
+            feat*|fix*|perf*) ;;
+            *) echo "Titre « $TITRE » : pas de ligne de journal attendue."; exit 0 ;;
+          esac
+          if git diff --name-only "$BASE...$TETE" | grep -qx 'CHANGELOG.md'; then
+            echo "CHANGELOG.md touché."
+          else
+            echo "::warning title=Pas de ligne au journal::Un changement visible par l'utilisateur ajoute une ligne sous « ## Non publié » dans CHANGELOG.md. Sinon, ignorer ce rappel."
+          fi
