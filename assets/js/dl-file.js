@@ -48,6 +48,8 @@
     let enMarche = false;
     let battement = null;
     let enCoursInfo = null;    // { chapterId, fait, total }
+    let enAttente = '';        // DL-03 : 'wifi' | 'secteur' | 'plage' — la condition qui manque
+    let reessai = null;
 
     // ── Lecture et écriture de l'état ───────────────────────
     // Tout passe par try/catch : en navigation privée, ou avec le stockage
@@ -170,8 +172,19 @@
             for (;;) {
                 const etat = lire();
                 if (etat.pause) break;
-                const item = prochain(etat.items);
+                let item = prochain(etat.items);
                 if (!item) break;
+                // DL-03 : on revient voir chaque minute — rien ne prévient
+                // qu'une heure est passée, ni toujours qu'un réseau a changé.
+                let manque = await (window.MHDl?.attente?.(item) || '');
+                if (manque && item.auto) {
+                    // Un chapitre demandé à la main ne patiente pas derrière lui.
+                    const choisi = etat.items.find(it => !it.bloque && !it.auto);
+                    if (choisi) { item = choisi; manque = await window.MHDl.attente(item); }
+                }
+                if (manque !== enAttente) { enAttente = manque; prevenir(); }
+                clearTimeout(reessai);
+                if (manque) { reessai = setTimeout(tourner, 60000); break; }
                 if (!prendreVerrou()) break;       // une autre page s'en charge
                 tenirVerrou();
                 await traiter(item);
@@ -195,6 +208,9 @@
         liste() { return lire().items; },
         enPause() { return lire().pause; },
         enCours() { return enCoursInfo; },
+        attente() { return enAttente; },
+        /** Les conditions ont changé : on réessaie tout de suite. */
+        reessayer() { return tourner(); },
 
         /**
          * Ajoute des chapitres, en ignorant ceux déjà en file.

@@ -41,7 +41,7 @@ function monter() {
     const w = dom.window;
     // jsdom ne calcule pas de mise en page : tout élément y a offsetParent null.
     Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { return w.document.body; } });
-    w.MH = { esc: (t) => String(t) };
+    w.MH = { esc: (t) => String(t), poserStyle() {} };
     w.MH.piegerFocus = piegeReel(w);
     w.eval(SRC);
     const ouvrir = w.document.getElementById('ouvrir');

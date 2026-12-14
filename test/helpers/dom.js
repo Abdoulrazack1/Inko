@@ -40,6 +40,10 @@ function loadScripts(files, { html, url = 'http://localhost:8088/accueil.html' }
         addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false,
     }));
 
+    // SEC-03 : theme.js fournit `MH.poserStyle`, chargé avant tout le reste dans
+    // les vraies pages. Un module essayé seul n'a pas besoin de son habillage.
+    window.MH = { poserStyle() {} };
+
     for (const f of files) {
         window.eval(fs.readFileSync(path.join(ROOT, 'assets', 'js', f), 'utf8'));
     }

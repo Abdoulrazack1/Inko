@@ -136,6 +136,49 @@ async function createList(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// Dupliquer, fusionner, ou copier chez soi la liste publique d'un autre : une
+// nouvelle liste ordinaire, sans doublon, dans l'ordre des sources. Tout ou rien.
+async function copierListes(req, res, next) {
+    try {
+        const { depuis, name } = req.body || {};
+        const ids = Array.isArray(depuis) ? [...new Set(depuis)] : [];
+        if (!ids.length || ids.length > 50 || !ids.every(i => Number.isSafeInteger(i) && i > 0) || typeof name !== 'string' || !name.trim())
+            return res.status(400).json({ error: 'depuis[] et name requis', code: 'SAISIE_INVALIDE' });
+        const [listes] = await pool.query(
+            `SELECT l.id, l.user_id, l.rules, l.is_public, s.data FROM lists l
+             LEFT JOIN user_settings s ON s.user_id = l.user_id WHERE l.id IN (?)`, [ids]);
+        // Même règle que la page publique : le profil privé l'emporte sur la liste publique.
+        const lisible = (l) => {
+            if (l.user_id === req.user.id) return true;
+            const reglages = typeof l.data === 'string' ? JSON.parse(l.data) : l.data;
+            return !!l.is_public && !reglages?.privacy?.privateProfile;
+        };
+        const parId = new Map(listes.filter(lisible).map(l => [l.id, l]));
+        if (parId.size !== ids.length) return res.status(404).json({ error: 'Liste introuvable' });
+        const titres = new Map();
+        for (const id of ids) {
+            const l = parId.get(id), regles = lireRegles(l.rules);
+            for (const it of await contenuDeListe(l.id, l.user_id, regles)) if (!titres.has(it.id)) titres.set(it.id, it);
+        }
+        const cnx = await pool.getConnection();
+        try {
+            await cnx.beginTransaction();
+            const [r] = await cnx.query('INSERT INTO lists (user_id, name, is_public) VALUES (?, ?, 0)', [req.user.id, name.trim().slice(0, 100)]);
+            const lignes = [...titres.values()].map((it, i) => [r.insertId, it.id, it.source || null, it.title || null, it.cover || null, i]);
+            if (lignes.length) await cnx.query('INSERT INTO list_items (list_id, manga_id, source, title, cover, position) VALUES ?', [lignes]);
+            await cnx.commit();
+            res.json({ id: r.insertId, count: lignes.length });
+        } catch (e) { await cnx.rollback(); throw e; } finally { cnx.release(); }
+    } catch (e) { next(e); }
+}
+
+/** Le contenu d'une liste, intelligente ou non. */
+async function contenuDeListe(id, proprietaire, regles) {
+    if (regles) return itemsDeRegles(proprietaire, regles);
+    const [rows] = await pool.query('SELECT manga_id, source, title, cover FROM list_items WHERE list_id = ? ORDER BY position, added_at', [id]);
+    return rows.map(r => ({ id: r.manga_id, source: r.source, title: r.title, cover: r.cover }));
+}
+
 async function updateList(req, res, next) {
     try {
         const { name, description, isPublic, rules } = req.body || {};
@@ -276,6 +319,9 @@ async function removeFromList(req, res, next) {
 }
 
 module.exports = {
+    contenuDeListe,
+    copierListes,
+    lireRegles,
     getLists,
     createList,
     updateList,

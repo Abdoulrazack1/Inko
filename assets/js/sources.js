@@ -294,6 +294,30 @@
             });
         });
 
+        // PAGE-14 : toutes d'un coup, et le bilan en une vue. Une à une : ce sont
+        // de vrais sites, et un bilan n'a pas besoin d'être instantané.
+        const tout = document.getElementById('btnTesterTout');
+        const aTester = sources.filter(s => MH.isSourceEnabled(s.id));
+        if (tout) {
+            tout.hidden = aTester.length < 2;
+            tout.onclick = async () => {
+                const zone = document.getElementById('bilanSources'), texte = tout.textContent, bilan = [];
+                tout.disabled = true;
+                zone.hidden = false;
+                for (const [i, s] of aTester.entries()) {
+                    tout.textContent = `${i + 1} / ${aTester.length}`;
+                    let r;
+                    try { r = await API.sources.test(s.id); } catch (e) { r = { ok: false, error: e.message }; }
+                    bilan.push({ nom: s.name || s.id, ...r });
+                    const bons = bilan.filter(b => b.ok).length;
+                    zone.innerHTML = MH.html`<strong>${bons} source(s) sur ${bilan.length} répondent</strong>
+                        <ul>${[...bilan].sort((a, b) => Number(a.ok) - Number(b.ok)).map(b => MH.html`<li class="${b.ok ? 'bon' : 'ko'}"><span>${b.ok ? '✓' : '✗'} ${b.nom}</span><span>${b.ok ? (Number.isFinite(b.ms) ? formaterMs(b.ms) : 'répond') : (b.error || 'échec')}</span></li>`)}</ul>`;
+                }
+                tout.disabled = false;
+                tout.textContent = texte;
+            };
+        }
+
         // ── Le bac a sable : essayer AVANT d'activer ────────────
         //
         // « Tester » ne repond qu'a « la source repond-elle ? ». Une

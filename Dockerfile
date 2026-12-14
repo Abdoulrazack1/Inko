@@ -22,7 +22,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY *.html manifest.webmanifest service-worker.js ./
 COPY assets/ ./assets/
-COPY scripts-ci/build/build-web.js ./scripts-ci/build/
+COPY LICENSE ./
+COPY scripts-ci/build/build-web.js scripts-ci/build/gen-licences.js ./scripts-ci/build/
+COPY scripts-ci/build/licences/ ./scripts-ci/build/licences/
 RUN node scripts-ci/build/build-web.js --sortie /frontend
 
 # ── Stage 3 : image finale ──

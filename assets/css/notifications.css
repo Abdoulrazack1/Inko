@@ -38,6 +38,7 @@
   padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); font-size: var(--t-s); color: var(--text2); }
 .nt-prefs select { background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
   border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-s); font-family: inherit; cursor: pointer; }
+.nt-prefs-champ { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .nt-prefs-note { color: var(--text3); font-size: var(--t-xs); }
 
 /* ── MOB-01 / MOB-02 : les notifications au doigt ────────── */
@@ -46,3 +47,6 @@
   .nt-actions .btn { flex: 1 1 auto; min-height: 44px; }
   .nt-item { gap: var(--sp-3); }
 }
+.nt-serie { max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pastille); font: inherit; font-size: var(--t-s);
+  background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); }
+.nt-serie[hidden] { display: none; }

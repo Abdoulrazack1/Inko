@@ -19,6 +19,9 @@
     let favorited   = false;
     let libStatus   = null;     // statut de lecture (library)
     let libCategory = null;     // catégorie (favorites.category)
+    let persoFiche  = null;     // sa propre fiche (BIB-07), posée par-dessus celle de la source
+    const vue = () => window.MHPerso.appliquer(manga, persoFiche);
+    const libelleAlertes = () => (libNotify === 'groupee' ? 'Groupées' : (libNotify ? 'Immédiates' : 'En sourdine'));
     let libNotify   = true;     // surveillée pour les nouveaux chapitres (audit AMEL-54)
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -63,7 +66,9 @@
                 favorited   = !!myFav;
                 libStatus   = myFav?.status || null;
                 libCategory = myFav?.category || null;
-                libNotify   = myFav ? myFav.notify !== false : true;
+                persoFiche  = myFav?.perso || null;
+                if (persoFiche) document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
+                libNotify   = !myFav ? true : (myFav.notify === false ? false : (myFav.groupee ? 'groupee' : true));
                 // XIII.1 : la source du FAVORI, pas celle de la session — c'est
                 // elle qu'on quitte, et elle peut différer de la source courante.
                 favSource   = myFav?.source || null;
@@ -268,6 +273,7 @@
         const resumeLabel = (progress?.chapter != null && progress.chapter !== '')
             ? `↻ Reprendre Ch.${progress.chapter}` : '↻ Reprendre la lecture';
 
+        const fiche = vue();
         el.innerHTML = `
         <div class="serie-hero-inner">
             <div class="serie-cover-wrap">
@@ -276,19 +282,19 @@
                      méta à côté. Celle du dessus part : rien ne se pose sur
                      l’œuvre. -->
                 <div class="serie-cover">
-                    <img src="${MH.cover(manga.coverLarge, manga.cover)}" alt="${MH.esc(manga.title)}"
+                    <img src="${MH.cover(fiche.coverLarge, fiche.cover)}" alt="${MH.esc(fiche.title)}"
                          data-repli="${MH.placeholderCover(manga.id)}">
                 </div>
                 ${manga.rating?.bayesian ? `<div class="serie-cover-rating">${manga.rating.bayesian.toFixed(2)}</div>` : ''}
             </div>
             <div class="serie-info">
                 <div class="serie-title-tags">
-                    ${(manga.tags || []).slice(0, 4).map(g => `<a href="catalogue.html?q=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
+                    ${(fiche.tags || []).slice(0, 4).map(g => `<a href="catalogue.html?q=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
                 </div>
-                <h1 class="serie-title">${MH.esc(manga.title)}</h1>
-                ${manga.titleAlt ? `<div class="serie-title-jp">${MH.esc(manga.titleAlt)}</div>` : ''}
+                <h1 class="serie-title">${MH.esc(fiche.title)}</h1>
+                ${fiche.titleAlt ? `<div class="serie-title-jp">${MH.esc(fiche.titleAlt)}</div>` : ''}
                 <div class="serie-meta-row">
-                    ${manga.author ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(manga.author)}</span>` : ''}
+                    ${fiche.author ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(fiche.author)}</span>` : ''}
                     <span class="serie-meta-item" id="chapCountMeta"><span class="serie-meta-icon"></span> <span class="spinner-inline" style="width:10px;height:10px;border-width:1px"></span> chapitres</span>
                     <!-- La date de la DERNIERE parution répond à la seule
                          question qu'on se pose devant une fiche inconnue :
@@ -303,7 +309,7 @@
                         <span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span>
                     </span>
                 </div>
-                <p class="serie-desc-short">${MH.esc((manga.description || '').slice(0, 400))}${manga.description?.length > 400 ? '…' : ''}</p>
+                <p class="serie-desc-short">${MH.esc((fiche.description || '').slice(0, 400))}${fiche.description?.length > 400 ? '…' : ''}</p>
                 <div class="serie-actions">
                     <!-- Trois éléments, pas quinze. L'action principale est
                          unique et nommée d'après la situation (reprendre ou
@@ -340,9 +346,12 @@
                             <button class="serie-pop-item" id="btnCategory" role="menuitem">
                                 <span>Catégorie</span><span class="serie-pop-val">${libCategory ? MH.esc(libCategory) : 'Aucune'}</span></button>
                             <button class="serie-pop-item" id="btnAddList" role="menuitem"><span>Ajouter à une liste…</span></button>
-                            ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" aria-pressed="${libNotify}"
-                                title="${libNotify ? 'Ne plus être averti des nouveaux chapitres' : 'Être averti des nouveaux chapitres'}">
-                                <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libNotify ? 'Activées' : 'En sourdine'}</span></button>` : ''}
+                            ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" 
+                                title="Immédiates, groupées dans le résumé du jour, ou en sourdine">
+                                <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libelleAlertes()}</span></button>` : ''}
+                            ${favorited && !MH.isNovelSource(favSource || API.sources.current) ? `<button class="serie-pop-item" id="btnDlAuto" role="menuitem" aria-pressed="${!!window.MHDl?.serieAuto(manga.id)}"
+                                title="Garder les prochains chapitres sur cet appareil"><span>Téléchargement automatique</span><span class="serie-pop-val">${window.MHDl?.serieAuto(manga.id) ? 'Activé' : 'Désactivé'}</span></button>` : ''}
+                            ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" role="menuitem" data-migrer="${MH.esc(manga.id)}"
                                 data-migrer-source="${MH.esc(favSource || API.sources.current || '')}" data-migrer-titre="${MH.esc(manga.title || '')}"
                                 title="Suivre cette série depuis une autre source, en gardant ta progression"><span>Changer de source…</span></button>` : ''}
@@ -440,7 +449,7 @@
         });
 
         document.getElementById('btnUnfav')?.addEventListener('click', async () => {
-            const ok = await MH.confirm(`Retirer « ${MH.esc(manga.title)} » de ta bibliothèque ? Ta progression et tes chapitres lus sont conservés.`,
+            const ok = await MH.confirm(`Retirer « ${manga.title} » de ta bibliothèque ? Ta progression et tes chapitres lus sont conservés.`,
                 { okText: 'Retirer', title: 'Retirer de la bibliothèque' });
             if (!ok) return;
             try {
@@ -540,15 +549,34 @@
             const btn = e.currentTarget;
             btn.disabled = true;
             try {
-                const r = await API.notifications.watch(manga.id, !libNotify);
-                libNotify = r.notify;
-                btn.innerHTML = `<span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libNotify ? 'Activées' : 'En sourdine'}</span>`;
-                btn.title = libNotify ? 'Ne plus être averti des nouveaux chapitres' : 'Être averti des nouveaux chapitres';
-                btn.setAttribute('aria-pressed', String(libNotify));
-                MH.toast(libNotify ? 'Tu seras averti des nouveaux chapitres' : 'Série mise en sourdine');
+                // MAJ-03 : immédiates → groupées → en sourdine. Sans hub, pas de résumé.
+                const suivant = libNotify === true ? (window.INKO_AUTONOME ? false : 'groupee') : libNotify === false;
+                await API.notifications.watch(manga.id, suivant);
+                libNotify = suivant;
+                btn.querySelector('.serie-pop-val').textContent = libelleAlertes();
+                MH.toast(suivant === 'groupee' ? 'Annoncés une fois par jour, dans le résumé' : (suivant ? 'Tu seras averti des nouveaux chapitres' : 'Série mise en sourdine'));
             } catch (err) { MH.toastErreur(err); }
             finally { btn.disabled = false; }
         });
+
+        document.getElementById('btnDlAuto')?.addEventListener('click', async (e) => {
+            const b = e.currentTarget, actif = window.MHDl.basculerSerie(manga.id);
+            b.setAttribute('aria-pressed', String(actif));
+            b.querySelector('.serie-pop-val').textContent = actif ? 'Activé' : 'Désactivé';
+            if (!actif) { MH.toast('Téléchargement automatique désactivé'); return; }
+            const r = await MH.prechauffe?.lancer({ force: true }).catch(() => null);
+            MH.toast(r?.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Les prochains chapitres seront gardés sur cet appareil');
+        });
+
+        document.getElementById('btnPerso')?.addEventListener('click', () => window.MHPerso.ouvrir({
+            manga, perso: persoFiche, couvertures: couverturesConnues,
+            enregistrer: async (f) => {
+                persoFiche = (await API.me.definirPerso(manga.id, f)).perso || null;
+                document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
+                renderHero(); renderTab('apercu'); renderSidebar(); updateTabsLabels();
+                MH.toast(persoFiche ? 'Fiche enregistrée' : 'Fiche de la source rétablie');
+            },
+        }));
 
         document.getElementById('btnCategory')?.addEventListener('click', async () => {
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi'); return; }
@@ -799,11 +827,11 @@
     function renderApercu(el) {
         // Le haut de la fiche montre déjà les 400 premiers caractères : on ne
         // répète le synopsis ici que s'il est plus long (texte complet).
-        const synopsisLong = (manga.description || '').length > 400;
+        const fiche = vue(), synopsisLong = (fiche.description || '').length > 400;
         el.innerHTML = `
         ${synopsisLong ? `<div class="synopsis-block">
             <div class="synopsis-block-header"><h2 class="synopsis-block-title">Synopsis complet</h2></div>
-            <div class="synopsis-text">${MH.esc(manga.description)}</div>
+            <div class="synopsis-text">${MH.esc(fiche.description)}</div>
         </div>` : ''}
         <div class="chapters-block">
             <div class="chapters-block-header">
@@ -1032,8 +1060,10 @@
         const n = await choisirQuantite(nonTelecharges);
         if (!n) return;
 
-        const lot = nonTelecharges.slice(0, n);
+        mettreEnFile(nonTelecharges.slice(0, n));
+    }
 
+    function mettreEnFile(lot) {
         // La file vit DESORMAIS hors de cette page (voir `dl-file.js`).
         //
         // La boucle qui etait ici mourait en silence des qu'on quittait la
@@ -1100,7 +1130,7 @@
                     try {
                         const r = await API.mangas.searchFor(s.id, { q: manga.title, limit: 6, prio: 'low' });
                         const m = (r.results || []).find(x => norm(x.title) === cible);
-                        if (m) trouves.push({ source: s.id, nom: s.name || s.id, id: m.id });
+                        if (m) trouves.push({ source: s.id, nom: s.name || s.id, id: m.id, cover: m.cover || m.coverThumb || '' });
                     } catch (e) { /* source muette : simplement pas listée */ }
                 }));
                 return trouves;
@@ -1120,6 +1150,12 @@
                 ${MH.esc(a.nom)}
             </a>`).join('');
         block.style.display = '';
+    }
+
+    // BIB-08 : les couvertures qu'on connaît déjà — AniList et les autres sources.
+    async function couverturesConnues() {
+        const [art, autres] = await Promise.all([API.art.get(manga.title).catch(() => null), Promise.resolve(autresSourcesPromesse).catch(() => null)]);
+        return [...(art?.cover ? [{ nom: 'AniList', url: art.cover }] : []), ...(autres || []).filter(a => a.cover).map(a => ({ nom: a.nom, url: a.cover }))];
     }
 
     // ── Explorer : auteur et genres (audit AMEL-101) ──────────
@@ -1532,7 +1568,7 @@
     function upgradeSimCard(card, match) {
         card.setAttribute('href', `serie.html?id=${encodeURIComponent(match.id)}&source=${encodeURIComponent(match.source)}`);
         const badge = card.querySelector('.sim-badge');
-        if (badge) { badge.style.display = ''; badge.textContent = '✓ ' + MH.esc(match.sourceName || match.source); }
+        if (badge) { badge.style.display = ''; badge.textContent = '✓ ' + (match.sourceName || match.source); }
     }
 
     // Beaucoup de sources titrent « Chapter 1193 » : répété à côté de
@@ -1549,7 +1585,7 @@
         const isRead = readChapsSet.has(c.id);
         const isBm = window.UserData?.hasBookmark?.(manga.id, c.id);
         return `
-        <a href="${MH.readerHref(manga.id, c.id, API.sources.current)}" class="chapter-row${isRead ? ' chapter-row--read' : ''}">
+        <a href="${MH.readerHref(manga.id, c.id, API.sources.current)}" data-chap="${MH.esc(c.id)}" class="chapter-row${isRead ? ' chapter-row--read' : ''}">
             <div class="chapter-num">${MH.unitLabel(API.sources.current, { short: true })} ${c.chapter}</div>
             <div class="chapter-title-text">${MH.esc(titreUtile(c))}</div>
             <div class="chapter-meta">
@@ -1641,7 +1677,7 @@
         // preference ecrite par une version anterieure — retombe sur 'all'
         // plutot que de filtrer sur rien.
         const filtreEnregistre = window.Storage?.getPref(PREF_FILTRE);
-        let readFilter = ['all', 'unread', 'read'].includes(filtreEnregistre) ? filtreEnregistre : 'all';
+        let readFilter = ['all', 'unread', 'read', 'signets', 'telecharges'].includes(filtreEnregistre) ? filtreEnregistre : 'all';
         el.innerHTML = `
         <div class="chapters-block">
             <div class="chapters-block-header">
@@ -1659,14 +1695,18 @@
                          lecteur, chapitre par chapitre. Préparer un trajet
                          demandait d'ouvrir chaque chapitre l'un après l'autre. -->
                     <button class="chap-sort-btn" id="chapDlRange" title="Télécharger une plage de chapitres pour le hors-ligne">↓ Télécharger…</button>
+                    <button class="chap-sort-btn" id="chapSelect" aria-pressed="false" title="Choisir plusieurs chapitres (Maj pour une plage)">Sélectionner</button>
                     <button class="chap-sort-btn" id="chapSortBtn">${chapSortAsc ? '↑ Ancien' : '↓ Récent'}</button>
                 </div>
             </div>
-            <div class="chap-filters" id="chapFilters" style="display:flex;gap:6px;margin-bottom:10px">
+            <div class="chap-filters" id="chapFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
                 <button class="chap-filter ${readFilter === 'all' ? 'on' : ''}" data-rf="all">Tous</button>
                 <button class="chap-filter ${readFilter === 'unread' ? 'on' : ''}" data-rf="unread">Non lus</button>
                 <button class="chap-filter ${readFilter === 'read' ? 'on' : ''}" data-rf="read">Lus</button>
+                <button class="chap-filter ${readFilter === 'signets' ? 'on' : ''}" data-rf="signets">Avec signet</button>
+                <button class="chap-filter ${readFilter === 'telecharges' ? 'on' : ''}" data-rf="telecharges">Téléchargés</button>
             </div>
+            <p class="chap-manquants" id="chapManquants" hidden></p>
             <div class="chapters-list" id="chapsList"></div>
             ${noteAilleurs()}
         </div>`;
@@ -1739,6 +1779,37 @@
             finally { markAll.disabled = false; markAll.textContent = lbl; }
         });
 
+        const VIDES = { unread: 'Tout est lu ✓', read: 'Aucun chapitre lu', signets: 'Aucun signet dans cette série', telecharges: 'Aucun chapitre téléchargé sur cet appareil' };
+        // L'appareil répond après le premier affichage : la liste n'attend pas.
+        let telecharges = new Set();
+        window.Downloads?.list?.().then(l => {
+            telecharges = new Set(l.filter(c => c.mangaId === manga.id).map(c => c.chapterId));
+            if (readFilter === 'telecharges') render();
+        }).catch(() => {});
+        const trous = window.MHChapitres.decrireManquants(chapters), ligne = el.querySelector('#chapManquants');
+        ligne.hidden = !trous;
+        ligne.textContent = trous ? `Absents de cette source : ${trous}` : '';
+        const choix = window.MHChapitres.selection(el, {
+            chapitres: () => chapters,
+            telecharger: window.DlFile && !MH.isNovelSource(API.sources.current) ? mettreEnFile : null,
+            marquer: async (lot, lu) => {
+                if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
+                // Seuls les chapitres qui changent vraiment : c'est eux qu'« Annuler » rendra.
+                const change = lot.filter(c => readChapsSet.has(c.id) !== lu);
+                if (!change.length) { MH.toast?.(lu ? 'Ces chapitres étaient déjà lus' : 'Ces chapitres étaient déjà non lus'); return; }
+                const poser = async (oui) => {
+                    if (oui) await API.me.markChaptersBulk(manga.id, change.map(c => ({ chapterId: c.id, chapter: c.chapter })));
+                    else await API.me.unmarkChaptersBulk(manga.id, change.map(c => c.id));
+                    change.forEach(c => (oui ? readChapsSet.add(c.id) : readChapsSet.delete(c.id)));
+                    renderSidebar();
+                };
+                await poser(lu);
+                render();
+                const s = change.length > 1 ? 's' : '';
+                MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: async () => { await poser(!lu); renderTab('chapitres'); } });
+            },
+        });
+
         function render() {
             const q = chapFilter.toLowerCase();
             let filtered = chapters.filter(c =>
@@ -1746,10 +1817,13 @@
             );
             if (readFilter === 'unread') filtered = filtered.filter(c => !readChapsSet.has(c.id));
             else if (readFilter === 'read') filtered = filtered.filter(c => readChapsSet.has(c.id));
+            else if (readFilter === 'signets') filtered = filtered.filter(c => window.UserData?.hasBookmark?.(manga.id, c.id));
+            else if (readFilter === 'telecharges') filtered = filtered.filter(c => telecharges.has(c.id));
             if (chapSortAsc) filtered = [...filtered].reverse();
             if (countEl) countEl.textContent = filtered.length;
             list.innerHTML = filtered.map(c => renderChapterRow(c)).join('')
-                || `<div class="chapters-empty">${readFilter === 'unread' ? 'Tout est lu ✓' : (readFilter === 'read' ? 'Aucun chapitre lu' : 'Aucun chapitre trouvé')}</div>`;
+                || MH.html`<div class="chapters-empty">${VIDES[readFilter] || 'Aucun chapitre trouvé'}</div>`;
+            choix?.peindre();
         }
 
         if (input) {
@@ -1772,8 +1846,11 @@
         const el = document.getElementById('serieSidebar');
         if (!el) return;
         const chapRead = readChapsSet.size;
-        const total = chapters.length || parseInt(manga.lastChapter) || 1;
-        const pct = Math.min(100, Math.round((chapRead / total) * 100));
+        // Zéro chapitre connu : on ne sait pas ce qu'il reste. L'écran annonçait
+        // « 0 / 1, 1 restant, 4 min » pour une série sans chapitre.
+        const total = chapters.length || parseInt(manga.lastChapter) || 0;
+        const compteLus = total ? chapRead + ' / ' + total : String(chapRead);
+        const pct = total ? Math.min(100, Math.round((chapRead / total) * 100)) : 0;
         const resumeChap = progress?.chapterId || chapters[chapters.length - 1]?.id;
 
         el.innerHTML = `
@@ -1781,12 +1858,12 @@
             <div class="sidebar-progress-header"><div class="sidebar-progress-title">Ma progression</div></div>
             <div class="progress-stat">
                 <span class="progress-label">Chapitres lus</span>
-                <span class="progress-val">${chapRead} / ${total}</span>
+                <span class="progress-val">${compteLus}</span>
             </div>
-            <div class="progress-stat">
+            ${total ? `<div class="progress-stat">
                 <span class="progress-label">Restant à lire</span>
                 <span class="progress-val">${Math.max(0, total - chapRead)}${total - chapRead <= 0 ? ' · à jour ✓' : ''}</span>
-            </div>
+            </div>` : ''}
             ${(() => {
                 const remain = Math.max(0, total - chapRead);
                 if (!remain) return '';
@@ -1815,7 +1892,7 @@
         <div class="sidebar-tags card" style="padding:14px">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Tags</h2></div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-                ${(manga.tags || []).map(t =>
+                ${(vue().tags || []).map(t =>
                     `<a href="catalogue.html?q=${encodeURIComponent(t)}" class="tag tag-link">${MH.esc(t)}</a>`
                 ).join('')}
             </div>
@@ -1899,8 +1976,8 @@
             <div class="rate-stars" role="group" aria-label="Noter cette oeuvre">
                 ${[1,2,3,4,5].map(n => `
                 <span class="rate-star" data-n="${n}">
-                    <span class="rate-star-bg">★</span>
-                    <span class="rate-star-fill" data-fill="${n}" style="width:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
+                    <span class="rate-star-bg" aria-hidden="true">★</span>
+                    <span class="rate-star-fill" aria-hidden="true" data-fill="${n}" style="width:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
                     <button type="button" class="rate-hit rate-hit-half" data-v="${n * 2 - 1}" aria-label="${String(n - 0.5).replace('.', ',')} étoile sur 5"></button>
                     <button type="button" class="rate-hit rate-hit-full" data-v="${n * 2}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"></button>
                 </span>`).join('')}
@@ -1911,7 +1988,8 @@
                 <label style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px">Mon avis</label>
                 <textarea id="reviewText" rows="4" maxlength="4000" aria-label="Ton avis sur cette œuvre" placeholder="Qu'as-tu pensé de cette œuvre ? (ton avis reste privé pour l'instant)"
                     style="width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius2);padding:10px 12px;font-size:13px;line-height:1.5;resize:vertical;font-family:var(--font-read)">${MH.esc(myReview)}</textarea>
-                <div style="display:flex;justify-content:flex-end;margin-top:8px">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px">
+                    <button class="btn btn-ghost btn-sm" id="btnRetirerNote" ${maNote10 ? '' : 'hidden'}>Retirer ma note</button>
                     <button class="btn btn-primary btn-sm" id="btnSaveReview">Enregistrer mon avis</button>
                 </div>
             </div>` : ''}`;
@@ -1926,6 +2004,7 @@
 
         // `note` est sur 10 ; chaque etoile vaut 2, sa moitie gauche 1.
         let note10 = maNote10;
+        let avisEnregistre = myReview || null;
         const remplissages = [...body.querySelectorAll('.rate-star-fill')];
         const peindre = (v10) => remplissages.forEach(f => {
             const n = +f.dataset.fill;
@@ -1941,6 +2020,8 @@
                     const review = document.getElementById('reviewText')?.value.trim() || null;
                     await API.ratings.set(manga.id, { rating: v, review });
                     note10 = v; peindre(v);
+                    avisEnregistre = review;
+                    document.getElementById('btnRetirerNote').hidden = false;
                     const hint = document.getElementById('rateHint');
                     if (hint) hint.textContent = `Ta note : ${(v / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer`;
                     // La comparaison au public n'a de sens qu'avec la note
@@ -1960,9 +2041,22 @@
             e.target.disabled = true; const lbl = e.target.textContent; e.target.textContent = '…';
             try {
                 await API.ratings.set(manga.id, { rating: note10, review: review || null });
+                avisEnregistre = review || null;
                 MH.toast('Ton avis est enregistré');
             } catch (err) { MH.toastErreur(err); }
             finally { e.target.disabled = false; e.target.textContent = lbl; }
+        });
+
+        // La note et l'avis forment un tout : ils partent, et reviennent, ensemble.
+        document.getElementById('btnRetirerNote').addEventListener('click', async (e) => {
+            const avant = { rating: note10, review: avisEnregistre };
+            e.target.disabled = true;
+            try { await API.ratings.remove(manga.id); }
+            catch (err) { e.target.disabled = false; MH.toastErreur(err); return; }
+            await renderRating();
+            MH.annuler(avant.review ? 'Note et avis retirés' : 'Note retirée', {
+                surAnnulation: async () => { await API.ratings.set(manga.id, avant); await renderRating(); },
+            });
         });
     }
 })();

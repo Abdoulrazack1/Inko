@@ -17,8 +17,9 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
-const SRC = lire('assets/js/chapitre.js');
-const bloc = SRC.slice(SRC.indexOf('    function signetCourant()'), SRC.indexOf('    // ── Mode immersif'));
+const SRC = require('../helpers/source-lecteur').sourceLecteur();
+const ANNEXES = lire('assets/js/lecteur-annexes.js');
+const bloc = ANNEXES.slice(ANNEXES.indexOf('    function signetCourant()'), ANNEXES.indexOf('    // ── Téléchargement hors-ligne'));
 
 function monter({ existants = [], page = 3 } = {}) {
     const { window } = new JSDOM('<body><button id="btnBookmark"></button></body>');
@@ -29,10 +30,10 @@ function monter({ existants = [], page = 3 } = {}) {
         removeBookmark: (m, c) => { signets = signets.filter(x => x.chapterId !== c); },
     };
     // eslint-disable-next-line no-new-func
-    const api = new Function('window', 'document', 'UserData', 'MH', 'API', 'manga', 'currentChap', 'currentPage', 'refreshBookmarkBtn',
+    const api = new Function('window', 'document', 'UserData', 'MH', 'API', 'L', 'refreshBookmarkBtn',
         bloc + '; return { toggleBookmark };')(
         { UserData }, window.document, UserData, { toast: () => {} }, { sources: { current: 'weebcentral' } },
-        { id: 'm1', title: 'Série' }, { id: 'c1', chapter: '4' }, page, () => {});
+        { manga: { id: 'm1', title: 'Série' }, currentChap: { id: 'c1', chapter: '4' }, currentPage: page }, () => {});
     return { api, doc: window.document, signets: () => signets, window };
 }
 

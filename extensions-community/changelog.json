@@ -109,5 +109,14 @@
         "État de référence : premier changelog tenu pour cette extension. Les versions suivantes y décriront ce qui change."
       ]
     }
+  ],
+  "wikisource": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-13",
+      "notes": [
+        "Première version : environ 9 300 œuvres françaises du domaine public, relues, avec leur sommaire par chapitre."
+      ]
+    }
   ]
 }

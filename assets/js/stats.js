@@ -134,7 +134,17 @@
             <div class="st-panel">
                 <h2>Activité récente</h2>
                 <div id="stAct"></div>
+            </div>
+            <div class="st-panel">
+                <h2>Emporter mes statistiques</h2>
+                <p class="st-export-aide">CSV : une ligne par série, pour un tableur. JSON : les totaux et le détail jour par jour.</p>
+                <button type="button" class="btn btn-secondary btn-sm" data-export="csv">CSV</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-export="json">JSON</button>
             </div>`;
+        body.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
+            window.MHExports.exporterStats(b.dataset.export, { stats, favoris: favs, lus });
+            MH.toast?.('Statistiques enregistrées');
+        }));
         renderActivity(document.getElementById('stAct'), events);
 
         // Objectif de lecture : sauvegarde + re-rendu

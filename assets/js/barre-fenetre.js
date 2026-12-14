@@ -22,12 +22,13 @@
         racine.classList.add('tauri-app');
         const avecFeuille = !!getComputedStyle(racine).getPropertyValue('--titlebar-h').trim();
         if (!avecFeuille) {
-            const st = document.createElement('style');
-            st.textContent = '#inko-titlebar{position:fixed;top:0;left:0;right:0;height:34px;z-index:10000;display:flex;align-items:center;justify-content:space-between;background:#17171b;border-bottom:1px solid rgba(233,231,224,.09);user-select:none;-webkit-user-select:none;color:#bcbab5;font:600 13px system-ui,sans-serif}'
+            // Feuille construite, pas une balise <style> : la CSP les refuse (SEC-03).
+            const feuille = new window.CSSStyleSheet();
+            feuille.replaceSync('#inko-titlebar{position:fixed;top:0;left:0;right:0;height:34px;z-index:10000;display:flex;align-items:center;justify-content:space-between;background:#17171b;border-bottom:1px solid rgba(233,231,224,.09);user-select:none;-webkit-user-select:none;color:#bcbab5;font:600 13px system-ui,sans-serif}'
                 + '#inko-titlebar .tb-brand{display:flex;align-items:center;gap:8px;padding-left:12px;height:100%;flex:1}#inko-titlebar .tb-logo{width:16px;height:16px;pointer-events:none}'
                 + '#inko-titlebar .tb-controls{display:flex;height:100%}#inko-titlebar .tb-btn{width:46px;height:100%;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:inherit;cursor:pointer}'
-                + '#inko-titlebar .tb-btn:hover{background:rgba(233,231,224,.12)}#inko-titlebar .tb-close:hover{background:#e81123;color:#fff}';
-            document.head.appendChild(st);
+                + '#inko-titlebar .tb-btn:hover{background:rgba(233,231,224,.12)}#inko-titlebar .tb-close:hover{background:#e81123;color:#fff}');
+            document.adoptedStyleSheets = [...document.adoptedStyleSheets, feuille];
         }
         const barre = document.createElement('div');
         barre.id = 'inko-titlebar';

@@ -80,7 +80,7 @@ test('les deux lecteurs partagent enfin leur format de date', () => {
     // `lecture.js`, et un format qui pouvait dériver de l'un à l'autre
     // sans que rien ne le dise.
     for (const f of ['chapitre.js', 'lecture.js']) {
-        const src = lire(f);
+        const src = f === 'chapitre.js' ? require('../helpers/source-lecteur').sourceLecteur() : lire(f);
         const m = /function dateCourte\(c\) \{([\s\S]*?)\n    \}/.exec(src);
         assert.ok(m, `${f} — dateCourte`);
         assert.match(m[1], /window\.MH\.date\(c && c\.publishedAt, 'courte'\)/,

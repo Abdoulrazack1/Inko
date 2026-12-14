@@ -245,6 +245,16 @@
         </div>
         <div class="accent-swatches" id="accentSwatches" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
       </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Animations</div>
+          <div class="set-row-desc">« Système » suit le réglage de ton appareil</div>
+        </div>
+        <div class="seg" id="segAnimations">
+          <button data-val="systeme">Système</button>
+          <button data-val="reduites">Réduites</button>
+        </div>
+      </div>
       <!-- Emporter son apparence : le temps passé à régler thème, accent,
            densité et typographie était perdu au prochain appareil. Un
            fichier, lu sur l'appareil, rien d'envoyé nulle part. -->
@@ -258,6 +268,17 @@
           <button type="button" class="btn btn-sm" id="btnApparenceImport">Importer</button>
           <input type="file" id="apparenceFichier" accept="application/json,.json"
                  aria-label="Fichier d'apparence à importer" hidden>
+        </div>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Emporter tous mes réglages</div>
+          <div class="set-row-desc">Apparence, lecture, romans, bibliothèque et notifications. Ni compte, ni mot de passe.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="btnReglagesExport">Exporter</button>
+          <button type="button" class="btn btn-sm" id="btnReglagesImport">Importer</button>
+          <input type="file" id="reglagesFichier" accept="application/json,.json" aria-label="Fichier de réglages à importer" hidden>
         </div>
       </div>
     </div>
@@ -343,6 +364,13 @@
           <button class="btn btn-primary btn-sm" id="btnDownloadUpdate" style="display:none">Installer la nouvelle version</button>
         </div>
       </div>
+      <div class="set-row" id="rangVersionPrecedente" hidden>
+        <div>
+          <div class="set-row-label">Un problème depuis la mise à jour ?</div>
+          <div class="set-row-desc">Réinstalle la version d'avant. Ta base est sauvegardée avant, et ta bibliothèque reste en place.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnVersionPrecedente">Revenir à la version précédente</button>
+      </div>
       <div class="set-row">
         <div>
           <div class="set-row-label">Vider le cache</div>
@@ -350,6 +378,14 @@
         </div>
         <button class="btn btn-secondary btn-sm" id="btnClearCache">Vider le cache</button>
       </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Licences des composants</div>
+          <div class="set-row-desc">Les bibliothèques, polices et programmes livrés avec Inko, et leurs licences.</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnLicences" aria-expanded="false" aria-controls="licencesSortie">Afficher</button>
+      </div>
+      <pre id="licencesSortie" class="licences-texte" hidden tabindex="0" aria-label="Licences des composants"></pre>
     </div>
 
     <!-- AIDE -->
@@ -538,9 +574,34 @@
     <div class="set-card" id="backupCard" style="display:none">
       <h2>Sauvegardes automatiques</h2>
       <div class="sub" id="backupSub"></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" style="margin-top:12px" hidden>Sauvegarder maintenant</button>
       <div id="backupList" style="margin-top:12px"></div>
       <!-- DAT-19 : rien ne disait que les fichiers importés n'y sont pas. -->
       <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes : ils restent sur le disque du hub, dans le dossier <code>server/uploads</code>. Copie-le à part pour les garder.</p>
+    </div>
+
+    <!-- COPIE DISTANTE (FEA-05) -->
+    <div class="set-card" id="distanteCard" style="display:none">
+      <h2>Copie sur un autre serveur</h2>
+      <div class="sub">Chaque sauvegarde part aussi, chiffrée, sur un espace WebDAV : Nextcloud, ownCloud, NAS. Si cet ordinateur lâche, ta bibliothèque n'est pas perdue.</div>
+      <p class="set-row-desc" id="distEtat" role="status"></p>
+      <form id="distForm" class="dist-form">
+        <label class="set-row-label" for="distUrl">Adresse du dossier</label>
+        <input class="set-input" id="distUrl" type="url" placeholder="https://nuage.exemple.fr/remote.php/dav/files/moi/Inko" autocomplete="off" required>
+        <label class="set-row-label" for="distCompte">Identifiant</label>
+        <input class="set-input" id="distCompte" type="text" autocomplete="off">
+        <label class="set-row-label" for="distPasse">Mot de passe</label>
+        <input class="set-input" id="distPasse" type="password" autocomplete="new-password">
+        <label class="set-row-label" for="distPhrase">Phrase secrète</label>
+        <input class="set-input" id="distPhrase" type="password" autocomplete="new-password" minlength="12" aria-describedby="distPhraseAide">
+        <p class="set-row-desc" id="distPhraseAide">12 caractères au moins. Note-la ailleurs que sur cet ordinateur : sans elle, personne ne peut relire les copies.</p>
+        <button class="btn btn-primary btn-sm" id="distEnregistrer">Enregistrer</button>
+      </form>
+      <div class="dist-actions" id="distActions" hidden>
+        <button type="button" class="btn btn-secondary btn-sm" id="distCopier">Copier maintenant</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="distRecuperer">Récupérer la dernière copie</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="distOublier">Arrêter les copies</button>
+      </div>
     </div>
 
     <!-- SESSIONS ACTIVES (audit AMEL-69) -->
@@ -586,6 +647,8 @@
   <script src="assets/js/anilist.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/moderation.js"></script>
+  <script src="assets/js/sauvegarde-distante.js"></script>
+  <script src="assets/js/exports.js"></script>
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/import-listes.js"></script>
   <script src="assets/js/export-mal.js"></script>

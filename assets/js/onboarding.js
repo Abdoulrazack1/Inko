@@ -218,11 +218,7 @@
     // être posés par l'une OU l'autre. Avant, une astuce montrée seule sortait
     // en texte brut sous le pied de page.
     function injecterStyles() {
-        if (document.getElementById('itrStyles')) return;
-        const st = document.createElement('style');
-        st.id = 'itrStyles';
-        st.textContent = CSS;
-        document.head.appendChild(st);
+        window.MH.poserStyle('itrStyles', CSS);
     }
 
     function start() {
@@ -262,7 +258,8 @@
         catalogue:    'Choisis une source dans la barre du haut, ou « Toutes » pour chercher partout à la fois.',
         bibliotheque: 'Filtre par statut, catégorie ou source. « Vérifier les chapitres » cherche les nouveautés de tout ce que tu suis.',
         serie:        'Le bouton de bibliothèque range la série (statut, catégories, alertes) ; « ⋯ » regroupe le reste.',
-        chapitre:     'Clique à gauche ou à droite pour tourner les pages. « M » ouvre les réglages, « F » passe en plein écran.',
+        chapitre:     'Clique à gauche ou à droite pour tourner les pages. « S » ouvre les réglages, « F » passe en plein écran.',
+        chapitreDoigt: 'Touche à gauche ou à droite pour tourner les pages.',
         stats:        'Ton objectif hebdomadaire peut se caler sur ton rythme réel — le lien est sous la barre de progression.',
         profil:       "L'onglet Historique permet d'exporter ou de retirer des lectures, une par une.",
         notifications:'Règle la fréquence de vérification ici. Une série se met en sourdine depuis sa fiche, sans cesser de la suivre.',
@@ -277,7 +274,8 @@
         try { localStorage.setItem(CLE_ASTUCES, JSON.stringify([...v])); } catch (e) { /* stockage indisponible */ }
     }
     function afficherAstuce(page) {
-        const texte = ASTUCES[page];
+        const doigt = window.matchMedia?.('(pointer: coarse)').matches;
+        const texte = (doigt && ASTUCES[page + 'Doigt']) || ASTUCES[page];
         if (!texte || astucesVues().has(page)) return false;
         // Jamais par-dessus la visite guidee : deux explications simultanees
         // n'en font aucune.

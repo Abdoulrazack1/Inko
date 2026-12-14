@@ -2,6 +2,8 @@
 const { pool } = require('../config/db');
 const { publicKey } = require('../lib/push');
 const { RETENTION_JOURS } = require('../lib/notify');
+const horaires = require('../lib/notif-horaires');
+const frequences = require('../lib/frequences-categories');
 
 // Services de notification des navigateurs (Chrome/Edge, Firefox, Windows, Safari).
 const SERVICES_PUSH = ['googleapis.com', 'mozilla.com', 'mozaws.net', 'notify.windows.com', 'push.apple.com'];
@@ -27,14 +29,14 @@ async function list(req, res, next) {
         const offset = Math.max(0, parseInt(req.query.offset || '0', 10) || 0);
         const [rows] = await pool.query(
             `SELECT id, type, title, body, link, actor, image, is_read, created_at, group_count
-             FROM notifications WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+             FROM notifications WHERE user_id = ? AND differee_au IS NULL ORDER BY created_at DESC LIMIT ? OFFSET ?`,
             [req.user.id, limit, offset]
         );
         const [[c]] = await pool.query(
-            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0', [req.user.id]
+            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND differee_au IS NULL', [req.user.id]
         );
         const [[tot]] = await pool.query(
-            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ?', [req.user.id]
+            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND differee_au IS NULL', [req.user.id]
         );
         res.json({
             unread: c.n,
@@ -53,7 +55,7 @@ async function list(req, res, next) {
 async function unreadCount(req, res, next) {
     try {
         const [[c]] = await pool.query(
-            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0', [req.user.id]
+            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND differee_au IS NULL', [req.user.id]
         );
         res.json({ unread: c.n });
     } catch (e) { next(e); }
@@ -69,8 +71,19 @@ async function markRead(req, res, next) {
 
 async function markAllRead(req, res, next) {
     try {
-        await pool.query('UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0', [req.user.id]);
+        await pool.query('UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0 AND differee_au IS NULL', [req.user.id]);
         res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+// PAGE-10 : vider sa cloche. Le dernier chapitre connu vit dans les favoris :
+// effacer une annonce ne la fait pas revenir au scan suivant.
+async function effacer(req, res, next) {
+    try {
+        const portee = String(req.query.portee || '');
+        if (portee !== 'lues' && portee !== 'toutes') return res.status(400).json({ error: 'portee : lues ou toutes' });
+        const [r] = await pool.query(`DELETE FROM notifications WHERE user_id = ? AND differee_au IS NULL${portee === 'lues' ? ' AND is_read = 1' : ''}`, [req.user.id]);
+        res.json({ ok: true, count: r.affectedRows || 0 });
     } catch (e) { next(e); }
 }
 
@@ -103,14 +116,17 @@ const FREQUENCES = [0, 4, 12, 24, 72];
 async function getPrefs(req, res, next) {
     try {
         const [[u]] = await pool.query(
-            'SELECT notif_every_hours, last_notif_scan FROM users WHERE id = ?', [req.user.id]);
+            'SELECT notif_every_hours, last_notif_scan, notif_calme, notif_resume, notif_categories FROM users WHERE id = ?', [req.user.id]);
         const [[c]] = await pool.query(
-            'SELECT COUNT(*) AS suivies, COALESCE(SUM(notify), 0) AS surveillees FROM favorites WHERE user_id = ?',
+            'SELECT COUNT(*) AS suivies, COALESCE(SUM(notify > 0), 0) AS surveillees FROM favorites WHERE user_id = ?',
             [req.user.id]);
         res.json({
             everyHours: u?.notif_every_hours ?? 4,
             lastScan: u?.last_notif_scan || null,
             choices: FREQUENCES,
+            calme: u?.notif_calme || null,            // MAJ-02 : « 22-7 »
+            resume: u?.notif_resume ?? null,          // heure du résumé quotidien
+            categories: frequences.lire(u?.notif_categories),   // MAJ-04
             watched: Number(c.surveillees) || 0,
             followed: Number(c.suivies) || 0,
             retentionDays: RETENTION_JOURS,
@@ -120,11 +136,25 @@ async function getPrefs(req, res, next) {
 
 async function setPrefs(req, res, next) {
     try {
-        const h = parseInt(req.body?.everyHours, 10);
-        if (!FREQUENCES.includes(h))
-            return res.status(400).json({ error: 'Fréquence invalide (0, 4, 12, 24 ou 72 heures)' });
-        await pool.query('UPDATE users SET notif_every_hours = ? WHERE id = ?', [h, req.user.id]);
-        res.json({ ok: true, everyHours: h });
+        const c = req.body || {}, maj = {}, refus = (error) => res.status(400).json({ error });
+        if (c.everyHours !== undefined) {
+            maj.notif_every_hours = parseInt(c.everyHours, 10);
+            if (!FREQUENCES.includes(maj.notif_every_hours)) return refus('Fréquence invalide (0, 4, 12, 24 ou 72 heures)');
+        }
+        if (c.calme !== undefined) {
+            maj.notif_calme = c.calme ? horaires.plageValide(String(c.calme)) : null;
+            if (c.calme && !maj.notif_calme) return refus('Heures calmes invalides (exemple : 22-7)');
+        }
+        if (c.resume !== undefined) {
+            maj.notif_resume = c.resume === null ? null : Number(c.resume);
+            if (c.resume !== null && !(Number.isInteger(maj.notif_resume) && maj.notif_resume >= 0 && maj.notif_resume <= 23)) return refus('Heure de résumé invalide (0 à 23)');
+        }
+        if (c.categories !== undefined) maj.notif_categories = frequences.ecrire(c.categories);
+        if (!Object.keys(maj).length) return refus('Rien à régler');
+        const fuseau = horaires.fuseauValide(c.fuseau);
+        if (c.fuseau && fuseau) maj.notif_fuseau = fuseau;
+        await pool.query('UPDATE users SET ? WHERE id = ?', [maj, req.user.id]);
+        res.json({ ok: true, ...(maj.notif_every_hours !== undefined ? { everyHours: maj.notif_every_hours } : {}) });
     } catch (e) { next(e); }
 }
 
@@ -132,13 +162,14 @@ async function setPrefs(req, res, next) {
 // vouloir d'alerte n'est pas cesser de suivre.
 async function setWatch(req, res, next) {
     try {
-        const on = req.body?.notify !== false && req.body?.notify !== 0;
+        // MAJ-03 : immédiate (1), groupée dans le résumé du jour (2), en sourdine (0).
+        const v = req.body?.notify, niveau = v === 'groupee' ? 2 : (v !== false && v !== 0 ? 1 : 0);
         const [r] = await pool.query(
             'UPDATE favorites SET notify = ? WHERE user_id = ? AND manga_id = ?',
-            [on ? 1 : 0, req.user.id, req.params.mangaId]);
+            [niveau, req.user.id, req.params.mangaId]);
         if (!r.affectedRows) return res.status(404).json({ error: 'Série absente de ta bibliothèque' });
-        res.json({ ok: true, notify: on });
+        res.json({ ok: true, notify: niveau > 0, groupee: niveau === 2 });
     } catch (e) { next(e); }
 }
 
-module.exports = { list, unreadCount, markRead, markAllRead, subscribe, vapid, getPrefs, setPrefs, setWatch };
+module.exports = { list, unreadCount, markRead, markAllRead, effacer, subscribe, vapid, getPrefs, setPrefs, setWatch };

@@ -46,6 +46,7 @@
             });
         }
 
+        window.MHDlPage?.brancher(render);
         document.getElementById('dlPurge')?.addEventListener('click', purgerLus);
         const budget = document.getElementById('dlBudget');
         if (budget) {
@@ -65,8 +66,20 @@
         // La file se redessine toute seule : elle avance sans que la page
         // soit touchee, et un ecran fige pendant un telechargement est
         // exactement ce qu'on vient verifier ici.
-        window.DlFile?.surChangement(rendreFile);
+        // Un chapitre qui quitte la file vient d'arriver sur l'appareil : la
+        // liste du dessous doit le montrer sans recharger la page.
+        let enFile = window.DlFile?.liste().length || 0;
+        window.DlFile?.surChangement(() => {
+            rendreFile();
+            const n = window.DlFile.liste().length;
+            if (n < enFile) render();
+            enFile = n;
+        });
         rendreFile();
+        const tri = document.getElementById('dlTri');
+        tri.value = window.Storage?.getPref('dl_tri') || 'poids';
+        tri.addEventListener('change', () => { window.Storage?.setPref('dl_tri', tri.value); ranger(); });
+        document.getElementById('dlCherche').addEventListener('input', ranger);
         render();
     });
 
@@ -135,7 +148,9 @@
                     <div class="dl-gcount">${items.length} chapitre(s) en attente${
                         bloques ? ` · ${bloques} en echec` : ''}${
                         pause ? ' · en pause' : ''}</div>
+                    ${!pause && window.DlFile.attente() ? MH.html`<div class="dl-attente" role="status">${window.MHDlPage.ATTENTES[window.DlFile.attente()]}</div>` : ''}
                 </div>
+                ${!pause && window.DlFile.attente() ? MH.html`<button class="btn btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
                 <button class="btn btn-sm" id="dlqPause">${pause ? '▶ Reprendre' : '⏸ Mettre en pause'}</button>
                 <button class="btn btn-sm" id="dlqVider" style="color:#ef4444">Vider la file</button>
             </div>
@@ -168,6 +183,7 @@
             // passe pour un bouton casse.
             MH.toast?.(enPause ? 'En pause apres le chapitre en cours' : 'File reprise');
         });
+        document.getElementById('dlqForcer')?.addEventListener('click', () => { window.MHDl.passerOutre(); window.DlFile.reessayer(); });
         document.getElementById('dlqVider').addEventListener('click', async () => {
             if (!await MH.confirm('Vider la file d\'attente ?', {
                 danger: true, okText: 'Vider',
@@ -223,11 +239,32 @@
         // La plus lourde d'abord : c'est celle qu'on veut voir quand on cherche
         // de la place. Sans ce tri, la liste reste chronologique et la serie a
         // supprimer peut etre en bas.
-        const corps = document.getElementById('dlBody');
-        const rang = new Map(tailles.map((t, i) => [t.mangaId, i]));
-        [...corps.querySelectorAll('.dl-group')]
-            .sort((a, b) => (rang.get(a.dataset.manga) ?? 1e9) - (rang.get(b.dataset.manga) ?? 1e9))
-            .forEach(el => corps.appendChild(el));
+        ranger();
+    }
+
+    // PAGE-12 : chercher et trier ce qui est sur l'appareil. On range et on masque
+    // les groupes déjà affichés : rien n'est relu, la saisie reste immédiate.
+    const plier = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    function ranger() {
+        const corps = document.getElementById('dlBody'), outils = document.getElementById('dlOutils');
+        const groupes = [...corps.querySelectorAll('.dl-group')];
+        outils.hidden = groupes.length < 2;
+        if (!groupes.length) return;
+        const q = plier(document.getElementById('dlCherche').value.trim()), tri = document.getElementById('dlTri').value;
+        const poids = (el) => poidsConnus.get(el.dataset.manga)?.bytes || 0;
+        const ordre = {
+            poids: (a, b) => poids(b) - poids(a),
+            titre: (a, b) => a.dataset.titre.localeCompare(b.dataset.titre, undefined, { numeric: true }),
+            recent: (a, b) => b.dataset.le - a.dataset.le,
+            ancien: (a, b) => a.dataset.le - b.dataset.le,
+        }[tri];
+        let vus = 0;
+        groupes.sort(ordre).forEach(el => {
+            el.hidden = !!q && !outils.hidden && !plier(el.dataset.titre).includes(q);
+            if (!el.hidden) vus++;
+            corps.appendChild(el);
+        });
+        document.getElementById('dlTrouve').textContent = q && !outils.hidden ? (vus ? `${vus} série(s)` : 'Aucune série ne correspond') : '';
     }
 
     /**
@@ -297,6 +334,7 @@
         } catch (e) { window.MH?.err?.('downloads-page.js', e); }
 
         if (!groups.length) {
+            document.getElementById('dlOutils').hidden = true;
             MH.poserEtatVide(body, {
                 icone: 'download', titre: 'Aucun téléchargement',
                 texte: 'Depuis un chapitre, clique sur l’icône de téléchargement pour le lire hors-ligne.',
@@ -307,7 +345,8 @@
         body.innerHTML = groups.map(g => {
             const chaps = (g.chapters || []).sort((a, b) => (parseFloat(a.chapterNum) || 0) - (parseFloat(b.chapterNum) || 0));
             const cover = g.cover || (chaps[0] && chaps[0].cover) || '';
-            return `<div class="dl-group" data-manga="${MH.esc(g.mangaId)}">
+            const le = Math.max(0, ...chaps.map(c => new Date(c.savedAt || 0).getTime() || 0));
+            return `<div class="dl-group" data-manga="${MH.esc(g.mangaId)}" data-titre="${MH.esc(g.mangaTitle || g.mangaId)}" data-le="${le}">
                 <div class="dl-ghead">
                     <img class="dl-gcover" src="${MH.esc(cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
                     <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
@@ -339,6 +378,7 @@
             </div>`;
         }).join('');
 
+        ranger();
         body.querySelectorAll('[data-delmanga]').forEach(b => b.addEventListener('click', async () => {
             // On dit CE QUE ÇA REPREND avant de détruire : sans le chiffre,
             // « faire de la place » revient à supprimer au hasard — et à

@@ -43,6 +43,7 @@ const ROLE = {
     'systeme.html': ['Système de style', '**Page interne** : catalogue des composants et des jetons de design (couleurs, espacements). Destinée au développement, mais **liée dans le pied de page de toutes les pages et livrée aux utilisateurs** (ARC-10).', ['Aperçu des composants']],
     'comparer.html': ['Comparer deux traductions', 'Comparaison côte à côte de deux traductions d\'un même chapitre.', ['Choix des deux sources', 'Alignement des textes']],
     'anilist.html': ['Connexion AniList', 'Retour d\'authentification OAuth AniList.', ['Redirection après connexion']],
+    '404.html': ['Page introuvable', 'Réponse à une adresse inconnue : recherche et retour.', ['Champ de recherche prérempli', 'Retour, accueil, bibliothèque']],
     'confidentialite.html': ['Confidentialité', 'Politique de confidentialité (données, hôtes contactés, Android).', ['Texte légal', 'Liens vers les réglages']],
 };
 const gravOrdre = { critique: 0, haute: 1, moyenne: 2, basse: 3, info: 4 };

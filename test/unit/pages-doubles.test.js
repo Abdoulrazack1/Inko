@@ -55,7 +55,8 @@ test('sans panoramique : rien ne change, deux par deux', () => {
 });
 
 test('le format est connu d\'avance (préchargement) et revérifié au chargement', () => {
-    assert.match(extraire('function preloadPage('), /pageRatios\.set\(num - 1, im\.naturalHeight \/ im\.naturalWidth\)/);
-    assert.match(extraire('function renderDouble('), /uniteDouble\(num, totalPages, pageLarge\) !== doubleCount\) renderDouble\(num\)/);
+    assert.match(require('../helpers/extraire').extraire(
+        fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'lecteur-prechargement.js'), 'utf8'), 'function preloadPage('), /L\.pageRatios\.set\(num - 1, im\.naturalHeight \/ im\.naturalWidth\)/);
+    assert.match(extraire('function renderDouble('), /uniteDouble\(num, totalPages, pageLarge, decalDouble\) !== doubleCount\) renderDouble\(num\)/);
     assert.match(SRC, /const target = dir > 0 \? doubleBase \+ doubleCount : \(avant \? avant\.base : 0\);/);
 });

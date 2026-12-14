@@ -107,3 +107,10 @@ docs/audit/seuil-dernier.json
 
 # TST-06 : rapport de couverture du serveur (CI)
 server/lcov.info
+
+# Captures de référence : seules celles de la CI (Linux) font foi
+test/e2e/*-snapshots/*-win32.png
+test/e2e/*-snapshots/*-darwin.png
+
+# Écrit à la construction (scripts-ci/build/gen-licences.js), jamais commité.
+assets/licences.txt

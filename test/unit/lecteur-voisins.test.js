@@ -20,8 +20,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8')
+const SRC = require('../helpers/source-lecteur').sourceLecteur()
     .replace(/\r\n/g, '\n');
 
 // Extrait une fonction de premier niveau du module (indentation de 4).
@@ -31,18 +30,21 @@ const fonction = (nom) => {
     return SRC.slice(i, SRC.indexOf('\n    }\n', i) + 6);
 };
 
-function lecteur(chapters, courant, vides = []) {
+function lecteur(chapters, courant, vides = [], lus = []) {
     const store = new Map([['inko_chapitres_vides', JSON.stringify(vides)]]);
     const sessionStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
     const code = `
         const CLE_VIDES = 'inko_chapitres_vides';
         ${fonction('chapitresTries')}
         ${fonction('neighborChapter')}
+        const sautables = new Set(lus);
+        const numeroDe = (c) => { const n = parseFloat(c.chapter); return Number.isFinite(n) ? n : null; };
+        ${fonction('enDouble')}
         ${fonction('chapitresVides')}
         return { neighborChapter, chapitresTries };`;
     // eslint-disable-next-line no-new-func
-    return new Function('chapters', 'currentChap', 'sessionStorage', code)(
-        chapters, chapters.find(c => c.id === courant), sessionStorage);
+    return new Function('chapters', 'currentChap', 'sessionStorage', 'lus', code)(
+        chapters, chapters.find(c => c.id === courant), sessionStorage, lus);
 }
 
 const LISTE = [
@@ -97,4 +99,21 @@ test('un chapitre vide atteint en tournant les chapitres enchaîne dans le même
     assert.match(bloc, /retenirChapitreVide\(chapterId\)/);
     assert.match(bloc, /location\.replace\(urlChapitre\(suite, saut\)\)/);
     assert.match(bloc, /showError\('Ce chapitre ne contient aucune page', neighborChapter\(1\)\)/);
+});
+
+test('LEC-08 : le même numéro dans une autre langue n\'est pas la suite', () => {
+    const l = [{ id: '1fr', chapter: '1', lang: 'fr' }, { id: '1en', chapter: '1', lang: 'en' },
+        { id: '2en', chapter: '2', lang: 'en' }, { id: '2fr', chapter: '2', lang: 'fr' }, { id: '3en', chapter: '3', lang: 'en' }];
+    assert.equal(lecteur(l, '1fr').neighborChapter(1).id, '2fr', 'et dans la langue qu\'on lit');
+    assert.equal(lecteur(l, '2fr').neighborChapter(1).id, '3en', 'à défaut, l\'autre langue');
+    assert.equal(lecteur(l, '2en').neighborChapter(-1).id, '1en');
+    // Deux parties d'un même chapitre, ou deux tomes qui repartent à 1 : rien n'est sauté.
+    assert.equal(lecteur([{ id: 'a', chapter: '1', lang: 'fr' }, { id: 'b', chapter: '1', lang: 'fr' }], 'a').neighborChapter(1).id, 'b');
+    assert.equal(lecteur([{ id: 'a', chapter: '1', lang: 'fr', volume: 1 }, { id: 'b', chapter: '1', lang: 'en', volume: 2 }], 'a').neighborChapter(1).id, 'b');
+});
+
+test('LEC-08 : les chapitres déjà lus se sautent en avançant, jamais en reculant', () => {
+    const l = [1, 2, 3, 4].map(n => ({ id: 'c' + n, chapter: String(n) }));
+    assert.equal(lecteur(l, 'c1', [], [2, 3]).neighborChapter(1).id, 'c4');
+    assert.equal(lecteur(l, 'c4', [], [2, 3]).neighborChapter(-1).id, 'c3');
 });

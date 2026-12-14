@@ -37,6 +37,15 @@ const ALWAYS = [
     '/assets/img/icon.svg',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
+    // ARC-01 : demandés par `MH.charger` (global.js).
+    '/assets/js/connexions.js',
+    '/assets/js/palette.js',
+    '/assets/js/recherche-rapide.js',
+    '/assets/js/menu-reprise.js',
+    '/assets/js/ajout-liste.js',
+    '/assets/js/cloche.js',
+    '/assets/js/notifs-systeme.js',
+    '/assets/js/mise-a-jour.js',
     '/assets/js/onboarding.js',   // chargé dynamiquement par global.js
     // Même cas : chargés par `global.js` seulement sous `(hover: none)`,
     // parce qu'ils ne servent qu'au doigt et rendaient la main aussitôt

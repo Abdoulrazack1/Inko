@@ -64,6 +64,15 @@ const cspDirectives = {
     // `on…=` injecté — la porte des XSS SEC-15 et EPUB — ne s'exécute plus.
     scriptSrcAttr: ["'none'"],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],  // Google Fonts CSS
+    // SEC-03 : les attributs style= restent permis (l'interface en pose des
+    // centaines, calculés), mais plus aucune balise <style> — sauf celles des
+    // trois pages autonomes, par leur empreinte. Un navigateur ancien ignore
+    // ces deux lignes et garde styleSrc. Test : entetes-production.test.js.
+    styleSrcElem: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style',
+        "'sha256-aapDlsQplLCNFtpr+oKXFWKw49dQ9FtB0XYTQgamIH0='",    // anilist.html
+        "'sha256-UiVfx//DnITFOM/26dyDBPEHhqLDFbGbm14U2j4qUu4='",    // index.html
+        "'sha256-CTZztXtiJbF0O8P/PPvKUn2682iCMaoChVD9YagxCi4='"],   // offline.html
+    styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google
     frameSrc: [ 'https://www.youtube.com',

@@ -113,6 +113,7 @@ const { loadGlobal } = require('../helpers/dom');
 // Un seul chargement pour tout le fichier : global.js n'a pas d'état mutable
 // partagé entre ces fonctions, et recharger un DOM par test coûterait ~1 s pièce.
 const win = loadGlobal();
+win.eval(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'js', 'cloche.js'), 'utf8'));
 const MH = win.MH;
 
 // Vérifie l'injection sur le DOM RÉSULTANT, pas sur la chaîne HTML.
@@ -370,7 +371,7 @@ test('une vérification de mise à jour ratée ne se déguise pas en « à jour 
     const fs = require('fs');
     const path = require('path');
     const JS = path.join(__dirname, '..', '..', 'assets', 'js');
-    const global_ = fs.readFileSync(path.join(JS, 'global.js'), 'utf8');
+    const global_ = fs.readFileSync(path.join(JS, 'mise-a-jour.js'), 'utf8');
     const param = fs.readFileSync(path.join(JS, 'parametres.js'), 'utf8');
 
     // Le résultat doit porter la RAISON de l'échec, pas seulement son absence.

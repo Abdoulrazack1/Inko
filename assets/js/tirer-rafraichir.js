@@ -40,10 +40,7 @@
     let ind = null, rappel = null;
 
     function styles() {
-        if (document.getElementById('mh-ptr-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-ptr-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-ptr-css', `
         /* Neutralise le tirer-pour-rafraîchir NATIF de Chrome. Sans ça, les
            deux se déclenchent et Chrome recharge la page entière par-dessus —
            on perd position, filtres et saisie en cours. */
@@ -65,8 +62,7 @@
         .mh-ptr span{display:block;transition:transform var(--transition)}
         .mh-ptr.arme span{transform:rotate(180deg)}
         .mh-ptr.tourne span{animation:mh-ptr-tourne .8s linear infinite}
-        @keyframes mh-ptr-tourne{to{transform:rotate(360deg)}}`;
-        document.head.appendChild(s);
+        @keyframes mh-ptr-tourne{to{transform:rotate(360deg)}}`);
     }
 
     function indicateur() {

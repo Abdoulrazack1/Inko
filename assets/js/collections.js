@@ -3,11 +3,13 @@
     'use strict';
 
     let lists = [];
+    let outils = null;   // recherche, tri, fusion (listes-outils.js)
     let editId = null;   // id de la liste en cours d'édition (null = création)
 
     document.addEventListener('DOMContentLoaded', () => {
         MH.initPage('collections');
         wireModal();
+        outils = window.MHListes.brancher({ listes: () => lists, peindre: renderGrid, recharger: load });
         document.getElementById('btnNewList')?.addEventListener('click', () => openModal());
         load();
         window.addEventListener('auth:change', load);
@@ -29,6 +31,7 @@
             return;
         }
 
+        document.getElementById('listsOutils').hidden = true;
         state.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner-inline"></div></div>';
         grid.innerHTML = '';
         try {
@@ -56,7 +59,9 @@
     function renderGrid() {
         const grid = document.getElementById('listsGrid');
         if (!grid) return;
-        grid.innerHTML = lists.map(l => {
+        const visibles = outils.visibles();
+        if (!visibles.length) { MH.poserEtatVide(grid, { titre: 'Aucune liste ne correspond', densite: 'compact' }); return; }
+        grid.innerHTML = visibles.map(l => {
             const items = l.items || [];
             const covers = items.filter(it => it.cover).slice(0, 4);
             const mosaic = covers.length
@@ -81,6 +86,7 @@
                             <button class="list-icon-btn" data-edit="${l.id}" title="Modifier">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                             </button>
+                            <button class="list-icon-btn" data-copie="${l.id}" title="Dupliquer">${MH.icon('copy', 15)}</button>
                             <button class="list-icon-btn" data-del="${l.id}" title="Supprimer">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             </button>
@@ -93,6 +99,10 @@
         grid.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
             const l = lists.find(x => String(x.id) === b.dataset.edit);
             if (l) openModal(l);
+        }));
+        grid.querySelectorAll('[data-copie]').forEach(b => b.addEventListener('click', async () => {
+            b.disabled = true;
+            try { await window.MHListes.dupliquer(lists.find(x => String(x.id) === b.dataset.copie)); load(); } catch (e) { b.disabled = false; MH.toastErreur(e); }
         }));
         grid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteList(b.dataset.del)));
     }

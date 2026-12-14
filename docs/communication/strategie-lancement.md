@@ -46,7 +46,7 @@ Pas « les lecteurs de manga ». Trois personnes, et un message par personne :
    et la voix qui reprend au mot où il s'est arrêté.*
 3. **Le self-hosteur.** Il a un NAS, il a essayé Komga, il veut aussi des
    sources en ligne. *Message : une image Docker versionnée, sauvegardes
-   nocturnes, procédure de retour arrière documentée.* (`docs/exploitation.md`
+   nocturnes, procédure de retour arrière documentée.* (`docs/guides/exploitation.md`
    est un argument de vente pour lui, pas seulement un document interne.)
 
 Le premier est le plus nombreux, le troisième est le plus facile à atteindre et
@@ -113,7 +113,7 @@ peut pas se présenter avec ça.
 | # | Frein | Pourquoi | À faire |
 |---|---|---|---|
 | 1 | **Les sources non officielles** | Tachiyomi s'est arrêté en janvier 2024 après des menaces de Kakao Entertainment ; Kotatsu a fermé. Inko embarque cinq extensions vers des sources non officielles (SushiScan, WeebCentral, NovelFull, NovelBin, Chireads). Les promouvoir largement, c'est offrir un motif de retrait du dépôt, donc la perte de tous les utilisateurs d'un coup. | **Décision à prendre.** Recommandation : l'application diffusée largement ne contient que MangaDex, Gutenberg, Royal Road et l'import local. Les autres vivent dans un dépôt d'extensions séparé, que l'utilisateur ajoute lui-même, et dont tu ne parles jamais. C'est le modèle de Mihon. |
-| 2 | **La clé Android** | L'APK est signé avec la clé de debug. La changer plus tard oblige tous les utilisateurs à désinstaller puis réinstaller (et à perdre leurs données locales si elles ne sont pas exportées). | **Avant le premier utilisateur.** Voir `docs/android-signature.md`. |
+| 2 | **La clé Android** | L'APK est signé avec la clé de debug. La changer plus tard oblige tous les utilisateurs à désinstaller puis réinstaller (et à perdre leurs données locales si elles ne sont pas exportées). | **Avant le premier utilisateur.** Voir `docs/guides/android-signature.md`. |
 | 3 | **Windows « éditeur inconnu »** | L'installeur n'est pas signé ; SmartScreen fait peur, et c'est le premier écran que voit un nouvel utilisateur. SignPath (signature gratuite open source) a refusé des projets peu connus. | Publier sur **winget** et **Scoop** : des chemins d'installation que les utilisateurs de PC en ligne de commande connaissent et qui évitent l'effet « fichier téléchargé au hasard ». Garder les empreintes SHA-256 publiées. Reprendre la signature quand il y a une base d'utilisateurs. |
 | 4 | **Pas de page de présentation** | Le site public (`abdoulrazack1.github.io/Inko`) redirige vers l'interface de l'app, qui a besoin d'un serveur : un curieux arrive sur quelque chose qui ne marche pas. | Une page statique : une phrase, un GIF, un bouton par système, la FAQ. Dans un dossier à part (ex. `site/`), **hors des ~40 contrôles de gabarit** qui parcourent les pages de l'app, avec une racine qui y renvoie. Sans script ni requête vers un tiers : la page promet « sans pistage », elle doit le tenir. FR et EN. |
 | 5 | **Textes et captures périmés** | `promo/` décrit un ancien produit à comptes ; le README montre une ancienne interface avec « Déconnexion ». Un lecteur attentif y voit une contradiction avec « sans compte ». | Tout refaire avec le contenu du §5. |

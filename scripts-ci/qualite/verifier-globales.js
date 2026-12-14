@@ -23,7 +23,7 @@ const GLOBAUX = ['MH', 'API', 'Storage', 'UserData', 'Theme', 'Downloads', 'Inko
 const ESPACES = ['MH', 'API', 'Storage', 'UserData', 'Theme', 'Downloads', 'AniList'];
 
 // Lu sans être posé, et c'est voulu : le code teste sa présence et s'en passe.
-const AUTONOMES = ['anilist.html', 'offline.html'];
+const AUTONOMES = ['anilist.html', 'offline.html', '404.html'];
 const FACULTATIFS = {
     'MH.err': { pages: AUTONOMES, raison: 'pages autonomes sans global.js : pas de journal d’erreurs' },
     'MH.toast': { pages: AUTONOMES, raison: 'pages sans sélecteur de langue : i18n.js n’y annonce rien' },

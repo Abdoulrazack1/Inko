@@ -694,6 +694,7 @@
                 });
                 if (t === 'updates') renderAVenir();     // FEA-18
                 if (t === 'updates') renderChronologie();
+                if (t === 'updates') window.MHNouveautes.categories(favs);   // MAJ-04
                 if (t === 'downloads') renderDownloads();
                 if (t === 'bookmarks') renderBookmarks();
             });
@@ -953,8 +954,10 @@
         if (!groupes.length) { el.hidden = true; el.innerHTML = ''; return; }
         el.hidden = false;
         el.innerHTML = `<h2 class="upd-chrono-titre" id="updChronoTitre">Sorti récemment</h2>`
-            + groupes.map(g => `<div class="upd-chrono-groupe">
-                <h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
+            + groupes.map((g, i) => `<div class="upd-chrono-groupe">
+                <div class="upd-chrono-tete"><h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
+                    ${g.items.some(f => unreadCount(f) !== 0) && API.isLoggedIn() ? `<button class="btn btn-sm" data-nouv="dl" data-groupe="${i}">Tout télécharger</button>
+                    <button class="btn btn-sm" data-nouv="lu" data-groupe="${i}">Tout marquer lu</button>` : ''}</div>
                 ${g.items.map(f => {
                     const u = unreadCount(f);
                     const unit = MH.unitLabel(f.source, { short: true });
@@ -965,7 +968,19 @@
                     </a>`;
                 }).join('')}
             </div>`).join('');
+        // MAJ-01 : agir sur tout un groupe.
+        window.MHNouveautes.brancher(el, groupes.map(g => ({ items: g.items.map(f => ({ mangaId: f.mangaId, source: f.source, title: titreLisible(f), cover: f.cover, nonLus: unreadCount(f) })) })), (ids, lus) => {
+            ids.forEach(id => {
+                const avant = updatesByManga[id], f = favs.find(x => x.mangaId === id);
+                if (lus) { avantLecture.set(id, { avant, nonLus: f?.unreadCount }); updatesByManga[id] = { unreadCount: 0, latest: avant?.latest, hasNew: false }; if (f) f.unreadCount = 0; return; }
+                const a = avantLecture.get(id);
+                if (a?.avant) updatesByManga[id] = a.avant; else delete updatesByManga[id];
+                if (f) f.unreadCount = a?.nonLus;
+            });
+            render(); renderChronologie();
+        });
     }
+    const avantLecture = new Map();   // pour « Annuler » : le compte de non-lus d'avant
 
     // ── FEA-18 : à venir — la prochaine sortie, estimée ──────────
     // Le rythme de parution est déjà mesuré sur chaque favori (migration 27 :
@@ -1251,6 +1266,7 @@
         }
         sauverFiltres();
         ecrireURL();
+        window.MHVues.peindre();
         renderResume();
         const q = (document.getElementById('libSearch').value || '').toLowerCase();
         const sort = tri;
@@ -1312,6 +1328,7 @@
             // rien dire. Vu en cherchant « zzzqqq » : la grille se vidait et
             // la region live gardait « 496 series ».
             annoncerResultats(0, q);
+            window.MHVues.index({ liste: [], actif: false });
             // Une bibliothèque vide et un filtre trop étroit ne se soignent
             // pas pareil : le premier s'emplit depuis le catalogue, le second
             // en relâchant le filtre. Les confondre laisse sans issue.
@@ -1339,9 +1356,16 @@
             return;
         }
 
+        // Même liste, même ordre : c'est un rafraîchissement (pastilles, scan), pas
+        // un nouveau filtre. Repartir de la première tranche faisait perdre sa
+        // place à qui avait défilé loin.
+        const suite = list.map(f => f.mangaId).join('\n');
+        const garder = suite === derniereSuite ? { n: renderedCount, ou: window.MHVues.ancre() } : null;
+        derniereSuite = suite;
         renderList = list;
         renderBmSet = bmSet;
         renderedCount = 0;
+        window.MHVues.index({ liste: list, actif: sort === 'title', estEpingle: (f) => !pinned(f), aller: allerA });
         annoncerResultats(list.length, q);
         // Le rendu repart de zéro : l'observateur pointe sur une sentinelle qui
         // va disparaître, et des tranches du rendu précédent peuvent encore être
@@ -1351,6 +1375,8 @@
         const token = ++renderToken;
         grid.innerHTML = '';
         appendChunk(token);
+        while (garder && renderedCount < garder.n && renderedCount < renderList.length) appendChunk(token);
+        if (garder) window.MHVues.reprendre(garder.ou);
     }
 
     // ── Dire combien il reste (audit : annoncer les changements de liste) ──
@@ -1412,6 +1438,7 @@
     let renderList = [];
     let renderBmSet = new Set();
     let renderedCount = 0;
+    let derniereSuite = '';       // identités affichées, dans l'ordre
     let renderToken = 0;          // invalide les tranches d'un rendu abandonné
     let chunkObserver = null;
 
@@ -1458,6 +1485,15 @@
         // Le focus suit : il resterait sinon sur un bouton qui vient d'être retiré.
         document.getElementById('libPlus')?.focus({ preventScroll: true });
     });
+
+    // Le rendu est par tranches : la carte visée n'existe peut-être pas encore.
+    function allerA(i) {
+        while (renderedCount <= i && renderedCount < renderList.length) appendChunk(renderToken);
+        const carte = document.querySelectorAll('#libGrid .lib2-card')[i];
+        if (!carte) return;
+        window.MHVues.viserCarte(carte.dataset.mangaId);
+        carte.focus({ preventScroll: true });
+    }
 
     function cardHTML(f, bmSet) {
             const prog = progressByManga[f.mangaId];
@@ -1985,6 +2021,7 @@
             });
             pop.addEventListener('click', (e) => e.stopPropagation());
         });
+        window.MHVues.brancher();
         document.getElementById('btnLibRattrapage')?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
         // Une action du menu « ⋯ » le referme.
         document.getElementById('libMoreMenu')?.addEventListener('click', (e) => { if (e.target.closest('.lib-menu-item')) fermer(); });
@@ -2084,26 +2121,16 @@
                     const source = decodeURIComponent(b.dataset.src || '');
                     b.disabled = true; b.textContent = '…';
                     try {
-                        const data = await API.mangas.chaptersFor(source, mangaId, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
-                        const chaps = (data.results || []).map(c => ({ chapterId: c.id, chapter: c.chapter }));
-                        // Ce qui était DÉJÀ lu avant ce clic. Sans ça, « annuler »
-                        // remettrait en non-lu des chapitres lus il y a des mois :
-                        // une annulation qui détruit du travail n'en est pas une.
-                        let dejaLus = new Set();
-                        try {
-                            const tout = await API.me.readChapters();
-                            dejaLus = new Set((tout?.[mangaId] || []).map(r => r.chapterId));
-                        } catch (e) { MH.err?.('bibliotheque.js', e); }
-                        const nouveaux = chaps.filter(c => !dejaLus.has(c.chapterId)).map(c => c.chapterId);
-                        if (chaps.length) await API.me.markChaptersBulk(mangaId, chaps);
+                        const r = await window.MHNouveautes.marquer([{ mangaId, source }]);
+                        if (r.echecs.length) throw new Error('La source ne répond pas.');
                         const avant = updatesByManga[mangaId];
                         updatesByManga[mangaId] = { unreadCount: 0, latest: avant?.latest, hasNew: false };
-                        if (nouveaux.length) {
-                            MH.annuler(`${nouveaux.length} chapitre(s) marqué(s) comme lus.`, {
+                        if (r.total) {
+                            MH.annuler(`${r.total} chapitre(s) marqué(s) comme lus.`, {
                                 surAnnulation: async () => {
-                                    await API.me.unmarkChaptersBulk(mangaId, nouveaux);
+                                    await r.annuler();
                                     updatesByManga[mangaId] = avant;
-                                    MH.toast?.(`${nouveaux.length} chapitre(s) remis en non-lus`);
+                                    MH.toast?.(`${r.total} chapitre(s) remis en non-lus`);
                                     render();
                                 },
                             });

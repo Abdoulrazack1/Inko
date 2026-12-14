@@ -156,10 +156,10 @@
     const formes = {
         favori: (s) => (f) => ({
             etiquettes: [], category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
-            rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
+            perso: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
-            notify: !!s.notifWatch[f.mangaId],
+            notify: !!s.notifWatch[f.mangaId], groupee: false,
         }),
         progres: (p) => ({ ...p, chapter: numero(p.chapter) }),
         lu: (x) => ({ ...x, chapter: numero(x.chapter) }),
@@ -379,6 +379,13 @@
                 }
                 return { ok: true, modifie: !!f };
             }
+            if (method === 'PUT' && sous === 'perso') {
+                const f = s.favorites.find((x) => String(x.mangaId) === String(arg));
+                if (!f) return { ok: false };
+                f.perso = Object.keys(corps || {}).length ? { ...corps } : null;
+                ecrire();
+                return { ok: true, perso: f.perso };
+            }
             if (method === 'PUT' && sous === 'category') {
                 const f = s.favorites.find((x) => String(x.mangaId) === String(arg));
                 if (f) { f.category = (corps || {}).category || null; ecrire(); }
@@ -558,8 +565,11 @@
 
         // ── Réglages ───────────────────────────────────────
         case 'settings': {
-            if (method === 'GET') return { ...s.settings };
-            if (method === 'PUT') { s.settings = { ...s.settings, ...(corps || {}) }; ecrire(); return { ...s.settings }; }
+            // Même défaut que le hub (SOC-01), rendu mais jamais écrit : il ne doit
+            // pas écraser le réglage d'un compte existant à la synchronisation.
+            const rendre = () => ({ privacy: { privateProfile: true }, ...s.settings });
+            if (method === 'GET') return rendre();
+            if (method === 'PUT') { s.settings = { ...s.settings, ...(corps || {}) }; ecrire(); return rendre(); }
             return ABSENT;
         }
 
@@ -660,7 +670,7 @@
         case 'notif-prefs': {
             if (method === 'GET') {
                 return {
-                    ...s.notifPrefs, lastScan: null, retentionDays: null, choices: FREQUENCES,
+                    ...s.notifPrefs, calme: null, resume: null, categories: {}, lastScan: null, retentionDays: null, choices: FREQUENCES,
                     local: true,   // la page masque le réglage : c'est le PC qui cherche les nouveautés
                     followed: s.favorites.length, watched: Object.keys(s.notifWatch).length,
                 };

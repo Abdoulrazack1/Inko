@@ -563,6 +563,18 @@ html[data-theme="contrast"] .conn-btn-anilist:hover { background: #013852; }
 
 /* ── Reset ─────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* L'attribut `hidden` cache, quoi que dise la classe. Sans cette règle, tout
+   `display: flex` posé par une classe le défaisait : des réglages réservés au
+   téléphone s'affichaient sur l'ordinateur. Chaque feuille ajoutait sa propre
+   exception, et on en oubliait. */
+[hidden] { display: none !important; }
+
+/* Lu par un lecteur d'écran, jamais affiché. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
 html { scroll-behavior: smooth; }
 body {
   font-family: var(--font-body);
@@ -1409,6 +1421,13 @@ html[data-densite="spacieux"] {
   --champ-rayon:       var(--radius2);
   --champ-taille:      13px;
 }
+/* Case à cocher et son libellé : réglages du lecteur (AMEL-17) et Paramètres. */
+.rs-check {
+  display: flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--t-s); color: var(--text2); cursor: pointer; margin-bottom: 10px;
+}
+.rs-check input { cursor: pointer; }
+
 /* Les densites, comme pour la carte : ce qui change d'un champ a l'autre
    est sa place, pas sa nature. */
 .champ--compact,
@@ -1864,7 +1883,8 @@ a[data-nsfw] .manga-card-cover::after,
      3,96:1 en sombre — sous AA des deux cotes. Le raisonnement etait deja
      ecrit pour les etiquettes ; la barre de navigation mobile avait ete
      oubliee. */
-  .mnav-item.active { color: color-mix(in srgb, var(--accent) 62%, var(--text)); }
+  /* Jeton calibré à 4,5:1 : le mélange calculé tombait à 3,65:1 sur Android 8. */
+  .mnav-item.active { color: var(--accent-text); }
   .mnav-icon { position: relative; display: flex; }
   .mnav-icon svg { width: 21px; height: 21px; }
   .mnav-icon .nav-badge { top: -5px; right: -10px; }
@@ -2025,6 +2045,13 @@ a[data-nsfw] .manga-card-cover::after,
 .manga-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 
 /* -- Reduced motion ------------------------------------------ */
+/* A11-04 : le même repos, choisi dans l'application. */
+[data-mouvement="reduit"] *, [data-mouvement="reduit"] *::before, [data-mouvement="reduit"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

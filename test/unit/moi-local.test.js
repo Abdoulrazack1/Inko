@@ -143,7 +143,7 @@ test('les réglages fusionnent au lieu d’écraser', () => {
     const M = charger();
     M.repondre('PUT', '/me/settings', { theme: 'sombre' });
     M.repondre('PUT', '/me/settings', { langue: 'fr' });
-    assert.deepEqual(M.repondre('GET', '/me/settings'), { theme: 'sombre', langue: 'fr' });
+    assert.deepEqual(M.repondre('GET', '/me/settings'), { privacy: { privateProfile: true }, theme: 'sombre', langue: 'fr' });
 });
 
 test('« aucune mise à jour » n’est pas annoncé comme un scan réussi', () => {

@@ -76,6 +76,37 @@
         }
       }
     },
+    "/app/version-precedente": {
+      "get": {
+        "summary": "GET /app/version-precedente",
+        "operationId": "Update_precedente",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/app/avant-fermeture": {
       "post": {
         "summary": "DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).",
@@ -1875,6 +1906,43 @@
         }
       }
     },
+    "/me/favorites/{mangaId}/perso": {
+      "put": {
+        "summary": "PUT /me/favorites/:mangaId/perso",
+        "operationId": "User_definirPerso",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "mangaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/library": {
       "get": {
         "summary": "GET /me/library",
@@ -2275,6 +2343,34 @@
           }
         ],
         "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/lists/copier": {
+      "post": {
+        "summary": "POST /me/lists/copier",
+        "operationId": "User_copierListes",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -3013,7 +3109,6 @@
       },
       "post": {
         "summary": "POST /comments/:mangaId",
-        "operationId": "User_addComment",
         "tags": [
           "comments"
         ],
@@ -3495,6 +3590,31 @@
             }
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /me/notifications",
+        "operationId": "Notif_effacer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
         "responses": {
           "200": {
             "description": "Succès"
@@ -4477,6 +4597,35 @@
             "description": "Non authentifié"
           }
         }
+      },
+      "post": {
+        "summary": "POST /me/backups",
+        "operationId": "User_creerBackup",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
       }
     },
     "/me/backups/{file}/preview": {
@@ -4511,6 +4660,156 @@
           },
           "401": {
             "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/app/sauvegarde-distante": {
+      "get": {
+        "summary": "GET /app/sauvegarde-distante",
+        "operationId": "Distante_lire",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT /app/sauvegarde-distante",
+        "operationId": "Distante_regler",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /app/sauvegarde-distante",
+        "operationId": "Distante_oublier",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/app/sauvegarde-distante/copier": {
+      "post": {
+        "summary": "POST /app/sauvegarde-distante/copier",
+        "operationId": "Distante_copier",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/app/sauvegarde-distante/recuperer": {
+      "post": {
+        "summary": "POST /app/sauvegarde-distante/recuperer",
+        "operationId": "Distante_recuperer",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
           }
         }
       }

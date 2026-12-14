@@ -229,13 +229,20 @@ const MIGRATIONS = [
             `SELECT COUNT(*) AS n FROM information_schema.table_constraints
              WHERE table_schema = DATABASE() AND table_name = 'ratings'
                AND constraint_name = 'chk_rating_range'`);
-        if (c.n) await run('ALTER TABLE ratings DROP CHECK chk_rating_range');
+        // DROP CONSTRAINT, et pas DROP CHECK : MariaDB, la base livrée avec l'app
+        // de bureau, ne connaît pas la seconde forme. Les deux bases acceptent
+        // la première. Toute installation sans MySQL restait bloquée ici.
+        if (c.n) await run('ALTER TABLE ratings DROP CONSTRAINT chk_rating_range');
 
         // Ne double QUE ce qui est encore sur 5 : la migration doit pouvoir
         // être rejouée sans transformer un 8 en 16.
         const [[m]] = await pool.query('SELECT COALESCE(MAX(rating), 0) AS max FROM ratings');
         if (m.max > 0 && m.max <= 5) {
-            const [r] = await pool.query('UPDATE ratings SET rating = rating * 2');
+            // Les étapes 11 et 12 sont sorties ensemble. Là où la 12 est restée
+            // bloquée (MariaDB), une note posée après la 11 l'a été par une
+            // interface déjà sur 10 : la doubler la fausserait.
+            const [r] = await pool.query(`UPDATE ratings SET rating = rating * 2
+                WHERE updated_at <= COALESCE((SELECT applied_at FROM schema_migrations WHERE version = 11), NOW())`);
             console.log(`[migrate] ${r.affectedRows} note(s) converties de /5 vers /10`);
         }
         await run('ALTER TABLE ratings ADD CONSTRAINT chk_rating_range CHECK (rating BETWEEN 1 AND 10)');
@@ -753,6 +760,29 @@ const MIGRATIONS = [
             UNIQUE KEY uq_opds_token (token_hash),
             CONSTRAINT fk_opds_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
+    } },
+    // BIB-07/08 : titre, auteur, résumé, genres et couverture choisis par
+    // l'utilisateur, posés par-dessus la fiche de la source. MEDIUMTEXT : une
+    // image importée y tient, réduite par le navigateur.
+    { version: 32, name: 'favoris : fiche personnelle', apply: async () => {
+        if (!(await columnExists('favorites', 'perso'))) {
+            await run('ALTER TABLE favorites ADD COLUMN perso MEDIUMTEXT DEFAULT NULL');
+        }
+    } },
+    // MAJ-02/03 : heures calmes (« 22-7 »), heure du résumé quotidien, fuseau
+    // du compte (un serveur hébergé vit en UTC), et l'heure d'arrivée d'une
+    // notification différée.
+    { version: 33, name: 'notifications : heures calmes et résumé', apply: async () => {
+        for (const [c, type] of [['notif_calme', 'VARCHAR(5)'], ['notif_resume', 'TINYINT'], ['notif_fuseau', 'VARCHAR(64)']]) {
+            if (!(await columnExists('users', c))) await run(`ALTER TABLE users ADD COLUMN ${c} ${type} DEFAULT NULL`);
+        }
+        if (!(await columnExists('notifications', 'differee_au'))) {
+            await run('ALTER TABLE notifications ADD COLUMN differee_au DATETIME DEFAULT NULL, ADD INDEX idx_notif_differee (differee_au)');
+        }
+    } },
+    // MAJ-04 : { "Catégorie": heures } — absente, la catégorie suit le compte ; 0 = jamais.
+    { version: 34, name: 'comptes : fréquence par catégorie', apply: async () => {
+        if (!(await columnExists('users', 'notif_categories'))) await run('ALTER TABLE users ADD COLUMN notif_categories TEXT DEFAULT NULL');
     } },
 ];
 

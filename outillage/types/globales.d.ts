@@ -23,6 +23,10 @@ interface Favori {
     rythme: 'hebdo' | 'mensuel' | 'irregulier' | 'arret' | null;
     rythmeJours: number | null;
     etiquettes: string[];
+    /** Nouveaux chapitres annoncés dans le résumé du jour (MAJ-03). */
+    groupee: boolean;
+    /** Fiche personnelle (BIB-07) ; null : celle de la source. */
+    perso: { title?: string, titleAlt?: string, author?: string, description?: string, tags?: string[], cover?: string } | null;
     latestAt: string | null;
     checkedAt: string | null;
 }

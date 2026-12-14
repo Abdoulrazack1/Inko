@@ -28,8 +28,8 @@ async function setSettings(req, res, next) {
         // partielles concurrentes (ex. UserData + toggle) ne s'écrasent plus l'une
         // l'autre — corrige la perte de mise à jour du read-modify-write JS.
         await pool.query(
-            `INSERT INTO user_settings (user_id, data) VALUES (?, CAST(? AS JSON))
-             ON DUPLICATE KEY UPDATE data = JSON_MERGE_PATCH(COALESCE(data, JSON_OBJECT()), CAST(? AS JSON))`,
+            `INSERT INTO user_settings (user_id, data) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE data = JSON_MERGE_PATCH(COALESCE(data, JSON_OBJECT()), ?)`,
             [req.user.id, payload, payload]
         );
         const [[row]] = await pool.query('SELECT data FROM user_settings WHERE user_id = ?', [req.user.id]);

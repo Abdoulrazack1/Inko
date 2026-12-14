@@ -961,7 +961,16 @@
         me: {
             /** @returns {Promise<Favori[]>} */
             favorites:        ()           => get('/me/favorites').then(a => {
-                (a || []).forEach(f => { if (f.cover) f.cover = proxyCover(f.cover); });
+                (a || []).forEach(f => {
+                    if (f.cover) f.cover = proxyCover(f.cover);
+                    if (!f.perso) return;
+                    // BIB-07/08 : on affiche la fiche personnelle ; le titre de la
+                    // source reste à portée, c'est lui que les sources connaissent.
+                    if (f.perso.cover) f.perso.cover = proxyCover(f.perso.cover);
+                    f.titreSource = f.title; f.coverSource = f.cover;
+                    f.title = f.perso.title || f.title;
+                    f.cover = f.perso.cover || f.cover;
+                });
                 // Rafraîchit le miroir hors-ligne à CHAQUE fetch (audit DF3 :
                 // sinon inko_lib_mirror reste périmé après ajout/suppression).
                 try { window.Storage?.cacheLibrary?.(a); } catch (e) { window.MH?.err?.('api.js', e); }
@@ -983,6 +992,10 @@
             restaurerCorbeille: (corps)    => post('/me/favorites/corbeille/restaurer', corps),
             // Complète le titre ou la couverture MANQUANTS d'un favori (COV-02).
             completerFavori:  (mangaId, fiche) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/meta', fiche),
+            definirPerso:     (mangaId, fiche) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/perso', fiche).then(r => {
+                if (r?.perso?.cover) r.perso.cover = proxyCover(r.perso.cover);
+                return r;
+            }),
             reparerCouvertures: (mangaIds) => request('POST', '/me/favorites/reparer-couvertures', { mangaIds }, { timeout: 90000 }),
             setCategory:      (mangaId, payload) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/category', payload),
             // opts : string (lang, rétro-compat) ou { lang, scope: 'active'|'all', manga }
@@ -1100,6 +1113,7 @@
                 if (Array.isArray(l.items))  l.items.forEach(it => { if (it.cover) it.cover = proxyCover(it.cover); });
             }); return a; }),
             createList:       (data)       => post('/me/lists', data),
+            copierListes:     (depuis, name) => post('/me/lists/copier', { depuis, name }),
             updateList:       (id, data)   => put('/me/lists/' + id, data),
             deleteList:       (id)         => del('/me/lists/' + id),
             addToList:        (id, mangaId, meta = {}) => post(`/me/lists/${id}/items`, {
@@ -1159,10 +1173,17 @@
             // compte (audit AMEL-73). Le script CLI existait deja mais suppose
             // un acces shell au serveur.
             backups:          ()          => get('/me/backups'),
+            backupCreer:      ()          => request('POST', '/me/backups', {}, { timeout: 120000, sansFile: true }),
             backupPreview:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/preview', { passphrase }),
             backupRestore:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/restore', { passphrase }),
+            // FEA-05 : copie chiffrée sur un WebDAV (administrateur).
+            distante:          ()  => get('/app/sauvegarde-distante'),
+            distanteRegler:    (c) => put('/app/sauvegarde-distante', c),
+            distanteOublier:   ()  => del('/app/sauvegarde-distante'),
+            distanteCopier:    ()  => request('POST', '/app/sauvegarde-distante/copier', {}, { timeout: 200000, sansFile: true }),
+            distanteRecuperer: ()  => request('POST', '/app/sauvegarde-distante/recuperer', {}, { timeout: 200000, sansFile: true }),
         },
 
         comments: {
@@ -1186,12 +1207,15 @@
             unread:    ()           => get('/me/notifications/unread'),
             markRead:  (id)         => post('/me/notifications/' + id + '/read'),
             markAll:   ()           => post('/me/notifications/read-all'),
+            effacer:   (portee)     => del('/me/notifications?portee=' + portee),
             subscribe: (sub)        => post('/me/push/subscribe', sub),
             vapid:     ()           => get('/push/vapid'),
             // Fréquence de scan et séries surveillées (audit AMEL-54)
             prefs:     ()           => get('/me/notif-prefs'),
-            setPrefs:  (everyHours) => put('/me/notif-prefs', { everyHours }),
-            watch:     (mangaId, on)=> put('/me/notif-watch/' + encodeURIComponent(mangaId), { notify: !!on }),
+            /** Une fréquence seule, ou { everyHours, calme, resume } (MAJ-02). */
+            setPrefs:  (p) => put('/me/notif-prefs', typeof p === 'object' ? { ...p, fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone } : { everyHours: p }),
+            /** true, false, ou 'groupee' : annoncée dans le résumé du jour (MAJ-03). */
+            watch:     (mangaId, on)=> put('/me/notif-watch/' + encodeURIComponent(mangaId), { notify: on === 'groupee' ? on : !!on }),
         },
 
         // ── Import local (EPUB / CBZ / CBR) ──

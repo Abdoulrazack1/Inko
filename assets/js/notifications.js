@@ -9,6 +9,7 @@
     let loadError = false;                    // distinguer erreur réseau et vide (audit N9-notif / G.3)
     let loadedAt = null;
     let filter = 'all';
+    let serie = '';                           // PAGE-10 : une seule série, le temps de la visite
     try { filter = localStorage.getItem(FILTER_KEY) || 'all'; } catch (e) { window.MH?.err?.('notifications.js', e); }
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -19,6 +20,7 @@
             // Audit N1 : message honnête (non connecté ≠ serveur en panne)
             list.innerHTML = `<div class="nt-empty">${MH.guestNotice()}</div>`;
             document.getElementById('ntMarkAll').style.display = 'none';
+            document.getElementById('ntEffacer').style.display = 'none';
             return;
         }
 
@@ -45,6 +47,13 @@
         document.getElementById('ntMarkAll').addEventListener('click', async () => {
             try { await API.notifications.markAll(); items.forEach(n => { n.read = true; }); render(); MH.toast?.('Tout est lu ✓'); }
             catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        });
+        document.getElementById('ntSerie').addEventListener('change', (e) => { serie = e.target.value; render(); });
+        document.getElementById('ntEffacer').addEventListener('click', async () => {
+            const lues = items.filter(n => n.read).length;
+            if (!lues) { MH.toast?.('Aucune notification lue à effacer'); return; }
+            if (!await MH.confirm('Les notifications déjà lues seront effacées. Les non lues restent.', { title: 'Effacer les lues', okText: 'Effacer' })) return;
+            try { const r = await API.notifications.effacer('lues'); MH.toast?.(`${r.count} notification(s) effacée(s)`); await load(); } catch (e) { MH.toastErreur(e); }
         });
         // Bouton Actualiser (audit N8 / G.2) — état de chargement le temps de l'appel
         document.getElementById('ntRefresh')?.addEventListener('click', () => load());
@@ -73,6 +82,23 @@
         if (!p || p.local || !Number.isFinite(p.everyHours)) return;   // ROB-03 : réponse vide = pas de réglage
         sel.value = String(p.everyHours);
         bloc.hidden = false;
+
+        // MAJ-02 : résumé quotidien et heures calmes.
+        const resume = document.getElementById('ntResume'), calme = document.getElementById('ntCalme'),
+            de = document.getElementById('ntCalmeDe'), a = document.getElementById('ntCalmeA');
+        const heures = Array.from({ length: 24 }, (_, h) => MH.html`<option value="${h}">${h} h</option>`);
+        resume.insertAdjacentHTML('beforeend', MH.html`${Array.from({ length: 24 }, (_, h) => MH.html`<option value="${h}">une fois par jour, à ${h} h</option>`)}`);
+        de.innerHTML = a.innerHTML = MH.html`${heures}`;
+        resume.value = p.resume == null ? '' : String(p.resume);
+        [de.value, a.value] = (p.calme || '22-7').split('-').map(h => String(+h));
+        calme.checked = !!p.calme;
+        const griser = () => { de.disabled = a.disabled = !calme.checked; };
+        griser();
+        const poser = async (corps) => {
+            try { await API.notifications.setPrefs(corps); MH.toast?.('Enregistré ✓'); } catch (e) { MH.toastErreur(e); }
+        };
+        resume.addEventListener('change', () => poser({ resume: resume.value === '' ? null : +resume.value }));
+        for (const x of [calme, de, a]) x.addEventListener('change', () => { griser(); poser({ calme: calme.checked ? `${de.value}-${a.value}` : null }); });
 
         const note = document.getElementById('ntWatched');
         if (note && Number.isFinite(p.followed) && Number.isFinite(p.watched)) {
@@ -141,7 +167,19 @@
         return MH.date(d);
     }
 
+    // L'identité est dans le lien, le titre en tête du texte (« Titre · Chap. 12 »).
+    const serieDe = (n) => { try { return new URL(n.link, location.origin).searchParams.get('manga') || ''; } catch (e) { return ''; } };
+    function peindreSeries() {
+        const el = document.getElementById('ntSerie'), noms = new Map();
+        items.forEach(n => { const id = serieDe(n); if (id && !noms.has(id)) noms.set(id, String(n.body || id).split(' · ')[0]); });
+        if (serie && !noms.has(serie)) serie = '';
+        el.hidden = noms.size < 2;
+        el.replaceChildren(new window.Option('Toutes les séries', ''), ...[...noms].sort((a, b) => a[1].localeCompare(b[1])).map(([id, nom]) => new window.Option(nom, id)));
+        el.value = serie;
+    }
+
     function render() {
+        peindreSeries();
         const list = document.getElementById('ntList');
         // Erreur réseau ≠ « aucune notification » (audit G.3)
         if (loadError && !items.length) {
@@ -169,9 +207,10 @@
             const accepted = TYPE_ALIASES[filter] || [filter];
             shown = items.filter(n => accepted.includes(n.type));
         }
+        if (serie) shown = shown.filter(n => serieDe(n) === serie);
         if (!shown.length) {
             MH.poserEtatVide(list, {
-                titre: filter !== 'all' ? 'Aucune notification dans ce filtre' : 'Aucune notification',
+                titre: filter !== 'all' || serie ? 'Aucune notification dans ce filtre' : 'Aucune notification',
                 densite: 'compact',
             });
             return;
@@ -180,7 +219,7 @@
         list.innerHTML = shown.map(n => MH.notifItemHTML(n, { variant: 'page', timeAgo })).join('');
         // Pagination (audit N3) : bouton « charger plus » tant que le serveur
         // a plus de notifications que ce qui est chargé, avec compteur honnête.
-        if (filter === 'all' && items.length < total) {
+        if (filter === 'all' && !serie && items.length < total) {
             list.innerHTML += `<div style="text-align:center;padding:14px">
                 <div style="font-size:11.5px;color:var(--text3);margin-bottom:8px">${items.length} sur ${total}</div>
                 <button class="btn btn-secondary btn-sm" id="ntMore">Charger plus</button></div>`;

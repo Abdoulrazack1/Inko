@@ -41,6 +41,20 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      # La base livrée avec l'app de bureau (MARIADB_VER de desktop-tauri/prep.js).
+      # Sans elle ici, deux requêtes propres à MySQL sont parties en production :
+      # le schéma restait bloqué à l'étape 11 et aucun réglage ne s'enregistrait.
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
     env:
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
@@ -88,6 +102,12 @@ jobs:
         run: npm run test:couverture
         env:
           REQUIRE_DB_TESTS: '1'
+
+      - name: Les mêmes tests sur MariaDB (base de l'app de bureau)
+        run: npm test
+        env:
+          REQUIRE_DB_TESTS: '1'
+          DB_PORT: 3307
 
       # Un fichier qu'aucun test ne charge compte à 0 %, et le taux ne peut pas
       # baisser de plus de 0,5 point sous docs/audit/couverture.json.
@@ -293,7 +313,30 @@ jobs:
       # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
       - name: Modules chargés à la demande
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/modules-a-la-demande.spec.js
+        run: npx playwright test test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js
+
+      # Les textes illisibles : accueil, bibliothèque, fiche et lecteur, dans
+      # les quatre thèmes.
+      - name: Contraste des textes
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/contraste.spec.js
+
+      # TST-04 : 36 images comparées à leur référence. Une image absente est
+      # rendue, et l'étape échoue : la récupérer dans l'artefact ci-dessous.
+      - name: Captures de référence
+        id: captures
+        if: ${{ !cancelled() }}
+        run: npx playwright test test/e2e/captures-reference.spec.js --retries=0
+
+      - name: Conserver les captures rendues
+        if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: captures-reference
+          path: |
+            test/e2e/captures-reference.spec.js-snapshots/
+            test-results/
+          retention-days: 7
 
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #

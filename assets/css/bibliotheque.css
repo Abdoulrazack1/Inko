@@ -339,7 +339,6 @@
 .lib-filter-label { font-size: var(--t-s); font-weight: 700; color: var(--text2); margin-bottom: 6px; }
 .lib-filter-chips, .lib-pop .lib2-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .lib-filter-reset { margin-top: 14px; border: 0; background: none; color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 600; cursor: pointer; padding: 0; }
-.lib-filter-count[hidden] { display: none; }
 .lib-filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 var(--sp-1);
     margin-left: 6px; border-radius:  var(--r-controle); background: var(--accent); color: var(--sur-couleur); font-size: var(--t-xs); font-weight: 700; }
 #btnLibFilters.is-active { border-color: var(--accent); }
@@ -395,6 +394,12 @@
 /* FEA-18 : une estimation se dit comme telle. */
 .upd-avenir-note { font-size: var(--t-xs); color: var(--text3); margin: 0 0 var(--sp-1); }
 .upd-chrono-tranche { font-size: var(--t-s); font-weight: 600; color: var(--text2); margin: 14px 0 6px; }
+.upd-chrono-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+.upd-chrono-tete .upd-chrono-tranche { flex: 1 1 140px; }
+.upd-categories { border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); }
+.upd-categories summary { cursor: pointer; font-size: var(--t-s); font-weight: 600; }
+.upd-categorie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; font-size: var(--t-s); }
+.upd-categorie select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .upd-chrono-tranche .cnt { font-weight: 500; margin-left: var(--sp-1); }
 .upd-chrono-ligne { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 6px var(--sp-2); border-radius: var(--r-carte); color: inherit; text-decoration: none; }
 .upd-chrono-ligne:hover { background: var(--bg2); }
@@ -402,6 +407,7 @@
 .upd-chrono-nom { font-size: var(--t-s); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .upd-chrono-meta { font-size: var(--t-s); color: var(--text2); white-space: nowrap; }
 @media (max-width: 560px) {
+  .upd-chrono-tete .upd-chrono-tranche { flex-basis: 100%; margin-bottom: 0; }
   .upd-chrono-ligne { grid-template-columns: 32px 1fr; }
   .upd-chrono-meta { grid-column: 2; white-space: normal; }
 }
@@ -444,3 +450,18 @@
 
 /* UPD-07 : arrêter la vérification en cours. */
 .lib-scan-stop { margin-left: var(--sp-2); border: 0; background: none; color: var(--accent-text, var(--accent)); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+/* BIB-04 : les vues enregistrées. */
+.lib-vues { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.lib-vues[hidden], .lib-index[hidden] { display: none; }
+.lib-vue { display: inline-flex; align-items: center; }
+.lib-vue-x { min-width: 24px; min-height: 24px; border: 0; background: none; color: var(--text3); font-size: var(--t-xs); cursor: pointer; }
+.lib-vue-x:hover { color: var(--text); }
+/* BIB-13 : l'index A→Z, sur le bord, quand la bibliothèque est triée par titre. */
+.lib-index {
+  position: fixed; right: 0; top: 50%; z-index: 20; transform: translateY(-50%);
+  display: flex; flex-direction: column; max-height: 70vh; overflow-y: auto; scrollbar-width: none;
+  background: var(--bg2); border-radius: var(--r-controle) 0 0 var(--r-controle);
+}
+.lib-index::-webkit-scrollbar { display: none; }
+.lib-index button { min-width: 24px; min-height: 24px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+.lib-index button:hover, .lib-index button:focus-visible { background: var(--bg4); color: var(--text); }

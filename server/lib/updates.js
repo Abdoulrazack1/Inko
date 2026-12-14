@@ -20,6 +20,7 @@ const { pool } = /** @type {{ pool: { query(sql: string, valeurs?: any[]): Promi
 const extensions = require('../extensions/loader');
 const { planifier } = require('./ordonnanceur');
 const { listeDe } = require('./formes-extensions');
+const frequences = require('./frequences-categories');
 const { createNotification, purgerNotificationsLues, RETENTION_JOURS } = require('./notify');
 
 // Concurrence bornée (reprend le mapLimit du controller, ici partagé)
@@ -213,12 +214,12 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     // Audit AMEL-54 : `notifyOnly` ne concerne QUE la tâche de fond. Le bouton
     // « Mettre à jour » de la bibliothèque doit continuer à tout vérifier —
     // couper les notifications d'une série n'est pas cesser de la suivre.
-    if (notifyOnly) where += ' AND f.notify = 1';
+    if (notifyOnly) where += ' AND f.notify > 0';
     const [favs] = await pool.query(
         // Audit DB-02 : le statut est une colonne de `favorites` depuis la
         // migration 7 — plus de LEFT JOIN sur cette requête, qui tourne pour
         // chaque compte à chaque scan de mises à jour.
-        `SELECT f.manga_id, f.source, f.title, f.cover, f.last_chapter, f.status, f.checked_at, f.latest_at
+        `SELECT f.manga_id, f.source, f.title, f.cover, f.last_chapter, f.status, f.checked_at, f.latest_at, f.notify, f.category
          FROM favorites f
          WHERE ${where}`,
         params
@@ -237,6 +238,12 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     let targets = (mangaId || scope === 'all')
         ? favs
         : favs.filter(f => !SKIP_STATUS.has(f.status) || revoirAbandonnee(f));
+    // MAJ-04 : à chaque catégorie son rythme. Une demande portant sur une
+    // série, ou sur tout, reste entière ; « jamais » vaut aussi pour le bouton.
+    if (!mangaId && scope !== 'all') {
+        const parCategorie = await frequences.duCompte(uid);
+        targets = targets.filter(f => frequences.aVerifier(f, parCategorie, { tacheDeFond: notifyOnly }));
+    }
     const skipped = favs.length - targets.length;
 
     // Reprise. Une demande portant sur UNE serie ne reprend pas : on
@@ -363,6 +370,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         return {
             mangaId:    f.manga_id,
             status:     f.status || null,
+            groupee:    f.notify === 2,
             retour,
             source:     f.source || 'mangadex',
             title:      f.title || f.manga_id,
@@ -428,7 +436,7 @@ async function backgroundScan() {
         const [users] = await pool.query(
             `SELECT DISTINCT f.user_id, u.notif_every_hours, u.last_notif_scan
              FROM favorites f JOIN users u ON u.id = f.user_id
-             WHERE f.notify = 1 AND u.notif_every_hours > 0`
+             WHERE f.notify > 0 AND u.notif_every_hours > 0`
         );
         for (const u of users) {
             try {
@@ -476,6 +484,7 @@ async function backgroundScan() {
                         link,
                         image: f.cover || null,
                         groupKey: f.mangaId,
+                        groupee: f.groupee,
                     });
                 }
                 const reste = aAnnoncer.slice(5);

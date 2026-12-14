@@ -31,10 +31,7 @@
     const SEUIL_FERMETURE = 90;
 
     function styles() {
-        if (document.getElementById('mh-feuille-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-feuille-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-feuille-css', `
         .mh-feuille-fond{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2147481000;
             background:rgba(0,0,0,.4);opacity:0;transition:opacity var(--transition)}
         .mh-feuille-fond.ouverte{opacity:1}
@@ -83,8 +80,7 @@
                 max-height:86vh;opacity:0}
             .mh-feuille.ouverte{transform:translate(-50%,-50%) scale(1);opacity:1}
             .mh-feuille-poignee{display:none}
-        }`;
-        document.head.appendChild(s);
+        }`);
     }
 
     /**

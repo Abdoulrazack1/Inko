@@ -368,6 +368,9 @@ function construire() {
         if (fs.existsSync(s)) { fs.copyFileSync(s, path.join(SORTIE, f)); actifs++; }
     }
 
+    // DOC-05 : les licences des composants, lisibles dans Paramètres.
+    fs.writeFileSync(path.join(SORTIE, 'assets', 'licences.txt'), require('../build/gen-licences').generer('android'));
+
     // Le script de configuration du hub doit être chargé AVANT `api.js` sur
     // chaque page : c'est lui qui décide vers quel serveur les appels partent.
     injecterHub(SORTIE);

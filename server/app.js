@@ -107,10 +107,11 @@ const servirPublic = express.static(FRONTEND_DIR, {
 // (page d'accueil pour une adresse sans extension, 404 pour un fichier).
 app.use((req, res, next) => (estPublic(req.path, PAGES) ? servirPublic(req, res, next) : next()));
 
-// Fallback : si la requête n'est pas /api/* et que le fichier n'existe pas → accueil
+// HUB-04 : une adresse inconnue rendait l'accueil, en 200 — un lien cassé ne se
+// voyait pas. Elle rend désormais 404.html, avec le bon statut.
 app.get(/^(?!\/api).*$/, (req, res, next) => {
-    if (req.path.includes('.')) return next(); // laisse passer les 404 sur fichiers
-    res.sendFile(path.join(FRONTEND_DIR, 'accueil.html'));
+    if (req.path.includes('.') && !/\.html$/i.test(req.path)) return next(); // un fichier manquant reste un 404 sec
+    res.status(404).sendFile(path.join(FRONTEND_DIR, '404.html'));
 });
 
 // 404 + erreur globale (pour /api/*)
@@ -180,6 +181,11 @@ app.use(errorHandler);
     const { backgroundScan } = require('./lib/updates');
     setTimeout(backgroundScan, 90 * 1000).unref();
     setInterval(backgroundScan, 4 * 3600 * 1000).unref();
+    // MAJ-02 : ce que les heures calmes ou le résumé ont retenu. Au démarrage
+    // aussi : l'application était peut-être fermée à l'heure dite.
+    const { livrer } = require('./lib/notif-horaires');
+    setTimeout(livrer, 30 * 1000).unref();
+    setInterval(livrer, 5 * 60 * 1000).unref();
 
     // Sauvegarde automatique quotidienne (audit N35) : dump JSON de tous les
     // comptes dans server/backups/ avec rotation — désactivable via

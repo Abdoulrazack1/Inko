@@ -33,6 +33,7 @@
         <button class="btn btn-sm" id="ntRefresh" title="Actualiser" aria-label="Actualiser les notifications">↻ Actualiser</button>
         <button class="btn btn-sm" id="ntEnablePush" title="Recevoir les notifications même Inko fermé">🔔 Activer le push</button>
         <button class="btn btn-sm" id="ntMarkAll">Tout marquer lu</button>
+        <button class="btn btn-sm" id="ntEffacer">Effacer les lues</button>
       </div>
     </div>
     <!-- Audit AMEL-54 : le scan était global et non paramétrable. Le réglage
@@ -49,6 +50,11 @@
           <option value="0">jamais</option>
         </select>
       </label>
+      <label class="nt-prefs-champ"><span>Nouveaux chapitres</span>
+        <select id="ntResume"><option value="">dès qu’ils sortent</option></select></label>
+      <label class="nt-prefs-champ"><input type="checkbox" id="ntCalme"> <span>Heures calmes, de</span></label>
+      <span class="nt-prefs-champ"><select id="ntCalmeDe" aria-label="Début des heures calmes"></select> <span>à</span> <select id="ntCalmeA" aria-label="Fin des heures calmes"></select></span>
+      <span class="nt-prefs-note">Pendant les heures calmes, rien n’arrive : ni son, ni pastille. Tout est annoncé d’un coup à la fin.</span>
       <span class="nt-prefs-note" id="ntWatched"></span>
     </div>
     <div class="nt-filters" id="ntFilters">
@@ -57,6 +63,7 @@
       <button class="nt-pill" aria-pressed="false" data-f="reply">Réponses</button>
       <button class="nt-pill" aria-pressed="false" data-f="mention">Mentions</button>
       <button class="nt-pill" aria-pressed="false" data-f="chapter">Chapitres</button>
+      <select class="nt-serie" id="ntSerie" aria-label="Filtrer par série" hidden></select>
     </div>
     <div id="ntList"><div class="nt-empty"><div class="spinner-inline"></div></div></div>
   </div>
@@ -69,6 +76,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/cloche.js"></script>
   <script src="assets/js/notifications.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

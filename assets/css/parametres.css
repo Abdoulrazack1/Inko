@@ -35,7 +35,6 @@
    propres au tactile. Les confondre revelerait des reglages sans effet. */
 .sr-filtre { display: none !important; }
 .pc-conflits { display: block; }
-.pc-conflits[hidden] { display: none; }
 .pc-conflits-liste { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .pc-conflit { border: 1px solid var(--border); border-radius: var(--r-carte); padding: 10px var(--sp-3); font-size: var(--t-s); }
 .pc-conflit-choix { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); margin-top: var(--sp-2); }
@@ -43,7 +42,6 @@
 .pc-conflit-choix small { display: block; color: var(--text3); font-weight: 400; }
 
 .import-liste-zone { display: block; }
-.import-liste-zone[hidden] { display: none; }
 .import-liste-source select { margin-left: 6px; }
 /* Dix-huit cartes sur cette page, chacune avec un fond relevé ET un
    filet. Un panneau se détache par une chose. */
@@ -151,6 +149,7 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .journal-biblio { margin: var(--sp-2) 0 var(--sp-1); padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-6); background: var(--bg3); border: 1px solid var(--border2);
   border-radius: var(--r-carte); font-size: var(--t-s); line-height: 1.6; color: var(--text2); max-height: 320px; overflow: auto; }
 .journal-biblio time { color: var(--text3); font-variant-numeric: tabular-nums; }
+.licences-texte { max-height: 360px; overflow: auto; margin: var(--sp-3) 0 0; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-s, 6px); font-size: var(--t-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
 .journal-biblio .journal-ou::before { content: ", "; }
 .journal-biblio .journal-alerte { color: var(--red-text, var(--text)); font-weight: 600; }
 
@@ -160,9 +159,13 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 /* FEA-28 : liseuses (OPDS) — les trois champs à recopier dans la liseuse */
 .opds-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
 .opds-fiche { margin-top: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-carte); background: var(--bg3); border: 1px solid var(--border2); }
-.opds-fiche[hidden] { display: none; }
 .opds-note { margin: 0 0 var(--sp-2); font-size: var(--t-s); color: var(--text2); }
 .opds-champs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: 0 0 var(--sp-3); font-size: var(--t-s); }
 .opds-champs dt { color: var(--text3); }
 .opds-champs dd { margin: 0; min-width: 0; }
 .opds-champs code { overflow-wrap: anywhere; user-select: all; }
+
+/* FEA-05 : copie distante */
+.dist-form { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); max-width: 520px; }
+.dist-form .btn { justify-self: start; }
+.dist-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }

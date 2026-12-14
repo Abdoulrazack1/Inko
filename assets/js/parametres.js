@@ -11,6 +11,7 @@
         initSegments();
         initAccent();
         brancherApparence();
+        brancherReglagesFichier();
         brancherRechercheReglages();
         bindData();
         bindConnections();
@@ -165,6 +166,30 @@
         });
     }
 
+    // ── PAGE-16 : tous les réglages, dans un fichier ──
+    function brancherReglagesFichier() {
+        const champ = document.getElementById('reglagesFichier');
+        if (!champ || !window.MHExports) return;
+        document.getElementById('btnReglagesExport').addEventListener('click', () => { window.MHExports.exporterReglages(); MH.toast?.('Réglages enregistrés'); });
+        document.getElementById('btnReglagesImport').addEventListener('click', () => champ.click());
+        champ.addEventListener('change', async () => {
+            const f = champ.files && champ.files[0];
+            champ.value = '';
+            if (!f) return;
+            let d;
+            try { d = JSON.parse(await f.text()); } catch (e) { MH.toast?.('Fichier illisible : ce n’est pas du JSON'); return; }
+            const r = window.MHExports.appliquerReglages(d), cles = Object.keys(r.appliques);
+            if (r.erreur) { MH.toast?.(r.erreur); return; }
+            if (!cles.length) { MH.toast?.('Aucun réglage reconnu dans ce fichier'); return; }
+            cles.forEach(k => TOUCHEES.add(k));
+            initSegments();
+            initAccent();
+            // Le serveur garde sa copie, qui l'emporterait à la prochaine visite.
+            if (API.isLoggedIn()) { try { await API.me.saveSettings(r.appliques); } catch (e) { MH.toastErreur(e); return; } }
+            MH.toast?.(r.refuses.length ? `${cles.length} réglage(s) appliqué(s), ${r.refuses.length} refusé(s)` : `Réglages importés — ${cles.length}`);
+        });
+    }
+
     // ── COULEUR D'ACCENT ──
     function initAccent() {
         const el = document.getElementById('accentSwatches');
@@ -266,6 +291,7 @@
         renderDesktop();
         renderInstance();
         window.MH.moderation?.monter();
+        window.MH.sauvegardeDistante?.monter();
     }
 
     // ── MOT DE PASSE (FON-05) ───────────────────────────────
@@ -568,6 +594,19 @@
     }
     window.MH._phraseRetour = phraseRetour;   // exposé pour les tests
 
+    // SAU-05 : la carte reste visible pour qui peut sauvegarder, même sans aucune copie.
+    function brancherSauvegarde(carte) {
+        const b = document.getElementById('btnSauvegarder');
+        if (!b || API.user?.role !== 'admin') return;
+        b.hidden = false; carte.style.display = '';
+        b.onclick = async () => {
+            b.disabled = true;
+            try { await API.me.backupCreer(); MH.toast?.('Sauvegarde faite'); await renderBackups(); } catch (e) { MH.toastErreur(e); }
+            b.disabled = false;
+        };
+    }
+
+    window.MH._renderBackups = () => renderBackups();
     async function renderBackups() {
         const carte = document.getElementById('backupCard');
         const liste = document.getElementById('backupList');
@@ -575,7 +614,9 @@
         if (!carte || !liste) return;
         let d;
         try { d = await API.me.backups(); } catch (e) { return; }
-        if (!d || !Array.isArray(d.items) || !d.items.length) return;   // ROB-03   // rien a montrer : une section vide n'informe pas
+        if (!d || !Array.isArray(d.items)) return;
+        brancherSauvegarde(carte);
+        if (!d.items.length) return;   // ROB-03   // rien a montrer : une section vide n'informe pas
         carte.style.display = '';
 
         if (sous) {
@@ -729,6 +770,7 @@
             { id: 'segLang',    key: 'readingLang', def: 'fr,en' },
             { id: 'segTheme',   key: 'theme',       def: 'dark' },
             { id: 'segDensite', key: 'densite',     def: 'confortable' },
+            { id: 'segAnimations', key: 'animations', def: 'systeme' },
         ];
         map.forEach(({ id, key, def }) => {
             const seg = document.getElementById(id);
@@ -744,6 +786,7 @@
                     // Appliquée tout de suite : on choisit une densité en
                     // la regardant, pas en imaginant ce qu'elle donnera.
                     if (key === 'densite') window.Theme.applyDensite(b.dataset.val);
+                    if (key === 'animations') window.Theme.applyMouvement();
                     toast('Enregistré ✓', 1200);
                 };
             });
@@ -876,6 +919,7 @@
         // Bouton "Ouvrir le lecteur" de musique
         document.getElementById('btnReplayTour')?.addEventListener('click', () => MH.startTour());
         document.getElementById('btnDiagVoir')?.addEventListener('click', afficherDiagnostic);
+        document.getElementById('btnLicences')?.addEventListener('click', afficherLicences);
         document.getElementById('btnJournalVoir')?.addEventListener('click', afficherJournal);
         document.getElementById('btnDiagCopier')?.addEventListener('click', copierDiagnostic);
 
@@ -938,6 +982,9 @@
                 // chargement de page, lui, s'en contente.
                 const r = await MH.appUpdates.check({ forcer: !!manual });
                 vEl.textContent = r.current ? 'v' + r.current : '(développement)';
+                // Seulement dans l'application installée (DSK-02).
+                const avant = document.getElementById('rangVersionPrecedente');
+                if (avant) avant.hidden = !r.current;
                 if (r.hasUpdate) {
                     st.textContent = 'Nouvelle version disponible : v' + r.latest
                         + (r.echec ? ' (relevé daté)' : '');
@@ -964,6 +1011,11 @@
         }
         btnCk?.addEventListener('click', () => check(true));
         btnDl?.addEventListener('click', () => MH.appUpdates.install());
+        const btnAvant = document.getElementById('btnVersionPrecedente');
+        btnAvant?.addEventListener('click', async () => {
+            btnAvant.disabled = true;
+            try { await MH.appUpdates.revenir(); } finally { btnAvant.disabled = false; }
+        });
         check(false);
     })();
 
@@ -1218,6 +1270,24 @@
         zone.innerHTML = lignes.length
             ? lignes.map(l => `<li class="${l.type === 'unfavorite' && l.n >= 10 ? 'journal-alerte' : ''}"><time datetime="${MH.esc(l.at)}">${MH.esc(MH.date(l.at))} ${MH.esc(new Date(l.at).toLocaleTimeString(MH.locale ? MH.locale() : 'fr-FR', { hour: '2-digit', minute: '2-digit' }))}</time> — <span>${MH.esc(l.quoi)}</span>${l.ou ? `<span class="journal-ou">${MH.esc(l.ou)}</span>` : ''}</li>`).join('')
             : '<li>Aucun changement récent dans la bibliothèque.</li>';
+        zone.hidden = false;
+        dire(true);
+    }
+
+    // Le texte est écrit à la construction (scripts-ci/build/gen-licences.js) : lancé
+    // depuis les sources, le fichier n'existe pas, et NOTICE.md fait foi.
+    async function afficherLicences() {
+        const zone = document.getElementById('licencesSortie');
+        const bouton = document.getElementById('btnLicences');
+        const dire = (ouvert) => { bouton.setAttribute('aria-expanded', String(ouvert)); bouton.textContent = ouvert ? 'Masquer' : 'Afficher'; };
+        if (!zone.hidden) { zone.hidden = true; dire(false); return; }
+        if (!zone.textContent) {
+            try {
+                const r = await fetch('assets/licences.txt');
+                if (!r.ok) throw new Error(String(r.status));
+                zone.textContent = await r.text();
+            } catch (e) { toast('La liste accompagne les versions installées. Depuis les sources, voir NOTICE.md.'); return; }
+        }
         zone.hidden = false;
         dire(true);
     }

@@ -33,7 +33,7 @@ test('sur secteur, hors réseau mobile, sans économie de données — et rien d
 test('les deux chapitres qui suivent la position, dans l\'ordre, sans ce qui est déjà là', () => {
     const chaps = ['12', '9', '11', '10', '13', 'extra'].map(n => ({ id: `c${n}`, chapter: n }));
     assert.deepStrictEqual(versJs(chapitresAPrechauffer(chaps, 10, new Set())).map(c => c.id), ['c11', 'c12']);
-    assert.deepStrictEqual(versJs(chapitresAPrechauffer(chaps, 10, new Set(['c11']))).map(c => c.id), ['c12', 'c13']);
+    assert.deepStrictEqual(versJs(chapitresAPrechauffer(chaps, 10, new Set(['c11']))).map(c => c.id), ['c12'], 'la fenêtre ne grossit pas à chaque passage');
     assert.deepStrictEqual(versJs(chapitresAPrechauffer(chaps, 13, new Set())), [], 'à jour : rien à préparer');
 });
 

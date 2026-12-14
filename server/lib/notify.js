@@ -4,6 +4,7 @@
 const { pool } = require('../config/db');
 const { sendPush } = require('./push');
 const couverture = require('./couverture');
+const horaires = require('./notif-horaires');
 
 // Crée une notification (silencieux si la table n'existe pas encore) + push navigateur.
 //
@@ -13,14 +14,17 @@ const couverture = require('./couverture');
 // chaque parution — 30 lignes pour une seule œuvre avant ce changement.
 // Une notification DÉJÀ LUE n'est jamais réécrite : la rouvrir en la modifiant
 // ferait disparaître ce que l'utilisateur a consciemment traité.
-async function createNotification(userId, { type, title, body, link, actor, image, groupKey } = {}) {
+/** @param {number} userId @param {{ type?: string, title?: string, body?: string, link?: string, actor?: string, image?: string, groupKey?: string, groupee?: boolean }} [n] */
+async function createNotification(userId, { type, title, body, link, actor, image, groupKey, groupee = false } = {}) {
     if (!userId || !type) return;
     let count = 1;
+    // MAJ-02/03 : heures calmes, résumé quotidien, série groupée.
+    const quand = horaires.arrivee(await horaires.reglages(userId), new Date(), { groupable: /^new_chapter/.test(type), groupee });
     try {
         if (groupKey) {
             const [[existant]] = await pool.query(
                 `SELECT id, group_count FROM notifications
-                 WHERE user_id = ? AND type = ? AND group_key = ? AND is_read = 0
+                 WHERE user_id = ? AND type = ? AND group_key = ? AND is_read = 0 AND differee_au IS ${quand ? 'NOT ' : ''}NULL
                  ORDER BY created_at DESC LIMIT 1`,
                 [userId, type, groupKey]
             );
@@ -33,14 +37,15 @@ async function createNotification(userId, { type, title, body, link, actor, imag
                      WHERE id = ?`,
                     [title || null, body || null, link || null, couverture.brute(image), count, existant.id]
                 );
-                sendPush(userId, { title: title || 'Inko', body: body || '', link: link || '/', type, groupKey }).catch(() => {});
+                if (!quand) sendPush(userId, { title: title || 'Inko', body: body || '', link: link || '/', type, groupKey }).catch(() => {});
                 return;
             }
         }
         await pool.query(
-            'INSERT INTO notifications (user_id, type, title, body, link, actor, image, group_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [userId, type, title || null, body || null, link || null, actor || null, couverture.brute(image), groupKey || null]
+            'INSERT INTO notifications (user_id, type, title, body, link, actor, image, group_key, differee_au) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [userId, type, title || null, body || null, link || null, actor || null, couverture.brute(image), groupKey || null, quand]
         );
+        if (quand) return;
     } catch (e) { /* migration pas encore passée : on ignore */ }
     // Push navigateur — fire-and-forget, n'impacte jamais l'action métier
     sendPush(userId, { title: title || 'Inko', body: body || '', link: link || '/', type, groupKey }).catch(() => {});

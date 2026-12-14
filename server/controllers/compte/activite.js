@@ -3,6 +3,7 @@
 'use strict';
 const { pool } = require('../../config/db');
 const { pushEvent } = require('./commun');
+const { fuseau, formateurJour, serieEnCours, plusLongueSerie, derniersMois } = require('../../lib/jours');
 
 // ──────────────────────────────────────────────────────────────
 // EVENTS / ACTIVITY
@@ -71,11 +72,7 @@ async function getStats(req, res, next) {
         // et allumait la mauvaise case. Le regroupement par jour se fait donc en
         // Node (pas de CONVERT_TZ : les tables timezone de MySQL ne sont pas
         // chargées dans l'image Docker) avec un fuseau configurable.
-        const TZ = process.env.STATS_TZ || 'Europe/Paris';
-        const dayFmt = new Intl.DateTimeFormat('en-CA', {   // en-CA → YYYY-MM-DD
-            timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit',
-        });
-        const dayKey = d => dayFmt.format(d);
+        const dayKey = formateurJour();
         const [reads] = await pool.query(
             `SELECT read_at FROM read_chapters
              WHERE user_id = ? AND read_at > NOW() - INTERVAL 365 DAY`,
@@ -87,25 +84,10 @@ async function getStats(req, res, next) {
             heatmap[k] = (heatmap[k] || 0) + 1;
         });
 
-        // Séries de lecture (streak) — arithmétique calendaire sur les clés
-        // YYYY-MM-DD elles-mêmes (minuit UTC), indépendante du fuseau du serveur.
-        const set = new Set(Object.keys(heatmap));
-        const prevKey = k => {
-            const d = new Date(k + 'T00:00:00Z');
-            d.setUTCDate(d.getUTCDate() - 1);
-            return d.toISOString().slice(0, 10);
-        };
-        let current = 0; let k = dayKey(new Date());
-        if (!set.has(k)) k = prevKey(k);
-        while (set.has(k)) { current++; k = prevKey(k); }
-        const sorted = [...set].sort();
-        let longest = 0, run = 0, prev = null;
-        sorted.forEach(d => {
-            if (prev && (new Date(d) - new Date(prev)) / 86400000 === 1) run++; else run = 1;
-            longest = Math.max(longest, run); prev = d;
-        });
+        const jours = Object.keys(heatmap);
+        const streak = { current: serieEnCours(jours), longest: plusLongueSerie(jours) };
 
-        res.json({ totals, heatmap, streak: { current, longest }, timezone: TZ });
+        res.json({ totals, heatmap, streak, timezone: fuseau() });
     } catch (e) { next(e); }
 }
 
@@ -129,8 +111,7 @@ async function getStatsDistribution(req, res, next) {
     try {
         const uid = req.user.id;
         const mois = Math.min(Math.max(parseInt(req.query.months || '12', 10) || 12, 1), 36);
-        const TZ = process.env.STATS_TZ || 'Europe/Paris';
-        const moisFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit' });
+        const jourDe = formateurJour();
 
         const [rows] = await pool.query(
             `SELECT rc.read_at, COALESCE(f.source, p.source, 'inconnue') AS source
@@ -143,18 +124,13 @@ async function getStatsDistribution(req, res, next) {
 
         // Axe des mois construit à partir d'AUJOURD'HUI, pas des données : un
         // mois sans lecture doit apparaître comme un creux, pas disparaître.
-        const cles = [];
-        const maintenant = new Date();
-        for (let i = mois - 1; i >= 0; i--) {
-            const d = new Date(maintenant.getFullYear(), maintenant.getMonth() - i, 1);
-            cles.push(moisFmt.format(d).slice(0, 7));
-        }
+        const cles = derniersMois(mois);
         const index = new Map(cles.map((k, i) => [k, i]));
 
         const parSource = {};
         let horsFenetre = 0;
         for (const r of rows) {
-            const k = moisFmt.format(r.read_at).slice(0, 7);
+            const k = jourDe(r.read_at).slice(0, 7);
             const i = index.get(k);
             if (i === undefined) { horsFenetre++; continue; }
             (parSource[r.source] = parSource[r.source] || new Array(cles.length).fill(0))[i]++;

@@ -12,6 +12,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { pool } = require('../config/db');
 
+const webdav = require('./sauvegarde-webdav');
+
 const BACKUP_DIR = require('./dossiers').dossierSauvegardes();   // DAT-24 : hors du dossier d'installation
 const KEEP = Math.max(2, parseInt(process.env.BACKUP_KEEP || '14', 10) || 14);
 const KEEP_AVANT = 10;   // instantanés pris avant une action destructrice (DAT-06)
@@ -133,7 +135,11 @@ async function runBackup({ etiquette } = {}) {
     try { fs.chmodSync(file, 0o600); } catch (e) { /* système de fichiers sans permissions */ }
     tourner(BACKUP_DIR);
     const copie = copierHorsMachine(file, json);
-    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE, ...(copie ? { copie } : {}) };
+    // FEA-05 : le réseau peut être lent. Un instantané « avant … » précède un
+    // geste que quelqu'un attend : lui n'attend pas l'envoi.
+    const envoi = webdav.copier(path.basename(file).replace(/\.enc$/, ''), json, { chiffrer: encrypt, garder: KEEP, garderAvant: KEEP_AVANT });
+    const distante = marque ? null : await envoi;
+    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE, ...(copie ? { copie } : {}), ...(distante ? { distante } : {}) };
 }
 
 // Rotation : garde les KEEP quotidiennes les plus récentes (les deux formats
@@ -237,6 +243,18 @@ function listerSauvegardes() {
     } catch (e) { return []; }
 }
 
+// SAU-05 : « aucune sauvegarde depuis N jours ». Rend le nombre de jours quand
+// il faut prévenir (null : aucune copie n'existe), sinon `false`. La passe
+// automatique part 5 min après le démarrage : un ordinateur rallumé après les
+// vacances n'est pas en retard, il n'a pas encore eu le temps.
+function retardSauvegarde({ liste = listerSauvegardes(), depuis = process.uptime(), maintenant = Date.now(), seuil = 7 } = {}) {
+    if (process.env.DISABLE_BACKUPS !== '1' && depuis < 15 * 60) return false;
+    const derniere = liste.find(b => !b.avant);
+    if (!derniere) return { jours: null };
+    const jours = Math.floor((maintenant - new Date(derniere.at).getTime()) / 86400_000);
+    return jours >= seuil ? { jours } : false;
+}
+
 // Le nom vient du client : on ne le concatene JAMAIS au chemin sans l'avoir
 // retrouve dans la liste reelle. Un `../../etc/passwd` ne correspond a aucune
 // entree, donc ne mene nulle part.
@@ -251,10 +269,11 @@ function lireSauvegarde(nom, passphrase) {
     const brut = fs.readFileSync(chemin);
     let json;
     if (isEncrypted(brut)) {
-        const pass = passphrase || PASSPHRASE;
-        if (!pass) { const e = new Error('Cette sauvegarde est chiffree : phrase secrete requise'); e.status = 400; throw e; }
-        try { json = decrypt(brut, pass); }
-        catch (err) { const e = new Error('Phrase secrete incorrecte'); e.status = 400; throw e; }
+        // Une copie rapatriée (FEA-05) porte la phrase choisie, pas celle de l'installation.
+        const essais = [passphrase, PASSPHRASE, webdav.phrase()].filter(Boolean);
+        if (!essais.length) { const e = new Error('Cette sauvegarde est chiffree : phrase secrete requise'); e.status = 400; throw e; }
+        for (const pass of essais) { try { json = decrypt(brut, pass); break; } catch (err) { /* phrase suivante */ } }
+        if (json === undefined) { const e = new Error('Phrase secrete incorrecte'); e.status = 400; throw e; }
     } else {
         json = brut.toString('utf8');
     }
@@ -266,7 +285,7 @@ function lireSauvegarde(nom, passphrase) {
 }
 
 module.exports = {
-    runBackup, scheduleBackups, encrypt, decrypt, isEncrypted,
+    runBackup, retardSauvegarde, scheduleBackups, encrypt, decrypt, isEncrypted,
     listerSauvegardes, lireSauvegarde, BACKUP_DIR,
     chiffrementActif: () => !!PASSPHRASE,
     derniereCopie: () => derniereCopie,

@@ -3,6 +3,7 @@ const router  = require('express').Router();
 const auth    = require('../middleware/auth');
 const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
 const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
+const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const Auth    = require('../controllers/auth.controller');
 const Update  = require('../controllers/update.controller');
 const Manga   = require('../controllers/manga.controller');
@@ -23,6 +24,7 @@ const Remote    = require('../controllers/remote.controller');      // audit P3.
 
 // Plafond global, avant toute route : voir `apiLimiter` (middleware/security.js).
 router.use(apiLimiter);
+router.use(saisieSaine);
 
 // OPS-04 : chaque requête est comptée par motif de route (lib/metriques.js).
 const Metriques = require('../lib/metriques');
@@ -107,6 +109,7 @@ router.get('/health', async (req, res) => {
 // quelle page web ouverte pendant que l'app tourne pouvait POST ici (CSRF
 // simple request) et déclencher fermeture + réinstallation silencieuse.
 router.post('/app/update', auth.authRequired, adminRequired, Update.runUpdate);   // SEC-19
+router.get('/app/version-precedente', auth.authRequired, adminRequired, relayLimiter, Update.precedente);   // DSK-02
 // DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la
 // sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).
 router.post('/app/avant-fermeture', authLimiter, require('../lib/fermeture').avantFermeture);
@@ -126,6 +129,9 @@ router.get('/openapi.json', (_req, res) => {
 });
 
 // ── Auth ─────────────────────────────────────────
+// TST-02 : un mot de passe envoyé en objet ou en nombre faisait planter le
+// hachage (500). Tous les champs d'identité sont du texte, sur toute route.
+router.use('/auth', champsTexte('username', 'email', 'password', 'currentPassword', 'newPassword', 'token'));
 router.get ('/auth/providers',      Auth.providers);
 // `authLimiter` ici comme sur login/register/reset : c'est le seul point
 // d'entree d'authentification qui n'en avait pas, et il est le plus couteux.
@@ -243,6 +249,7 @@ router.post  ('/me/favorites/corbeille/restaurer',  auth.authRequired, writeLimi
 router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimiter, User.reparerCouvertures);
 router.put   ('/me/favorites/:mangaId/category', auth.authRequired, User.setFavoriteCategory);
 router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
+router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, User.definirPerso);
 
 router.get   ('/me/library',              auth.authRequired, User.getLibrary);
 router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);
@@ -263,6 +270,7 @@ router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, User.unmarkCha
 
 router.get   ('/me/lists',                auth.authRequired, User.getLists);
 router.post  ('/me/lists',                auth.authRequired, User.createList);
+router.post  ('/me/lists/copier',         auth.authRequired, writeLimiter, User.copierListes);   // PAGE-06, PAGE-08
 router.put   ('/me/lists/:id',            auth.authRequired, User.updateList);
 router.delete('/me/lists/:id',            auth.authRequired, User.deleteList);
 router.post  ('/me/lists/:id/items',                auth.authRequired, User.addToList);
@@ -326,7 +334,7 @@ router.post  ('/me/migrate/:id/annuler',  auth.authRequired, writeLimiter,  Migr
 // Elle exige désormais une session, comme le reste de /me/*.
 router.get   ('/comments-recent',  auth.authRequired, User.getRecentComments);
 router.get   ('/comments/:mangaId',       auth.authOptional, User.getComments);
-router.post  ('/comments/:mangaId',       auth.authRequired, writeLimiter, User.addComment);
+router.post  ('/comments/:mangaId',       auth.authRequired, writeLimiter, champsTexte('text'), User.addComment);
 router.post  ('/comments/:commentId/report', auth.authRequired, writeLimiter, User.reportComment);
 router.delete('/comments/:commentId',     auth.authRequired, User.deleteComment);
 
@@ -364,6 +372,7 @@ router.get   ('/lists/:id',               Profile.publicList);
 // ── Notifications in-app + Web Push ─────────────
 router.get   ('/me/notifications',            auth.authRequired, Notif.list);
 router.get   ('/me/notifications/unread',     auth.authRequired, Notif.unreadCount);
+router.delete('/me/notifications',            auth.authRequired, Notif.effacer);   // PAGE-10
 router.post  ('/me/notifications/read-all',   auth.authRequired, Notif.markAllRead);
 router.post  ('/me/notifications/:id/read',   auth.authRequired, Notif.markRead);
 // Réglages de notification (audit AMEL-54)
@@ -412,7 +421,15 @@ router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);
 router.get   ('/me/history/export',       auth.authRequired, User.exportHistory);
 // Sauvegardes : lister, previsualiser, restaurer SON compte (audit AMEL-73)
 router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil, User.listBackups);   // SEC-27
+router.post  ('/me/backups',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, User.creerBackup);   // SAU-05
 router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
+// FEA-05 : copie chiffrée sur un WebDAV. Réglage de toute l'instance.
+const Distante = require('../controllers/sauvegarde-distante.controller');
+router.get   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Distante.lire);
+router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.regler);
+router.delete('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.oublier);
+router.post  ('/app/sauvegarde-distante/copier',    auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.copier);
+router.post  ('/app/sauvegarde-distante/recuperer', auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.recuperer);
 router.post  ('/me/backups/:file/restore', auth.authRequired, pasDepuisUnAppareil, writeLimiter, User.restoreBackup);
 router.delete('/me/history/:mangaId',     auth.authRequired, User.deleteHistoryEntry);
 

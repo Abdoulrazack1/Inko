@@ -239,6 +239,7 @@
         upload:    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/>',
         download:  '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/>',
         grid:      '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+        copy:     '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',
         bookmark:  '<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
         moon:      '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
         incognito: '<path d="M2 12h20"/><path d="M5 12l1.5-5a2 2 0 0 1 1.9-1.4h7.2A2 2 0 0 1 19 7l1.5 5"/><circle cx="7.5" cy="15.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path d="M10 15.5c1-0.7 3-0.7 4 0"/>',
@@ -630,6 +631,23 @@
         return `${fichier}?manga=${encodeURIComponent(mangaId)}&chapter=${encodeURIComponent(chapterId)}&source=${encodeURIComponent(src)}${pos}`;
     };
 
+    /* ── Modules à la demande (ARC-01) ─────────────────────
+       Une promesse par fichier : deux demandes simultanées n'en chargent
+       qu'un. Un échec n'est pas retenu, on peut donc réessayer. */
+    const demandes = new Map();
+    window.MH.charger = function (src) {
+        if (!demandes.has(src)) {
+            demandes.set(src, new Promise((ok, ko) => {
+                const sc = document.createElement('script');
+                sc.src = src;
+                sc.onload = () => ok();
+                sc.onerror = () => { demandes.delete(src); sc.remove(); ko(new Error('module injoignable : ' + src)); };
+                document.head.appendChild(sc);
+            }));
+        }
+        return demandes.get(src);
+    };
+
     /* ── Lecteur musique intégré (dock en bas de page) ────── */
     window.MH.openMusic = function () {
         if (window.Music) { window.Music.toggle(); return; }
@@ -649,7 +667,7 @@
     // Sauté si l'utilisateur préfère les mouvements réduits.
     (function loadMotion() {
         if (document.getElementById('inko-motion-js')) return;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.MH?.mouvementReduit?.()) return;
 
         // IX.14 : GSAP et ScrollTrigger — 114 Ko et du temps de calcul — pour
         // des animations d'apparition au défilement. Sur un téléphone, ce
@@ -709,10 +727,7 @@
 
        Une seule à la fois : deux bandeaux empilés, on ne sait plus lequel
        « Annuler » annule. */
-    if (!document.getElementById('mh-bandeau-css')) {
-        const sb = document.createElement('style');
-        sb.id = 'mh-bandeau-css';
-        sb.textContent = `
+    window.MH.poserStyle('mh-bandeau-css', `
         .mh-bandeau{position:fixed;left:12px;right:12px;z-index:2147482000;
             display:flex;align-items:center;gap:10px;
             background:var(--glass-bg,#26262b);color:var(--text,#eee);
@@ -738,9 +753,7 @@
         .mh-bandeau-action:active{background:rgba(255,255,255,.08)}
         @media (min-width: 901px){
             .mh-bandeau{left:24px;right:auto;max-width:min(460px,60vw)}
-        }`;
-        document.head.appendChild(sb);
-    }
+        }`);
 
     /**
      * @param {string} message
@@ -891,10 +904,7 @@
     /* ── Modales premium (remplacent alert/confirm/prompt natifs) ────
        Aucune fenêtre système : overlay glass, animé, clavier (Entrée/Échap),
        promesses. MH.confirm → bool, MH.prompt → string|null, MH.alert → void. */
-    if (!document.getElementById('mhModalStyles')) {
-        const st = document.createElement('style');
-        st.id = 'mhModalStyles';
-        st.textContent = `
+    window.MH.poserStyle('mhModalStyles', `
         @keyframes mhVeilIn{from{opacity:0}to{opacity:1}}
         @keyframes mhModalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
         /* Affichage instantané et garanti (aucune animation d'entrée dont
@@ -917,9 +927,7 @@
         .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff}
         .mh-modal-btn.primary:hover{filter:brightness(1.08)}
         .mh-modal-btn.danger{background:var(--hanko,#a83232);color:#fff}
-        .mh-modal-btn.danger:hover{filter:brightness(1.1)}`;
-        document.head.appendChild(st);
-    }
+        .mh-modal-btn.danger:hover{filter:brightness(1.1)}`);
     /**
      * Garde le clavier dans un dialogue, et le rend d'où il venait.
      *
@@ -2028,9 +2036,12 @@
             b.setAttribute('aria-hidden', 'true');
             const lien = b.closest('a');
             if (lien) {
-                lien.setAttribute('aria-label', n > 0
-                    ? `Bibliothèque — ${n} série${n > 1 ? 's' : ''} avec des chapitres non lus`
-                    : 'Bibliothèque');
+                // Un texte caché, pas un `aria-label` : il remplacerait le nom
+                // visible, et « cliquer sur Bibliothèque 5 » à la voix ne
+                // trouverait plus le lien (WCAG 2.5.3).
+                let dit = lien.querySelector('.nav-badge-dit');
+                if (!dit) { dit = document.createElement('span'); dit.className = 'sr-only nav-badge-dit'; lien.appendChild(dit); }
+                dit.textContent = n > 0 ? ` — ${n} série${n > 1 ? 's' : ''} avec des chapitres non lus` : '';
             }
         });
     };
@@ -2219,89 +2230,12 @@
         });
     }
 
-    const CONN_LOGOS = {
-        anilist: '<svg viewBox="0 0 24 24" fill="#02a9ff" width="22" height="22"><path d="M6.361 2.943 0 21.056h4.942l1.077-3.133H11.4l1.052 3.133H22.9c.71 0 1.1-.392 1.1-1.101V17.53c0-.71-.39-1.101-1.1-1.101h-6.483V4.045c0-.71-.392-1.102-1.101-1.102h-2.422c-.71 0-1.101.392-1.101 1.102v1.064l-.758-2.166zm2.324 5.948 1.688 5.018H7.144z"/></svg>',
-    };
-
-    // Rend les cartes de comptes connectés dans `el`. opts.onChange() après lien/délier.
-    window.MH.renderConnections = async function (el, opts = {}) {
+    // Cartes des comptes connectés : profil et paramètres seulement.
+    window.MH.renderConnections = async function (el, opts) {
         if (!el) return;
-        await ensureAniList();
-        el.classList.add('conn-list');
-        el.innerHTML = `
-            <div class="conn-card" id="conn-anilist">
-                <div class="conn-logo">${CONN_LOGOS.anilist}</div>
-                <div class="conn-body">
-                    <div class="conn-name">AniList <span class="conn-pill" id="conn-al-pill">…</span></div>
-                    <div class="conn-desc" id="conn-al-desc">Synchronise automatiquement ta progression de lecture.</div>
-                </div>
-                <div class="conn-action" id="conn-al-action"></div>
-            </div>`;
-        const changed = () => { try { opts.onChange && opts.onChange(); } catch (e) { window.MH?.err?.('global.js', e); } };
-        renderAniListConn(el, changed);
+        await Promise.all([ensureAniList(), MH.charger('assets/js/connexions.js')]);
+        return window.MH.renderConnections(el, opts);
     };
-
-    function pill(elId, label, kind) {
-        const p = document.getElementById(elId);
-        if (!p) return;
-        p.textContent = label;
-        p.className = 'conn-pill ' + (kind || '');
-    }
-
-    async function renderAniListConn(root, changed) {
-        const action = document.getElementById('conn-al-action');
-        const desc   = document.getElementById('conn-al-desc');
-        if (!action || !window.AniList) { pill('conn-al-pill', 'Indisponible', 'muted'); return; }
-        action.innerHTML = '';
-        const cfg = await AniList.getConfig();
-        if (!cfg.configured) {
-            pill('conn-al-pill', 'À configurer', 'muted');
-            const canConfig = window.API?.isLoggedIn?.() && !cfg.viaEnv;
-            desc.innerHTML = canConfig
-                ? `Crée un client sur <a href="https://anilist.co/settings/developer" target="_blank" rel="noopener" class="link-orange">anilist.co/settings/developer</a> ` +
-                  `(Redirect URL : <code>${esc(cfg.redirectUri)}</code>), puis colle l'<strong>ID client</strong> :`
-                : 'Client AniList non configuré.' + (cfg.viaEnv ? ' (défini par variable d’environnement)' : '');
-            if (canConfig) {
-                const wrap = document.createElement('div');
-                wrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;width:100%';
-                wrap.innerHTML = `<input type="text" id="al-cid" placeholder="ex: 12345" inputmode="numeric"
-                    style="flex:1;min-width:140px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px">
-                    <button class="btn btn-primary btn-sm" id="al-cid-save">Activer</button>`;
-                action.appendChild(wrap);
-                wrap.querySelector('#al-cid-save').onclick = async () => {
-                    const v = wrap.querySelector('#al-cid').value.trim();
-                    try { await API.anilist.setConfig(v); MH.toast('AniList configuré ✓'); AniList.clearConfigCache?.(); renderAniListConn(root, changed); }
-                    catch (e) { MH.toastErreur(e); }
-                };
-            }
-            return;
-        }
-        if (AniList.isLinked()) {
-            const u = AniList.user();
-            pill('conn-al-pill', 'Connecté', 'ok');
-            desc.textContent = 'Lié à ' + (u?.name || 'ton compte AniList');
-            if (!u) AniList.me().then(() => renderAniListConn(root, changed)).catch(() => {});
-            const btn = document.createElement('button');
-            btn.className = 'btn btn-ghost btn-sm conn-btn-danger';
-            btn.textContent = 'Délier';
-            btn.onclick = () => { AniList.disconnect(); MH.toast('AniList délié'); renderAniListConn(root, changed); changed(); };
-            action.appendChild(btn);
-        } else {
-            pill('conn-al-pill', 'Non connecté', '');
-            const btn = document.createElement('button');
-            btn.className = 'btn btn-sm conn-btn-anilist';
-            btn.textContent = 'Connecter';
-            btn.onclick = async () => {
-                btn.disabled = true; btn.textContent = 'Redirection vers AniList…';
-                try { await AniList.connect(); }   // redirige la page ; ne revient pas
-                catch (e) { btn.disabled = false; btn.textContent = 'Connecter'; MH.toastErreur(e); }
-            };
-            action.appendChild(btn);
-        }
-    }
-
-    /* ── Connexion Google (Google Identity Services) ─────────
-       Bouton « Sign in with Google » sur login/signup. */
 
     /* ── Reprendre la lecture (bouton « Continuer » du header) ── */
     let _lastReadPromise = null;
@@ -2353,47 +2287,9 @@
         e.preventDefault(); e.stopPropagation();
         if (!window.API?.isLoggedIn?.()) { MH.toast('Connecte-toi pour utiliser les listes'); return; }
 
-        let listes = [];
-        try { listes = await API.me.lists(); } catch (err) { MH.toast('Listes indisponibles'); return; }
-
-        const meta = {
-            source: btn.dataset.src || undefined,
-            title:  btn.dataset.title || undefined,
-            cover:  btn.dataset.cover || undefined,
-        };
-        const id = btn.dataset.addlist;
-
-        // Aucune liste : on propose d'en créer une plutôt que d'annoncer un
-        // vide — c'est le premier usage, et il ne doit pas être un cul-de-sac.
-        if (!listes.length) {
-            const nom = await MH.prompt('Tu n’as pas encore de liste. Nom de la première ?',
-                { placeholder: 'ex. À lire', okText: 'Créer et ajouter' });
-            if (!nom || !nom.trim()) return;
-            try {
-                const l = await API.me.createList({ name: nom.trim() });
-                await API.me.addToList(l.id, id, meta);
-                MH.toast(`Ajouté à « ${nom.trim()} »`);
-            } catch (err) { MH.toastErreur(err); }
-            return;
-        }
-
-        const choix = await MH.prompt(`Ajouter « ${btn.dataset.title || id} » à une liste`, {
-            message: listes.map((l, i) => `${i + 1}. ${l.name}`).join('\n') + `\n${listes.length + 1}. Nouvelle liste…`,
-            value: '1', okText: 'Ajouter',
-        });
-        const n = parseInt(choix, 10);
-        if (!(n >= 1 && n <= listes.length + 1)) return;
-
-        try {
-            let cible = listes[n - 1];
-            if (n === listes.length + 1) {
-                const nom = await MH.prompt('Nom de la nouvelle liste', { placeholder: 'ex. Pépites', okText: 'Créer' });
-                if (!nom || !nom.trim()) return;
-                cible = await API.me.createList({ name: nom.trim() });
-            }
-            await API.me.addToList(cible.id, id, meta);
-            MH.toast(`Ajouté à « ${cible.name} »`);
-        } catch (err) { MH.toastErreur(err); }
+        try { await MH.charger('assets/js/ajout-liste.js'); }
+        catch (err) { MH.toast('Listes indisponibles hors ligne'); return; }
+        window.MH.ajouterAListe(btn.dataset);
     });
 
     // ── Choix parmi les lectures récentes (audit AMEL-30) ────
@@ -2422,72 +2318,11 @@
         aller(0);
     };
 
+    // ARC-01 : le menu lui-même est dans menu-reprise.js.
     async function ouvrirMenuReprise(btn) {
-        fermerMenuReprise();
-        if (!window.API?.isLoggedIn?.()) { MH.toast('Connecte-toi pour retrouver tes lectures'); return; }
-        let entrees = [];
-        try {
-            const progress = await API.me.progress();
-            // Même filtre que `lastReadTarget` (BUG-11) : une entrée sans
-            // source ouvrirait le mauvais lecteur, et `getFrom` refuse de
-            // toute façon de la résoudre depuis BUG-01.
-            entrees = Object.entries(progress)
-                .map(([id, p]) => ({ mangaId: id, ...p }))
-                .filter(e => e.chapterId && e.source)
-                .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-                .slice(0, 6);
-        } catch (e) { MH.toast('Lectures récentes indisponibles'); return; }
-        if (!entrees.length) { MH.toast('Aucune lecture en cours pour le moment'); return; }
-
-        const fiches = await Promise.allSettled(
-            entrees.map(e => API.mangas.getFrom(e.source, e.mangaId)));
-
-        // Repli sur le miroir local de la bibliothèque quand la source ne
-        // répond pas : afficher « 01J76XYD7E91K8QP6CY0Y53900 » dans un menu de
-        // reprise n'aide personne à choisir, alors que le titre est déjà connu
-        // hors-ligne.
-        let cache = [];
-        try { cache = window.Storage?.getCachedLibrary?.()?.favs || []; } catch (e) { cache = []; }
-        const titreDeSecours = (id) => cache.find(f => String(f.mangaId) === String(id));
-
-        const menu = document.createElement('div');
-        menu.id = 'mhContinueMenu';
-        menu.className = 'mh-continue-menu';
-        menu.setAttribute('role', 'menu');
-        menu.innerHTML = entrees.map((e, i) => {
-            const m = fiches[i].status === 'fulfilled' ? fiches[i].value : null;
-            const secours = m ? null : titreDeSecours(e.mangaId);
-            const titre = m?.title || secours?.title || e.mangaId;
-            const unite = MH.unitLabel(e.source, { short: true });
-            return `<a role="menuitem" class="mh-cm-item" href="${MH.readerHref(e.mangaId, e.chapterId, e.source)}">
-                <img src="${MH.cover(m?.coverThumb, m?.cover, secours?.cover, MH.placeholderCover(e.mangaId))}" alt="" loading="lazy">
-                <span class="mh-cm-txt">
-                    <span class="mh-cm-title">${MH.esc(titre)}</span>
-                    <span class="mh-cm-sub">${unite} ${MH.chapNum(e.chapter)} · ${MH.relTime(e.updatedAt)}</span>
-                </span>
-            </a>`;
-        }).join('');
-
-        const r = btn.getBoundingClientRect();
-        menu.style.top  = (r.bottom + 8) + 'px';
-        // Aligné à droite du bouton, borné à la fenêtre : près du bord droit,
-        // un menu ancré à gauche déborderait hors de l'écran.
-        menu.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
-        document.body.appendChild(menu);
-        window.MH.menuClavier(menu, btn, fermerMenuReprise);
-
-        // Fermeture au clic extérieur ou à Échap — enregistrées APRÈS coup pour
-        // que le clic qui vient d'ouvrir le menu ne le referme pas aussitôt.
-        setTimeout(() => {
-            const dehors = (ev) => { if (!ev.target.closest('#mhContinueMenu')) { fermerMenuReprise(); nettoyer(); } };
-            const echap  = (ev) => { if (ev.key === 'Escape') { fermerMenuReprise(); nettoyer(); } };
-            const nettoyer = () => {
-                document.removeEventListener('click', dehors);
-                document.removeEventListener('keydown', echap);
-            };
-            document.addEventListener('click', dehors);
-            document.addEventListener('keydown', echap);
-        }, 0);
+        try { await MH.charger('assets/js/menu-reprise.js'); }
+        catch (e) { MH.toast('Lectures récentes indisponibles'); return; }
+        return window.MH.ouvrirMenuReprise(btn);
     }
 
     /* ── Header HTML ─────────────────────────────────────── */
@@ -2813,14 +2648,6 @@
     };
 
     /* ── Notifications (cloche header) ───────────────────── */
-    function notifTimeAgo(d) {
-        const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
-        if (s < 60) return "à l'instant";
-        const m = Math.floor(s / 60); if (m < 60) return `${m} min`;
-        const h = Math.floor(m / 60); if (h < 24) return `${h} h`;
-        const j = Math.floor(h / 24); if (j < 30) return `${j} j`;
-        return window.MH.date(d, 'courte');
-    }
     function setNotifBadge(n) {
         const b = document.getElementById('notifBadge');
         if (!b) return;
@@ -2840,84 +2667,11 @@
             bouton.setAttribute('aria-label', texte);
         }
     }
-    /* Rendu partagé d'une notification (audit N2) : la cloche déroulante et
-       la page notifications.html dupliquaient le même gabarit (icône par
-       type, image, titre, corps, horodatage) — toute évolution devait être
-       répliquée aux deux endroits. Source unique désormais. */
-    window.MH.notifIconName = t => ({
-        reply: 'comment', mention: 'comment',
-        chapter: 'book', new_chapter: 'book', badge: 'award',
-    }[t] || 'bell');
-    window.MH.notifItemHTML = function (n, { variant = 'page', timeAgo } = {}) {
-        const ago = (timeAgo || notifTimeAgo)(n.at);
-        const iconName = window.MH.notifIconName(n.type);
-        /* Audit AMEL-53 : une série qui publie trois fois entre deux visites
-           occupait trois lignes. Elle n'en occupe plus qu'une, et la pastille
-           dit combien de parutions elle recouvre — l'information perdue par le
-           regroupement est ainsi rendue, sans reprendre la place. */
-        // `aria-label` et pas seulement `title` : un lecteur d'écran annoncerait
-        // sinon « Nouveau chapitre 8 », qui ne veut rien dire.
-        const pastille = n.count > 1
-            ? `<span class="nt-count" title="${n.count} parutions regroupées" aria-label="${n.count} parutions regroupées">${n.count}</span>` : '';
-        if (variant === 'dropdown') {
-            return `
-                <a href="${esc(n.link || '#')}" data-nid="${n.id}" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;background:${n.read ? 'transparent' : 'rgba(255,140,66,.07)'}">
-                    ${n.image
-                        ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="flex:0 0 auto;width:34px;height:46px;object-fit:cover;border-radius:6px;background:var(--bg3)">`
-                        : `<div style="flex:0 0 auto;color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 16)}</div>`}
-                    <div style="min-width:0">
-                        <div style="font-size:12.5px;font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
-                        ${n.body ? `<div style="font-size:11.5px;color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
-                        <div style="font-size:10.5px;color:var(--text3);margin-top:3px">${ago}</div>
-                    </div>
-                </a>`;
-        }
-        // variant 'page' (notifications.html)
-        return `
-            <a class="nt-item ${n.read ? '' : 'unread'}" href="${esc(n.link || '#')}" data-nid="${n.id}">
-                ${n.image
-                    ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="width:38px;height:52px;object-fit:cover;border-radius:7px;background:var(--bg3);flex:0 0 auto">`
-                    : `<div class="nt-ico" style="color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 18)}</div>`}
-                <div class="nt-body">
-                    <div class="nt-title">${esc(n.title || '')}${pastille}</div>
-                    ${n.body ? `<div class="nt-text">${esc(n.body)}</div>` : ''}
-                    <div class="nt-when">${ago}</div>
-                </div>
-            </a>`;
-    };
-
+    // Le panneau de la cloche est dans cloche.js, chargé à sa première ouverture.
     async function renderNotifDropdown() {
-        const dd = document.getElementById('notifDropdown');
-        if (!dd) return;
-        dd.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text3);font-size:13px">Chargement…</div>`;
-        let data = { items: [], unread: 0 };
-        try { data = await window.API.notifications.list(30); } catch (e) { window.MH?.err?.('global.js', e); }
-        setNotifBadge(data.unread || 0);
-        const head = `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)">
-            <strong style="font-size:13.5px">Notifications</strong>
-            <span style="display:flex;gap:12px;align-items:center">
-                <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
-                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
-                <a href="notifications.html" style="color:var(--text3);font-size:11.5px;text-decoration:none">Voir tout →</a>
-            </span></div>`;
-        if (!data.items.length) {
-            dd.innerHTML = head + `<div style="padding:26px 16px;text-align:center;color:var(--text3);font-size:13px">Aucune notification.</div>`;
-        } else {
-            dd.innerHTML = head + data.items.map(n => window.MH.notifItemHTML(n, { variant: 'dropdown' })).join('');
-            dd.querySelector('#notifMarkAll')?.addEventListener('click', async (e) => {
-                e.preventDefault(); e.stopPropagation();
-                try { await window.API.notifications.markAll(); } catch (_) { window.MH?.err?.('global.js', _); }
-                setNotifBadge(0); renderNotifDropdown();
-            });
-            dd.querySelectorAll('[data-nid]').forEach(a => {
-                a.addEventListener('click', () => { window.API.notifications.markRead(a.dataset.nid).catch(() => {}); });
-            });
-        }
-        // Bouton Actualiser (refonte notifications, audit G.2) — présent aussi à vide
-        dd.querySelector('#notifRefresh')?.addEventListener('click', (e) => {
-            e.preventDefault(); e.stopPropagation();
-            renderNotifDropdown();
-        });
+        try { await MH.charger('assets/js/cloche.js'); }
+        catch (e) { MH.toast('Notifications indisponibles hors ligne'); return; }
+        return window.MH.remplirCloche(setNotifBadge);
     }
     /* ── FEA-22 : dire le doublon AU MOMENT de l'ajout ──────────
      *
@@ -2976,57 +2730,9 @@
         } catch (err) { window.MH?.err?.('global.js', err); }
     })();
 
-    /* ── DSK-05 : une notification Windows quand Inko vit réduit ──
-     *
-     * L'app de bureau se réduit dans la zone de notification (AMEL-93), et la
-     * cloche n'interroge le hub que page VISIBLE. Le scan de fond trouvait
-     * donc de nouveaux chapitres que personne ne voyait avant de rouvrir la
-     * fenêtre. Dans l'app de bureau seulement, fenêtre masquée, on consulte
-     * les notifications non lues toutes les cinq minutes et on annonce celles
-     * arrivées depuis — jamais l'historique, jamais deux fois.
-     *
-     * `choisirAnnonces` est pure : elle décide, le reste ne fait qu'appeler.
-     */
-    function choisirAnnonces(items, dejaVu) {
-        const neuves = (items || []).filter(n => n && !n.read && Number(n.id) > dejaVu)
-            .sort((a, b) => Number(a.id) - Number(b.id));
-        const vu = neuves.reduce((m, n) => Math.max(m, Number(n.id)), dejaVu);
-        if (!neuves.length) return { vu, annonces: [] };
-        // Au-delà de trois, une seule annonce qui résume : pas une rafale.
-        const annonces = neuves.length > 3
-            ? [{ title: 'Inko', body: `${neuves.length} nouveautés dans ta bibliothèque` }]
-            : neuves.map(n => ({ title: n.title || 'Inko', body: n.body || '' }));
-        return { vu, annonces };
-    }
-    window.MH._choisirAnnonces = choisirAnnonces;   // exposé pour les tests
-
-    function notificationsBureau() {
-        const T = window.__TAURI__;
-        if (!T || window.MH._notifBureau) return;
-        window.MH._notifBureau = true;
-        const envoyer = (o) => (T.notification?.sendNotification
-            ? T.notification.sendNotification(o)
-            : T.core?.invoke?.('plugin:notification|notify', { options: o }));
-        let vu = -1;   // -1 : pas encore de point de départ
-        const lire = async () => {
-            if (!window.API?.isLoggedIn?.()) return null;
-            try { return (await window.API.notifications.list(20)).items || []; } catch (e) { return null; }
-        };
-        // Point de départ : ce qui existe à l'ouverture est déjà dans la cloche.
-        lire().then(items => { if (items) vu = choisirAnnonces(items, 0).vu; });
-        setInterval(async () => {
-            if (vu < 0 || document.visibilityState === 'visible') return;
-            const items = await lire();
-            if (!items) return;
-            const r = choisirAnnonces(items, vu);
-            vu = r.vu;
-            for (const a of r.annonces) { try { await envoyer(a); } catch (e) { window.MH?.err?.('global.js', e); } }
-            if (r.annonces.length) window.MH.refreshNotifBadge?.();
-        }, 5 * 60 * 1000);
-    }
-
     function initNotifications() {
-        notificationsBureau();
+        // DSK-05 : dans l'app de bureau, annoncer les nouveautés fenêtre réduite.
+        if (window.__TAURI__) MH.charger('assets/js/notifs-systeme.js').then(() => window.MH.notificationsBureau(), () => {});
         const btn = document.getElementById('btnNotif');
         if (!btn || !window.API?.isLoggedIn?.()) return;
         const refreshBadge = () =>
@@ -3318,160 +3024,37 @@
         });
     }
 
-    /* ── Web Push : abonnement navigateur (audit §6.3) ───── */
-    function urlB64ToUint8(base64) {
-        const pad = '='.repeat((4 - base64.length % 4) % 4);
-        const b64 = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
-        const raw = atob(b64);
-        const arr = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-        return arr;
-    }
-    window.MH.enablePush = async function () {
-        try {
-            if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-                window.MH.toast?.('Push non supporté par ce navigateur'); return false;
-            }
-            const perm = await Notification.requestPermission();
-            if (perm !== 'granted') { window.MH.toast?.('Notifications refusées'); return false; }
-            const reg = await navigator.serviceWorker.ready;
-            const { publicKey } = await window.API.notifications.vapid();
-            if (!publicKey) { window.MH.toast?.('Push non configuré côté serveur'); return false; }
-            const sub = await reg.pushManager.getSubscription()
-                || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(publicKey) });
-            const j = sub.toJSON();
-            await window.API.notifications.subscribe({ endpoint: j.endpoint, keys: j.keys });
-            window.MH.toast?.('Notifications push activées ✓');
-            return true;
-        } catch (e) { window.MH.toast?.('Push : ' + e.message); return false; }
-    };
+    window.MH.enablePush = () => MH.charger('assets/js/notifs-systeme.js')
+        .then(() => window.MH.activerPush(), () => { MH.toast('Notifications indisponibles hors ligne'); return false; });
 
-    /* ── Live search ─────────────────────────────────────── */
+    /* ── Recherche instantanée ───────────────────────────────
+       ARC-01 : suggestions et clavier sont dans recherche-rapide.js, chargé
+       quand on entre dans le champ. Sans lui (hors ligne), Entrée ouvre quand
+       même la page de recherche. */
     function initSearch() {
-        const input    = document.getElementById('headerSearch');
+        const input = document.getElementById('headerSearch');
         const dropdown = document.getElementById('searchDropdown');
         if (!input || !dropdown) return;
-
-        // Audit R2 : sémantique ARIA combobox — le champ est annoncé comme
-        // « recherche avec suggestions », le dropdown comme listbox, et
-        // l'option active est suivie via aria-activedescendant.
+        // Audit R2 : le champ s'annonce comme « recherche avec suggestions »
+        // avant même qu'on y entre.
         input.setAttribute('role', 'combobox');
         input.setAttribute('aria-expanded', 'false');
         input.setAttribute('aria-controls', 'searchDropdown');
         input.setAttribute('aria-autocomplete', 'list');
         dropdown.setAttribute('role', 'listbox');
 
-        let selIdx = -1;   // option surlignée au clavier (audit R1)
-
-        function openDropdown()  { dropdown.classList.add('open');    input.setAttribute('aria-expanded', 'true'); }
-        function closeDropdown() { dropdown.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); selIdx = -1; input.removeAttribute('aria-activedescendant'); }
-
-        function options() { return [...dropdown.querySelectorAll('a.search-result-item')]; }
-        function highlight() {
-            const opts = options();
-            opts.forEach((o, i) => {
-                o.classList.toggle('kbd-active', i === selIdx);
-                o.style.background = i === selIdx ? 'var(--bg4)' : '';
-                o.setAttribute('aria-selected', i === selIdx ? 'true' : 'false');
-            });
-            if (selIdx >= 0 && opts[selIdx]) {
-                input.setAttribute('aria-activedescendant', opts[selIdx].id);
-                opts[selIdx].scrollIntoView({ block: 'nearest' });
-            } else input.removeAttribute('aria-activedescendant');
-        }
-
-        function render(results, q) {
-            selIdx = -1;
-            if (!results.length) {
-                window.MH.poserEtatVide(dropdown, {
-                    titre: 'Aucun résultat', densite: 'compact',
-                    texte: q ? `Rien ne correspond à « ${q} ».` : '',
-                });
-            } else {
-                dropdown.innerHTML = results.map((m, i) => `
-                  <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" id="searchOpt${i}" aria-selected="false">
-                      <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" data-repli="masquer">
-                      <div class="search-result-info">
-                          <div class="title">${esc(m.title)}</div>
-                          <div class="meta">${esc(m.author || '')} ${m.year ? `· ${m.year}` : ''}</div>
-                      </div>
-                  </a>`).join('');
-            }
-            if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
-            }
-            openDropdown();
-        }
-
-        let timeout, lastQ;
-        let popularCache = null;   // audit R4 : les suggestions « populaires » du focus ne sont chargées qu'une fois
-        // Audit R3 : quand le catalogue est en mode « Toutes les sources »,
-        // la recherche rapide interroge l'agrégat multi-sources — fini le
-        // « Aucun résultat » sur un titre présent sur une autre source.
-        function allSourcesMode() {
-            try { return localStorage.getItem('inko_cat_allsrc') === '1'; } catch (e) { return false; }
-        }
-        async function go(q) {
-            lastQ = q;
-            try {
-                let results;
-                if (q && allSourcesMode() && API.mangas.searchAll) {
-                    const data = await API.mangas.searchAll(q, 4);
-                    // Dédoublonne par titre normalisé, 6 suggestions max
-                    const seen = new Set();
-                    results = (data.results || []).filter(m => {
-                        const k = (m.title || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-                        if (!k || seen.has(k)) return false;
-                        seen.add(k); return true;
-                    }).slice(0, 6);
-                } else if (q) {
-                    const data = await API.mangas.search({ q, limit: 6 });
-                    results = data.results || [];
-                } else {
-                    if (!popularCache) popularCache = (await API.mangas.popular({ limit: 6 })).results || [];
-                    results = popularCache;
-                }
-                if (q === lastQ) render(results, q);
-            } catch(e) {
-                dropdown.innerHTML = `<div style="padding:14px;text-align:center;color:#ef4444;font-size:12.5px">Erreur de recherche</div>`;
-                openDropdown();
-            }
-        }
-
-        input.addEventListener('focus', () => go(input.value.trim()));
-        input.addEventListener('input', () => {
-            clearTimeout(timeout);
-            const q = input.value.trim();
-            timeout = setTimeout(() => go(q), 250);
+        let pret = false;
+        input.addEventListener('focus', function entrer() {
+            MH.charger('assets/js/recherche-rapide.js').then(() => {
+                if (pret) return;
+                pret = true;
+                input.removeEventListener('focus', entrer);
+                window.MH.rechercheRapide(input, dropdown);
+            }, () => { /* hors ligne : on réessaiera au prochain focus */ });
         });
-        document.addEventListener('click', e => {
-            if (!input.closest('.header-search').contains(e.target)) closeDropdown();
-        });
-        input.addEventListener('keydown', e => {
-            const open = dropdown.classList.contains('open');
-            // Audit R1 : navigation clavier dans les suggestions
-            if (e.key === 'ArrowDown' && open) {
-                e.preventDefault();
-                selIdx = Math.min(options().length - 1, selIdx + 1);
-                highlight(); return;
-            }
-            if (e.key === 'ArrowUp' && open) {
-                e.preventDefault();
-                selIdx = Math.max(-1, selIdx - 1);
-                highlight(); return;
-            }
-            if (e.key === 'Escape') { closeDropdown(); input.blur(); return; }
-            if (e.key === 'Enter') {
-                const opts = options();
-                if (open && selIdx >= 0 && opts[selIdx]) {
-                    closeDropdown();
-                    window.location.href = opts[selIdx].href;   // suggestion choisie au clavier
-                    return;
-                }
-                if (input.value.trim()) {
-                    closeDropdown();
-                    window.location.href = `recherche.html?q=${encodeURIComponent(input.value.trim())}`;
-                }
+        input.addEventListener('keydown', (e) => {
+            if (!pret && e.key === 'Enter' && input.value.trim()) {
+                window.location.href = `recherche.html?q=${encodeURIComponent(input.value.trim())}`;
             }
         });
     }
@@ -3670,95 +3253,18 @@
         // pages chargent, il rendait la main sans rien afficher (ARC-06).
         try {
             for (const [pret, src] of [['feuille', 'assets/js/feuille.js'], ['telecommande', 'assets/js/telecommande.js']]) {
-                if (window.MH[pret]) continue;
-                await new Promise((ok, ko) => {
-                    const sc = document.createElement('script');
-                    sc.src = src;
-                    sc.onload = ok; sc.onerror = ko;
-                    document.head.appendChild(sc);
-                });
+                if (!window.MH[pret]) await MH.charger(src);
             }
         } catch (e) { MH.toast('Télécommande indisponible hors ligne'); return; }
         return window.MH.telecommande?.ouvrir();
     };
 
-    /* ── Palette de commandes (Ctrl/Cmd+K) ──────────────── */
-    window.MH.openCommandPalette = function () {
-        if (document.getElementById('cmdPalette')) return;
-        const I = window.MH.icon;
-        const nav = [
-            { label: 'Accueil', icon: I('home'), go: 'accueil.html' },
-            { label: 'Catalogue', icon: I('catalogue'), go: 'catalogue.html' },
-            { label: 'Ma bibliothèque', icon: I('book'), go: 'bibliotheque.html' },
-            { label: 'Journal de lecture', icon: I('bookmark'), go: 'notes.html' },
-            { label: 'Recherche globale', icon: I('search'), go: 'recherche.html' },
-            { label: 'Statistiques', icon: I('chart'), go: 'stats.html' },
-            { label: 'Collections', icon: I('folder'), go: 'collections.html' },
-            { label: 'Sources', icon: I('puzzle'), go: 'sources.html' },
-            { label: 'Paramètres', icon: I('gear'), go: 'parametres.html' },
-            { label: 'Lecture aléatoire', icon: I('dice'), act: () => document.getElementById('navRandom')?.click() },
-            { label: 'Reprendre ma lecture', icon: I('play'), act: async () => { const t = await window.MH.lastReadTarget?.(); if (t) location.href = t.href; else MH.toast('Aucune lecture en cours'); } },
-            { label: 'Télécommande', icon: I('play'), act: () => window.MH.ouvrirTelecommande() },
-            // UX-05 : l'aide existait (touche ?) mais rien ne la montrait.
-            { label: 'Raccourcis clavier (?)', icon: I('gear'), act: () => window.MH.executerRaccourci('aide') },
-        ];
-        const ov = document.createElement('div');
-        ov.id = 'cmdPalette';
-        ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding-top:12vh';
-        ov.innerHTML = `<div style="width:560px;max-width:92vw;background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden">
-            <input id="cmdInput" type="text" placeholder="Rechercher un manga, aller à une page…" autocomplete="off"
-                style="width:100%;box-sizing:border-box;background:var(--bg3);border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:15px;padding:16px 18px;outline:none">
-            <div id="cmdList" style="max-height:52vh;overflow-y:auto"></div>
-            <div style="padding:8px 14px;font-size:11px;color:var(--text3);border-top:1px solid var(--border);display:flex;gap:14px">
-                <span><kbd>↑↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span></div>
-        </div>`;
-        document.body.appendChild(ov);
-        const input = ov.querySelector('#cmdInput');
-        const list = ov.querySelector('#cmdList');
-        let items = [], sel = 0, seq = 0;
-        const close = () => ov.remove();
-        ov.addEventListener('click', e => { if (e.target === ov) close(); });
-
-        const rowHTML = (it, i) => `<div class="cmd-row" data-i="${i}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;${i===sel?'background:var(--bg4)':''}">
-            ${it.cover ? `<img src="${esc(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" data-repli="cacher">` : `<span style="width:30px;text-align:center;font-size:17px">${it.icon||'•'}</span>`}
-            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px">${esc(it.label)}</span>
-            ${it.tag ? `<span style="font-size:10.5px;color:var(--text3)">${esc(it.tag)}</span>` : ''}</div>`;
-        const paint = () => {
-            list.innerHTML = items.map(rowHTML).join('') || `<div style="padding:18px;color:var(--text3);font-size:13px;text-align:center">Aucun résultat</div>`;
-            list.querySelectorAll('.cmd-row').forEach(r => {
-                r.addEventListener('mouseenter', () => { sel = +r.dataset.i; highlight(); });
-                r.addEventListener('click', () => run(items[+r.dataset.i]));
-            });
-        };
-        const highlight = () => list.querySelectorAll('.cmd-row').forEach((r,i) => r.style.background = i===sel ? 'var(--bg4)' : '');
-        const run = (it) => { if (!it) return; close(); if (it.act) it.act(); else if (it.go) location.href = it.go; };
-        const filterNav = (q) => nav.filter(n => n.label.toLowerCase().includes(q.toLowerCase()));
-
-        async function update() {
-            const q = input.value.trim();
-            if (!q) { items = nav.slice(); sel = 0; paint(); return; }
-            items = filterNav(q); sel = 0; paint();
-            const my = ++seq;
-            try {
-                const data = await API.mangas.search({ q, limit: 6 });
-                if (my !== seq) return;
-                const results = (data.results || []).map(m => ({
-                    label: m.title, tag: m.author || '', cover: m.coverThumb || m.cover,
-                    go: `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current||'')}`,
-                }));
-                items = filterNav(q).concat(results); paint();
-            } catch (e) { window.MH?.err?.('global.js', e); }
-        }
-        let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(update, 220); });
-        ov.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { e.preventDefault(); close(); }
-            else if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(items.length-1, sel+1); highlight(); list.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({block:'nearest'}); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel-1); highlight(); list.querySelector(`[data-i="${sel}"]`)?.scrollIntoView({block:'nearest'}); }
-            else if (e.key === 'Enter') { e.preventDefault(); run(items[sel]); }
-        });
-        update();
-        setTimeout(() => input.focus(), 30);
-    };
+    /* ── Palette de commandes (Ctrl/Cmd+K) et aide « ? » ── */
+    // Deux fenêtres qu'on ouvre au clavier : rien à payer tant qu'on ne les ouvre pas.
+    window.MH.openCommandPalette = () => MH.charger('assets/js/palette.js')
+        .then(() => window.MH.openCommandPalette(), () => MH.toast('Palette indisponible hors ligne'));
+    window.MH.aideRaccourcis = () => MH.charger('assets/js/palette.js')
+        .then(() => window.MH.aideRaccourcis(), () => MH.toast('Aide indisponible hors ligne'));
 
     /* ── Raccourcis clavier globaux ──────────────────────── */
     let shortcutsBound = false;
@@ -3869,224 +3375,35 @@
                 break;
             }
             case 'musique': window.MH.openMusic?.(); break;
-            case 'aide': toggleShortcutsHelp(); break;
+            case 'aide': window.MH.aideRaccourcis(); break;
         }
     };
 
-    function toggleShortcutsHelp() {
-        const ex = document.getElementById('mhShortcuts');
-        if (ex) { ex.remove(); return; }
-        // L'aide lit la configuration REELLE : la presenter en dur la ferait
-        // mentir des la premiere personnalisation.
-        const rows = window.MH.raccourcis()
-            .filter(r => r.touche)
-            .map(r => [r.touche, r.label])
-            .concat([['Ctrl+K', 'Palette de commandes'], ['Echap', 'Fermer']]);
-        const ov = document.createElement('div');
-        ov.id = 'mhShortcuts';
-        ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)';
-        ov.innerHTML = `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px 24px;min-width:300px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-            <div style="font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:14px">Raccourcis clavier</div>
-            ${rows.map(([k, l]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 0;font-size:13.5px;color:var(--text2)"><span>${l}</span><kbd style="background:var(--bg4);border:1px solid var(--border2);border-radius:6px;padding:2px 9px;font-family:var(--font-mono);color:var(--text)">${k}</kbd></div>`).join('')}
-            <div style="text-align:right;margin-top:14px"><button class="btn btn-primary btn-sm" id="mhShortcutsClose">Fermer</button></div>
-        </div>`;
-        ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
-        document.body.appendChild(ov);
-        document.getElementById('mhShortcutsClose')?.addEventListener('click', () => ov.remove());
-    }
-
-    /* ── Mises à jour de l'app (releases GitHub publiées par l'admin) ── */
-    const UPDATE_EXE = 'https://github.com/Abdoulrazack1/Inko/releases/latest/download/Inko-Setup.exe';
-    function cmpVer(a, b) {
-        const pa = String(a || '0').replace(/^v/, '').split('.'), pb = String(b || '0').replace(/^v/, '').split('.');
-        for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
-            const d = (parseInt(pa[i], 10) || 0) - (parseInt(pb[i], 10) || 0);
-            if (d) return d;
-        }
-        return 0;
-    }
-    /* ── Le résultat de la dernière interrogation de GitHub ──────
-     *
-     * Sans mémoire, chaque CHARGEMENT DE PAGE consommait un appel à l'API
-     * GitHub. Le quota anonyme est de soixante par heure et par ADRESSE IP —
-     * partagé, donc, avec tout ce qui interroge GitHub depuis le même réseau.
-     * Une session de lecture soutenue l'épuisait, et l'app cessait alors de
-     * voir les nouvelles versions.
-     *
-     * Six heures : assez pour qu'une journée de navigation coûte quatre
-     * appels au lieu de deux cents, assez peu pour qu'une version publiée le
-     * matin soit vue le jour même.
-     */
-    const CLE_MAJ = 'inko_maj_cache';
-    const MAJ_TTL = 6 * 3600 * 1000;
-    function lireCacheMaj() {
-        try {
-            const c = JSON.parse(localStorage.getItem(CLE_MAJ) || 'null');
-            if (c && typeof c.latest === 'string' && typeof c.at === 'number') return c;
-        } catch (e) { /* stockage refusé ou illisible */ }
-        return null;
-    }
-
-    /**
-     * DSK-02 : les notes d'une release GitHub (Markdown) en quelques lignes
-     * lisibles dans une fenêtre de confirmation : titres, puces et emphase
-     * retirés, liens réduits à leur texte, au plus huit lignes.
-     */
-    function resumerNotes(corps) {
-        return String(corps || '').split(/\r?\n/)
-            .filter(l => !/^\s{0,3}#{1,6}\s/.test(l))   // les titres de section ne sont pas des changements
-            .map(l => l.replace(/^\s{0,3}([-*+]\s+|\d+[.)]\s+|>\s?)/, '')
-                .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-                .replace(/[*_`]{1,3}([^*_`]+)[*_`]{1,3}/g, '$1')
-                // Les balises, sans regex : « <scr<b>ipt> » en laisserait une derrière
-                // elle. Un « < » seul (« Android < 8 ») garde son texte.
-                .split('<').map((m, i) => (i ? m.slice(m.indexOf('>') + 1) : m)).join('').replace(/>/g, '')
-                .trim())
-            .filter(l => l && !/^[-=*_]{3,}$/.test(l) && !/^full changelog/i.test(l))
-            .slice(0, 8)
-            .map(l => (l.length > 140 ? l.slice(0, 139) + '…' : l));
-    }
-    window.MH._resumerNotes = resumerNotes;
-
+    /* ── Mises à jour de l'app ─────────────────────────────
+       N'existe que dans l'application installée : le serveur n'annonce une
+       `version` que là. Ailleurs, le module n'est jamais demandé. */
+    const avecMaj = (nom) => async (...args) => {
+        await MH.charger('assets/js/mise-a-jour.js');
+        return window.MH.appUpdates[nom](...args);
+    };
     window.MH.appUpdates = {
-        exeUrl: UPDATE_EXE,
-        /* → { current, latest, hasUpdate, echec, deCache }
-         *
-         * `echec` porte la RAISON quand la vérification n'a pas abouti, et
-         * c'est le point de tout ceci.
-         *
-         * Avant, un échec rendait `hasUpdate: false` — indiscernable d'un
-         * « tu es à jour ». La page Paramètres affichait donc « Tu as la
-         * dernière version ✓ » alors que GitHub n'avait pas répondu du tout.
-         * Une vérification qui n'a pas eu lieu ne doit pas s'annoncer comme
-         * rassurante ; c'est une affirmation qu'on n'a pas les moyens de
-         * faire.
-         *
-         * `current` reste nul en développement (pas d'`APP_VERSION`, posé par
-         * le lanceur Tauri) : là il n'y a rien à vérifier, et ce n'est pas un
-         * échec.
-         */
-        async check({ forcer = false } = {}) {
+        async check(options) {
             const h = await window.API.health();
             if (!h.version) return { current: null, latest: null, hasUpdate: false, echec: null };
-
-            const verdict = (latest, echec, deCache, notes) => ({
-                current: h.version, latest: latest || null,
-                hasUpdate: !!latest && cmpVer(latest, h.version) > 0,
-                echec: echec || null, deCache: !!deCache,
-                notes: Array.isArray(notes) ? notes : [],
-            });
-
-            const cache = lireCacheMaj();
-            if (!forcer && cache && Date.now() - cache.at < MAJ_TTL) return verdict(cache.latest, null, true, cache.notes);
-
-            let reponse;
-            try {
-                const ctrl = new AbortController();
-                const t = setTimeout(() => ctrl.abort(), 12000);
-                reponse = await fetch('https://api.github.com/repos/Abdoulrazack1/Inko/releases/latest',
-                    { headers: { Accept: 'application/vnd.github+json' }, signal: ctrl.signal });
-                clearTimeout(t);
-            } catch (e) {
-                window.MH?.err?.('appUpdates.check', e);
-                // Un relevé périmé vaut mieux que rien : il dit au moins ce
-                // qui existait il y a quelques heures. Mais il est marqué.
-                if (cache) return verdict(cache.latest, 'GitHub injoignable — relevé daté', true);
-                return verdict('', 'GitHub injoignable');
-            }
-
-            // Le quota épuisé répond 403 avec un corps explicite. Le lire comme
-            // « pas de nouvelle version » était l'erreur : c'est « je n'ai pas
-            // pu regarder ».
-            if (reponse.status === 403 || reponse.status === 429) {
-                const reste = reponse.headers.get('x-ratelimit-remaining');
-                const quota = reste === '0';
-                const raison = quota
-                    ? 'Quota GitHub épuisé — nouvelle tentative dans une heure'
-                    : 'GitHub a refusé la requête (' + reponse.status + ')';
-                if (cache) return verdict(cache.latest, raison + ' — relevé daté', true);
-                return verdict('', raison);
-            }
-            if (!reponse.ok) {
-                if (cache) return verdict(cache.latest, 'GitHub a répondu ' + reponse.status + ' — relevé daté', true);
-                return verdict('', 'GitHub a répondu ' + reponse.status);
-            }
-
-            let latest = '', notes = [];
-            try {
-                const j = await reponse.json();
-                latest = (j.tag_name || '').replace(/^v/, '');
-                notes = resumerNotes(j.body);
-            } catch (e) { window.MH?.err?.('appUpdates.check', e); }
-            if (!latest) {
-                if (cache) return verdict(cache.latest, 'Réponse GitHub inattendue — relevé daté', true);
-                return verdict('', 'Réponse GitHub inattendue');
-            }
-
-            try { localStorage.setItem(CLE_MAJ, JSON.stringify({ latest, notes, at: Date.now() })); }
-            catch (e) { /* stockage refusé : on vérifiera à nouveau, sans plus */ }
-            return verdict(latest, null, false, notes);
+            return avecMaj('check')(options);
         },
-        download() { window.open(UPDATE_EXE, '_blank'); },
-        // Télécharge ET installe directement (app desktop) : le backend récupère
-        // l'installeur et le lance ; NSIS ferme Inko, met à jour, relance.
-        // Repli navigateur si l'endpoint n'est pas dispo (hors app installée).
-        async install(info) {
-            // DSK-02 : on installait sans dire CE QUI change. Les notes de la
-            // release (déjà reçues avec le numéro de version) passent avant
-            // la question — c'est là qu'elles servent à décider.
-            let r = info;
-            if (!r) { try { r = await this.check(); } catch (e) { r = null; } }
-            const notes = (r && r.notes) || [];
-            const ok = await MH.confirm('Installer la mise à jour maintenant ?', {
-                title: r && r.latest ? 'Inko v' + r.latest : undefined,
-                message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
-                    + 'Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement.',
-                okText: 'Installer maintenant',
-            });
-            if (!ok) return;
-            try {
-                const r = await fetch((window.API?.base || '/api') + '/app/update', { method: 'POST' })
-                    .then(x => x.json());
-                if (r.ok) { MH.toast('Téléchargement de la mise à jour… Inko va redémarrer.', 6000); return; }
-                throw new Error(r.error || 'échec');
-            } catch (e) {
-                // Pas d'app desktop (ou erreur) → téléchargement navigateur
-                MH.toast('Téléchargement de l’installeur dans ton navigateur…');
-                window.open(UPDATE_EXE, '_blank');
-            }
-        },
+        install: avecMaj('install'),
+        revenir: avecMaj('revenir'),
+        download: avecMaj('download'),
     };
-    // Vérification À CHAQUE lancement (l'app desktop redémarre à chaque
-    // ouverture ; l'appel GitHub est léger). Le bandeau reste tant que la
-    // nouvelle version n'est pas installée ; « Plus tard » ne masque que
-    // CETTE version — une version encore plus récente ré-affiche le bandeau.
-    window.MH._maybeShowUpdateBar = async function () {
+    (async function () {
         try {
-            if (document.getElementById('appUpdateBar')) return;
-            const r = await MH.appUpdates.check();
-            // L'échec reste MUET ici, délibérément : ce bandeau n'a pas été
-            // demandé. Annoncer « impossible de vérifier » à chaque page
-            // serait du bruit sur un problème que l'utilisateur ne peut pas
-            // régler. La page Paramètres, elle, répond à un geste — et là
-            // taire l'échec serait mentir, puisqu'on affichait « tu as la
-            // dernière version » sans avoir rien pu vérifier.
-            if (!r.hasUpdate) return;
-            let dismissed = '';
-            try { dismissed = localStorage.getItem('inko_upd_dismissed') || ''; } catch (e) { window.MH?.err?.('global.js', e); }
-            if (dismissed && cmpVer(dismissed, r.latest) >= 0) return;   // déjà refusé cette version
-            const bar = document.createElement('div');
-            bar.id = 'appUpdateBar';
-            bar.style.cssText = 'position:sticky;top:0;z-index:9997;background:#17161a;color:#fff;border-bottom:2px solid var(--accent,#c1531b);padding:10px 16px;font-size:13.5px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap';
-            bar.innerHTML = '<span>🎉 Une nouvelle version d’Inko est disponible — <strong>v' + esc(r.latest) + '</strong> (tu as la v' + esc(r.current) + ')</span>' +
-                '<button id="updDl" style="background:#fff;border:none;color:#17161a;border-radius:8px;padding:6px 16px;cursor:pointer;font-size:12.5px;font-weight:700">⬇ Télécharger</button>' +
-                '<button id="updLater" style="background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:12px">Plus tard</button>';
-            bar.querySelector('#updDl').onclick = () => MH.appUpdates.install(r);
-            bar.querySelector('#updLater').onclick = () => { bar.remove(); try { localStorage.setItem('inko_upd_dismissed', r.latest); } catch (e) { window.MH?.err?.('global.js', e); } };
-            document.body.prepend(bar);
+            const h = await window.API.health();
+            if (!h.version) return;
+            await MH.charger('assets/js/mise-a-jour.js');
+            await window.MH._maybeShowUpdateBar();
         } catch (e) { /* hors-ligne : au prochain lancement */ }
-    };
-    MH._maybeShowUpdateBar();
+    })();
 
     /* ── Bandeau : base habituelle injoignable (repli embarqué) ── */
     (async function () {

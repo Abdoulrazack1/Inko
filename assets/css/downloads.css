@@ -12,6 +12,14 @@
 .dl-budget { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--t-s); color: var(--text2); margin: var(--sp-2) 0 var(--sp-4); }
 .dl-budget select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .dl-budget-note { flex-basis: 100%; font-size: var(--t-s); color: var(--text3); }
+.dl-regles { border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); }
+.dl-regles summary { cursor: pointer; font-weight: 600; font-size: var(--t-s); }
+.dl-categories { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-4); font-size: var(--t-s); color: var(--text2); }
+.dl-categories:empty { display: none; }
+.dl-attente { font-size: var(--t-s); color: var(--text2); }
+/* Sur téléphone, les boutons passent sous le titre au lieu de l’écraser. */
+.dl-ghead { flex-wrap: wrap; }
+.dl-gtitle { flex: 1 1 160px; }
 .dl-wrap { max-width: 880px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .dl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); flex-wrap: wrap; }
 .dl-head h1 { font-family: var(--font-head); font-size: 27px; font-weight: 700; }
@@ -35,3 +43,8 @@
 .tag { font-size: var(--puce-taille); padding: var(--puce-rembourrage);
   border-radius: var(--puce-rayon); font-weight: var(--puce-graisse);
   background: var(--bg4); color: var(--text2); }
+/* PAGE-12 : chercher et trier les téléchargements */
+.dl-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.dl-outils[hidden], .dl-group[hidden] { display: none; }
+.dl-outils input { flex: 1 1 200px; min-width: 0; margin: 0; }
+.dl-outils select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2); }
