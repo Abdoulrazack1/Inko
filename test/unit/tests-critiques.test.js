@@ -9,7 +9,7 @@ const { inventaire, modulesExecutes } = require('../../scripts-ci/qualite/classe
 const RACINE = path.join(__dirname, '..', '..');
 
 test('les modules critiques ont chacun un test de comportement', () => {
-    const lignes = [...fs.readFileSync(path.join(RACINE, 'docs', 'tests.md'), 'utf8').matchAll(/^\| `([\w-]+\.js)` \|[^|]*\| `([^`]+)` \|/gm)];
+    const lignes = [...fs.readFileSync(path.join(RACINE, 'docs', 'guides', 'tests.md'), 'utf8').matchAll(/^\| `([\w-]+\.js)` \|[^|]*\| `([^`]+)` \|/gm)];
     assert.ok(lignes.length >= 9, 'le tableau de docs/guides/tests.md est lisible');
     const tests = inventaire();
     const executes = modulesExecutes(tests);
