@@ -1987,7 +1987,7 @@
 
     /* ── DS-02 : jamais d'attente sans issue ────────────────────────
      * Un serveur qui accepte la connexion et ne répond pas laissait les
-     * squelettes une minute ou plus : dix pages sur dix-sept, mesuré. Au
+     * squelettes une minute au moins, sur les dix-sept pages mesurées. Au
      * bout de dix secondes on le dit, avec un bouton. Seulement si la page
      * attend encore quelque chose de VISIBLE : une lecture de fond qui
      * traîne ne regarde personne. */
