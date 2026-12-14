@@ -780,6 +780,10 @@ const MIGRATIONS = [
             await run('ALTER TABLE notifications ADD COLUMN differee_au DATETIME DEFAULT NULL, ADD INDEX idx_notif_differee (differee_au)');
         }
     } },
+    // MAJ-04 : { "Catégorie": heures } — absente, la catégorie suit le compte ; 0 = jamais.
+    { version: 34, name: 'comptes : fréquence par catégorie', apply: async () => {
+        if (!(await columnExists('users', 'notif_categories'))) await run('ALTER TABLE users ADD COLUMN notif_categories TEXT DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

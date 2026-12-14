@@ -394,6 +394,12 @@
 /* FEA-18 : une estimation se dit comme telle. */
 .upd-avenir-note { font-size: var(--t-xs); color: var(--text3); margin: 0 0 var(--sp-1); }
 .upd-chrono-tranche { font-size: var(--t-s); font-weight: 600; color: var(--text2); margin: 14px 0 6px; }
+.upd-chrono-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
+.upd-chrono-tete .upd-chrono-tranche { flex: 1 1 140px; }
+.upd-categories { border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); }
+.upd-categories summary { cursor: pointer; font-size: var(--t-s); font-weight: 600; }
+.upd-categorie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; font-size: var(--t-s); }
+.upd-categorie select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .upd-chrono-tranche .cnt { font-weight: 500; margin-left: var(--sp-1); }
 .upd-chrono-ligne { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 6px var(--sp-2); border-radius: var(--r-carte); color: inherit; text-decoration: none; }
 .upd-chrono-ligne:hover { background: var(--bg2); }
@@ -401,6 +407,7 @@
 .upd-chrono-nom { font-size: var(--t-s); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .upd-chrono-meta { font-size: var(--t-s); color: var(--text2); white-space: nowrap; }
 @media (max-width: 560px) {
+  .upd-chrono-tete .upd-chrono-tranche { flex-basis: 100%; margin-bottom: 0; }
   .upd-chrono-ligne { grid-template-columns: 32px 1fr; }
   .upd-chrono-meta { grid-column: 2; white-space: normal; }
 }
