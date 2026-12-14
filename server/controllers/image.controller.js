@@ -20,7 +20,9 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 // règle officielle demande un UA qui IDENTIFIE le client, comme l'extension
 // le fait déjà pour l'API : on s'y conforme pour ses hôtes d'images.
 const UA_CLIENT = `Inko/${process.env.APP_VERSION || require('../package.json').version} (+https://github.com/Abdoulrazack1/Inko)`;
-const HOTES_UA_CLIENT = ['mangadex.org', 'mangadex.network'];
+// Wikimedia a la même règle : 429 pour un faux navigateur, 200 pour un client
+// qui se nomme (mesuré le 14 décembre sur les couvertures de Wikisource).
+const HOTES_UA_CLIENT = ['mangadex.org', 'mangadex.network', 'wikimedia.org'];
 function uaPour(host) {
     const h = String(host || '').toLowerCase();
     return HOTES_UA_CLIENT.some(d => h === d || h.endsWith('.' + d)) ? UA_CLIENT : UA;
@@ -184,6 +186,7 @@ const EXTRA_ALLOWED = [
     'anilist.co',                            // artwork hero (artwork.controller)
     'royalroadcdn.com',                      // couvertures RoyalRoad
     'gutenberg.org',                         // couvertures Gutenberg
+    'wikimedia.org',                         // couvertures et illustrations de Wikisource
     'compsci88.com', 'lowee.us',             // CDN WeebCentral
     'wp.com', 'gravatar.com',                // médias WordPress (Chireads & co)
 ];
@@ -652,4 +655,4 @@ async function verifierImage(url) {
     }
 }
 
-module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { envoyerImage, etiquette } };
+module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { envoyerImage, etiquette, hostAllowed } };
