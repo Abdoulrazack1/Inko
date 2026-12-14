@@ -1268,7 +1268,7 @@
     "Tout est à jour ✓": "Everything is up to date ✓",
     "Tout le manga marqué comme lu": "Whole series marked as read",
     "Tout lu": "All read",
-    "Tout marquer lu": "Mark all read",
+    "Tout marquer lu": "Mark all as read",
     "Mettre à jour les extensions": "Update extensions",
     "Emporter ta liste vers MyAnimeList ou Kitsu": "Take your list to MyAnimeList or Kitsu",
     "Crée le fichier que leur page d’import accepte : statut, chapitres lus et notes. Les titres sont cherchés sur AniList.": "Creates the file their import page accepts: status, chapters read and ratings. Titles are looked up on AniList.",
@@ -1951,7 +1951,16 @@
     "Groupées": "Grouped",
     "Immédiates": "Immediate",
     "Annoncés une fois par jour, dans le résumé": "Announced once a day, in the summary",
-    "Immédiates, groupées dans le résumé du jour, ou en sourdine": "Immediate, grouped in the daily summary, or muted"
+    "Immédiates, groupées dans le résumé du jour, ou en sourdine": "Immediate, grouped in the daily summary, or muted",
+    "Tout télécharger": "Download all",
+    "Fréquence de vérification par catégorie": "Check frequency by category",
+    "« Jamais » exclut la catégorie des vérifications, automatiques ou non.": "“Never” excludes the category from checks, automatic or not.",
+    "comme le reste": "same as the rest",
+    "une fois par semaine": "once a week",
+    "jamais": "never",
+    "Rien à lire dans ce groupe": "Nothing to read in this group",
+    "Tu pourras annuler juste après.": "You can undo right after.",
+    "Tout est déjà téléchargé": "Everything is already downloaded"
   },
   "patterns": [
     [

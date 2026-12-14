@@ -27,7 +27,7 @@ const EXCLUES = new Set([
 // tiennent pas dans un fichier JSON. Leur liste est jointe pour qu'on sache ce
 // qu'il faut copier à part (DAT-19).
 const FICHIERS = 'local_imports';
-const COMPTE = ['avatar', 'bio', 'notif_every_hours', 'notif_calme', 'notif_resume', 'notif_fuseau'];
+const COMPTE = ['avatar', 'bio', 'notif_every_hours', 'notif_calme', 'notif_resume', 'notif_fuseau', 'notif_categories'];
 
 let _schema = null;
 async function schema() {

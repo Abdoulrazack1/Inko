@@ -82,7 +82,8 @@ test('les quatre gestes destructeurs l’utilisent', () => {
     const attendus = [
         ['serie.js', /MH\.annuler\(`\$\{nouveaux\.length\} chapitre/],
         ['collection-detail.js', /MH\.annuler\(`« \$\{retiree\.title/],
-        ['bibliotheque.js', /MH\.annuler\(`\$\{nouveaux\.length\} chapitre/],
+        ['bibliotheque.js', /MH\.annuler\(`\$\{r\.total\} chapitre/],
+        ['nouveautes.js', /MH\.annuler\(`\$\{r\.total\} chapitre/],
         ['downloads-page.js', /MH\.annuler\(`\$\{quoi\} supprimé/],
     ];
     for (const [f, motif] of attendus) {
@@ -104,13 +105,24 @@ test('une œuvre remise dans une liste revient À SA PLACE', () => {
     assert.match(cd, /list\.items\.splice\(i, 0, retiree\)/);
 });
 
-test('marquer une série lue ne défait que ce que CE clic a fait', () => {
+test('marquer une série lue ne défait que ce que CE clic a fait', async () => {
     // Sans ça, « annuler » remettrait en non-lu des chapitres lus il y a
     // des mois : une annulation qui détruit du travail n'en est pas une.
-    const bib = lire('assets', 'js', 'bibliotheque.js');
-    assert.match(bib, /const tout = await API\.me\.readChapters\(\);/);
-    assert.match(bib, /const nouveaux = chaps\.filter\(c => !dejaLus\.has\(c\.chapterId\)\)/);
-    assert.match(bib, /unmarkChaptersBulk\(mangaId, nouveaux\)/);
+    const demarques = [];
+    const window = { API: {
+        mangas: { chaptersFor: async () => ({ results: [{ id: 'a', chapter: 1 }, { id: 'b', chapter: 2 }] }) },
+        me: {
+            readChapters: async () => ({ m: [{ chapterId: 'a' }] }),
+            markChaptersBulk: async () => {},
+            unmarkChaptersBulk: async (m, ids) => { demarques.push([m, ids]); },
+        },
+    } };
+    // eslint-disable-next-line no-new-func
+    new Function('window', 'document', lire('assets', 'js', 'nouveautes.js'))(window, {});
+    const r = await window.MHNouveautes.marquer([{ mangaId: 'm', source: 's' }]);
+    assert.equal(r.total, 1);
+    await r.annuler();
+    assert.deepStrictEqual(demarques, [['m', ['b']]]);
 });
 
 test('un bouton qui retélécharge ne s’appelle pas « Annuler »', () => {

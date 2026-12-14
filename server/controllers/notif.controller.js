@@ -3,6 +3,7 @@ const { pool } = require('../config/db');
 const { publicKey } = require('../lib/push');
 const { RETENTION_JOURS } = require('../lib/notify');
 const horaires = require('../lib/notif-horaires');
+const frequences = require('../lib/frequences-categories');
 
 // Services de notification des navigateurs (Chrome/Edge, Firefox, Windows, Safari).
 const SERVICES_PUSH = ['googleapis.com', 'mozilla.com', 'mozaws.net', 'notify.windows.com', 'push.apple.com'];
@@ -115,7 +116,7 @@ const FREQUENCES = [0, 4, 12, 24, 72];
 async function getPrefs(req, res, next) {
     try {
         const [[u]] = await pool.query(
-            'SELECT notif_every_hours, last_notif_scan, notif_calme, notif_resume FROM users WHERE id = ?', [req.user.id]);
+            'SELECT notif_every_hours, last_notif_scan, notif_calme, notif_resume, notif_categories FROM users WHERE id = ?', [req.user.id]);
         const [[c]] = await pool.query(
             'SELECT COUNT(*) AS suivies, COALESCE(SUM(notify > 0), 0) AS surveillees FROM favorites WHERE user_id = ?',
             [req.user.id]);
@@ -125,6 +126,7 @@ async function getPrefs(req, res, next) {
             choices: FREQUENCES,
             calme: u?.notif_calme || null,            // MAJ-02 : « 22-7 »
             resume: u?.notif_resume ?? null,          // heure du résumé quotidien
+            categories: frequences.lire(u?.notif_categories),   // MAJ-04
             watched: Number(c.surveillees) || 0,
             followed: Number(c.suivies) || 0,
             retentionDays: RETENTION_JOURS,
@@ -147,6 +149,7 @@ async function setPrefs(req, res, next) {
             maj.notif_resume = c.resume === null ? null : Number(c.resume);
             if (c.resume !== null && !(Number.isInteger(maj.notif_resume) && maj.notif_resume >= 0 && maj.notif_resume <= 23)) return refus('Heure de résumé invalide (0 à 23)');
         }
+        if (c.categories !== undefined) maj.notif_categories = frequences.ecrire(c.categories);
         if (!Object.keys(maj).length) return refus('Rien à régler');
         const fuseau = horaires.fuseauValide(c.fuseau);
         if (c.fuseau && fuseau) maj.notif_fuseau = fuseau;
