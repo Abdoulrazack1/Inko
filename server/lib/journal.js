@@ -173,4 +173,4 @@ function servir(req, res) {
 /** Pour les tests : ferme le fichier et oublie le dossier. */
 function _reinitialiser() { fermer(); dossier = null; taille = 0; }
 
-module.exports = { ecrire, requete, lire, servir, identifiant, motif, _internes: { _reinitialiser, TAILLE_MAX, borner } };
+module.exports = { dossierJournal, ecrire, requete, lire, servir, identifiant, motif, _internes: { _reinitialiser, TAILLE_MAX, borner } };

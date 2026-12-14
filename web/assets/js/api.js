@@ -1178,6 +1178,9 @@
                 post('/me/backups/' + encodeURIComponent(file) + '/preview', { passphrase }),
             backupRestore:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/restore', { passphrase }),
+            // HUB-07 : où sont les données (administrateur).
+            emplacements:      ()    => get('/app/emplacements'),
+            emplacementOuvrir: (cle) => request('POST', '/app/emplacements/' + encodeURIComponent(cle) + '/ouvrir', {}, { sansFile: true }),
             // FEA-05 : copie chiffrée sur un WebDAV (administrateur).
             distante:          ()  => get('/app/sauvegarde-distante'),
             distanteRegler:    (c) => put('/app/sauvegarde-distante', c),

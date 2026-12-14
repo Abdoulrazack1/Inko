@@ -169,3 +169,6 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .dist-form { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); max-width: 520px; }
 .dist-form .btn { justify-self: start; }
 .dist-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.emplacement > div:first-child { min-width: 0; }
+.emplacement-ou { display: block; font-size: var(--t-xs); color: var(--text2); overflow-wrap: anywhere; margin-top: var(--sp-0); }
+.emplacement-actions { display: flex; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
