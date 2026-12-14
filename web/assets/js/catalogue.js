@@ -40,6 +40,7 @@
         MH.initPage('catalogue');
         restoreCtx();        // restaure le dernier contexte (filtres/tri/vue)
         readURLParams();     // l'URL (?q=, ?tag=, ?sort=) reste prioritaire
+        if (location.search) filtresDuLien = JSON.stringify(filtresActuels());
         try { allSources = localStorage.getItem('inko_cat_allsrc') === '1'; } catch (e) { window.MH?.err?.('catalogue.js', e); }
         bindEvents();
         brancherRecherche();
@@ -53,8 +54,58 @@
         renderLatestMini();
         renderCollectionsMini();
 
-        await runSearch();
+        if (!reprendrePlace()) await runSearch();
+        window.addEventListener('pagehide', garderPlace);
     });
+
+    // ── PAGE-04 : retour arrière sans repartir du haut ──
+    let resteAgrege = false;
+    function garderPlace() {
+        if (!lastResults.length) return;
+        MEMOIRE.garderPlace({ source: API.sources.current, tout: allSources, resultats: lastResults, total: lastTotal,
+            page: currentPage, charges: autoCharges, decalage: aggOffset, reste: resteAgrege, y: Math.round(window.scrollY), ancre: ancre() });
+    }
+    // La carte qu'on avait sous les yeux, et non une hauteur en pixels : ce
+    // qui est au-dessus (sélections, filtres) ne revient pas à la même taille.
+    function ancre() {
+        const cartes = [...(document.getElementById('resultsGrid')?.children || [])];
+        const i = cartes.findIndex(c => c.getBoundingClientRect().top >= 60);
+        return i < 0 ? null : { i, haut: Math.round(cartes[i].getBoundingClientRect().top) };
+    }
+    function reprendrePlace() {
+        const p = MEMOIRE.reprendrePlace(API.sources.current, allSources);
+        if (!p) return false;
+        lastResults = p.resultats; lastTotal = p.total; currentPage = p.page; autoCharges = p.charges;
+        const grid = document.getElementById('resultsGrid'), count = document.getElementById('resultsCount');
+        grid.innerHTML = allSources ? grouperParSource(lastResults) : lastResults.map(m => mangaCardHTML(m)).join('');
+        if (allSources) {
+            aggOffset = p.decalage;
+            aggSeen = new Map(lastResults.map(m => [aggNormTitle(m.title), m]));
+            if (count) count.innerHTML = `<strong>${lastResults.length}</strong> séries`;
+            boutonAgrege(p.reste);
+        } else {
+            if (count) count.innerHTML = texteCompteur(lastResults.length, lastTotal);
+            renderPagination();
+        }
+        renderResumeFiltres();
+        MH.contenuPret?.('catalogue');
+        MH.markFavorites(grid);
+        if (!p.y) return true;
+        const viser = () => {
+            const c = p.ancre && grid.children[p.ancre.i];
+            if (c) window.scrollBy({ top: c.getBoundingClientRect().top - p.ancre.haut, behavior: 'instant' });
+            else window.scrollTo({ top: p.y, behavior: 'instant' });
+        };
+        // Les sections du haut arrivent après : on tient la carte en place
+        // deux secondes, ou jusqu'au premier geste.
+        const suivi = new ResizeObserver(viser);
+        const lacher = () => { suivi.disconnect(); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => window.removeEventListener(t, lacher)); };
+        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(t => window.addEventListener(t, lacher, { passive: true }));
+        viser();
+        suivi.observe(document.body);
+        setTimeout(() => { viser(); lacher(); }, 2000);
+        return true;
+    }
 
     function readURLParams() {
         const p = new URLSearchParams(location.search);
@@ -104,28 +155,35 @@
     }
 
     // ── Mémorisation du contexte (filtres / tri / vue) ──
-    const CTX_KEY = 'inko_catalogue_ctx';
+    // PAGE-03 : une mémoire par source (catalogue-memoire.js).
+    const MEMOIRE = window.MHCatalogueMemoire;
+    const filtresActuels = () => ({
+        tags: [...activeTags], excluded: [...excludedTags], status: [...activeStatus], demo: [...activeDemo],
+        langs: [...activeLangs], ratings: [...activeRatings], year: activeYear, sort: activeSort,
+    });
+    // Un lien qui porte ses propres filtres n'écrase pas les tiens : ils ne
+    // sont retenus que si on y touche.
+    let filtresDuLien = null;
     function saveCtx() {
-        try {
-            localStorage.setItem(CTX_KEY, JSON.stringify({
-                tags: [...activeTags], excluded: [...excludedTags],
-                status: [...activeStatus], demo: [...activeDemo],
-                sort: activeSort, view: viewMode, source: API.sources.current,
-            }));
-        } catch (e) { window.MH?.err?.('catalogue.js', e); }
+        const f = filtresActuels();
+        if (filtresDuLien === JSON.stringify(f)) return;
+        filtresDuLien = null;
+        MEMOIRE.garder(API.sources.current, f, viewMode);
+    }
+    function poserFiltres(f) {
+        for (const [ens, liste] of [[activeTags, f.tags], [excludedTags, f.excluded], [activeStatus, f.status],
+            [activeDemo, f.demo], [activeLangs, f.langs], [activeRatings, f.ratings]]) {
+            ens.clear(); liste.forEach(v => ens.add(v));
+        }
+        activeYear = f.year;
+        activeSort = f.sort || 'popularity';
     }
     function restoreCtx() {
-        let c; try { c = JSON.parse(localStorage.getItem(CTX_KEY)); } catch (e) { window.MH?.err?.('catalogue.js', e); }
-        if (!c) return;
-        // Ne restaure les filtres que si on revient sur la même source
-        if (c.source && c.source === API.sources.current) {
-            (c.tags     || []).forEach(t => activeTags.add(t));
-            (c.excluded || []).forEach(t => excludedTags.add(t));
-            (c.status || []).forEach(s => activeStatus.add(s));
-            (c.demo   || []).forEach(d => activeDemo.add(d));
-        }
-        if (c.sort) activeSort = c.sort;
-        if (c.view) viewMode = c.view;
+        const vue = MEMOIRE.vue();
+        if (vue) viewMode = vue;
+        // Une adresse qui dit ce qu'elle montre le dit en entier : y ajouter
+        // les filtres retenus montrerait autre chose que la page partagée.
+        if (!location.search) poserFiltres(MEMOIRE.filtres(API.sources.current));
     }
 
     // ── Source active (pour affichage honnête) ──
@@ -194,12 +252,20 @@
             await runSearch();
         }));
         bar.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', async () => {
+            const change = API.sources.current !== b.dataset.src;
             allSources = false;
             try { localStorage.setItem('inko_cat_allsrc', '0'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
             API.sources.current = b.dataset.src;
             currentPage = 1;
+            if (change) {
+                filtresDuLien = null;
+                poserFiltres(MEMOIRE.filtres(b.dataset.src));
+                const tri = document.getElementById('sortSelect');
+                if (tri) tri.value = activeSort;
+            }
             sourceInfo = sourcesList.find(s => s.id === b.dataset.src) || null;
             renderSourceBar(); renderChips(); syncSortOptions(); syncSectionsFiltres();
+            renderFiltresEtendus(); syncSidebarState(); syncQuickFilters();
             loadTags().then(renderFilterSidebar).catch(() => {});
             await runSearch();
         }));
@@ -302,9 +368,12 @@
             MH.markFavorites(grid);
         }
         // « Charger plus » tant qu'au moins une source a rempli sa page
+        boutonAgrege(settled.some(r => r.status === 'fulfilled' && (r.value.results || []).length >= per));
+    }
+    function boutonAgrege(anyMore) {
+        resteAgrege = anyMore;
         const pag = document.getElementById('pagination');
         if (!pag) return;
-        const anyMore = settled.some(r => r.status === 'fulfilled' && (r.value.results || []).length >= per);
         if (!anyMore) { pag.innerHTML = ''; return; }
         pag.innerHTML = `<button class="btn" id="aggMore" style="display:block;margin:16px auto">Charger plus</button>`;
         pag.querySelector('#aggMore').addEventListener('click', async () => {
@@ -1244,7 +1313,7 @@
             viewMode = b.dataset.view;
             document.querySelectorAll('.view-btn').forEach(x => x.classList.toggle('active', x === b));
             document.getElementById('resultsGrid')?.classList.toggle('list-view', viewMode === 'list');
-            saveCtx();
+            MEMOIRE.garderVue(viewMode);
         }));
         // Applique la vue restauree au chargement
         document.querySelectorAll('.view-btn').forEach(x => x.classList.toggle('active', x.dataset.view === viewMode));

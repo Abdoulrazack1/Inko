@@ -114,7 +114,6 @@
 }
 .cd-serie-card-cover img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition2); }
 .cd-serie-card:hover .cd-serie-card-cover img { transform: scale(1.04); }
-.cd-serie-card-noimg { width: 100%; height: 100%; background: linear-gradient(135deg, var(--bg3), var(--bg4)); }
 .cd-serie-card-title {
   font-size: 13px; font-weight: 600;
   padding: 10px 10px var(--sp-1);
@@ -151,3 +150,18 @@
 .cd-garde-titre { font-family: var(--font-head); font-size: var(--t-xl);
   font-weight: 700; color: var(--text); margin: 0; }
 .cd-garde-texte { font-size: var(--t-m); color: var(--text2); margin: 0; }
+
+/* Compléter et ranger la liste (PAGE-07). */
+.cd-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: 14px; font-size: var(--t-s); color: var(--text2); }
+.cd-barre strong { color: var(--text); }
+.cd-barre select { min-height: 40px; padding: 0 var(--sp-2); background: var(--bg2); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); font: inherit; }
+.cd-vide-ajout { margin-top: 14px; }
+.lo-champ { width: 100%; min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font: inherit; }
+.lo-bloc { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
+.lo-etat { color: var(--text3); font-size: var(--t-s); margin: var(--sp-2) 0; }
+.lo-liste { list-style: none; margin: 0; padding: 0; }
+.lo-liste li { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border); }
+.lo-liste img { width: 40px; height: 56px; object-fit: cover; border-radius: var(--r-controle); background: var(--bg3); flex: none; }
+.lo-titre { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lo-titre small { display: block; color: var(--text3); }
+.lo-deja { color: var(--text3); font-size: var(--t-s); }
