@@ -99,7 +99,7 @@ site lent ne doit pas figer un scan de bibliothèque entier.
 
 ## Signaler un bug
 
-Ouvre une issue avec le modèle **Bug** (ou **Source / extension en panne** si
+Ouvre une issue avec le modèle **Un bogue** (ou **Une source ne marche plus** si
 une source ne répond plus) : il demande ce que tu attendais, ce qui s'est passé,
 comment le reproduire, le mode d'exécution et la version.
 

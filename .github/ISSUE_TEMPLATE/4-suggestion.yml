@@ -1,6 +1,6 @@
 name: Une suggestion
 description: Une idée pour rendre Inko plus agréable ou plus utile.
-labels: [suggestion]
+labels: [enhancement]
 body:
   - type: textarea
     id: besoin

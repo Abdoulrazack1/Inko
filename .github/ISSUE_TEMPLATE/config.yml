@@ -6,3 +6,6 @@ contact_links:
   - name: Question ou idée à discuter
     url: https://github.com/Abdoulrazack1/Inko/discussions
     about: Pour une question d'utilisation ou une idée encore floue, passe par les Discussions.
+  - name: Aide et documentation
+    url: https://github.com/Abdoulrazack1/Inko/blob/main/SUPPORT.md
+    about: Où poser quelle question, et ce que le projet prend en charge.

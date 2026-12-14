@@ -1,6 +1,6 @@
 name: Demander une source
 description: Proposer un site à ajouter comme source.
-labels: [source, demande]
+labels: [extension, enhancement]
 body:
   - type: input
     id: site

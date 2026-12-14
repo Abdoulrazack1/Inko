@@ -1,6 +1,6 @@
 name: Un bogue
 description: Quelque chose ne marche pas comme prévu dans l'application.
-labels: [bogue]
+labels: [bug]
 body:
   - type: textarea
     id: quoi
