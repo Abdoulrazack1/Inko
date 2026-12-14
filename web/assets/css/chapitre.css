@@ -274,11 +274,8 @@
     user-select: none;
 }
 
-.page-zone-prev,
-.page-zone-next {
+.page-zone {
     position: absolute;
-    top: 0; bottom: 0;
-    width: 35%;
     z-index: 10;
     cursor: pointer;
     display: flex;
@@ -286,19 +283,16 @@
     opacity: 0;
     transition: opacity var(--transition);
 }
-.reader-pages-area:hover .page-zone-prev,
-.reader-pages-area:hover .page-zone-next { opacity: 1; }
+.reader-pages-area:hover .page-zone { opacity: 1; }
 
 /* Les deux zones de tour de page voilaient un tiers du dessin de
    chaque côté, en dégradé noir, pour annoncer une flèche. La flèche
    suffit. */
 .page-zone-prev {
-    left: 0;
     justify-content: flex-start;
     padding-left: 18px;
 }
 .page-zone-next {
-    right: 0;
     justify-content: flex-end;
     padding-right: 18px;
 }
@@ -1020,6 +1014,17 @@ body.reader-immersive .reader-pages-area.paged {
 }
 .next-chapter-cancel:hover { border-color: var(--accent); color: var(--accent-text); }
 
+/* Plan des zones tactiles : en petit dans les réglages, en grand une seule fois. */
+.rs-zones { position: relative; width: 104px; height: 150px; margin: 0 auto var(--sp-2); background: var(--bg3); border-radius: var(--r-controle); overflow: hidden; }
+.zones-presentation { position: fixed; z-index: 40; pointer-events: none; }
+.zone-plan { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--sur-couleur); font-size: var(--t-m); font-weight: 600; border: 1px solid rgba(255,255,255,.5); }
+.zone-plan.est-suite { background: rgba(20,96,58,.82); }
+.zone-plan.est-retour { background: rgba(120,52,12,.82); }
+.rs-seg[data-key="zones"] button { min-width: 68px; }
+.rs-zones .zone-plan { font-size: 0; }
+.rs-zones .zone-plan::after { content: '+'; font-size: var(--t-l); }
+.rs-zones .zone-plan.est-retour::after { content: '−'; }
+.rs-note.rs-note-zones { margin: 0 0 var(--sp-2); text-align: center; }
 .rs-note { font-size: var(--t-xs); color: var(--text3, var(--text2)); margin: -4px 0 8px 26px; min-height: 0; }
 .rs-note:empty { display: none; }
 

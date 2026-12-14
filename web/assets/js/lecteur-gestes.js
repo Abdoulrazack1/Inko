@@ -147,11 +147,12 @@
         // rendre ce qu'elle avait emprunté.
         window.addEventListener('pagehide', () => immersion(false));
 
-        // Le tap CENTRAL bascule. Les tiers gauche et droit appartiennent déjà
-        // à la navigation de page (`data-act`), et les leur voler ferait
-        // tourner une page à chaque tentative d'afficher la barre.
+        // Page à page, tout ce qu'aucune zone de navigation ne couvre bascule :
+        // leur forme se règle (`lecteur-zones.js`). En défilement il n'y a pas
+        // de zones, seul le tiers central compte.
         api.zone.addEventListener('click', (e) => {
             if (e.target.closest('[data-act]')) return;   // zone de navigation
+            if (!api.estDefilement()) { basculer(); return; }
             const r = api.zone.getBoundingClientRect();
             const x = (e.clientX - r.left) / (r.width || 1);
             if (x > 0.33 && x < 0.67) basculer();
