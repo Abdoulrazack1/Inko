@@ -805,6 +805,7 @@
             readByManga = allRead;
             progressByManga = allProg;
             const lc = reglages?.libCategories ?? reglages?.data?.libCategories;
+            window.MHCategories?.recevoir(reglages?.libCatReglages ?? reglages?.data?.libCatReglages);
             categoriesPerso = Array.isArray(lc) ? lc.filter(c => typeof c === 'string' && c.trim()) : [];
         } catch (e) {
             // Le hub ne repond pas. Avant d'annoncer une panne, on regarde
@@ -1618,7 +1619,21 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(render, 200);
     });
-    document.addEventListener('change', e => { if (e.target.id === 'libSort') render(); });
+    document.addEventListener('change', e => { if (e.target.id === 'libSort') { render(); retenirCategorie(); } });
+
+    // BIB-10 : un tri et un affichage propres à chaque catégorie, si on le veut.
+    const retenirCategorie = () => window.MHCategories?.retenir(catTab, { tri, vue: viewMode });
+    function suivreCategorie() {
+        const r = window.MHCategories?.pour(catTab), select = document.getElementById('libSort');
+        if (!r) return;
+        // Un tri disparu depuis ne doit pas vider la liste déroulante.
+        if (select && [...select.options].some(o => o.value === r.tri)) { select.value = r.tri; tri = r.tri; }
+        viewMode = r.vue;
+        peindreVue();
+    }
+    function peindreVue() {
+        document.querySelectorAll('#libViewToggle button').forEach(b => b.classList.toggle('on', b.dataset.view === viewMode));
+    }
 
     // ROB-04 : changé sur un autre appareil → la bibliothèque se relit
     // elle-même, sans demander de recharger la page (global.js).
@@ -1635,12 +1650,11 @@
     function wireViewToggle() {
         const box = document.getElementById('libViewToggle');
         if (!box) return;
-        const paint = () => box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.view === viewMode));
-        paint();
+        peindreVue();
         box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
             viewMode = b.dataset.view;
             try { window.Storage?.setPref?.('libView', viewMode); } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
-            paint(); render();
+            peindreVue(); render(); retenirCategorie();
         }));
     }
 
@@ -1905,6 +1919,7 @@
         el.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => {
             catTab = b.dataset.cat;
             try { window.Storage?.setPref?.('libCatTab', catTab); } catch (e) { /* stockage indisponible */ }
+            suivreCategorie();
             renderCatTabs(); render();
         }));
         el.querySelector('#libCatEdit')?.addEventListener('click', ouvrirGestionCategories);
@@ -1925,6 +1940,7 @@
                 ${cats.length ? `<ul class="lib-catmgr-list">${cats.map((c, i) => {
                     const nb = favs.filter(f => f.category === c).length;
                     return `<li data-i="${i}">
+                        <span class="lib-catmgr-poignee" aria-hidden="true" title="Glisser pour ranger">⠿</span>
                         <span class="lib-catmgr-name">${MH.esc(c)}</span>
                         <span class="lib-catmgr-count">${nb} série${nb > 1 ? 's' : ''}</span>
                         <button type="button" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
@@ -1932,7 +1948,8 @@
                         <button type="button" data-act="rename">Renommer</button>
                         <button type="button" data-act="delete" class="danger">Supprimer</button>
                     </li>`;
-                }).join('')}</ul>` : '<p class="lib-catmgr-empty">Aucune catégorie pour l’instant. Crée-en une, puis range tes séries avec « Sélectionner ».</p>'}`;
+                }).join('')}</ul>
+                <label class="lib-catmgr-propre"><input type="checkbox" id="catPropre" ${window.MHCategories?.actif() ? 'checked' : ''}><span>Retenir le tri et l’affichage de chaque catégorie</span></label>` : '<p class="lib-catmgr-empty">Aucune catégorie pour l’instant. Crée-en une, puis range tes séries avec « Sélectionner ».</p>'}`;
             corps.querySelector('#catAddForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const champCat = corps.querySelector('#catAddInput');
@@ -1947,6 +1964,13 @@
                 peindre(); renderCatTabs();
                 corps.querySelector('#catAddInput')?.focus();
             });
+            const liste = corps.querySelector('.lib-catmgr-list');
+            if (liste) window.MHCategories?.glisser(liste, (ordre) => {
+                const l = listeCategories();
+                categoriesPerso = ordre.map(i => l[i]); sauverCategories();
+                peindre(); renderCatTabs();
+            });
+            corps.querySelector('#catPropre')?.addEventListener('change', (e) => window.MHCategories?.activer(e.target.checked, catTab, { tri, vue: viewMode }));
             corps.querySelectorAll('li [data-act]').forEach(b => b.addEventListener('click', async () => {
                 const cats2 = listeCategories();
                 const i = +b.closest('li').dataset.i;
@@ -1965,6 +1989,7 @@
                         favs.forEach(f => { if (f.category === c) f.category = v; });
                         categoriesPerso = cats2.map(x => x === c ? v : x).filter((x, k, a) => a.indexOf(x) === k);
                         sauverCategories();
+                        window.MHCategories?.renommer(c, v);
                         if (catTab === c) catTab = v;
                     } catch (e) { MH.toastErreur?.(e); return; }
                 } else if (act === 'delete') {
@@ -1978,6 +2003,7 @@
                         favs.forEach(f => { if (f.category === c) f.category = null; });
                         categoriesPerso = cats2.filter(x => x !== c);
                         sauverCategories();
+                        window.MHCategories?.renommer(c, null);
                         if (catTab === c) catTab = '__all';
                     } catch (e) { MH.toastErreur?.(e); return; }
                 }

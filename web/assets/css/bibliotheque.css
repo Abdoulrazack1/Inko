@@ -377,6 +377,10 @@
 .lib-catmgr-list button:hover:not(:disabled) { color: var(--text); border-color: var(--border2); }
 .lib-catmgr-list button:disabled { opacity: .35; cursor: default; }
 .lib-catmgr-list button.danger { color: var(--red, #c0392b); }
+.lib-catmgr-poignee { flex-shrink: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--text3); cursor: grab; touch-action: none; user-select: none; }
+.lib-catmgr-list li.est-glisse { background: var(--bg3); }
+.est-glisse .lib-catmgr-poignee { cursor: grabbing; color: var(--text); }
+.lib-catmgr-propre { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); font-size: var(--t-s); color: var(--text2); cursor: pointer; }
 .lib-catmgr-empty { color: var(--text3); font-size: var(--t-s); }
 .lib-catpick-sub { color: var(--text2); font-size: var(--t-s); margin: 0 0 10px; }
 .lib-catpick-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: 14px; }
@@ -385,7 +389,11 @@
 .lib-catpick-none { color: var(--text2); border-style: dashed; }
 @media (max-width: 560px) {
   .lib-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 76px; max-width: none; min-width: 0; }
+  /* Nom et nombre sur la première ligne, boutons dessous : à une seule
+     rangée, les boutons réduisaient le nom à rien. */
   .lib-catmgr-list li { flex-wrap: wrap; }
+  .lib-catmgr-name { flex: 1 0 calc(100% - 150px); max-width: calc(100% - 150px); }
+  .lib-catmgr-list li [data-act="up"] { margin-left: 40px; }
 }
 
 /* Vue chronologique des sorties (onglet « Mises à jour »). */
