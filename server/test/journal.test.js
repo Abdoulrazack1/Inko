@@ -103,7 +103,7 @@ test('branchements : app.js, route administrateur, .gitignore', () => {
         /router\.get \('\/instance\/journal',\s+auth\.authRequired, adminRequired, require\('\.\.\/lib\/journal'\)\.servir\)/);
     assert.match(fs.readFileSync(path.join(racine, '..', '.gitignore'), 'utf8'), /^server\/journaux\/\r?$/m);
     // Côté page : la référence voyage de la réponse à l'état d'erreur.
-    const front = (f) => fs.readFileSync(path.join(racine, '..', 'assets', 'js', f), 'utf8');
+    const front = (f) => fs.readFileSync(path.join(racine, '..', 'web', 'assets', 'js', f), 'utf8');
     assert.match(front('api.js'), /err\.rid = res\.headers\?\.get\?\.\('X-Request-Id'\) \|\| data\?\.rid \|\| null;/);
     assert.match(front('global.js'), /reference: e\.rid \|\| undefined,/);
     assert.match(front('global.js'), /<div class="mh-vide-ref"><span>Référence<\/span> <code>\$\{esc\(reference\)\}<\/code><\/div>/);

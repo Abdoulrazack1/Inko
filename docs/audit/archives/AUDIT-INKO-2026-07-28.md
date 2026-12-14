@@ -102,7 +102,7 @@ Ils venaient de sélecteurs CSS erronés, de références DOM périmées ou de
 | `desktop-tauri/` | Tauri 2 (Rust) + `prep.js` + icônes | 30 f. |
 | `desktop/` | **782 Mo de `dist/` + `node_modules/` Electron, aucun source** | ignoré |
 | `tools/` | ffmpeg, frames, polices JP + 2 scripts utilisés par la CI | ignoré (sauf 2) |
-| `promo/` | 3 brouillons d'articles | oui |
+| `docs/communication/` | 3 brouillons d'articles | oui |
 | `.github/` | `ci.yml`, `release.yml`, `sources-health.yml`, `dependabot.yml` | oui |
 
 ## II.2 Surface fonctionnelle

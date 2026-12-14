@@ -28,11 +28,11 @@ on:
       - 'capacitor.config.json'
       # Tout script de page : c'est accueil.js qui a cassé le démarrage sur
       # Android 8 (Promise.allSettled), et ce test ne regardait que hub.js.
-      - 'assets/js/**'
-      - 'scripts-ci/build-mobile-www.js'
-      - 'scripts-ci/emulateur-demarrage.sh'
-      - 'scripts-ci/mesure-webview.js'
-      - 'scripts-ci/captures-webview.js'
+      - 'web/assets/js/**'
+      - 'scripts/mobile/build-mobile-www.js'
+      - 'scripts/mobile/emulateur-demarrage.sh'
+      - 'scripts/mobile/mesure-webview.js'
+      - 'scripts/mobile/captures-webview.js'
       - '.github/workflows/android-emulateur.yml'
 
 permissions:
@@ -68,7 +68,7 @@ jobs:
         run: npm ci
 
       - name: Préparer le contenu embarqué
-        run: node scripts-ci/build-mobile-www.js
+        run: node scripts/mobile/build-mobile-www.js
 
       - name: Synchroniser Capacitor
         run: npx cap sync android
@@ -83,7 +83,7 @@ jobs:
           ./gradlew assembleDebug --no-daemon
 
       - name: Vérifier le contenu de l'APK
-        run: node scripts-ci/verifier-apk.js --apk
+        run: node scripts/mobile/verifier-apk.js --apk
 
       # Sans accélération matérielle, le démarrage de l'émulateur dépasse
       # largement le temps imparti.
@@ -110,7 +110,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           # UNE seule ligne : l'action exécute le script ligne par ligne, chacune
           # dans son propre shell — un `cd` n'y survit pas.
-          script: bash scripts-ci/emulateur-demarrage.sh
+          script: bash scripts/mobile/emulateur-demarrage.sh
 
       - name: Publier la capture
         if: always()

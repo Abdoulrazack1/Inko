@@ -437,10 +437,10 @@ function ecrireClavier(clavier, echap) {
             L.push('');
         }
     }
-    const dest = path.join(RACINE, 'docs', 'audit-clavier.md');
+    const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-clavier.md');
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, L.join('\n') + '\n');
-    console.log('\n→ rapport écrit : docs/audit-clavier.md');
+    console.log('\n→ rapport écrit : docs/audit/rapports/audit-clavier.md');
 }
 
 function ecrireEtats(etats) {
@@ -475,9 +475,9 @@ function ecrireEtats(etats) {
     L.push('> signalée à tort. Trois l’ont été — `liste`, `anilist` et `recherche` —');
     L.push('> et les trois faisaient exactement ce qu’il fallait. Lire l’extrait');
     L.push('> avant de conclure.');
-    const dest = path.join(RACINE, 'docs', 'audit-etats.md');
+    const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-etats.md');
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, L.join('\n') + '\n');
-    console.log('\n→ rapport écrit : docs/audit-etats.md');
+    console.log('\n→ rapport écrit : docs/audit/rapports/audit-etats.md');
     console.log(`  ${aTraiter.length} page(s) muettes ou bloquées quand l'API se tait.`);
 }

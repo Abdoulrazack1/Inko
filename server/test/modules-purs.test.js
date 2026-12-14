@@ -1,4 +1,4 @@
-// TST-09 — les trous trouvés par les mutations (scripts-ci/mutations.js) :
+// TST-09 — les trous trouvés par les mutations (scripts/qualite/mutations.js) :
 // des règles que l'on pouvait fausser sans qu'un seul test s'en aperçoive.
 'use strict';
 const { test } = require('node:test');

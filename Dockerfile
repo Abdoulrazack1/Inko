@@ -2,7 +2,7 @@
 # Inko — image de production (multi-stage, node:22-alpine LTS)
 # ============================================================
 # Le contexte de build est la RACINE du dépôt : on a besoin du
-# backend (server/) ET du frontend statique (*.html, assets/…).
+# backend (server/) ET du frontend statique (web/).
 
 # ── Stage 1 : dépendances backend (cache des node_modules) ──
 # OPS-02 : image de base épinglée par empreinte. Une étiquette seule
@@ -20,12 +20,11 @@ FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
-COPY *.html manifest.webmanifest service-worker.js ./
-COPY assets/ ./assets/
+COPY web/ ./web/
 COPY LICENSE ./
-COPY scripts-ci/build-web.js scripts-ci/gen-licences.js ./scripts-ci/
-COPY scripts-ci/licences/ ./scripts-ci/licences/
-RUN node scripts-ci/build-web.js --sortie /frontend
+COPY scripts/build/build-web.js scripts/build/gen-licences.js ./scripts/build/
+COPY scripts/build/licences/ ./scripts/build/licences/
+RUN node scripts/build/build-web.js --sortie /frontend
 
 # ── Stage 3 : image finale ──
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a

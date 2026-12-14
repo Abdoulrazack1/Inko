@@ -33,7 +33,7 @@ function choisirInstalleur(assets) {
 // en dessous de celle qui tourne. Laisser choisir n'importe laquelle
 // permettrait de réinstaller une vieille version aux failles connues, et les
 // migrations ne sont garanties compatibles que d'une version à la suivante
-// (docs/exploitation.md, section 4).
+// (docs/guides/exploitation.md, section 4).
 const rang = (v) => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 function comparer(a, b) {
     const x = rang(a), y = rang(b);

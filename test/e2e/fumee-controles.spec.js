@@ -31,7 +31,7 @@ const { passerPremierLancement } = require('../helpers/e2e');
 
 const RACINE = path.join(__dirname, '..', '..');
 const TOLERANCES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fumee-tolerances.json'), 'utf8'));
-const PAGES = fs.readdirSync(RACINE)
+const PAGES = fs.readdirSync(path.join(RACINE, 'web'))
     .filter(f => f.endsWith('.html') && !['404.html', 'offline.html', 'index.html', 'anilist.html'].includes(f))
     .sort();
 const MAX_PAR_PAGE = Number(process.env.FUMEE_MAX || 24);
@@ -41,7 +41,7 @@ const SELECTEUR = 'button, [role=button], [role=tab], [role=menuitem], [role=swi
 // (sources, mangas, chapitres, recherche globale, AniList, extensions…) peut
 // partir chez un site tiers — coupé, la page doit le tenir sans exception.
 const LOCAL = /\/api\/(v1\/)?(me|auth|app|health|openapi|docs)(\/|\?|$)/;
-const COUVERTURE = fs.readFileSync(path.join(RACINE, 'assets', 'img', 'icon-192.png'));
+const COUVERTURE = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'img', 'icon-192.png'));
 
 const tolere = (liste, cle) => (TOLERANCES[liste] || []).some(t => cle.includes(t.cle));
 const utilisees = new Set();

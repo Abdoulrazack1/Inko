@@ -75,7 +75,7 @@ jobs:
         shell: pwsh
         run: |
           $setup = Get-ChildItem "desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
-          node scripts-ci/verifier-installeur.js $setup.FullName
+          node scripts/release/verifier-installeur.js $setup.FullName
 
       - name: Stable-name copy for the permanent download link
         shell: pwsh
@@ -108,7 +108,7 @@ jobs:
         id: notes
         shell: bash
         run: |
-          node scripts-ci/notes-release.js "${GITHUB_REF_NAME#v}"
+          node scripts/release/notes-release.js "${GITHUB_REF_NAME#v}"
           echo "titre=$(cat RELEASE_TITLE.txt)" >> "$GITHUB_OUTPUT"
 
       # Preuve que l'installeur publie sort de CE workflow, sur CE commit :
@@ -130,7 +130,7 @@ jobs:
             Inko-Setup.exe
             SHA256SUMS
 
-  # ── Image Docker versionnée (docs/exploitation.md) ─────────
+  # ── Image Docker versionnée (docs/guides/exploitation.md) ─────────
   # Sans image publiée, un auto-hébergement ne pouvait revenir en arrière qu'en
   # recompilant l'ancienne version depuis les sources. Chaque release pousse
   # désormais trois étiquettes : la version exacte (pour figer ou revenir),

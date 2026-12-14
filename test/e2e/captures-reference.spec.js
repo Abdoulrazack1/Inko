@@ -10,7 +10,7 @@
 //
 // Changement d'apparence VOULU : supprimer les images concernées, pousser,
 // puis récupérer l'artefact « captures-reference » du job e2e, qui contient
-// les nouvelles, et les valider. Voir docs/exploitation.md.
+// les nouvelles, et les valider. Voir docs/guides/exploitation.md.
 // ============================================================
 'use strict';
 const { test, expect } = require('@playwright/test');
