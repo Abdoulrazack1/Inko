@@ -1,4 +1,4 @@
-// types/globales.d.ts — ce que les scripts posent sur `window` (ARC-05)
+// outillage/types/globales.d.ts — ce que les scripts posent sur `window` (ARC-05)
 //
 // Le front n'a pas d'imports : chaque fichier pose son objet sur `window`.
 // Ceci est la liste de ces objets, pour `npm run types`. `any` là où le

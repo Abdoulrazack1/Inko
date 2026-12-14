@@ -78,7 +78,7 @@
     // de confiance : dans un `MH.html`, les passer par `MH.brut(...)`, sans
     // quoi « &amp; » s'afficherait littéralement.
     //
-    // La règle ESLint `inko/innerhtml-echappe` (eslint-regles/) signale les
+    // La règle ESLint `inko/innerhtml-echappe` (outillage/regles-eslint/) signale les
     // gabarits non étiquetés dont une valeur n'est pas manifestement sûre,
     // et test/unit/sec11-gabarit-html.test.js tient leur nombre en cliquet.
     class HtmlSur {

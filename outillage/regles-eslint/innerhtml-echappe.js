@@ -1,4 +1,4 @@
-// eslint-regles/innerhtml-echappe.js — SEC-11
+// outillage/regles-eslint/innerhtml-echappe.js — SEC-11
 //
 // Signale un `innerHTML` / `outerHTML` / `insertAdjacentHTML` alimenté par un
 // gabarit NON étiqueté dont une interpolation n'est pas manifestement sûre.

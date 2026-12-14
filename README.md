@@ -928,6 +928,7 @@ Inko/
 ├── android/                # coque Capacitor + greffons Java
 ├── desktop-tauri/          # application Windows (Tauri 2)
 ├── scripts-ci/             # outils par rôle : build, mobile, release, extensions, qualite
+├── outillage/              # types des globales du front, règle ESLint maison
 ├── test/{unit,e2e}/        # tests du front et parcours Playwright
 └── docs/                   # guides, conception, audits, UX (index : docs/README.md)
 ```

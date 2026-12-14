@@ -32,7 +32,7 @@ test('imbrication, listes, brut, valeurs vides', () => {
 
 test('la règle ESLint repère l’oubli et accepte les formes sûres', () => {
     const { RuleTester } = require('eslint');
-    const regle = require(path.join(RACINE, 'eslint-regles', 'innerhtml-echappe.js'));
+    const regle = require(path.join(RACINE, 'outillage', 'regles-eslint', 'innerhtml-echappe.js'));
     new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'script' } }).run('innerhtml-echappe', regle, {
         valid: [
             'el.innerHTML = `<b>${MH.esc(t)}</b>`;',

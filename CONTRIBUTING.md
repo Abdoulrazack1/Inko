@@ -85,6 +85,7 @@ extensions-community/   sources de référence, versionnées + hashes.json
 scripts-ci/      outils rangés par rôle : build/ mobile/ release/ extensions/ qualite/
                  (voir scripts-ci/README.md)
 desktop-tauri/   application desktop (Rust + sidecar Node)
+outillage/       types TypeScript des globales (types/) et règle ESLint maison (regles-eslint/)
 docs/            guides/ conception/ audit/ ux/ communication/ (voir docs/README.md)
 test/            unit/ (rapides, sans base) · e2e/ (navigateur) · fixtures/ · helpers/
 ```
