@@ -92,13 +92,13 @@ async function getLists(req, res, next) {
         if (!lists.length) return res.json([]);
         const ids = lists.map(l => l.id);
         const [items] = await pool.query(
-            'SELECT list_id, manga_id, source, title, cover, position FROM list_items WHERE list_id IN (?) ORDER BY position, added_at',
+            'SELECT list_id, manga_id, source, title, cover, position, added_at FROM list_items WHERE list_id IN (?) ORDER BY position, added_at',
             [ids]
         );
         const byList = {};
         items.forEach(it => {
             byList[it.list_id] = byList[it.list_id] || [];
-            byList[it.list_id].push({ id: it.manga_id, source: it.source, title: it.title, cover: it.cover });
+            byList[it.list_id].push({ id: it.manga_id, source: it.source, title: it.title, cover: it.cover, addedAt: it.added_at });
         });
 
         const sortie = [];
@@ -297,9 +297,11 @@ async function addToList(req, res, next) {
             [req.params.id, req.user.id]);
         if (!list) return res.status(404).json({ error: 'Liste introuvable' });
         await pool.query(
-            `INSERT INTO list_items (list_id, manga_id, source, title, cover) VALUES (?, ?, ?, ?, ?)
+            // En queue : à position 0, l'ajout passait DEVANT une liste déjà rangée.
+            `INSERT INTO list_items (list_id, manga_id, source, title, cover, position)
+             SELECT ?, ?, ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM list_items WHERE list_id = ?
              ON DUPLICATE KEY UPDATE source=VALUES(source), title=VALUES(title), cover=VALUES(cover)`,
-            [req.params.id, mangaId, source || null, title || null, couverture.brute(cover)]
+            [req.params.id, mangaId, source || null, title || null, couverture.brute(cover), req.params.id]
         );
         res.json({ ok: true });
     } catch (e) { next(e); }

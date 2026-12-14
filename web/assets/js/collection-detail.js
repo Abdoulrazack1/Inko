@@ -66,11 +66,19 @@
                 </div>
                 <div class="cd-actions">
                     ${items.length ? `<a href="serie.html?id=${encodeURIComponent(items[0].id)}&source=${encodeURIComponent(srcOf(items[0]))}" class="btn btn-primary">Commencer</a>` : ''}
+                    ${list.smart ? '' : '<button class="btn btn-secondary" id="cdAjouter">Ajouter une série</button>'}
+                    <button class="btn btn-secondary" id="cdModifier">Modifier</button>
                     <button class="btn btn-secondary" id="cdShare">Partager</button>
                     <button class="btn btn-ghost" id="cdDelete">Supprimer la liste</button>
                 </div>
             </div>
         </div>`;
+        document.getElementById('cdAjouter')?.addEventListener('click', () => ajouterSerie());
+        document.getElementById('cdModifier')?.addEventListener('click', () => window.MHListe.modifier(list, (x) => {
+            Object.assign(list, x);
+            document.getElementById('pageTitle').textContent = `Inko — ${list.name}`;
+            renderHero(); renderSidebar();
+        }));
         document.getElementById('cdShare')?.addEventListener('click', async () => {
             // collection-detail.html?id= est authentifiée : la copier ne partage
             // rien d'ouvrable par autrui. On renvoyait donc vers le PROFIL du
@@ -112,6 +120,16 @@
         });
     }
 
+    function ajouterSerie() {
+        window.MHListe.ajouter(list, (it) => {
+            list.items = [...(list.items || []).filter(x => String(x.id) !== String(it.id)), it];
+            renderHero(); renderContent();
+        });
+    }
+
+    let tri = window.Storage?.getPref?.('listeTri');
+    if (!window.MHListe.TRIS[tri]) tri = 'manuel';
+
     function renderContent() {
         const el = document.getElementById('cdContent');
         const items = list.items || [];
@@ -119,18 +137,20 @@
             el.innerHTML = `
                 <div class="card" style="padding:40px;text-align:center;color:var(--text2)">
                     <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">Cette liste est vide</div>
-                    <div style="font-size:13px">Ajoute des séries depuis leur page avec le bouton « Ajouter à une liste ».</div>
-                    <a href="catalogue.html" class="btn btn-primary btn-sm" style="margin-top:14px">Explorer le catalogue</a>
+                    <div style="font-size:13px">Cherche une série ici, ou ajoute-la depuis sa page avec « Ajouter à une liste ».</div>
+                    ${list.smart ? '' : '<button type="button" class="btn btn-primary btn-sm cd-vide-ajout">Ajouter une série</button>'}
                 </div>`;
+            el.querySelector('.cd-vide-ajout')?.addEventListener('click', ajouterSerie);
             return;
         }
         el.innerHTML = `
-            <div style="font-size:13px;color:var(--text2);margin-bottom:14px"><strong style="color:var(--text)">${items.length}</strong> série(s)</div>
+            <div class="cd-barre"><span><strong>${items.length}</strong> série(s)</span>
+                <label><span>Trier</span> <select id="cdTri">${Object.entries(window.MHListe.TRIS).map(([v, l]) => `<option value="${v}"${v === tri ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>
             <div class="cd-series-grid">
-                ${items.map(m => `
-                <div class="cd-serie-card" draggable="true" data-id="${MH.esc(m.id)}">
+                ${window.MHListe.trier(items, tri).map(m => `
+                <div class="cd-serie-card" ${tri === 'manuel' ? 'draggable="true"' : ''} data-id="${MH.esc(m.id)}">
                     <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(srcOf(m))}" class="cd-serie-card-cover" tabindex="-1" aria-hidden="true">
-                        ${m.cover ? `<img src="${MH.esc(m.cover)}" alt="" loading="lazy" data-repli="cacher">` : '<div class="cd-serie-card-noimg"></div>'}
+                        ${m.cover ? `<img src="${MH.cover(m.cover)}" alt="" loading="lazy" data-repli="${MH.esc(MH.placeholderCover(m.id))}">` : `<img src="${MH.esc(MH.placeholderCover(m.id))}" alt="">`}
                     </a>
                     <div class="cd-serie-card-title">${MH.esc(m.title || 'Sans titre')}</div>
                     <div class="cd-serie-card-actions">
@@ -142,7 +162,14 @@
                 </div>`).join('')}
             </div>`;
         el.querySelectorAll('[data-remove]').forEach(b => b.addEventListener('click', () => removeItem(b.dataset.remove)));
-        armerReordonnancement(el.querySelector('.cd-series-grid'));
+        document.getElementById('cdTri').addEventListener('change', (e) => {
+            tri = e.target.value;
+            window.Storage?.setPref?.('listeTri', tri);
+            renderContent();
+            document.getElementById('cdTri').focus();
+        });
+        // Glisser n'a de sens que dans l'ordre qu'on range soi-même.
+        if (tri === 'manuel') armerReordonnancement(el.querySelector('.cd-series-grid'));
     }
 
     // ── Réordonnancement (audit AMEL-37) ─────────────────────

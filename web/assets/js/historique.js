@@ -30,7 +30,7 @@
         const info = infos.get(s.mangaId) || {}, titre = s.titre || info.titre || s.mangaId;
         const repli = MH.placeholderCover(s.mangaId), unite = MH.unitLabel(s.source, { short: true });
         return MH.html`<li class="hi-serie">
-            <img class="hi-couv" src="${MH.cover(s.cover || info.cover, repli)}" data-repli="${repli}" alt="" loading="lazy">
+            <img class="hi-couv" src="${MH.brut(MH.cover(s.cover || info.cover, repli))}" data-repli="${MH.brut(repli)}" alt="" loading="lazy">
             <div class="hi-corps">
                 <div class="hi-tete"><a class="hi-titre" href="serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}">${titre}</a>
                     <button type="button" class="btn btn-ghost btn-sm" data-serie="${s.mangaId}" data-titre="${titre}" aria-label="Retirer toute la série : ${titre}">Retirer la série</button></div>
