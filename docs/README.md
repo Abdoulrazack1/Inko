@@ -9,7 +9,7 @@ Tout ce qui n'est pas le code est ici, rangé selon la question qu'on se pose.
 | **comprendre comment c'est construit** | [`conception/`](conception/) | [architecture](conception/architecture.md), [dette technique](conception/dette-technique.md), [autonomie mobile](conception/autonomie-mobile.txt) |
 | **savoir où en est la qualité** | [`audit/`](audit/) | l'[audit en cours](audit/AUDIT-2026-11-24.md), ses [rapports générés](audit/rapports/), les [audits précédents](audit/archives/) |
 | **voir les décisions d'interface** | [`ux/`](ux/) | rapport et stratégie UX, relevés, captures |
-| **faire connaître Inko** | [`communication/`](communication/) | brouillons de textes et vidéo de présentation (à réécrire avant usage) |
+| **faire connaître Inko** | [`communication/`](communication/) | la [stratégie de lancement](communication/strategie-lancement.md), puis des brouillons de textes et une vidéo (à réécrire avant usage) |
 
 ## Conventions
 
