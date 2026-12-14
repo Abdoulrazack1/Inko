@@ -224,7 +224,8 @@ window.MHLecteur.reglages = function (L) {
             ${seg('fit', [{v:'original',l:'Original'},{v:'width',l:'Largeur'},{v:'height',l:'Hauteur'}], L.rs.fit)}
             <label class="rs-label">Sens de lecture</label>
             ${seg('direction', [{v:'rtl',l:'← RTL'},{v:'ltr',l:'LTR →'}], L.rs.direction)}
-            <label class="rs-label">Marges des scans (audit AMEL-17)</label>
+            ${L.reglagesZonesHtml(seg)}
+            <label class="rs-label">Marges des scans</label>
             <label class="rs-check">
                 <input type="checkbox" id="rsAutoCrop" ${L.autoCropActif() ? 'checked' : ''}>
                 <span>Rogner automatiquement les bordures</span>
@@ -347,6 +348,7 @@ window.MHLecteur.reglages = function (L) {
         }));
         panel.querySelector('#rsDecal')?.addEventListener('change', () => L.decalerDouble());
         L.brancherReglages(panel, (cle, val) => saveReaderSetting(cle, val, false));
+        L.brancherZones(panel, (cle, val) => saveReaderSetting(cle, val, false));
         panel.querySelector('#rsClose').addEventListener('click', toggleReaderSettings);
         panel.querySelector('#rsMarkAll').addEventListener('click', L.markAllManga);
     }

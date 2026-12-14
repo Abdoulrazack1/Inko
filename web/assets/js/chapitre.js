@@ -80,6 +80,8 @@
         get updateAutoBtn() { return updateAutoBtn; },
         get decalDouble() { return decalDouble; },
         get decalerDouble() { return decalerDouble; },
+        get brancherZones() { return brancherZones; },
+        get reglagesZonesHtml() { return reglagesZonesHtml; },
         get brancherReglages() { return brancherReglages; },
         get enregistrerReglage() { return enregistrerReglage; },
         get appliquerFiltres() { return appliquerFiltres; },
@@ -93,6 +95,7 @@
         get zoomerSurCase() { return zoomerSurCase; },
     };
     const { appliquerFiltres, brancherReglages, enregistrerReglage, estLu, majHeure, reglagesHtml, reglagesSerie } = window.MHLecteur.confort(L);
+    const { brancherZones, presenterZones, reglagesZonesHtml, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
     const { afficherEchec, installer: installerMenuPlanche } = window.MHLecteur.planche(L);
@@ -121,13 +124,14 @@
         // moment ou deux planches tiennent sans devenir illisibles.
         autoDouble: '0',
         gris: '0', inverse: '0', contraste: 100, saturation: 100,   // LEC-07
+        zones: 'cotes', zonesInverse: '0',                          // LEC-02
         seuilLu: 'fin', avance: 'auto', heure: '1' };               // LEC-09, LEC-10, LEC-06
     function loadReaderSettings() {
         // `orientation`, `decouper` et `autoDouble` étaient enregistrés mais
         // jamais relus : cochés, ils retombaient à leur défaut à l'ouverture
         // du chapitre suivant.
         ['bg', 'brightness', 'gap', 'fit', 'direction', 'autospeed', 'warm', 'orientation', 'decouper', 'autoDouble',
-            'gris', 'inverse', 'contraste', 'saturation', 'seuilLu', 'avance', 'heure'].forEach(k => {
+            'gris', 'inverse', 'contraste', 'saturation', 'seuilLu', 'avance', 'heure', 'zones', 'zonesInverse'].forEach(k => {
             const v = window.Storage?.getPref('reader_' + k);
             if (v !== undefined && v !== null && v !== '') rs[k] = v;
         });
@@ -406,6 +410,7 @@
             bindKeyboard();
             bindWheel();
             bindTouch();
+            presenterZones();
             installerMenuPlanche(document.getElementById('readerPagesArea'));
             chargerLus();
             applyInitialScroll();
@@ -704,11 +709,8 @@
         if (!p) return;
         el.classList.remove('reader-scrollmode');   // retour en mode paginé
         el.classList.add('paged');   // défilement interne quand la page dépasse l'écran
-        const leftTarget  = rs.direction === 'rtl' ? num + 1 : num - 1;
-        const rightTarget = rs.direction === 'rtl' ? num - 1 : num + 1;
         el.innerHTML = `
-        <div class="page-zone-prev" data-act="page" data-arg="${leftTarget}"><div class="page-zone-arrow">‹</div></div>
-        <div class="page-zone-next" data-act="page" data-arg="${rightTarget}"><div class="page-zone-arrow">›</div></div>
+        ${MH.brut(zonesHtml((sens) => ({ acte: 'page', arg: num + sens })))}
         <div class="reader-page-wrapper" style="transform:scale(${zoom/100});transform-origin:top center">
             ${pageImg(num - 1)}
         </div>
@@ -916,12 +918,8 @@
         const curImg  = pageImg(num - 1);
         const nextImg = next ? pageImg(num) : '';
         const spread  = (rtl && next) ? (nextImg + curImg) : (curImg + nextImg);
-        // Zones : gauche/droite = sens de lecture (clic = planche suivante/précédente)
-        const leftStep  = rtl ? 1 : -1;   // en RTL, la gauche fait avancer
-        const rightStep = rtl ? -1 : 1;
         el.innerHTML = `
-        <div class="page-zone-prev" data-act="step" data-arg="${leftStep}"><div class="page-zone-arrow">‹</div></div>
-        <div class="page-zone-next" data-act="step" data-arg="${rightStep}"><div class="page-zone-arrow">›</div></div>
+        ${MH.brut(zonesHtml((sens) => ({ acte: 'step', arg: sens })))}
         <div class="reader-page-wrapper reader-spread" style="transform:scale(${zoom/100});transform-origin:top center">
             ${spread}
         </div>
