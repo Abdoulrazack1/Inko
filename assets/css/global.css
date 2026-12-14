@@ -2040,7 +2040,7 @@ a[data-nsfw] .manga-card-cover::after,
 /* Le focus clavier est défini une seule fois, avec le reset, en haut de ce
    fichier. Cette seconde règle le redéfinissait à l'identique — d'où deux
    déclarations concurrentes pour un même sélecteur, relevées par
-   `scripts-ci/audit-css.js`. */
+   `scripts-ci/qualite/audit-css.js`. */
 /* Lien d'évitement « Aller au contenu » : invisible jusqu'au focus clavier */
 .skip-link {
   position: fixed; top: -48px; left: 12px; z-index: 10000;
@@ -2498,7 +2498,7 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    flottaison dès le premier rendu. Seulement pour les pages qui en ont un. */
 #main:has(~ #footer-slot) { min-height: 100vh; }
 
-/* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts-ci/gen-repli-aspect-ratio.js ══ */
+/* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts-ci/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
    13 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc

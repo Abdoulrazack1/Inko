@@ -2,7 +2,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { analyser, verifier } = require('../../scripts-ci/verifier-globales');
+const { analyser, verifier } = require('../../scripts-ci/qualite/verifier-globales');
 
 test('chaque page charge ce qu’elle appelle', () => {
     assert.deepStrictEqual(verifier().map(m => `${m.fichier}:${m.ligne} ${m.manque} — ${m.pages.join(', ')}`), []);

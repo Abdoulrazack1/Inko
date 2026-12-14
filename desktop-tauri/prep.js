@@ -109,7 +109,7 @@ console.log('[prep] minification du front…');
 try { require.resolve('esbuild', { paths: [ROOT] }); } catch (e) {
     throw new Error('[prep] ABANDON : esbuild introuvable. Lancer « npm ci » à la racine du dépôt.');
 }
-execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'build-web.js')}" --sur-place "${path.join(RES, 'frontend')}"`, { stdio: 'inherit' });
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts-ci', 'build', 'build-web.js')}" --sur-place "${path.join(RES, 'frontend')}"`, { stdio: 'inherit' });
 
 // ── MariaDB embarquée (l'app doit marcher sans MySQL sur le PC) ──
 // Téléchargée une fois puis mise en cache ; seuls ~29 Mo utiles sont

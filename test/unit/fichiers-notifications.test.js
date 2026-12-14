@@ -171,7 +171,7 @@ test('le lecteur lit depuis IndexedDB plutôt que par URL', () => {
 });
 
 test('les modules du mode autonome gardent leur ordre de chargement', () => {
-    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'build-mobile-www.js'), 'utf8');
+    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
     const b = /const balises = \[([\s\S]*?)\];/.exec(build)[1];
     const ordre = ['natif.js', 'hub.js', 'sources-embarquees.js', 'moi-local.js', 'fichiers-locaux.js'];
     let pos = -1;

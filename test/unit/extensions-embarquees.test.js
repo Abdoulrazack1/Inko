@@ -133,7 +133,7 @@ test('le chargement ne dépend pas de l’ordre des balises', () => {
 });
 
 test('l’adaptateur est injecté AVANT ceux qui s’en servent', () => {
-    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'build-mobile-www.js'), 'utf8');
+    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
     const b = /const balises = \[([\s\S]*?)\];/.exec(build)[1];
     assert.ok(b.indexOf('cheerio-navigateur') < b.indexOf('extensions-navigateur'),
         'cheerio avant l’adaptateur qui l’utilise');

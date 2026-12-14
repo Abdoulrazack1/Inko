@@ -107,12 +107,12 @@ npm install cheerio
 2. Ajoute dans `changelog.json` une entrée `{ "version", "date", "notes": [...] }`
    qui dit, en phrases simples, ce qui change pour le lecteur. La page Sources
    l'affiche **avant** l'installation ; la CI échoue si elle manque
-   (`scripts-ci/verifier-changelog-extensions.js`).
+   (`scripts-ci/extensions/verifier-changelog-extensions.js`).
 3. Regénère les empreintes : `npm run gen-ext-hashes`. Sans empreinte publiée,
    l'installation est refusée (et le bouton est désactivé dans la page Sources).
 4. Signe les empreintes, si une clé publique est livrée
    (`server/lib/cle-extensions.pem`, voir « Signature des empreintes » plus bas) :
-   `EXT_CLE_PRIVEE_FICHIER=<ta clé privée> node scripts-ci/signer-extensions.js`.
+   `EXT_CLE_PRIVEE_FICHIER=<ta clé privée> node scripts-ci/extensions/signer-extensions.js`.
 5. Réenregistre sa fixture de contrat, depuis une connexion domestique :
    `npm run ext:enregistrer -- <id>`. Le scénario (populaires → fiche →
    chapitres → pages ou texte → recherche) est joué contre le vrai site, puis
@@ -163,8 +163,8 @@ La signature couvre ce cas. Le mainteneur signe `hashes.json` avec une clé Ed25
 **Activation** (une fois) :
 
 ```sh
-node scripts-ci/signer-extensions.js --generer <dossier HORS du dépôt>
-EXT_CLE_PRIVEE_FICHIER=<dossier>/inko-extensions-privee.pem node scripts-ci/signer-extensions.js
+node scripts-ci/extensions/signer-extensions.js --generer <dossier HORS du dépôt>
+EXT_CLE_PRIVEE_FICHIER=<dossier>/inko-extensions-privee.pem node scripts-ci/extensions/signer-extensions.js
 git add server/lib/cle-extensions.pem extensions-community/hashes.json.sig
 ```
 
@@ -183,7 +183,7 @@ L'installeur et son `SHA256SUMS` sont publiés dans la même release : celui qui
 
 ```sh
 gh release download vX.Y.Z -p SHA256SUMS
-EXT_CLE_PRIVEE_FICHIER=<ta clé privée> node scripts-ci/signer-extensions.js --fichier SHA256SUMS
+EXT_CLE_PRIVEE_FICHIER=<ta clé privée> node scripts-ci/extensions/signer-extensions.js --fichier SHA256SUMS
 gh release upload vX.Y.Z SHA256SUMS.sig
 ```
 

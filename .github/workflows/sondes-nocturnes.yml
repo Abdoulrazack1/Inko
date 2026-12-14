@@ -28,7 +28,7 @@ jobs:
           npm ci --no-audit --no-fund
           cd server && npm ci --no-audit --no-fund
       - name: Sondes statiques et seuil
-        run: node scripts-ci/sondes/seuil.js
+        run: node scripts-ci/qualite/sondes/seuil.js
       - name: SBOM (CycloneDX)
         if: always()
         run: |

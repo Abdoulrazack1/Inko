@@ -45,7 +45,7 @@ const crypto = require('crypto');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const BUILD = lire('scripts-ci', 'build-mobile-www.js');
+const BUILD = lire('scripts-ci', 'mobile', 'build-mobile-www.js');
 
 function bloc() {
     const i = BUILD.indexOf('function embarquerExtensions(src, dest) {');

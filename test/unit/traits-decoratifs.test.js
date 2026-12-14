@@ -20,6 +20,6 @@ test('la barre d’avancement du scan reste une barre', () => {
 });
 
 test('la sonde qui le surveille est inscrite au lanceur', () => {
-    const L = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts-ci', 'sondes', 'lancer.js'), 'utf8');
+    const L = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts-ci', 'qualite', 'sondes', 'lancer.js'), 'utf8');
     assert.strictEqual((L.match(/'traits-decoratifs'/g) || []).length, 2, 'dans SONDES et DYNAMIQUES');
 });

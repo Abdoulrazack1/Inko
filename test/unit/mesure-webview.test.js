@@ -3,7 +3,7 @@
 // Ici, ce qu'elle en conclut : un contenu jamais apparu n'est pas « 0 ms ».
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { depassements, PAGES } = require('../../scripts-ci/mesure-webview');
+const { depassements, PAGES } = require('../../scripts-ci/mobile/mesure-webview');
 
 const tenu = () => Object.fromEntries(PAGES.map(p => [p.page, { contenu: p.budget.contenu, blocage: p.budget.blocage }]));
 

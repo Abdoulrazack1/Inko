@@ -927,9 +927,9 @@ Inko/
 ├── extensions-community/   # SOURCE DE VÉRITÉ des extensions + hashes.json + changelog
 ├── android/                # coque Capacitor + greffons Java
 ├── desktop-tauri/          # application Windows (Tauri 2)
-├── scripts-ci/             # build mobile, vérificateurs, générateurs, mesures
+├── scripts-ci/             # outils par rôle : build, mobile, release, extensions, qualite
 ├── test/{unit,e2e}/        # tests du front et parcours Playwright
-└── docs/                   # audits, signature Android, notifications push
+└── docs/                   # guides, conception, audits, UX (index : docs/README.md)
 ```
 
 ### Données
@@ -940,7 +940,7 @@ lecture, listes, notifications et abonnements push, appareils appairés, imports
 locaux, migrations de source. Le schéma de base est dans `server/db/schema.sql` ;
 **27 migrations** additives et rejouables le font évoluer, appliquées **dans l'ordre
 de leurs numéros**. La mise à jour depuis une base de deux versions en arrière est
-vérifiée sur une base jetable (`node scripts-ci/essai-migrations.js`).
+vérifiée sur une base jetable (`node scripts-ci/build/essai-migrations.js`).
 
 ### API REST
 
@@ -1030,7 +1030,7 @@ npm run test:e2e                  # parcours Playwright
 npm run test:a11y                 # accessibilité (axe-core)
 
 npm run gen-precache -- --check   # et les autres générateurs, en --check
-node scripts-ci/mesure-demarrage.js   # où part le temps de démarrage du serveur
+node scripts-ci/mobile/mesure-demarrage.js   # où part le temps de démarrage du serveur
 ```
 
 ### Principes d'ingénierie
@@ -1205,7 +1205,7 @@ pare-feu Windows peut bloquer le port `8088` : autorise-le pour les réseaux pri
 
 Paramètres → **Diagnostic** produit un rapport copiable qui inclut le **temps au
 premier contenu utile** des dernières pages visitées. Côté serveur,
-`node scripts-ci/mesure-demarrage.js --modules` détaille où part le démarrage.
+`node scripts-ci/mobile/mesure-demarrage.js --modules` détaille où part le démarrage.
 </details>
 
 <details>

@@ -70,7 +70,7 @@ tools/
 /blob-report/
 
 # ── Application Android (audit P2.1) ──
-# mobile/www est DÉRIVÉ : reconstruit par scripts-ci/build-mobile-www.js à
+# mobile/www est DÉRIVÉ : reconstruit par scripts-ci/mobile/build-mobile-www.js à
 # chaque build. Le versionner ferait diverger deux copies du frontend, et
 # c est exactement ce genre de duplication qui a produit un installeur sans
 # aucune source en 2.5.1.
@@ -92,7 +92,7 @@ android/capacitor-cordova-android-plugins/
 # compilation aboutit — les notifications sont alors inactives, et le disent.
 android/app/google-services.json
 
-# Produits par scripts-ci/notes-release.js pendant une publication
+# Produits par scripts-ci/release/notes-release.js pendant une publication
 RELEASE_NOTES.md
 RELEASE_TITLE.txt
 
@@ -102,7 +102,7 @@ docs/audit/sondes-partiel.json
 docs/audit/sondes-precedente.json
 docs/audit/sondes-boutons.json
 
-# CI-07 : relevé produit par scripts-ci/sondes/seuil.js (artefact nocturne)
+# CI-07 : relevé produit par scripts-ci/qualite/sondes/seuil.js (artefact nocturne)
 docs/audit/seuil-dernier.json
 
 # TST-06 : rapport de couverture du serveur (CI)

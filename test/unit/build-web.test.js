@@ -7,7 +7,7 @@ const os = require('os');
 const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
-const { minifierJs, minifierCss, minifierDossier, copier } = require('../../scripts-ci/build-web');
+const { minifierJs, minifierCss, minifierDossier, copier } = require('../../scripts-ci/build/build-web');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 
 test('les noms de premier niveau survivent : les scripts se voient par la portée globale', () => {
@@ -56,7 +56,7 @@ test('refuse les sources comme cible, et un dossier sans front', () => {
 
 test('l’image Docker et l’app de bureau livrent le front minifié', () => {
     const docker = lire('Dockerfile');
-    assert.match(docker, /RUN node scripts-ci\/build-web\.js --sortie \/frontend/);
+    assert.match(docker, /RUN node scripts-ci\/build\/build-web\.js --sortie \/frontend/);
     assert.match(docker, /COPY --from=web \/frontend\/ \/app\/frontend\//);
     assert.ok(!/COPY assets\/ \/app\/frontend/.test(docker), 'les sources ne sont plus copiées telles quelles');
     const prep = lire('desktop-tauri', 'prep.js');

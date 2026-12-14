@@ -121,6 +121,6 @@ test('le repli Android 8 résout le jeton au lieu de disparaître', () => {
         assert.ok(m, `${sel} doit avoir son repli`);
         assert.equal(m[1], '150', `${sel} : 2/3 vaut 150 %, pas ${m[1]} %`);
     }
-    assert.match(R('scripts-ci', 'gen-repli-aspect-ratio.js'), /\^var\\\(/,
+    assert.match(R('scripts-ci', 'build', 'gen-repli-aspect-ratio.js'), /\^var\\\(/,
         'le générateur doit savoir résoudre un var() — sinon la boîte fait 0 px sur Android 8');
 });

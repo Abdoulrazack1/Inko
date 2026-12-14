@@ -58,7 +58,7 @@ test('hub.js et natif.js ne sont jamais chargés par une page du dépôt', () =>
     }
     assert.deepStrictEqual(fautifs, [],
         'Ces scripts n’existent que dans l’APK et sont injectés par '
-        + 'scripts-ci/build-mobile-www.js sur une copie. Chargés par le site, hub.js '
+        + 'scripts-ci/mobile/build-mobile-www.js sur une copie. Chargés par le site, hub.js '
         + 'enverrait les appels d’API vers un hub qui n’existe pas.');
 });
 

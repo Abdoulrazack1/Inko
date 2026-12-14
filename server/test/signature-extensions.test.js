@@ -55,7 +55,7 @@ test('getExpectedHashes : empreintes rendues sans clé, refusées si la signatur
 });
 
 test('signer-extensions --check : rien à exiger sans clé ; --generer refuse le dépôt', () => {
-    const script = path.join(__dirname, '..', '..', 'scripts-ci', 'signer-extensions.js');
+    const script = path.join(__dirname, '..', '..', 'scripts-ci', 'extensions', 'signer-extensions.js');
     const ok = spawnSync(process.execPath, [script, '--check'], { encoding: 'utf8' });
     assert.strictEqual(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /signature non exigée/);

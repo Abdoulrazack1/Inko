@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const { juger } = require('../../scripts-ci/verifier-entetes');
+const { juger } = require('../../scripts-ci/qualite/verifier-entetes');
 
 /** Les en-têtes posés par `securityHeaders` sous un environnement donné. */
 function entetesSous(env) {

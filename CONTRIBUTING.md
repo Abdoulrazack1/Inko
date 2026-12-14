@@ -82,8 +82,11 @@ server/
   db/            schéma + migrations versionnées
   extensions/    sources chargées au runtime (gitignorées)
 extensions-community/   sources de référence, versionnées + hashes.json
-scripts-ci/      outils : précache, empreintes, métadonnées, polices, nettoyage
+scripts-ci/      outils rangés par rôle : build/ mobile/ release/ extensions/ qualite/
+                 (voir scripts-ci/README.md)
 desktop-tauri/   application desktop (Rust + sidecar Node)
+docs/            guides/ conception/ audit/ ux/ communication/ (voir docs/README.md)
+test/            unit/ (rapides, sans base) · e2e/ (navigateur) · fixtures/ · helpers/
 ```
 
 ## Écrire une extension de source

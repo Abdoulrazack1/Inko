@@ -78,7 +78,7 @@ jobs:
           echo "✔ $TAG est nouvelle et supérieure à toutes les versions publiées."
 
       - name: Fichiers de version et CHANGELOG
-        run: node scripts-ci/verifier-version.js "${{ steps.num.outputs.version }}"
+        run: node scripts-ci/release/verifier-version.js "${{ steps.num.outputs.version }}"
 
       # Le commit exact qu'on va publier, pas « la dernière exécution » :
       # entre deux, quelqu'un a pu fusionner autre chose.

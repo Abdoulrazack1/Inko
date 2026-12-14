@@ -1,7 +1,7 @@
 // ============================================================
 // natif.js — la couche Android, et rien d'autre
 // ------------------------------------------------------------
-// Chargé UNIQUEMENT dans l'APK (injecté par `scripts-ci/build-mobile-www.js`),
+// Chargé UNIQUEMENT dans l'APK (injecté par `scripts-ci/mobile/build-mobile-www.js`),
 // avant `hub.js`. Il expose `window.INKO_NATIF`, dont TOUTES les méthodes sont
 // sûres à appeler sur le web : elles n'y font simplement rien.
 //

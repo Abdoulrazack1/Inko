@@ -2,7 +2,7 @@ name: Surveillance
 
 # Les alertes de production (docs/guides/exploitation.md, « Alertes »). Chaque
 # contrôle ouvre une issue quand il casse et la ferme quand il se rétablit
-# (scripts-ci/alerte.sh) : une notification par changement d'état, jamais
+# (scripts-ci/release/alerte.sh) : une notification par changement d'état, jamais
 # une par exécution.
 on:
   schedule:
@@ -48,14 +48,14 @@ jobs:
           CLE="main-rouge-$(echo "$NOM" | tr 'A-Z ' 'a-z-')"
           case "$CONCLUSION" in
             success)
-              bash scripts-ci/alerte.sh fermer "$CLE" "Rétabli : « $NOM » est de nouveau vert sur main ($URL)." ;;
+              bash scripts-ci/release/alerte.sh fermer "$CLE" "Rétabli : « $NOM » est de nouveau vert sur main ($URL)." ;;
             failure|timed_out|startup_failure)
               printf '%s\n' \
                 "« $NOM » a échoué sur \`main\` (commit ${SHA:0:7})." "" \
                 "Exécution : $URL" "" \
                 "**Priorité :** tant que \`main\` est rouge, aucune version ne doit être publiée, et chaque PR fusionnée hérite du problème." \
                 "L'issue se ferme toute seule quand « $NOM » repasse au vert sur \`main\`." > corps.md
-              bash scripts-ci/alerte.sh ouvrir "$CLE" "main est rouge : $NOM" corps.md ;;
+              bash scripts-ci/release/alerte.sh ouvrir "$CLE" "main est rouge : $NOM" corps.md ;;
             *)
               echo "Conclusion « $CONCLUSION » : ni panne ni rétablissement, rien à faire." ;;
           esac
@@ -125,7 +125,7 @@ jobs:
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ "$RESULTAT" = "success" ]; then
-            bash scripts-ci/alerte.sh fermer canal-mise-a-jour "Rétabli : \`$TAG\` livre de nouveau un installeur conforme."
+            bash scripts-ci/release/alerte.sh fermer canal-mise-a-jour "Rétabli : \`$TAG\` livre de nouveau un installeur conforme."
             exit 0
           fi
           {
@@ -139,4 +139,4 @@ jobs:
             echo "## Que faire"
             echo "Voir \`docs/guides/exploitation.md\`, section « Retour arrière ». En général : remettre en avant la dernière version saine avec le workflow **Retour arrière**."
           } > corps.md
-          bash scripts-ci/alerte.sh ouvrir canal-mise-a-jour "Canal de mise à jour en panne" corps.md
+          bash scripts-ci/release/alerte.sh ouvrir canal-mise-a-jour "Canal de mise à jour en panne" corps.md

@@ -102,7 +102,7 @@ test('aucun gestionnaire en ligne dans hub.js (DESK-01)', () => {
 // telephone, releve par l'audit des controles.
 const SW = fs.readFileSync(path.join(__dirname, '..', '..', 'service-worker.js'), 'utf8');
 const BUILD = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'scripts-ci', 'build-mobile-www.js'), 'utf8');
+    path.join(__dirname, '..', '..', 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
 
 /** Les pages HTML que le service worker declare precacher. */
 function pagesPrecachees() {

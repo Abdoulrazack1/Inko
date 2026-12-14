@@ -15,7 +15,7 @@ test('PER-10 : les captures du README ne partent pas dans l’installeur Windows
 });
 
 test('PER-10 : ni le paquet mobile ni la précache ne les embarquent', () => {
-    const mobile = lire('scripts-ci', 'build-mobile-www.js');
+    const mobile = lire('scripts-ci', 'mobile', 'build-mobile-www.js');
     const dossiers = /const DOSSIERS = \[([^\]]*)\]/.exec(mobile)[1];
     assert.ok(!/screenshots/.test(dossiers));
     assert.ok(!/screenshots/.test(lire('service-worker.js')));

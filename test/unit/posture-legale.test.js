@@ -106,7 +106,7 @@ test('la notice ne prétend plus que la distribution est sans extensions', () =>
 test('les extensions sont bien embarquées — la notice dit vrai', () => {
     // Le contrôle inverse du précédent : si un jour on cessait de les
     // embarquer, la notice redeviendrait fausse dans l'autre sens.
-    const build = lire('scripts-ci/build-mobile-www.js');
+    const build = lire('scripts-ci/mobile/build-mobile-www.js');
     assert.match(build, /EXTENSIONS_SRC/, 'le paquet mobile doit embarquer les extensions');
     const tauri = lire('desktop-tauri/src-tauri/tauri.conf.json');
     assert.match(tauri, /extensions-community/, 'l’installeur aussi');

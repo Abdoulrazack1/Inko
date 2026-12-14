@@ -185,7 +185,7 @@ test('le mode autonome est évalué AVANT toute requête sortante', () => {
 test('les pages injectées dans le paquet mobile gardent leur ordre', () => {
     // `api.js` consulte `INKO_SOURCES_EMBARQUEES` et `INKO_MOI_LOCAL` : chargés
     // après lui, ils existeraient trop tard pour le premier appel de la page.
-    const build = lire('scripts-ci/build-mobile-www.js');
+    const build = lire('scripts-ci/mobile/build-mobile-www.js');
     const b = /const balises = \[([\s\S]*?)\];/.exec(build)[1];
     const ordre = ['natif.js', 'hub.js', 'sources-embarquees.js', 'moi-local.js'];
     let pos = -1;

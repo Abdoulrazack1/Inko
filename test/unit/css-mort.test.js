@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { juge, plagesMortes, retirer } = require('../../scripts-ci/css-mort');
+const { juge, plagesMortes, retirer } = require('../../scripts-ci/qualite/css-mort');
 
 const purge = (css, corpus) => retirer(css, plagesMortes(css, juge(corpus)));
 
@@ -14,7 +14,7 @@ test('aucune règle des feuilles ne vise une classe que rien ne pose', () => {
     const dir = path.join(__dirname, '..', '..', 'assets', 'css');
     const restes = fs.readdirSync(dir).filter(f => f.endsWith('.css'))
         .flatMap(f => plagesMortes(fs.readFileSync(path.join(dir, f), 'utf8'), morte).map(p => `${f} : ${p.selecteur}`));
-    assert.deepEqual(restes, [], 'node scripts-ci/css-mort.js --retirer les ôte');
+    assert.deepEqual(restes, [], 'node scripts-ci/qualite/css-mort.js --retirer les ôte');
 });
 
 test('une classe fabriquée par un script est vivante', () => {

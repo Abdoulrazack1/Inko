@@ -51,7 +51,7 @@ test('matchAll parcourt toutes les correspondances (les #tags du journal)', () =
 });
 
 test('compat.js est injecté EN PREMIER dans les pages de l’APK', () => {
-    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'build-mobile-www.js'), 'utf8');
+    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
     const i = build.indexOf("'<script src=\"assets/js/compat.js\"></script>'");
     const j = build.indexOf("'<script src=\"assets/js/natif.js\"></script>'");
     assert.ok(i > 0 && i < j, 'avant natif.js, donc avant tout le reste');

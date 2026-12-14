@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const fs = require('node:fs');
 const path = require('node:path');
-const { replier, replierDansJs, lire, enPixels, melanger } = require('../../scripts-ci/repli-chrome61');
+const { replier, replierDansJs, lire, enPixels, melanger } = require('../../scripts-ci/build/repli-chrome61');
 
 const plat = (css) => css.replace(/\s+/g, ' ');
 const sansGap = (css, ctx) => { const n = lire(replier(css, ctx)).find((x) => /not \(appearance/.test(x.tete || '')); return n ? n.enfants : []; };

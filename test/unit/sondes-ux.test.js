@@ -22,8 +22,8 @@ const lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
 ecrire('page.html', '<!DOCTYPE html>\r\n<html lang="fr">\r\n<head><title>x</title></head>\r\n<body>\r\n<p>Chargement... Tu es prêt ? Oui : vas-y !</p>\r\n<input placeholder="Chercher...">\r\n<script>const a = "Attends... : ?";</script>\r\n<code>a ? b : c...</code>\r\n<!-- note... : -->\r\n</body>\r\n</html>\r\n');
 ecrire('assets/css/global.css', ':root { --x: 1px; }\n');
 
-const N = require('../../scripts-ci/sondes/ux-notes');
-const { CORRECTEURS_UX, surLeTexte } = require('../../scripts-ci/sondes/correcteurs/ux');
+const N = require('../../scripts-ci/qualite/sondes/ux-notes');
+const { CORRECTEURS_UX, surLeTexte } = require('../../scripts-ci/qualite/sondes/correcteurs/ux');
 const par = (nom) => CORRECTEURS_UX.find(c => c.nom === nom);
 
 const releve = (id, gravite, extra = {}) => ({ sonde: 'ux-ecrans', dimension: 'hierarchie', id, gravite, effort: 'S', titre: `page.html : ${id}`, fichier: 'page.html', ...extra });

@@ -143,7 +143,7 @@ test('les couvertures ne passent pas par un hub inexistant', () => {
 test('le moteur est chargé AVANT api.js dans le paquet mobile', () => {
     // Chargé après, il existerait — mais trop tard pour le premier appel de
     // la page, celui qui remplit l'accueil.
-    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'build-mobile-www.js'), 'utf8');
+    const build = fs.readFileSync(path.join(ROOT, 'scripts-ci', 'mobile', 'build-mobile-www.js'), 'utf8');
     const balises = /const balises = \[([\s\S]*?)\];/.exec(build);
     assert.ok(balises, 'la liste des scripts injectés doit être lisible');
     assert.match(balises[1], /sources-embarquees\.js/);

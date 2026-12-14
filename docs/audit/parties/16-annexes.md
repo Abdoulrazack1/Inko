@@ -9,19 +9,19 @@ Tout ce document est **reproductible** :
 node server/server.js
 
 # 2. sonder : sondes statiques + dynamiques, lecture seule, écrit docs/audit/sondes.json
-node scripts-ci/sondes/strategie.js
+node scripts-ci/qualite/sondes/strategie.js
 
 # 3. régénérer l'annexe brute et le document
-node scripts-ci/sondes/rapport.js
-node scripts-ci/sondes/assembler-audit.js
+node scripts-ci/qualite/sondes/rapport.js
+node scripts-ci/qualite/sondes/assembler-audit.js
 ```
 
 | Commande | Effet |
 |---|---|
-| `node scripts-ci/sondes/lancer.js --liste` | liste les sondes |
-| `node scripts-ci/sondes/lancer.js securite,css` | certaines sondes seulement |
+| `node scripts-ci/qualite/sondes/lancer.js --liste` | liste les sondes |
+| `node scripts-ci/qualite/sondes/lancer.js securite,css` | certaines sondes seulement |
 | `… strategie.js --sans-dynamiques` | **sondes statiques uniquement** (pas de serveur nécessaire ; durée ≈ 20 s ; convient à la CI) |
-| `BOUTONS_PAGES=bibliotheque.html node scripts-ci/sondes/lancer.js boutons` | le peigne fin sur une seule page |
+| `BOUTONS_PAGES=bibliotheque.html node scripts-ci/qualite/sondes/lancer.js boutons` | le peigne fin sur une seule page |
 | `… strategie.js --appliquer` | applique les **correcteurs de risque nul** (refuse sur `main`) |
 | `… strategie.js --appliquer --risque=faible` | + correcteurs de risque faible |
 | `… strategie.js --appliquer --risque=moyen --sans-tests` | tous, sans lancer les suites (déconseillé) |
@@ -125,4 +125,4 @@ SONDER → PLANIFIER → CORRIGER → VÉRIFIER → COMPARER → RAPPORTER
 | `docs/audit/inventaire-controles.json` | **chaque contrôle de chaque page** : libellé, taille, recouvrement, effet du clic |
 | `docs/audit/captures/maj-*.jpg` | le scénario « Mettre à jour » à 0, 0,4, 2,9 et 8,9 s |
 | `docs/audit/strategie.json` | journal de la dernière exécution de la stratégie |
-| `scripts-ci/sondes/` | les sondes, les correcteurs, l'orchestrateur, le générateur de rapport |
+| `scripts-ci/qualite/sondes/` | les sondes, les correcteurs, l'orchestrateur, le générateur de rapport |

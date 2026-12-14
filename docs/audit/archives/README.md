@@ -2,7 +2,7 @@
 
 Ces documents sont gardés pour l'historique : leurs constats ont été traités
 ou repris dans l'audit vivant, **[`docs/audit/AUDIT-2026-11-24.md`](../AUDIT-2026-11-24.md)**,
-régénérable par les sondes de `scripts-ci/sondes/` (voir son §17).
+régénérable par les sondes de `scripts-ci/qualite/sondes/` (voir son §17).
 
 | Fichier | Date | Portée |
 |---|---|---|

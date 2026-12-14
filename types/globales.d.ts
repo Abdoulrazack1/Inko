@@ -4,7 +4,7 @@
 // Ceci est la liste de ces objets, pour `npm run types`. `any` là où le
 // module n'est pas typé : mieux vaut ne rien affirmer que de se tromper.
 // Que chaque PAGE charge bien ce qu'elle lit est vérifié ailleurs
-// (scripts-ci/verifier-globales.js).
+// (scripts-ci/qualite/verifier-globales.js).
 
 /** Un favori, tel que `GET /api/me/favorites` le rend (compte/favoris.js). */
 interface Favori {

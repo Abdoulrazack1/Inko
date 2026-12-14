@@ -33,7 +33,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
-const BUILD = lire('scripts-ci', 'build-mobile-www.js');
+const BUILD = lire('scripts-ci', 'mobile', 'build-mobile-www.js');
 
 test('le build calcule l’accessibilite depuis les pages, de proche en proche', () => {
     const i = BUILD.indexOf('function ecarterLesOrphelins(dir) {');

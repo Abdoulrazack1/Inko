@@ -80,7 +80,7 @@ test('ce que le script pose ou construit n\'est pas compté comme un trou', () =
 });
 
 test('la page est enregistrée là où les autres le sont', () => {
-    assert.match(R('scripts-ci', 'gen-meta.js'), /'systeme\.html':/, 'métadonnées de partage');
+    assert.match(R('scripts-ci', 'build', 'gen-meta.js'), /'systeme\.html':/, 'métadonnées de partage');
     assert.match(R('test', 'e2e', 'csp.spec.js'), /systeme\.html/, 'couverture CSP');
     // ARC-10 : outil de développement, il n'est plus proposé à tous dans le
     // pied de page ; la page reste servie et testée.

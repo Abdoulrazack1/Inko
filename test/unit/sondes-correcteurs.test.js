@@ -2,7 +2,7 @@
 // test/unit/sondes-correcteurs.test.js — les correcteurs de sondes sont sûrs
 // ------------------------------------------------------------
 // Un correcteur qui devine est un correcteur qui casse. Ces tests tiennent les
-// trois promesses de scripts-ci/sondes/correcteurs :
+// trois promesses de scripts-ci/qualite/sondes/correcteurs :
 //
 //   1. IDEMPOTENT : appliqué deux fois, il ne change plus rien la seconde fois ;
 //   2. HONNÊTE : `plan()` annonce exactement ce qu'`appliquer()` fait — et rien
@@ -35,7 +35,7 @@ ecrire('extensions-community/bar/index.js', "module.exports = { id: 'bar', versi
 ecrire('android/app/src/main/AndroidManifest.xml', '<manifest><application android:allowBackup="true" android:label="Inko"/></manifest>\n');
 ecrire('.github/workflows/ci.yml', 'name: CI\r\non: [push]\r\njobs:\r\n  t:\r\n    runs-on: ubuntu-latest\r\n');
 
-const { CORRECTEURS } = require('../../scripts-ci/sondes/correcteurs');
+const { CORRECTEURS } = require('../../scripts-ci/qualite/sondes/correcteurs');
 const SANS_GENERATEUR = CORRECTEURS.filter(c => !['openapi', 'precache', 'meta'].includes(c.nom));
 const par = (nom) => CORRECTEURS.find(c => c.nom === nom);
 

@@ -3,7 +3,7 @@
 // annonçant un succès. Ce qui la fait échouer est donc vérifié ici.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { defauts } = require('../../scripts-ci/captures-webview');
+const { defauts } = require('../../scripts-ci/mobile/captures-webview');
 const bon = { page: '/stats.html', contenu: 1, largeur: 411, fenetre: 411, hauteur: 683, ecran: 731 };
 
 test('une page à sa place ne dit rien', () => assert.deepEqual(defauts('stats.html', bon), []));

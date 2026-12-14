@@ -65,7 +65,7 @@ test('l’instrument de mesure existe et dit ce qu’il ne couvre pas', () => {
     // Le vrai manque n'était pas la performance, c'était l'absence
     // d'instrument : l'affirmation « la base domine » n'avait jamais été
     // confrontée à un chiffre.
-    const s = lire('scripts-ci', 'mesure-demarrage.js');
+    const s = lire('scripts-ci', 'mobile', 'mesure-demarrage.js');
     assert.match(s, /require embedded-db/);
     assert.match(s, /ensureDatabase/);
     assert.match(s, /require app/);
@@ -79,7 +79,7 @@ test('l’instrument de mesure existe et dit ce qu’il ne couvre pas', () => {
 test('le temps PROPRE est mesuré, pas le temps cumulé', () => {
     // Sans soustraire les enfants, tout le coût remonte au premier module
     // chargé et le relevé ne désigne rien.
-    const s = lire('scripts-ci', 'mesure-demarrage.js');
+    const s = lire('scripts-ci', 'mobile', 'mesure-demarrage.js');
     assert.match(s, /cadre\.enfants/);
     assert.match(s, /total - cadre\.enfants/,
         'le temps propre, c’est le total moins ce qui a été passé dans les enfants');

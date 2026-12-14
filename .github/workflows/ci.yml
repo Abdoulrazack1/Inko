@@ -112,41 +112,41 @@ jobs:
       # bibliotheque.js et bibliotheque.css alors que bibliotheque.html y était :
       # la page s'ouvrait hors-ligne en coquille vide.
       - name: Vérifier la liste de précache du service worker
-        run: node scripts-ci/gen-precache.js --check
+        run: node scripts-ci/build/gen-precache.js --check
 
       # Audit I18N-03 : la traduction se fait par correspondance EXACTE du texte
       # source français. Reformuler un libellé casse sa traduction en silence —
       # rien ne le signalait, ni au build ni à l'exécution.
       - name: Vérifier la couverture i18n
-        run: node scripts-ci/check-i18n.js --check
+        run: node scripts-ci/qualite/check-i18n.js --check
 
       # Audit AMEL-119 : la reference d'API est DERIVEE du routeur. Une
       # documentation ecrite a la main diverge au premier ajout de route.
       - name: Vérifier la référence d'API
-        run: node scripts-ci/gen-openapi.js --check
+        run: node scripts-ci/build/gen-openapi.js --check
 
       # `aspect-ratio` est une propriété de Chrome 88, IGNORÉE par le WebView
       # d'Android 8. Une couverture qui ne tient sa hauteur que d'elle fait
       # alors 0 px — mesuré : 223 px → 0. Le repli est dérivé du CSS, et ce
       # contrôle échoue dès qu'une déclaration est ajoutée sans lui.
       - name: Vérifier le repli aspect-ratio (WebView Android 8)
-        run: node scripts-ci/gen-repli-aspect-ratio.js --check
+        run: node scripts-ci/build/gen-repli-aspect-ratio.js --check
 
       # Le code Java des greffons maison n'était compilé que par le job Android,
       # qui a besoin du SDK. Ce contrôle-ci compile contre des stubs et attrape
       # en quelques secondes les erreurs de signature — celles qu'on commet en
       # écrivant du Java sans le compiler. Le runner GitHub fournit une JDK.
       - name: Vérifier le code Android (compilation sur stubs)
-        run: node scripts-ci/verifier-java-android.js
+        run: node scripts-ci/mobile/verifier-java-android.js
 
       - name: Chaque version d'extension a ses notes (changelog)
-        run: node scripts-ci/verifier-changelog-extensions.js
+        run: node scripts-ci/extensions/verifier-changelog-extensions.js
       # DOC-02 : toute variable lue par le serveur est documentée.
       - name: Variables d'environnement documentées
-        run: node scripts-ci/verifier-variables.js
+        run: node scripts-ci/qualite/verifier-variables.js
 
       - name: Regénérer les empreintes
-        run: node scripts-ci/gen-ext-hashes.js
+        run: node scripts-ci/extensions/gen-ext-hashes.js
       - name: Échouer si hashes.json n'est pas à jour
         run: |
           if ! git diff --quiet -- extensions-community/hashes.json; then
@@ -159,7 +159,7 @@ jobs:
       # EXT-15 : dès qu'une clé publique est livrée, les empreintes doivent
       # être signées — sinon les applications installées refusent toute mise à jour.
       - name: Empreintes signées (si une clé publique est livrée)
-        run: node scripts-ci/signer-extensions.js --check
+        run: node scripts-ci/extensions/signer-extensions.js --check
 
   frontend-lint:
     runs-on: ubuntu-latest

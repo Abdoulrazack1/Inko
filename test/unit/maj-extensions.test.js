@@ -26,7 +26,7 @@ test('la page montre les notes et l\'empreinte, et n\'invite pas à une installa
 });
 
 test('chaque extension a des notes pour sa version actuelle (contrôle de la CI)', () => {
-    const sortie = execFileSync(process.execPath, [path.join(ROOT, 'scripts-ci', 'verifier-changelog-extensions.js')], { encoding: 'utf8' });
+    const sortie = execFileSync(process.execPath, [path.join(ROOT, 'scripts-ci', 'extensions', 'verifier-changelog-extensions.js')], { encoding: 'utf8' });
     assert.match(sortie, /changelog des extensions à jour/);
     assert.match(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8'), /verifier-changelog-extensions\.js/);
 });

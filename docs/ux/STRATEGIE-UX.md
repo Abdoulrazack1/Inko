@@ -77,7 +77,7 @@ OBSERVER → NOTER → COMPARER → PLANIFIER → CORRIGER → VÉRIFIER → RAP
 
 ## 7. Ce que la machine corrige, et ce qu'elle ne corrigera pas
 
-Corrections automatiques (`scripts-ci/sondes/correcteurs/ux.js`) : points de suspension et espaces fines dans les pages, champs à 16 px au téléphone. Elles sont volontairement peu nombreuses.
+Corrections automatiques (`scripts-ci/qualite/sondes/correcteurs/ux.js`) : points de suspension et espaces fines dans les pages, champs à 16 px au téléphone. Elles sont volontairement peu nombreuses.
 
 Tout le reste demande un jugement : hiérarchie, parcours, mots, composants. Un correcteur qui devine est un correcteur qui casse.
 

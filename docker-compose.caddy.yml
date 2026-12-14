@@ -16,7 +16,7 @@
 #   4. docker compose -f docker-compose.yml -f docker-compose.caddy.yml up -d
 #   5. Vérifie ce que l'instance émet VRAIMENT (OPS-05) — CSP de l'app,
 #      HSTS de Caddy, aucun en-tête qui trahit le serveur :
-#        node scripts-ci/verifier-entetes.js https://inko.exemple.fr
+#        node scripts-ci/qualite/verifier-entetes.js https://inko.exemple.fr
 #
 # PRE-REQUIS : Docker Compose v2.24 ou plus recent. Le tag `!reset` ci-dessous
 # en depend — sans lui, Compose AJOUTE les ports au lieu de les remplacer, et

@@ -1,7 +1,7 @@
 # Variables d'environnement du serveur
 
 Toutes les variables que lit `server/` (hors tests). Le contrôle
-`node scripts-ci/verifier-variables.js` (en CI) échoue si le code en lit une
+`node scripts-ci/qualite/verifier-variables.js` (en CI) échoue si le code en lit une
 qui n'est pas dans ce document. Les valeurs entre parenthèses sont les défauts.
 
 Modèle à copier : `server/.env.example`. L'application de bureau pose

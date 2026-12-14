@@ -58,7 +58,7 @@ test('le précache les garde, lui', () => {
     // Ce qui est conditionnel est le CHARGEMENT, pas la disponibilité
     // hors ligne : un téléphone en a besoin, et il ne doit pas dépendre
     // du réseau pour l'obtenir. Un scan du HTML ne les voit plus.
-    const gen = lire('scripts-ci', 'gen-precache.js');
+    const gen = lire('scripts-ci', 'build', 'gen-precache.js');
     for (const m of CONDITIONNELS) {
         assert.match(gen, new RegExp(`'/assets/js/${m.replace('.', '\\.')}'`),
             `${m} est listé explicitement`);

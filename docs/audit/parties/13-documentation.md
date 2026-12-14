@@ -7,7 +7,7 @@
 **État réel** :
 - `README.md` : réécrit en entier (≈ 900 lignes), **modifié et non commité**.
 - `assets/screenshots/` : **5 captures nouvelles sur ≈ 15 prévues** (`accueil`, `bibliotheque`, `catalogue`, `lecteur`, `serie` en `.jpg` ; seule `accueil` a été relue). Restent : `roman`, `sources`, `essai-source`, `statistiques`, `parametres`, `musique`, `accueil-sombre`, `bibliotheque-sombre`, `mobile-*`.
-- `scripts-ci/captures-readme.js` : **le lot complet s'est arrêté avec le code 4**, non diagnostiqué.
+- `scripts-ci/build/captures-readme.js` : **le lot complet s'est arrêté avec le code 4**, non diagnostiqué.
 - La section « Aperçu » du README **référence encore les anciens fichiers** (`home.png`, `reader.png`, `music.png`, `catalogue.png`, `serie.png`) : les nouvelles captures ne sont pas branchées. `tools/shot-home.js` et `AUDIT-INKO-2026-07-28.md` y font aussi référence.
 - La sonde `docs` signale « 5 captures non référencées par le README ».
 

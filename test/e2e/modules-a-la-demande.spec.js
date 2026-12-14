@@ -1,6 +1,6 @@
 // ARC-06 — trois commandes qui ne faisaient RIEN, sans erreur : le module
 // qu'elles appelaient n'était pas chargé par la page, et `MH?.x` l'avalait.
-// scripts-ci/verifier-globales.js cherche ce défaut dans le code ; ici, on
+// scripts-ci/qualite/verifier-globales.js cherche ce défaut dans le code ; ici, on
 // vérifie que les commandes répondent.
 'use strict';
 const { test, expect } = require('@playwright/test');

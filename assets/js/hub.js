@@ -1,7 +1,7 @@
 // ============================================================
 // hub.js — à quel serveur ce téléphone parle-t-il ?
 // ------------------------------------------------------------
-// Chargé UNIQUEMENT dans l'APK (injecté par `scripts-ci/build-mobile-www.js`),
+// Chargé UNIQUEMENT dans l'APK (injecté par `scripts-ci/mobile/build-mobile-www.js`),
 // et AVANT `api.js`, qui lit `window.INKO_HUB` pour décider où partent ses
 // appels.
 //
@@ -477,7 +477,7 @@
      * ferait de l'option un mur deguise — exactement ce qu'on retire.
      */
     function accueilAutonome() {
-        // Trace lue par `scripts-ci/emulateur-demarrage.sh` : c'est elle qui
+        // Trace lue par `scripts-ci/mobile/emulateur-demarrage.sh` : c'est elle qui
         // prouve, sur un vrai Android, que l'app ne laisse pas l'utilisateur
         // devant une page vide sans issue.
         console.log('[inko-hub] accueil-autonome-affiche');

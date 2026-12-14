@@ -1,6 +1,6 @@
 # Inventaire des contrôles
 
-> Généré le 2026-11-25. Chaque contrôle visible de chaque page (bureau), avec le résultat du clic réel. Régénérable : `node scripts-ci/sondes/pages-md.js`.
+> Généré le 2026-11-25. Chaque contrôle visible de chaque page (bureau), avec le résultat du clic réel. Régénérable : `node scripts-ci/qualite/sondes/pages-md.js`.
 
 ## accueil.html
 
