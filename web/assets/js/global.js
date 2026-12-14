@@ -1739,7 +1739,8 @@
 
     window.MH.poserEtatErreur = function (cible, err, ctx = {}) {
         const m = window.MH.messageErreur(err, ctx);
-        const el = window.MH.poserEtatVide(cible, m);
+        const { densite, grille, niveau } = ctx;
+        const el = window.MH.poserEtatVide(cible, { ...m, densite, grille, niveau });
         if (el) {
             el.setAttribute('role', 'alert');
             el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché

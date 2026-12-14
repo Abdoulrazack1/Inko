@@ -128,8 +128,8 @@ test('une panne de page ne laisse pas un panneau vide à côté d’elle', () =>
     // écrivaient leur message dans la colonne A et rendaient la main. La
     // colonne B restait un panneau gris de 123 px, vide, sans un mot.
     const js = lire('web', 'assets', 'js', 'comparer.js');
-    assert.match(js, /function panneDePage\(message\)/);
-    const f = /function panneDePage\(message\) \{([\s\S]*?)\n    \}/.exec(js);
+    assert.match(js, /function panneDePage\(message, erreur\)/);
+    const f = /function panneDePage\(message, erreur\) \{([\s\S]*?)\n    \}/.exec(js);
     assert.ok(f, 'la fonction');
     assert.match(f[1], /\$\('cmpB'\)\.hidden = true/, 'la seconde colonne s’efface');
     assert.match(f[1], /cmp-colonnes--seule/, 'et la première prend la largeur');

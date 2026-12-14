@@ -44,6 +44,33 @@
         wireExtraButtons();
     });
 
+    // ── Une section qui n'a pas pu se charger (DS-01) ────────
+    // Dix sections tombent ensemble quand le serveur tombe : un seul bandeau
+    // porte la cause et le bouton, chaque section dit seulement qu'elle n'est
+    // pas chargée. Avant, le profil affichait « Aucune lecture pour l'instant ».
+    const enPanne = new Map();    // relance → [élément, contenu d'origine] | null
+    function panne(relancer, e, el) {
+        window.MH?.err?.('profil.js', e);
+        if (!enPanne.has(relancer)) {
+            enPanne.set(relancer, el ? [el, el.innerHTML] : null);
+            if (el) el.innerHTML = '<p class="profil-pas-charge">Pas chargé</p>';
+        }
+        const main = document.querySelector('.profil-main');
+        if (!main || document.getElementById('profilPanne')) return;
+        const bandeau = document.createElement('div');
+        bandeau.id = 'profilPanne';
+        bandeau.className = 'card';
+        main.prepend(bandeau);
+        MH.poserEtatErreur(bandeau, e, { densite: 'compact', onRetry: async () => {
+            bandeau.remove();
+            const relances = [...enPanne];
+            enPanne.clear();
+            _favSeed = null; _favSources = null;
+            for (const [, v] of relances) if (v) v[0].innerHTML = v[1];
+            await Promise.allSettled(relances.map(([f]) => f()));
+        } });
+    }
+
     // ── Cartes de bas de profil : valeurs réelles ──
     async function renderMiniCards() {
         // Audit QUAL-04 : `dl` était utilisé sans jamais être déclaré — la
@@ -103,7 +130,7 @@
                     });
                     return map;
                 })
-                .catch(() => new Map());
+                .catch(() => { _favSeed = null; return new Map(); });
         }
         return _favSeed;
     }
@@ -317,7 +344,7 @@
             }
 
             renderWeeklyGoal(heat);
-        } catch (e) { window.MH?.err?.('profil.js', e); }
+        } catch (e) { panne(renderHeroAndStats, e); }
 
         // Bouton éditer profil
         const editBtn = document.querySelector('.profil-actions .btn-ghost');
@@ -522,7 +549,7 @@
                     <div class="genre-bar-track"><div class="genre-bar-fill" style="width:${pct}%;background:${colors[i]}"></div></div>
                 </div>`;
             }).join('');
-        } catch (e) { window.MH?.err?.('profil.js', e); }
+        } catch (e) { panne(renderGenres, e, el); }
     }
 
     // ── Dernier avis (aperçu overview) ──
@@ -538,7 +565,7 @@
                 <div class="review-preview-manga">${MH.esc(m?.title || r.mangaId)}</div>
                 <div style="color:var(--amber-text);font-size:13px;margin:4px 0">${etoilesSurDix(r.rating)}</div>
                 ${r.review ? `<div class="review-preview-text">«&nbsp;${MH.esc(r.review)}&nbsp;»</div>` : ''}`;
-        } catch (e) { window.MH?.err?.('profil.js', e); }
+        } catch (e) { panne(renderLastReview, e, el); }
     }
 
     // ── Comptes connectés (composant unifié, actions réelles) ──
@@ -586,7 +613,11 @@
                     ? unlocked.slice(-4).map(b => `<div class="badge-item" title="${b.name} — ${b.desc}" style="color:var(--accent-text, var(--accent))">${MH.icon(b.ico, 24)}</div>`).join('')
                     : '<div style="color:var(--text3);font-size:12px;padding:6px 0">Lis ton premier chapitre pour débloquer un badge !</div>';
             }
-        } catch (e) { el.innerHTML = ''; }
+        } catch (e) {
+            panne(renderBadges, e, el);
+            const mini = document.getElementById('badgesMini');
+            if (mini) mini.innerHTML = '<p class="profil-pas-charge">Pas chargé</p>';   // réécrit en entier au succès
+        }
     }
 
     // ── Heatmap ──
@@ -610,7 +641,7 @@
             const total = Object.values(buckets).reduce((s, v) => s + v, 0);
             const countEl = document.querySelector('.activity-count');
             if (countEl) countEl.textContent = `${total} chapitres récents`;
-        } catch (e) { window.MH?.err?.('profil.js', e); }
+        } catch (e) { panne(renderHeatmap, e, el); }
 
         // History mini heatmap
         const historyEl = document.getElementById('historyHeatmap');
@@ -661,9 +692,7 @@
                 // Un `onclick=` en attribut est bloqué par la CSP de l’application
                 // installée (DESK-01) : ce « + » ne faisait rien là où ça compte.
                 + `<a class="fav-add" href="catalogue.html" aria-label="Ajouter une œuvre">+</a>`;
-        } catch(e) {
-            el.innerHTML = `<div style="padding:14px;color:var(--red-text);font-size:12px">Erreur de chargement</div>`;
-        }
+        } catch (e) { panne(renderFavs, e, el); }
     }
 
     // ── Historique mini ──
@@ -735,8 +764,10 @@
                 if (body) body.style.display = 'none';
                 if (empty) empty.style.display = '';
             }
-        } catch(e) {
-            el.innerHTML = `<div style="padding:14px;color:var(--red-text);font-size:12px">Erreur</div>`;
+        } catch (e) {
+            panne(renderHistoryMini, e, el);
+            // « Aucune lecture pour l'instant » serait faux : on n'en sait rien.
+            document.getElementById('lastReadEmpty')?.style.setProperty('display', 'none');
         }
     }
 
@@ -1032,9 +1063,7 @@
                     renderHistoryTimeline();
                 });
             }
-        } catch(e) {
-            el.innerHTML = `<div style="padding:14px;color:var(--red-text)">Erreur</div>`;
-        }
+        } catch (e) { panne(renderHistoryTimeline, e, el); }
     }
 
     // ── Lists ──
@@ -1044,7 +1073,7 @@
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
         try {
             const [stats, events] = await Promise.all([
-                fetchStats().catch(() => ({})),
+                fetchStats(),      // sans elles, des zéros se liraient comme un fait
                 API.me.events(500).catch(() => []),
             ]);
             const t = stats.totals || {};
@@ -1104,7 +1133,7 @@
                     }).join('');
                 }
             }
-        } catch (e) { window.MH?.err?.('profil.js', e); /* non bloquant, mais loggé (audit B4) */ }
+        } catch (e) { panne(renderHistorySummary, e); }
     }
 
     let _lists = [];              // listes personnalisées (cache)
@@ -1178,12 +1207,13 @@
                     } catch(e) { MH.toastErreur(e); }
                 });
             }
-        } catch (e) { window.MH?.err?.('profil.js', e); }
+        } catch (e) { panne(renderListsPanel, e); }
 
         // Restaure la sélection courante (ou favoris par défaut)
         selectList(_activeList);
     }
 
+    const rejouerListe = () => selectList(_activeList);
     function selectList(which) {
         _activeList = which || 'favoris';
         const panel = document.querySelector('.lists-panel');
@@ -1232,9 +1262,7 @@
                     </a>
                 </div>`;
             }).join('');
-        } catch(e) {
-            grid.innerHTML = `<div style="padding:14px;color:var(--red-text)">Erreur de chargement</div>`;
-        }
+        } catch (e) { panne(rejouerListe, e, grid); }
     }
 
     // ── Toggles + prefs ──

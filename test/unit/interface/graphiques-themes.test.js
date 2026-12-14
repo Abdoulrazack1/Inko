@@ -140,5 +140,5 @@ test('profil.js ne porte plus de couleur littérale de texte', () => {
     assert.ok(!/color:#[0-9a-f]{3,6}/i.test(src),
         'étoiles et messages d’erreur passent par --amber-text et --red-text');
     assert.match(src, /var\(--amber-text\)/, 'les étoiles doivent prendre --amber-text');
-    assert.match(src, /var\(--red-text\)/, 'les erreurs doivent prendre --red-text');
+    assert.match(src, /MH\.poserEtatErreur\(/, 'les erreurs passent par le composant commun (DS-01)');
 });
