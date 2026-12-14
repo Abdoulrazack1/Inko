@@ -55,7 +55,7 @@ const EXTENSIONS_SRC = path.join(RACINE, 'extensions-community');
 // exactement ce moment. Releve par l'audit des controles, en 404 interne.
 //
 // Une page reste exclue si aucune liste du service worker ne la reclame :
-// `verifier-repli-hors-ligne` (test/unit/hors-ligne.test.js) tient ce lien.
+// `verifier-repli-hors-ligne` (test/unit/hors-ligne/hors-ligne.test.js) tient ce lien.
 const PAGES_EXCLUES = new Set([]);
 
 // ── Le WebView d'Android 8 ne lit pas l'ES2020 ──────────────

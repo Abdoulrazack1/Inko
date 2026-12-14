@@ -38,7 +38,7 @@ La stratégie est dans [`docs/ux/STRATEGIE-UX.md`](../../../docs/ux/STRATEGIE-UX
 - **Tout script SQL chargé passe par `_garde-sql.js`.** Il retire les ordres qui désignent une base (`USE`, `CREATE DATABASE`…) et refuse le script s'il en reste. Incident du 25/11/2026 : l'ancien `schema.sql` de la v2.3.4 commence par `USE inko;` ; chargé tel quel par `mise-a-niveau`, il a créé une table vide `library` dans la vraie base (données intactes, vérifié en lecture seule). Ne jamais charger un `.sql` sans ce filtre.
 - **Les parcours d'écriture tournent sur des bases jetables** (`inko_sonde`, `inko_sonde_b`), créées puis détruites, sur d'autres ports (8097, 8096) — jamais sur `inko`.
 - **Le navigateur de la sonde ne sort pas** : ses requêtes externes sont bloquées et comptées (vie privée). Les routes qui écrivent des fichiers de configuration (`/auth/google-config`, `/anilist/config`, `/app/update`, installation d'extensions) sont interceptées.
-- **Les correcteurs sont idempotents, honnêtes (`plan` = ce que fait `appliquer`) et respectent les fins de ligne** — `test/unit/sondes-correcteurs.test.js` le vérifie sur une copie jetable (`SONDES_RACINE`).
+- **Les correcteurs sont idempotents, honnêtes (`plan` = ce que fait `appliquer`) et respectent les fins de ligne** — `test/unit/depot/sondes-correcteurs.test.js` le vérifie sur une copie jetable (`SONDES_RACINE`).
 - **`--appliquer` refuse de tourner sur `main`**, ne touche **jamais** un fichier déjà modifié, lance les suites de tests ensuite et **restaure** les fichiers au premier échec.
 
 ## Les sondes

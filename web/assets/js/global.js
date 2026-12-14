@@ -80,7 +80,7 @@
     //
     // La règle ESLint `inko/innerhtml-echappe` (scripts/qualite/regles-eslint/) signale les
     // gabarits non étiquetés dont une valeur n'est pas manifestement sûre,
-    // et test/unit/sec11-gabarit-html.test.js tient leur nombre en cliquet.
+    // et test/unit/depot/sec11-gabarit-html.test.js tient leur nombre en cliquet.
     class HtmlSur {
         constructor(s) { this.s = s; }
         toString() { return this.s; }

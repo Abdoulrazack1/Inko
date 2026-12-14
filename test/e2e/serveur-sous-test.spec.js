@@ -23,7 +23,7 @@ const path = require('path');
 const TEMOIN = 'assets/js/catalogue.js';
 
 test('le serveur teste sert bien le code du depot', async ({ request }) => {
-    const attendu = fs.readFileSync(path.join(__dirname, '..', '..', TEMOIN), 'utf8');
+    const attendu = fs.readFileSync(path.join(__dirname, '..', '..', 'web', TEMOIN), 'utf8');
     const reponse = await request.get('/' + TEMOIN, { headers: { 'Cache-Control': 'no-store' } });
     expect(reponse.ok(), `GET /${TEMOIN} a repondu ${reponse.status()}`).toBe(true);
     const servi = await reponse.text();

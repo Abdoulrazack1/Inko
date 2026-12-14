@@ -286,47 +286,47 @@ jobs:
       # `playwright.config.js` démarre le serveur lui-même (webServer) et
       # attend /api/health : pas de `sleep` arbitraire.
       - name: Parcours utilisateur (e2e)
-        run: npx playwright test test/e2e/parcours.spec.js
+        run: npx playwright test -c test/e2e test/e2e/parcours.spec.js
 
       # Sources simulées (page.route) : ce test ne dépend d'aucun site tiers.
       - name: Lecteur en défilement — la page annoncée est celle qu'on lit
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/defilement-page.spec.js
+        run: npx playwright test -c test/e2e test/e2e/defilement-page.spec.js
 
       - name: Accessibilité (axe-core, WCAG 2.1 AA)
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/a11y.spec.js
+        run: npx playwright test -c test/e2e test/e2e/a11y.spec.js
 
       # TST-04 : budget de décalage de mise en page (CLS < 0,1). Les décalages
       # de 0,4 à 0,8 relevés par l'audit étaient invisibles à toute la suite.
       - name: Décalages de mise en page (budget CLS)
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/decalages.spec.js
+        run: npx playwright test -c test/e2e test/e2e/decalages.spec.js
 
       # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
       # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
       # aucune source tierce (liste blanche des routes de l'application).
       - name: Fumée des contrôles
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/fumee-controles.spec.js
+        run: npx playwright test -c test/e2e test/e2e/fumee-controles.spec.js
 
       # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
       - name: Modules chargés à la demande
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js
+        run: npx playwright test -c test/e2e test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js
 
       # Les textes illisibles : accueil, bibliothèque, fiche et lecteur, dans
       # les quatre thèmes.
       - name: Contraste des textes
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/contraste.spec.js
+        run: npx playwright test -c test/e2e test/e2e/contraste.spec.js
 
       # TST-04 : 36 images comparées à leur référence. Une image absente est
       # rendue, et l'étape échoue : la récupérer dans l'artefact ci-dessous.
       - name: Captures de référence
         id: captures
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/captures-reference.spec.js --retries=0
+        run: npx playwright test -c test/e2e test/e2e/captures-reference.spec.js --retries=0
 
       - name: Conserver les captures rendues
         if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
@@ -363,11 +363,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           npm run build:web
-          FRONTEND_DIR="$PWD/dist/web" npx playwright test test/e2e/csp.spec.js
+          FRONTEND_DIR="$PWD/dist/web" npx playwright test -c test/e2e test/e2e/csp.spec.js
 
       - name: On teste bien l'arbre de travail, pas un serveur déjà en place
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/serveur-sous-test.spec.js
+        run: npx playwright test -c test/e2e test/e2e/serveur-sous-test.spec.js
 
       - name: Conserver les traces des échecs
         if: failure()

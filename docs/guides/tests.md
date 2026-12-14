@@ -5,7 +5,7 @@ quel type de test écrire.
 
 | Classe | Ce qu'elle prouve | Où |
 |---|---|---|
-| **comportement** | Le code est exécuté ; on regarde ce qu'il fait | `test/unit/`, `server/test/` |
+| **comportement** | Le code est exécuté ; on regarde ce qu'il fait | `test/unit/<domaine>/`, `server/test/` |
 | **base** | Le serveur contre une vraie base MySQL jetable | `server/test/*.db.test.js` |
 | **navigateur** | L'application entière, dans Chromium | `test/e2e/` |
 | **décision** | Le test lit le code source et fige un choix : un délai, un en-tête, une règle de style | `test/unit/` |
@@ -40,17 +40,17 @@ node scripts/qualite/classer-tests.js --liste
 ## Les modules critiques
 
 Une panne de ces modules fait perdre des données ou bloque l'application.
-`test/unit/tests-critiques.test.js` vérifie que chacun garde son test de
+`test/unit/depot/tests-critiques.test.js` vérifie que chacun garde son test de
 comportement.
 
 | Module | Ce qui est essayé | Fichier |
 |---|---|---|
-| `api.js` | file d'attente hors ligne, reprise | `test/unit/file-hors-ligne.test.js` |
-| `storage.js` | la copie locale de la bibliothèque survit à une réponse vide | `test/unit/comportement-bibliotheque.test.js` |
-| `bibliotheque.js` | affichage, panne, retrait groupé, mise à jour | `test/unit/comportement-bibliotheque.test.js` |
-| `serie.js` | suivre, retirer, hors ligne, progression | `test/unit/comportement-serie.test.js` |
-| `lecture.js` | texte, position, chapitre lu, lecture privée | `test/unit/comportement-romans.test.js` |
-| `connexion.js` | connexion, inscription, mot de passe oublié | `test/unit/comportement-connexion.test.js` |
+| `api.js` | file d'attente hors ligne, reprise | `test/unit/hors-ligne/file-hors-ligne.test.js` |
+| `storage.js` | la copie locale de la bibliothèque survit à une réponse vide | `test/unit/bibliotheque/comportement-bibliotheque.test.js` |
+| `bibliotheque.js` | affichage, panne, retrait groupé, mise à jour | `test/unit/bibliotheque/comportement-bibliotheque.test.js` |
+| `serie.js` | suivre, retirer, hors ligne, progression | `test/unit/bibliotheque/comportement-serie.test.js` |
+| `lecture.js` | texte, position, chapitre lu, lecture privée | `test/unit/lecteur/comportement-romans.test.js` |
+| `connexion.js` | connexion, inscription, mot de passe oublié | `test/unit/interface/comportement-connexion.test.js` |
 | `chapitre.js` | pages, modes, réglages, chapitre suivant | `test/e2e/lecteur-modules.spec.js` |
-| `moi-local.js` | les données du téléphone sans ordinateur | `test/unit/moi-local.test.js` |
-| `synchro.js` | échange entre téléphone et ordinateur | `test/unit/synchro.test.js` |
+| `moi-local.js` | les données du téléphone sans ordinateur | `test/unit/mobile/moi-local.test.js` |
+| `synchro.js` | échange entre téléphone et ordinateur | `test/unit/hors-ligne/synchro.test.js` |

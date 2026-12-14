@@ -48,7 +48,7 @@ flowchart LR
 | Sources | `extensions-community/`, copiées dans `server/extensions/` | Un module par site : `popular`, `search`, `getManga`, `getChapters`, `getPages` ou `getText`. Empreintes (`hashes.json`), changelog, fixtures de contrat. |
 | Application Windows | `desktop-tauri/` | Fenêtre WebView2, serveur Node en *sidecar*, MariaDB réduite embarquée. Installeur NSIS. |
 | Application Android | `android/`, `mobile/`, `web/assets/js/hub.js`, `moi-local.js`, `synchro.js`, `sources-embarquees.js` | Autonome : stockage local et sources interrogées par le téléphone ; se synchronise avec le PC quand il est joignable. |
-| Auto-hébergement | `Dockerfile`, `docker-compose*.yml`, `Caddyfile` | Hub et base en conteneurs, Caddy en frontal TLS. |
+| Auto-hébergement | `Dockerfile`, `docker-compose.yml`, `deploy/` (Caddy) | Hub et base en conteneurs, Caddy en frontal TLS. |
 
 ## Les parcours qui comptent
 

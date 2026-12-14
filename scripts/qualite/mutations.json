@@ -3,7 +3,7 @@
     "fichier": "server/lib/type-image.js",
     "tests": [
       "server/test/modules-purs.test.js",
-      "test/unit/proxy-image-octets.test.js"
+      "test/unit/sources/proxy-image-octets.test.js"
     ],
     "seuil": 98
   },
@@ -41,7 +41,7 @@
   "appariement": {
     "fichier": "server/lib/appariement.js",
     "tests": [
-      "test/unit/appariement.test.js"
+      "test/unit/bibliotheque/appariement.test.js"
     ],
     "seuil": 90
   },

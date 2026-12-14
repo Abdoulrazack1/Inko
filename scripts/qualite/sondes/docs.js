@@ -40,8 +40,8 @@ module.exports = {
         ctx.mesure('captures', { presentes: shots.length, referencees: new Set(refsReadme).size });
         if (inutilises.length) ctx.trouver({ gravite: 'basse', id: 'DOC-CAPTURES-ORPHELINES', categorie: 'docs', titre: `${inutilises.length} capture(s) non référencée(s) par le README`, detail: inutilises.join(', '), effort: 'S' });
         // documents obligatoires
-        for (const f of ['LICENSE', 'SECURITY.md', 'CONTRIBUTING.md', 'CHANGELOG.md', 'NOTICE.md']) if (!fs.existsSync(ctx.abs(f))) ctx.trouver({ gravite: 'basse', id: 'DOC-MANQUANT', categorie: 'docs', titre: `${f} absent`, effort: 'S' });
-        for (const f of ['CODE_OF_CONDUCT.md', '.github/ISSUE_TEMPLATE', '.github/PULL_REQUEST_TEMPLATE.md']) if (!fs.existsSync(ctx.abs(f))) ctx.trouver({ gravite: 'basse', id: 'DOC-COMMUNAUTE', categorie: 'docs', titre: `${f} absent (gabarit communautaire)`, correctif: 'Utile dès que des contributeurs d\'extensions arrivent.', effort: 'S' });
+        for (const f of ['LICENSE', '.github/SECURITY.md', '.github/CONTRIBUTING.md', 'CHANGELOG.md', 'NOTICE.md']) if (!fs.existsSync(ctx.abs(f))) ctx.trouver({ gravite: 'basse', id: 'DOC-MANQUANT', categorie: 'docs', titre: `${f} absent`, effort: 'S' });
+        for (const f of ['.github/CODE_OF_CONDUCT.md', '.github/ISSUE_TEMPLATE', '.github/PULL_REQUEST_TEMPLATE.md']) if (!fs.existsSync(ctx.abs(f))) ctx.trouver({ gravite: 'basse', id: 'DOC-COMMUNAUTE', categorie: 'docs', titre: `${f} absent (gabarit communautaire)`, correctif: 'Utile dès que des contributeurs d\'extensions arrivent.', effort: 'S' });
         // changelog à jour ?
         const pkg = JSON.parse(ctx.lire(ctx.abs('package.json')));
         if (!ctx.lire(ctx.abs('CHANGELOG.md')).includes(pkg.version)) ctx.trouver({ gravite: 'moyenne', id: 'DOC-CHANGELOG-RETARD', categorie: 'docs', titre: `CHANGELOG sans entrée pour ${pkg.version}`, fichier: 'CHANGELOG.md', effort: 'S' });

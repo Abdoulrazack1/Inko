@@ -58,7 +58,7 @@ test('seuls les fichiers publics sont servis', () => {
     for (const p of ['/', '/accueil.html', '/bibliotheque', '/assets/js/global.js', '/assets/css/global.css', '/manifest.webmanifest', '/service-worker.js']) {
         assert.equal(estPublic(p, pages), true, p);
     }
-    for (const p of ['/package.json', '/Dockerfile', '/server', '/server/.env', '/server%2f.env', '/scripts/build/gen-openapi.js', '/test/unit/api.test.js',
+    for (const p of ['/package.json', '/Dockerfile', '/server', '/server/.env', '/server%2f.env', '/scripts/build/gen-openapi.js', '/test/unit/depot/api.test.js',
         '/docs/audit/sondes.json', '/AUDIT-INKO-2026-07-28.md', '/docs/audit/archives/AUDIT-INKO-2026-07-28.md', '/.git/config', '/assets/../server/.env', '/assets/..%2fserver%2f.env',
         '/assets/%2e%2e/server/.env', '/assets/..%5cserver%5c.env', '/inconnue.html', '//server/.env', '/%00']) {
         assert.equal(estPublic(p, pages), false, p);

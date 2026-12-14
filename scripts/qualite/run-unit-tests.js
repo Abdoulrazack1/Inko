@@ -29,7 +29,8 @@ const DIR = path.join(__dirname, '..', '..', 'test', 'unit');
 let fichiers = [];
 try {
     // Noms SEULS, lancés depuis DIR (voir plus bas) : pas de chemins absolus.
-    fichiers = fs.readdirSync(DIR)
+    // Un sous-dossier par domaine : lecteur/, bibliotheque/, mobile/…
+    fichiers = fs.readdirSync(DIR, { recursive: true })
         .filter(f => f.endsWith('.test.js'))
         .sort();
 } catch (e) {

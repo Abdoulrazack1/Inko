@@ -22,7 +22,7 @@ function classer(dossier, source) {
 function inventaire() {
     const r = [];
     for (const dossier of ['test/unit', 'server/test', 'test/e2e']) {
-        for (const f of fs.readdirSync(path.join(RACINE, dossier)).sort()) {
+        for (const f of fs.readdirSync(path.join(RACINE, dossier), { recursive: true }).map(f => f.replace(/\\/g, '/')).sort()) {
             if (!/\.(test|spec)\.js$/.test(f)) continue;
             const source = fs.readFileSync(path.join(RACINE, dossier, f), 'utf8');
             r.push({ fichier: `${dossier}/${f}`, classe: classer(dossier, source), source });

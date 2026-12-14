@@ -6,7 +6,7 @@
 
 **Mangas, light novels et livres dans une seule application — locale, sans compte, sans publicité.**
 
-**Français** · [English](README.en.md)
+**Français** · [English](docs/README.en.md)
 
 Inko est un lecteur personnel dans l'esprit de Mihon / Tachiyomi, pensé pour
 l'ordinateur **et** le téléphone. Tu l'installes, tu lis : ta bibliothèque, ta
@@ -447,7 +447,7 @@ module.exports = {
 - Lis le **code HTTP**, pas seulement le corps : une page « 429 » de 1 700 octets
   passe tous les seuils de taille. Ne mets jamais en cache une réponse en erreur.
 - Guide : [`extensions-community/README.md`](extensions-community/README.md) et
-  [`CONTRIBUTING.md`](CONTRIBUTING.md#écrire-une-extension-de-source).
+  [`CONTRIBUTING.md`](.github/CONTRIBUTING.md#écrire-une-extension-de-source).
 
 > ⚠️ **Sécurité des extensions** : une extension est du JavaScript exécuté avec les
 > pleins droits du serveur (disque, réseau) — le modèle « façon Mihon » n'est pas
@@ -1074,7 +1074,7 @@ télémétrie, aucune publicité, aucune revente de données.
 
 **N'ouvre pas d'issue publique.** Utilise
 [Security → Report a vulnerability](https://github.com/Abdoulrazack1/Inko/security/advisories/new).
-Réponse sous 7 jours. Politique complète : [`SECURITY.md`](SECURITY.md).
+Réponse sous 7 jours. Politique complète : [`SECURITY.md`](.github/SECURITY.md).
 
 ---
 
@@ -1244,7 +1244,7 @@ les découvrir :
 Les pull requests sont bienvenues — en particulier **de nouvelles extensions** et
 des réparations de sources, qui sont ce qui vieillit le plus vite.
 
-1. Lis [`CONTRIBUTING.md`](CONTRIBUTING.md) (structure, attentes sur le code,
+1. Lis [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) (structure, attentes sur le code,
    écriture d'une extension) et
    [`extensions-community/README.md`](extensions-community/README.md).
 2. Branche, change, puis lance `npm test`, `cd server && npm test` et les contrôles
@@ -1254,8 +1254,8 @@ des réparations de sources, qui sont ce qui vieillit le plus vite.
    empreintes (`npm run gen-ext-hashes`), mets à jour `changelog.json`.
 4. Ouvre la PR avec la mesure qui a motivé le changement.
 
-Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](CODE_OF_CONDUCT.md) · Politique de sécurité :
-[`SECURITY.md`](SECURITY.md) · Audit en cours : [`docs/audit/AUDIT-2026-11-24.md`](docs/audit/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
+Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](.github/CODE_OF_CONDUCT.md) · Politique de sécurité :
+[`SECURITY.md`](.github/SECURITY.md) · Audit en cours : [`docs/audit/AUDIT-2026-11-24.md`](docs/audit/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
 
 ---
 
@@ -1264,7 +1264,7 @@ Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](C
 Inko **n'héberge aucun contenu** : les extensions lisent des sources publiques
 tierces, et les fichiers importés restent sur **ta** machine. Les notes du journal
 sont privées. Respecte les conditions d'utilisation des sites que tu consultes et les
-droits des auteurs. Voir [`confidentialite.html`](confidentialite.html).
+droits des auteurs. Voir [`confidentialite.html`](web/confidentialite.html).
 
 ---
 
