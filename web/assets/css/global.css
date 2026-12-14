@@ -1733,20 +1733,26 @@ html[data-densite="dense"] .manga-card-actions .card-fav-btn { opacity: 1; }
 }
 
 /* Toast — verre dépoli, liseré d'accent, apparition ressort */
+#mh-toasts {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 9999;
+  bottom: 26px; bottom: calc(16px + var(--mh-barre-onglets, 0px) + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  width: max-content; max-width: calc(100vw - 24px); pointer-events: none;
+}
 .toast {
-  position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
   background: color-mix(in srgb, var(--bg2) 88%, transparent);
   -webkit-backdrop-filter: saturate(1.4) blur(16px);
   backdrop-filter: saturate(1.4) blur(16px);
   border: 1px solid var(--border2);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius); padding: var(--sp-3) 20px var(--sp-3) var(--sp-4);
-  font-size: var(--t-s); font-weight: 500; color: var(--text); z-index: 9999;
+  font-size: var(--t-s); font-weight: 500; color: var(--text); overflow-wrap: anywhere; transition: opacity var(--transition2);
   box-shadow: var(--shadow-3);
   animation: toastIn .34s var(--ease-spring);
   pointer-events: none;
 }
-@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(14px) scale(.96)} to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)} }
+.toast.part { opacity: 0; }
+@keyframes toastIn { from{opacity:0;transform:translateY(14px) scale(.96)} to{opacity:1;transform:none} }
 
 /* Responsive container */
 .container { max-width: 1200px; margin: 0 auto; padding: 0 var(--sp-5); }

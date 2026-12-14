@@ -19,6 +19,22 @@
         }
     });
 
+    // HUB-03 : la version vit dans le nom du cache (gen-precache.js). Elle est
+    // lisible hors ligne, et avant même que le serveur réponde. La première
+    // fois, rien à annoncer : tout est neuf.
+    const rang = (v) => v.split('.').map(Number).reduce((n, x) => n * 1000 + x, 0);
+    async function annoncerVersion() {
+        const v = (await caches.keys()).map((k) => /^inko-(\d+\.\d+\.\d+)/.exec(k)?.[1]).filter(Boolean).sort((a, b) => rang(b) - rang(a))[0];
+        if (!v) return;
+        const vue = localStorage.getItem('inko_version_vue');
+        if (vue === v) return;
+        localStorage.setItem('inko_version_vue', v);
+        if (!vue || !/^\d+\.\d+\.\d+$/.test(vue) || rang(v) < rang(vue) || location.pathname.endsWith('/versions.html')) return;
+        window.MH?.bandeau?.(`Inko ${v} est installé.`, { action: 'Quoi de neuf', onAction: () => { location.href = 'versions.html'; }, duree: 15000 });
+    }
+    // Après le démarrage : ni la lecture ni le premier écran n'attendent ça.
+    window.addEventListener('load', () => setTimeout(() => annoncerVersion().catch(() => { /* caches ou stockage refusés */ }), 2500));
+
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/service-worker.js')
             .then(reg => {

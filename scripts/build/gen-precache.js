@@ -35,6 +35,7 @@ const ALWAYS = [
     // source du HTML), et il utilisait un schéma incompatible avec en.json
     // (0 clé en commun). Il était livré et précaché pour rien.
     '/assets/i18n/en.json',
+    '/assets/versions.json',   // demandé par versions.js (HUB-03)
     '/assets/img/icon.svg',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',

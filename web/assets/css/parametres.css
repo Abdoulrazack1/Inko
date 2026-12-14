@@ -184,3 +184,12 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .js-tete time, .js-quoi { color: var(--text3); font-size: var(--t-xs); }
 .js-erreur strong { color: var(--red-text); }
 .js-avert strong { color: var(--amber-text); }
+
+/* Vérifier et réparer (HUB-06). */
+.sante-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sante-resultat { list-style: none; margin: var(--sp-3) 0 0; padding: 0; font-size: var(--t-s); }
+.sante-resultat li { padding: var(--sp-2) 0; border-top: 1px solid var(--border); color: var(--text2); overflow-wrap: anywhere; }
+.sante-resultat strong { color: var(--text); }
+.sante-resultat .panne strong { color: var(--red-text); }
+.sante-resultat .attention strong { color: var(--amber-text); }
+.sante-resultat .repare strong { color: var(--green-text); }

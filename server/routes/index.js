@@ -182,6 +182,8 @@ router.get ('/instance/metrics',
 // API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le
 // diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.
 router.get ('/instance/journal',    auth.authRequired, adminRequired, require('../lib/journal').servir);
+// HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.
+router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, require('../lib/reparation-instance').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
 router.get ('/extensions/:id/test', auth.authRequired, Ext.testSource);
 // Le bac a sable sort vers un site tiers a chaque appel : il passe par le

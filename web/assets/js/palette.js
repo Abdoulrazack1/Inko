@@ -21,6 +21,7 @@
             { label: 'Collections', icon: I('folder'), go: 'collections.html' },
             { label: 'Sources', icon: I('puzzle'), go: 'sources.html' },
             { label: 'Paramètres', icon: I('gear'), go: 'parametres.html' },
+            { label: 'Quoi de neuf', icon: I('star'), go: 'versions.html' },
             { label: 'Lecture aléatoire', icon: I('dice'), act: () => document.getElementById('navRandom')?.click() },
             { label: 'Reprendre ma lecture', icon: I('play'), act: async () => { const t = await window.MH.lastReadTarget?.(); if (t) location.href = t.href; else MH.toast('Aucune lecture en cours'); } },
             { label: 'Télécommande', icon: I('play'), act: () => window.MH.ouvrirTelecommande() },
