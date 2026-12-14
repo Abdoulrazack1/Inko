@@ -577,7 +577,14 @@
       <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" style="margin-top:12px" hidden>Sauvegarder maintenant</button>
       <div id="backupList" style="margin-top:12px"></div>
       <!-- DAT-19 : rien ne disait que les fichiers importés n'y sont pas. -->
-      <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes : ils restent sur le disque du hub, dans le dossier <code>server/uploads</code>. Copie-le à part pour les garder.</p>
+      <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes. Leur dossier est indiqué dans « Où sont mes données » : copie-le à part pour les garder.</p>
+    </div>
+
+    <!-- OÙ SONT MES DONNÉES (HUB-07) -->
+    <div class="set-card" id="emplacementsCard" style="display:none">
+      <h2>Où sont mes données</h2>
+      <div class="sub">Ces dossiers sont sur l’ordinateur qui héberge Inko.</div>
+      <div id="emplacementsListe"></div>
     </div>
 
     <!-- COPIE DISTANTE (FEA-05) -->
@@ -647,6 +654,7 @@
   <script src="assets/js/anilist.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/moderation.js"></script>
+  <script src="assets/js/emplacements.js"></script>
   <script src="assets/js/sauvegarde-distante.js"></script>
   <script src="assets/js/exports.js"></script>
   <script src="assets/js/parametres.js"></script>
