@@ -112,7 +112,7 @@ async function envoyer(token, { titre, corps, donnees = {} }) {
         if (!_prevenu) {
             _prevenu = true;
             console.log('[push] notifications désactivées : FCM_SERVICE_ACCOUNT non défini '
-                + '(voir docs/notifications-push.md). Le reste d’Inko fonctionne normalement.');
+                + '(voir docs/guides/notifications-push.md). Le reste d’Inko fonctionne normalement.');
         }
         return { ok: false, raison: 'non configuré' };
     }

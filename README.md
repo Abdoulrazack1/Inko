@@ -532,7 +532,7 @@ paquet est allégé de tout module qu'aucune page ne réclame.
 > **publication signée** existe ([`android-release.yml`](.github/workflows/android-release.yml)) :
 > sur un tag, elle vérifie que l'APK est signé et complet, publie
 > `SHA256SUMS-android.txt` et rattache le tout à la release. Elle attend une clé —
-> voir [docs/android-signature.md](docs/android-signature.md). Générer cette clé
+> voir [docs/guides/android-signature.md](docs/guides/android-signature.md). Générer cette clé
 > engage : Android identifie une app par sa signature, et la perdre interdit toute
 > mise à jour des installations existantes.
 
@@ -633,7 +633,7 @@ La veille est le repli automatique : le téléphone interroge lui-même ton hub 
 `WorkManager`. Aucun service tiers, aucune clé — pour un lecteur auto-hébergé dont le
 hub est le PC du salon, passer par les serveurs de Google pour apprendre qu'un
 chapitre est arrivé à trois mètres est une dépendance qu'on peut refuser. Voir
-[docs/notifications-push.md](docs/notifications-push.md).
+[docs/guides/notifications-push.md](docs/guides/notifications-push.md).
 
 ### Pourquoi le téléphone ne scrape pas
 
@@ -872,7 +872,7 @@ Les modificateurs sont respectés : `Ctrl+P` n'imprime pas en changeant de chapi
 
 Le schéma d'ensemble, les parcours critiques (lire un chapitre, vérifier les
 nouveautés, appairer un téléphone, mettre à jour) et les décisions qui
-expliquent la forme du projet : [`docs/architecture.md`](docs/architecture.md).
+expliquent la forme du projet : [`docs/conception/architecture.md`](docs/conception/architecture.md).
 
 ### Une base de code, trois coques
 
@@ -1120,7 +1120,7 @@ Le hub ne demande **aucun changement de code** : c'est le même `docker-compose.
 
 Les questions les plus courantes (source qui ne répond plus, changer de
 source, sauvegarder et restaurer, connecter le téléphone, installeur bloqué)
-ont leur réponse pas à pas dans [`docs/aide.md`](docs/aide.md).
+ont leur réponse pas à pas dans [`docs/guides/aide.md`](docs/guides/aide.md).
 
 <details>
 <summary><b>Ma bibliothèque est vide</b></summary>
@@ -1257,7 +1257,7 @@ des réparations de sources, qui sont ce qui vieillit le plus vite.
 4. Ouvre la PR avec la mesure qui a motivé le changement.
 
 Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](CODE_OF_CONDUCT.md) · Politique de sécurité :
-[`SECURITY.md`](SECURITY.md) · Audit en cours : [`docs/AUDIT-2026-11-24.md`](docs/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
+[`SECURITY.md`](SECURITY.md) · Audit en cours : [`docs/audit/AUDIT-2026-11-24.md`](docs/audit/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
 
 ---
 

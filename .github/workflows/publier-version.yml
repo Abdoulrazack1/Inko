@@ -1,7 +1,7 @@
 name: Publier une version
 
 # Publier une version de bureau en un clic depuis l'onglet Actions, au lieu
-# de pousser un tag à la main. Procédure : docs/exploitation.md, section 1.
+# de pousser un tag à la main. Procédure : docs/guides/exploitation.md, section 1.
 #
 # Le tag n'est posé qu'APRÈS toutes les vérifications. Ce qu'il fallait
 # retenir de tête devient bloquant :
@@ -70,7 +70,7 @@ jobs:
           fi
           PLUS_HAUTE=$(printf '%s\n' $TAGS "$TAG" | sort -V | tail -1)
           if [ "$PLUS_HAUTE" != "$TAG" ]; then
-            echo "::error::$TAG est inférieure à $PLUS_HAUTE, déjà publiée. Elle deviendrait la « dernière release » et ferait reculer le lien de téléchargement (docs/exploitation.md, section 1)."; exit 1
+            echo "::error::$TAG est inférieure à $PLUS_HAUTE, déjà publiée. Elle deviendrait la « dernière release » et ferait reculer le lien de téléchargement (docs/guides/exploitation.md, section 1)."; exit 1
           fi
           echo "version=$V"            >> "$GITHUB_OUTPUT"
           echo "tag=$TAG"              >> "$GITHUB_OUTPUT"

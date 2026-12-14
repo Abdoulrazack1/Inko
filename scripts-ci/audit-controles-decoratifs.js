@@ -132,8 +132,8 @@ else {
     }
 }
 
-const dest = path.join(RACINE, 'docs', 'audit-decoratifs.md');
+const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-decoratifs.md');
 fs.mkdirSync(path.dirname(dest), { recursive: true });
 fs.writeFileSync(dest, L.join('\n') + '\n');
 console.log(`gestionnaires purement décoratifs : ${trouves.length}`);
-console.log('→ docs/audit-decoratifs.md');
+console.log('→ docs/audit/rapports/audit-decoratifs.md');

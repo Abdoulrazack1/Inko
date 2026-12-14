@@ -118,7 +118,7 @@ SONDER → PLANIFIER → CORRIGER → VÉRIFIER → COMPARER → RAPPORTER
 
 | Fichier | Contenu |
 |---|---|
-| `docs/AUDIT-2026-11-24.md` | **ce document** (assemblé) |
+| `docs/audit/AUDIT-2026-11-24.md` | **ce document** (assemblé) |
 | `docs/audit/parties/*.md` | les parties rédigées, avec des jetons à doubles accolades pour tous les chiffres |
 | `docs/audit/sondes.json` | résultats bruts de la dernière passe |
 | `docs/audit/ANNEXE-SONDES.md` | **chaque trouvaille** avec preuve, correctif, effort (régénéré) |

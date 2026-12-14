@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 // Dix variables d'environnement étaient lues sans être documentées nulle
 // part (62 lues, 31 dans .env.example). Ce contrôle échoue si le serveur
-// lit une variable absente de docs/variables-environnement.md, ou si le
+// lit une variable absente de docs/guides/variables-environnement.md, ou si le
 // document en décrit une que plus rien ne lit.
 // ============================================================
 'use strict';
@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 
 const R = path.join(__dirname, '..');
-const DOC = path.join(R, 'docs', 'variables-environnement.md');
+const DOC = path.join(R, 'docs', 'guides', 'variables-environnement.md');
 
 function fichiers(dir) {
     const out = [];
@@ -42,7 +42,7 @@ const orphelines = [...documentees].filter(v => !lues.has(v)).sort();
 
 if (orphelines.length) console.warn(`⚠ documentées mais lues nulle part : ${orphelines.join(', ')}`);
 if (manquantes.length) {
-    console.error(`✖ lues par le serveur mais absentes de docs/variables-environnement.md : ${manquantes.join(', ')}`);
+    console.error(`✖ lues par le serveur mais absentes de docs/guides/variables-environnement.md : ${manquantes.join(', ')}`);
     process.exit(1);
 }
 console.log(`✔ ${lues.size} variables lues, toutes documentées.`);

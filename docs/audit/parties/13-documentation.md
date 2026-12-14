@@ -11,7 +11,7 @@
 - La section « Aperçu » du README **référence encore les anciens fichiers** (`home.png`, `reader.png`, `music.png`, `catalogue.png`, `serie.png`) : les nouvelles captures ne sont pas branchées. `tools/shot-home.js` et `AUDIT-INKO-2026-07-28.md` y font aussi référence.
 - La sonde `docs` signale « 5 captures non référencées par le README ».
 
-**À faire (dans cet ordre)** : (1) diagnostiquer le code 4 (probable : un sélecteur de scène absent ou le navigateur de repli) ; (2) **relire chaque capture** — vie privée (pas de vrai titre ni de compte), contenu adulte, qualité, cohérence des thèmes ; (3) relancer toutes les scènes ; (4) brancher les `.jpg` dans le README ; (5) supprimer les 5 `.png` après vérification des références ; (6) commit **explicite** des chemins (jamais `git add -A` : `promo/` pèse ≈ 80 Mo) ; (7) PR.
+**À faire (dans cet ordre)** : (1) diagnostiquer le code 4 (probable : un sélecteur de scène absent ou le navigateur de repli) ; (2) **relire chaque capture** — vie privée (pas de vrai titre ni de compte), contenu adulte, qualité, cohérence des thèmes ; (3) relancer toutes les scènes ; (4) brancher les `.jpg` dans le README ; (5) supprimer les 5 `.png` après vérification des références ; (6) commit **explicite** des chemins (jamais `git add -A` : `docs/communication/` pèse ≈ 80 Mo) ; (7) PR.
 
 **Critère** : `docs` ne signale plus de capture orpheline ; le README s'affiche entièrement sur GitHub, clair et sombre.
 
@@ -50,7 +50,7 @@ La sonde `boutons` relève les hôtes que le **navigateur** appelle directement 
 
 ### DOC-07 🟡 Pas de documentation d'architecture · effort M
 
-L'utilisateur a fourni un schéma d'architecture (Reader → clients Android/Windows → hub Express `app.js` → routes `index.js` → auth ; bibliothèque et lecture ; sources et découverte ; MySQL). Il mérite d'être **dans le dépôt** : `docs/architecture.md` avec un diagramme **Mermaid** (rendu natif par GitHub), les flux critiques (lecture d'un chapitre, scan de mises à jour, appairage, mise à jour de l'app), et les **décisions** (ADR courts : pourquoi vanilla, pourquoi MariaDB embarquée, pourquoi `curl`, pourquoi le miroir local). La matière existe — dans les commentaires du code, qui racontent chaque décision ; il faut la **ramasser**.
+L'utilisateur a fourni un schéma d'architecture (Reader → clients Android/Windows → hub Express `app.js` → routes `index.js` → auth ; bibliothèque et lecture ; sources et découverte ; MySQL). Il mérite d'être **dans le dépôt** : `docs/conception/architecture.md` avec un diagramme **Mermaid** (rendu natif par GitHub), les flux critiques (lecture d'un chapitre, scan de mises à jour, appairage, mise à jour de l'app), et les **décisions** (ADR courts : pourquoi vanilla, pourquoi MariaDB embarquée, pourquoi `curl`, pourquoi le miroir local). La matière existe — dans les commentaires du code, qui racontent chaque décision ; il faut la **ramasser**.
 
 ### DOC-08 🔵 Un seul document d'audit vivant · effort S
 

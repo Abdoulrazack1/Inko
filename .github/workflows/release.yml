@@ -130,7 +130,7 @@ jobs:
             Inko-Setup.exe
             SHA256SUMS
 
-  # ── Image Docker versionnée (docs/exploitation.md) ─────────
+  # ── Image Docker versionnée (docs/guides/exploitation.md) ─────────
   # Sans image publiée, un auto-hébergement ne pouvait revenir en arrière qu'en
   # recompilant l'ancienne version depuis les sources. Chaque release pousse
   # désormais trois étiquettes : la version exacte (pour figer ou revenir),

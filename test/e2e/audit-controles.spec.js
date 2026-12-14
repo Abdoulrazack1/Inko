@@ -72,7 +72,7 @@ const { PAQUET, servir, hubJoignable, lireReglages, rendreReglages } = require('
 const { auditerMode } = require('../helpers/audit-controles/parcours.js');
 const { composer } = require('../helpers/audit-controles/rapport.js');
 
-const RAPPORT = path.join(__dirname, '..', '..', 'docs', 'audit-controles.md');
+const RAPPORT = path.join(__dirname, '..', '..', 'docs', 'audit', 'rapports', 'audit-controles.md');
 // Le hub audite est celui que la configuration e2e demarre (base d'essai),
 // jamais le serveur de developpement et sa vraie bibliotheque (DAT-04) :
 // ce parcours CLIQUE des controles, donc il ecrit.
@@ -125,7 +125,7 @@ function ecrire(parMode) {
     const { texte, communs } = composer(parMode);
     fs.mkdirSync(path.dirname(RAPPORT), { recursive: true });
     fs.writeFileSync(RAPPORT, texte);
-    console.log('\n→ rapport écrit : docs/audit-controles.md');
+    console.log('\n→ rapport écrit : docs/audit/rapports/audit-controles.md');
     console.log(`  ${communs} contrôle(s) inerte(s) dans TOUS les modes — c'est la liste à traiter.`);
 }
 

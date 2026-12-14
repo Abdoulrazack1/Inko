@@ -4,7 +4,7 @@
 # Démarrage :  docker compose up -d --build
 # Accès      :  http://localhost:8088
 #
-# Mise à jour, retour arrière, sauvegardes : docs/exploitation.md.
+# Mise à jour, retour arrière, sauvegardes : docs/guides/exploitation.md.
 #   Image publiée :  INKO_VERSION=2.9.0 docker compose pull inko-app
 #                    INKO_VERSION=2.9.0 docker compose up -d
 #   (sans INKO_VERSION : `latest`, la dernière version publiée)

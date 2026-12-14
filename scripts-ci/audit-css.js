@@ -250,11 +250,11 @@ function rapport(a) {
 
 const a = analyser();
 const texte = rapport(a);
-const dest = path.join(RACINE, 'docs', 'audit-css.md');
+const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-css.md');
 fs.mkdirSync(path.dirname(dest), { recursive: true });
 fs.writeFileSync(dest, '# Audit des feuilles de style\n\n' + texte);
 console.log(`z-index : ${a.zindex.length} déclarations, ${new Set(a.zindex.map((z) => z.valeur)).size} paliers`);
 console.log(`fixed sans z-index : ${a.fixesSansZ.length}`);
 console.log(`!important : ${a.importants.length}`);
 console.log(`conflits de déclaration : ${a.conflits.length}`);
-console.log('→ docs/audit-css.md');
+console.log('→ docs/audit/rapports/audit-css.md');

@@ -151,7 +151,7 @@ non réversible, un import ou une restauration. Un import est tout ou rien.
 
 ## Pour aller plus loin
 
-- Variables d'environnement : [`variables-environnement.md`](variables-environnement.md)
+- Variables d'environnement : [`variables-environnement.md`](../guides/variables-environnement.md)
 - Référence de l'API : `server/openapi.json` (généré par `scripts-ci/gen-openapi.js`)
-- Écrire une source : [`extensions-community/README.md`](../extensions-community/README.md)
-- Audit en cours : [`AUDIT-2026-11-24.md`](AUDIT-2026-11-24.md)
+- Écrire une source : [`extensions-community/README.md`](../../extensions-community/README.md)
+- Audit en cours : [`AUDIT-2026-11-24.md`](../audit/AUDIT-2026-11-24.md)

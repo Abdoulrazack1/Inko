@@ -191,7 +191,7 @@ jobs:
         run: |
           echo "::error::Aucun keystore configuré — l'APK produit n'est pas signé, et Android refuse d'installer un APK non signé."
           echo "L'artefact du run reste téléchargeable pour inspection, mais RIEN n'a été publié."
-          echo "Pour publier : crée le keystore et les 4 secrets (voir docs/android-signature.md), puis repousse le tag."
+          echo "Pour publier : crée le keystore et les 4 secrets (voir docs/guides/android-signature.md), puis repousse le tag."
           exit 1
 
       # La release mobile n'existe pas encore : `release.yml` ne fabrique que

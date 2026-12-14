@@ -83,7 +83,7 @@ npm start                   # http://localhost:8088 — no account to create
 ```
 
 Every environment variable is listed (in French) in
-[`docs/variables-environnement.md`](docs/variables-environnement.md).
+[`docs/guides/variables-environnement.md`](docs/guides/variables-environnement.md).
 
 ### Docker
 
@@ -140,9 +140,9 @@ that user's behalf. See [`NOTICE.md`](NOTICE.md) (French) for the full notice.
 
 These documents are in French:
 
-- [Architecture](docs/architecture.md): components, critical flows, design decisions
-- [Help / FAQ](docs/aide.md): a source stops working, backups, pairing a phone
-- [Current audit](docs/AUDIT-2026-11-24.md)
+- [Architecture](docs/conception/architecture.md): components, critical flows, design decisions
+- [Help / FAQ](docs/guides/aide.md): a source stops working, backups, pairing a phone
+- [Current audit](docs/audit/AUDIT-2026-11-24.md)
 - [Security policy](SECURITY.md): report a vulnerability privately via
   [GitHub security advisories](https://github.com/Abdoulrazack1/Inko/security/advisories/new)
 

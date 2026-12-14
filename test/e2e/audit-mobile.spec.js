@@ -3,7 +3,7 @@
 // ------------------------------------------------------------
 // Ce fichier n'est pas un test de non-régression : c'est un INSTRUMENT DE
 // MESURE. Il parcourt le paquet mobile tel qu'il part dans l'APK, à la taille
-// d'un téléphone, et écrit dans `docs/audit-mobile.md` ce qu'il constate —
+// d'un téléphone, et écrit dans `docs/audit/rapports/audit-mobile.md` ce qu'il constate —
 // chaque débordement avec son sélecteur et son ampleur, chaque cible tactile
 // trop petite avec son libellé et sa taille, chaque conteneur de contenu resté
 // vide, chaque image cassée, chaque erreur de console.
@@ -340,9 +340,9 @@ function ecrireRapport(resultats) {
         }
     }
 
-    const dest = path.join(RACINE, 'docs', 'audit-mobile.md');
+    const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-mobile.md');
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, L.join('\n') + '\n');
 
-    console.log('\n→ rapport écrit : docs/audit-mobile.md');
+    console.log('\n→ rapport écrit : docs/audit/rapports/audit-mobile.md');
 }

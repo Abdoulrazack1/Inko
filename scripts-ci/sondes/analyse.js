@@ -26,7 +26,7 @@ module.exports = {
         try { ({ ESLint } = require(path.join(ctx.racine, 'node_modules', 'eslint'))); }
         catch (e) { ctx.trouver({ gravite: 'info', id: 'ANA-SANS-ESLINT', titre: 'ESLint indisponible : ' + e.message.split('\n')[0] }); return; }
         const lot = async (motifs, sourceType, env) => {
-            const es = new ESLint({ cwd: ctx.racine, overrideConfigFile: true, errorOnUnmatchedPattern: false, overrideConfig: [{ ignores: ['**/node_modules/**', '**/*.min.js', '**/vendor/**', 'desktop-tauri/**', 'android/**', 'mobile/www/**', 'promo/**'] }, { files: ['**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType, globals: env }, rules: REGLES, linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'off' } }] });
+            const es = new ESLint({ cwd: ctx.racine, overrideConfigFile: true, errorOnUnmatchedPattern: false, overrideConfig: [{ ignores: ['**/node_modules/**', '**/*.min.js', '**/vendor/**', 'desktop-tauri/**', 'android/**', 'mobile/www/**', 'docs/communication/**'] }, { files: ['**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType, globals: env }, rules: REGLES, linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'off' } }] });
             return es.lintFiles(motifs);
         };
         const navigateur = globals.browser;

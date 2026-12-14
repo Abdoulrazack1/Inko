@@ -18,7 +18,7 @@ SONDER → PLANIFIER → CORRIGER → VÉRIFIER → COMPARER → RAPPORTER
 | `node scripts-ci/sondes/fusionner.js docs/audit/sondes-boutons.json` | fusionne une passe partielle dans `sondes.json` |
 | `node scripts-ci/sondes/pages-md.js` | génère la partie « page par page » et l'inventaire des contrôles |
 | `node scripts-ci/sondes/rapport.js` | génère `docs/audit/ANNEXE-SONDES.md` |
-| `node scripts-ci/sondes/assembler-audit.js` | assemble `docs/AUDIT-2026-11-24.md` depuis `docs/audit/parties/` |
+| `node scripts-ci/sondes/assembler-audit.js` | assemble `docs/audit/AUDIT-2026-11-24.md` depuis `docs/audit/parties/` |
 
 ## Campagne complète et expérience
 

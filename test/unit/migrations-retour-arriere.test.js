@@ -1,7 +1,7 @@
 // migrations-retour-arriere.test.js — une version N-1 doit pouvoir tourner
 // sur le schéma laissé par la version N.
 //
-// C'est ce qui rend un retour arrière possible (docs/exploitation.md). Les
+// C'est ce qui rend un retour arrière possible (docs/guides/exploitation.md). Les
 // migrations ne s'exécutent qu'en avant : revenir à l'image précédente garde
 // la base telle que la nouvelle version l'a laissée. Tant que les migrations
 // AJOUTENT (tables, colonnes, index), l'ancien code ignore ce qu'il ne
@@ -55,7 +55,7 @@ test('aucune opération destructive nouvelle dans les migrations', () => {
     assert.deepStrictEqual(nouvelles, [],
         'Migration destructive : la version précédente ne pourrait plus tourner '
         + 'sur ce schéma, et le retour arrière deviendrait impossible.\n'
-        + 'Procéder en deux versions (docs/exploitation.md, « Migrations ») : '
+        + 'Procéder en deux versions (docs/guides/exploitation.md, « Migrations ») : '
         + 'N cesse d\'utiliser la colonne, N+1 la supprime. Puis l\'ajouter à '
         + 'CONNUES dans ce test, avec sa justification.');
 });

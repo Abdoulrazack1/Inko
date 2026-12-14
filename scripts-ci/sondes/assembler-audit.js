@@ -56,6 +56,6 @@ for (const p of parties) {
     sortie += t.replace(/\{\{([^}]+)\}\}/g, (_, j) => { try { return valeur(j.trim()); } catch (e) { erreurs.push(`${p}: ${e.message}`); return '⟦' + j + '⟧'; } }).replace(/\s*$/, '\n\n');
 }
 if (erreurs.length) { console.error('✗ jetons non résolus :\n  ' + erreurs.join('\n  ')); process.exit(1); }
-const cible = path.join(C.RACINE, 'docs', 'AUDIT-2026-11-24.md');
+const cible = path.join(C.RACINE, 'docs', 'audit', 'AUDIT-2026-11-24.md');
 fs.writeFileSync(cible, sortie);
 console.log(`✓ ${C.rel(cible)} — ${parties.length} parties, ${sortie.split('\n').length} lignes, ${Math.round(sortie.length / 1024)} Ko`);

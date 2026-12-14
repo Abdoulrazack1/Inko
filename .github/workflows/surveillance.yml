@@ -1,6 +1,6 @@
 name: Surveillance
 
-# Les alertes de production (docs/exploitation.md, « Alertes »). Chaque
+# Les alertes de production (docs/guides/exploitation.md, « Alertes »). Chaque
 # contrôle ouvre une issue quand il casse et la ferme quand il se rétablit
 # (scripts-ci/alerte.sh) : une notification par changement d'état, jamais
 # une par exécution.
@@ -137,6 +137,6 @@ jobs:
             echo "Exécution : $RUN"
             echo
             echo "## Que faire"
-            echo "Voir \`docs/exploitation.md\`, section « Retour arrière ». En général : remettre en avant la dernière version saine avec le workflow **Retour arrière**."
+            echo "Voir \`docs/guides/exploitation.md\`, section « Retour arrière ». En général : remettre en avant la dernière version saine avec le workflow **Retour arrière**."
           } > corps.md
           bash scripts-ci/alerte.sh ouvrir canal-mise-a-jour "Canal de mise à jour en panne" corps.md

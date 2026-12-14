@@ -257,9 +257,9 @@ function ecrire(resultats, nbValeurs, nbCles) {
         for (const s of r.oubliees) L.push(`- ${s.replace(/\|/g, '\\|')}`);
     }
 
-    const dest = path.join(RACINE, 'docs', 'audit-i18n.md');
+    const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-i18n.md');
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, L.join('\n') + '\n');
 
-    console.log(`\n→ rapport écrit : docs/audit-i18n.md — ${total.size} chaîne(s) distinctes`);
+    console.log(`\n→ rapport écrit : docs/audit/rapports/audit-i18n.md — ${total.size} chaîne(s) distinctes`);
 }
