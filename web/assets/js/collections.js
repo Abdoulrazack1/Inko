@@ -37,7 +37,7 @@
         try {
             lists = await API.me.lists();
         } catch (e) {
-            state.innerHTML = `<div class="lists-empty"><div class="lists-empty-title">Erreur de chargement</div><div class="lists-empty-desc">${MH.esc(e.message)}</div></div>`;
+            MH.poserEtatErreur(state, e, { onRetry: () => load() });
             return;
         }
 

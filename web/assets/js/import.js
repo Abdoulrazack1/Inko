@@ -301,7 +301,12 @@
             // à jour du serveur ne doit pas se retrouver avec une page vide.
             items = Array.isArray(r) ? r : (r.items || []);
             quota = Array.isArray(r) ? null : (r.quota || null);
-        } catch (e) { window.MH?.err?.('import.js', e); }
+        } catch (e) {
+            // « Aucun fichier importé » ferait croire les fichiers perdus.
+            window.MH?.err?.('import.js', e);
+            MH.poserEtatErreur(list, e, { onRetry: () => loadList() });
+            return;
+        }
         renderQuota();
 
         if (!items.length) {

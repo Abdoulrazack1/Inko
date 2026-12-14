@@ -14,7 +14,11 @@
         if (!listId)          return renderGuard('Liste introuvable.');
         let lists = [];
         try { lists = await API.me.lists(); }
-        catch (e) { return renderGuard('Erreur : ' + e.message); }
+        catch (e) {
+            ['cdHero', 'cdTabs', 'cdSidebar'].forEach((id) => { document.getElementById(id).innerHTML = ''; });
+            MH.poserEtatErreur('cdContent', e, { niveau: 1, onRetry: () => load() });
+            return;
+        }
         list = lists.find(l => String(l.id) === String(listId));
         if (!list) return renderGuard('Liste introuvable ou supprimée.');
         document.getElementById('pageTitle').textContent = `Inko — ${list.name}`;
