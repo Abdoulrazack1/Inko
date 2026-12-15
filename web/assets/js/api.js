@@ -746,6 +746,9 @@
         // CNF-06 : les hôtes que le hub contacte, et l'interrupteur par hôte (administrateur).
         sorties: () => get('/instance/sorties'),
         couperHote: (hote, coupe) => put('/instance/sorties/' + encodeURIComponent(hote), { coupe: !!coupe }),
+        // CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
+        reseau: () => get('/instance/reseau'),
+        enregistrerReseau: (r) => put('/instance/reseau', r),
 
         // ── Auth ──
         auth: {

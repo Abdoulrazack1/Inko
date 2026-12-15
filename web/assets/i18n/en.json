@@ -2205,7 +2205,23 @@
     "AniList (notes, séries proches)": "AniList (scores, related series)",
     "Ce que cette page promet, vérifié : chaque site que le hub a contacté depuis son démarrage, combien de fois et quand pour la dernière fois. Seul le": "What this page promises, checked: every site the hub has contacted since it started, how many times and when last. Only the",
     "nom du site": "site name",
-    "est retenu, jamais l'adresse complète. Un interrupteur coupe un site : le hub ne le contacte plus du tout, et ce qui en dépend (une source, ses images) cesse de fonctionner jusqu'à ce que tu le rallumes.": "is kept, never the full address. A switch blocks a site: the hub stops contacting it entirely, and whatever depends on it (a source, its images) stops working until you turn it back on."
+    "est retenu, jamais l'adresse complète. Un interrupteur coupe un site : le hub ne le contacte plus du tout, et ce qui en dépend (une source, ses images) cesse de fonctionner jusqu'à ce que tu le rallumes.": "is kept, never the full address. A switch blocks a site: the hub stops contacting it entirely, and whatever depends on it (a source, its images) stops working until you turn it back on.",
+    "Réseau du hub": "Hub network",
+    "Par où le hub contacte les sources. Ces choix valent pour toute l’instance. Ils ne contournent aucune protection : un site qui refuse le hub le refuse aussi par un proxy.": "How the hub reaches sources. These choices apply to the whole instance. They bypass no protection: a site that refuses the hub refuses it through a proxy too.",
+    "Proxy": "Proxy",
+    "Le tien (entreprise, relais de ton réseau, VPN) : http://hôte:port ou https://hôte:port.": "Your own (company, a relay on your network, a VPN): http://host:port or https://host:port.",
+    "Chemin par défaut": "Default route",
+    "« Réglage du système » suit les variables HTTPS_PROXY de la machine, comme avant.": "“System setting” follows the machine’s HTTPS_PROXY variables, as before.",
+    "Réglage du système": "System setting",
+    "Direct": "Direct",
+    "Par le proxy": "Through the proxy",
+    "DNS chiffré": "Encrypted DNS",
+    "Ton fournisseur d’accès ne lit plus la liste des sites que le hub contacte.": "Your internet provider can no longer read the list of sites the hub contacts.",
+    "Désactivé (DNS du système)": "Off (system DNS)",
+    "Par source": "Per source",
+    "Comme le chemin par défaut": "Same as the default route",
+    "Aucune source installée.": "No source installed.",
+    "Réseau du hub enregistré": "Hub network saved"
   },
   "patterns": [
     [

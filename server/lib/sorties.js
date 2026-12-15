@@ -166,6 +166,8 @@ function installer() {
                     return null;
                 }
                 noter(hote);
+                // CNF-07 : le chemin choisi pour cet hôte (proxy, direct, DNS chiffré).
+                args = [...require('./reseau-sortant').argumentsCurl(url), ...args];
                 const i = reste.findIndex((r) => typeof r === 'function');
                 if (i !== -1) {
                     const rappel = reste[i];

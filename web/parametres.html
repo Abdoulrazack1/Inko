@@ -642,6 +642,50 @@
       <div id="emplacementsListe"></div>
     </div>
 
+    <!-- RÉSEAU DU HUB (CNF-07) -->
+    <div class="set-card" id="reseauCard" hidden>
+      <h2>Réseau du hub</h2>
+      <div class="sub">Par où le hub contacte les sources. Ces choix valent pour toute l’instance. Ils ne contournent aucune protection : un site qui refuse le hub le refuse aussi par un proxy.</div>
+      <form id="reseauForm" novalidate>
+        <div class="set-row">
+          <div>
+            <label class="set-row-label" for="reseauProxy">Proxy</label>
+            <div class="set-row-desc">Le tien (entreprise, relais de ton réseau, VPN) : http://hôte:port ou https://hôte:port.</div>
+          </div>
+          <input type="text" id="reseauProxy" class="set-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://192.168.1.10:3128">
+        </div>
+        <div class="set-row">
+          <div>
+            <label class="set-row-label" for="reseauGeneral">Chemin par défaut</label>
+            <div class="set-row-desc">« Réglage du système » suit les variables HTTPS_PROXY de la machine, comme avant.</div>
+          </div>
+          <select id="reseauGeneral" class="set-input">
+            <option value="systeme">Réglage du système</option>
+            <option value="direct">Direct</option>
+            <option value="proxy">Par le proxy</option>
+          </select>
+        </div>
+        <div class="set-row">
+          <div>
+            <label class="set-row-label" for="reseauDoh">DNS chiffré</label>
+            <div class="set-row-desc">Ton fournisseur d’accès ne lit plus la liste des sites que le hub contacte.</div>
+          </div>
+          <select id="reseauDoh" class="set-input">
+            <option value="non">Désactivé (DNS du système)</option>
+          </select>
+        </div>
+        <details class="set-row reseau-sources">
+          <summary class="set-row-label">Par source</summary>
+          <div id="reseauSources"></div>
+        </details>
+        <p class="set-row-desc reseau-erreur" id="reseauErreur" role="alert"></p>
+        <div class="set-row" style="border-bottom:none">
+          <span></span>
+          <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+
     <!-- COPIE DISTANTE (FEA-05) -->
     <div class="set-card" id="distanteCard" style="display:none">
       <h2>Copie sur un autre serveur</h2>
@@ -711,6 +755,7 @@
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/moderation.js"></script>
   <script src="assets/js/emplacements.js"></script>
+  <script src="assets/js/reseau-hub.js"></script>
   <script src="assets/js/sante.js"></script>
   <script src="assets/js/journal-serveur.js"></script>
   <script src="assets/js/sauvegarde-distante.js"></script>

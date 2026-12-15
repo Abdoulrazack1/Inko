@@ -3,6 +3,8 @@
 // CNF-06 : le relevé des sorties s'installe AVANT tout module qui contacte
 // l'extérieur — plusieurs gardent `execFile` dès leur chargement.
 require('./lib/sorties').installer();
+// CNF-07 : proxy, réseau par source et DNS chiffré, posés au même moment.
+require('./lib/reseau-sortant').installer();
 const path         = require('path');
 const express      = require('express');
 const compression  = require('compression');
@@ -11,6 +13,7 @@ const cors         = require('cors');
 const { ping }     = require('./config/db');
 const routes       = require('./routes');
 const extensions   = require('./extensions/loader');
+require('./lib/reseau-sortant').connaitreSources(() => extensions.getAll().map((s) => ({ id: s.id, baseUrl: s.baseUrl })));
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 const { securityHeaders, protectionCsrf, corsOptions, compteLimiter, sansCache } = require('./middleware/security');
 

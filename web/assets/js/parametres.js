@@ -294,6 +294,7 @@
         window.MH.moderation?.monter();
         window.MH.sauvegardeDistante?.monter();
         window.MH.emplacements?.monter();
+        window.MH.reseauHub?.monter();
         window.MH.journalServeur?.monter();
     }
 
