@@ -4,7 +4,7 @@ const { pool } = require('../config/db');
 // ── Utilisateurs ───────────────────────────────────────────────
 async function listUsers(req, res, next) {
     try {
-        const q = (req.query.q || '').trim();
+        const q = String(req.query.q || '').trim();
         const params = [];
         let where = '';
         if (q) { where = 'WHERE username LIKE ? OR email LIKE ?'; params.push(`%${q}%`, `%${q}%`); }

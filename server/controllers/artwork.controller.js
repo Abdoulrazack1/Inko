@@ -23,7 +23,7 @@ const QUERY = `query ($s: String) {
 
 async function artwork(req, res, next) {
     try {
-        const title = (req.query.title || '').trim();
+        const title = String(req.query.title || '').trim();
         if (!title) return res.json({ banner: null, cover: null, title: null });
 
         const key = title.toLowerCase();
