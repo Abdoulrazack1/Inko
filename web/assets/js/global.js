@@ -2900,8 +2900,54 @@
                 || img.closest('[data-id]')?.dataset.id
                 || img.alt
                 || img.src;
+            img.dataset.origine = img.getAttribute('src') || '';
             img.src = window.MH.placeholderCover(graine);
+            prevoirEssai(img, DELAI_ESSAI);
         }
+
+        /**
+         * DS-03 : une couverture tombée ne revenait JAMAIS. Le dessin de
+         * secours restait jusqu'au prochain chargement de la page, même quand
+         * la panne n'avait duré que le temps d'un hoquet du réseau — un
+         * téléphone qui change d'antenne, un hôte mis en pause deux minutes
+         * par le proxy (image.controller.js, `hoteEnPause`).
+         *
+         * Un nouvel essai, donc, mais SANS toucher à l'image affichée : on
+         * essaie l'adresse dans une image à part, et l'on ne remet la vraie
+         * couverture que si elle arrive. Reposer l'adresse sur la carte
+         * elle-même ferait, en cas de nouvel échec, une image cassée — le
+         * secours ne se pose qu'une fois.
+         *
+         * Deux occasions seulement : une fois après un délai, puis au retour
+         * du réseau (`online`). Pas de boucle : une source morte resterait
+         * sinon martelée tant que la page est ouverte. Le proxy répond
+         * `no-store` à un échec : le second essai repart bien au réseau.
+         */
+        const DELAI_ESSAI = 8000;
+        const ESSAIS_MAX = 2;
+        function prevoirEssai(img, delai) {
+            const n = Number(img.dataset.essais || 0);
+            if (n >= ESSAIS_MAX || !img.dataset.origine) return;
+            img.dataset.essais = String(n + 1);
+            setTimeout(() => reessayer(img), delai);
+        }
+        function reessayer(img) {
+            const origine = img.dataset.origine;
+            // Carte retirée de la page, ou image déjà rendue entre-temps.
+            if (!origine || !img.isConnected || !img.dataset.secoursPose) return;
+            const sonde = new Image();
+            sonde.onload = () => {
+                if (!img.isConnected || img.dataset.origine !== origine) return;
+                delete img.dataset.secoursPose;
+                delete img.dataset.origine;
+                img.classList.remove('img-echec');
+                img.src = origine;
+            };
+            sonde.src = origine;
+        }
+        window.addEventListener('online', () => {
+            document.querySelectorAll('img[data-origine]').forEach((img) => prevoirEssai(img, 0));
+        });
         document.addEventListener('load', (e) => marquer(e.target, false), true);
         document.addEventListener('error', (e) => marquer(e.target, true), true);
 
