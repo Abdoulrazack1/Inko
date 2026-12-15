@@ -50,7 +50,11 @@
             <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px">${esc(it.label)}</span>
             ${it.tag ? `<span style="font-size:10.5px;color:var(--text3)">${esc(it.tag)}</span>` : ''}</div>`;
         const paint = () => {
-            list.innerHTML = items.map(rowHTML).join('') || `<div style="padding:18px;color:var(--text3);font-size:13px;text-align:center">Aucun résultat</div>`;
+            const q = input.value.trim();
+            // DS-07 : rien ici ne veut pas dire rien du tout — on propose
+            // la recherche dans les sources.
+            list.innerHTML = items.map(rowHTML).join('') || `<div style="padding:18px;color:var(--text3);font-size:13px;text-align:center">Aucun résultat${q
+                ? `<div style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="recherche.html?q=${encodeURIComponent(q)}">Chercher « ${esc(q)} » dans les sources</a></div>` : ''}</div>`;
             list.querySelectorAll('.cmd-row').forEach(r => {
                 r.addEventListener('mouseenter', () => { sel = +r.dataset.i; highlight(); });
                 r.addEventListener('click', () => run(items[+r.dataset.i]));

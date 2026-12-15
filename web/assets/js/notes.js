@@ -330,9 +330,11 @@
             // changeant de mot, le deuxième en élargissant, le troisième en
             // écrivant une note. Les confondre envoie chercher au mauvais
             // endroit.
-            const filtre = !!(filtreHumeur || filtreSerie);
+            const filtre = !!(filtreHumeur || filtreSerie || filtreType || filtreTag);
             body.innerHTML = q
-                ? `<div class="jr-empty">Aucune note ne correspond à « ${MH.esc(q)} »${filtre ? ' avec ces filtres' : ''}.</div>`
+                ? `<div class="jr-empty">Aucune note ne correspond à « ${MH.esc(q)} »${filtre ? ' avec ces filtres' : ''}.
+                    <button type="button" id="jrVideRaz" class="link-orange"
+                        style="background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Tout afficher</button></div>`
                 : filtre
                     ? `<div class="jr-empty">Aucune note ne correspond à ces filtres.
                         <button type="button" id="jrVideRaz" class="link-orange"
@@ -343,7 +345,10 @@
                     <button type="button" class="btn btn-primary btn-sm" id="jrVideNew">＋ Nouvelle entrée</button></div>`;
             document.getElementById('jrVideNew')?.addEventListener('click', () => ouvrirEditeur());
             document.getElementById('jrVideRaz')?.addEventListener('click', () => {
-                filtreHumeur = ''; filtreSerie = ''; render(requete());
+                // DS-07 : « Tout afficher » vide aussi la recherche.
+                const champ = /** @type {HTMLInputElement|null} */ (document.getElementById('jrSearch'));
+                if (champ) champ.value = '';
+                filtreHumeur = ''; filtreSerie = ''; filtreType = ''; filtreTag = ''; render('');
             });
             return;
         }
