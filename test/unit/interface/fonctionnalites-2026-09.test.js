@@ -108,7 +108,7 @@ test('la file bornée, et la section masquée quand elle est vide', () => {
 // ── Diagnostic ──────────────────────────────────────────────
 
 test('le rapport de diagnostic ne transporte aucun secret', () => {
-    const src = lire('parametres.js');
+    const src = lire('diagnostic.js');
     const bloc = /async function construireDiagnostic\(\)([\s\S]*?)\n    \}/.exec(src);
     assert.ok(bloc, 'construireDiagnostic doit rester lisible');
 
@@ -125,8 +125,8 @@ test('le rapport de diagnostic ne transporte aucun secret', () => {
 });
 
 test('la copie refusée n’enferme pas l’utilisateur', () => {
-    const src = lire('parametres.js');
-    const bloc = /async function copierDiagnostic\(\)([\s\S]*?)\n    \}/.exec(src);
+    const src = lire('diagnostic.js');
+    const bloc = /async function copierDiagnostic\(\{ zone, bouton \} = \{\}\)([\s\S]*?)\n    \}/.exec(src);
     assert.ok(bloc, 'copierDiagnostic doit rester lisible');
     // Le presse-papiers exige un contexte sûr et une permission. Un « copie
     // impossible » sans rien d'autre laisserait la seule information utile

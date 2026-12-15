@@ -107,5 +107,5 @@ test('branchements : app.js, route administrateur, .gitignore', () => {
     assert.match(front('api.js'), /err\.rid = res\.headers\?\.get\?\.\('X-Request-Id'\) \|\| data\?\.rid \|\| null;/);
     assert.match(front('global.js'), /reference: e\.rid \|\| undefined,/);
     assert.match(front('global.js'), /<div class="mh-vide-ref"><span>Référence<\/span> <code>\$\{esc\(reference\)\}<\/code><\/div>/);
-    assert.match(front('parametres.js'), /API\.journalHub\(\{ n: 15, niveau: 'avert' \}\)/);
+    assert.match(front('diagnostic.js'), /API\.journalHub\(\{ n: 15, niveau: 'avert' \}\)/);
 });

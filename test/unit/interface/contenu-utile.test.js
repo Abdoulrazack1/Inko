@@ -141,7 +141,7 @@ test('chaque page qui compte declare son contenu', () => {
 test('le relevé est dans le diagnostic copiable, pas seulement en memoire', () => {
     // Un « c’est lent chez moi » accompagne de dix chiffres se repare ;
     // l’autre, non.
-    const src = lire('web', 'assets', 'js', 'parametres.js');
+    const src = lire('web', 'assets', 'js', 'diagnostic.js');
     assert.match(src, /MH\?\.mesuresContenu\?\.\(\)/);
     assert.match(src, /temps au premier contenu utile/);
     assert.ok(src.indexOf('mesuresContenu') < src.indexOf('dernière(s) erreur(s)'),
