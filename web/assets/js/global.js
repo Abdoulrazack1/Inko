@@ -2659,33 +2659,142 @@
         bar.addEventListener('dblclick', (e) => { if (e.target.closest('.tb-controls')) return; try { w()?.toggleMaximize(); } catch (err) { window.MH?.err?.('titlebar', err); } });
     }
 
+    // ── Retour et fil d'Ariane (DS-11) ──────────────────────
+    // Chaque page secondaire connaît sa page parente. Le bouton retour du
+    // téléphone revient à la page précédente quand on vient d'Inko, sinon à
+    // cette parente (et non plus toujours à l'accueil : un lien direct vers
+    // « Sources » ramène aux paramètres). Sur grand écran, un fil d'Ariane
+    // dit où l'on est et permet de remonter d'un cran.
+    // Les racines sont les cinq onglets du bas : elles n'ont pas de retour.
+    const RACINES = ['accueil', 'catalogue', 'bibliotheque', 'recherche', 'profil'];
+    const TITRES = {
+        accueil: 'Accueil', catalogue: 'Catalogue', bibliotheque: 'Bibliothèque', recherche: 'Recherche',
+        profil: 'Profil', notes: 'Journal', sources: 'Sources', parametres: 'Paramètres',
+        downloads: 'Téléchargements', import: 'Importer', collections: 'Mes listes', 'collection-detail': 'Liste',
+        liste: 'Liste partagée', historique: 'Historique', stats: 'Statistiques', notifications: 'Notifications',
+        versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
+        confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',
+        u: 'Profil public', serie: 'Série',
+    };
+    const PARENTS = {
+        notes: 'accueil', notifications: 'accueil', u: 'accueil',
+        serie: 'catalogue',
+        downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', comparer: 'bibliotheque',
+        localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
+        historique: 'profil', stats: 'profil', parametres: 'profil',
+        sources: 'parametres', versions: 'parametres', systeme: 'parametres', anilist: 'parametres',
+        confidentialite: 'parametres', 'reference-api': 'parametres',
+    };
+    // Pages déjà dans l'en-tête du grand écran (pas de fil), ou qui ont le leur.
+    const SANS_FIL = ['notes', 'sources', 'parametres', 'collection-detail', 'anilist', 'localreader'];
+    const nomPage = () => decodeURIComponent(location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+    function ascendants(nom) {
+        const out = [];
+        for (let c = PARENTS[nom], n = 0; c && n < 6; c = PARENTS[c], n++) out.unshift(c);
+        if (out[0] !== 'accueil' && nom !== 'accueil') out.unshift('accueil');
+        return out;
+    }
+    // La page d'où l'on vient. Les pages imposent « no-referrer » (rien ne
+    // fuit vers les sources), donc document.referrer est vide : on retient la
+    // page courante dans sessionStorage, et chaque entrée de l'historique garde
+    // sa précédente dans history.state, pour survivre au rechargement et aux
+    // allers-retours du navigateur.
+    let _prec;
+    function precedente() {
+        if (_prec !== undefined) return _prec;
+        const ici = location.pathname + location.search;
+        let st = history.state && typeof history.state === 'object' ? history.state.mhPrec : undefined;
+        if (st === undefined) {
+            st = null;
+            try { const c = sessionStorage.getItem('mh-nav-cour'); if (c && c !== ici) st = c; } catch (e) { /* stockage fermé */ }
+            try { history.replaceState(Object.assign({}, history.state, { mhPrec: st }), ''); } catch (e) { /* état refusé */ }
+        }
+        const retenir = () => { try { sessionStorage.setItem('mh-nav-cour', location.pathname + location.search); } catch (e) { /* stockage fermé */ } };
+        retenir();
+        // Au départ, l'adresse a pu changer (filtres, recherche tapée) : on
+        // retient celle qu'on quitte, pour que le fil y ramène tel quel.
+        window.addEventListener('pagehide', retenir);
+        return (_prec = st);
+    }
+    // … si c'est une page d'Inko qui a du sens comme parente.
+    function pagePrecedente(nom) {
+        const href = precedente();
+        if (!href) return null;
+        const ref = decodeURIComponent(href.split('?')[0].split('/').pop() || '').replace(/\.html$/, '');
+        if (!TITRES[ref] || ref === nom || ascendants(ref).includes(nom)) return null;
+        return { nom: ref, href };
+    }
+    function cheminAriane(nom) {
+        const prec = pagePrecedente(nom);
+        const liens = (prec ? [...ascendants(prec.nom), prec.nom] : ascendants(nom))
+            .map((n) => ({ titre: TITRES[n], href: n + '.html' }));
+        if (prec) liens[liens.length - 1].href = prec.href;
+        return liens;
+    }
+    function titreCourant(nom) {
+        return (document.title.split('—').slice(1).join('—') || TITRES[nom] || 'Inko').trim();
+    }
+    function revenir() {
+        const nom = nomPage();
+        if (history.length > 1 && precedente()) history.back();
+        else location.href = (PARENTS[nom] || 'accueil') + '.html';
+    }
+    window.MH.navigation = { parentDe: (n) => PARENTS[n] || null, chemin: cheminAriane, revenir };
+
+    function filAriane() {
+        precedente();
+        const nom = nomPage();
+        const main = document.getElementById('main') || document.querySelector('main');
+        if (!main || !PARENTS[nom] || SANS_FIL.includes(nom) || main.querySelector('.mh-ariane')) return;
+        const nav = document.createElement('nav');
+        nav.className = 'mh-ariane';
+        nav.setAttribute('aria-label', 'Fil d’Ariane');
+        const ol = document.createElement('ol');
+        for (const l of cheminAriane(nom)) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = l.href;
+            a.textContent = l.titre;
+            li.append(a);
+            ol.append(li);
+        }
+        const ici = document.createElement('li');
+        ici.setAttribute('aria-current', 'page');
+        ol.append(ici);
+        nav.append(ol);
+        main.prepend(nav);
+        const maj = () => { ici.textContent = titreCourant(nom); };
+        maj();
+        const t = document.querySelector('title');
+        if (t) new MutationObserver(maj).observe(t, { childList: true, characterData: true, subtree: true });
+    }
+
     // ── Barre d'application (téléphone) ─────────────────────
     // Sur petit écran, l'en-tête devient une barre d'app : le titre de
     // l'écran, et un bouton retour sur les écrans secondaires (une fiche, un
-    // réglage…). Les cinq onglets du bas n'en ont pas : ce sont des racines.
-    const RACINES = ['accueil', 'catalogue', 'bibliotheque', 'recherche', 'profil'];
+    // réglage…). Une page est racine par son nom, pas par l'onglet qu'elle
+    // allume : « Téléchargements » allume « Bibliothèque » mais a un retour.
     function barreApp(activePage) {
         const h = document.querySelector('.site-header');
         if (!h || h.querySelector('.appbar')) return;
-        const racine = RACINES.includes(activePage);
+        const nom = nomPage();
+        const racine = RACINES.includes(nom) || (nom === 'index' && RACINES.includes(activePage));
         const el = document.createElement('div');
         el.className = 'appbar' + (racine ? ' appbar--racine' : '');
         // Classe plutôt que :has() — la WebView d'Android 8 ne le connaît pas.
         if (!racine) h.classList.add('avec-retour');
-        el.innerHTML = (racine ? '' : '<button type="button" class="appbar-retour" aria-label="Retour">'
+        const vers = TITRES[PARENTS[nom]] || 'Accueil';
+        el.innerHTML = (racine ? '' : '<button type="button" class="appbar-retour" aria-label="Retour" title="Retour (' + vers + ')">'
             + '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>')
             + '<span class="appbar-titre"></span>';
         h.querySelector('.header-logo')?.after(el);
         const titre = el.querySelector('.appbar-titre');
-        const maj = () => { titre.textContent = (document.title.split('—').slice(1).join('—') || 'Inko').trim(); };
+        const maj = () => { titre.textContent = titreCourant(nom); };
         maj();
         // Les fiches posent leur titre après chargement (« Inko — One Piece »).
         const t = document.querySelector('title');
         if (t) new MutationObserver(maj).observe(t, { childList: true, characterData: true, subtree: true });
-        el.querySelector('.appbar-retour')?.addEventListener('click', () => {
-            if (history.length > 1 && document.referrer && new URL(document.referrer).origin === location.origin) history.back();
-            else location.href = 'accueil.html';
-        });
+        el.querySelector('.appbar-retour')?.addEventListener('click', revenir);
     }
 
     /* ── Le bandeau du mode invité ───────────────────────────
@@ -2764,6 +2873,7 @@
         const dansApp = document.documentElement.classList.contains('inko-app');
         if (footerSlot && !dansApp) footerSlot.innerHTML = footerHTML;
         barreApp(activePage);
+        filAriane();
         injectSkipLink();
         applyAriaLabels();
         suivreArriveeImages();
