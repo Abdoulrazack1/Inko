@@ -5,6 +5,16 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
 
 const etapeVisible = (page) => page.locator('.bv-etape:not([hidden]) h2');
 
+// L'étape « Sources » désactive des sources, et le réglage suit le compte de
+// test : sans ce nettoyage, les specs suivantes (catalogue-liste) ne
+// voyaient plus qu'une source.
+test.afterEach(async ({ page }) => {
+    await page.evaluate(async () => {
+        try { localStorage.removeItem('inko_disabled_sources'); } catch (e) { /* stockage fermé */ }
+        if (window.API?.isLoggedIn?.()) await window.API.me.saveSettings({ disabledSources: [] }).catch(() => {});
+    }).catch(() => {});
+});
+
 test('six étapes, une à la fois, chacune appliquée tout de suite', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/bienvenue.html');
