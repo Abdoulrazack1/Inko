@@ -274,6 +274,8 @@ Laisse vide pour retirer la catégorie.`
         if (!window.MH?.feuille) return;     // page sans feuille.js : les balayages restent
         const boite = document.createElement('div');
         boite.className = 'mh-menu-carte';
+        boite.setAttribute('role', 'menu');
+        boite.setAttribute('aria-label', ctx.titre || 'Série');
 
         // Le favori passe par le BOUTON de la carte, pas par une seconde
         // implémentation : c'est déjà un point unique (global.js) qui gère
@@ -311,6 +313,7 @@ Laisse vide pour retirer la catégorie.`
         for (const e of entrees) {
             const b = document.createElement('button');
             b.type = 'button';
+            b.setAttribute('role', 'menuitem');
             if (e.danger) b.className = 'mh-menu-danger';
             const i = document.createElement('span');
             i.className = 'mh-menu-ico';
@@ -321,6 +324,10 @@ Laisse vide pour retirer la catégorie.`
             b.addEventListener('click', () => { f.fermer(); e.act(); });
             boite.appendChild(b);
         }
+        // DS-05 : flèches, Début/Fin, une lettre. Échap et le retour du focus
+        // restent à la feuille, qui les tient déjà.
+        window.MH.menuClavier?.(boite, null, () => f.fermer());
+        return f;
     }
 
     /* ── Les deux balayages sont réassignables ───────────────
@@ -504,10 +511,23 @@ Laisse vide pour retirer la catégorie.`
 
     styles();
     if (!TACTILE) {
+        // DS-05 : au clavier aussi — Maj+F10 ou la touche Menu sur une carte
+        // qui a le focus. Chromium n'émet pas toujours `contextmenu` pour ces
+        // touches hors d'un champ ; on les lit donc directement.
+        let ouvertAuClavier = 0;
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
+            const carte = /** @type {Element} */ (e.target).closest?.('.lib2-card');
+            if (!carte || !window.MH?.feuille) return;
+            e.preventDefault();
+            ouvertAuClavier = Date.now();
+            menu(contexte(carte));
+        });
         document.addEventListener('contextmenu', (e) => {
             const carte = e.target.closest?.('.lib2-card');
             if (!carte || e.shiftKey || !window.MH?.feuille) return;
             e.preventDefault();
+            if (Date.now() - ouvertAuClavier < 500) return;   // déjà ouvert par la touche
             menu(contexte(carte));
         });
         return;
