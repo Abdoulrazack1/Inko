@@ -2539,6 +2539,67 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    flottaison dès le premier rendu. Seulement pour les pages qui en ont un. */
 #main:has(~ #footer-slot) { min-height: 100vh; }
 
+/* ══ DS-09 : onglets, puces, segments, interrupteurs et curseurs communs ══
+   Relevé à 390 px au doigt : des onglets de 44 px (bibliothèque) et de 31 px
+   (accueil), des puces de 21, 23 et 35 px, des segments de 32 px, un
+   interrupteur de 36 × 20 px et un curseur de 24 px. Une même sorte de
+   contrôle n'avait pas la même taille d'une page à l'autre.
+
+   Les tailles vivent ici, une fois, par sorte de contrôle. Au pointeur
+   grossier seulement : à la souris, les tailles serrées se visent bien, et
+   les captures de référence (rendues à la souris) ne bougent pas.
+   `html` en tête : ces règles doivent passer devant celles des pages, de
+   même spécificité, chargées après. */
+:root {
+  --h-onglet:  44px;
+  --h-puce:    36px;
+  --h-segment: 40px;
+}
+/* L'interrupteur commun (déplacé de profil.css : les Paramètres s'en
+   servaient aussi, sans sa feuille de style). */
+.toggle {
+  width: 36px; height: 20px;
+  background: var(--bg4);
+  border-radius: var(--r-carte);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background var(--transition);
+}
+.toggle::after {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 14px; height: 14px;
+  background: var(--text3);
+  border-radius: 50%;
+  transition: transform var(--transition), background var(--transition);
+}
+.toggle.on { background: rgba(34,197,94,.25); }
+.toggle.on::after { transform: translateX(16px); background: var(--green); }
+.toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) {
+  html :is([role="tab"], .lib2-tab, .serie-tab, .decouvrir-onglet, .profil-tab, .im-tab, .cx-onglets > button, .cd-tabs > button) {
+    min-height: var(--h-onglet);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  html .decouvrir-onglet { padding-bottom: 0; }
+  html :is(.lib2-chip, .se-chip, .filter-tag, .filter-status-btn, .quick-filter-btn, .jr-chip, .chap-filter, .nt-pill, .hqf-btn, .history-filter-pills .tag, .lib2-tag) {
+    min-height: var(--h-puce);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  html :is(.rs-seg button, .ns-seg button, .view-btn) {
+    height: auto;
+    min-height: var(--h-segment); min-width: var(--h-segment);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  html .toggle { width: 44px; height: 26px; }
+  html .toggle::after { width: 20px; height: 20px; }
+  html .toggle.on::after { transform: translateX(18px); }
+  /* Le pouce d'un curseur se vise au doigt ; la piste garde 44 px de haut. */
+  html input[type='range'] { min-height: 44px; }
+}
+
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
    13 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
