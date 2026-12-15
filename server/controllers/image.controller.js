@@ -655,4 +655,4 @@ async function verifierImage(url) {
     }
 }
 
-module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { envoyerImage, etiquette, hostAllowed } };
+module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { ipIsPrivate, envoyerImage, etiquette, hostAllowed } };

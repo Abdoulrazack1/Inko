@@ -20,6 +20,11 @@
                 <div class="hint">EPUB · PDF · CBZ — jusqu'à 300 Mo (CBR non supporté : convertis-le en CBZ)</div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip" multiple hidden>
             </div>
+            <form class="im-adresse" id="imAdresse"${window.INKO_AUTONOME && !window.INKO_HUB ? ' hidden' : ''}>
+                <label for="imLien">Ou colle l’adresse d’un fichier</label>
+                <div><input type="url" id="imLien" placeholder="https://…/livre.epub" autocomplete="off" required>
+                <button class="btn btn-primary">Importer</button></div>
+            </form>
             <!-- Audit AMEL-105 : le quota n'était connu qu'au moment du REFUS,
                  après le téléversement complet d'un fichier pouvant peser
                  300 Mo. Il est désormais affiché avant. -->
@@ -41,6 +46,24 @@
         ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
         ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
         drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+
+        document.getElementById('imAdresse').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const champ = document.getElementById('imLien');
+            const adresse = champ.value.trim();
+            champ.value = '';
+            handleFiles([{ adresse, name: adresse.split(/[?#]/)[0].split('/').pop() || adresse, size: 0 }]);
+        });
+        // Coller n'importe où : des fichiers partent dans la file, une adresse
+        // va dans son champ, où on la relit avant de l'envoyer.
+        document.addEventListener('paste', (e) => {
+            if (e.target.closest?.('input, textarea')) return;
+            const fichiers = [...(e.clipboardData?.files || [])];
+            if (fichiers.length) { e.preventDefault(); handleFiles(fichiers); return; }
+            const texte = (e.clipboardData?.getData('text/plain') || '').trim();
+            const champ = document.getElementById('imLien');
+            if (/^https?:\/\/\S+$/i.test(texte) && !champ.form.hidden) { e.preventDefault(); champ.value = texte; champ.focus(); }
+        });
 
         loadList();
     });
@@ -114,6 +137,14 @@
 
         for (const e of entrees) {
             if (e.etat === 'echec') continue;
+            if (e.fichier.adresse) {
+                e.etat = 'encours'; e.message = 'Téléchargement…'; renderQueue(entrees);
+                try {
+                    e.fichier = await API.local.depuisAdresse(e.fichier.adresse);
+                    e.nom = e.fichier.name;
+                    if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
+                } catch (err) { e.etat = 'echec'; e.message = err.message || 'Échec'; renderQueue(entrees); continue; }
+            }
             e.etat = 'encours'; e.message = 'Lecture du fichier…'; renderQueue(entrees);
             // Audit AMEL-25 : on lit titre et couverture AVANT d'envoyer, pour
             // que l'entrée arrive déjà nommée et illustrée.

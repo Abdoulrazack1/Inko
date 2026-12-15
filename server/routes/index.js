@@ -346,6 +346,7 @@ router.delete('/comments/:commentId',     auth.authRequired, User.deleteComment)
 // omettait le PDF, qui lui est réellement accepté. Voir ALLOWED dans
 // local.controller.js, seule source de vérité.
 router.post  ('/library/import/local',    auth.authRequired, Local.importLocal);
+router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, require('../lib/import-adresse').servir);   // PAGE-13
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);

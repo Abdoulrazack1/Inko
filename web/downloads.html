@@ -75,7 +75,13 @@
     <div class="dl-outils" id="dlOutils" hidden>
       <input type="search" id="dlCherche" class="list-modal-input" placeholder="Chercher une série" aria-label="Chercher dans les téléchargements">
       <select id="dlTri" aria-label="Trier les téléchargements"><option value="poids">Les plus lourds</option><option value="titre">Par titre</option><option value="recent">Les plus récents</option><option value="ancien">Les plus anciens</option></select>
+      <button type="button" class="btn btn-secondary btn-sm" id="dlChoisir" aria-pressed="false">Sélectionner</button>
       <span class="dl-budget-note" id="dlTrouve" role="status"></span>
+    </div>
+    <div class="dl-lot" id="dlLot" hidden>
+      <span id="dlLotCompte" role="status"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="dlLotTout">Tout choisir</button>
+      <button type="button" class="btn btn-sm dl-danger" id="dlLotSuppr" disabled>Supprimer</button>
     </div>
     <div id="dlBody"><div class="dl-empty"><div class="spinner-inline"></div></div></div>
   </div>

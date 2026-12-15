@@ -63,7 +63,7 @@
             try {
                 const r = await API.mangas.searchFor(s.id, { q: titre, limit: 6 });
                 const m = (r.results || []).find(x => norm(x.title) === cible);
-                if (m) trouves.push({ source: s.id, nom: s.name || s.id, id: m.id });
+                if (m) trouves.push({ source: s.id, nom: s.name || s.id, id: m.id, titre: m.title, cover: m.coverThumb || m.cover });
             } catch (e) { /* source muette : simplement pas proposée */ }
         }));
         return trouves.sort((a, b) => a.nom.localeCompare(b.nom));
@@ -95,9 +95,32 @@
         else colonne($('cmpA'), { message });
     }
 
-    let numero = null;
+    // PAGE-17 : la série suivie passe à la source de droite, avec tout ce qui
+    // s'y rattache. La migration se défait : on le propose aussitôt.
+    let choisie = null;
+    async function adopter() {
+        const c = choisie, bouton = $('cmpAdopter');
+        if (!c || !await MH.confirm(`Suivre cette série sur ${c.nom} ?`, { okText: 'Adopter',
+            message: 'Ta position, tes chapitres lus, ton statut, tes listes et tes notes passent sur cette source. Tu pourras annuler.' })) return;
+        bouton.disabled = true;
+        let r;
+        try {
+            r = await API.migrate.lancer({ de: { source: sourceA, mangaId }, vers: { source: c.source, mangaId: c.id, titre: c.titre, cover: c.cover },
+                conserver: ['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'] });
+        } catch (e) { bouton.disabled = false; MH.toastErreur(e, { onRetry: adopter }); return; }
+        bouton.hidden = true;
+        const absents = (r.chapitresAbsents || []).length;
+        MH.bandeau(`La série est suivie sur ${c.nom}.${absents ? ` ${absents} chapitre(s) lu(s) n’y existent pas.` : ''}`, { action: 'Annuler', duree: 15000, onAction: async () => {
+            try { await API.migrate.annuler(r.id); MH.toast('Migration annulée — tout est revenu à sa place'); bouton.hidden = false; bouton.disabled = false; }
+            catch (e) { MH.toastErreur(e); }
+        } });
+    }
+
+    let numero = null, suivie = false;
     async function chargerB(choix) {
         const el = $('cmpB');
+        choisie = choix;
+        $('cmpAdopter').hidden = !suivie;
         el.innerHTML = '<div class="cmp-vide">Chargement…</div>';
         try {
             const chaps = await API.mangas.chaptersFor(choix.source, choix.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
@@ -164,6 +187,9 @@
         const voulue = autres.findIndex(a => a.source === params.get('b'));
         if (voulue > 0) select.value = String(voulue);
         select.addEventListener('change', () => chargerB(autres[+select.value]));
+        $('cmpAdopter').addEventListener('click', adopter);
+        // Rien à déplacer pour une série qui n'est pas suivie ici.
+        try { suivie = !!API.isLoggedIn?.() && (await API.me.favorites()).some(f => f.mangaId === mangaId && (!f.source || f.source === sourceA)); } catch (e) { suivie = false; }
         chargerB(autres[+select.value || 0]);
     });
 })();

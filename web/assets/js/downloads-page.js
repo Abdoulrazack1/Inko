@@ -80,6 +80,7 @@
         tri.value = window.Storage?.getPref('dl_tri') || 'poids';
         tri.addEventListener('change', () => { window.Storage?.setPref('dl_tri', tri.value); ranger(); });
         document.getElementById('dlCherche').addEventListener('input', ranger);
+        armerLot();
         render();
     });
 
@@ -267,6 +268,49 @@
         document.getElementById('dlTrouve').textContent = q && !outils.hidden ? (vus ? `${vus} série(s)` : 'Aucune série ne correspond') : '';
     }
 
+    // PAGE-12 : plusieurs séries d'un coup. Le bouton dit combien de place on
+    // reprend, avant de confirmer.
+    const lot = new Set();
+    function compterLot() {
+        const connus = [...lot].map(id => poidsConnus.get(id)).filter(Boolean);
+        const octets = connus.reduce((n, p) => n + p.bytes, 0);
+        document.getElementById('dlLotCompte').textContent = lot.size
+            ? `${lot.size} série(s) choisie(s)${connus.length === lot.size ? ` · ${fmtSize(octets)}` : ''}` : 'Choisis les séries à supprimer';
+        document.getElementById('dlLotSuppr').disabled = !lot.size;
+    }
+    function modeLot(actif) {
+        document.getElementById('dlChoisir').setAttribute('aria-pressed', String(actif));
+        document.getElementById('dlChoisir').textContent = actif ? 'Annuler la sélection' : 'Sélectionner';
+        document.getElementById('dlLot').hidden = !actif;
+        document.getElementById('dlBody').classList.toggle('dl-en-lot', actif);
+        if (!actif) { lot.clear(); document.querySelectorAll('.dl-coche').forEach(c => { c.checked = false; }); }
+        compterLot();
+    }
+    function armerLot() {
+        const corps = document.getElementById('dlBody');
+        document.getElementById('dlChoisir').addEventListener('click', (e) => modeLot(e.currentTarget.getAttribute('aria-pressed') !== 'true'));
+        corps.addEventListener('change', (e) => {
+            if (!e.target.matches('.dl-coche')) return;
+            lot[e.target.checked ? 'add' : 'delete'](e.target.value);
+            compterLot();
+        });
+        // Seulement ce qui est affiché : un filtre actif limite le geste.
+        document.getElementById('dlLotTout').addEventListener('click', () => {
+            corps.querySelectorAll('.dl-group:not([hidden]) .dl-coche').forEach(c => { c.checked = true; lot.add(c.value); });
+            compterLot();
+        });
+        document.getElementById('dlLotSuppr').addEventListener('click', async () => {
+            const ids = [...lot];
+            if (!await MH.confirm(`Supprimer les téléchargements de ${ids.length} série(s) ?`, { danger: true, okText: 'Supprimer',
+                message: 'Seules les copies de cet appareil partent. Ta bibliothèque et ta progression restent.' })) return;
+            let rates = 0;
+            for (const id of ids) { try { await window.Downloads.removeManga(id); } catch (e) { rates++; MH.err?.('downloads-page.js', e); } }
+            modeLot(false);
+            MH.toast(rates ? `${rates} série(s) n’ont pas pu être supprimées` : 'Téléchargements supprimés');
+            render();
+        });
+    }
+
     /**
      * « il y a 3 jours », en petit, avec la date exacte en infobulle.
      *
@@ -348,7 +392,8 @@
             const le = Math.max(0, ...chaps.map(c => new Date(c.savedAt || 0).getTime() || 0));
             return `<div class="dl-group" data-manga="${MH.esc(g.mangaId)}" data-titre="${MH.esc(g.mangaTitle || g.mangaId)}" data-le="${le}">
                 <div class="dl-ghead">
-                    <img class="dl-gcover" src="${MH.esc(cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
+                    <input type="checkbox" class="dl-coche" value="${MH.esc(g.mangaId)}" aria-label="Choisir : ${MH.esc(g.mangaTitle || g.mangaId)}"${lot.has(g.mangaId) ? ' checked' : ''}>
+                    <img class="dl-gcover" src="${MH.cover(cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
                     <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
                         <div class="dl-gcount">${chaps.length} chapitre(s)<span data-poids="${MH.esc(g.mangaId)}"></span></div>
                     </div>
@@ -378,7 +423,9 @@
             </div>`;
         }).join('');
 
+        for (const id of [...lot]) if (!groups.some(g => g.mangaId === id)) lot.delete(id);
         ranger();
+        compterLot();
         body.querySelectorAll('[data-delmanga]').forEach(b => b.addEventListener('click', async () => {
             // On dit CE QUE ÇA REPREND avant de détruire : sans le chiffre,
             // « faire de la place » revient à supprimer au hasard — et à
