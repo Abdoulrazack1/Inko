@@ -1857,7 +1857,7 @@ a[data-nsfw] .manga-card-cover::after,
      la seconde, et sans la première il retomberait sur le `bottom: 22px` en
      ligne — c'est-à-dire exactement la régression MOB-02, rendue invisible aux
      contrôles parce que la règle EXISTE. */
-  #btnBackTop { bottom: 78px !important; bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 14px) !important; }
+  #btnBackTop { bottom: 78px !important; bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 14px) !important; }
 
   /* La barre d'onglets annonce sa hauteur : le bandeau (IX.6) s'ancre
      au-dessus d'elle sans avoir à savoir si elle existe sur cette page. */
@@ -1900,8 +1900,11 @@ a[data-nsfw] .manga-card-cover::after,
      elle. La réserve suit la hauteur annoncée, plus une respiration.
      Doublée, comme `#btnBackTop` : le WebView d'Android 8 jette env(). */
   body.page-body { padding-bottom: 80px; padding-bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 16px + var(--mh-dock-h, 0px)); }
-  #inko-music { bottom: 58px !important; }
-  .im-pill { bottom: 76px !important; }
+  /* DS-10 : le dock et sa pastille suivent la hauteur RÉELLE de la barre
+     (mesurée par global.js), au lieu de 58 et 76 px écrits pour une barre
+     de 64 px. Doublées pour Android 8, qui jette env(). */
+  #inko-music { bottom: 58px !important; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px)) !important; }
+  .im-pill { bottom: 76px !important; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px) + 18px) !important; }
 }
 
 /* LARGEUR-DEBORDE : à 320 px, logo + cinq boutons + avatar dépassaient de
@@ -1926,8 +1929,6 @@ a[data-nsfw] .manga-card-cover::after,
   :root { --header-h: 44px; --mh-barre-onglets: 40px; }
   .mnav-item { flex-direction: row; justify-content: center; gap: 6px; padding: var(--sp-1) 0; }
   .mnav-icon svg { width: 18px; height: 18px; }
-  #inko-music { bottom: 42px !important; }
-  .im-pill { bottom: 56px !important; }
 }
 
 /* ── Tablet (≤ 1024px) ──────────────────────────────────── */
