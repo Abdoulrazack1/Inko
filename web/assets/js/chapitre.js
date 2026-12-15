@@ -17,6 +17,7 @@
     const L = {
         get CROP_KEY() { return CROP_KEY; },
         get RATIO_DEFAUT() { return RATIO_DEFAUT; },
+        get RATIO_BANDE() { return RATIO_BANDE; },
         get READER_BG() { return READER_BG; },
         get afficherEchec() { return afficherEchec; },
         get annoncerSecours() { return annoncerSecours; },
@@ -99,6 +100,7 @@
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
     const { afficherEchec, installer: installerMenuPlanche } = window.MHLecteur.planche(L);
+    const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
@@ -552,7 +554,14 @@
     const LOAD_NEAR    = 3;                 // pages chargées de part et d'autre
     const KEEP_LOADED  = 10;                // au-delà : on décharge (mémoire)
     const MAX_PARALLEL = 3;                 // requêtes simultanées max
-    let   loadQueue = [], loadActive = 0, scrollObservers = [];
+    // LEC-11 : plus haute que deux fois sa largeur, une planche est une bande
+    // de webtoon. En défilement, elle prend toute la largeur de la colonne au
+    // lieu d'être bornée à 88 % de l'écran (lecteur-bandes.js).
+    const RATIO_BANDE  = 2;
+    // Pixels décodés gardés au plus, toutes planches confondues : compter les
+    // planches ne bornait rien quand chacune fait 10 000 px de haut.
+    const BUDGET_PX    = (navigator.deviceMemory || 4) >= 4 ? 80e6 : 32e6;
+    let   loadQueue = [], loadActive = 0, scrollObservers = [], scrollImgs = [];
 
     function ratioOf(idx) { return pageRatios.get(idx) || RATIO_DEFAUT; }
 
@@ -586,15 +595,37 @@
 
     // Marque-place : une image SANS src mais avec sa hauteur réservée
     function placeholderImg(idx) {
+        if (estBande(ratioOf(idx))) {
+            return `<img class="reader-page-img reader-page-haute" data-idx="${idx}" data-page="${idx + 1}"
+                 alt="Page ${idx + 1}" decoding="async"
+                 style="${styleBande(ratioOf(idx))}"
+                 >`;
+        }
         const b = boiteReservee(idx);
         return `<img class="reader-page-img" data-idx="${idx}" data-page="${idx + 1}"
                  alt="Page ${idx + 1}" decoding="async"
                  style="width:${b.w}px;height:${b.h}px"
                  >`;
     }
+    function estBande(ratio) { return readMode === 'scroll' && ratio > RATIO_BANDE; }
+    const styleBande = (ratio) => `width:100%;height:auto;aspect-ratio:1/${Number(ratio).toFixed(4)}`;
+    /** La boîte d'une planche chargée : pleine largeur pour une bande, sinon la boîte réservée. */
+    function poserBoite(img, ratio, boite) {
+        img.style.aspectRatio = `1/${ratio}`;
+        if (estBande(ratio)) {
+            img.classList.add('reader-page-haute');
+            img.style.width = '100%';
+            img.style.height = 'auto';
+            return;
+        }
+        img.classList.remove('reader-page-haute');
+        img.style.width = boite.w + 'px';
+        img.style.height = boite.h + 'px';
+    }
 
     function enqueueLoad(img) {
         if (img.dataset.state === 'loading' || img.dataset.state === 'loaded') return;
+        if (img.classList.contains('reader-bande')) return;   // ses tuiles se gèrent seules
         img.dataset.state = 'loading';
         loadQueue.push(img);
         pumpQueue();
@@ -615,12 +646,15 @@
                     // Hauteur exacte mémorisée : le déchargement ne fera plus sauter la page
                     const r = img.naturalHeight / img.naturalWidth;
                     pageRatios.set(idx, r);
-                    img.style.aspectRatio = `1/${r}`;
                     // La boite reservee suit le ratio reel : au dechargement,
                     // la page gardera exactement la place qu'elle occupait.
-                    const b = boiteReservee(idx);
-                    img.style.width = b.w + 'px';
-                    img.style.height = b.h + 'px';
+                    poserBoite(img, r, boiteReservee(idx));
+                    if (img.isConnected && bandes.aDecouper(img)) {
+                        const { bande, observateur } = bandes.decouper(img);
+                        const k = scrollImgs.indexOf(img);
+                        if (k >= 0) scrollImgs[k] = bande;
+                        scrollObservers.push(observateur);
+                    }
                 }
                 done();
             };
@@ -629,7 +663,7 @@
         }
     }
     function unloadImg(img) {
-        if (img.dataset.state !== 'loaded') return;
+        if (img.dataset.state !== 'loaded' || img.classList.contains('reader-bande')) return;
         img.dataset.state = '';
         img.classList.remove('loaded');
         img.removeAttribute('src');      // libère l'image décodée, la hauteur reste réservée
@@ -782,14 +816,25 @@
         </div>
         <div class="page-counter-badge"><strong>${totalPages}</strong> pages — défilement</div>`;
 
-        const imgs = [...el.querySelectorAll('.reader-page-img')];
+        // Une bande découpée remplace son image DANS ce tableau (pumpQueue).
+        const imgs = scrollImgs = [...el.querySelectorAll('.reader-page-img')];
 
         // Recalcule la fenêtre : charge autour de la page visible, décharge loin.
         function refreshWindow(centerIdx) {
+            const gardees = [];
             for (const im of imgs) {
                 const d = Math.abs(+im.dataset.idx - centerIdx);
                 if (d <= LOAD_NEAR) enqueueLoad(im);
                 else if (d > KEEP_LOADED) unloadImg(im);
+                else if (im.dataset.state === 'loaded' && im.naturalWidth) gardees.push([d, im]);
+            }
+            // Puis le budget de pixels décodés : les plus lointaines partent d'abord.
+            let total = gardees.reduce((n, [, im]) => n + im.naturalWidth * im.naturalHeight, 0);
+            gardees.sort((a, b) => b[0] - a[0]);
+            for (const [, im] of gardees) {
+                if (total <= BUDGET_PX) break;
+                total -= im.naturalWidth * im.naturalHeight;
+                unloadImg(im);
             }
         }
 
@@ -1054,8 +1099,7 @@
             im.classList.add('loaded');   // même fondu que les planches du chapitre
             const r = im.naturalHeight / im.naturalWidth;
             suite && (suite.ratios[+im.dataset.i] = r);
-            const b = boitePour(r);
-            im.style.width = b.w + 'px'; im.style.height = b.h + 'px';
+            poserBoite(im, r, boitePour(r));
         }, { once: true }));
         colonne.after(el);
         suite.el = el;
