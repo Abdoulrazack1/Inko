@@ -6,6 +6,9 @@
 .hi-outils label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .hi-outils label:first-child { flex: 1 1 240px; }
 .hi-outils input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font: inherit; width: 100%; }
+/* DS-06 : des mois d'historique déroulés — une journée hors écran n'est ni
+   mise en page ni peinte. Elle garde sa dernière hauteur (auto). */
+.hi-jour { content-visibility: auto; contain-intrinsic-size: auto 320px; }
 .hi-jour h2 { font-size: var(--t-m); margin: var(--sp-5) 0 var(--sp-2); }
 .hi-series, .hi-chapitres { list-style: none; margin: 0; padding: 0; }
 .hi-serie { display: flex; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
