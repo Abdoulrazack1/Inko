@@ -105,6 +105,28 @@
         });
     }
 
+    /**
+     * Le geste complet : demander la phrase, chiffrer l'export du compte,
+     * télécharger le fichier. Partagé par les paramètres et l'assistant de
+     * premier lancement (HUB-01). Rend true si un fichier est parti.
+     */
+    async function exporter() {
+        const MH = globalThis.MH || {};
+        const API = globalThis.API;
+        if (!API?.isLoggedIn?.()) { MH.toast?.('Connecte-toi pour exporter'); return false; }
+        const phrase = await demanderPhrase({ titre: 'Sauvegarde chiffrée', confirmer: true });
+        if (!phrase) return false;
+        try {
+            const enveloppe = await chiffrer(await API.me.exportData(), phrase);
+            const url = URL.createObjectURL(new Blob([JSON.stringify(enveloppe)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url; a.download = `inko-sauvegarde-chiffree-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+            MH.toast?.('Sauvegarde chiffrée téléchargée ✓ — garde ta phrase de passe');
+            return true;
+        } catch (e) { MH.toastErreur?.(e); return false; }
+    }
+
     globalThis.MH = globalThis.MH || {};
-    globalThis.MH.sauvegardeChiffree = { chiffrer, dechiffrer, estChiffree, demanderPhrase, FORMAT };
+    globalThis.MH.sauvegardeChiffree = { chiffrer, dechiffrer, estChiffree, demanderPhrase, exporter, FORMAT };
 })();
