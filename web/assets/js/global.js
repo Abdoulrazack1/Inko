@@ -2403,19 +2403,57 @@
     // ajouté en fin de <body>, il n'était atteint par Tab qu'après TOUT le
     // reste de la page, sans flèches malgré son `role="menu"`, et Échap
     // perdait le focus au lieu de le rendre au bouton.
-    window.MH.menuClavier = function (menu, declencheur, fermer) {
-        const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+    //
+    // DS-05 : le même clavier pour TOUS les menus — déroulants de la fiche,
+    // « ⋯ » du lecteur, pastilles du profil, menu contextuel des cartes.
+    // Chacun tenait Échap à sa façon, aucun les flèches. Ici :
+    //   ↓ ↑ Début Fin   d'une entrée à l'autre (en boucle, sans les entrées
+    //                   masquées ou désactivées) ;
+    //   une lettre      la prochaine entrée qui commence par elle ;
+    //   Échap           ferme et rend le focus à l'ouvrant ;
+    //   Tab             ferme (un menu n'est pas un arrêt de tabulation).
+    // Appelable à chaque ouverture : un menu qui reste dans la page n'empile
+    // pas ses écouteurs, il change seulement d'ouvrant et de fermeture.
+    window.MH.menuClavier = function (menu, declencheur, fermer, { focus = true } = {}) {
+        if (!menu) return;
+        menu._mhMenu = { declencheur, fermer };
+        if (!menu.hasAttribute('role')) menu.setAttribute('role', 'menu');
+        const items = () => [...menu.querySelectorAll('[role^="menuitem"]')]
+            // Masquée par `hidden` ou par la feuille de style (entrée « téléphone » au bureau).
+            .filter((el) => !el.disabled && !el.closest('[hidden]') && getComputedStyle(el).display !== 'none');
         const aller = (i) => { const l = items(); if (l.length) l[(i + l.length) % l.length].focus(); };
-        menu.addEventListener('keydown', (e) => {
-            const l = items(), i = l.indexOf(document.activeElement);
-            if (e.key === 'ArrowDown') { e.preventDefault(); aller(i + 1); }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); aller(i < 0 ? -1 : i - 1); }
-            else if (e.key === 'Home') { e.preventDefault(); aller(0); }
-            else if (e.key === 'End') { e.preventDefault(); aller(-1); }
-            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(); declencheur?.focus(); }
-            else if (e.key === 'Tab') { fermer(); declencheur?.focus(); }
-        });
-        aller(0);
+        if (!menu._mhClavier) {
+            menu._mhClavier = true;
+            menu.addEventListener('keydown', (e) => {
+                const { declencheur: d, fermer: f } = menu._mhMenu;
+                // Les raccourcis de la page (lecteur : « a », flèches…) ne
+                // doivent pas agir pendant qu'on choisit dans le menu.
+                if (e.key !== 'Tab' && (e.key.startsWith('Arrow') || e.key.length === 1
+                    || ['Home', 'End', 'PageUp', 'PageDown'].includes(e.key))) e.stopPropagation();
+                const l = items(), i = l.indexOf(/** @type {HTMLElement} */ (document.activeElement));
+                const rendre = () => { f?.(); if (d && d.isConnected) d.focus(); };
+                if (e.key === 'ArrowDown') { e.preventDefault(); aller(i + 1); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); aller(i < 0 ? -1 : i - 1); }
+                else if (e.key === 'Home' || e.key === 'PageUp') { e.preventDefault(); aller(0); }
+                else if (e.key === 'End' || e.key === 'PageDown') { e.preventDefault(); aller(-1); }
+                else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); rendre(); }
+                else if (e.key === 'Tab') rendre();
+                else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                    // Le premier mot qui commence par la lettre, après l'entrée
+                    // courante : « S » deux fois passe de « Synchroniser » à
+                    // « Supprimer ». Les icônes en tête ne comptent pas.
+                    // « e » trouve aussi « Épingler ».
+                    const plat = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('fr');
+                    const lettre = plat(e.key);
+                    const debut = (el) => plat((el.textContent || '').replace(/^[^\p{L}\p{N}]+/u, '').trim());
+                    for (let k = 1; k <= l.length; k++) {
+                        const el = l[(i + k + l.length) % l.length];
+                        if (debut(el).startsWith(lettre)) { e.preventDefault(); el.focus(); break; }
+                    }
+                }
+            });
+        }
+        if (focus) aller(0);
     };
 
     // ARC-01 : le menu lui-même est dans menu-reprise.js.
