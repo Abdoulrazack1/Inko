@@ -1,7 +1,11 @@
 // STA-02 : comparer deux périodes, au choix.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
-test.use({ serviceWorkers: 'block' });
+// Le serveur range les lectures par jour à l'heure de STATS_TZ (Paris par
+// défaut) ; le navigateur doit compter ses jours à la même heure. Sans ça,
+// entre 23 h et minuit UTC, la lecture du jour tombait « demain » et le test
+// échouait sur une base neuve.
+test.use({ serviceWorkers: 'block', timezoneId: 'Europe/Paris' });
 
 test('statistiques : ce mois, puis des dates choisies', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
