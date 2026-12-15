@@ -2169,7 +2169,23 @@
     "Langue, thème, sources, import, sauvegarde et téléphone, étape par étape": "Language, theme, sources, import, backup and phone, step by step",
     "Ouvrir l’assistant": "Open the assistant",
     "Bienvenue": "Welcome",
-    "Fichier d’export à importer": "Export file to import"
+    "Fichier d’export à importer": "Export file to import",
+    "Centre d’aide": "Help centre",
+    "Les réponses suivent l’interface : les noms en gras sont ceux des boutons et des réglages.": "Answers follow the interface: names in bold are those of buttons and settings.",
+    "Chercher dans l’aide": "Search the help",
+    "Une source, une sauvegarde, le téléphone…": "A source, a backup, the phone…",
+    "Sujets": "Topics",
+    "Signaler un problème": "Report a problem",
+    "Le diagnostic dit la version, le mode, la source active et les dernières erreurs. Il ne contient ni mot de passe, ni adresse, ni titre d’œuvre : tu peux le coller tel quel dans un signalement.": "The diagnostic gives the version, mode, active source and latest errors. It contains no password, address or title: you can paste it as is into a report.",
+    "Copier mon diagnostic": "Copy my diagnostic",
+    "Voir le diagnostic": "Show the diagnostic",
+    "Masquer le diagnostic": "Hide the diagnostic",
+    "Chargement de l’aide…": "Loading help…",
+    "L’aide n’est pas disponible": "Help is not available",
+    "Le fichier d’aide n’a pas pu être lu. Le diagnostic ci-dessus reste disponible.": "The help file could not be read. The diagnostic above is still available.",
+    "Essaie un autre mot, ou copie ton diagnostic et signale le problème.": "Try another word, or copy your diagnostic and report the problem.",
+    "Questions et pannes courantes, et le diagnostic à joindre à un signalement": "Common questions and problems, and the diagnostic to attach to a report",
+    "Ouvrir l’aide": "Open help"
   },
   "patterns": [
     [

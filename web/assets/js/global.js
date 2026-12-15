@@ -2577,6 +2577,8 @@
                  liens morts sur les 22 pages, pour des espaces qui n'existent
                  pas. Remplacés par les seuls canaux réels du projet. -->
             <li><a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a></li>
+            <!-- HUB-02 : l'aide d'abord, le ticket ensuite. -->
+            <li><a href="aide.html">Centre d’aide</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/issues" target="_blank" rel="noopener noreferrer">Signaler un bug</a></li>
             <li><a href="https://github.com/Abdoulrazack1/Inko/releases" target="_blank" rel="noopener noreferrer">Versions</a></li>
             <!-- DOC-09 : pour les auto-hébergeurs et les auteurs d'extensions. -->
@@ -2674,7 +2676,7 @@
         liste: 'Liste partagée', historique: 'Historique', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
         confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',
-        u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue',
+        u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue', aide: 'Centre d’aide',
     };
     const PARENTS = {
         notes: 'accueil', notifications: 'accueil', u: 'accueil',
@@ -2683,7 +2685,7 @@
         localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
         historique: 'profil', stats: 'profil', parametres: 'profil',
         sources: 'parametres', versions: 'parametres', systeme: 'parametres', anilist: 'parametres',
-        confidentialite: 'parametres', 'reference-api': 'parametres', bienvenue: 'parametres',
+        confidentialite: 'parametres', 'reference-api': 'parametres', bienvenue: 'parametres', aide: 'parametres',
     };
     // Pages déjà dans l'en-tête du grand écran (pas de fil), ou qui ont le leur.
     const SANS_FIL = ['notes', 'sources', 'parametres', 'collection-detail', 'anilist', 'localreader'];
