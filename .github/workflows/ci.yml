@@ -338,6 +338,18 @@ jobs:
             test-results/
           retention-days: 7
 
+      # TEMPORAIRE (DS-11, #403) : les nouvelles captures, en base64 dans le
+      # journal, pour les relire là où l'artefact ne se télécharge pas.
+      # Retiré dès les images ajoutées au dépôt.
+      - name: Captures en base64 (temporaire)
+        if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
+        run: |
+          for f in test/e2e/captures-reference.spec.js-snapshots/serie-*.png; do
+            echo "=== DEBUT $(basename "$f") ==="
+            base64 -w 0 "$f"; echo
+            echo "=== FIN $(basename "$f") ==="
+          done
+
       # Ces deux suites existaient, passaient — et rien ne les lançait.
       #
       # Elles sont pourtant nées des deux pannes les plus coûteuses du projet,
