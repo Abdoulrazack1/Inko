@@ -332,6 +332,9 @@
   contain-intrinsic-size: auto 42px;
 }
 .chapter-row:last-child { border-bottom: none; }
+/* DS-06 : liste virtualisée. Les rangées posées sont toutes près de l'écran,
+   et leur hauteur doit être la vraie : les cales la multiplient. */
+.mh-lv > .chapter-row { content-visibility: visible; }
 .chapter-row:hover { background: var(--bg4); }
 .chapter-row--new .chapter-num { color: var(--accent-text, var(--orange)); }
 .chapter-row--read { opacity: 0.6; }

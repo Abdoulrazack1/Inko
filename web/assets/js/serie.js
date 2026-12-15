@@ -1783,8 +1783,18 @@
         const trous = window.MHChapitres.decrireManquants(chapters), ligne = el.querySelector('#chapManquants');
         ligne.hidden = !trous;
         ligne.textContent = trous ? `Absents de cette source : ${trous}` : '';
+        // DS-06 : au-delà de 150 chapitres, seules les rangées proches de
+        // l'écran existent. Les choix de la sélection vivent dans les
+        // données (`affiches`), pas dans les rangées posées.
+        let affiches = [];
+        const vl = MH.listeVirtuelle?.(list, {
+            rendre: (c) => renderChapterRow(c),
+            hauteur: 43,
+            apresRendu: () => choix?.peindre(),
+        });
         const choix = window.MHChapitres.selection(el, {
             chapitres: () => chapters,
+            affiches: () => affiches.map(c => String(c.id)),
             telecharger: window.DlFile && !MH.isNovelSource(API.sources.current) ? mettreEnFile : null,
             marquer: async (lot, lu) => {
                 if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
@@ -1815,8 +1825,10 @@
             else if (readFilter === 'telecharges') filtered = filtered.filter(c => telecharges.has(c.id));
             if (chapSortAsc) filtered = [...filtered].reverse();
             if (countEl) countEl.textContent = filtered.length;
-            list.innerHTML = filtered.map(c => renderChapterRow(c)).join('')
-                || MH.html`<div class="chapters-empty">${VIDES[readFilter] || 'Aucun chapitre trouvé'}</div>`;
+            affiches = filtered;
+            const vide = MH.html`<div class="chapters-empty">${VIDES[readFilter] || 'Aucun chapitre trouvé'}</div>`;
+            if (vl) { if (!vl.poser(filtered)) list.innerHTML = String(vide); }
+            else list.innerHTML = filtered.map(c => renderChapterRow(c)).join('') || vide;
             choix?.peindre();
         }
 
