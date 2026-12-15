@@ -2461,6 +2461,19 @@ a[data-nsfw] .manga-card-cover::after,
   z-index: 2;
 }
 
+/* ══ Fil d'Ariane (DS-11) ═════════════════════════════════════════════
+   Posé par global.js en tête de <main> sur les pages secondaires. Sur
+   téléphone, la barre d'app et son retour jouent ce rôle. */
+.mh-ariane { max-width: 1200px; margin: 0 auto; padding: var(--sp-3) var(--page-cote) 0; font-size: var(--t-s, 13px); color: var(--text2); }
+.mh-ariane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-0) 6px; }
+.mh-ariane li { display: inline-flex; align-items: center; min-width: 0; }
+.mh-ariane li + li::before { content: "›"; margin-right: 6px; color: var(--text3, var(--text2)); }
+.mh-ariane a { color: var(--accent-text, var(--orange)); text-decoration: none; }
+.mh-ariane a:hover { text-decoration: underline; }
+.mh-ariane [aria-current="page"] { color: var(--text); max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+@media (max-width: 768px) { .mh-ariane { display: none; } }
+@media print { .mh-ariane { display: none; } }
+
 /* ══ Habillage « application » sur téléphone ═════════════════════════
    Sous 768 px, l'en-tête devient une barre d'app : titre de l'écran, retour
    sur les écrans secondaires ; la navigation passe par la barre du bas. */
