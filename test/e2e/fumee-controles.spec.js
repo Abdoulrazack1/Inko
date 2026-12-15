@@ -62,6 +62,13 @@ for (const nom of PAGES) {
         // Une page ouverte à côté (lien externe, nouvel onglet) est refermée aussitôt.
         page.context().on('page', p => { if (p !== page) p.close().catch(() => { }); });
         await passerPremierLancement(page, { consentement: true });
+        // Les astuces de première visite sont des bulles passagères (12 s) :
+        // posées en bas à gauche, elles couvrent ce qui s'y trouve à ce
+        // moment-là, et ce test mesurerait la bulle, pas la page. Mêmes
+        // astuces marquées vues que pour les captures de référence.
+        await page.addInitScript(() => {
+            try { localStorage.setItem('inko_astuces_vues', JSON.stringify(['catalogue', 'bibliotheque', 'serie', 'chapitre', 'stats', 'profil', 'notifications'])); } catch (e) { /* noop */ }
+        });
         // Sur le CONTEXTE, pas la page : un lien target=_blank ou un window.open
         // ouvre une page neuve, que page.route ne couvrirait pas.
         await page.context().route('**/api/**', (route) => {
