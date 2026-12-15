@@ -2185,7 +2185,27 @@
     "Le fichier d’aide n’a pas pu être lu. Le diagnostic ci-dessus reste disponible.": "The help file could not be read. The diagnostic above is still available.",
     "Essaie un autre mot, ou copie ton diagnostic et signale le problème.": "Try another word, or copy your diagnostic and report the problem.",
     "Questions et pannes courantes, et le diagnostic à joindre à un signalement": "Common questions and problems, and the diagnostic to attach to a report",
-    "Ouvrir l’aide": "Open help"
+    "Ouvrir l’aide": "Open help",
+    "4 ter. Ce qui sort de ta machine": "4b. What leaves your machine",
+    "Chargement du relevé…": "Loading the record…",
+    "Site": "Site",
+    "Rôle": "Role",
+    "Dernier appel": "Last call",
+    "Appels": "Calls",
+    "Contacté": "Contacted",
+    "Relevé indisponible": "Record unavailable",
+    "Aucun site contacté depuis le démarrage": "No site contacted since startup",
+    "Ouvre le catalogue ou une série : les sites contactés apparaîtront ici.": "Open the catalogue or a series: contacted sites will show up here.",
+    "Le relevé et les interrupteurs sont réservés à l’administrateur du hub : couper un site vaut pour tous ses comptes.": "The record and switches are for the hub administrator: blocking a site applies to every account.",
+    "Sans hub, le téléphone contacte lui-même les sources embarquées (voir ci-dessus). Ce relevé est tenu par le hub.": "Without a hub, the phone contacts the built-in sources itself (see above). This record is kept by the hub.",
+    "Sites contactés par le hub": "Sites contacted by the hub",
+    "Couper": "Block",
+    "pas depuis le démarrage": "not since startup",
+    "Mises à jour d’Inko et des extensions": "Inko and extension updates",
+    "AniList (notes, séries proches)": "AniList (scores, related series)",
+    "Ce que cette page promet, vérifié : chaque site que le hub a contacté depuis son démarrage, combien de fois et quand pour la dernière fois. Seul le": "What this page promises, checked: every site the hub has contacted since it started, how many times and when last. Only the",
+    "nom du site": "site name",
+    "est retenu, jamais l'adresse complète. Un interrupteur coupe un site : le hub ne le contacte plus du tout, et ce qui en dépend (une source, ses images) cesse de fonctionner jusqu'à ce que tu le rallumes.": "is kept, never the full address. A switch blocks a site: the hub stops contacting it entirely, and whatever depends on it (a source, its images) stops working until you turn it back on."
   },
   "patterns": [
     [

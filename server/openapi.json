@@ -716,6 +716,73 @@
         }
       }
     },
+    "/instance/sorties": {
+      "get": {
+        "summary": "CNF-06 : chaque hôte que le hub contacte, et un interrupteur par hôte. Administrateur : couper un hôte vaut pour toute l'instance.",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/instance/sorties/{hote}": {
+      "put": {
+        "summary": "PUT /instance/sorties/:hote",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [
+          {
+            "name": "hote",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/instance/reparer": {
       "post": {
         "summary": "HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.",
