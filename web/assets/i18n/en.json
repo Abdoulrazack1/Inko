@@ -2242,7 +2242,14 @@
     "De": "From",
     "à": "to",
     "Langues": "Languages",
-    "Effacer ces filtres": "Clear these filters"
+    "Effacer ces filtres": "Clear these filters",
+    "Chercher aussi ce nom dans les titres": "Also search this name in titles",
+    "Aucun auteur choisi": "No author chosen",
+    "Ouvre une série, puis « Du même auteur ».": "Open a series, then “By the same author”.",
+    "Chercher une œuvre": "Search for a title",
+    "Aucune œuvre trouvée": "No title found",
+    "Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.": "Your sources know no title signed with this name. Some only search titles.",
+    "Chercher ce nom dans les titres": "Search this name in titles"
   },
   "patterns": [
     [

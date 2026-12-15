@@ -2714,11 +2714,11 @@
         liste: 'Liste partagée', historique: 'Historique', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
         confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',
-        u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue', aide: 'Centre d’aide',
+        u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue', aide: 'Centre d’aide', auteur: 'Auteur',
     };
     const PARENTS = {
         notes: 'accueil', notifications: 'accueil', u: 'accueil',
-        serie: 'catalogue',
+        serie: 'catalogue', auteur: 'recherche',
         downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', comparer: 'bibliotheque',
         localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
         historique: 'profil', stats: 'profil', parametres: 'profil',
