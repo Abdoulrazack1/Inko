@@ -980,6 +980,15 @@ body.reader-immersive::after {
   height: auto;
   max-width: 100%;
 }
+/* LEC-11 : une bande de webtoon prend la largeur de la colonne ; la borne
+   de 88 % de l'écran la réduisait à un filet. Découpée, ses tuiles gardent
+   leur place par leur aspect-ratio, dessinées ou vidées. */
+/* !important : l'ajustement « hauteur » (plus bas) l'est aussi, et une bande
+   ajustée à la hauteur de l'écran redevient un filet. */
+.reader-pages-area.reader-scrollmode .reader-page-img.reader-page-haute { max-height: none !important; }
+.fit-height .reader-pages-area.reader-scrollmode .reader-page-img.reader-page-haute { width: 100% !important; }
+.reader-bande { display: block; }
+.reader-bande .reader-tuile { display: block; width: 100%; height: auto; }
 .reader-pages-area.paged::-webkit-scrollbar { width: 8px; }
 .reader-pages-area.paged::-webkit-scrollbar-thumb { background: var(--bg4); border-radius:  var(--r-trait); }
 /* En plein écran / immersif, la page occupe toute la hauteur */
