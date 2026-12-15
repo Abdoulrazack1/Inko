@@ -568,7 +568,11 @@
                 : '';
             MH.contenuPret?.('recherche');
             out.innerHTML = chips + bandeauEchec + bandeauEnCours
-                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">Aucun résultat ${filtres ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.</div>${htmlCorr}`);
+                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">Aucun résultat ${filtres ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.`
+                    // DS-07 : la sortie, à côté de la phrase qui l'explique.
+                    + (filtres ? ' <button type="button" class="btn btn-ghost btn-sm" data-se-raz>Retirer les filtres</button>'
+                        : ' <a class="btn btn-ghost btn-sm" href="sources.html">Voir mes sources</a>')
+                    + `</div>${htmlCorr}`);
         } else {
             out.innerHTML = chips + bandeauEchec
                 + `<div class="se-grid">${works.map(renderWorkCard).join('')}</div>` + bandeauEnCours;
@@ -607,6 +611,9 @@
             run(t);
         });
 
+        out.querySelector('[data-se-raz]')?.addEventListener('click', () => {
+            typeFilter = 'all'; statutFiltre = 'all'; renderResults(q, opts);
+        });
         out.querySelectorAll('.se-chip[data-type]').forEach(b => b.addEventListener('click', () => {
             typeFilter = b.dataset.type; renderResults(q, opts);
         }));

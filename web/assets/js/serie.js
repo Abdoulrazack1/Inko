@@ -132,6 +132,10 @@
     // officiel de l'editeur) : on ne peut pas les servir, et se taire
     // ferait passer la source pour vide.
     let chapitresAilleurs = 0;
+    // DS-07 : « pas encore reçus » et « la source n'en a aucun » se
+    // confondaient — une série sans chapitre tournait en « Chargement… »
+    // pour toujours.
+    let chapitresRecus = false;
 
     /**
      * La phrase qui explique un compte etonnamment bas. Elle ne s'affiche
@@ -151,6 +155,7 @@
             // Pas de limite : la liste complète, même pour les très longues séries
             const data = await API.mangas.chapters(manga.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
             chapters = data.results || [];
+            chapitresRecus = true;
             // Combien de chapitres la source REFERENCE sans les heberger.
             // MangaDex pointe vers le lecteur officiel pour les series des
             // gros editeurs : mesure du 9 novembre, One Piece rend UN
@@ -165,10 +170,8 @@
                 // pour préserver les commentaires en cours de saisie et les similaires.
                 const cl = document.getElementById('apercuChapsList');
                 if (cl) {
-                    cl.innerHTML = (chapters.length
-                        ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('')
-                        : `<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">Aucun chapitre disponible.</div>`)
-                        + noteAilleurs();
+                    cl.innerHTML = (chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : '') + noteAilleurs();
+                    if (!chapters.length) cl.prepend(videChapitres());
                 } else {
                     renderTab('apercu');
                 }
@@ -177,7 +180,9 @@
             updateTabsLabels();
         } catch(e) {
             chapters = [];
+            chapitresRecus = true;
             if (activeTab === 'chapitres') renderTab('chapitres');
+            document.getElementById('apercuChapsList')?.replaceChildren(videChapitres());
         }
     }
 
@@ -1575,6 +1580,20 @@
         return t;
     }
 
+    // DS-07 : la source ne sert aucun chapitre. Le dire, et mener ailleurs :
+    // la même série est souvent sur une autre source.
+    function videChapitres() {
+        return MH.etatVide({
+            titre: 'Aucun chapitre sur cette source',
+            texte: chapitresAilleurs ? '' : 'Elle ne répond peut-être plus, ou ne publie pas cette série dans ta langue de lecture.',
+            densite: 'compact', niveau: 3,
+            actions: [
+                { libelle: 'Chercher ce titre ailleurs', href: 'recherche.html?q=' + encodeURIComponent(manga?.title || '') },
+                { libelle: 'Réessayer', onClick: () => loadChapters() },
+            ],
+        });
+    }
+
     function renderChapterRow(c) {
         const isRead = readChapsSet.has(c.id);
         const isBm = window.UserData?.hasBookmark?.(manga.id, c.id);
@@ -1657,13 +1676,14 @@
             el.innerHTML = `
             <div class="chapters-block">
                 <div class="chapters-block-header"><h2 class="chapters-block-title">Tous les chapitres</h2></div>
-                <div class="chapters-list">
+                <div class="chapters-list" id="chapsList">
                     <div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">
                         <div class="spinner-inline"></div>
                         <div style="margin-top:8px">Chargement des chapitres…</div>
                     </div>
                 </div>
             </div>`;
+            if (chapitresRecus) el.querySelector('#chapsList').replaceChildren(videChapitres());
             return;
         }
 
@@ -1826,10 +1846,24 @@
             if (chapSortAsc) filtered = [...filtered].reverse();
             if (countEl) countEl.textContent = filtered.length;
             affiches = filtered;
-            const vide = MH.html`<div class="chapters-empty">${VIDES[readFilter] || 'Aucun chapitre trouvé'}</div>`;
-            if (vl) { if (!vl.poser(filtered)) list.innerHTML = String(vide); }
-            else list.innerHTML = filtered.map(c => renderChapterRow(c)).join('') || vide;
+            if (vl) { if (!vl.poser(filtered)) poserVide(); }
+            else if (filtered.length) list.innerHTML = filtered.map(c => renderChapterRow(c)).join('');
+            else poserVide();
             choix?.peindre();
+        }
+        // DS-07 : une liste vide dit quoi faire. Sans aucun chapitre, chercher
+        // la série ailleurs ; avec un filtre, le retirer.
+        function poserVide() {
+            if (!chapters.length) { list.replaceChildren(videChapitres()); return; }
+            list.innerHTML = MH.html`<div class="chapters-empty">${VIDES[readFilter] || 'Aucun chapitre ne correspond à « ' + chapFilter + ' »'}
+                <div><button type="button" class="btn btn-ghost btn-sm" data-chap-raz>Voir tous les chapitres</button></div></div>`;
+            list.querySelector('[data-chap-raz]').addEventListener('click', () => {
+                readFilter = 'all'; chapFilter = '';
+                if (input) input.value = '';
+                window.Storage?.setPref(PREF_FILTRE, 'all');
+                el.querySelectorAll('.chap-filter').forEach(x => x.classList.toggle('on', x.dataset.rf === 'all'));
+                render();
+            });
         }
 
         if (input) {

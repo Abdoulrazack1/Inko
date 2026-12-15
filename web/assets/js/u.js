@@ -38,7 +38,8 @@
     function msg(title, m) {
         return `<div class="up-msg">
             <div style="font-size:16px;color:var(--text);font-weight:600;margin-bottom:8px">${MH.esc(title)}</div>
-            <div>${MH.esc(m)}</div></div>`;
+            <div>${MH.esc(m)}</div>
+            <div style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="accueil.html">Revenir à l’accueil</a></div></div>`;
     }
 
     function avatarHtml(p) {
