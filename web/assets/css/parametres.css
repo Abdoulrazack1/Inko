@@ -193,3 +193,10 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .sante-resultat .panne strong { color: var(--red-text); }
 .sante-resultat .attention strong { color: var(--amber-text); }
 .sante-resultat .repare strong { color: var(--green-text); }
+
+/* CNF-07 — Réseau du hub */
+#reseauCard .set-input { max-width: 320px; }
+.reseau-sources { display: block; }
+.reseau-sources summary { cursor: pointer; padding-block: var(--sp-2); }
+.reseau-erreur { color: var(--red-text, var(--red)); min-height: 1em; margin: var(--sp-2) 0 0; }
+.reseau-erreur:empty { display: none; }

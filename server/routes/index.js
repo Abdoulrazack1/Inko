@@ -186,6 +186,9 @@ router.get ('/instance/journal',    auth.authRequired, adminRequired, require('.
 // Administrateur : couper un hôte vaut pour toute l'instance.
 router.get ('/instance/sorties',    auth.authRequired, adminRequired, require('../lib/sorties').servirListe);
 router.put ('/instance/sorties/:hote', auth.authRequired, adminRequired, require('../lib/sorties').servirBascule);
+// CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
+router.get ('/instance/reseau',     auth.authRequired, adminRequired, require('../lib/reseau-sortant').servirLecture);
+router.put ('/instance/reseau',     auth.authRequired, adminRequired, require('../lib/reseau-sortant').servirEcriture);
 // HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.
 router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, require('../lib/reparation-instance').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
