@@ -292,6 +292,7 @@
     let radioResults = [];   // derniers résultats (pour next/prev)
 
     async function rbSearch(params) {
+        if (window.MH?.modeStrict?.()) throw new Error('Mode strict : l’annuaire Radio Browser part directement de cet appareil, il est désactivé.');
         const qs = new URLSearchParams(Object.assign({
             limit: '24', hidebroken: 'true', order: 'clickcount', reverse: 'true', is_https: 'true',
         }, params));
@@ -378,6 +379,7 @@
 
     function playRadio(st) {
         if (!st || !(st.url_resolved || st.url)) return;
+        if (window.MH?.sortieDirecte && !window.MH.sortieDirecte('la radio')) return;
         stopYouTube();
         S.mode = 'radio'; S.label = st.name || 'Radio'; S.sub = st.sous || ('Radio · ' + (st.country || 'Radio Browser'));
         S.radio = { name: st.name, url_resolved: st.url_resolved, url: st.url, country: st.country, stationId: st.stationId || null, sous: st.sous, g: st.g };
@@ -487,6 +489,7 @@
         return h;
     }
     function playYouTube(id, label, sub, g) {
+        if (window.MH?.sortieDirecte && !window.MH.sortieDirecte('YouTube')) return;
         stopLocal();
         if (S.ytId !== id) S.ytT = 0;
         S.mode = 'yt'; S.ytId = id; S.label = label; S.sub = sub; S.enPause = false; save();

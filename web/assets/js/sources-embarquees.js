@@ -71,6 +71,12 @@
      * autorisée — c'est le cas en développement derrière le hub.
      */
     async function appel(chemin, params = {}, ttl = 60000) {
+        // CNF-08 : sans hub, c'est le téléphone qui contacterait la source.
+        if (window.MH?.modeStrict?.()) {
+            const e = new Error('Mode strict : sans PC connecté, le téléphone ne contacte pas les sources lui-même. Connecte un PC, ou désactive le mode strict.');
+            e.code = 'MODE_STRICT';
+            throw e;
+        }
         const sp = new URLSearchParams();
         for (const [k, v] of Object.entries(params)) {
             if (Array.isArray(v)) v.forEach((x) => { if (x != null && x !== '') sp.append(k, x); });
