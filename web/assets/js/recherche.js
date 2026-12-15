@@ -11,6 +11,10 @@
     let typeFilter = 'all';   // 'all' | 'manga' | 'novel'
     // Audit AMEL-13 : filtre de statut, en plus du type.
     let statutFiltre = 'all';   // 'all' | ongoing | completed | hiatus | cancelled
+    // DEC-02 : genres inclus ou exclus, années, langues, sources.
+    const F = MH.filtresRecherche;
+    let filtres = F.lire(new URLSearchParams(location.search));
+    let panneauOuvert = F.actifs(filtres) > 0;
     let reqSeq = 0;           // garde anti-concurrence (une réponse tardive ne remplace pas une plus récente)
     let liveTimer = null;
 
@@ -450,9 +454,18 @@
                         status: m.status || null, year: m.year || null,
                         adult: false,   // contenu adulte (audit N20)
                         sources: [], inLibrary: false, libSource: null,
+                        genres: [], langues: [],
                     });
                 }
                 const w = map.get(key);
+                if (!w.year && m.year) w.year = m.year;
+                for (const g of [].concat(m.tags || m.genres || [])) {
+                    const nom = typeof g === 'string' ? g : (g && (g.name || g.nom));
+                    if (nom && !w.genres.some(x => F.cle(x) === F.cle(nom))) w.genres.push(nom);
+                }
+                for (const l of [].concat(m.langs || m.lang || [])) {
+                    if (typeof l === 'string' && l && !w.langues.includes(l.toLowerCase())) w.langues.push(l.toLowerCase());
+                }
                 if (MH.isAdultManga?.(m)) w.adult = true;
                 if (!w.cover && (m.cover || m.coverThumb)) w.cover = m.cover || m.coverThumb;
                 if (!w.status && m.status) w.status = m.status;
@@ -485,6 +498,7 @@
         // statut est la coupe la plus demandée (« que du terminé »), et il est
         // déjà porté par les résultats — il n'était simplement pas exploité.
         if (statutFiltre !== 'all') works = works.filter(w => w.status === statutFiltre);
+        works = F.appliquer(works, filtres);
         const nManga = lastMerged.filter(w => w.sources.some(s => !s.isNovel)).length;
         const nNovel = lastMerged.filter(w => w.sources.some(s => s.isNovel)).length;
         // Audit BUG-16 : « Tout · 119 » avec « Mangas · 45 » et « Romans · 75 »
@@ -523,6 +537,7 @@
             chips += `<div class="se-types se-statuts">${c('all', 'Tous statuts', lastMerged.length)}` +
                 statuts.map(st => c(st, STATUS_LABEL[st] || st, parStatut[st])).join('') + `</div>`;
         }
+        chips += panneauFiltres();
 
         // Audit AMEL-11 : une source en echec etait ignoree en silence, la
         // recherche paraissant seulement incomplete. On dit ce qui manque.
@@ -560,7 +575,7 @@
             // proposer pendant qu'une source répond encore ferait renoncer
             // pour rien.
             const correction = opts.enCours || opts.arretee ? null : corrigerRequete(q);
-            const filtres = typeFilter !== 'all' || statutFiltre !== 'all';
+            const filtresPoses = typeFilter !== 'all' || statutFiltre !== 'all' || F.actifs(filtres) > 0;
             const htmlCorr = correction
                 ? `<div class="se-corr">Voulais-tu dire
                        <button type="button" class="se-corr-btn" data-corr="${MH.esc(correction)}">${MH.esc(correction)}</button> ?
@@ -568,9 +583,9 @@
                 : '';
             MH.contenuPret?.('recherche');
             out.innerHTML = chips + bandeauEchec + bandeauEnCours
-                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">Aucun résultat ${filtres ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.`
+                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">Aucun résultat ${filtresPoses ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.`
                     // DS-07 : la sortie, à côté de la phrase qui l'explique.
-                    + (filtres ? ' <button type="button" class="btn btn-ghost btn-sm" data-se-raz>Retirer les filtres</button>'
+                    + (filtresPoses ? ' <button type="button" class="btn btn-ghost btn-sm" data-se-raz>Retirer les filtres</button>'
                         : ' <a class="btn btn-ghost btn-sm" href="sources.html">Voir mes sources</a>')
                     + `</div>${htmlCorr}`);
         } else {
@@ -612,8 +627,9 @@
         });
 
         out.querySelector('[data-se-raz]')?.addEventListener('click', () => {
-            typeFilter = 'all'; statutFiltre = 'all'; renderResults(q, opts);
+            typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts);
         });
+        brancherFiltres(out, q, opts);
         out.querySelectorAll('.se-chip[data-type]').forEach(b => b.addEventListener('click', () => {
             typeFilter = b.dataset.type; renderResults(q, opts);
         }));
@@ -637,6 +653,78 @@
             }
             window.location.href = href;
         }));
+    }
+
+    // ── DEC-02 : le panneau des filtres avancés ──
+    const MAX_GENRES = 30;
+    function panneauFiltres() {
+        const o = F.options(lastMerged);
+        if (!o.genres.length && !o.langues.length && o.sources.length < 2 && o.anMin == null) return '';
+        const n = F.actifs(filtres);
+        const genre = (g) => {
+            const etat = filtres.inclus.includes(g.cle) ? 'inclus' : filtres.exclus.includes(g.cle) ? 'exclu' : '';
+            const signe = etat === 'inclus' ? '+ ' : etat === 'exclu' ? '− ' : '';
+            const dit = etat === 'inclus' ? ' : gardé' : etat === 'exclu' ? ' : écarté' : '';
+            return `<button type="button" class="se-chip se-genre${etat ? ' ' + etat : ''}" data-genre="${MH.esc(g.cle)}"
+                aria-label="${MH.esc(g.nom + dit)}">${signe}${MH.esc(g.nom)} · ${g.n}</button>`;
+        };
+        // Un genre choisi reste visible même s'il n'est pas dans les plus courants.
+        const genres = o.genres.filter((g, i) => i < MAX_GENRES || filtres.inclus.includes(g.cle) || filtres.exclus.includes(g.cle));
+        const bascule = (attr, val, nom, on, compte) => `<button type="button" class="se-chip${on ? ' on' : ''}" ${attr}="${MH.esc(val)}"
+            aria-pressed="${on}">${MH.esc(nom)} · ${compte}</button>`;
+        return `<details class="se-filtres" id="seFiltres"${panneauOuvert ? ' open' : ''}>
+            <summary>Plus de filtres${n ? ` <span class="se-filtres-n">${n}</span>` : ''}</summary>
+            ${genres.length ? `<fieldset class="se-filtre"><legend>Genres <span class="se-filtre-aide">un appui garde, deux appuis écartent</span></legend>
+                <div class="se-types">${genres.map(genre).join('')}</div></fieldset>` : ''}
+            ${o.anMin != null ? `<fieldset class="se-filtre"><legend>Années</legend>
+                <div class="se-annees">
+                    <label>De <input type="number" id="seAnMin" inputmode="numeric" min="1900" max="2100" placeholder="${o.anMin}" value="${filtres.anMin ?? ''}"></label>
+                    <label>à <input type="number" id="seAnMax" inputmode="numeric" min="1900" max="2100" placeholder="${o.anMax}" value="${filtres.anMax ?? ''}"></label>
+                </div></fieldset>` : ''}
+            ${o.langues.length > 1 ? `<fieldset class="se-filtre"><legend>Langues</legend>
+                <div class="se-types">${o.langues.map(l => bascule('data-langue', l.id, l.nom, filtres.langues.includes(l.id), l.n)).join('')}</div></fieldset>` : ''}
+            ${o.sources.length > 1 ? `<fieldset class="se-filtre"><legend>Sources</legend>
+                <div class="se-types">${o.sources.map(x => bascule('data-source', x.id, x.nom, filtres.sources.includes(x.id), x.n)).join('')}</div></fieldset>` : ''}
+            ${n ? '<button type="button" class="btn btn-ghost btn-sm" id="seFiltresRaz">Effacer ces filtres</button>' : ''}
+        </details>`;
+    }
+    function majAdresse() {
+        const u = new URL(location.href);
+        F.ecrire(u.searchParams, filtres);
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    }
+    function brancherFiltres(out, q, opts) {
+        const panneau = out.querySelector('#seFiltres');
+        if (!panneau) return;
+        panneau.addEventListener('toggle', () => { panneauOuvert = panneau.open; });
+        // Le panneau est redessiné : le focus revient sur le contrôle touché.
+        const changer = (selecteur) => {
+            majAdresse();
+            renderResults(q, opts);
+            if (selecteur) out.querySelector(selecteur)?.focus();
+        };
+        panneau.querySelectorAll('[data-genre]').forEach(b => b.addEventListener('click', () => {
+            F.basculerGenre(filtres, b.dataset.genre);
+            changer(`[data-genre="${CSS.escape(b.dataset.genre)}"]`);
+        }));
+        const bascule = (attr, champ) => panneau.querySelectorAll(`[${attr}]`).forEach(b => b.addEventListener('click', () => {
+            const v = b.getAttribute(attr);
+            filtres[champ] = filtres[champ].includes(v) ? filtres[champ].filter(x => x !== v) : [...filtres[champ], v];
+            changer(`[${attr}="${CSS.escape(v)}"]`);
+        }));
+        bascule('data-langue', 'langues');
+        bascule('data-source', 'sources');
+        for (const [id, champ] of [['seAnMin', 'anMin'], ['seAnMax', 'anMax']]) {
+            panneau.querySelector('#' + id)?.addEventListener('change', (e) => {
+                const v = parseInt(e.target.value, 10);
+                filtres[champ] = v >= 1900 && v <= 2100 ? v : null;
+                changer('#' + id);
+            });
+        }
+        panneau.querySelector('#seFiltresRaz')?.addEventListener('click', () => {
+            filtres = F.vide();
+            changer('#seFiltres summary');
+        });
     }
 
     function serieHref(source, id) {

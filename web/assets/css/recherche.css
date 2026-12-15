@@ -60,6 +60,21 @@
 .se-src-chip:hover { border-color:var(--orange); color:var(--text); background:color-mix(in srgb, var(--orange) 8%, transparent); }
 .se-src-chip.novel { border-color:var(--ai); }
 .se-types { display:flex; gap:var(--sp-2); margin-bottom:var(--sp-4); flex-wrap:wrap; }
+/* ── Filtres avancés (DEC-02) ── */
+.se-filtres { margin-bottom: var(--sp-4); border: 1px solid var(--border2); border-radius: var(--r-carte); background: var(--bg2); }
+.se-filtres > summary { cursor: pointer; padding: var(--sp-2) var(--sp-3); min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; color: var(--text2); }
+.se-filtres[open] > summary { border-bottom: 1px solid var(--border2); }
+.se-filtres-n { background: var(--accent); color: var(--sur-couleur); border-radius: var(--r-pastille); font-size: var(--t-xs); padding: 0 var(--sp-2); }
+.se-filtres > .btn { margin: 0 var(--sp-3) var(--sp-3); }
+.se-filtre { border: 0; margin: 0; padding: var(--sp-3) var(--sp-3) 0; min-width: 0; }
+.se-filtre legend { font-size: var(--t-s); font-weight: 600; color: var(--text); padding: 0; margin-bottom: var(--sp-2); }
+.se-filtre .se-types { margin-bottom: var(--sp-3); }
+.se-filtre-aide { font-weight: 400; color: var(--text3); font-size: var(--t-xs); margin-left: var(--sp-1); }
+.se-genre.inclus { background: var(--accent); border-color: var(--accent); color: var(--sur-couleur); }
+.se-genre.exclu { text-decoration: line-through; border-style: dashed; color: var(--text3); }
+.se-annees { display: flex; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-3); }
+.se-annees label { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+.se-annees input { width: 6.5em; min-height: 44px; padding: 0 var(--sp-2); border-radius: var(--r-controle); border: 1px solid var(--border2); background: var(--bg3); color: var(--text); }
 /* Suggestions personnalisées (§11) */
 .se-perso-row { display:flex; gap:var(--sp-3); overflow-x:auto; padding-bottom:6px; margin-bottom:var(--sp-2); }
 .se-perso-card { flex:0 0 96px; width:96px; }
