@@ -71,3 +71,9 @@
 .im-serie-count { font-size: var(--t-xs); color: var(--text3); font-weight: 500; }
 .im-serie .im-item-sub { border: none; border-top: 1px solid var(--border);
   border-radius: 0; background: transparent; padding-left: var(--sp-5); }
+
+/* Importer depuis une adresse (PAGE-13). */
+.im-adresse { margin-top: var(--sp-4); }
+.im-adresse label { display: block; font-size: var(--t-s); color: var(--text2); margin-bottom: var(--sp-1); }
+.im-adresse div { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.im-adresse input { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font: inherit; }

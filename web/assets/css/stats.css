@@ -87,3 +87,8 @@
 .sp-table thead th { border-top: 0; color: var(--text3); font-weight: 500; vertical-align: bottom; }
 .sp-table td:last-child { color: var(--text2); }
 .sp-note { color: var(--text3); font-size: var(--t-s); margin: var(--sp-3) 0 0; }
+
+/* Blocs au choix (PAGE-15) : le choix l'emporte sur tout ce qui se rend après coup. */
+.st-bloc-masque { display: none !important; }
+.sb-liste { list-style: none; margin: 0; padding: 0; }
+.sb-liste label { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; border-bottom: 1px solid var(--border); }

@@ -1240,6 +1240,16 @@
             // `meta` accepte une chaîne (titre seul, forme historique) ou un
             // objet { title, cover }. Audit AMEL-25 : la vignette est extraite
             // du fichier par le client et voyage avec le téléversement.
+            /** Un livre désigné par son adresse : le hub va le chercher, on en fait un fichier. */
+            async depuisAdresse(adresse) {
+                const r = await fetch(API_BASE + '/library/import/adresse', {
+                    method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json', ...(_token ? { Authorization: 'Bearer ' + _token } : {}) },
+                    body: JSON.stringify({ adresse }),
+                });
+                if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error || 'Téléchargement impossible.'), { status: r.status });
+                return new File([await r.blob()], decodeURIComponent(r.headers.get('X-Nom-Fichier') || 'livre.epub'));
+            },
             async upload(file, meta, onProgress) {
                 // Mode autonome : le fichier reste ICI. Le téléversement
                 // XHR ci-dessous vise le hub, qui n'existe pas — et son

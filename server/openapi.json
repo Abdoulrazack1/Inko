@@ -3272,6 +3272,33 @@
         }
       }
     },
+    "/library/import/adresse": {
+      "post": {
+        "summary": "POST /library/import/adresse",
+        "tags": [
+          "library"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/library/local": {
       "get": {
         "summary": "GET /library/local",

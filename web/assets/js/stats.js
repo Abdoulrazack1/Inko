@@ -29,6 +29,7 @@
                 API.me.progress().catch(() => ({})),
             ]);
             render(body, stats, events, favs, lus, prog);
+            window.MHStatsBlocs.recevoir();
         } catch (e) {
             MH.poserEtatErreur(body, e, { onRetry: () => charger() });
         }
@@ -77,7 +78,7 @@
         const yPct = yGoal > 0 ? Math.min(100, Math.round((readThisYear / yGoal) * 100)) : 0;
 
         body.innerHTML = `
-            <div class="st-panel" id="goalPanel" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+            <div class="st-panel" id="goalPanel" data-bloc="objectifs" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
                 <div style="flex:1;min-width:220px">
                     <h2 style="margin-bottom:6px">Objectif de la semaine</h2>
                     <div style="font-size:12.5px;color:var(--text3)" id="goalLabel">${goal > 0
@@ -100,7 +101,7 @@
                     <button class="btn btn-primary btn-sm" id="goalSave">Définir</button>
                 </div>
             </div>
-            <div class="st-panel" id="yearPanel" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+            <div class="st-panel" id="yearPanel" data-bloc="objectifs" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
                 <div style="flex:1;min-width:220px">
                     <h2 style="margin-bottom:6px">Défi de lecture ${curYear}</h2>
                     <div style="font-size:12.5px;color:var(--text3)" id="yearLabel">${yGoal > 0
@@ -117,22 +118,22 @@
                     <button class="btn btn-primary btn-sm" id="yearSave">Définir</button>
                 </div>
             </div>
-            <div class="st-cards">
+            <div class="st-cards" data-bloc="totaux">
                 ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
             </div>
-            <div class="st-panel" id="stPeriode"></div>
-            ${badgesPanel(t, streak, favs)}
-            ${statusPanel(favs)}
+            <div class="st-panel" id="stPeriode" data-bloc="periodes"></div>
+            <div data-bloc="succes">${badgesPanel(t, streak, favs)}</div>
+            <div data-bloc="statuts">${statusPanel(favs)}</div>
             <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
                  doit pas attendre une requête de plus pour s'afficher. -->
-            <div id="stDistrib"></div>
-            ${retrospectivePanel(stats, favs, lus, prog)}
-            <div class="st-panel">
+            <div id="stDistrib" data-bloc="sources"></div>
+            <div data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
+            <div class="st-panel" data-bloc="calendrier">
                 <h2>Activité sur l'année</h2>
                 ${heatmap(stats.heatmap || {})}
                 <div class="hm-legend" aria-hidden="true">Moins <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> Plus</div>
             </div>
-            <div class="st-panel">
+            <div class="st-panel" data-bloc="recent">
                 <h2>Activité récente</h2>
                 <div id="stAct"></div>
             </div>
@@ -184,6 +185,7 @@
             }
         });
 
+        window.MHStatsBlocs.appliquer();
         window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
         chargerRepartition();
         resoudreTitresRetro(prog);
