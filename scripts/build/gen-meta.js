@@ -36,6 +36,7 @@ const DESCRIPTIONS = {
     'u.html':                 'Profil public de lecture : séries lues, statistiques et badges.',
     'stats.html':             'Tes statistiques de lecture : rythme, objectifs, séries et accomplissements.',
     'historique.html':        'Tous les chapitres que tu as lus, jour par jour, depuis le premier.',
+    'genre.html':             'Les séries populaires, récentes et non lues d’un genre.',
     'auteur.html':            'Toutes les œuvres d’un auteur, sur toutes tes sources.',
     'aide.html':              'Les réponses aux questions et aux pannes courantes, et le diagnostic à joindre à un signalement.',
     'bienvenue.html':         'Régler Inko en quelques étapes : langue, thème, sources, import, sauvegarde et téléphone.',
