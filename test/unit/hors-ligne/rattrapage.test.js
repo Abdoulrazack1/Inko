@@ -14,7 +14,9 @@ const MIG = { id: 7, manga_id: 'a', id_apres: 'b', source_avant: 'weebcentral', 
 function monter({ corbeille, annulables, annuler }) {
     const w = new JSDOM('<body></body>', { url: 'http://localhost/', runScripts: 'outside-only' }).window;
     const appels = [], dits = [];
-    w.MH = { esc: (s) => String(s).replace(/</g, '&lt;'), sourceName: (s) => s.toUpperCase(), date: (d) => String(d).slice(0, 10), toast: (t) => dits.push(t) };
+    w.MH = { esc: (s) => String(s).replace(/</g, '&lt;'), sourceName: (s) => s.toUpperCase(), date: (d) => String(d).slice(0, 10), toast: (t) => dits.push(t),
+        // La fenêtre commune (DS-04) a son propre test : ici, un voile simple.
+        fenetre: (html) => { const veil = w.document.createElement('div'); veil.innerHTML = String(html); w.document.body.appendChild(veil); return { veil, boite: veil.firstElementChild, fermer: () => veil.remove() }; } };
     w.API = {
         me: { corbeille, restaurerCorbeille: async (c) => { appels.push(c); return { restaures: 5 }; } },
         migrate: { annulables, annuler: annuler || (async (id) => { appels.push(id); }) },

@@ -42,29 +42,25 @@
 
     // Les listes d'origine restent : on en crée une nouvelle, sans doublon.
     function fusionner(o) {
-        const MH = window.MH, veil = document.createElement('div');
-        veil.className = 'mh-modal-veil';
-        veil.innerHTML = MH.html`<form class="mh-modal" role="dialog" aria-modal="true" aria-labelledby="fusionTitre">
+        const MH = window.MH;
+        const { boite: form, fermer } = MH.fenetre(MH.html`<form class="mh-modal" role="dialog" aria-modal="true" aria-labelledby="fusionTitre">
             <div class="mh-modal-title" id="fusionTitre">Fusionner des listes</div>
             <p class="mh-modal-msg">Une nouvelle liste réunit les titres, sans doublon. Tes listes d'origine ne changent pas.</p>
             <div class="lp-lists">${o.listes().map((l) => MH.html`<label class="list-modal-check"><input type="checkbox" value="${l.id}"> <span>${l.name} (${(l.items || []).length})</span></label>`)}</div>
             <label class="list-modal-label" for="fusionNom">Nom de la nouvelle liste</label>
             <input type="text" id="fusionNom" class="list-modal-input" maxlength="100">
             <div class="mh-modal-actions"><button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>
-                <button type="submit" class="mh-modal-btn primary" disabled>Fusionner</button></div></form>`;
-        document.body.appendChild(veil);
-        const form = veil.querySelector('form'), nom = form.querySelector('#fusionNom'), ok = form.querySelector('[type=submit]');
+                <button type="submit" class="mh-modal-btn primary" disabled>Fusionner</button></div></form>`);
+        const nom = form.querySelector('#fusionNom'), ok = form.querySelector('[type=submit]');
         const choisies = () => [...form.querySelectorAll('input[type=checkbox]:checked')].map((c) => +c.value);
         let libre = true;   // tant qu'on n'a rien écrit, le nom suit le choix
-        const fermer = () => { liberer(); veil.remove(); };
-        const liberer = MH.piegerFocus?.(form, { surEchap: () => fermer() }) || (() => {});
         nom.addEventListener('input', () => { libre = !nom.value; ok.disabled = choisies().length < 2 || !nom.value.trim(); });
         form.addEventListener('change', () => {
             const ids = choisies();
             if (libre) nom.value = ids.map((i) => o.listes().find((l) => l.id === i)?.name).join(' + ').slice(0, 100);
             ok.disabled = ids.length < 2 || !nom.value.trim();
         });
-        veil.addEventListener('click', (e) => { if (e.target === veil || e.target.closest('[data-annuler]')) fermer(); });
+        form.querySelector('[data-annuler]').addEventListener('click', () => fermer());
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             ok.disabled = true;

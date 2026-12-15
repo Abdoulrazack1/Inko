@@ -38,8 +38,13 @@ test('un retour sur une modale vaut ANNULATION, jamais confirmation', () => {
     // quelqu'un a voulu revenir en arrière. Le geste de retour exprime le
     // renoncement, dans toutes les applications.
     const global = lire('web/assets/js/global.js');
-    assert.match(global, /pousser\(\(\) => fermerReel\(input \? null : false\)\)/,
+    // DS-04 : la fenêtre passe par `MH.fenetre`, qui ferme par la pile ; le
+    // résultat ne devient une confirmation que par le bouton « OK ».
+    assert.match(global, /let resultat = input \? null : false;/,
         'La fermeture par retour doit rendre la valeur d’annulation (null / false).');
+    assert.match(global, /surFermeture: \(\) => \{[^}]*resolve\(resultat\)/);
+    assert.match(global, /const rendre = window\.MH\.surcouche \? window\.MH\.surcouche\(fermerReel\)/,
+        'La fenêtre modale doit fermer par la pile de retour.');
 });
 
 test('la pile rend son entrée quand l’interface ferme la surcouche', () => {

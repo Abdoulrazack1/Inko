@@ -53,13 +53,12 @@
      * @param {{ manga: any, perso: any, couvertures: () => Promise<{nom: string, url: string}[]>, enregistrer: (f: any) => Promise<void> }} o
      */
     function ouvrir(o) {
-        const MH = window.MH, p = o.perso || {}, m = o.manga, veil = document.createElement('div');
+        const MH = window.MH, p = o.perso || {}, m = o.manga;
         let cover = p.cover || '';
         const deSource = m.coverLarge || m.cover || '';
         const champ = (id, nom, vaut, source, max) => MH.html`<label class="list-modal-label" for="perso-${id}">${nom}</label>
             <input type="text" id="perso-${id}" name="${id}" class="list-modal-input" maxlength="${max}" value="${vaut || ''}" placeholder="${source || ''}">`;
-        veil.className = 'mh-modal-veil';
-        veil.innerHTML = MH.html`<form class="mh-modal perso-modal" role="dialog" aria-modal="true" aria-labelledby="persoTitre">
+        const { boite: form, fermer } = MH.fenetre(MH.html`<form class="mh-modal perso-modal" role="dialog" aria-modal="true" aria-labelledby="persoTitre">
             <div class="mh-modal-title" id="persoTitre">Modifier la fiche</div>
             <p class="mh-modal-msg">Un champ vide reprend ce que dit la source.</p>
             ${champ('title', 'Titre', p.title, m.title, 512)}
@@ -78,9 +77,11 @@
             <div class="mh-modal-actions">
                 <button type="button" class="mh-modal-btn ghost" data-source-fiche>Revenir à la source</button>
                 <button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>
-                <button type="submit" class="mh-modal-btn primary">Enregistrer</button></div></form>`;
-        document.body.appendChild(veil);
-        const form = veil.querySelector('form'), rang = form.querySelector('.perso-couvertures'),
+                <button type="submit" class="mh-modal-btn primary">Enregistrer</button></div></form>`, {
+            // Une fiche à moitié remplie ne se perd pas sur un clic à côté.
+            fermerSurFond: false,
+        });
+        const rang = form.querySelector('.perso-couvertures'),
             ok = form.querySelector('[type=submit]'), adresse = form.querySelector('#persoAdresse');
         const choix = [{ nom: 'Source', url: '' }];
         const ajouter = (nom, url) => { if (url && url !== deSource && !choix.some((c) => c.url === url)) choix.push({ nom, url }); };
@@ -90,10 +91,8 @@
         };
         ajouter('Actuelle', cover);
         peindre();
-        Promise.resolve(o.couvertures()).then((l) => { (l || []).forEach((c) => ajouter(c.nom, c.url)); if (veil.isConnected) peindre(); }).catch(() => {});
+        Promise.resolve(o.couvertures()).then((l) => { (l || []).forEach((c) => ajouter(c.nom, c.url)); if (form.isConnected) peindre(); }).catch(() => {});
 
-        const fermer = () => { liberer(); veil.remove(); };
-        const liberer = MH.piegerFocus?.(form, { surEchap: () => fermer() }) || (() => {});
         const envoyer = async (fiche) => {
             ok.disabled = true;
             try { await o.enregistrer(fiche); fermer(); } catch (err) { ok.disabled = false; MH.toastErreur(err); }
@@ -117,7 +116,7 @@
         };
         form.querySelector('[data-adresse]').addEventListener('click', parAdresse);
         adresse.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); parAdresse(); } });
-        veil.addEventListener('click', (e) => { if (e.target.closest('[data-annuler]')) fermer(); });
+        form.addEventListener('click', (e) => { if (e.target.closest('[data-annuler]')) fermer(); });
         form.querySelector('[data-source-fiche]').addEventListener('click', () => envoyer({}));
         form.addEventListener('submit', (e) => {
             e.preventDefault();

@@ -694,13 +694,11 @@
         const meta = { title: manga.title, cover: manga.cover || manga.coverThumb, source: API.sources.current };
         const inSet = new Set(lists.filter(l => (l.mangaIds || []).map(String).includes(String(manga.id))).map(l => l.id));
         document.getElementById('listPicker')?.remove();
-        const wrap = document.createElement('div');
-        wrap.id = 'listPicker';
-        wrap.className = 'list-modal-backdrop';
-        wrap.style.display = 'flex';
-        wrap.innerHTML = `
-            <div class="list-modal">
-                <div class="list-modal-head"><span>Ajouter à une liste</span><button class="list-modal-close" id="lpClose" aria-label="Fermer" title="Fermer">✕</button></div>
+        // DS-04 : c'était un simple calque — ni dialogue, ni Échap, et le
+        // focus restait dans la fiche derrière le voile.
+        const { veil: wrap, fermer: close } = MH.fenetre(`
+            <div class="list-modal" role="dialog">
+                <div class="list-modal-head"><span data-titre>Ajouter à une liste</span><button class="list-modal-close" id="lpClose" aria-label="Fermer" title="Fermer">✕</button></div>
                 <div class="lp-lists" id="lpLists">
                     ${lists.length ? lists.map(l => `
                         <label class="lp-row">
@@ -713,11 +711,10 @@
                     <input type="text" id="lpNewName" class="list-modal-input" maxlength="100" placeholder="Créer une nouvelle liste…">
                     <button class="btn btn-primary btn-sm" id="lpCreate">Créer</button>
                 </div>
-            </div>`;
-        document.body.appendChild(wrap);
-        const close = () => wrap.remove();
-        wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
-        wrap.querySelector('#lpClose').addEventListener('click', close);
+            </div>`, { voile: 'list-modal-backdrop' });
+        wrap.id = 'listPicker';
+        wrap.style.display = 'flex';
+        wrap.querySelector('#lpClose').addEventListener('click', () => close());
         wrap.querySelectorAll('input[data-list]').forEach(cb => cb.addEventListener('change', async () => {
             const id = cb.dataset.list;
             cb.disabled = true;
@@ -1005,9 +1002,8 @@
             const fmt = (o) => o >= 1073741824 ? `${(o / 1073741824).toFixed(1).replace('.', ',')} Go` : `${Math.max(1, Math.round(o / 1048576))} Mo`;
             const base = { serie: 'd’après tes chapitres déjà téléchargés de cette série', moyenne: 'd’après la moyenne de tes téléchargements', defaut: 'estimation prudente : aucun téléchargement pour comparer' }[poids.base];
             const options = [...new Set([5, 20].filter(x => x < total).concat(total))];
-            const veil = document.createElement('div');
-            veil.className = 'mh-modal-veil';
-            veil.innerHTML = `<form class="mh-modal dl-choix" role="dialog" aria-modal="true" aria-labelledby="dlChoixTitre">
+            let rendu = 0;
+            const { boite: form, fermer } = MH.fenetre(`<form class="mh-modal dl-choix" role="dialog" aria-modal="true" aria-labelledby="dlChoixTitre">
                 <div class="mh-modal-title" id="dlChoixTitre">Télécharger pour lire hors ligne</div>
                 <p class="mh-modal-msg">À partir du plus ancien non téléchargé (Ch. ${MH.esc(String(MH.chapNum(nonTelecharges[0].chapter)))}).</p>
                 <div class="dl-choix-options" role="radiogroup">
@@ -1020,23 +1016,19 @@
                 <div class="mh-modal-actions">
                     <button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>
                     <button type="submit" class="mh-modal-btn primary">Télécharger</button>
-                </div></form>`;
-            document.body.appendChild(veil);
-            const form = veil.querySelector('form');
-            const alerte = veil.querySelector('.dl-choix-alerte');
+                </div></form>`, { surFermeture: () => resolve(rendu) });
+            const alerte = form.querySelector('.dl-choix-alerte');
             const valeur = () => +form.querySelector('input[name="dlN"]:checked').value;
             const verifier = () => {
                 const trop = libre != null && valeur() * poids.octets > libre * 0.9;
                 alerte.hidden = !trop;
                 alerte.textContent = trop ? `C’est plus que l’espace libre de l’appareil : la file s’arrêtera quand il sera plein.` : '';
             };
-            // Le clavier passe par le piège partagé : entrer, y rester, revenir.
-            const liberer = MH.piegerFocus?.(form, { surEchap: () => fin(0) }) || (() => {});
-            const fin = (n) => { liberer(); veil.remove(); resolve(n); };
+            // DS-04 : Échap, le fond et le retour valent « Annuler » (0).
+            const fin = (n) => { rendu = n; fermer(); };
             form.addEventListener('change', verifier);
             form.addEventListener('submit', (e) => { e.preventDefault(); fin(valeur()); });
-            veil.querySelector('[data-annuler]').addEventListener('click', () => fin(0));
-            veil.addEventListener('click', (e) => { if (e.target === veil) fin(0); });
+            form.querySelector('[data-annuler]').addEventListener('click', () => fin(0));
             verifier();
             form.querySelector('input[name="dlN"]')?.focus();
         });

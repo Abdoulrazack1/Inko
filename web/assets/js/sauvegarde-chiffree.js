@@ -73,9 +73,8 @@
     // ── Saisie de la phrase (deux champs masqués) ───────────
     function demanderPhrase({ titre, confirmer }) {
         return new Promise((resolve) => {
-            const veil = document.createElement('div');
-            veil.className = 'mh-modal-veil';
-            veil.innerHTML = `<form class="mh-modal" role="dialog" aria-modal="true" aria-labelledby="phraseTitre">
+            let rendu = null;
+            const { boite: form, fermer } = window.MH.fenetre(`<form class="mh-modal" role="dialog" aria-modal="true" aria-labelledby="phraseTitre">
                 <div class="mh-modal-title" id="phraseTitre">${titre}</div>
                 <div class="mh-modal-msg">${confirmer
                     ? 'Choisis une phrase d’au moins 8 caractères. Sans elle, le fichier ne pourra pas être restauré — elle ne se récupère pas.'
@@ -86,15 +85,14 @@
                 <div class="mh-modal-actions">
                     <button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>
                     <button type="submit" class="mh-modal-btn primary">${confirmer ? 'Chiffrer et exporter' : 'Déchiffrer'}</button>
-                </div></form>`;
-            document.body.appendChild(veil);
-            const form = veil.querySelector('form');
-            // Le clavier est tenu par le piège partagé : entrer, y rester, et
-            // revenir d’où l’on venait. `aria-modal` ne le fait pas tout seul.
-            const liberer = window.MH?.piegerFocus?.(form, { surEchap: () => fin(null) }) || (() => {});
-            const fin = (v) => { liberer(); veil.remove(); resolve(v); };
-            veil.querySelector('[data-annuler]').addEventListener('click', () => fin(null));
-            // Échap passe désormais par le piège, avec le reste du clavier.
+                </div></form>`, {
+                // DS-04 : la fenêtre commune tient le focus, Échap et le retour.
+                // Une phrase à moitié tapée ne se perd pas sur un clic à côté.
+                fermerSurFond: false,
+                surFermeture: () => resolve(rendu),
+            });
+            const fin = (v) => { rendu = v; fermer(); };
+            form.querySelector('[data-annuler]').addEventListener('click', () => fin(null));
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const p1 = form.querySelector('#phrase1').value;

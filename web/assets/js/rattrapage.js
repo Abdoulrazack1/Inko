@@ -42,19 +42,14 @@
     async function ouvrir(favoris) {
         const { API } = window;
         const titres = new Map((favoris || []).map((f) => [String(f.mangaId), f.title]));
-        const veil = document.createElement('div');
-        veil.className = 'mh-modal-veil';
-        veil.innerHTML = `<div class="mh-modal doublons-modal" role="dialog" aria-modal="true" aria-labelledby="rattrTitre">
+        let change = false;
+        const { veil, fermer } = window.MH.fenetre(`<div class="mh-modal doublons-modal" role="dialog" aria-modal="true" aria-labelledby="rattrTitre">
             <div class="mh-modal-title" id="rattrTitre">Retraits et changements récents</div>
             <div data-corps aria-live="polite"><div class="spinner-inline"></div></div>
             <div class="mh-modal-actions"><button type="button" class="btn btn-ghost" data-fermer>Fermer</button></div>
-        </div>`;
-        document.body.appendChild(veil);
-        let change = false;
-        const liberer = window.MH.piegerFocus?.(veil.querySelector('[role="dialog"]'), { surEchap: () => fermer() }) || (() => {});
-        const fermer = () => { liberer(); veil.remove(); if (change) location.reload(); };
-        veil.addEventListener('click', (e) => { if (e.target === veil) fermer(); });
-        veil.querySelector('[data-fermer]').addEventListener('click', fermer);
+        </div>`, { surFermeture: () => { if (change) location.reload(); } });
+        // DS-04 : focus, Échap, fond et retour tenus par la fenêtre commune.
+        veil.querySelector('[data-fermer]').addEventListener('click', () => fermer());
 
         const corps = veil.querySelector('[data-corps]');
         // Chacun pour soi : un téléphone sans PC a une corbeille, mais pas de
