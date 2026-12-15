@@ -34,7 +34,7 @@
         root.className = 'notes-ui';
         root.innerHTML = `
             <div class="notes-backdrop" data-close></div>
-            <aside class="notes-panel" role="dialog" aria-label="Notes de lecture">
+            <aside class="notes-panel" role="dialog" aria-modal="true" aria-label="Notes de lecture">
                 <header class="notes-head">
                     <div>
                         <div class="notes-title">Notes de lecture</div>
@@ -71,7 +71,6 @@
         });
         root.querySelector('#notesComposer').addEventListener('submit', onSubmit);
         root.querySelector('#notesCancelEdit').addEventListener('click', resetComposer);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && root.classList.contains('open')) close(); });
         return root;
     }
 
@@ -253,11 +252,17 @@
         // Le panneau n'existe que dans le DOM : sans entree d'historique, le
         // bouton retour d'Android quitterait le chapitre en le laissant ouvert.
         fermerPanneau = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
+        // DS-04 : le panneau couvre la page (voile, feuille au téléphone) :
+        // le focus y entre, Tab y reste, Échap ferme et le focus revient.
+        libererFocus = window.MH?.piegerFocus?.(root.querySelector('.notes-panel'), { surEchap: () => close() }) || (() => {});
         loadList();
     }
     let fermerPanneau = () => {};
+    let libererFocus = () => {};
     function fermerReel() {
         if (!root) return;
+        libererFocus();
+        libererFocus = () => {};
         root.classList.remove('open');
         document.body.classList.remove('notes-open');
     }

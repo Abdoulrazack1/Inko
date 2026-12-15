@@ -46,24 +46,13 @@
 
     function veiler(largeurClasse) {
         styles();
-        const veil = document.createElement('div');
-        veil.className = 'mh-modal-veil';
-        const boite = document.createElement('div');
-        boite.className = 'mh-modal ' + (largeurClasse || 'appr-modal');
-        boite.setAttribute('role', 'dialog');
-        boite.setAttribute('aria-modal', 'true');
-        veil.appendChild(boite);
-        document.body.appendChild(veil);
         let minuteur = null;
-        // Le clavier passe par le piège partagé : entrer, y rester, revenir.
-        const liberer = window.MH?.piegerFocus?.(boite, { surEchap: () => fermer() }) || (() => {});
-        const fermer = () => {
-            if (minuteur) clearInterval(minuteur);
-            liberer();
-            veil.classList.add('closing');
-            setTimeout(() => veil.remove(), 160);
-        };
-        veil.addEventListener('click', (e) => { if (e.target === veil) fermer(); });
+        // DS-04 : la fenêtre commune — nom tenu à jour, focus, Échap, retour.
+        const { boite, fermer } = window.MH.fenetre('', {
+            classe: largeurClasse || 'appr-modal',
+            titre: 'Connecter un appareil',
+            surFermeture: () => { if (minuteur) clearInterval(minuteur); },
+        });
         return { boite, fermer, poserMinuteur: (f) => { minuteur = f; } };
     }
 

@@ -53,9 +53,7 @@
     }
 
     function ouvrir(groupes) {
-        const veil = document.createElement('div');
-        veil.className = 'mh-modal-veil';
-        veil.innerHTML = `<div class="mh-modal doublons-modal" role="dialog" aria-modal="true" aria-labelledby="doublonsTitre">
+        const { veil, fermer } = window.MH.fenetre(`<div class="mh-modal doublons-modal" role="dialog" aria-modal="true" aria-labelledby="doublonsTitre">
             <div class="mh-modal-title" id="doublonsTitre">Séries suivies en double</div>
             <p class="doublons-intro">Garder une source reporte la progression, les chapitres lus, les notes et les signets de l'autre, par numéro de chapitre. La progression la plus avancée gagne. Annulable pendant sept jours.</p>
             ${groupes.map((g, gi) => `<div class="doublons-groupe">
@@ -66,15 +64,9 @@
                 </div>`).join('')}
             </div>`).join('')}
             <div class="mh-modal-actions"><button type="button" class="btn btn-ghost" data-fermer>Fermer</button></div>
-        </div>`;
-        document.body.appendChild(veil);
-        // Le clavier est tenu par le piège partagé : entrer, y rester, et
-        // revenir d’où l’on venait. `aria-modal` ne le fait pas tout seul.
-        const liberer = window.MH?.piegerFocus?.(veil.querySelector('[role="dialog"]'),
-            { surEchap: () => fermer() }) || (() => {});
-        const fermer = () => { liberer(); veil.remove(); };
-        veil.addEventListener('click', (e) => { if (e.target === veil) fermer(); });
-        veil.querySelector('[data-fermer]').addEventListener('click', fermer);
+        </div>`);
+        // DS-04 : focus, Échap, fond et retour tenus par la fenêtre commune.
+        veil.querySelector('[data-fermer]').addEventListener('click', () => fermer());
         veil.querySelectorAll('[data-garder]').forEach(b => b.addEventListener('click', async () => {
             const [gi, ei] = b.dataset.garder.split(':').map(Number);
             const g = groupes[gi];

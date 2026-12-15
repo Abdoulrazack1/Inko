@@ -84,25 +84,8 @@
 
     function veiler() {
         styles();
-        const veil = document.createElement('div');
-        veil.className = 'mh-modal-veil';
-        const boite = document.createElement('div');
-        boite.className = 'mh-modal migr-modal';
-        boite.setAttribute('role', 'dialog');
-        boite.setAttribute('aria-modal', 'true');
-        boite.setAttribute('aria-label', 'Migrer vers une autre source');
-        veil.appendChild(boite);
-        document.body.appendChild(veil);
-
-        // Le clavier passe par le piège partagé : entrer, y rester, revenir.
-        const liberer = window.MH?.piegerFocus?.(boite, { surEchap: () => fermer() }) || (() => {});
-        const fermer = () => {
-            liberer();
-            veil.classList.add('closing');
-            setTimeout(() => veil.remove(), 160);
-        };
-        veil.addEventListener('click', (e) => { if (e.target === veil) fermer(); });
-        return { veil, boite, fermer };
+        // DS-04 : la fenêtre commune — nom tenu à jour, focus, Échap, retour.
+        return window.MH.fenetre('', { classe: 'migr-modal', titre: 'Migrer vers une autre source' });
     }
 
     /**
