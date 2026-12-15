@@ -368,7 +368,7 @@ async function deleteHistoryEntry(req, res, next) {
         const uid = req.user.id;
         const mangaId = req.params.mangaId;
         if (!idOeuvreValide(mangaId)) return res.status(400).json({ error: 'mangaId invalide' });
-        const chapterId = (req.query.chapterId || '').trim() || null;
+        const chapterId = String(req.query.chapterId || '').trim() || null;
 
         const compte = { events: 0, progress: 0, readChapters: 0 };
         if (chapterId) {
