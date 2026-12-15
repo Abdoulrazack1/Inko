@@ -4,6 +4,12 @@
 
     let manga       = null;
     let chapters    = [];
+    // FIC-03 : la liste telle que la source la rend ; `chapters` est la
+    // même, l'équipe préférée appliquée.
+    let chapitresBruts = [];
+    const appliquerEquipe = () => (window.MH.equipes
+        ? window.MH.equipes.appliquer(chapitresBruts, window.MH.equipes.lire(API.sources.current, manga.id))
+        : chapitresBruts);
     let readChapsSet= new Set();
     let progress    = null;
     let activeTab   = 'apercu';
@@ -154,7 +160,8 @@
         try {
             // Pas de limite : la liste complète, même pour les très longues séries
             const data = await API.mangas.chapters(manga.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
-            chapters = data.results || [];
+            chapitresBruts = data.results || [];
+            chapters = appliquerEquipe();
             chapitresRecus = true;
             // Combien de chapitres la source REFERENCE sans les heberger.
             // MangaDex pointe vers le lecteur officiel pour les series des
@@ -1594,6 +1601,38 @@
         });
     }
 
+    // ── Équipe de traduction (FIC-03) ──
+    // Montré seulement quand la source nomme au moins deux équipes : avec une
+    // seule, il n'y a rien à choisir.
+    function blocEquipe() {
+        const liste = window.MH.equipes ? window.MH.equipes.lister(chapitresBruts) : [];
+        if (liste.length < 2) return '';
+        const pref = window.MH.equipes.lire(API.sources.current, manga.id) || { equipe: '', masquer: false };
+        return MH.html`<div class="chap-equipe" id="chapEquipe">
+            <label for="chapEquipeChoix">Équipe de traduction</label>
+            <select id="chapEquipeChoix" class="chap-sort-btn">
+                <option value="">Toutes (version habituelle)</option>
+                ${liste.map((e) => MH.html`<option value="${e.nom}" ${pref.equipe === e.nom && 'selected'}>${e.nom} · ${e.chapitres}</option>`)}
+            </select>
+            <label class="chap-equipe-seule"><input type="checkbox" id="chapEquipeSeule" ${pref.masquer && 'checked'} ${!pref.equipe && 'disabled'}> Masquer les autres équipes</label>
+        </div>`;
+    }
+    function brancherEquipe(el) {
+        const choix = el.querySelector('#chapEquipeChoix');
+        const seule = el.querySelector('#chapEquipeSeule');
+        if (!choix || !seule) return;
+        const changer = () => {
+            window.MH.equipes.ecrire(API.sources.current, manga.id, { equipe: choix.value, masquer: !!choix.value && seule.checked });
+            chapters = appliquerEquipe();
+            renderTab('chapitres');
+            renderSidebar();
+            updateTabsLabels();
+        };
+        // La liste est redessinée : le focus revient sur le contrôle touché.
+        choix.addEventListener('change', () => { changer(); document.getElementById('chapEquipeChoix')?.focus(); });
+        seule.addEventListener('change', () => { changer(); document.getElementById('chapEquipeSeule')?.focus(); });
+    }
+
     function renderChapterRow(c) {
         const isRead = readChapsSet.has(c.id);
         const isBm = window.UserData?.hasBookmark?.(manga.id, c.id);
@@ -1605,6 +1644,7 @@
                 <span class="chapter-date" title="${c.publishedAt ? MH.fullDate(c.publishedAt) : ''}">${c.publishedAt ? MH.relTime(c.publishedAt) : ''}</span>
                 <span class="chapter-time">${c.pages ? c.pages + ' p.' : ''}</span>
                 <span class="chapter-time">${(c.lang || '').toUpperCase()}</span>
+                ${c.scanlator ? `<span class="chapter-time chapter-equipe" title="Équipe de traduction">${MH.esc(c.scanlator)}</span>` : ''}
                 <button class="chapter-bm${isBm ? ' on' : ''}" title="${isBm ? 'Retirer le signet' : 'Ajouter un signet'}"
                     data-bm="${MH.esc(c.id)}" data-bmnum="${MH.esc(c.chapter)}" data-bmtitle="${MH.esc(c.title || '')}">${MH.icon('bookmark', 14)}</button>
                 <button class="chapter-read-dot ${isRead ? 'is-read' : ''}" title="${isRead ? 'Lu — clic pour marquer non lu' : 'Non lu — clic pour marquer lu'}"
@@ -1720,11 +1760,13 @@
                 <button class="chap-filter ${readFilter === 'signets' ? 'on' : ''}" data-rf="signets">Avec signet</button>
                 <button class="chap-filter ${readFilter === 'telecharges' ? 'on' : ''}" data-rf="telecharges">Téléchargés</button>
             </div>
+            ${MH.html`${blocEquipe()}`}
             <p class="chap-manquants" id="chapManquants" hidden></p>
             <div class="chapters-list" id="chapsList"></div>
             ${noteAilleurs()}
         </div>`;
 
+        brancherEquipe(el);
         const input   = el.querySelector('#chapSearch');
         const sortBtn = el.querySelector('#chapSortBtn');
         const markAll = el.querySelector('#chapMarkAll');
