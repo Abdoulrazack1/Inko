@@ -41,7 +41,7 @@ async function getComments(req, res, next) {
         const visSql = visibiliteSql(req.user);
         // Audit AMEL-52 : commentaires d'un chapitre précis. Sans ce filtre,
         // l'ancrage ne servirait qu'à afficher une étiquette.
-        const chapId = (req.query.chapterId || '').trim() || null;
+        const chapId = String(req.query.chapterId || '').trim() || null;
         const filtreChap = chapId ? ' AND chapter_id = ?' : '';
         const [roots] = await pool.query(
             `SELECT id FROM comments

@@ -1,0 +1,49 @@
+/* bienvenue.css — assistant de premier lancement (HUB-01) */
+.bv-page { max-width: 760px; padding-block: var(--sp-5); }
+.bv-page h1 { font-family: var(--font-head); margin: 0; }
+.bv-sous { color: var(--text3); margin: var(--sp-1) 0 var(--sp-4); }
+
+.bv-etapes { list-style: none; margin: 0 0 var(--sp-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.bv-pastille { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--h-puce, 36px); padding: 0 var(--sp-3);
+  border: 1px solid var(--border); border-radius: var(--r-pastille); background: var(--bg2); color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
+.bv-num { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--r-pastille); background: var(--bg3); font-size: var(--t-xs); font-weight: 700; }
+.bv-etapes li.vue .bv-num { background: var(--green); color: var(--sur-couleur); }
+.bv-pastille[aria-current="step"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.bv-pastille[aria-current="step"] .bv-num { background: var(--accent); color: var(--sur-couleur); }
+
+.bv-carte { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-5); }
+.bv-etape h2 { font-size: var(--t-xl); margin: 0 0 var(--sp-2); }
+.bv-etape h2:focus { outline: none; }
+.bv-aide { color: var(--text2); line-height: 1.5; margin: var(--sp-1) 0; }
+.bv-aide a { color: var(--accent-text, var(--accent)); }
+
+.bv-choix { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+.bv-choix label, .bv-liste-sources label { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-3);
+  border: 1px solid var(--border); border-radius: var(--r-controle); background: var(--bg); cursor: pointer; }
+.bv-choix label:has(input:checked) { border-color: var(--accent); }
+.bv-choix input, .bv-liste-sources input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+
+.bv-sources { margin-top: var(--sp-3); }
+.bv-liste-sources { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.bv-src-nom { font-weight: 600; color: var(--text); }
+.bv-src-meta { margin-left: auto; font-size: var(--t-xs); color: var(--text3); }
+
+.bv-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+.bv-ligne:last-of-type { border-bottom: 0; }
+.bv-ligne-titre { font-weight: 600; color: var(--text); }
+.bv-ligne .btn { flex-shrink: 0; }
+.bv-ligne.import-liste-zone { display: block; }
+.bv-ligne.import-liste-zone[hidden] { display: none; }
+
+.bv-fin { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
+.bv-nav { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.bv-nav #bvPrec { margin-right: auto; }
+.bv-nav [hidden] { display: none; }
+
+@media (max-width: 560px) {
+  .bv-carte { padding: var(--sp-4); }
+  /* Le nom reste lu par les lecteurs d'écran : masqué à l'œil seulement. */
+  .bv-pastille:not([aria-current="step"]) .bv-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .bv-etapes { gap: var(--sp-1); }
+  .bv-ligne { flex-direction: column; align-items: stretch; }
+}
