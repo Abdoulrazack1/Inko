@@ -47,6 +47,12 @@
     function user() { try { return JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) { return null; } }
 
     async function gql(query, variables, withAuth) {
+        // CNF-08 : la synchronisation parle directement à AniList.
+        if (window.MH?.modeStrict?.()) {
+            const e = new Error('Mode strict : la synchronisation AniList part directement de cet appareil, elle est désactivée.');
+            e.code = 'MODE_STRICT';
+            throw e;
+        }
         const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
         if (withAuth) { const t = token(); if (t) headers['Authorization'] = 'Bearer ' + t; }
         const r = await fetch(GQL, { method: 'POST', headers, body: JSON.stringify({ query, variables }) });

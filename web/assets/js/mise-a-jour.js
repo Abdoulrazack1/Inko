@@ -91,6 +91,8 @@
             const cache = lireCacheMaj();
             if (!forcer && cache && Date.now() - cache.at < MAJ_TTL) return verdict(cache.latest, null, true, cache.notes);
 
+            // CNF-08 : GitHub verrait l'adresse de l'appareil.
+            if (window.MH?.modeStrict?.()) return verdict(cache ? cache.latest : '', 'Mode strict : vérification directe auprès de GitHub désactivée', !!cache);
             let reponse;
             try {
                 const ctrl = new AbortController();
