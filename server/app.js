@@ -1,5 +1,8 @@
 // app.js — Inko backend (chargé par server.js APRÈS ensureDatabase :
 // le pool MySQL de config/db lit process.env au moment du require)
+// CNF-06 : le relevé des sorties s'installe AVANT tout module qui contacte
+// l'extérieur — plusieurs gardent `execFile` dès leur chargement.
+require('./lib/sorties').installer();
 const path         = require('path');
 const express      = require('express');
 const compression  = require('compression');

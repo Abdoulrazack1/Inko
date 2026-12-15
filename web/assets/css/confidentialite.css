@@ -16,3 +16,15 @@
 .pp li { margin-bottom: var(--sp-2); }
 .pp strong { color: var(--text); }
 .pp a { color: var(--accent-text, var(--orange)); }   /* A11Y-15 */
+
+/* CNF-06 — « Ce qui sort de ta machine » */
+.cf-sorties { margin-top: var(--sp-3); }
+.cf-sorties-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.cf-table-defile { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-carte); margin-top: var(--sp-2); }
+.cf-table { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
+.cf-table th, .cf-table td { text-align: left; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: middle; }
+.cf-table thead th { color: var(--text3); font-weight: 600; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .04em; }
+.cf-table tbody tr:last-child > * { border-bottom: 0; }
+.cf-table tbody th code { color: var(--text); font-family: var(--font-mono); overflow-wrap: anywhere; }
+.cf-table tr.cf-coupe th code { text-decoration: line-through; color: var(--text3); }
+.cf-statut { color: var(--text3); }

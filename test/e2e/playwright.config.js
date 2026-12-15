@@ -35,6 +35,7 @@ if (!EN_CI && !/^inko_e2e/.test(BASE_DE_DONNEES) && process.env.E2E_BASE_REELLE 
 const PORT = process.env.E2E_PORT || (EN_CI ? 8088 : 8187);
 // Second port : serveur en mode desktop, CSP active (cf. le bloc webServer).
 const PORT_CSP = process.env.E2E_PORT_CSP || 8188;
+const REGLAGES = require('path').join(require('os').tmpdir(), `inko-e2e-reglages-${PORT}`);
 const BASE = `http://127.0.0.1:${PORT}`;
 process.env.E2E_PORT = String(PORT);
 
@@ -119,6 +120,8 @@ module.exports = defineConfig({
             // C'est ainsi qu'on reproduit localement les echecs qui ne se
             // voyaient qu'en integration continue.
             DB_NAME: BASE_DE_DONNEES,
+            // CNF-06 : les hôtes coupés par les tests vivent hors du dépôt.
+            INKO_REGLAGES_DIR: REGLAGES,
         },
     }, {
         cwd: RACINE,
@@ -133,6 +136,7 @@ module.exports = defineConfig({
             IMG_RATE_MAX: '5000',
             SEARCH_RATE_MAX: '500',
             DB_NAME: BASE_DE_DONNEES,
+            INKO_REGLAGES_DIR: REGLAGES,
         },
     }],
 });
