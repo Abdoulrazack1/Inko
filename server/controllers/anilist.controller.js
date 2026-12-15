@@ -61,7 +61,7 @@ function suggestions(nodes) {
 
 async function similar(req, res, next) {
     try {
-        const title = (req.query.title || '').trim();
+        const title = String(req.query.title || '').trim();
         if (!title) return res.json({ items: [] });
         const key = title.toLowerCase();
         const hit = _simCache.get(key);
