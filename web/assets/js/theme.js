@@ -182,6 +182,41 @@
     }
     applyDensite();
 
+    // ── A11-03 : taille de l'interface, de 90 à 150 % ──
+    // `zoom` sur la racine agrandit TOUT d'un même facteur : textes,
+    // boutons, marges, icônes. Agrandir seulement le texte casserait des
+    // mises en page mesurées au pixel (cartes, barres, pieds de carte).
+    //
+    // Les requêtes média, elles, lisent toujours la vraie largeur. Une page
+    // de 390 px à 150 % se mettrait en page sur 260 px avec des règles
+    // écrites pour 390 : on plafonne donc le facteur pour que la largeur
+    // utile ne descende jamais sous 360 px. Le réglage reste celui choisi ;
+    // c'est son effet qui s'ajuste à la fenêtre.
+    //
+    // Les deux lecteurs ont leurs propres tailles (planches, texte) : ils
+    // ne sont pas touchés.
+    const ECHELLES = [90, 100, 115, 130, 150];
+    const LARGEUR_MIN = 360;
+    const lecteur = () => /\/(chapitre|lecture)\.html$/.test((typeof location !== 'undefined' && location.pathname) || '');
+    function echelleEffective(v, largeur) {
+        const voulu = ECHELLES.includes(+v) ? +v : 100;
+        if (voulu <= 100 || !largeur) return voulu;
+        const plafond = Math.floor((largeur / LARGEUR_MIN) * 100);
+        return Math.max(100, Math.min(voulu, plafond));
+    }
+    function applyEchelle(v) {
+        const choix = v ?? window.Storage?.getPref?.('echelle') ?? 100;
+        const root = document.documentElement;
+        const eff = lecteur() ? 100 : echelleEffective(choix, typeof innerWidth === 'number' ? innerWidth : 0);
+        if (eff === 100) { root.removeAttribute('data-echelle'); root.style.removeProperty('zoom'); return 100; }
+        root.setAttribute('data-echelle', String(eff));
+        root.style.zoom = String(eff / 100);
+        return eff;
+    }
+    applyEchelle();
+    let echelleT = 0;
+    if (typeof addEventListener === 'function') addEventListener('resize', () => { clearTimeout(echelleT); echelleT = setTimeout(() => applyEchelle(), 150); });
+
     // ── A11-04 : réduire les animations, en plus du réglage du système ──
     const systemeReduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
     const mouvementReduit = () => window.Storage?.getPref('animations') === 'reduites' || systemeReduit();
@@ -237,6 +272,7 @@
         theme:       (v) => ['light', 'dark', 'amoled', 'contrast', 'auto'].includes(v),
         accent:      (v) => typeof v === 'string' && HEX.test(v),
         densite:     (v) => DENSITES.includes(v),
+        echelle:     (v) => ECHELLES.includes(+v),
         novel_size:  (v) => Number.isFinite(+v) && +v >= 12 && +v <= 32,
         novel_lh:    (v) => Number.isFinite(+v) && +v >= 1.2 && +v <= 2.6,
         novel_width: (v) => Number.isFinite(+v) && +v >= 40 && +v <= 100,
@@ -294,6 +330,7 @@
         if (appliques.includes('theme')) apply(r.theme);
         if (appliques.includes('accent')) applyAccent(r.accent);
         if (appliques.includes('densite')) applyDensite(r.densite);
+        if (appliques.includes('echelle')) applyEchelle(r.echelle);
         return { appliques, refuses };
     }
 
@@ -314,6 +351,9 @@
         },
         current() { return window.Storage?.getPref('theme') || 'light'; },
         applyDensite,
+        applyEchelle,
+        echelleEffective,
+        echelles: ECHELLES.slice(),
         applyMouvement,
         densites: DENSITES.slice(),
         currentDensite() { return window.Storage?.getPref('densite') || 'confortable'; },
