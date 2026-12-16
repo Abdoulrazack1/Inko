@@ -53,7 +53,9 @@ test('les extensions officielles déclarent ce que les types connaissent', () =>
         const f = path.join(dossier, id, 'index.js');
         if (!fs.existsSync(f)) continue;
         const src = fs.readFileSync(f, 'utf8');
-        const t = /\btype:\s*'([a-z]+)'/.exec(src);
+        // Le type de la SOURCE, au premier niveau de l'objet exporté : les
+        // réglages déclarés (SRC-04) ont aussi un `type: 'select'`.
+        const t = /^ {4}type:\s*'([a-z]+)'/m.exec(src);
         if (t) assert.ok(types.includes(`'${t[1]}'`), `${id} : type « ${t[1]} » absent de extension.d.ts`);
     }
 });

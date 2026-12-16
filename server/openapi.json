@@ -905,6 +905,79 @@
         }
       }
     },
+    "/extensions/{id}/reglages": {
+      "get": {
+        "summary": "SRC-04 : réglages propres à chaque source (langues, qualité, rythme de vérification).",
+        "operationId": "Ext_lireReglages",
+        "tags": [
+          "extensions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT /extensions/:id/reglages",
+        "operationId": "Ext_ecrireReglages",
+        "tags": [
+          "extensions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/extensions/{id}/test": {
       "get": {
         "summary": "GET /extensions/:id/test",

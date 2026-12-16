@@ -162,6 +162,8 @@ function loadAll() {
                 }
                 if (uninstalled.has(src.id)) return;   // désinstallée (par id)
                 registry.set(src.id, src);
+                // SRC-04 : l'extension reçoit ses réglages avant tout appel.
+                require('../lib/reglages-sources').appliquer(src);
                 console.log(`[ext] ✓ ${src.id} v${src.version} (${src.name})`);
                 // Audit S13 : une extension = du JS exécuté avec les pleins
                 // pouvoirs Node dans ce process. Le canal officiel est vérifié

@@ -838,6 +838,9 @@
             uninstall:  (id) => post('/extensions/' + encodeURIComponent(id) + '/uninstall'),
             reinstall:  (id) => post('/extensions/' + encodeURIComponent(id) + '/reinstall'),
             uninstalled:()   => get('/extensions/uninstalled'),
+            // SRC-04 : réglages propres à une source.
+            reglages:          (id) => get('/extensions/' + encodeURIComponent(id) + '/reglages'),
+            enregistrerReglages: (id, v) => put('/extensions/' + encodeURIComponent(id) + '/reglages', v),
             // Titres de Gutenberg gardés sur le hub (FEA-10).
             catalogue:            () => get('/catalogue-local'),
             telechargerCatalogue: () => post('/catalogue-local'),

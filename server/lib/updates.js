@@ -243,6 +243,9 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     if (!mangaId && scope !== 'all') {
         const parCategorie = await frequences.duCompte(uid);
         targets = targets.filter(f => frequences.aVerifier(f, parCategorie, { tacheDeFond: notifyOnly }));
+        // SRC-04 : et à chaque source le sien, réglé par l'administrateur.
+        const reglagesSources = require('./reglages-sources');
+        targets = targets.filter(f => reglagesSources.aVerifier(f, { tacheDeFond: notifyOnly }));
     }
     const skipped = favs.length - targets.length;
 
