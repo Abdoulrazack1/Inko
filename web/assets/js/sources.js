@@ -34,19 +34,22 @@
                 const data = await API.sources.checkUpdates();
                 const ups = (data.installed || []).filter(x => x.hasUpdate);
                 const news = data.available || [];
+                // SRC-02 : un dépôt muet ou dont la clé a changé se signale.
+                window.MHDepots?.erreurs(data.depotsEnErreur || []);
                 if (!ups.length && !news.length) {
                     status.textContent = `Toutes les extensions sont à jour ✓ (source : ${data.source === 'github' ? 'dépôt' : 'local'})`;
                     return;
                 }
                 status.textContent = `${ups.length} mise(s) à jour · ${news.length} nouvelle(s) source(s)`;
                 allBtn.style.display = '';
-                box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.id, isNew: true }))].map(u => `
+                box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.name || n.id, isNew: true }))].map(u => `
                     <div class="source-card" style="padding:12px 16px">
                         <div class="source-meta">
                             <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#15803d">NOUVEAU</span>' : ''}</div>
+                            ${MH.html`${origineDepot(u.depot)}`}
                             <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--accent-text, var(--orange))">v${u.latest}</strong>`}</div>
                             ${notesVersion(u.notes)}
-                            ${empreinteLigne(u.empreinte)}
+                            ${empreinteLigne(u.empreinte, u.depot)}
                         </div>
                         <div class="source-actions">
                             <button class="btn btn-secondary btn-sm" data-upd="${MH.esc(u.id)}" ${u.empreinte ? '' : 'disabled title="Aucune empreinte publiée : l’installation serait refusée"'}>${u.isNew ? 'Installer' : 'Mettre à jour'}</button>
@@ -68,7 +71,8 @@
         }
         // Et ce qui sera vérifié : le code téléchargé doit avoir exactement
         // cette empreinte, sinon il est rejeté (SEC-07).
-        function empreinteLigne(h) {
+        function empreinteLigne(h, depot) {
+            if (depot) return '<div class="maj-empreinte">Empreinte et signature du dépôt vérifiées à l’installation.</div>';
             return h
                 ? `<div class="maj-empreinte" title="SHA-256 complet : ${MH.esc(h)}">Empreinte vérifiée à l’installation : <code>${MH.esc(h.slice(0, 12))}…</code></div>`
                 : '<div class="maj-empreinte maj-empreinte-absente">Aucune empreinte publiée : installation impossible tant qu’elle manque.</div>';
@@ -96,6 +100,14 @@
 
         // Les extensions ne s'installent plus par URL : elles sont publiées
         // uniquement via les nouvelles versions de l'app (logique release-only).
+    }
+
+    // SRC-02 : d'où vient une extension tierce.
+    function origineDepot(d) {
+        if (!d) return '';
+        return d.retire
+            ? MH.html`<div class="source-depot source-depot-retire">Vient d’un dépôt retiré : plus de mises à jour.</div>`
+            : MH.html`<div class="source-depot">Dépôt : ${d.nom || d.url}</div>`;
     }
 
     async function render() {
@@ -153,6 +165,7 @@
                     ${s.nsfw ? '<span class="source-nsfw">NSFW</span>' : ''}
                 </div>
                 <div class="source-desc">${MH.esc(s.description || '')}</div>
+                ${MH.html`${origineDepot(s.depot)}`}
                 <div class="source-caps">
                     ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
                 </div>

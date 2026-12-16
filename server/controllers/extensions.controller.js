@@ -13,6 +13,7 @@ const axios  = require('axios');
 const extensions = require('../extensions/loader');
 const health     = require('../lib/source-health');
 const signature  = require('../lib/signature-extensions');
+const Depots     = require('../lib/depots-extensions');   // SRC-02
 
 // Audit S-2 : on ne tire plus depuis la branche mutable `main` (un commit
 // poussé par erreur ou un compte compromis se propageait instantanément à
@@ -176,8 +177,15 @@ async function checkUpdates(_req, res, next) {
         const available = Object.keys(latest)
             .filter(id => !installedIds.has(id))
             .map(id => ({ id, latest: latest[id], isNew: true, ...details(id, null, latest[id]) }));
+        // SRC-02 : les dépôts tiers, chacun pour ses propres extensions.
+        const tiers = await Depots.etat(installed, cmpVer).catch(() => ({ misesAJour: [], nouvelles: [], erreurs: [] }));
+        for (const m of tiers.misesAJour) {
+            const i = list.findIndex(x => x.id === m.id);
+            if (i >= 0) list[i] = { ...list[i], latest: m.latest, hasUpdate: true, depot: m.depot, notes: [], empreinte: 'signée par le dépôt' };
+        }
+        available.push(...tiers.nouvelles.map(n => ({ ...n, isNew: true, notes: [], empreinte: 'signée par le dépôt' })));
         const count = list.filter(x => x.hasUpdate).length + available.length;
-        res.json({ installed: list, available, count, source: fs.existsSync(path.join(COMMUNITY_DIR, 'versions.json')) ? 'local' : 'github' });
+        res.json({ installed: list, available, count, depotsEnErreur: tiers.erreurs, source: fs.existsSync(path.join(COMMUNITY_DIR, 'versions.json')) ? 'local' : 'github' });
     } catch (e) { next(e); }
 }
 
@@ -195,8 +203,24 @@ async function applyUpdates(req, res, next) {
             const cur = byId[id];
             return !cur || (latest[id] && cmpVer(latest[id], cur.version) > 0);
         });
+        // SRC-02 : « tout mettre à jour » inclut les mises à jour des dépôts
+        // tiers ; une NOUVELLE extension tierce ne s'installe qu'à la demande.
+        let tiers = [];
+        if (!reqIds) {
+            try { tiers = (await Depots.etat(installed, cmpVer)).misesAJour.map(m => m.id); } catch (e) { tiers = []; }
+        } else {
+            tiers = reqIds.filter(id => !latest[id] && !extensions.estOfficielle(id));
+        }
         const updated = [], failed = [], verifiees = {};
-        for (const id of targets) {
+        for (const id of tiers) {
+            try {
+                const r = await Depots.installer(id);
+                if (!r) { failed.push({ id, error: 'aucun dépôt ne publie cette extension' }); continue; }
+                updated.push(id);
+                verifiees[id] = r.sha256;
+            } catch (e) { failed.push({ id, error: e.expose || e.code ? e.message : require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }
+        }
+        for (const id of targets.filter(x => !tiers.includes(x))) {
             try {
                 if (!VALID_ID.test(id)) throw new Error('identifiant invalide');
                 const src = await getLatestSource(id, hashes[id]);   // vérifie le SHA-256 si connu
@@ -435,7 +459,16 @@ function ecrireReglages(req, res, next) {
     catch (e) { if (e.status === 400) res.status(400).json({ error: e.message }); else next(e); }
 }
 
+// ── SRC-02 : les dépôts tiers ────────────────────────────
+const depotsListe   = (_req, res) => res.json({ depots: Depots.liste() });
+const depotsApercu  = async (req, res, next) => { try { res.json(await Depots.apercu(req.body && req.body.url)); } catch (e) { next(e); } };
+const depotsAjouter = async (req, res, next) => {
+    try { res.status(201).json(await Depots.ajouter(req.body && req.body.url, req.body && req.body.empreinteCle)); } catch (e) { next(e); }
+};
+const depotsRetirer = (req, res, next) => { try { Depots.retirer(req.body && req.body.url); res.json({ ok: true }); } catch (e) { next(e); } };
+
 module.exports = {
+    depotsListe, depotsApercu, depotsAjouter, depotsRetirer,
     lireReglages, ecrireReglages,
     catalogueLocal, telechargerCatalogue, supprimerCatalogue,
     sourceLog, instanceStatus, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,

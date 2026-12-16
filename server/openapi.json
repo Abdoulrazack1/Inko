@@ -1150,6 +1150,126 @@
         }
       }
     },
+    "/extensions/depots": {
+      "get": {
+        "summary": "SRC-02 : dépôts d'extensions tiers. Du code exécuté par le serveur : administrateur seulement, signature obligatoire, clé retenue à l'ajout.",
+        "operationId": "Ext_depotsListe",
+        "tags": [
+          "extensions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /extensions/depots",
+        "operationId": "Ext_depotsAjouter",
+        "tags": [
+          "extensions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/extensions/depots/apercu": {
+      "post": {
+        "summary": "POST /extensions/depots/apercu",
+        "operationId": "Ext_depotsApercu",
+        "tags": [
+          "extensions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/extensions/depots/retirer": {
+      "post": {
+        "summary": "POST /extensions/depots/retirer",
+        "operationId": "Ext_depotsRetirer",
+        "tags": [
+          "extensions"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/extensions/{id}/uninstall": {
       "post": {
         "summary": "Audit S9 : uninstall/reinstall désactivent une source pour TOUTE l'instance (même impact qu'applyUpdates) — adminRequired, pas seulement une session. Sans conséquence en mode local (compte unique = admin de facto).",
