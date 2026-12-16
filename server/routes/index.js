@@ -358,6 +358,14 @@ router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
 
+// ── INT-03 : jetons d'API personnels ──
+// Gérés avec une session ordinaire ; un jeton ne peut pas y toucher
+// (middleware/auth.js le refuse avant le contrôleur).
+const JetonsApi = require('../controllers/compte/jetons-api');
+router.get   ('/me/api-tokens',           auth.authRequired, JetonsApi.lister);
+router.post  ('/me/api-tokens',           auth.authRequired, writeLimiter, JetonsApi.creer);
+router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer);
+
 // ── FEA-28 : catalogue OPDS des fichiers importés, pour les liseuses ──
 // L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
 // n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce

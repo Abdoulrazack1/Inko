@@ -153,6 +153,37 @@
       </div>
     </div>
 
+    <!-- INT-03 : jetons d'API personnels -->
+    <div class="set-card" id="cardJetonsApi" hidden>
+      <h2>Jetons d’API</h2>
+      <div class="sub">Pour un script, un raccourci ou une domotique qui lit ta bibliothèque sans ton mot de passe.
+        Chaque jeton a sa portée et son échéance, et se révoque seul. Il ne peut jamais gérer le compte.</div>
+      <form class="jeton-form" id="jetonForm">
+        <label class="jeton-champ"><span>Nom</span>
+          <input type="text" id="jetonNom" maxlength="80" placeholder="ex. Raccourci du téléphone" required autocomplete="off"></label>
+        <label class="jeton-champ"><span>Portée</span>
+          <select id="jetonPortee">
+            <option value="lecture">Lecture seule</option>
+            <option value="ecriture">Lecture et écriture</option>
+          </select></label>
+        <label class="jeton-champ"><span>Échéance</span>
+          <select id="jetonJours">
+            <option value="7">7 jours</option>
+            <option value="30" selected>30 jours</option>
+            <option value="90">90 jours</option>
+            <option value="365">1 an</option>
+            <option value="">Sans échéance</option>
+          </select></label>
+        <button type="submit" class="btn btn-primary btn-sm">Créer le jeton</button>
+      </form>
+      <div class="jeton-neuf" id="jetonNeuf" hidden role="status">
+        <p class="opds-note">Copie-le maintenant : il ne sera plus affiché. À envoyer dans l’en-tête <code>Authorization: Bearer …</code></p>
+        <code id="jetonValeur"></code>
+        <button type="button" class="btn btn-secondary btn-sm" id="jetonCopier">Copier le jeton</button>
+      </div>
+      <ul class="jeton-liste" id="jetonListe" aria-label="Jetons existants"></ul>
+    </div>
+
     <!-- LECTEUR -->
     <div class="set-card">
       <h2>Lecture</h2>
@@ -801,6 +832,7 @@
   <script src="assets/js/sauvegarde-distante.js"></script>
   <script src="assets/js/exports.js"></script>
   <script src="assets/js/parametres.js"></script>
+  <script src="assets/js/jetons-api.js"></script>
   <script src="assets/js/import-listes.js"></script>
   <script src="assets/js/export-mal.js"></script>
   <script src="assets/js/appairage.js"></script>

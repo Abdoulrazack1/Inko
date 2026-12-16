@@ -784,6 +784,23 @@ const MIGRATIONS = [
     { version: 34, name: 'comptes : fréquence par catégorie', apply: async () => {
         if (!(await columnExists('users', 'notif_categories'))) await run('ALTER TABLE users ADD COLUMN notif_categories TEXT DEFAULT NULL');
     } },
+    // INT-03 : jetons d'API personnels — portée, échéance, révocables à l'unité.
+    // Seule l'empreinte est stockée ; l'unicité de l'empreinte sert d'index.
+    { version: 35, name: 'api_tokens — jetons d’API personnels (INT-03)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS api_tokens (
+            id           INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            user_id      INT NOT NULL,
+            nom          VARCHAR(80) NOT NULL,
+            token_hash   CHAR(64) NOT NULL,
+            portee       VARCHAR(16) NOT NULL DEFAULT 'lecture',
+            expires_at   DATETIME NULL DEFAULT NULL,
+            created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_used_at TIMESTAMP NULL DEFAULT NULL,
+            UNIQUE KEY uq_api_token (token_hash),
+            KEY idx_api_tokens_user (user_id),
+            CONSTRAINT fk_api_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

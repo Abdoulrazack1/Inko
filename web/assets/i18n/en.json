@@ -2283,7 +2283,21 @@
     "Chapitres indisponibles pour l’instant": "Chapters unavailable for now",
     "Pas de résumé fourni par la source.": "No summary provided by the source.",
     "Taille de l'interface": "Interface size",
-    "Textes, boutons et marges ensemble. Sur un écran étroit, l'agrandissement s'arrête là où la page tiendrait plus.": "Text, buttons and spacing together. On a narrow screen, enlarging stops where the page would no longer fit."
+    "Textes, boutons et marges ensemble. Sur un écran étroit, l'agrandissement s'arrête là où la page tiendrait plus.": "Text, buttons and spacing together. On a narrow screen, enlarging stops where the page would no longer fit.",
+    "Jetons d’API": "API tokens",
+    "Pour un script, un raccourci ou une domotique qui lit ta bibliothèque sans ton mot de passe. Chaque jeton a sa portée et son échéance, et se révoque seul. Il ne peut jamais gérer le compte.": "For a script, a shortcut or a home automation that reads your library without your password. Each token has its own scope and expiry, and is revoked on its own. It can never manage the account.",
+    "Portée": "Scope",
+    "Échéance": "Expiry",
+    "Lecture seule": "Read only",
+    "Lecture et écriture": "Read and write",
+    "90 jours": "90 days",
+    "Sans échéance": "No expiry",
+    "Créer le jeton": "Create token",
+    "Aucun jeton pour l’instant.": "No tokens yet.",
+    "Révoquer": "Revoke",
+    "Jeton révoqué": "Token revoked",
+    "ex. Raccourci du téléphone": "e.g. Phone shortcut",
+    "Jetons existants": "Existing tokens"
   },
   "patterns": [
     [
