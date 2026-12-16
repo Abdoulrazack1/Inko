@@ -166,7 +166,9 @@
         });
         if (annulable) {
             el.querySelector('[data-annuler]').addEventListener('click', () => fermer(false));
-            el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); fermer(false); } });
+            // Échap ferme la demande seule : la feuille dessous (piegerFocus écoute
+            // le document) ne doit pas se fermer avec.
+            el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fermer(false); } });
         }
         el.querySelector('[data-oubli]')?.addEventListener('click', async () => {
             err.textContent = '';
