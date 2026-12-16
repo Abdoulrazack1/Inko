@@ -2214,7 +2214,11 @@ a[data-nsfw] .manga-card-cover::after,
     width: 100%; height: 100%;
     min-width: 44px; min-height: 44px;
     background: transparent;   /* la zone s'atteint, elle ne se voit pas */
-    pointer-events: auto;
+    /* A11-05 : `inherit`, pas `auto`. Un contrôle qui se rend inerte
+       (`pointer-events: none`) doit l'être zone comprise : le bouton
+       « Retour en haut », invisible tant qu'on n'a pas défilé, volait
+       encore le toucher du bouton posé sous lui, à travers sa zone. */
+    pointer-events: inherit;
     z-index: 0;
   }
   /* Le contenu du bouton reste AU-DESSUS de la zone étendue : sans ça, une
@@ -2236,6 +2240,46 @@ a[data-nsfw] .manga-card-cover::after,
   .trending-card::after, .fav-item::after, .history-entry::after,
   .nt-item::after, .migr-cand::after {
     content: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   A11-05 — ce que le ::after ne couvrait pas, au doigt
+   ───────────────────────────────────────────────────────────
+   Relevé à 390 px, tactile, sur treize pages : on vise le centre de chaque
+   contrôle et quatre points à 20 px autour, et on regarde QUI reçoit le
+   toucher. Ce qui manquait encore les 44 px :
+
+     · les champs et listes déroulantes (29 à 37 px) : un <select> ou un
+       <input> n'a pas de ::after, la zone ne pouvait pas s'étendre ;
+     · les icônes de l'en-tête (30 px) et les bascules de vue (30 à 32 px) :
+       collées les unes aux autres, la zone étendue de la voisine prenait le
+       toucher — on visait « Musique », on ouvrait l'icône d'à côté ;
+     · les boutons empilés (« Parcourir le catalogue », 34 px) : même vol,
+       par le bouton du dessous ;
+     · la rangée de sources du catalogue : elle défile en largeur, donc
+       ROGNE en hauteur, et le ::after de ses puces de 36 px était coupé ;
+     · les chapitres du journal de lecture et les chiffres de l'accueil : des
+       liens dans des <li>, que l'exception « lien dans un texte » privait de
+       zone étendue ;
+     · le bouton « Retour en haut » INVISIBLE : sa zone étendue restait
+       sensible et prenait le toucher des boutons posés sous lui.
+
+   Le dessin grandit ici, faute de mieux : seulement au doigt, où 44 px est
+   la taille d'un pouce. La souris garde les tailles d'avant.
+   ═══════════════════════════════════════════════════════════ */
+@media (pointer: coarse) {
+  select, textarea,
+  input:is(:not([type]), [type='text'], [type='search'], [type='number'], [type='date'], [type='time'],
+           [type='url'], [type='email'], [type='password'], [type='tel']) {
+    min-height: 44px;
+  }
+  .header-icon-btn { width: 44px; height: 44px; }
+  .btn:not(.btn-sm) { min-height: 44px; }
+  .lib2-view > button { min-width: 44px; min-height: 44px; }
+  /* La rangée de sources du catalogue : voir catalogue.css. */
+  html :is(.hi-chapitres a, .hi-chapitres button, .hi-titre, .home-chiffres a) {
+    display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
   }
 }
 
@@ -2284,7 +2328,11 @@ a[data-nsfw] .manga-card-cover::after,
     width: 100%; height: 100%;
     min-width: 24px; min-height: 24px;
     background: transparent;   /* la zone s'atteint, elle ne se voit pas */
-    pointer-events: auto;
+    /* A11-05 : `inherit`, pas `auto`. Un contrôle qui se rend inerte
+       (`pointer-events: none`) doit l'être zone comprise : le bouton
+       « Retour en haut », invisible tant qu'on n'a pas défilé, volait
+       encore le toucher du bouton posé sous lui, à travers sa zone. */
+    pointer-events: inherit;
     z-index: 0;
   }
   :where(button, a[href], [role='button']) > * { position: relative; z-index: 1; }
@@ -2567,7 +2615,7 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
 :root {
   --h-onglet:  44px;
   --h-puce:    36px;
-  --h-segment: 40px;
+  --h-segment: 44px;   /* A11-05 : à 40, la zone de la voisine prenait le toucher */
 }
 /* L'interrupteur commun (déplacé de profil.css : les Paramètres s'en
    servaient aussi, sans sa feuille de style). */
