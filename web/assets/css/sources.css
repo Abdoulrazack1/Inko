@@ -139,3 +139,7 @@
 .src-jour-ko { background: var(--red-text, #ef4444); }
 .src-jour-vide { background: var(--border2); }
 .src-histo-texte { min-width: 0; }
+
+/* SRC-07 : le site demande une vérification à passer soi-même. */
+.src-verif { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); background: var(--bg3); border-left: 3px solid var(--amber-text, #f59e0b); font-size: var(--t-xs); color: var(--text); }
+.src-verif span { flex: 1 1 14rem; min-width: 0; }
