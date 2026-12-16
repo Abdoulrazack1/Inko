@@ -99,6 +99,8 @@ window.MHLecteur.reprise = function (L) {
     // deja valider et ouvrir : un seul chemin d'entree, pas deux.
     function majWidget() {
         if (!window.INKO_NATIF?.dansApp) return;
+        // CPT-10 : une série d'une catégorie cachée ne s'affiche pas sur l'écran d'accueil.
+        if (window.MH?.cachees?.serieCachee(L.manga.id)) return;
         const chap = L.currentChap.chapter ? `Chapitre ${L.currentChap.chapter}` : 'Chapitre';
         const page = L.totalPages ? ` · page ${L.currentPage}/${L.totalPages}` : '';
         const lien = `/chapitre.html?manga=${encoderStrict(L.manga.id)}`

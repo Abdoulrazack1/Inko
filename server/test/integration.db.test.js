@@ -1536,6 +1536,32 @@ test('reprise des séries mises de côté : un retour après une longue pause es
     } finally { loader.get = vrai; }
 });
 
+test('CPT-10 : une catégorie cachée ne s’annonce pas dans les notifications', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const loader = require('../extensions/loader');
+    const updates = require('../lib/updates');
+    const u = await createUser('notif_cachee', 'notif_cachee@test.local');
+    await pool.query(
+        `INSERT INTO favorites (user_id, manga_id, source, title, status, last_chapter, category) VALUES
+            (?, 'vue',    'fauxc', 'Visible', 'reading', 20, 'Shōnen'),
+            (?, 'cachee', 'fauxc', 'Secrète', 'reading', 20, 'Privé')`, [u.id, u.id]);
+    await pool.query('INSERT INTO user_settings (user_id, data) VALUES (?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', [u.id, JSON.stringify({ libCatMasquees: ['Privé'] })]);
+    await pool.query('UPDATE users SET notif_every_hours = 4, last_notif_scan = NULL WHERE id = ?', [u.id]);
+    assert.deepEqual([...await updates.categoriesCachees(u.id)], ['Privé']);
+    const vrai = loader.get;
+    loader.get = (id) => (id === 'fauxc' ? {
+        getChapters: async (mangaId) => ({ results: [{ id: `${mangaId}-21`, chapter: 21, publishedAt: new Date().toISOString() }] }),
+    } : vrai(id));
+    try {
+        await updates.backgroundScan();
+        const [notifs] = await pool.query('SELECT body FROM notifications WHERE user_id = ?', [u.id]);
+        assert.equal(notifs.length, 1, JSON.stringify(notifs));
+        assert.match(notifs[0].body, /^Visible/);
+        const [[f]] = await pool.query('SELECT last_chapter FROM favorites WHERE user_id = ? AND manga_id = ?', [u.id, 'cachee']);
+        assert.equal(Number(f.last_chapter), 21, 'la série cachée reste suivie : seule l’annonce se tait');
+    } finally { loader.get = vrai; }
+});
+
 test('fusion de doublons : la cible déjà suivie garde sa progression, et l’annulation la rend intacte', async (t) => {
     if (!available) return t.skip('MySQL indisponible');
     const u = await createUser('MigrFusion', 'migrfusion@test.local');
