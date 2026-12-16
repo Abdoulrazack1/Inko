@@ -192,6 +192,9 @@ router.put ('/instance/reseau',     auth.authRequired, adminRequired, require('.
 // HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.
 router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, require('../lib/reparation-instance').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
+// SRC-04 : réglages propres à chaque source (langues, qualité, rythme de vérification).
+router.get ('/extensions/:id/reglages', auth.authRequired, Ext.lireReglages);
+router.put ('/extensions/:id/reglages', auth.authRequired, adminRequired, Ext.ecrireReglages);
 router.get ('/extensions/:id/test', auth.authRequired, Ext.testSource);
 // Le bac a sable sort vers un site tiers a chaque appel : il passe par le
 // meme limiteur que les relais, pour qu'un clic repete ne devienne pas une

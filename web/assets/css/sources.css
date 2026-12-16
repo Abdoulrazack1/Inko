@@ -149,3 +149,9 @@
 .src-adresse { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0; font-size: var(--t-s); color: var(--text2); }
 .src-adresse-aide { font-size: var(--t-xs); color: var(--text3); }
 .src-adresse-erreur { color: var(--red-text, #ef4444); font-size: var(--t-xs); min-height: 1em; }
+
+/* SRC-04 : réglages propres à une source. */
+.src-reglages { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0; font-size: var(--t-s); }
+.src-reglages-ligne { display: flex; flex-direction: column; gap: var(--sp-1); margin-top: var(--sp-2); }
+.src-reglages-case { flex-direction: row; align-items: center; gap: var(--sp-2); }
+.src-reglages-aide { font-size: var(--t-xs); color: var(--text3); }

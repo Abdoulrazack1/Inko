@@ -51,6 +51,9 @@
 //     async getPages(chapterId)                            → PagesPayload   // sources 'manga'
 //     async getText?(chapterId)                            → TextPayload    // sources 'novel'
 //     async getTags?()                                     → [{id,name,group}]  // optionnel
+//
+//     settings?   [{ key, type: 'select'|'toggle', label, help?, default?, options? }]
+//     configure?(valeurs)   // SRC-04 : le hub y remet les réglages de la source
 //   }
 //
 // TextPayload { title?: string, content: string /* HTML assaini */ }

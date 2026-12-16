@@ -107,6 +107,16 @@ export interface Source {
     imageHosts?: string[];
     /** Durée de cache des fiches, en secondes (bornée de 10 s à 24 h). */
     cacheTtl?: number;
+    /**
+     * SRC-04 : réglages propres à la source, montrés sur la page Sources.
+     * Le hub valide les valeurs contre cette déclaration, les garde, et les
+     * rend par `configure` au chargement puis à chaque changement.
+     */
+    settings?: Array<
+        | { key: string; type: 'select'; label: string; help?: string; default?: string; options: Array<{ value: string; label: string }> }
+        | { key: string; type: 'toggle'; label: string; help?: string; default?: boolean }
+    >;
+    configure?(valeurs: Record<string, string | boolean>): void;
 
     popular(opts?: Pagination & Record<string, unknown>): Promise<MangasPage>;
     latest(opts?: Pagination & Record<string, unknown>): Promise<MangasPage>;

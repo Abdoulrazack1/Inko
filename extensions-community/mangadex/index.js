@@ -126,6 +126,31 @@ module.exports = {
     // reviendrait a proposer un filtre qui ment.
     filters: ['status', 'demographic', 'tags', 'excludedTags', 'year', 'contentRating', 'lang'],
 
+    // SRC-04 : réglages propres à cette source. Le hub les valide, les garde
+    // et les rend par `configure` ; l'extension ne lit rien sur le disque.
+    settings: [
+        { key: 'langues', type: 'select', label: 'Langues des chapitres', default: '',
+          help: 'Remplace, pour MangaDex seulement, les langues choisies dans les réglages de lecture.',
+          options: [
+              { value: '', label: 'Comme les réglages de lecture' },
+              { value: 'fr', label: 'Français' },
+              { value: 'en', label: 'Anglais' },
+              { value: 'fr,en', label: 'Français, puis anglais' },
+              { value: 'es,es-la', label: 'Espagnol' },
+              { value: 'pt-br', label: 'Portugais (Brésil)' },
+          ] },
+        { key: 'qualite', type: 'select', label: 'Qualité des images', default: 'data',
+          help: 'Les images allégées de MangaDex pèsent environ trois fois moins.',
+          options: [
+              { value: 'data', label: 'Originale' },
+              { value: 'data-saver', label: 'Allégée' },
+          ] },
+    ],
+    _reglages: { langues: '', qualite: 'data' },
+    configure(valeurs) {
+        this._reglages = { ...this._reglages, ...(valeurs || {}) };
+    },
+
     // UUIDs MangaDex des tags adultes à masquer hors espace +18
     _ADULT_TAGS: [
         '9ab53f92-3eed-4e9b-903a-917c86035ee3', // Ecchi
@@ -239,7 +264,7 @@ module.exports = {
         const cap = +limit > 0 ? Math.min(+limit, 8000) : 8000;
         const baseParams = {
             'order[chapter]': 'desc',
-            'translatedLanguage[]': (lang || 'fr,en').split(','),
+            'translatedLanguage[]': (this._reglages.langues || lang || 'fr,en').split(','),
             'contentRating[]': ['safe', 'suggestive', 'erotica'],
             includeFutureUpdates: 0,
             // FIC-03 : le nom des équipes, pour pouvoir en préférer une.
@@ -324,14 +349,17 @@ module.exports = {
         const hash      = data.chapter?.hash;
         const dataPages = data.chapter?.data || [];
         const dataSaver = data.chapter?.dataSaver || [];
+        // SRC-04 : « Allégée » sert les images data-saver même à un lecteur
+        // réglé sur la qualité originale ; l'original reste derrière.
+        const allegee = this._reglages.qualite === 'data-saver';
         return {
             baseUrl,
             hash,
-            pages: dataPages.map((file, i) => ({
-                page:     i + 1,
-                url:      `${baseUrl}/data/${hash}/${file}`,
-                urlSaver: dataSaver[i] ? `${baseUrl}/data-saver/${hash}/${dataSaver[i]}` : null,
-            })),
+            pages: dataPages.map((file, i) => {
+                const original = `${baseUrl}/data/${hash}/${file}`;
+                const leger = dataSaver[i] ? `${baseUrl}/data-saver/${hash}/${dataSaver[i]}` : null;
+                return { page: i + 1, url: allegee && leger ? leger : original, urlSaver: leger };
+            }),
         };
     },
 
