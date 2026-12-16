@@ -1,0 +1,2 @@
+# Identifiant public de l’application Kitsu (publié par Kitsu, pas un secret) : déjà marqué gitleaks:allow, ce relevé couvre le commit qui l’a introduit.
+bccec46282b1be02e9ccc963aa3c6bea8926812b:server/lib/suivi/kitsu.js:generic-api-key:11
