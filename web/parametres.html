@@ -153,6 +153,38 @@
       </div>
     </div>
 
+    <!-- CPT-09 : verrou de l'application, propre à cet appareil -->
+    <div class="set-card" id="cardVerrou" hidden>
+      <h2>Verrou de l’application</h2>
+      <div class="sub">Un code demandé à l’ouverture, sur cet appareil seulement. Il protège d’un regard, il ne chiffre pas la bibliothèque.</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Code à l’ouverture</div>
+          <div class="set-row-desc" id="verrouEtat">Désactivé.</div>
+        </div>
+        <div id="verrouActions"></div>
+      </div>
+      <div class="set-row" id="verrouLigneDelai" hidden>
+        <div>
+          <div class="set-row-label"><label for="verrouDelai">Verrouiller après</label></div>
+          <div class="set-row-desc">Le temps passé hors de l’application avant de redemander le code.</div>
+        </div>
+        <select class="set-input" id="verrouDelai">
+          <option value="0">Dès qu’on la quitte</option>
+          <option value="1">1 minute</option>
+          <option value="5">5 minutes</option>
+          <option value="15">15 minutes</option>
+        </select>
+      </div>
+      <div class="set-row" id="verrouLigneEmpreinte" hidden>
+        <div>
+          <div class="set-row-label">Empreinte ou visage</div>
+          <div class="set-row-desc">Déverrouiller avec ce que l’appareil propose (empreinte, visage, Windows Hello). Le code reste possible.</div>
+        </div>
+        <label class="rs-check"><input type="checkbox" id="verrouEmpreinte"><span>Activer</span></label>
+      </div>
+    </div>
+
     <!-- INT-03 : jetons d'API personnels -->
     <div class="set-card" id="cardJetonsApi" hidden>
       <h2>Jetons d’API</h2>
@@ -833,6 +865,9 @@
   <script src="assets/js/exports.js"></script>
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/jetons-api.js"></script>
+  <script src="assets/js/feuille.js"></script>
+  <script src="assets/js/verrou.js"></script>
+  <script src="assets/js/verrou-reglage.js"></script>
   <script src="assets/js/import-listes.js"></script>
   <script src="assets/js/export-mal.js"></script>
   <script src="assets/js/appairage.js"></script>
