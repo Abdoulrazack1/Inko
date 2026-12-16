@@ -207,7 +207,7 @@
     function applyEchelle(v) {
         const choix = v ?? window.Storage?.getPref?.('echelle') ?? 100;
         const root = document.documentElement;
-        const eff = lecteur() ? 100 : echelleEffective(choix, typeof innerWidth === 'number' ? innerWidth : 0);
+        const eff = lecteur() ? 100 : echelleEffective(choix, typeof window !== 'undefined' && typeof window.innerWidth === 'number' ? window.innerWidth : 0);
         if (eff === 100) { root.removeAttribute('data-echelle'); root.style.removeProperty('zoom'); return 100; }
         root.setAttribute('data-echelle', String(eff));
         root.style.zoom = String(eff / 100);
@@ -215,7 +215,7 @@
     }
     applyEchelle();
     let echelleT = 0;
-    if (typeof addEventListener === 'function') addEventListener('resize', () => { clearTimeout(echelleT); echelleT = setTimeout(() => applyEchelle(), 150); });
+    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(echelleT); echelleT = setTimeout(() => applyEchelle(), 150); });
 
     // ── A11-04 : réduire les animations, en plus du réglage du système ──
     const systemeReduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
