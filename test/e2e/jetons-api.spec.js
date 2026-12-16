@@ -3,6 +3,15 @@ const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
 test.use({ serviceWorkers: 'block' });
 
+test.afterEach(async ({ page }) => {
+    // Rien ne reste sur le compte de test, même après un échec.
+    await page.evaluate(async () => {
+        for (const j of (await window.API.me.jetonsApi().catch(() => [])) || []) {
+            if (j.nom === 'Essai e2e') await window.API.me.revoquerJetonApi(j.id).catch(() => {});
+        }
+    }).catch(() => {});
+});
+
 test('créer, utiliser en lecture seule, puis révoquer', async ({ page, request }) => {
     test.setTimeout(60000);
     await passerPremierLancement(page, { consentement: true });

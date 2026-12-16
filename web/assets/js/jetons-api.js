@@ -18,7 +18,9 @@
         const bouts = [PORTEES[j.portee] || j.portee];
         if (j.expire) bouts.push('expiré');
         else if (j.expireLe) {
-            const jours = Math.ceil((new Date(j.expireLe).getTime() - maintenant) / 86400000);
+            // Arrondi, pas plafond : l'heure du serveur et celle de l'appareil
+            // ne s'accordent qu'à quelques heures près (fuseau de la base).
+            const jours = Math.round((new Date(j.expireLe).getTime() - maintenant) / 86400000);
             bouts.push(jours <= 1 ? 'expire demain' : `expire dans ${jours} jours`);
         } else bouts.push('sans échéance');
         bouts.push(j.utiliseLe ? `servi ${window.MH?.relTime ? MH.relTime(j.utiliseLe) : j.utiliseLe}` : 'jamais servi');
