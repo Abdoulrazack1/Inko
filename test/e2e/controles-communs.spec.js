@@ -5,8 +5,9 @@ test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTo
 
 const SORTES = {
     onglet: { sel: '[role="tab"], .lib2-tab, .decouvrir-onglet', hauteur: 44 },
-    puce: { sel: '.quick-filter-btn, .nt-pill, .lib2-chip, .se-chip, .chap-filter, .hqf-btn', hauteur: 36 },
-    segment: { sel: '.view-btn, .rs-seg button, .ns-seg button', hauteur: 40 },
+    // Les puces de la rangée de sources ont 44 px pour de vrai (A11-05, catalogue.css).
+    puce: { sel: '.quick-filter-btn:not(.cat-sourcebar > *), .nt-pill, .lib2-chip, .se-chip, .chap-filter, .hqf-btn', hauteur: 36 },
+    segment: { sel: '.view-btn, .rs-seg button, .ns-seg button', hauteur: 44 },   // A11-05 : 40 → 44
 };
 
 async function hauteurs(page, sel) {

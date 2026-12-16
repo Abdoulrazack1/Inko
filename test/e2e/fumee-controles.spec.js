@@ -118,6 +118,9 @@ for (const nom of PAGES) {
             if (!(await loc.count())) continue;
             await loc.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => { });
             const dessus = await loc.evaluate((el) => {
+                // Un contrôle qui se rend inerte (« Retour en haut » avant tout
+                // défilement) n'attend pas de toucher : rien ne le recouvre.
+                if (getComputedStyle(el).pointerEvents === 'none') return '';
                 const r = el.getBoundingClientRect();
                 const x = r.left + r.width / 2, y = r.top + r.height / 2;
                 if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return '';
