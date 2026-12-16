@@ -190,12 +190,19 @@ function get(id) {
 /**
  * Manifest publique (sans les fonctions, juste les métadonnées).
  */
+function adresseDe(id) {
+    try { return require('../lib/reseau-sortant').adresseDe(id); } catch (e) { return null; }
+}
+
 function manifest() {
     return getAll().map(s => ({
         id:           s.id,
         name:         s.name,
         lang:         s.lang,
         baseUrl:      s.baseUrl,
+        // SRC-05 : la nouvelle adresse du site, quand il a déménagé et que
+        // l'administrateur l'a indiquée. null sinon.
+        adresse:      adresseDe(s.id),
         nsfw:         !!s.nsfw,
         version:      s.version,
         type:         s.type || 'manga',   // 'manga' (images) | 'novel' (texte)
