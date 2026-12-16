@@ -94,3 +94,13 @@ test('réimporter deux fois le même fichier ne double rien', async (t) => {
 test('ce qui reste attaché à l’installation ne voyage pas', () => {
     for (const t of ['sessions', 'password_resets', 'devices', 'pair_codes']) assert.ok(C.EXCLUES.has(t), t);
 });
+
+test('SAU-07 : le bilan du compte suit les tables, listes comprises, et égale celui de l’export', async (t) => {
+    if (!disponible) return t.skip('MySQL injoignable');
+    const b = await C.bilan(uid);
+    const attendu = await compter();
+    for (const [tbl, n] of Object.entries(attendu)) assert.equal(b.tables[tbl], Number(n), tbl);
+    assert.equal(typeof b.fichiersImportes, 'number');
+    const photo = await C.exporter(uid);
+    for (const [tbl, lignes] of Object.entries(photo.tables)) assert.equal(b.tables[tbl], lignes.length, `${tbl} : fichier et compte disent pareil`);
+});

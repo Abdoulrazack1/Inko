@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Changer d’appareil</title>
+  <meta name="description" content="Emporter sa bibliothèque d’un appareil ou d’un hub à un autre, et vérifier à l’arrivée.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0d0f">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/demenager.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+    <div class="dm">
+      <p class="dm-retour"><a href="parametres.html#cardDonnees">← Paramètres</a></p>
+      <h1 id="dmTitre">Changer d’appareil</h1>
+      <p class="dm-chapeau">Ta bibliothèque, ta progression et tes réglages tiennent dans un fichier. Tu le crées ici, tu l’ouvres là-bas, et Inko vérifie que tout est arrivé.</p>
+      <p class="dm-erreur" role="alert" id="dmErreur" hidden></p>
+
+      <!-- Étape 0 : dans quel sens -->
+      <section class="dm-etape" id="dmChoix" aria-labelledby="dmChoixTitre">
+        <h2 id="dmChoixTitre" class="dm-sr">Dans quel sens ?</h2>
+        <div class="dm-sens">
+          <button type="button" class="dm-carte" id="dmPartir">
+            <span class="dm-carte-titre">Je pars d’ici</span>
+            <span class="dm-carte-desc">Créer le fichier à emporter vers l’autre appareil.</span>
+          </button>
+          <button type="button" class="dm-carte" id="dmArriver">
+            <span class="dm-carte-titre">J’arrive ici</span>
+            <span class="dm-carte-desc">Ouvrir le fichier venu de l’ancien appareil et vérifier.</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Départ -->
+      <section class="dm-etape" id="dmDepart" aria-labelledby="dmDepartTitre" hidden>
+        <ol class="dm-fil" aria-label="Étapes"><li aria-current="step">1. Ce qui part</li><li>2. Le fichier</li><li>3. Là-bas</li></ol>
+        <h2 id="dmDepartTitre">Ce qui part avec toi</h2>
+        <ul class="dm-bilan" id="dmBilanDepart" aria-live="polite"><li class="dm-attente">Inventaire en cours…</li></ul>
+        <label class="dm-option"><input type="checkbox" id="dmChiffrer" checked> Protéger le fichier par une phrase de passe (conseillé pour une clé USB ou un nuage)</label>
+        <div class="dm-actions">
+          <button type="button" class="btn btn-ghost" data-retour>Retour</button>
+          <button type="button" class="btn btn-primary" id="dmTelecharger" disabled>Télécharger le fichier</button>
+        </div>
+      </section>
+
+      <section class="dm-etape" id="dmLaBas" aria-labelledby="dmLaBasTitre" hidden>
+        <ol class="dm-fil" aria-label="Étapes"><li>1. Ce qui part</li><li>2. Le fichier</li><li aria-current="step">3. Là-bas</li></ol>
+        <h2 id="dmLaBasTitre" tabindex="-1">Le fichier est prêt</h2>
+        <p id="dmNomFichier" class="dm-fichier"></p>
+        <ol class="dm-consignes">
+          <li>Copie ce fichier sur l’autre appareil (clé USB, nuage, courriel à toi-même).</li>
+          <li>Là-bas, installe Inko et connecte-toi : avec ce même compte s’il est sur le même hub, ou un compte neuf sur un autre hub.</li>
+          <li>Ouvre <strong>Paramètres › Données › Changer d’appareil</strong>, puis <strong>J’arrive ici</strong>, et choisis le fichier.</li>
+        </ol>
+        <p class="dm-note" id="dmNoteFichiers" hidden></p>
+        <p class="dm-note">Tu déménages tout un hub, avec tous ses comptes ? Copie plutôt une sauvegarde automatique du hub et restaure-la là-bas : <a href="aide.html#sauvegarder-et-restaurer">Sauvegarder et restaurer</a>.</p>
+        <div class="dm-actions"><button type="button" class="btn btn-ghost" data-retour>Terminer</button></div>
+      </section>
+
+      <!-- Arrivée -->
+      <section class="dm-etape" id="dmArrivee" aria-labelledby="dmArriveeTitre" hidden>
+        <ol class="dm-fil" aria-label="Étapes"><li aria-current="step">1. Le fichier</li><li>2. Vérifier</li></ol>
+        <h2 id="dmArriveeTitre">Choisis le fichier venu de l’ancien appareil</h2>
+        <p class="dm-note">Rien de ce que ce compte contient déjà n’est effacé : les deux se fusionnent, et l’état d’avant est sauvegardé.</p>
+        <input type="file" id="dmFichier" accept="application/json,.json" class="dm-sr" aria-label="Fichier de déménagement">
+        <div class="dm-actions">
+          <button type="button" class="btn btn-ghost" data-retour>Retour</button>
+          <button type="button" class="btn btn-secondary" id="dmChoisir">Choisir le fichier</button>
+        </div>
+        <div id="dmApercu" hidden>
+          <p class="dm-fichier" id="dmApercuTitre"></p>
+          <ul class="dm-bilan" id="dmBilanFichier"></ul>
+          <div class="dm-actions"><button type="button" class="btn btn-primary" id="dmImporter">Importer sur cet appareil</button></div>
+        </div>
+      </section>
+
+      <section class="dm-etape" id="dmVerif" aria-labelledby="dmVerifTitre" hidden>
+        <ol class="dm-fil" aria-label="Étapes"><li>1. Le fichier</li><li aria-current="step">2. Vérifier</li></ol>
+        <h2 id="dmVerifTitre" tabindex="-1">Vérification</h2>
+        <p class="dm-verdict" id="dmVerdict"></p>
+        <table class="dm-table">
+          <caption class="dm-sr">Comparaison entre le fichier et ce compte</caption>
+          <thead><tr><th scope="col">Quoi</th><th scope="col">Dans le fichier</th><th scope="col">Ici</th><th scope="col">État</th></tr></thead>
+          <tbody id="dmVerifLignes"></tbody>
+        </table>
+        <div id="dmSources" hidden>
+          <h3>Sources à installer ici</h3>
+          <p class="dm-note">Tes séries viennent aussi de ces sources, absentes de cet appareil. Sans elles, ces séries ne s’ouvriront pas.</p>
+          <ul class="dm-sources" id="dmSourcesListe"></ul>
+          <p><a class="btn btn-secondary" href="sources.html">Ouvrir les sources</a></p>
+        </div>
+        <p class="dm-note" id="dmNoteFichiersArrivee" hidden></p>
+        <div class="dm-actions"><a class="btn btn-primary" href="bibliotheque.html">Voir ma bibliothèque</a></div>
+      </section>
+    </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/sauvegarde-chiffree.js"></script>
+  <script src="assets/js/demenager.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

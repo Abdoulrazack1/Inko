@@ -80,6 +80,22 @@ de la dernière copie s'affiche dans **Paramètres › Santé de l'instance**.
 Pour restaurer depuis une copie, donne son chemin complet à
 `restore-backup.js`.
 
+## Changer d'appareil
+
+**Paramètres › Données › Changer d'appareil** guide le déménagement d'un PC ou
+d'un hub à un autre :
+
+1. Sur l'ancien appareil, **Je pars d'ici** montre ce qui part et crée le
+   fichier, protégé par une phrase de passe si tu veux.
+2. Sur le nouveau, connecte-toi, puis **J'arrive ici** : choisis le fichier,
+   regarde ce qu'il contient, importe.
+3. Inko compare ensuite, catégorie par catégorie, le fichier et ton compte, et
+   liste les sources à installer pour que toutes tes séries s'ouvrent.
+
+Les fichiers importés à la main (EPUB, CBZ, PDF) ne voyagent pas avec : copie
+leur dossier à part. Pour déménager tout un hub avec tous ses comptes, copie
+plutôt une sauvegarde automatique et restaure-la là-bas.
+
 ## Connecter mon téléphone au PC
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un

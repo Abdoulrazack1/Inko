@@ -70,6 +70,26 @@ async function exporter(uid) {
     return { tables, compte: u || {}, fichiersImportes: fichiers };
 }
 
+/**
+ * SAU-07 : combien de lignes le compte compte, table par table. Le fichier de
+ * déménagement porte le même bilan ; à l'arrivée, on compare les deux.
+ */
+async function bilan(uid) {
+    const s = await schema();
+    const n = {};
+    for (const t of tablesDuCompte(s)) {
+        const [[r]] = await pool.query(`SELECT COUNT(*) AS n FROM \`${t}\` WHERE user_id = ?`, [uid]);
+        n[t] = Number(r.n);
+    }
+    if (s.tables.list_items && s.tables.lists) {
+        const [[r]] = await pool.query('SELECT COUNT(*) AS n FROM list_items i JOIN lists l ON l.id = i.list_id WHERE l.user_id = ?', [uid]);
+        n.list_items = Number(r.n);
+    }
+    let fichiers = 0;
+    if (s.tables[FICHIERS]) fichiers = Number((await pool.query(`SELECT COUNT(*) AS n FROM \`${FICHIERS}\` WHERE user_id = ?`, [uid]))[0][0].n);
+    return { tables: n, fichiersImportes: fichiers };
+}
+
 // Une date ISO lue dans un fichier JSON redevient un objet Date : MySQL refuse
 // le « Z » final dans une colonne TIMESTAMP. Un objet (colonne JSON) repart
 // en texte : `mysql2` transformerait sinon `{a: 1}` en « a = 1 ».
@@ -192,4 +212,5 @@ function raisonLisible(e) {
     return 'ligne refusée par la base';
 }
 
-module.exports = { exporter, importer, tablesDuCompte, EXCLUES, raisonLisible };
+module.exports = {
+    bilan, exporter, importer, tablesDuCompte, EXCLUES, raisonLisible };

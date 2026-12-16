@@ -447,6 +447,7 @@ router.get   ('/me/anilist-links',        auth.authRequired, User.getAnilistLink
 router.put   ('/me/anilist-links',        auth.authRequired, User.setAnilistLinks);
 
 // ── Données ─────────────────────────────────────
+router.get   ('/me/demenagement/bilan',  auth.authRequired, User.bilanDemenagement);   // SAU-07
 router.get   ('/me/export',               auth.authRequired, User.exportData);
 router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '12mb' }), User.importData);   // SEC-21
 router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);

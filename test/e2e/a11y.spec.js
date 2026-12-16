@@ -99,6 +99,7 @@ const PAGES = [
     '/parametres.html',
     '/sources.html',
     '/profils.html',   // CPT-08
+    '/demenager.html', // SAU-07
 ];
 
 for (const p of PAGES) {
