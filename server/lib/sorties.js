@@ -156,6 +156,9 @@ function installer() {
     const execFileOrigine = cp.execFile;
     cp.execFile = function (fichierExe, args, ...reste) {
         if (fichierExe === 'curl' && Array.isArray(args)) {
+            // SRC-05 : un site qui a déménagé est appelé à sa nouvelle adresse.
+            const reecrire = require('./reseau-sortant').reecrire;
+            args = args.map((a) => (/^https?:\/\//i.test(String(a)) ? reecrire(String(a)) : a));
             const url = args.find((a) => /^https?:\/\//i.test(String(a)));
             const hote = hoteDe(url);
             if (hote && !estLocal(hote)) {

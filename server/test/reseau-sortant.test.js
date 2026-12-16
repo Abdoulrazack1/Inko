@@ -69,3 +69,52 @@ test('renvoyer le mot de passe masqué garde l’ancien', () => {
     assert.ok(rendu);
     assert.deepStrictEqual(R.argumentsCurl('https://exemple.org/'), ['-x', 'http://moi:secret@10.0.0.2:3128']);
 });
+
+// SRC-05 : un site qui a déménagé, sans attendre la mise à jour de l'extension.
+test('une source qui a déménagé est appelée à sa nouvelle adresse', () => {
+    R.enregistrer({ adresses: { weebcentral: 'https://weebcentral.net/', mangadex: '' } });
+    assert.deepStrictEqual(R.publics().adresses, { weebcentral: 'https://weebcentral.net' }, 'réduite à son origine ; vide = pas de déménagement');
+    assert.strictEqual(R.adresseDe('weebcentral'), 'https://weebcentral.net');
+    assert.strictEqual(R.adresseDe('mangadex'), null);
+
+    // axios : adresse relative à baseURL, adresse complète, variante www.
+    const c = R.configAxios({ baseURL: 'https://weebcentral.com', url: '/series/1?x=2' });
+    assert.strictEqual(c.url, 'https://weebcentral.net/series/1?x=2');
+    assert.strictEqual(c.baseURL, undefined);
+    assert.strictEqual(R.configAxios({ url: 'https://www.weebcentral.com/a' }).url, 'https://weebcentral.net/a');
+    // Ni les CDN d'images, ni les autres sources ne bougent.
+    assert.strictEqual(R.configAxios({ url: 'https://planeptune.us/p.png' }).url, 'https://planeptune.us/p.png');
+    assert.strictEqual(R.reecrire('https://api.mangadex.org/manga'), 'https://api.mangadex.org/manga');
+    assert.strictEqual(R.reecrire('https://cdn.weebcentral.com/x.png'), 'https://cdn.weebcentral.com/x.png', 'un sous-domaine n’est pas le site');
+    assert.deepStrictEqual(R.hotesDemenages(), ['weebcentral.net']);
+});
+
+test('le nouveau domaine garde le chemin réseau choisi pour sa source', () => {
+    R.enregistrer({ proxy: 'http://10.0.0.2:3128', general: 'systeme', sources: { weebcentral: 'proxy' }, adresses: { weebcentral: 'https://weebcentral.net' } });
+    assert.deepStrictEqual(R.argumentsCurl('https://weebcentral.net/x'), ['-x', 'http://10.0.0.2:3128']);
+    assert.strictEqual(R.configAxios({ url: 'https://weebcentral.com/x' }).proxy.host, '10.0.0.2');
+});
+
+test('une nouvelle adresse invalide est refusée', () => {
+    for (const a of ['ftp://weebcentral.net', 'https://weebcentral.net/chemin', 'https://moi:mdp@weebcentral.net', 'pas une adresse']) {
+        assert.throws(() => R.enregistrer({ adresses: { weebcentral: a } }), /Nouvelle adresse invalide/, a);
+    }
+});
+
+test('chaque page n’enregistre que ce qu’elle montre', () => {
+    const appel = (body) => {
+        let sortie = null, code = 200;
+        R.servirEcriture({ body }, { json: (x) => { sortie = x; }, status: (c) => { code = c; return { json: (x) => { sortie = x; } }; } }, (e) => { throw e; });
+        return { code, sortie };
+    };
+    appel({ adresses: { weebcentral: 'https://weebcentral.net' } });
+    appel({ adresses: { mangadex: 'https://mangadex.example' } });
+    // La carte « Réseau du hub » renvoie ses champs, sans les adresses.
+    const r = appel({ proxy: '', general: 'direct', doh: 'non', sources: {} });
+    assert.strictEqual(r.code, 200);
+    assert.deepStrictEqual(r.sortie.adresses, { weebcentral: 'https://weebcentral.net', mangadex: 'https://mangadex.example' });
+    assert.strictEqual(r.sortie.general, 'direct');
+    // Une adresse vide n'efface que la sienne.
+    assert.deepStrictEqual(appel({ adresses: { mangadex: '' } }).sortie.adresses, { weebcentral: 'https://weebcentral.net' });
+    assert.strictEqual(R.publics().general, 'direct', 'la page Sources ne touche pas au reste');
+});

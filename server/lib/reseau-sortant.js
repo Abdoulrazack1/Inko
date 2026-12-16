@@ -12,6 +12,10 @@
 //     fournisseur d'accès ne lise plus, dans les requêtes DNS, la liste des
 //     sites que le hub contacte.
 //
+//   · SRC-05 : une NOUVELLE ADRESSE par source, quand le site a déménagé
+//     (domaine perdu, certificat tombé). Les requêtes vers l'ancien hôte
+//     partent vers le nouveau, sans attendre une mise à jour de l'extension.
+//
 // Rien ne contourne les protections des sites : ni rotation d'adresses, ni
 // changement d'empreinte. Un site qui refuse le hub le refuse aussi par le
 // proxy, et la source reste indiquée comme indisponible.
@@ -36,7 +40,7 @@ const DOH = {
 };
 const CHOIX_SOURCE = new Set(['defaut', 'direct', 'proxy']);
 const GENERAL = new Set(['systeme', 'direct', 'proxy']);
-const DEFAUT = Object.freeze({ proxy: '', general: 'systeme', doh: 'non', sources: {} });
+const DEFAUT = Object.freeze({ proxy: '', general: 'systeme', doh: 'non', sources: {}, adresses: {} });
 
 let reglages = null;
 let installe = false;
@@ -48,7 +52,7 @@ function fichier() {
 function lire() {
     if (reglages) return reglages;
     try { reglages = valider(JSON.parse(fs.readFileSync(fichier(), 'utf8'))); }
-    catch (e) { reglages = { ...DEFAUT, sources: {} }; }
+    catch (e) { reglages = { ...DEFAUT, sources: {}, adresses: {} }; }
     return reglages;
 }
 
@@ -59,6 +63,19 @@ function lireProxy(adresse) {
     try { u = new URL(String(adresse).trim()); } catch (e) { return null; }
     if (!/^https?:$/.test(u.protocol) || !u.hostname || !u.port || u.pathname.replace(/\/$/, '') || u.search || u.hash) return null;
     return u;
+}
+
+/**
+ * SRC-05 : la nouvelle adresse d'un site, réduite à son origine
+ * (https://hôte[:port]). Pas d'identifiants, pas de chemin : c'est le même
+ * site, à un autre endroit. Rend null si l'adresse n'en est pas une.
+ */
+function lireAdresse(adresse) {
+    let u;
+    try { u = new URL(String(adresse || '').trim()); } catch (e) { return null; }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname || u.username || u.password) return null;
+    if (u.pathname.replace(/\/$/, '') || u.search || u.hash) return null;
+    return u.origin;
 }
 
 function erreur(message) { const e = new Error(message); e.status = 400; return e; }
@@ -75,7 +92,14 @@ function valider(r) {
         if (v === 'proxy' && !proxy) throw erreur('Indique l’adresse du proxy avant d’y faire passer une source');
         if (v !== 'defaut') sources[id] = v;
     }
-    return { proxy, general, doh, sources };
+    const adresses = {};
+    for (const [id, v] of Object.entries(s.adresses || {})) {
+        if (!/^[a-z0-9_-]{1,40}$/i.test(id) || !String(v || '').trim()) continue;
+        const o = lireAdresse(v);
+        if (!o) throw erreur('Nouvelle adresse invalide : une adresse en https://, sans chemin après le domaine');
+        adresses[id] = o;
+    }
+    return { proxy, general, doh, sources, adresses };
 }
 function enregistrer(nouveaux) {
     const r = valider(nouveaux);
@@ -97,14 +121,51 @@ function publics() {
 }
 
 // ── Décision pour un hôte ───────────────────────────────────
+function hoteDe(adresse) {
+    try { return new URL(adresse).hostname.toLowerCase(); } catch (e) { return null; }
+}
 function sourceDe(hote) {
+    const adresses = lire().adresses || {};
     for (const s of sourcesConnues()) {
-        let h;
-        try { h = new URL(s.baseUrl).hostname.toLowerCase(); } catch (e) { continue; }
-        const racine = h.split('.').slice(-2).join('.');
-        if (hote === h || hote === racine || hote.endsWith('.' + racine)) return s.id;
+        for (const h of [hoteDe(s.baseUrl), hoteDe(adresses[s.id])]) {
+            if (!h) continue;
+            const racine = h.split('.').slice(-2).join('.');
+            if (hote === h || hote === racine || hote.endsWith('.' + racine)) return s.id;
+        }
     }
     return null;
+}
+
+/**
+ * SRC-05 : où va VRAIMENT une adresse. Si l'hôte est celui d'une source qui
+ * a déménagé (le site lui-même, ou sa variante www.), on rend la même adresse
+ * sur le nouveau domaine ; sinon, l'adresse telle quelle. Les CDN d'images,
+ * eux, ne sont pas touchés : seul le site a changé d'endroit.
+ */
+function reecrire(adresse) {
+    const adresses = lire().adresses || {};
+    if (!Object.keys(adresses).length) return adresse;
+    let u;
+    try { u = new URL(adresse); } catch (e) { return adresse; }
+    const h = u.hostname.toLowerCase().replace(/^www\./, '');
+    for (const s of sourcesConnues()) {
+        const neuve = adresses[s.id];
+        const avant = hoteDe(s.baseUrl);
+        if (!neuve || !avant || avant.replace(/^www\./, '') !== h) continue;
+        const n = new URL(neuve);
+        u.protocol = n.protocol;
+        u.host = n.host;
+        return u.toString();
+    }
+    return adresse;
+}
+
+/** La nouvelle adresse d'une source, ou null. */
+function adresseDe(id) { return (lire().adresses || {})[id] || null; }
+
+/** Les hôtes vers lesquels des sources ont déménagé (liste blanche des images). */
+function hotesDemenages() {
+    return Object.values(lire().adresses || {}).map(hoteDe).filter(Boolean);
 }
 /** { proxy: URL|null, doh: {…}|null } pour une requête vers `hote`. */
 function pourHote(hote) {
@@ -170,7 +231,16 @@ function lookupDoh(serveur) {
 // ── Branchements ────────────────────────────────────────────
 function configAxios(config) {
     let hote = null;
-    try { hote = new URL(config.url, config.baseURL || undefined).hostname; } catch (e) { return config; }
+    let complete;
+    try { complete = new URL(config.url || '', config.baseURL || undefined).toString(); } catch (e) { return config; }
+    const ailleurs = reecrire(complete);
+    if (ailleurs !== complete) {
+        // Adresse complète : `baseURL` ne doit plus la recomposer.
+        config.url = ailleurs;
+        config.baseURL = undefined;
+        complete = ailleurs;
+    }
+    try { hote = new URL(complete).hostname; } catch (e) { return config; }
     const d = pourHote(hote);
     if (d.local) return config;
     // « direct » pose `proxy: false` : sans lui, axios suivrait HTTPS_PROXY.
@@ -215,7 +285,15 @@ function connaitreSources(fn) { if (typeof fn === 'function') sourcesConnues = f
 function servirLecture(req, res) { res.json(publics()); }
 function servirEcriture(req, res, next) {
     try {
-        const corps = { ...(req.body || {}) };
+        // Chaque page n'envoie que ce qu'elle montre : la carte « Réseau du
+        // hub » ne connaît pas les adresses (SRC-05), la page Sources ne
+        // connaît qu'elles. Ce qui n'est pas envoyé est gardé ; une adresse
+        // vide efface le déménagement de SA source seulement.
+        const actuels = lire();
+        const corps = { ...actuels, ...(req.body || {}) };
+        if (req.body && req.body.adresses && typeof req.body.adresses === 'object') {
+            corps.adresses = { ...actuels.adresses, ...req.body.adresses };
+        }
         // Le mot de passe masqué revient tel quel : on garde l'ancien.
         const avant = lireProxy(lire().proxy);
         const neuf = lireProxy(corps.proxy);
@@ -231,6 +309,6 @@ function servirEcriture(req, res, next) {
 function _reinitialiser() { reglages = null; caches.clear(); }
 
 module.exports = {
-    installer, connaitreSources, pourHote, argumentsCurl, configAxios, lookupDoh, enregistrer, publics,
+    installer, connaitreSources, pourHote, argumentsCurl, configAxios, reecrire, hotesDemenages, lireAdresse, adresseDe, lookupDoh, enregistrer, publics,
     servirLecture, servirEcriture, _reinitialiser, DOH,
 };
