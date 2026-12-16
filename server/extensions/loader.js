@@ -154,8 +154,17 @@ function loadAll() {
 
             try {
                 // Force le re-require (utile en dev)
-                delete require.cache[require.resolve(indexPath)];
-                const src = require(indexPath);
+                // SRC-01 : une extension venue d'un dépôt tiers tourne dans son
+                // propre processus, avec les seuls sites déclarés ; elle n'a
+                // plus les droits du serveur.
+                const venueDepot = OFFICIAL_IDS.has(d.name) ? null : require('../lib/depots-extensions').origine(d.name);
+                let src;
+                if (venueDepot) {
+                    src = require('../lib/isolement').charger(indexPath, { hotes: venueDepot.hotes || [] });
+                } else {
+                    delete require.cache[require.resolve(indexPath)];
+                    src = require(indexPath);
+                }
                 const v = validateSource(src);
                 if (!v.ok) {
                     console.warn(`[ext] "${d.name}" rejeté: ${v.errors.join(', ')}`);
@@ -171,7 +180,7 @@ function loadAll() {
                 // par SHA-256 ; tout id hors canal est signalé clairement pour
                 // que l'admin sache qu'il fait confiance à du code tiers.
                 const venue = OFFICIAL_IDS.has(src.id) ? null : require('../lib/depots-extensions').origine(src.id);
-                if (venue) console.log(`[ext]   « ${src.id} » vient du dépôt ${venue.depot} (empreinte et signature vérifiées à l'installation)`);
+                if (venue) console.log(`[ext]   « ${src.id} » vient du dépôt ${venue.depot} (empreinte et signature vérifiées à l'installation), isolée : ${(src.hotesDeclares || []).join(', ') || 'aucun site'}`);
                 else if (!OFFICIAL_IDS.has(src.id)) {
                     console.warn(`[ext] ⚠ "${src.id}" n'est pas une extension officielle : code tiers non vérifié, exécuté avec les droits du serveur (audit S13)`);
                 }
@@ -214,6 +223,9 @@ function manifest() {
         adresse:      adresseDe(s.id),
         // SRC-02 : le dépôt tiers d'où vient l'extension ; null pour une officielle.
         depot:        OFFICIAL_IDS.has(s.id) ? null : depotDe(s.id),
+        // SRC-01 : tourne dans son propre processus, avec ces seuls sites.
+        isolee:       !!(/** @type {any} */ (s)).isolee,
+        hotes:        (/** @type {any} */ (s)).isolee ? ((/** @type {any} */ (s)).hotesDeclares || []) : null,
         nsfw:         !!s.nsfw,
         version:      s.version,
         type:         s.type || 'manga',   // 'manga' (images) | 'novel' (texte)
@@ -260,6 +272,11 @@ function defaultSource() {
 
 // Recharge le registre (après installation/MAJ d'une extension)
 function reload() {
+    // SRC-01 : les processus des extensions isolées s'arrêtent avec elles.
+    for (const s of registry.values()) {
+        const src = /** @type {any} */ (s);
+        if (src && typeof src._arreter === 'function') src._arreter();
+    }
     registry.clear();
     return loadAll();
 }

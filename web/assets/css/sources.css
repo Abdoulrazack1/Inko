@@ -176,6 +176,8 @@
 .depots-erreurs { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--amber-text); }
 .depots-erreurs p { margin: 0 0 var(--sp-1); }
 .source-depot { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-1); }
+.source-isolee { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-1); }   /* SRC-01 */
+.depot-hotes { font-size: var(--t-xs); color: var(--text3); }
 .source-depot-retire { color: var(--amber-text); }
 .depot-feuille { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-2) 0; }
 .depot-form { display: flex; flex-direction: column; gap: var(--sp-2); }

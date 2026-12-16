@@ -79,6 +79,8 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `EXT_UPDATE_REF` | branche ou étiquette du dépôt d'extensions à suivre (épinglage manuel) |
 | `EXT_ALLOW_MODIFIED` | `1` : charge une extension officielle modifiée localement (développement) |
 | `ALLOW_UNVERIFIED_EXTENSIONS` | `1` : installe une extension sans empreinte publiée (déconseillé) |
+| `EXT_MEMOIRE_MO` | mémoire d’une extension isolée (dépôt tiers), en Mo (`192`) |
+| `EXT_DUREE_MS` | durée maximale d’un appel à une extension isolée, en ms (`45000`) |
 | `SOURCE_CONCURRENCY` | appels simultanés vers une même source (`4`) |
 | `SOURCE_ESPACEMENT_FOND_MS` | écart minimal entre deux appels de fond (scan des nouveautés) à une même source (`500`, EXT-16) |
 | `METRICS_TOKEN` | jeton (16 caractères au moins) qu’un collecteur Prometheus présente en `Authorization: Bearer` pour lire `/api/instance/metrics` ; sans lui, réservé aux administrateurs (OPS-04) |
