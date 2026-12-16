@@ -6,7 +6,8 @@ test.use({ serviceWorkers: 'block' });
 async function simulerSante(page, sante) {
     await page.route(/\/api\/extensions\/health(\?|$)/, async (r) => {
         const reel = await (await r.fetch()).json();
-        for (const s of reel) Object.assign(s, s.id === 'mangadex' ? sante : {});
+        // Les autres sources repartent d'un état neutre : leur vraie santé dépend du réseau.
+        for (const s of reel) Object.assign(s, s.id === 'mangadex' ? sante : { oks: 0, fails: 0, streak: 0, error: null, historique: null });
         return r.fulfill({ json: reel });
     });
 }
