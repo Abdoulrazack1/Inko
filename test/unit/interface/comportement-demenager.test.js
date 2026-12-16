@@ -108,3 +108,9 @@ test('un fichier qui n’est pas d’Inko est refusé poliment', async (t) => {
     assert.match(p.$('#dmErreur').textContent, /n’est pas un fichier Inko/);
     assert.equal(p.$('#dmApercu').hidden, true);
 });
+
+test('une erreur du hub s’affiche en clair', async (t) => {
+    const p = await ouvrir(t, { requete: '?sens=depart', routes: { 'GET /me/demenagement/bilan': { statut: 500, corps: { error: 'Base de données indisponible.' } } } });
+    await p.attendre(() => !p.$('#dmErreur').hidden, 'le message');
+    assert.equal(p.$('#dmErreur').textContent, 'Base de données indisponible.');
+});

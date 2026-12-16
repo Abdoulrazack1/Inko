@@ -79,7 +79,9 @@
 
     function erreur(e) {
         const p = $('dmErreur');
-        const msg = !e ? '' : typeof e === 'string' ? e : (window.MH?.messageErreur ? MH.messageErreur(e) : (e.message || 'Une erreur est survenue.'));
+        const msg = !e ? '' : typeof e === 'string' ? e
+            : e.network ? 'Le hub ne répond pas. Vérifie qu’il est allumé.'
+            : (e.data && e.data.error) || e.message || 'Une erreur est survenue.';
         p.textContent = msg;
         p.hidden = !msg;
     }
