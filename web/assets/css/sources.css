@@ -78,7 +78,11 @@
 .source-desc { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-1); line-height: 1.45; }
 .source-caps { display: flex; gap: var(--sp-1); flex-wrap: wrap; margin-top: var(--sp-2); }
 .source-cap { font-size: var(--t-xs); padding: var(--sp-0) var(--sp-2); background: var(--bg3); border-radius: var(--r-trait); color: var(--text3); }
-.source-actions { flex-shrink: 0; display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+/* Les actions passent à la ligne plutôt que d'élargir la carte : avec
+   « Ouvrir le site » et « Réglages » (SRC-07, SRC-04), elles ne tenaient
+   plus sur une rangée, et `flex-shrink: 0` poussait la page en largeur à
+   150 % (A11-03). Elles gardent au plus la moitié de la carte. */
+.source-actions { flex: 0 1 auto; max-width: 50%; display: flex; gap: var(--sp-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 
 /* ── MOB-01 / MOB-02 : la page au doigt ──────────────────
    Six boutons en ligne — Activer, Tester, Journal, ▲, Désactiver,
@@ -93,6 +97,7 @@
   .source-meta { flex: 1 1 auto; }
   .source-actions {
     flex: 1 0 100%;          /* ligne à part entière */
+    max-width: none;
     flex-shrink: 1;
     justify-content: flex-start;
   }
