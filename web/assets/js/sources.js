@@ -159,6 +159,7 @@
                 ${hotesHTML(s)}
                 ${pastilleSante(santeParId.get(s.id))}
                 ${MH.html`${historiqueSante(santeParId.get(s.id))}`}
+                ${MH.html`${verificationDemandee(s, santeParId.get(s.id))}`}
                 ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
@@ -169,6 +170,7 @@
                         : `<button class="btn btn-primary btn-sm" data-activate="${MH.esc(s.id)}">Activer</button>`)}
                 <button class="btn btn-secondary btn-sm" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
                 <button class="btn btn-secondary btn-sm" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
+                ${s.baseUrl ? `<button class="btn btn-ghost btn-sm" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
                 <button class="btn btn-secondary btn-sm" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
                 <button class="btn btn-ghost btn-sm" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference" aria-label="Remonter ${MH.esc(s.name)}">▲</button>
                 <button class="btn btn-secondary btn-sm" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
@@ -273,6 +275,15 @@
                 }
                 MH.toast(nowDisabled ? 'Source désactivée' : 'Source réactivée');
                 render();
+            });
+        });
+
+        // SRC-07 : ouvrir le site lui-même, pour passer À LA MAIN le contrôle
+        // qu'il demande. Inko ne remplit rien et ne contourne rien.
+        el.querySelectorAll('[data-site]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const s = sources.find(x => x.id === btn.dataset.site);
+                if (s) ouvrirSite(s.baseUrl);
             });
         });
 
@@ -550,6 +561,46 @@
     // SRC-06 : sept jours de disponibilité, une barre par jour, et la
     // dernière panne avec sa cause en français. Rien tant que la source n'a
     // pas servi : une courbe vide ne dirait rien.
+    /**
+     * SRC-07 : le site demande une vérification (anti-robots, 403, 429).
+     *
+     * Inko ne la contourne pas : il le dit, et ouvre le site pour que la
+     * personne la passe elle-même. Dans l'app de bureau, c'est une fenêtre
+     * Inko à part (commande `ouvrir_site`), sans aucun accès à l'app ; sur
+     * le web et Android, un nouvel onglet du navigateur.
+     */
+    const RE_VERIFICATION = /cloudflare|challenge|captcha|just a moment|attention required|v[ée]rification|anti-?robot|\b403\b|forbidden|\b429\b|too many|trop de requ/i;
+    function demandeVerification(h) {
+        if (!h) return false;
+        if (h.streak > 0 && RE_VERIFICATION.test(h.error || '')) return true;
+        const panne = h.historique && h.historique.dernierePanne;
+        // La dernière panne ne compte que si rien n'a réussi depuis.
+        return !!(panne && RE_VERIFICATION.test(panne.cause || '') && !(h.okAt && h.okAt > panne.at));
+    }
+
+    function verificationDemandee(s, h) {
+        if (!s.baseUrl || !demandeVerification(h)) return '';
+        return MH.html`<div class="src-verif" role="note">
+            <span>Le site demande une vérification. Ouvrez-le et passez-la vous-même, puis appuyez sur « Tester ».</span>
+            <button class="btn btn-primary btn-sm" data-site="${s.id}">Ouvrir le site</button>
+        </div>`;
+    }
+
+    async function ouvrirSite(adresse) {
+        let u;
+        try { u = new URL(adresse); } catch (e) { MH.toast('Adresse du site invalide'); return; }
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') { MH.toast('Adresse du site invalide'); return; }
+        const invoke = window.__TAURI__?.core?.invoke;
+        let ouvert = false;
+        if (invoke) {
+            // Une app de bureau plus ancienne n'a pas la commande : on
+            // retombe alors sur le navigateur par défaut.
+            try { await invoke('ouvrir_site', { adresse: u.href }); ouvert = true; } catch (e) { ouvert = false; }
+        }
+        if (!ouvert) window.open(u.href, '_blank', 'noopener');
+        MH.toast('Une fois la vérification passée, appuyez sur « Tester ».');
+    }
+
     function historiqueSante(h) {
         const hist = h && h.historique;
         if (!hist || hist.dispo == null) return '';
