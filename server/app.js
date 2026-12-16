@@ -179,6 +179,8 @@ app.use(errorHandler);
     }
     housekeeping();
     setInterval(housekeeping, 24 * 3600 * 1000).unref();
+    // SRC-06 : l'historique de santé des sources part en base toutes les 5 min.
+    require('./lib/sante-historique').demarrer();
 
     // Tâche de fond §15.3/15.7 : scanne les bibliothèques et notifie les
     // nouveaux chapitres (cloche in-app + Web Push si abonné). Toutes les

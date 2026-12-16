@@ -2297,7 +2297,9 @@
     "Révoquer": "Revoke",
     "Jeton révoqué": "Token revoked",
     "ex. Raccourci du téléphone": "e.g. Phone shortcut",
-    "Jetons existants": "Existing tokens"
+    "Jetons existants": "Existing tokens",
+    "aucune panne": "no outage",
+    " % sur 7 jours": " % over 7 days"
   },
   "patterns": [
     [

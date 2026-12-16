@@ -279,6 +279,9 @@ async function healthStatus(_req, res, next) {
             if (!rows.find(r => r.id === s.id))
                 rows.push({ id: s.id, name: s.name, okAt: null, failAt: null, error: null, oks: 0, fails: 0, streak: 0, videAt: null, vides: 0 });
         }
+        // SRC-06 : sept jours de disponibilité, et la dernière panne en clair.
+        const hist = await require('../lib/sante-historique').lire(7);
+        for (const r of rows) r.historique = hist[r.id] || null;
         res.json(rows);
     } catch (e) { next(e); }
 }
