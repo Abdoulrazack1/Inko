@@ -2689,6 +2689,25 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 .suivi-retour h1 { font-family: var(--font-head); font-size: var(--t-xl); margin-bottom: var(--sp-3); }
 .suivi-retour p { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-4); }
 
+/* SUI-03 : la fenêtre de suivi d'une série */
+.sf { display: grid; gap: var(--sp-4); }
+.sf-onglets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sf-onglet { min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pastille); border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
+.sf-onglet[aria-selected="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.sf-panneau { display: grid; gap: var(--sp-3); }
+.sf-fiche { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); }
+.sf-fiche-actions { display: flex; gap: var(--sp-2); }
+.sf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
+.sf-champ { display: grid; gap: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
+.sf-champ .set-input, .sf-cherche { min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 var(--sp-3); border-radius: var(--r-controle); border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font: inherit; }
+.sf-pied { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.sf-message { grid-column: 1 / -1; font-size: var(--t-s); color: var(--text2); margin: 0; min-height: 1.4em; }
+.sf-form-cherche { display: flex; gap: var(--sp-2); }
+.sf-resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.sf-resultat { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border2); }
+.sf-note, .sf-vide, .sf-attente { font-size: var(--t-s); color: var(--text2); margin: 0; }
+.sf-erreur { font-size: var(--t-s); color: var(--red-text, #b3261e); margin: 0; }
+
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
    13 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
