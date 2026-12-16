@@ -6,9 +6,12 @@ const C = require('./commun');
 const BASE = 'https://kitsu.app/api/edge';
 const JETON = 'https://kitsu.app/api/oauth/token';
 const NOM = 'Kitsu';
+// Valeurs PUBLIQUES, données par la documentation de Kitsu à toute
+// application : elles n'ouvrent rien sans l'identifiant et le mot de passe de
+// la personne. D'où l'exception pour l'analyse de secrets.
 const CLIENT = {
-    id: 'dd031b32d2f56c990b1425efe6c42ad847e7fe3ab46bf1299f05ecd856bdb7dd',
-    secret: '54d7307928f63414defd96399fc31ba847961ceaecef3a5fd93144e960c0e151',
+    id: 'dd031b32d2f56c990b1425efe6c42ad847e7fe3ab46bf1299f05ecd856bdb7dd', // gitleaks:allow
+    secret: '54d7307928f63414defd96399fc31ba847961ceaecef3a5fd93144e960c0e151', // gitleaks:allow
 };
 const STATUTS = { current: 'reading', completed: 'completed', planned: 'planned', on_hold: 'paused', dropped: 'dropped' };
 const VERS = C.inverser(STATUTS);
