@@ -1253,6 +1253,7 @@
             // Données
             exportData:       ()           => get('/me/export'),
             importData:       (data)       => post('/me/import', data),
+            bilanDemenagement: ()          => get('/me/demenagement/bilan'),   // SAU-07
             clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}),
             // Historique : ciblé plutôt que tout-ou-rien (audit AMEL-112/113).
             // `chapterId` omis => toute la série.
