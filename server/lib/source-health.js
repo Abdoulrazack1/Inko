@@ -8,6 +8,8 @@
 // redémarrage — suffisant pour un premier diagnostic, pas de migration DB.
 // ============================================================
 const health = new Map(); // id → { okAt, failAt, error, oks, fails, streak, videAt, vides }
+// SRC-06 : les mêmes événements, comptés par heure et gardés trente jours.
+const historique = require('./sante-historique');
 
 function entry(id) {
     if (!health.has(id)) health.set(id, { okAt: null, failAt: null, error: null, oks: 0, fails: 0, streak: 0, videAt: null, vides: 0 });
@@ -18,6 +20,7 @@ function recordOk(id) {
     if (!id) return;
     const h = entry(id);
     h.okAt = Date.now(); h.oks++; h.streak = 0; h.error = null;
+    historique.noter(id, 'ok');
 }
 
 // ── BUG-06 / SRC-02 : la panne qui répond 200 ──────────────
@@ -35,6 +38,7 @@ function recordVide(id) {
     if (!id) return;
     const h = entry(id);
     h.videAt = Date.now(); h.vides++;
+    historique.noter(id, 'vide');
 }
 
 function recordFail(id, err) {
@@ -42,6 +46,7 @@ function recordFail(id, err) {
     const h = entry(id);
     h.failAt = Date.now(); h.fails++; h.streak++;
     h.error = String((err && err.message) || err || 'erreur inconnue').slice(0, 300);
+    historique.noter(id, 'echec', h.error);
 }
 
 // Instrumente un appel de source : enregistre succès/échec puis relaie.

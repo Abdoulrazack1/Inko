@@ -801,6 +801,19 @@ const MIGRATIONS = [
             CONSTRAINT fk_api_tokens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // SRC-06 : santé des sources, par heure (entier : ms / 3 600 000), 30 jours.
+    { version: 36, name: 'source_sante_heures — historique de santé des sources (SRC-06)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS source_sante_heures (
+            source  VARCHAR(64) NOT NULL,
+            heure   INT NOT NULL,
+            oks     INT NOT NULL DEFAULT 0,
+            fails   INT NOT NULL DEFAULT 0,
+            vides   INT NOT NULL DEFAULT 0,
+            erreur  VARCHAR(200) NULL DEFAULT NULL,
+            PRIMARY KEY (source, heure),
+            KEY idx_sante_heure (heure)
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
