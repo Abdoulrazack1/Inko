@@ -354,6 +354,18 @@
             pages = pagesData.pages || [];
             totalPages = pages.length;
 
+            // SRC-08 : la source a bien répondu, mais sans aucune page. Le même
+            // chapitre ailleurs vaut mieux qu'un écran d'erreur ; s'il n'existe
+            // nulle part, on retombe sur le traitement d'un chapitre vide.
+            if (totalPages === 0) {
+                showLoader('Chapitre vide à la source — recherche ailleurs…');
+                const s = await lireAilleurs(mangaId, chapterId, 'vide').catch(() => null);
+                if (s && (s.pagesData.pages || []).length) {
+                    pages = s.pagesData.pages;
+                    totalPages = pages.length;
+                }
+            }
+
             // Zéro page n'est PAS un succès.
             //
             // La source rend un objet parfaitement formé, avec une liste de
