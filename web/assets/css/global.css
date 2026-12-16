@@ -2662,6 +2662,26 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
   html input[type='range'] { min-height: 44px; }
 }
 
+/* ═══ CPT-09 : le verrou de l'application ═══
+   `data-verrou` est posé par theme.js avant le premier affichage : la page
+   reste masquée tant que le code n'est pas donné. */
+html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
+.mh-verrou {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); padding: var(--sp-6);
+}
+.mh-verrou-boite { display: flex; flex-direction: column; gap: var(--sp-3); width: min(100%, 20rem); }
+.mh-verrou-boite h1 { font-family: var(--font-head); font-size: var(--t-l); margin: 0 0 var(--sp-2); text-align: center; }
+.mh-verrou-boite label { font-size: var(--t-s); color: var(--text2); }
+.mh-verrou-boite input { font-size: var(--t-l); letter-spacing: .4em; text-align: center; padding: var(--sp-3); min-height: 44px;
+  border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); }
+.mh-verrou-erreur { color: var(--red-text, #ef4444); font-size: var(--t-s); min-height: 1.2em; margin: 0; }
+.mh-verrou-oubli { font-size: var(--t-s); color: var(--text2); margin: 0; }
+.verrou-feuille { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-2) 0; }
+.verrou-feuille label { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.verrou-feuille input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
+
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
    13 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
@@ -2694,23 +2714,3 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
     .sim-vignette > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 }
 /* ══ fin du repli aspect-ratio ══ */
-
-/* ═══ CPT-09 : le verrou de l'application ═══
-   `data-verrou` est posé par theme.js avant le premier affichage : la page
-   reste masquée tant que le code n'est pas donné. */
-html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
-.mh-verrou {
-  position: fixed; inset: 0; z-index: 10000;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--bg); padding: var(--sp-6);
-}
-.mh-verrou-boite { display: flex; flex-direction: column; gap: var(--sp-3); width: min(100%, 20rem); }
-.mh-verrou-boite h1 { font-family: var(--font-head); font-size: var(--t-l); margin: 0 0 var(--sp-2); text-align: center; }
-.mh-verrou-boite label { font-size: var(--t-s); color: var(--text2); }
-.mh-verrou-boite input { font-size: var(--t-l); letter-spacing: .4em; text-align: center; padding: var(--sp-3); min-height: 44px;
-  border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); }
-.mh-verrou-erreur { color: var(--red-text, #ef4444); font-size: var(--t-s); min-height: 1.2em; margin: 0; }
-.mh-verrou-oubli { font-size: var(--t-s); color: var(--text2); margin: 0; }
-.verrou-feuille { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-2) 0; }
-.verrou-feuille label { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
-.verrou-feuille input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
