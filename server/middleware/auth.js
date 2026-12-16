@@ -21,6 +21,10 @@ function readToken(req) {
 async function authRequired(req, res, next) {
     const token = readToken(req);
     if (!token) return res.status(401).json({ error: 'Non authentifié' });
+    // INT-03 : un jeton d'API personnel ne passe que par l'en-tête.
+    if (String(token).startsWith(PREFIXE_JETON_API) && String(req.headers.authorization || '').startsWith('Bearer ')) {
+        return authJetonApi(req, res, next, token);
+    }
     // SEC-32 : sans en-tête Authorization, seul le cookie authentifie — et un
     // cookie part aussi avec un formulaire envoyé par une autre page. Une
     // écriture doit alors prouver qu'elle vient de l'application.
@@ -151,6 +155,53 @@ async function authRequired(req, res, next) {
     }
 }
 
+// ── INT-03 : jetons d'API personnels ─────────────────────
+// Un script, un raccourci, une domotique lisent la bibliothèque sans le mot
+// de passe du compte. Le jeton porte une PORTÉE (lecture seule, ou lecture
+// et écriture), une échéance choisie, et se révoque à l'unité. Seule son
+// empreinte SHA-256 est gardée, comme le jeton des liseuses.
+//
+// Ce qu'un jeton ne fait JAMAIS, quelle que soit sa portée :
+//   · être administrateur — le rôle est forcé à « user » ;
+//   · toucher au compte lui-même : mot de passe, sessions, suppression,
+//     appareils, accès des liseuses, et les jetons eux-mêmes (un jeton qui
+//     en fabrique d'autres survivrait à sa propre révocation).
+const PREFIXE_JETON_API = 'inko_pat_';
+const empreinteJeton = (j) => crypto.createHash('sha256').update(String(j)).digest('hex');
+const INTERDIT_PAR_JETON = /^\/api\/(auth|devices|me\/opds|me\/api-tokens)(\/|\?|$)/;
+const dernierUsageJeton = new Map();
+
+async function authJetonApi(req, res, next, jeton) {
+    try {
+        const [[row]] = await pool.query(
+            `SELECT t.id AS tid, t.portee, u.id, u.username, u.email, u.avatar, u.banned, u.token_version, u.created_at
+               FROM api_tokens t JOIN users u ON u.id = t.user_id
+              WHERE t.token_hash = ? AND (t.expires_at IS NULL OR t.expires_at > NOW())`,
+            [empreinteJeton(jeton)]);
+        if (!row) return res.status(401).json({ error: 'Jeton d’API invalide, expiré ou révoqué', code: 'JETON_API_INVALIDE' });
+        if (row.banned) return res.status(403).json({ error: 'Compte suspendu', code: 'BANNED' });
+        if (INTERDIT_PAR_JETON.test(req.originalUrl || req.url || '')) {
+            return res.status(403).json({ error: 'Un jeton d’API ne peut pas gérer le compte. Connecte-toi à l’application.', code: 'JETON_API_INTERDIT' });
+        }
+        if (row.portee !== 'ecriture' && !/^(GET|HEAD|OPTIONS)$/.test(req.method || 'GET')) {
+            return res.status(403).json({ error: 'Ce jeton est en lecture seule.', code: 'PORTEE_LECTURE' });
+        }
+        const t = Date.now();
+        if (t - (dernierUsageJeton.get(row.tid) || 0) > 60000) {
+            dernierUsageJeton.set(row.tid, t);
+            pool.query('UPDATE api_tokens SET last_used_at = NOW() WHERE id = ?', [row.tid]).catch(() => {});
+        }
+        req.jetonApi = { id: row.tid, portee: row.portee };
+        req.user = {
+            id: row.id, username: row.username, email: row.email, avatar: row.avatar,
+            role: 'user', banned: row.banned, token_version: row.token_version, created_at: row.created_at,
+        };
+        next();
+    } catch (e) {
+        return res.status(503).json({ error: 'Le serveur ne joint pas sa base de données. Réessaie dans un instant.', code: 'BASE_INDISPONIBLE' });
+    }
+}
+
 // FON-06 : cette fonction ne posait que `req.userId`, alors que les contrôleurs
 // lisent `req.user` (rôle, identifiant). Tout lecteur connecté était donc pris
 // pour un visiteur : il ne voyait ni les commentaires « réservés à l'instance »
@@ -224,6 +275,8 @@ async function revokeTokens(userId, cx = pool) {
     // Les lignes de session deviennent caduques avec le changement de version :
     // les garder afficherait des sessions mortes dans la liste.
     await cx.query('DELETE FROM sessions WHERE user_id = ?', [userId]);
+    // INT-03 : changer de mot de passe ferme aussi les jetons d'API.
+    await cx.query('DELETE FROM api_tokens WHERE user_id = ?', [userId]);
     await cx.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [userId]);
     const [[row]] = await cx.query('SELECT token_version FROM users WHERE id = ?', [userId]);
     return row ? row.token_version : 0;
@@ -270,4 +323,4 @@ function localOnly(req, res, next) {
     });
 }
 
-module.exports = { authRequired, authOptional, sign, revokeTokens, localOnly };
+module.exports = { authRequired, authOptional, sign, revokeTokens, localOnly, PREFIXE_JETON_API, empreinteJeton };

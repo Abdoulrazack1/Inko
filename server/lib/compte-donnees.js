@@ -22,6 +22,7 @@ const EXCLUES = new Set([
     'sessions', 'password_resets', 'pair_codes', 'devices', 'device_push_tokens', 'progress_devices',
     'source_migrations', 'spotify_accounts', 'library', 'local_imports',
     'opds_access',   // FEA-28 : jeton des liseuses, secret de CETTE installation
+    'api_tokens',    // INT-03 : jetons d'API, secrets de CETTE installation
 ]);
 // Les fichiers importés vivent sur le disque du hub (server/uploads) : ils ne
 // tiennent pas dans un fichier JSON. Leur liste est jointe pour qu'on sache ce
