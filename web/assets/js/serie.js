@@ -656,7 +656,7 @@
             let chapitre = null;
             for (const c of chapters) if (readChapsSet.has(c.id) && Number.isFinite(+c.chapter)) chapitre = Math.max(chapitre ?? 0, +c.chapter);
             let note = null;
-            try { const r = await API.ratings.get(manga.id); if (r?.mine?.rating) note = r.mine.rating * 2; } catch (e) { /* sans note */ }
+            try { const r = await API.ratings.get(manga.id); if (r?.mine?.rating) note = Number(r.mine.rating); } catch (e) { /* sans note : notes sur 10 depuis AMEL-47 */ }
             MH.suiviFiche.ouvrir({ manga, source: API.sources.current || '', inko: { statut: libStatus || null, chapitre, note } });
         });
 
