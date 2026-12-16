@@ -100,6 +100,7 @@ const PAGES = [
     '/sources.html',
     '/profils.html',   // CPT-08
     '/demenager.html', // SAU-07
+    '/suivi.html',     // SUI-04, SUI-05
 ];
 
 for (const p of PAGES) {

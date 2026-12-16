@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Services de suivi</title>
+  <meta name="description" content="Associer sa bibliothèque à un service de suivi et voir ce qui diffère.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0d0f">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/suivi.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+    <div class="sv">
+      <p class="sv-retour"><a href="bibliotheque.html">← Bibliothèque</a></p>
+      <h1>Services de suivi</h1>
+      <p class="sv-chapeau">Associe tes séries aux fiches d’un service, puis compare : statut, dernier chapitre lu, note. Tu choisis le sens, série par série ou d’un coup.</p>
+      <p class="sv-erreur" role="alert" id="svErreur" hidden></p>
+      <p class="sv-vide" id="svAucun" hidden>Aucun service de suivi n’est connecté. <a href="parametres.html#cardComptes">En connecter un dans les paramètres</a>.</p>
+
+      <div id="svContenu" hidden>
+        <label class="sv-service">Service
+          <select id="svService" class="sv-select"></select>
+        </label>
+        <div class="sv-onglets" role="tablist" aria-label="Que faire">
+          <button type="button" role="tab" id="svOngletEcarts" aria-controls="svEcarts" aria-selected="true">Écarts</button>
+          <button type="button" role="tab" id="svOngletAssocier" aria-controls="svAssocier" aria-selected="false">À associer <span id="svNbAssocier"></span></button>
+        </div>
+
+        <!-- SUI-05 : tableau des écarts -->
+        <section id="svEcarts" role="tabpanel" aria-labelledby="svOngletEcarts">
+          <p class="sv-resume" id="svEcartsResume" aria-live="polite">Comparaison en cours…</p>
+          <div class="sv-actions" id="svEcartsTout" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" id="svToutEnvoyer">Tout envoyer vers le service</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="svToutReprendre">Tout reprendre dans Inko</button>
+          </div>
+          <ul class="sv-lignes" id="svEcartsListe"></ul>
+        </section>
+
+        <!-- SUI-04 : association en lot -->
+        <section id="svAssocier" role="tabpanel" aria-labelledby="svOngletAssocier" hidden>
+          <p class="sv-resume" id="svAssocierResume" aria-live="polite"></p>
+          <div class="sv-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="svProposer">Proposer les correspondances</button>
+            <button type="button" class="btn btn-primary btn-sm" id="svValider" disabled>Associer la sélection</button>
+          </div>
+          <ul class="sv-lignes" id="svPropositions"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/suivi.js"></script>
+  <script src="assets/js/suivi-page.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

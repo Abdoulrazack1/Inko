@@ -1,0 +1,27 @@
+/* ============================================================
+   suivi.css — associer et comparer avec un service de suivi (SUI-04, SUI-05)
+   ============================================================ */
+.sv { max-width: 860px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
+.sv h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
+.sv-retour { margin-bottom: var(--sp-3); font-size: var(--t-s); }
+.sv-retour a { color: var(--text2); }
+.sv-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-5); }
+.sv-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0 0 var(--sp-4); }
+.sv-vide { color: var(--text2); font-size: var(--t-s); }
+.sv-service { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--t-s); color: var(--text2); margin-bottom: var(--sp-4); }
+.sv-select { min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--r-controle); border: 1px solid var(--border2); background: var(--bg2); color: var(--text); font: inherit; }
+.sv-onglets { display: flex; gap: var(--sp-2); border-bottom: 1px solid var(--border2); margin-bottom: var(--sp-4); }
+.sv-onglets [role="tab"] { min-height: 44px; padding: 0 var(--sp-4); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
+.sv-onglets [aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.sv-resume { font-size: var(--t-s); color: var(--text2); margin: 0 0 var(--sp-3); }
+.sv-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sv-actions .btn { min-height: 44px; }
+.sv-lignes { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-3); }
+.sv-ligne { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); }
+.sv-titre { font-weight: 600; color: var(--text); }
+.sv-detail { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); margin: 0; }
+.sv-cote { display: inline-block; min-width: 7em; font-size: var(--t-xs); color: var(--text3); }
+.sv-choix { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--t-s); min-height: 44px; cursor: pointer; flex-wrap: wrap; }
+.sv-badge { margin-left: var(--sp-2); font-size: var(--t-xs); color: var(--text3); }
+.sv-badge--sur { color: var(--green, #2e7d32); }
+.sv [hidden] { display: none !important; }
