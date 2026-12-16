@@ -98,6 +98,7 @@ const PAGES = [
     '/notifications.html',
     '/parametres.html',
     '/sources.html',
+    '/profils.html',   // CPT-08
 ];
 
 for (const p of PAGES) {
