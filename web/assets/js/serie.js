@@ -114,6 +114,23 @@
      * On passe par la taxonomie P1.6 : elle distingue le hub injoignable de la
      * série absente, ne montre jamais de code technique, et pose la sortie.
      */
+    // SRC-08 : la source ne répond pas, ou ne connaît plus la série. Si l'on
+    // sait de quelle œuvre il s'agit (bibliothèque gardée sur l'appareil), on
+    // propose de la chercher sur les autres sources, d'un geste.
+    function proposerAilleurs(el) {
+        const p = new URLSearchParams(location.search);
+        const id = p.get('id') || '';
+        const titre = p.get('titre') || window.Storage?.getCachedLibrary?.()?.favs?.find((f) => String(f.mangaId) === id)?.title || '';
+        if (!titre) return;
+        const actions = el.querySelector('.mh-vide-actions') || el.querySelector('.mh-etat-vide') || el;
+        const a = document.createElement('a');
+        a.className = 'btn btn-ghost btn-sm';
+        a.href = 'recherche.html?q=' + encodeURIComponent(titre);
+        a.textContent = `Chercher « ${titre} » sur les autres sources`;
+        a.dataset.ailleurs = '1';
+        actions.appendChild(a);
+    }
+
     function showError(err) {
         const el = document.getElementById('serieHero');
         if (!el) return;
@@ -121,7 +138,7 @@
         // source depuis l'URL plutot que de la capturer.
         const src = new URLSearchParams(location.search).get('source') || undefined;
         const ctx = { onRetry: () => location.reload(), source: src };
-        if (err instanceof Error) { MH.poserEtatErreur(el, err, ctx); return; }
+        if (err instanceof Error) { MH.poserEtatErreur(el, err, ctx); proposerAilleurs(el); return; }
         // Cas sans erreur technique : un lien incomplet, par exemple.
         MH.poserEtatVide(el, {
             icone: '\u{1F50E}',

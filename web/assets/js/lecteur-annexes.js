@@ -7,13 +7,15 @@ window.MHLecteur.annexes = function (L) {
     'use strict';
 
     /** Dit que les planches viennent d'ailleurs, et que la progression ne bouge pas. */
-    function annoncerSecours(source, nomSource) {
+    function annoncerSecours(source, nomSource, motif = 'panne') {
         if (document.getElementById('bandeauSecours')) return;
         const b = document.createElement('div');
         b.id = 'bandeauSecours';
         b.className = 'bandeau-secours';
         b.setAttribute('role', 'status');
-        b.innerHTML = `<span>${MH.esc(MH.sourceName?.(source) || source)} ne répond pas : ce chapitre est lu sur <strong>${MH.esc(nomSource)}</strong>. Ta progression reste sur la série d’origine.</span>
+        // SRC-08 : la source répond, mais ce chapitre-là n'y a aucune page.
+        const pourquoi = motif === 'vide' ? 'n’a pas les pages de ce chapitre' : 'ne répond pas';
+        b.innerHTML = `<span>${MH.esc(MH.sourceName?.(source) || source)} ${MH.esc(pourquoi)} : ce chapitre est lu sur <strong>${MH.esc(nomSource)}</strong>. Ta progression reste sur la série d’origine.</span>
             <button type="button" aria-label="Fermer">✕</button>`;
         b.querySelector('button').addEventListener('click', () => b.remove());
         document.body.appendChild(b);
@@ -23,7 +25,7 @@ window.MHLecteur.annexes = function (L) {
     // Le titre et le numéro du chapitre, depuis ce qui répond encore : la fiche
     // et la liste de la source (une panne d'images les laisse souvent
     // passer), sinon le miroir local de la bibliothèque et la progression.
-    async function lireAilleurs(mangaId, chapterId) {
+    async function lireAilleurs(mangaId, chapterId, motif = 'panne') {
         const SS = window.MH?.sourceSecours;
         if (!SS) return null;
         const source = API.sources.current;
@@ -38,7 +40,7 @@ window.MHLecteur.annexes = function (L) {
         const trouve = await SS.chercher({ titre, numero, enPanne: source, API, MH });
         if (!trouve) return null;
         // Le bandeau est posé APRÈS le rendu (il survit au remplacement du contenu).
-        setTimeout(() => annoncerSecours(source, trouve.nomSource), 0);
+        setTimeout(() => annoncerSecours(source, trouve.nomSource, motif), 0);
         return {
             m: fiche || { id: mangaId, title: titre, cover: '', coverThumb: '', tags: [], description: '', status: null, langs: [] },
             chapsData: { results: liste || [{ id: chapterId, chapter: numero }] },
