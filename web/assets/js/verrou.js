@@ -23,6 +23,7 @@
     const CLE = 'inko_verrou';
     const OUVERT = 'inko_verrou_ok';       // sessionStorage : déverrouillé dans cette session
     const VU = 'inko_verrou_vu';           // localStorage : dernière mise en arrière-plan
+    const CACHEES_OK = 'inko_cachees_ok';  // sessionStorage : catégories cachées montrées (CPT-10)
     const ITERATIONS = 150000;
     const DELAIS = [0, 1, 5, 15];          // minutes ; 0 = à chaque retour
     const SEUIL_MIN = 10000;               // une navigation entre deux pages n'est pas un départ
@@ -113,50 +114,61 @@
         } catch (e) { return false; }
     }
 
-    // ── L'écran de déverrouillage ─────────────────────────────
-    let lacher = () => {};
-    let ecran = null;
-    function afficher() {
-        if (ecran || !lire()) return;
-        document.documentElement.setAttribute('data-verrou', '');
-        ecran = document.createElement('div');
-        ecran.className = 'mh-verrou';
-        ecran.setAttribute('role', 'dialog');
-        ecran.setAttribute('aria-modal', 'true');
-        ecran.setAttribute('aria-labelledby', 'mhVerrouTitre');
+    // ── L'écran du code ───────────────────────────────────────
+    // Deux usages : le verrou à l'ouverture, qui masque toute la page et ne
+    // se ferme qu'avec le code ; et une demande ponctuelle (montrer les
+    // catégories cachées, CPT-10), qu'on peut annuler.
+    function boite({ titre, annulable, surOk, surAnnule = () => {} }) {
+        const el = document.createElement('div');
+        el.className = 'mh-verrou' + (annulable ? ' mh-verrou--demande' : '');
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.setAttribute('aria-labelledby', 'mhVerrouTitre');
         const c = lire();
-        ecran.innerHTML = `
+        el.innerHTML = `
             <form class="mh-verrou-boite" novalidate>
-                <h1 id="mhVerrouTitre">Inko est verrouillé</h1>
+                <h1 id="mhVerrouTitre"></h1>
                 <label for="mhVerrouCode">Code</label>
                 <input id="mhVerrouCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" required>
                 <p class="mh-verrou-erreur" role="alert"></p>
                 <button type="submit" class="btn btn-primary">Déverrouiller</button>
                 ${c && c.cle ? '<button type="button" class="btn btn-secondary" data-empreinte>Empreinte ou visage</button>' : ''}
-                <button type="button" class="btn btn-ghost btn-sm" data-oubli>Code oublié ?</button>
+                ${annulable ? '<button type="button" class="btn btn-ghost btn-sm" data-annuler>Annuler</button>'
+                            : '<button type="button" class="btn btn-ghost btn-sm" data-oubli>Code oublié ?</button>'}
             </form>`;
-        document.body.appendChild(ecran);
+        el.querySelector('h1').textContent = titre;
+        document.body.appendChild(el);
         // Le clavier reste dans l'écran : Tab ne doit pas atteindre la page masquée.
-        lacher = window.MH && window.MH.piegerFocus ? window.MH.piegerFocus(ecran) : () => {};
-        const champ = /** @type {HTMLInputElement} */ (ecran.querySelector('#mhVerrouCode'));
-        const err = ecran.querySelector('.mh-verrou-erreur');
-        const ouvrir = () => { marquerOuvert(); lacher(); ecran.remove(); ecran = null; };
-        ecran.querySelector('form').addEventListener('submit', async (e) => {
+        const lacherFocus = window.MH && window.MH.piegerFocus ? window.MH.piegerFocus(el) : () => {};
+        const champ = /** @type {HTMLInputElement} */ (el.querySelector('#mhVerrouCode'));
+        const err = el.querySelector('.mh-verrou-erreur');
+        let fini = false;
+        const fermer = (ok) => {
+            if (fini) return;
+            fini = true;
+            lacherFocus(); el.remove();
+            if (ok) surOk(); else surAnnule();
+        };
+        el.querySelector('form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const cfg = lire();
             if (cfg && cfg.attenteJusqua > Date.now()) {
                 err.textContent = `Trop d’essais. Réessayez dans ${Math.ceil((cfg.attenteJusqua - Date.now()) / 1000)} s.`;
                 return;
             }
-            if (await verifier(champ.value)) { ouvrir(); return; }
+            if (await verifier(champ.value)) { fermer(true); return; }
             champ.value = '';
             err.textContent = 'Code incorrect.';
             champ.focus();
         });
-        ecran.querySelector('[data-empreinte]')?.addEventListener('click', async () => {
-            if (await parEmpreinte()) ouvrir(); else err.textContent = 'Empreinte non reconnue. Saisissez le code.';
+        el.querySelector('[data-empreinte]')?.addEventListener('click', async () => {
+            if (await parEmpreinte()) fermer(true); else err.textContent = 'Empreinte non reconnue. Saisissez le code.';
         });
-        ecran.querySelector('[data-oubli]').addEventListener('click', async () => {
+        if (annulable) {
+            el.querySelector('[data-annuler]').addEventListener('click', () => fermer(false));
+            el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); fermer(false); } });
+        }
+        el.querySelector('[data-oubli]')?.addEventListener('click', async () => {
             err.textContent = '';
             const p = document.createElement('p');
             p.className = 'mh-verrou-oubli';
@@ -171,10 +183,28 @@
                 document.dispatchEvent(ev);
                 if (!ev.defaultPrevented) location.replace('accueil.html');
             });
-            ecran.querySelector('[data-oubli]').replaceWith(p, b);
+            el.querySelector('[data-oubli]').replaceWith(p, b);
         });
-        setTimeout(() => { const a = document.activeElement; if (ecran && (a === ecran || !ecran.contains(a))) champ.focus(); }, 30);
-        if (c && c.cle) setTimeout(() => ecran?.querySelector('[data-empreinte]')?.click(), 300);
+        setTimeout(() => { const a = document.activeElement; if (!fini && (a === el || !el.contains(a))) champ.focus(); }, 30);
+        if (c && c.cle) setTimeout(() => { if (!fini) el.querySelector('[data-empreinte]')?.click(); }, 300);
+        return fermer;
+    }
+
+    let ecran = null;
+    function afficher() {
+        if (ecran || !lire()) return;
+        // Ce qu'on avait montré derrière le code se referme avec l'application.
+        try { sessionStorage.removeItem(CACHEES_OK); } catch (e) { /* noop */ }
+        document.documentElement.setAttribute('data-verrou', '');
+        ecran = boite({ titre: 'Inko est verrouillé', annulable: false, surOk: () => { ecran = null; marquerOuvert(); } });
+    }
+
+    /** Redemande le code, même déverrouillé. Rend true s'il est donné. */
+    function demander(titre = 'Code d’Inko') {
+        if (!lire()) return Promise.resolve(false);
+        return new Promise((resoudre) => {
+            boite({ titre, annulable: true, surOk: () => resoudre(true), surAnnule: () => resoudre(false) });
+        });
     }
 
     function surveiller() {
@@ -193,8 +223,8 @@
 
     window.MH = window.MH || {};
     window.MH.verrou = {
-        definir, verifier, doitVerrouiller, afficher, pinValide, lire, ecrire, subtle,
-        empreinteDisponible, activerEmpreinte, retirerEmpreinte, actif: () => !!lire(), _cles: { CLE, OUVERT, VU },
+        definir, verifier, doitVerrouiller, afficher, demander, pinValide, lire, ecrire, subtle,
+        empreinteDisponible, activerEmpreinte, retirerEmpreinte, actif: () => !!lire(), _cles: { CLE, OUVERT, VU, CACHEES_OK },
     };
 
     surveiller();

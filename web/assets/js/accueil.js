@@ -114,8 +114,10 @@
         let entrees = [];
         try {
             const [prog] = await Promise.all([API.me.progress(), favorisPret]);
+            // CPT-10 : rien d'une catégorie cachée sur l'accueil.
+            const cachee = new Set(favoris.filter(f => !(MH.cachees?.visible(f) ?? true)).map(f => String(f.mangaId)));
             entrees = Object.entries(prog).map(([id, p]) => ({ mangaId: id, ...p }))
-                .filter(e => e.chapterId)
+                .filter(e => e.chapterId && !cachee.has(String(e.mangaId)))
                 .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
                 .slice(0, 7);
         } catch (e) {
@@ -302,6 +304,7 @@
             catch (e) { commencees = new Set(); }
         }
         const avec = favoris
+            .filter(f => MH.cachees?.visible(f) ?? true)
             .filter(f => commencees.has(String(f.mangaId)) || f.status === 'reading')
             .filter(f => typeof f.unreadCount === 'number' && f.unreadCount > 0)
             .sort((a, b) => (new Date(b.latestAt || 0) - new Date(a.latestAt || 0)) || (b.unreadCount - a.unreadCount))

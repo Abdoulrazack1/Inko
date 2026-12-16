@@ -374,6 +374,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
             mangaId:    f.manga_id,
             status:     f.status || null,
             groupee:    f.notify === 2,
+            category:   f.category || null,
             retour,
             source:     f.source || 'mangadex',
             title:      f.title || f.manga_id,
@@ -421,6 +422,16 @@ function contenuNotification(f, cible) {
         : { title: 'Nouveau chapitre', body: `${f.title} · Chap. ${cible.chapter}` };
 }
 
+/** CPT-10 : les catégories que l'utilisateur a cachées (réglage du compte). */
+async function categoriesCachees(uid) {
+    try {
+        const [[row]] = await pool.query('SELECT data FROM user_settings WHERE user_id = ?', [uid]);
+        const data = row ? (typeof row.data === 'string' ? JSON.parse(row.data) : row.data) : null;
+        const l = data && data.libCatMasquees;
+        return new Set(Array.isArray(l) ? l.filter((c) => typeof c === 'string') : []);
+    } catch (e) { return new Set(); }
+}
+
 let scanRunning = false;
 async function backgroundScan() {
     if (scanRunning) return;   // jamais deux scans en parallèle
@@ -449,7 +460,11 @@ async function backgroundScan() {
                 const { updates } = await scanUserUpdates(u.user_id, { scope: 'active', notifyOnly: true, abandonnees: true });
                 // Une série abandonnée ne se signale QUE si elle revient d'une
                 // longue pause : un chapitre ordinaire, on l'a choisi de ne plus le suivre.
-                const fresh = updates.filter(x => x.hasNew && x.latest && (x.status !== 'dropped' || x.retour));
+                // CPT-10 : une catégorie cachée ne s'annonce jamais : une
+                // notification s'affiche sur l'écran verrouillé du téléphone.
+                const cachees = await categoriesCachees(u.user_id);
+                const fresh = updates.filter(x => x.hasNew && x.latest && (x.status !== 'dropped' || x.retour)
+                    && !(x.category && cachees.has(x.category)));
                 // Audit N46 : l'ancien `fresh.slice(0, 5)` budgétisait AVANT le
                 // garde anti-doublon — des séries déjà notifiées consommaient le
                 // quota, et tout ce qui dépassait la 5e place était abandonné
@@ -615,4 +630,4 @@ function lancerScan(uid, opts = {}) {
 // et deux points d'appel suffisent.
 function etatScan(uid) { purgerJobs(); return vueJob(jobs.get(uid)); }
 
-module.exports = { rythmeDe, scanUserUpdates, fullScanCooldown, markFullScan, dernierScan, backgroundScan, lancerScan, annulerScan, etatScan, contenuNotification };
+module.exports = { rythmeDe, scanUserUpdates, fullScanCooldown, markFullScan, dernierScan, backgroundScan, lancerScan, annulerScan, etatScan, contenuNotification, categoriesCachees };

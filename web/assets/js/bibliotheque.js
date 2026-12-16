@@ -368,7 +368,9 @@
         if (!notifyEnabled() || !('Notification' in window) || Notification.permission !== 'granted') return;
         let notified = {};
         try { notified = JSON.parse(localStorage.getItem('inko_notified') || '{}'); } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
-        const fresh = updates.filter(u => u.hasNew && u.latest && notified[u.mangaId] !== u.latest.id).slice(0, 5);
+        // CPT-10 : une série cachée ne s'annonce pas, même montrée.
+        const cachee = (u) => MH.cachees?.discrete(favs.find(f => f.mangaId === u.mangaId));
+        const fresh = updates.filter(u => u.hasNew && u.latest && notified[u.mangaId] !== u.latest.id && !cachee(u)).slice(0, 5);
         fresh.forEach(u => {
             try {
                 const n = new Notification('Inko — nouveau chapitre', {
@@ -694,7 +696,7 @@
                 });
                 if (t === 'updates') renderAVenir();     // FEA-18
                 if (t === 'updates') renderChronologie();
-                if (t === 'updates') window.MHNouveautes.categories(favs);   // MAJ-04
+                if (t === 'updates') window.MHNouveautes.categories(favsVisibles());   // MAJ-04
                 if (t === 'downloads') renderDownloads();
                 if (t === 'bookmarks') renderBookmarks();
             });
@@ -806,6 +808,7 @@
             progressByManga = allProg;
             const lc = reglages?.libCategories ?? reglages?.data?.libCategories;
             window.MHCategories?.recevoir(reglages?.libCatReglages ?? reglages?.data?.libCatReglages);
+            MH.cachees?.recevoir(reglages?.libCatMasquees ?? reglages?.data?.libCatMasquees);
             categoriesPerso = Array.isArray(lc) ? lc.filter(c => typeof c === 'string' && c.trim()) : [];
         } catch (e) {
             // Le hub ne repond pas. Avant d'annoncer une panne, on regarde
@@ -1130,20 +1133,21 @@
         const el = document.getElementById('libFilters');
         if (!el) return;
         const sc = {}, cc = {};
-        favs.forEach(f => { if (f.status) sc[f.status] = (sc[f.status] || 0) + 1; });
-        favs.forEach(f => { if (f.category) cc[f.category] = (cc[f.category] || 0) + 1; });
+        const vis = favsVisibles();
+        vis.forEach(f => { if (f.status) sc[f.status] = (sc[f.status] || 0) + 1; });
+        vis.forEach(f => { if (f.category) cc[f.category] = (cc[f.category] || 0) + 1; });
 
         const chip = (type, val, label, count, on) =>
             `<button class="lib2-chip ${on ? 'on' : ''}" aria-pressed="${!!on}" data-ftype="${type}" data-fval="${MH.esc(val == null ? '' : val)}">${MH.esc(label)}${count != null ? `<span class="cnt">${count}</span>` : ''}</button>`;
 
         // Segment Mangas / Romans (n'apparaît que si la biblio contient des deux)
-        const nManga = favs.filter(f => !MH.isNovelSource(f.source)).length;
-        const nNovel = favs.filter(f => MH.isNovelSource(f.source)).length;
+        const nManga = vis.filter(f => !MH.isNovelSource(f.source)).length;
+        const nNovel = vis.filter(f => MH.isNovelSource(f.source)).length;
         let kindHtml = '';
         if (nManga && nNovel) {
             const k = (val, label, count) =>
                 `<button class="lib2-kind ${kindFilter === val ? 'on' : ''}" aria-pressed="${kindFilter === val}" data-kind="${val}">${label}<span class="cnt">${count}</span></button>`;
-            kindHtml = `<div class="lib2-kinds">${k('all', 'Tout', favs.length)}${k('manga', 'Mangas', nManga)}${k('novel', 'Romans', nNovel)}</div>`;
+            kindHtml = `<div class="lib2-kinds">${k('all', 'Tout', vis.length)}${k('manga', 'Mangas', nManga)}${k('novel', 'Romans', nNovel)}</div>`;
         }
 
         let html = '<div class="lib-filter-group"><div class="lib-filter-label">Statut</div><div class="lib-filter-chips">'
@@ -1236,10 +1240,13 @@
     }
 
     // Favoris filtrés par type (manga/roman)
+    /** CPT-10 : sans les catégories cachées, tant qu'on ne les a pas montrées. */
+    const favsVisibles = () => (MH.cachees ? favs.filter(MH.cachees.visible) : favs);
     function favsOfKind() {
-        if (kindFilter === 'manga') return favs.filter(f => !MH.isNovelSource(f.source));
-        if (kindFilter === 'novel') return favs.filter(f => MH.isNovelSource(f.source));
-        return favs;
+        const base = favsVisibles();
+        if (kindFilter === 'manga') return base.filter(f => !MH.isNovelSource(f.source));
+        if (kindFilter === 'novel') return base.filter(f => MH.isNovelSource(f.source));
+        return base;
     }
 
     function render() {
@@ -1845,7 +1852,7 @@
             let rendu = undefined, f = null;
             const corps = document.createElement('div');
             corps.className = 'lib-catpick';
-            const cats = listeCategories();
+            const cats = categoriesVisibles();
             corps.innerHTML = `
                 <p class="lib-catpick-sub">Ranger ${nb} série${nb > 1 ? 's' : ''} dans :</p>
                 <div class="lib-catpick-list">
@@ -1880,6 +1887,11 @@
         return [...ordre, ...reste];
     }
 
+    /** CPT-10 : celles qu'on voit en ce moment. */
+    const categoriesVisibles = () => listeCategories().filter(c => MH.cachees?.voit(c) ?? true);
+    /** Un ordre de catégories visibles, les cachées remises au bout. */
+    const avecCachees = (vis) => [...vis, ...listeCategories().filter(c => !vis.includes(c))];
+
     function sauverCategories() {
         API.me.saveSettings({ libCategories: categoriesPerso }).catch(e => window.MH?.err?.('bibliotheque.js', e));
     }
@@ -1887,7 +1899,7 @@
     function renderCatTabs() {
         const el = document.getElementById('libCats');
         if (!el) return;
-        const cats = listeCategories();
+        const cats = categoriesVisibles();
         if (catTab !== '__all' && catTab !== '__none' && !cats.includes(catTab)) catTab = '__all';
         const base = favsOfKind();
         const n = (pred) => base.filter(pred).length;
@@ -1905,7 +1917,8 @@
             el.querySelector('#libCatAddFirst').addEventListener('click', ouvrirGestionCategories);
             return;
         }
-        const tab = (val, label, count) => `<button type="button" role="tab" class="lib-cat${catTab === val ? ' on' : ''}" aria-selected="${catTab === val}" data-cat="${MH.esc(val)}">${MH.esc(label)}<span class="cnt">${count}</span></button>`;
+        const cachee = (val) => MH.cachees?.estCachee(val) ? `<span class="lib-cat-cachee" title="Catégorie cachée" aria-label="(cachée)">${MH.icon?.('lock', 12) || ''}</span>` : '';
+        const tab = (val, label, count) => `<button type="button" role="tab" class="lib-cat${catTab === val ? ' on' : ''}" aria-selected="${catTab === val}" data-cat="${MH.esc(val)}">${cachee(val)}${MH.esc(label)}<span class="cnt">${count}</span></button>`;
         // A11Y : une liste d'onglets ne contient que des onglets. Le bouton
         // « Gérer » vit à côté, hors du tablist (display: contents garde la
         // mise en page d'origine).
@@ -1930,8 +1943,11 @@
     function ouvrirGestionCategories() {
         const corps = document.createElement('div');
         corps.className = 'lib-catmgr';
+        let besoinCode = false;   // CPT-10 : on a voulu cacher sans code sur l'appareil
         const peindre = () => {
-            const cats = listeCategories();
+            const cats = categoriesVisibles();
+            const nbCachees = listeCategories().length - cats.length;
+            const montrees = MH.cachees?.montrees() && MH.cachees.liste().some(c => listeCategories().includes(c));
             corps.innerHTML = `
                 <form class="lib-catmgr-add" id="catAddForm">
                     <input type="text" id="catAddInput" maxlength="60" placeholder="Nouvelle catégorie (ex. Shōnen en cours, Favoris…)" aria-label="Nom de la nouvelle catégorie">
@@ -1946,10 +1962,14 @@
                         <button type="button" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
                         <button type="button" data-act="down" ${i === cats.length - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button>
                         <button type="button" data-act="rename">Renommer</button>
+                        <button type="button" data-act="cacher" aria-pressed="${!!MH.cachees?.estCachee(c)}">${MH.cachees?.estCachee(c) ? 'Ne plus cacher' : 'Cacher'}</button>
                         <button type="button" data-act="delete" class="danger">Supprimer</button>
                     </li>`;
                 }).join('')}</ul>
-                <label class="lib-catmgr-propre"><input type="checkbox" id="catPropre" ${window.MHCategories?.actif() ? 'checked' : ''}><span>Retenir le tri et l’affichage de chaque catégorie</span></label>` : '<p class="lib-catmgr-empty">Aucune catégorie pour l’instant. Crée-en une, puis range tes séries avec « Sélectionner ».</p>'}`;
+                <label class="lib-catmgr-propre"><input type="checkbox" id="catPropre" ${window.MHCategories?.actif() ? 'checked' : ''}><span>Retenir le tri et l’affichage de chaque catégorie</span></label>` : nbCachees ? '' : '<p class="lib-catmgr-empty">Aucune catégorie pour l’instant. Crée-en une, puis range tes séries avec « Sélectionner ».</p>'}
+                ${nbCachees ? `<p class="lib-catmgr-cachees">${MH.esc(String(nbCachees))} catégorie${nbCachees > 1 ? 's' : ''} cachée${nbCachees > 1 ? 's' : ''}. <button type="button" class="btn btn-secondary btn-sm" id="catMontrer">Afficher avec le code</button></p>`
+                    : besoinCode ? '<p class="lib-catmgr-cachees" role="status">Pour cacher une catégorie, choisis d’abord un code pour cet appareil. <a class="btn btn-secondary btn-sm" href="parametres.html#cardVerrou">Choisir un code</a></p>'
+                    : montrees ? '<p class="lib-catmgr-cachees">Les catégories cachées sont affichées jusqu’au prochain verrouillage. <button type="button" class="btn btn-secondary btn-sm" id="catRecacher">Cacher à nouveau</button></p>' : ''}`;
             corps.querySelector('#catAddForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const champCat = corps.querySelector('#catAddInput');
@@ -1965,21 +1985,36 @@
                 corps.querySelector('#catAddInput')?.focus();
             });
             const liste = corps.querySelector('.lib-catmgr-list');
+            corps.querySelector('#catMontrer')?.addEventListener('click', async () => {
+                if (!(await MH.cachees.montrer())) return;
+                peindre(); renderCatTabs(); renderFilters(); render();
+            });
+            corps.querySelector('#catRecacher')?.addEventListener('click', () => {
+                MH.cachees.recacher();
+                peindre(); renderCatTabs(); renderFilters(); render();
+            });
             if (liste) window.MHCategories?.glisser(liste, (ordre) => {
-                const l = listeCategories();
-                categoriesPerso = ordre.map(i => l[i]); sauverCategories();
+                const l = categoriesVisibles();
+                categoriesPerso = avecCachees(ordre.map(i => l[i])); sauverCategories();
                 peindre(); renderCatTabs();
             });
             corps.querySelector('#catPropre')?.addEventListener('change', (e) => window.MHCategories?.activer(e.target.checked, catTab, { tri, vue: viewMode }));
             corps.querySelectorAll('li [data-act]').forEach(b => b.addEventListener('click', async () => {
-                const cats2 = listeCategories();
+                const cats2 = categoriesVisibles();
                 const i = +b.closest('li').dataset.i;
                 const c = cats2[i];
                 const act = b.dataset.act;
                 if (act === 'up' || act === 'down') {
                     const j = act === 'up' ? i - 1 : i + 1;
                     [cats2[i], cats2[j]] = [cats2[j], cats2[i]];
-                    categoriesPerso = cats2; sauverCategories();
+                    categoriesPerso = avecCachees(cats2); sauverCategories();
+                } else if (act === 'cacher') {
+                    // Cacher la catégorie qu'on regarde la fait disparaître tout
+                    // de suite : on le dit, sinon elle semble supprimée.
+                    const cacher = !MH.cachees?.estCachee(c);
+                    if (cacher && !MH.cachees?.avecCode()) { besoinCode = true; peindre(); return; }
+                    try { await MH.cachees.basculer(c, cacher); } catch (e) { MH.toastErreur?.(e); return; }
+                    if (cacher && !MH.cachees.montrees()) MH.toast?.(`« ${c} » est cachée. « Afficher avec le code » la montre.`);
                 } else if (act === 'rename') {
                     const nv = await MH.prompt('Renommer la catégorie', { value: c, okText: 'Renommer' });
                     const v = (nv || '').trim().replace(/\s+/g, ' ').slice(0, 60);
@@ -1987,9 +2022,10 @@
                     try {
                         await API.me.renameCategory(c, v);
                         favs.forEach(f => { if (f.category === c) f.category = v; });
-                        categoriesPerso = cats2.map(x => x === c ? v : x).filter((x, k, a) => a.indexOf(x) === k);
+                        categoriesPerso = avecCachees(cats2.map(x => x === c ? v : x).filter((x, k, a) => a.indexOf(x) === k));
                         sauverCategories();
                         window.MHCategories?.renommer(c, v);
+                        MH.cachees?.renommer(c, v);
                         if (catTab === c) catTab = v;
                     } catch (e) { MH.toastErreur?.(e); return; }
                 } else if (act === 'delete') {
@@ -2001,14 +2037,15 @@
                     try {
                         if (nb) await API.me.deleteCategory(c);
                         favs.forEach(f => { if (f.category === c) f.category = null; });
-                        categoriesPerso = cats2.filter(x => x !== c);
+                        categoriesPerso = avecCachees(cats2.filter(x => x !== c)).filter(x => x !== c);
                         sauverCategories();
                         window.MHCategories?.renommer(c, null);
+                        MH.cachees?.renommer(c, null);
                         if (catTab === c) catTab = '__all';
                     } catch (e) { MH.toastErreur?.(e); return; }
                 }
                 window.Storage?.cacheLibrary?.(favs);
-                peindre(); renderCatTabs(); render();
+                peindre(); renderCatTabs(); renderFilters(); render();
             }));
         };
         peindre();

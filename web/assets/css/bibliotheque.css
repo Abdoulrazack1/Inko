@@ -382,6 +382,9 @@
 .est-glisse .lib-catmgr-poignee { cursor: grabbing; color: var(--text); }
 .lib-catmgr-propre { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); font-size: var(--t-s); color: var(--text2); cursor: pointer; }
 .lib-catmgr-empty { color: var(--text3); font-size: var(--t-s); }
+/* CPT-10 : catégories cachées derrière le code */
+.lib-catmgr-cachees { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); font-size: var(--t-s); color: var(--text2); }
+.lib-cat-cachee { display: inline-flex; margin-right: var(--sp-1); opacity: .7; }
 .lib-catpick-sub { color: var(--text2); font-size: var(--t-s); margin: 0 0 10px; }
 .lib-catpick-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: 14px; }
 .lib-catpick-opt { padding: var(--sp-2) 14px; border-radius:  var(--r-carte); border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font-size: var(--t-s); cursor: pointer; }

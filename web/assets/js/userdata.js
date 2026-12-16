@@ -46,6 +46,8 @@
         if (window.API?.isLoggedIn?.()) {
             try {
                 const s = await API.me.settings();
+                // CPT-10 : les catégories cachées suivent le compte, sur toutes les pages.
+                if (Array.isArray(s?.libCatMasquees)) window.Storage?.setPref?.('libCatMasquees', s.libCatMasquees);
                 if (s && s.userdata && typeof s.userdata === 'object') {
                     // `bookmarks` ne vient plus des réglages (audit AMEL-41) :
                     // on garde ceux déjà en mémoire pour ne pas les écraser
