@@ -101,7 +101,8 @@
         await Promise.all(sources.map(async (s) => {
             try {
                 const r = await API.mangas.searchFor(s.id, { q: nom, limit: 36 });
-                groupes.push({ source: s.id, sourceName: s.name, items: r.results || [] });
+                // DEC-05 : les œuvres écartées et les genres masqués n'y reviennent pas.
+                groupes.push({ source: s.id, sourceName: s.name, items: MH.masquage ? MH.masquage.filtrer(r.results || [], s.id) : (r.results || []) });
             } catch (e) { echecs.push(s.name || s.id); }
             peindre(false);
         }));

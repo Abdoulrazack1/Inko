@@ -9,3 +9,4 @@
 .ge-vues [role="tab"]:hover { color: var(--text); }
 .ge-carte .se-cover { display: block; position: relative; }
 .ge-attente { color: var(--text3); }
+.ge-masquer { margin-left: var(--sp-2); font-size: var(--t-s); }

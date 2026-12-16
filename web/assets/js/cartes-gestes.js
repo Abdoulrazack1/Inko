@@ -34,7 +34,8 @@
     // Les GESTES sont inertes au pointeur fin, et volontairement : un « appui
     // long » à la souris est un clic qu'on ne relâche pas. Le MENU, lui, s'ouvre
     // aussi au clic droit et à la touche Menu, sur les cartes de la bibliothèque
-    // (BIB-05). Maj + clic droit rend le menu du navigateur.
+    // (BIB-05) et sur celles qui proposent, pour « Pas intéressé » (DEC-05).
+    // Maj + clic droit rend le menu du navigateur.
     const TACTILE = !!window.matchMedia && matchMedia('(hover: none)').matches;
 
     const CARTES = '.manga-card, .lib2-card';
@@ -269,6 +270,23 @@ Laisse vide pour retirer la catégorie.`
         }
     }
 
+    // ── « Pas intéressé » (DEC-05) ──────────────────────────
+    // La carte disparaît tout de suite ; le bandeau la remet à sa place.
+    function pasInteresse(ctx) {
+        const M = window.MH.masquage;
+        const carte = ctx.carte, parent = carte.parentNode, suivant = carte.nextSibling;
+        M.masquerOeuvre({ source: ctx.source, id: ctx.id, titre: ctx.titre });
+        carte.remove();
+        MH.bandeau(`« ${ctx.titre || 'Cette série'} » ne sera plus proposée`, {
+            action: 'Annuler',
+            duree: 6000,
+            onAction: () => {
+                M.retablirOeuvre(ctx.source, ctx.id);
+                if (parent) parent.insertBefore(carte, suivant && suivant.parentNode === parent ? suivant : null);
+            },
+        });
+    }
+
     // ── Appui long : le menu ────────────────────────────────
     function menu(ctx) {
         if (!window.MH?.feuille) return;     // page sans feuille.js : les balayages restent
@@ -301,6 +319,7 @@ Laisse vide pour retirer la catégorie.`
             },
             listes && { ico: '➕', libelle: 'Ajouter à une liste', act: () => listes.click() },
             { ico: '⤓', libelle: 'Télécharger le prochain chapitre', act: () => telechargerProchain(ctx) },
+            !dansLaBiblio && window.MH.masquage && ctx.id && { ico: '⊘', libelle: 'Pas intéressé', act: () => pasInteresse(ctx) },
             { ico: '✓', libelle: 'Marquer la série comme lue', act: () => marquerSerieLue(ctx) },
         ].filter(Boolean);
 
@@ -517,14 +536,14 @@ Laisse vide pour retirer la catégorie.`
         let ouvertAuClavier = 0;
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
-            const carte = /** @type {Element} */ (e.target).closest?.('.lib2-card');
+            const carte = /** @type {Element} */ (e.target).closest?.(CARTES);
             if (!carte || !window.MH?.feuille) return;
             e.preventDefault();
             ouvertAuClavier = Date.now();
             menu(contexte(carte));
         });
         document.addEventListener('contextmenu', (e) => {
-            const carte = e.target.closest?.('.lib2-card');
+            const carte = e.target.closest?.(CARTES);
             if (!carte || e.shiftKey || !window.MH?.feuille) return;
             e.preventDefault();
             if (Date.now() - ouvertAuClavier < 500) return;   // déjà ouvert par la touche

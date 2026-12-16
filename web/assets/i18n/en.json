@@ -2261,7 +2261,21 @@
     "Rien dans ce genre": "Nothing in this genre",
     "La source active ne range aucune série sous ce nom.": "The active source files no series under this name.",
     "Aucun genre choisi": "No genre chosen",
-    "Ouvre une série, puis un de ses genres.": "Open a series, then one of its genres."
+    "Ouvre une série, puis un de ses genres.": "Open a series, then one of its genres.",
+    "Contenus masqués": "Hidden content",
+    "Masquer un genre": "Hide a genre",
+    "Genres masqués": "Hidden genres",
+    "Aucun genre masqué.": "No hidden genres.",
+    "Œuvres écartées": "Dismissed titles",
+    "Pas intéressé": "Not interested",
+    "Proposer à nouveau": "Suggest again",
+    "De nouveau proposée": "Suggested again",
+    "Elle ne sera plus proposée": "It will no longer be suggested",
+    "Masquer ce genre ailleurs": "Hide this genre elsewhere",
+    "Ne plus masquer ce genre": "Stop hiding this genre",
+    "ex. Horreur": "e.g. Horror",
+    "Aucune œuvre écartée. Sur une carte, l’appui long (ou le clic droit) propose « Pas intéressé ».": "No dismissed titles. On a card, long-press (or right-click) offers “Not interested”.",
+    "Les œuvres écartées avec « Pas intéressé » et les genres masqués n'apparaissent plus dans le catalogue, la recherche ni l'accueil. Ta bibliothèque n'est pas touchée.": "Titles dismissed with “Not interested” and hidden genres no longer appear in the catalogue, search or home. Your library is untouched."
   },
   "patterns": [
     [
