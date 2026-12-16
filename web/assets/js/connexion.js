@@ -122,6 +122,15 @@
         // Lien reçu par e-mail : connexion.html?reset=<code>&email=<adresse>
         if (param('reset')) { preparerReinit(param('email'), param('reset')); return; }
         montrer(location.hash === '#inscription' ? 'cxInscription' : 'cxConnexion');
+        // CPT-08 : on ajoute un profil à cet appareil ; les autres restent ouverts.
+        if (param('ajout')) {
+            $('cxTitre').textContent = 'Ajouter un profil';
+            $('cxChapeau').textContent = 'Connecte-toi avec le compte à ajouter. Les autres profils restent ouverts sur cet appareil.';
+            const r = document.createElement('a');
+            r.className = 'cx-lien'; r.href = 'profils.html?retour=' + encodeURIComponent(param('retour') || 'accueil.html');
+            r.textContent = 'Revenir aux profils';
+            $('cxChapeau').after(r);
+        }
         // Déjà connecté (connexion automatique sur l'ordinateur, ou session
         // valide) : on le dit plutôt que de réafficher un formulaire.
         try { await API.ready; } catch (e) { /* le formulaire reste */ }

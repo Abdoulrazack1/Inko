@@ -673,4 +673,6 @@ module.exports = {
     providers, googleAuth, getGoogleConfig, setGoogleConfig,
     localAuth,
     decrireAppareil,
+    // CPT-08 : réutilisés par les profils de l'appareil
+    cookieOpts, publicUser, localModeEnabled, jetonPresente, COOKIE_NAME, LEGACY_COOKIE_NAME,
 };

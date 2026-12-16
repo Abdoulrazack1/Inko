@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Qui lit ?</title>
+  <meta name="description" content="Choisir son profil sur un appareil partagé.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0d0f">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/profils.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+    <div class="pf">
+      <h1 id="pfTitre">Qui lit ?</h1>
+      <p class="pf-chapeau" id="pfChapeau">Chaque profil a sa bibliothèque, sa progression et ses réglages.</p>
+      <ul class="pf-liste" id="pfListe" aria-labelledby="pfTitre"></ul>
+      <p class="pf-erreur" role="alert" id="pfErreur" hidden></p>
+      <div class="pf-actions">
+        <button type="button" class="btn btn-secondary" id="pfAjouter">Ajouter un profil</button>
+        <button type="button" class="btn btn-ghost" id="pfGerer" aria-pressed="false">Gérer</button>
+      </div>
+      <p class="pf-note" id="pfLocal" hidden>Cet ordinateur ouvre Inko tout seul, sur son compte. Les profils servent sur un hub à plusieurs comptes : depuis un autre appareil, ou avec <code>LOCAL_MODE=0</code>.</p>
+      <label class="pf-demander" id="pfDemanderLigne" hidden><input type="checkbox" id="pfDemander"> Demander qui lit à chaque ouverture</label>
+    </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/profils.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

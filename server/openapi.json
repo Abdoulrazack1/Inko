@@ -321,6 +321,75 @@
         }
       }
     },
+    "/auth/profils": {
+      "post": {
+        "summary": "CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »",
+        "operationId": "Profils_liste",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/auth/profils/garder": {
+      "post": {
+        "summary": "POST /auth/profils/garder",
+        "operationId": "Profils_garder",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/auth/profils/choisir": {
+      "post": {
+        "summary": "POST /auth/profils/choisir",
+        "operationId": "Profils_choisir",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/auth/profils/oublier": {
+      "post": {
+        "summary": "POST /auth/profils/oublier",
+        "operationId": "Profils_oublier",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/auth/sessions": {
       "get": {
         "summary": "Sessions actives et politique de mot de passe (audit AMEL-69/70)",
