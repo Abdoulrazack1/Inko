@@ -160,3 +160,27 @@
 .src-reglages-ligne { display: flex; flex-direction: column; gap: var(--sp-1); margin-top: var(--sp-2); }
 .src-reglages-case { flex-direction: row; align-items: center; gap: var(--sp-2); }
 .src-reglages-aide { font-size: var(--t-xs); color: var(--text3); }
+
+/* SRC-02 : dépôts d'extensions tiers. */
+.depots { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.depots-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.depots-tete h2 { font-family: var(--font-head); font-size: var(--t-l); margin: 0; }
+.depots-aide { font-size: var(--t-s); color: var(--text2); line-height: 1.6; margin: var(--sp-2) 0; }
+.depots-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.depots-vide { font-size: var(--t-s); color: var(--text3); }
+.depot { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); }
+.depot-meta { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); }
+.depot-nom { font-weight: 600; }
+.depot-url, .depot-ext { color: var(--text3); overflow-wrap: anywhere; }
+.depot-cle code, .depot-apercu code { font-size: var(--t-xs); overflow-wrap: anywhere; }
+.depots-erreurs { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--amber-text); }
+.depots-erreurs p { margin: 0 0 var(--sp-1); }
+.source-depot { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-1); }
+.source-depot-retire { color: var(--amber-text); }
+.depot-feuille { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-2) 0; }
+.depot-form { display: flex; flex-direction: column; gap: var(--sp-2); }
+.depot-form label { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.depot-form input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
+.depot-apercu h3 { font-size: var(--t-m); margin: 0 0 var(--sp-2); }
+.depot-apercu-liste { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); font-size: var(--t-s); }
+.depot-apercu [hidden], .depots[hidden] { display: none !important; }
