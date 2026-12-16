@@ -499,6 +499,11 @@
         // déjà porté par les résultats — il n'était simplement pas exploité.
         if (statutFiltre !== 'all') works = works.filter(w => w.status === statutFiltre);
         works = F.appliquer(works, filtres);
+        // DEC-05 : œuvres écartées et genres masqués. Ce qui est déjà dans la
+        // bibliothèque reste, et un genre qu'on inclut ne se masque pas.
+        const M = window.MH?.masquage;
+        if (M) works = works.filter(w => w.inLibrary
+            || !w.sources.some(s => M.masque({ id: s.id, genres: w.genres }, s.source, { sauf: filtres.inclus })));
         const nManga = lastMerged.filter(w => w.sources.some(s => !s.isNovel)).length;
         const nNovel = lastMerged.filter(w => w.sources.some(s => s.isNovel)).length;
         // Audit BUG-16 : « Tout · 119 » avec « Mangas · 45 » et « Romans · 75 »
