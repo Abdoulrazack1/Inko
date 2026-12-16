@@ -54,3 +54,13 @@ comportement.
 | `chapitre.js` | pages, modes, réglages, chapitre suivant | `test/e2e/lecteur-modules.spec.js` |
 | `moi-local.js` | les données du téléphone sans ordinateur | `test/unit/mobile/moi-local.test.js` |
 | `synchro.js` | échange entre téléphone et ordinateur | `test/unit/hors-ligne/synchro.test.js` |
+
+## Les parcours essentiels
+
+`test/e2e/parcours-essentiels.spec.js` enchaîne, dans un vrai navigateur et
+avec le vrai serveur, ce qu'une personne fait le plus souvent : ajouter une
+série, la lire, la reprendre à la bonne planche, exporter une sauvegarde,
+retirer la série, restaurer la sauvegarde, puis mettre à jour une extension.
+Seuls le site de la source et le dépôt d'extensions sont simulés, pour qu'un
+site tiers en panne ne fasse pas rougir le test. Le test efface ce qu'il a
+écrit dans la base de test.
