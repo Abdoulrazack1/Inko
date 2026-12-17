@@ -20,6 +20,11 @@
                 <div class="hint">EPUB · PDF · CBZ · CBR · CB7 · CBT — jusqu'à 300 Mo</div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt" multiple hidden>
             </div>
+            <div class="im-dossier">
+                <button type="button" class="btn btn-sm" id="imChoisirDossier">Importer un dossier entier</button>
+                <span class="hint">Les fichiers déjà importés sont passés : relancer le même dossier reprend là où l’import s’était arrêté.</span>
+                <input type="file" id="imDossier" webkitdirectory multiple hidden>
+            </div>
             <form class="im-adresse" id="imAdresse"${window.INKO_AUTONOME && !window.INKO_HUB ? ' hidden' : ''}>
                 <label for="imLien">Ou colle l’adresse d’un fichier</label>
                 <div><input type="url" id="imLien" placeholder="https://…/livre.epub" autocomplete="off" required>
@@ -45,7 +50,11 @@
         input.addEventListener('change', () => { handleFiles(input.files); input.value = ''; });
         ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
         ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
-        drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+        // FMT-04 : un dossier déposé est parcouru en entier, sous-dossiers compris.
+        drop.addEventListener('drop', async e => handleFiles(await fichiersDeposes(e.dataTransfer)));
+        const dossier = document.getElementById('imDossier');
+        document.getElementById('imChoisirDossier').addEventListener('click', () => dossier.click());
+        dossier.addEventListener('change', () => { handleFiles(dossier.files); dossier.value = ''; });
 
         document.getElementById('imAdresse').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -67,6 +76,38 @@
 
         loadList();
     });
+
+    // ── Dossiers entiers (FMT-04) ────────────────────────────
+    const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt)$/i;
+    // Chemin dans le dossier choisi (« Berserk/Tome 01.cbz ») ou, à défaut, le nom.
+    const cheminDe = (f) => f.webkitRelativePath || f.cheminRelatif || f.name;
+    // Un fichier déjà importé se reconnaît à son nom et à sa taille d'origine,
+    // gardés avec lui (meta.fichier, meta.octets). Relancer un dossier saute
+    // donc ce qui est déjà là : c'est la reprise après une coupure.
+    const cle = (nom, octets) => String(nom).split('/').pop().toLowerCase() + '|' + (+octets || 0);
+    let connus = new Set();
+
+    async function fichiersDeposes(dt) {
+        const entrees = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+        if (!entrees.length || !entrees.some(e => e.isDirectory)) return [...(dt.files || [])];
+        const sortie = [];
+        const lireDossier = (d) => new Promise((resolve) => {
+            const lecteur = d.createReader();
+            const tout = [];
+            const lot = () => lecteur.readEntries((l) => { if (!l.length) resolve(tout); else { tout.push(...l); lot(); } }, () => resolve(tout));
+            lot();
+        });
+        const parcourir = async (e, chemin) => {
+            if (e.isFile) {
+                const f = await new Promise((resolve) => e.file(resolve, () => resolve(null)));
+                if (f) { try { f.cheminRelatif = chemin + f.name; } catch (err) { /* lecture seule */ } sortie.push(f); }
+            } else if (e.isDirectory) {
+                for (const enfant of await lireDossier(e)) await parcourir(enfant, chemin + e.name + '/');
+            }
+        };
+        for (const e of entrees) await parcourir(e, '');
+        return sortie;
+    }
 
     // ── Quota (audit AMEL-105) ───────────────────────────────
     let quota = null;
@@ -107,15 +148,28 @@
     }
 
     async function handleFiles(files) {
-        const entrees = [...files].map(f => ({
-            fichier: f, nom: f.name, pct: 0, etat: 'attente', message: 'En attente',
-        }));
-        if (!entrees.length) return;
+        let liste = [...files];
+        // Un dossier contient aussi des images isolées, des .txt, des .DS_Store :
+        // on ne garde que ce qu'Inko sait lire, et on le dit à la fin.
+        const horsFormat = liste.filter(f => !f.adresse && !LISIBLE.test(f.name)).length;
+        if (liste.length > 1) liste = liste.filter(f => f.adresse || LISIBLE.test(f.name));
+        liste.sort((a, b) => cheminDe(a).localeCompare(cheminDe(b), 'fr', { numeric: true }));
+        const vus = new Set();
+        const entrees = liste.map(f => {
+            const e = { fichier: f, nom: cheminDe(f), pct: 0, etat: 'attente', message: 'En attente',
+                origine: { fichier: cheminDe(f).split('/').pop(), octets: f.size || 0 } };
+            const k = cle(f.name, f.size);
+            if (!f.adresse && f.size && (connus.has(k) || vus.has(k))) { e.etat = 'ignore'; e.message = 'Déjà importé'; e.pct = 1; }
+            vus.add(k);
+            return e;
+        });
+        if (!entrees.length) { if (horsFormat) MH.toast?.('Aucun fichier lisible ici (EPUB, PDF, CBZ, CBR, CB7, CBT).'); return; }
 
         // Refus AVANT téléversement quand c'est déjà décidable : inutile
         // d'envoyer 300 Mo pour se voir refuser à l'arrivée.
         let prevu = 0;
         for (const e of entrees) {
+            if (e.etat === 'ignore') continue;
             if (e.fichier.size > (quota?.maxFichier || Infinity)) {
                 e.etat = 'echec';
                 e.message = `Trop volumineux (${fmtSize(e.fichier.size)} > ${fmtSize(quota.maxFichier)})`;
@@ -131,7 +185,7 @@
         renderQueue(entrees);
 
         for (const e of entrees) {
-            if (e.etat === 'echec') continue;
+            if (e.etat === 'echec' || e.etat === 'ignore') continue;
             if (e.fichier.adresse) {
                 e.etat = 'encours'; e.message = 'Téléchargement…'; renderQueue(entrees);
                 try {
@@ -158,13 +212,14 @@
             const meta = await extraireMeta(e.fichier);
             e.message = 'Import…'; renderQueue(entrees);
             try {
-                await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: meta.meta || null }, (p) => {
+                await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: { ...(meta.meta || {}), ...e.origine } }, (p) => {
                     e.pct = p;
                     e.message = `Import… ${Math.round(p * 100)} %`;
                     renderQueue(entrees);
                 });
                 e.etat = 'ok'; e.pct = 1; e.message = 'Importé';
                 if (quota) { quota.utilise += e.fichier.size; renderQuota(); }
+                connus.add(cle(e.origine.fichier, e.origine.octets));
             } catch (err) {
                 e.etat = 'echec';
                 e.message = err.message || 'Échec';
@@ -174,7 +229,9 @@
 
         const ok = entrees.filter(e => e.etat === 'ok').length;
         const ko = entrees.filter(e => e.etat === 'echec').length;
-        MH.toast?.(ko ? `${ok} importé(s), ${ko} en échec` : `${ok} fichier(s) importé(s)`);
+        const deja = entrees.filter(e => e.etat === 'ignore').length;
+        MH.toast?.([`${ok} importé(s)`, deja ? `${deja} déjà là` : '', ko ? `${ko} en échec` : '',
+            horsFormat && liste.length ? `${horsFormat} ignoré(s), format non lu` : ''].filter(Boolean).join(' · '), ko || deja ? 6000 : 3500);
         loadList();
     }
 
@@ -353,6 +410,7 @@
             // On accepte encore le tableau nu : un client ouvert avant une mise
             // à jour du serveur ne doit pas se retrouver avec une page vide.
             items = Array.isArray(r) ? r : (r.items || []);
+            connus = new Set(items.filter(it => it.meta && it.meta.fichier).map(it => cle(it.meta.fichier, it.meta.octets)));
             quota = Array.isArray(r) ? null : (r.quota || null);
         } catch (e) {
             // « Aucun fichier importé » ferait croire les fichiers perdus.
