@@ -124,6 +124,8 @@
         if (src && API.sources.current !== src) API.sources.current = src;
 
         if (!mangaId || !chapterId) { showError('Lien invalide.'); return; }
+        // ROM-08 : règles venues d'un autre appareil — sans retarder le texte plus d'une seconde.
+        const reglesNettoyage = Promise.race([window.MH.nettoyage?.recevoir().catch(() => {}), new Promise((r) => setTimeout(r, 1000))]);
 
         try {
             let m, chapsData, textData;
@@ -165,6 +167,7 @@
             }
 
             renderToolbar();
+            await reglesNettoyage;
             renderContent(textData);
             renderEnd();
             bindScrollProgress();
@@ -521,7 +524,7 @@
         if (!zone || zone.dataset.citeArme === '1') return;
         zone.dataset.citeArme = '1';
 
-        const retirer = () => document.getElementById('novelQuoteBtn')?.remove();
+        const retirer = () => { document.getElementById('novelQuoteBtn')?.remove(); document.getElementById('novelMaskBtn')?.remove(); };
 
         const proposer = () => {
             const sel = window.getSelection();
@@ -550,6 +553,24 @@
                 }));
             };
             document.body.appendChild(btn);
+            // ROM-08 : une ligne de publicité se masque d'un geste, pour toute la série.
+            if (window.MH.nettoyage && texte.length <= 200) {
+                const masquer = document.createElement('button');
+                masquer.id = 'novelMaskBtn';
+                masquer.type = 'button';
+                masquer.className = 'novel-quote-btn novel-mask-btn';
+                masquer.textContent = 'Masquer ce passage';
+                masquer.style.top = btn.style.top;
+                masquer.style.left = Math.min(window.innerWidth - 170, Math.max(8, r.left) + 180) + 'px';
+                masquer.onclick = () => {
+                    retirer();
+                    if (!window.MH.nettoyage.ajouter(API.sources.current, manga.id, texte, 'serie')) return;
+                    window.getSelection()?.removeAllRanges();
+                    renettoyer();
+                    MH.toast?.('Passage masqué dans toute la série. Réglages de lecture › Nettoyage pour revenir en arrière.');
+                };
+                document.body.appendChild(masquer);
+            }
         };
 
         // `selectionchange` plutôt que `mouseup` : couvre aussi la sélection au
@@ -854,6 +875,26 @@
     })();
 
     // ── Contenu ──
+    let dernierNettoyage = [];
+    /** ROM-08 : redessine le chapitre après un changement de règles, à la même hauteur. */
+    function renettoyer() {
+        if (!currentText) return;
+        const pct = scrollPct();
+        renderContent(currentText);
+        positionner(pct);
+        majNettoyage();
+    }
+    function majNettoyage() {
+        const n = document.getElementById('nsNetVal');
+        if (n) n.textContent = dernierNettoyage.length ? `${dernierNettoyage.length} retiré${dernierNettoyage.length > 1 ? 's' : ''}` : 'rien de retiré';
+    }
+    function ouvrirNettoyage() {
+        window.MH.nettoyage?.ouvrir({
+            source: API.sources.current, sourceNom: MH.sourceName?.(API.sources.current), mangaId: manga.id,
+            titre: manga.title, retires: dernierNettoyage, apres: renettoyer,
+        });
+    }
+
     function renderContent(textData) {
         const el = document.getElementById('novelContent');
         if (!el) return;
@@ -881,6 +922,9 @@
                 }
             }
         });
+        // ROM-08 : publicités et notes de la source, retirées avant tout le reste
+        // (sommaire, temps restant, recherche et voix ne les voient pas).
+        dernierNettoyage = window.MH.nettoyage ? window.MH.nettoyage.appliquer(el, window.MH.nettoyage.reglesPour(API.sources.current, manga.id)).retires : [];
         indexerSections(el);
         majTempsRestant();
         armerCitation();   // audit AMEL-44
@@ -1316,7 +1360,9 @@
             <div class="ns-label"><span>Thème</span></div>
             ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Mode de lecture</span></div>
-            ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}`;
+            ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}
+            <div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>
+            <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsNettoyage">Publicités et notes de la source…</button>`;
         panel.querySelector('[data-key="font"]').previousElementSibling.insertAdjacentHTML('beforebegin', MH.html`<div class="ns-label"><span>Espace entre paragraphes</span><span id="nsParaVal">${Math.round(ns.para * 100)} %</span></div>
             <input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">
             <div class="ns-label"><span>Marges de l'écran</span><span id="nsMargeVal">${marge}px</span></div>
@@ -1328,6 +1374,8 @@
         document.body.appendChild(panel);
 
         panel.querySelector('#nsClose').addEventListener('click', () => panel.remove());
+        panel.querySelector('#nsNettoyage').addEventListener('click', () => { panel.remove(); ouvrirNettoyage(); });
+        majNettoyage();
         panel.querySelector('#nsSize').addEventListener('input', e => {
             document.getElementById('nsSizeVal').textContent = e.target.value + 'px';
             saveSetting('size', +e.target.value);
