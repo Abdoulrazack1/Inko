@@ -114,5 +114,24 @@
         return { peindre };
     }
 
-    window.MHChapitres = { decrireManquants, numerosManquants, selection };
+    /**
+     * FIC-06 — la rangée où sauter quand on tape un numéro : celle de ce
+     * numéro exactement, sinon la plus proche (« 1050 » sur une source qui
+     * saute de 1049 à 1051 mène à 1049 ou 1051, pas nulle part). -1 si la
+     * saisie n'est pas un nombre ou si la liste n'a aucun numéro lisible.
+     */
+    function indexNumero(liste, saisie) {
+        const n = parseFloat(String(saisie).trim().replace(',', '.'));
+        if (!/^\s*\d+([.,]\d+)?\s*$/.test(String(saisie)) || !Number.isFinite(n)) return -1;
+        let meilleur = -1, ecart = Infinity;
+        (liste || []).forEach((c, i) => {
+            const v = parseFloat(c && c.chapter);
+            if (!Number.isFinite(v)) return;
+            const d = Math.abs(v - n);
+            if (d < ecart) { ecart = d; meilleur = i; }
+        });
+        return meilleur;
+    }
+
+    window.MHChapitres = { decrireManquants, indexNumero, numerosManquants, selection };
 })();
