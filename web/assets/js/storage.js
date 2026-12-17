@@ -57,6 +57,10 @@
         getPrefs()       { return { ...DEFAULT_PREFS, ...get(PREF_KEY, {}) }; },
         setPref(k, v)    { const p = window.Storage.getPrefs(); p[k] = v; set(PREF_KEY, p); },
         getPref(k)       { return window.Storage.getPrefs()[k]; },
+        // HUB-10 : retirer un réglage le rend à sa valeur par défaut.
+        removePref(k)    { const p = get(PREF_KEY, {}); delete p[k]; set(PREF_KEY, p); },
+        rawPrefs()       { return { ...get(PREF_KEY, {}) }; },
+        prefsDefaut()    { return { ...DEFAULT_PREFS }; },
 
         // ── Cache bibliothèque (favoris) ──
         // Un miroir NE SE VIDE PAS tout seul.

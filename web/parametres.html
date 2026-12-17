@@ -281,6 +281,7 @@
           <button data-val="fr,en,ja">+ JA</button>
         </div>
       </div>
+      <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-ghost" data-raz-carte="lecture">Réinitialiser la lecture</button></div>
     </div>
 
     <!-- APPARENCE -->
@@ -367,9 +368,12 @@
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <button type="button" class="btn btn-sm" id="btnReglagesExport">Exporter</button>
           <button type="button" class="btn btn-sm" id="btnReglagesImport">Importer</button>
+          <!-- HUB-10 : revenir aux réglages d'origine, après en avoir vu la liste. -->
+          <button type="button" class="btn btn-sm btn-ghost" id="btnReglagesRaz">Tout réinitialiser</button>
           <input type="file" id="reglagesFichier" accept="application/json,.json" aria-label="Fichier de réglages à importer" hidden>
         </div>
       </div>
+      <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-ghost" data-raz-carte="apparence">Réinitialiser l’apparence</button></div>
     </div>
 
     <!-- MODE INVITÉ : prêter son appareil sans écrire dans l'historique -->

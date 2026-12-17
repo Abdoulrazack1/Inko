@@ -12,6 +12,7 @@
         initAccent();
         brancherApparence();
         brancherReglagesFichier();
+        brancherRaz();
         brancherRechercheReglages();
         bindData();
         bindConnections();
@@ -189,6 +190,122 @@
             MH.toast?.(r.refuses.length ? `${cles.length} réglage(s) appliqué(s), ${r.refuses.length} refusé(s)` : `Réglages importés — ${cles.length}`);
         });
     }
+
+    // ── HUB-10 : réinitialiser un réglage, une section, tout ──
+    //
+    // Chaque réglage modifié porte un petit « ↺ » qui le rend à sa valeur
+    // d'origine. Une section ou l'ensemble se réinitialisent depuis une
+    // feuille qui liste d'abord ce qui va changer : on ne revient pas en
+    // arrière sur dix réglages sans les avoir vus.
+    const ACCENT_DEFAUT = '#c1531b';
+    const CARTES_RAZ = {
+        lecture: ['readingDir', 'readMode', 'quality', 'readingLang'],
+        apparence: ['theme', 'densite', 'echelle', 'accent', 'animations'],
+    };
+    const defautDe = (cle) => {
+        const s = SEGMENTS.find(x => x.key === cle);
+        if (s) return s.def;
+        if (cle === 'accent') return ACCENT_DEFAUT;
+        return window.Storage.prefsDefaut?.()[cle];
+    };
+    /** Libellés lisibles d'un réglage et d'une valeur, tirés de la page. */
+    function libelleRaz(cle, valeur) {
+        const s = SEGMENTS.find(x => x.key === cle);
+        const seg = s && document.getElementById(s.id);
+        const ligne = seg?.closest('.set-row')?.querySelector('.set-row-label')?.textContent?.trim();
+        const bouton = seg && [...seg.querySelectorAll('button')].find(b => b.dataset.val === String(valeur));
+        if (cle === 'accent') return { nom: 'Couleur d’accent', val: valeur === undefined ? 'retirée' : String(valeur) };
+        return { nom: ligne || cle, val: valeur === undefined ? 'valeur d’origine' : (bouton?.textContent?.trim() || String(valeur)) };
+    }
+    /**
+     * Ce qui change si l'on rend `cles` à leur défaut. Une clé sans défaut
+     * connu est retirée (le code qui la lit reprend alors son propre défaut).
+     * @returns {{ cle: string, avant: any, apres: any }[]}
+     */
+    function ecartsRaz(prefs, cles, defaut) {
+        const out = [];
+        for (const cle of cles) {
+            if (!(cle in prefs) || prefs[cle] === null || prefs[cle] === undefined) continue;
+            const d = defaut(cle);
+            if (d !== undefined && String(prefs[cle]) === String(d)) continue;
+            out.push({ cle, avant: prefs[cle], apres: d });
+        }
+        return out;
+    }
+    async function appliquerRaz(ecarts) {
+        for (const { cle } of ecarts) { window.Storage.removePref(cle); TOUCHEES.add(cle); }
+        const prefs = window.Storage.getPrefs();
+        const cles = ecarts.map(e => e.cle);
+        if (cles.includes('theme')) window.Theme.apply(prefs.theme || defautDe('theme'));
+        if (cles.includes('densite')) window.Theme.applyDensite(defautDe('densite'));
+        if (cles.includes('echelle')) window.Theme.applyEchelle(defautDe('echelle'));
+        if (cles.includes('accent')) window.Theme.applyAccent(ACCENT_DEFAUT);
+        if (cles.includes('animations')) window.Theme.applyMouvement();
+        initSegments();
+        initAccent();
+        // `null` retire la clé côté hub (fusion JSON) : sans ça, sa copie
+        // reviendrait à la prochaine visite.
+        if (API.isLoggedIn() && cles.length) {
+            try { await API.me.saveSettings(Object.fromEntries(cles.map(k => [k, null]))); }
+            catch (e) { MH.toastErreur(e); }
+        }
+    }
+    function peindreRaz() {
+        const prefs = window.Storage.rawPrefs();
+        for (const { id, key, def } of SEGMENTS) {
+            const seg = document.getElementById(id);
+            if (!seg) continue;
+            let b = seg.parentElement.querySelector(`.set-raz[data-raz="${key}"]`);
+            const modifie = ecartsRaz(prefs, [key], defautDe).length > 0;
+            if (!modifie) { b?.remove(); continue; }
+            if (b) continue;
+            b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'set-raz';
+            b.dataset.raz = key;
+            b.textContent = '↺';
+            const l = libelleRaz(key, def);
+            b.title = `Revenir à : ${l.val}`;
+            b.setAttribute('aria-label', `${l.nom} : revenir à ${l.val}`);
+            b.addEventListener('click', async () => {
+                await appliquerRaz(ecartsRaz(window.Storage.rawPrefs(), [key], defautDe));
+                toast(`${l.nom} : ${l.val}`, 1400);
+            });
+            seg.after(b);
+        }
+        document.querySelectorAll('[data-raz-carte]').forEach((b) => {
+            b.disabled = !ecartsRaz(prefs, CARTES_RAZ[b.dataset.razCarte] || [], defautDe).length;
+        });
+    }
+    function feuilleRaz(titre, ecarts, apres) {
+        if (!ecarts.length) { toast('Rien à réinitialiser : tout est déjà réglé d’origine'); return; }
+        const corps = document.createElement('div');
+        corps.innerHTML = MH.html`<p class="set-raz-intro">${ecarts.length} réglage${ecarts.length > 1 ? 's' : ''} reviendr${ecarts.length > 1 ? 'ont' : 'a'} à leur valeur d’origine :</p>
+            <ul class="set-raz-liste">${MH.brut(ecarts.map(({ cle, avant, apres: ap }) => {
+                const a = libelleRaz(cle, avant), b = libelleRaz(cle, ap);
+                return MH.html`<li><b>${a.nom}</b> <span>${a.val}</span> → <span>${b.val}</span></li>`;
+            }).join(''))}</ul>`;
+        MH.feuille({ titre, hauteur: 'rapide', contenu: corps, actions: [{ libelle: 'Réinitialiser', principal: true, onClick: async (f) => {
+            await appliquerRaz(ecarts);
+            f.fermer();
+            toast(`${ecarts.length} réglage${ecarts.length > 1 ? 's' : ''} réinitialisé${ecarts.length > 1 ? 's' : ''}`);
+            apres?.();
+        } }] });
+    }
+    function brancherRaz() {
+        document.querySelectorAll('[data-raz-carte]').forEach((b) => b.addEventListener('click', () => {
+            const cles = CARTES_RAZ[b.dataset.razCarte] || [];
+            feuilleRaz(b.textContent.trim(), ecartsRaz(window.Storage.rawPrefs(), cles, defautDe));
+        }));
+        document.getElementById('btnReglagesRaz')?.addEventListener('click', () => {
+            // Tout ce que l'export de réglages emporte, et rien d'autre : ni
+            // compte, ni session, ni mode invité.
+            const cles = Object.keys(window.MHExports?.reglages?.().reglages || {});
+            feuilleRaz('Tout réinitialiser', ecartsRaz(window.Storage.rawPrefs(), cles, defautDe),
+                () => setTimeout(() => location.reload(), 700));
+        });
+    }
+    MH._raz = { ecartsRaz };
 
     // ── COULEUR D'ACCENT ──
     function initAccent() {
@@ -767,8 +884,7 @@
     }
 
     // ── SEGMENTS (lecteur + thème) ──
-    function initSegments() {
-        const map = [
+    const SEGMENTS = [
             { id: 'segDir',     key: 'readingDir',  def: 'rtl' },
             { id: 'segMode',    key: 'readMode',    def: 'page' },
             { id: 'segQuality', key: 'quality',     def: 'high' },
@@ -777,7 +893,9 @@
             { id: 'segDensite', key: 'densite',     def: 'confortable' },
             { id: 'segEchelle', key: 'echelle',     def: '100' },
             { id: 'segAnimations', key: 'animations', def: 'systeme' },
-        ];
+    ];
+    function initSegments() {
+        const map = SEGMENTS;
         map.forEach(({ id, key, def }) => {
             const seg = document.getElementById(id);
             if (!seg) return;
@@ -795,9 +913,11 @@
                     if (key === 'echelle') window.Theme.applyEchelle(b.dataset.val);
                     if (key === 'animations') window.Theme.applyMouvement();
                     toast('Enregistré ✓', 1200);
+                    peindreRaz();
                 };
             });
         });
+        peindreRaz();
 
         // Contenu adulte (audit N20) — stocké à part (MH.nsfwAllowed, lu par
         // les cartes de l'accueil/catalogue/recherche), pas dans les prefs lecteur
