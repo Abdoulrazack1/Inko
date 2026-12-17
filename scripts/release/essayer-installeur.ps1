@@ -15,6 +15,14 @@ try {
     if (-not $exe) { throw "application absente de $dossier" }
     Write-Host "  ok   installée : $($exe.FullName)"
 
+    # PLT-06 / PLT-07 : les liens inko:// et les fichiers CBZ/EPUB mènent à Inko.
+    $commande = (Get-ItemProperty 'HKCU:\Software\Classes\inko\shell\open\command' -ErrorAction SilentlyContinue).'(default)'
+    if ($commande -notlike "*$($exe.Name)*%1*") { throw "lien inko:// non enregistré ($commande)" }
+    foreach ($ext in '.cbz', '.epub') {
+        if (-not (Test-Path "HKCU:\Software\Classes\$ext")) { throw "association $ext absente" }
+    }
+    Write-Host '  ok   liens inko:// et fichiers CBZ, EPUB associés'
+
     Start-Process $exe.FullName
     $sante = $null
     foreach ($i in 1..90) {
@@ -45,6 +53,7 @@ try {
     foreach ($i in 1..30) { if (-not (Test-Path $exe.FullName)) { break }; Start-Sleep 1 }
     if (Test-Path $exe.FullName) { throw 'l''application est encore là après désinstallation' }
     if (Get-Process | Where-Object { $_.Path -like "$dossier\*" }) { throw 'un processus d''Inko survit à la désinstallation' }
+    if (Test-Path 'HKCU:\Software\Classes\inko') { throw 'le lien inko:// survit à la désinstallation' }
     Write-Host '  ok   désinstallée, aucun processus restant'
 } catch {
     Write-Host "::error::$_"
