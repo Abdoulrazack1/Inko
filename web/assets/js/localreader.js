@@ -168,7 +168,7 @@
             let zip;
             try { zip = await JSZip.loadAsync(buf); }
             catch (e) {
-                if (type === 'cbr') return fail("Ce CBR est au format RAR, non lisible par le lecteur intégré. Convertis-le en CBZ (ZIP).");
+                if (type === 'cbr') return fail('Ce CBR a été importé avant la conversion automatique. Supprime-le puis importe-le de nouveau : Inko le convertira en CBZ.');
                 throw new Error('Archive illisible ou corrompue.');
             }
             if (type === 'epub') await renderEpub(zip);

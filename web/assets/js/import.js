@@ -1,4 +1,4 @@
-// import.js — Import de fichiers locaux (EPUB / PDF / CBZ)
+// import.js — Import de fichiers locaux (EPUB / PDF / CBZ, et CBR, CB7, CBT convertis en CBZ)
 (function () {
     'use strict';
 
@@ -17,8 +17,8 @@
             <div class="im-drop" id="imDrop">
                 <div class="ic" style="color:var(--accent-text, var(--accent))">${MH.icon('upload', 34)}</div>
                 <div style="font-size:15px;color:var(--text);font-weight:600">Glisse un fichier ici, ou clique pour choisir</div>
-                <div class="hint">EPUB · PDF · CBZ — jusqu'à 300 Mo (CBR non supporté : convertis-le en CBZ)</div>
-                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip" multiple hidden>
+                <div class="hint">EPUB · PDF · CBZ · CBR · CB7 · CBT — jusqu'à 300 Mo</div>
+                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt" multiple hidden>
             </div>
             <form class="im-adresse" id="imAdresse"${window.INKO_AUTONOME && !window.INKO_HUB ? ' hidden' : ''}>
                 <label for="imLien">Ou colle l’adresse d’un fichier</label>
@@ -116,11 +116,6 @@
         // d'envoyer 300 Mo pour se voir refuser à l'arrivée.
         let prevu = 0;
         for (const e of entrees) {
-            if (/\.cbr$/i.test(e.nom)) {
-                e.etat = 'echec';
-                e.message = 'CBR (archive RAR) non lisible — convertis-le en CBZ';
-                continue;
-            }
             if (e.fichier.size > (quota?.maxFichier || Infinity)) {
                 e.etat = 'echec';
                 e.message = `Trop volumineux (${fmtSize(e.fichier.size)} > ${fmtSize(quota.maxFichier)})`;
@@ -144,6 +139,18 @@
                     e.nom = e.fichier.name;
                     if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
                 } catch (err) { e.etat = 'echec'; e.message = err.message || 'Échec'; renderQueue(entrees); continue; }
+            }
+            // FMT-01 : CBR, CB7 et CBT deviennent un CBZ ici, avant l’envoi.
+            if (window.MH.archives?.aConvertir(e.nom)) {
+                e.etat = 'encours'; e.message = 'Conversion en CBZ…'; renderQueue(entrees);
+                try {
+                    e.fichier = await window.MH.archives.versCbz(e.fichier, (p) => {
+                        e.message = `Conversion en CBZ… ${Math.round(p * 100)} %`;
+                        renderQueue(entrees);
+                    });
+                    e.nom = e.fichier.name;
+                    if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
+                } catch (err) { e.etat = 'echec'; e.message = err.message || 'Conversion impossible'; renderQueue(entrees); continue; }
             }
             e.etat = 'encours'; e.message = 'Lecture du fichier…'; renderQueue(entrees);
             // Audit AMEL-25 : on lit titre et couverture AVANT d'envoyer, pour

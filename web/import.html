@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inko — Importer un fichier</title>
   <!-- meta:auto -->
-    <meta name="description" content="Importe tes propres fichiers EPUB, PDF ou CBZ dans ta bibliothèque.">
+    <meta name="description" content="Importe tes propres fichiers EPUB, PDF, CBZ, CBR, CB7 ou CBT dans ta bibliothèque.">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Inko">
     <meta property="og:title" content="Inko — Importer un fichier">
-    <meta property="og:description" content="Importe tes propres fichiers EPUB, PDF ou CBZ dans ta bibliothèque.">
+    <meta property="og:description" content="Importe tes propres fichiers EPUB, PDF, CBZ, CBR, CB7 ou CBT dans ta bibliothèque.">
     <meta property="og:image" content="/assets/img/icon-512.png">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Inko — Importer un fichier">
-    <meta name="twitter:description" content="Importe tes propres fichiers EPUB, PDF ou CBZ dans ta bibliothèque.">
+    <meta name="twitter:description" content="Importe tes propres fichiers EPUB, PDF, CBZ, CBR, CB7 ou CBT dans ta bibliothèque.">
     <!-- meta:auto -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0d0d0f">
@@ -28,7 +28,7 @@
   <div class="im-wrap">
     <div class="im-head">
       <h1>Importer un livre</h1>
-      <p>Ajoute tes propres fichiers <strong>EPUB</strong> (romans), <strong>PDF</strong> (livres/BD), <strong>CBZ</strong> (mangas/BD). Ils restent privés sur ton compte. Le format CBR (RAR) n'est pas encore lisible : convertis-le en CBZ.</p>
+      <p>Ajoute tes propres fichiers <strong>EPUB</strong> (romans), <strong>PDF</strong> (livres/BD), <strong>CBZ</strong>, <strong>CBR</strong>, <strong>CB7</strong> ou <strong>CBT</strong> (mangas/BD, rangés en CBZ). Ils restent privés sur ton compte.</p>
     </div>
     <div id="imBody"></div>
   </div>
@@ -46,6 +46,7 @@
        sans JSZip, l'extraction retomberait silencieusement sur l'icone de
        type — la fonctionnalite serait « presente » mais inoperante. -->
   <script src="assets/vendor/jszip.min.js"></script>
+  <script src="assets/js/archives.js"></script>
   <script src="assets/js/import.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
