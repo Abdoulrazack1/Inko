@@ -1086,6 +1086,8 @@
             }),
             reparerCouvertures: (mangaIds) => request('POST', '/me/favorites/reparer-couvertures', { mangaIds }, { timeout: 90000 }),
             setCategory:      (mangaId, payload) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/category', payload),
+            // BIB-20 : archiver (true) ou rendre (false) une série.
+            archiverFavori:   (mangaId, archive) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/archive', { archive: !!archive }),
             // opts : string (lang, rétro-compat) ou { lang, scope: 'active'|'all', manga }
             updates: (opts) => {
                 const o = typeof opts === 'string' ? { lang: opts } : (opts || {});

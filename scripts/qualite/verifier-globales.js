@@ -26,6 +26,7 @@ const ESPACES = ['MH', 'API', 'Storage', 'UserData', 'Theme', 'Downloads', 'AniL
 // Lu sans être posé, et c'est voulu : le code teste sa présence et s'en passe.
 const AUTONOMES = ['anilist.html', 'offline.html', '404.html'];
 const FACULTATIFS = {
+    'MH.archivage': { pages: ['accueil.html', 'catalogue.html', 'serie.html'], raison: 'BIB-20 : seule la bibliothèque sait archiver ; ailleurs le menu des cartes n’en parle pas' },
     'MH.err': { pages: AUTONOMES, raison: 'pages autonomes sans global.js : pas de journal d’erreurs' },
     'MH.toast': { pages: AUTONOMES, raison: 'pages sans sélecteur de langue : i18n.js n’y annonce rien' },
     'MH.isIncognito': { pages: ['localreader.html'], raison: 'un fichier importé n’a pas d’historique de série' },

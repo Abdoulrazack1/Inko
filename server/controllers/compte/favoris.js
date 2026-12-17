@@ -39,6 +39,7 @@ async function getFavorites(req, res, next) {
             perso: fichePerso.lire(r.perso),   // BIB-07
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
+            archivedAt: r.archived_at || null,   // BIB-20
         });
         if (p.demande) return repondrePage(res, p, rows.map(enFavori), total);
         res.json(rows.map(enFavori));
@@ -197,6 +198,20 @@ async function setFavoriteCategory(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// PUT /me/favorites/:mangaId/archive — BIB-20 : archiver ou rendre une série.
+// Rien d'autre ne bouge : progression, lectures, notes, catégorie restent.
+async function archiverFavori(req, res, next) {
+    try {
+        const archive = req.body && req.body.archive === true;
+        const [r] = await pool.query(
+            `UPDATE favorites SET archived_at = ${archive ? 'COALESCE(archived_at, NOW())' : 'NULL'} WHERE user_id = ? AND manga_id = ?`,
+            [req.user.id, req.params.mangaId]);
+        if (!r.affectedRows) return res.status(404).json({ error: 'Cette série n’est pas dans ta bibliothèque' });
+        const [[row]] = await pool.query('SELECT archived_at FROM favorites WHERE user_id = ? AND manga_id = ?', [req.user.id, req.params.mangaId]);
+        res.json({ ok: true, archivedAt: row ? row.archived_at : null });
+    } catch (e) { next(e); }
+}
+
 // ──────────────────────────────────────────────────────────────
 // LIBRARY (status par manga)
 // ──────────────────────────────────────────────────────────────
@@ -339,6 +354,7 @@ async function setEtiquettesBulk(req, res, next) {
 }
 
 module.exports = {
+    archiverFavori,
     setEtiquettesBulk,
     renameCategory,
     deleteCategory,

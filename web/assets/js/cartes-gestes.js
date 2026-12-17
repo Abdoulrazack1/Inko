@@ -323,6 +323,11 @@ Laisse vide pour retirer la catégorie.`
             !TACTILE && ctx.href && { ico: '↗', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
             window.MH.apercuRapide && ctx.id && { ico: '👁', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
             dansLaBiblio && { ico: '🗂', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
+            // BIB-20 : archiver plutôt que retirer, quand la page sait le faire.
+            dansLaBiblio && window.MH.archivage && ctx.id && {
+                ico: '🗄', libelle: window.MH.archivage.estArchivee(ctx.id) ? 'Rendre à la bibliothèque' : 'Archiver',
+                act: () => window.MH.archivage.basculer(ctx.id),
+            },
             coeur && {
                 ico: estFav ? '💔' : '❤️',
                 libelle: estFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
