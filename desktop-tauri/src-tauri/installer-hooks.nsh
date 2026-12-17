@@ -116,3 +116,20 @@
 !macro NSIS_HOOK_PREUNINSTALL
     !insertmacro ArreterProcessusInko
 !macroend
+
+; ---- PLT-07 : les liens inko:// ----
+; Un lien « inko://serie?id=…&source=… » (dans un message, une page, un
+; raccourci) ouvre Inko sur cette page. Windows le passe en argument a
+; inko.exe ; main.rs le transmet a la fenetre, qui ne suit que les pages
+; connues. Installation pour l'utilisateur courant (installMode currentUser) :
+; la cle vit donc dans HKCU, comme le reste de l'installation.
+!macro NSIS_HOOK_POSTINSTALL
+    WriteRegStr HKCU "Software\Classes\inko" "" "URL:Inko"
+    WriteRegStr HKCU "Software\Classes\inko" "URL Protocol" ""
+    WriteRegStr HKCU "Software\Classes\inko\DefaultIcon" "" "$INSTDIR\inko.exe,0"
+    WriteRegStr HKCU "Software\Classes\inko\shell\open\command" "" '"$INSTDIR\inko.exe" "%1"'
+!macroend
+
+!macro NSIS_HOOK_POSTUNINSTALL
+    DeleteRegKey HKCU "Software\Classes\inko"
+!macroend

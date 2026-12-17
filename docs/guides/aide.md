@@ -138,6 +138,13 @@ un fichier ajouté apparaît, un fichier supprimé disparaît. **Relire** le fai
 tout de suite. Les CBR, CB7 et CBT ne sont pas suivis : importe-les par
 **Importer un fichier**, qui les convertit.
 
+**Dans l'application Windows**, un double-clic sur un CBZ, CBR, CB7, CBT ou
+EPUB l'ouvre dans Inko : il est importé s'il ne l'était pas, puis s'ouvre au
+lecteur. Glisser un ou plusieurs fichiers sur la fenêtre fait de même. Un lien
+`inko://serie?id=…&source=…` (dans un message, un raccourci) ouvre Inko sur
+cette page. Pour qu'Inko ouvre ces fichiers par défaut : clic droit sur un
+fichier, **Ouvrir avec › Choisir une autre application**, **Inko**, **Toujours**.
+
 ## Garder ma page avec KOReader
 
 Dans **Paramètres › Liseuses (OPDS)**, **Ouvrir l’accès** (ou **Nouveau jeton**

@@ -8,7 +8,7 @@
 // ============================================================
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri_plugin_autostart::MacosLauncher;
@@ -139,6 +139,85 @@ async fn ouvrir_site(app: tauri::AppHandle, adresse: String) -> Result<(), Strin
         .map_err(|e| e.to_string())
 }
 
+// ── PLT-06 / PLT-07 : ouvrir un fichier ou un lien inko:// ──
+// Windows lance Inko avec le chemin du fichier (double-clic sur un CBZ ou un
+// EPUB associé) ou avec le lien (inko://…, enregistré par l'installeur) en
+// argument. Si Inko tourne déjà, c'est le second lancement qui les reçoit et
+// le greffon single-instance qui nous les passe. Glisser un fichier sur la
+// fenêtre les donne aussi. Tout part dans une file que la page vide
+// (`ouvertures_en_attente`) : la page n'est peut-être pas encore chargée.
+//
+// La page ne lit un fichier que si son chemin est passé par cette file :
+// `lire_fichier` refuse tout autre chemin. Une page compromise ne peut donc
+// pas s'en servir pour lire le disque.
+#[derive(Default)]
+struct Ouvertures {
+    file: std::sync::Mutex<Vec<(String, String)>>,
+    permis: std::sync::Mutex<std::collections::HashSet<std::path::PathBuf>>,
+}
+
+const EXTENSIONS_OUVRABLES: [&str; 6] = ["cbz", "cbr", "cb7", "cbt", "epub", "pdf"];
+const TAILLE_MAX_FICHIER: u64 = 1024 * 1024 * 1024;   // 1 Go : au-delà, on passe par Importer
+
+/// Trie les arguments reçus : liens inko://, fichiers lisibles. Le reste
+/// (options, chemins inconnus) est ignoré.
+fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String)> {
+    let mut sortie = Vec::new();
+    for a in args {
+        if a.len() <= 2048 && a.to_ascii_lowercase().starts_with("inko:") {
+            sortie.push(("lien".to_string(), a));
+            continue;
+        }
+        let p = std::path::Path::new(&a);
+        let ext = p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+        if EXTENSIONS_OUVRABLES.contains(&ext.as_str()) && p.is_file() {
+            if let Ok(c) = std::fs::canonicalize(p) {
+                sortie.push(("fichier".to_string(), c.to_string_lossy().to_string()));
+            }
+        }
+    }
+    sortie
+}
+
+fn recevoir_ouvertures(app: &tauri::AppHandle, liste: Vec<(String, String)>) {
+    if liste.is_empty() { return; }
+    if let Some(o) = app.try_state::<Ouvertures>() {
+        if let Ok(mut f) = o.file.lock() { f.extend(liste); }
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.show();
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+    let _ = app.emit_to("main", "inko-ouverture", ());
+}
+
+#[tauri::command]
+/// [genre, valeur, nom] : « fichier » ou « lien », le chemin ou le lien, le nom du fichier.
+fn ouvertures_en_attente(etat: tauri::State<Ouvertures>) -> Vec<(String, String, String)> {
+    let liste: Vec<(String, String)> = etat.file.lock().map(|mut f| f.drain(..).collect()).unwrap_or_default();
+    let mut permis = etat.permis.lock().ok();
+    liste.into_iter().map(|(genre, valeur)| {
+        let mut nom = String::new();
+        if genre == "fichier" {
+            let p = std::path::PathBuf::from(&valeur);
+            nom = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            if let Some(ref mut s) = permis { s.insert(p); }
+        }
+        (genre, valeur, nom)
+    }).collect()
+}
+
+#[tauri::command]
+fn lire_fichier(etat: tauri::State<Ouvertures>, chemin: String) -> Result<tauri::ipc::Response, String> {
+    let p = std::path::PathBuf::from(&chemin);
+    let permis = etat.permis.lock().map(|s| s.contains(&p)).unwrap_or(false);
+    if !permis { return Err("Fichier non autorisé".into()); }
+    let taille = std::fs::metadata(&p).map_err(|e| e.to_string())?.len();
+    if taille > TAILLE_MAX_FICHIER { return Err("Fichier trop volumineux pour une ouverture directe".into()); }
+    std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         // Doit etre enregistre EN PREMIER : c'est lui qui decide si ce
@@ -147,13 +226,16 @@ fn main() {
         // lancait alors une seconde app complete, sidecar compris, qui se
         // disputait le port 8088 avec la premiere. Le second lancement rend
         // desormais simplement la fenetre existante.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.show();
                 let _ = w.unminimize();
                 let _ = w.set_focus();
             }
+            // PLT-06 / PLT-07 : le second lancement apportait un fichier ou un lien.
+            recevoir_ouvertures(app, ouvertures_de(args.into_iter().skip(1)));
         }))
+        .manage(Ouvertures::default())
         .plugin(tauri_plugin_shell::init())
         // DSK-05 : notifications Windows natives (nouveaux chapitres, fenêtre réduite).
         .plugin(tauri_plugin_notification::init())
@@ -166,7 +248,7 @@ fn main() {
         // decider tout seul qu'un logiciel se lance a l'ouverture de session
         // n'est pas une amelioration, c'est une intrusion.
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site])
+        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier])
         .setup(|app| {
             let resource_dir = app.path().resource_dir()?;
             // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
@@ -178,6 +260,11 @@ fn main() {
             let server_js = strip(resource_dir.join("resources").join("server").join("server.js"));
             let frontend  = strip(resource_dir.join("resources").join("frontend"));
             log(&format!("[inko] server.js={}", server_js));
+
+            // PLT-06 / PLT-07 : lancé par un double-clic sur un fichier ou par un lien.
+            if let Some(o) = app.try_state::<Ouvertures>() {
+                if let Ok(mut f) = o.file.lock() { f.extend(ouvertures_de(std::env::args().skip(1))); }
+            }
 
             let jeton = jeton_aleatoire();
             app.manage(JetonLancement(jeton.clone()));
@@ -284,6 +371,12 @@ fn main() {
             Ok(())
         })
         .on_window_event(|window, event| {
+            // PLT-06 : un fichier glissé sur la fenêtre s'ouvre comme au double-clic.
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+                let args = paths.iter().map(|p| p.to_string_lossy().to_string());
+                recevoir_ouvertures(window.app_handle(), ouvertures_de(args));
+                return;
+            }
             // Audit AMEL-93 : la croix REDUIT au lieu de tuer le serveur.
             // Sur un hub, fermer la fenetre coupait la lecture des autres
             // appareils sans le dire. La sortie franche existe toujours :
@@ -349,4 +442,33 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("erreur au lancement d'Inko");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ouvertures_de;
+
+    #[test]
+    fn trie_liens_et_fichiers_lisibles() {
+        let dir = std::env::temp_dir().join(format!("inko-ouvertures-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let livre = dir.join("Tome 1.CBZ");
+        std::fs::write(&livre, b"PK").unwrap();
+        let texte = dir.join("notes.txt");
+        std::fs::write(&texte, b"x").unwrap();
+        let r = ouvertures_de(vec![
+            "--flag".to_string(),
+            livre.to_string_lossy().to_string(),
+            texte.to_string_lossy().to_string(),
+            dir.join("absent.epub").to_string_lossy().to_string(),
+            dir.to_string_lossy().to_string(),
+            "inko://serie?id=1".to_string(),
+            format!("inko://{}", "x".repeat(3000)),
+        ]);
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(r.len(), 2);
+        assert_eq!(r[0].0, "fichier");
+        assert!(r[0].1.ends_with("Tome 1.CBZ"));
+        assert_eq!(r[1], ("lien".to_string(), "inko://serie?id=1".to_string()));
+    }
 }

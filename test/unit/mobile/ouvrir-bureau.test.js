@@ -1,0 +1,58 @@
+// PLT-06 / PLT-07 : fichiers et liens inko:// ouverts avec l'app de bureau.
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..', '..', '..');
+const lire = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8').replace(/\r\n/g, '\n');
+const { loadGlobal } = require('../../helpers/dom');
+
+function bureau(file = []) {
+    const etat = { file, appels: [], ecoute: null };
+    const w = loadGlobal({ api: { isLoggedIn: () => true } });
+    w.__TAURI__ = {
+        core: { invoke: async (cmd, args) => { etat.appels.push([cmd, args]); return cmd === 'ouvertures_en_attente' ? etat.file.splice(0) : null; } },
+        event: { listen: (nom, f) => { etat.ecoute = [nom, f]; } },
+    };
+    w.eval(lire('web', 'assets', 'js', 'ouvrir-bureau.js'));
+    etat.w = w;
+    return etat;
+}
+
+test('un lien inko:// ne mène qu’aux pages connues', () => {
+    const c = bureau().w.MH._cibleLien;
+    assert.strictEqual(c('inko://serie?id=12&source=mangadex'), 'serie.html?id=12&source=mangadex');
+    assert.strictEqual(c('inko:serie?id=1'), 'serie.html?id=1');
+    assert.strictEqual(c('INKO://Lecture?id=3#p5'), 'lecture.html?id=3#p5');
+    assert.strictEqual(c('inko://accueil'), 'accueil.html');
+    assert.strictEqual(c('inko://parametres'), null, 'les réglages ne s’ouvrent pas par un lien venu d’ailleurs');
+    assert.strictEqual(c('inko://systeme?x=1'), null);
+    assert.strictEqual(c('inko://..%2Fparametres'), null);
+    assert.strictEqual(c('https://exemple.test/serie'), null);
+    assert.strictEqual(c('javascript:alert(1)'), null);
+    assert.strictEqual(c(''), null);
+});
+
+test('des fichiers ouverts partent vers Importer, mis de côté avec leur nom', async () => {
+    const e = bureau([['fichier', 'C:\\Livres\\Tome 1.cbz', 'Tome 1.cbz'], ['lien', 'inko://accueil', '']]);
+    let allee = null;
+    e.w.MH.importerDepuisBureau = () => { allee = 'import'; };
+    e.w.MH.ouvertureBureau();
+    await new Promise((r) => setTimeout(r, 5));
+    assert.strictEqual(allee, 'import');
+    assert.deepStrictEqual(JSON.parse(e.w.sessionStorage.getItem('inko_ouvrir_fichiers')), [{ chemin: 'C:\\Livres\\Tome 1.cbz', nom: 'Tome 1.cbz' }]);
+    assert.strictEqual(e.ecoute[0], 'inko-ouverture', 'écoute les ouvertures suivantes');
+});
+
+test('la page Importer lit les fichiers par l’app, et seulement ceux mis de côté', () => {
+    const src = lire('web', 'assets', 'js', 'import.js');
+    assert.match(src, /invoke\('lire_fichier', \{ chemin: f\.chemin \}\)/);
+    const rust = lire('desktop-tauri', 'src-tauri', 'src', 'main.rs');
+    assert.match(rust, /if !permis \{ return Err\("Fichier non autorisé"\.into\(\)\); \}/, 'lire_fichier refuse un chemin non reçu');
+    const nsh = lire('desktop-tauri', 'src-tauri', 'installer-hooks.nsh');
+    assert.match(nsh, /Software\\Classes\\inko\\shell\\open\\command/);
+    assert.match(nsh, /DeleteRegKey HKCU "Software\\Classes\\inko"/, 'la désinstallation retire le lien');
+    const conf = JSON.parse(lire('desktop-tauri', 'src-tauri', 'tauri.conf.json'));
+    assert.deepStrictEqual(conf.bundle.fileAssociations.flatMap(a => a.ext).sort(), ['cb7', 'cbr', 'cbt', 'cbz', 'epub']);
+});

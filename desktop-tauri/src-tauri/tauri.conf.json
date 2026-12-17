@@ -35,6 +35,10 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
+    "fileAssociations": [
+      { "ext": ["cbz", "cbr", "cb7", "cbt"], "name": "Bande dessinée", "description": "Archive de bande dessinée ou de manga", "role": "Viewer", "mimeType": "application/vnd.comicbook+zip" },
+      { "ext": ["epub"], "name": "Livre EPUB", "description": "Livre numérique EPUB", "role": "Viewer", "mimeType": "application/epub+zip" }
+    ],
     "externalBin": ["binaries/node"],
     "resources": {
       "resources/server": "resources/server",
