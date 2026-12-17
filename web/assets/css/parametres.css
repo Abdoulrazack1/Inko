@@ -242,3 +242,8 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .suivi-note { font-size: var(--t-xs); color: var(--text3); line-height: 1.5; margin: 0; }
 .suivi-note code { word-break: break-all; }
 .suivi-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0; }
+
+/* FMT-02 : dossiers surveillés */
+.dossiers-ajout { display: flex; gap: var(--sp-2); align-items: flex-end; flex-wrap: wrap; margin-top: var(--sp-3); }
+.dossiers-champ { display: grid; gap: var(--sp-1); flex: 1 1 260px; }
+.dossier-erreur { color: var(--red-text); font-size: var(--t-s); margin: var(--sp-2) 0 0; }

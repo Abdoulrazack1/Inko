@@ -383,20 +383,23 @@
         return { series: [...series.values()], seuls };
     }
 
+    // FMT-02 : la couverture d'un fichier de dossier surveillé est servie par le hub.
+    const urlCouverture = (c) => (c && c.startsWith('/api/') ? API.base + c.slice(4) : c);
+
     function itemHTML(it, compact) {
         return `
             <div class="im-item ${compact ? 'im-item-sub' : ''}" data-id="${it.id}">
                 <div class="im-cover" style="color:var(--accent-text, var(--accent))">${it.cover
-                    ? `<img src="${MH.esc(it.cover)}" alt="" loading="lazy" class="im-cover-img">`
+                    ? `<img src="${MH.esc(urlCouverture(it.cover))}" alt="" loading="lazy" class="im-cover-img">`
                     : MH.icon(TYPE_ICON[it.type] || 'fileText', compact ? 20 : 26)}</div>
                 <div class="im-meta">
                     <div class="im-title">${MH.esc(compact && it.tome != null ? `Tome ${it.tome}` : it.title)}</div>
                     ${it.meta && (it.meta.auteurs || it.meta.genres) ? `<div class="im-infos">${MH.esc([(it.meta.auteurs || []).slice(0, 3).join(', '), (it.meta.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}
-                    <div class="im-sub"><span class="tag">${MH.esc(it.type)}</span> · ${fmtSize(it.size)} · importé le ${MH.date(it.createdAt)}</div>
+                    <div class="im-sub"><span class="tag">${MH.esc(it.type)}</span> · ${fmtSize(it.size)} · ${it.dossier ? 'dossier surveillé' : 'importé le ' + MH.date(it.createdAt)}</div>
                 </div>
                 <a class="btn btn-primary btn-sm" href="localreader.html?id=${it.id}&type=${MH.esc(it.type)}">Lire</a>
                 <button class="btn btn-sm" data-fiche="${it.id}" aria-label="Fiche de ${MH.esc(it.title)}">Fiche</button>
-                <button class="btn btn-sm" data-del="${it.id}" style="color:var(--red-text)">Supprimer</button>
+                ${it.dossier ? '' : `<button class="btn btn-sm" data-del="${it.id}" style="color:var(--red-text)">Supprimer</button>`}
             </div>`;
     }
 
@@ -469,6 +472,7 @@
     function ouvrirFiche(it) {
         const m = it.meta || {};
         let couverture = it.cover || null;
+        const couvertureAvant = couverture;
         const form = document.createElement('form');
         form.className = 'im-fiche';
         form.noValidate = true;
@@ -499,7 +503,7 @@
             <p class="im-fiche-erreur" role="alert" hidden></p>`;
         const couv = form.querySelector('#imFicheCouv');
         const peindreCouv = () => {
-            couv.innerHTML = couverture ? `<img src="${MH.esc(couverture)}" alt="Couverture">` : MH.icon(TYPE_ICON[it.type] || 'fileText', 32);
+            couv.innerHTML = couverture ? `<img src="${MH.esc(urlCouverture(couverture))}" alt="Couverture">` : MH.icon(TYPE_ICON[it.type] || 'fileText', 32);
             form.querySelector('[data-couv="retirer"]').hidden = !couverture;
         };
         peindreCouv();
@@ -527,7 +531,7 @@
                 auteurs: listeDe(d.auteurs), genres: listeDe(d.genres), resume: d.resume.trim(), notes: d.notes.trim() };
             envoi = true; erreur.hidden = true;
             try {
-                await API.local.modifier(it.id, { title: titre, meta, cover: couverture });
+                await API.local.modifier(it.id, { title: titre, meta, ...(couverture !== couvertureAvant ? { cover: couverture } : {}) });
                 f.fermer();
                 MH.toast?.('Fiche enregistrée');
                 loadList();
