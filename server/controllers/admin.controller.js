@@ -11,14 +11,15 @@ async function listUsers(req, res, next) {
         const [rows] = await pool.query(
             `SELECT id, username, email, role, banned, created_at,
                     (SELECT COUNT(*) FROM read_chapters rc WHERE rc.user_id = users.id) AS chapters_read,
-                    (SELECT COUNT(*) FROM comments cm WHERE cm.user_id = users.id) AS comments
+                    (SELECT COUNT(*) FROM comments cm WHERE cm.user_id = users.id) AS comments,
+                    (SELECT COUNT(*) FROM controle_parental cp WHERE cp.user_id = users.id) AS enfant
              FROM users ${where} ORDER BY created_at DESC LIMIT 100`,
             params
         );
         res.json(rows.map(u => ({
             id: u.id, username: u.username, email: u.email, role: u.role,
             banned: !!u.banned, createdAt: u.created_at,
-            chaptersRead: u.chapters_read, comments: u.comments,
+            chaptersRead: u.chapters_read, comments: u.comments, enfant: !!u.enfant,
         })));
     } catch (e) { next(e); }
 }
@@ -30,6 +31,11 @@ async function setUserRole(req, res, next) {
         const id = parseInt(req.params.id, 10);
         if (id === req.user.id && role !== 'admin')
             return res.status(400).json({ error: 'Tu ne peux pas retirer ton propre rôle admin' });
+        if (role === 'admin') {
+            // CPT-11 : un administrateur pourrait lever ses propres limites.
+            const [[enfant]] = await pool.query('SELECT 1 AS oui FROM controle_parental WHERE user_id = ?', [parseInt(req.params.id, 10)]).catch(() => [[null]]);
+            if (enfant) return res.status(400).json({ error: 'C’est un profil enfant : retire d’abord le contrôle parental.', code: 'PROFIL_ENFANT' });
+        }
         const [maj] = await pool.query('UPDATE users SET role = ? WHERE id = ?', [role, id]);
         // OPS-09 : un compte inexistant répondait « réussi ».
         if (!maj.affectedRows) return res.status(404).json({ error: 'Compte introuvable' });

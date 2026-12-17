@@ -857,6 +857,17 @@
                         : 'Contenu adulte flouté ✓', 1600);
                 };
             });
+            // CPT-11 : sur un profil enfant, le hub retire déjà ces œuvres ; le
+            // choix n'a pas de sens et reste « Flouté ».
+            if (window.API?.user && window.API.parental) {
+                window.API.parental().then((r) => {
+                    if (!r || !r.actif) return;
+                    window.MH.setNsfwAllowed(false);
+                    const ligne = segNsfw.closest('.set-row');
+                    ligne.querySelector('.set-row-desc').textContent = 'Profil enfant : ces œuvres sont retirées par le hub.';
+                    segNsfw.hidden = true;
+                }).catch(() => { /* hors ligne */ });
+            }
         }
     }
 
