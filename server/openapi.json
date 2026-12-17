@@ -2458,7 +2458,28 @@
           }
         ],
         "x-auth": "session",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "description": "Taille de page. Fournir limit ou offset fait passer la reponse de tableau brut a { items, total, limit, offset } (audit AMEL-121)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Succès"
@@ -2627,7 +2648,28 @@
           }
         ],
         "x-auth": "session",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "description": "Taille de page. Fournir limit ou offset fait passer la reponse de tableau brut a { items, total, limit, offset } (audit AMEL-121)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Succès"
@@ -6160,7 +6202,28 @@
           }
         ],
         "x-auth": "session",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "description": "Taille de page (200 par défaut). Seul offset fait passer la réponse de tableau brut à { items, total, limit, offset } (ING-07)."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Succès"

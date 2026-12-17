@@ -11,6 +11,9 @@ const { fuseau, formateurJour, serieEnCours, plusLongueSerie, derniersMois } = r
 async function getEvents(req, res, next) {
     try {
         const limit = Math.min(Math.max(parseInt(req.query.limit || '200', 10) || 200, 1), 500);   // API-14
+        // ING-07 : `offset` demande une tranche { items, total }. `limit` seul
+        // garde le tableau d'avant (API-14), que l'application utilise déjà.
+        const offset = req.query.offset !== undefined ? Math.max(parseInt(req.query.offset, 10) || 0, 0) : null;
         // Les evenements deja ecrits sans numero ne sont pas perdus : le
         // meme chapitre est dans `read_chapters` avec le sien. On le joint
         // plutot que de reecrire la table — la donnee est deja juste, c'est
@@ -24,14 +27,14 @@ async function getEvents(req, res, next) {
              LEFT JOIN favorites f
                     ON f.user_id = e.user_id AND f.manga_id = e.manga_id
              WHERE e.user_id = ?
-             ORDER BY e.created_at DESC LIMIT ?`,
-            [req.user.id, limit]
+             ORDER BY e.created_at DESC, e.id DESC LIMIT ? OFFSET ?`,
+            [req.user.id, limit, offset || 0]
         );
         // BUG-01 : `source` manquait ici, donc chaque entrée d'historique
         // arrivait au client sans elle — et le client la remplaçait par la
         // source courante. C'est le bout de la chaîne que la migration 19
         // rend enfin lisible.
-        res.json(rows.map(r => {
+        const items = rows.map(r => {
             const meta = r.metadata
                 ? (typeof r.metadata === 'string' ? JSON.parse(r.metadata) : r.metadata)
                 : null;
@@ -48,7 +51,10 @@ async function getEvents(req, res, next) {
                 origine: r.origine || null,
                 title: r.titre || null,
             };
-        }));
+        });
+        if (offset === null) return res.json(items);
+        const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM events WHERE user_id = ?', [req.user.id]);
+        res.json({ items, total: Number(total), limit, offset });
     } catch (e) { next(e); }
 }
 

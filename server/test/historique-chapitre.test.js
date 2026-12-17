@@ -47,7 +47,7 @@ const CTRL = fs.readFileSync(
  * ce que l'événement dit de lui-même et ce que la jointure apporte.
  */
 function projection() {
-    const m = /res\.json\(rows\.map\(r => \{\n([\s\S]*?)\n        \}\)\);/.exec(CTRL);
+    const m = /const items = rows\.map\(r => \{\n([\s\S]*?)\n        \}\);/.exec(CTRL);   // ING-07 : la projection sert aussi la tranche
     assert.ok(m, 'la projection de getEvents doit rester repérable');
     const fn = new Function('r', m[1].replace(/^\s*return \{/m, 'return {'));
     return (ligne) => fn(ligne);

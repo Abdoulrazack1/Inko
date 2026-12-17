@@ -79,7 +79,10 @@ const versOpenApiPath = (c) => c.replace(/:(\w+)/g, '{$1}');
 // Collections qui acceptent limit/offset (audit AMEL-121). Liste explicite
 // plutot que devinee : marquer une route comme paginable alors qu'elle ne
 // l'est pas ferait mentir la reference, ce qui est pire que de l'omettre.
-const PAGINABLES = new Set(['/me/favorites', '/me/library', '/me/notifications', '/comments/:mangaId']);
+const PAGINABLES = new Set(['/me/favorites', '/me/library', '/me/notifications', '/comments/:mangaId',
+    '/me/progress', '/me/read-chapters', '/me/events']);   // ING-07
+// /me/events : `limit` seul garde le tableau (API-14) ; seul `offset` donne la tranche.
+const PAR_OFFSET = new Set(['/me/events']);
 const paginables = (r) => r.methode === 'get' && PAGINABLES.has(r.chemin);
 
 function construire() {
@@ -106,7 +109,9 @@ function construire() {
             'x-local-only': r.localeSeule || undefined,
             parameters: parametres(r.chemin).concat(paginables(r) ? [
                 { name: 'limit', in: 'query', required: false, schema: { type: 'integer', minimum: 1, maximum: 500 },
-                    description: 'Taille de page. Fournir limit ou offset fait passer la reponse de tableau brut a { items, total, limit, offset } (audit AMEL-121).' },
+                    description: PAR_OFFSET.has(r.chemin)
+                        ? 'Taille de page (200 par défaut). Seul offset fait passer la réponse de tableau brut à { items, total, limit, offset } (ING-07).'
+                        : 'Taille de page. Fournir limit ou offset fait passer la reponse de tableau brut a { items, total, limit, offset } (audit AMEL-121).' },
                 { name: 'offset', in: 'query', required: false, schema: { type: 'integer', minimum: 0 } },
             ] : []),
             responses: {

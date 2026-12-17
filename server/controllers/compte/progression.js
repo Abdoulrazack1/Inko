@@ -3,28 +3,32 @@
 'use strict';
 const { pool } = require('../../config/db');
 const Auth = require('../auth.controller');
-const { numeroChapitre, pushEvent } = require('./commun');
+const { numeroChapitre, pushEvent, pagination, pageSql, repondrePage } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
 // PROGRESS
 // ──────────────────────────────────────────────────────────────
 async function getAllProgress(req, res, next) {
     try {
-        const [rows] = await pool.query(
-            'SELECT manga_id, chapter_id, chapter_number, page, total_pages, source, updated_at FROM progress WHERE user_id = ? ORDER BY updated_at DESC',
-            [req.user.id]
-        );
-        const map = {};
-        rows.forEach(r => {
-            map[r.manga_id] = {
-                chapterId:  r.chapter_id,
-                chapter:    r.chapter_number,
-                page:       r.page,
-                totalPages: r.total_pages || null,   // audit HIST2
-                source:     r.source || null,
-                updatedAt:  r.updated_at,
-            };
+        const sql = 'SELECT manga_id, chapter_id, chapter_number, page, total_pages, source, updated_at FROM progress WHERE user_id = ?';
+        const enPosition = r => ({
+            chapterId:  r.chapter_id,
+            chapter:    r.chapter_number,
+            page:       r.page,
+            totalPages: r.total_pages || null,   // audit HIST2
+            source:     r.source || null,
+            updatedAt:  r.updated_at,
         });
+        // ING-07 : avec `limit` ou `offset`, une tranche { items, total } —
+        // chaque élément porte son mangaId. Sans, l'objet par série, comme avant.
+        const p = pagination(req);
+        if (p.demande) {
+            const { rows, total } = await pageSql(p, sql, [req.user.id], 'ORDER BY updated_at DESC, manga_id');
+            return repondrePage(res, p, rows.map(r => ({ mangaId: r.manga_id, ...enPosition(r) })), total);
+        }
+        const [rows] = await pool.query(sql + ' ORDER BY updated_at DESC', [req.user.id]);
+        const map = {};
+        rows.forEach(r => { map[r.manga_id] = enPosition(r); });
         res.json(map);
     } catch (e) { next(e); }
 }
@@ -207,10 +211,16 @@ async function deleteProgress(req, res, next) {
 // ──────────────────────────────────────────────────────────────
 async function getReadChapters(req, res, next) {
     try {
-        const [rows] = await pool.query(
-            'SELECT manga_id, chapter_id, chapter_number, read_at FROM read_chapters WHERE user_id = ? ORDER BY read_at DESC',
-            [req.user.id]
-        );
+        const sql = 'SELECT manga_id, chapter_id, chapter_number, read_at FROM read_chapters WHERE user_id = ?';
+        // ING-07 : une tranche de chapitres lus, du plus récent au plus ancien,
+        // éventuellement pour une seule série (`mangaId`).
+        const p = pagination(req, 200, 1000);
+        if (p.demande) {
+            const serie = typeof req.query.mangaId === 'string' && req.query.mangaId ? req.query.mangaId : null;
+            const { rows, total } = await pageSql(p, sql + (serie ? ' AND manga_id = ?' : ''), serie ? [req.user.id, serie] : [req.user.id], 'ORDER BY read_at DESC, chapter_id');
+            return repondrePage(res, p, rows.map(r => ({ mangaId: r.manga_id, chapterId: r.chapter_id, chapter: r.chapter_number, readAt: r.read_at })), total);
+        }
+        const [rows] = await pool.query(sql + ' ORDER BY read_at DESC', [req.user.id]);
         const byManga = {};
         rows.forEach(r => {
             byManga[r.manga_id] = byManga[r.manga_id] || [];
