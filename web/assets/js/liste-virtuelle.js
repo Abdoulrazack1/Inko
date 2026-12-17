@@ -133,7 +133,10 @@
             }
             const y = conteneur.getBoundingClientRect().top + window.scrollY + i * h;
             const vh = window.innerHeight || 800;
-            if (y < window.scrollY || y + h > window.scrollY + vh) window.scrollTo(0, Math.max(0, y - vh / 2));
+            // Saut immédiat : `html { scroll-behavior: smooth }` faisait un
+            // défilement animé sur des milliers de pixels, que la pose des
+            // rangées pendant le trajet pouvait interrompre loin de la cible.
+            if (y < window.scrollY || y + h > window.scrollY + vh) window.scrollTo({ top: Math.max(0, y - vh / 2), behavior: 'instant' });
             const [de, a] = bornes();
             poserRangees(Math.min(de, i), Math.max(a, i + 1));
             const el = /** @type {HTMLElement|null} */ (conteneur.querySelector(`[data-lv-i="${i}"]`));
