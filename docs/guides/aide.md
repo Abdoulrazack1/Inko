@@ -158,6 +158,20 @@ contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
 Un administrateur ne peut pas être un profil enfant. L'application Android en
 mode autonome, sans hub, n'est pas concernée.
 
+## Retirer les publicités d'un roman
+
+Dans un roman, les lignes que les sites glissent entre les paragraphes
+(« Read the latest chapters at… », « Translator: … », liens Patreon) sont
+retirées d'office. Seules les lignes courtes sont visées : une phrase du récit
+n'est jamais emportée par ces motifs.
+
+Pour le reste, sélectionne la ligne et choisis **Masquer ce passage** : elle
+disparaît de toute la série. **Réglages de lecture › Publicités et notes de la
+source** montre ce qui a été retiré dans le chapitre, et permet d'écrire ses
+règles, pour la série ou pour toute la source : un texte à trouver par ligne,
+ou une expression entre barres obliques. Les règles suivent ton compte d'un
+appareil à l'autre.
+
 ## Éviter les spoilers dans les commentaires
 
 Un commentaire rattaché à un chapitre que tu n'as pas encore lu reste replié

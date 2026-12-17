@@ -249,6 +249,19 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   white-space: nowrap;
 }
 .novel-quote-btn:hover { filter: brightness(1.08); }
+/* ROM-08 : « Masquer ce passage », à côté de « Citer » */
+.novel-mask-btn { background: var(--bg2); color: var(--text); border: 1px solid var(--border); }
+.ns-net { width: 100%; margin-top: var(--sp-1); }
+.nt { display: grid; gap: var(--sp-3); }
+.nt-connus { display: flex; gap: var(--sp-2); align-items: flex-start; cursor: pointer; }
+.nt-connus span, .nt-champ { display: grid; gap: var(--sp-1); }
+.nt-connus small, .nt-aide, .nt-retires small { color: var(--text3); font-size: var(--t-xs); }
+.nt-champ > span { font-size: var(--t-s); color: var(--text2); }
+.nt-champ textarea { resize: vertical; font-family: var(--font-mono); font-size: var(--t-s); }
+.nt-aide { margin: 0; }
+.nt-retires ul { margin: var(--sp-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.nt-retires li { display: grid; gap: var(--sp-0); font-size: var(--t-s); }
+.nt-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
 
 /* ── Chercher dans le chapitre (barre flottante) ─────────────
    Ancrée en haut à droite du lecteur, sous la barre d'outils : elle ne doit
