@@ -191,7 +191,7 @@
 .boutique-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
 .boutique-filtres input[type="search"] { flex: 1 1 220px; min-width: 0; }
 .boutique-compte, .boutique-vide { color: var(--text3); font-size: var(--t-s); }
-.source-contenu-mixte { font-size: var(--t-xs); color: #b45309; background: rgba(245,158,11,.15); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }
+.source-contenu-mixte { font-size: var(--t-xs); color: var(--amber-text); background: color-mix(in srgb, var(--amber) 12%, transparent); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }
 .versions-journal { display: grid; gap: var(--sp-3); }
 .versions-actuelle, .versions-vide { color: var(--text3); font-size: var(--t-s); margin: 0; }
 .versions-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
