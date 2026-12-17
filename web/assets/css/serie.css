@@ -887,3 +887,7 @@
 /* FIC-07 : date et résultat de la dernière vérification de la série. */
 .chap-verif { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); font-size: var(--t-xs); color: var(--text3); }
 .chap-verif.ko { color: var(--red-text); }
+
+/* FIC-06 : la rangée où mène un numéro tapé. */
+.chapter-row--saut { outline: 2px solid var(--accent); outline-offset: -2px; }
+#chapSautInfo:empty { display: none; }
