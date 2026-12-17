@@ -544,11 +544,36 @@
         try { await navigator.clipboard.writeText(t); MH.toast?.('Citation copiée'); }
         catch (e) { MH.toast?.('Copie refusée par le navigateur : Ctrl+C sur la sélection'); }
     }
-    function definirSelection(texte) {
-        const mot = texte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-        if (!mot) return;
+    function ouvrirWiktionnaire(mot) {
         const l = ['fr', 'en', 'es', 'de', 'it', 'pt'].includes(langueTexte()) ? langueTexte() : 'fr';
         window.open(`https://${l}.wiktionary.org/wiki/${encodeURIComponent(mot.toLowerCase())}`, '_blank', 'noopener,noreferrer');
+    }
+    // ROM-03 : les dictionnaires de l'appareil d'abord, sans réseau ; le
+    // Wiktionnaire en second. Sans dictionnaire, on y va tout de suite : un
+    // passage par une attente ferait bloquer la fenêtre par le navigateur.
+    async function definirSelection(texte) {
+        const mot = texte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+        if (!mot) return;
+        if (!(+(localStorage.getItem('inko_dicos_n') || 0))) { ouvrirWiktionnaire(mot); return; }
+        let articles = [];
+        try {
+            await MH.charger('assets/js/dictionnaires.js');
+            articles = await window.MH.dictionnaires.chercher(mot, langueTexte());
+        } catch (e) { window.MH?.err?.('lecture.js', e); }
+        const corps = document.createElement('div');
+        corps.className = 'dico-article';
+        corps.innerHTML = articles.length
+            ? MH.html`${articles.map(a => MH.html`<section><h3>${a.mot} <span>· ${a.dico}</span></h3><p>${a.texte}</p></section>`)}`
+            : MH.html`<p class="dico-vide">« ${mot} » n’est dans aucun de tes dictionnaires.</p>`;
+        MH.feuille({ titre: 'Définir', hauteur: 'rapide', contenu: corps, actions: [
+            { libelle: 'Wiktionnaire', onClick: (f) => { f.fermer(); ouvrirWiktionnaire(mot); } },
+            { libelle: 'Fermer', principal: true, onClick: (f) => f.fermer() },
+        ] });
+    }
+    function ouvrirDictionnaires() {
+        MH.charger('assets/js/dictionnaires.js')
+            .then(() => window.MH.dictionnaires.ouvrir({ langue: langueTexte() }))
+            .catch(e => MH.toastErreur ? MH.toastErreur(e) : MH.toast?.(e.message));
     }
     async function traduireSelection(texte) {
         const vers = (document.documentElement.lang || 'fr').slice(0, 2);
@@ -1417,7 +1442,8 @@
             <div class="ns-label"><span>Mode de lecture</span></div>
             ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}
             <div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>
-            <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsNettoyage">Publicités et notes de la source…</button>`;
+            <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsNettoyage">Publicités et notes de la source…</button>
+            <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsDictionnaires">Dictionnaires hors ligne…</button>`;
         panel.querySelector('[data-key="font"]').previousElementSibling.insertAdjacentHTML('beforebegin', MH.html`<div class="ns-label"><span>Espace entre paragraphes</span><span id="nsParaVal">${Math.round(ns.para * 100)} %</span></div>
             <input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">
             <div class="ns-label"><span>Marges de l'écran</span><span id="nsMargeVal">${marge}px</span></div>
@@ -1430,6 +1456,7 @@
 
         panel.querySelector('#nsClose').addEventListener('click', () => panel.remove());
         panel.querySelector('#nsNettoyage').addEventListener('click', () => { panel.remove(); ouvrirNettoyage(); });
+        panel.querySelector('#nsDictionnaires').addEventListener('click', () => { panel.remove(); ouvrirDictionnaires(); });
         majNettoyage();
         panel.querySelector('#nsSize').addEventListener('input', e => {
             document.getElementById('nsSizeVal').textContent = e.target.value + 'px';

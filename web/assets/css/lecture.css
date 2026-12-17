@@ -352,3 +352,16 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 @media (pointer: coarse) {
   .novel-find .nf-btn { min-width: 44px; height: 44px; }
 }
+
+/* ROM-03 : dictionnaires hors ligne */
+.dico-article { display: grid; gap: var(--sp-3); max-height: 60vh; overflow-y: auto; }
+.dico-article h3 { margin: 0 0 var(--sp-1); font-size: var(--t-s); }
+.dico-article h3 span { color: var(--text3); font-weight: 400; }
+.dico-article p { margin: 0; white-space: pre-line; }
+.dico-gestion { display: grid; gap: var(--sp-3); }
+.dico-note, .dico-etat, .dico-vide { color: var(--text3); font-size: var(--t-s); margin: 0; }
+.dico-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.dico-liste li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); }
+.dico-ajout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.dico-adresse > div { display: flex; gap: var(--sp-2); }
+.dico-adresse input { flex: 1; min-width: 0; }
