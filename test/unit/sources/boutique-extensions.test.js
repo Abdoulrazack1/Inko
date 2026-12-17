@@ -46,19 +46,13 @@ test('filtres : texte sans accents, langue, type, contenu, état', () => {
     assert.strictEqual(ids(b.filtrer(cartes, { sante: 'ko' })), 'b');
 });
 
-test('le hub déclare le contenu des sources et sert leur journal des versions', async () => {
+test('le hub déclare le contenu des sources', () => {
     const { contenuDe } = require('../../../server/extensions/loader');
     assert.strictEqual(contenuDe({ id: 'sushiscan' }), 'mixte');
     assert.strictEqual(contenuDe({ id: 'wikisource' }), 'sur');
     assert.strictEqual(contenuDe({ id: 'tiers', nsfw: true }), 'adulte');
     assert.strictEqual(contenuDe({ id: 'mangadex', contenu: 'sur' }), 'sur', 'ce que l’extension déclare l’emporte');
     assert.strictEqual(contenuDe({ id: 'sushiscan-copie' }), 'sur', 'la table ne vaut que pour les officielles');
-    const { journalVersions } = require('../../../server/controllers/extensions.controller');
-    const rep = (cb) => ({ status(c) { this.c = c; return this; }, json(d) { cb(this.c || 200, d); } });
-    const [statut, corps] = await new Promise((ok) => journalVersions({ params: { id: 'chireads' } }, rep((c, d) => ok([c, d])), (e) => ok([500, e])));
-    assert.strictEqual(statut, 200);
-    assert.ok(corps.versions.length >= 2);
-    assert.ok(corps.versions[0].version.localeCompare(corps.versions[1].version, undefined, { numeric: true }) > 0, 'la plus récente d’abord');
-    const [s400] = await new Promise((ok) => journalVersions({ params: { id: '../x' } }, rep((c, d) => ok([c, d])), (e) => ok([500, e])));
-    assert.strictEqual(s400, 400);
 });
+// Le journal des versions est éprouvé côté serveur (server/test/boutique-versions.test.js) :
+// le contrôleur dépend de modules installés dans server/ seulement.
