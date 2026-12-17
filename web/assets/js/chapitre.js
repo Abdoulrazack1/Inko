@@ -50,6 +50,7 @@
         get neighborChapter() { return neighborChapter; },
         get notesContext() { return notesContext; },
         get openNotes() { return openNotes; },
+        get ouvrirGrille() { return ouvrirGrille; },
         get pageRatios() { return pageRatios; },
         get pageSrc() { return pageSrc; },
         get pages() { return pages; },
@@ -104,7 +105,7 @@
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
-    const { applyInitialScroll, armerBarreProgression, centerActiveThumb, renderNavigation, renderNextChapter, renderThumbnails } = window.MHLecteur.reperes(L);
+    const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderNextChapter, renderThumbnails } = window.MHLecteur.reperes(L);
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre } = window.MHLecteur.clavier(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
     const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, surRotation, toggleImmersive, toggleReaderSettings } = window.MHLecteur.reglages(L);
