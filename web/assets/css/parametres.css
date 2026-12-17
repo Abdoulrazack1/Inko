@@ -232,3 +232,13 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .jeton-detail { font-size: var(--t-xs); color: var(--text3); }
 .jeton-expire .jeton-nom { color: var(--text3); text-decoration: line-through; }
 .jeton-vide { font-size: var(--t-s); color: var(--text3); }
+
+/* ── SUI-02 : services de suivi ── */
+.suivi-titre { font-size: var(--t-s); font-weight: 600; margin: var(--sp-5) 0 var(--sp-2); color: var(--text2); }
+.suivi-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; }
+.suivi-form { display: grid; gap: var(--sp-3); padding: var(--sp-2) 0; }
+.suivi-champ { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.suivi-champ .set-input { min-height: 44px; }
+.suivi-note { font-size: var(--t-xs); color: var(--text3); line-height: 1.5; margin: 0; }
+.suivi-note code { word-break: break-all; }
+.suivi-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0; }

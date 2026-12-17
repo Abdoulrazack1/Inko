@@ -2684,6 +2684,11 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 .verrou-feuille label { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .verrou-feuille input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
 
+/* SUI-02 : retour d'autorisation d'un service de suivi */
+.suivi-retour { max-width: 560px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); text-align: center; }
+.suivi-retour h1 { font-family: var(--font-head); font-size: var(--t-xl); margin-bottom: var(--sp-3); }
+.suivi-retour p { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-4); }
+
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
    13 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio

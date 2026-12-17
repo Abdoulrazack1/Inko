@@ -435,13 +435,18 @@
     </div>
 
     <!-- COMPTES LIÉS -->
-    <div class="set-card">
+    <div class="set-card" id="cardComptes">
       <h2>Comptes liés</h2>
       <div class="sub">Connecte
         <strong>AniList</strong> (synchronisation automatique de ta progression, tes statuts
         et tes notes). Tu peux lier ou délier à tout moment.</div>
       <div id="settingsConnections" style="margin-top:14px"></div>
       <div id="anilistSyncRow" style="margin-top:12px"></div>
+      <!-- SUI-02 : les autres services de suivi, même interface pour tous -->
+      <div id="suiviServicesBloc" hidden>
+        <h3 class="suivi-titre">Autres services de suivi</h3>
+        <div id="suiviServices"></div>
+      </div>
     </div>
 
     <!-- MUSIQUE -->
@@ -872,6 +877,7 @@
   <script src="assets/js/global.js"></script>
   <script src="assets/js/masquage.js"></script>
   <script src="assets/js/anilist.js"></script>
+  <script src="assets/js/suivi.js"></script>
   <script src="assets/js/diagnostic.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/moderation.js"></script>
@@ -887,6 +893,7 @@
   <script src="assets/js/verrou.js"></script>
   <script src="assets/js/verrou-reglage.js"></script>
   <script src="assets/js/profils-reglage.js"></script>
+  <script src="assets/js/suivi-services.js"></script>
   <script src="assets/js/import-listes.js"></script>
   <script src="assets/js/export-mal.js"></script>
   <script src="assets/js/appairage.js"></script>

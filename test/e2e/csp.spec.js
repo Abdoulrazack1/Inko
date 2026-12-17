@@ -63,7 +63,7 @@ const PAGES = [
     '/accueil.html', '/catalogue.html', '/bibliotheque.html', '/recherche.html',
     '/parametres.html', '/profil.html', '/notifications.html', '/sources.html',
     '/collections.html', '/stats.html', '/notes.html', '/historique.html', '/versions.html', '/downloads.html',
-    '/liste.html', '/import.html', '/u.html', '/confidentialite.html', '/systeme.html', '/bienvenue.html', '/aide.html', '/auteur.html', '/genre.html', '/profils.html', '/demenager.html',
+    '/liste.html', '/import.html', '/u.html', '/confidentialite.html', '/systeme.html', '/bienvenue.html', '/aide.html', '/auteur.html', '/genre.html', '/profils.html', '/demenager.html', '/suivi-retour.html',
 ];
 
 for (const p of PAGES) {
