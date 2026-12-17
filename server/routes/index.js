@@ -4,6 +4,7 @@ const auth    = require('../middleware/auth');
 const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
 const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const { saisieSaine, champsTexte } = require('../middleware/saisie');
+const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
 const Profils = require('../controllers/profils.controller');   // CPT-08
 const Update  = require('../controllers/update.controller');
@@ -262,16 +263,16 @@ router.get('/sources/:sourceId/chapters/:id/text',   relayLimiter, Manga.text);
 
 // ── User data (auth required) ───────────────────
 router.get   ('/me/favorites',            auth.authRequired, User.getFavorites);
-router.post  ('/me/favorites',            auth.authRequired, User.addFavorite);
+router.post  ('/me/favorites',            auth.authRequired, schema({ mangaId: T.id().requis(), source: T.texte(64), title: T.texte(512), cover: T.texte(65536) }), User.addFavorite);
 router.delete('/me/favorites/:mangaId',   auth.authRequired, User.removeFavorite);
 // Retrait en lot (atomique, précédé d'une sauvegarde) et corbeille de 30 jours
 // (audit DAT-01 / DAT-03, incident du 9 novembre).
-router.post  ('/me/favorites/bulk-remove',          auth.authRequired, writeLimiter, User.removeFavoritesBulk);
+router.post  ('/me/favorites/bulk-remove',          auth.authRequired, writeLimiter, schema({ mangaIds: T.liste(T.id(), 10000).requis(), confirmer: T.entier() }), User.removeFavoritesBulk);
 router.get   ('/me/favorites/corbeille',            auth.authRequired, User.getCorbeille);
 router.post  ('/me/favorites/corbeille/restaurer',  auth.authRequired, writeLimiter, User.restaurerCorbeille);
 // Chaque appel peut sortir vers une source et AniList : même limiteur que les relais.
 router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimiter, User.reparerCouvertures);
-router.put   ('/me/favorites/:mangaId/category', auth.authRequired, User.setFavoriteCategory);
+router.put   ('/me/favorites/:mangaId/category', auth.authRequired, schema({ category: T.texte(100), title: T.texte(512), cover: T.texte(65536), source: T.texte(64) }), User.setFavoriteCategory);
 router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
 router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, User.definirPerso);
 
@@ -279,7 +280,7 @@ router.get   ('/me/library',              auth.authRequired, User.getLibrary);
 router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);
 
 router.get   ('/me/progress',             auth.authRequired, User.getAllProgress);
-router.put   ('/me/progress/:mangaId',    auth.authRequired, User.setProgress);
+router.put   ('/me/progress/:mangaId',    auth.authRequired, schema({ chapterId: T.id(), chapter: T.numero(), page: T.nombre(), totalPages: T.entier(0, 100000), source: T.texte(64), clientAt: T.texte(64), appareil: T.texte(200) }), User.setProgress);
 router.delete('/me/progress/:mangaId',    auth.authRequired, User.deleteProgress);
 // Audit AMEL-28 : positions precedentes, pour recuperer une place ecrasee par
 // une ouverture accidentelle.
@@ -287,10 +288,10 @@ router.get   ('/me/progress/:mangaId/history', auth.authRequired, User.getProgre
 router.get   ('/me/progress/:mangaId/appareils', auth.authRequired, User.getProgressAppareils);
 
 router.get   ('/me/read-chapters',        auth.authRequired, User.getReadChapters);
-router.post  ('/me/read-chapters',        auth.authRequired, User.markChapter);
-router.post  ('/me/read-chapters/bulk',   auth.authRequired, User.markChaptersBulk);
+router.post  ('/me/read-chapters',        auth.authRequired, schema({ mangaId: T.id().requis(), chapterId: T.id().requis(), chapter: T.numero(), read: T.booleen() }), User.markChapter);
+router.post  ('/me/read-chapters/bulk',   auth.authRequired, schema({ mangaId: T.id().requis(), chapters: T.liste(T.objet(), 10000).requis() }), User.markChaptersBulk);
 // Audit AMEL-40 : annulation d'un marquage en masse.
-router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, User.unmarkChaptersBulk);
+router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, schema({ mangaId: T.id().requis(), chapterIds: T.liste(T.id(), 10000).requis() }), User.unmarkChaptersBulk);
 
 router.get   ('/me/lists',                auth.authRequired, User.getLists);
 router.post  ('/me/lists',                auth.authRequired, User.createList);
@@ -372,7 +373,7 @@ router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, requi
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
-router.put   ('/library/local/:id',       auth.authRequired, Local.modifierLocal);   // FMT-05
+router.put   ('/library/local/:id',       auth.authRequired, schema({ title: T.texte(512), meta: T.objet(), cover: T.texte(300 * 1024) }), Local.modifierLocal);   // FMT-05
 
 // ── INT-03 : jetons d'API personnels ──
 // Gérés avec une session ordinaire ; un jeton ne peut pas y toucher

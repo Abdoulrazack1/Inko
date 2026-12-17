@@ -743,6 +743,7 @@
     "/instance/metrics": {
       "get": {
         "summary": "OPS-04 : format Prometheus. Un collecteur présente METRICS_TOKEN ; sinon, une session d'administrateur.",
+        "operationId": "Metriques_servir",
         "tags": [
           "instance"
         ],
@@ -3566,6 +3567,7 @@
       },
       "post": {
         "summary": "POST /comments/:mangaId",
+        "operationId": "User_addComment",
         "tags": [
           "comments"
         ],
@@ -4028,7 +4030,7 @@
     "/opds": {
       "get": {
         "summary": "GET /opds",
-        "operationId": "Opds_authOpds",
+        "operationId": "Opds_catalogue",
         "tags": [
           "opds"
         ],
@@ -4046,7 +4048,7 @@
     "/opds/fichier/{id}": {
       "get": {
         "summary": "GET /opds/fichier/:id",
-        "operationId": "Opds_authOpds",
+        "operationId": "Opds_fichier",
         "tags": [
           "opds"
         ],
@@ -4073,7 +4075,7 @@
     "/opds/vignette/{id}": {
       "get": {
         "summary": "GET /opds/vignette/:id",
-        "operationId": "Opds_authOpds",
+        "operationId": "Opds_vignette",
         "tags": [
           "opds"
         ],
@@ -5697,6 +5699,7 @@
     "/me/import": {
       "post": {
         "summary": "POST /me/import",
+        "operationId": "User_importData",
         "tags": [
           "me"
         ],
