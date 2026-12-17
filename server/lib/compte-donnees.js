@@ -25,6 +25,7 @@ const EXCLUES = new Set([
     'api_tokens',    // INT-03 : jetons d'API, secrets de CETTE installation
     'suivi_comptes', // SUI-02 : jetons des services de suivi, chiffrés avec la clé de CE hub
     'controle_parental', // CPT-11 : réglé par l'administrateur ; un import ne doit pas pouvoir le lever
+    'dossiers_surveilles', // FMT-02 : des chemins de CE hub
 ]);
 // Les fichiers importés vivent sur le disque du hub (server/uploads) : ils ne
 // tiennent pas dans un fichier JSON. Leur liste est jointe pour qu'on sache ce
@@ -67,7 +68,9 @@ async function exporter(uid) {
         tables.list_items = ids.length ? (await pool.query('SELECT * FROM list_items WHERE list_id IN (?)', [ids]))[0] : [];
     }
     let fichiers = [];
-    if (s.tables[FICHIERS]) [fichiers] = await pool.query(`SELECT id, title, type, filename, size, created_at FROM \`${FICHIERS}\` WHERE user_id = ?`, [uid]);
+    // FMT-02 : les fichiers d'un dossier surveillé restent à leur place : rien à copier.
+    const horsDossiers = (s.tables[FICHIERS] || { colonnes: [] }).colonnes.includes('dossier_id') ? ' AND dossier_id IS NULL' : '';
+    if (s.tables[FICHIERS]) [fichiers] = await pool.query(`SELECT id, title, type, filename, size, created_at FROM \`${FICHIERS}\` WHERE user_id = ?${horsDossiers}`, [uid]);
     const [[u]] = await pool.query(`SELECT ${COMPTE.filter(c => s.tables.users.colonnes.includes(c)).map(c => `\`${c}\``).join(', ') || '1'} FROM users WHERE id = ?`, [uid]);
     return { tables, compte: u || {}, fichiersImportes: fichiers };
 }

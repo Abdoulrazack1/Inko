@@ -129,6 +129,15 @@ le même dossier, il reprend là où il en était. Une archive protégée par un
 passe ne peut pas être ouverte. Un CBR importé avant cette conversion se
 supprime puis s’importe de nouveau.
 
+**Paramètres › Dossiers surveillés** (administrateur, sur l’ordinateur qui
+héberge Inko) suit un dossier entier sans rien copier : ses CBZ, EPUB et PDF
+apparaissent dans **Mes fichiers**, rangés par série et par tome. La série vient
+de ComicInfo.xml ou de la fiche EPUB, sinon du nom du sous-dossier
+(« Lanfeust/Lanfeust T03.cbz »). Inko relit le dossier tous les quarts d’heure :
+un fichier ajouté apparaît, un fichier supprimé disparaît. **Relire** le fait
+tout de suite. Les CBR, CB7 et CBT ne sont pas suivis : importe-les par
+**Importer un fichier**, qui les convertit.
+
 ## Créer un profil enfant
 
 Sur un hub à plusieurs comptes, l'administrateur ouvre **Paramètres ›

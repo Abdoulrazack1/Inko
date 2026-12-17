@@ -46,7 +46,7 @@ test('enregistrer envoie la fiche corrigée, en gardant ce qu’elle ne montre p
     assert.deepEqual(corps.meta.genres, ['Fantasy', 'Seinen']);
     assert.equal(corps.meta.notes, 'À relire avant le tome 4.');
     assert.equal(corps.meta.langue, 'fr');
-    assert.equal(corps.cover, null);
+    assert.equal('cover' in corps, false, 'couverture inchangée : pas renvoyée');
 });
 
 test('un titre vide est refusé sur place, sans appel ; une erreur du hub s’affiche en clair', async (t) => {

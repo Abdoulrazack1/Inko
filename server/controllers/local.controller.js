@@ -141,7 +141,7 @@ function importLocal(req, res, next) {
 
         try {
             const [[used]] = await pool.query(
-                'SELECT COALESCE(SUM(size), 0) AS total FROM local_imports WHERE user_id = ?',
+                'SELECT COALESCE(SUM(size), 0) AS total FROM local_imports WHERE user_id = ? AND dossier_id IS NULL',   // FMT-02 : un dossier surveillé ne prend pas de place
                 [req.user.id]
             );
             if (Number(used.total) + req.file.size > QUOTA_MB * 1024 * 1024) {
@@ -181,18 +181,21 @@ function importLocal(req, res, next) {
 async function listLocal(req, res, next) {
     try {
         const [rows] = await pool.query(
-            'SELECT id, title, type, size, cover, meta, created_at FROM local_imports WHERE user_id = ? ORDER BY created_at DESC',
+            'SELECT id, title, type, size, cover, meta, created_at, dossier_id FROM local_imports WHERE user_id = ? ORDER BY created_at DESC',
             [req.user.id]
         );
         const items = rows.map(r => ({
             id: r.id, title: r.title, type: r.type, size: r.size,
-            cover: r.cover || null, meta: lireMeta(r.meta), createdAt: r.created_at,
+            // FMT-02 : sans vignette choisie, la première planche, lue dans l'archive par le hub.
+            cover: r.cover || (r.dossier_id && r.type !== 'pdf' ? `/api/library/local/${r.id}/couverture` : null),
+            meta: lireMeta(r.meta), createdAt: r.created_at,
+            ...(r.dossier_id ? { dossier: r.dossier_id } : {}),
         }));
         // Audit AMEL-105 : le quota n'existait que dans le message de REFUS.
         // L'utilisateur téléversait donc un fichier de 300 Mo pour apprendre à
         // la fin qu'il n'y avait plus de place. L'état est renvoyé avec la
         // liste — aucun appel supplémentaire, la page l'affiche avant l'import.
-        const utilise = items.reduce((n, it) => n + (+it.size || 0), 0);
+        const utilise = items.reduce((n, it) => n + (it.dossier ? 0 : (+it.size || 0)), 0);
         res.json({
             items,
             quota: {
@@ -204,16 +207,44 @@ async function listLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
+/** La ligne d'un fichier de ce compte, avec son chemin sur le disque (vérifié). */
+async function ligneFichier(req) {
+    const [[row]] = await pool.query(
+        `SELECT l.filename, l.type, l.chemin, l.dossier_id, d.chemin AS dossier
+           FROM local_imports l LEFT JOIN dossiers_surveilles d ON d.id = l.dossier_id
+          WHERE l.id = ? AND l.user_id = ?`,
+        [parseInt(req.params.id, 10), req.user.id]);
+    if (!row) return null;
+    row.abs = row.dossier_id
+        ? (row.dossier ? require('../lib/dossier-surveille').cheminFichier(row.dossier, row.chemin) : null)
+        : path.join(UPLOAD_ROOT, String(req.user.id), row.filename);
+    return row;
+}
+
+// GET /api/library/local/:id/couverture — la première planche d'une archive (FMT-02)
+async function couvertureLocale(req, res, next) {
+    try {
+        const row = await ligneFichier(req);
+        if (!row || !row.abs || row.type === 'pdf') return res.status(404).end();
+        const zip = require('../lib/zip-lecture');
+        let img = null, e = null;
+        try { e = zip.premiereImage(zip.entrees(row.abs)); img = e && zip.lire(row.abs, e, 8 * 1024 * 1024); } catch (err) { img = null; }
+        if (!img) return res.status(404).end();
+        const ext = e.nom.split('.').pop().toLowerCase();
+        res.set('Content-Type', { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif' }[ext] || 'application/octet-stream');
+        res.set('Cache-Control', 'private, max-age=86400');
+        res.set('X-Content-Type-Options', 'nosniff');
+        res.end(img);
+    } catch (err) { next(err); }
+}
+
 // GET /api/library/local/:id/file — sert le fichier (propriétaire uniquement)
 async function getLocalFile(req, res, next) {
     try {
-        const [[row]] = await pool.query(
-            'SELECT filename, type FROM local_imports WHERE id = ? AND user_id = ?',
-            [parseInt(req.params.id, 10), req.user.id]
-        );
+        const row = await ligneFichier(req);
         if (!row) return res.status(404).json({ error: 'Fichier introuvable' });
-        const fp = path.join(UPLOAD_ROOT, String(req.user.id), row.filename);
-        if (!fs.existsSync(fp)) return res.status(404).json({ error: 'Fichier manquant sur le disque' });
+        const fp = row.abs;
+        if (!fp || !fs.existsSync(fp)) return res.status(404).json({ error: 'Fichier manquant sur le disque' });
         res.set('Content-Type', 'application/octet-stream');
         res.set('Cache-Control', 'private, max-age=86400');
         fs.createReadStream(fp).pipe(res);
@@ -224,10 +255,12 @@ async function getLocalFile(req, res, next) {
 async function deleteLocal(req, res, next) {
     try {
         const [[row]] = await pool.query(
-            'SELECT filename FROM local_imports WHERE id = ? AND user_id = ?',
+            'SELECT filename, dossier_id FROM local_imports WHERE id = ? AND user_id = ?',
             [parseInt(req.params.id, 10), req.user.id]
         );
         if (!row) return res.status(404).json({ error: 'Introuvable' });
+        // FMT-02 : le fichier reviendrait au prochain passage. Inko ne touche pas aux fichiers du dossier.
+        if (row.dossier_id) return res.status(409).json({ error: 'Ce fichier vient d’un dossier surveillé : retire-le du dossier sur le disque, ou retire le dossier dans Paramètres.', code: 'DOSSIER_SURVEILLE' });
         await pool.query('DELETE FROM local_imports WHERE id = ? AND user_id = ?',
             [parseInt(req.params.id, 10), req.user.id]);
         fs.unlink(path.join(UPLOAD_ROOT, String(req.user.id), row.filename), () => {});
@@ -264,4 +297,4 @@ async function modifierLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { importLocal, listLocal, getLocalFile, deleteLocal, modifierLocal, _validerMeta: validerMeta };
+module.exports = { importLocal, listLocal, getLocalFile, couvertureLocale, deleteLocal, modifierLocal, _validerMeta: validerMeta };

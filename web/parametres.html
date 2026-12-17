@@ -768,6 +768,21 @@
       <div id="emplacementsListe"></div>
     </div>
 
+    <!-- DOSSIERS SURVEILLÉS (FMT-02) -->
+    <div class="set-card" id="dossiersCard" hidden>
+      <h2>Dossiers surveillés</h2>
+      <div class="sub">Un dossier de BD, mangas ou livres sur l’ordinateur qui héberge Inko. Ses CBZ, EPUB et PDF
+        apparaissent dans Bibliothèque › Mes fichiers, rangés par série et par tome, sans être copiés. Inko le relit
+        tout seul tous les quarts d’heure.</div>
+      <div id="dossiersListe"></div>
+      <form class="dossiers-ajout" id="dossiersAjout" novalidate>
+        <label class="dossiers-champ"><span class="set-row-label">Chemin du dossier</span>
+          <input class="set-input" id="dossiersChemin" name="chemin" autocomplete="off" spellcheck="false" placeholder="/home/moi/BD ou D:\BD"></label>
+        <button type="submit" class="btn btn-secondary btn-sm">Suivre ce dossier</button>
+      </form>
+      <p class="dossier-erreur" id="dossiersErreur" role="alert" hidden></p>
+    </div>
+
     <!-- RÉSEAU DU HUB (CNF-07) -->
     <div class="set-card" id="reseauCard" hidden>
       <h2>Réseau du hub</h2>
@@ -884,6 +899,7 @@
   <script src="assets/js/moderation.js"></script>
   <script src="assets/js/parental.js"></script>
   <script src="assets/js/emplacements.js"></script>
+  <script src="assets/js/dossiers-surveilles.js"></script>
   <script src="assets/js/reseau-hub.js"></script>
   <script src="assets/js/sante.js"></script>
   <script src="assets/js/journal-serveur.js"></script>

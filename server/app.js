@@ -181,6 +181,8 @@ app.use(errorHandler);
     setInterval(housekeeping, 24 * 3600 * 1000).unref();
     // SRC-06 : l'historique de santé des sources part en base toutes les 5 min.
     require('./lib/sante-historique').demarrer();
+    // FMT-02 : les dossiers surveillés, relus toutes les 15 min.
+    require('./lib/dossier-surveille').demarrer();
 
     // Tâche de fond §15.3/15.7 : scanne les bibliothèques et notifie les
     // nouveaux chapitres (cloche in-app + Web Push si abonné). Toutes les
