@@ -63,6 +63,9 @@ test('SEC-03 : script-src sans unsafe-inline, attributs on… interdits, Permiss
     const h = entetesSous({ NODE_ENV: 'production' });
     const dir = (csp, nom) => (csp.split(';').map(d => d.trim()).find(d => d.startsWith(nom + ' ')) || '');
     assert.doesNotMatch(dir(h['content-security-policy'], 'script-src'), /unsafe-inline/);
+    // FMT-01 : le WebAssembly seul ; eval() et new Function() restent refusés.
+    assert.match(dir(h['content-security-policy'], 'script-src'), /'wasm-unsafe-eval'/);
+    assert.doesNotMatch(dir(h['content-security-policy'], 'script-src'), /'unsafe-eval'/);
     assert.strictEqual(dir(h['content-security-policy'], 'script-src-attr'), "script-src-attr 'none'");
     assert.match(h['permissions-policy'], /microphone=\(\)/);
     assert.match(h['permissions-policy'], /geolocation=\(\)/);

@@ -39,9 +39,16 @@ const VENDOR = {
     'pdf.worker.min.js': null,   // même composant que pdf.min.js
     'gsap.min.js': { nom: 'GSAP 3.13.0 et ScrollTrigger', licence: 'GreenSock Standard License (gratuite, non libre)', url: 'https://gsap.com/standard-license', texte: () => 'Copyright 2025, GreenSock. All rights reserved.\nSubject to the terms at https://gsap.com/standard-license' },
     'ScrollTrigger.min.js': null,
+    // FMT-01 : décodeur d'archives (CBR, CB7, CBT), chargé à la demande par archives.js.
+    'libarchive/': { nom: 'libarchive.js 2.0.2 (libarchive en WebAssembly, avec Comlink)', licence: 'MIT ; libarchive : BSD-2-Clause ; Comlink : Apache-2.0',
+        url: 'https://github.com/nika-begiashvili/libarchivejs',
+        texte: () => lire(RACINE, 'web', 'assets', 'vendor', 'libarchive', 'LICENSE')
+            + '\n\nlibarchive — Copyright (c) 2003-2018 Tim Kientzle and contributors. BSD-2-Clause : https://github.com/libarchive/libarchive/blob/master/COPYING'
+            + '\n\nComlink — Copyright 2019 Google LLC. Texte : voir « Apache License 2.0 » en fin de document.' },
 };
 function vendor() {
-    const presents = fs.readdirSync(path.join(RACINE, 'web', 'assets', 'vendor')).filter((f) => /\.m?js$/.test(f));
+    const presents = fs.readdirSync(path.join(RACINE, 'web', 'assets', 'vendor'), { withFileTypes: true })
+        .filter((f) => f.isDirectory() || /\.m?js$/.test(f.name)).map((f) => f.name + (f.isDirectory() ? '/' : ''));
     const inconnus = presents.filter((f) => !(f in VENDOR));
     if (inconnus.length) throw new Error(`licence inconnue pour web/assets/vendor/ : ${inconnus.join(', ')}. L'ajouter dans scripts/build/gen-licences.js.`);
     return presents.map((f) => VENDOR[f]).filter(Boolean).map((c) => ({ ...c, texte: c.texte() }));

@@ -112,6 +112,14 @@ MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
 
 Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
 
+## Lire mes propres fichiers
+
+**Bibliothèque › Importer un fichier** accepte les EPUB, PDF et CBZ, et aussi
+les CBR, CB7 et CBT : ceux-là sont convertis en CBZ sur ton appareil avant
+d’être rangés, planches dans l’ordre. Une archive protégée par un mot de
+passe ne peut pas être ouverte. Un CBR importé avant cette conversion se
+supprime puis s’importe de nouveau.
+
 ## Connecter mon téléphone au PC
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un

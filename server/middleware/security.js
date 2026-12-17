@@ -40,7 +40,10 @@ if (IS_PROD && !CORS_ALLOW_ANY && !(process.env.CORS_ORIGINS || '').trim()) {
 // origines externes aux seuls tiers réellement utilisés par l'app.
 const cspDirectives = {
     defaultSrc: ["'self'"],
-    scriptSrc: ["'self'",
+    // FMT-01 : 'wasm-unsafe-eval' permet de compiler du WebAssembly (le
+    // décodeur d'archives CBR, CB7 et CBT, chargé seulement à l'import). Il
+    // n'autorise ni eval() ni new Function() : le JavaScript reste fermé.
+    scriptSrc: ["'self'", "'wasm-unsafe-eval'",
         'https://accounts.google.com', 'https://apis.google.com', 'https://www.youtube.com', 'https://s.ytimg.com'],
     // Gestionnaires en ATTRIBUT (`onclick=`, `onerror=`…). Sans cette ligne,
     // helmet applique son défaut `script-src-attr 'none'` : la CSP autorisait
