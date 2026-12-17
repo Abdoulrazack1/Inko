@@ -29,7 +29,8 @@ const CHECK = process.argv.includes('--check');
 const pkg = JSON.parse(fs.readFileSync(path.join(RACINE, 'package.json'), 'utf8'));
 
 // `router.get   ('/chemin', middleware..., Controleur.methode);`
-const RE_ROUTE = /router\.(get|post|put|delete|patch)\s*\(\s*'([^']+)'\s*,?\s*([^)]*)\)/g;
+// `reste` court jusqu'à la fin de la ligne : un schéma (ING-06) contient des parenthèses.
+const RE_ROUTE = /router\.(get|post|put|delete|patch)\s*\(\s*'([^']+)'\s*,?\s*([^\n]*)\)/g;
 
 // Commentaires de bloc qui precedent une route : ils portent le POURQUOI, qui
 // est justement ce qu'une reference d'API ne sait jamais dire.
@@ -53,7 +54,8 @@ function analyser() {
     const routes = [];
     let m;
     while ((m = RE_ROUTE.exec(src))) {
-        const [, methode, chemin, reste] = m;
+        const [, methode, chemin, ligne] = m;
+        const reste = ligne.replace(/\)\s*;?\s*(\/\/.*)?$/, '');   // sans la parenthèse finale ni le commentaire de fin de ligne
         const auth = /adminRequired/.test(reste) ? 'admin'
             : /authRequired/.test(reste) ? 'session'
                 : /authOptional/.test(reste) ? 'optionnelle' : 'aucune';
@@ -62,7 +64,9 @@ function analyser() {
         // cette marque, la reference decrit `/auth/local` comme ouverte a
         // tous (`security: []`) — ce qui etait vrai, et ne l'est plus.
         const localeSeule = /localOnly/.test(reste);
-        const handler = (reste.match(/([A-Z]\w*)\.(\w+)/) || []).slice(1).join('.') || null;
+        // Le contrôleur est le DERNIER `Module.methode` de la ligne : un schéma
+        // (`schema({ id: T.id() })`, ING-06) en contient d'autres avant lui.
+        const handler = ([...reste.matchAll(/([A-Z]\w*)\.(\w+)/g)].pop() || []).slice(1).join('.') || null;
         routes.push({ methode, chemin, auth, limite, localeSeule, handler, resume: commentaireAvant(src, m.index) });
     }
     return routes;
