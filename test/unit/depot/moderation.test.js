@@ -45,7 +45,9 @@ test('ni un commentaire ni un pseudo n’injectent de HTML', async () => {
 test('on ne peut ni se suspendre ni se rétrograder', async () => {
     const { carte } = await monter();
     assert.equal(carte.querySelectorAll('[data-compte="1"] button').length, 0);
-    assert.equal(carte.querySelectorAll('[data-compte="2"] button').length, 2);
+    assert.equal(carte.querySelectorAll('[data-compte="2"] button').length, 3);
+    // CPT-11 : un compte ordinaire peut devenir un profil enfant.
+    assert.ok(carte.querySelector('[data-compte="2"] [data-parental]'));
 });
 
 test('supprimer, nommer et suspendre demandent confirmation ; ignorer, non', async () => {

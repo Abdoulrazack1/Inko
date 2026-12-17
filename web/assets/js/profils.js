@@ -42,6 +42,7 @@
             <button type="button" class="pf-profil" data-id="${p.id}" aria-current="${p.actuel ? 'true' : 'false'}" ${gerer ? 'disabled' : ''}>
                 <span class="pf-avatar" aria-hidden="true">${avatar(p)}</span>
                 <span class="pf-nom">${p.username}</span>
+                ${p.enfant ? MH.html`<span class="pf-enfant">Profil enfant</span>` : ''}
                 ${p.actuel ? MH.html`<span class="pf-actuel">Profil ouvert</span>` : ''}
             </button>
             ${gerer ? MH.html`<button type="button" class="btn btn-ghost btn-sm pf-oublier" data-oublier="${p.id}">${p.actuel ? 'Se déconnecter' : 'Retirer de cet appareil'}</button>` : ''}
@@ -77,8 +78,23 @@
         if (!p) return;
         if (p.actuel) { entrer(); return; }
         erreur(null);
-        try { await API.profils.choisir(id); entrer(); }
-        catch (e) { erreur(e); if (e && e.data && e.data.code === 'PROFIL_ABSENT') charger({ garderErreur: true }); }
+        let code;
+        for (;;) {
+            try { await API.profils.choisir(id, code); entrer(); return; }
+            catch (e) {
+                // CPT-11 : sortir d'un profil enfant demande son code.
+                if (e && e.data && e.data.code === 'CODE_PARENTAL' && MH.parental) {
+                    const actuel = profils.find((x) => x.actuel && x.enfant);
+                    code = await MH.parental.demanderCode(actuel ? actuel.username : '',
+                        code ? 'Code incorrect. Réessaie.' : (actuel ? '' : 'Un profil enfant a été ouvert sur cet appareil : son code est demandé.'));
+                    if (code) continue;
+                    return;
+                }
+                erreur(e);
+                if (e && e.data && e.data.code === 'PROFIL_ABSENT') charger({ garderErreur: true });
+                return;
+            }
+        }
     }
 
     async function oublier(id) {
@@ -90,7 +106,16 @@
         { okText: p.actuel ? 'Se déconnecter' : 'Retirer', title: p.actuel ? 'Se déconnecter' : 'Retirer le profil' });
         if (!ok) return;
         try {
-            if (p.actuel) await API.auth.logout(); else await API.profils.oublier(id);
+            if (p.actuel) await API.auth.logout();
+            else {
+                try { await API.profils.oublier(id); }
+                catch (e) {
+                    if (!(e && e.data && e.data.code === 'CODE_PARENTAL' && MH.parental)) throw e;
+                    const code = await MH.parental.demanderCode('', 'Un profil enfant est ouvert : son code est demandé pour retirer un profil.');
+                    if (!code) return;
+                    await API.profils.oublier(id, code);
+                }
+            }
         } catch (e) { erreur(e); return; }
         await charger();
     }

@@ -129,6 +129,26 @@ le même dossier, il reprend là où il en était. Une archive protégée par un
 passe ne peut pas être ouverte. Un CBR importé avant cette conversion se
 supprime puis s’importe de nouveau.
 
+## Créer un profil enfant
+
+Sur un hub à plusieurs comptes, l'administrateur ouvre **Paramètres ›
+Comptes et signalements**, cherche le compte de l'enfant et choisit **Faire un profil
+enfant**. On y règle :
+
+- **la classification maximale** : *Enfant* (œuvres tous publics),
+  *Adolescent* (tout sauf les œuvres pour adultes) ou *Sans limite d'âge* ;
+- **les sources permises** : toutes, ou une liste. C'est la vraie protection :
+  toutes les sources ne classent pas leurs œuvres, et une œuvre sans
+  classification reste visible ;
+- **les heures de lecture**, par exemple de 8 h à 20 h ;
+- **un code** de 4 à 8 chiffres, demandé pour passer à un autre profil sur un
+  appareil partagé (**Qui lit ?**).
+
+Le hub applique ces limites lui-même : une adresse tapée à la main ne les
+contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
+Un administrateur ne peut pas être un profil enfant. L'application Android en
+mode autonome, sans hub, n'est pas concernée.
+
 ## Connecter mon téléphone au PC
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un

@@ -75,3 +75,29 @@ test('en mode local (l’ordinateur qui héberge), pas de profils à ajouter', a
     assert.equal(p.$('#pfAjouter').hidden, true);
     assert.equal(p.$('#pfGerer').hidden, true);
 });
+
+test('CPT-11 : quitter un profil enfant demande son code, un faux code le redemande', async (t) => {
+    const LINA_ENFANT = { ...LINA, actuel: true, enfant: true };
+    const p = await ouvrir(t, {
+        profils: [LINA_ENFANT, { ...MAMAN, actuel: false }],
+        routes: {
+            'POST /auth/profils/choisir': (corps) => (corps.code === '2468'
+                ? { user: { id: 1, username: 'Maman' }, token: 't1' }
+                : { statut: 403, corps: { error: corps.code ? 'Code incorrect.' : 'Le code parental est demandé pour quitter ce profil.', code: 'CODE_PARENTAL' } }),
+        },
+    });
+    assert.equal(p.$('.pf-profil[data-id="2"] .pf-enfant').textContent, 'Profil enfant');
+    const saisir = async (code, attendu) => {
+        const feuille = () => [...p.w.document.querySelectorAll('.mh-feuille')].find((f) => attendu.test(f.textContent) && f.querySelector('input[name="code"]'));
+        await p.attendre(feuille, 'la demande du code');
+        const n = p.envois('/auth/profils/choisir').length;
+        feuille().querySelector('input[name="code"]').value = code;
+        feuille().querySelector('form').requestSubmit();
+        await p.attendre(() => p.envois('/auth/profils/choisir').length > n, 'l’envoi du code');
+    };
+    p.$('.pf-profil[data-id="1"]').click();
+    await saisir('1111', /« Lina » est un profil enfant/);
+    await saisir('2468', /Code incorrect/);
+    await p.attendre(() => p.w.sessionStorage.getItem('inko_profil_ok'), 'le profil de Maman ouvert');
+    assert.deepEqual(p.envois('/auth/profils/choisir').map((a) => a.corps), [{ id: 1 }, { id: 1, code: '1111' }, { id: 1, code: '2468' }]);
+});

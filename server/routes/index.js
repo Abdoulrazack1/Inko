@@ -7,6 +7,8 @@ const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
 const Profils = require('../controllers/profils.controller');   // CPT-08
+const Parental = require('../controllers/parental.controller'); // CPT-11
+const parental = require('../middleware/parental');
 const Update  = require('../controllers/update.controller');
 const Manga   = require('../controllers/manga.controller');
 const User    = require('../controllers/user.controller');
@@ -167,7 +169,7 @@ router.put ('/auth/profile',  auth.authRequired, Auth.updateProfile);
 router.post('/auth/delete',   auth.authRequired, Auth.deleteAccount);
 
 // ── Sources (extensions installées) ───────────────
-router.get('/sources',              Manga.listSources);
+router.get('/sources',              parental.garde('sources'), Manga.listSources);
 
 // ── Extensions : mises à jour (modèle Mihon) ──────
 // Audit SRC1 : updates/uninstalled exigent désormais au moins une session.
@@ -241,25 +243,25 @@ router.get('/anilist/similar',      relayLimiter, AniList.similar);
 router.get('/anilist/public/:nom',  relayLimiter, AniList.publique);   // SEC-29
 
 // ── Mangas (relais vers source active, ?source=<id> pour cibler) ──
-router.get('/mangas/search',        relayLimiter, Manga.search);
-router.get('/search-all',           searchLimiter, Manga.searchAll);   // recherche multi-sources (rate-limit audit S14)
-router.get('/mangas/popular',       relayLimiter, Manga.popular);
-router.get('/mangas/latest',        relayLimiter, Manga.latest);
-router.get('/mangas/tags',          relayLimiter, Manga.tags);
-router.get('/mangas/:id',           relayLimiter, Manga.getOne);
-router.get('/mangas/:id/chapters',  relayLimiter, Manga.chapters);
-router.get('/chapters/:id/pages',   relayLimiter, Manga.pages);
-router.get('/chapters/:id/text',    relayLimiter, Manga.text);     // sources de romans (novel)
+router.get('/mangas/search',        relayLimiter, parental.garde('liste'), Manga.search);
+router.get('/search-all',           searchLimiter, parental.garde('partout'), Manga.searchAll);   // recherche multi-sources (rate-limit audit S14)
+router.get('/mangas/popular',       relayLimiter, parental.garde('liste'), Manga.popular);
+router.get('/mangas/latest',        relayLimiter, parental.garde('liste'), Manga.latest);
+router.get('/mangas/tags',          relayLimiter, parental.garde('lecture'), Manga.tags);
+router.get('/mangas/:id',           relayLimiter, parental.garde('fiche'), Manga.getOne);
+router.get('/mangas/:id/chapters',  relayLimiter, parental.garde('lecture'), Manga.chapters);
+router.get('/chapters/:id/pages',   relayLimiter, parental.garde('lecture'), Manga.pages);
+router.get('/chapters/:id/text',    relayLimiter, parental.garde('lecture'), Manga.text);     // sources de romans (novel)
 
 // ── Routes scoping par source : /sources/:sourceId/mangas/* ──
-router.get('/sources/:sourceId/mangas/search',       relayLimiter, Manga.search);
-router.get('/sources/:sourceId/mangas/popular',      relayLimiter, Manga.popular);
-router.get('/sources/:sourceId/mangas/latest',       relayLimiter, Manga.latest);
-router.get('/sources/:sourceId/mangas/tags',         relayLimiter, Manga.tags);
-router.get('/sources/:sourceId/mangas/:id',          relayLimiter, Manga.getOne);
-router.get('/sources/:sourceId/mangas/:id/chapters', relayLimiter, Manga.chapters);
-router.get('/sources/:sourceId/chapters/:id/pages',  relayLimiter, Manga.pages);
-router.get('/sources/:sourceId/chapters/:id/text',   relayLimiter, Manga.text);
+router.get('/sources/:sourceId/mangas/search',       relayLimiter, parental.garde('liste'), Manga.search);
+router.get('/sources/:sourceId/mangas/popular',      relayLimiter, parental.garde('liste'), Manga.popular);
+router.get('/sources/:sourceId/mangas/latest',       relayLimiter, parental.garde('liste'), Manga.latest);
+router.get('/sources/:sourceId/mangas/tags',         relayLimiter, parental.garde('lecture'), Manga.tags);
+router.get('/sources/:sourceId/mangas/:id',          relayLimiter, parental.garde('fiche'), Manga.getOne);
+router.get('/sources/:sourceId/mangas/:id/chapters', relayLimiter, parental.garde('lecture'), Manga.chapters);
+router.get('/sources/:sourceId/chapters/:id/pages',  relayLimiter, parental.garde('lecture'), Manga.pages);
+router.get('/sources/:sourceId/chapters/:id/text',   relayLimiter, parental.garde('lecture'), Manga.text);
 
 // ── User data (auth required) ───────────────────
 router.get   ('/me/favorites',            auth.authRequired, User.getFavorites);
@@ -422,6 +424,11 @@ router.get   ('/admin/stats',                 auth.authRequired, adminRequired, 
 router.get   ('/admin/users',                 auth.authRequired, adminRequired, Admin.listUsers);
 router.put   ('/admin/users/:id/role',        auth.authRequired, adminRequired, Admin.setUserRole);
 router.put   ('/admin/users/:id/ban',         auth.authRequired, adminRequired, Admin.setUserBan);
+// CPT-11 : profil enfant d'un compte (classification, sources, horaires, code pour en sortir).
+router.get   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.lire);
+router.put   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, schema({ classification: T.parmi(['enfant', 'ado', 'tous']).requis(), sources: T.liste(T.texte(64), 200), plage: T.texte(5), fuseau: T.texte(64), code: T.texte(8) }), Parental.regler);
+router.delete('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.retirer);
+router.get   ('/me/parental',                 auth.authRequired, Parental.moi);
 router.get   ('/admin/reports',               auth.authRequired, adminRequired, Admin.listReports);
 router.post  ('/admin/reports/:id/resolve',   auth.authRequired, adminRequired, Admin.resolveReport);
 

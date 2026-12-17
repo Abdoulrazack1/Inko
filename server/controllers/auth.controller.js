@@ -271,6 +271,7 @@ async function login(req, res, next) {
 
         const token = await sign(user, req);
         res.cookie(COOKIE_NAME, token, cookieOpts(req));
+        await require('./profils.controller').verrouillerSiEnfant(req, res, user.id);   // CPT-11
         res.json({ user: publicUser(user), token });
     } catch (e) { next(e); }
 }
@@ -346,6 +347,7 @@ async function googleAuth(req, res, next) {
         }
         const token = await sign(user, req);
         res.cookie(COOKIE_NAME, token, cookieOpts(req));
+        await require('./profils.controller').verrouillerSiEnfant(req, res, user.id);   // CPT-11
         res.json({ user: publicUser(user), token });
     } catch (e) { next(e); }
 }
