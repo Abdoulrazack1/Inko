@@ -158,7 +158,7 @@
             const meta = await extraireMeta(e.fichier);
             e.message = 'Import…'; renderQueue(entrees);
             try {
-                await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null }, (p) => {
+                await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: meta.meta || null }, (p) => {
                     e.pct = p;
                     e.message = `Import… ${Math.round(p * 100)} %`;
                     renderQueue(entrees);
@@ -212,7 +212,10 @@
         const dir = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
         const doc = new DOMParser().parseFromString(opf, 'application/xml');
 
-        const titre = (doc.querySelector('metadata > title, title')?.textContent || '').trim();
+        // FMT-03 : série, numéro, auteurs, genres… et un titre qui les utilise.
+        const meta = window.MH.metaFichier ? window.MH.metaFichier.opf(opf) : {};
+        const titre = window.MH.metaFichier ? window.MH.metaFichier.titre(meta, '')
+            : (doc.querySelector('metadata > title, title')?.textContent || '').trim();
 
         // La couverture se déclare de deux façons selon la version d'EPUB :
         // <meta name="cover" content="id"> (EPUB 2) ou properties="cover-image"
@@ -222,12 +225,12 @@
         const cible = items.find(i => i.getAttribute('properties')?.includes('cover-image'))
             || items.find(i => i.getAttribute('id') === parId)
             || items.find(i => (i.getAttribute('media-type') || '').startsWith('image/'));
-        if (!cible) return { titre };
+        if (!cible) return { titre, meta };
 
         const chemin = normaliser(dir + cible.getAttribute('href'));
         const f = zip.file(chemin);
-        if (!f) return { titre };
-        return { titre, cover: await vignette(await f.async('blob')) };
+        if (!f) return { titre, meta };
+        return { titre, meta, cover: await vignette(await f.async('blob')) };
     }
 
     async function metaCbz(zip) {
@@ -236,8 +239,15 @@
         const images = Object.keys(zip.files)
             .filter(n => /\.(jpe?g|png|webp)$/i.test(n) && !zip.files[n].dir)
             .sort();
-        if (!images.length) return {};
-        return { cover: await vignette(await zip.files[images[0]].async('blob')) };
+        // FMT-03 : ComicInfo.xml, s'il y en a un (à la racine, ou dans le seul dossier).
+        let meta = {};
+        const info = Object.keys(zip.files).find(n => /(^|\/)comicinfo\.xml$/i.test(n));
+        if (info && window.MH.metaFichier) {
+            try { meta = window.MH.metaFichier.comicInfo(await zip.files[info].async('string')); } catch (e) { meta = {}; }
+        }
+        const titre = window.MH.metaFichier ? window.MH.metaFichier.titre(meta, '') : '';
+        if (!images.length) return { titre, meta };
+        return { titre, meta, cover: await vignette(await zip.files[images[0]].async('blob')) };
     }
 
     function normaliser(p) {
@@ -298,7 +308,10 @@
         const series = new Map();
         const seuls = [];
         for (const it of items) {
-            const c = cleSerie(it.title);
+            // FMT-03 : la série déclarée par le fichier passe avant le nom.
+            const m = it.meta || {};
+            const rang = parseFloat(m.tome || m.numero);
+            const c = m.serie && Number.isFinite(rang) ? { nom: m.serie, tome: rang } : cleSerie(it.title);
             if (!c) { seuls.push(it); continue; }
             const k = c.nom.toLowerCase();
             if (!series.has(k)) series.set(k, { nom: c.nom, tomes: [] });
@@ -321,6 +334,7 @@
                     : MH.icon(TYPE_ICON[it.type] || 'fileText', compact ? 20 : 26)}</div>
                 <div class="im-meta">
                     <div class="im-title">${MH.esc(compact && it.tome != null ? `Tome ${it.tome}` : it.title)}</div>
+                    ${it.meta && (it.meta.auteurs || it.meta.genres) ? `<div class="im-infos">${MH.esc([(it.meta.auteurs || []).slice(0, 3).join(', '), (it.meta.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}
                     <div class="im-sub"><span class="tag">${MH.esc(it.type)}</span> · ${fmtSize(it.size)} · importé le ${MH.date(it.createdAt)}</div>
                 </div>
                 <a class="btn btn-primary btn-sm" href="localreader.html?id=${it.id}&type=${MH.esc(it.type)}">Lire</a>

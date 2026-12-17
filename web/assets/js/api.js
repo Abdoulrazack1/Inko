@@ -1346,11 +1346,13 @@
                     return r;
                 }
 
-                const { title, cover } = typeof meta === 'string' ? { title: meta } : (meta || {});
+                const { title, cover, meta: infos } = typeof meta === 'string' ? { title: meta } : (meta || {});
                 const fd = new FormData();
                 fd.append('file', file);
                 if (title) fd.append('title', title);
                 if (cover) fd.append('cover', cover);
+                // FMT-03 : série, numéro, auteurs, genres lus dans le fichier.
+                if (infos && Object.keys(infos).length) fd.append('meta', JSON.stringify(infos));
                 // XHR pour la progression d'upload (fetch ne l'expose pas simplement)
                 return new Promise((resolve, reject) => {
                     const xhr = new XMLHttpRequest();

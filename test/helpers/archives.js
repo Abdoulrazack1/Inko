@@ -63,15 +63,15 @@ function tar(fichiers) {
     return Buffer.concat(parts);
 }
 
-const COMICINFO = Buffer.from('<?xml version="1.0"?><ComicInfo><Series>Essai</Series><Number>1</Number></ComicInfo>');
+const comicInfo = (serie) => Buffer.from(`<?xml version="1.0"?><ComicInfo><Series>${serie}</Series><Number>1</Number><Writer>Autrice Essai</Writer><Genre>Test</Genre></ComicInfo>`);
 
 /** Les planches d'essai, volontairement dans le désordre et avec un parasite. */
-function planches() {
+function planches(serie = 'Essai') {
     return [
         ['Tome 1/10.png', png([0, 0, 255])],
         ['Tome 1/2.png', png([0, 255, 0])],
         ['Tome 1/1.png', png([255, 0, 0])],
-        ['ComicInfo.xml', COMICINFO],
+        ['ComicInfo.xml', comicInfo(serie)],
         ['__MACOSX/._1.png', Buffer.from('x')],
         ['Thumbs.db', Buffer.from('x')],
     ];
