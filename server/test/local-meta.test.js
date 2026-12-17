@@ -22,3 +22,9 @@ test('bornes : longueur des textes, taille des listes, année plausible', () => 
 test('rien d’exploitable : null, sans erreur', () => {
     for (const v of [undefined, '', 'pas du json', '[1,2]', 'null', '{}', 'x'.repeat(20001)]) assert.strictEqual(valider(v), null, String(v).slice(0, 20));
 });
+
+test('FMT-04 : nom et taille d’origine gardés pour reconnaître un fichier déjà importé', () => {
+    assert.deepStrictEqual(valider(JSON.stringify({ fichier: 'Tome 1.cbr', octets: 1234 })), { fichier: 'Tome 1.cbr', octets: 1234 });
+    assert.strictEqual(valider(JSON.stringify({ octets: -1 })), null);
+    assert.strictEqual(valider(JSON.stringify({ octets: '12' })), null);
+});
