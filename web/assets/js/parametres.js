@@ -1319,8 +1319,10 @@
             $('opdsEtat').textContent = etat.actif ? 'Accès ouvert' : 'Accès fermé';
             $('opdsDetail').textContent = !etat.actif
                 ? 'La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.'
-                : etat.utiliseLe ? `Dernière visite d’une liseuse ${MH.relTime(etat.utiliseLe)}.`
-                    : 'Aucune liseuse ne s’est encore connectée.';
+                : (etat.utiliseLe ? `Dernière visite d’une liseuse ${MH.relTime(etat.utiliseLe)}.`
+                    : 'Aucune liseuse ne s’est encore connectée.')
+                  // INT-02 : un jeton d'avant la synchronisation KOReader ne la permet pas.
+                  + (etat.koreader === false ? ' Pour synchroniser KOReader, crée un nouveau jeton.' : '');
             $('btnOpdsCreer').textContent = etat.actif ? 'Nouveau jeton' : 'Ouvrir l’accès';
             $('btnOpdsRevoquer').hidden = !etat.actif;
         };
@@ -1331,6 +1333,7 @@
             try {
                 const r = await API.me.creerOpds();
                 $('opdsAdresse').textContent = adresseOpds(r.liens);
+                $('opdsKoreader').textContent = adresseOpds(r.liens).replace(/\/opds$/, '/koreader');
                 $('opdsUtilisateur').textContent = r.utilisateur;
                 $('opdsJeton').textContent = r.jeton;
                 $('opdsFiche').hidden = false;

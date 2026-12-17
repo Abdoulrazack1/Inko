@@ -138,6 +138,20 @@ un fichier ajouté apparaît, un fichier supprimé disparaît. **Relire** le fai
 tout de suite. Les CBR, CB7 et CBT ne sont pas suivis : importe-les par
 **Importer un fichier**, qui les convertit.
 
+## Garder ma page avec KOReader
+
+Dans **Paramètres › Liseuses (OPDS)**, **Ouvrir l’accès** (ou **Nouveau jeton**
+pour un jeton créé avant cette fonction) donne un nom, un jeton et l’adresse du
+serveur de synchronisation. Dans KOReader, extension **Synchronisation de la
+progression** : **Serveur personnalisé** avec cette adresse (elle finit par
+`/api/koreader`), puis **Se connecter** avec le même nom et le jeton comme mot
+de passe. Ne choisis pas **S’inscrire** : le compte existe déjà dans Inko.
+
+Pour un fichier importé dans Inko, la position va dans les deux sens : rouvert
+dans Inko, le livre reprend à la page lue sur la liseuse si elle est plus
+récente, et KOReader propose la page lue dans Inko. Pour un EPUB, la reprise se
+fait au début du chapitre. **Fermer l’accès** coupe aussi la synchronisation.
+
 ## Créer un profil enfant
 
 Sur un hub à plusieurs comptes, l'administrateur ouvre **Paramètres ›

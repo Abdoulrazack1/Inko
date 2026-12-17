@@ -23,6 +23,7 @@ const Notes   = require('../controllers/notes.controller');
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
 const Opds    = require('../controllers/opds.controller');
+const Koreader = require('../controllers/koreader.controller');   // INT-02
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
@@ -376,6 +377,7 @@ router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, requi
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.get   ('/library/local/:id/couverture', auth.authRequired, Local.couvertureLocale);   // FMT-02
+router.get   ('/library/local/:id/koreader', auth.authRequired, Koreader.positionFichier);   // INT-02
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
 router.put   ('/library/local/:id',       auth.authRequired, schema({ title: T.texte(512), meta: T.objet(), cover: T.texte(300 * 1024) }), Local.modifierLocal);   // FMT-05
 
@@ -399,6 +401,13 @@ router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
 router.get   ('/opds',                    authLimiter, Opds.authOpds, Opds.catalogue);
 router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
 router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
+// INT-02 : serveur de synchronisation KOReader (protocole kosync). Même jeton
+// que les liseuses OPDS, envoyé en MD5 par KOReader (koreader.controller.js).
+router.post  ('/koreader/users/create',   authLimiter, schema({ username: T.texte(191), password: T.texte(200) }), Koreader.creerCompte);
+router.get   ('/koreader/users/auth',     authLimiter, Koreader.authKo, Koreader.autorise);
+router.get   ('/koreader/healthcheck',    Koreader.sante);
+router.put   ('/koreader/syncs/progress', authLimiter, Koreader.authKo, schema({ document: T.texte(64).requis(), progress: T.texte(512).requis(), percentage: T.nombre(), device: T.texte(100), device_id: T.texte(100) }), Koreader.envoyer);
+router.get   ('/koreader/syncs/progress/:document', authLimiter, Koreader.authKo, Koreader.lire);
 
 // ── Profils publics ─────────────────────────────
 router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfile);
