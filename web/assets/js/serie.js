@@ -404,6 +404,7 @@
                             <button class="serie-pop-item" id="btnPrive" role="menuitem" aria-pressed="false"><span>Lire en privé</span></button>
                             ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitem" aria-pressed="false"><span>Épingler sur mon profil</span></button>` : ''}
                             <button class="serie-pop-item" id="btnAniList" role="menuitem" title="Pousse ta progression, ton statut et ta note vers AniList (clic droit : changer la fiche liée)"><span>Synchroniser avec AniList</span></button>
+                            ${window.MH.suiviFiche ? `<button class="serie-pop-item" id="btnSuivi" role="menuitem"><span>Suivi sur les services</span></button>` : ''}
                             <button class="serie-pop-item" id="btnShare" role="menuitem"><span>Partager le lien</span></button>
                         </div>
                     </div>
@@ -649,6 +650,15 @@
         });
 
         document.getElementById('btnAddList')?.addEventListener('click', openListPicker);
+
+        // SUI-03 : la fenêtre de suivi, pour chaque service connecté.
+        document.getElementById('btnSuivi')?.addEventListener('click', async () => {
+            let chapitre = null;
+            for (const c of chapters) if (readChapsSet.has(c.id) && Number.isFinite(+c.chapter)) chapitre = Math.max(chapitre ?? 0, +c.chapter);
+            let note = null;
+            try { const r = await API.ratings.get(manga.id); if (r?.mine?.rating) note = Number(r.mine.rating); } catch (e) { /* sans note : notes sur 10 depuis AMEL-47 */ }
+            MH.suiviFiche.ouvrir({ manga, source: API.sources.current || '', inko: { statut: libStatus || null, chapitre, note } });
+        });
 
         // ── Suivi AniList (façon Mihon) : lie le compte au besoin puis pousse
         //    progression (dernier chapitre lu) + statut + note vers AniList ──
