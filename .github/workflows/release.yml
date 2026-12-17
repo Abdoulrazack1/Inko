@@ -137,11 +137,45 @@ jobs:
   # la série mineure (correctifs seulement) et `latest`.
   # Commandes docker en shell, sans action tierce : rien de plus à épingler.
   image-docker:
+    # PLT-05 : une image par architecture, chacune construite sur une machine
+    # de son architecture (pas d'émulation), puis réunies sous les mêmes
+    # étiquettes (job suivant). amd64 pour les PC et la plupart des NAS,
+    # arm64 pour Raspberry Pi 4/5 (système 64 bits) et NAS ARM récents.
     if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
       packages: write       # pousser sur ghcr.io
+    env:
+      IMAGE: ghcr.io/abdoulrazack1/inko
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Construire et pousser l'image ${{ matrix.arch }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION-$ARCH" .
+          test "$(docker image inspect --format '{{.Architecture}}' "$IMAGE:$VERSION-$ARCH")" = "$ARCH"
+          docker push "$IMAGE:$VERSION-$ARCH"
+
+  image-docker-manifeste:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: image-docker
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
       id-token: write       # attestation de provenance
       attestations: write
     env:
@@ -149,7 +183,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Construire et pousser l'image
+      - name: Réunir les deux architectures sous les étiquettes
         id: image
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -164,12 +198,12 @@ jobs:
           if [ "$PLUS_HAUTE" = "$GITHUB_REF_NAME" ]; then ETIQUETTES="$ETIQUETTES latest"; fi
           echo "étiquettes : $ETIQUETTES"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build --build-arg VERSION="$VERSION" -t "$IMAGE:$VERSION" .
           for t in $ETIQUETTES; do
-            docker tag "$IMAGE:$VERSION" "$IMAGE:$t"
-            docker push "$IMAGE:$t"
+            docker buildx imagetools create -t "$IMAGE:$t" "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
           done
-          DIGEST=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$VERSION" | cut -d@ -f2)
+          docker buildx imagetools inspect "$IMAGE:$VERSION"
+          # L'empreinte de l'index multi-architecture : celle de son manifeste brut.
+          DIGEST="sha256:$(docker buildx imagetools inspect --raw "$IMAGE:$VERSION" | sha256sum | cut -d' ' -f1)"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "Publiée : $IMAGE:$VERSION ($DIGEST)"
 
