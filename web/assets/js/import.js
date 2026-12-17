@@ -338,6 +338,7 @@
                     <div class="im-sub"><span class="tag">${MH.esc(it.type)}</span> · ${fmtSize(it.size)} · importé le ${MH.date(it.createdAt)}</div>
                 </div>
                 <a class="btn btn-primary btn-sm" href="localreader.html?id=${it.id}&type=${MH.esc(it.type)}">Lire</a>
+                <button class="btn btn-sm" data-fiche="${it.id}" aria-label="Fiche de ${MH.esc(it.title)}">Fiche</button>
                 <button class="btn btn-sm" data-del="${it.id}" style="color:var(--red-text)">Supprimer</button>
             </div>`;
     }
@@ -392,11 +393,97 @@
                 </details>`).join('')
             + seuls.map(it => itemHTML(it, false)).join('');
 
+        list.querySelectorAll('[data-fiche]').forEach(b => b.addEventListener('click', () => {
+            const it = items.find(x => String(x.id) === b.dataset.fiche);
+            if (it) ouvrirFiche(it);
+        }));
         list.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
             if (!await MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer' })) return;
             try { await API.local.remove(b.dataset.del); MH.toast?.('Supprimé'); loadList(); }
             catch (e) { MH.toast?.('Erreur : ' + e.message); }
         }));
+    }
+
+    // ── Fiche d'un fichier importé (FMT-05) ──────────────────
+    // Comme une œuvre en ligne : couverture, titre, série, auteurs, genres,
+    // résumé, et des notes à soi. Pré-remplie par ce que le fichier déclarait
+    // (FMT-03) ; tout se corrige ici.
+    function ouvrirFiche(it) {
+        const m = it.meta || {};
+        let couverture = it.cover || null;
+        const form = document.createElement('form');
+        form.className = 'im-fiche';
+        form.noValidate = true;
+        const champ = (nom, libelle, valeur, { zone = false, aide = '' } = {}) => MH.html`
+            <label class="im-fiche-champ"><span>${libelle}</span>
+                ${zone ? MH.html`<textarea name="${nom}" class="set-input" rows="4">${valeur || ''}</textarea>`
+                    : MH.html`<input name="${nom}" class="set-input" value="${valeur || ''}" autocomplete="off">`}
+                ${aide ? MH.html`<small>${aide}</small>` : ''}</label>`;
+        form.innerHTML = MH.html`
+            <div class="im-fiche-haut">
+                <div class="im-fiche-couv" id="imFicheCouv"></div>
+                <div class="im-fiche-couv-actions">
+                    <button type="button" class="btn btn-sm" data-couv="choisir">Changer la couverture</button>
+                    <button type="button" class="btn btn-sm btn-ghost" data-couv="retirer">Retirer</button>
+                    <input type="file" accept="image/*" hidden id="imFicheImage">
+                </div>
+            </div>
+            ${champ('title', 'Titre', it.title)}
+            <div class="im-fiche-ligne">
+                ${champ('serie', 'Série', m.serie)}
+                ${champ('tome', 'Tome', m.tome)}
+                ${champ('numero', 'Numéro', m.numero)}
+            </div>
+            ${champ('auteurs', 'Auteurs', (m.auteurs || []).join(', '), { aide: 'Séparés par des virgules.' })}
+            ${champ('genres', 'Genres', (m.genres || []).join(', '), { aide: 'Séparés par des virgules.' })}
+            ${champ('resume', 'Résumé', m.resume, { zone: true })}
+            ${champ('notes', 'Mes notes', m.notes, { zone: true, aide: 'Visibles de toi seul.' })}
+            <p class="im-fiche-erreur" role="alert" hidden></p>`;
+        const couv = form.querySelector('#imFicheCouv');
+        const peindreCouv = () => {
+            couv.innerHTML = couverture ? `<img src="${MH.esc(couverture)}" alt="Couverture">` : MH.icon(TYPE_ICON[it.type] || 'fileText', 32);
+            form.querySelector('[data-couv="retirer"]').hidden = !couverture;
+        };
+        peindreCouv();
+        const image = form.querySelector('#imFicheImage');
+        form.querySelector('[data-couv="choisir"]').addEventListener('click', () => image.click());
+        form.querySelector('[data-couv="retirer"]').addEventListener('click', () => { couverture = null; peindreCouv(); });
+        image.addEventListener('change', async () => {
+            const f = image.files && image.files[0];
+            if (!f) return;
+            const v = await vignette(f);
+            if (v) { couverture = v; peindreCouv(); } else MH.toast?.('Cette image ne peut pas être lue.');
+            image.value = '';
+        });
+
+        const erreur = form.querySelector('.im-fiche-erreur');
+        let envoi = false;
+        const envoyer = async (f) => {
+            if (envoi) return;
+            const d = Object.fromEntries(new FormData(form));
+            const titre = String(d.title || '').trim();
+            if (!titre) { erreur.textContent = 'Le titre ne peut pas être vide.'; erreur.hidden = false; form.querySelector('[name="title"]').focus(); return; }
+            const listeDe = (v) => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+            // On garde ce que la fiche ne montre pas (langue, année, éditeur…).
+            const meta = { ...m, serie: d.serie.trim(), tome: d.tome.trim(), numero: d.numero.trim(),
+                auteurs: listeDe(d.auteurs), genres: listeDe(d.genres), resume: d.resume.trim(), notes: d.notes.trim() };
+            envoi = true; erreur.hidden = true;
+            try {
+                await API.local.modifier(it.id, { title: titre, meta, cover: couverture });
+                f.fermer();
+                MH.toast?.('Fiche enregistrée');
+                loadList();
+            } catch (e) {
+                erreur.textContent = e.network ? 'Le hub ne répond pas. Réessaie dans un instant.' : ((e.data && e.data.error) || e.message);
+                erreur.hidden = false;
+            } finally { envoi = false; }
+        };
+        const f = MH.feuille({
+            titre: 'Fiche du fichier', hauteur: 'edition', contenu: form,
+            actions: [{ libelle: 'Annuler', onClick: (x) => x.fermer() }, { libelle: 'Enregistrer', principal: true, onClick: envoyer }],
+        });
+        form.addEventListener('submit', (e) => { e.preventDefault(); envoyer(f); });
+        form.querySelector('[name="title"]').focus();
     }
 
     function fmtSize(n) {

@@ -118,7 +118,9 @@ Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
 les CBR, CB7 et CBT : ceux-là sont convertis en CBZ sur ton appareil avant
 d’être rangés, planches dans l’ordre. La série, le numéro, les auteurs et les
 genres que le fichier déclare (ComicInfo.xml d’un CBZ, fiche d’un EPUB) sont
-repris : les tomes d’une même série se rangent ensemble. Une archive protégée par un mot de
+repris : les tomes d’une même série se rangent ensemble. Le bouton **Fiche** d’un
+fichier permet de tout corriger : titre, couverture, série, auteurs, genres,
+résumé, et des notes visibles de toi seul. Une archive protégée par un mot de
 passe ne peut pas être ouverte. Un CBR importé avant cette conversion se
 supprime puis s’importe de nouveau.
 
