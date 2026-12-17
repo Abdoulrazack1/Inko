@@ -158,6 +158,13 @@ contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
 Un administrateur ne peut pas être un profil enfant. L'application Android en
 mode autonome, sans hub, n'est pas concernée.
 
+## Éviter les spoilers dans les commentaires
+
+Un commentaire rattaché à un chapitre que tu n'as pas encore lu reste replié
+sur la fiche de la série, ses réponses aussi : touche-le pour l'afficher. Un
+chapitre compte comme lu s'il est marqué lu ou si ta lecture en est là. Tes
+propres commentaires restent toujours visibles.
+
 ## Connecter mon téléphone au PC
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un
