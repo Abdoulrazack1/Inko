@@ -12,6 +12,10 @@
     let activiteJours = [];      // [{ jour, series: [...] }] — ce qu'on a lu, par jour
     let filtreType = '';
     let filtreTag = '';
+    // PAGE-09 : '' (toutes), 'j7', 'j30' ou un mois 'AAAA-MM'.
+    let filtreDate = '';
+    // Mode sélection : un Set d'identifiants, ou null hors de ce mode.
+    let selection = null;
     const KINDS = { note: 'Note', citation: 'Citation', reflexion: 'Réflexion' };
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -21,7 +25,8 @@
         // Brancher d'abord, charger ensuite (audit UPD-01) : filtres, export et
         // « Récit » ne dépendent que du HTML ; ils répondaient après les chiffres.
         brancherJournal();
-        document.getElementById('jrExportMd')?.addEventListener('click', exporterMarkdown);
+        document.getElementById('jrExportMd')?.addEventListener('click', () => exporterMarkdown());
+        brancherSelection();
         brancherFiltres();
         const btnRecit = document.getElementById('jrRecit');
         if (btnRecit) {
@@ -127,20 +132,20 @@
     // `/me/export` couvre tout, en JSON — un format fait pour être réimporté,
     // pas pour être LU. Or une note de lecture n'a d'intérêt qu'ouverte, et
     // son usage naturel est un carnet (Obsidian, Logseq, un simple éditeur).
-    function exporterMarkdown() {
-        if (!allNotes.length) { MH.toast?.('Aucune note à exporter'); return; }
+    function exporterMarkdown(choisies = allNotes) {
+        if (!choisies.length) { MH.toast?.('Aucune note à exporter'); return; }
         // Groupé par série, chronologique à l'intérieur : c'est l'ordre dans
         // lequel on relit un carnet, pas l'ordre d'écriture toutes séries
         // mêlées.
         const parSerie = new Map();
-        allNotes.forEach(n => {
+        choisies.forEach(n => {
             const cle = n.mangaTitle || n.mangaId || 'Sans série';
             if (!parSerie.has(cle)) parSerie.set(cle, []);
             parSerie.get(cle).push(n);
         });
 
         const lignes = ['# Journal de lecture Inko', '',
-            `Export du ${MH.date()} — ${allNotes.length} note(s).`, ''];
+            `Export du ${MH.date()} — ${choisies.length} note(s).`, ''];
         [...parSerie.entries()].sort((a, b) => a[0].localeCompare(b[0])).forEach(([serie, notes]) => {
             lignes.push(`## ${serie}`, '');
             notes.slice().sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)).forEach(n => {
@@ -163,7 +168,7 @@
         a.download = `inko-journal-${new Date().toISOString().slice(0, 10)}.md`;
         document.body.appendChild(a); a.click(); a.remove();
         URL.revokeObjectURL(url);
-        MH.toast?.(`${allNotes.length} note(s) exportée(s) en Markdown`);
+        MH.toast?.(`${choisies.length} note(s) exportée(s) en Markdown`);
     }
 
     let notesTotal = 0;   // total serveur (pagination, audit J2)
@@ -263,8 +268,20 @@
         if (gZone) gZone.innerHTML = [...tags.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([t, c]) =>
             `<button type="button" class="jr-chip jr-chip-tag${filtreTag === t ? ' on' : ''}" data-tag="${MH.esc(t)}" aria-pressed="${filtreTag === t}">#${MH.esc(t)} <span>${c}</span></button>`).join('');
 
+        const dSel = document.getElementById('jrFiltreDate');
+        if (dSel) {
+            const mois = new Map();
+            allNotes.forEach(n => { const m = moisDe(n.createdAt); if (m) mois.set(m, (mois.get(m) || 0) + 1); });
+            const options = [['', 'Toutes les dates'], ['j7', '7 derniers jours'], ['j30', '30 derniers jours'],
+                ...[...mois.keys()].sort((a, b) => b.localeCompare(a)).map(m => {
+                    const l = MH.date(m + '-01', 'moisCourt');
+                    return [m, `${l} (${mois.get(m)})`];
+                })];
+            dSel.innerHTML = options.map(([v, l]) =>
+                `<option value="${MH.esc(v)}"${filtreDate === v ? ' selected' : ''}>${MH.esc(l)}</option>`).join('');
+        }
         const raz = document.getElementById('jrFiltresRaz');
-        if (raz) raz.hidden = !filtreHumeur && !filtreSerie && !filtreType && !filtreTag;
+        if (raz) raz.hidden = !filtreActifs();
     }
 
     function brancherFiltres() {
@@ -283,6 +300,8 @@
             render(requete());
         });
         sel?.addEventListener('change', () => { filtreSerie = sel.value; render(requete()); });
+        const dSel = /** @type {HTMLSelectElement|null} */ (document.getElementById('jrFiltreDate'));
+        dSel?.addEventListener('change', () => { filtreDate = dSel.value; render(requete()); });
         document.getElementById('jrTypes')?.addEventListener('click', (e) => {
             const b = e.target.closest('[data-type]'); if (!b) return;
             filtreType = filtreType === b.dataset.type ? '' : b.dataset.type; render(requete());
@@ -292,7 +311,7 @@
             filtreTag = filtreTag === b.dataset.tag ? '' : b.dataset.tag; render(requete());
         });
         raz?.addEventListener('click', () => {
-            filtreHumeur = ''; filtreSerie = ''; filtreType = ''; filtreTag = '';
+            viderFiltres();
             const champ = document.getElementById('jrSearch');
             if (champ) champ.value = '';
             render('');
@@ -300,12 +319,32 @@
     }
 
     /** Applique les filtres de la barre, avant la recherche plein texte. */
+    function filtreActifs() { return !!(filtreHumeur || filtreSerie || filtreType || filtreTag || filtreDate); }
+    function viderFiltres() { filtreHumeur = ''; filtreSerie = ''; filtreType = ''; filtreTag = ''; filtreDate = ''; }
+
+    /** Mois local 'AAAA-MM' d'une date, ou '' si elle est illisible. */
+    function moisDe(d) {
+        const x = new Date(d);
+        if (Number.isNaN(x.getTime())) return '';
+        return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}`;
+    }
+    /** La date tombe-t-elle dans la période choisie ('j7', 'j30' ou 'AAAA-MM') ? */
+    function dansPeriode(d, periode, maintenant = Date.now()) {
+        if (!periode) return true;
+        const t = new Date(d).getTime();
+        if (Number.isNaN(t)) return false;
+        const jours = /^j(\d+)$/.exec(periode);
+        if (jours) return t >= maintenant - Number(jours[1]) * 864e5 && t <= maintenant + 864e5;
+        return moisDe(t) === periode;
+    }
+
     function filtrer(notes) {
         let out = notes;
         if (filtreType) out = out.filter((n) => (n.kind || 'note') === filtreType);
         if (filtreTag) out = out.filter((n) => tagsDe(n.body).includes(filtreTag));
         if (filtreHumeur) out = out.filter((n) => n.mood === filtreHumeur);
         if (filtreSerie) out = out.filter((n) => String(n.mangaId) === String(filtreSerie));
+        if (filtreDate) out = out.filter((n) => dansPeriode(n.createdAt, filtreDate));
         return out;
     }
 
@@ -318,7 +357,7 @@
         // Carnet sans note mais avec des lectures : c'est justement là qu'il sert
         // (« le carnet se remplit tout seul »). On ne montre le vide que s'il n'y
         // a VRAIMENT rien à raconter.
-        const filtreActif = !!(filtreHumeur || filtreSerie || filtreType || filtreTag || q);
+        const filtreActif = filtreActifs() || !!q;
         if (!notes.length && vue === 'carnet' && !filtreActif && activiteJours.length) {
             body.innerHTML = `<div class="jr-astuce">Tu n'as encore rien écrit : voici ce que tu as lu. Ajoute une entrée pour garder une impression, une réplique, une théorie.</div>`
                 + renderCarnet([]);
@@ -330,7 +369,7 @@
             // changeant de mot, le deuxième en élargissant, le troisième en
             // écrivant une note. Les confondre envoie chercher au mauvais
             // endroit.
-            const filtre = !!(filtreHumeur || filtreSerie || filtreType || filtreTag);
+            const filtre = filtreActifs();
             body.innerHTML = q
                 ? `<div class="jr-empty">Aucune note ne correspond à « ${MH.esc(q)} »${filtre ? ' avec ces filtres' : ''}.
                     <button type="button" id="jrVideRaz" class="link-orange"
@@ -348,7 +387,7 @@
                 // DS-07 : « Tout afficher » vide aussi la recherche.
                 const champ = /** @type {HTMLInputElement|null} */ (document.getElementById('jrSearch'));
                 if (champ) champ.value = '';
-                filtreHumeur = ''; filtreSerie = ''; filtreType = ''; filtreTag = ''; render('');
+                viderFiltres(); render('');
             });
             return;
         }
@@ -388,6 +427,8 @@
             document.getElementById('jrFiltres')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         }));
         body.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => editNote(b.dataset.edit)));
+        notesVisibles = notes;
+        peindreSelection();
     }
 
     function renderGroup(g) {
@@ -419,8 +460,9 @@
             : `serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}`;
         const when = MH.fullDate ? MH.fullDate(n.createdAt) : new Date(n.createdAt).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
         return `
-        <article class="jr-note${n.pinned ? ' is-pinned' : ''}" data-id="${n.id}">
+        <article class="jr-note${n.pinned ? ' is-pinned' : ''}${selection && selection.has(String(n.id)) ? ' is-choisie' : ''}" data-id="${n.id}">
             <div class="jr-note-head">
+                ${selection ? `<input type="checkbox" class="jr-note-coche" data-coche="${n.id}" aria-label="Choisir cette note"${selection.has(String(n.id)) ? ' checked' : ''}>` : ''}
                 ${n.kind && n.kind !== 'note' ? `<span class="jr-note-kind jr-kind-${n.kind}">${KINDS[n.kind] || ''}</span>` : ''}
                 ${vue === 'carnet' || n.pinned ? `<a class="jr-note-serie" href="serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}">${MH.esc(n.mangaTitle || '')}</a>` : ''}
                 ${n.mood ? `<span class="jr-note-mood" style="color:${MOOD_COLOR[n.mood] || 'var(--accent)'}">${MOOD_LABEL[n.mood] || ''}</span>` : ''}
@@ -474,7 +516,7 @@
         return s.charAt(0).toUpperCase() + s.slice(1);
     }
     function renderCarnet(notes) {
-        const filtre = !!(filtreHumeur || filtreSerie || filtreType || filtreTag || requete());
+        const filtre = filtreActifs() || !!requete();
         const jours = new Map();
         notes.filter(n => !n.pinned || filtreSerie).forEach(n => {
             const j = jourLocal(n.createdAt);
@@ -584,6 +626,77 @@
             peindre(); render(requete());
         }));
     }
+
+    // ── Sélection multiple (PAGE-09) ─────────────────────────
+    let notesVisibles = [];
+    function peindreSelection() {
+        const btn = document.getElementById('jrSelect');
+        const barre = document.getElementById('jrSelBar');
+        btn?.setAttribute('aria-pressed', String(!!selection));
+        btn?.classList.toggle('btn-primary', !!selection);
+        if (!barre) return;
+        barre.hidden = !selection;
+        if (!selection) return;
+        const n = selection.size;
+        const libelle = document.getElementById('jrSelN');
+        if (libelle) libelle.textContent = n ? `${n} note${n > 1 ? 's' : ''} sélectionnée${n > 1 ? 's' : ''}` : 'Aucune note sélectionnée';
+        for (const id of ['jrSelExport', 'jrSelSuppr']) {
+            const b = /** @type {HTMLButtonElement|null} */ (document.getElementById(id));
+            if (b) b.disabled = !n;
+        }
+        const tout = document.getElementById('jrSelTout');
+        const toutes = notesVisibles.length > 0 && notesVisibles.every(x => selection.has(String(x.id)));
+        if (tout) tout.textContent = toutes ? 'Tout désélectionner' : 'Tout sélectionner';
+    }
+    const choisies = () => allNotes.filter(n => selection && selection.has(String(n.id)));
+    function brancherSelection() {
+        document.getElementById('jrSelect')?.addEventListener('click', () => {
+            selection = selection ? null : new Set();
+            render(requete());
+        });
+        document.getElementById('jrSelFin')?.addEventListener('click', () => { selection = null; render(requete()); });
+        document.getElementById('jrSelTout')?.addEventListener('click', () => {
+            if (!selection) return;
+            const toutes = notesVisibles.length > 0 && notesVisibles.every(x => selection.has(String(x.id)));
+            notesVisibles.forEach(x => (toutes ? selection.delete(String(x.id)) : selection.add(String(x.id))));
+            render(requete());
+        });
+        // Délégation : les cases sont recréées à chaque rendu.
+        document.getElementById('jrBody')?.addEventListener('change', (e) => {
+            const c = /** @type {HTMLInputElement} */ (e.target);
+            if (!selection || !c.matches?.('[data-coche]')) return;
+            const id = String(c.dataset.coche);
+            if (c.checked) selection.add(id); else selection.delete(id);
+            c.closest('.jr-note')?.classList.toggle('is-choisie', c.checked);
+            peindreSelection();
+        });
+        document.getElementById('jrSelExport')?.addEventListener('click', () => exporterMarkdown(choisies()));
+        document.getElementById('jrSelSuppr')?.addEventListener('click', supprimerSelection);
+    }
+    async function supprimerSelection() {
+        const liste = choisies();
+        if (!liste.length) return;
+        const ok = await MH.confirm(`Supprimer ${liste.length} note${liste.length > 1 ? 's' : ''} ?`,
+            { message: 'Elles disparaîtront de ton journal. Exporte-les d’abord si tu veux les garder.', okText: 'Supprimer', danger: true });
+        if (!ok) return;
+        let faites = 0, erreur = null;
+        for (const n of liste) {
+            try {
+                await API.me.removeNote(n.id);
+                allNotes = allNotes.filter(x => String(x.id) !== String(n.id));
+                notesTotal = Math.max(0, notesTotal - 1);
+                selection?.delete(String(n.id));
+                faites++;
+            } catch (e) { erreur = e; break; }
+        }
+        await loadStats();
+        render(requete());
+        if (erreur) MH.toastErreur?.(erreur);
+        if (faites) MH.toast?.(`${faites} note${faites > 1 ? 's' : ''} supprimée${faites > 1 ? 's' : ''}`);
+    }
+
+    // Pour les tests : fonctions pures de la période.
+    MH._journal = { dansPeriode, moisDe };
 
     // UX-01 : plus de question avant ; « Annuler » après (la note est recréée
     // à l'identique, date et épingle comprises).

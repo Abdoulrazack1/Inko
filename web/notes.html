@@ -50,6 +50,9 @@
       <!-- Audit AMEL-43 : l'export global est du JSON, fait pour etre reimporte,
            pas pour etre lu. Une note de lecture s'ouvre dans un carnet. -->
       <button class="btn btn-secondary btn-sm" id="jrExportMd" title="Exporter en Markdown (Obsidian, Logseq…)">Export Markdown</button>
+      <!-- PAGE-09 : choisir plusieurs notes pour les exporter ou les supprimer
+           ensemble, au lieu de tout exporter ou de supprimer une par une. -->
+      <button class="btn btn-secondary btn-sm" id="jrSelect" aria-pressed="false">Sélectionner</button>
     </div>
 
     <!-- Filtrer par humeur et par série.
@@ -67,7 +70,19 @@
         <span class="visually-hidden">Filtrer par série</span>
         <select id="jrFiltreSerie" aria-label="Filtrer par série"></select>
       </label>
+      <!-- PAGE-09 : les mois proposés sont ceux où l'on a écrit. -->
+      <label class="jr-filtre-serie">
+        <span class="visually-hidden">Filtrer par date</span>
+        <select id="jrFiltreDate" aria-label="Filtrer par date"></select>
+      </label>
       <button type="button" class="btn btn-ghost btn-sm" id="jrFiltresRaz" hidden>Tout afficher</button>
+    </div>
+    <div class="jr-selbar" id="jrSelBar" role="toolbar" aria-label="Notes sélectionnées" hidden>
+      <span id="jrSelN" aria-live="polite">Aucune note sélectionnée</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="jrSelTout">Tout sélectionner</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="jrSelExport" disabled>Exporter</button>
+      <button type="button" class="btn btn-danger btn-sm" id="jrSelSuppr" disabled>Supprimer</button>
+      <button type="button" class="btn btn-ghost btn-sm" id="jrSelFin">Terminer</button>
     </div>
     <div id="jrBody">
       <div class="jr-empty"><div class="spinner-inline"></div></div>
