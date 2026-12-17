@@ -153,8 +153,12 @@
 
         const card = (s) => {
         const disabled = !MH.isSourceEnabled(s.id);
+        const h = santeParId.get(s.id);
         return `
-        <div class="source-card ${s.id === active ? 'active' : ''}" data-id="${MH.esc(s.id)}" style="${disabled ? 'opacity:.55' : ''}">
+        <div class="source-card ${s.id === active ? 'active' : ''}" data-id="${MH.esc(s.id)}" style="${disabled ? 'opacity:.55' : ''}"
+             data-langue="${MH.esc(String(s.lang || '').toLowerCase())}" data-type="${(s.type === 'novel' || s.type === 'book') ? 'texte' : 'manga'}"
+             data-contenu="${MH.esc(contenuDe(s))}" data-sante="${etatSante(h)}"
+             data-texte="${MH.esc([s.name, s.id, s.description, s.lang].join(' ').toLowerCase())}">
             <div class="source-icon">${MH.esc((s.name || '?')[0])}</div>
             <div class="source-meta">
                 <div class="source-name">
@@ -162,7 +166,7 @@
                     <span class="source-version">v${MH.esc(s.version)}</span>
                     <span class="source-lang">${MH.esc(s.lang || '—')}</span>
                     ${(s.type === 'novel' || s.type === 'book') ? '<span class="source-type-badge">TEXTE</span>' : ''}
-                    ${s.nsfw ? '<span class="source-nsfw">NSFW</span>' : ''}
+                    ${MH.html`${badgeContenu(contenuDe(s))}`}
                 </div>
                 <div class="source-desc">${MH.esc(s.description || '')}</div>
                 ${MH.html`${origineDepot(s.depot)}`}
@@ -188,6 +192,7 @@
                 ${s.baseUrl ? `<button class="btn btn-ghost btn-sm" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
                 ${isAdmin ? `<button class="btn btn-secondary btn-sm" data-reglages="${MH.esc(s.id)}" title="Langues, qualité, rythme de vérification…">Réglages</button>` : ''}
                 <button class="btn btn-secondary btn-sm" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
+                <button class="btn btn-ghost btn-sm" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>
                 <button class="btn btn-ghost btn-sm" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference" aria-label="Remonter ${MH.esc(s.name)}">▲</button>
                 <button class="btn btn-secondary btn-sm" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
                 ${isAdmin ? `<button class="btn btn-ghost btn-sm" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
@@ -246,6 +251,15 @@
             reinstallSection;
 
         catalogueLocal(document.getElementById('catalogueLocal'), isAdmin);
+        armerFiltres(sources);
+
+        // SRC-03 : le journal des versions d'une extension.
+        el.querySelectorAll('[data-versions]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const s = sources.find(x => x.id === btn.dataset.versions);
+                if (s) journalVersions(s);
+            });
+        });
 
         // Désinstaller (retire l'extension, persiste, recharge le serveur)
         el.querySelectorAll('[data-uninstall-src]').forEach(btn => {
@@ -721,6 +735,88 @@
         }
         if (!ouvert) window.open(u.href, '_blank', 'noopener');
         MH.toast('Une fois la vérification passée, appuyez sur « Tester ».');
+    }
+
+    // ── SRC-03 : la boutique — chercher, filtrer, lire les versions ──
+    const CONTENUS = { sur: null, mixte: ['source-contenu-mixte', '+18 à part'], adulte: ['source-nsfw', '18+'] };
+    /** 'sur' | 'mixte' | 'adulte' : déclaré par le hub, sinon déduit de `nsfw`. Pure. */
+    function contenuDe(s) {
+        return ['sur', 'mixte', 'adulte'].includes(s && s.contenu) ? s.contenu : (s && s.nsfw ? 'adulte' : 'sur');
+    }
+    function badgeContenu(c) {
+        const b = CONTENUS[c];
+        return b ? MH.html`<span class="${b[0]}" title="${c === 'mixte' ? 'Des titres pour adultes, montrés seulement dans l’espace +18' : 'Contenu pour adultes'}">${b[1]}</span>` : '';
+    }
+    /** 'ok' | 'ko' | '' d'après la santé mesurée. Pure. */
+    function etatSante(h) {
+        if (!h || (!h.oks && !h.fails && !h.vides)) return '';
+        // Mêmes seuils que la pastille : échecs à la suite, réponses vides, ou trop d'échecs.
+        if (h.streak > 0 || (h.vides > 0 && !h.oks) || h.tauxEchec >= 20) return 'ko';
+        return h.oks > 0 ? 'ok' : '';
+    }
+    /** Les cartes visibles pour ces filtres. Pure, sur des objets { langue, type, contenu, sante, texte }. */
+    function filtrer(cartes, f) {
+        const mots = String(f.texte || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter(Boolean);
+        return cartes.filter(c => {
+            const texte = String(c.texte || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            return (!f.langue || c.langue === f.langue)
+                && (!f.type || c.type === f.type)
+                && (!f.contenu || c.contenu === f.contenu)
+                && (!f.sante || c.sante === f.sante)
+                && mots.every(m => texte.includes(m));
+        });
+    }
+    window.MH._boutique = { contenuDe, etatSante, filtrer };   // exposé pour les tests
+
+    function armerFiltres(sources) {
+        const form = document.getElementById('boutiqueFiltres');
+        const grille = document.getElementById('sourcesGrid');
+        if (!form || !grille) return;
+        form.hidden = sources.length < 2;
+        const langues = [...new Set(sources.map(s => String(s.lang || '').toLowerCase()).filter(Boolean))].sort();
+        const sel = document.getElementById('bfLangue');
+        const choisie = sel.value;
+        sel.innerHTML = MH.html`<option value="">Toutes les langues</option>${langues.map(l => MH.html`<option value="${l}">${l.toUpperCase()}</option>`)}`;
+        if (langues.includes(choisie)) sel.value = choisie;
+        const appliquer = () => {
+            const f = { texte: form.bfTexte.value, langue: form.bfLangue.value, type: form.bfType.value, contenu: form.bfContenu.value, sante: form.bfSante.value };
+            const cartes = [...grille.querySelectorAll('.source-card[data-langue]')];
+            const visibles = new Set(filtrer(cartes.map(c => ({ el: c, ...c.dataset })), f).map(c => c.el));
+            cartes.forEach(c => { c.hidden = !visibles.has(c); });
+            grille.querySelectorAll('.sources-group').forEach(g => {
+                const n = g.querySelectorAll('.source-card[data-langue]:not([hidden])').length;
+                if (g.querySelector('.source-card[data-langue]')) g.hidden = n === 0;
+            });
+            const actif = Object.values(f).some(Boolean);
+            document.getElementById('bfCompte').textContent = actif ? `${visibles.size} sur ${cartes.length}` : '';
+            let vide = grille.querySelector('.boutique-vide');
+            if (actif && !visibles.size) {
+                if (!vide) { vide = document.createElement('p'); vide.className = 'boutique-vide'; grille.prepend(vide); }
+                vide.textContent = 'Aucune extension ne correspond à ces filtres.';
+            } else if (vide) vide.remove();
+        };
+        if (!form.dataset.arme) {
+            form.dataset.arme = '1';
+            form.addEventListener('input', appliquer);
+            form.addEventListener('submit', (e) => e.preventDefault());
+        }
+        appliquer();
+    }
+
+    async function journalVersions(s) {
+        const corps = document.createElement('div');
+        corps.className = 'versions-journal';
+        corps.innerHTML = MH.html`<p class="versions-actuelle">Installée : v${s.version}</p><div class="spinner-inline"></div>`;
+        MH.feuille({ titre: 'Versions de ' + s.name, hauteur: 'edition', contenu: corps,
+            actions: [{ libelle: 'Fermer', principal: true, onClick: (f) => f.fermer() }] });
+        let versions = [];
+        try { versions = (await API.sources.versions(s.id)).versions || []; }
+        catch (e) { corps.innerHTML = MH.html`<p class="versions-vide">${e.network ? 'Réseau indisponible.' : (e.data && e.data.error) || e.message}</p>`; return; }
+        corps.innerHTML = versions.length
+            ? MH.html`<p class="versions-actuelle">Installée : v${s.version}</p><ol class="versions-liste">${versions.map(v => MH.html`<li${v.version === s.version ? MH.brut(' class="versions-installee"') : ''}>
+                <h3>v${v.version}${v.date ? MH.html` <span>· ${MH.date ? MH.date(v.date) : v.date}</span>` : ''}${v.version === s.version ? MH.brut(' <span>· installée</span>') : ''}</h3>
+                <ul>${v.notes.map(n => MH.html`<li>${n}</li>`)}</ul></li>`)}</ol>`
+            : MH.html`<p class="versions-actuelle">Installée : v${s.version}</p><p class="versions-vide">${s.depot ? 'Ce dépôt ne publie pas de journal des versions.' : 'Aucun journal publié pour cette extension.'}</p>`;
     }
 
     function historiqueSante(h) {

@@ -95,6 +95,8 @@ export interface Source {
     baseUrl?: string;
     description?: string;
     nsfw?: boolean;
+    /** Ce que la source montre (SRC-03) : 'sur', 'mixte' (titres pour adultes à part, servis dans l'espace +18 seulement) ou 'adulte'. Absent : 'adulte' si `nsfw`, sinon 'sur'. */
+    contenu?: 'sur' | 'mixte' | 'adulte';
     /** 'manga' lit des planches (getPages) ; 'novel' et 'book' lisent du texte (getText). */
     type?: 'manga' | 'novel' | 'book';
     unit?: 'chapter' | 'volume';
