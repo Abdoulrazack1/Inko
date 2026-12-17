@@ -129,7 +129,22 @@ function repondreCollection(res, req, tous, mapper) {
     });
 }
 
+// ING-07 : la tranche est lue en SQL (LIMIT/OFFSET, plus un COUNT), au lieu
+// de tout charger pour en découper un morceau. `sql` est la requête sans
+// ORDER BY ni LIMIT ; `ordre` est la clause ORDER BY, qui doit être stable.
+async function pageSql(p, sql, params, ordre) {
+    const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM (${sql}) t`, params);
+    const [rows] = await pool.query(`${sql} ${ordre} LIMIT ? OFFSET ?`, [...params, p.limit, p.offset]);
+    return { rows, total: Number(total) };
+}
+function repondrePage(res, p, items, total) {
+    return res.json({ items, total, limit: p.limit, offset: p.offset });
+}
+
 module.exports = {
+    pagination,
+    pageSql,
+    repondrePage,
     idOeuvreValide,
     pushEvent,
     enTransaction,
