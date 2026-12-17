@@ -947,6 +947,8 @@
             },
             // Mises à jour des extensions (modèle Mihon)
             checkUpdates: ()      => get('/extensions/updates'),
+            /** SRC-03 : le journal des versions d'une extension. */
+            versions:     (id)    => get('/extensions/' + encodeURIComponent(id) + '/versions'),
             update:       (ids)   => post('/extensions/update', { ids: ids || null }),
             // SRC-02 : dépôts d'extensions tiers (administrateur)
             depots:        ()                  => get('/extensions/depots'),

@@ -59,6 +59,22 @@
       avant d'installer une extension.
     </div>
 
+    <!-- SRC-03 : chercher et trier les extensions -->
+    <form class="boutique-filtres" id="boutiqueFiltres" role="search" aria-label="Filtrer les extensions" hidden>
+      <input type="search" id="bfTexte" placeholder="Chercher une extension" aria-label="Chercher une extension" autocomplete="off">
+      <select id="bfLangue" aria-label="Langue"><option value="">Toutes les langues</option></select>
+      <select id="bfType" aria-label="Type">
+        <option value="">Mangas et romans</option><option value="manga">Mangas</option><option value="texte">Romans et livres</option>
+      </select>
+      <select id="bfContenu" aria-label="Contenu">
+        <option value="">Tout contenu</option><option value="sur">Tout public</option><option value="mixte">Mixte (+18 à part)</option><option value="adulte">18+</option>
+      </select>
+      <select id="bfSante" aria-label="État">
+        <option value="">Tous les états</option><option value="ok">Répond bien</option><option value="ko">En difficulté</option>
+      </select>
+      <span class="boutique-compte" id="bfCompte" role="status"></span>
+    </form>
+
     <div class="sources-grid" id="sourcesGrid">
       <div class="empty-state"><div class="spinner-inline"></div><div style="margin-top:10px">Chargement…</div></div>
     </div>
