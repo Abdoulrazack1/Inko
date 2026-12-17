@@ -189,6 +189,20 @@ citation), **Citer** (copie le passage avec le titre et le chapitre),
 par le navigateur quand il sait traduire sur l'appareil ; sinon, le passage
 s'ouvre dans DeepL.
 
+## Définir un mot sans réseau
+
+**Définir**, dans la barre qui apparaît sur un mot sélectionné, ouvre le
+Wiktionnaire. Pour définir sans réseau, ajoute un dictionnaire : **Réglages de
+lecture › Dictionnaires hors ligne**. Inko lit le format StarDict, celui de
+KOReader et GoldenDict : une archive .zip ou .tar.gz, ou les fichiers .ifo,
+.idx et .dict (ou .dict.dz) choisis ensemble. Une archive .zip peut aussi être
+téléchargée par son adresse. Indique la langue des mots : les dictionnaires de
+la langue du roman passent en premier.
+
+Les dictionnaires restent sur l'appareil où ils ont été ajoutés. Un mot au
+pluriel ou élidé (« l'arbre », « plaines ») est cherché aussi sous sa forme
+simple. **Wiktionnaire**, dans la fiche, reste à portée quand le mot manque.
+
 ## Retirer les publicités d'un roman
 
 Dans un roman, les lignes que les sites glissent entre les paragraphes
