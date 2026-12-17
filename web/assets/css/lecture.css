@@ -365,3 +365,27 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .dico-ajout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .dico-adresse > div { display: flex; gap: var(--sp-2); }
 .dico-adresse input { flex: 1; min-width: 0; }
+
+/* ── Table des chapitres avec avancement (ROM-09) ──
+   Sur le côté gauche, pleine hauteur : le sommaire du chapitre reste à
+   droite, les deux ne se recouvrent pas. */
+.novel-chap-panel {
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 121;
+  width: min(340px, 88vw);
+  display: flex; flex-direction: column;
+  background: var(--bg2); border-right: 1px solid var(--border2);
+  box-shadow: var(--shadow-3);
+}
+.novel-chap-list { overflow-y: auto; padding: var(--sp-1); flex: 1; }
+.novel-chap-item {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) 10px; border-radius: var(--radius2);
+  font-size: var(--t-s); color: var(--text); text-decoration: none; line-height: 1.35;
+}
+.novel-chap-item:hover, .novel-chap-item:focus-visible { background: var(--bg3); }
+.novel-chap-item.lu { color: var(--text3); }
+.novel-chap-item.courant { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); font-weight: 600; }
+.nc-titre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-marques { display: inline-flex; gap: var(--sp-1); flex: 0 0 auto; color: var(--text2); font-size: var(--t-xs); }
+.nc-marque { min-width: 14px; text-align: center; }
+@media (pointer: coarse) { .novel-chap-item { min-height: 44px; } }
