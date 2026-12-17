@@ -207,19 +207,20 @@ async function listLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
-/** La ligne d'un fichier de ce compte, avec son chemin sur le disque (vérifié). */
-async function ligneFichier(req) {
+/** La ligne d'un fichier d'un compte, avec son chemin sur le disque (vérifié). Sert aussi à l'OPDS et à KOReader. */
+async function cheminLocal(userId, id) {
     const [[row]] = await pool.query(
-        `SELECT l.filename, l.type, l.chemin, l.dossier_id, d.chemin AS dossier
+        `SELECT l.id, l.title, l.type, l.filename, l.chemin, l.dossier_id, l.meta, l.koreader_md5, d.chemin AS dossier
            FROM local_imports l LEFT JOIN dossiers_surveilles d ON d.id = l.dossier_id
           WHERE l.id = ? AND l.user_id = ?`,
-        [parseInt(req.params.id, 10), req.user.id]);
+        [parseInt(id, 10), userId]);
     if (!row) return null;
     row.abs = row.dossier_id
         ? (row.dossier ? require('../lib/dossier-surveille').cheminFichier(row.dossier, row.chemin) : null)
-        : path.join(UPLOAD_ROOT, String(req.user.id), row.filename);
+        : path.join(UPLOAD_ROOT, String(userId), path.basename(row.filename));
     return row;
 }
+const ligneFichier = (req) => cheminLocal(req.user.id, req.params.id);
 
 // GET /api/library/local/:id/couverture — la première planche d'une archive (FMT-02)
 async function couvertureLocale(req, res, next) {
@@ -297,4 +298,4 @@ async function modifierLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { importLocal, listLocal, getLocalFile, couvertureLocale, deleteLocal, modifierLocal, _validerMeta: validerMeta };
+module.exports = { cheminLocal, importLocal, listLocal, getLocalFile, couvertureLocale, deleteLocal, modifierLocal, _validerMeta: validerMeta };

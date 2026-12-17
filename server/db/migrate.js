@@ -879,6 +879,25 @@ const MIGRATIONS = [
             await run('ALTER TABLE local_imports ADD COLUMN dossier_id INT DEFAULT NULL, ADD COLUMN chemin VARCHAR(1024) DEFAULT NULL, ADD COLUMN mtime BIGINT DEFAULT NULL, ADD INDEX idx_local_dossier (dossier_id)');
         }
     } },
+    // INT-02 : synchronisation KOReader. Le jeton des liseuses (opds_access)
+    // sert de mot de passe ; KOReader n'en envoie que le MD5, dont on garde
+    // l'empreinte. Les positions reçues sont gardées par document (empreinte
+    // KOReader du fichier), et chaque fichier importé reçoit la sienne.
+    { version: 41, name: 'koreader — synchronisation de la progression avec KOReader (INT-02)', apply: async () => {
+        if (!(await columnExists('opds_access', 'kosync_hash'))) await run('ALTER TABLE opds_access ADD COLUMN kosync_hash CHAR(64) DEFAULT NULL, ADD INDEX idx_opds_kosync (kosync_hash)');
+        if (!(await columnExists('local_imports', 'koreader_md5'))) await run('ALTER TABLE local_imports ADD COLUMN koreader_md5 CHAR(32) DEFAULT NULL, ADD INDEX idx_local_koreader (user_id, koreader_md5)');
+        await run(`CREATE TABLE IF NOT EXISTS koreader_progress (
+            user_id     INT NOT NULL,
+            document    VARCHAR(64) NOT NULL,
+            progress    VARCHAR(512) NOT NULL DEFAULT '',
+            percentage  DOUBLE NOT NULL DEFAULT 0,
+            device      VARCHAR(100) NOT NULL DEFAULT '',
+            device_id   VARCHAR(100) NOT NULL DEFAULT '',
+            updated_at  BIGINT NOT NULL,
+            PRIMARY KEY (user_id, document),
+            CONSTRAINT fk_koreader_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

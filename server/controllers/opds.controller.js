@@ -22,10 +22,8 @@
 // ============================================================
 'use strict';
 const crypto = require('crypto');
-const path   = require('path');
 const fs     = require('fs');
 const { pool } = require('../config/db');
-const UPLOAD_ROOT = require('../lib/dossiers').dossierImports();
 const { adressesLocales } = require('./devices.controller');
 
 const MIME = {
@@ -54,9 +52,10 @@ function liens(req) {
 async function etat(req, res, next) {
     try {
         const [[row]] = await pool.query(
-            'SELECT created_at, last_used_at FROM opds_access WHERE user_id = ?', [req.user.id]);
+            'SELECT created_at, last_used_at, kosync_hash FROM opds_access WHERE user_id = ?', [req.user.id]);
         res.json({
             actif: !!row,
+            koreader: !!(row && row.kosync_hash),   // INT-02 : un jeton d'avant ne sert pas à la synchronisation
             creeLe: row ? row.created_at : null,
             utiliseLe: row ? row.last_used_at : null,
             utilisateur: req.user.username,
@@ -69,11 +68,13 @@ async function etat(req, res, next) {
 async function creer(req, res, next) {
     try {
         const jeton = crypto.randomBytes(24).toString('base64url');   // 192 bits
+        // INT-02 : le même jeton sert de mot de passe à la synchronisation
+        // KOReader, qui n'envoie que son MD5 : on en garde l'empreinte aussi.
         await pool.query(
-            `INSERT INTO opds_access (user_id, token_hash) VALUES (?, ?)
-             ON DUPLICATE KEY UPDATE token_hash = VALUES(token_hash), created_at = CURRENT_TIMESTAMP, last_used_at = NULL`,
-            [req.user.id, empreinte(jeton)]);
-        res.status(201).json({ jeton, utilisateur: req.user.username, chemin: '/api/opds', liens: liens(req) });
+            `INSERT INTO opds_access (user_id, token_hash, kosync_hash) VALUES (?, ?, ?)
+             ON DUPLICATE KEY UPDATE token_hash = VALUES(token_hash), kosync_hash = VALUES(kosync_hash), created_at = CURRENT_TIMESTAMP, last_used_at = NULL`,
+            [req.user.id, empreinte(jeton), empreinte(crypto.createHash('md5').update(jeton).digest('hex'))]);
+        res.status(201).json({ jeton, utilisateur: req.user.username, chemin: '/api/opds', liens: liens(req), koreader: true });
     } catch (e) { next(e); }
 }
 
@@ -175,12 +176,11 @@ function nomLisible(titre, type) {
 async function fichier(req, res, next) {
     try {
         if (!idValide(req.params.id)) return res.status(404).end();
-        const [[row]] = await pool.query(
-            'SELECT title, type, filename FROM local_imports WHERE id = ? AND user_id = ?',
-            [parseInt(req.params.id, 10), req.user.id]);
+        // FMT-02 : un fichier de dossier surveillé se sert depuis son dossier.
+        const row = await require('./local.controller').cheminLocal(req.user.id, req.params.id);
         if (!row) return res.status(404).end();
-        const fp = path.join(UPLOAD_ROOT, String(req.user.id), path.basename(row.filename));
-        if (!fs.existsSync(fp)) return res.status(404).end();
+        const fp = row.abs;
+        if (!fp || !fs.existsSync(fp)) return res.status(404).end();
         res.download(fp, nomLisible(row.title, row.type), {
             headers: { 'Content-Type': MIME[row.type] || 'application/octet-stream', 'Cache-Control': 'private, max-age=86400' },
         }, (err) => { if (err && !res.headersSent) next(err); });
@@ -201,4 +201,4 @@ async function vignette(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { etat, creer, revoquer, authOpds, catalogue, fichier, vignette, _lireBasic: lireBasic, _flux: flux, _nomLisible: nomLisible };
+module.exports = { empreinte, liens, nomLisible, etat, creer, revoquer, authOpds, catalogue, fichier, vignette, _lireBasic: lireBasic, _flux: flux, _nomLisible: nomLisible };
