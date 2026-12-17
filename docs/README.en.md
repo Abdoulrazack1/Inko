@@ -91,6 +91,9 @@ Every environment variable is listed (in French) in
 docker compose up -d        # Node 22 backend + MySQL 8, with a HEALTHCHECK
 ```
 
+The published image is built for amd64 and arm64. Synology, Unraid and Raspberry Pi
+setup is described (in French) in [docs/guides/docker-nas.md](guides/docker-nas.md).
+
 ## Sources and extensions
 
 Content sources are **independent modules** (`server/extensions/<id>/index.js`),
