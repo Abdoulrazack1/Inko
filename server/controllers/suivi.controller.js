@@ -25,6 +25,9 @@ module.exports = {
     lire:        envelopper(async (req) => ({ entree: await S.lire(uid(req), req.params.service, req.params.distantId) })),
     ecrire:      envelopper(async (req) => ({ entree: await S.ecrire(uid(req), req.params.service, req.params.distantId, (req.body || {}).entree) })),
     listeDistante: envelopper(async (req) => ({ entrees: await S.liste(uid(req), req.params.service) })),
+    proposer:    envelopper(async (req) => ({ propositions: await S.proposer(uid(req), req.params.service, (req.body || {}).series) })),
+    lierEnLot:   envelopper(async (req) => ({ associees: await S.lierEnLot(uid(req), req.params.service, (req.body || {}).liens) })),
+    ecarts:      envelopper((req) => S.ecarts(uid(req), req.params.service)),
     config:      envelopper(() => ({ clients: S.configClients() })),
     poserConfig: envelopper((req) => { S.poserClient(req.params.service, req.body || {}); return { clients: S.configClients() }; }),
 };

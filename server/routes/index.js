@@ -457,6 +457,9 @@ router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, Suivi.a
 router.delete('/me/suivi/:service',                   auth.authRequired, Suivi.deconnecter);
 router.get   ('/me/suivi/:service/chercher',          auth.authRequired, relayLimiter, Suivi.chercher);
 router.put   ('/me/suivi/:service/lien',              auth.authRequired, Suivi.lier);
+router.post  ('/me/suivi/:service/proposer',          auth.authRequired, relayLimiter, Suivi.proposer);   // SUI-04
+router.post  ('/me/suivi/:service/liens',             auth.authRequired, Suivi.lierEnLot);                // SUI-04
+router.get   ('/me/suivi/:service/ecarts',            auth.authRequired, relayLimiter, Suivi.ecarts);     // SUI-05
 router.get   ('/me/suivi/:service/liste',             auth.authRequired, relayLimiter, Suivi.listeDistante);
 router.get   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, Suivi.lire);
 router.put   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, Suivi.ecrire);
