@@ -118,6 +118,39 @@ window.MHLecteur.reperes = function (L) {
             </div>`).join('');
     }
 
+    // ── Grille de toutes les planches (LEC-05) ──
+    // La bande de miniatures montre six planches à la fois : retrouver une
+    // double page au milieu d'un chapitre de 60 planches demandait de la faire
+    // défiler à l'aveugle. La grille les montre toutes d'un coup, la planche
+    // en cours encadrée ; un toucher y mène.
+    let grilleOuverte = null;
+    async function ouvrirGrille() {
+        if (grilleOuverte) { grilleOuverte.fermer(); return; }
+        if (!L.pages || !L.pages.length) return;
+        // La feuille n'est pas chargée avec le lecteur : elle vient au
+        // premier usage.
+        if (!MH.feuille) {
+            try { await MH.charger('assets/js/feuille.js'); } catch (e) { MH.toastErreur?.(e); return; }
+        }
+        const corps = document.createElement('div');
+        corps.className = 'reader-grille';
+        corps.setAttribute('role', 'list');
+        corps.innerHTML = L.pages.map((p, i) => MH.html`
+            <button type="button" role="listitem" class="reader-grille-case${i + 1 === L.currentPage ? ' active' : ''}"
+                    data-act="page" data-arg="${i + 1}" aria-label="Page ${i + 1}"${i + 1 === L.currentPage ? MH.brut(' aria-current="page"') : ''}>
+                <img src="${MH.cover(p.urlSaver, p.url)}" alt="" loading="lazy" decoding="async">
+                <span class="reader-grille-num">${i + 1}</span>
+            </button>`).join('');
+        // Le saut lui-même passe par l'écouteur commun `data-act` du lecteur ;
+        // ici on ne fait que refermer la feuille.
+        corps.addEventListener('click', (e) => { if (e.target.closest('[data-act="page"]')) grilleOuverte?.fermer(); });
+        const f = MH.feuille({ titre: `Toutes les planches · ${L.totalPages}`, hauteur: 'edition', contenu: corps,
+            onFermeture: () => { grilleOuverte = null; } });
+        grilleOuverte = f;
+        const active = corps.querySelector('.active');
+        requestAnimationFrame(() => { active?.scrollIntoView({ block: 'center' }); active?.focus({ preventScroll: true }); });
+    }
+
     // ── Navigation ──
     function renderNavigation() {
         const el = document.getElementById('readerNavigation');
@@ -130,6 +163,7 @@ window.MHLecteur.reperes = function (L) {
             <input type="range" class="reader-scrub" id="pageScrub" min="1" max="${L.totalPages}" value="${L.currentPage}"
                    style="${L.rs.direction === 'rtl' && L.readMode !== 'scroll' ? 'direction:rtl' : ''}"
                    title="Aller à la page…" aria-label="Aller à la page">
+            <button type="button" class="reader-grille-btn" id="btnGrillePlanches" title="Toutes les planches (G)" aria-label="Toutes les planches">▦ Grille</button>
             <div class="reader-shortcuts">
                 <span class="shortcut-key">← →</span> pages &nbsp;
                 <span class="shortcut-key">B</span> signet &nbsp;
@@ -139,6 +173,7 @@ window.MHLecteur.reperes = function (L) {
         </div>
         <button class="reader-nav-btn" data-act="page" data-arg="${L.currentPage + 1}" ${L.currentPage >= L.totalPages ? 'disabled' : ''}>Suivant →</button>
         <button class="reader-nav-btn reader-nav-edge" data-act="page" data-arg="${L.totalPages}" ${L.currentPage >= L.totalPages ? 'disabled' : ''} title="Dernière page (Fin)">⤓</button>`;
+        el.querySelector('#btnGrillePlanches')?.addEventListener('click', ouvrirGrille);
         const scrub = el.querySelector('#pageScrub');
         if (scrub) {
             scrub.addEventListener('input', () => window.goToPage(+scrub.value));
@@ -217,5 +252,5 @@ window.MHLecteur.reperes = function (L) {
         </div>`;
     }
 
-    return { applyInitialScroll, armerBarreProgression, centerActiveThumb, renderNavigation, renderNextChapter, renderThumbnails };
+    return { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderNextChapter, renderThumbnails };
 };

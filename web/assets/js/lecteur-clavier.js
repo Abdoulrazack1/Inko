@@ -160,7 +160,7 @@ window.MHLecteur.clavier = function (L) {
         // Les touches du lecteur sont les siennes : les raccourcis globaux
         // (B bibliothèque, H accueil, ? aide…) ne doivent pas partir en même temps.
         window.MH?.reserverTouches?.(['n', 'N', 'p', 'P', 'b', 'B', 'h', 'H', 's', 'S', '?', 'a', 'A',
-            'j', 'J', 'i', 'I', 'f', 'F', '+', '-', '=', '[', ']', ' ']);
+            'j', 'J', 'i', 'I', 'f', 'F', 'g', 'G', '+', '-', '=', '[', ']', ' ']);
         // LEC-01 : une case ou un curseur des réglages a le focus après un
         // clic — et `toucheIgnoree` écarte tout INPUT. Échap ne fermait donc
         // plus le panneau. Dans le panneau, Échap le ferme toujours (aucun de
@@ -190,6 +190,7 @@ window.MHLecteur.clavier = function (L) {
                 case 'b': case 'B': e.preventDefault(); L.toggleBookmark(); return;   // sinon le « b » s'écrit dans le champ de la note
                 case 'j': case 'J': L.openNotes(); return;
                 case 'i': case 'I': L.toggleImmersive(); return;
+                case 'g': case 'G': L.ouvrirGrille(); return;   // LEC-05
                 case '[': L.bumpAutoSpeed(-0.2); return;
                 case ']': L.bumpAutoSpeed(0.2); return;
                 case 'Escape':

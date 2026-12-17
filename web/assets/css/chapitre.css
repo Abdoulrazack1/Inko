@@ -1181,3 +1181,33 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   background: rgba(0, 0, 0, .6); color: var(--sur-couleur); font-size: var(--t-xs);
   font-variant-numeric: tabular-nums; pointer-events: none;
 }
+
+/* ── Grille de toutes les planches (LEC-05) ── */
+/* Le bouton ne doit pas élargir la barre au téléphone : la colonne centrale
+   peut rétrécir sous la largeur de son contenu. */
+.reader-nav-center { min-width: 0; }
+.reader-grille-btn {
+  margin: var(--sp-1) auto 0; padding: var(--sp-1) var(--sp-3);
+  background: none; border: 1px solid var(--border2); border-radius: var(--r-controle);
+  color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer;
+  max-width: 100%; white-space: nowrap;
+}
+.reader-grille-btn:hover { color: var(--text); border-color: var(--accent); }
+.reader-grille {
+  display: grid; gap: var(--sp-2);
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+.reader-grille-case {
+  position: relative; padding: 0; overflow: hidden; cursor: pointer;
+  aspect-ratio: 2 / 3; background: var(--bg3);
+  border: 2px solid transparent; border-radius: var(--r-controle);
+}
+.reader-grille-case img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reader-grille-case.active { border-color: var(--accent); }
+.reader-grille-case:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reader-grille-num {
+  position: absolute; right: var(--sp-1); bottom: var(--sp-1);
+  padding: 0 var(--sp-1); border-radius: var(--r-trait);
+  background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--text);
+  font-size: var(--t-xs); font-variant-numeric: tabular-nums;
+}
