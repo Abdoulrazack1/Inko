@@ -217,6 +217,14 @@ règles, pour la série ou pour toute la source : un texte à trouver par ligne,
 ou une expression entre barres obliques. Les règles suivent ton compte d'un
 appareil à l'autre.
 
+## Exporter ou supprimer plusieurs notes
+
+Dans **Journal**, la barre de filtres trie les notes par type, humeur, série
+et date (les 7 ou 30 derniers jours, ou un mois où tu as écrit). Pour agir sur
+plusieurs notes, touche **Sélectionner**, coche-les (ou **Tout sélectionner**,
+qui prend les notes affichées par les filtres), puis **Exporter** en Markdown
+ou **Supprimer**. Exporte avant de supprimer si tu veux les garder.
+
 ## Éviter les spoilers dans les commentaires
 
 Un commentaire rattaché à un chapitre que tu n'as pas encore lu reste replié
