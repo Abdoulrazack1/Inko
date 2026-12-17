@@ -1232,6 +1232,10 @@
             opds:             ()           => get('/me/opds'),
             creerOpds:        ()           => request('POST', '/me/opds', {}),
             revoquerOpds:     ()           => del('/me/opds'),
+            // MAJ-06 : flux RSS et agenda ICS à jeton.
+            flux:             ()           => get('/me/flux'),
+            creerFlux:        ()           => request('POST', '/me/flux', {}),
+            revoquerFlux:     ()           => del('/me/flux'),
             // INT-03 : jetons d'API personnels
             jetonsApi:        ()           => get('/me/api-tokens'),
             creerJetonApi:    (corps)      => request('POST', '/me/api-tokens', corps),

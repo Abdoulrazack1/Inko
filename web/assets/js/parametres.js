@@ -1484,8 +1484,62 @@
             }
         });
     }
+    // ── MAJ-06 : flux RSS et agenda ICS ─────────────────
+    // Même principe que les liseuses : les adresses portent un jeton montré
+    // UNE fois, révocable seul.
+    async function carteFlux() {
+        const carte = document.getElementById('cardFlux');
+        if (!carte || window.INKO_MOI_LOCAL || !window.API?.isLoggedIn?.() || !API.me.flux) return;
+        let etat;
+        try { etat = await API.me.flux(); } catch (e) { return; }   // serveur plus ancien : pas de carte
+        carte.hidden = false;
+        const $ = (id) => document.getElementById(id);
+        const peindre = () => {
+            $('fluxEtat').textContent = etat.actif ? 'Adresses ouvertes' : 'Adresses fermées';
+            $('fluxDetail').textContent = !etat.actif
+                ? 'Chaque adresse contient un jeton à elle : qui la connaît peut lire ces deux flux, rien d’autre. Tu peux la couper à tout moment.'
+                : (etat.utiliseLe ? `Dernière lecture ${MH.relTime(etat.utiliseLe)}.` : 'Aucun lecteur de flux ni agenda ne les a encore lues.');
+            $('btnFluxCreer').textContent = etat.actif ? 'Nouvelles adresses' : 'Créer les adresses';
+            $('btnFluxRevoquer').hidden = !etat.actif;
+        };
+        peindre();
+        $('btnFluxCreer').addEventListener('click', async () => {
+            if (etat.actif && !await MH.confirm('Les anciennes adresses cesseront de marcher : il faudra donner les nouvelles au lecteur de flux et à l’agenda.', {
+                title: 'Remplacer les adresses ?', okText: 'Remplacer' })) return;
+            try {
+                const r = await API.me.creerFlux();
+                $('fluxRss').textContent = r.rss;
+                $('fluxIcs').textContent = r.ics;
+                $('fluxFiche').hidden = false;
+                etat = { ...etat, actif: true, utiliseLe: null };
+                peindre();
+            } catch (e) { MH.toastErreur?.(e); }
+        });
+        $('btnFluxRevoquer').addEventListener('click', async () => {
+            if (!await MH.confirm('Le lecteur de flux et l’agenda ne recevront plus rien.', {
+                title: 'Couper les adresses ?', danger: true, okText: 'Couper' })) return;
+            try { await API.me.revoquerFlux(); } catch (e) { MH.toastErreur?.(e); return; }
+            $('fluxFiche').hidden = true;
+            $('fluxRss').textContent = ''; $('fluxIcs').textContent = '';
+            etat = { ...etat, actif: false };
+            peindre();
+            MH.toast?.('Adresses coupées');
+        });
+        carte.addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-copier]');
+            if (!b) return;
+            const code = $(b.dataset.copier);
+            try { await navigator.clipboard.writeText(code.textContent); MH.toast?.('Adresse copiée'); }
+            catch (er) {
+                const r = document.createRange(); r.selectNodeContents(code);
+                const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+                MH.toast?.('Copie refusée par le navigateur — l’adresse est sélectionnée, fais Ctrl+C');
+            }
+        });
+    }
+
     // En mode local, la session s'ouvre après le chargement : on attend API.ready.
-    const lancerOpds = async () => { try { await window.API?.ready; } catch (e) { /* vu dans carteOpds */ } carteOpds(); };
+    const lancerOpds = async () => { try { await window.API?.ready; } catch (e) { /* vu dans carteOpds */ } carteOpds(); carteFlux(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancerOpds);
     else lancerOpds();
 })();

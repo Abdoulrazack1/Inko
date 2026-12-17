@@ -23,6 +23,7 @@ const Notes   = require('../controllers/notes.controller');
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
 const Opds    = require('../controllers/opds.controller');
+const Flux    = require('../controllers/flux.controller');
 const Koreader = require('../controllers/koreader.controller');   // INT-02
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
@@ -402,6 +403,14 @@ router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
 router.get   ('/opds',                    authLimiter, Opds.authOpds, Opds.catalogue);
 router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
 router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
+// MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties. Le jeton est
+// dans l'adresse (un lecteur de flux ne sait pas s'authentifier) et n'ouvre
+// que ces deux flux, en lecture (flux.controller.js).
+router.get   ('/me/flux',                 auth.authRequired, Flux.etat);
+router.post  ('/me/flux',                 auth.authRequired, schema({}), Flux.creer);
+router.delete('/me/flux',                 auth.authRequired, Flux.revoquer);
+router.get   ('/flux/:jeton/nouveautes.rss', authLimiter, Flux.authFlux, Flux.servirRss);
+router.get   ('/flux/:jeton/sorties.ics',    authLimiter, Flux.authFlux, Flux.servirIcs);
 // INT-02 : serveur de synchronisation KOReader (protocole kosync). Même jeton
 // que les liseuses OPDS, envoyé en MD5 par KOReader (koreader.controller.js).
 router.post  ('/koreader/users/create',   authLimiter, schema({ username: T.texte(191), password: T.texte(200) }), Koreader.creerCompte);

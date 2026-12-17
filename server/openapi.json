@@ -4207,6 +4207,137 @@
         }
       }
     },
+    "/me/flux": {
+      "get": {
+        "summary": "MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties. Le jeton est dans l'adresse (un lecteur de flux ne sait pas s'authentifier) et n'ouvre que ces deux flux, en lecture (flux.controller.js).",
+        "operationId": "Flux_etat",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /me/flux",
+        "operationId": "Flux_creer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /me/flux",
+        "operationId": "Flux_revoquer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/flux/{jeton}/nouveautes.rss": {
+      "get": {
+        "summary": "GET /flux/:jeton/nouveautes.rss",
+        "operationId": "Flux_servirRss",
+        "tags": [
+          "flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "jeton",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/flux/{jeton}/sorties.ics": {
+      "get": {
+        "summary": "GET /flux/:jeton/sorties.ics",
+        "operationId": "Flux_servirIcs",
+        "tags": [
+          "flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "jeton",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/koreader/users/create": {
       "post": {
         "summary": "INT-02 : serveur de synchronisation KOReader (protocole kosync). Même jeton que les liseuses OPDS, envoyé en MD5 par KOReader (koreader.controller.js).",
