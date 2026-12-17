@@ -61,7 +61,7 @@
                     <h3>${vu.nom}</h3>
                     <p class="depot-cle">Empreinte de la clé : <code>${vu.empreinteCle}</code></p>
                     <p class="depots-aide">Compare-la avec celle que l’auteur du dépôt publie. Une fois le dépôt ajouté, cette clé seule est acceptée.</p>
-                    <ul class="depot-apercu-liste">${vu.extensions.map((x) => MH.html`<li>${x.nom} <span class="source-version">v${x.version}</span>${x.conflit === 'officielle' ? MH.html` <em>— même nom qu’une extension officielle : ignorée</em>` : x.conflit ? MH.html` <em>— déjà fournie par un autre dépôt : ignorée</em>` : ''}</li>`)}</ul>
+                    <ul class="depot-apercu-liste">${vu.extensions.map((x) => MH.html`<li>${x.nom} <span class="source-version">v${x.version}</span><span class="depot-hotes">${(x.hotes || []).length ? ` · joindra : ${x.hotes.join(', ')}` : ' · aucun site déclaré : elle ne pourra rien joindre'}</span>${x.conflit === 'officielle' ? MH.html` <em>— même nom qu’une extension officielle : ignorée</em>` : x.conflit ? MH.html` <em>— déjà fournie par un autre dépôt : ignorée</em>` : ''}</li>`)}</ul>
                     ${vu.dejaAjoute ? MH.html`<p class="depots-aide">Ce dépôt est déjà dans la liste.</p>` : ''}`;
                 boite.hidden = false;
             } catch (er) { err.textContent = texteErreur(er); }

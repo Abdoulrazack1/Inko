@@ -21,7 +21,7 @@ const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'extensions', 'publie
 
 const depot = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-depot-servi-'));
 const cles = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-depot-cle-'));
-const code = (v) => `module.exports = { id: '${ID}', name: 'Essai', version: '${v}', lang: 'fr', baseUrl: 'https://exemple.test', async search() { return { results: [] }; } };\n`;
+const code = (v) => `module.exports = { id: '${ID}', name: 'Essai', version: '${v}', lang: 'fr', baseUrl: 'https://exemple.test', hotes: ['api.exemple.test', 'pas un hote'], async search() { return { results: [] }; }, async popular() { return { results: [] }; }, async latest() { return { results: [] }; }, async getManga(id) { return { id, title: 'T' }; }, async getChapters() { return []; }, async getPages() { return { pages: [] }; } };\n`;
 function publier(v, cle = path.join(cles, 'depot-cle-privee.pem')) {
     fs.mkdirSync(path.join(depot, ID), { recursive: true });
     fs.writeFileSync(path.join(depot, ID, 'index.js'), code(v));
@@ -61,6 +61,7 @@ test('aperçu, ajout contre la clé vue, installation signée, puis mise à jour
     assert.strictEqual(ap.nom, 'Dépôt d’essai');
     assert.match(sortie, new RegExp(ap.empreinteCle), 'le script et Inko montrent la même empreinte');
     assert.deepStrictEqual(ap.extensions.map((e) => [e.id, e.version, e.conflit]), [[ID, '1.0.0', null]]);
+    assert.deepStrictEqual(ap.extensions[0].hotes, ['api.exemple.test'], 'SRC-01 : les sites déclarés sont montrés, nettoyés');
 
     await assert.rejects(D.ajouter(URL_DEPOT, 'abcd abcd'), (e) => e.code === 'CLE_CHANGEE');
     await D.ajouter(URL_DEPOT, ap.empreinteCle);
@@ -70,6 +71,7 @@ test('aperçu, ajout contre la clé vue, installation signée, puis mise à jour
     assert.deepStrictEqual(e.nouvelles.map((n) => n.id), [ID]);
     const r = await D.installer(ID);
     assert.strictEqual(r.version, '1.0.0');
+    assert.deepStrictEqual(D.origine(ID).hotes, ['api.exemple.test'], 'SRC-01 : retenus à l’installation');
     assert.ok(fs.existsSync(path.join(RUNTIME, 'index.js')));
     assert.strictEqual(D.integrite(ID, path.join(RUNTIME, 'index.js')), null);
     assert.deepStrictEqual(D.liste()[0].installees, [ID]);
@@ -82,6 +84,23 @@ test('aperçu, ajout contre la clé vue, installation signée, puis mise à jour
     // Modifiée après coup : le chargeur la refuserait.
     fs.appendFileSync(path.join(RUNTIME, 'index.js'), '// ajout\n');
     assert.match(D.integrite(ID, path.join(RUNTIME, 'index.js')), /empreinte différente/);
+});
+
+test('SRC-01 : le chargeur isole l’extension venue du dépôt, l’officielle reste dans le serveur', async () => {
+    await D.installer(ID);   // le test précédent l'a modifiée : on la remet
+    const L = require('../extensions/loader');
+    L.reload();
+    try {
+        const src = L.get(ID);
+        assert.ok(src, 'chargée');
+        assert.strictEqual(src.isolee, true);
+        assert.deepStrictEqual(src.hotesDeclares, ['api.exemple.test']);
+        assert.deepStrictEqual(await src.search({ q: 'x' }), { results: [] });
+        const m = L.manifest().find((x) => x.id === ID);
+        assert.deepStrictEqual([m.isolee, m.hotes], [true, ['api.exemple.test']]);
+        const officielle = L.getAll().find((x) => L.estOfficielle(x.id));
+        if (officielle) assert.ok(!officielle.isolee);
+    } finally { L.reload(); }
 });
 
 test('un code changé sans nouvelle signature est refusé', async () => {

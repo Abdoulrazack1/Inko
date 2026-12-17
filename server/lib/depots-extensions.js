@@ -109,7 +109,10 @@ async function lireIndex(url) {
     const extensions = {};
     for (const [id, e] of Object.entries(d.extensions || {}).slice(0, 200)) {
         if (!VALID_ID.test(id) || !e || typeof e.version !== 'string') continue;
-        extensions[id] = { version: e.version.slice(0, 20), nom: String(e.nom || id).slice(0, 60), type: e.type === 'novel' ? 'novel' : 'manga' };
+        // SRC-01 : les sites que l'extension a le droit de joindre, publiés
+        // dans l'index signé et montrés avant l'installation. Rien d'autre.
+        extensions[id] = { version: e.version.slice(0, 20), nom: String(e.nom || id).slice(0, 60), type: e.type === 'novel' ? 'novel' : 'manga',
+            hotes: require('./isolement').hotesValides(e.hotes) };
     }
     return { nom, cle, extensions };
 }
@@ -246,9 +249,9 @@ async function installer(id) {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, 'index.js'), src);
     const etatNeuf = lire();
-    etatNeuf.origines[id] = { depot: depot.url, version: e.version, sha256: attendu, le: new Date().toISOString() };
+    etatNeuf.origines[id] = { depot: depot.url, version: e.version, sha256: attendu, hotes: e.hotes || [], le: new Date().toISOString() };
     ecrire(etatNeuf);
-    return { version: e.version, sha256: attendu, depot: { url: depot.url, nom: depot.nom } };
+    return { version: e.version, sha256: attendu, hotes: e.hotes || [], depot: { url: depot.url, nom: depot.nom } };
 }
 
 /** Pour le chargeur : null si intègre ou sans origine ; sinon la raison du refus. */
