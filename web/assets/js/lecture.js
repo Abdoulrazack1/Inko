@@ -519,58 +519,113 @@
     const CITATION_MIN = 12;
     const CITATION_MAX = 600;
 
+    // ROM-02 : la citation est devenue une barre d'actions sur la sélection —
+    // surligner, annoter, citer, définir, traduire, partager, masquer.
+    const MOT_MAX = 40;               // « Définir » : un mot ou une courte expression
+    const langueTexte = () => (document.getElementById('novelContent')?.lang || 'fr').slice(0, 2).toLowerCase();
+
+    function extraitDe(texte) {
+        return texte.length > CITATION_MAX ? texte.slice(0, CITATION_MAX) + '…' : texte;
+    }
+    function referenceCitation() {
+        const ch = currentChap.title || ('Chapitre ' + currentChap.chapter);
+        return `${manga.title}, ${ch}`;
+    }
+
+    async function surlignerSelection(texte) {
+        try {
+            const r = await API.me.addNote(Object.assign(notesContext(), { page: scrollPct(), body: `« ${extraitDe(texte)} »`, kind: 'citation' }));
+            MH.toast?.(r && r.enAttente ? 'Surlignage gardé : il partira au retour du réseau' : 'Passage surligné (dans ton journal)');
+            window.dispatchEvent(new CustomEvent('notes:change'));
+        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.(e.message); }
+    }
+    async function citerSelection(texte) {
+        const t = `« ${extraitDe(texte)} »\n— ${referenceCitation()}`;
+        try { await navigator.clipboard.writeText(t); MH.toast?.('Citation copiée'); }
+        catch (e) { MH.toast?.('Copie refusée par le navigateur : Ctrl+C sur la sélection'); }
+    }
+    function definirSelection(texte) {
+        const mot = texte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+        if (!mot) return;
+        const l = ['fr', 'en', 'es', 'de', 'it', 'pt'].includes(langueTexte()) ? langueTexte() : 'fr';
+        window.open(`https://${l}.wiktionary.org/wiki/${encodeURIComponent(mot.toLowerCase())}`, '_blank', 'noopener,noreferrer');
+    }
+    async function traduireSelection(texte) {
+        const vers = (document.documentElement.lang || 'fr').slice(0, 2);
+        const de = langueTexte();
+        // Le navigateur sait parfois traduire lui-même, sans rien envoyer : on en profite.
+        try {
+            if (de && de !== vers && window.Translator?.create && (await window.Translator.availability({ sourceLanguage: de, targetLanguage: vers })) === 'available') {
+                const tr = await window.Translator.create({ sourceLanguage: de, targetLanguage: vers });
+                const sortie = await tr.translate(texte.slice(0, 2000));
+                const corps = document.createElement('div');
+                corps.className = 'novel-trad';
+                corps.innerHTML = MH.html`<p class="novel-trad-src">${texte.slice(0, 2000)}</p><p class="novel-trad-sortie">${sortie}</p><p class="novel-trad-note">Traduit par le navigateur, sur cet appareil.</p>`;
+                MH.feuille({ titre: 'Traduction', hauteur: 'rapide', contenu: corps, actions: [{ libelle: 'Fermer', principal: true, onClick: (x) => x.fermer() }] });
+                return;
+            }
+        } catch (e) { /* on passe au site */ }
+        window.open(`https://www.deepl.com/translator#${encodeURIComponent(de || 'auto')}/${encodeURIComponent(vers)}/${encodeURIComponent(texte.slice(0, 2000))}`, '_blank', 'noopener,noreferrer');
+    }
+    async function partagerSelection(texte) {
+        const t = `« ${extraitDe(texte)} »\n— ${referenceCitation()}`;
+        if (navigator.share) {
+            try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+        }
+        citerSelection(texte);
+    }
+
     function armerCitation() {
         const zone = document.getElementById('novelContent');
         if (!zone || zone.dataset.citeArme === '1') return;
         zone.dataset.citeArme = '1';
 
-        const retirer = () => { document.getElementById('novelQuoteBtn')?.remove(); document.getElementById('novelMaskBtn')?.remove(); };
+        const retirer = () => document.getElementById('novelSelBar')?.remove();
 
         const proposer = () => {
             const sel = window.getSelection();
             const texte = String(sel || '').replace(/\s+/g, ' ').trim();
-            if (!texte || texte.length < CITATION_MIN || !sel.rangeCount) { retirer(); return; }
+            if (!texte || texte.length < 2 || !sel.rangeCount) { retirer(); return; }
             // La sélection doit être DANS le texte du chapitre : sélectionner le
             // titre de la page ou un bouton n'a rien d'une citation.
             if (!zone.contains(sel.anchorNode)) { retirer(); return; }
 
             retirer();
             const r = sel.getRangeAt(0).getBoundingClientRect();
-            const btn = document.createElement('button');
-            btn.id = 'novelQuoteBtn';
-            btn.type = 'button';
-            btn.className = 'novel-quote-btn';
-            btn.textContent = 'Citer dans le journal';
-            btn.style.top  = Math.max(8, r.top - 42) + 'px';
-            btn.style.left = Math.min(window.innerWidth - 190, Math.max(8, r.left)) + 'px';
-            btn.onclick = () => {
-                const extrait = texte.length > CITATION_MAX
-                    ? texte.slice(0, CITATION_MAX) + '…' : texte;
-                retirer();
-                window.NotesUI?.open(Object.assign(notesContext(), {
-                    page: scrollPct(),                       // ancrage : % de progression
-                    prefill: `« ${extrait} »\n\n`,
-                }));
-            };
-            document.body.appendChild(btn);
-            // ROM-08 : une ligne de publicité se masque d'un geste, pour toute la série.
-            if (window.MH.nettoyage && texte.length <= 200) {
-                const masquer = document.createElement('button');
-                masquer.id = 'novelMaskBtn';
-                masquer.type = 'button';
-                masquer.className = 'novel-quote-btn novel-mask-btn';
-                masquer.textContent = 'Masquer ce passage';
-                masquer.style.top = btn.style.top;
-                masquer.style.left = Math.min(window.innerWidth - 170, Math.max(8, r.left) + 180) + 'px';
-                masquer.onclick = () => {
-                    retirer();
+            const long = texte.length >= CITATION_MIN;
+            const actions = [
+                long && ['surligner', 'Surligner', () => surlignerSelection(texte)],
+                long && ['annoter', 'Annoter', () => window.NotesUI?.open(Object.assign(notesContext(), { page: scrollPct(), prefill: `« ${extraitDe(texte)} »\n\n` }))],
+                long && ['citer', 'Citer', () => citerSelection(texte)],
+                texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
+                ['traduire', 'Traduire', () => traduireSelection(texte)],
+                long && ['partager', 'Partager', () => partagerSelection(texte)],
+                window.MH.nettoyage && texte.length >= 3 && texte.length <= 200 && ['masquer', 'Masquer ce passage', () => {
                     if (!window.MH.nettoyage.ajouter(API.sources.current, manga.id, texte, 'serie')) return;
                     window.getSelection()?.removeAllRanges();
                     renettoyer();
                     MH.toast?.('Passage masqué dans toute la série. Réglages de lecture › Nettoyage pour revenir en arrière.');
-                };
-                document.body.appendChild(masquer);
-            }
+                }],
+            ].filter(Boolean);
+            const barre = document.createElement('div');
+            barre.id = 'novelSelBar';
+            barre.className = 'novel-sel-bar';
+            barre.setAttribute('role', 'toolbar');
+            barre.setAttribute('aria-label', 'Actions sur le passage sélectionné');
+            barre.innerHTML = MH.html`${actions.map(([k, libelle]) => MH.html`<button type="button" data-sel="${k}">${libelle}</button>`)}`;
+            document.body.appendChild(barre);
+            const largeur = barre.offsetWidth || 320;
+            barre.style.top = Math.max(8, r.top - 46) + 'px';
+            barre.style.left = Math.min(window.innerWidth - largeur - 8, Math.max(8, r.left)) + 'px';
+            // `mousedown` empêché : un clic sur la barre ne doit pas défaire la sélection avant l'action.
+            barre.addEventListener('mousedown', (e) => e.preventDefault());
+            barre.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-sel]');
+                const a = b && actions.find(([k]) => k === b.dataset.sel);
+                if (!a) return;
+                retirer();
+                a[2]();
+            });
         };
 
         // `selectionchange` plutôt que `mouseup` : couvre aussi la sélection au

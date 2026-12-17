@@ -158,6 +158,16 @@ contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
 Un administrateur ne peut pas être un profil enfant. L'application Android en
 mode autonome, sans hub, n'est pas concernée.
 
+## Agir sur un passage d'un roman
+
+Sélectionne un passage : une barre propose **Surligner** (le passage reste
+surligné et entre dans ton journal), **Annoter** (une note qui commence par la
+citation), **Citer** (copie le passage avec le titre et le chapitre),
+**Traduire**, **Partager** et **Masquer ce passage**. Sur un mot seul,
+**Définir** ouvre le Wiktionnaire dans la langue du texte. **Traduire** passe
+par le navigateur quand il sait traduire sur l'appareil ; sinon, le passage
+s'ouvre dans DeepL.
+
 ## Retirer les publicités d'un roman
 
 Dans un roman, les lignes que les sites glissent entre les paragraphes
