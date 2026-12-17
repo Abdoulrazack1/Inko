@@ -372,6 +372,7 @@ router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, requi
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
+router.put   ('/library/local/:id',       auth.authRequired, Local.modifierLocal);   // FMT-05
 
 // ── INT-03 : jetons d'API personnels ──
 // Gérés avec une session ordinaire ; un jeton ne peut pas y toucher
