@@ -206,6 +206,7 @@
         wireNotifyButton();
         wireLibRefresh();
         wireLibRandom();
+        wireArchives();
         wireLibExtras();
         wireViewToggle();
         wireSelect();
@@ -627,6 +628,14 @@
         txt.textContent = filtre
             ? `Au hasard dans ce filtre (${liste.length})`
             : 'Ouvrir une série au hasard';
+    }
+
+    function wireArchives() {
+        document.getElementById('btnLibArchives')?.addEventListener('click', async () => {
+            await chargement;
+            voirArchives = !voirArchives;
+            render();
+        });
     }
 
     function wireLibRandom() {
@@ -1103,6 +1112,7 @@
         if (sourceFilter) out.push({ l: sourceFilter, off: () => { sourceFilter = null; } });
         if (unreadOnly) out.push({ l: 'Non lus', off: () => { unreadOnly = false; } });
         if (budget) out.push({ l: `À finir : ${BUDGETS.find(b => b.min === budget)?.libelle.toLowerCase()}`, off: () => { budget = null; } });
+        if (voirArchives) out.push({ l: 'Archivées', off: () => { voirArchives = false; } });
         const q = (document.getElementById('libSearch')?.value || '').trim();
         if (q) {
             out.push({ l: `« ${q} »`, off: () => {
@@ -1258,7 +1268,41 @@
 
     // Favoris filtrés par type (manga/roman)
     /** CPT-10 : sans les catégories cachées, tant qu'on ne les a pas montrées. */
-    const favsVisibles = () => (MH.cachees ? favs.filter(MH.cachees.visible) : favs);
+    // BIB-20 : les séries archivées sortent des vues ; « Séries archivées »
+    // les montre seules, le temps de les retrouver ou de les rendre.
+    let voirArchives = false;
+    const favsVisibles = () => {
+        const base = MH.cachees ? favs.filter(MH.cachees.visible) : favs;
+        return base.filter(f => (voirArchives ? !!f.archivedAt : !f.archivedAt));
+    };
+    function peindreArchives() {
+        const n = favs.filter(f => f.archivedAt).length;
+        const txt = document.getElementById('libArchivesTxt');
+        const btn = document.getElementById('btnLibArchives');
+        if (btn) btn.hidden = !n && !voirArchives;
+        if (txt) txt.textContent = voirArchives ? 'Revenir à la bibliothèque' : `Séries archivées (${n})`;
+    }
+    async function archiverSerie(id, archive) {
+        const f = favs.find(x => String(x.mangaId) === String(id));
+        if (!f || !API.me.archiverFavori) return;
+        try {
+            const r = await API.me.archiverFavori(f.mangaId, archive);
+            f.archivedAt = archive ? (r && r.archivedAt) || new Date().toISOString() : null;
+        } catch (e) { MH.toastErreur?.(e); return; }
+        render();
+        MH.bandeau(archive
+            ? `« ${titreLisible(f)} » archivée : hors des vues et des vérifications, progression gardée`
+            : `« ${titreLisible(f)} » revient dans la bibliothèque`, {
+            action: 'Annuler', duree: 6000,
+            onAction: () => archiverSerie(f.mangaId, !archive),
+        });
+    }
+    // Le menu des cartes (cartes-gestes.js) propose l'entrée quand la page
+    // sait archiver.
+    MH.archivage = {
+        estArchivee: (id) => !!favs.find(x => String(x.mangaId) === String(id))?.archivedAt,
+        basculer: (id) => archiverSerie(id, !favs.find(x => String(x.mangaId) === String(id))?.archivedAt),
+    };
     function favsOfKind() {
         const base = favsVisibles();
         if (kindFilter === 'manga') return base.filter(f => !MH.isNovelSource(f.source));
@@ -1349,6 +1393,7 @@
 
         vueCourante = list;
         libelleHasard(list);
+        peindreArchives();
         if (!list.length) {
             // La branche vide sortait AVANT l'annonce : le cas qui merite le
             // plus d'etre dit — « il n'y a plus rien » — etait le seul a ne

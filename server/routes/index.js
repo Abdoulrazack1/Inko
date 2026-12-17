@@ -281,6 +281,7 @@ router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimi
 router.put   ('/me/favorites/:mangaId/category', auth.authRequired, schema({ category: T.texte(100), title: T.texte(512), cover: T.texte(65536), source: T.texte(64) }), User.setFavoriteCategory);
 router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
 router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, User.definirPerso);
+router.put   ('/me/favorites/:mangaId/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), User.archiverFavori);   // BIB-20
 
 router.get   ('/me/library',              auth.authRequired, User.getLibrary);
 router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);

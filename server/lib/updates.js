@@ -211,6 +211,9 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     const params = [uid];
     let where = 'f.user_id = ?';
     if (mangaId) { where += ' AND f.manga_id = ?'; params.push(mangaId); }
+    // BIB-20 : une série archivée n'est plus vérifiée, sauf à la demande
+    // depuis sa fiche (« Vérifier les chapitres » sur CETTE série).
+    else where += ' AND f.archived_at IS NULL';
     // Audit AMEL-54 : `notifyOnly` ne concerne QUE la tâche de fond. Le bouton
     // « Mettre à jour » de la bibliothèque doit continuer à tout vérifier —
     // couper les notifications d'une série n'est pas cesser de la suivre.
@@ -450,7 +453,7 @@ async function backgroundScan() {
         const [users] = await pool.query(
             `SELECT DISTINCT f.user_id, u.notif_every_hours, u.last_notif_scan
              FROM favorites f JOIN users u ON u.id = f.user_id
-             WHERE f.notify > 0 AND u.notif_every_hours > 0`
+             WHERE f.notify > 0 AND f.archived_at IS NULL AND u.notif_every_hours > 0`
         );
         for (const u of users) {
             try {
