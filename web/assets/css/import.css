@@ -23,6 +23,7 @@
 .im-meta { flex: 1; min-width: 0; }
 .im-title { font-weight: 600; font-size: var(--t-m); }
 .im-sub { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-1); }
+.im-infos { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .im-empty { text-align: center; padding: var(--sp-6); color: var(--text3); }
 /* Vignette extraite du fichier (audit AMEL-25) — remplace l'icône de type
    quand elle a pu être lue. object-fit pour ne jamais déformer une
