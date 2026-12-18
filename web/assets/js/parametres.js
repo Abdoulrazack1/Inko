@@ -1041,6 +1041,8 @@
             finally { importFile.value = ''; }
         });
 
+        document.getElementById('btnTraces')?.addEventListener('click', feuilleTraces);
+
         document.getElementById('btnClearHistory').addEventListener('click', async () => {
             if (!API.isLoggedIn()) { toast('Connecte-toi'); return; }
             if (!await MH.confirm('Effacer tout ton historique de lecture ? (favoris conservés)', { danger: true, okText: 'Effacer' })) return;
@@ -1058,6 +1060,60 @@
             } catch (e) { MH.toastErreur(e); }
         });
     }
+
+    // ── CNF-11 : effacer mes traces ──
+    // Un seul endroit pour ce qui dit ce qu'on a lu ou regardé, avec la liste
+    // de ce qui part. La bibliothèque, les téléchargements et les réglages ne
+    // sont jamais dans le lot.
+    const TRACES_CLES = ['inko_pos_fine', 'inko_tts_reprise', 'inko_notified', 'inko_sync_journal', 'inko_lib_newcount', 'inko_lib_lastcheck'];
+    const TRACES_PREFIXES = ['inko_verif:'];
+    const TRACES_SESSION = ['inko_catalogue_ctx', 'inko_catalogue_place'];
+    /** Les clés de l'appareil qui sont des traces (et seulement elles). */
+    function clesTraces(cles) {
+        return cles.filter(k => TRACES_CLES.includes(k) || TRACES_PREFIXES.some(p => k.startsWith(p)));
+    }
+    /** Les caches du service worker qui gardent couvertures et réponses vues, jamais les téléchargements. */
+    function cachesTraces(noms) {
+        return noms.filter(n => n !== 'inko-offline' && /-(covers|runtime)$/.test(n));
+    }
+    async function effacerTracesAppareil() {
+        let n = 0;
+        try {
+            const cles = clesTraces(Object.keys(localStorage));
+            cles.forEach(k => localStorage.removeItem(k)); n += cles.length;
+            TRACES_SESSION.forEach(k => sessionStorage.removeItem(k));
+        } catch (e) { window.MH?.err?.('parametres.js', e); }
+        if ('caches' in window) {
+            for (const c of cachesTraces(await caches.keys())) if (await caches.delete(c)) n++;
+        }
+        return n;
+    }
+    async function feuilleTraces() {
+        try { await MH.charger('assets/js/feuille.js'); } catch (e) { MH.toastErreur?.(e); return; }
+        const connecte = API.isLoggedIn();
+        const choix = [
+            { id: 'appareil', libelle: 'Ce que cet appareil garde en mémoire', detail: 'Couvertures et pages vues gardées en cache, positions de lecture fines, reprise de la lecture vocale, journal de synchronisation.', oui: true },
+            connecte && { id: 'historique', libelle: 'Historique de lecture', detail: 'Progression et activité, sur ton compte. Les séries suivies et les chapitres lus restent.', oui: false },
+            connecte && { id: 'notifications', libelle: 'Notifications', detail: 'Toutes, lues ou non, sauf les archivées.', oui: false },
+        ].filter(Boolean);
+        const corps = document.createElement('div');
+        corps.className = 'set-traces';
+        corps.innerHTML = MH.html`${choix.map(c => MH.html`<label class="set-trace"><input type="checkbox" data-trace="${c.id}"${MH.brut(c.oui ? ' checked' : '')}><span><b>${c.libelle}</b><small>${c.detail}</small></span></label>`)}
+            <p class="set-traces-note">Restent : ta bibliothèque, tes listes et tes notes, tes chapitres téléchargés, tes réglages.</p>`;
+        MH.feuille({ titre: 'Effacer mes traces', hauteur: 'rapide', contenu: corps, actions: [{ libelle: 'Effacer', principal: true, onClick: async (f) => {
+            const pris = [...corps.querySelectorAll('[data-trace]:checked')].map(x => x.dataset.trace);
+            if (!pris.length) { toast('Rien de coché'); return; }
+            const faits = [];
+            try {
+                if (pris.includes('appareil')) { await effacerTracesAppareil(); faits.push('appareil'); }
+                if (pris.includes('historique')) { await API.me.clearHistory(); faits.push('historique'); }
+                if (pris.includes('notifications')) { await API.notifications.effacer('toutes'); window.MH.refreshNotifBadge?.(); faits.push('notifications'); }
+            } catch (e) { MH.toastErreur(e); }
+            f.fermer();
+            if (faits.length) toast(`Traces effacées : ${faits.map(x => ({ appareil: 'cet appareil', historique: 'historique', notifications: 'notifications' })[x]).join(', ')}`);
+        } }] });
+    }
+    MH._traces = { clesTraces, cachesTraces };
 
     // ── COMPTES LIÉS (AniList) + Musique ──
     async function bindConnections() {
