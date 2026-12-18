@@ -10,11 +10,13 @@
 
     function corps(blocs) {
         let html = '', liste = false;
-        for (const [genre, texte] of blocs) {
+        for (const [genre, texte, legende, l, h] of blocs) {
             if (liste !== (genre === 'li')) { html += liste ? '</ul>' : genre === 'li' ? '<ul>' : ''; liste = genre === 'li'; }
             if (genre === 'li') html += `<li>${enrichir(texte)}</li>`;
             else if (genre === 'h') html += `<h3>${enrichir(texte)}</h3>`;
             else if (genre === 'code') html += `<pre tabindex="0">${MH.esc(texte)}</pre>`;
+            // HUB-03 : une capture, avec ses dimensions pour que la page ne saute pas.
+            else if (genre === 'img') html += `<figure class="ve-capture"><img src="${MH.esc(texte)}" alt="${MH.esc(legende)}" width="${+l}" height="${+h}" loading="lazy" decoding="async"><figcaption>${MH.esc(legende)}</figcaption></figure>`;
             else html += `<p>${enrichir(texte)}</p>`;
         }
         return html + (liste ? '</ul>' : '');

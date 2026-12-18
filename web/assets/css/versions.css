@@ -14,3 +14,7 @@
 .ve-version code { padding: 1px var(--sp-1); }
 .ve-version pre { padding: var(--sp-3); overflow-x: auto; }
 .ve-ici { font-size: var(--t-xs); font-weight: 600; color: var(--green-text); margin-left: var(--sp-2); }
+/* HUB-03 : captures des nouveautés */
+.ve-capture { margin: var(--sp-3) 0 var(--sp-4); }
+.ve-capture img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); }
+.ve-capture figcaption { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-2); }
