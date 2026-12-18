@@ -41,7 +41,15 @@
                 p.classList.toggle('active', p === b);
                 p.setAttribute('aria-pressed', String(p === b));
             });
-            render();
+            if (filter === 'archives') chargerArchives(); else render();
+        });
+        // MAJ-07 : « Plus tard » et « Archiver » sur chaque ligne.
+        list.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-geste]'); if (!b) return;
+            e.preventDefault();
+            const id = b.closest('[data-ligne]')?.dataset.ligne;
+            if (b.dataset.geste === 'reporter') choisirReport(id);
+            else archiverNotif(id, b.dataset.geste === 'archiver');
         });
         document.getElementById('ntEnablePush')?.addEventListener('click', () => window.MH.enablePush?.());
         document.getElementById('ntMarkAll').addEventListener('click', async () => {
@@ -67,7 +75,65 @@
 
         await chargerPreferences();
         await load();
+        if (filter === 'archives') await chargerArchives();
     });
+
+    // ── MAJ-07 : reporter, archiver ──────────────────────────
+    // Reporter : la notification quitte la liste et revient, non lue, à
+    // l'heure dite. Archiver : elle échappe à « Effacer les lues » et à la
+    // purge des 30 jours, et se retrouve sous « Archivées ».
+    let archives = [];
+    const REPORTS = [[1, 'Dans 1 heure'], [3, 'Dans 3 heures'], [24, 'Demain à la même heure'], [168, 'Dans une semaine']];
+    function libelleReport(h) {
+        if (h === 1) return 'dans 1 heure';
+        if (h < 24) return `dans ${h} heures`;
+        return h === 24 ? 'demain' : 'dans une semaine';
+    }
+    async function chargerArchives() {
+        try { const d = await API.notifications.archives(PAGE_SIZE); archives = d.items || []; }
+        catch (e) { MH.toastErreur?.(e); archives = []; }
+        render();
+    }
+    async function choisirReport(id) {
+        try { await MH.charger('assets/js/feuille.js'); } catch (e) { MH.toastErreur?.(e); return; }
+        const corps = document.createElement('div');
+        corps.className = 'nt-reports';
+        corps.innerHTML = MH.html`${REPORTS.map(([h, l]) => MH.html`<button type="button" class="btn nt-report" data-h="${h}">${l}</button>`)}`;
+        const f = MH.feuille({ titre: 'Me le rappeler', hauteur: 'rapide', contenu: corps });
+        corps.addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-h]'); if (!b) return;
+            const h = Number(b.dataset.h);
+            try { await API.notifications.reporter(id, h); } catch (err) { MH.toastErreur?.(err); return; }
+            f.fermer();
+            items = items.filter(n => String(n.id) !== String(id));
+            total = Math.max(0, total - 1);
+            render();
+            window.MH.refreshNotifBadge?.();
+            MH.toast?.(`Elle reviendra ${libelleReport(h)}`);
+        });
+    }
+    async function archiverNotif(id, oui) {
+        try { await API.notifications.archiver(id, oui); } catch (e) { MH.toastErreur?.(e); return; }
+        if (oui) { items = items.filter(n => String(n.id) !== String(id)); total = Math.max(0, total - 1); }
+        else { archives = archives.filter(n => String(n.id) !== String(id)); load(); }
+        render();
+        window.MH.refreshNotifBadge?.();
+        MH.bandeau?.(oui ? 'Notification archivée : elle reste sous « Archivées »' : 'Notification remise dans la liste', {
+            action: 'Annuler', duree: 6000,
+            onAction: async () => {
+                try { await API.notifications.archiver(id, !oui); } catch (e) { MH.toastErreur?.(e); return; }
+                await load();
+                if (filter === 'archives') await chargerArchives();
+            },
+        });
+    }
+    function ligne(n) {
+        const gestes = filter === 'archives'
+            ? MH.html`<button type="button" class="btn btn-secondary btn-sm nt-geste" data-geste="desarchiver">Remettre</button>`
+            : MH.html`<button type="button" class="btn btn-secondary btn-sm nt-geste" data-geste="reporter" aria-label="Me la rappeler plus tard">Plus tard</button><button type="button" class="btn btn-secondary btn-sm nt-geste" data-geste="archiver">Archiver</button>`;
+        return MH.html`<div class="nt-ligne" data-ligne="${n.id}">${MH.brut(MH.notifItemHTML(n, { variant: 'page', timeAgo }))}<div class="nt-gestes">${gestes}</div></div>`;
+    }
+    MH._notifs = { libelleReport };
 
     // ── Fréquence de vérification (audit AMEL-54) ────────────
     // Le scan tournait toutes les 4 h pour tout le monde, sans réglage : le
@@ -203,6 +269,7 @@
         };
         let shown = items;
         if (filter === 'unread') shown = items.filter(n => !n.read);
+        else if (filter === 'archives') shown = archives;
         else if (filter !== 'all') {
             const accepted = TYPE_ALIASES[filter] || [filter];
             shown = items.filter(n => accepted.includes(n.type));
@@ -210,13 +277,13 @@
         if (serie) shown = shown.filter(n => serieDe(n) === serie);
         if (!shown.length) {
             MH.poserEtatVide(list, {
-                titre: filter !== 'all' || serie ? 'Aucune notification dans ce filtre' : 'Aucune notification',
+                titre: filter === 'archives' ? 'Aucune notification archivée' : filter !== 'all' || serie ? 'Aucune notification dans ce filtre' : 'Aucune notification',
                 densite: 'compact',
             });
             return;
         }
         // Gabarit partagé avec la cloche du header (audit N2)
-        list.innerHTML = shown.map(n => MH.notifItemHTML(n, { variant: 'page', timeAgo })).join('');
+        list.innerHTML = shown.map(ligne).join('');
         // Pagination (audit N3) : bouton « charger plus » tant que le serveur
         // a plus de notifications que ce qui est chargé, avec compteur honnête.
         if (filter === 'all' && !serie && items.length < total) {

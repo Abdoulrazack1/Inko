@@ -195,7 +195,7 @@
         },
         notification: (n) => ({
             id: n.id, type: n.type || 'chapter', title: n.title, body: n.body || '', link: n.link || n.lien || null,
-            actor: null, image: n.image || null, read: !!n.lu, at: n.at, count: n.count || 1,
+            actor: null, image: n.image || null, read: !!n.lu, at: n.at, count: n.count || 1, archivedAt: n.archive || null,
         }),
     };
 
@@ -700,17 +700,36 @@
         // Sans PC seulement : appairé, elles viennent de lui (`DU_PC`), et le
         // `VeilleWorker` Android les y lit pour les afficher dans le systeme.
         case 'notifications': {
+            // MAJ-07 : une notification reportée revient, non lue, à l'heure dite.
+            const maintenant = Date.now();
+            s.notifications.forEach((n) => { if (n.reporteA && n.reporteA <= maintenant) { delete n.reporteA; n.lu = false; } });
+            const visibles = s.notifications.filter((n) => !n.reporteA && !n.archive);
             if (method === 'GET' && arg === 'unread') {
-                return { unread: s.notifications.filter((n) => !n.lu).length };
+                return { unread: visibles.filter((n) => !n.lu).length };
             }
             if (method === 'GET' && !arg) {
                 const limite = +q.get('limit') || 30;
                 const debut = +q.get('offset') || 0;
+                const liste = q.get('archives') === '1' ? s.notifications.filter((n) => n.archive && !n.reporteA) : visibles;
                 return {
-                    items: s.notifications.slice(debut, debut + limite).map(formes.notification),
-                    total: s.notifications.length,
-                    unread: s.notifications.filter((n) => !n.lu).length,
+                    items: liste.slice(debut, debut + limite).map(formes.notification),
+                    total: liste.length,
+                    unread: visibles.filter((n) => !n.lu).length,
                 };
+            }
+            if (method === 'POST' && sous === 'reporter') {
+                const n = s.notifications.find((x) => String(x.id) === String(arg));
+                const h = Number(corps?.heures);
+                if (!n || ![1, 3, 24, 168].includes(h)) return ABSENT;
+                n.reporteA = maintenant + h * 3600e3; n.lu = false; delete n.archive; ecrire();
+                return { ok: true, jusqua: new Date(n.reporteA).toISOString() };
+            }
+            if (method === 'PUT' && sous === 'archive') {
+                const n = s.notifications.find((x) => String(x.id) === String(arg));
+                if (!n) return ABSENT;
+                if (corps?.archive === true) { n.archive = new Date().toISOString(); n.lu = true; } else delete n.archive;
+                ecrire();
+                return { ok: true, archive: !!n.archive };
             }
             if (method === 'POST' && arg === 'read-all') {
                 s.notifications.forEach((n) => { n.lu = true; });

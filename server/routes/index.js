@@ -434,6 +434,8 @@ router.get   ('/me/notifications/unread',     auth.authRequired, Notif.unreadCou
 router.delete('/me/notifications',            auth.authRequired, Notif.effacer);   // PAGE-10
 router.post  ('/me/notifications/read-all',   auth.authRequired, Notif.markAllRead);
 router.post  ('/me/notifications/:id/read',   auth.authRequired, Notif.markRead);
+router.post  ('/me/notifications/:id/reporter', auth.authRequired, schema({ heures: T.entier(1, 168).requis() }), Notif.reporter);   // MAJ-07
+router.put   ('/me/notifications/:id/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), Notif.archiver);   // MAJ-07
 // Réglages de notification (audit AMEL-54)
 router.get   ('/me/notif-prefs',              auth.authRequired, Notif.getPrefs);
 router.put   ('/me/notif-prefs',              auth.authRequired, Notif.setPrefs);

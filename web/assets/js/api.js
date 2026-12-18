@@ -1312,6 +1312,10 @@
             markRead:  (id)         => post('/me/notifications/' + id + '/read'),
             markAll:   ()           => post('/me/notifications/read-all'),
             effacer:   (portee)     => del('/me/notifications?portee=' + portee),
+            // MAJ-07 : reporter (revient non lue après 1, 3, 24 ou 168 h), archiver.
+            archives:  (limit = 100, offset = 0) => get('/me/notifications?archives=1&limit=' + limit + (offset ? '&offset=' + offset : '')),
+            reporter:  (id, heures) => post('/me/notifications/' + id + '/reporter', { heures }),
+            archiver:  (id, archive)=> put('/me/notifications/' + id + '/archive', { archive: !!archive }),
             subscribe: (sub)        => post('/me/push/subscribe', sub),
             vapid:     ()           => get('/push/vapid'),
             // Fréquence de scan et séries surveillées (audit AMEL-54)

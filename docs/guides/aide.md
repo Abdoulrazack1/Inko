@@ -39,6 +39,14 @@ progression, ses chapitres lus et ses notes restent. Pour la retrouver :
 menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
+## Me rappeler une notification plus tard
+
+Sur la page **Notifications**, chaque ligne a deux boutons. **Plus tard**
+la fait disparaître et la ramène, non lue, dans 1 heure, 3 heures, demain ou
+dans une semaine. **Archiver** la range sous le filtre **Archivées** : elle
+n'est plus effacée, ni par **Effacer les lues** ni au bout de 30 jours.
+**Remettre** la renvoie dans la liste.
+
 ## J'ai retiré des séries par erreur
 
 Juste après un retrait, le message en bas de l'écran propose **Annuler** :

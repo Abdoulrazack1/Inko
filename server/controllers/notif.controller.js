@@ -21,22 +21,28 @@ function vapid(_req, res) {
     res.json({ publicKey: publicKey() });
 }
 
+// Ce que montre la cloche : ni reportée (pas encore revenue), ni archivée.
+const VISIBLE = 'differee_au IS NULL AND archivee_au IS NULL';
+
 async function list(req, res, next) {
     try {
         const limit  = Math.min(Math.max(parseInt(req.query.limit || '30', 10) || 30, 1), 100);   // API-14
         // Pagination (audit N3) : offset + total pour un « charger plus » —
         // avant, tout au-delà des 100 plus récentes était inaccessible.
         const offset = Math.max(0, parseInt(req.query.offset || '0', 10) || 0);
+        // MAJ-07 : les archivées ont leur propre liste, hors de la cloche.
+        const archives = req.query.archives === '1';
+        const ou = `user_id = ? AND differee_au IS NULL AND archivee_au IS ${archives ? 'NOT ' : ''}NULL`;
         const [rows] = await pool.query(
-            `SELECT id, type, title, body, link, actor, image, is_read, created_at, group_count
-             FROM notifications WHERE user_id = ? AND differee_au IS NULL ORDER BY created_at DESC LIMIT ? OFFSET ?`,
+            `SELECT id, type, title, body, link, actor, image, is_read, created_at, group_count, archivee_au
+             FROM notifications WHERE ${ou} ORDER BY ${archives ? 'archivee_au' : 'created_at'} DESC LIMIT ? OFFSET ?`,
             [req.user.id, limit, offset]
         );
         const [[c]] = await pool.query(
-            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND differee_au IS NULL', [req.user.id]
+            `SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND ${VISIBLE}`, [req.user.id]
         );
         const [[tot]] = await pool.query(
-            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND differee_au IS NULL', [req.user.id]
+            `SELECT COUNT(*) AS n FROM notifications WHERE ${ou}`, [req.user.id]
         );
         res.json({
             unread: c.n,
@@ -47,6 +53,7 @@ async function list(req, res, next) {
                 // Audit AMEL-53 : le nombre de parutions regroupées sous cette
                 // ligne — l'UI en fait une pastille plutôt qu'une ligne de plus.
                 count: r.group_count || 1,
+                archivedAt: r.archivee_au || null,
             })),
         });
     } catch (e) { next(e); }
@@ -55,7 +62,7 @@ async function list(req, res, next) {
 async function unreadCount(req, res, next) {
     try {
         const [[c]] = await pool.query(
-            'SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND differee_au IS NULL', [req.user.id]
+            `SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0 AND ${VISIBLE}`, [req.user.id]
         );
         res.json({ unread: c.n });
     } catch (e) { next(e); }
@@ -71,8 +78,37 @@ async function markRead(req, res, next) {
 
 async function markAllRead(req, res, next) {
     try {
-        await pool.query('UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0 AND differee_au IS NULL', [req.user.id]);
+        await pool.query(`UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0 AND ${VISIBLE}`, [req.user.id]);
         res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+// MAJ-07 : reporter. La notification quitte la cloche et y revient, non lue,
+// à l'heure dite — par le même chemin que les heures calmes (differee_au).
+const REPORTS = [1, 3, 24, 168];
+async function reporter(req, res, next) {
+    try {
+        const heures = Number(req.body.heures);
+        if (!REPORTS.includes(heures)) return res.status(400).json({ error: 'Durée : 1, 3, 24 ou 168 heures' });
+        const quand = new Date(Date.now() + heures * 3600e3);
+        const [r] = await pool.query(
+            'UPDATE notifications SET differee_au = ?, is_read = 0, archivee_au = NULL WHERE user_id = ? AND id = ? AND differee_au IS NULL',
+            [quand, req.user.id, parseInt(req.params.id, 10)]);
+        if (!r.affectedRows) return res.status(404).json({ error: 'Notification introuvable' });
+        res.json({ ok: true, jusqua: quand.toISOString() });
+    } catch (e) { next(e); }
+}
+
+// MAJ-07 : archiver. Une notification qu'on veut garder échappe à « Effacer
+// les lues » et à la purge des 30 jours ; elle est lue, et hors de la cloche.
+async function archiver(req, res, next) {
+    try {
+        const oui = req.body.archive === true;
+        const [r] = await pool.query(
+            `UPDATE notifications SET archivee_au = ${oui ? 'NOW()' : 'NULL'}${oui ? ', is_read = 1' : ''} WHERE user_id = ? AND id = ? AND differee_au IS NULL`,
+            [req.user.id, parseInt(req.params.id, 10)]);
+        if (!r.affectedRows) return res.status(404).json({ error: 'Notification introuvable' });
+        res.json({ ok: true, archive: oui });
     } catch (e) { next(e); }
 }
 
@@ -82,7 +118,7 @@ async function effacer(req, res, next) {
     try {
         const portee = String(req.query.portee || '');
         if (portee !== 'lues' && portee !== 'toutes') return res.status(400).json({ error: 'portee : lues ou toutes' });
-        const [r] = await pool.query(`DELETE FROM notifications WHERE user_id = ? AND differee_au IS NULL${portee === 'lues' ? ' AND is_read = 1' : ''}`, [req.user.id]);
+        const [r] = await pool.query(`DELETE FROM notifications WHERE user_id = ? AND ${VISIBLE}${portee === 'lues' ? ' AND is_read = 1' : ''}`, [req.user.id]);
         res.json({ ok: true, count: r.affectedRows || 0 });
     } catch (e) { next(e); }
 }
@@ -172,4 +208,4 @@ async function setWatch(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { list, unreadCount, markRead, markAllRead, effacer, subscribe, vapid, getPrefs, setPrefs, setWatch };
+module.exports = { list, unreadCount, markRead, markAllRead, effacer, reporter, archiver, subscribe, vapid, getPrefs, setPrefs, setWatch };
