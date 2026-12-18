@@ -417,6 +417,33 @@
         }
       }
     },
+    "/auth/connexions": {
+      "get": {
+        "summary": "GET /auth/connexions",
+        "operationId": "Auth_journalConnexions",
+        "tags": [
+          "auth"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/auth/sessions/others": {
       "delete": {
         "summary": "DELETE /auth/sessions/others",

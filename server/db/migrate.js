@@ -923,6 +923,19 @@ const MIGRATIONS = [
             await run('ALTER TABLE notifications ADD COLUMN archivee_au DATETIME DEFAULT NULL');
         }
     } },
+    { version: 45, name: 'connexions_journal — journal des connexions (CPT-16)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS connexions_journal (
+            id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+            user_id    INT NOT NULL,
+            methode    VARCHAR(16) NOT NULL,
+            reussie    TINYINT(1) NOT NULL DEFAULT 1,
+            user_agent VARCHAR(255) DEFAULT NULL,
+            ip         VARCHAR(45)  DEFAULT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_connexions_user (user_id, id),
+            CONSTRAINT connexions_journal_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

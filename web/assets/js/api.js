@@ -796,6 +796,7 @@
             sessions()            { return get('/auth/sessions'); },
             revokeSession(id)     { return del('/auth/sessions/' + encodeURIComponent(id)); },
             revokeOthers()        { return del('/auth/sessions/others'); },
+            connexions()          { return get('/auth/connexions'); },   // CPT-16
             // Force du mot de passe, evaluee par le MEME code que la
             // validation serveur (audit AMEL-70) : un indicateur qui a sa
             // propre regle finit par contredire celle qui decide vraiment.
