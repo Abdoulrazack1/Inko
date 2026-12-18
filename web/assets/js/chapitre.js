@@ -128,13 +128,14 @@
         autoDouble: '0',
         gris: '0', inverse: '0', contraste: 100, saturation: 100,   // LEC-07
         zones: 'cotes', zonesInverse: '0',                          // LEC-02
-        seuilLu: 'fin', avance: 'auto', heure: '1' };               // LEC-09, LEC-10, LEC-06
+        seuilLu: 'fin', avance: 'auto', heure: '1',                 // LEC-09, LEC-10, LEC-06
+        transition: 'aucune' };                                     // LEC-20
     function loadReaderSettings() {
         // `orientation`, `decouper` et `autoDouble` étaient enregistrés mais
         // jamais relus : cochés, ils retombaient à leur défaut à l'ouverture
         // du chapitre suivant.
         ['bg', 'brightness', 'gap', 'fit', 'direction', 'autospeed', 'warm', 'orientation', 'decouper', 'autoDouble',
-            'gris', 'inverse', 'contraste', 'saturation', 'seuilLu', 'avance', 'heure', 'zones', 'zonesInverse'].forEach(k => {
+            'gris', 'inverse', 'contraste', 'saturation', 'seuilLu', 'avance', 'heure', 'zones', 'zonesInverse', 'transition'].forEach(k => {
             const v = window.Storage?.getPref('reader_' + k);
             if (v !== undefined && v !== null && v !== '') rs[k] = v;
         });
@@ -746,6 +747,31 @@
         }
     }
 
+    // ── LEC-20 : transition entre deux pages ─────────────────
+    // Aucune par défaut (la page change d'un coup, comme avant). « Glisser »
+    // fait venir la page du côté où l'on lit : de la droite en LTR, de la
+    // gauche en RTL, et l'inverse en reculant. Jamais quand les animations
+    // sont réduites (réglage de l'appareil ou d'Inko).
+    let derniereRendue = 0;
+    /** D'où vient la page, en % de sa largeur (0 : pas de glissement). */
+    function origineGlisse(sens, direction) {
+        if (!sens) return 0;
+        return (sens > 0 ? 1 : -1) * (direction === 'rtl' ? -1 : 1) * 30;
+    }
+    function animerTransition(el, num) {
+        const sens = derniereRendue ? Math.sign(num - derniereRendue) : 0;
+        derniereRendue = num;
+        const t = rs.transition;
+        if (!sens || (t !== 'glisser' && t !== 'fondu') || MH.mouvementReduit?.()) return;
+        const w = el.querySelector('.reader-page-wrapper');
+        if (!w) return;
+        if (t === 'glisser') w.style.setProperty('--glisse-de', origineGlisse(sens, rs.direction) + '%');
+        w.classList.add('reader-anim-' + t);
+        el.classList.add('reader-en-transition');   // la page qui glisse ne fait pas déborder l'écran
+        w.addEventListener('animationend', () => { w.classList.remove('reader-anim-' + t); el.classList.remove('reader-en-transition'); }, { once: true });
+    }
+    L.origineGlisse = origineGlisse;
+
     function renderPage(num) {
         const el = document.getElementById('readerPagesArea');
         if (!el) return;
@@ -764,6 +790,7 @@
         <div class="page-counter-badge">Page <strong>${num}</strong> / ${totalPages}</div>`;
 
         armImages(el);
+        animerTransition(el, num);
         updateUIPage(num);
 
         // Apres chargement : c'est l'image qui dit si la planche est double.
@@ -983,6 +1010,7 @@
         </div>
         <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · sens →←' : ''}</div>`;
         armImages(el);
+        animerTransition(el, num);
         // Une planche affichée se révèle panoramique au chargement : on refait
         // l'appariement (une seule fois, l'unité ne change plus ensuite).
         el.querySelectorAll('.reader-page-img').forEach(im => im.addEventListener('load', () => {
