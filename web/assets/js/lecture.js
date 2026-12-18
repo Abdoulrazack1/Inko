@@ -40,7 +40,7 @@
     // (Segoe UI) et 1,00 (mono) : le libellé « caractères » est donc juste à
     // 7 % près. Corriger par un facteur selon la police coûterait plus de
     // machinerie que l'écart n'en vaut, pour un réglage qu'on ajuste à l'œil.
-    const ns = { size: 17, lh: 1.85, width: 60, font: 'serif', theme: 'dark', mode: 'scroll', para: 1, marge: null, justif: '0', cesure: '0' };
+    const ns = { size: 17, lh: 1.85, width: 60, font: 'serif', theme: 'dark', mode: 'scroll', para: 1, marge: null, justif: '0', cesure: '0', regle: '0', bionique: '0' };
     const FONTS = {
         serif: "'Bitter', Georgia, 'Times New Roman', serif",   // §13 : serif à faible contraste, pensée écran
         sans:  "'Segoe UI', system-ui, -apple-system, sans-serif",
@@ -64,7 +64,7 @@
         eink:      { bg: '#ffffff', fg: '#000000' },
     };
     function loadSettings() {
-        ['size', 'lh', 'width', 'font', 'theme', 'mode', 'para', 'marge', 'justif', 'cesure'].forEach(k => {
+        ['size', 'lh', 'width', 'font', 'theme', 'mode', 'para', 'marge', 'justif', 'cesure', 'regle', 'bionique'].forEach(k => {
             const v = window.Storage?.getPref('novel_' + k);
             if (v !== undefined && v !== null && v !== '') ns[k] = v;
         });
@@ -109,7 +109,74 @@
         w.classList.toggle('novel-justifie', ns.justif === '1');
         w.classList.toggle('novel-cesure', ns.cesure === '1');
         document.body.classList.toggle('lecture-eink', ns.theme === 'eink');
+        appliquerRegle();
+        dessinerBionique();
     }
+
+    // ── ROM-14 : règle de lecture ────────────────────────────
+    // Une bande claire de deux lignes suit le pointeur (souris, doigt, stylet)
+    // et assombrit le reste : l'œil ne saute plus de ligne. Elle reste où on
+    // l'a laissée quand on défile au clavier.
+    let regleY = null;
+    function appliquerRegle() {
+        let r = document.getElementById('novelRegle');
+        if (ns.regle !== '1') { r?.remove(); return; }
+        if (!r) {
+            r = document.createElement('div');
+            r.id = 'novelRegle';
+            r.className = 'novel-regle';
+            r.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(r);
+        }
+        r.style.setProperty('--regle-h', Math.round(ns.size * ns.lh * 2) + 'px');
+        if (regleY === null) regleY = Math.round(window.innerHeight * 0.4);
+        r.style.top = regleY + 'px';
+    }
+    document.addEventListener('pointermove', (e) => {
+        if (ns.regle !== '1' || e.target?.closest?.('.novel-settings-pop, .reader-nav, header')) return;
+        regleY = e.clientY;
+        const r = document.getElementById('novelRegle');
+        if (r) r.style.top = regleY + 'px';
+    }, { passive: true });
+
+    // ── ROM-14 : lecture bionique ────────────────────────────
+    // Le début de chaque mot reste plein, la fin s'estompe : l'œil s'accroche
+    // au début et devine le reste. Par la Custom Highlight API, comme les
+    // citations : le texte du chapitre n'est pas découpé, la recherche, la
+    // lecture vocale et la sélection ne voient aucune différence.
+    const MOT = /[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu;
+    /** Les fins de mots à estomper : [début, fin[ dans `texte`. */
+    function queuesBioniques(texte) {
+        const out = [];
+        for (const m of String(texte).matchAll(MOT)) {
+            const n = [...m[0]].length;
+            if (n < 2) continue;
+            const garde = n <= 3 ? 1 : Math.ceil(n * 0.45);
+            const debut = m.index + [...m[0]].slice(0, garde).join('').length;
+            out.push([debut, m.index + m[0].length]);
+        }
+        return out;
+    }
+    function dessinerBionique() {
+        if (!highlightDispo()) return;
+        const zone = document.getElementById('novelContent');
+        if (ns.bionique !== '1' || !zone) { CSS.highlights.delete('inko-bionique'); return; }
+        const plages = [];
+        const it = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT, {
+            acceptNode: (n) => (n.nodeValue && n.nodeValue.trim() && !n.parentElement?.closest('script, style') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+        });
+        let n;
+        while ((n = it.nextNode())) {
+            for (const [a, b] of queuesBioniques(n.nodeValue)) {
+                const r = document.createRange();
+                r.setStart(n, a); r.setEnd(n, b);
+                plages.push(r);
+            }
+        }
+        if (plages.length) CSS.highlights.set('inko-bionique', new window.Highlight(...plages));
+        else CSS.highlights.delete('inko-bionique');
+    }
+    MH._bionique = { queuesBioniques };
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('chapitre');
@@ -753,6 +820,7 @@
     const highlightDispo = () => !!(window.CSS && CSS.highlights && typeof window.Highlight === 'function');
     function dessinerCitations() {
         if (!highlightDispo()) return;
+        dessinerBionique();   // ROM-14 : mêmes nœuds de texte, mêmes raisons de redessiner
         const zone = document.getElementById('novelContent');
         const plages = zone && citationsCourantes.length ? plagesCitees(zone, citationsCourantes) : [];
         if (plages.length) CSS.highlights.set('inko-cite', new window.Highlight(...plages));
@@ -1015,6 +1083,7 @@
         majTempsRestant();
         armerCitation();   // audit AMEL-44
         surlignerCitations();   // FEA-14
+        dessinerBionique();     // ROM-14
     }
 
     // ── Sommaire du texte (audit AMEL-20) ────────────────────
@@ -1527,7 +1596,11 @@
             <div class="ns-label"><span>Alignement</span></div>
             ${MH.brut(seg('justif', [{v:'0',l:'À gauche'},{v:'1',l:'Justifié'}], ns.justif))}
             <div class="ns-label"><span>Couper les mots longs</span></div>
-            ${MH.brut(seg('cesure', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.cesure))}`);
+            ${MH.brut(seg('cesure', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.cesure))}
+            <div class="ns-label"><span>Règle de lecture</span></div>
+            ${MH.brut(seg('regle', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.regle))}
+            <div class="ns-label"><span>Lecture bionique</span></div>
+            ${MH.brut(highlightDispo() ? seg('bionique', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.bionique) : '<p class="ns-note">Ce navigateur ne sait pas l’afficher.</p>')}`);
         document.body.appendChild(panel);
 
         panel.querySelector('#nsClose').addEventListener('click', () => panel.remove());
