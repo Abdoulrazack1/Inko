@@ -805,6 +805,7 @@
         catch (e) { return; }   // carte masquee : mieux qu'une section vide et inerte
         if (!sessions.length) return;
         carte.style.display = '';
+        brancherJournalConnexions();
 
         // Cette carte affichait TOUTES les sessions, sans plafond. Sur ce
         // compte elle en a 219 : 14 189 px de haut, soit 72 % d’une page
@@ -875,6 +876,33 @@
             });
         }
     }
+
+    // ── CPT-16 : journal des connexions ──
+    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur' };
+    /** Les échecs des 30 derniers jours, ce qu'on veut savoir d'un coup d'œil. */
+    function echecsRecents(lignes, maintenant = Date.now()) {
+        return lignes.filter(l => !l.reussie && maintenant - new Date(l.at).getTime() < 30 * 86400e3).length;
+    }
+    async function brancherJournalConnexions() {
+        const b = document.getElementById('btnJournalConnexions');
+        if (!b || b.dataset.lie) return;
+        b.dataset.lie = '1';
+        let lignes = [];
+        try { lignes = await API.auth.connexions(); } catch (e) { b.closest('.set-row').hidden = true; return; }
+        const n = echecsRecents(lignes);
+        if (n) document.getElementById('journalConnexionsResume').textContent = `${n} tentative${n > 1 ? 's' : ''} sans succès ces 30 derniers jours. Les 100 dernières connexions sont gardées.`;
+        b.addEventListener('click', async () => {
+            try { await MH.charger('assets/js/feuille.js'); lignes = await API.auth.connexions(); } catch (e) { MH.toastErreur?.(e); return; }
+            const corps = document.createElement('div');
+            corps.innerHTML = lignes.length
+                ? MH.html`<ul class="set-journal">${lignes.map(l => MH.html`<li class="${l.reussie ? '' : 'echec'}">
+                    <b>${l.reussie ? 'Connexion' : 'Échec'}</b> par ${METHODES_CONNEXION[l.methode] || l.methode}
+                    <span>${l.device} · ${l.ip || 'adresse inconnue'} · ${MH.fullDate ? MH.fullDate(l.at) : MH.date(l.at)}</span></li>`)}</ul>`
+                : MH.html`<p class="set-raz-intro">Aucune connexion notée pour l’instant.</p>`;
+            MH.feuille({ titre: 'Journal des connexions', hauteur: 'edition', contenu: corps });
+        });
+    }
+    MH._connexions = { echecsRecents };
 
     function ilYA(ts) {
         const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);

@@ -161,6 +161,7 @@ router.post('/auth/profils/choisir',  authLimiter, Profils.choisir);
 router.post('/auth/profils/oublier',  Profils.oublier);
 // Sessions actives et politique de mot de passe (audit AMEL-69/70)
 router.get   ('/auth/sessions',         auth.authRequired, Auth.listSessions);
+router.get   ('/auth/connexions',       auth.authRequired, Auth.journalConnexions);   // CPT-16
 router.delete('/auth/sessions/others',  auth.authRequired, Auth.revokeOtherSessions);
 router.delete('/auth/sessions/:id',     auth.authRequired, Auth.revokeSession);
 router.post  ('/auth/password-strength', authLimiter, Auth.passwordStrength);

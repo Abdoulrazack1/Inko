@@ -268,3 +268,10 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .set-trace b { display: block; font-size: var(--t-s); }
 .set-trace small { display: block; color: var(--text2); font-size: var(--t-xs); line-height: 1.4; margin-top: var(--sp-0); }
 .set-traces-note { color: var(--text3); font-size: var(--t-xs); margin: 0; }
+
+/* CPT-16 : journal des connexions. */
+.set-journal { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.set-journal li { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); background: var(--bg3); font-size: var(--t-s); }
+.set-journal li span { display: block; color: var(--text2); font-size: var(--t-xs); margin-top: var(--sp-0); }
+.set-journal li.echec { box-shadow: inset 3px 0 0 var(--red); }
+.set-journal li.echec b { color: var(--red-text); }

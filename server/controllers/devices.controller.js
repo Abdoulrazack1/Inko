@@ -167,6 +167,7 @@ async function appairer(req, res, next) {
         // Le jeton porte l'appareil : révoquer l'appareil ferme la session.
         // Et il n'est PAS admin — voir l'en-tête de ce fichier.
         const token = await sign({ ...user, role: 'user' }, req, { deviceId });
+        await require('../lib/journal-connexions').noter(user.id, req, { methode: 'appairage' });   // CPT-16
 
         res.status(201).json({
             appaire: true,
