@@ -39,6 +39,15 @@ progression, ses chapitres lus et ses notes restent. Pour la retrouver :
 menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
+## Ne plus sauter de ligne en lisant un roman
+
+Dans le lecteur de romans, **Réglages** (touche **S**) :
+- **Règle de lecture** : une bande claire de deux lignes suit la souris ou le
+  doigt, et le reste de la page s'assombrit.
+- **Lecture bionique** : le début de chaque mot reste net, la fin s'estompe.
+  L'œil s'accroche au début et devine le reste. La recherche, la sélection
+  et la lecture vocale ne changent pas.
+
 ## Faire glisser les pages en les tournant
 
 Dans le lecteur, **Réglages** (touche **S**), ligne **Passage d'une page à

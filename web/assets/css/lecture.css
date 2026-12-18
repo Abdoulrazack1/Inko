@@ -389,3 +389,18 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .nc-marques { display: inline-flex; gap: var(--sp-1); flex: 0 0 auto; color: var(--text2); font-size: var(--t-xs); }
 .nc-marque { min-width: 14px; text-align: center; }
 @media (pointer: coarse) { .novel-chap-item { min-height: 44px; } }
+
+/* ROM-14 : lecture bionique — la fin de chaque mot s'estompe (Custom
+   Highlight API : seules la couleur et les décorations sont permises, d'où
+   l'estompe plutôt que le gras). */
+::highlight(inko-bionique) { color: color-mix(in srgb, currentColor 58%, transparent); }
+
+/* ROM-14 : règle de lecture — une bande de deux lignes, le reste assombri.
+   Elle ne prend jamais le clic : on sélectionne et on tape au travers. */
+.novel-regle {
+  position: fixed; left: 0; right: 0; height: var(--regle-h, 64px);
+  transform: translateY(-50%); pointer-events: none; z-index: 40;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .42);
+  border-top: 1px solid rgba(255, 255, 255, .18); border-bottom: 1px solid rgba(255, 255, 255, .18);
+}
+.novel-settings-pop .ns-note { margin: 0; color: var(--text3); font-size: var(--t-xs); }
