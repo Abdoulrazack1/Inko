@@ -41,6 +41,9 @@ requêtes vouées à l'échec par page.
 - **Mode invité** : prêter son appareil sans que la lecture entre dans l'historique. Ni
   reprise, ni chapitres lus, ni statistiques — les favoris et les notes, eux, restent des
   gestes décidés. Un bandeau rappelle que le mode est actif tant qu'il l'est.
+
+![Le bandeau du mode invité, en haut de l'accueil](web/assets/nouveautes/2.9.0-mode-invite.jpg)
+
 - **Emporter son apparence** : thème, accent, densité et typographie des romans dans un
   fichier, relisible sur un autre appareil. Rien n'est envoyé nulle part, et un fichier
   d'apparence ne peut rien faire que la page des réglages ne permette déjà.
@@ -48,6 +51,9 @@ requêtes vouées à l'échec par page.
   les six panneaux qui l'ignoraient.
 - **Les chiffres derrière les couleurs** : jusqu'à sept paires de la palette des
   graphiques se confondent sous daltonisme. Un bouton ouvre le tableau des valeurs.
+
+![La répartition par source, avec le tableau des valeurs ouvert](web/assets/nouveautes/2.9.0-chiffres-couleurs.jpg)
+
 - **Un zéro n'occupe plus la place d'un résultat** : « 0 jour d'affilée » sortait dans la
   couleur de marque, celle du plus gros chiffre de la page.
 
