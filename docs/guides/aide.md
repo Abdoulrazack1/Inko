@@ -39,6 +39,13 @@ progression, ses chapitres lus et ses notes restent. Pour la retrouver :
 menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
+## Faire glisser les pages en les tournant
+
+Dans le lecteur, **Réglages** (touche **S**), ligne **Passage d'une page à
+l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
+du côté où l'on lit) ou **Fondu**. Si les animations sont réduites, sur
+l'appareil ou dans **Paramètres**, les pages changent toujours d'un coup.
+
 ## Quelqu'un a-t-il essayé d'entrer dans mon compte ?
 
 **Paramètres**, carte **Sessions actives**, ligne **Journal des
