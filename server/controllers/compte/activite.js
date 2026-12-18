@@ -121,21 +121,42 @@ async function getStatsPeriode(req, res, next) {
         if (!ok(du) || !ok(au) || du > au) return res.status(400).json({ error: 'Période invalide' });
         const uid = req.user.id, jourDe = formateurJour();
         // Un jour de marge de chaque côté, puis le découpage à l'heure du lecteur.
+        // STA-09 : la source accompagne chaque lecture, pour qu'un objectif
+        // « romans seulement » se compte côté client (qui sait quelles
+        // sources sont des romans, voir getStatsDistribution).
         const [lus] = await pool.query(
-            `SELECT manga_id, read_at FROM read_chapters
-             WHERE user_id = ? AND read_at >= DATE_SUB(?, INTERVAL 1 DAY) AND read_at < DATE_ADD(?, INTERVAL 2 DAY)`,
+            `SELECT rc.manga_id, rc.read_at, COALESCE(f.source, p.source, 'inconnue') AS source
+             FROM read_chapters rc
+             LEFT JOIN favorites f ON f.user_id = rc.user_id AND f.manga_id = rc.manga_id
+             LEFT JOIN progress  p ON p.user_id = rc.user_id AND p.manga_id = rc.manga_id
+             WHERE rc.user_id = ? AND rc.read_at >= DATE_SUB(?, INTERVAL 1 DAY) AND rc.read_at < DATE_ADD(?, INTERVAL 2 DAY)`,
             [uid, du, au]);
-        const series = new Set(), jours = new Set();
-        let chapitres = 0;
+        const series = new Set(), jours = new Set(), parSource = {};
+        const compte = (src, cle) => {
+            const o = parSource[src] || (parSource[src] = { chapitres: 0, terminees: 0 });
+            o[cle]++;
+        };
+        let chapitres = 0, terminees = 0;
         for (const l of lus) {
             const j = jourDe(l.read_at);
             if (j < du || j > au) continue;
-            chapitres++; series.add(l.manga_id); jours.add(j);
+            chapitres++; series.add(l.manga_id); jours.add(j); compte(l.source, 'chapitres');
+        }
+        // Séries passées à « Terminée » pendant la période.
+        const [finies] = await pool.query(
+            `SELECT source, status_updated_at FROM favorites
+             WHERE user_id = ? AND status = 'completed' AND status_updated_at >= DATE_SUB(?, INTERVAL 1 DAY) AND status_updated_at < DATE_ADD(?, INTERVAL 2 DAY)`,
+            [uid, du, au]);
+        for (const f of finies) {
+            const j = jourDe(f.status_updated_at);
+            if (j < du || j > au) continue;
+            terminees++; compte(f.source || 'inconnue', 'terminees');
         }
         const [[temps]] = await pool.query(
             'SELECT COALESCE(SUM(seconds), 0) AS s, COUNT(*) AS n FROM reading_time WHERE user_id = ? AND day BETWEEN ? AND ?', [uid, du, au]);
         // `null` et non 0 : une période d'avant la mesure n'a pas « zéro minute ».
-        res.json({ du, au, chapitres, series: series.size, jours: jours.size, secondes: temps.n ? Number(temps.s) : null });
+        res.json({ du, au, chapitres, series: series.size, jours: jours.size, terminees, parSource,
+            secondes: temps.n ? Number(temps.s) : null });
     } catch (e) { next(e); }
 }
 

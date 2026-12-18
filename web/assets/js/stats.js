@@ -118,6 +118,7 @@
                     <button class="btn btn-primary btn-sm" id="yearSave">Définir</button>
                 </div>
             </div>
+            <div class="st-panel" id="stObjectifs" data-bloc="objectifs"></div>
             <div class="st-cards" data-bloc="totaux">
                 ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
             </div>
@@ -187,6 +188,7 @@
 
         window.MHStatsBlocs.appliquer();
         window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
+        window.MHStatsObjectifs?.monter(document.getElementById('stObjectifs'));
         chargerRepartition();
         resoudreTitresRetro(prog);
         completerRetroHeures();

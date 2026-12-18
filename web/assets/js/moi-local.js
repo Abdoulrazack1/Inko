@@ -229,15 +229,23 @@
 
     /** Ce qu'on a lu entre deux jours compris (STA-02). */
     function periode(s, du, au) {
-        const series = new Set(), jours = new Set();
-        let chapitres = 0;
+        const series = new Set(), jours = new Set(), parSource = {};
+        const sourceDe = (m) => (s.favorites.find((x) => String(x.mangaId) === m) || {}).source || (s.progress[m] || {}).source || 'inconnue';
+        const compte = (src, cle) => { (parSource[src] = parSource[src] || { chapitres: 0, terminees: 0 })[cle]++; };
+        let chapitres = 0, terminees = 0;
         for (const [m, l] of Object.entries(s.readChapters)) for (const x of l) {
             const j = x.readAt ? jourDe(x.readAt) : '';
             if (!j || j < du || j > au) continue;
-            chapitres++; series.add(m); jours.add(j);
+            chapitres++; series.add(m); jours.add(j); compte(sourceDe(m), 'chapitres');
+        }
+        // STA-09 : séries passées à « Terminée » pendant la période.
+        for (const [m, b] of Object.entries(s.library)) {
+            const j = b.status === 'completed' && b.updatedAt ? jourDe(b.updatedAt) : '';
+            if (!j || j < du || j > au) continue;
+            terminees++; compte(sourceDe(m), 'terminees');
         }
         const mesures = Object.entries(s.tempsLecture).filter(([j]) => j >= du && j <= au);
-        return { du, au, chapitres, series: series.size, jours: jours.size,
+        return { du, au, chapitres, series: series.size, jours: jours.size, terminees, parSource,
             secondes: mesures.length ? mesures.reduce((n, [, v]) => n + v, 0) : null };
     }
 
