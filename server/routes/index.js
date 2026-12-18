@@ -475,6 +475,10 @@ router.put   ('/me/notes/:id',            auth.authRequired, Notes.updateNote);
 router.delete('/me/notes/:id',            auth.authRequired, Notes.deleteNote);
 
 router.get   ('/me/ratings',              auth.authRequired, User.getMyRatings);
+// FIC-14 : début, fin et relectures d'une série, à côté de la note et de l'avis.
+router.get   ('/me/dates-lecture/:mangaId', auth.authRequired, User.getDatesLecture);
+router.put   ('/me/dates-lecture/:mangaId', auth.authRequired, writeLimiter, schema({ debut: T.texte(10), fin: T.texte(10), relectures: T.entier(0, 999) }), User.setDatesLecture);
+router.delete('/me/dates-lecture/:mangaId', auth.authRequired, writeLimiter, User.deleteDatesLecture);
 
 // ── Settings synchronisés ───────────────────────
 router.get   ('/me/settings',             auth.authRequired, User.getSettings);

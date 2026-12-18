@@ -2227,6 +2227,7 @@
                     <button class="btn btn-ghost btn-sm" id="btnRetirerNote" ${maNote10 ? '' : 'hidden'}>Retirer ma note</button>
                     <button class="btn btn-primary btn-sm" id="btnSaveReview">Enregistrer mon avis</button>
                 </div>
+                <div class="mes-dates" id="mesDates" hidden></div>
             </div>` : ''}`;
 
         // Audit AMEL-49 : en arrière-plan, sans bloquer le panneau. Un échec ou
@@ -2236,6 +2237,8 @@
         afficherScoreAniList(maNote10);
 
         if (!API.isLoggedIn()) return;
+        // FIC-14 : début, fin et relectures, au même endroit que la note.
+        window.MHSerieDates?.monter(document.getElementById('mesDates'), manga.id);
 
         // `note` est sur 10 ; chaque etoile vaut 2, sa moitie gauche 1.
         let note10 = maNote10;
