@@ -30,7 +30,10 @@ async function ouvrir(page, hauteur) {
             localStorage.setItem('mh_prefs', JSON.stringify({ readMode: 'scroll' }));
         } catch (e) { /* stockage indisponible */ }
     });
-    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    // `page=1` : la base de test est partagée, et une autre spec (ou un essai
+    // précédent) peut avoir enregistré une position sur ce chapitre. Sans
+    // page explicite, le lecteur y reprenait, au bas de la 5e bande.
+    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral&page=1', { waitUntil: 'domcontentloaded' });
     await page.addStyleTag({ content: 'html, * { scroll-behavior: auto !important; }' });
 }
 const pageAnnoncee = (page) => page.locator('.reader-nav-page strong').first();
