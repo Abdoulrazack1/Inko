@@ -51,7 +51,19 @@
         // Verdana — grand œil, lettres bien distinctes. L'espacement accru
         // (classe novel-aere) fait l'autre moitié du travail.
         aere:  "'Atkinson Hyperlegible', 'Atkinson Hyperlegible Next', 'OpenDyslexic', Verdana, 'DejaVu Sans', 'Segoe UI', sans-serif",
+        // ROM-05 : la police importée par le lecteur (polices-perso.js), avec
+        // la police aérée en secours le temps qu'elle se charge.
+        perso: "'InkoPolicePerso', 'Atkinson Hyperlegible', 'OpenDyslexic', Verdana, sans-serif",
     };
+    let policePerso = null;   // nom de la police importée, s'il y en a une
+    async function chargerPolicePerso() {
+        try {
+            await MH.charger('assets/js/polices-perso.js');
+            policePerso = await window.MHPolices.charger();
+        } catch (e) { policePerso = null; }
+        // Police retirée sur un autre onglet, ou base effacée : on revient au serif sans toucher au choix enregistré.
+        if (!policePerso && ns.font === 'perso') { ns.font = 'serif'; applySettings(); }
+    }
     const THEMES = {
         dark:  { bg: '#0d0d0f', fg: '#d8d8de' },
         black: { bg: '#000000', fg: '#c9c9cf' },
@@ -183,6 +195,7 @@
         document.body.dataset.content = 'novel';   // §13 : lecteur de romans → accent Ai
         loadSettings();
         applySettings();
+        chargerPolicePerso();
 
         const params    = new URLSearchParams(location.search);
         const mangaId   = params.get('manga');
@@ -1581,7 +1594,12 @@
             <div class="ns-label"><span>Largeur de colonne</span><span id="nsWidthVal">${ns.width} caractères</span></div>
             <input type="range" id="nsWidth" class="ns-range" min="45" max="100" step="5" value="${ns.width}">
             <div class="ns-label"><span>Police</span></div>
-            ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}], ns.font)}
+            ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}].concat(policePerso ? [{v:'perso',l:MH.esc(policePerso)}] : []), ns.font)}
+            <div class="ns-polices">
+                <button type="button" class="btn btn-secondary btn-sm" id="nsPoliceImporter">${policePerso ? 'Changer de police…' : 'Importer une police…'}</button>
+                ${policePerso ? '<button type="button" class="btn btn-secondary btn-sm" id="nsPoliceRetirer">Retirer ma police</button>' : ''}
+                <input type="file" id="nsPoliceFichier" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+            </div>
             <div class="ns-label"><span>Thème</span></div>
             ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Mode de lecture</span></div>
@@ -1604,6 +1622,27 @@
         document.body.appendChild(panel);
 
         panel.querySelector('#nsClose').addEventListener('click', () => panel.remove());
+        // ROM-05 : importer sa police (OpenDyslexic, par exemple), gardée sur cet appareil.
+        const fichierPolice = panel.querySelector('#nsPoliceFichier');
+        panel.querySelector('#nsPoliceImporter').addEventListener('click', () => fichierPolice.click());
+        fichierPolice.addEventListener('change', async () => {
+            const f = fichierPolice.files && fichierPolice.files[0];
+            if (!f) return;
+            try {
+                await MH.charger('assets/js/polices-perso.js');
+                policePerso = await window.MHPolices.importer(f);
+                saveSetting('font', 'perso');
+                panel.remove(); toggleSettings();
+                MH.toast?.(`Police « ${policePerso} » utilisée`);
+            } catch (e) { MH.toast?.(e.message); }
+        });
+        panel.querySelector('#nsPoliceRetirer')?.addEventListener('click', async () => {
+            await window.MHPolices.retirer();
+            policePerso = null;
+            if (ns.font === 'perso') saveSetting('font', 'serif');
+            panel.remove(); toggleSettings();
+            MH.toast?.('Police retirée');
+        });
         panel.querySelector('#nsNettoyage').addEventListener('click', () => { panel.remove(); ouvrirNettoyage(); });
         panel.querySelector('#nsDictionnaires').addEventListener('click', () => { panel.remove(); ouvrirDictionnaires(); });
         majNettoyage();

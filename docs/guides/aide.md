@@ -48,6 +48,14 @@ Dans le lecteur de romans, **Réglages** (touche **S**) :
   L'œil s'accroche au début et devine le reste. La recherche, la sélection
   et la lecture vocale ne changent pas.
 
+## Lire un roman avec ma propre police
+
+Dans le lecteur de romans, ouvrez les réglages (touche **S**), puis
+**Importer une police…** sous le choix de la police. Choisissez un fichier
+TTF, OTF, WOFF ou WOFF2 de 5 Mo au plus, par exemple OpenDyslexic ou Atkinson
+Hyperlegible. Elle apparaît à côté de **Aérée** et reste sur cet appareil
+seulement. **Retirer ma police** l'efface et revient à la police d'origine.
+
 ## Faire glisser les pages en les tournant
 
 Dans le lecteur, **Réglages** (touche **S**), ligne **Passage d'une page à
