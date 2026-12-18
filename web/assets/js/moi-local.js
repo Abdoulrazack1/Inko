@@ -58,6 +58,7 @@
             notifPrefs: { everyHours: 6 },
             notifWatch: {},       // mangaId → true (séries surveillées)
             tempsLecture: {},     // 'AAAA-MM-JJ' → secondes lues ce jour-là
+            datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
         };
     }
 
@@ -694,6 +695,29 @@
         // Les avis et leur moyenne sont tenus par le PC.
         case 'ratings':
             return method === 'GET' ? [] : ABSENT;
+
+        // FIC-14 : début, fin et relectures d'une série. Même contrat que le PC.
+        case 'dates-lecture': {
+            if (!arg) return ABSENT;
+            const toutes = s.datesLecture || {};
+            if (method === 'GET') {
+                const d = toutes[arg] || {};
+                const lus = (s.readChapters[arg] || []).map((x) => x.readAt).filter(Boolean).sort();
+                const b = s.library[arg] || {};
+                return { debut: d.debut || null, fin: d.fin || null, relectures: d.relectures || 0,
+                    suggestion: { debut: lus.length ? jourDe(lus[0]) : null, fin: b.status === 'completed' && b.updatedAt ? jourDe(b.updatedAt) : null } };
+            }
+            if (method === 'PUT') {
+                const c = corps || {}, jour = (j) => (typeof j === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(j) ? j : null);
+                const d = { debut: jour(c.debut), fin: jour(c.fin), relectures: Math.min(999, Math.max(0, Math.round(+c.relectures || 0))) };
+                if (d.debut && d.fin && d.debut > d.fin) return ABSENT;
+                s.datesLecture = d.debut || d.fin || d.relectures ? avec(toutes, arg, d) : sans(toutes, arg);
+                ecrire();
+                return { ok: true, ...d };
+            }
+            if (method === 'DELETE') { s.datesLecture = sans(toutes, arg); ecrire(); return { ok: true }; }
+            return ABSENT;
+        }
 
         // ── Mises à jour des séries suivies ────────────────
         case 'updates':
