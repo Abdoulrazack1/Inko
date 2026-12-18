@@ -200,7 +200,7 @@
     const ACCENT_DEFAUT = '#c1531b';
     const CARTES_RAZ = {
         lecture: ['readingDir', 'readMode', 'quality', 'readingLang'],
-        apparence: ['theme', 'densite', 'echelle', 'accent', 'animations'],
+        apparence: ['theme', 'densite', 'echelle', 'accent', 'animations', 'daltonisme'],
     };
     const defautDe = (cle) => {
         const s = SEGMENTS.find(x => x.key === cle);
@@ -241,6 +241,7 @@
         if (cles.includes('echelle')) window.Theme.applyEchelle(defautDe('echelle'));
         if (cles.includes('accent')) window.Theme.applyAccent(ACCENT_DEFAUT);
         if (cles.includes('animations')) window.Theme.applyMouvement();
+        if (cles.includes('daltonisme')) window.Theme.applyDaltonisme();
         initSegments();
         initAccent();
         // `null` retire la clé côté hub (fusion JSON) : sans ça, sa copie
@@ -893,6 +894,7 @@
             { id: 'segDensite', key: 'densite',     def: 'confortable' },
             { id: 'segEchelle', key: 'echelle',     def: '100' },
             { id: 'segAnimations', key: 'animations', def: 'systeme' },
+            { id: 'segDaltonisme', key: 'daltonisme', def: 'aucune' },
     ];
     function initSegments() {
         const map = SEGMENTS;
@@ -912,6 +914,7 @@
                     if (key === 'densite') window.Theme.applyDensite(b.dataset.val);
                     if (key === 'echelle') window.Theme.applyEchelle(b.dataset.val);
                     if (key === 'animations') window.Theme.applyMouvement();
+                    if (key === 'daltonisme') window.Theme.applyDaltonisme(b.dataset.val);
                     toast('Enregistré ✓', 1200);
                     peindreRaz();
                 };
