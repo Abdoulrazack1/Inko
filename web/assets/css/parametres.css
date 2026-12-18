@@ -260,3 +260,11 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .set-raz-liste { margin: 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
 .set-raz-liste span { color: var(--text2); }
 @media (pointer: coarse) { .set-raz { min-height: 40px; min-width: 40px; } }
+
+/* CNF-11 : effacer mes traces — chaque case dit ce qui part. */
+.set-traces { display: grid; gap: var(--sp-3); }
+.set-trace { display: flex; gap: var(--sp-3); align-items: flex-start; cursor: pointer; min-height: 44px; }
+.set-trace input { margin-top: var(--sp-1); flex: 0 0 auto; width: 18px; height: 18px; }
+.set-trace b { display: block; font-size: var(--t-s); }
+.set-trace small { display: block; color: var(--text2); font-size: var(--t-xs); line-height: 1.4; margin-top: var(--sp-0); }
+.set-traces-note { color: var(--text3); font-size: var(--t-xs); margin: 0; }
