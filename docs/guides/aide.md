@@ -98,6 +98,16 @@ Copiez-le tout de suite : il ne sera plus affiché. La personne l'ouvre, et la
 création de compte est déjà remplie avec son code. **Retirer** annule un lien
 encore inutilisé.
 
+## Exporter mes téléchargements en CBZ
+
+Dans **Téléchargements**, **Exporter en CBZ** sous une série crée une archive
+lisible par toutes les liseuses de BD (et par Komga ou Kavita), avec un
+fichier ComicInfo.xml : titre, nombre de chapitres et de pages, source,
+langue. Pour plusieurs séries, touchez **Sélectionner**, cochez-les, puis
+**Exporter en CBZ** : vous recevez une archive qui contient un CBZ par série.
+Rien n'est retéléchargé : seules les pages déjà sur l'appareil sont incluses,
+et les romans sont écartés.
+
 ## Agir sur plusieurs séries d'un coup
 
 Dans la **Bibliothèque**, touchez **Sélectionner**, puis les séries voulues
