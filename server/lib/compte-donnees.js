@@ -28,6 +28,7 @@ const EXCLUES = new Set([
     'controle_parental', // CPT-11 : réglé par l'administrateur ; un import ne doit pas pouvoir le lever
     'dossiers_surveilles', // FMT-02 : des chemins de CE hub
     'connexions_journal',  // CPT-16 : adresses et appareils vus par CE hub
+    'listes_suivies',      // PAGE-18 : des listes d'autres comptes de CE hub
 ]);
 // Les fichiers importés vivent sur le disque du hub (server/uploads) : ils ne
 // tiennent pas dans un fichier JSON. Leur liste est jointe pour qu'on sache ce

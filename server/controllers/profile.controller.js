@@ -203,10 +203,19 @@ async function publicList(req, res, next) {
         const { contenuDeListe, lireRegles } = require('./compte/listes');
         const items = await contenuDeListe(id, l.user_id, lireRegles(l.rules));
 
+        // PAGE-18 : qui la suit, et si c'est moi (la page propose alors
+        // « Ne plus suivre »). Sans session, rien de personnel.
+        const [[{ n: abonnes }]] = await pool.query('SELECT COUNT(*) AS n FROM listes_suivies WHERE list_id = ?', [id]);
+        let suivie = null;
+        if (req.user) {
+            const [[s]] = await pool.query('SELECT 1 AS x FROM listes_suivies WHERE user_id = ? AND list_id = ?', [req.user.id, id]);
+            suivie = !!s;
+        }
         res.json({
             id: l.id, name: l.name, description: l.description,
             owner: l.owner, createdAt: l.created_at,
             items,
+            abonnes: Number(abonnes), suivie, aMoi: !!req.user && req.user.id === l.user_id,
         });
     } catch (e) { next(e); }
 }

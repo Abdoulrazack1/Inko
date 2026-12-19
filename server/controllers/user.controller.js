@@ -17,4 +17,5 @@ module.exports = {
     ...require('./compte/historique'),
     ...require('./compte/nouveautes'),
     ...require('./compte/dates-lecture'),   // FIC-14
+    ...require('./compte/listes-suivies'),  // PAGE-18
 };

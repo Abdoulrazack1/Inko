@@ -13,16 +13,25 @@
     function htmlSignalements(liste) {
         const { esc } = window.MH;
         if (!liste.length) return '<p class="set-row-desc">Aucun signalement en attente.</p>';
-        return liste.map((r) => `<div class="set-row" data-signalement="${esc(String(r.id))}">
+        return liste.map((r) => {
+            // PAGE-18 : une liste signalée se rend privée, elle ne se supprime pas.
+            const estListe = !!r.listId;
+            const titre = estListe
+                ? `Liste « <a href="liste.html?id=${encodeURIComponent(r.listId)}">${esc(r.listName || 'supprimée')}</a> »${r.listPublic === false ? ' (déjà privée)' : ''}`
+                : esc(r.commentText || 'Commentaire déjà supprimé');
+            const plusieurs = r.reportCount > 1 ? ` · ${r.reportCount} signalements` : '';
+            return `<div class="set-row" data-signalement="${esc(String(r.id))}">
             <div>
-                <div class="set-row-label">${esc(r.commentText || 'Commentaire déjà supprimé')}</div>
-                <div class="set-row-desc">Écrit par ${esc(r.author || 'un compte supprimé')}, signalé par ${esc(r.reporter || 'un compte supprimé')}${r.reason ? ` : « ${esc(r.reason)} »` : ''}</div>
+                <div class="set-row-label">${titre}</div>
+                <div class="set-row-desc">${estListe ? 'De' : 'Écrit par'} ${esc(r.author || 'un compte supprimé')}, signalé par ${esc(r.reporter || 'un compte supprimé')}${r.reason ? ` : « ${esc(r.reason)} »` : ''}${plusieurs}</div>
             </div>
             <div class="mod-actions">
                 <button type="button" class="btn btn-ghost btn-sm" data-action="dismiss">Ignorer</button>
-                ${r.commentId ? '<button type="button" class="btn btn-secondary btn-sm" data-action="delete">Supprimer</button>' : ''}
+                ${estListe && r.listPublic ? '<button type="button" class="btn btn-secondary btn-sm" data-action="delete">Rendre privée</button>'
+                    : r.commentId ? '<button type="button" class="btn btn-secondary btn-sm" data-action="delete">Supprimer</button>' : ''}
             </div>
-        </div>`).join('');
+        </div>`;
+        }).join('');
     }
 
     function htmlRecents(liste) {
@@ -98,7 +107,11 @@
                 faire = () => API.comments.remove(+com.dataset.commentaire);
                 suite = commentaires;
             } else if (sig) {
-                if (b.dataset.action === 'delete') question = 'Supprimer ce commentaire et ses réponses ? C’est définitif.';
+                if (b.dataset.action === 'delete') {
+                    question = sig.querySelector('a[href^="liste.html"]')
+                        ? 'Rendre cette liste privée ? Elle reste à son auteur, mais plus personne d’autre ne la voit.'
+                        : 'Supprimer ce commentaire et ses réponses ? C’est définitif.';
+                }
                 faire = () => API.admin.resolveReport(sig.dataset.signalement, b.dataset.action);
                 suite = commentaires;
             } else if (b.dataset.role) {
