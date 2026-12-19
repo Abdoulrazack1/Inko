@@ -12,8 +12,13 @@ test('partager une liste : QR, lien, et QR depuis la page publique', async ({ pa
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/collections.html');
     await page.waitForFunction(() => window.API?.isLoggedIn?.());
-    const id = await page.evaluate(async () => {
-        return (await API.me.createList({ name: 'À montrer', isPublic: true })).id;
+    // Un compte neuf a un profil privé : sa liste publique ne s'ouvrirait
+    // pour personne, et « Partager » demanderait d'abord confirmation. Le
+    // profil est rendu public le temps du test, puis remis comme il était.
+    const { id, prive } = await page.evaluate(async () => {
+        const avant = !!(await API.me.settings())?.privacy?.privateProfile;
+        await API.me.saveSettings({ privacy: { privateProfile: false } });
+        return { id: (await API.me.createList({ name: 'À montrer', isPublic: true })).id, prive: avant };
     });
     try {
         await page.goto('/collection-detail.html?id=' + id);
@@ -34,6 +39,9 @@ test('partager une liste : QR, lien, et QR depuis la page publique', async ({ pa
         await expect(page.locator('#pqrQr img')).toBeVisible();
         await expect(page.locator('#pqrLien')).toHaveValue(lien);
     } finally {
-        await page.evaluate((x) => API.me.deleteList(x), id);
+        await page.evaluate(async ([x, p]) => {
+            await API.me.deleteList(x);
+            await API.me.saveSettings({ privacy: { privateProfile: p } });
+        }, [id, prive]);
     }
 });
