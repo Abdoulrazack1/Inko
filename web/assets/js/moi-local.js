@@ -250,6 +250,37 @@
             secondes: mesures.length ? mesures.reduce((n, [, v]) => n + v, 0) : null };
     }
 
+    /**
+     * STA-06 : vitesse de lecture et temps pour rattraper. Même calcul que
+     * `server/lib/vitesse-lecture.js` (90 jours, paquets de plus de 3 chapitres
+     * à la même seconde ignorés, au moins 3 jours et 10 chapitres).
+     */
+    function vitesse(s) {
+        const FENETRE = 90, depuis = jourDe(new Date(Date.now() - FENETRE * 86400000));
+        const parSeconde = new Map();
+        for (const l of Object.values(s.readChapters)) for (const x of l) {
+            const t = x.readAt ? new Date(x.readAt).getTime() : NaN;
+            if (!Number.isFinite(t) || jourDe(x.readAt) < depuis) continue;
+            const sec = Math.floor(t / 1000);
+            parSeconde.set(sec, (parSeconde.get(sec) || 0) + 1);
+        }
+        const parJour = new Map();
+        for (const [sec, n] of parSeconde) if (n <= 3) { const j = jourDe(new Date(sec * 1000)); parJour.set(j, (parJour.get(j) || 0) + n); }
+        let jours = 0, chapitres = 0, secondes = 0;
+        for (const [j, v] of Object.entries(s.tempsLecture)) {
+            const n = parJour.get(j) || 0;
+            if (j < depuis || !n || !(v > 0)) continue;
+            jours++; chapitres += n; secondes += v;
+        }
+        const spc = jours >= 3 && chapitres >= 10 ? Math.round(secondes / chapitres) : null;
+        const series = s.favorites.filter((f) => Number(f.unreadCount) > 0 && !['completed', 'dropped'].includes((s.library[f.mangaId] || {}).status || f.status))
+            .map((f) => ({ mangaId: f.mangaId, source: f.source || null, titre: f.title || null, nonLus: Number(f.unreadCount), secondes: spc ? Number(f.unreadCount) * spc : null }))
+            .sort((a, b) => b.nonLus - a.nonLus);
+        const total = series.reduce((n, f) => n + f.nonLus, 0);
+        return { fenetre: FENETRE, secondesParChapitre: spc, jours, chapitres, secondes,
+            rattrapage: { chapitres: total, secondes: spc ? total * spc : null, nombre: series.length, series: series.slice(0, 20) } };
+    }
+
     /** Toutes les lectures, page par page : même contrat que le PC (STA-04). */
     function historique(s, q) {
         const plier = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -672,6 +703,7 @@
         case 'stats': {
             if (method !== 'GET') return ABSENT;
             if (arg === 'periode') return periode(s, q.get('du') || '', q.get('au') || '');
+            if (arg === 'vitesse') return vitesse(s);   // STA-06
             return arg === 'distribution' ? repartition(s, +q.get('months')) : statistiques(s);
         }
 

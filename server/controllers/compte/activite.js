@@ -294,6 +294,26 @@ async function ajouterTempsLecture(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// GET /me/stats/vitesse — STA-06 : temps moyen par chapitre, et temps pour
+// rattraper les séries en cours (celles qu'on n'a ni finies ni abandonnées).
+async function getStatsVitesse(req, res, next) {
+    try {
+        const uid = req.user.id;
+        const V = require('../../lib/vitesse-lecture');
+        const [temps] = await pool.query(
+            `SELECT DATE_FORMAT(day, '%Y-%m-%d') AS jour, seconds FROM reading_time
+             WHERE user_id = ? AND day >= DATE_SUB(CURDATE(), INTERVAL ? DAY)`, [uid, V.FENETRE_JOURS]);
+        const [lus] = await pool.query(
+            'SELECT read_at FROM read_chapters WHERE user_id = ? AND read_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)', [uid, V.FENETRE_JOURS]);
+        const v = V.vitesse(temps.map((t) => ({ jour: t.jour, secondes: Number(t.seconds) })), lus.map((l) => l.read_at));
+        const [favs] = await pool.query(
+            `SELECT manga_id, source, title, unread_count FROM favorites
+             WHERE user_id = ? AND unread_count > 0 AND (status IS NULL OR status NOT IN ('completed', 'dropped'))`, [uid]);
+        const r = V.rattrapage(favs.map((f) => ({ mangaId: f.manga_id, source: f.source, titre: f.title, nonLus: f.unread_count })), v.secondesParChapitre);
+        res.json({ fenetre: V.FENETRE_JOURS, ...v, rattrapage: r });
+    } catch (e) { next(e); }
+}
+
 // GET /me/temps-lecture?jours=30
 //
 // Rend le total ET le detail par jour. `mesure: false` quand rien n'a encore
@@ -321,6 +341,7 @@ async function getTempsLecture(req, res, next) {
 }
 
 module.exports = {
+    getStatsVitesse,
     getEvents,
     getStats,
     getStatsDistribution,
