@@ -48,6 +48,16 @@ Dans le lecteur de romans, **Réglages** (touche **S**) :
   L'œil s'accroche au début et devine le reste. La recherche, la sélection
   et la lecture vocale ne changent pas.
 
+## Renommer un personnage dans un roman
+
+Quand une traduction change le nom d'un personnage en cours de route,
+sélectionnez le nom dans le texte, puis touchez **Remplacer…** et écrivez le
+nom voulu. Il est remplacé dans tous les chapitres de la série. Seuls les
+mots entiers sont remplacés, en respectant les majuscules : « Lin » ne touche
+pas « Linda ». Dans les réglages de lecture, **Remplacements de noms…** montre
+la liste, une ligne par remplacement (`Ancien → Nouveau`), pour la série ou
+pour toute la source. Effacez une ligne pour revenir au texte d'origine.
+
 ## Changer la voix qui lit un roman
 
 Pendant la lecture audio, la petite barre en bas propose **Voix** : choisissez

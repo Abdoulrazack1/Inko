@@ -205,7 +205,11 @@
 
         if (!mangaId || !chapterId) { showError('Lien invalide.'); return; }
         // ROM-08 : règles venues d'un autre appareil — sans retarder le texte plus d'une seconde.
-        const reglesNettoyage = Promise.race([window.MH.nettoyage?.recevoir().catch(() => {}), new Promise((r) => setTimeout(r, 1000))]);
+        // ROM-11 : les remplacements suivent le même chemin.
+        const reglesNettoyage = Promise.race([
+            Promise.all([window.MH.nettoyage?.recevoir().catch(() => {}), window.MH.remplacements?.recevoir().catch(() => {})]),
+            new Promise((r) => setTimeout(r, 1000)),
+        ]);
 
         try {
             let m, chapsData, textData;
@@ -711,6 +715,8 @@
                 texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
                 ['traduire', 'Traduire', () => traduireSelection(texte)],
                 long && ['partager', 'Partager', () => partagerSelection(texte)],
+                // ROM-11 : un nom de un à quatre mots se renomme depuis la sélection.
+                window.MH.remplacements && texte.length <= 80 && texte.split(' ').length <= 4 && ['remplacer', 'Remplacer…', () => remplacerSelection(texte)],
                 window.MH.nettoyage && texte.length >= 3 && texte.length <= 200 && ['masquer', 'Masquer ce passage', () => {
                     if (!window.MH.nettoyage.ajouter(API.sources.current, manga.id, texte, 'serie')) return;
                     window.getSelection()?.removeAllRanges();
@@ -1104,6 +1110,7 @@
 
     // ── Contenu ──
     let dernierNettoyage = [];
+    let derniersRemplacements = 0;
     /** ROM-08 : redessine le chapitre après un changement de règles, à la même hauteur. */
     function renettoyer() {
         if (!currentText) return;
@@ -1115,6 +1122,27 @@
     function majNettoyage() {
         const n = document.getElementById('nsNetVal');
         if (n) n.textContent = dernierNettoyage.length ? `${dernierNettoyage.length} retiré${dernierNettoyage.length > 1 ? 's' : ''}` : 'rien de retiré';
+        const r = document.getElementById('nsRemplacer');
+        if (r) r.textContent = derniersRemplacements ? `Remplacements (${derniersRemplacements} dans ce chapitre)…` : 'Remplacements de noms…';
+    }
+    async function remplacerSelection(texte) {
+        const vers = await MH.prompt(`Remplacer « ${texte} » par :`, {
+            title: 'Remplacer dans toute la série', value: texte, okText: 'Remplacer',
+        });
+        if (vers === null || vers === undefined) return;
+        if (!window.MH.remplacements.ajouter(API.sources.current, manga.id, texte, String(vers).trim())) {
+            MH.toast?.('Remplacement impossible : le nouveau texte doit être différent et faire 80 signes au plus.');
+            return;
+        }
+        window.getSelection()?.removeAllRanges();
+        renettoyer();
+        MH.toast?.(`« ${texte} » remplacé dans toute la série. Réglages de lecture › Remplacements pour revenir en arrière.`);
+    }
+    function ouvrirRemplacements() {
+        window.MH.remplacements?.ouvrir({
+            source: API.sources.current, sourceNom: MH.sourceName?.(API.sources.current), mangaId: manga.id,
+            titre: manga.title, apres: renettoyer,
+        });
     }
     function ouvrirNettoyage() {
         window.MH.nettoyage?.ouvrir({
@@ -1153,6 +1181,8 @@
         // ROM-08 : publicités et notes de la source, retirées avant tout le reste
         // (sommaire, temps restant, recherche et voix ne les voient pas).
         dernierNettoyage = window.MH.nettoyage ? window.MH.nettoyage.appliquer(el, window.MH.nettoyage.reglesPour(API.sources.current, manga.id)).retires : [];
+        // ROM-11 : les noms renommés, juste après — tout ce qui suit lit le texte remplacé.
+        derniersRemplacements = window.MH.remplacements ? window.MH.remplacements.appliquer(el, window.MH.remplacements.pour(API.sources.current, manga.id)) : 0;
         indexerSections(el);
         majTempsRestant();
         armerCitation();   // audit AMEL-44
@@ -1667,6 +1697,7 @@
             ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}
             <div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>
             <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsNettoyage">Publicités et notes de la source…</button>
+            <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsRemplacer">Remplacements de noms…</button>
             <button type="button" class="btn btn-secondary btn-sm ns-net" id="nsDictionnaires">Dictionnaires hors ligne…</button>`;
         panel.querySelector('[data-key="font"]').previousElementSibling.insertAdjacentHTML('beforebegin', MH.html`<div class="ns-label"><span>Espace entre paragraphes</span><span id="nsParaVal">${Math.round(ns.para * 100)} %</span></div>
             <input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">
@@ -1705,6 +1736,7 @@
             MH.toast?.('Police retirée');
         });
         panel.querySelector('#nsNettoyage').addEventListener('click', () => { panel.remove(); ouvrirNettoyage(); });
+        panel.querySelector('#nsRemplacer').addEventListener('click', () => { panel.remove(); ouvrirRemplacements(); });
         panel.querySelector('#nsDictionnaires').addEventListener('click', () => { panel.remove(); ouvrirDictionnaires(); });
         majNettoyage();
         panel.querySelector('#nsSize').addEventListener('input', e => {
