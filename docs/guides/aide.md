@@ -81,6 +81,14 @@ Copiez-le tout de suite : il ne sera plus affiché. La personne l'ouvre, et la
 création de compte est déjà remplie avec son code. **Retirer** annule un lien
 encore inutilisé.
 
+## Montrer une liste à quelqu'un à côté de moi
+
+Ouvrez la liste, rendez-la publique, puis touchez **Partager**. Un QR
+apparaît : la personne le scanne avec l'appareil photo de son téléphone et la
+liste s'ouvre, sans compte. Le lien est aussi affiché dessous, avec **Copier
+le lien** et **Envoyer…**. Sur la page publique d'une liste, **Montrer le QR**
+fait la même chose.
+
 ## Noter quand j'ai commencé et fini une série
 
 Sur la fiche d'une série, sous **Mon avis**, le bloc **Mes dates** garde le
