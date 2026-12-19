@@ -125,6 +125,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `BACKUP_COPIE_DIR` | copie de chaque sauvegarde hors de la machine (dossier synchronisé, disque externe, partage monté), toujours chiffrée ; sur un serveur, exige `BACKUP_PASSPHRASE` (OPS-03) |
 | `BACKUP_WEBDAV_URL`, `BACKUP_WEBDAV_USER`, `BACKUP_WEBDAV_PASSWORD` | copie de chaque sauvegarde sur un WebDAV (Nextcloud, NAS), chiffrée avec `BACKUP_PASSPHRASE` ; se règle aussi dans Paramètres (FEA-05) |
 | `DISABLE_BACKUPS` | `1` : pas de sauvegarde quotidienne |
+| `DISQUE_ALERTE_GO`, `DISQUE_ALERTE_POURCENT` | seuil de l'alerte « disque presque plein » envoyée aux administrateurs, au plus une fois par jour : moins de `2` Go libres ou moins de `5` % du disque, sous l'un des dossiers de données (HUB-08) |
 | `INKO_UPLOADS_DIR` | dossier des fichiers importés (`server/uploads`, ou `%APPDATA%\Inko\uploads` dans l'app installée) |
 | `INKO_LOG_DIR` | dossier du journal JSON-lignes du hub, `inko.jsonl` tournant à 2 Mo (`server/journaux`, ou `%APPDATA%\Inko\journaux` dans l'app installée) — API-08 |
 | `LOCAL_IMPORT_QUOTA_MB` | quota de fichiers importés par compte |

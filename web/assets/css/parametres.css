@@ -286,3 +286,12 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .inv-liste { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
 .inv-liste li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border); font-size: var(--t-s); color: var(--text2); }
 .inv-liste .inv-expiree, .inv-liste .inv-utilisee { color: var(--text3); }
+
+/* HUB-08 : place libre sous chaque dossier, et l'alerte quand il en manque. */
+.emplacement-place { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
+.emplacement-jauge { flex: 0 0 96px; height: 6px; border-radius: var(--r-pastille); background: var(--bg3); overflow: hidden; }
+.emplacement-jauge > span { display: block; height: 100%; background: var(--accent); }
+.emplacement-place.alerte { color: var(--red-text); }
+.emplacement-place.alerte .emplacement-jauge > span { background: var(--red-text); }
+.emplacement-alerte { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle);
+    background: color-mix(in srgb, var(--red-text) 12%, transparent); color: var(--text); font-size: var(--t-s); }

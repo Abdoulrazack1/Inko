@@ -265,7 +265,7 @@
             reply:   ['reply'],
             mention: ['mention'],
             badge:   ['badge'],
-            system:  ['system'],
+            system:  ['system', 'disque_plein'],   // HUB-08
         };
         let shown = items;
         if (filter === 'unread') shown = items.filter(n => !n.read);

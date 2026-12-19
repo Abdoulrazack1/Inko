@@ -190,6 +190,10 @@ complète.
 - Les fichiers que tu as importés toi-même (EPUB, CBZ, PDF) ne sont **pas**
   dans ces sauvegardes. **Paramètres › Où sont mes données** indique leur
   dossier : copie-le à part.
+- **Paramètres › Où sont mes données** montre aussi la place libre sur le
+  disque de chaque dossier. Sous 2 Go libres (ou 5 % du disque), la carte
+  l'écrit en rouge et les administrateurs reçoivent une notification, au plus
+  une fois par jour : libère de la place avant que les sauvegardes échouent.
 
 Si l'application ne démarre plus, la restauration se fait aussi en ligne de
 commande, sur le PC qui héberge Inko :
