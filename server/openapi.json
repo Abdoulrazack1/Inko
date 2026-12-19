@@ -286,6 +286,24 @@
         }
       }
     },
+    "/auth/inscriptions": {
+      "get": {
+        "summary": "GET /auth/inscriptions",
+        "operationId": "Inscriptions_etat",
+        "tags": [
+          "auth"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/auth/login": {
       "post": {
         "summary": "POST /auth/login",
@@ -5321,6 +5339,136 @@
           }
         ],
         "x-auth": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/admin/inscriptions": {
+      "get": {
+        "summary": "CPT-05 : ouvertes, sur invitation ou fermées ; liens d'invitation à usage unique.",
+        "operationId": "Inscriptions_lire",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT /admin/inscriptions",
+        "operationId": "Inscriptions_regler",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/admin/invitations": {
+      "post": {
+        "summary": "POST /admin/invitations",
+        "operationId": "Inscriptions_inviter",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/admin/invitations/{id}": {
+      "delete": {
+        "summary": "DELETE /admin/invitations/:id",
+        "operationId": "Inscriptions_retirer",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
         "parameters": [
           {
             "name": "id",

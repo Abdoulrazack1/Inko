@@ -72,7 +72,7 @@
             envoyer(ev.target, async (d) => {
                 if (!d.username || d.username.trim().length < 2) throw new Error('Nom d’utilisateur trop court (2 caractères au moins).');
                 if (!API.auth.validateEmail(d.email)) throw new Error('Adresse e-mail invalide.');
-                await API.auth.register({ username: d.username.trim(), email: d.email.trim(), password: d.password });
+                await API.auth.register({ username: d.username.trim(), email: d.email.trim(), password: d.password, invitation: (d.invitation || '').trim() || undefined });
                 entrer();
             });
         });
@@ -108,6 +108,27 @@
         });
     }
 
+    // CPT-05 : selon le hub, créer un compte est ouvert, sur invitation ou fermé.
+    async function preparerInscription() {
+        let r;
+        try { r = await API.auth.inscriptions(param('invitation')); } catch (e) { return; }   // ancien hub : rien ne change
+        if (r.mode === 'fermees') {
+            $('cxOngletInscription').hidden = true;
+            if (!$('cxInscription').hidden) montrer('cxConnexion');
+            const p = $('cxConnexion').querySelector('.cx-ok');
+            p.textContent = 'La création de comptes est fermée sur ce hub. Demande un compte à la personne qui l’administre.';
+            p.hidden = false;
+            return;
+        }
+        if (r.mode !== 'invitation') return;
+        $('cxInvitationLigne').hidden = false;
+        $('cxInvitationAide').hidden = false;
+        const champ = $('cxInscription').querySelector('input[name=invitation]');
+        champ.required = true;
+        if (param('invitation')) champ.value = param('invitation');
+        if (r.invitationValide === false) erreur($('cxInscription'), 'Ce lien d’invitation a déjà servi ou a expiré. Demande-en un nouveau.');
+    }
+
     function preparerReinit(email, jeton) {
         const f = $('cxReinit');
         f.querySelector('input[name=email]').value = email || '';
@@ -121,7 +142,8 @@
         brancher();
         // Lien reçu par e-mail : connexion.html?reset=<code>&email=<adresse>
         if (param('reset')) { preparerReinit(param('email'), param('reset')); return; }
-        montrer(location.hash === '#inscription' ? 'cxInscription' : 'cxConnexion');
+        montrer(location.hash === '#inscription' || param('invitation') ? 'cxInscription' : 'cxConnexion');
+        preparerInscription();
         // CPT-08 : on ajoute un profil à cet appareil ; les autres restent ouverts.
         if (param('ajout')) {
             $('cxTitre').textContent = 'Ajouter un profil';

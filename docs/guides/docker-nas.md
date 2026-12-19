@@ -21,7 +21,8 @@ INKO_VERSION=2.9.0                        # facultatif : sans lui, la dernière 
 
 Inko répond ensuite sur le port **8088** de la machine. Le premier compte créé
 sur la page de connexion devient administrateur. Une fois les comptes de la
-maison créés, ajoute `INSCRIPTIONS=fermees` au `.env`.
+maison créés, ajoute `INSCRIPTIONS=fermees` au `.env`, ou choisis « Sur invitation » dans
+Paramètres, carte « Comptes et signalements », pour envoyer un lien à usage unique.
 
 Les fichiers importés, les sauvegardes et le journal vivent dans des volumes
 Docker (`inko-uploads`, `inko-backups`, `inko-journaux`) : ils survivent aux
