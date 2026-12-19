@@ -77,6 +77,7 @@
         try { await Promise.all([commentaires(), comptes()]); }
         catch (e) { return; }
         carte.hidden = false;
+        MH.invitations?.monter(document.getElementById('modInscriptions'));   // CPT-05
 
         let attente;
         champ.addEventListener('input', () => { clearTimeout(attente); attente = setTimeout(() => comptes().catch(rate), 250); });

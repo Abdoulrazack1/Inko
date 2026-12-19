@@ -40,7 +40,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `DISABLE_CSP` | `1` : la CSP ne bloque plus rien, elle signale seulement dans la console (dépannage) |
 | `DISABLE_HSTS` | `1` : coupe HSTS en production |
 | `LOCAL_MODE` | `1` : un seul compte local connecté automatiquement (app de bureau) |
-| `INSCRIPTIONS` | `fermees` : plus d'inscription libre après le premier compte |
+| `INSCRIPTIONS` | `fermees` : plus d'inscription libre après le premier compte ; `invitation` : seulement avec un lien d'invitation. Valeur de départ : un administrateur peut changer le mode dans les Paramètres, et ce choix l'emporte |
 | `INKO_MDNS` | `0` : n'annonce pas le hub sur le réseau local (mDNS) |
 | `APP_VERSION` | version de l'app installée ; sa présence signale l'application de bureau |
 | `INKO_LANCEMENT` | jeton de lancement que l'écran de démarrage vérifie (posé par l'app de bureau) |

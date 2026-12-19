@@ -38,6 +38,8 @@
         <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
         <label>Mot de passe<input type="password" name="password" autocomplete="new-password" required aria-describedby="cxForce"></label>
         <p class="cx-aide" id="cxForce">Au moins 8 caractères, et pas un mot de passe courant.</p>
+        <label id="cxInvitationLigne" hidden>Code d’invitation<input type="text" name="invitation" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="cxInvitationAide"></label>
+        <p class="cx-aide" id="cxInvitationAide" hidden>Ce hub crée des comptes sur invitation. Le lien reçu remplit ce code tout seul.</p>
         <p class="cx-erreur" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary">Créer mon compte</button>
       </form>

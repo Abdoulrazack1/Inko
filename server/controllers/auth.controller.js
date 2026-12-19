@@ -10,6 +10,7 @@ const jwt    = require('jsonwebtoken');
 const SECRET = require('../lib/secret');
 const { sign, revokeTokens } = require('../middleware/auth');
 const journal = require('../lib/journal-connexions');   // CPT-16
+const inscriptions = require('../lib/inscriptions');      // CPT-05
 const { enTransaction } = require('../lib/transaction');
 
 // Client ID Google : priorité à la variable d'environnement, sinon fichier de
@@ -192,11 +193,15 @@ async function register(req, res, next) {
         if ([username, email, password].some(v => v != null && typeof v !== 'string'))
             return res.status(400).json({ error: 'Saisie invalide', code: 'SAISIE_INVALIDE' });
         // OPS-01 : sur un hub exposé, n'importe qui pouvait créer un compte.
-        // INSCRIPTIONS=fermees les ferme — sauf pour le tout premier compte,
-        // sans lequel personne ne pourrait jamais entrer.
-        if (/^ferm/i.test(process.env.INSCRIPTIONS || '')) {
+        // CPT-05 : ouvertes, sur invitation ou fermées — sauf pour le tout
+        // premier compte, sans lequel personne ne pourrait jamais entrer.
+        const modeInscription = await inscriptions.mode();
+        if (modeInscription !== 'ouvertes') {
             const [[n]] = await pool.query('SELECT COUNT(*) AS n FROM users');
-            if (n.n > 0) return res.status(403).json({ error: 'Les inscriptions sont fermées sur ce hub. Demande un compte à la personne qui l’administre.', code: 'INSCRIPTIONS_FERMEES' });
+            if (n.n > 0) {
+                if (modeInscription === 'fermees') return res.status(403).json({ error: 'Les inscriptions sont fermées sur ce hub. Demande un compte à la personne qui l’administre.', code: 'INSCRIPTIONS_FERMEES' });
+                if (!(await inscriptions.valide((req.body || {}).invitation))) return res.status(403).json({ error: 'Il faut une invitation valide pour créer un compte sur ce hub. Demande un lien à la personne qui l’administre.', code: 'INVITATION_REQUISE' });
+            }
         }
         if (!username || username.trim().length < 2)
             return res.status(400).json({ error: "Nom d'utilisateur trop court (2 caractères min)" });
@@ -223,6 +228,14 @@ async function register(req, res, next) {
         if (nameTaken) return res.status(409).json({ error: 'Ce nom d\'utilisateur est déjà pris' });
 
         const hash = await bcrypt.hash(password, 10);
+        // CPT-05 : l'invitation est réservée juste avant la création, et rendue
+        // si la création échoue — un lien ne sert qu'une fois, même à deux.
+        let invitation = null;
+        if (modeInscription === 'invitation' && (req.body || {}).invitation) {
+            invitation = await inscriptions.consommer(req.body.invitation);
+            const [[n]] = await pool.query('SELECT COUNT(*) AS n FROM users');
+            if (!invitation && n.n > 0) return res.status(403).json({ error: 'Cette invitation a déjà servi ou a expiré.', code: 'INVITATION_REQUISE' });
+        }
         let result;
         try {
             [result] = await pool.query(
@@ -230,6 +243,7 @@ async function register(req, res, next) {
                 [username.trim(), email.toLowerCase(), hash, username.trim()[0].toUpperCase()]
             );
         } catch (e) {
+            if (invitation) await inscriptions.rendre(invitation);
             if (e.code === 'ER_DUP_ENTRY') {
                 return res.status(409).json({
                     error: /uq_username/.test(e.message)
@@ -239,6 +253,7 @@ async function register(req, res, next) {
             }
             throw e;
         }
+        if (invitation) await inscriptions.attribuer(invitation, result.insertId);
         await profilPrive(result.insertId);
         // OPS-09 : sur une instance neuve, personne n'était administrateur — et
         // aucun écran ne permettait d'en nommer un. Le premier compte créé
