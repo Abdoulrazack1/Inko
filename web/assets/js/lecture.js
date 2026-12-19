@@ -1184,6 +1184,7 @@
         // ROM-11 : les noms renommés, juste après — tout ce qui suit lit le texte remplacé.
         derniersRemplacements = window.MH.remplacements ? window.MH.remplacements.appliquer(el, window.MH.remplacements.pour(API.sources.current, manga.id)) : 0;
         indexerSections(el);
+        window.MHNotesBulle?.armer(el);   // ROM-13 : les appels de note s'ouvrent en bulle
         majTempsRestant();
         armerCitation();   // audit AMEL-44
         surlignerCitations();   // FEA-14
