@@ -81,6 +81,19 @@ Copiez-le tout de suite : il ne sera plus affiché. La personne l'ouvre, et la
 création de compte est déjà remplie avec son code. **Retirer** annule un lien
 encore inutilisé.
 
+## Agir sur plusieurs séries d'un coup
+
+Dans la **Bibliothèque**, touchez **Sélectionner**, puis les séries voulues
+(ou **Tout sélectionner**). La barre du bas propose alors, en plus du statut,
+de la catégorie et des étiquettes :
+
+- **Marquer lu** marque tous les chapitres des séries choisies. **Annuler**,
+  juste après, ne retire que ce qui vient d'être marqué.
+- **Télécharger…** met en file les 5 ou 10 prochains chapitres non lus de
+  chaque série, ou tous. Les romans se téléchargent depuis leur lecteur.
+- **Exporter** enregistre un tableau (CSV) des séries choisies, à ouvrir dans
+  un tableur.
+
 ## Montrer une liste à quelqu'un à côté de moi
 
 Ouvrez la liste, rendez-la publique, puis touchez **Partager**. Un QR
