@@ -48,6 +48,14 @@ Dans le lecteur de romans, **Réglages** (touche **S**) :
   L'œil s'accroche au début et devine le reste. La recherche, la sélection
   et la lecture vocale ne changent pas.
 
+## Changer la voix qui lit un roman
+
+Pendant la lecture audio, la petite barre en bas propose **Voix** : choisissez
+une des voix installées sur l'appareil pour la langue du livre, et sa hauteur
+(grave, normale, aiguë). Le changement s'entend tout de suite ; **Essayer**
+fait entendre une phrase. Le choix est retenu par langue : la voix choisie
+pour les romans en français ne lira pas un roman en anglais.
+
 ## Lire un roman avec ma propre police
 
 Dans le lecteur de romans, ouvrez les réglages (touche **S**), puis

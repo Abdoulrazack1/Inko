@@ -405,3 +405,8 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 }
 .novel-settings-pop .ns-note { margin: 0; color: var(--text3); font-size: var(--t-xs); }
 .ns-polices { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+/* ROM-06 : la feuille « Voix » */
+.tts-voix { display: grid; gap: var(--sp-3); }
+.tts-voix label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.tts-hauteur { border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.tts-hauteur label { display: flex; align-items: center; gap: var(--sp-1); }

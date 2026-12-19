@@ -886,6 +886,33 @@
         return Object.fromEntries(liste.slice(0, max));
     }
 
+    // ROM-06 : la voix et sa hauteur, retenues PAR LANGUE — la voix française
+    // ne doit pas lire un roman anglais, et l'inverse.
+    const HAUTEURS = [[0.8, 'Grave'], [1, 'Normale'], [1.2, 'Aiguë']];
+    const langueCourte = (l) => String(l || '').toLowerCase().split(/[-_]/)[0] || 'fr';
+    /** La voix retenue pour cette langue si elle existe encore, sinon une de la langue, sinon du français. */
+    function choisirVoix(voices, lang, preferee) {
+        const l = langueCourte(lang);
+        const de = (code) => (v) => v.lang && langueCourte(v.lang) === code;
+        return (preferee && voices.find((v) => v.voiceURI === preferee && de(l)(v)))
+            || voices.find((v) => de(l)(v) && v.default) || voices.find(de(l))
+            || voices.find(de('fr')) || voices[0] || null;
+    }
+    /** Lit une préférence rangée par langue (objet { fr: …, en: … }). */
+    function parLangue(pref, lang) {
+        return pref && typeof pref === 'object' && !Array.isArray(pref) ? pref[langueCourte(lang)] : undefined;
+    }
+    function hauteurVoix(lang) {
+        const h = Number(parLangue(window.Storage?.getPref?.('tts_hauteur'), lang));
+        return HAUTEURS.some(([v]) => v === h) ? h : 1;
+    }
+    function retenirParLangue(cle, lang, valeur) {
+        const avant = window.Storage?.getPref?.(cle);
+        const o = avant && typeof avant === 'object' && !Array.isArray(avant) ? { ...avant } : {};
+        if (valeur == null) delete o[langueCourte(lang)]; else o[langueCourte(lang)] = valeur;
+        window.Storage?.setPref?.(cle, o);
+    }
+
     const TTS = (function () {
         const synth = window.speechSynthesis;
         let paras = [];          // <p>/<h1> à lire
@@ -901,12 +928,9 @@
             const root = document.getElementById('novelContent');
             paras = root ? [...root.querySelectorAll('h1, p, li')].filter(p => p.textContent.trim().length > 1) : [];
         }
+        const langue = () => langueCourte((manga && manga.langs && manga.langs[0]) || document.documentElement.lang || 'fr');
         function pickVoice() {
-            const voices = synth.getVoices() || [];
-            const lang = (manga && manga.langs && manga.langs[0]) || (document.documentElement.lang || 'fr');
-            return voices.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.toLowerCase()))
-                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr'))
-                || voices[0] || null;
+            return choisirVoix(synth.getVoices() || [], langue(), parLangue(window.Storage?.getPref?.('tts_voix'), langue()));
         }
         function highlight(el) {
             paras.forEach(p => p.classList.remove('tts-reading'));
@@ -922,7 +946,7 @@
             position = base;
             const u = new SpeechSynthesisUtterance(texte.slice(base));
             const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-            u.rate = vitesseVoix(); u.pitch = 1;
+            u.rate = vitesseVoix(); u.pitch = hauteurVoix(langue());
             u.onboundary = (ev) => { if (Number.isFinite(ev.charIndex)) position = base + ev.charIndex; };
             u.onend = () => { if (playing && u === courante) speakFrom(idx + 1); };
             u.onerror = () => { if (playing && u === courante) speakFrom(idx + 1); };
@@ -971,7 +995,8 @@
             b.className = 'tts-bar';
             b.setAttribute('role', 'group');
             b.setAttribute('aria-label', 'Lecture audio');
-            b.innerHTML = `<button type="button" data-tts="vitesse" title="Vitesse de la voix"></button>
+            b.innerHTML = `<button type="button" data-tts="voix" title="Choisir la voix et sa hauteur">Voix</button>
+                <button type="button" data-tts="vitesse" title="Vitesse de la voix"></button>
                 <button type="button" data-tts="minuterie" title="S’arrêter tout seul au bout de…" aria-pressed="false"></button>
                 <button type="button" data-tts="stop" title="Arrêter la lecture audio" aria-label="Arrêter la lecture audio">■</button>`;
             b.querySelector('[data-tts="vitesse"]').addEventListener('click', () => {
@@ -990,10 +1015,46 @@
                 majBarre();
             });
             b.querySelector('[data-tts="stop"]').addEventListener('click', () => stop());
+            b.querySelector('[data-tts="voix"]').addEventListener('click', choisirLaVoix);
             document.body.appendChild(b);
             clearInterval(affichage);
             affichage = setInterval(majBarre, 30000);
             majBarre();
+        }
+
+        // ROM-06 : la feuille « Voix ». Le choix s'entend tout de suite.
+        async function choisirLaVoix() {
+            if (!MH.feuille) await MH.charger('assets/js/feuille.js');
+            const l = langue();
+            const voix = (synth.getVoices() || []).filter((v) => v.lang && langueCourte(v.lang) === l);
+            const actuelle = pickVoice();
+            const form = document.createElement('form');
+            form.className = 'tts-voix';
+            form.innerHTML = MH.html`${voix.length ? MH.html`<label>Voix (${l})<select name="voix" class="set-input">${voix.map((v) => MH.html`<option value="${v.voiceURI}" ${MH.brut(actuelle && v.voiceURI === actuelle.voiceURI ? 'selected' : '')}>${v.name}${v.localService === false ? ' (en ligne)' : ''}</option>`)}</select></label>`
+                : MH.html`<p class="ns-note">Aucune voix « ${l} » sur cet appareil : la lecture prend la plus proche.</p>`}
+                <fieldset class="tts-hauteur"><legend>Hauteur</legend>${HAUTEURS.map(([v, t]) => MH.html`<label><input type="radio" name="hauteur" value="${String(v)}" ${MH.brut(v === hauteurVoix(l) ? 'checked' : '')}> ${t}</label>`)}</fieldset>
+                <p class="ns-note">Retenu pour les livres en « ${l} » seulement.</p>`;
+            const appliquer = () => {
+                const d = new FormData(form);
+                if (d.get('voix')) retenirParLangue('tts_voix', l, d.get('voix'));
+                retenirParLangue('tts_hauteur', l, Number(d.get('hauteur')) === 1 ? null : Number(d.get('hauteur')));
+                if (playing) { const p = position; courante = null; synth.cancel(); speakFrom(idx, p); }
+            };
+            form.addEventListener('change', appliquer);
+            MH.feuille({
+                titre: 'Voix de lecture', hauteur: 'rapide', contenu: form,
+                actions: [
+                    { libelle: 'Essayer', onClick: () => {
+                        appliquer();
+                        if (playing) return;
+                        const u = new SpeechSynthesisUtterance(l === 'fr' ? 'Voici la voix choisie.' : 'This is the chosen voice.');
+                        const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+                        u.rate = vitesseVoix(); u.pitch = hauteurVoix(l);
+                        synth.cancel(); synth.speak(u);
+                    } },
+                    { libelle: 'Fermer', principal: true, onClick: (f) => { appliquer(); f.fermer(); } },
+                ],
+            });
         }
 
         function start() {
@@ -1038,7 +1099,7 @@
         const enPartant = () => { if (playing && idx >= 0) retenir({ idx, position }); try { synth.cancel(); } catch (e) { window.MH?.err?.('lecture.js', e); } };
         window.addEventListener('beforeunload', enPartant);
         window.addEventListener('pagehide', enPartant);
-        return { toggle, stop };
+        return { toggle, stop, choisirLaVoix };
     })();
 
     // ── Contenu ──
