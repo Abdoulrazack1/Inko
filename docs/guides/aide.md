@@ -111,6 +111,14 @@ de la catégorie et des étiquettes :
 - **Exporter** enregistre un tableau (CSV) des séries choisies, à ouvrir dans
   un tableur.
 
+## Suivre ou signaler la liste de quelqu'un
+
+Sur la page publique d'une liste, **Suivre** la range dans **Collections ›
+Listes suivies** : c'est l'original, qui se met à jour quand son auteur y
+ajoute des séries (pour en faire votre version, utilisez **Copier chez moi**).
+**Ne plus suivre** la retire. **Signaler** envoie la liste aux administrateurs
+du hub, avec la raison que vous donnez ; ils peuvent la rendre privée.
+
 ## Montrer une liste à quelqu'un à côté de moi
 
 Ouvrez la liste, rendez-la publique, puis touchez **Partager**. Un QR

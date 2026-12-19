@@ -31,6 +31,7 @@
             return;
         }
 
+        afficherSuivies();   // PAGE-18 : sans attendre, et même sans liste à soi
         document.getElementById('listsOutils').hidden = true;
         state.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner-inline"></div></div>';
         grid.innerHTML = '';
@@ -54,6 +55,31 @@
 
         state.innerHTML = '';
         renderGrid();
+    }
+
+    // ── Listes suivies (PAGE-18) ─────────────────────────────
+    async function afficherSuivies() {
+        const zone = document.getElementById('listesSuivies'), ul = document.getElementById('listesSuiviesListe');
+        if (!zone || !ul || !API.listes?.suivies) return;
+        let suivies;
+        try { suivies = await API.listes.suivies(); } catch (e) { zone.hidden = true; return; }
+        zone.hidden = !suivies.length;
+        ul.innerHTML = suivies.map((l) => MH.html`<li class="ls-suivie" data-liste="${String(l.id)}">
+            <a href="liste.html?id=${encodeURIComponent(l.id)}"><b>${l.name}</b>
+                <span>par ${l.owner} · ${l.items} série${l.items > 1 ? 's' : ''}</span></a>
+            <button type="button" class="btn btn-ghost btn-sm" data-ne-plus-suivre aria-label="Ne plus suivre : ${l.name}">Ne plus suivre</button></li>`).join('');
+        ul.onclick = async (e) => {
+            const b = e.target.closest('[data-ne-plus-suivre]');
+            if (!b) return;
+            const li = b.closest('[data-liste]');
+            b.disabled = true;
+            try {
+                await API.listes.nePlusSuivre(li.dataset.liste);
+                li.remove();
+                zone.hidden = !ul.children.length;
+                MH.toast?.('Tu ne suis plus cette liste');
+            } catch (err) { b.disabled = false; MH.toastErreur(err); }
+        };
     }
 
     function renderGrid() {

@@ -20,13 +20,10 @@
 
         let liste;
         try {
-            liste = await fetch(`${API.base}/lists/${encodeURIComponent(id)}`).then(r => {
-                if (r.status === 404) throw new Error('__introuvable__');
-                if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
-                return r.json();
-            });
+            // PAGE-18 : par l'API, pour que la session dise si on la suit déjà.
+            liste = await API.listes.lire(id);
         } catch (e) {
-            if (e.message !== '__introuvable__') {
+            if (e.status !== 404) {
                 if (!e.status) { e.network = true; e.message = ''; }   // `fetch` n'a pas abouti
                 MH.poserEtatErreur(wrap, e, { niveau: 1, onRetry: () => location.reload() });
                 return;
@@ -51,10 +48,13 @@
                 <div class="pl-meta">
                     ${items.length} titre${items.length > 1 ? 's' : ''}
                     ${liste.owner ? ` · par <a href="u.html?u=${encodeURIComponent(liste.owner)}">${MH.esc(liste.owner)}</a>` : ''}
+                    <span id="plAbonnes">${abonnes(liste.abonnes)}</span>
                 </div>
                 <div class="pl-actions">
                     ${items.length && API.isLoggedIn() ? '<button type="button" class="btn btn-secondary btn-sm" id="plCopier">Copier chez moi</button>' : ''}
                     <button type="button" class="btn btn-secondary btn-sm" id="plQr">Montrer le QR</button>
+                    ${API.isLoggedIn() && !liste.aMoi ? `<button type="button" class="btn ${liste.suivie ? 'btn-secondary' : 'btn-primary'} btn-sm" id="plSuivre" aria-pressed="${liste.suivie ? 'true' : 'false'}">${liste.suivie ? 'Ne plus suivre' : 'Suivre'}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="plSignaler">Signaler</button>` : ''}
                 </div>
             </div>
             ${items.length
@@ -68,6 +68,36 @@
                 await MH.partagerLien({ titre: 'Partager la liste', url: location.href, texte: liste.name });
             } catch (err) { MH.toastErreur(err); }
         });
+        // PAGE-18 : suivre range la liste dans « Listes suivies » de ses collections.
+        document.getElementById('plSuivre')?.addEventListener('click', async (e) => {
+            const b = e.currentTarget;
+            const suivre = b.getAttribute('aria-pressed') !== 'true';
+            b.disabled = true;
+            try {
+                await (suivre ? API.listes.suivre(liste.id) : API.listes.nePlusSuivre(liste.id));
+                liste.abonnes = Math.max(0, (liste.abonnes || 0) + (suivre ? 1 : -1));
+                b.setAttribute('aria-pressed', String(suivre));
+                b.textContent = suivre ? 'Ne plus suivre' : 'Suivre';
+                b.classList.toggle('btn-primary', !suivre);
+                b.classList.toggle('btn-secondary', suivre);
+                document.getElementById('plAbonnes').textContent = abonnes(liste.abonnes);
+                MH.toast?.(suivre ? 'Liste suivie : retrouve-la dans tes collections' : 'Tu ne suis plus cette liste');
+            } catch (err) { MH.toastErreur(err); }
+            b.disabled = false;
+        });
+        document.getElementById('plSignaler')?.addEventListener('click', async (e) => {
+            const b = e.currentTarget;
+            const raison = await MH.prompt('Pourquoi signaler cette liste ? Un administrateur du hub la regardera.', {
+                title: 'Signaler la liste', placeholder: 'Contenu choquant, spam…', okText: 'Signaler',
+            });
+            if (raison === null || raison === undefined) return;
+            b.disabled = true;
+            try {
+                const r = await API.listes.signaler(liste.id, String(raison).trim().slice(0, 255));
+                b.textContent = 'Signalée';
+                MH.toast?.(r && r.deja ? 'Tu l’avais déjà signalée : c’est noté' : 'Merci, la liste est signalée');
+            } catch (err) { b.disabled = false; MH.toastErreur(err); }
+        });
         document.getElementById('plCopier')?.addEventListener('click', async (e) => {
             const b = e.currentTarget;
             b.disabled = true;
@@ -77,6 +107,8 @@
             } catch (err) { b.disabled = false; MH.toastErreur(err); }
         });
     });
+
+    const abonnes = (n) => (n > 0 ? ` · ${n} abonné${n > 1 ? 's' : ''}` : '');
 
     function carte(m) {
         // La couverture a son propre conteneur, comme toutes les autres

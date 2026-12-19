@@ -62,11 +62,15 @@ async function listReports(req, res, next) {
         const [rows] = await pool.query(
             `SELECT r.id, r.reason, r.status, r.created_at, r.manga_id,
                     c.id AS comment_id, c.text AS comment_text,
-                    au.username AS author, ru.username AS reporter,
-                    (SELECT COUNT(*) FROM reports r2 WHERE r2.comment_id = r.comment_id AND r2.status='open') AS report_count
+                    r.list_id, l.name AS list_name, l.is_public AS list_public,
+                    COALESCE(au.username, lu.username) AS author, ru.username AS reporter,
+                    (SELECT COUNT(*) FROM reports r2 WHERE r2.status = 'open'
+                        AND ((r.comment_id IS NOT NULL AND r2.comment_id = r.comment_id) OR (r.list_id IS NOT NULL AND r2.list_id = r.list_id))) AS report_count
              FROM reports r
              LEFT JOIN comments c ON c.id = r.comment_id
              LEFT JOIN users au ON au.id = c.user_id
+             LEFT JOIN lists l ON l.id = r.list_id
+             LEFT JOIN users lu ON lu.id = l.user_id
              LEFT JOIN users ru ON ru.id = r.reporter_id
              WHERE r.status = ? ORDER BY r.created_at DESC LIMIT 100`,
             [status]
@@ -74,7 +78,8 @@ async function listReports(req, res, next) {
         res.json(rows.map(r => ({
             id: r.id, reason: r.reason, status: r.status, createdAt: r.created_at,
             mangaId: r.manga_id, commentId: r.comment_id, commentText: r.comment_text,
-            author: r.author, reporter: r.reporter, reportCount: r.report_count,
+            listId: r.list_id, listName: r.list_name, listPublic: r.list_id ? !!r.list_public : null,   // PAGE-18
+            author: r.author, reporter: r.reporter, reportCount: Number(r.report_count),
         })));
     } catch (e) { next(e); }
 }
@@ -84,8 +89,21 @@ async function resolveReport(req, res, next) {
     try {
         const id = parseInt(req.params.id, 10);
         const action = req.body && req.body.action;
-        const [[rep]] = await pool.query('SELECT id, comment_id FROM reports WHERE id = ?', [id]);
+        const [[rep]] = await pool.query('SELECT id, comment_id, list_id FROM reports WHERE id = ?', [id]);
         if (!rep) return res.status(404).json({ error: 'Signalement introuvable' });
+
+        // PAGE-18 : une liste signalée n'est pas supprimée — elle appartient à
+        // son auteur. Elle redevient privée, et tous ses signalements ouverts
+        // sont traités d'un coup.
+        if (rep.list_id) {
+            if (action === 'delete') {
+                await pool.query('UPDATE lists SET is_public = 0 WHERE id = ?', [rep.list_id]);
+                await pool.query("UPDATE reports SET status = 'resolved' WHERE list_id = ? AND status = 'open'", [rep.list_id]);
+                return res.json({ ok: true, status: 'resolved', privee: true });
+            }
+            await pool.query("UPDATE reports SET status = 'dismissed' WHERE id = ?", [id]);
+            return res.json({ ok: true, status: 'dismissed' });
+        }
 
         if (action === 'delete' && rep.comment_id) {
             // Cascade FK : supprime aussi les réponses et les reports liés

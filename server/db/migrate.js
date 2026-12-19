@@ -963,6 +963,21 @@ const MIGRATIONS = [
             CONSTRAINT invitations_utilisee_par_fk FOREIGN KEY (utilisee_par) REFERENCES users (id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 48, name: 'listes_suivies et reports.list_id — suivre ou signaler une liste publique (PAGE-18)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS listes_suivies (
+            user_id   INT NOT NULL,
+            list_id   INT NOT NULL,
+            suivie_le TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, list_id),
+            INDEX idx_listes_suivies_liste (list_id),
+            CONSTRAINT listes_suivies_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+            CONSTRAINT listes_suivies_list_fk FOREIGN KEY (list_id) REFERENCES lists (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+        if (!(await columnExists('reports', 'list_id'))) {
+            await run('ALTER TABLE reports ADD COLUMN list_id INT DEFAULT NULL');
+            await run('ALTER TABLE reports ADD CONSTRAINT fk_report_list FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
