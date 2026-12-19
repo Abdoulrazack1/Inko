@@ -470,9 +470,19 @@
             const ext = /png/.test(type) ? 'png' : /webp/.test(type) ? 'webp' : /gif/.test(type) ? 'gif' : /avif/.test(type) ? 'avif' : 'jpg';
             return `Chapitre ${ch}/${String(index + 1).padStart(3, '0')}.${ext}`;
         },
-        comicInfo(titre, chapitres) {
+        // DL-08 : de quoi ranger l'archive dans Komga, Kavita ou une liseuse —
+        // la série, le nombre de chapitres et de pages, la source et la langue
+        // quand on les connaît. Un champ inconnu n'est pas écrit.
+        comicInfo(titre, chapitres, { pages = null, source = null, langue = null } = {}) {
             const x = (t) => String(t ?? '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-            return `<?xml version="1.0" encoding="utf-8"?>\n<ComicInfo>\n  <Series>${x(titre)}</Series>\n  <Notes>Exporté depuis Inko : ${chapitres} chapitre(s).</Notes>\n</ComicInfo>\n`;
+            const champ = (nom, v) => (v == null || v === '' ? '' : `  <${nom}>${x(v)}</${nom}>\n`);
+            return `<?xml version="1.0" encoding="utf-8"?>\n<ComicInfo>\n  <Series>${x(titre)}</Series>\n`
+                + champ('Count', chapitres) + champ('PageCount', pages) + champ('LanguageISO', langue)
+                + champ('Publisher', source)
+                + `  <Notes>Exporté depuis Inko : ${chapitres} chapitre(s).</Notes>\n</ComicInfo>\n`;
+        },
+        nomCbz(titre) {
+            return `${String(titre || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'serie'}.cbz`;
         },
         async exporterCbz(mangaId, { onProgress } = {}) {
             if (typeof window.JSZip === 'undefined') throw new Error('Archivage indisponible sur cette page');
@@ -498,10 +508,44 @@
                 }
             }
             const titre = chapitres[0].mangaTitle || mangaId;
-            zip.file('ComicInfo.xml', this.comicInfo(titre, chapitres.length));
+            zip.file('ComicInfo.xml', this.comicInfo(titre, chapitres.length, {
+                pages, source: window.MH?.sourceName?.(chapitres[0].source) || chapitres[0].source || null, langue: chapitres[0].lang || null,
+            }));
             // Les images sont déjà compressées : les recompresser ne gagne rien.
             const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/vnd.comicbook+zip' });
-            return { blob, nom: `${titre.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'serie'}.cbz`, chapitres: chapitres.length, pages, manquantes };
+            return { blob, nom: this.nomCbz(titre), chapitres: chapitres.length, pages, manquantes };
+        },
+        // DL-08 : plusieurs séries d'un coup. Une seule série donne son CBZ ;
+        // plusieurs, une archive qui contient un CBZ par série (les navigateurs
+        // bloquent une rafale de téléchargements). Une série sans image est
+        // comptée à part, sans arrêter les autres.
+        async exporterCbzLot(mangaIds, { onProgress } = {}) {
+            const ids = [...new Set(mangaIds)];
+            const faits = [], ratees = [];
+            for (let i = 0; i < ids.length; i++) {
+                onProgress?.(i, ids.length);
+                try { faits.push(await this.exporterCbz(ids[i])); }
+                catch (e) { ratees.push({ mangaId: ids[i], raison: e.message }); }
+            }
+            onProgress?.(ids.length, ids.length);
+            if (!faits.length) throw new Error('Aucune de ces séries n’a de chapitre en images à exporter');
+            const bilan = {
+                series: faits.length, ratees, chapitres: faits.reduce((n, r) => n + r.chapitres, 0),
+                pages: faits.reduce((n, r) => n + r.pages, 0), manquantes: faits.reduce((n, r) => n + r.manquantes, 0),
+            };
+            if (faits.length === 1) return { ...bilan, blob: faits[0].blob, nom: faits[0].nom };
+            const zip = new window.JSZip();
+            const pris = new Set();
+            for (const r of faits) {
+                // Deux séries au même titre (deux sources) : « Titre (2).cbz ».
+                let nom = r.nom, n = 2;
+                while (pris.has(nom.toLowerCase())) nom = r.nom.replace(/\.cbz$/, ` (${n++}).cbz`);
+                pris.add(nom.toLowerCase());
+                zip.file(nom, r.blob);
+            }
+            const d = new Date(), p = (x) => String(x).padStart(2, '0');
+            const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' });
+            return { ...bilan, blob, nom: `inko-cbz-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.zip` };
         },
 
         // ── Purge intelligente ──────────────────────────────────
