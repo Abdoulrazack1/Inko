@@ -97,7 +97,7 @@ const LECTURES = ['/me/favorites', '/me/progress', '/me/read-chapters', '/me/not
     '/me/bookmarks', '/me/settings', '/me/anilist-links', '/me/events?limit=5', '/me/temps-lecture', '/me/stats',
     '/me/stats/distribution', '/me/ratings', '/me/notifications', '/me/notifications/unread', '/me/notif-prefs',
     '/me/journal/activite?jours=60', '/me/history', '/me/stats/periode?du=2020-01-01&au=2100-01-01',
-    '/me/dates-lecture/m1'];
+    '/me/dates-lecture/m1', '/me/stats/vitesse'];
 
 /**
  * Ce que le PC donne et que le téléphone ne donne pas, ou donne autrement.

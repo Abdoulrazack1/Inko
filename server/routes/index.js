@@ -549,6 +549,7 @@ router.post  ('/me/temps-lecture',        auth.authRequired, writeLimiter, User.
 router.get   ('/me/temps-lecture',        auth.authRequired, User.getTempsLecture);
 router.get   ('/me/stats',                auth.authRequired, User.getStats);
 router.get   ('/me/stats/periode',            auth.authRequired, User.getStatsPeriode);   // STA-02
+router.get   ('/me/stats/vitesse',            auth.authRequired, User.getStatsVitesse);   // STA-06
 router.get   ('/me/stats/distribution',       auth.authRequired, User.getStatsDistribution);   // audit AMEL-57
 router.get   ('/me/updates',              auth.authRequired, User.checkUpdates);
 router.post  ('/me/updates/scan',         auth.authRequired, User.startUpdatesScan);

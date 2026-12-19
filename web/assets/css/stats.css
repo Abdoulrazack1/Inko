@@ -106,3 +106,11 @@
 .so-form label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .so-aide { font-size: var(--t-xs); color: var(--text3); margin: 0; }
 .so-form [hidden] { display: none; }
+
+/* STA-06 : vitesse de lecture et temps pour rattraper. */
+#stVitesse[hidden] { display: none; }
+.sv-phrase { margin: 0 0 var(--sp-2); color: var(--text2); font-size: var(--t-s); line-height: 1.55; }
+.sv-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
+.sv-liste li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); }
+.sv-liste a { color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-liste span { flex-shrink: 0; color: var(--text3); }
