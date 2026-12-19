@@ -1737,6 +1737,9 @@
         document.getElementById('bulkStatus')?.addEventListener('click', bulkStatus);
         document.getElementById('bulkCategory')?.addEventListener('click', bulkCategory);   // audit AMEL-33
         document.getElementById('bulkEtiquettes')?.addEventListener('click', bulkEtiquettes);   // FEA-21
+        document.getElementById('bulkLu')?.addEventListener('click', bulkLu);                   // BIB-06
+        document.getElementById('bulkTelecharger')?.addEventListener('click', bulkTelecharger);
+        document.getElementById('bulkExporter')?.addEventListener('click', bulkExporter);
         document.getElementById('bulkAll')?.addEventListener('click', () => {
             // Tout ce qui est affiché (filtres + onglet), pas toute la bibliothèque.
             const tous = renderList.map(f => f.mangaId);
@@ -1849,6 +1852,60 @@
         MH.toast?.(`Statut mis à jour (${STATUS[status][0]})`);
         setSelectMode(false);
         renderCatTabs(); renderFilters(); render();
+    }
+
+    // ── Marquer lu, télécharger, exporter (BIB-06) ─────────────
+    // Le travail vit dans `bibliotheque-lot.js` ; ici, la sélection et le
+    // retour à l'écran.
+    function seriesChoisies() {
+        return [...selected].map(id => favs.find(f => f.mangaId === id)).filter(Boolean);
+    }
+    async function bulkLu() {
+        const series = seriesChoisies();
+        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
+        if (!await MH.confirm(`Marquer lus tous les chapitres de ${series.length} série(s) ?`, { okText: 'Marquer lu' })) return;
+        let bilan;
+        try { bilan = await window.MHLot.marquerLus(series, { surProgres: bulkProgress }); }
+        catch (e) { MH.toastErreur(e); renderBulkBar(); return; }
+        try { readByManga = await API.me.readChapters(); } catch (e) { /* l'affichage se rattrapera au prochain chargement */ }
+        setSelectMode(false);
+        render();
+        const message = bilan.chapitres
+            ? `${bilan.chapitres} chapitre(s) marqué(s) lus dans ${bilan.series} série(s)` + (bilan.echecs ? ` — ${bilan.echecs} en échec` : '')
+            : (bilan.echecs ? `Aucun chapitre marqué — ${bilan.echecs} série(s) en échec` : 'Ces séries étaient déjà entièrement lues');
+        if (!bilan.chapitres) { MH.toast?.(message); return; }
+        MH.bandeau(message, {
+            action: 'Annuler', duree: 8000,
+            onAction: async () => {
+                try {
+                    await window.MHLot.annulerMarquage(bilan.annulation);
+                    readByManga = await API.me.readChapters();
+                    render();
+                    MH.toast?.('Marquage annulé');
+                } catch (e) { MH.toastErreur(e); }
+            },
+        });
+    }
+    async function bulkTelecharger() {
+        const series = seriesChoisies();
+        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
+        const n = await window.MHLot.choisirQuantite(series.length);
+        if (n === null || n === undefined) return;
+        let bilan;
+        try { bilan = await window.MHLot.telecharger(series, n, { surProgres: bulkProgress }); }
+        catch (e) { MH.toastErreur(e); renderBulkBar(); return; }
+        setSelectMode(false);
+        const morceaux = [bilan.ajoutes ? `${bilan.ajoutes} chapitre(s) en file d'attente` : 'Aucun nouveau chapitre à télécharger'];
+        if (bilan.romans) morceaux.push(`${bilan.romans} roman(s) à télécharger depuis leur lecteur`);
+        if (bilan.echecs) morceaux.push(`${bilan.echecs} série(s) en échec`);
+        MH.bandeau(morceaux.join(' — '), bilan.ajoutes ? { action: 'Voir la file', onAction: () => { location.href = 'downloads.html'; } } : {});
+    }
+    function bulkExporter() {
+        const series = seriesChoisies();
+        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
+        const statuts = Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v[0]]));
+        const n = window.MHLot.exporter(series, { statuts, lus: readByManga || {} });
+        MH.toast?.(`${n} série(s) exportée(s) en tableau`);
     }
 
     // ── Catégorie en masse (audit AMEL-33) ───────────────────
