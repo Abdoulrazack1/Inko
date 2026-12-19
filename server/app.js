@@ -183,6 +183,8 @@ app.use(errorHandler);
     require('./lib/sante-historique').demarrer();
     // FMT-02 : les dossiers surveillés, relus toutes les 15 min.
     require('./lib/dossier-surveille').demarrer();
+    // HUB-08 : prévenir les administrateurs avant que le disque soit plein.
+    require('./lib/espace-disque').demarrer();
 
     // Tâche de fond §15.3/15.7 : scanne les bibliothèques et notifie les
     // nouveaux chapitres (cloche in-app + Web Push si abonné). Toutes les
