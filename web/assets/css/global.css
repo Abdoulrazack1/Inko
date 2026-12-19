@@ -2731,6 +2731,16 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 .sf-note, .sf-vide, .sf-attente { font-size: var(--t-s); color: var(--text2); margin: 0; }
 .sf-erreur { font-size: var(--t-s); color: var(--red-text, #b3261e); margin: 0; }
 
+/* SOC-03 : partager une liste par QR. Le fond du QR reste blanc quel que
+   soit le thème : un lecteur de QR veut du contraste sombre sur clair. */
+.pqr { display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); }
+.pqr-texte, .pqr-aide { margin:0; font-size:var(--t-s); color:var(--text2); text-align:center; }
+.pqr-qr { display:flex; justify-content:center; padding:var(--sp-3); background:#fff; border-radius:var(--r-carte); }
+.pqr-qr[hidden] { display:none; }
+.pqr-qr img { display:block; image-rendering:pixelated; }
+.pqr-lien { width:100%; padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--r-controle);
+    background:var(--bg3); color:var(--text); font-family:var(--font-mono); font-size:var(--t-s); }
+
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
    15 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio

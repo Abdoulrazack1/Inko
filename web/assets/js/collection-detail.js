@@ -109,9 +109,16 @@
                 }
             } catch (e) { /* réglages indisponibles : on n'empêche pas le partage */ }
             const url = `${location.origin}/liste.html?id=${encodeURIComponent(list.id)}`;
-            if (navigator.clipboard) navigator.clipboard.writeText(url)
-                .then(() => MH.toast?.('Lien de partage copié')).catch(() => MH.toast?.(url));
-            else MH.toast?.(url);
+            // SOC-03 : la feuille montre le lien en QR, avec la copie et le
+            // partage du système. Elle remplace la simple copie.
+            try {
+                if (!MH.partagerLien) await MH.charger('assets/js/partage-qr.js');
+                await MH.partagerLien({ titre: 'Partager la liste', url, texte: list.name });
+            } catch (e) {
+                if (navigator.clipboard) navigator.clipboard.writeText(url)
+                    .then(() => MH.toast?.('Lien de partage copié')).catch(() => MH.toast?.(url));
+                else MH.toast?.(url);
+            }
         });
         document.getElementById('cdDelete')?.addEventListener('click', async () => {
             if (!await MH.confirm(`Supprimer la liste « ${list.name} » ?`, { danger: true, okText: 'Supprimer' })) return;
