@@ -130,7 +130,9 @@ function importLocal(req, res, next) {
         const actual = sniffType(fichier);
         const expected = declared === 'pdf' ? 'pdf' : 'zip';   // cbz et epub sont des ZIP
         if (actual !== expected) {
-            fs.unlink(fichier, () => {});
+            // Effacé AVANT de répondre, comme au refus pour quota : un appel
+            // qui suit ne doit pas trouver le fichier refusé.
+            try { fs.unlinkSync(fichier); } catch (e) { /* déjà parti */ }
             const detail = actual === 'rar'
                 ? 'ce fichier est une archive RAR (CBR), pas un ZIP — convertis-le en CBZ'
                 : `contenu détecté : ${actual}`;
