@@ -60,7 +60,9 @@ const balises = (xml, nom) => [...String(xml).matchAll(new RegExp(`<(?:[\\w-]+:)
 function decoder(s) {
     return String(s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '')
         .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&');
+        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&')
+        // Des métadonnées en texte : aucun chevron ne survit, même décodé d'une entité.
+        .replace(/[<>]/g, '');
 }
 const liste = (...v) => [...new Set(v.flatMap((x) => String(x || '').split(/[,;]/)).map((x) => x.trim()).filter(Boolean))].slice(0, 30);
 const nombre = (v) => { const s = String(v || '').trim().replace(/^0+(?=\d)/, '').replace(/\.0+$/, ''); return /^\d+(\.\d+)?$/.test(s) ? s : ''; };
