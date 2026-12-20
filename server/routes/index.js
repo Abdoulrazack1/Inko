@@ -21,6 +21,7 @@ const Ext     = require('../controllers/extensions.controller');
 const Admin   = require('../controllers/admin.controller');
 const Notif   = require('../controllers/notif.controller');
 const Notes   = require('../controllers/notes.controller');
+const Reco    = require('../controllers/recommandations.controller');   // SOC-04
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
 const Opds    = require('../controllers/opds.controller');
@@ -485,6 +486,9 @@ router.get   ('/ratings/:mangaId',        auth.authOptional, User.getMangaRating
 router.put   ('/ratings/:mangaId',        auth.authRequired, User.setMangaRating);
 router.delete('/ratings/:mangaId',        auth.authRequired, User.deleteMangaRating);
 // ── Journal de lecture : notes personnelles ──
+// SOC-04 : recommander une série à un membre du foyer.
+router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
+router.post  ('/me/recommandations',      auth.authRequired, writeLimiter, schema({ destinataire: T.entier(1).requis(), mangaId: T.id().requis(), source: T.texte(64), titre: T.texte(255), cover: T.texte(512), mot: T.texte(280) }), Reco.recommander);
 router.get   ('/me/notes',                auth.authRequired, Notes.listNotes);
 router.get   ('/me/notes/stats',          auth.authRequired, Notes.notesStats);
 router.get   ('/me/journal/activite',     auth.authRequired, Notes.activite);

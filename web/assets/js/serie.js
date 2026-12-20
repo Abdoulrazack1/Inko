@@ -413,6 +413,7 @@
                             ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitem" aria-pressed="false"><span>Épingler sur mon profil</span></button>` : ''}
                             <button class="serie-pop-item" id="btnAniList" role="menuitem" title="Pousse ta progression, ton statut et ta note vers AniList (clic droit : changer la fiche liée)"><span>Synchroniser avec AniList</span></button>
                             ${window.MH.suiviFiche ? `<button class="serie-pop-item" id="btnSuivi" role="menuitem"><span>Suivi sur les services</span></button>` : ''}
+                            ${window.MHRecommander && API.isLoggedIn() ? `<button class="serie-pop-item" id="btnRecommander" role="menuitem" title="Envoyer cette série, avec un mot, à un autre compte de ce hub"><span>Recommander à quelqu’un du foyer…</span></button>` : ''}
                             <button class="serie-pop-item" id="btnShare" role="menuitem"><span>Partager le lien</span></button>
                         </div>
                     </div>
@@ -669,6 +670,9 @@
             } catch (err) { MH.toastErreur(err); }
         });
 
+        document.getElementById('btnRecommander')?.addEventListener('click', () => {
+            window.MHRecommander.ouvrir({ mangaId: manga.id, source: favSource || API.sources.current, titre: vue().title, cover: manga.cover || manga.coverThumb || '' });
+        });
         document.getElementById('btnShare')?.addEventListener('click', async () => {
             const url = window.location.href;
             try {

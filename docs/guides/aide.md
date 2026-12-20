@@ -460,6 +460,13 @@ tes signets, dans l'ordre des chapitres. Les notes épinglées viennent en
 premier. Un clic sur « Chapitre 12, page 7 » rouvre la page où tu as pris la
 note. **Tout le journal** ouvre toutes tes notes, toutes séries confondues.
 
+## Recommander une série à quelqu'un du foyer
+
+Sur la fiche d'une série, le menu **⋯** propose **Recommander à quelqu'un du
+foyer**. Choisis un autre compte de ce hub, ajoute un mot si tu veux, puis
+**Envoyer**. La recommandation arrive dans ses notifications, avec ton nom et
+un lien vers la fiche. Trente envois par jour au plus.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

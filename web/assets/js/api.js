@@ -1103,6 +1103,9 @@
             // BIB-20 : archiver (true) ou rendre (false) une série.
             archiverFavori:   (mangaId, archive) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/archive', { archive: !!archive }),
             // BIB-21 : un rappel par série, { jours } ou { chapitres }.
+            // SOC-04 : recommander une série à un membre du foyer.
+            foyer:            ()           => get('/me/foyer'),
+            recommander:      (payload)    => post('/me/recommandations', payload),
             definirRappel:    (mangaId, choix) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel', choix),
             retirerRappel:    (mangaId) => del('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel'),
             // opts : string (lang, rétro-compat) ou { lang, scope: 'active'|'all', manga }
