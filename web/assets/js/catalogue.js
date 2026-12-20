@@ -701,8 +701,9 @@
         // lire du texte et non des planches. La fiche série, elle, montre
         // toujours la démographie — là, il y a la place.
         const metaBits = [];
-        if (statusLabel) metaBits.push(`<span class="mc-status mc-${m.status}">${statusLabel}</span>`);
-        if (m.year) metaBits.push(`<span class="mc-year">${m.year}</span>`);
+        // L'année et le statut viennent du site scrapé : échappés comme le reste.
+        if (statusLabel) metaBits.push(`<span class="mc-status mc-${MH.esc(m.status)}">${statusLabel}</span>`);
+        if (m.year) metaBits.push(`<span class="mc-year">${MH.esc(m.year)}</span>`);
         if (isNovel) metaBits.push('<span class="mc-demo">Roman</span>');
         if (m._sourceName && allSources) metaBits.push(`<span class="mc-demo">${MH.esc(m._sourceName)}</span>`);
         // La légende REND AUSSI ses deux actions, et c'est une correction
