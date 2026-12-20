@@ -193,10 +193,10 @@ function nettoyer(html) {
             if (src && /^\/\/[a-z]+\.wikimedia\.org\//.test(src)) n.attr('src', 'https:' + src).attr('alt', alt); else n.remove();
         }
     });
-    // Jusqu'à ce qu'il n'en reste aucun : retirer un commentaire peut en former un autre.
-    let texte = corps.html() || '', avant;
-    do { avant = texte; texte = texte.replace(/<!--[\s\S]*?-->/g, ''); } while (texte !== avant);
-    return texte.replace(/<p>(?:\s|&nbsp;|<br>)*<\/p>/g, '').replace(/\n{2,}/g, '\n').trim();
+    // Les commentaires sont retirés comme nœuds, avant la sérialisation : aucun
+    // filtrage du HTML par expression régulière, donc rien à reconstituer.
+    corps.find('*').addBack().contents().filter((_, n) => n.type === 'comment').remove();
+    return (corps.html() || '').replace(/<p>(?:\s|&nbsp;|<br>)*<\/p>/g, '').replace(/\n{2,}/g, '\n').trim();
 }
 
 module.exports = {
