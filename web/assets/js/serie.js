@@ -833,6 +833,8 @@
         const tabDefs = [
             { key: 'apercu',    label: 'Aperçu' },
             { key: 'chapitres', label: `Chapitres` },
+            // FIC-15 : notes et signets de la série, réunis.
+            ...(window.MHCarnetSerie && API.isLoggedIn() ? [{ key: 'carnet', label: 'Carnet' }] : []),
         ];
         tabs.innerHTML = tabDefs.map(t =>
             `<button class="serie-tab ${activeTab === t.key ? 'active' : ''}" data-tab="${t.key}">${t.label}</button>`
@@ -904,6 +906,11 @@
         const main = document.getElementById('serieMain');
         if (!main) return;
         if (tab === 'chapitres') return renderChapitres(main);
+        if (tab === 'carnet' && window.MHCarnetSerie) {
+            return window.MHCarnetSerie.rendre(main, { mangaId: manga.id, source: API.sources.current }).then((n) => {
+                document.querySelectorAll('.serie-tab[data-tab="carnet"]').forEach((b) => { b.textContent = n ? `Carnet (${n})` : 'Carnet'; });
+            });
+        }
         renderApercu(main);
     }
 
