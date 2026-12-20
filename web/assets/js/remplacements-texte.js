@@ -89,6 +89,8 @@
         return total;
     }
 
+    let ecritures = 0;   // écritures locales, pour ne pas les écraser par une réponse plus ancienne
+
     function lire() {
         let v = window.Storage?.getPref?.(CLE);
         try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { v = null; }
@@ -98,13 +100,18 @@
     function ecrire(etat) {
         const nettoyer = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, l]) => [k, propres(l)]).filter(([, l]) => l.length));
         const s = JSON.stringify({ sources: nettoyer(etat.sources), series: nettoyer(etat.series) });
+        ecritures++;
         window.Storage?.setPref?.(CLE, s);
         if (window.API?.isLoggedIn?.()) window.API.me.saveSettings({ [CLE]: s }).catch(() => { /* l'appareil les garde */ });
     }
     async function recevoir() {
         if (!window.API?.isLoggedIn?.()) return;
         let r;
+        // Une règle écrite pendant la lecture du hub gagne : la réponse, partie
+        // avant elle, ne doit pas la défaire (constaté quand le hub répond lentement).
+        const avant = ecritures;
         try { r = await window.API.me.settings(); } catch (e) { return; }
+        if (ecritures !== avant) return;
         const v = r?.[CLE];
         if (typeof v === 'string') window.Storage?.setPref?.(CLE, v);
     }
