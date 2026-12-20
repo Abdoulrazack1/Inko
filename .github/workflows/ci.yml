@@ -328,6 +328,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: npx playwright test -c test/e2e test/e2e/captures-reference.spec.js --retries=0
 
+      # TEMPORAIRE : l'artefact n'est pas lisible depuis l'environnement de
+      # travail ; les captures rendues passent par le journal. Retiré ensuite.
+      - name: Captures rendues dans le journal (temporaire)
+        if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
+        run: |
+          for f in $(find test-results -name '*-actual.png'); do
+            echo "==CAPTURE $(basename $(dirname $f)) $(basename $f)"
+            base64 -w0 "$f"; echo; echo "==FIN"
+          done
+
       - name: Conserver les captures rendues
         if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
