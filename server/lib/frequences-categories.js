@@ -38,7 +38,8 @@ async function renommer(uid, ancien, nouveau) {
     if (!Object.hasOwn(p, ancien)) return;
     const h = p[ancien];
     delete p[ancien];
-    if (nouveau && !Object.hasOwn(p, nouveau)) p[nouveau] = h;
+    // Même garde que `normaliser` : un nom de catégorie ne touche jamais au prototype.
+    if (nouveau && nouveau !== '__proto__' && nouveau !== 'constructor' && nouveau !== 'prototype' && !Object.hasOwn(p, nouveau)) p[nouveau] = h;
     await pool.query('UPDATE users SET notif_categories = ? WHERE id = ?', [ecrire(p), uid]);
 }
 
