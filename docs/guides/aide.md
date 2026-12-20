@@ -391,6 +391,17 @@ Dans le lecteur, **▦ Grille** sous la planche (ou la touche **G**) montre
 toutes les planches du chapitre d'un coup, la planche en cours encadrée.
 Touche une planche pour y aller ; **Échap** referme la grille.
 
+## Lire à la manette ou à la télécommande
+
+Branche une manette (Xbox, PlayStation, Switch Pro, 8BitDo) en USB ou en
+Bluetooth, puis appuie sur un bouton : Inko l'annonce. Dans les deux lecteurs,
+la croix ◀ ▶ (ou LB et RB) tourne les pages dans le sens de lecture, ▲ ▼
+défile, les gâchettes LT et RT changent de chapitre, et le stick gauche
+défile en continu. Dans le lecteur d'images, A tourne la page, X et Y
+zooment, B quitte le zoom ou le mode immersif, Start ouvre les réglages.
+Les touches « piste suivante » et « chaîne + » d'une télécommande de
+télévision changent aussi de chapitre.
+
 ## Agir sur un passage d'un roman
 
 Sélectionne un passage : une barre propose **Surligner** (le passage reste

@@ -1665,6 +1665,20 @@
                 case 'Escape': document.getElementById('novelSettings')?.remove(); fermerRecherche(); fermerTableChapitres(); break;
             }
         });
+        // LEC-18 : manette et télécommande. En mode pages la croix tourne la
+        // page ; en défilement, elle fait défiler d'un écran.
+        const pas = d => window.scrollBy({ top: d * window.innerHeight * 0.85, behavior: 'smooth' });
+        window.MHManette?.brancher({
+            pagePrec: () => (estPagine() ? tournerPage(-1) : pas(-1)),
+            pageSuiv: () => (estPagine() ? tournerPage(1) : pas(1)),
+            haut: () => (estPagine() ? tournerPage(-1) : pas(-0.5)),
+            bas: () => (estPagine() ? tournerPage(1) : pas(0.5)),
+            chapPrec: () => goChapter(-1),
+            chapSuiv: () => goChapter(1),
+            reglages: () => toggleSettings(),
+            retour: () => { document.getElementById('novelSettings')?.remove(); fermerRecherche(); fermerTableChapitres(); },
+            defiler: px => { if (!estPagine()) window.scrollBy(0, px); },
+        });
     }
 
     // ── Panneau de réglages typo ──

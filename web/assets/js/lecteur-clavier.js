@@ -216,6 +216,37 @@ window.MHLecteur.clavier = function (L) {
                 case 'End':  window.goToPage(L.totalPages); break;
             }
         });
+        brancherManette();
+    }
+
+    // LEC-18 : manette et télécommande. Mêmes gestes qu'au clavier ; en
+    // défilement, la croix et le stick font défiler la fenêtre.
+    function brancherManette() {
+        if (!window.MHManette) return;
+        const sens = () => (L.rs.direction === 'rtl' ? -1 : 1);
+        const enDefilement = () => L.readMode === 'scroll';
+        const pas = d => window.scrollBy({ top: d * window.innerHeight * 0.85, behavior: 'smooth' });
+        window.MHManette.brancher({
+            pagePrec: () => (enDefilement() ? pas(-1) : window.navStep(-sens())),
+            pageSuiv: () => (enDefilement() ? pas(1) : window.navStep(sens())),
+            haut: () => (enDefilement() ? pas(-0.5) : L.scrollOrStep(-1)),
+            bas: () => (enDefilement() ? pas(0.5) : L.scrollOrStep(1)),
+            chapPrec: () => goChapter(-1),
+            chapSuiv: () => goChapter(1),
+            zoomMoins: () => window.changeZoom(-10),
+            zoomPlus: () => window.changeZoom(10),
+            reglages: () => L.toggleReaderSettings(),
+            retour: () => {
+                if (L.zoomCaseActif()) { L.quitterZoomCase(); return; }
+                if (document.body.classList.contains('reader-immersive')) { L.toggleImmersive(); return; }
+                if (document.getElementById('readerSettings')) L.toggleReaderSettings();
+            },
+            defiler: px => {
+                const zone = document.getElementById('readerPagesArea');
+                if (!enDefilement() && zone && zone.scrollHeight > zone.clientHeight + 2) zone.scrollBy(0, px);
+                else window.scrollBy(0, px);
+            },
+        });
     }
 
     return { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre };
