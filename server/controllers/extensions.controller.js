@@ -228,7 +228,8 @@ async function applyUpdates(req, res, next) {
                 const r = await Depots.installer(id);
                 if (!r) { failed.push({ id, error: 'aucun dépôt ne publie cette extension' }); continue; }
                 updated.push(id);
-                verifiees[id] = r.sha256;
+                // L'identifiant vient de la requête : jamais une clé du prototype.
+                if (id !== '__proto__' && id !== 'constructor' && id !== 'prototype') verifiees[id] = r.sha256;
             } catch (e) { failed.push({ id, error: e.expose || e.code ? e.message : require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }
         }
         for (const id of targets.filter(x => !tiers.includes(x))) {
