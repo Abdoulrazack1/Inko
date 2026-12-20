@@ -202,6 +202,9 @@ router.get ('/instance/metrics',
 // API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le
 // diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.
 router.get ('/instance/journal',    auth.authRequired, adminRequired, require('../lib/journal').servir);
+// HUB-09 : les plantages du hub, gardés sur la machine, jamais envoyés.
+router.get   ('/instance/plantages', auth.authRequired, adminRequired, require('../lib/plantages').servir);
+router.delete('/instance/plantages', auth.authRequired, adminRequired, require('../lib/plantages').vider);
 // CNF-06 : chaque hôte que le hub contacte, et un interrupteur par hôte.
 // Administrateur : couper un hôte vaut pour toute l'instance.
 router.get ('/instance/sorties',    auth.authRequired, adminRequired, require('../lib/sorties').servirListe);

@@ -300,6 +300,7 @@ app.use(errorHandler);
         const d = raison instanceof Error ? (raison.stack || raison.message) : String(raison);
         console.error('[fatal] promesse rejetée sans traitement — le hub CONTINUE de servir :');
         console.error(d);
+        require('./lib/plantages').noter('promesse', raison);   // HUB-09
     });
 
     // Une exception non rattrapee laisse, elle, le processus dans un etat dont
@@ -309,6 +310,7 @@ app.use(errorHandler);
     process.on('uncaughtException', (e) => {
         console.error('[fatal] exception non rattrapée — arrêt du hub :');
         console.error(e && e.stack ? e.stack : e);
+        require('./lib/plantages').noter('exception', e);   // HUB-09 : avant l'arrêt
         fermer('uncaughtException', 1);
     });
 })();

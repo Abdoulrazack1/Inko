@@ -155,6 +155,47 @@
         } catch (_) { /* le logger ne doit jamais lever */ }
     };
 
+    // HUB-09 : les PLANTAGES de la page (erreur non rattrapée, promesse
+    // rejetée sans traitement) survivent au rechargement. `MH.errors` vit en
+    // mémoire : quand la page plante et qu'on la recharge, l'explication part
+    // avec elle. Les vingt derniers sont gardés dans le stockage de
+    // l'appareil, et le diagnostic les montre. RIEN n'est envoyé : c'est la
+    // personne qui copie le rapport, si elle le veut.
+    const CLE_PLANTAGES = 'inko_plantages';
+    window.MH.plantages = function () {
+        try { const l = JSON.parse(localStorage.getItem(CLE_PLANTAGES) || '[]'); return Array.isArray(l) ? l : []; } catch (_) { return []; }
+    };
+    window.MH.effacerPlantages = function () { try { localStorage.removeItem(CLE_PLANTAGES); } catch (_) { /* stockage refusé */ } };
+    window.MH.noterPlantage = function (type, e) {
+        try {
+            // Pas `instanceof Error` : une erreur venue d'un cadre (iframe) n'en
+            // hérite pas, et serait réduite à « [object Object] ».
+            const err = e && typeof e === 'object' && typeof e.message === 'string' ? e : null;
+            const msg = String(err ? err.message : e || '').slice(0, 300);
+            if (!msg) return;
+            const pile = String((err && err.stack) || '').split('\n').slice(0, 4).map((l) => l.trim()).join(' | ').slice(0, 400);
+            const page = (location.pathname.split('/').pop() || 'index.html').slice(0, 60);
+            const l = window.MH.plantages();
+            const dernier = l[l.length - 1];
+            // Une boucle qui plante cent fois de suite ne doit pas effacer les autres.
+            if (dernier && dernier.msg === msg && dernier.page === page) { dernier.n = (dernier.n || 1) + 1; dernier.at = Date.now(); }
+            else l.push({ at: Date.now(), type, page, msg, ...(pile ? { pile } : {}) });
+            localStorage.setItem(CLE_PLANTAGES, JSON.stringify(l.slice(-20)));
+        } catch (_) { /* jamais lever depuis le gestionnaire d'erreurs */ }
+    };
+    window.addEventListener('error', (ev) => {
+        // Sans capture, une image ou un script qui ne charge pas n'arrive pas
+        // ici : seules les erreurs d'exécution remontent jusqu'à window.
+        if (!ev || (!ev.error && !ev.message)) return;
+        window.MH.noterPlantage('erreur', ev.error || ev.message);
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+        const r = ev && ev.reason;
+        // Une requête annulée (navigation, AbortController) n'est pas un plantage.
+        if (r && r.name === 'AbortError') return;
+        window.MH.noterPlantage('promesse', r);
+    });
+
     // Gabarit partagé « non connecté » (audit N1) : 8 pages affichaient
     // « Serveur injoignable » alors que le serveur répondait très bien —
     // la vraie cause était l'absence de session (mode hub, session expirée).

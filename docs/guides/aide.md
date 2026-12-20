@@ -487,6 +487,10 @@ quitter ce mode. Sur Android, vous pouvez aussi ajouter la tuile **Reprendre
 Inko** aux réglages rapides (volet des notifications, crayon) : elle rouvre
 la dernière planche lue.
 
+## Quand Inko a planté
+
+Si une page s'est figée ou a affiché une erreur, Inko la note sur ton appareil, même après un rechargement. Dans **Paramètres › Aide › Diagnostic**, touche **Afficher** : les derniers plantages y sont, avec la page et le message. **Copier le rapport** les met dans le presse-papiers pour un signalement ; rien n'est envoyé sans ce geste. Si tu administres le hub, le rapport montre aussi les plantages du serveur. **Effacer les plantages** les oublie.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche
