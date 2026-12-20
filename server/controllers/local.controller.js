@@ -145,7 +145,9 @@ function importLocal(req, res, next) {
                 [req.user.id]
             );
             if (Number(used.total) + req.file.size > QUOTA_MB * 1024 * 1024) {
-                fs.unlink(fichier, () => {});
+                // Retiré AVANT de répondre : un client qui relit la place juste
+                // après le refus ne doit pas y trouver le fichier refusé.
+                try { fs.unlinkSync(fichier); } catch (e) { /* déjà parti */ }
                 const usedMb = Math.round(Number(used.total) / 1048576);
                 return res.status(413).json({
                     error: `Quota de stockage atteint (${usedMb} Mo utilisés sur ${QUOTA_MB} Mo). Supprime d'anciens imports pour libérer de la place.`,
