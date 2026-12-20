@@ -4,6 +4,9 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('sources');
+        // La santé des sources et les boutons d'admin demandent la session,
+        // qui peut s'ouvrir juste après le chargement (connexion automatique).
+        if (!API.isLoggedIn()) { try { await API.ready; } catch (e) { /* sans compte */ } }
         await render();
         wireUpdates();
     });
