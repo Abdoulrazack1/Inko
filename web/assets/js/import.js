@@ -113,8 +113,13 @@
 
     // ── Dossiers entiers (FMT-04) ────────────────────────────
     const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|txt|md|markdown|docx)$/i;
+    // FMT-07 : dans un DOSSIER, un .txt ou un .md est presque toujours un
+    // « lisez-moi » ou des notes, pas une lecture. On ne les prend que choisis
+    // un par un ; un DOCX, lui, entre aussi depuis un dossier.
+    const LISIBLE_DOSSIER = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|docx)$/i;
     // Chemin dans le dossier choisi (« Berserk/Tome 01.cbz ») ou, à défaut, le nom.
     const cheminDe = (f) => f.webkitRelativePath || f.cheminRelatif || f.name;
+    const lisible = (f) => (cheminDe(f).includes('/') ? LISIBLE_DOSSIER : LISIBLE).test(f.name);
     // Un fichier déjà importé se reconnaît à son nom et à sa taille d'origine,
     // gardés avec lui (meta.fichier, meta.octets). Relancer un dossier saute
     // donc ce qui est déjà là : c'est la reprise après une coupure.
@@ -186,8 +191,8 @@
         let liste = [...files];
         // Un dossier contient aussi des images isolées, des .txt, des .DS_Store :
         // on ne garde que ce qu'Inko sait lire, et on le dit à la fin.
-        const horsFormat = liste.filter(f => !f.adresse && !LISIBLE.test(f.name)).length;
-        if (liste.length > 1) liste = liste.filter(f => f.adresse || LISIBLE.test(f.name));
+        const horsFormat = liste.filter(f => !f.adresse && !lisible(f)).length;
+        if (liste.length > 1) liste = liste.filter(f => f.adresse || lisible(f));
         liste.sort((a, b) => cheminDe(a).localeCompare(cheminDe(b), 'fr', { numeric: true }));
         const vus = new Set();
         const entrees = liste.map(f => {
