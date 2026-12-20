@@ -222,14 +222,13 @@ async function applyUpdates(req, res, next) {
         } else {
             tiers = reqIds.filter(id => !latest[id] && !extensions.estOfficielle(id));
         }
-        const updated = [], failed = [], verifiees = {};
+        const updated = [], failed = [], verifiees = new Map();   // clés venues de la requête : une Map, pas un objet
         for (const id of tiers) {
             try {
                 const r = await Depots.installer(id);
                 if (!r) { failed.push({ id, error: 'aucun dépôt ne publie cette extension' }); continue; }
                 updated.push(id);
-                // L'identifiant vient de la requête : jamais une clé du prototype.
-                if (id !== '__proto__' && id !== 'constructor' && id !== 'prototype') verifiees[id] = r.sha256;
+                verifiees.set(id, r.sha256);
             } catch (e) { failed.push({ id, error: e.expose || e.code ? e.message : require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }
         }
         for (const id of targets.filter(x => !tiers.includes(x))) {
@@ -241,11 +240,11 @@ async function applyUpdates(req, res, next) {
                 fs.mkdirSync(dir, { recursive: true });
                 fs.writeFileSync(path.join(dir, 'index.js'), src);
                 updated.push(id);
-                verifiees[id] = hashes[id] || null;   // l'empreinte contrôlée par getLatestSource
+                verifiees.set(id, hashes[id] || null);   // l'empreinte contrôlée par getLatestSource
             } catch (e) { failed.push({ id, error: require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }   // SEC-05
         }
         extensions.reload();
-        res.json({ ok: true, updated, failed, verifiees });
+        res.json({ ok: true, updated, failed, verifiees: Object.fromEntries(verifiees) });
     } catch (e) { next(e); }
 }
 
