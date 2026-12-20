@@ -295,3 +295,9 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .emplacement-place.alerte .emplacement-jauge > span { background: var(--red-text); }
 .emplacement-alerte { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle);
     background: color-mix(in srgb, var(--red-text) 12%, transparent); color: var(--text); font-size: var(--t-s); }
+
+/* SAU-11 : chaque sauvegarde relue et restaurée à blanc. */
+.bk-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.bk-verif { color: var(--text3); }
+.bk-verif.ok { color: var(--green-text); }
+.bk-verif.ko { color: var(--red-text); font-weight: 600; }

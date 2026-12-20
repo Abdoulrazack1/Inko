@@ -731,6 +731,20 @@
     }
 
     window.MH._renderBackups = () => renderBackups();
+    // SAU-11 : ce que dit la dernière restauration à blanc de chaque fichier.
+    function etatVerification(v) {
+        if (!v) return ' · <span class="bk-verif">pas encore vérifiée</span>';
+        return v.ok ? ` · <span class="bk-verif ok">vérifiée ${MH.esc(MH.date ? MH.date(v.le) : String(v.le).slice(0, 10))}</span>`
+            : ` · <span class="bk-verif ko">ne se restaure pas entièrement</span>`;
+    }
+    function detailVerification(r) {
+        const p = (r.problemes || [])[0];
+        if (!p) return 'vérification incomplète';
+        if (p.erreur) return (p.compte ? p.compte + ' : ' : '') + p.erreur;
+        const e = (p.ecarts || [])[0];
+        return e ? `${p.compte} : table ${e.table}, ${e.relu} ligne(s) revenue(s) sur ${e.attendu}` : 'écart inconnu';
+    }
+
     async function renderBackups() {
         const carte = document.getElementById('backupCard');
         const liste = document.getElementById('backupList');
@@ -751,10 +765,29 @@
             <div class="set-row" data-bk="${MH.esc(b.file)}">
                 <div>
                     <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR')))}${b.encrypted ? ' · chiffree' : ''}${AVANT_SAUVEGARDE[b.avant] ? ` <span class="bk-avant">${MH.esc(AVANT_SAUVEGARDE[b.avant])}</span>` : ''}</div>
-                    <div class="set-row-desc">${MH.esc(b.file)} · ${(b.size / 1024).toFixed(0)} Ko</div>
+                    <div class="set-row-desc">${MH.esc(b.file)} · ${(b.size / 1024).toFixed(0)} Ko${etatVerification(b.verification)}</div>
                 </div>
-                <button class="btn btn-secondary btn-sm" data-bk-restore="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Restaurer</button>
+                <div class="bk-actions">
+                    ${API.user?.role === 'admin' ? `<button class="btn btn-ghost btn-sm" data-bk-verif="${MH.esc(b.file)}">Vérifier</button>` : ''}
+                    <button class="btn btn-secondary btn-sm" data-bk-restore="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Restaurer</button>
+                </div>
             </div>`).join('');
+
+        // SAU-11 : relire et restaurer à blanc, à la demande (administrateur).
+        liste.querySelectorAll('[data-bk-verif]').forEach(b => {
+            b.addEventListener('click', async () => {
+                b.disabled = true;
+                const avant = b.textContent;
+                b.textContent = 'Vérification…';
+                try {
+                    const r = await API.me.backupVerifier(b.dataset.bkVerif);
+                    toast(r.ok ? `Sauvegarde relue et restaurée à blanc : ${r.comptes} compte(s), ${r.lignes} ligne(s), tout est revenu.`
+                        : `Problème : ${detailVerification(r)}`, r.ok ? 4500 : 9000);
+                    renderBackups();
+                } catch (e) { MH.toastErreur(e); }
+                finally { b.disabled = false; b.textContent = avant; }
+            });
+        });
 
         liste.querySelectorAll('[data-bk-restore]').forEach(b => {
             b.addEventListener('click', async () => {

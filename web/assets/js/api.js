@@ -1308,6 +1308,7 @@
             // un acces shell au serveur.
             backups:          ()          => get('/me/backups'),
             backupCreer:      ()          => request('POST', '/me/backups', {}, { timeout: 120000, sansFile: true }),
+            backupVerifier:   (file)      => request('POST', '/me/backups/' + encodeURIComponent(file) + '/verifier', {}, { timeout: 180000, sansFile: true }),   // SAU-11
             backupPreview:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/preview', { passphrase }),
             backupRestore:    (file, passphrase) =>

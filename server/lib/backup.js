@@ -139,7 +139,28 @@ async function runBackup({ etiquette } = {}) {
     // geste que quelqu'un attend : lui n'attend pas l'envoi.
     const envoi = webdav.copier(path.basename(file).replace(/\.enc$/, ''), json, { chiffrer: encrypt, garder: KEEP, garderAvant: KEEP_AVANT });
     const distante = marque ? null : await envoi;
-    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE, ...(copie ? { copie } : {}), ...(distante ? { distante } : {}) };
+    // SAU-11 : la sauvegarde du jour est relue et restaurée à blanc. Un
+    // instantané « avant … » précède un geste que quelqu'un attend : pas lui.
+    const verification = marque ? null : await verifierEtNoter(path.basename(file));
+    return { file, accounts: accounts.length, encrypted: !!PASSPHRASE, ...(copie ? { copie } : {}), ...(distante ? { distante } : {}),
+        ...(verification ? { verification } : {}) };
+}
+
+/** SAU-11 : relire, restaurer à blanc, garder le résultat, prévenir en cas d'échec. Ne lève pas. */
+async function verifierEtNoter(nom) {
+    const V = require('./verification-sauvegarde');
+    try {
+        const r = await V.verifier(nom, { pool, sauvegardes: module.exports });
+        V.noter(BACKUP_DIR, r);
+        if (!r.ok) {
+            console.warn(`[backup] ⚠ ${nom} ne se restaure pas entièrement (${r.problemes.length} problème(s))`);
+            await V.prevenir(r, { pool });
+        }
+        return r;
+    } catch (e) {
+        console.warn('[backup] vérification impossible :', e.message);
+        return null;
+    }
 }
 
 // Rotation : garde les KEEP quotidiennes les plus récentes (les deux formats
@@ -230,6 +251,7 @@ function scheduleBackups() {
 // expose seulement la liste et une lecture ciblee, cote serveur.
 function listerSauvegardes() {
     try {
+        const verifs = require('./verification-sauvegarde').resumes(BACKUP_DIR);
         return fs.readdirSync(BACKUP_DIR)
             .filter(f => /^inko-(backup|avant)-.*\.json(\.enc)?$/.test(f))
             .map(f => {
@@ -237,7 +259,8 @@ function listerSauvegardes() {
                 // FEA-03 : un instantané dit avant QUOI il a été pris — c'est
                 // celui-là qu'on cherche après un retrait malheureux.
                 const avant = /^inko-avant-([a-z0-9]+)-/i.exec(f);
-                return { file: f, size: st.size, at: st.mtime, encrypted: f.endsWith('.enc'), avant: avant ? avant[1] : null };
+                return { file: f, size: st.size, at: st.mtime, encrypted: f.endsWith('.enc'), avant: avant ? avant[1] : null,
+                    verification: verifs.get(f) || null };   // SAU-11
             })
             .sort((a, b) => b.at - a.at || b.file.localeCompare(a.file));
     } catch (e) { return []; }
@@ -286,7 +309,7 @@ function lireSauvegarde(nom, passphrase) {
 
 module.exports = {
     runBackup, retardSauvegarde, scheduleBackups, encrypt, decrypt, isEncrypted,
-    listerSauvegardes, lireSauvegarde, BACKUP_DIR,
+    listerSauvegardes, lireSauvegarde, verifierEtNoter, BACKUP_DIR,
     chiffrementActif: () => !!PASSPHRASE,
     derniereCopie: () => derniereCopie,
 };

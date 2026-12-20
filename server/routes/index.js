@@ -549,6 +549,7 @@ router.get   ('/me/history/export',       auth.authRequired, User.exportHistory)
 router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil, User.listBackups);   // SEC-27
 router.post  ('/me/backups',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, User.creerBackup);   // SAU-05
 router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
+router.post  ('/me/backups/:file/verifier', auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), User.verifierBackup);   // SAU-11
 // FEA-05 : copie chiffrée sur un WebDAV. Réglage de toute l'instance.
 // HUB-07 : où sont les données, et les montrer dans l'explorateur.
 const Emplacements = require('../controllers/emplacements.controller');
