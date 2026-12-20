@@ -172,6 +172,10 @@ router.post('/auth/forgot',         authLimiter, Auth.requestReset);
 router.post('/auth/reset',          authLimiter, Auth.resetPassword);
 router.put ('/auth/password', auth.authRequired, Auth.changePassword);
 router.put ('/auth/profile',  auth.authRequired, Auth.updateProfile);
+// CPT-14 : photo de profil, déjà recadrée par le navigateur.
+router.put   ('/me/photo',          auth.authRequired, writeLimiter, schema({ image: T.texte(220000).requis() }), Auth.definirPhoto);
+router.delete('/me/photo',          auth.authRequired, Auth.retirerPhoto);
+router.get   ('/users/:id/photo',   auth.authOptional, Auth.lirePhoto);
 router.post('/auth/delete',   auth.authRequired, Auth.deleteAccount);
 
 // ── Sources (extensions installées) ───────────────

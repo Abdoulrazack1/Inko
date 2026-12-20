@@ -256,7 +256,7 @@
         const nameEl   = document.querySelector('.profil-name');
         const handleEl = document.querySelector('.profil-handle');
         const sinceEl  = document.querySelector('.profil-since');
-        if (avatarEl) avatarEl.textContent = avatarText(u.avatar, u.username);
+        if (avatarEl) poserAvatar(avatarEl, u);
         if (nameEl)   nameEl.textContent   = u.username;
         // Audit P7 : le handle dérivé du pseudo n'était pas unique (deux
         // « John Doe » affichaient le même @john_doe). Suffixe #id = unique.
@@ -391,6 +391,24 @@
         }
     }
 
+    // CPT-14 : la photo importée si elle existe, la lettre ou l'emoji sinon
+    // (et si la photo ne charge pas).
+    function poserAvatar(el, u) {
+        const lettre = avatarText(u.avatar, u.username);
+        el.classList.toggle('a-photo', !!u.photo);
+        if (!u.photo) { el.textContent = lettre; return; }
+        const im = document.createElement('img');
+        im.alt = '';
+        im.src = (API.base || '/api') + u.photo;
+        im.addEventListener('error', () => { el.classList.remove('a-photo'); el.textContent = lettre; }, { once: true });
+        el.replaceChildren(im);
+    }
+
+    function majEntete() {
+        const h = document.querySelector('.header-avatar');
+        if (h && API.user) poserAvatar(h, API.user);
+    }
+
     // Avatar : emoji préservé tel quel, sinon 2 lettres majuscules
     function avatarText(a, name) {
         a = (a || '').trim();
@@ -409,7 +427,12 @@
                 <div style="font-weight:700;font-size:15px;margin-bottom:16px">Éditer le profil</div>
                 <label style="font-size:11.5px;color:var(--text2)">Nom d'utilisateur</label>
                 <input id="epName" class="list-modal-input" style="width:100%;margin:6px 0 14px" value="${MH.esc(u.username || '')}" maxlength="50">
-                <label style="font-size:11.5px;color:var(--text2)">Avatar (lettre ou emoji)</label>
+                <div class="ep-photo">
+                    <span class="ep-photo-titre">Photo</span>
+                    <label class="btn btn-secondary btn-sm"><span>${u.photo ? 'Changer la photo…' : 'Importer une photo…'}</span><input type="file" id="epPhoto" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
+                    ${u.photo ? '<button type="button" class="btn btn-ghost btn-sm" id="epPhotoRetirer">Retirer la photo</button>' : ''}
+                </div>
+                <label style="font-size:11.5px;color:var(--text2)">Avatar (lettre ou emoji${u.photo ? ', montré si la photo est retirée' : ''})</label>
                 <input id="epAvatar" class="list-modal-input" style="width:100%;margin:6px 0 10px" value="${MH.esc(u.avatar || (u.username || '?')[0].toUpperCase())}" maxlength="8">
                 <div id="epEmojis" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
                     ${['📚','🦊','🐉','🌸','⚔️','👹','🔥','🌙','⭐','🎴','🐈','🍥','💀','👑','🎧'].map(e => `<button type="button" class="ep-emoji" data-e="${e}" style="font-size:18px;width:34px;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer">${e}</button>`).join('')}
@@ -423,6 +446,34 @@
         ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
         ov.querySelectorAll('.ep-emoji').forEach(b => b.addEventListener('click', () => { ov.querySelector('#epAvatar').value = b.dataset.e; }));
         ov.querySelector('#epCancel').addEventListener('click', () => ov.remove());
+        // CPT-14 : importer, recadrer, envoyer ; ou revenir à la lettre.
+        ov.querySelector('#epPhoto')?.addEventListener('change', async (e) => {
+            const f = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!f) return;
+            try {
+                if (!window.MHRecadrage) await MH.charger('assets/js/photo-recadrage.js');
+                if (!MH.feuille) await MH.charger('assets/js/feuille.js');
+            } catch (err) { MH.toast('Recadrage indisponible'); return; }
+            ov.style.visibility = 'hidden';
+            const image = await window.MHRecadrage.ouvrir(f);
+            ov.style.visibility = '';
+            if (!image) return;
+            try {
+                await API.auth.definirPhoto(image);
+                renderHeroIdentity(); majEntete();
+                MH.toast('Photo de profil enregistrée');
+                ov.remove();
+            } catch (err) { MH.toastErreur(err); }
+        });
+        ov.querySelector('#epPhotoRetirer')?.addEventListener('click', async () => {
+            try {
+                await API.auth.retirerPhoto();
+                renderHeroIdentity(); majEntete();
+                MH.toast('Photo retirée');
+                ov.remove();
+            } catch (err) { MH.toastErreur(err); }
+        });
         ov.querySelector('#epSave').addEventListener('click', async () => {
             const username = ov.querySelector('#epName').value.trim();
             const avatar   = ov.querySelector('#epAvatar').value.trim();

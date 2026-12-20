@@ -44,6 +44,7 @@
 
     function avatarHtml(p) {
         const a = p.avatar || (p.username || '?')[0].toUpperCase();
+        if (p.photo) return `<img src="${MH.esc((API.base || '/api') + p.photo)}" alt="">`;   // CPT-14
         return /^https?:\/\//.test(a) ? `<img src="${MH.esc(a)}" alt="">` : MH.esc(a);
     }
 
