@@ -86,8 +86,8 @@ const empreinte = (c) => crypto.createHash('sha256').update('inko-secours:' + no
 function codesSecours(n = NB_SECOURS) {
     const codes = [];
     for (let i = 0; i < n; i++) {
-        const b = crypto.randomBytes(10);
-        const s = [...b].map((x) => ALPHABET[x % ALPHABET.length]).join('');
+        // crypto.randomInt tire sans biais (pas de modulo sur un octet).
+        const s = Array.from({ length: 10 }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join('');
         codes.push(`${s.slice(0, 5)}-${s.slice(5)}`);
     }
     return { codes, empreintes: codes.map(empreinte) };
