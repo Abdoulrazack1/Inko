@@ -8,5 +8,6 @@ name: Inko
 
 paths-ignore:
   - test
+  - server/test
   - promo
   - '**/node_modules'
