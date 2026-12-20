@@ -280,8 +280,13 @@ jobs:
         working-directory: server
         run: node db/init.js
 
+      # Un dépôt apt tiers de l'image (packages.microsoft.com) peut répondre
+      # 403 et faire échouer `apt-get update` : Chromium n'en a pas besoin,
+      # on l'écarte avant l'installation.
       - name: Installer Chromium
-        run: npx playwright install --with-deps chromium
+        run: |
+          sudo find /etc/apt/sources.list.d -name '*microsoft*' -print -delete || true
+          npx playwright install --with-deps chromium
 
       # `playwright.config.js` démarre le serveur lui-même (webServer) et
       # attend /api/health : pas de `sleep` arbitraire.
