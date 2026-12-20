@@ -126,7 +126,7 @@ function enregistrer(src, corps) {
         if (!r) continue;
         const ok = valeurPour(r, v);
         if (ok === undefined) throw erreur(`Valeur refusée pour « ${r.libelle} »`);
-        if (ok === r.defaut) delete neuf[cle]; else neuf[cle] = ok;
+        if (ok === r.defaut) delete neuf[r.cle]; else neuf[r.cle] = ok;   // la clé déclarée, pas celle reçue
     }
     const tout = { ...lireTout() };
     if (Object.keys(neuf).length) tout[src.id] = neuf; else delete tout[src.id];
