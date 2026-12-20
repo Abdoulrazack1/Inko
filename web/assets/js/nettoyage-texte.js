@@ -54,6 +54,9 @@
         return p.length < 3 ? null : (s) => plier(s).includes(p);
     }
 
+    /** Une clé qui toucherait au prototype des objets (source ou série malveillante). */
+    const cleInterdite = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
+
     let ecritures = 0;   // écritures locales, pour ne pas les écraser par une réponse plus ancienne
 
     function lire() {
@@ -144,6 +147,7 @@
         const e = lire();
         const table = portee === 'source' ? e.sources : e.series;
         const k = portee === 'source' ? source : cleSerie(source, mangaId);
+        if (cleInterdite(k)) return false;
         table[k] = [...(table[k] || []), t];
         ecrire(e);
         return true;
@@ -173,6 +177,7 @@
             const fausses = [...lignes('serie'), ...lignes('source')].filter((l) => !compiler(l));
             const err = corps.querySelector('.nt-erreur');
             if (fausses.length) { err.textContent = `Règle illisible : ${fausses[0]}`; err.hidden = false; return; }
+            if (cleInterdite(k) || cleInterdite(source)) return;
             e.connus = !!d.get('connus');
             e.series[k] = lignes('serie');
             e.sources[source] = lignes('source');
