@@ -2,7 +2,7 @@
 (function () {
     'use strict';
     const CLE = 'statsCaches';
-    const BLOCS = { objectifs: 'Objectifs', totaux: 'Totaux', periodes: 'Comparer deux périodes', vitesse: 'Vitesse de lecture', succes: 'Accomplissements', statuts: 'Bibliothèque par statut',
+    const BLOCS = { objectifs: 'Objectifs', totaux: 'Totaux', periodes: 'Comparer deux périodes', vitesse: 'Vitesse de lecture', temps: 'Temps par série, source, genre et auteur', succes: 'Accomplissements', statuts: 'Bibliothèque par statut',
         sources: 'Lectures par source', retro: 'Rétrospective', calendrier: 'Activité sur l\'année', recent: 'Activité récente' };
     function valider(v) {
         try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { v = null; }

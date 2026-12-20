@@ -991,6 +991,20 @@ const MIGRATIONS = [
         if (!(await columnExists('users', 'photo_type'))) await run('ALTER TABLE users ADD COLUMN photo_type VARCHAR(16) DEFAULT NULL');
         if (!(await columnExists('users', 'photo_v'))) await run('ALTER TABLE users ADD COLUMN photo_v VARCHAR(16) DEFAULT NULL');
     } },
+    // STA-03 : le temps de lecture était compté par JOUR seulement. Le même
+    // compteur, rangé aussi par série : de là, le temps par source, par
+    // auteur et par genre. Un total par série (pas une ligne par tranche).
+    { version: 51, name: 'reading_time_series — temps de lecture par série (STA-03)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS reading_time_series (
+            user_id  INT NOT NULL,
+            source   VARCHAR(64)  NOT NULL DEFAULT '',
+            manga_id VARCHAR(191) NOT NULL,
+            seconds  INT UNSIGNED NOT NULL DEFAULT 0,
+            last_day DATE DEFAULT NULL,
+            PRIMARY KEY (user_id, source, manga_id),
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);   // même interclassement que favorites : la jointure en dépend
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

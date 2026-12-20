@@ -7846,6 +7846,33 @@
         }
       }
     },
+    "/me/stats/temps-series": {
+      "get": {
+        "summary": "GET /me/stats/temps-series",
+        "operationId": "User_getStatsTempsSeries",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/stats/distribution": {
       "get": {
         "summary": "GET /me/stats/distribution",

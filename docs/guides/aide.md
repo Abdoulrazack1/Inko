@@ -179,6 +179,16 @@ les plus longues à rattraper : « Il te reste 3 h 20 ». Il faut au moins trois
 jours de lecture dans Inko pour avoir un chiffre. Les chapitres marqués lus
 en lot ne comptent pas dans le calcul.
 
+## Voir à quoi je passe mon temps de lecture
+
+Dans **Statistiques**, le bloc **Temps par série, source, genre et auteur**
+montre le temps passé à lire, en tableau. Les boutons **Série**, **Source**,
+**Genre** et **Auteur** changent le regroupement ; le choix est retenu. Le
+temps se compte depuis cette version, quand tu lis dans Inko. Les genres sont
+ceux des fiches déjà ouvertes sur cet appareil, et une série de deux genres
+compte dans les deux. L'auteur vient de la fiche de la série dans ta
+bibliothèque.
+
 ## Me fixer plusieurs objectifs de lecture
 
 Sur la page **Statistiques**, sous l'objectif de la semaine et le défi de

@@ -1253,8 +1253,9 @@
             // Temps de lecture : envoyé par tranches depuis le lecteur.
             // `keepalive` pour que la dernière tranche survive à la fermeture
             // de la page — c'est justement celle qu'on perdait.
-            ajouterTempsLecture: (secondes) =>
-                request('POST', '/me/temps-lecture', { secondes }, { keepalive: true }).catch(() => {}),
+            // STA-03 : `serie` ({ mangaId, source }) range aussi la tranche par série.
+            ajouterTempsLecture: (secondes, serie) =>
+                request('POST', '/me/temps-lecture', { secondes, ...(serie?.mangaId ? { mangaId: String(serie.mangaId), source: serie.source || '' } : {}) }, { keepalive: true }).catch(() => {}),
             tempsLecture:     (jours = 30) => get('/me/temps-lecture?jours=' + jours),
             // FEA-28 : l'accès OPDS des liseuses (jeton dédié, montré une fois)
             opds:             ()           => get('/me/opds'),
@@ -1272,6 +1273,7 @@
             statsPeriode:     (du, au)     => get('/me/stats/periode?du=' + du + '&au=' + au),
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),
             vitesse:          ()           => get('/me/stats/vitesse'),   // STA-06
+            tempsSeries:      ()           => get('/me/stats/temps-series'),   // STA-03
 
             // Ratings
             myRatings:        ()           => get('/me/ratings'),

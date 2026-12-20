@@ -222,7 +222,7 @@
                 if (credit < 5) return;             // sous 5 s, ce n'est pas de la lecture
                 const sec = Math.round(credit);
                 credit = 0;
-                window.API?.me?.ajouterTempsLecture?.(sec);
+                window.API?.me?.ajouterTempsLecture?.(sec, { mangaId, source: src || API.sources.current });   // STA-03 : par série aussi
             };
 
             document.addEventListener('visibilitychange', () => {
