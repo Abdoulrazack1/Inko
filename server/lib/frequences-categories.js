@@ -34,11 +34,13 @@ function aVerifier(f, parCategorie, { tacheDeFond = false, maintenant = Date.now
 
 /** Une catégorie renommée garde son rythme ; supprimée, elle l'oublie. */
 async function renommer(uid, ancien, nouveau) {
-    const p = await duCompte(uid);
-    if (!Object.hasOwn(p, ancien)) return;
-    const reste = Object.entries(p).filter(([c]) => c !== ancien);
-    if (nouveau && !Object.hasOwn(p, nouveau)) reste.push([nouveau, p[ancien]]);
-    await pool.query('UPDATE users SET notif_categories = ? WHERE id = ?', [ecrire(Object.fromEntries(reste)), uid]);
+    // Une Map, et non l'objet : le nom reçu n'y devient jamais une propriété.
+    const p = new Map(Object.entries(await duCompte(uid)));
+    if (!p.has(ancien)) return;
+    const h = p.get(ancien);
+    p.delete(ancien);
+    if (nouveau && !p.has(nouveau)) p.set(nouveau, h);
+    await pool.query('UPDATE users SET notif_categories = ? WHERE id = ?', [ecrire(Object.fromEntries(p)), uid]);
 }
 
 module.exports = { CHOIX, normaliser, lire, ecrire, duCompte, aVerifier, renommer };
