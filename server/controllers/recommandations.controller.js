@@ -4,6 +4,7 @@
 // GET  /api/me/foyer            — les autres membres du hub
 // POST /api/me/recommandations  — recommander une série à l'un d'eux
 // POST /api/me/recherches/alerte — une recherche enregistrée a des nouveautés (DEC-08)
+// GET  /api/me/foyer/activite   — ce que les autres membres ont commencé ou terminé (SOC-06)
 // ============================================================
 'use strict';
 
@@ -33,4 +34,9 @@ async function alerteRecherche(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { foyer, recommander, alerteRecherche };
+async function activiteFoyer(req, res, next) {
+    try { res.json(await require('../lib/activite-foyer').activite(pool, req.user.id)); }
+    catch (e) { next(e); }
+}
+
+module.exports = { foyer, recommander, alerteRecherche, activiteFoyer };

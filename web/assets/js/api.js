@@ -1110,6 +1110,7 @@
             // DEC-08 : une recherche enregistrée a des nouveautés.
             alerteRecherche:  (payload)    => post('/me/recherches/alerte', payload),
             foyer:            ()           => get('/me/foyer'),
+            activiteFoyer:    ()           => get('/me/foyer/activite'),   // SOC-06
             recommander:      (payload)    => post('/me/recommandations', payload),
             definirRappel:    (mangaId, choix) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel', choix),
             retirerRappel:    (mangaId) => del('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel'),

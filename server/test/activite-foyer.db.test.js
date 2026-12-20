@@ -85,14 +85,14 @@ test('ce que les autres ont commencé ou terminé, sans ce qui doit rester priv�
 
     const r = await app('GET', '/me/foyer/activite', A);
     assert.strictEqual(r.statut, 200);
-    assert.strictEqual(r.json.actif, true);
+    assert.strictEqual(r.json.actif, true, JSON.stringify(r.json));
     assert.deepStrictEqual(r.json.lignes.map((l) => [l.membre, l.action, l.mangaId]),
         [['Voisine', 'commence', 'debut'], ['Voisine', 'termine', 'fin']]);
     assert.deepStrictEqual(Object.keys(r.json.lignes[0]).sort(), ['action', 'cover', 'le', 'mangaId', 'membre', 'source', 'titre']);
     assert.strictEqual((await app('GET', '/me/foyer/activite')).statut, 401);
 });
 
-test('désactivable par chacun, et réciproque ; profil privé et contrôle parental respectés', async (t) => {
+test('désactivable par chacun, et réciproque ; contrôle parental respecté', async (t) => {
     if (!disponible) return t.skip('MySQL indisponible');
     // Voisine dit non : elle disparaît de l'accueil de Lectrice, et ne voit plus rien.
     await app('PUT', '/me/settings', B, { activite_foyer: 'non' });
@@ -102,10 +102,9 @@ test('désactivable par chacun, et réciproque ; profil privé et contrôle pare
     // Elle revient sur sa décision (réglage remis à zéro : null retire la clé).
     await app('PUT', '/me/settings', B, { activite_foyer: null });
     assert.strictEqual((await app('GET', '/me/foyer/activite', A)).json.lignes.length, 2);
-    // Profil privé : même effet qu'un non.
+    // Le profil privé (par défaut) cache le profil aux inconnus, pas au foyer.
     await app('PUT', '/me/settings', B, { privacy: { privateProfile: true } });
-    assert.deepStrictEqual((await app('GET', '/me/foyer/activite', A)).json.lignes, []);
-    await app('PUT', '/me/settings', B, { privacy: { privateProfile: false } });
+    assert.strictEqual((await app('GET', '/me/foyer/activite', A)).json.lignes.length, 2);
     // Un compte sous contrôle parental ne voit rien : le hub ne sait pas trier.
     await pool.query("INSERT INTO controle_parental (user_id, classification, code_hash) VALUES (?, 'enfant', 'x')", [idC]);
     const c = (await app('GET', '/me/foyer/activite', C)).json;

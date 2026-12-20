@@ -503,6 +503,10 @@ Si une page s'est figée ou a affiché une erreur, Inko la note sur ton appareil
 
 Dans la bibliothèque, ouvre **⋯ › Gérer les catégories…** puis touche **Proposer un rangement…**. Inko regarde les genres de tes séries sans catégorie et propose : la catégorie où tu ranges déjà ce genre de séries, ou une nouvelle catégorie quand au moins trois séries partagent un genre. Décoche ce qui ne te va pas, puis touche **Ranger la sélection**. Rien ne bouge sans ce geste.
 
+## Voir ce que lit le foyer
+
+Sur un hub partagé (famille, colocation), l'accueil montre **Dans le foyer** : les séries que les autres comptes ont commencées ou terminées ces deux dernières semaines. Rien d'autre : ni chapitre, ni heure, ni note. Les séries rangées dans une catégorie cachée n'y apparaissent jamais. **Paramètres › Foyer** coupe le partage ; c'est réciproque : si tu ne montres pas ton activité, tu ne vois pas celle des autres. Un compte sous contrôle parental ne voit pas ce bloc.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

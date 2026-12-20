@@ -23,7 +23,8 @@
     async function charger() {
         const section = document.getElementById('shelfFoyer');
         const liste = document.getElementById('shelfFoyerListe');
-        if (!section || !liste || !window.API?.isLoggedIn?.() || !window.API?.me?.activiteFoyer) return;
+        if (!section || !liste || !window.API?.me?.activiteFoyer) return;
+        if (!window.API.isLoggedIn?.()) { section.hidden = true; return; }
         let r;
         try { r = await window.API.me.activiteFoyer(); } catch (e) { window.MH?.err?.('foyer-activite', e); return; }
         const lignes = (r && r.lignes) || [];
@@ -38,6 +39,8 @@
     }
 
     window.MHFoyerActivite = { quand, phrase, charger };
+    // La session se confirme après le chargement : on attend `auth:change`.
+    window.addEventListener('auth:change', () => charger());
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', charger);
     else charger();
 })();

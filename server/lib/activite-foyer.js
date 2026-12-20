@@ -9,8 +9,10 @@
 // ni chapitre, ni heure de lecture, ni note).
 //
 // Ce qui ne l'est JAMAIS :
-//   · l'activité d'un membre qui a dit non (`activite_foyer: 'non'`) ou dont
-//     le profil est privé ;
+//   · l'activité d'un membre qui a dit non (`activite_foyer: 'non'`). Le
+//     profil privé (réglage par défaut, `privacy.privateProfile`) n'y change
+//     rien : il cache le profil aux INCONNUS ; le foyer, ce sont les comptes
+//     de ce hub, et chacun a son propre interrupteur ;
 //   · une série rangée dans une de ses catégories cachées (CPT-10), ou
 //     archivée ;
 //   · quoi que ce soit à un membre qui a dit non : c'est réciproque, on ne
@@ -28,7 +30,7 @@ function lireReglages(data) {
 
 /** Ce membre accepte-t-il de partager (et de voir) l'activité ? */
 function partage(reglages) {
-    return reglages.activite_foyer !== 'non' && reglages?.privacy?.privateProfile !== true;
+    return reglages.activite_foyer !== 'non';
 }
 
 /** Une ligne d'activité, sans rien de plus que ce qu'on affiche. */

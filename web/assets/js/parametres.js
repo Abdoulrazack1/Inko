@@ -926,6 +926,7 @@
             { id: 'segDaltonisme', key: 'daltonisme', def: 'aucune' },
             { id: 'segEncre',   key: 'encre',       def: 'non' },
             { id: 'segEncreFlash', key: 'encre_flash', def: 'oui' },
+            { id: 'segActiviteFoyer', key: 'activite_foyer', def: 'oui' },   // SOC-06
     ];
     function initSegments() {
         const map = SEGMENTS;
