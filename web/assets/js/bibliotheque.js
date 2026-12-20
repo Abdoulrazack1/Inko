@@ -2110,6 +2110,26 @@
                 ${nbCachees ? `<p class="lib-catmgr-cachees">${MH.esc(String(nbCachees))} catégorie${nbCachees > 1 ? 's' : ''} cachée${nbCachees > 1 ? 's' : ''}. <button type="button" class="btn btn-secondary btn-sm" id="catMontrer">Afficher avec le code</button></p>`
                     : besoinCode ? '<p class="lib-catmgr-cachees" role="status">Pour cacher une catégorie, choisis d’abord un code pour cet appareil. <a class="btn btn-secondary btn-sm" href="parametres.html#cardVerrou">Choisir un code</a></p>'
                     : montrees ? '<p class="lib-catmgr-cachees">Les catégories cachées sont affichées jusqu’au prochain verrouillage. <button type="button" class="btn btn-secondary btn-sm" id="catRecacher">Cacher à nouveau</button></p>' : ''}`;
+            // BIB-22 : proposer un rangement d'après les genres, à valider.
+            if (favs.some(f => !f.category)) {
+                const p = document.createElement('p');
+                p.className = 'lib-catmgr-proposer';
+                p.innerHTML = '<button type="button" class="btn btn-secondary btn-sm" id="catProposer">Proposer un rangement…</button> <span>d’après les genres de tes séries, à valider</span>';
+                corps.append(p);
+                p.querySelector('#catProposer').addEventListener('click', async () => {
+                    feuilleCat?.fermer?.();
+                    if (!window.MHRangement) await MH.charger('assets/js/rangement-propose.js');
+                    window.MHRangement.ouvrir({
+                        favs, categories: listeCategories(),
+                        appliquer: async (cat, ids) => {
+                            await API.me.setCategoryBulk(ids, cat);
+                            ids.forEach(id => { const f = favs.find(x => x.mangaId === id); if (f) f.category = cat; });
+                            if (!categoriesPerso.includes(cat)) { categoriesPerso.push(cat); sauverCategories(); }
+                        },
+                        termine: () => { window.Storage?.cacheLibrary?.(favs); renderCatTabs(); renderFilters(); render(); },
+                    });
+                });
+            }
             corps.querySelector('#catAddForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const champCat = corps.querySelector('#catAddInput');
@@ -2188,9 +2208,10 @@
                 peindre(); renderCatTabs(); renderFilters(); render();
             }));
         };
+        let feuilleCat = null;
         peindre();
         if (MH.feuille) {
-            MH.feuille({ titre: 'Catégories', hauteur: 'filtres', contenu: corps,
+            feuilleCat = MH.feuille({ titre: 'Catégories', hauteur: 'filtres', contenu: corps,
                 actions: [{ libelle: 'Terminé', principal: true, onClick: (f) => f?.fermer?.() }] });
         }
         setTimeout(() => corps.querySelector('#catAddInput')?.focus(), 60);

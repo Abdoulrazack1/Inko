@@ -491,3 +491,13 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .lib-groupe-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-groupe-n { color: var(--text3); font-weight: 400; font-size: var(--t-s); }
 @media (pointer: coarse) { .lib-groupe-tete { min-height: 44px; } }
+
+/* BIB-22 : rangement proposé d'après les genres, à valider. */
+.lib-catmgr-proposer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); font-size: var(--t-s); color: var(--text2); }
+.rangement-etat { color: var(--text2); font-size: var(--t-s); }
+.rangement-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-3); }
+.rangement-liste li { padding: var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-carte); background: var(--bg2); }
+.rangement-choix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); cursor: pointer; }
+.rangement-nom { font-weight: 600; color: var(--text); }
+.rangement-quoi { color: var(--text3); font-size: var(--t-s); }
+.rangement-titres { margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); }
