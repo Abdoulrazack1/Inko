@@ -678,14 +678,17 @@
         case 'history': {
             if (method === 'GET' && !arg) return historique(s, q);
             if (method !== 'DELETE' || !arg) return ABSENT;
-            // L'identifiant vient de l'adresse : jamais une clé du prototype.
-            if (arg === '__proto__' || arg === 'constructor' || arg === 'prototype') return ABSENT;
-            // Comme le PC : la position n'est effacée que si elle pointe ce chapitre.
+            // L'identifiant vient de l'adresse : les tables sont refaites par
+            // entrées, il n'y devient jamais une propriété écrite directement.
             const ch = q.get('chapterId');
-            const avant = s.readChapters[arg] || [];
-            s.readChapters[arg] = ch ? avant.filter((x) => x.chapterId !== ch) : [];
-            if (!s.readChapters[arg].length) delete s.readChapters[arg];
-            if (!ch || String((s.progress[arg] || {}).chapterId) === ch) delete s.progress[arg];
+            const lus = new Map(Object.entries(s.readChapters));
+            const reste = ch ? (lus.get(arg) || []).filter((x) => x.chapterId !== ch) : [];
+            if (reste.length) lus.set(arg, reste); else lus.delete(arg);
+            s.readChapters = Object.fromEntries(lus);
+            // Comme le PC : la position n'est effacée que si elle pointe ce chapitre.
+            const positions = new Map(Object.entries(s.progress));
+            if (!ch || String((positions.get(arg) || {}).chapterId) === ch) positions.delete(arg);
+            s.progress = Object.fromEntries(positions);
             s.events = s.events.filter((e) => String(e.mangaId) !== arg || (ch && String(e.chapterId) !== ch));
             ecrire();
             return { ok: true };
