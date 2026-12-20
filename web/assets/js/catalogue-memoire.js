@@ -28,29 +28,41 @@
     function garder(source, f, view) {
         // Le nom de source sert de clé : jamais une clé qui toucherait au prototype.
         if (typeof source !== 'string' || source === '__proto__' || source === 'constructor' || source === 'prototype') return;
-        const c = lire();
-        delete c.sources[source];                   // la plus récente en dernier
-        c.sources[source] = propre(f);
-        const trop = Object.keys(c.sources).slice(0, -30);
-        trop.forEach((s) => delete c.sources[s]);
-        try { localStorage.setItem(CLE, JSON.stringify({ view, sources: c.sources })); } catch (e) { /* plein : rien de perdu d'important */ }
+        // Une Map, et non l'objet : le nom de la source n'y devient jamais une propriété.
+        const sources = new Map(Object.entries(lire().sources));
+        sources.delete(source);                     // la plus récente en dernier
+        sources.set(source, propre(f));
+        const garde = [...sources].slice(-30);
+        try { localStorage.setItem(CLE, JSON.stringify({ view, sources: Object.fromEntries(garde) })); } catch (e) { /* plein : rien de perdu d'important */ }
     }
 
     function garderVue(view) {
         try { localStorage.setItem(CLE, JSON.stringify({ view, sources: lire().sources })); } catch (e) { /* idem */ }
     }
 
+    // La place est rangée SOUS l'adresse de la page (dans le nom de la clé) :
+    // elle ne vaut que pour cette adresse, et rien de l'adresse n'est relu.
+    const clePlace = () => `${CLE_PLACE}:${location.pathname}${location.search}`;
+    function oublierPlaces() {
+        try {
+            for (let i = sessionStorage.length - 1; i >= 0; i--) {
+                const k = sessionStorage.key(i);
+                if (k === CLE_PLACE || k?.startsWith(CLE_PLACE + ':')) sessionStorage.removeItem(k);
+            }
+        } catch (e) { /* stockage fermé */ }
+    }
     function garderPlace(p) {
-        try { sessionStorage.setItem(CLE_PLACE, JSON.stringify({ ...p, quand: Date.now(), adresse: location.pathname + location.search })); }
-        catch (e) { try { sessionStorage.removeItem(CLE_PLACE); } catch (err) { /* stockage fermé */ } }
+        oublierPlaces();
+        try { sessionStorage.setItem(clePlace(), JSON.stringify({ ...p, quand: Date.now() })); }
+        catch (e) { oublierPlaces(); }
     }
     /** Seulement en REVENANT : ouvrir le catalogue doit montrer du neuf. */
     function reprendrePlace(source, tout) {
         const nav = performance.getEntriesByType?.('navigation')[0];
         if (nav?.type !== 'back_forward') return null;
         let p;
-        try { p = JSON.parse(sessionStorage.getItem(CLE_PLACE)); } catch (e) { return null; }
-        const ok = p && p.adresse === location.pathname + location.search && p.source === source && p.tout === tout
+        try { p = JSON.parse(sessionStorage.getItem(clePlace())); } catch (e) { return null; }
+        const ok = p && p.source === source && p.tout === tout
             && Date.now() - p.quand < DUREE && Array.isArray(p.resultats) && p.resultats.length;
         if (!ok) return null;
         // Ce qui revient du stockage est relu champ par champ : seules des
@@ -62,7 +74,12 @@
             contentRating: simple(m.contentRating), lastChapter: simple(m.lastChapter), coverThumb: simple(m.coverThumb),
             tags: Array.isArray(m.tags) ? m.tags.filter((t) => typeof t === 'string') : [],
         }));
-        return resultats.length ? { ...p, resultats } : null;
+        if (!resultats.length) return null;
+        // Les nombres aussi sont relus : seul un nombre fini revient.
+        const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+        const ancre = p.ancre && typeof p.ancre === 'object' ? { i: n(p.ancre.i), haut: n(p.ancre.haut) } : null;
+        return { source, tout, resultats, total: n(p.total), page: Math.max(1, n(p.page)), charges: n(p.charges),
+            decalage: n(p.decalage), reste: p.reste === true, y: n(p.y), ancre };
     }
     window.MHCatalogueMemoire = { filtres, garder, garderVue, garderPlace, reprendrePlace, vue: () => lire().view };
 })();
