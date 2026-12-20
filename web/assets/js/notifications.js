@@ -261,7 +261,7 @@
         // chapitres. global.js:notifIconName connaissait déjà les deux
         // orthographes ; on aligne le filtre sur le même principe.
         const TYPE_ALIASES = {
-            chapter: ['chapter', 'new_chapter'],
+            chapter: ['chapter', 'new_chapter', 'rappel_serie'],   // BIB-21 : rappels par série
             reply:   ['reply'],
             mention: ['mention'],
             badge:   ['badge'],

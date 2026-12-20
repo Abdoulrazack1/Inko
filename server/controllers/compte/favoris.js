@@ -12,6 +12,9 @@ const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection
 // ──────────────────────────────────────────────────────────────
 // FAVORITES
 // ──────────────────────────────────────────────────────────────
+/** BIB-21 : le rappel d'un favori, ou null. */
+const rappelDe = (r) => (r.rappel_le || r.rappel_chapitres ? { le: r.rappel_le || null, chapitres: r.rappel_chapitres ?? null } : null);
+
 async function getFavorites(req, res, next) {
     try {
         // Audit DB-02 : le statut vivait dans une table `library` de même clé
@@ -40,6 +43,8 @@ async function getFavorites(req, res, next) {
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
             archivedAt: r.archived_at || null,   // BIB-20
+            // BIB-21 : « reprends dans deux semaines », « attends dix chapitres ».
+            rappel: rappelDe(r),
         });
         if (p.demande) return repondrePage(res, p, rows.map(enFavori), total);
         res.json(rows.map(enFavori));
@@ -195,6 +200,30 @@ async function setFavoriteCategory(req, res, next) {
             [req.user.id, req.params.mangaId, category || null, title || null, couverture.brute(cover), source || 'mangadex']
         );
         res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+// PUT /me/favorites/:mangaId/rappel — BIB-21 : un rappel par série, l'un ou
+// l'autre : dans `jours` jours, ou quand `chapitres` chapitres non lus attendent.
+async function definirRappel(req, res, next) {
+    try {
+        const jours = req.body.jours == null ? null : Number(req.body.jours);
+        const chapitres = req.body.chapitres == null ? null : Number(req.body.chapitres);
+        if ((jours === null) === (chapitres === null)) return res.status(400).json({ error: 'Choisis un délai en jours ou un nombre de chapitres.' });
+        const le = jours === null ? null : new Date(Date.now() + jours * 86400000);
+        const [r] = await pool.query(
+            'UPDATE favorites SET rappel_le = ?, rappel_chapitres = ? WHERE user_id = ? AND manga_id = ?',
+            [le, chapitres, req.user.id, req.params.mangaId]);
+        if (!r.affectedRows) return res.status(404).json({ error: 'Ajoute d\'abord la série à ta bibliothèque.' });
+        res.json({ ok: true, rappel: { le, chapitres } });
+    } catch (e) { next(e); }
+}
+
+// DELETE /me/favorites/:mangaId/rappel
+async function retirerRappel(req, res, next) {
+    try {
+        await pool.query('UPDATE favorites SET rappel_le = NULL, rappel_chapitres = NULL WHERE user_id = ? AND manga_id = ?', [req.user.id, req.params.mangaId]);
+        res.json({ ok: true, rappel: null });
     } catch (e) { next(e); }
 }
 
@@ -355,6 +384,8 @@ async function setEtiquettesBulk(req, res, next) {
 
 module.exports = {
     archiverFavori,
+    definirRappel,
+    retirerRappel,
     setEtiquettesBulk,
     renameCategory,
     deleteCategory,

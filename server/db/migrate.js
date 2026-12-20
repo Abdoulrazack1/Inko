@@ -978,6 +978,14 @@ const MIGRATIONS = [
             await run('ALTER TABLE reports ADD CONSTRAINT fk_report_list FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE');
         }
     } },
+    { version: 49, name: 'favorites.rappel_le et rappel_chapitres — rappels par série (BIB-21)', apply: async () => {
+        if (!(await columnExists('favorites', 'rappel_le'))) {
+            await run('ALTER TABLE favorites ADD COLUMN rappel_le DATETIME DEFAULT NULL');
+        }
+        if (!(await columnExists('favorites', 'rappel_chapitres'))) {
+            await run('ALTER TABLE favorites ADD COLUMN rappel_chapitres SMALLINT DEFAULT NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

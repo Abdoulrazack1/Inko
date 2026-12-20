@@ -145,6 +145,14 @@ liste s'ouvre, sans compte. Le lien est aussi affiché dessous, avec **Copier
 le lien** et **Envoyer…**. Sur la page publique d'une liste, **Montrer le QR**
 fait la même chose.
 
+## Me rappeler de reprendre une série
+
+Sur la fiche d'une série de ta bibliothèque, le bouton de bibliothèque
+propose **Me le rappeler…** : dans une semaine, deux semaines, un mois ou
+trois mois, ou quand 5, 10, 20 ou 50 chapitres non lus attendent. Le rappel
+arrive dans tes notifications, puis s'efface. Un nouveau choix remplace
+l'ancien ; **Retirer le rappel** l'annule.
+
 ## Noter quand j'ai commencé et fini une série
 
 Sur la fiche d'une série, sous **Mon avis**, le bloc **Mes dates** garde le
