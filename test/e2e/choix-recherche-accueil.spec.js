@@ -42,7 +42,8 @@ test('accueil : masquer et déplacer un bloc, retrouvé sur un autre appareil', 
     await page.waitForFunction(() => window.API?.isLoggedIn?.());
     await page.locator('[data-accueil-blocs]').click();
     const monter = page.getByRole('button', { name: 'Monter : Découvrir' });
-    for (let i = 0; i < 3; i++) await monter.click();
+    // Autant de fois qu’il y a de blocs avant lui (quatre depuis « Dans le foyer »).
+    for (let i = 0; i < 4; i++) await monter.click();
     const garde = page.waitForResponse((r) => r.url().includes('/me/settings') && r.request().method() === 'PUT');
     await page.getByRole('checkbox', { name: 'Reprendre la lecture' }).uncheck();
     await garde;

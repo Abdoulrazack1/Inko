@@ -38,3 +38,27 @@ test('propres : la première règle gagne pour le même mot, rien d’invalide',
     assert.deepStrictEqual([...R.propres([['Lin', 'A'], ['Lin', 'B'], ['', 'x'], 'pas une paire'])].map((p) => [...p]), [['Lin', 'A']]);
     assert.strictEqual(R.compiler([]), null);
 });
+
+test('une règle écrite pendant la lecture du hub n’est pas défaite par sa réponse', async () => {
+    const prefs = {};
+    let rendre;
+    const w = {
+        Storage: { getPref: (k) => prefs[k], setPref: (k, v) => { prefs[k] = v; } },
+        API: { isLoggedIn: () => true, me: {
+            settings: () => new Promise((r) => { rendre = r; }),
+            saveSettings: async () => ({ ok: true }),
+        } },
+    };
+    vm.runInNewContext(SRC, { window: w });
+    const M = w.MH.remplacements;
+    const lecture = M.recevoir();
+    assert.ok(M.ajouter('novelbin', 'r1', 'Lin Fung', 'Lin Feng'));
+    rendre({ remplacementsRomans: JSON.stringify({ sources: {}, series: {} }) });
+    await lecture;
+    assert.deepStrictEqual([...M.pour('novelbin', 'r1')].map((p) => [...p]), [['Lin Fung', 'Lin Feng']]);
+    // Sans écriture entre-temps, la version du hub s'applique.
+    const ensuite = M.recevoir();
+    rendre({ remplacementsRomans: JSON.stringify({ sources: {}, series: {} }) });
+    await ensuite;
+    assert.strictEqual(M.pour('novelbin', 'r1').length, 0);
+});
