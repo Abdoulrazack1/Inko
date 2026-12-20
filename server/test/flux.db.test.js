@@ -93,7 +93,14 @@ test('créer, lire, remplacer et couper les adresses', async (t) => {
     const cal = await agenda.r.text();
     assert.match(cal, /SUMMARY:Hebdo : sortie probable/);
 
-    const e = await app('GET', '/me/flux', A);
+    // La date de lecture s'écrit sans faire attendre le lecteur de flux
+    // (requête non attendue) : on la relit jusqu'à ce qu'elle arrive.
+    let e;
+    for (let i = 0; i < 20; i++) {
+        e = await app('GET', '/me/flux', A);
+        if (e.json.utiliseLe) break;
+        await new Promise((ok) => setTimeout(ok, 50));
+    }
     assert.strictEqual(e.json.actif, true);
     assert.ok(e.json.utiliseLe, 'la lecture est notée');
 
