@@ -57,8 +57,11 @@ const balise = (xml, nom) => {
 };
 const balises = (xml, nom) => [...String(xml).matchAll(new RegExp(`<(?:[\\w-]+:)?${nom}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?${nom}>`, 'gi'))]
     .map((m) => decoder(m[1]).trim()).filter(Boolean);
+// Les balises sont retirées en coupant sur « < » : aucun chevron ouvrant ne
+// reste, sans expression régulière qu'une balise imbriquée pourrait déjouer.
+const sansBalises = (t) => t.split('<').map((p, i) => (i === 0 ? p : p.slice(p.indexOf('>') + 1 || p.length))).join('');
 function decoder(s) {
-    return String(s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, '')
+    return sansBalises(String(s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'))
         .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
         .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&amp;/g, '&')
         // Des métadonnées en texte : aucun chevron ne survit, même décodé d'une entité.
