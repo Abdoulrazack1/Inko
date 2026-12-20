@@ -56,6 +56,8 @@
 
     /** Une clé qui toucherait au prototype des objets (source ou série malveillante). */
     const cleInterdite = (k) => k === '__proto__' || k === 'constructor' || k === 'prototype';
+    /** La table refaite avec `k` → `v` : la clé reçue n'y est jamais écrite comme propriété. */
+    const avec = (table, k, v) => Object.fromEntries([...Object.entries(table).filter(([c]) => c !== k), [k, v]]);
 
     let ecritures = 0;   // écritures locales, pour ne pas les écraser par une réponse plus ancienne
 
@@ -145,10 +147,10 @@
         const t = String(texte || '').replace(/\s+/g, ' ').trim().slice(0, MAX_LONGUEUR);
         if (!compiler(t)) return false;
         const e = lire();
-        const table = portee === 'source' ? e.sources : e.series;
+        const nom = portee === 'source' ? 'sources' : 'series';
         const k = portee === 'source' ? source : cleSerie(source, mangaId);
         if (cleInterdite(k)) return false;
-        table[k] = [...(table[k] || []), t];
+        e[nom] = avec(e[nom], k, [...(Object.hasOwn(e[nom], k) ? e[nom][k] : []), t]);
         ecrire(e);
         return true;
     }
@@ -179,8 +181,8 @@
             if (fausses.length) { err.textContent = `Règle illisible : ${fausses[0]}`; err.hidden = false; return; }
             if (cleInterdite(k) || cleInterdite(source)) return;
             e.connus = !!d.get('connus');
-            e.series[k] = lignes('serie');
-            e.sources[source] = lignes('source');
+            e.series = avec(e.series, k, lignes('serie'));
+            e.sources = avec(e.sources, source, lignes('source'));
             ecrire(e);
             f.fermer();
             MH.toast?.('Nettoyage enregistré');
