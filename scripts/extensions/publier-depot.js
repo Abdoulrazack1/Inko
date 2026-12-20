@@ -27,10 +27,15 @@ const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 function generer(dossier) {
     const f = path.join(dossier, 'depot-cle-privee.pem');
-    if (fs.existsSync(f)) { console.error(`✖ ${f} existe déjà : rien n’est écrasé.`); process.exit(1); }
     const { privateKey } = crypto.generateKeyPairSync('ed25519');
     fs.mkdirSync(dossier, { recursive: true });
-    fs.writeFileSync(f, privateKey.export({ format: 'pem', type: 'pkcs8' }), { mode: 0o600 });
+    // « wx » : la création échoue si le fichier existe, sans fenêtre entre la
+    // vérification et l'écriture.
+    try { fs.writeFileSync(f, privateKey.export({ format: 'pem', type: 'pkcs8' }), { mode: 0o600, flag: 'wx' }); }
+    catch (e) {
+        if (e.code !== 'EEXIST') throw e;
+        console.error(`✖ ${f} existe déjà : rien n’est écrasé.`); process.exit(1);
+    }
     console.log(`✔ clé privée écrite dans ${f} (à garder hors de tout dépôt public)`);
 }
 
