@@ -6,7 +6,9 @@ on:
   push:
     branches: [ main ]
   pull_request:
-    branches: [ main ]
+    # Les PR empilées visent la branche du dessous, pas main : sans ce motif,
+    # aucune d'elles n'était analysée avant la fusion.
+    branches: [ main, 'claude/**' ]
   schedule:
     - cron: '23 4 * * 1'
 
@@ -39,3 +41,31 @@ jobs:
       - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           category: /language:${{ matrix.language }}
+
+  # Recopie les alertes ouvertes dans le journal du job : l'application GitHub
+  # de Claude ne lit pas l'onglet Sécurité, mais elle lit les journaux et les
+  # annotations. Lecture seule, rien n'est écarté ni modifié.
+  alertes:
+    name: Alertes CodeQL
+    needs: analyse
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: read
+    steps:
+      - name: Lister les alertes ouvertes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          REF_PR: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          set -euo pipefail
+          ligne='.[] | "#\(.number) \(.rule.security_severity_level // .rule.severity) \(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line) — \(.most_recent_instance.message.text | split("\n")[0])"'
+          echo "== Alertes ouvertes sur cette PR ($REF_PR)"
+          gh api "repos/$DEPOT/code-scanning/alerts?ref=$REF_PR&state=open&per_page=100" --jq "$ligne" | tee pr.txt
+          echo "== Alertes ouvertes sur main"
+          gh api "repos/$DEPOT/code-scanning/alerts?state=open&per_page=100" --jq "$ligne" | tee main.txt
+          # Celles de la PR qui n'existent pas sur main, en annotations.
+          grep -vxFf main.txt pr.txt | head -10 | while IFS= read -r l; do echo "::warning title=CodeQL::$l"; done || true
+          echo "PR : $(wc -l < pr.txt) alerte(s), main : $(wc -l < main.txt)."
