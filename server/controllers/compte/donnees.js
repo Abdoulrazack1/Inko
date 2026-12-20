@@ -294,8 +294,11 @@ async function creerBackup(req, res, next) {
 // Toute l'instance est en jeu : administrateur seulement.
 async function verifierBackup(req, res, next) {
     try {
-        if (!sauvegardes.listerSauvegardes().some(b => b.file === req.params.file)) return res.status(404).json({ error: 'Sauvegarde introuvable' });
-        const r = await sauvegardes.verifierEtNoter(req.params.file);
+        // Le nom passé plus loin (registre, journal) est celui lu sur le disque,
+        // jamais la valeur reçue : elle ne sert qu'à le choisir dans la liste.
+        const b = sauvegardes.listerSauvegardes().find(x => x.file === req.params.file);
+        if (!b) return res.status(404).json({ error: 'Sauvegarde introuvable' });
+        const r = await sauvegardes.verifierEtNoter(b.file);
         if (!r) return res.status(500).json({ error: 'La vérification n’a pas pu se faire' });
         res.json(r);
     } catch (e) { next(e); }
