@@ -41,7 +41,7 @@
             : Promise.resolve();
         chargerReprise();
         chargerDecouverte();
-        if (connecte) favorisPret.then(() => { rendreNouveautes(); rendreStats(); });
+        if (connecte) favorisPret.then(() => { rendreNouveautes(); rendreStats(); rendreRayons(); });
         verifierSauvegarde();
         window.addEventListener('updates:checked', () => rechargerFavorisPuisNouveautes());
     });
@@ -347,6 +347,34 @@
             }
         });
     }
+
+    // ── DEC-09 : rayons composés à partir de la bibliothèque ──
+    // accueil-blocs.js pose les sections ; on les remplit ici, avec les mêmes
+    // cartes que les autres rayons. Un rayon vide reste caché.
+    if (window.MHAccueilBlocs) window.MHAccueilBlocs.favoris = () => favoris;
+    let progresRayons = null;
+    async function rendreRayons() {
+        const blocs = window.MHAccueilBlocs;
+        const rayons = blocs?.rayons?.() || [];
+        if (!rayons.length || !API.isLoggedIn()) return;
+        await favorisPret;
+        if (rayons.some((r) => r.type === 'cote') && !progresRayons) {
+            try { progresRayons = await API.me.progress(); } catch (e) { progresRayons = {}; }
+        }
+        for (const r of rayons) {
+            const section = document.getElementById(r.id);
+            const track = section?.querySelector('.shelf-track');
+            if (!track) continue;
+            const liste = blocs.contenuRayon(favoris, r, progresRayons || {});
+            section.hidden = !liste.length;
+            section.querySelector('.shelf-sub').textContent = liste.length ? `${liste.length} série${liste.length > 1 ? 's' : ''}` : '';
+            track.innerHTML = liste.slice(0, 20).map((f) => carte({
+                id: f.mangaId, source: f.source, title: f.perso?.title || f.title || f.mangaId, cover: f.perso?.cover || f.cover,
+                nonLus: Number(f.unreadCount) || 0, sous: MH.sourceName?.(f.source) || f.source || '',
+            })).join('');
+        }
+    }
+    document.addEventListener('accueil:rayons', () => { rendreRayons(); });
 
     // ── 3. À lire ensuite (local) ──────────────────────────
     function loadFile() {

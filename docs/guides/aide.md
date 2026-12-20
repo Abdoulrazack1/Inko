@@ -108,6 +108,15 @@ langue. Pour plusieurs séries, touchez **Sélectionner**, cochez-les, puis
 Rien n'est retéléchargé : seules les pages déjà sur l'appareil sont incluses,
 et les romans sont écartés.
 
+## Composer mon accueil
+
+En bas de l'accueil, **Personnaliser l'accueil** permet de masquer et de
+ranger les blocs. **Ajouter un rayon de ma bibliothèque** y ajoute un rayon
+de plus : une catégorie, une étiquette, un statut, les séries les plus en
+retard, ou celles laissées de côté (des chapitres attendent et rien n'a été
+lu depuis 30 jours). Huit rayons au plus ; ✕ en retire un, **Rétablir**
+revient à l'accueil d'origine.
+
 ## Regrouper ma bibliothèque
 
 À côté du tri, la liste **Sans regroupement** propose de découper la
