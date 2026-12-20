@@ -62,7 +62,19 @@
             envoyer(ev.target, async (d) => {
                 if (!API.auth.validateEmail(d.email)) throw new Error('Adresse e-mail invalide.');
                 if (!d.password) throw new Error('Mot de passe requis.');
-                await API.auth.login({ email: d.email.trim(), password: d.password });
+                try {
+                    await API.auth.login({ email: d.email.trim(), password: d.password, code: (d.code || '').trim() || undefined });
+                } catch (e) {
+                    // CPT-12 : le mot de passe était bon, il manque le second facteur.
+                    const c = e && e.data && e.data.code;
+                    if (c === 'TOTP_REQUIS' || c === 'TOTP_INVALIDE') {
+                        $('cxCodeLigne').hidden = false;
+                        $('cxCodeAide').hidden = false;
+                        const champ = ev.target.querySelector('input[name="code"]');
+                        setTimeout(() => { champ.focus(); champ.select(); }, 0);
+                    }
+                    throw e;
+                }
                 entrer();
             });
         });

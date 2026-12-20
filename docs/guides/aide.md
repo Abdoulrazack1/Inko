@@ -523,6 +523,10 @@ Dans la bibliothèque, ouvre **⋯ › Gérer les catégories…** puis touche *
 
 Sur un hub partagé (famille, colocation), l'accueil montre **Dans le foyer** : les séries que les autres comptes ont commencées ou terminées ces deux dernières semaines. Rien d'autre : ni chapitre, ni heure, ni note. Les séries rangées dans une catégorie cachée n'y apparaissent jamais. **Paramètres › Foyer** coupe le partage ; c'est réciproque : si tu ne montres pas ton activité, tu ne vois pas celle des autres. Un compte sous contrôle parental ne voit pas ce bloc.
 
+## Protéger mon compte avec un code en plus
+
+Si ton hub est joignable depuis Internet, le mot de passe seul ne suffit pas. Dans **Paramètres › Double authentification**, touche **Activer**, scanne le QR code avec une application d'authentification (Aegis, 2FAS, celle de ton gestionnaire de mots de passe…), puis entre le code à six chiffres qu'elle affiche. Inko te donne alors **dix codes de secours** : garde-les hors du téléphone, chacun sert une fois. À la connexion, Inko demande désormais le code de l'application, ou un code de secours. Si tu as perdu le téléphone et les codes, un administrateur du hub peut retirer la double authentification de ton compte. La connexion automatique sur l'ordinateur qui héberge Inko n'en demande pas.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

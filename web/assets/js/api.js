@@ -788,8 +788,9 @@
                 profilOuvert();
                 return r;
             },
-            async login({ email, password }) {
-                const r = await post('/auth/login', { email, password });
+            async login({ email, password, code }) {
+                // CPT-12 : `code`, si la double authentification est active.
+                const r = await post('/auth/login', { email, password, ...(code ? { code: String(code) } : {}) });
                 _user = r.user; _token = r.token; persist();
                 profilOuvert();
                 return r;
@@ -1274,6 +1275,12 @@
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),
             vitesse:          ()           => get('/me/stats/vitesse'),   // STA-06
             tempsSeries:      ()           => get('/me/stats/temps-series'),   // STA-03
+            // CPT-12 : double authentification (TOTP) et codes de secours.
+            doubleAuth:            ()     => get('/me/2fa'),
+            doubleAuthPreparer:    ()     => post('/me/2fa/preparer', {}),
+            doubleAuthActiver:     (code) => post('/me/2fa/activer', { code }),
+            doubleAuthSecours:     (code) => post('/me/2fa/secours', { code }),
+            doubleAuthDesactiver:  (code) => post('/me/2fa/desactiver', { code }),
 
             // Ratings
             myRatings:        ()           => get('/me/ratings'),

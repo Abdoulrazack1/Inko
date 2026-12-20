@@ -27,6 +27,9 @@
       <form class="cx-form" id="cxConnexion" role="tabpanel" aria-labelledby="cxOngletConnexion" novalidate>
         <label>Adresse e-mail<input type="email" name="email" autocomplete="username" required></label>
         <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+        <!-- CPT-12 : n'apparaît que si le compte a la double authentification. -->
+        <label id="cxCodeLigne" hidden>Code de double authentification<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" spellcheck="false" aria-describedby="cxCodeAide"></label>
+        <p class="cx-aide" id="cxCodeAide" hidden>Le code à six chiffres de ton application d’authentification, ou un code de secours.</p>
         <p class="cx-erreur" role="alert" hidden></p>
         <p class="cx-ok" role="status" hidden></p>
         <button type="submit" class="btn btn-primary">Se connecter</button>

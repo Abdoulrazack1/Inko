@@ -156,6 +156,13 @@ router.post('/auth/local',          auth.localOnly, authLimiter, Auth.localAuth)
 router.post('/auth/register',       authLimiter, Auth.register);
 router.get ('/auth/inscriptions',   authLimiter, Inscriptions.etat);   // CPT-05
 router.post('/auth/login',          authLimiter, Auth.login);
+// CPT-12 : double authentification (TOTP) et codes de secours.
+const DoubleAuth = require('../controllers/double-auth.controller');
+router.get   ('/me/2fa',             auth.authRequired, DoubleAuth.lire);
+router.post  ('/me/2fa/preparer',    auth.authRequired, authLimiter, schema({}), DoubleAuth.preparer);
+router.post  ('/me/2fa/activer',     auth.authRequired, authLimiter, schema({ code: T.texte(12).requis() }), DoubleAuth.activer);
+router.post  ('/me/2fa/secours',     auth.authRequired, authLimiter, schema({ code: T.texte(16).requis() }), DoubleAuth.nouveauxSecours);
+router.post  ('/me/2fa/desactiver',  auth.authRequired, authLimiter, schema({ code: T.texte(16).requis() }), DoubleAuth.desactiver);
 router.post('/auth/logout',         Auth.logout);
 // CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »
 router.post('/auth/profils',          Profils.liste);
@@ -470,6 +477,7 @@ router.put   ('/admin/users/:id/ban',         auth.authRequired, adminRequired, 
 router.get   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.lire);
 router.put   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, schema({ classification: T.parmi(['enfant', 'ado', 'tous']).requis(), sources: T.liste(T.texte(64), 200), plage: T.texte(5), fuseau: T.texte(64), code: T.texte(8) }), Parental.regler);
 router.delete('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.retirer);
+router.delete('/admin/users/:id/2fa',         auth.authRequired, adminRequired, DoubleAuth.retirerParAdmin);   // CPT-12
 router.get   ('/me/parental',                 auth.authRequired, Parental.moi);
 // FMT-02 : dossiers du hub indexés sans copie, depuis l'ordinateur qui héberge Inko.
 router.get   ('/admin/dossiers',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Dossiers.liste);

@@ -402,6 +402,8 @@
         });
 
         renderMotDePasse(body);
+        // CPT-12 : seulement avec un hub (en mode sans hub, il n'y a pas de connexion à protéger).
+        if (!window.INKO_AUTONOME) window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
         renderSessions();
         renderBackups();
         renderFileSync();
@@ -912,7 +914,7 @@
     }
 
     // ── CPT-16 : journal des connexions ──
-    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur' };
+    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur', 'code-2fa': 'code de double authentification' };
     /** Les échecs des 30 derniers jours, ce qu'on veut savoir d'un coup d'œil. */
     function echecsRecents(lignes, maintenant = Date.now()) {
         return lignes.filter(l => !l.reussie && maintenant - new Date(l.at).getTime() < 30 * 86400e3).length;
