@@ -67,6 +67,15 @@
           <option value="rythme">Rythme de parution</option>
           <option value="progress">Progression</option>
         </select>
+        <!-- BIB-14 : regrouper en sections repliables. -->
+        <select class="lib2-sort" id="libGroup" aria-label="Regrouper la bibliothèque">
+          <option value="">Sans regroupement</option>
+          <option value="statut">Par statut</option>
+          <option value="source">Par source</option>
+          <option value="auteur">Par auteur</option>
+          <option value="categorie">Par catégorie</option>
+          <option value="type">Mangas et romans</option>
+        </select>
         <div class="lib2-view" id="libViewToggle" role="group" aria-label="Vue">
           <button data-view="grid" class="on" title="Vue grille" aria-label="Vue grille"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
           <button data-view="list" title="Vue liste" aria-label="Vue liste"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
@@ -189,6 +198,7 @@
   <script src="assets/js/bibliotheque-categories.js"></script>
   <script src="assets/js/nouveautes.js"></script>
   <script src="assets/js/bibliotheque-lot.js"></script>
+  <script src="assets/js/bibliotheque-groupes.js"></script>
   <script src="assets/js/bibliotheque.js"></script>
   <script src="assets/js/card-hover.js"></script>
   <script src="assets/js/migration.js"></script>

@@ -477,3 +477,17 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .lib-index::-webkit-scrollbar { display: none; }
 .lib-index button { min-width: 24px; min-height: 24px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
 .lib-index button:hover, .lib-index button:focus-visible { background: var(--bg4); color: var(--text); }
+
+/* BIB-14 : en-tête de section, en pleine largeur dans la grille comme dans la liste. */
+.lib-groupe { grid-column: 1 / -1; margin-top: var(--sp-3); }
+.lib-groupe:first-child { margin-top: 0; }
+.lib-groupe-tete {
+  display: flex; align-items: center; gap: var(--sp-2); width: 100%;
+  padding: var(--sp-2) var(--sp-1); background: none; border: 0; border-bottom: 1px solid var(--border);
+  color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.lib-groupe-tete:hover, .lib-groupe-tete:focus-visible { background: var(--bg3); }
+.lib-groupe-chevron { width: 1em; color: var(--text3); }
+.lib-groupe-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-groupe-n { color: var(--text3); font-weight: 400; font-size: var(--t-s); }
+@media (pointer: coarse) { .lib-groupe-tete { min-height: 44px; } }

@@ -52,13 +52,14 @@
             if (s.nonLus === true) unreadOnly = true;
             if (BUDGETS.some(b => b.min === s.budget)) budget = s.budget;
             if (typeof s.tri === 'string' && s.tri) tri = s.tri;
+            if (typeof s.groupe === 'string' && window.MHGroupes?.MODES[s.groupe]) groupe = s.groupe;
         } catch (e) { /* stockage indisponible ou illisible : on part à neuf */ }
     }
     function sauverFiltres() {
         try {
             window.Storage?.setPref?.(CLE_FILTRES, JSON.stringify({
                 kind: kindFilter, filtre: filter, source: sourceFilter, nonLus: unreadOnly,
-                budget, tri,
+                budget, tri, groupe,
             }));
         } catch (e) { /* stockage refusé : les filtres restent valables pour la session */ }
     }
@@ -70,6 +71,8 @@
     // ci-dessus, et il avait été manqué parce que le tri n'est pas une
     // variable de ce module mais une valeur de formulaire.
     let tri = 'recent';
+    // BIB-14 : regroupement en sections repliables ('' = aucun).
+    let groupe = '';
     // La valeur restaurée n'est posée dans le `<select>` qu'UNE fois : sans ce
     // drapeau, chaque rendu réécraserait le choix que l'utilisateur vient de
     // faire avec la valeur d'avant.
@@ -1330,9 +1333,11 @@
         // stockage et l'URL aient quelque chose à retenir. Au premier rendu
         // c'est l'inverse : la valeur restaurée est posée DANS le select.
         if (select) {
-            if (!triPose) { triPose = true; if (select.value !== tri) select.value = tri; }
+            if (!triPose) { triPose = true; if (select.value !== tri) select.value = tri; const g = document.getElementById('libGroup'); if (g) g.value = groupe; }
             tri = select.value;
         }
+        const selGroupe = document.getElementById('libGroup');
+        if (selGroupe && window.MHGroupes) groupe = window.MHGroupes.MODES[selGroupe.value] ? selGroupe.value : '';
         sauverFiltres();
         ecrireURL();
         window.MHVues.peindre();
@@ -1431,13 +1436,17 @@
         // Même liste, même ordre : c'est un rafraîchissement (pastilles, scan), pas
         // un nouveau filtre. Repartir de la première tranche faisait perdre sa
         // place à qui avait défilé loin.
-        const suite = list.map(f => f.mangaId).join('\n');
+        // BIB-14 : les en-têtes de section sont des lignes de plus à peindre.
+        const aPeindre = groupe && window.MHGroupes
+            ? window.MHGroupes.aplatir(list, groupe, { replies: window.MHGroupes.replies(groupe), nomSource: (id) => MH.sourceName?.(id), estRoman: (id) => MH.isNovelSource(id) })
+            : list;
+        const suite = aPeindre.map(f => (f.__groupe ? '#' + f.cle + (f.replie ? '-' : '+') : f.mangaId)).join('\n');
         const garder = suite === derniereSuite ? { n: renderedCount, ou: window.MHVues.ancre() } : null;
         derniereSuite = suite;
-        renderList = list;
+        renderList = aPeindre;
         renderBmSet = bmSet;
         renderedCount = 0;
-        window.MHVues.index({ liste: list, actif: sort === 'title', estEpingle: (f) => !pinned(f), aller: allerA });
+        window.MHVues.index({ liste: list, actif: sort === 'title' && !groupe, estEpingle: (f) => !pinned(f), aller: allerA });
         annoncerResultats(list.length, q);
         // Le rendu repart de zéro : l'observateur pointe sur une sentinelle qui
         // va disparaître, et des tranches du rendu précédent peuvent encore être
@@ -1522,7 +1531,7 @@
         if (!slice.length) return;
 
         document.getElementById('libGridSentinel')?.remove();
-        grid.insertAdjacentHTML('beforeend', slice.map(f => cardHTML(f, renderBmSet)).join(''));
+        grid.insertAdjacentHTML('beforeend', slice.map(f => (f.__groupe ? window.MHGroupes.entete(f) : cardHTML(f, renderBmSet))).join(''));
         renderedCount += slice.length;
         if (renderedCount >= renderList.length) return;
 
@@ -1691,6 +1700,16 @@
         searchTimer = setTimeout(render, 200);
     });
     document.addEventListener('change', e => { if (e.target.id === 'libSort') { render(); retenirCategorie(); } });
+    document.addEventListener('change', e => { if (e.target.id === 'libGroup') render(); });
+    // Replier ou déplier une section ; le focus reste sur son en-tête.
+    document.addEventListener('click', e => {
+        const b = e.target.closest('.lib-groupe-tete');
+        if (!b || !groupe) return;
+        const cle = b.dataset.groupe;
+        window.MHGroupes.basculer(groupe, cle);
+        render();
+        [...document.querySelectorAll('#libGrid .lib-groupe-tete')].find(x => x.dataset.groupe === cle)?.focus({ preventScroll: true });
+    });
 
     // BIB-10 : un tri et un affichage propres à chaque catégorie, si on le veut.
     const retenirCategorie = () => window.MHCategories?.retenir(catTab, { tri, vue: viewMode });
