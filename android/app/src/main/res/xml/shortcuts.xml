@@ -80,4 +80,20 @@
         <categories android:name="android.shortcut.conversation" />
     </shortcut>
 
+    <!-- PLT-13 : prêter son téléphone sans passer par les réglages. -->
+    <shortcut
+        android:shortcutId="preter"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/raccourci_inviter_court"
+        android:shortcutLongLabel="@string/raccourci_inviter_long">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="app.inko.mobile"
+            android:targetClass="app.inko.mobile.MainActivity">
+            <extra android:name="inko_page" android:value="accueil.html?invite=1" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+
 </shortcuts>

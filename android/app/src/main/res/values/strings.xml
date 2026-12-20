@@ -17,6 +17,9 @@
     <string name="raccourci_recherche_long">Rechercher une serie</string>
     <string name="raccourci_telechargements_court">Hors ligne</string>
     <string name="raccourci_telechargements_long">Mes telechargements</string>
+    <string name="raccourci_inviter_court">Preter</string>
+    <string name="raccourci_inviter_long">Preter (mode invite)</string>
+    <string name="tuile_reprendre">Reprendre Inko</string>
     <!-- Widget d ecran d accueil (P3.5).
          aapt REFUSE une apostrophe nue dans une chaine : « Invalid unicode
          escape sequence », et la construction entiere echoue. Il faudrait

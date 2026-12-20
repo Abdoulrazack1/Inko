@@ -101,9 +101,12 @@ public class RaccourcisPlugin extends Plugin {
         // Le raccourci vient de NOTRE manifeste, mais une application tierce
         // peut fabriquer la même intention. On n'accepte donc qu'un nom de
         // fichier simple : ni chemin, ni schéma, ni hôte. Un seul paramètre
-        // admis, et nommé : `?reprendre=1`, celui du raccourci « Reprendre »
-        // (FEA-24) — la page le remplace par la dernière planche (FEA-16).
-        if (!page.matches("[A-Za-z0-9_-]+\\.html(\\?reprendre=1)?")) return;
+        // admis parmi deux, nommés : `?reprendre=1`, celui du raccourci
+        // « Reprendre » (FEA-24) — la page le remplace par la dernière planche
+        // (FEA-16) — et `?invite=1`, celui de « Prêter » (PLT-13). Une
+        // intention tierce peut donc au pire poser le mode invité, qui ne fait
+        // que suspendre l'écriture de l'historique.
+        if (!page.matches("[A-Za-z0-9_-]+\\.html(\\?(reprendre|invite)=1)?")) return;
         enAttente = page;
     }
 

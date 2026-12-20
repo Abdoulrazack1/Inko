@@ -477,6 +477,15 @@ notification si de nouvelles œuvres y entrent. Tes recherches enregistrées
 s'affichent sur la page **Recherche** quand le champ est vide : tu peux y
 couper l'alerte ou les retirer. Dix au plus.
 
+## Prêter mon téléphone ou reprendre en un geste
+
+Un appui long sur l'icône d'Inko propose **Prêter (mode invité)** : la
+lecture de la personne à qui vous prêtez le téléphone n'entre ni dans votre
+historique ni dans vos statistiques. Le bandeau en haut de l'écran permet de
+quitter ce mode. Sur Android, vous pouvez aussi ajouter la tuile **Reprendre
+Inko** aux réglages rapides (volet des notifications, crayon) : elle rouvre
+la dernière planche lue.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

@@ -48,6 +48,19 @@
 
         <!-- Widget « Reprendre » (P3.5). `exported="false"` : seul le
              lanceur du systeme doit pouvoir le mettre a jour. -->
+        <!-- PLT-13 : tuile des réglages rapides « Reprendre Inko ». -->
+        <service
+            android:name=".TuileReprise"
+            android:label="@string/tuile_reprendre"
+            android:icon="@drawable/ic_tuile"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="false" />
+        </service>
+
         <receiver
             android:name=".WidgetReprise"
             android:label="@string/widget_nom"

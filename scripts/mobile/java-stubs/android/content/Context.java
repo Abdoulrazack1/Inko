@@ -7,4 +7,5 @@ public class Context {
     public SharedPreferences getSharedPreferences(String name, int mode) { return null; }
     public java.io.File getCacheDir() { return null; }
     public String getPackageName() { return null; }
+    public final String getString(int resId) { return null; }
 }
