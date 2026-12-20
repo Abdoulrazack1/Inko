@@ -8,9 +8,12 @@
 
     let favSet = new Set();
     let lastMerged = [];
-    let typeFilter = 'all';   // 'all' | 'manga' | 'novel'
+    // DEC-08 : type et statut se lisent aussi dans l'adresse (t, st), pour
+    // qu'une recherche enregistrée se rouvre avec tous ses critères.
+    const enregistree = window.MHRecherches?.depuisAdresse(location.search);
+    let typeFilter = enregistree?.type || 'all';   // 'all' | 'manga' | 'novel'
     // Audit AMEL-13 : filtre de statut, en plus du type.
-    let statutFiltre = 'all';   // 'all' | ongoing | completed | hiatus | cancelled
+    let statutFiltre = enregistree?.statut || 'all';   // 'all' | ongoing | completed | hiatus | cancelled
     // DEC-02 : genres inclus ou exclus, années, langues, sources.
     const F = MH.filtresRecherche;
     let filtres = F.lire(new URLSearchParams(location.search));
@@ -135,6 +138,63 @@
         document.getElementById('seHistClear')?.addEventListener('click', () => { UserData.clearSearchHistory(); renderHistory(); });
     }
 
+    // ── DEC-08 : recherches enregistrées ──
+    async function enregistrerRecherche(q) {
+        if (!MH.feuille) { try { await MH.charger('assets/js/feuille.js'); } catch (e) { MH.toastErreur?.(e); return; } }
+        const R = window.MHRecherches;
+        const crit = { q, type: typeFilter, statut: statutFiltre, filtres: F.ecrire(new URLSearchParams(), filtres).toString() };
+        const res = R.resume(crit);
+        const corps = document.createElement('div');
+        corps.className = 'se-enreg-feuille';
+        corps.innerHTML = MH.html`
+            <label class="se-enreg-etiquette" for="seEnregNom">Nom</label>
+            <input class="champ" id="seEnregNom" maxlength="80" value="${res ? `${q} · ${res}` : q}">
+            <label class="se-enreg-alerte"><input type="checkbox" id="seEnregAlerte" checked> Me prévenir des nouveautés</label>
+            <p class="se-enreg-note">Une fois par jour au plus, Inko relance la recherche et t’envoie une notification si de nouvelles œuvres y entrent.</p>`.toString();
+        MH.feuille({
+            titre: 'Enregistrer la recherche', hauteur: 'rapide', contenu: corps,
+            actions: [
+                { libelle: 'Annuler', onClick: (f) => f.fermer() },
+                { libelle: 'Enregistrer', principal: true, onClick: (f) => {
+                    const r = R.enregistrer({ ...crit, nom: corps.querySelector('#seEnregNom').value, alerte: corps.querySelector('#seEnregAlerte').checked });
+                    if (r.erreur) { MH.toast(r.erreur); return; }
+                    // Le premier passage note ce qui existe déjà : la première
+                    // alerte ne portera que sur les vraies nouveautés.
+                    if (r.recherche.alerte) R.verifier().catch(() => {});
+                    MH.toast(r.recherche.alerte ? 'Recherche enregistrée : tu seras prévenu des nouveautés' : 'Recherche enregistrée');
+                    f.fermer();
+                } },
+            ],
+        });
+    }
+    function recherchesHtml() {
+        const R = window.MHRecherches;
+        if (!R || !API.isLoggedIn()) return '';
+        const liste = R.liste();
+        if (!liste.length) return '';
+        return MH.html`<div class="se-group se-enregistrees"><div class="se-ghead"><span class="se-gname">Mes recherches enregistrées</span></div>
+            <ul class="se-enreg-liste">${liste.map((r) => MH.html`<li data-rech="${r.id}">
+                <a href="${R.adresse(r)}"><strong>${r.nom}</strong>${R.resume(r) ? MH.html`<span>${R.resume(r)}</span>` : ''}</a>
+                <button type="button" class="btn btn-ghost btn-sm" data-rech-alerte aria-pressed="${r.alerte ? 'true' : 'false'}">${r.alerte ? 'Alerte activée' : 'Sans alerte'}</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-rech-retirer aria-label="${'Retirer « ' + r.nom + ' »'}">Retirer</button>
+            </li>`)}</ul></div>`.toString();
+    }
+    document.addEventListener('click', (e) => {
+        const li = e.target.closest('[data-rech]');
+        if (!li || !window.MHRecherches) return;
+        const id = li.dataset.rech;
+        if (e.target.closest('[data-rech-retirer]')) {
+            window.MHRecherches.retirer(id);
+            li.remove();
+            MH.toast('Recherche retirée');
+        } else if (e.target.closest('[data-rech-alerte]')) {
+            const b = e.target.closest('[data-rech-alerte]'), oui = b.getAttribute('aria-pressed') !== 'true';
+            window.MHRecherches.basculerAlerte(id, oui);
+            b.setAttribute('aria-pressed', String(oui));
+            b.textContent = oui ? 'Alerte activée' : 'Sans alerte';
+        }
+    });
+
     // ── Suggestions à vide : Populaires + rappel personnalisé de la bibliothèque ──
     async function renderSuggestions() {
         const out = document.getElementById('seResults');
@@ -170,8 +230,8 @@
                         <div class="se-cover"><img src="${MH.cover(m.cover, m.coverThumb, MH.placeholderCover(m.id))}" alt="${MH.esc(m.title||'')}" loading="lazy" data-repli="${MH.placeholderCover(m.id)}"></div>
                         <div class="se-title">${MH.esc(m.title || m.id)}</div>
                     </a>`).join('')}</div></div>` : '';
-            out.innerHTML = persoHtml + popHtml;
-        } catch (e) { out.innerHTML = persoHtml; }
+            out.innerHTML = recherchesHtml() + persoHtml + popHtml;
+        } catch (e) { out.innerHTML = recherchesHtml() + persoHtml; }
     }
 
     // Recherche explicite : mémorise dans l'historique + URL, puis lance.
@@ -543,6 +603,9 @@
                 statuts.map(st => c(st, STATUS_LABEL[st] || st, parStatut[st])).join('') + `</div>`;
         }
         chips += panneauFiltres();
+        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours) {
+            chips += '<div class="se-enreg"><button type="button" class="btn btn-ghost btn-sm" data-se-enregistrer>Enregistrer cette recherche…</button></div>';
+        }
 
         // Audit AMEL-11 : une source en echec etait ignoree en silence, la
         // recherche paraissant seulement incomplete. On dit ce qui manque.
@@ -631,6 +694,7 @@
             run(t);
         });
 
+        out.querySelector('[data-se-enregistrer]')?.addEventListener('click', () => enregistrerRecherche(q));
         out.querySelector('[data-se-raz]')?.addEventListener('click', () => {
             typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts);
         });

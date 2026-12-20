@@ -1104,6 +1104,8 @@
             archiverFavori:   (mangaId, archive) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/archive', { archive: !!archive }),
             // BIB-21 : un rappel par série, { jours } ou { chapitres }.
             // SOC-04 : recommander une série à un membre du foyer.
+            // DEC-08 : une recherche enregistrée a des nouveautés.
+            alerteRecherche:  (payload)    => post('/me/recherches/alerte', payload),
             foyer:            ()           => get('/me/foyer'),
             recommander:      (payload)    => post('/me/recommandations', payload),
             definirRappel:    (mangaId, choix) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel', choix),

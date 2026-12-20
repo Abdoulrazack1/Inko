@@ -486,6 +486,9 @@ router.get   ('/ratings/:mangaId',        auth.authOptional, User.getMangaRating
 router.put   ('/ratings/:mangaId',        auth.authRequired, User.setMangaRating);
 router.delete('/ratings/:mangaId',        auth.authRequired, User.deleteMangaRating);
 // ── Journal de lecture : notes personnelles ──
+// DEC-08 : le navigateur relance les recherches enregistrées et signale
+// ici leurs nouveautés, pour qu'elles deviennent une notification.
+router.post  ('/me/recherches/alerte',    auth.authRequired, writeLimiter, schema({ nom: T.texte(80).requis(), nombre: T.entier(1, 500).requis(), lien: T.texte(1000).requis(), exemples: T.liste(T.texte(255), 3) }), Reco.alerteRecherche);
 // SOC-04 : recommander une série à un membre du foyer.
 router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
 router.post  ('/me/recommandations',      auth.authRequired, writeLimiter, schema({ destinataire: T.entier(1).requis(), mangaId: T.id().requis(), source: T.texte(64), titre: T.texte(255), cover: T.texte(512), mot: T.texte(280) }), Reco.recommander);

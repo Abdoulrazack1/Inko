@@ -467,6 +467,16 @@ foyer**. Choisis un autre compte de ce hub, ajoute un mot si tu veux, puis
 **Envoyer**. La recommandation arrive dans ses notifications, avec ton nom et
 un lien vers la fiche. Trente envois par jour au plus.
 
+## Enregistrer une recherche et être prévenu des nouveautés
+
+Après une recherche, règle les filtres (type, statut, genres, années), puis
+appuie sur **Enregistrer cette recherche**. Donne-lui un nom et laisse
+**Me prévenir des nouveautés** coché : une fois par jour au plus, à
+l'ouverture de l'accueil ou de la recherche, Inko la relance et t'envoie une
+notification si de nouvelles œuvres y entrent. Tes recherches enregistrées
+s'affichent sur la page **Recherche** quand le champ est vide : tu peux y
+couper l'alerte ou les retirer. Dix au plus.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

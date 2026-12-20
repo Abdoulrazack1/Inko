@@ -5970,6 +5970,34 @@
         }
       }
     },
+    "/me/recherches/alerte": {
+      "post": {
+        "summary": "DEC-08 : le navigateur relance les recherches enregistrées et signale ici leurs nouveautés, pour qu'elles deviennent une notification.",
+        "operationId": "Reco_alerteRecherche",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/foyer": {
       "get": {
         "summary": "SOC-04 : recommander une série à un membre du foyer.",
