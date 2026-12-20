@@ -1437,7 +1437,10 @@
     function tournerPage(sens) {
         const c = conteneurPagine();
         if (!c) return;
-        c.scrollBy({ left: sens * c.clientWidth, behavior: 'smooth' });
+        // LEC-19 : sur une liseuse, la page saute d'un coup, avec l'éclair qui efface la précédente.
+        const encre = !!window.MH?.encreActive?.();
+        c.scrollBy({ left: sens * c.clientWidth, behavior: encre ? 'auto' : 'smooth' });
+        if (encre) window.MH.eclairEncre();
     }
     /* ── Redimensionner ne doit pas perdre la page ───────────
      * Ici la position de lecture est un POURCENTAGE : `scrollPct()` le

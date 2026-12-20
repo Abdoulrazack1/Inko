@@ -219,13 +219,43 @@
 
     // ── A11-04 : réduire les animations, en plus du réglage du système ──
     const systemeReduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
-    const mouvementReduit = () => window.Storage?.getPref('animations') === 'reduites' || systemeReduit();
+    const mouvementReduit = () => window.Storage?.getPref('animations') === 'reduites' || encreActive() || systemeReduit();
     function applyMouvement() {
         if (window.Storage?.getPref('animations') === 'reduites') document.documentElement.setAttribute('data-mouvement', 'reduit');
         else document.documentElement.removeAttribute('data-mouvement');
     }
     applyMouvement();
     window.MH.mouvementReduit = mouvementReduit;
+
+    // ── LEC-19 : mode encre électronique (liseuses Kobo, Boox, PocketBook…) ──
+    // Noir sur blanc, sans ombre, sans transparence ni animation, contrôles
+    // plus grands ; dans le lecteur, un éclair noir à chaque page efface la
+    // rémanence. Sa feuille de style ne se charge que s'il est choisi.
+    function encreActive() { return window.Storage?.getPref('encre') === 'oui'; }
+    function applyEncre(v = window.Storage?.getPref('encre')) {
+        const root = document.documentElement;
+        if (v !== 'oui') { root.removeAttribute('data-encre'); return false; }
+        root.setAttribute('data-encre', '');
+        if (typeof document !== 'undefined' && document.head && !document.getElementById('feuilleEncre')) {
+            const l = document.createElement('link');
+            l.id = 'feuilleEncre'; l.rel = 'stylesheet'; l.href = 'assets/css/encre.css';
+            document.head.appendChild(l);
+        }
+        return true;
+    }
+    applyEncre();
+    window.MH.encreActive = encreActive;
+    // L'éclair noir d'une page tournée : l'écran repart d'un blanc propre.
+    // 120 ms, le temps d'un rafraîchissement complet sur la plupart des liseuses.
+    let eclairT = 0;
+    window.MH.eclairEncre = function () {
+        if (!encreActive() || window.Storage?.getPref('encre_flash') === 'non' || !document.body) return false;
+        let e = document.querySelector('.encre-eclair');
+        if (!e) { e = document.createElement('div'); e.className = 'encre-eclair'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); }
+        clearTimeout(eclairT);
+        eclairT = setTimeout(() => e.remove(), 120);
+        return true;
+    };
 
     // ── A11-08 : palettes pour daltoniens ──
     // Le vert (réussi, lu) et le rouge (erreur) se confondent pour une
@@ -284,6 +314,8 @@
         accent:      (v) => typeof v === 'string' && HEX.test(v),
         densite:     (v) => DENSITES.includes(v),
         daltonisme:  (v) => ['aucune', 'rouge-vert', 'bleu-jaune'].includes(v),
+        encre:       (v) => ['oui', 'non'].includes(v),   // LEC-19
+        encre_flash: (v) => ['oui', 'non'].includes(v),
         echelle:     (v) => ECHELLES.includes(+v),
         novel_size:  (v) => Number.isFinite(+v) && +v >= 12 && +v <= 32,
         novel_lh:    (v) => Number.isFinite(+v) && +v >= 1.2 && +v <= 2.6,
@@ -343,6 +375,7 @@
         if (appliques.includes('accent')) applyAccent(r.accent);
         if (appliques.includes('densite')) applyDensite(r.densite);
         if (appliques.includes('echelle')) applyEchelle(r.echelle);
+        if (appliques.includes('encre')) applyEncre(r.encre);
         return { appliques, refuses };
     }
 
@@ -367,6 +400,7 @@
         echelleEffective,
         echelles: ECHELLES.slice(),
         applyMouvement,
+        applyEncre,
         applyDaltonisme,
         densites: DENSITES.slice(),
         currentDensite() { return window.Storage?.getPref('densite') || 'confortable'; },

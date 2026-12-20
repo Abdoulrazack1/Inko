@@ -1,0 +1,47 @@
+/* encre.css — mode liseuse, pour les écrans à encre électronique (LEC-19)
+ *
+ * Chargée par theme.js seulement si le mode est choisi. Une liseuse affiche
+ * seize gris, rafraîchit lentement et garde la trace de l'image précédente :
+ * noir sur blanc, aucune transparence, aucune ombre, aucune animation (chaque
+ * transition est un rafraîchissement raté), et des contrôles plus grands,
+ * l'écran tactile y étant moins précis. Elle passe avant le thème choisi. */
+
+html[data-encre],
+html[data-encre][data-theme] {
+  color-scheme: light;
+  --bg: #fff; --bg2: #fff; --bg3: #eee; --bg4: #ddd;
+  --text: #000; --text2: #111; --text3: #222;
+  --border: #000; --border2: #000;
+  /* L’accent choisi est posé en ligne sur <html> : seul !important le couvre. */
+  --accent: #000 !important; --orange: #000 !important; --sur-couleur: #fff;
+}
+html[data-encre] body { background: #fff; color: #000; }
+
+html[data-encre] *,
+html[data-encre] *::before,
+html[data-encre] *::after {
+  animation: none !important;
+  transition: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Des contrôles plus grands, au trait net. */
+html[data-encre] .btn,
+html[data-encre] .seg button,
+html[data-encre] .reader-icon-btn,
+html[data-encre] .header-icon-btn {
+  min-height: 48px; min-width: 48px;
+  border: 2px solid #000;
+}
+html[data-encre] a { text-decoration: underline; }
+html[data-encre] :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Les images en niveaux de gris, un peu plus contrastées : c'est ce que
+ * l'écran montrera, autant le décider ici que le laisser au hasard. */
+html[data-encre] img { filter: grayscale(1) contrast(1.12); }
+
+/* L'éclair qui efface la rémanence, posé par le lecteur à chaque page. */
+.encre-eclair { position: fixed; inset: 0; z-index: 99999; background: #000; pointer-events: none; }
