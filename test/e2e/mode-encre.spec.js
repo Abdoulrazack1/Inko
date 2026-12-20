@@ -1,5 +1,6 @@
 // LEC-19 : le mode liseuse pour écrans à encre électronique — noir sur
-// blanc, aucune animation, et un éclair noir à chaque page tournée.
+// blanc, aucune animation, et un éclair noir à chaque page tournée. Rien
+// n'est écrit dans la base de test.
 const { test, expect } = require('@playwright/test');
 test.use({ serviceWorkers: 'block' });
 const planche = `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1000"><rect width="700" height="1000" fill="#eee"/></svg>`;
@@ -11,6 +12,9 @@ test('le mode liseuse se règle, coupe les animations et fait un éclair à chaq
     await page.route(/\/api\/.*\/mangas\/m-en(\?|$)/, (r) => r.fulfill({ json: { id: 'm-en', title: 'Série liseuse', tags: [], langs: [], cover: '' } }));
     await page.route(/\.invalid/, (r) => r.fulfill({ body: planche, contentType: 'image/svg+xml' }));
     await page.addInitScript(() => { localStorage.setItem('inko_tour_done', '1'); localStorage.setItem('mh_eula_v2', '1'); });
+    // Le réglage reste dans le navigateur de ce test : rien n'est écrit dans
+    // les réglages du compte de test, que les specs suivantes relisent.
+    await page.route(/\/me\/settings$/, (r) => (r.request().method() === 'PUT' ? r.fulfill({ json: { ok: true } }) : r.continue()));
 
     await page.goto('/parametres.html', { waitUntil: 'domcontentloaded' });
     await page.locator('#segEncre [data-val="oui"]').evaluate((b) => b.click());
