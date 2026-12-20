@@ -52,8 +52,32 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: read
+      security-events: write   # fermer les alertes acceptées (liste ci-dessous)
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: .github/codeql
+      - name: Fermer les alertes acceptées
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOT: ${{ github.repository }}
+          REF_PR: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          set -euo pipefail
+          # Seules les alertes dont la règle ET le fichier sont dans la liste.
+          grep -vE '^\s*(#|$)' .github/codeql/alertes-acceptees.txt | while read -r regle chemin raison; do
+            for ref in "$REF_PR" ""; do
+              q="state=open&per_page=100"; [ -n "$ref" ] && q="$q&ref=$ref"
+              gh api "repos/$DEPOT/code-scanning/alerts?$q" \
+                --jq ".[] | select(.rule.id == \"$regle\" and .most_recent_instance.location.path == \"$chemin\") | .number" |
+              while read -r n; do
+                gh api -X PATCH "repos/$DEPOT/code-scanning/alerts/$n" -f state=dismissed \
+                  -f dismissed_reason="won't fix" -f dismissed_comment="${raison:0:280}" </dev/null >/dev/null \
+                  && echo "Alerte #$n fermée ($regle, $chemin)" \
+                  || echo "::warning title=CodeQL::alerte #$n non fermée (droits insuffisants ?)"
+              done
+            done
+          done
       - name: Lister les alertes ouvertes
         env:
           GH_TOKEN: ${{ github.token }}
