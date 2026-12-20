@@ -710,6 +710,8 @@
         case 'history': {
             if (method === 'GET' && !arg) return historique(s, q);
             if (method !== 'DELETE' || !arg) return ABSENT;
+            // L'identifiant vient de l'adresse : jamais une clé du prototype.
+            if (arg === '__proto__' || arg === 'constructor' || arg === 'prototype') return ABSENT;
             // Comme le PC : la position n'est effacée que si elle pointe ce chapitre.
             const ch = q.get('chapterId');
             const avant = s.readChapters[arg] || [];
