@@ -379,6 +379,12 @@ Sur la fiche d'une série, onglet **Chapitres**, tape un numéro dans
 encadré. S'il manque sur la source, la page le dit et mène au plus proche.
 Un texte, lui, filtre la liste comme avant.
 
+Sans quitter le lecteur d'images, le bouton **liste** de la barre (ou la
+touche **C**) ouvre tous les chapitres sur le côté, celui en cours au milieu,
+ceux déjà lus en gris. Tape un numéro ou un mot du titre pour filtrer, puis
+**Entrée** pour ouvrir le premier trouvé. Le bouton sous le champ inverse
+l'ordre ; **Échap** referme.
+
 ## Voir toutes les planches d'un chapitre
 
 Dans le lecteur, **▦ Grille** sous la planche (ou la touche **G**) montre

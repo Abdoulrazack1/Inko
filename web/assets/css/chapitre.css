@@ -1223,3 +1223,31 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .reader-page-wrapper.reader-anim-glisser, .reader-page-wrapper.reader-anim-fondu { animation: none; }
 }
+
+/* LEC-04 : tiroir des chapitres, à gauche, pleine hauteur. */
+.reader-tiroir {
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 121;
+  width: min(360px, 90vw);
+  display: flex; flex-direction: column;
+  background: var(--bg2); border-right: 1px solid var(--border2);
+  box-shadow: var(--shadow-3);
+}
+.reader-tiroir-tete { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3); border-bottom: 1px solid var(--border); }
+.reader-tiroir-titre { flex: 1; font-weight: 600; font-size: var(--t-s); }
+.reader-tiroir-outils { display: flex; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); align-items: center; }
+.reader-tiroir-outils input { flex: 1; min-width: 0; }
+.reader-tiroir-liste { overflow-y: auto; padding: var(--sp-1); flex: 1; }
+.reader-tiroir-item {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); border-radius: var(--r-carte);
+  font-size: var(--t-s); color: var(--text); text-decoration: none; line-height: 1.35;
+}
+.reader-tiroir-item:hover, .reader-tiroir-item:focus-visible { background: var(--bg3); }
+.reader-tiroir-item.lu { color: var(--text3); }
+.reader-tiroir-item.courant { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); font-weight: 600; }
+.rt-num { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.rt-titre { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+.rt-vol { color: var(--text3); }
+.rt-marques { display: inline-flex; gap: var(--sp-1); flex: 0 0 auto; color: var(--text2); font-size: var(--t-xs); }
+.reader-tiroir-vide { padding: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
+@media (pointer: coarse) { .reader-tiroir-item { min-height: 44px; } }
