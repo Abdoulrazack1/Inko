@@ -54,6 +54,8 @@
         return p.length < 3 ? null : (s) => plier(s).includes(p);
     }
 
+    let ecritures = 0;   // écritures locales, pour ne pas les écraser par une réponse plus ancienne
+
     function lire() {
         let v = window.Storage?.getPref?.(CLE);
         try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { v = null; }
@@ -65,6 +67,7 @@
             .map(([k, l]) => [k, [...new Set((Array.isArray(l) ? l : []).map((x) => String(x).trim()).filter(Boolean))].slice(0, MAX_REGLES)])
             .filter(([, l]) => l.length));
         const s = JSON.stringify({ connus: etat.connus !== false, sources: propre(etat.sources || {}), series: propre(etat.series || {}) });
+        ecritures++;
         window.Storage?.setPref?.(CLE, s);
         if (window.API?.isLoggedIn?.()) window.API.me.saveSettings({ [CLE]: s }).catch(() => { /* l'appareil les garde */ });
     }
@@ -72,7 +75,11 @@
     async function recevoir() {
         if (!window.API?.isLoggedIn?.()) return;
         let r;
+        // Une règle écrite pendant la lecture du hub gagne : la réponse, partie
+        // avant elle, ne doit pas la défaire (constaté quand le hub répond lentement).
+        const avant = ecritures;
         try { r = await window.API.me.settings(); } catch (e) { return; }
+        if (ecritures !== avant) return;
         const v = r?.[CLE];
         if (typeof v === 'string') window.Storage?.setPref?.(CLE, v);
     }
