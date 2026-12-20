@@ -26,6 +26,8 @@
     }
     const filtres = (source) => propre(lire().sources[source]);
     function garder(source, f, view) {
+        // Le nom de source sert de clé : jamais une clé qui toucherait au prototype.
+        if (typeof source !== 'string' || source === '__proto__' || source === 'constructor' || source === 'prototype') return;
         const c = lire();
         delete c.sources[source];                   // la plus récente en dernier
         c.sources[source] = propre(f);
@@ -50,7 +52,17 @@
         try { p = JSON.parse(sessionStorage.getItem(CLE_PLACE)); } catch (e) { return null; }
         const ok = p && p.adresse === location.pathname + location.search && p.source === source && p.tout === tout
             && Date.now() - p.quand < DUREE && Array.isArray(p.resultats) && p.resultats.length;
-        return ok ? p : null;
+        if (!ok) return null;
+        // Ce qui revient du stockage est relu champ par champ : seules des
+        // valeurs simples passent, rien d'autre n'atteint l'affichage.
+        const simple = (v) => (typeof v === 'string' || typeof v === 'number' ? v : undefined);
+        const resultats = p.resultats.filter((m) => m && typeof m === 'object' && simple(m.id) !== undefined).map((m) => ({
+            id: m.id, title: simple(m.title), cover: simple(m.cover), author: simple(m.author), status: simple(m.status),
+            year: simple(m.year), _source: simple(m._source), _sourceName: simple(m._sourceName),
+            contentRating: simple(m.contentRating), lastChapter: simple(m.lastChapter), coverThumb: simple(m.coverThumb),
+            tags: Array.isArray(m.tags) ? m.tags.filter((t) => typeof t === 'string') : [],
+        }));
+        return resultats.length ? { ...p, resultats } : null;
     }
     window.MHCatalogueMemoire = { filtres, garder, garderVue, garderPlace, reprendrePlace, vue: () => lire().view };
 })();
