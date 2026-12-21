@@ -287,6 +287,17 @@ Laisse vide pour retirer la catégorie.`
         });
     }
 
+    // Fermer le menu rend son entrée d'historique par un `history.back()`,
+    // qui n'aboutit qu'au `popstate` suivant. Une surcouche ouverte AVANT
+    // (aperçu, invite) poussait la sienne entre les deux : le retour en
+    // attente la consommait, et la fermeture suivante quittait la page.
+    function apresRetour(fn) {
+        let fait = false;
+        const lancer = () => { if (fait) return; fait = true; window.removeEventListener('popstate', lancer); fn(); };
+        window.addEventListener('popstate', lancer);
+        setTimeout(lancer, 300);
+    }
+
     // ── Appui long : le menu ────────────────────────────────
     function menu(ctx) {
         if (!window.MH?.feuille) return;     // page sans feuille.js : les balayages restent
@@ -310,6 +321,7 @@ Laisse vide pour retirer la catégorie.`
         const entrees = [
             ctx.href && { ico: '📖', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
             !TACTILE && ctx.href && { ico: '↗', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
+            window.MH.apercuRapide && ctx.id && { ico: '👁', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
             dansLaBiblio && { ico: '🗂', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
             coeur && {
                 ico: estFav ? '💔' : '❤️',
@@ -340,7 +352,7 @@ Laisse vide pour retirer la catégorie.`
             const t = document.createElement('span');
             t.textContent = e.libelle;
             b.appendChild(i); b.appendChild(t);
-            b.addEventListener('click', () => { f.fermer(); e.act(); });
+            b.addEventListener('click', () => { f.fermer(); apresRetour(e.act); });
             boite.appendChild(b);
         }
         // DS-05 : flèches, Début/Fin, une lettre. Échap et le retour du focus
@@ -528,6 +540,11 @@ Laisse vide pour retirer la catégorie.`
         }
     }
 
+    // Posé AVANT la branche du bureau, qui s'arrête plus bas : l'aperçu
+    // rapide (DEC-07) lit `contexte` au pointeur fin aussi.
+    window.MH = window.MH || {};
+    window.MH.cartesGestes = { marquerSerieLue, telechargerProchain, menu, contexte };
+
     styles();
     if (!TACTILE) {
         // DS-05 : au clavier aussi — Maj+F10 ou la touche Menu sur une carte
@@ -555,7 +572,4 @@ Laisse vide pour retirer la catégorie.`
     document.addEventListener('touchmove', surBouge, { passive: true });
     document.addEventListener('touchend', surFin, { passive: true });
     document.addEventListener('touchcancel', surFin, { passive: true });
-
-    window.MH = window.MH || {};
-    window.MH.cartesGestes = { marquerSerieLue, telechargerProchain, menu, contexte };
 })();

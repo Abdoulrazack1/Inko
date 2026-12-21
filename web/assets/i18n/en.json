@@ -2275,7 +2275,13 @@
     "Ne plus masquer ce genre": "Stop hiding this genre",
     "ex. Horreur": "e.g. Horror",
     "Aucune œuvre écartée. Sur une carte, l’appui long (ou le clic droit) propose « Pas intéressé ».": "No dismissed titles. On a card, long-press (or right-click) offers “Not interested”.",
-    "Les œuvres écartées avec « Pas intéressé » et les genres masqués n'apparaissent plus dans le catalogue, la recherche ni l'accueil. Ta bibliothèque n'est pas touchée.": "Titles dismissed with “Not interested” and hidden genres no longer appear in the catalogue, search or home. Your library is untouched."
+    "Les œuvres écartées avec « Pas intéressé » et les genres masqués n'apparaissent plus dans le catalogue, la recherche ni l'accueil. Ta bibliothèque n'est pas touchée.": "Titles dismissed with “Not interested” and hidden genres no longer appear in the catalogue, search or home. Your library is untouched.",
+    "Aperçu rapide": "Quick preview",
+    "Ouvrir la fiche": "Open the page",
+    "Chapitres…": "Chapters…",
+    "Aucun chapitre disponible sur cette source": "No chapters available on this source",
+    "Chapitres indisponibles pour l’instant": "Chapters unavailable for now",
+    "Pas de résumé fourni par la source.": "No summary provided by the source."
   },
   "patterns": [
     [
