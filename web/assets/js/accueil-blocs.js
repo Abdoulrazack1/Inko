@@ -11,7 +11,7 @@
 (function () {
     'use strict';
     const CLE = 'accueilBlocs';
-    const BLOCS = { homeContinue: 'Reprendre la lecture', shelfNew: 'Nouveaux chapitres', shelfFile: 'À lire ensuite', shelfDecouvrir: 'Découvrir' };
+    const BLOCS = { homeContinue: 'Reprendre la lecture', shelfNew: 'Nouveaux chapitres', shelfFile: 'À lire ensuite', shelfFoyer: 'Dans le foyer', shelfDecouvrir: 'Découvrir' };
     const BASE = Object.keys(BLOCS);
     const RAYONS_MAX = 8;
     // DEC-09 : les sortes de rayons composés. `valeur` dit s'il faut choisir quoi.

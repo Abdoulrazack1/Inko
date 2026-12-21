@@ -296,3 +296,12 @@
 .accueil-rayon-titre { margin: 0 0 var(--sp-2); font-size: var(--t-s); font-weight: 600; }
 .accueil-rayon-champs { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .accueil-rayon-champs select { flex: 1 1 10rem; min-width: 0; }
+
+/* SOC-06 : « Dans le foyer », une liste courte plutôt qu'une rangée de couvertures. */
+.foyer-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.foyer-ligne a { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); color: var(--text2); text-decoration: none; }
+.foyer-ligne a:hover { background: var(--bg3); }
+.foyer-ligne a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.foyer-qui { color: var(--text); font-weight: 600; }
+.foyer-titre { color: var(--text); }
+.foyer-quand { color: var(--text3); font-size: var(--t-s); margin-left: auto; }

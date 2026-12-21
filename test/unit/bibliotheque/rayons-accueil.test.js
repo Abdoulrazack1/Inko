@@ -9,7 +9,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'asset
 const window = { Storage: { getPref: () => null } };
 vm.runInNewContext(SRC, { window, document: { getElementById: () => null, addEventListener() {}, querySelectorAll: () => [], dispatchEvent() {} }, CustomEvent: function () {}, Intl });
 const { valider, contenuRayon, titreRayon } = window.MHAccueilBlocs;
-const BASE = ['homeContinue', 'shelfNew', 'shelfFile', 'shelfDecouvrir'];
+const BASE = ['homeContinue', 'shelfNew', 'shelfFile', 'shelfFoyer', 'shelfDecouvrir'];   // SOC-06 : « Dans le foyer »
 
 test('les rayons composés entrent dans l’ordre, les invalides sont écartés', () => {
     const e = valider({
@@ -25,9 +25,9 @@ test('les rayons composés entrent dans l’ordre, les invalides sont écartés'
     });
     assert.deepStrictEqual([...e.rayons].map(r => r.id), ['rayon-a1', 'rayon-b2']);
     assert.strictEqual(e.rayons[0].valeur, 'Action');
-    assert.deepStrictEqual([...e.ordre], ['rayon-a1', 'shelfNew', 'homeContinue', 'shelfFile', 'shelfDecouvrir', 'rayon-b2']);
+    assert.deepStrictEqual([...e.ordre], ['rayon-a1', 'shelfNew', 'homeContinue', 'shelfFile', 'shelfFoyer', 'shelfDecouvrir', 'rayon-b2']);
     assert.deepStrictEqual([...e.caches], ['rayon-b2']);
-    // Sans rien : les quatre blocs de base, comme avant.
+    // Sans rien : les cinq blocs de base.
     assert.deepStrictEqual([...valider(null).ordre], BASE);
     assert.strictEqual(valider({ rayons: Array.from({ length: 12 }, (_, i) => ({ id: 'rayon-' + i, type: 'retard' })) }).rayons.length, 8);
 });
