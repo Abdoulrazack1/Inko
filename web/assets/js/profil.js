@@ -867,7 +867,10 @@
         menu.querySelectorAll('.histo-menu-item').forEach((b) => {
             b.addEventListener('click', () => { fermer(); onChoix(b.dataset.val); });
         });
-        menu.querySelector('.histo-menu-item')?.focus();
+        // DS-05 : flèches, lettre, Échap et Tab — le clavier commun des menus.
+        // Le focus part sur le choix actif, pas sur le premier.
+        if (MH.menuClavier) MH.menuClavier(menu, pastille, fermer, { focus: false });
+        (menu.querySelector('.histo-menu-item.on') || menu.querySelector('.histo-menu-item'))?.focus();
     }
 
     /** Les sources réellement présentes dans l'historique, avec leur compte.

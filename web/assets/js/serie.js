@@ -240,7 +240,9 @@
             btn.setAttribute('aria-expanded', 'true');
             const fermerReel = () => { rendreMenu = null; masquerTout(); };
             rendreMenu = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
-            pop.querySelector('button:not([hidden])')?.focus({ preventScroll: true });
+            // DS-05 : flèches, Début/Fin, une lettre ; Échap et Tab referment.
+            if (MH.menuClavier) MH.menuClavier(pop, btn, () => fermerTout());
+            else pop.querySelector('button:not([hidden])')?.focus({ preventScroll: true });
         };
         root.querySelector('#btnMore')?.addEventListener('click', (e) => { e.stopPropagation(); ouvrir(e.currentTarget, root.querySelector('#moreMenu')); });
         // Un choix dans « ⋯ » referme le menu ; ceux du menu bibliothèque le

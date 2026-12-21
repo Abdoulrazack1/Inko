@@ -181,6 +181,9 @@ window.MHLecteur.barres = function (L) {
             pop.hidden = false;
             btn.setAttribute('aria-expanded', 'true');
             fermerMenuLecteur = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
+            // DS-05 : le focus entre dans le menu, qui se parcourt aux flèches.
+            // Les flèches ne tournent plus la page tant qu'il est ouvert.
+            window.MH?.menuClavier?.(pop, btn, () => fermerMenuLecteur());
         });
         pop.addEventListener('click', (e) => {
             e.stopPropagation();
