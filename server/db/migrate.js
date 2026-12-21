@@ -936,6 +936,18 @@ const MIGRATIONS = [
             CONSTRAINT connexions_journal_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 46, name: 'dates_lecture — début, fin et relectures d’une série (FIC-14)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS dates_lecture (
+            user_id    INT NOT NULL,
+            manga_id   VARCHAR(191) NOT NULL,
+            debut      DATE DEFAULT NULL,
+            fin        DATE DEFAULT NULL,
+            relectures SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, manga_id),
+            CONSTRAINT dates_lecture_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

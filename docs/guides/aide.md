@@ -63,6 +63,14 @@ l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
 du côté où l'on lit) ou **Fondu**. Si les animations sont réduites, sur
 l'appareil ou dans **Paramètres**, les pages changent toujours d'un coup.
 
+## Noter quand j'ai commencé et fini une série
+
+Sur la fiche d'une série, sous **Mon avis**, le bloc **Mes dates** garde le
+jour où vous l'avez commencée, celui où vous l'avez finie, et le nombre de
+relectures. Si vous en avez déjà lu des chapitres, Inko propose ces dates
+d'après vos lectures : **Reprendre** les remplit, vous pouvez les corriger
+avant d'**Enregistrer mes dates**. Elles suivent votre compte et ses exports.
+
 ## Me fixer plusieurs objectifs de lecture
 
 Sur la page **Statistiques**, sous l'objectif de la semaine et le défi de

@@ -16,4 +16,5 @@ module.exports = {
     ...require('./compte/donnees'),
     ...require('./compte/historique'),
     ...require('./compte/nouveautes'),
+    ...require('./compte/dates-lecture'),   // FIC-14
 };

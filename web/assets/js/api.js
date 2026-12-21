@@ -1265,6 +1265,10 @@
 
             // Ratings
             myRatings:        ()           => get('/me/ratings'),
+            // FIC-14 : début, fin et relectures d'une série.
+            datesLecture:     (mangaId)    => get('/me/dates-lecture/' + encodeURIComponent(mangaId)),
+            setDatesLecture:  (mangaId, d) => put('/me/dates-lecture/' + encodeURIComponent(mangaId), d),
+            deleteDatesLecture: (mangaId)  => del('/me/dates-lecture/' + encodeURIComponent(mangaId)),
 
             // Settings synchronisés
             settings:         ()           => get('/me/settings'),
