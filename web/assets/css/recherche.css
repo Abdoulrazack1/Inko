@@ -121,3 +121,13 @@
 
 /* LARGEUR-DEBORDE : à 320-360 px, le bouton « Rechercher » poussait la page de côté. */
 @media (max-width: 360px) { .se-go { padding: 0 var(--sp-3); } }
+
+/* Sources interrogées (PAGE-05). */
+.se-choix { margin: 0 0 var(--sp-4); font-size: var(--t-s); color: var(--text2); }
+.se-choix > summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; }
+/* Pas ::after : global.css s'en sert pour agrandir la zone tactile. */
+.se-choix > summary::before { content: '▾'; order: 2; margin-left: var(--sp-1); }
+.se-choix-liste { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); padding-top: var(--sp-2); }
+.se-source { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; cursor: pointer; }
+.se-etat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 36px; margin-bottom: var(--sp-2); }
+.se-etat .se-sub { margin: 0; }
