@@ -435,6 +435,8 @@
             </div>
         </div>`;
 
+        window.MHCouleur?.teinter(el, el.querySelector('.serie-cover img'));   // UXD-09
+
         // Bouton "Lire depuis le début" — attendre le chargement des chapitres
         document.getElementById('btnReadStart')?.addEventListener('click', async () => {
             if (!chapters.length) {
