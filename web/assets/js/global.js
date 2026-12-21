@@ -1373,12 +1373,14 @@
         //   data-repli="cacher"   → l'image s'efface, sa place reste ;
         //   data-repli="masquer"  → l'image sort de la mise en page ;
         //   data-repli="data:…"   → image de secours (une seule fois) ;
-        //   data-repli-parent=".x" + data-repli="noimg" → classe sur le parent.
+        //   data-repli-parent=".x" + data-repli="noimg" → classe sur le parent ;
+        //   data-repli="lettre" + data-repli-lettre="A" → la lettre remplace l'image (CPT-14).
         const r = t.dataset.repli;
         if (!r) return;
         if (r === 'cacher') t.style.visibility = 'hidden';
         else if (r === 'masquer') t.style.display = 'none';
         else if (r === 'noimg') t.closest(t.dataset.repliParent || '*')?.classList.add('noimg');
+        else if (r === 'lettre' && t.parentNode) t.parentNode.textContent = t.dataset.repliLettre || '?';
         else if (r.startsWith('data:') && !t.dataset.repliPose) { t.dataset.repliPose = '1'; t.src = r; }
     }, true);
 
@@ -2537,7 +2539,10 @@
         // Mode local : plus de connexion/déconnexion — juste le profil.
         const userBlock = u ? `
           <a href="profil.html" class="header-user" title="${esc(u.username)}">
-            <div class="header-avatar">${esc(u.avatar || u.username[0].toUpperCase())}</div>
+            <div class="header-avatar">${u.photo
+                // CPT-14 : la photo importée ; la lettre revient si elle ne charge pas.
+                ? `<img src="${esc((window.API?.base || '/api') + u.photo)}" alt="" data-repli="lettre" data-repli-lettre="${esc(u.avatar || u.username[0].toUpperCase())}">`
+                : esc(u.avatar || u.username[0].toUpperCase())}</div>
             <div class="user-label">${esc(u.username)}<span class="user-sublabel">Ma bibliothèque</span></div>
           </a>` : '';
 

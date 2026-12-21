@@ -869,6 +869,17 @@
                 if (r.user) { _user = r.user; persist(); }
                 return r;
             },
+            // CPT-14 : photo de profil (adresse data: déjà recadrée), ou retour à la lettre.
+            async definirPhoto(image) {
+                const r = await put('/me/photo', { image });
+                if (r.user) { _user = { ..._user, photo: r.user.photo }; persist(); }
+                return r;
+            },
+            async retirerPhoto() {
+                const r = await del('/me/photo');
+                if (_user) { _user = { ..._user, photo: null }; persist(); }
+                return r;
+            },
             async deleteAccount(password) {
                 const r = await post('/auth/delete', { password });
                 _user = null; _token = null; persist();

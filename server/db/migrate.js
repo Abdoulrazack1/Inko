@@ -986,6 +986,11 @@ const MIGRATIONS = [
             await run('ALTER TABLE favorites ADD COLUMN rappel_chapitres SMALLINT DEFAULT NULL');
         }
     } },
+    { version: 50, name: 'users.photo, photo_type et photo_v — photo de profil importée (CPT-14)', apply: async () => {
+        if (!(await columnExists('users', 'photo'))) await run('ALTER TABLE users ADD COLUMN photo MEDIUMBLOB DEFAULT NULL');
+        if (!(await columnExists('users', 'photo_type'))) await run('ALTER TABLE users ADD COLUMN photo_type VARCHAR(16) DEFAULT NULL');
+        if (!(await columnExists('users', 'photo_v'))) await run('ALTER TABLE users ADD COLUMN photo_v VARCHAR(16) DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

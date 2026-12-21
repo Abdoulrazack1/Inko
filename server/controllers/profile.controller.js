@@ -18,7 +18,7 @@ function computeBadges(t, streak) {
 async function publicProfile(req, res, next) {
     try {
         const [[u]] = await pool.query(
-            'SELECT id, username, avatar, bio, created_at FROM users WHERE username = ?',
+            'SELECT id, username, avatar, photo_v, bio, created_at FROM users WHERE username = ?',
             [req.params.username]
         );
         if (!u) return res.status(404).json({ error: 'Profil introuvable' });
@@ -56,6 +56,7 @@ async function publicProfile(req, res, next) {
         const base = {
             username:    u.username,
             avatar:      u.avatar || u.username[0].toUpperCase(),
+            photo:       require('../lib/photo-profil').chemin(u),   // CPT-14
             bio:         u.bio || null,
             memberSince: u.created_at,
             private:     isPrivate,
@@ -71,6 +72,7 @@ async function publicProfile(req, res, next) {
             return res.json({
                 username: u.username,
                 avatar:   null,
+                photo:    null,
                 bio:      null,
                 memberSince: null,
                 private:  true,

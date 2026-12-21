@@ -36,7 +36,7 @@ async function authRequired(req, res, next) {
     try {
         const payload = jwt.verify(token, SECRET);
         const [[user]] = await pool.query(
-            'SELECT id, username, email, avatar, role, banned, token_version, created_at FROM users WHERE id = ?',
+            'SELECT id, username, email, avatar, photo_v, role, banned, token_version, created_at FROM users WHERE id = ?',
             [payload.uid]
         );
         if (!user) return res.status(401).json({ error: 'Utilisateur inexistant' });
@@ -174,7 +174,7 @@ const dernierUsageJeton = new Map();
 async function authJetonApi(req, res, next, jeton) {
     try {
         const [[row]] = await pool.query(
-            `SELECT t.id AS tid, t.portee, u.id, u.username, u.email, u.avatar, u.banned, u.token_version, u.created_at
+            `SELECT t.id AS tid, t.portee, u.id, u.username, u.email, u.avatar, u.photo_v, u.banned, u.token_version, u.created_at
                FROM api_tokens t JOIN users u ON u.id = t.user_id
               WHERE t.token_hash = ? AND (t.expires_at IS NULL OR t.expires_at > NOW())`,
             [empreinteJeton(jeton)]);

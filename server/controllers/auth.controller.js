@@ -59,7 +59,7 @@ const COOKIE_NAME = 'inko_token';
 const LEGACY_COOKIE_NAME = 'token';
 
 function publicUser(u) {
-    return { id: u.id, username: u.username, email: u.email, avatar: u.avatar || u.username[0].toUpperCase(), role: u.role || 'user', createdAt: u.created_at };
+    return { id: u.id, username: u.username, email: u.email, avatar: u.avatar || u.username[0].toUpperCase(), photo: require('../lib/photo-profil').chemin(u), role: u.role || 'user', createdAt: u.created_at };
 }
 
 // ── Mode local (façon Mihon/Tachiyomi) ─────────────────────────
@@ -524,6 +524,44 @@ async function changePassword(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// ── CPT-14 : photo de profil importée ──
+// PUT /me/photo { image: "data:image/webp;base64,…" } — déjà recadrée par le navigateur.
+async function definirPhoto(req, res, next) {
+    try {
+        const p = require('../lib/photo-profil').lire(req.body.image);
+        if (p.erreur) return res.status(400).json({ error: p.erreur, code: 'PHOTO_INVALIDE' });
+        await pool.query('UPDATE users SET photo = ?, photo_type = ?, photo_v = ? WHERE id = ?', [p.octets, p.type, p.v, req.user.id]);
+        res.json({ user: publicUser({ ...req.user, photo_v: p.v }) });
+    } catch (e) { next(e); }
+}
+// DELETE /me/photo — retour à la lettre ou à l'emoji.
+async function retirerPhoto(req, res, next) {
+    try {
+        await pool.query('UPDATE users SET photo = NULL, photo_type = NULL, photo_v = NULL WHERE id = ?', [req.user.id]);
+        res.json({ user: publicUser({ ...req.user, photo_v: null }) });
+    } catch (e) { next(e); }
+}
+// GET /users/:id/photo — mêmes règles que le profil public : la photo d'un
+// profil privé ne se montre qu'à son propriétaire.
+async function lirePhoto(req, res, next) {
+    try {
+        const id = parseInt(req.params.id, 10);
+        if (!Number.isSafeInteger(id) || id <= 0) return res.status(404).json({ error: 'Photo introuvable' });
+        const [[u]] = await pool.query(
+            `SELECT u.id, u.photo, u.photo_type, u.photo_v, s.data AS reglages FROM users u
+             LEFT JOIN user_settings s ON s.user_id = u.id WHERE u.id = ? AND u.photo IS NOT NULL`, [id]);
+        if (!u) return res.status(404).json({ error: 'Photo introuvable' });
+        let prive = false;
+        try { const st = typeof u.reglages === 'string' ? JSON.parse(u.reglages) : u.reglages; prive = !!st?.privacy?.privateProfile; } catch (e) { prive = false; }
+        if (prive && req.user?.id !== u.id) return res.status(404).json({ error: 'Photo introuvable' });
+        res.set('Content-Type', u.photo_type);
+        res.set('X-Content-Type-Options', 'nosniff');
+        // Une photo privée ne doit pas rester dans un cache partagé.
+        res.set('Cache-Control', prive ? 'private, max-age=3600' : (req.query.v === u.photo_v ? 'public, max-age=31536000, immutable' : 'no-cache'));
+        res.send(u.photo);
+    } catch (e) { next(e); }
+}
+
 // ── Mettre à jour le profil (username / avatar) ──
 async function updateProfile(req, res, next) {
     try {
@@ -707,7 +745,7 @@ module.exports = {
     journalConnexions,
     listSessions, revokeSession, revokeOtherSessions, passwordStrength,
     register, login, me, logout, requestReset, resetPassword,
-    changePassword, updateProfile, deleteAccount,
+    changePassword, updateProfile, deleteAccount, definirPhoto, retirerPhoto, lirePhoto,
     providers, googleAuth, getGoogleConfig, setGoogleConfig,
     localAuth,
     decrireAppareil,

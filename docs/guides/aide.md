@@ -188,6 +188,14 @@ que vous lisez, les mangas et webtoons ou les romans seulement. Les heures
 comptent toujours tout : le temps de lecture ne sait pas quelle série est
 ouverte. Six objectifs au plus ; **Retirer** se rattrape avec **Annuler**.
 
+## Mettre une photo de profil
+
+Sur ton profil, **Éditer** puis **Importer une photo…** : choisis une image,
+fais-la glisser et règle le zoom pour choisir ce qui reste dans le cercle,
+puis **Utiliser cette photo**. Elle est réduite sur ton appareil avant
+l'envoi ; la photo d'origine ne quitte pas ton appareil. **Retirer la photo**
+remet ta lettre ou ton emoji. Si ton profil est privé, toi seul vois la photo.
+
 ## Quelqu'un a-t-il essayé d'entrer dans mon compte ?
 
 **Paramètres**, carte **Sessions actives**, ligne **Journal des
