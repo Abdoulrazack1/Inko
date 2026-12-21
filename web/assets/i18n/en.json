@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "La liste est incomplète.": "The list is incomplete.",
+    "Accès refusé par le site": "Access denied by the site",
+    "Trop long à répondre": "Took too long to reply",
+    "Site indisponible": "Site unavailable",
+    "Nouvel essai…": "Trying again…",
+    "Aucune source n’a répondu : impossible de dire si ce titre existe.": "No source replied: there is no telling whether this title exists.",
     "Vérifier": "Check",
     "Reprendre": "Resume",
     "Replier": "Collapse",
@@ -2498,6 +2504,14 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    [
+      "^(\\d+) sources n’ont pas répondu$",
+      "$1 sources did not reply"
+    ],
+    [
+      "^Réessayer (.+)$",
+      "Try $1 again"
+    ],
     [
       "^(\\d+) série\\(s\\) laissée\\(s\\) de côté, faute de correspondance sûre$",
       "$1 series left out, no certain match"

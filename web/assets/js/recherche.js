@@ -269,6 +269,17 @@
     // Sources en échec pour la recherche en cours (audit AMEL-11) et groupes
     // reçus jusqu'ici (audit AMEL-10).
     let sourcesEnEchec = [];
+    let echecsOuverts = false;       // le détail reste ouvert quand la page se repeint
+    const enRelance = new Set();     // sources qu'on vient de relancer
+
+    /** La raison en trois mots ; le message complet reste au survol. */
+    function raisonCourte(raison) {
+        const r = String(raison || '');
+        if (/\b(401|403|429)\b|refus|forbidden/i.test(r)) return 'Accès refusé par le site';
+        if (/trop de temps|timeout|délai|ETIMEDOUT/i.test(r)) return 'Trop long à répondre';
+        if (/\b5\d\d\b|indisponible|ENOTFOUND|ECONN/i.test(r)) return 'Site indisponible';
+        return r.replace(/\s*\(réf\. [^)]*\)/, '');
+    }
     let groupesRecus = [];
 
     // PAGE-05 : la liste des sources cherchables, et le choix qu'on en fait.
@@ -299,6 +310,7 @@
         sub.textContent = `Recherche de « ${q} »…`;
         MH.squelette(out, { n: 12, type: 'carte' });
         sourcesEnEchec = [];
+        enRelance.clear();
         groupesRecus = [];
         boutonArret(false);   // reparaît dès que les sources sont interrogées
 
@@ -609,18 +621,26 @@
 
         // Audit AMEL-11 : une source en echec etait ignoree en silence, la
         // recherche paraissant seulement incomplete. On dit ce qui manque.
-        const bandeauEchec = sourcesEnEchec.length
-            ? `<div class="se-fail" role="status">${MH.icon ? MH.icon('alert', 15) : '!'}
-                 <span>${sourcesEnEchec.length === 1 ? 'Une source n’a pas répondu' : `${sourcesEnEchec.length} sources n’ont pas répondu`} :
-                 ${sourcesEnEchec.map(s => `<strong>${MH.esc(s.nom)}</strong> (${MH.esc(s.raison)})`).join(', ')}.
-                 Les résultats ci-dessous sont donc incomplets.</span>
-                 <!-- Une source tombe surtout pour des raisons passageres :
-                      delai depasse, 502, reseau coupe une seconde. Relancer
-                      TOUTE la recherche pour une source sur quatre refait
-                      attendre les trois qui avaient repondu. -->
-                 ${sourcesEnEchec.filter(s => s.id).map(s => `
+        // Une ligne suffit : neuf sources tombees, c'etait un ecran entier de
+        // raisons et de boutons avant le premier resultat. Le detail s'ouvre
+        // pour qui veut savoir lesquelles, et n'en relancer qu'une.
+        const nEchec = sourcesEnEchec.length;
+        const bandeauEchec = nEchec
+            ? `<div class="se-fail" role="status">
+                 <details class="se-fail-detail"${echecsOuverts ? ' open' : ''}>
+                   <summary><strong>${nEchec === 1 ? `${MH.esc(sourcesEnEchec[0].nom)} n’a pas répondu` : `${nEchec} sources n’ont pas répondu`}</strong>
+                     <span class="se-fail-suite">${works.length ? 'La liste est incomplète.' : ''}</span></summary>
+                   <ul>${sourcesEnEchec.map(s => `<li><span><strong>${MH.esc(s.nom)}</strong>
+                     <span title="${MH.esc(s.raison)}">${MH.esc(raisonCourte(s.raison))}</span></span></li>`).join('')}</ul>
+                   <!-- Une source tombe surtout pour des raisons passageres :
+                        delai depasse, 502, reseau coupe une seconde. Relancer
+                        TOUTE la recherche pour une source sur quatre refait
+                        attendre les trois qui avaient repondu. -->
+                   <div class="se-fail-boutons">${sourcesEnEchec.filter(s => s.id).map(s => `
                     <button type="button" class="se-fail-retry" data-retry-src="${MH.esc(s.id)}"
-                            data-retry-nom="${MH.esc(s.nom)}">Réessayer ${MH.esc(s.nom)}</button>`).join('')}
+                            data-retry-nom="${MH.esc(s.nom)}"${enRelance.has(s.id) ? ' disabled' : ''}>Réessayer ${MH.esc(s.nom)}</button>`).join('')}</div>
+                 </details>
+                 <button type="button" class="btn btn-secondary btn-sm se-fail-tout"${enRelance.size ? ' disabled' : ''}>${enRelance.size ? 'Nouvel essai…' : 'Réessayer'}</button>
                </div>`
             : '';
         // Audit AMEL-10 : etat d'avancement, les resultats arrivant source par source.
@@ -651,7 +671,7 @@
                 : '';
             MH.contenuPret?.('recherche');
             out.innerHTML = chips + bandeauEchec + bandeauEnCours
-                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">Aucun résultat ${filtresPoses ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.`
+                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">${nEchec && !groupesRecus.some(g => !g.error) ? 'Aucune source n’a répondu : impossible de dire si ce titre existe.' : `Aucun résultat ${filtresPoses ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.`}`
                     // DS-07 : la sortie, à côté de la phrase qui l'explique.
                     + (filtresPoses ? ' <button type="button" class="btn btn-ghost btn-sm" data-se-raz>Retirer les filtres</button>'
                         : ' <a class="btn btn-ghost btn-sm" href="sources.html">Voir mes sources</a>')
@@ -668,9 +688,11 @@
             const my = reqSeq;                       // la recherche en cours, pas une autre
             b.disabled = true;
             b.textContent = `${nom}…`;
+            enRelance.add(id);
             try {
                 const r = await API.mangas.searchFor(id, { q, limit: 36 });
                 if (my !== reqSeq) return;           // une nouvelle recherche a pris la main
+                enRelance.delete(id);
                 groupesRecus = groupesRecus.filter(g => g.source !== id);
                 groupesRecus.push({ source: id, sourceName: nom, items: r.results || [] });
                 sourcesEnEchec = sourcesEnEchec.filter(x => x.id !== id);
@@ -679,6 +701,7 @@
                 renderResults(q, opts);
             } catch (e) {
                 if (my !== reqSeq) return;
+                enRelance.delete(id);
                 // On REMPLACE la raison : « 502 » puis « délai dépassé » en dit
                 // plus que deux fois la première.
                 const ligne = sourcesEnEchec.find(x => x.id === id);
@@ -686,6 +709,13 @@
                 renderResults(q, opts);
             }
         }));
+
+        out.querySelector('.se-fail-detail')?.addEventListener('toggle', (e) => { echecsOuverts = e.currentTarget.open; });
+        out.querySelector('.se-fail-tout')?.addEventListener('click', (e) => {
+            e.currentTarget.disabled = true;
+            e.currentTarget.textContent = 'Nouvel essai…';
+            out.querySelectorAll('.se-fail-retry').forEach(b => b.click());
+        });
 
         out.querySelector('.se-corr-btn')?.addEventListener('click', (e) => {
             const t = e.currentTarget.dataset.corr;
