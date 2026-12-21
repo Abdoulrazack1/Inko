@@ -883,3 +883,7 @@
 .chap-selection button:disabled { opacity: .45; cursor: default; }
 .chapter-row.choisi { background: var(--bg4); box-shadow: inset 3px 0 0 var(--accent); opacity: 1; }
 .en-selection .chapter-bm, .en-selection .chapter-read-dot { pointer-events: none; }
+
+/* FIC-07 : date et résultat de la dernière vérification de la série. */
+.chap-verif { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); font-size: var(--t-xs); color: var(--text3); }
+.chap-verif.ko { color: var(--red-text); }

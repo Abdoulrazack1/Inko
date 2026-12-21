@@ -28,6 +28,7 @@
     let persoFiche  = null;     // sa propre fiche (BIB-07), posée par-dessus celle de la source
     const vue = () => window.MHPerso.appliquer(manga, persoFiche);
     const libelleAlertes = () => (libNotify === 'groupee' ? 'Groupées' : (libNotify ? 'Immédiates' : 'En sourdine'));
+    let favCheckedAt = null;    // dernière vérification par le hub (FIC-07)
     let libNotify   = true;     // surveillée pour les nouveaux chapitres (audit AMEL-54)
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -81,6 +82,7 @@
                 // XIII.1 : la source du FAVORI, pas celle de la session — c'est
                 // elle qu'on quitte, et elle peut différer de la source courante.
                 favSource   = myFav?.source || null;
+                favCheckedAt = myFav?.checkedAt || null;
                 readChapsSet = new Set((allRead[manga.id] || []).map(r => r.chapterId));
                 progress    = allProg[manga.id] || null;
             }
@@ -1828,6 +1830,7 @@
                     <button class="chap-sort-btn" id="chapSortBtn">${chapSortAsc ? '↑ Ancien' : '↓ Récent'}</button>
                 </div>
             </div>
+            <p class="chap-verif" id="chapVerif" aria-live="polite" hidden></p>
             <div class="chap-filters" id="chapFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
                 <button class="chap-filter ${readFilter === 'all' ? 'on' : ''}" data-rf="all">Tous</button>
                 <button class="chap-filter ${readFilter === 'unread' ? 'on' : ''}" data-rf="unread">Non lus</button>
@@ -1859,19 +1862,45 @@
         });
 
         // §15.4-4 : vérification de CETTE série seulement (pas de cooldown côté serveur)
+        // FIC-07 : le résultat reste écrit sous l'en-tête, avec sa date, au
+        // lieu de passer dans un toast qu'on n'a pas forcément vu.
+        const cleVerif = 'inko_verif:' + (favSource || API.sources.current || '') + ':' + manga.id;
+        const peindreVerif = () => {
+            const p = el.querySelector('#chapVerif');
+            if (!p) return;
+            let local = null;
+            try { local = JSON.parse(localStorage.getItem(cleVerif) || 'null'); } catch (e) { local = null; }
+            const l = ligneVerif(favCheckedAt, local);
+            p.hidden = !l;
+            if (!l) return;
+            p.textContent = l.texte;
+            p.classList.toggle('ko', l.ko);
+            p.title = MH.fullDate ? MH.fullDate(l.at) : '';
+        };
+        peindreVerif();
         el.querySelector('#chapCheckNew')?.addEventListener('click', async (e) => {
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour vérifier tes séries'); return; }
             const b = e.currentTarget; b.disabled = true; const lbl = b.textContent; b.textContent = '…';
+            let resultat = null;
             try {
                 const d = await API.me.updates({ manga: manga.id, lang: window.Storage?.getPref('readingLang') || 'fr,en' });
                 const u = (d.updates || [])[0];
                 const f = (d.failures || [])[0];
-                if (f) MH.toast('Vérification impossible : ' + (f.error || 'source en échec'));
-                else if (u?.hasNew) MH.toast(`Nouveau chapitre ! Dernier : Ch. ${u.latest?.chapter}`);
-                else if (u) MH.toast(u.unreadCount > 0 ? `${u.unreadCount} chapitre(s) non lu(s)` : 'Série à jour');
+                if (f) resultat = { ko: true, texte: 'échec : ' + (f.error || 'source en échec') };
+                else if (u?.hasNew) resultat = { ko: false, texte: `nouveau chapitre, dernier : Ch. ${u.latest?.chapter}` };
+                else if (u) resultat = { ko: false, texte: u.unreadCount > 0 ? `${u.unreadCount} chapitre(s) non lu(s)` : 'série à jour' };
                 else MH.toast('Ajoute la série en favori pour la suivre');
-            } catch (err) { MH.toastErreur(err); }
+            } catch (err) {
+                MH.toastErreur(err);
+                resultat = { ko: true, texte: 'échec : ' + (err.network ? 'pas de réseau' : (err.data && err.data.error) || err.message) };
+            }
             finally { b.disabled = false; b.textContent = lbl; }
+            if (!resultat) return;
+            const majuscule = resultat.texte.charAt(0).toUpperCase() + resultat.texte.slice(1);
+            MH.toast(resultat.ko ? 'Vérification impossible : ' + resultat.texte.replace(/^échec : /, '') : majuscule);
+            if (!resultat.ko) favCheckedAt = new Date().toISOString();
+            try { localStorage.setItem(cleVerif, JSON.stringify({ at: Date.now(), ...resultat })); } catch (er) { /* stockage plein */ }
+            peindreVerif();
         });
         const list    = el.querySelector('#chapsList');
         const countEl = el.querySelector('#chapCount');
@@ -2215,5 +2244,21 @@
                 surAnnulation: async () => { await API.ratings.set(manga.id, avant); await renderRating(); },
             });
         });
+    }
+    /**
+     * FIC-07 — la ligne « Dernière vérification » sous l'en-tête des chapitres.
+     * `checkedAt` vient du hub (vérifications de fond comprises) ; `local` est
+     * le dernier clic sur « Vérifier » ici, avec son résultat. Le plus récent
+     * gagne : une vérification de fond plus récente que le clic n'a pas de
+     * résultat connu, on n'affiche alors que sa date.
+     */
+    function ligneVerif(checkedAt, local, relatif = (d) => MH.relTime(d)) {
+        const hub = checkedAt ? new Date(checkedAt).getTime() : NaN;
+        const clic = local && Number.isFinite(local.at) ? local.at : NaN;
+        if (!Number.isFinite(hub) && !Number.isFinite(clic)) return null;
+        if (Number.isFinite(clic) && (!Number.isFinite(hub) || clic >= hub - 60000)) {
+            return { at: clic, ko: !!local.ko, texte: `Dernière vérification ${relatif(clic)} : ${local.texte}` };
+        }
+        return { at: hub, ko: false, texte: `Dernière vérification ${relatif(hub)}` };
     }
 })();
