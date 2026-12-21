@@ -87,6 +87,8 @@
         }
         if (vue !== id) return;
         zone.removeAttribute('aria-busy');
+        // DEC-05 : les œuvres écartées disparaissent ; ce genre-ci, demandé, ne se masque pas.
+        if (MH.masquage) liste = MH.masquage.filtrer(liste, null, { sauf: [nom] });
         if (!liste.length) {
             zone.replaceChildren(MH.etatVide(id === 'nonlus'
                 ? { titre: 'Tout est déjà commencé', texte: 'Les séries populaires et récentes de ce genre sont toutes dans ta lecture.', actions: [{ libelle: 'Voir dans le catalogue', href: 'catalogue.html?tags=' + encodeURIComponent(nom) }] }
@@ -94,6 +96,26 @@
             return;
         }
         zone.innerHTML = MH.html`<div class="se-grid">${liste.map(carte)}</div>`;
+    }
+
+    // DEC-05 : masquer ce genre partout ailleurs (catalogue, recherche, accueil).
+    function brancherMasquage() {
+        const b = document.getElementById('geMasquer');
+        if (!b || !MH.masquage) return;
+        const maj = () => {
+            const on = MH.masquage.genreMasque(nom);
+            b.textContent = on ? 'Ne plus masquer ce genre' : 'Masquer ce genre ailleurs';
+            b.setAttribute('aria-pressed', String(on));
+        };
+        b.hidden = false;
+        maj();
+        b.addEventListener('click', () => {
+            const on = MH.masquage.genreMasque(nom);
+            if (on) MH.masquage.retablirGenre(nom); else MH.masquage.masquerGenre(nom);
+            maj();
+            MH.toast?.(on ? `« ${nom} » est de nouveau proposé.` : `« ${nom} » ne sera plus proposé ailleurs.`);
+        });
+        window.addEventListener('masquage:change', maj);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -116,6 +138,7 @@
         ecrireSource();
         MH.loadSourceTypes?.().then(ecrireSource).catch(() => {});
         document.getElementById('geCatalogue').href = 'catalogue.html?tags=' + encodeURIComponent(nom);
+        brancherMasquage();
         const barre = document.getElementById('geVues');
         barre.innerHTML = MH.html`${VUES.map((v) => MH.html`<button type="button" role="tab" id="${'geVue-' + v.id}" data-vue="${v.id}" aria-controls="geListe" aria-selected="false" tabindex="-1">${v.titre}</button>`)}`;
         barre.addEventListener('click', (e) => { const b = e.target.closest('[data-vue]'); if (b) montrer(b.dataset.vue); });

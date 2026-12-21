@@ -202,6 +202,9 @@
     // Libellé du bouton de bibliothèque : il dit OÙ en est la série, pas
     // seulement si elle est suivie.
     const STATUT_LIB = { reading: 'En cours', completed: 'Terminé', planned: 'À lire', paused: 'En pause', dropped: 'Abandonné' };
+    function libellePasInteresse() {
+        return window.MH.masquage?.oeuvreMasquee(API.sources.current, manga.id) ? 'Proposer à nouveau' : 'Pas intéressé';
+    }
     function libelleBiblio() {
         const caret = '<svg class="btn-lib-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
         if (!favorited) return '＋ Ajouter à ma bibliothèque';
@@ -382,6 +385,7 @@
                             ${resumeChap ? `<button class="serie-pop-item" id="btnReadStart" role="menuitem"><span>Lire depuis le début</span></button>` : ''}
                             <button class="serie-pop-item" id="btnNextUnread" role="menuitem"><span>Premier chapitre non lu</span></button>
                             <button class="serie-pop-item" id="btnFile" role="menuitem"><span>${enFile ? 'Retirer de « À lire ensuite »' : 'Mettre dans « À lire ensuite »'}</span></button>
+                            ${!favorited && window.MH.masquage ? `<button class="serie-pop-item" id="btnPasInteresse" role="menuitem"><span>${MH.esc(libellePasInteresse())}</span></button>` : ''}
                             <div class="serie-pop-sep"></div>
                             <button class="serie-pop-item" id="btnPrive" role="menuitem" aria-pressed="false"><span>Lire en privé</span></button>
                             ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitem" aria-pressed="false"><span>Épingler sur mon profil</span></button>` : ''}
@@ -437,6 +441,19 @@
             });
             b.innerHTML = `<span>${dedans ? 'Retirer de « À lire ensuite »' : 'Mettre dans « À lire ensuite »'}</span>`;
             MH.toast?.(dedans ? 'Ajouté à « À lire ensuite »' : 'Retiré de la file');
+        });
+
+        // DEC-05 : « Pas intéressé » retire la série des propositions
+        // (catalogue, recherche, accueil) ; un second geste l'y remet.
+        document.getElementById('btnPasInteresse')?.addEventListener('click', () => {
+            const M = window.MH.masquage;
+            const src = API.sources.current;
+            const avant = M.oeuvreMasquee(src, manga.id);
+            if (avant) M.retablirOeuvre(src, manga.id);
+            else M.masquerOeuvre({ source: src, id: manga.id, titre: manga.title });
+            const b = document.getElementById('btnPasInteresse');
+            b.replaceChildren(Object.assign(document.createElement('span'), { textContent: libellePasInteresse() }));
+            MH.toast?.(avant ? 'De nouveau proposée' : 'Elle ne sera plus proposée');
         });
 
         const menus = brancherMenus(el);
@@ -1524,7 +1541,8 @@
         if (!similarItems.length) return;   // rien de pertinent : on ne montre pas un bloc vide
         // Même règle que l'accueil : le contenu adulte n'est pas suggéré tant
         // qu'il n'est pas autorisé dans les Paramètres.
-        const items = similarItems.filter((m) => MH.nsfwAllowed() || !MH.isAdultManga(m)).slice(0, 12);
+        // DEC-05 : ni les genres masqués.
+        const items = similarItems.filter((m) => (MH.nsfwAllowed() || !MH.isAdultManga(m)) && !MH.masquage?.masque(m, 'anilist')).slice(0, 12);
         if (!items.length) return;
         if (sub) sub.textContent = `Parce que tu lis « ${manga.title} »`;
 

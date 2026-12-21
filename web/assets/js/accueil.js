@@ -571,7 +571,8 @@
     // ── Rayons ─────────────────────────────────────────────
     // Contenu adulte : exclu de l'accueil tant qu'il n'est pas autorisé
     // (flouté ailleurs, mais une page d'accueil ne se floute pas à moitié).
-    const visible = (m) => MH.nsfwAllowed?.() || !MH.isAdultManga?.(m);
+    // DEC-05 : ni les œuvres écartées, ni les genres masqués.
+    const visible = (m) => (MH.nsfwAllowed?.() || !MH.isAdultManga?.(m)) && !MH.masquage?.masque(m);
 
     function carte({ id, source, title, cover, sous, nonLus, retirer, manga }) {
         const href = `serie.html?id=${encodeURIComponent(id)}&source=${encodeURIComponent(source || '')}`;

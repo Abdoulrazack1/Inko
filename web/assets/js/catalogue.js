@@ -75,7 +75,7 @@
     function reprendrePlace() {
         const p = MEMOIRE.reprendrePlace(API.sources.current, allSources);
         if (!p) return false;
-        lastResults = p.resultats; lastTotal = p.total; currentPage = p.page; autoCharges = p.charges;
+        lastResults = sansMasques(p.resultats); lastTotal = p.total; currentPage = p.page; autoCharges = p.charges;
         const grid = document.getElementById('resultsGrid'), count = document.getElementById('resultsCount');
         grid.innerHTML = allSources ? grouperParSource(lastResults) : lastResults.map(m => mangaCardHTML(m)).join('');
         if (allSources) {
@@ -338,7 +338,7 @@
             });
         });
         aggOffset += per;
-        lastResults = [...aggSeen.values()];
+        lastResults = sansMasques([...aggSeen.values()]);
         lastTotal = lastResults.length;
         surEtatRecherche('pret');
         const okCount = settled.filter(r => r.status === 'fulfilled').length;
@@ -587,7 +587,7 @@
 
             const data = await API.mangas.search(params);
             if (myReq !== inFlight) return; // requête plus récente en cours
-            lastResults = data.results || [];
+            lastResults = sansMasques(data.results || []);
             lastTotal   = data.total || 0;
             surEtatRecherche('pret');
             saveCtx();   // mémorise le contexte courant pour la prochaine visite
@@ -658,6 +658,16 @@
             });
             grid.firstChild.style.gridColumn = '1/-1';
         }
+    }
+
+    // DEC-05 : ce qu'on a écarté (« Pas intéressé », genre masqué) ne
+    // revient pas dans la grille — sauf le genre qu'on est en train de
+    // filtrer : on le demande, on le voit.
+    function sansMasques(liste) {
+        const M = window.MH?.masquage;
+        if (!M || !Array.isArray(liste)) return liste;
+        const sauf = [...activeTags].map(t => (allTags.find(x => x.id === t) || {}).name || t);
+        return M.filtrer(liste, null, { sauf });
     }
 
     const STATUS_LABELS = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
@@ -1088,7 +1098,7 @@
             ajouterFiltresEtendus(params);
 
             const data = await API.mangas.search(params);
-            const nouveaux = data.results || [];
+            const nouveaux = sansMasques(data.results || []);
             // Le total DOIT etre relu a chaque page. Plusieurs sources ne
             // connaissent pas la taille de leur catalogue et renvoient un
             // total « page pleine » : une borne BASSE qui grandit a mesure
