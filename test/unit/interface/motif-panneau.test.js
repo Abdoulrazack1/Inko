@@ -41,7 +41,8 @@ const PANNEAUX = fs.readdirSync(JS)
 
 test('tout panneau qui promet aria-modal passe par le piège partagé', () => {
     const fautes = PANNEAUX
-        .filter(([, s]) => !/piegerFocus/.test(s))
+        // `MH.fenetre` (DS-04) passe elle-même par le piège.
+        .filter(([, s]) => !/piegerFocus|MH\.fenetre\(/.test(s))
         .map(([f]) => f);
     assert.deepEqual(fautes, [],
         `ils annoncent « dialogue modal » sans tenir le clavier :\n  ${fautes.join('\n  ')}`);

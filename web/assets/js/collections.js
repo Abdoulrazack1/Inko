@@ -135,6 +135,14 @@
 
     // ── Modale ──
     function openModal(list) {
+        if (!modale) return;
+        if (!fenetreListe) {
+            fenetreListe = MH.fenetre(modale, {
+                voile: 'list-modal-backdrop',
+                surFermeture: () => { fenetreListe = null; editId = null; },
+            });
+            fenetreListe.veil.style.display = 'flex';
+        }
         editId = list ? list.id : null;
         document.getElementById('listModalTitle').textContent = list ? 'Modifier la liste' : 'Nouvelle liste';
         document.getElementById('listName').value = list ? (list.name || '') : '';
@@ -152,24 +160,26 @@
         document.getElementById('listRuleInactif').value = regles?.inactifJours ? String(regles.inactifJours) : '';
         document.getElementById('listRuleNonLus').value = regles?.nonLusMin ? String(regles.nonLusMin) : '';
         document.getElementById('listRuleSourceActive').checked = !!regles?.sourceActive;
-        const modal = document.getElementById('listModal');
-        modal.style.display = 'flex';
         setTimeout(() => document.getElementById('listName')?.focus(), 50);
     }
-    function closeModal() {
-        document.getElementById('listModal').style.display = 'none';
-        editId = null;
-    }
+    function closeModal() { fenetreListe?.fermer(); }
+    // DS-04 : la boîte écrite dans la page passe par la fenêtre commune. Elle
+    // n'était pas un dialogue : ni Échap, ni piège, et Tab partait dans la
+    // page derrière le voile.
+    let modale = null, fenetreListe = null;
     function wireModal() {
-        document.getElementById('listModalClose')?.addEventListener('click', closeModal);
-        document.getElementById('listCancel')?.addEventListener('click', closeModal);
-        document.getElementById('listModal')?.addEventListener('click', e => {
-            if (e.target.id === 'listModal') closeModal();
+        const fond = document.getElementById('listModal');
+        modale = fond?.querySelector('.list-modal');
+        if (!modale) return;
+        modale.setAttribute('role', 'dialog');
+        modale.querySelector('#listModalTitle')?.setAttribute('data-titre', '');
+        modale.querySelector('#listModalClose')?.addEventListener('click', closeModal);
+        modale.querySelector('#listCancel')?.addEventListener('click', closeModal);
+        modale.querySelector('#listSave')?.addEventListener('click', save);
+        modale.querySelector('#listSmart')?.addEventListener('change', (e) => {
+            modale.querySelector('#listRules').hidden = !e.target.checked;
         });
-        document.getElementById('listSave')?.addEventListener('click', save);
-        document.getElementById('listSmart')?.addEventListener('change', (e) => {
-            document.getElementById('listRules').hidden = !e.target.checked;
-        });
+        fond.remove();
     }
     async function save() {
         const champNom = document.getElementById('listName');

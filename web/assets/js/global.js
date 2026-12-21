@@ -988,63 +988,133 @@
         };
     };
 
+    /**
+     * DS-04 : LA fenêtre modale de l'application.
+     *
+     * Onze fenêtres refaisaient chacune la même chose — un voile, une boîte,
+     * le piège de focus, un clic sur le fond, une fermeture — et chacune en
+     * oubliait un morceau. Relevé : la boîte de `MH.confirm` n'avait AUCUN
+     * nom (un lecteur d'écran annonçait « dialogue » sans dire lequel),
+     * l'appairage non plus, et deux fenêtres (« Ajouter à une liste »,
+     * « Nouvelle liste ») n'étaient même pas des dialogues : ni piège, ni
+     * Échap, et le focus restait dans la page derrière le voile.
+     *
+     * Une seule fonction, donc, qui tient les quatre promesses ensemble :
+     *   · un NOM : `aria-labelledby` vers le titre trouvé dans la boîte
+     *     (`.mh-modal-title`, un titre h1-h3, `[data-titre]`), sinon `titre` ;
+     *   · le FOCUS entre, et Tab y reste (`MH.piegerFocus`) ;
+     *   · ÉCHAP, le fond et le bouton retour d'Android ferment ;
+     *   · le focus REVIENT d'où il venait.
+     *
+     * @param {string|Node} contenu  le dialogue entier (balisage commençant
+     *   par un élément `role="dialog"`) ou seulement son contenu
+     * @param {{ titre?: string, classe?: string, balise?: string, voile?: string,
+     *   fermerSurFond?: boolean, surFermeture?: (raison: string) => void,
+     *   origine?: Element }} [o]
+     * @returns {{ veil: HTMLElement, boite: HTMLElement, fermer: (raison?: string) => void }}
+     */
+    let numeroFenetre = 0;
+    window.MH.fenetre = function (contenu, o = {}) {
+        // `MH.html` rend un objet sûr, pas une chaîne : on le lit comme texte.
+        if (contenu != null && !(contenu instanceof Node)) contenu = String(contenu);
+        const veil = document.createElement('div');
+        veil.className = o.voile || 'mh-modal-veil';
+        /** @type {HTMLElement} */
+        let boite;
+        if (typeof contenu === 'string' && /^\s*<[a-z]+[^>]*\brole="dialog"/i.test(contenu)) {
+            veil.innerHTML = contenu;
+            boite = /** @type {HTMLElement} */ (veil.firstElementChild);
+        } else if (contenu instanceof HTMLElement && contenu.getAttribute('role') === 'dialog') {
+            // Un dialogue écrit dans la page, réutilisé d'une ouverture à l'autre.
+            boite = contenu;
+            boite.hidden = false;
+            veil.appendChild(boite);
+        } else {
+            boite = document.createElement(o.balise || 'div');
+            boite.className = ('mh-modal ' + (o.classe || '')).trim();
+            boite.setAttribute('role', 'dialog');
+            if (typeof contenu === 'string') boite.innerHTML = contenu;
+            else if (contenu) boite.appendChild(contenu);
+            veil.appendChild(boite);
+        }
+        boite.setAttribute('aria-modal', 'true');
+        // Le nom suit le titre affiché : plusieurs fenêtres remplacent leur
+        // contenu en cours de route (« Recherche… » puis « Migration effectuée »).
+        if (!boite.hasAttribute('aria-label') && !boite.hasAttribute('aria-labelledby')) {
+            const nommer = () => {
+                const t = boite.querySelector('.mh-modal-title, h1, h2, h3, [data-titre]');
+                if (t) {
+                    if (!t.id) t.id = 'mhFenetreTitre' + (++numeroFenetre);
+                    boite.removeAttribute('aria-label');
+                    boite.setAttribute('aria-labelledby', t.id);
+                } else if (o.titre) {
+                    boite.removeAttribute('aria-labelledby');
+                    boite.setAttribute('aria-label', o.titre);
+                }
+            };
+            nommer();
+            new MutationObserver(nommer).observe(boite, { childList: true });
+        }
+        document.body.appendChild(veil);
+
+        let raisonFermeture = 'retour';
+        const liberer = window.MH.piegerFocus(boite, { surEchap: () => fermer('echap'), origine: o.origine });
+        const fermerReel = () => {
+            liberer();
+            veil.classList.add('closing');
+            setTimeout(() => veil.remove(), 160);
+            o.surFermeture?.(raisonFermeture);
+        };
+        const rendre = window.MH.surcouche ? window.MH.surcouche(fermerReel) : fermerReel;
+        let ferme = false;
+        function fermer(raison = 'bouton') {
+            if (ferme) return;
+            ferme = true;
+            raisonFermeture = raison;
+            rendre();
+        }
+        if (o.fermerSurFond !== false) {
+            veil.addEventListener('click', (e) => { if (e.target === veil) fermer('fond'); });
+        }
+        return { veil, boite, fermer };
+    };
+
     function mhModal({ title, message, input, value, placeholder, okText, cancelText, danger, showCancel }) {
         return new Promise((resolve) => {
-            const veil = document.createElement('div');
-            veil.className = 'mh-modal-veil';
             const inputHtml = input
-                ? `<input class="mh-modal-input" type="text" value="${(value || '').replace(/"/g, '&quot;')}" placeholder="${(placeholder || '').replace(/"/g, '&quot;')}">`
+                ? `<input class="mh-modal-input" type="text" value="${(value || '').replace(/"/g, '&quot;')}" placeholder="${(placeholder || '').replace(/"/g, '&quot;')}"${title ? '' : ' aria-label="Réponse"'}>`
                 : '';
-            veil.innerHTML = `
-                <div class="mh-modal" role="dialog" aria-modal="true">
-                    ${title ? `<div class="mh-modal-title">${esc(title)}</div>` : ''}
-                    ${message ? `<div class="mh-modal-msg">${esc(message)}</div>` : ''}
-                    ${inputHtml}
-                    <div class="mh-modal-actions">
-                        ${showCancel ? `<button class="mh-modal-btn ghost" data-act="cancel">${esc(cancelText || 'Annuler')}</button>` : ''}
-                        <button class="mh-modal-btn ${danger ? 'danger' : 'primary'}" data-act="ok">${esc(okText || 'OK')}</button>
-                    </div>
-                </div>`;
-            document.body.appendChild(veil);
-            const inp = veil.querySelector('.mh-modal-input');
             // L'animation CSS (mhVeilIn / mhModalIn) joue seule à l'insertion :
             // pas de toggle de classe ni de rAF → affichage garanti.
-            const libererFocus = window.MH.piegerFocus(veil.querySelector('.mh-modal'),
-                { surEchap: () => onCancel() });
+            //
+            // Sans titre, c'est la question qui nomme le dialogue : un lecteur
+            // d'écran annonçait « dialogue » sans dire lequel (DS-04).
+            let resultat = input ? null : false;
+            const { boite, fermer } = window.MH.fenetre(`
+                ${title ? `<div class="mh-modal-title">${esc(title)}</div>` : ''}
+                ${message ? `<div class="mh-modal-msg"${title ? '' : ' data-titre'}>${esc(message)}</div>` : ''}
+                ${inputHtml}
+                <div class="mh-modal-actions">
+                    ${showCancel ? `<button class="mh-modal-btn ghost" data-act="cancel">${esc(cancelText || 'Annuler')}</button>` : ''}
+                    <button class="mh-modal-btn ${danger ? 'danger' : 'primary'}" data-act="ok">${esc(okText || 'OK')}</button>
+                </div>`, {
+                titre: title || 'Confirmation',
+                // P2.7 : un retour matériel, Échap ou le fond valent
+                // ANNULATION — jamais confirmation : on ne valide pas une
+                // suppression parce que quelqu'un a voulu revenir.
+                surFermeture: () => { document.removeEventListener('keydown', onKey); resolve(resultat); },
+            });
+            const inp = boite.querySelector('.mh-modal-input');
             // Le champ passe avant le premier bouton : on vient écrire.
             if (inp) { inp.focus(); inp.select(); }
-            // P2.7 : la modale pousse une entrée d'historique, pour que le
-            // bouton retour d'Android l'annule au lieu de quitter la page.
-            // Un retour matériel vaut ANNULATION — jamais confirmation : on ne
-            // valide pas une suppression parce que quelqu'un a voulu revenir.
-            let fini = false;
-            const fermerReel = (result) => {
-                if (fini) return;
-                fini = true;
-                veil.classList.add('closing');
-                setTimeout(() => veil.remove(), 160);
-                document.removeEventListener('keydown', onKey);
-                libererFocus();
-                resolve(result);
-            };
-            const rendre = window.MH.retour
-                ? window.MH.retour.pousser(() => fermerReel(input ? null : false))
-                : null;
-            const close = (result) => {
-                if (fini) return;
-                if (rendre) { fermerReel(result); rendre(); }
-                else fermerReel(result);
-            };
-            const onOk = () => close(input ? (inp ? inp.value : '') : true);
-            const onCancel = () => close(input ? null : false);
-            // Échap est tenu par le piège de focus, avec le reste du clavier.
+            const onOk = () => { resultat = input ? (inp ? inp.value : '') : true; fermer(); };
+            const onCancel = () => fermer();
             function onKey(e) {
                 if (e.key === 'Enter' && (input || !showCancel)) { e.preventDefault(); onOk(); }
             }
             document.addEventListener('keydown', onKey);
-            veil.querySelector('[data-act="ok"]').onclick = onOk;
-            veil.querySelector('[data-act="cancel"]')?.addEventListener('click', onCancel);
-            veil.addEventListener('click', (e) => { if (e.target === veil) onCancel(); });
+            boite.querySelector('[data-act="ok"]').addEventListener('click', onOk);
+            boite.querySelector('[data-act="cancel"]')?.addEventListener('click', onCancel);
         });
     }
     /* `opts.message` était silencieusement jeté.
