@@ -291,3 +291,29 @@ test('la veille Android lit le champ que le serveur envoie', () => {
     assert.ok(lus.length >= 4);
     for (const champ of lus) assert.match(serveur, new RegExp('\\b' + champ + ': '), champ);
 });
+
+test('l’historique, la période et les listes répondent sans PC', () => {
+    const M = charger();
+    M.repondre('POST', '/me/favorites', { mangaId: 'a', title: 'Épée', source: 'x' });
+    const le = (j, h) => new Date(2026, 4, j, h).toISOString();
+    M._etat().readChapters = { a: [{ chapterId: 'c1', chapter: '1', readAt: le(1, 0) }, { chapterId: 'c2', chapter: '2', readAt: le(3, 23) }], b: Array.from({ length: 70 }, (_, i) => ({ chapterId: 'z' + String(i).padStart(2, '0'), chapter: i, readAt: le(2, 12) })) };
+    const p1 = M.repondre('GET', '/me/history');
+    assert.equal(p1.lectures.length, 60);
+    const p2 = M.repondre('GET', `/me/history?avant=${p1.suite.avant}&apres=${p1.suite.apres}`);
+    assert.equal(new Set([...p1.lectures, ...p2.lectures].map((l) => l.chapterId)).size, 72, 'ni trou ni doublon');
+    assert.equal(p2.suite, null);
+    assert.equal(M.repondre('GET', '/me/history?q=epee').lectures.length, 2);
+    const p = M.repondre('GET', '/me/stats/periode?du=2026-05-01&au=2026-05-03');
+    assert.deepEqual([p.chapitres, p.series, p.jours, p.secondes], [72, 2, 3, null]);
+    assert.equal(M.repondre('GET', '/me/stats/periode?du=2026-05-02&au=2026-05-02').chapitres, 70);
+    M.repondre('DELETE', '/me/history/a?chapterId=c1');
+    assert.equal(M.repondre('GET', '/me/history?q=epee').lectures.length, 1);
+
+    const l = M.repondre('POST', '/me/lists', { name: 'L' });
+    M._etat().lists[0].items = [{ id: 'pc', title: 'Venue du PC' }];
+    M.repondre('POST', `/me/lists/${l.id}/items`, { mangaId: 'a', title: 'Épée' });
+    M.repondre('POST', `/me/lists/${l.id}/items`, { mangaId: 'pc' });
+    assert.equal(M.repondre('GET', '/me/lists')[0].items.map((x) => x.id).join(), 'pc,a');
+    M.repondre('DELETE', `/me/lists/${l.id}/items/pc`);
+    assert.equal(M.repondre('GET', '/me/lists')[0].mangaIds.join(), 'a');
+});

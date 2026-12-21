@@ -95,7 +95,7 @@ const GESTES = [
 const LECTURES = ['/me/favorites', '/me/progress', '/me/read-chapters', '/me/notes', '/me/notes/stats', '/me/lists', '/me/library',
     '/me/bookmarks', '/me/settings', '/me/anilist-links', '/me/events?limit=5', '/me/temps-lecture', '/me/stats',
     '/me/stats/distribution', '/me/ratings', '/me/notifications', '/me/notifications/unread', '/me/notif-prefs',
-    '/me/journal/activite?jours=60'];
+    '/me/journal/activite?jours=60', '/me/history', '/me/stats/periode?du=2020-01-01&au=2100-01-01'];
 
 /**
  * Ce que le PC donne et que le téléphone ne donne pas, ou donne autrement.
@@ -131,6 +131,11 @@ test('mêmes gestes, mêmes formes de réponse', async (t) => {
     }
     T.deposerNotification({ mangaId: 'm1', title: 'Chapitre 2', chapter: 2 });
     await pool.query("INSERT INTO notifications (user_id, type, title, body) SELECT id, 'chapter', 'Chapitre 2', '' FROM users WHERE username = 'Contrat'");
+    // L'identifiant d'une liste diffère d'un côté à l'autre : chacun le sien.
+    const item = { mangaId: 'm1', title: 'Un', source: 'mangadex', cover: null };
+    const [{ id: listePc }] = (await api('GET', '/me/lists', { jeton })).json;
+    assert.equal((await api('POST', `/me/lists/${listePc}/items`, { jeton, corps: item })).statut, 200);
+    T.repondre('POST', `/me/lists/${T.repondre('GET', '/me/lists')[0].id}/items`, item);
     const trouves = [];
     for (const u of LECTURES) {
         const pc = await api('GET', u, { jeton });
