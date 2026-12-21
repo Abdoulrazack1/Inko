@@ -7,8 +7,7 @@ test('activé depuis les Paramètres : la page se recharge et le navigateur bloq
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/parametres.html');
     expect(await page.locator('meta[data-mh-strict]').count()).toBe(0);
-    await page.locator('#segStrict button[data-val="1"]').click();
-    await page.waitForEvent('load');
+    await Promise.all([page.waitForEvent('load'), page.locator('#segStrict button[data-val="1"]').click()]);
     await expect(page.locator('meta[data-mh-strict]')).toHaveCount(1);
     await expect(page.locator('#segStrict button[data-val="1"]')).toHaveClass(/active/);
 
@@ -32,8 +31,7 @@ test('activé depuis les Paramètres : la page se recharge et le navigateur bloq
     await expect(page.locator('.toast, [role="status"]').filter({ hasText: 'Mode strict : YouTube' }).first()).toBeVisible();
 
     // Et on en sort de la même façon.
-    await page.locator('#segStrict button[data-val="0"]').click();
-    await page.waitForEvent('load');
+    await Promise.all([page.waitForEvent('load'), page.locator('#segStrict button[data-val="0"]').click()]);
     expect(await page.locator('meta[data-mh-strict]').count()).toBe(0);
 });
 
