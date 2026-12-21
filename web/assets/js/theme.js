@@ -80,9 +80,23 @@
     }
 
     let booted = false;
+    // UXD-10 : « Plus de contraste » demandé par le système (macOS, iOS,
+    // Android, Windows) bascule l'édition contraste — tant que la personne
+    // n'a pas choisi elle-même un thème. Un choix explicite (clair, sombre,
+    // noir) reste respecté ; « Automatique » et l'absence de choix suivent
+    // le système.
+    const systemeContraste = () => {
+        try { return window.matchMedia('(prefers-contrast: more)').matches; } catch (e) { return false; }
+    };
+    // Le thème réellement choisi, pas la valeur par défaut des préférences.
+    const choixExplicite = () => {
+        try { const p = JSON.parse(localStorage.getItem('mh_prefs') || '{}'); return (p && p.theme) || null; } catch (e) { return null; }
+    };
+    const suitLeSysteme = (theme) => { const c = theme || choixExplicite(); return !c || c === 'auto'; };
     function apply(theme) {
         // §13 : l'édition claire « Washi » est la référence → défaut clair.
-        const t = resolve(theme || (window.Storage?.getPref('theme')) || 'light');
+        const t = suitLeSysteme(theme) && systemeContraste() ? 'contrast'
+            : resolve(theme || (window.Storage?.getPref('theme')) || 'light');
         // Au tout premier appel (avant peinture) rien n'a encore de transition
         // en cours : inutile de payer le suspend.
         const restore = booted ? suspendTransitions() : null;
@@ -287,6 +301,11 @@
     try {
         window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
             if ((window.Storage?.getPref('theme') || 'dark') === 'auto') apply('auto');
+        });
+    } catch (e) { window.MH?.err?.('theme.js', e); }
+    try {
+        window.matchMedia('(prefers-contrast: more)').addEventListener('change', () => {
+            if (suitLeSysteme()) apply();
         });
     } catch (e) { window.MH?.err?.('theme.js', e); }
 
