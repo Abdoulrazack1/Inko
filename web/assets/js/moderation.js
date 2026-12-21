@@ -42,10 +42,11 @@
         if (!liste.length) return '<p class="set-row-desc">Aucun compte trouvé.</p>';
         return liste.map((u) => `<div class="set-row" data-compte="${esc(String(u.id))}" data-nom="${esc(u.username)}">
             <div>
-                <div class="set-row-label">${esc(u.username)}${u.role === 'admin' ? ' · administrateur' : ''}${u.banned ? ' · suspendu' : ''}</div>
+                <div class="set-row-label">${esc(u.username)}${u.role === 'admin' ? ' · administrateur' : ''}${u.enfant ? ' · profil enfant' : ''}${u.banned ? ' · suspendu' : ''}</div>
                 <div class="set-row-desc">${esc(u.email || '')} · ${compte(u.chaptersRead || 0, 'chapitre')} · ${compte(u.comments || 0, 'commentaire')}</div>
             </div>
             ${u.id === moi ? '' : `<div class="mod-actions">
+                ${u.role === 'admin' ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-parental>${u.enfant ? 'Profil enfant…' : 'Faire un profil enfant…'}</button>`}
                 <button type="button" class="btn btn-ghost btn-sm" data-role="${u.role === 'admin' ? 'user' : 'admin'}">${u.role === 'admin' ? 'Retirer l’administration' : 'Nommer administrateur'}</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-suspendre="${u.banned ? '0' : '1'}">${u.banned ? 'Rétablir' : 'Suspendre'}</button>
             </div>`}
@@ -87,6 +88,10 @@
             const com = b.closest('[data-commentaire]');
             const nom = cpt?.dataset.nom;
             let question = '', faire, suite;
+            if (cpt && b.hasAttribute('data-parental')) {
+                MH.parental?.regler({ id: +cpt.dataset.compte, nom, apres: () => comptes().catch(rate) });
+                return;
+            }
             if (com) {
                 question = 'Supprimer ce commentaire et ses réponses ? C’est définitif.';
                 faire = () => API.comments.remove(+com.dataset.commentaire);

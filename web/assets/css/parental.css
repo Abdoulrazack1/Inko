@@ -1,0 +1,14 @@
+/* parental.css — profils enfants (CPT-11) : réglage (Paramètres) et code pour sortir (« Qui lit ? ») */
+.pc { display: grid; gap: var(--sp-4); }
+.pc-groupe { display: grid; gap: var(--sp-2); border: 0; margin: 0; padding: 0; min-width: 0; }
+.pc-groupe legend, .pc-code > span { font-weight: 600; margin-bottom: var(--sp-1); }
+.pc-choix { display: flex; gap: var(--sp-2); align-items: flex-start; cursor: pointer; }
+.pc-choix input { margin-top: var(--sp-0); }
+.pc-choix span { display: grid; gap: var(--sp-0); }
+.pc-choix small, .pc-note, .pc-code small, .pc-source small { color: var(--text3); font-size: var(--t-xs); }
+.pc-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-1) var(--sp-3); padding-left: var(--sp-5); }
+.pc-source { display: flex; gap: var(--sp-2); align-items: center; }
+.pc-heures { display: flex; gap: var(--sp-2); align-items: center; padding-left: var(--sp-5); }
+.pc-heures select { width: auto; }
+.pc-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
+.pf-enfant { font-size: var(--t-xs); color: var(--text3); }

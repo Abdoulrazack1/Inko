@@ -845,6 +845,21 @@ const MIGRATIONS = [
             await run('ALTER TABLE local_imports ADD COLUMN meta TEXT DEFAULT NULL');
         }
     } },
+    // CPT-11 : profil enfant. Une ligne = un compte limité ; pas de ligne,
+    // aucune limite. Le code pour quitter le profil est haché comme un mot de passe.
+    { version: 39, name: 'controle_parental — profils enfants (CPT-11)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS controle_parental (
+            user_id        INT NOT NULL PRIMARY KEY,
+            classification VARCHAR(8) NOT NULL DEFAULT 'enfant',
+            sources        TEXT DEFAULT NULL,
+            plage          VARCHAR(5) DEFAULT NULL,
+            fuseau         VARCHAR(64) DEFAULT NULL,
+            code_hash      VARCHAR(100) NOT NULL,
+            regle_par      INT DEFAULT NULL,
+            updated_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            CONSTRAINT fk_controle_parental_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

@@ -888,9 +888,9 @@
                 window.INKO_NATIF?.majWidget?.('');
                 return r;
             },
-            async choisir(id) {
+            async choisir(id, code) {
                 const avant = _user && _user.id;
-                const r = await profilsAppel('/auth/profils/choisir', { id });
+                const r = await profilsAppel('/auth/profils/choisir', code ? { id, code } : { id });
                 if (avant !== r.user.id) {
                     clearLocalUserData({ garder: GARDES_APPAREIL });
                     window.INKO_NATIF?.majWidget?.('');
@@ -899,7 +899,7 @@
                 profilOuvert({ rafraichir: false });
                 return r;
             },
-            async oublier(id)  { return profilsAppel('/auth/profils/oublier', { id }); },
+            async oublier(id, code) { return profilsAppel('/auth/profils/oublier', code ? { id, code } : { id }); },
             /** { n, demander } : ce que l'appareil sait sans appeler le serveur. */
             local() { return lireProfils(); },
             demander(oui) { ecrireProfils({ demander: !!oui }); },
@@ -1415,7 +1415,13 @@
             setBan:        (id, banned)    => put('/admin/users/' + id + '/ban', { banned }),
             reports:       (status = 'open') => get('/admin/reports?status=' + encodeURIComponent(status)),
             resolveReport: (id, action)    => post('/admin/reports/' + id + '/resolve', { action }),
+            // CPT-11 : profil enfant d'un compte.
+            parental:        (id)          => get('/admin/users/' + id + '/parental'),
+            reglerParental:  (id, reglage) => put('/admin/users/' + id + '/parental', reglage),
+            retirerParental: (id)          => del('/admin/users/' + id + '/parental'),
         },
+        /** CPT-11 : les limites du profil connecté ({ actif:false } sans contrôle parental). */
+        parental: () => get('/me/parental'),
 
         ratings: {
             get:    (mangaId)          => get('/ratings/' + encodeURIComponent(mangaId)),
