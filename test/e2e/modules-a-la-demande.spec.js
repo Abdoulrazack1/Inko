@@ -74,3 +74,36 @@ test('menu « Reprendre » : s’ouvre au clic droit, se ferme avec Échap', asy
     await page.keyboard.press('Escape');
     await expect(page.locator('#mhContinueMenu')).toHaveCount(0);
 });
+
+test('une fenêtre déjà utilisée garde le champ où l’on écrit', async ({ page }) => {
+    await page.goto('/profil.html');
+    const actifs = await page.evaluate(() => {
+        const d = document.createElement('div');
+        d.innerHTML = '<input id="premier"><input id="second">';
+        document.body.appendChild(d);
+        const piege = () => { const liberer = window.MH.piegerFocus(d); const id = document.activeElement.id; liberer(); return id; };
+        const enEntrant = piege();
+        d.querySelector('#second').focus();
+        return [enEntrant, piege()];
+    });
+    expect(actifs).toEqual(['premier', 'second']);
+});
+
+test('recherche : la session qui s’ouvre pendant la frappe n’efface rien', async ({ page }) => {
+    let ouvrirSession;
+    const attente = new Promise((r) => { ouvrirSession = r; });
+    await page.route(/\/auth\/local/, async (r) => { await attente; await r.continue(); });
+    await page.route(/\/api\/.*mangas\/(search|popular)\?/, (r) => r.fulfill({ json: { results: [{ id: 'a', title: 'Alpha' }] } }));
+    await page.goto('/profil.html');
+    const champ = page.locator('#headerSearch');
+    await expect(champ).toHaveAttribute('role', 'combobox');
+    await champ.focus();
+    await page.keyboard.type('al');
+    await page.evaluate(() => { document.querySelector('.site-header').dataset.ancien = '1'; });
+    ouvrirSession();
+    await expect(page.locator('.site-header[data-ancien]')).toHaveCount(0);   // l'en-tête a été redessiné
+    await expect(champ).toHaveValue('al');
+    await expect(champ).toBeFocused();
+    await page.keyboard.type('p');
+    await expect(page.locator('#searchOptAll')).toHaveAttribute('href', /q=alp$/);
+});
