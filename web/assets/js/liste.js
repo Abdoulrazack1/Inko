@@ -22,16 +22,20 @@
         try {
             liste = await fetch(`${API.base}/lists/${encodeURIComponent(id)}`).then(r => {
                 if (r.status === 404) throw new Error('__introuvable__');
-                if (!r.ok) throw new Error('HTTP ' + r.status);
+                if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
                 return r.json();
             });
         } catch (e) {
-            return etat(wrap, e.message === '__introuvable__'
+            if (e.message !== '__introuvable__') {
+                if (!e.status) { e.network = true; e.message = ''; }   // `fetch` n'a pas abouti
+                MH.poserEtatErreur(wrap, e, { niveau: 1, onRetry: () => location.reload() });
+                return;
+            }
+            return etat(wrap,
                 // Message volontairement identique pour « inexistante » et
                 // « privée » : dire « cette liste est privée » confirmerait son
                 // existence à quelqu'un qui n'a pas à le savoir.
-                ? 'Cette liste n’existe pas ou n’est pas partagée publiquement.'
-                : 'Impossible de charger cette liste pour le moment.');
+                'Cette liste n’existe pas ou n’est pas partagée publiquement.');
         }
 
         document.getElementById('pageTitle')

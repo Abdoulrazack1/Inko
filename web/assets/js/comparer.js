@@ -84,14 +84,15 @@
      * s'efface. Une panne par colonne — « cette source ne propose pas ce
      * chapitre » — reste dans sa colonne, elle : là, l'autre a du contenu.
      */
-    function panneDePage(message) {
+    function panneDePage(message, erreur) {
         // ROB-03 : le sélecteur gardait « Recherche des autres sources… »
         // alors que plus rien ne cherchait.
         const sel = $('cmpSourceB');
         if (sel) { sel.disabled = true; sel.innerHTML = '<option>Aucune comparaison possible</option>'; }
         $('cmpB').hidden = true;
         document.querySelector('.cmp-colonnes')?.classList.add('cmp-colonnes--seule');
-        colonne($('cmpA'), { message });
+        if (erreur) MH.poserEtatErreur('cmpA', erreur, { source: sourceA, onRetry: () => location.reload() });
+        else colonne($('cmpA'), { message });
     }
 
     let numero = null;
@@ -106,7 +107,7 @@
             colonne(el, { source: choix.source, nom: choix.nom, numero, pages: p.pages || [] });
             el.scrollTop = positionCorrespondante($('cmpA').scrollTop, $('cmpA').scrollHeight, $('cmpA').clientHeight, el.scrollHeight, el.clientHeight);
         } catch (e) {
-            colonne(el, { message: `${choix.nom} ne répond pas pour l'instant.` });
+            MH.poserEtatErreur(el, e, { source: choix.nom, onRetry: () => chargerB(choix) });
         }
     }
 
@@ -141,7 +142,7 @@
                 API.mangas.pagesFor(sourceA, chapterId),
             ]);
         } catch (e) {
-            panneDePage('Impossible de charger ce chapitre pour l\'instant.');
+            panneDePage('', e);
             return;
         }
         const chap = (chaps.results || []).find(c => c.id === chapterId);

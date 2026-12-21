@@ -739,3 +739,4 @@
 .notes-val { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-1); }
 .notes-distribution figcaption { font-size: var(--t-s); color: var(--text2); margin-top: 10px; }
 .note-sur-dix { font-size: var(--t-xs); color: var(--text3); margin-left: var(--sp-1); }
+.profil-pas-charge { color: var(--text3); font-size: var(--t-s); grid-column: 1 / -1; }

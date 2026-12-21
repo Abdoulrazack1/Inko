@@ -57,7 +57,8 @@
                     </div>`).join('');
                 box.querySelectorAll('[data-upd]').forEach(b => b.addEventListener('click', () => doUpdate([b.dataset.upd], b)));
             } catch (e) {
-                status.textContent = 'Erreur : ' + e.message;
+                const m = MH.messageErreur(e);   // le bouton de recherche, juste à côté, relance
+                status.textContent = m.titre;
             } finally { btn.disabled = false; }
         }
 
