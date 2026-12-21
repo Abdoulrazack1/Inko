@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { extraire } = require('../helpers/extraire');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'global.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'mise-a-jour.js'), 'utf8');
 const resumerNotes = new Function(extraire(SRC, '    function resumerNotes(corps) {') + 'return resumerNotes;')();
 
 test('le Markdown d’une release devient quelques lignes lisibles (sans ses titres)', () => {

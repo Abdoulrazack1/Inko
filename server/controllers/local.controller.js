@@ -102,7 +102,9 @@ function importLocal(req, res, next) {
         const actual = sniffType(fichier);
         const expected = declared === 'pdf' ? 'pdf' : 'zip';   // cbz et epub sont des ZIP
         if (actual !== expected) {
-            fs.unlink(fichier, () => {});
+            // Effacé AVANT de répondre, comme au refus pour quota : un appel
+            // qui suit ne doit pas trouver le fichier refusé.
+            try { fs.unlinkSync(fichier); } catch (e) { /* déjà parti */ }
             const detail = actual === 'rar'
                 ? 'ce fichier est une archive RAR (CBR), pas un ZIP — convertis-le en CBZ'
                 : `contenu détecté : ${actual}`;
@@ -117,7 +119,9 @@ function importLocal(req, res, next) {
                 [req.user.id]
             );
             if (Number(used.total) + req.file.size > QUOTA_MB * 1024 * 1024) {
-                fs.unlink(fichier, () => {});
+                // Retiré AVANT de répondre : un client qui relit la place juste
+                // après le refus ne doit pas y trouver le fichier refusé.
+                try { fs.unlinkSync(fichier); } catch (e) { /* déjà parti */ }
                 const usedMb = Math.round(Number(used.total) / 1048576);
                 return res.status(413).json({
                     error: `Quota de stockage atteint (${usedMb} Mo utilisés sur ${QUOTA_MB} Mo). Supprime d'anciens imports pour libérer de la place.`,
