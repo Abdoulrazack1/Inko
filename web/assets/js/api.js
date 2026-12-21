@@ -1196,6 +1196,7 @@
             clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}),
             // Historique : ciblé plutôt que tout-ou-rien (audit AMEL-112/113).
             // `chapterId` omis => toute la série.
+            historique: (params = {}) => get('/me/history' + API.mangas._qs(params)),
             deleteHistoryEntry: (mangaId, chapterId) =>
                 del('/me/history/' + encodeURIComponent(mangaId)
                     + (chapterId ? '?chapterId=' + encodeURIComponent(chapterId) : '')),

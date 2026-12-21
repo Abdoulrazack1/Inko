@@ -35,6 +35,7 @@ const DESCRIPTIONS = {
     'profil.html':            'Ton profil : statistiques de lecture, historique, listes, avis et badges.',
     'u.html':                 'Profil public de lecture : séries lues, statistiques et badges.',
     'stats.html':             'Tes statistiques de lecture : rythme, objectifs, séries et accomplissements.',
+    'historique.html':        'Tous les chapitres que tu as lus, jour par jour, depuis le premier.',
     'notes.html':             'Ton journal de lecture : tes impressions, chapitre après chapitre.',
     'notifications.html':     'Tes notifications : nouveaux chapitres des séries que tu suis.',
     'downloads.html':         'Tes chapitres téléchargés, disponibles hors connexion.',
