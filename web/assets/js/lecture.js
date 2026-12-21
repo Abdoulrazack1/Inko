@@ -265,6 +265,11 @@
                 ).join('')}
             </select>
             <button class="reader-icon-btn" id="btnNextChap" ${!next ? 'disabled' : ''} title="Chapitre suivant (→)">›</button>
+            <!-- ROM-09 : la table des chapitres, avec ce qui est lu,
+                 téléchargé et annoté, sur le côté. -->
+            <button class="reader-icon-btn" id="btnNovelChapitres" title="Table des chapitres (C)" aria-label="Table des chapitres" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7"/><path d="M9 11h5"/></svg>
+            </button>
         </div>
         <div class="toolbar-right">
             <!-- Audit AMEL-23 : le lecteur d'images annonce le temps restant,
@@ -303,6 +308,7 @@
         el.querySelector('#btnNovelTTS').addEventListener('click', TTS.toggle);
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
         el.querySelector('#btnNotes')?.addEventListener('click', openNotes);
+        el.querySelector('#btnNovelChapitres')?.addEventListener('click', basculerTableChapitres);
         window.NotesUI?.updateBadge?.(notesContext());
         wireDownload();
     }
@@ -1103,6 +1109,75 @@
         }));
     }
 
+    // ── Table des chapitres avec avancement (ROM-09) ─────────
+    //
+    // Le sélecteur de chapitre disait les titres, pas où l'on en est. Le
+    // panneau latéral montre, pour chaque chapitre, s'il est lu, téléchargé
+    // sur cet appareil, annoté — les trois questions qu'on se pose avant de
+    // sauter ailleurs dans un roman de plusieurs centaines de chapitres.
+    /**
+     * @param {{id:string, chapter:any, title?:string}[]} liste
+     * @param {Set<string>} lus  @param {Set<string>} telecharges
+     * @param {Map<string, number>} annotes  @param {string} courant
+     */
+    function etatsChapitres(liste, lus, telecharges, annotes, courant) {
+        return [...liste].sort((a, b) => (parseFloat(a.chapter) || 0) - (parseFloat(b.chapter) || 0)).map(c => ({
+            id: String(c.id),
+            titre: c.title || ('Chapitre ' + c.chapter),
+            lu: lus.has(String(c.id)),
+            dl: telecharges.has(String(c.id)),
+            notes: annotes.get(String(c.id)) || 0,
+            courant: String(c.id) === String(courant),
+        }));
+    }
+    function fermerTableChapitres() {
+        document.getElementById('novelChapitres')?.remove();
+        document.getElementById('btnNovelChapitres')?.setAttribute('aria-expanded', 'false');
+    }
+    async function basculerTableChapitres() {
+        if (document.getElementById('novelChapitres')) { fermerTableChapitres(); return; }
+        const panneau = document.createElement('aside');
+        panneau.id = 'novelChapitres';
+        panneau.className = 'novel-chap-panel';
+        panneau.setAttribute('aria-label', 'Table des chapitres');
+        panneau.innerHTML = MH.html`<div class="ns-head"><span id="ncTitre">Chapitres · ${chapters.length}</span>
+            <button class="ns-close" id="ncFermer" aria-label="Fermer la table des chapitres">✕</button></div>
+            <div class="novel-chap-list" id="ncListe"><div class="spinner-inline"></div></div>`;
+        document.body.appendChild(panneau);
+        document.getElementById('btnNovelChapitres')?.setAttribute('aria-expanded', 'true');
+        panneau.querySelector('#ncFermer').addEventListener('click', fermerTableChapitres);
+
+        // Les trois sources se lisent en parallèle, et une qui échoue (hors
+        // ligne, non connecté) laisse simplement sa marque absente.
+        const connecte = window.API?.isLoggedIn?.();
+        const [lusR, dlR, notesR] = await Promise.allSettled([
+            connecte ? API.me.readChapters() : Promise.resolve({}),
+            window.Downloads ? window.Downloads.list() : Promise.resolve([]),
+            connecte ? API.me.notes({ manga: manga.id }) : Promise.resolve({ notes: [] }),
+        ]);
+        if (!panneau.isConnected) return;
+        const lus = new Set(((lusR.status === 'fulfilled' && lusR.value && lusR.value[manga.id]) || []).map(x => String(x.chapterId)));
+        const telecharges = new Set((dlR.status === 'fulfilled' ? dlR.value : []).filter(d => String(d.mangaId) === String(manga.id)).map(d => String(d.chapterId)));
+        const annotes = new Map();
+        ((notesR.status === 'fulfilled' && notesR.value && notesR.value.notes) || []).forEach(n => {
+            if (n.chapterId) annotes.set(String(n.chapterId), (annotes.get(String(n.chapterId)) || 0) + 1);
+        });
+        const etats = etatsChapitres(chapters, lus, telecharges, annotes, currentChap.id);
+        const nLus = etats.filter(e => e.lu).length;
+        panneau.querySelector('#ncTitre').textContent = `Chapitres · ${nLus} lu${nLus > 1 ? 's' : ''} sur ${etats.length}`;
+        const liste = panneau.querySelector('#ncListe');
+        liste.innerHTML = etats.map(e => MH.html`<a class="novel-chap-item${e.lu ? ' lu' : ''}${e.courant ? ' courant' : ''}"
+                href="${chapURL(e.id)}" data-chap="${e.id}"${e.courant ? MH.brut(' aria-current="true"') : ''}>
+                <span class="nc-titre">${e.titre}</span>
+                <span class="nc-marques">${MH.brut([
+                    e.lu ? '<span class="nc-marque" title="Lu" aria-label="lu">✓</span>' : '',
+                    e.dl ? '<span class="nc-marque" title="Téléchargé sur cet appareil" aria-label="téléchargé">↓</span>' : '',
+                    e.notes ? `<span class="nc-marque" title="${e.notes} note${e.notes > 1 ? 's' : ''}" aria-label="${e.notes} note${e.notes > 1 ? 's' : ''}">✎${e.notes > 1 ? e.notes : ''}</span>` : '',
+                ].join(''))}</span></a>`).join('');
+        liste.querySelector('.courant')?.scrollIntoView({ block: 'center' });
+        (liste.querySelector('.courant') || liste.querySelector('a'))?.focus({ preventScroll: true });
+    }
+
     // ── Temps de lecture restant (audit AMEL-23) ─────────────
     // Le lecteur d'images affiche « ~43 min » ; le lecteur de texte, rien —
     // alors que c'est justement là que la question se pose, sur des chapitres
@@ -1392,7 +1467,7 @@
     // ── Raccourcis clavier ──
     function bindKeyboard() {
         // Les touches du lecteur sont les siennes (voir global.js).
-        window.MH?.reserverTouches?.(['n', 'N', 'p', 'P', 's', 'S', 'j', 'J', 'f', 'F']);
+        window.MH?.reserverTouches?.(['n', 'N', 'p', 'P', 's', 'S', 'j', 'J', 'f', 'F', 'c', 'C']);
         document.addEventListener('keydown', e => {
             // Ctrl/Cmd+F reste à nous, et c'est voulu : la recherche du
             // navigateur ne voit pas les colonnes hors écran du mode pages.
@@ -1412,7 +1487,8 @@
                 case 's': case 'S': toggleSettings(); break;
                 case 'j': case 'J': openNotes(); break;
                 case 'f': case 'F': e.preventDefault(); basculerRecherche(); break;
-                case 'Escape': document.getElementById('novelSettings')?.remove(); fermerRecherche(); break;
+                case 'c': case 'C': basculerTableChapitres(); break;
+                case 'Escape': document.getElementById('novelSettings')?.remove(); fermerRecherche(); fermerTableChapitres(); break;
             }
         });
     }

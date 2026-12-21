@@ -198,6 +198,13 @@ citation), **Citer** (copie le passage avec le titre et le chapitre),
 par le navigateur quand il sait traduire sur l'appareil ; sinon, le passage
 s'ouvre dans DeepL.
 
+## Voir où j'en suis dans un roman
+
+Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche
+**C**) ouvre la liste des chapitres sur le côté. Chacun dit s'il est lu (✓),
+téléchargé sur cet appareil (↓) ou annoté (✎, avec le nombre de notes). Le
+chapitre en cours est mis en avant ; un clic ouvre un autre chapitre.
+
 ## Définir un mot sans réseau
 
 **Définir**, dans la barre qui apparaît sur un mot sélectionné, ouvre le
