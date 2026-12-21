@@ -50,11 +50,31 @@
         try { afficher((await API.sources.controle()).rapport); } catch (e) { /* hors ligne : la section reste masquée */ }
     }
 
+    const PAUSE_MS = 2000;
+    const PATIENCE_MS = 10 * 60 * 1000;
+
+    /** Attend la fin d'un contrôle en relisant le rapport ; rend le dernier connu. */
+    async function suivre() {
+        const fin = Date.now() + PATIENCE_MS;
+        for (;;) {
+            const r = await API.sources.controle();
+            if (!r.enCours) return r.rapport;
+            if (Date.now() > fin) throw new Error('il est encore en cours, reviens dans quelques minutes.');
+            await new Promise((ok) => setTimeout(ok, PAUSE_MS));
+        }
+    }
+
     async function lancer(bouton) {
         bouton.disabled = true;
         const etat = document.getElementById('controleEtat');
         etat.textContent = 'Contrôle en cours : chaque source est interrogée à tour de rôle…';
-        try { afficher((await API.sources.controleLancer()).rapport); } catch (e) { etat.textContent = 'Le contrôle n’a pas pu se faire : ' + (e.message || 'erreur inconnue'); } finally { bouton.disabled = false; }
+        try {
+            const avant = (await API.sources.controle()).rapport?.le;
+            await API.sources.controleLancer();
+            const rapport = await suivre();
+            if (rapport?.le === avant) throw new Error('le serveur n’a pas pu le terminer.');
+            afficher(rapport);
+        } catch (e) { etat.textContent = 'Le contrôle n’a pas abouti : ' + (e.message || 'erreur inconnue'); } finally { bouton.disabled = false; }
     }
 
     async function demarrer() {
