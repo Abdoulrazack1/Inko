@@ -239,6 +239,7 @@
     }
 
     let _reseauEnPanne = false;
+    let _fileReglages = Promise.resolve();   // voir `saveSettings`
     let _sessionPrete = false;   // `API.ready` terminée
     async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false } = {}) {
         if (ecritureDHistorique(method, path) && invite()) {
@@ -1177,7 +1178,14 @@
 
             // Settings synchronisés
             settings:         ()           => get('/me/settings'),
-            saveSettings:     (data)       => put('/me/settings', data),
+            // Les écritures de réglages partent dans l'ordre, une à la fois :
+            // deux envois simultanés pouvaient arriver à l'envers, et le
+            // serveur gardait alors l'avant-dernier état.
+            saveSettings(data) {
+                const p = _fileReglages.then(() => put('/me/settings', data));
+                _fileReglages = p.catch(() => { /* l'appelant reçoit l'erreur */ });
+                return p;
+            },
 
             // Liens AniList — sortis du blob de réglages (audit PERF-09) :
             // ils pesaient 7 348 des 8 188 octets rechargés à CHAQUE page.
