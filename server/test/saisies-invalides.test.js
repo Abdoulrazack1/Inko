@@ -29,12 +29,12 @@ test('un corps illisible ou trop gros répond 400 / 413', () => {
     assert.strictEqual(repondre(Object.assign(new Error('x'), { type: 'entity.too.large', status: 413 })).statut, 413);
 });
 
-test('SEC-21 : 12 Mo seulement pour l’import, et après l’authentification', () => {
+test('SEC-21 : 48 Mo seulement pour l’import, et après l’authentification', () => {
     const app = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
     assert.ok(!/express\.json\(\{ limit: '12mb' \}\)/.test(app), "plus de limite de 12 Mo globale");
     assert.match(app, /express\.json\(\{ limit: '2mb' \}\)/);
     const routes = fs.readFileSync(path.join(__dirname, '..', 'routes', 'index.js'), 'utf8');
-    assert.match(routes, /'\/me\/import',\s+auth\.authRequired, require\('express'\)\.json\(\{ limit: '12mb' \}\)/);
+    assert.match(routes, /'\/me\/import',\s+auth\.authRequired, require\('express'\)\.json\(\{ limit: '48mb' \}\)/);
 });
 
 test('SEC-22 : la couverture d’une note passe par le filtre des adresses', () => {

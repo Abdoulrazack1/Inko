@@ -559,7 +559,7 @@ router.get   ('/suivi/config',                        auth.authRequired, adminRe
 router.put   ('/suivi/config/:service',               auth.authRequired, adminRequired, Suivi.poserConfig);
 router.get   ('/me/demenagement/bilan',  auth.authRequired, User.bilanDemenagement);   // SAU-07
 router.get   ('/me/export',               auth.authRequired, User.exportData);
-router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '12mb' }), User.importData);   // SEC-21
+router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '48mb' }), User.importData);   // SEC-21 ; 48 Mo depuis que les notes portent des images (STA-08)
 router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);
 // Historique : suppression ciblee et export dedie (audit AMEL-112/113)
 router.get   ('/me/history',              auth.authRequired, User.lireHistorique);   // STA-04
