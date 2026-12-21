@@ -108,6 +108,14 @@ langue. Pour plusieurs séries, touchez **Sélectionner**, cochez-les, puis
 Rien n'est retéléchargé : seules les pages déjà sur l'appareil sont incluses,
 et les romans sont écartés.
 
+## Regrouper ma bibliothèque
+
+À côté du tri, la liste **Sans regroupement** propose de découper la
+bibliothèque en sections : par statut, par source, par auteur, par catégorie,
+ou mangas et romans. Le tri choisi s'applique dans chaque section. Touche le
+titre d'une section pour la replier ou la déplier ; Inko s'en souvient.
+L'auteur est celui saisi dans la fiche de la série (**Modifier la fiche**).
+
 ## Agir sur plusieurs séries d'un coup
 
 Dans la **Bibliothèque**, touchez **Sélectionner**, puis les séries voulues
