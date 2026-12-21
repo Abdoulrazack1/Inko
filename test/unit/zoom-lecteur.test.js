@@ -70,7 +70,7 @@ function monterLecteur() {
     w.MH = { initPage() {}, err() {}, poserEtatVide() {}, messageErreur: () => ({}) };
     w.fetch = async () => { throw new Error('aucun appel réseau attendu ici'); };
 
-    w.eval(lire('chapitre.js'));
+    for (const f of ['lecteur-recadrage.js', 'lecteur-prechargement.js', 'lecteur-annexes.js', 'chapitre.js']) w.eval(lire(f));
     return {
         w,
         ecritures,

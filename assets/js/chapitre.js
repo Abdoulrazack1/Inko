@@ -12,6 +12,23 @@
     let readMode     = 'page';
     let doubleBase   = 1;       // 1re page de la planche affichée en mode double
 
+    // ── Modules du lecteur (ARC-02) ───────────────────────────
+    // Ils consultent l'état par ces accesseurs, sans pouvoir l'écrire.
+    const L = {
+        get chapters() { return chapters; },
+        get currentChap() { return currentChap; },
+        get currentPage() { return currentPage; },
+        get enqueueLoad() { return enqueueLoad; },
+        get manga() { return manga; },
+        get neighborChapter() { return neighborChapter; },
+        get pageRatios() { return pageRatios; },
+        get pageSrc() { return pageSrc; },
+        get pages() { return pages; },
+    };
+    const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
+    const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
+    const { lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
+
     // ── Réglages lecteur (persistés) ──
     // « Hauteur » par défaut : la planche entière tient à l'écran, comme dans
     // Mihon. « Original » la faisait déborder et obligeait à défiler dans la page.
@@ -317,43 +334,6 @@
             showError(e);
         }
     });
-
-    // ── Source de secours ──────────────────────────────────
-    // Le titre et le numéro du chapitre, depuis ce qui répond encore : la fiche
-    // et la liste de la source (une panne d'images les laisse souvent
-    // passer), sinon le miroir local de la bibliothèque et la progression.
-    async function lireAilleurs(mangaId, chapterId) {
-        const SS = window.MH?.sourceSecours;
-        if (!SS) return null;
-        const source = API.sources.current;
-        let fiche = null, liste = null, numero = null;
-        try { fiche = await API.mangas.get(mangaId); } catch (e) { /* source muette */ }
-        try { liste = (await API.mangas.chapters(mangaId, { lang: window.Storage?.getPref('readingLang') || 'fr,en' })).results || null; } catch (e) { /* idem */ }
-        numero = liste?.find(c => c.id === chapterId)?.chapter ?? null;
-        if (numero == null && API.isLoggedIn()) {
-            try { const p = (await API.me.progress())[mangaId]; if (p?.chapterId === chapterId) numero = p.chapter; } catch (e) { /* hors ligne */ }
-        }
-        const titre = fiche?.title || window.Storage?.getCachedLibrary?.()?.favs?.find(f => f.mangaId === mangaId)?.title || null;
-        const trouve = await SS.chercher({ titre, numero, enPanne: source, API, MH });
-        if (!trouve) return null;
-        // Le bandeau est posé APRÈS le rendu (il survit au remplacement du contenu).
-        setTimeout(() => {
-            if (document.getElementById('bandeauSecours')) return;
-            const b = document.createElement('div');
-            b.id = 'bandeauSecours';
-            b.className = 'bandeau-secours';
-            b.setAttribute('role', 'status');
-            b.innerHTML = `<span>${MH.esc(MH.sourceName?.(source) || source)} ne répond pas : ce chapitre est lu sur <strong>${MH.esc(trouve.nomSource)}</strong>. Ta progression reste sur la série d’origine.</span>
-                <button type="button" aria-label="Fermer">✕</button>`;
-            b.querySelector('button').addEventListener('click', () => b.remove());
-            document.body.appendChild(b);
-        }, 0);
-        return {
-            m: fiche || { id: mangaId, title: titre, cover: '', coverThumb: '', tags: [], description: '', status: null, langs: [] },
-            chapsData: { results: liste || [{ id: chapterId, chapter: numero }] },
-            pagesData: { pages: trouve.pages },
-        };
-    }
 
     // ── UI Loaders / Errors ──
     function showLoader(msg) {
@@ -766,139 +746,6 @@
             armerRecadrage(im);
         });
     }
-
-    // ── Recadrage des marges (audit AMEL-17) ─────────────────
-    // Beaucoup de scans arrivent avec une bordure blanche ou noire qui peut
-    // manger 10 à 15 % de la hauteur utile — sensible sur un écran étroit, où
-    // c'est justement la surface qui manque.
-    //
-    // Trois décisions qui font tenir la fonctionnalité :
-    //
-    //  · OPTION, décochée par défaut. Un recadrage automatique qui se trompe
-    //    ampute une planche ; ce n'est pas un défaut acceptable par défaut.
-    //  · Analyse sur une vignette de 64 px de large, pas sur l'image pleine.
-    //    Décoder 326 pages en pleine résolution coûterait plus que le gain.
-    //    Une marge est une zone uniforme : 64 px suffisent à la trouver.
-    //  · Garde-fou : si la zone de contenu détectée couvre moins de la moitié
-    //    de l'image, on ne recadre PAS. Une page très claire (planche de neige,
-    //    fond blanc volontaire) serait sinon massacrée. Mieux vaut ne rien
-    //    faire que mutiler.
-    //
-    // Les images passent par /api/img, donc même origine : le canvas n'est pas
-    // « teinté » et reste lisible.
-    const CROP_KEY = 'reader_autocrop';
-    const cropCache = new Map();   // src → {top,right,bottom,left} en %
-
-    function autoCropActif() { return window.Storage?.getPref(CROP_KEY) === '1'; }
-
-    function armerRecadrage(im) {
-        if (!autoCropActif()) { im.style.clipPath = ''; im.style.margin = ''; return; }
-        const appliquer = () => {
-            const connu = cropCache.get(im.src);
-            if (connu) return appliquerRecadrage(im, connu);
-            const m = mesurerMarges(im);
-            if (m) { cropCache.set(im.src, m); appliquerRecadrage(im, m); }
-        };
-        if (im.complete && im.naturalWidth) appliquer();
-        else im.addEventListener('load', appliquer, { once: true });
-    }
-
-    function appliquerRecadrage(im, m) {
-        im.style.clipPath = `inset(${m.top}% ${m.right}% ${m.bottom}% ${m.left}%)`;
-        // clip-path masque sans réduire la place occupée : on rattrape avec des
-        // marges négatives, sinon la page garderait le vide qu'on vient de
-        // cacher et le recadrage ne servirait à rien.
-        im.style.marginTop    = `-${m.top}%`;
-        im.style.marginBottom = `-${m.bottom}%`;
-    }
-
-    function mesurerMarges(im) {
-        try {
-            const L = 64;
-            const H = Math.max(1, Math.round(L * (im.naturalHeight / im.naturalWidth)));
-            const c = document.createElement('canvas');
-            c.width = L; c.height = H;
-            const ctx = c.getContext('2d', { willReadFrequently: true });
-            ctx.drawImage(im, 0, 0, L, H);
-            const d = ctx.getImageData(0, 0, L, H).data;
-
-            // Une ligne/colonne est « marge » si TOUS ses pixels sont proches
-            // du blanc ou du noir. On compare à la teinte du coin supérieur
-            // gauche, qui donne la couleur de fond réelle de ce scan.
-            const fond = [d[0], d[1], d[2]];
-            const proche = (i) => Math.abs(d[i] - fond[0]) < 18
-                && Math.abs(d[i + 1] - fond[1]) < 18 && Math.abs(d[i + 2] - fond[2]) < 18;
-            const ligneVide = (y) => { for (let x = 0; x < L; x++) if (!proche((y * L + x) * 4)) return false; return true; };
-            const colVide   = (x) => { for (let y = 0; y < H; y++) if (!proche((y * L + x) * 4)) return false; return true; };
-
-            let haut = 0;   while (haut < H && ligneVide(haut)) haut++;
-            let bas  = 0;   while (bas < H - haut && ligneVide(H - 1 - bas)) bas++;
-            let gauche = 0; while (gauche < L && colVide(gauche)) gauche++;
-            let droite = 0; while (droite < L - gauche && colVide(L - 1 - droite)) droite++;
-
-            const hUtile = H - haut - bas, lUtile = L - gauche - droite;
-            if (hUtile < H * 0.5 || lUtile < L * 0.5) return null;   // garde-fou
-            const m = {
-                top: +(haut / H * 100).toFixed(2), bottom: +(bas / H * 100).toFixed(2),
-                left: +(gauche / L * 100).toFixed(2), right: +(droite / L * 100).toFixed(2),
-            };
-            // Moins de 1,5 % de marge : le gain ne vaut pas le décalage.
-            if (m.top + m.bottom + m.left + m.right < 1.5) return null;
-            return m;
-        } catch (e) {
-            // Canvas teinté (image d'une autre origine) ou décodage impossible :
-            // on renonce silencieusement, l'image reste telle quelle.
-            return null;
-        }
-    }
-
-    // Échec de chargement : bascule éco → sinon bouton Réessayer
-    window.imgFail = function (img) {
-        const p = pages[+img.dataset.idx];
-        if (!p) return;
-        // Audit PERF-08 : les pages passent désormais par /api/img. Si le
-        // proxy refuse l'hôte (403 : CDN non déclaré par l'extension, voir
-        // `imageHosts`), on retombe sur l'URL DIRECTE plutôt que de laisser un
-        // trou dans le chapitre. C'est un compromis assumé et non un oubli :
-        // l'utilisateur voit sa page, mais son adresse IP part chez la source.
-        // La correction propre est de déclarer l'hôte côté extension — le
-        // message de console dit lequel.
-        if (!img.dataset.triedDirect && /\/api\/img\?/.test(img.src)) {
-            img.dataset.triedDirect = '1';
-            const brute = window.Storage?.getPref('quality') === 'saver' ? (p.urlSaver || p.url) : p.url;
-            try {
-                console.warn('[inko] proxy d’images refusé pour', new URL(brute).hostname,
-                    '— chargement direct. Ajoute cet hôte à `imageHosts` de l’extension.');
-            } catch (e) { /* URL illisible */ }
-            img.src = brute;
-            return;
-        }
-        if (!img.dataset.triedSaver && p.urlSaver) {
-            // Le repli « qualité éco » posait l'URL brute, rouvrant en direct
-            // la connexion que pageSrc venait de faire passer par le proxy.
-            const replique = MH.proxify ? MH.proxify(p.urlSaver) : p.urlSaver;
-            if (img.src !== replique) {
-                img.dataset.triedSaver = '1';
-                img.src = replique;
-                return;
-            }
-        }
-        if (img.nextElementSibling?.classList.contains('reader-img-fail')) return;
-        const div = document.createElement('div');
-        div.className = 'reader-img-fail';
-        div.innerHTML = `<div class="reader-img-fail-msg">Page ${+img.dataset.idx + 1} introuvable</div>
-            <button class="btn btn-secondary btn-sm">Réessayer</button>`;
-        div.querySelector('button').onclick = () => {
-            delete img.dataset.triedSaver;
-            div.remove();
-            img.style.display = '';
-            img.dataset.state = '';        // repasse en « à charger » (défilement virtualisé)
-            img.removeAttribute('src');
-            enqueueLoad(img);              // repasse par la file bornée
-        };
-        img.style.display = 'none';
-        img.after(div);
-    };
 
     // ── P3.3 : la moitie affichee, ou null pour la planche entiere ──
     //
@@ -1325,43 +1172,6 @@
         setTimeout(viser, 120);
     }
 
-    // ── Reprendre là où l'autre appareil s'est arrêté ────────
-    // La progression commune garde la lecture la plus récente, tous appareils
-    // confondus — juste pour la fiche. Mais un onglet resté ouvert sur le
-    // téléphone, une ligne d'historique, un lien de notification ouvrent un
-    // chapitre précis, souvent EN RETARD sur ce qu'on a lu depuis sur le PC,
-    // et rien ne le disait. Si un autre appareil est allé plus loin dans
-    // cette série, on le propose : une ligne, un bouton, rien d'imposé.
-    function autreAppareilEnAvance(positions, ici) {
-        const n = (v) => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; };
-        const chapIci = n(ici.chapter);
-        const recent = Date.now() - 30 * 86400000;
-        return positions
-            .filter(o => !o.courant && o.at > recent && o.chapterId)
-            .filter(o => {
-                const c = n(o.chapter);
-                if (c === null || chapIci === null) return false;
-                return c > chapIci || (o.chapterId === ici.chapterId && o.page > ici.page + 1);
-            })
-            .sort((a, b) => b.at - a.at)[0] || null;
-    }
-    async function proposerAutreAppareil() {
-        if (!API.isLoggedIn() || !API.me.progressAppareils || window.MH?.isIncognito?.(manga?.id)) return;
-        let positions;
-        try { positions = await API.me.progressAppareils(manga.id); } catch (e) { return; }
-        const o = autreAppareilEnAvance(positions || [], { chapter: currentChap.chapter, chapterId: currentChap.id, page: currentPage });
-        if (!o || document.getElementById('autreAppareil')) return;
-        const el = document.createElement('div');
-        el.id = 'autreAppareil';
-        el.className = 'autre-appareil';
-        el.setAttribute('role', 'status');
-        const quand = MH.relTime ? MH.relTime(new Date(o.at).toISOString()) : '';
-        el.innerHTML = `<span class="autre-appareil-texte">Sur <strong>${MH.esc(o.nom || 'un autre appareil')}</strong> : ${MH.esc(MH.unitLabel(o.source || API.sources.current, { short: true }))} ${MH.esc(String(+o.chapter))}, page ${o.page}${quand ? ` · ${MH.esc(quand)}` : ''}</span>
-            <a class="btn btn-primary btn-sm" href="${MH.esc(MH.readerHref(manga.id, o.chapterId, o.source || API.sources.current, o.page))}">Reprendre là</a>
-            <button type="button" class="autre-appareil-fermer" aria-label="Ignorer">✕</button>`;
-        el.querySelector('.autre-appareil-fermer').addEventListener('click', () => el.remove());
-        document.body.appendChild(el);
-    }
     // ── Reprise au pixel près en mode défilement ─────────────
     // La progression ne retient qu'un numéro de page : rouvrir un chapitre
     // en défilement reposait le HAUT de la planche en haut de l'écran. Sur un
@@ -2038,17 +1848,6 @@
         if (label) label.textContent = Math.round(s * 100) + '%';
     }
 
-    // ── Partager ce chapitre (audit §9) ──
-    function shareChapter() {
-        const url = `${location.origin}/chapitre.html?manga=${encodeURIComponent(manga.id)}&chapter=${encodeURIComponent(currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`;
-        const title = `${manga.title} — ${MH.unitLabel(API.sources.current, { short: true })} ${currentChap.chapter}`;
-        if (navigator.share) {
-            navigator.share({ title, url }).catch(() => {});
-        } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(url).then(() => MH.toast?.('Lien du chapitre copié')).catch(() => MH.toast?.(url));
-        } else { MH.toast?.(url); }
-    }
-
     // ── Notes de lecture (journal) ──
     function notesContext() {
         return {
@@ -2632,150 +2431,6 @@
         panel.querySelector('#rsMarkAll').addEventListener('click', markAllManga);
     }
 
-    // ── Marquer comme lu (en masse) ──
-    async function bulkMark(items, msg) {
-        // Audit BUG-22 : saveProgress() et markChapterRead() respectaient le mode
-        // incognito, pas celui-ci. Le bouton « Marquer ce chapitre (et les
-        // précédents) » écrivait donc jusqu'à 18 lignes en base alors que l'app
-        // affiche « lecture non enregistrée » — et le geste est irréversible
-        // sans dépiler les chapitres un à un.
-        if (window.MH?.isIncognito?.(manga?.id)) {
-            MH.toast?.('Mode incognito : rien n\'a été enregistré');
-            return;
-        }
-        if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
-        if (!items.length) return;
-
-        // ── L'annulation ne doit défaire QUE ce que ce geste a fait ──
-        //
-        // « Marquer jusqu'ici » envoie tous les chapitres précédents, y
-        // compris ceux qu'on avait déjà lus il y a des mois. Démarquer
-        // l'ensemble effacerait la frontière entre lu et non lu — la donnée
-        // la plus longue à reconstituer, et précisément celle qu'une
-        // annulation est censée protéger.
-        //
-        // On relève donc l'état avant d'écrire, et le bandeau ne propose de
-        // défaire que les chapitres réellement ajoutés.
-        let dejaLus = null;
-        try {
-            const tout = await API.me.readChapters();
-            dejaLus = new Set((tout?.[manga.id] || []).map(c => c.chapterId));
-        } catch (e) { dejaLus = null; }
-        const nouveaux = dejaLus ? items.filter(i => !dejaLus.has(i.chapterId)) : [];
-
-        try { await API.me.markChaptersBulk(manga.id, items); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); return; }
-
-        // Sans cet état, pas d'annulation proposée : mieux vaut ne rien
-        // offrir qu'un bouton qui démarquerait d'anciennes lectures.
-        if (!dejaLus || !nouveaux.length) { MH.toast?.(msg); return; }
-
-        // Le bandeau (audit IX.6) plutôt que le toast : lui seul peut porter
-        // une action, et il s'ancre au-dessus de la barre d'onglets.
-        MH.bandeau?.(msg, {
-            action: 'Annuler',
-            duree: 5000,        // IX.6 : cinq secondes, le temps de réaliser
-            onAction: async () => {
-                try {
-                    await API.me.unmarkChaptersBulk(manga.id, nouveaux.map(c => c.chapterId));
-                    MH.bandeau?.(`${nouveaux.length} chapitre(s) remis en non-lu.`);
-                } catch (e) { MH.bandeau?.('Annulation impossible : ' + e.message); }
-            },
-        });
-    }
-    function markUpToHere() {
-        const cur = parseFloat(currentChap.chapter);
-        const items = chapters
-            .filter(c => !isNaN(parseFloat(c.chapter)) && parseFloat(c.chapter) <= cur)
-            .map(c => ({ chapterId: c.id, chapter: c.chapter }));
-        bulkMark(items, `${items.length} chapitre(s) marqué(s) comme lus`);
-    }
-    function markAllManga() {
-        const items = chapters.map(c => ({ chapterId: c.id, chapter: c.chapter }));
-        bulkMark(items, 'Tout le manga marqué comme lu');
-    }
-
-    // ── Signet de page (UserData → onglet Signets de la bibliothèque) ──
-    function refreshBookmarkBtn() {
-        const btn = document.getElementById('btnBookmark');
-        if (!btn || !window.UserData || !currentChap) return;
-        const on = UserData.hasBookmark(manga.id, currentChap.id);
-        btn.classList.toggle('on', on);
-        btn.title = on ? 'Signet posé sur ce chapitre (B)' : 'Ajouter un signet sur cette page (B)';
-    }
-    // Un signet porte une PHRASE, pas seulement une position : ce qu'on veut
-    // retrouver, c'est souvent pourquoi on l'a posé. B (ou le bouton) pose
-    // le signet tout de suite — rien n'est perdu si on ne tape rien — et
-    // ouvre un champ pour la phrase. Sur un signet existant, le même geste
-    // rouvre ce champ, avec de quoi le retirer.
-    //
-    // La page est envoyée pour de bon : seul le libellé « Page N » partait,
-    // le serveur enregistrait donc page = 1 et « Lire » depuis la
-    // bibliothèque rouvrait la progression, pas la page marquée.
-    function signetCourant() {
-        return (UserData.getBookmarks?.() || []).find(b => b.mangaId === manga.id && b.chapterId === currentChap.id) || null;
-    }
-    function poserSignet(page, note) {
-        UserData.addBookmark({
-            mangaId: manga.id, source: API.sources.current,
-            title: manga.title, cover: manga.cover || manga.coverThumb,
-            chapterId: currentChap.id, chapterNum: currentChap.chapter,
-            page, label: 'Page ' + page, note: (note || '').trim().slice(0, 500),
-        });
-    }
-    function toggleBookmark() {
-        if (!window.UserData) return;
-        const ouvert = document.getElementById('signetPop');
-        if (ouvert) { ouvert.remove(); return; }
-        let signet = signetCourant();
-        const nouveau = !signet;
-        if (nouveau) {
-            poserSignet(currentPage, '');
-            signet = signetCourant() || { page: currentPage, note: '' };
-            MH.toast?.('Signet ajouté — retrouvé dans ta bibliothèque');
-        }
-        refreshBookmarkBtn();
-        ouvrirNoteSignet(signet, nouveau);
-    }
-    function ouvrirNoteSignet(signet, nouveau) {
-        const pop = document.createElement('form');
-        pop.id = 'signetPop';
-        pop.className = 'signet-pop';
-        pop.setAttribute('role', 'dialog');
-        pop.setAttribute('aria-label', 'Note du signet');
-        const page = Number(signet.page) || currentPage;
-        pop.innerHTML = `
-            <label class="signet-pop-label" for="signetNote">Une phrase pour ce signet <span>(page ${Number(page) || ''}, facultatif)</span></label>
-            <input id="signetNote" class="input" maxlength="500" autocomplete="off" placeholder="ex. : la révélation, la case à montrer">
-            <div class="signet-pop-actions">
-                <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
-                ${nouveau ? '' : '<button type="button" class="btn btn-ghost btn-sm" id="signetRetirer">Retirer le signet</button>'}
-            </div>`;
-        pop.querySelector('#signetNote').value = signet.note || '';
-        document.body.appendChild(pop);
-        const fermerReel = () => { pop.remove(); document.removeEventListener('pointerdown', dehors, true); };
-        const fermer = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
-        const dehors = (e) => { if (!pop.contains(e.target) && !e.target.closest?.('#btnBookmark')) fermer(); };
-        document.addEventListener('pointerdown', dehors, true);
-        pop.addEventListener('keydown', (e) => {
-            e.stopPropagation();   // les raccourcis du lecteur ne s'appliquent pas en tapant
-            if (e.key === 'Escape') fermer();
-        });
-        pop.addEventListener('submit', (e) => {
-            e.preventDefault();
-            poserSignet(page, pop.querySelector('#signetNote').value);
-            fermer();
-            MH.toast?.('Signet enregistré');
-        });
-        pop.querySelector('#signetRetirer')?.addEventListener('click', () => {
-            UserData.removeBookmark(manga.id, currentChap.id);
-            fermer();
-            refreshBookmarkBtn();
-            MH.toast?.('Signet retiré');
-        });
-        pop.querySelector('#signetNote').focus();
-    }
-
     // ── Mode immersif (masque l'interface pour une lecture sans distraction) ──
     function toggleImmersive() {
         const on = document.body.classList.toggle('reader-immersive');
@@ -2798,174 +2453,4 @@
         if (document.visibilityState === 'visible' && !wakeLock) requestWakeLock();
     });
 
-    // ── Téléchargement hors-ligne ──
-    function setDlIcon(done) {
-        const btn = document.getElementById('btnDownload');
-        if (!btn) return;
-        btn.innerHTML = done
-            ? '<svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21.8 10A10 10 0 1 1 17 3.3"/><path d="m9 11 3 3L22 4"/></svg>'
-            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>';
-        btn.title = done ? 'Téléchargé — cliquer pour supprimer' : 'Télécharger pour lire hors-ligne';
-    }
-    async function wireDownloadBtn() {
-        const btn = document.getElementById('btnDownload');
-        if (!btn) return;
-        if (!window.Downloads) { btn.style.display = 'none'; return; }
-        setDlIcon(await window.Downloads.has(currentChap.id));
-        const showPct = (d, n) => { btn.innerHTML = `<span style="font-size:10px;font-weight:700">${Math.round(d / n * 100)}%</span>`; };
-        btn.onclick = async () => {
-            // Téléchargement en cours : le clic bascule pause ↔ reprise ;
-            // maintenir (contextmenu / appui long non géré ici) annule.
-            const st = window.Downloads.state?.(currentChap.id);
-            if (st === 'running') { window.Downloads.pause(currentChap.id); btn.title = 'Reprendre le téléchargement'; MH.toast?.('Téléchargement en pause'); return; }
-            if (st === 'paused')  { window.Downloads.resume(currentChap.id); btn.title = 'Mettre en pause'; MH.toast?.('Téléchargement repris'); return; }
-            if (await window.Downloads.has(currentChap.id)) {
-                // UX-08 : un appui effaçait le chapitre gardé, sans demander —
-                // alors que le bouton annonçait encore « Télécharger ».
-                if (!await MH.confirm('Retirer ce chapitre des téléchargements ? Il ne sera plus lisible sans réseau.', { danger: true, okText: 'Retirer' })) return;
-                await window.Downloads.remove(currentChap.id);
-                setDlIcon(false); MH.toast?.('Téléchargement supprimé');
-                return;
-            }
-            if (!pages.length) { MH.toast?.('Aucune page à télécharger'); return; }
-            btn.title = 'Mettre en pause';
-            try {
-                const r = await window.Downloads.download(
-                    { mangaId: manga.id, chapterId: currentChap.id, chapterNum: currentChap.chapter,
-                      mangaTitle: manga.title, cover: manga.cover || manga.coverThumb, source: API.sources.current },
-                    pages, showPct
-                );
-                setDlIcon(true);
-                MH.toast?.(r?.failed
-                    ? `Téléchargé avec ${r.failed} page(s) manquante(s) sur ${r.count}`
-                    : 'Chapitre téléchargé pour le hors-ligne');
-            } catch (e) {
-                setDlIcon(false);
-                MH.toast?.(e.message === '__cancelled__' ? 'Téléchargement annulé' : 'Erreur : ' + e.message);
-            }
-            // UX-08 : le libellé revenait à « Télécharger » même après un succès.
-            finally { btn.title = await window.Downloads.has(currentChap.id) ? 'Téléchargé — retirer des téléchargements' : 'Télécharger pour lire hors-ligne'; }
-        };
-        // Appui long / clic droit sur le bouton = annuler le téléchargement en cours
-        btn.oncontextmenu = (e) => {
-            if (window.Downloads.isDownloading?.(currentChap.id)) { e.preventDefault(); window.Downloads.cancel(currentChap.id); }
-        };
-    }
-
-    // ── Préchargement ──
-    // ── Préchargement adaptatif (audit AMEL-14) ──────────────
-    // La fenêtre était fixe à 3 pages, quelle que soit la liaison. Sur une
-    // connexion lente, 3 pages en vol se disputent la bande passante avec
-    // celle qu'on regarde ; sur une bonne liaison, 3 pages c'est trop peu et
-    // on attend à chaque tour.
-    //
-    // Deux signaux, dans cet ordre : la durée RÉELLEMENT mesurée des dernières
-    // pages (elle intègre tout — réseau, proxy, lenteur de la source), et à
-    // défaut `navigator.connection` au premier chargement, quand on n'a encore
-    // rien mesuré.
-    let dureesPages = [];   // ms des dernières images chargées
-
-    function noterDureePage(ms) {
-        // Sous 40 ms, la planche sortait du cache : cela ne dit rien de la
-        // liaison, et ces mesures tiraient la médiane vers « rapide ».
-        if (!(ms >= 40)) return;
-        dureesPages.push(ms);
-        if (dureesPages.length > 8) dureesPages.shift();
-    }
-
-    function fenetrePrechargement() {
-        if (dureesPages.length >= 3) {
-            const triees = [...dureesPages].sort((a, b) => a - b);
-            const mediane = triees[Math.floor(triees.length / 2)];
-            if (mediane > 2500) return 1;    // liaison poussive : ne pas encombrer
-            if (mediane > 900)  return 3;
-            return 6;                        // rapide : on prend de l'avance
-        }
-        // Aucune mesure encore : on se fie à ce que déclare le navigateur.
-        const c = navigator.connection;
-        if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return 1;
-        if (c && c.effectiveType === '3g') return 2;
-        return 3;
-    }
-
-    // FEA-15 : la fenêtre s'adaptait en silence. Sur une liaison lente, on
-    // attend une planche sans savoir pourquoi ; le dire évite de croire le
-    // lecteur cassé. Rien ne s'affiche quand tout va bien.
-    function decrireReseau(enLigne, fenetre) {
-        if (!enLigne) return { court: 'Hors ligne', long: 'Hors ligne : seules les planches déjà chargées ou téléchargées s’affichent.' };
-        if (fenetre <= 1) return { court: 'Liaison lente', long: 'Liaison lente : une seule planche est préparée d’avance, pour ne pas ralentir celle que tu lis.' };
-        return null;
-    }
-    if (window.MH) window.MH._decrireReseau = decrireReseau;   // exposé pour les tests
-    function afficherReseau(fenetre = fenetrePrechargement()) {
-        const el = document.querySelector('.modebar-reseau');
-        if (!el) return;
-        const d = decrireReseau(navigator.onLine !== false, fenetre);
-        el.hidden = !d;
-        el.textContent = d ? d.court : '';
-        el.title = d ? d.long : '';
-    }
-    window.addEventListener('online', () => afficherReseau());
-    window.addEventListener('offline', () => afficherReseau());
-
-    // Une planche déjà demandée ne l'est plus. La redemander à chaque page
-    // tournée la faisait sortir du cache en ~10 ms (observé en sonde, au
-    // milieu de planches à 2,8 s) : ces durées tiraient la médiane vers
-    // « rapide », et une liaison lente finissait reconnue comme rapide.
-    const pagesDemandees = new Set();
-    function preloadPage(num) {
-        const p = pages[num - 1];
-        if (!p) return;
-        const src = pageSrc(p);
-        if (pagesDemandees.has(src)) return;
-        pagesDemandees.add(src);
-        const t0 = performance.now();
-        const im = new Image();
-        im.onerror = () => pagesDemandees.delete(src);   // un échec pourra être retenté
-        im.onload = () => {
-            noterDureePage(performance.now() - t0);
-            // Le format des planches à venir, connu AVANT qu'on les affiche :
-            // le mode double sait d'avance qu'une panoramique doit rester seule.
-            if (im.naturalWidth) pageRatios.set(num - 1, im.naturalHeight / im.naturalWidth);
-        };
-        im.src = src;
-    }
-    // ── Le chapitre suivant, préparé pour de bon ────────────────
-    //
-    // Deux manques, et le même symptôme : on tourne la dernière page et on
-    // attend devant un écran vide.
-    //
-    //   · une SEULE page était préchargée. La source mesurée met de 3,7 à
-    //     9 secondes par planche selon le moment : la page 2 du chapitre
-    //     suivant arrivait donc aussi tard que si rien n'avait été fait ;
-    //   · le préchargement n'avait lieu qu'au CHARGEMENT de la page. On y est
-    //     alors à la planche 1 sur 17 — dix minutes avant d'en avoir besoin,
-    //     largement de quoi se faire évincer du cache mémoire. Il fallait
-    //     l'armer à l'approche de la fin, au moment où il sert.
-    //
-    // La profondeur suit la fenêtre déjà calculée sur la latence réellement
-    // observée : une liaison poussive ne doit pas être encombrée pour un
-    // chapitre qu'on n'ouvrira peut-être pas. Le cache disque, lui, garde ce
-    // travail d'une session à l'autre.
-    // On retient l'id ET la profondeur : le passage superficiel du chargement
-    // ne doit pas empêcher le passage profond de la fin de chapitre.
-    let chapSuivantPrepare = { id: null, profond: false };
-    function preloadNextChapter({ profond = false } = {}) {
-        const next = neighborChapter(1);
-        if (!next) return;
-        if (chapSuivantPrepare.id === next.id && (chapSuivantPrepare.profond || !profond)) return;
-        chapSuivantPrepare = { id: next.id, profond };
-        const combien = profond ? Math.max(2, Math.min(fenetrePrechargement(), 5)) : 1;
-        API.mangas.pages(next.id).then(d => {
-            const liste = (d.pages || []).slice(0, combien);
-            for (const p of liste) {
-                // Audit PERF-08 : cette ligne posait l'URL BRUTE. Un seul appel,
-                // mais suffisant pour contacter le site source en direct — donc
-                // pour rendre l'ensemble de l'effort inutile, puisqu'il suffit
-                // d'une requête pour révéler l'adresse IP.
-                const im = new Image();
-                im.src = MH.proxify ? MH.proxify(p.url) : p.url;
-            }
-        }).catch(() => { chapSuivantPrepare = null; });   // un échec doit pouvoir être retenté
-    }
 })();

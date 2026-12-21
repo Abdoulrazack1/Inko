@@ -297,7 +297,7 @@ test('le chapitre suivant est préparé à l’approche de la fin, pas au charge
 
     // Et la profondeur suit la latence mesurée : une liaison poussive ne doit
     // pas être encombrée pour un chapitre qu'on n'ouvrira peut-être pas.
-    const pre = /function preloadNextChapter\(([\s\S]*?)\n    \}/.exec(src);
+    const pre = /function preloadNextChapter\(([\s\S]*?)\n    \}/.exec(lire('lecteur-prechargement.js'));
     assert.ok(pre, 'preloadNextChapter doit rester lisible');
     assert.match(pre[1], /fenetrePrechargement\(\)/,
         'la profondeur doit dériver de la fenêtre calculée sur la latence réelle');
@@ -323,7 +323,7 @@ test('le chapitre suivant est préparé à l’approche de la fin, pas au charge
 // effacerait la frontière entre lu et non lu — la donnée la plus longue à
 // reconstituer, et précisément celle qu'une annulation est censée protéger.
 test('l’annulation d’un marquage ne défait que ce que le geste a ajouté', () => {
-    const src = lire('chapitre.js');
+    const src = lire('lecteur-annexes.js');
     const bloc = /async function bulkMark\(items, msg\)([\s\S]*?)\n    \}\n/.exec(src);
     assert.ok(bloc, 'bulkMark doit rester lisible');
 
@@ -333,7 +333,7 @@ test('l’annulation d’un marquage ne défait que ce que le geste a ajouté', 
         'l’état lu doit être relevé avant d’écrire');
     assert.match(bloc[1], /items\.filter\(i => !dejaLus\.has\(i\.chapterId\)\)/,
         'seuls les chapitres réellement nouveaux sont annulables');
-    assert.match(bloc[1], /unmarkChaptersBulk\(manga\.id, nouveaux\.map/,
+    assert.match(bloc[1], /unmarkChaptersBulk\(L\.manga\.id, nouveaux\.map/,
         'l’annulation doit porter sur les nouveaux, jamais sur `items`');
 
     // Et si l'état n'a pas pu être relevé, on n'offre RIEN — un bouton qui

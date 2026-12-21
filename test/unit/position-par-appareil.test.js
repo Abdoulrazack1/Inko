@@ -16,9 +16,10 @@ const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const SRC = lire('assets/js/chapitre.js');
+const ANNEXES = lire('assets/js/lecteur-annexes.js');
 const { extraire } = require('../helpers/extraire');
 // eslint-disable-next-line no-new-func
-const enAvance = new Function(extraire(SRC, 'function autreAppareilEnAvance(') + 'return autreAppareilEnAvance;')();
+const enAvance = new Function(extraire(ANNEXES, 'function autreAppareilEnAvance(') + 'return autreAppareilEnAvance;')();
 const maintenant = Date.now();
 const ici = { chapter: '1', chapterId: 'c1', page: 1 };
 
@@ -46,7 +47,7 @@ test('même chapitre, nettement plus loin : proposé ; plusieurs appareils : le 
 
 test('la proposition est demandée AVANT d\'écrire notre propre position, jamais en lecture privée', () => {
     assert.match(SRC, /proposerAutreAppareil\(\);[^\n]*\n\s*saveProgress\(\);/);
-    assert.match(extraire(SRC, 'async function proposerAutreAppareil('), /isIncognito\?\.\(manga\?\.id\)/);
+    assert.match(extraire(ANNEXES, 'async function proposerAutreAppareil('), /isIncognito\?\.\(L\.manga\?\.id\)/);
 });
 
 test('chaque écriture de progression dit de quel appareil elle vient', () => {
