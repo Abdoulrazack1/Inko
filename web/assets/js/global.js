@@ -956,7 +956,10 @@
             + ' textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
             .filter((el) => el.offsetParent !== null || el === document.activeElement);
 
-        (focusables()[0] || dialogue).focus({ preventScroll: true });
+        // Une fenêtre qui monte peut déjà être utilisée quand le piège se pose
+        // (deux images plus tard) : lui reprendre le focus envoyait la suite de
+        // la frappe dans un autre champ.
+        if (!dialogue.contains(document.activeElement)) (focusables()[0] || dialogue).focus({ preventScroll: true });
 
         function surTouche(e) {
             if (e.key === 'Escape' && surEchap) { e.preventDefault(); surEchap(); return; }
@@ -2662,9 +2665,19 @@
             if (!oldHeader) return;
             const wrapper = document.createElement('div');
             wrapper.innerHTML = headerHTML(activePage);
-            oldHeader.replaceWith(wrapper.firstElementChild);
+            // La session s'ouvre souvent APRÈS les premières frappes : le champ
+            // de recherche est repris tel quel, avec son texte et son curseur.
+            const champ = oldHeader.querySelector('#headerSearch');
+            const actif = champ && document.activeElement === champ;
+            const position = actif ? [champ.selectionStart, champ.selectionEnd] : null;
+            const recherche = champ?.closest('.header-search');
+            const neuf = wrapper.firstElementChild;
+            const place = recherche && neuf.querySelector('.header-search');
+            if (place) place.replaceWith(recherche);
+            oldHeader.replaceWith(neuf);
+            if (actif && place) { champ.focus({ preventScroll: true }); champ.setSelectionRange(...position); }
             barreApp(activePage);              // l'en-tête reconstruit perdait sa barre d'app
-            initSearch();
+            if (!place) initSearch();
             initNotifications();
             applyAriaLabels();                  // ré-applique les aria-label au header reconstruit (audit A2)
             _lastReadPromise = null;            // recalcule selon le nouveau compte
