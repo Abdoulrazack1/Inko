@@ -56,6 +56,11 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Les étapes de CodeQL refusent de tourner dans deux versions différentes :
+    # elles montent ensemble (constaté sur la PR #503).
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
     open-pull-requests-limit: 3
 
   # CI-05 : l'application Android (Gradle) et l'image de base du conteneur
