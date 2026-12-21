@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Panneau de détail": "Detail panel",
+    "Série choisie": "Selected series",
+    "Fermer le panneau": "Close the panel",
+    "Un clic ouvre le panneau de détail": "A click opens the detail panel",
+    "Un clic ouvre la lecture ou la fiche": "A click opens reading or the series page",
+    "La source ne répond pas : le résumé et les chapitres manquent pour l’instant.": "The source is not replying: the summary and chapters are missing for now.",
     "Chercher dans le catalogue…": "Search the catalog…",
     "La liste est incomplète.": "The list is incomplete.",
     "Accès refusé par le site": "Access denied by the site",
