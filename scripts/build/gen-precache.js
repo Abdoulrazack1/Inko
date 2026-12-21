@@ -70,6 +70,8 @@ const ALWAYS = [
     // alourdiraient l'installation) — le service worker les met en cache au
     // premier usage via staleWhileRevalidate, ce qui suffit pour le hors-ligne.
     '/assets/css/fonts.css',
+    // LEC-19 : injectée par theme.js en mode liseuse seulement.
+    '/assets/css/encre.css',
 ];
 
 // ── PERF-03 : ce qui reste HORS précache, et pourquoi ───────

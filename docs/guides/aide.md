@@ -445,6 +445,14 @@ citation), **Citer** (copie le passage avec le titre et le chapitre),
 par le navigateur quand il sait traduire sur l'appareil ; sinon, le passage
 s'ouvre dans DeepL.
 
+## Lire sur une liseuse à encre électronique
+
+Sur une Kobo, une Boox ou une PocketBook, ouvrez **Réglages › Apparence** et
+mettez **Mode liseuse** sur **Oui**. L'écran passe en noir sur blanc, sans
+animation ni ombre, et les boutons grandissent. **Éclair à chaque page** fait
+un bref écran noir quand la page tourne : il efface les traces de la page
+précédente. Mettez-le sur **Non** s'il vous gêne.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

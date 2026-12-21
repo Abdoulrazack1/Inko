@@ -793,6 +793,7 @@
 
         armImages(el);
         animerTransition(el, num);
+        window.MH?.eclairEncre?.();   // LEC-19
         updateUIPage(num);
 
         // Apres chargement : c'est l'image qui dit si la planche est double.
@@ -1013,6 +1014,7 @@
         <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · sens →←' : ''}</div>`;
         armImages(el);
         animerTransition(el, num);
+        window.MH?.eclairEncre?.();   // LEC-19
         // Une planche affichée se révèle panoramique au chargement : on refait
         // l'appariement (une seule fois, l'unité ne change plus ensuite).
         el.querySelectorAll('.reader-page-img').forEach(im => im.addEventListener('load', () => {
