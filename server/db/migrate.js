@@ -1005,6 +1005,14 @@ const MIGRATIONS = [
             FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);   // même interclassement que favorites : la jointure en dépend
     } },
+    // CPT-12 : double authentification. Le secret est chiffré (lib/crypto.js),
+    // les codes de secours rangés par empreinte.
+    { version: 52, name: 'users.totp_* — double authentification et codes de secours (CPT-12)', apply: async () => {
+        if (!(await columnExists('users', 'totp_secret'))) await run('ALTER TABLE users ADD COLUMN totp_secret VARCHAR(255) DEFAULT NULL');
+        if (!(await columnExists('users', 'totp_actif'))) await run('ALTER TABLE users ADD COLUMN totp_actif TINYINT(1) NOT NULL DEFAULT 0');
+        if (!(await columnExists('users', 'totp_pas'))) await run('ALTER TABLE users ADD COLUMN totp_pas BIGINT DEFAULT NULL');
+        if (!(await columnExists('users', 'totp_secours'))) await run('ALTER TABLE users ADD COLUMN totp_secours TEXT DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

@@ -290,6 +290,12 @@ async function login(req, res, next) {
         // OPS-09 : un compte suspendu recevait encore un jeton à la connexion
         // (inutilisable ensuite, mais la porte devait rester fermée d'emblée).
         if (user.banned) return res.status(403).json({ error: 'Compte suspendu', code: 'BANNED' });
+        // CPT-12 : le mot de passe ne suffit plus quand la double authentification est active.
+        const refus = await require('../lib/double-auth').aLaConnexion(pool, user, req.body.code);
+        if (refus) {
+            if (refus.corps.code === 'TOTP_INVALIDE') await journal.noter(user.id, req, { methode: 'code-2fa', reussie: false });
+            return res.status(refus.statut).json(refus.corps);
+        }
 
         const token = await sign(user, req);
         await journal.noter(user.id, req, { methode: 'mot-de-passe' });
@@ -368,6 +374,9 @@ async function googleAuth(req, res, next) {
             await profilPrive(r.insertId);
             [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [r.insertId]);
         }
+        // CPT-12 : même règle qu'avec le mot de passe.
+        const refus = await require('../lib/double-auth').aLaConnexion(pool, user, req.body.code);
+        if (refus) return res.status(refus.statut).json(refus.corps);
         const token = await sign(user, req);
         await journal.noter(user.id, req, { methode: 'google' });
         res.cookie(COOKIE_NAME, token, cookieOpts(req));

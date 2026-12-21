@@ -301,3 +301,17 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .bk-verif { color: var(--text3); }
 .bk-verif.ok { color: var(--green-text); }
 .bk-verif.ko { color: var(--red-text); font-weight: 600; }
+
+/* CPT-12 : double authentification. */
+.da-active { color: var(--green-text); }
+.da-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.da-etapes { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
+.da-qr { margin: var(--sp-3) 0; }
+.da-qr img { display: block; background: #fff; padding: var(--sp-2); border-radius: var(--r-controle); }
+.da-cle { font-size: var(--t-s); letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.da-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); }
+.da-form label { display: grid; gap: var(--sp-1); }
+.da-erreur { flex-basis: 100%; margin: 0; color: var(--red-text); }
+.da-aide { color: var(--text3); font-size: var(--t-s); }
+.da-codes { display: grid; gap: var(--sp-2); }
+.da-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--sp-1) var(--sp-4); margin: 0; padding-left: var(--sp-5); font-size: var(--t-s); }

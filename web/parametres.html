@@ -221,6 +221,13 @@
       </div>
     </div>
 
+    <!-- CPT-12 : double authentification (masquée en mode sans hub ou sans compte). -->
+    <div class="set-card" id="cardDoubleAuth" hidden>
+      <h2>Double authentification</h2>
+      <div class="sub">Un code à six chiffres en plus du mot de passe. Indispensable si ton hub est joignable depuis Internet.</div>
+      <div id="doubleAuthZone"></div>
+    </div>
+
     <!-- INT-03 : jetons d'API personnels -->
     <div class="set-card" id="cardJetonsApi" hidden>
       <h2>Jetons d’API</h2>
@@ -987,6 +994,7 @@
   <script src="assets/js/anilist.js"></script>
   <script src="assets/js/suivi.js"></script>
   <script src="assets/js/diagnostic.js"></script>
+  <script src="assets/js/double-auth.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/invitations.js"></script>
   <script src="assets/js/moderation.js"></script>
