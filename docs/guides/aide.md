@@ -188,6 +188,13 @@ contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
 Un administrateur ne peut pas être un profil enfant. L'application Android en
 mode autonome, sans hub, n'est pas concernée.
 
+## Aller à un chapitre précis
+
+Sur la fiche d'une série, onglet **Chapitres**, tape un numéro dans
+« Chercher » puis **Entrée** : la liste entière défile jusqu'à ce chapitre,
+encadré. S'il manque sur la source, la page le dit et mène au plus proche.
+Un texte, lui, filtre la liste comme avant.
+
 ## Voir toutes les planches d'un chapitre
 
 Dans le lecteur, **▦ Grille** sous la planche (ou la touche **G**) montre

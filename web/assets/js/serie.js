@@ -1710,11 +1710,12 @@
         seule.addEventListener('change', () => { changer(); document.getElementById('chapEquipeSeule')?.focus(); });
     }
 
+    let chapSautId = null;   // FIC-06 : chapitre où mène le dernier numéro tapé
     function renderChapterRow(c) {
         const isRead = readChapsSet.has(c.id);
         const isBm = window.UserData?.hasBookmark?.(manga.id, c.id);
         return `
-        <a href="${MH.readerHref(manga.id, c.id, API.sources.current)}" data-chap="${MH.esc(c.id)}" class="chapter-row${isRead ? ' chapter-row--read' : ''}">
+        <a href="${MH.readerHref(manga.id, c.id, API.sources.current)}" data-chap="${MH.esc(c.id)}" class="chapter-row${isRead ? ' chapter-row--read' : ''}${c.id === chapSautId ? ' chapter-row--saut' : ''}">
             <div class="chapter-num">${MH.unitLabel(API.sources.current, { short: true })} ${c.chapter}</div>
             <div class="chapter-title-text">${MH.esc(titreUtile(c))}</div>
             <div class="chapter-meta">
@@ -1814,7 +1815,7 @@
             <div class="chapters-block-header">
                 <h2 class="chapters-block-title">Tous les chapitres · <span id="chapCount">${chapters.length}</span></h2>
                 <div class="chapters-controls">
-                    <input type="text" id="chapSearch" class="chap-search-input" placeholder="Chercher un chapitre…">
+                    <input type="search" id="chapSearch" class="chap-search-input" placeholder="Chercher, ou n° + Entrée" enterkeyhint="go" aria-label="Chercher un chapitre ; un numéro suivi d’Entrée y mène" aria-describedby="chapSautInfo">
                     <select id="chapLang" class="chap-sort-btn" title="Langue des chapitres" style="cursor:pointer">
                         ${[['fr,en','🌐 Toutes'],['fr','🇫🇷 Français'],['en','🇬🇧 Anglais'],['fr,en,ja','+ 日本語']].map(([v,l]) =>
                             `<option value="${v}" ${(window.Storage?.getPref('readingLang')||'fr,en')===v?'selected':''}>${l}</option>`).join('')}
@@ -1831,6 +1832,7 @@
                 </div>
             </div>
             <p class="chap-verif" id="chapVerif" aria-live="polite" hidden></p>
+            <p class="chap-verif" id="chapSautInfo" aria-live="polite"></p>
             <div class="chap-filters" id="chapFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
                 <button class="chap-filter ${readFilter === 'all' ? 'on' : ''}" data-rf="all">Tous</button>
                 <button class="chap-filter ${readFilter === 'unread' ? 'on' : ''}" data-rf="unread">Non lus</button>
@@ -1956,8 +1958,16 @@
         const vl = MH.listeVirtuelle?.(list, {
             rendre: (c) => renderChapterRow(c),
             hauteur: 43,
-            apresRendu: () => choix?.peindre(),
+            apresRendu: () => { choix?.peindre(); garderFocusSaut(); },
         });
+        // FIC-06 : la liste repose ses rangées pendant le défilement qui suit
+        // un saut ; la rangée visée garde le focus pendant ce temps.
+        let focusSaut = null;
+        function garderFocusSaut() {
+            if (!focusSaut || Date.now() > focusSaut.jusqua) { focusSaut = null; return; }
+            const r = list.querySelector(`[data-chap="${CSS.escape(String(focusSaut.id))}"]`);
+            if (r && document.activeElement !== r) r.focus({ preventScroll: true });
+        }
         const choix = window.MHChapitres.selection(el, {
             chapitres: () => chapters,
             affiches: () => affiches.map(c => String(c.id)),
@@ -2015,6 +2025,48 @@
         if (input) {
             input.value = chapFilter;
             input.addEventListener('input', () => { chapFilter = input.value; render(); });
+            // FIC-06 : un numéro suivi d'Entrée MÈNE au chapitre, dans la
+            // liste entière, au lieu de la filtrer (« 12 » gardait 12, 112,
+            // 120…). Le filtre est retiré, la rangée est mise en évidence.
+            input.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter') return;
+                const saisie = input.value;
+                if (window.MHChapitres.indexNumero(chapters, saisie) < 0) return;
+                e.preventDefault();
+                chapFilter = ''; input.value = '';
+                if (readFilter !== 'all') {
+                    readFilter = 'all';
+                    el.querySelectorAll('.chap-filter').forEach(x => x.classList.toggle('on', x.dataset.rf === 'all'));
+                }
+                // La marque vit dans les données : une liste virtualisée
+                // repose ses rangées en défilant.
+                const visees = chapSortAsc ? [...chapters].reverse() : chapters;
+                const c = visees[window.MHChapitres.indexNumero(visees, saisie)];
+                chapSautId = c ? c.id : null;
+                render();
+                const i = affiches.findIndex(x => x.id === chapSautId);
+                // Deux visées : la première pose des rangées dont la hauteur
+                // n'est connue qu'une fois mesurée, ce qui décale la cible ;
+                // la seconde, une image plus tard, tombe juste et y met le focus.
+                const viser = (focus) => {
+                    if (vl && vl.virtuelle) return vl.allerA(i, focus ? { focus: 'premier' } : {});
+                    const r = list.children[i];
+                    r?.scrollIntoView({ block: 'center' });
+                    if (focus) r?.focus?.({ preventScroll: true });
+                    return r;
+                };
+                focusSaut = { id: chapSautId, jusqua: Date.now() + 1500 };
+                // Un geste de la personne reprend la main tout de suite.
+                const lacher = () => { focusSaut = null; };
+                setTimeout(() => ['pointerdown', 'keydown'].forEach(g => window.addEventListener(g, lacher, { once: true, capture: true })), 0);
+                viser(false);
+                requestAnimationFrame(() => requestAnimationFrame(() => { viser(true); garderFocusSaut(); }));
+                const info = el.querySelector('#chapSautInfo');
+                if (info && c) {
+                    const exact = parseFloat(c.chapter) === parseFloat(saisie.replace(',', '.'));
+                    info.textContent = exact ? `Chapitre ${c.chapter}` : `Pas de chapitre ${saisie.trim()} : le plus proche est le ${c.chapter}`;
+                }
+            });
         }
         if (sortBtn) {
             sortBtn.addEventListener('click', () => {
