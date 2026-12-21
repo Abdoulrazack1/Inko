@@ -50,6 +50,14 @@
         <div id="depotsEtat"></div>
       </section>
       <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
+      <section class="controle-sources" id="controle" aria-labelledby="controleTitre" hidden>
+        <div class="depots-tete">
+          <h2 id="controleTitre">Contrôle quotidien</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnControler" hidden>Contrôler maintenant</button>
+        </div>
+        <p class="controle-etat" id="controleEtat" role="status"></p>
+        <ul class="controle-liste" id="controleListe"></ul>
+      </section>
     </div>
 
     <div class="sources-warning">
@@ -93,6 +101,7 @@
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
+  <script src="assets/js/controle-sources.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
 </body>
