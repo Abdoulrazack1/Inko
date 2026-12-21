@@ -38,6 +38,11 @@ async function exportData(req, res, next) {
         res.json({
             inkoVersion: 4,
             ...complet,
+            // SAU-07 : ce que le fichier contient, table par table. À
+            // l'arrivée, l'assistant de déménagement compare ce bilan avec
+            // celui du nouveau compte.
+            bilan: Object.fromEntries(Object.entries(complet.tables || {}).map(([t, l]) => [t, Array.isArray(l) ? l.length : 0])),
+            sources: [...new Set(((complet.tables || {}).favorites || []).map(f => f.source).filter(Boolean))].sort(),
             // Audit AMEL-47 : sans ce marqueur, une note « 4 » est ambiguë —
             // 4/5 dans un fichier d'avant la bascule, 4/10 après. L'import
             // doublerait les unes ou laisserait les autres divisées par deux.
@@ -449,7 +454,13 @@ async function exportHistory(req, res, next) {
     } catch (e) { next(e); }
 }
 
+/** SAU-07 : combien de lignes le compte compte, pour vérifier un déménagement. */
+async function bilanDemenagement(req, res, next) {
+    try { res.json(await require('../../lib/compte-donnees').bilan(req.user.id)); } catch (e) { next(e); }
+}
+
 module.exports = {
+    bilanDemenagement,
     exportData,
     importData,
     clearHistory,
