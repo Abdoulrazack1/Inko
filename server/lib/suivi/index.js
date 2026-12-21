@@ -49,17 +49,21 @@ function configClients() {
 function poserClient(id, { clientId, secret }) {
     const a = service(id);
     if (a.connexion !== 'oauth') throw new C.ErreurSuivi('ENTREE', `${a.nom} n’a pas besoin d’application.`);
-    const tout = lireClients();
+    // Table reconstruite sous la clé déclarée par l’adaptateur, jamais sous
+    // la valeur reçue (injection de propriété).
+    const tout = new Map(Object.entries(lireClients()));
+    const cle = a.id;
     const cid = String(clientId || '').trim();
-    if (!cid) { delete tout[id]; }
+    if (!cid) { tout.delete(cle); }
     else {
         if (!/^[\w.-]{6,200}$/.test(cid)) throw new C.ErreurSuivi('ENTREE', 'Cet identifiant client n’a pas la bonne forme.');
-        const s = secret === undefined ? (tout[id] && tout[id].secret) : (String(secret || '').trim() ? encrypt(String(secret).trim()) : null);
+        const avant = tout.get(cle);
+        const s = secret === undefined ? (avant && avant.secret) : (String(secret || '').trim() ? encrypt(String(secret).trim()) : null);
         if (!s && !a.secretFacultatif) throw new C.ErreurSuivi('ENTREE', `${a.nom} demande aussi le secret de l’application.`);
-        tout[id] = { id: cid, secret: s || null };
+        tout.set(cle, { id: cid, secret: s || null });
     }
     fs.mkdirSync(path.dirname(fichierClients()), { recursive: true });
-    fs.writeFileSync(fichierClients(), JSON.stringify(tout, null, 2), { mode: 0o600 });
+    fs.writeFileSync(fichierClients(), JSON.stringify(Object.fromEntries(tout), null, 2), { mode: 0o600 });
 }
 
 // ── Comptes de la personne ──
