@@ -80,7 +80,7 @@ function validerVignette(v) {
 // FMT-03 : ce que le fichier dit de lui-même (ComicInfo.xml, OPF d'un EPUB),
 // lu par le client. Donnée fournie par l'utilisateur : on ne garde que les
 // champs connus, en texte brut, bornés — le reste est jeté sans erreur.
-const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200 };
+const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200, notes: 4000 };
 const META_LISTES = { auteurs: 20, genres: 30 };
 function validerMeta(v) {
     if (typeof v !== 'string' || !v || v.length > 20000) return null;
@@ -237,4 +237,33 @@ async function deleteLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { importLocal, listLocal, getLocalFile, deleteLocal, _validerMeta: validerMeta };
+// PUT /api/library/local/:id — la fiche d'un fichier importé (FMT-05) :
+// titre, couverture, série, auteurs, genres, résumé et notes personnelles.
+// Corps : { title?, meta?, cover? } ; `cover: null` retire la couverture.
+async function modifierLocal(req, res, next) {
+    try {
+        const id = parseInt(req.params.id, 10);
+        const [[row]] = await pool.query('SELECT id, title, type, size, cover, meta, created_at FROM local_imports WHERE id = ? AND user_id = ?', [id, req.user.id]);
+        if (!row) return res.status(404).json({ error: 'Introuvable' });
+        const b = req.body || {};
+        const champs = [], valeurs = [];
+        if (b.title !== undefined) {
+            const t = typeof b.title === 'string' ? b.title.replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 512) : '';
+            if (!t) return res.status(400).json({ error: 'Le titre ne peut pas être vide.' });
+            champs.push('title = ?'); valeurs.push(t); row.title = t;
+        }
+        if (b.meta !== undefined) {
+            const m = b.meta === null ? null : validerMeta(JSON.stringify(b.meta));
+            champs.push('meta = ?'); valeurs.push(m ? JSON.stringify(m) : null); row.meta = m ? JSON.stringify(m) : null;
+        }
+        if (b.cover !== undefined) {
+            const c = b.cover === null ? null : validerVignette(b.cover);
+            if (b.cover !== null && !c) return res.status(400).json({ error: 'Cette image ne peut pas servir de couverture (format ou taille).' });
+            champs.push('cover = ?'); valeurs.push(c); row.cover = c;
+        }
+        if (champs.length) await pool.query(`UPDATE local_imports SET ${champs.join(', ')} WHERE id = ? AND user_id = ?`, [...valeurs, id, req.user.id]);
+        res.json({ id: row.id, title: row.title, type: row.type, size: row.size, cover: row.cover || null, meta: lireMeta(row.meta), createdAt: row.created_at });
+    } catch (e) { next(e); }
+}
+
+module.exports = { importLocal, listLocal, getLocalFile, deleteLocal, modifierLocal, _validerMeta: validerMeta };

@@ -141,6 +141,35 @@ test('vignette : une image en data-URI est gardée, une adresse distante jamais'
     assert.strictEqual(html.json.cover, null);
 });
 
+const ecrire = async (chemin, j, corps) => {
+    const r = await fetch(BASE + chemin, { method: 'PUT', headers: { Authorization: 'Bearer ' + j, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+    let json = null; try { json = await r.json(); } catch (e) { /* vide */ }
+    return { statut: r.status, json };
+};
+
+test('FMT-03 : les métadonnées envoyées avec le fichier sont gardées, triées et bornées', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const r = await envoyer(A, 'm.cbz', ZIP(10), { meta: JSON.stringify({ serie: 'Berserk', numero: 3, auteurs: ['Miura'], pirate: 'x' }) });
+    assert.strictEqual(r.statut, 200);
+    assert.deepStrictEqual(r.json.meta, { serie: 'Berserk', numero: '3', auteurs: ['Miura'] });
+    const liste = await (await appel('GET', '/library/local', A)).r.json();
+    assert.deepStrictEqual(liste.items.find((x) => x.id === r.json.id).meta, r.json.meta);
+});
+
+test('FMT-05 : la fiche se corrige — titre, métadonnées, notes, couverture — et seulement par son compte', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const image = 'data:image/png;base64,iVBORw0KGgo=';
+    const r = await ecrire(`/library/local/${premier}`, A, { title: ' Mon manga, tome 1 ', meta: { serie: 'Mon manga', tome: '1', notes: 'Prêté à Sam.' }, cover: image });
+    assert.strictEqual(r.statut, 200, JSON.stringify(r.json));
+    assert.deepStrictEqual([r.json.title, r.json.cover, r.json.meta], ['Mon manga, tome 1', image, { serie: 'Mon manga', tome: '1', notes: 'Prêté à Sam.' }]);
+    // Ce qui n'est pas envoyé ne change pas ; `cover: null` retire la couverture.
+    const r2 = await ecrire(`/library/local/${premier}`, A, { cover: null });
+    assert.deepStrictEqual([r2.json.title, r2.json.cover, r2.json.meta.notes], ['Mon manga, tome 1', null, 'Prêté à Sam.']);
+    assert.strictEqual((await ecrire(`/library/local/${premier}`, A, { title: '   ' })).statut, 400);
+    assert.strictEqual((await ecrire(`/library/local/${premier}`, A, { cover: 'https://traceur.exemple/p.png' })).statut, 400);
+    assert.strictEqual((await ecrire(`/library/local/${premier}`, B, { title: 'Volé' })).statut, 404);
+});
+
 test('le quota cumulé refuse l’envoi qui le dépasse, sans garder le fichier', async (t) => {
     if (!disponible) return t.skip('MySQL indisponible');
     const avant = fichiersDe(idA).length;

@@ -1341,6 +1341,7 @@
         local: {
             list:    ()   => get('/library/local'),
             remove:  (id) => del('/library/local/' + id),
+            modifier: (id, fiche) => put('/library/local/' + encodeURIComponent(id), fiche),   // FMT-05
             fileUrl: (id) => API_BASE + '/library/local/' + encodeURIComponent(id) + '/file',
             // `meta` accepte une chaîne (titre seul, forme historique) ou un
             // objet { title, cover }. Audit AMEL-25 : la vignette est extraite

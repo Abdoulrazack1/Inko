@@ -78,3 +78,15 @@
 .im-adresse label { display: block; font-size: var(--t-s); color: var(--text2); margin-bottom: var(--sp-1); }
 .im-adresse div { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .im-adresse input { flex: 1 1 220px; min-width: 0; min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font: inherit; }
+
+/* FMT-05 : fiche d'un fichier importé */
+.im-fiche { display: grid; gap: var(--sp-3); }
+.im-fiche-haut { display: flex; gap: var(--sp-3); align-items: flex-end; }
+.im-fiche-couv { width: 96px; aspect-ratio: var(--carte-ratio); border-radius: var(--r-carte); background: var(--bg3); display: grid; place-items: center; overflow: hidden; color: var(--text3); flex: none; }
+.im-fiche-couv img { width: 100%; height: 100%; object-fit: cover; }
+.im-fiche-couv-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.im-fiche-champ { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.im-fiche-champ small { color: var(--text3); font-size: var(--t-xs); }
+.im-fiche-champ textarea { resize: vertical; }
+.im-fiche-ligne { display: grid; grid-template-columns: 1fr 5.5rem 5.5rem; gap: var(--sp-2); }
+.im-fiche-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
