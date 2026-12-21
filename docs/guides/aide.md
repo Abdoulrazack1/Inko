@@ -48,6 +48,13 @@ Dans le lecteur de romans, **Réglages** (touche **S**) :
   L'œil s'accroche au début et devine le reste. La recherche, la sélection
   et la lecture vocale ne changent pas.
 
+## Lire une note de bas de page sans perdre sa ligne
+
+Dans un roman ou un livre EPUB, touchez un appel de note (comme **[1]**) : la
+note s'ouvre dans une bulle, juste à côté. Échap, un toucher ailleurs ou un
+défilement la referme. **Aller à la note** descend jusqu'à la note, comme
+avant.
+
 ## Renommer un personnage dans un roman
 
 Quand une traduction change le nom d'un personnage en cours de route,

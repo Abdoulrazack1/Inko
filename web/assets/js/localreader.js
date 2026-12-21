@@ -446,6 +446,7 @@
             let html = '';
             try { html = await readText(zip, path); } catch (e) { html = '<p>Chapitre illisible.</p>'; }
             document.getElementById('lrText').replaceChildren(sanitizeChapter(html, path, imgMap));
+            window.MHNotesBulle?.armer(document.getElementById('lrText'));   // ROM-13
             window.scrollTo(0, 0);
             document.getElementById('lrPrev').disabled = i === 0;
             document.getElementById('lrNext').disabled = i === spine.length - 1;
@@ -595,6 +596,8 @@
                     if (ATTRIBUTS_LIVRE.has(an)) el.setAttribute(an, a.value);
                     else if (an === 'style') { const st = styleSur(a.value); if (st) el.setAttribute('style', st); }
                     else if (an === 'id') el.setAttribute('id', 'livre-' + a.value);
+                    // ROM-13 : un appel de note marqué par le livre le reste, sous un nom à nous.
+                    else if ((an === 'type' && /\bnoteref\b/.test(a.value)) || (an === 'role' && a.value === 'doc-noteref')) el.setAttribute('data-noteref', '');
                 }
                 if (nom === 'img') {
                     const src = n.getAttribute('src') || '';
