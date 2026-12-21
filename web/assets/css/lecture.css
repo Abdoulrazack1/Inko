@@ -404,3 +404,4 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   border-top: 1px solid rgba(255, 255, 255, .18); border-bottom: 1px solid rgba(255, 255, 255, .18);
 }
 .novel-settings-pop .ns-note { margin: 0; color: var(--text3); font-size: var(--t-xs); }
+.ns-polices { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
