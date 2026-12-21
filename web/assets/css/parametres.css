@@ -315,3 +315,5 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .da-aide { color: var(--text3); font-size: var(--t-s); }
 .da-codes { display: grid; gap: var(--sp-2); }
 .da-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--sp-1) var(--sp-4); margin: 0; padding-left: var(--sp-5); font-size: var(--t-s); }
+/* UXD-24 : une seule carte des touches, rangée par endroit. */
+.raccourcis-groupe { margin: var(--sp-4) 0 0; font-size: var(--t-s); color: var(--text2); }

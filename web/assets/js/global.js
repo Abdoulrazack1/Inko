@@ -3829,9 +3829,9 @@
        l'aide `?` les presentait comme immuables. */
     const RACCOURCIS = [
         { id: 'recherche',  defaut: '/', label: 'Rechercher' },
-        { id: 'aleatoire',  defaut: 'r', label: 'Lecture aleatoire' },
+        { id: 'aleatoire',  defaut: 'r', label: 'Lecture aléatoire' },
         { id: 'reprendre',  defaut: 'c', label: 'Reprendre la lecture' },
-        { id: 'bibliotheque', defaut: 'b', label: 'Ma bibliotheque' },
+        { id: 'bibliotheque', defaut: 'b', label: 'Ma bibliothèque' },
         { id: 'accueil',    defaut: 'h', label: 'Accueil' },
         // Le lecteur de musique est injecté sur TOUTES les pages et n'avait
         // aucune touche : il fallait viser une icône de 17 px dans l'en-tête.

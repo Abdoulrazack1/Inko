@@ -611,16 +611,26 @@
     function renderRaccourcis() {
         const liste = document.getElementById('shortcutsList');
         if (!liste || !MH.raccourcis) return;
-        liste.innerHTML = MH.raccourcis().map(r => `
+        const T = window.MHTouches, lecteur = T.liste();
+        const seul = (o) => lecteur.filter(r => r.ou.length === 1 && r.ou[0] === o);
+        // Une seule carte pour toutes les touches (UXD-24), rangée par endroit.
+        const groupes = [
+            ['Partout', MH.raccourcis(), 'page'],
+            ['Dans les deux lecteurs', lecteur.filter(r => r.ou.length === 2), 'lecteur'],
+            ['Lecteur de mangas', seul('images'), 'lecteur'],
+            ['Lecteur de romans', seul('romans'), 'lecteur'],
+        ];
+        const ligne = (r, portee) => `
             <div class="set-row">
                 <div>
                     <div class="set-row-label">${MH.esc(r.label)}</div>
                     <div class="set-row-desc">${r.touche ? '' : 'Désactivé'}</div>
                 </div>
-                <button class="btn btn-secondary btn-sm" data-sc="${MH.esc(r.id)}"
+                <button class="btn btn-secondary btn-sm" data-sc="${MH.esc(r.id)}" data-portee="${portee}"
                     aria-label="Modifier le raccourci ${MH.esc(r.label)}"
                     style="font-family:var(--font-mono);min-width:64px">${r.touche ? MH.esc(r.touche) : '—'}</button>
-            </div>`).join('');
+            </div>`;
+        liste.innerHTML = groupes.map(([titre, l, portee]) => `<h3 class="raccourcis-groupe">${titre}</h3>${l.map(r => ligne(r, portee)).join('')}`).join('');
 
         liste.querySelectorAll('[data-sc]').forEach(b => {
             b.addEventListener('click', () => {
@@ -637,12 +647,22 @@
                     // Retour arriere = desactiver, pas « touche Backspace ».
                     const touche = (e.key === 'Backspace' || e.key === 'Delete') ? '' : e.key;
                     if (touche && touche.length > 1) {   // F1, Tab, Enter…
-                        toast('Choisis un caractere simple');
+                        toast('Choisis un caractère simple');
                         b.textContent = prec; return;
                     }
-                    MH.setRaccourci(b.dataset.sc, touche);
-                    toast(touche ? `Raccourci : ${touche}` : 'Raccourci desactive');
+                    let echange = null;
+                    if (b.dataset.portee === 'lecteur') echange = T.choisir(b.dataset.sc, touche).echange;
+                    else {
+                        echange = touche ? MH.raccourcis().find(r => r.id !== b.dataset.sc && r.touche === touche)?.label : null;
+                        const avant = MH.raccourcis().find(r => r.id === b.dataset.sc)?.touche;
+                        const autre = echange && MH.raccourcis().find(r => r.label === echange).id;
+                        MH.setRaccourci(b.dataset.sc, touche);
+                        if (autre && avant) MH.setRaccourci(autre, avant);
+                    }
+                    toast(echange ? `Touche échangée avec « ${echange} »` : touche ? `Raccourci : ${touche}` : 'Raccourci désactivé');
+                    const { sc, portee } = b.dataset;
                     renderRaccourcis();
+                    liste.querySelector(`[data-sc="${sc}"][data-portee="${portee}"]`)?.focus();
                 };
                 document.addEventListener('keydown', onKey, true);
             });
@@ -652,8 +672,8 @@
         if (reset && !reset.dataset.lie) {
             reset.dataset.lie = '1';
             reset.addEventListener('click', () => {
-                MH.resetRaccourcis();
-                toast('Raccourcis reinitialises');
+                MH.resetRaccourcis(); window.MHTouches.reinitialiser();
+                toast('Raccourcis réinitialisés');
                 renderRaccourcis();
             });
         }
