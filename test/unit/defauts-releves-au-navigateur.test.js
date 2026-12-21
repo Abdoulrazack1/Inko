@@ -98,7 +98,7 @@ test('le titre d’un état vide est un vrai titre', () => {
 
     // Les deux lecteurs remplacent TOUTE leur surface : là, c'est le h1.
     for (const f of ['lecture.js', 'chapitre.js']) {
-        const src = lire('assets', 'js', f);
+        const src = f === 'chapitre.js' ? require('../helpers/source-lecteur').sourceLecteur() : lire('assets', 'js', f);
         assert.match(src, /m\.niveau = 1;/, `${f} — branche « Error »`);
         assert.match(src, /niveau: 1,\n\s+icone: '\\u\{1F517\}'/, `${f} — branche littérale`);
     }

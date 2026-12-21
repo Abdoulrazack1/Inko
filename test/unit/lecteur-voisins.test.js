@@ -20,8 +20,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8')
+const SRC = require('../helpers/source-lecteur').sourceLecteur()
     .replace(/\r\n/g, '\n');
 
 // Extrait une fonction de premier niveau du module (indentation de 4).

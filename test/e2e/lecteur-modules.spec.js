@@ -19,7 +19,7 @@ async function ouvrir(page, { suivantEnPanne = false } = {}) {
     await page.route(/\/api\/.*\/mangas\/m-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'm-e2e', title: 'Série e2e', tags: [], langs: [], cover: '' } }));
     await page.route(/\/api\/img\?|planches\.invalid/, (r) => r.fulfill({ body: planche('p'), contentType: 'image/svg+xml' }));
     await page.addInitScript(() => { localStorage.setItem('inko_tour_done', '1'); localStorage.setItem('mh_eula_v2', '1'); });
-    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral&page=1', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.reader-page-img').first()).toBeVisible({ timeout: 20000 });
     return { erreurs, demandes };
 }
@@ -48,5 +48,21 @@ test('signet, réglages et modes : aucune erreur', async ({ page }) => {
         await page.locator(`[data-mode="${mode}"]`).first().click();
         await expect(page.locator('.reader-page-img').first()).toBeVisible();
     }
+    expect(erreurs).toEqual([]);
+});
+
+test('clavier, miniatures, barre d’outils et passage au chapitre suivant', async ({ page }) => {
+    const { erreurs } = await ouvrir(page);
+    // Un manga se lit de droite à gauche : ← avance.
+    const url = () => new URL(page.url()).searchParams;
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('body')).toContainText(/2\s*\/\s*6/);
+    // Jusqu'au bout, puis deux fois de plus : l'écran de transition, puis le chapitre 2.
+    for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#chapTransition')).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(() => url().get('chapter')).toBe('c2');
     expect(erreurs).toEqual([]);
 });
