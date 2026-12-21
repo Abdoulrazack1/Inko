@@ -2122,7 +2122,15 @@
     "Les plus lourds": "Largest",
     "Par titre": "By title",
     "Les plus récents": "Most recent",
-    "Les plus anciens": "Oldest"
+    "Les plus anciens": "Oldest",
+    "Fil d’Ariane": "Breadcrumb",
+    "Profil": "Profile",
+    "Statistiques": "Statistics",
+    "AniList": "AniList",
+    "Comparer": "Compare",
+    "Lecteur local": "Local reader",
+    "Profil public": "Public profile",
+    "Retour": "Back"
   },
   "patterns": [
     [
