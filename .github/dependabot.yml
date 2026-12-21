@@ -56,6 +56,11 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    # Les étapes de CodeQL refusent de tourner dans deux versions différentes :
+    # elles montent ensemble (constaté sur la PR #503).
+    groups:
+      codeql:
+        patterns: ["github/codeql-action*"]
     open-pull-requests-limit: 3
 
   # CI-05 : l'application Android (Gradle) et l'image de base du conteneur
@@ -66,13 +71,6 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 2
 
   # OPS-02 : les images de docker-compose (MySQL, Caddy) sont épinglées par
   # empreinte ; cet écosystème les tient à jour.
