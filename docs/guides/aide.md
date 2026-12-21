@@ -188,6 +188,12 @@ contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
 Un administrateur ne peut pas être un profil enfant. L'application Android en
 mode autonome, sans hub, n'est pas concernée.
 
+## Voir toutes les planches d'un chapitre
+
+Dans le lecteur, **▦ Grille** sous la planche (ou la touche **G**) montre
+toutes les planches du chapitre d'un coup, la planche en cours encadrée.
+Touche une planche pour y aller ; **Échap** referme la grille.
+
 ## Agir sur un passage d'un roman
 
 Sélectionne un passage : une barre propose **Surligner** (le passage reste
