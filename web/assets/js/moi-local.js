@@ -58,11 +58,23 @@
             notifPrefs: { everyHours: 6 },
             notifWatch: {},       // mangaId → true (séries surveillées)
             tempsLecture: {},     // 'AAAA-MM-JJ' → secondes lues ce jour-là
+            tempsSeries: {},      // 'source|mangaId' → { s, dernier }  (STA-03)
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
         };
     }
 
     let etat = null;
+
+    /** STA-03 : même forme que `/me/stats/temps-series` du hub. */
+    function tempsSeries(s) {
+        const series = Object.entries(s.tempsSeries || {}).map(([k, v]) => {
+            const i = k.indexOf('|'), source = k.slice(0, i), mangaId = k.slice(i + 1);
+            const f = (s.favorites || []).find((x) => String(x.mangaId) === mangaId);
+            const auteur = typeof f?.perso?.author === 'string' ? f.perso.author.trim() : '';
+            return { mangaId, source: source || null, titre: f?.perso?.title || f?.title || null, auteur: auteur || null, secondes: Number(v.s) || 0, dernier: v.dernier || null };
+        }).sort((a, b) => b.secondes - a.secondes).slice(0, 500);
+        return { series, total: series.reduce((n, x) => n + x.secondes, 0) };
+    }
 
     function lire() {
         if (etat) return etat;
@@ -694,6 +706,13 @@
                 if (!sec) return { ok: true, ignore: true };
                 const jour = jourDe(Date.now());
                 s.tempsLecture[jour] = (s.tempsLecture[jour] || 0) + sec;
+                // STA-03 : la même tranche, rangée aussi par série.
+                const m = typeof corps?.mangaId === 'string' ? corps.mangaId.slice(0, 191) : '';
+                if (m) {
+                    const k = `${String(corps.source || '').slice(0, 64)}|${m}`;
+                    const t = s.tempsSeries[k] || { s: 0 };
+                    s.tempsSeries[k] = { s: t.s + sec, dernier: jour };
+                }
                 ecrire();
                 return { ok: true };
             }
@@ -704,6 +723,7 @@
             if (method !== 'GET') return ABSENT;
             if (arg === 'periode') return periode(s, q.get('du') || '', q.get('au') || '');
             if (arg === 'vitesse') return vitesse(s);   // STA-06
+            if (arg === 'temps-series') return tempsSeries(s);   // STA-03
             return arg === 'distribution' ? repartition(s, +q.get('months')) : statistiques(s);
         }
 

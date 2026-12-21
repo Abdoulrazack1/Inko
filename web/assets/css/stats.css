@@ -114,3 +114,15 @@
 .sv-liste li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); }
 .sv-liste a { color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-liste span { flex-shrink: 0; color: var(--text3); }
+
+/* STA-03 : temps par série, source, genre et auteur — un vrai tableau. */
+.stt-vues { margin: 0 0 var(--sp-3); }
+.stt-table { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
+.stt-table caption { text-align: left; color: var(--text3); padding-bottom: var(--sp-2); }
+.stt-table th, .stt-table td { padding: var(--sp-2) var(--sp-2); border-bottom: 1px solid var(--border2); text-align: left; vertical-align: middle; }
+.stt-table thead th { color: var(--text3); font-weight: 600; }
+.stt-table tbody th { font-weight: 500; color: var(--text); max-width: 22ch; overflow-wrap: anywhere; }
+.stt-table tbody th a { color: inherit; }
+.stt-table td { color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.stt-barre { display: inline-block; width: calc(var(--stt-part, 0%) * 0.6); max-width: 60%; height: 6px; margin-right: var(--sp-2); border-radius: var(--r-controle); background: var(--accent); vertical-align: middle; }
+.stt-note { margin: var(--sp-2) 0 0; color: var(--text3); font-size: var(--t-s); }

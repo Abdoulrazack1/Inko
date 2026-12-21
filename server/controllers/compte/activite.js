@@ -290,7 +290,42 @@ async function ajouterTempsLecture(req, res, next) {
             `INSERT INTO reading_time (user_id, day, seconds) VALUES (?, CURDATE(), ?)
              ON DUPLICATE KEY UPDATE seconds = seconds + VALUES(seconds)`,
             [req.user.id, secondes]);
+        // STA-03 : la même tranche, rangée aussi par série quand le lecteur la dit.
+        const mangaId = typeof req.body?.mangaId === 'string' ? req.body.mangaId.trim().slice(0, 191) : '';
+        if (mangaId) {
+            const source = typeof req.body.source === 'string' ? req.body.source.trim().slice(0, 64) : '';
+            await pool.query(
+                `INSERT INTO reading_time_series (user_id, source, manga_id, seconds, last_day) VALUES (?, ?, ?, ?, CURDATE())
+                 ON DUPLICATE KEY UPDATE seconds = seconds + VALUES(seconds), last_day = CURDATE()`,
+                [req.user.id, source, mangaId, secondes]);
+        }
         res.status(204).end();
+    } catch (e) { next(e); }
+}
+
+// GET /me/stats/temps-series — STA-03 : le temps mesuré, série par série,
+// avec ce qu'il faut pour regrouper par source et par auteur (le genre, le
+// hub ne le garde pas : la page le complète avec ce que l'appareil connaît).
+async function getStatsTempsSeries(req, res, next) {
+    try {
+        const [rows] = await pool.query(
+            `SELECT t.source, t.manga_id, t.seconds, DATE_FORMAT(t.last_day, '%Y-%m-%d') AS dernier,
+                    f.title, f.perso
+               FROM reading_time_series t
+               LEFT JOIN favorites f ON f.user_id = t.user_id
+                    -- Interclassement explicite : une base créée avec un autre défaut garderait sinon deux interclassements incompatibles.
+                    AND f.manga_id = t.manga_id COLLATE utf8mb4_unicode_ci
+              WHERE t.user_id = ?
+              ORDER BY t.seconds DESC
+              LIMIT 500`, [req.user.id]);
+        const series = rows.map((r) => {
+            let perso = null;
+            try { perso = r.perso ? (typeof r.perso === 'string' ? JSON.parse(r.perso) : r.perso) : null; } catch (e) { perso = null; }
+            const auteur = typeof perso?.author === 'string' ? perso.author.trim().slice(0, 200) : '';
+            return { mangaId: r.manga_id, source: r.source || null, titre: (perso?.title || r.title || '').slice(0, 512) || null,
+                auteur: auteur || null, secondes: Number(r.seconds), dernier: r.dernier };
+        });
+        res.json({ series, total: series.reduce((n, s) => n + s.secondes, 0) });
     } catch (e) { next(e); }
 }
 
@@ -342,6 +377,7 @@ async function getTempsLecture(req, res, next) {
 
 module.exports = {
     getStatsVitesse,
+    getStatsTempsSeries,
     getEvents,
     getStats,
     getStatsDistribution,
