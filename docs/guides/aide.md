@@ -491,6 +491,10 @@ la dernière planche lue.
 
 Si une page s'est figée ou a affiché une erreur, Inko la note sur ton appareil, même après un rechargement. Dans **Paramètres › Aide › Diagnostic**, touche **Afficher** : les derniers plantages y sont, avec la page et le message. **Copier le rapport** les met dans le presse-papiers pour un signalement ; rien n'est envoyé sans ce geste. Si tu administres le hub, le rapport montre aussi les plantages du serveur. **Effacer les plantages** les oublie.
 
+## Ranger ma bibliothèque sans tout faire à la main
+
+Dans la bibliothèque, ouvre **⋯ › Gérer les catégories…** puis touche **Proposer un rangement…**. Inko regarde les genres de tes séries sans catégorie et propose : la catégorie où tu ranges déjà ce genre de séries, ou une nouvelle catégorie quand au moins trois séries partagent un genre. Décoche ce qui ne te va pas, puis touche **Ranger la sélection**. Rien ne bouge sans ce geste.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche
