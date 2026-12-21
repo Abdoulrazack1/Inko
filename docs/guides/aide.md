@@ -453,6 +453,13 @@ animation ni ombre, et les boutons grandissent. **Éclair à chaque page** fait
 un bref écran noir quand la page tourne : il efface les traces de la page
 précédente. Mettez-le sur **Non** s'il vous gêne.
 
+## Retrouver mes notes et mes signets d'une série
+
+Sur la fiche d'une série, l'onglet **Carnet** réunit tes notes de lecture et
+tes signets, dans l'ordre des chapitres. Les notes épinglées viennent en
+premier. Un clic sur « Chapitre 12, page 7 » rouvre la page où tu as pris la
+note. **Tout le journal** ouvre toutes tes notes, toutes séries confondues.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

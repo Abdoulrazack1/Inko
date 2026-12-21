@@ -908,3 +908,15 @@
 .rappel-titre { margin: var(--sp-2) 0 0; font-size: var(--t-s); font-weight: 600; color: var(--text2); }
 .rappel-choix { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .rappel-actuel, .rappel-note { margin: 0; font-size: var(--t-s); color: var(--text2); }
+
+/* FIC-15 : l'onglet Carnet — notes et signets de la série. */
+.carnet-entete { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.carnet-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.carnet-entree { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-3); }
+.carnet-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2); font-size: 13px; }
+.carnet-marque { font-size: 12px; font-weight: 600; color: var(--text3); }
+.carnet-signet .carnet-marque { color: var(--accent); }
+.carnet-lien { font-weight: 600; color: var(--text); }
+.carnet-date { margin-left: auto; color: var(--text3); font-size: 12px; }
+.carnet-texte { margin: var(--sp-2) 0 0; white-space: pre-wrap; line-height: 1.5; font-size: 13.5px; }
+.carnet-vide { padding: var(--sp-5); text-align: center; color: var(--text3); font-size: 13px; }
