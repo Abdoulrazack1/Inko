@@ -493,6 +493,29 @@
       <div id="instanceList" style="margin-top:12px"></div>
     </div>
 
+    <!-- JOURNAL DU SERVEUR (HUB-05) -->
+    <div class="set-card" id="journalServeurCard" hidden>
+      <h2>Journal du serveur</h2>
+      <div class="sub">Ce que le serveur a fait et ce qui a échoué. Visible par les administrateurs seulement.</div>
+      <details id="jsDetails">
+        <summary>Voir le journal</summary>
+        <div class="js-outils">
+          <select class="set-input" id="jsNiveau" aria-label="Niveau">
+            <option value="avert">Problèmes seulement</option>
+            <option value="erreur">Erreurs seulement</option>
+            <option value="debug">Tout</option>
+          </select>
+          <input class="set-input" id="jsRecherche" type="search" placeholder="Chercher un message, une référence…" aria-label="Chercher dans le journal">
+          <button type="button" class="btn btn-secondary btn-sm" id="jsActualiser">Actualiser</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="jsExporter" disabled>Exporter</button>
+        </div>
+        <p class="set-row-desc">Le fichier exporté ne contient ni compte, ni e-mail, ni adresse IP. Relis-le avant de l’envoyer.</p>
+        <div id="jsErreur"></div>
+        <p id="jsVide" class="set-row-desc" hidden>Rien à signaler.</p>
+        <ul class="js-liste" id="jsListe" tabindex="0" aria-label="Lignes du journal"></ul>
+      </details>
+    </div>
+
     <!-- FON-05 : administrateur d'une instance à plusieurs comptes (moderation.js). -->
     <div class="set-card" id="moderationCard" hidden>
       <h2>Comptes et signalements</h2>
@@ -655,6 +678,7 @@
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/moderation.js"></script>
   <script src="assets/js/emplacements.js"></script>
+  <script src="assets/js/journal-serveur.js"></script>
   <script src="assets/js/sauvegarde-distante.js"></script>
   <script src="assets/js/exports.js"></script>
   <script src="assets/js/parametres.js"></script>

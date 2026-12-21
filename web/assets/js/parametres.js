@@ -293,6 +293,7 @@
         window.MH.moderation?.monter();
         window.MH.sauvegardeDistante?.monter();
         window.MH.emplacements?.monter();
+        window.MH.journalServeur?.monter();
     }
 
     // ── MOT DE PASSE (FON-05) ───────────────────────────────
