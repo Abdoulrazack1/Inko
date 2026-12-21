@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-ae6442';
+const CACHE_VERSION = 'inko-2.9.0-31c582';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -58,7 +58,6 @@ const STATIC_ASSETS = [
     '/assets/css/stats.css',
     '/assets/css/systeme.css',
     '/assets/css/u.css',
-    '/assets/css/versions.css',
     '/assets/i18n/en.json',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
@@ -148,7 +147,6 @@ const STATIC_ASSETS = [
     '/assets/js/reco-tags.js',
     '/assets/js/reference-api.js',
     '/assets/js/retro-image.js',
-    '/assets/js/sante.js',
     '/assets/js/sauvegarde-chiffree.js',
     '/assets/js/sauvegarde-distante.js',
     '/assets/js/serie-chapitres.js',
@@ -167,10 +165,8 @@ const STATIC_ASSETS = [
     '/assets/js/u.js',
     '/assets/js/une-main.js',
     '/assets/js/userdata.js',
-    '/assets/js/versions.js',
     '/assets/js/zoom-case.js',
     '/assets/vendor/jszip.min.js',
-    '/assets/versions.json',
     '/bibliotheque.html',
     '/catalogue.html',
     '/chapitre.html',
@@ -199,7 +195,6 @@ const STATIC_ASSETS = [
     '/stats.html',
     '/systeme.html',
     '/u.html',
-    '/versions.html',
 ];
 
 self.addEventListener('install', (event) => {
