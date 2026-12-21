@@ -90,7 +90,9 @@
         let fav = new Set();
         try { await window.UserData?.ready?.(); fav = await MH.getFavSet(); } catch (e) { fav = new Set(); }
         const peindre = (fini) => {
-            const oeuvres = regrouper(groupes, nom);
+            // Dans l’ordre des sources, pas dans l’ordre d’arrivée : le titre
+            // retenu pour une œuvre ne dépend pas de la source la plus rapide.
+            const oeuvres = regrouper(groupes.filter(Boolean), nom);
             etat.textContent = fini
                 ? `${oeuvres.length} œuvre(s) sur ${sources.length - echecs.length} source(s)${echecs.length ? ` ; sans réponse : ${echecs.join(', ')}` : ''}.`
                 : `${oeuvres.length} œuvre(s) pour l’instant, d’autres sources répondent encore…`;
@@ -98,11 +100,11 @@
             else if (fini) zone.replaceChildren(MH.etatVide({ titre: 'Aucune œuvre trouvée', texte: 'Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.', actions: [{ libelle: 'Chercher ce nom dans les titres', href: 'recherche.html?q=' + encodeURIComponent(nom) }] }));
             if (fini) zone.removeAttribute('aria-busy');
         };
-        await Promise.all(sources.map(async (s) => {
+        await Promise.all(sources.map(async (s, i) => {
             try {
                 const r = await API.mangas.searchFor(s.id, { q: nom, limit: 36 });
                 // DEC-05 : les œuvres écartées et les genres masqués n'y reviennent pas.
-                groupes.push({ source: s.id, sourceName: s.name, items: MH.masquage ? MH.masquage.filtrer(r.results || [], s.id) : (r.results || []) });
+                groupes[i] = { source: s.id, sourceName: s.name, items: MH.masquage ? MH.masquage.filtrer(r.results || [], s.id) : (r.results || []) };
             } catch (e) { echecs.push(s.name || s.id); }
             peindre(false);
         }));
