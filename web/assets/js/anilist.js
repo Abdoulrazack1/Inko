@@ -77,7 +77,7 @@
     // serveur (APK autonome), il n'y a pas de relais : appel direct, comme
     // le dit la page Confidentialité.
     // Résolu à l'appel : SEARCH_Q et SCORE_Q sont déclarées plus bas.
-    const requete = (nom) => ({ recherche: SEARCH_Q, note: SCORE_Q, fiche: FICHE_Q, mal: MAL_Q })[nom];
+    const requete = (nom) => ({ recherche: SEARCH_Q, note: SCORE_Q, fiche: FICHE_Q, mal: MAL_Q, relations: RELATIONS_Q })[nom];
     async function publique(nom, variables) {
         if (window.INKO_AUTONOME || !window.API?.base) return gql(requete(nom), variables, false);
         const qs = new URLSearchParams(Object.entries(variables).map(([k, v]) => [k, String(v)])).toString();
@@ -274,6 +274,12 @@
         const id = (await getLink(title))?.id || await mediaId(title);
         return id && (await getLink(title))?.exact ? id : null;
     }
+    const RELATIONS_Q = 'query ($id: Int) { Media(id: $id, type: MANGA) { id relations { edges { relationType node { id type format isAdult siteUrl title { romaji english } startDate { year } coverImage { large } } } } } }';
+    /** Les œuvres liées (FIC-13), seulement pour une correspondance exacte ; `null` sinon. */
+    async function relations(title) {
+        const id = await lienExact(title);
+        return id ? (await publique('relations', { id }))?.Media || null : null;
+    }
     const MAL_Q = 'query ($ids:[Int]){ Page(perPage:50){ media(id_in:$ids, type:MANGA){ id idMal } } }';
     /** Numéros MyAnimeList d'au plus 50 fiches : { idAniList: idMal }. */
     async function numerosMal(ids) {
@@ -314,6 +320,6 @@
         return window.API.anilist.setConfig(clientId);
     }
 
-    window.AniList = { getConfig, setConfig, clearConfigCache, isLinked, user, token, me, connect, disconnect, syncEntry, syncByTitle, mediaId, lienExact, numerosMal, publicScore, STATUS_MAP,
+    window.AniList = { getConfig, setConfig, clearConfigCache, isLinked, user, token, me, connect, disconnect, syncEntry, syncByTitle, mediaId, lienExact, relations, numerosMal, publicScore, STATUS_MAP,
         getLink, setLink, mediaInfo, searchMedia };   // rattachement corrigeable (audit N56)
 })();

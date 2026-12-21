@@ -943,6 +943,12 @@
                 </div>`}
             </div>
         </div>
+        <div class="chapters-block" id="relationsBlock" style="display:none">
+            <div class="chapters-block-header">
+                <h2 class="chapters-block-title">Autour de l’œuvre</h2>
+            </div>
+            <div class="sim-grid"></div>
+        </div>
         <div class="chapters-block" id="similarBlock" style="display:none">
             <div class="chapters-block-header">
                 <div>
@@ -990,6 +996,9 @@
                 renderTab('chapitres');
             });
         });
+        MH.charger('assets/js/serie-relations.js').then(() => window.MHRelations.rendre({
+            bloc: document.getElementById('relationsBlock'), titre: manga.title, memeTitre: titleMatch, verifier: verifyExistence,
+        })).catch(e => window.MH?.err?.('serie.js', e));
         loadSimilar();
         chargerAutresSources();
         rendreLiees();
