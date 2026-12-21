@@ -1107,7 +1107,7 @@ body.incognito-on::before {
    en veut des grandes. Le reste est partagé. */
 :root {
   --carte-ratio:   2 / 3;
-  --carte-rayon:   10px;
+  --carte-rayon:   0px;     /* une couverture est une image imprimée */
   --carte-titre:   13px;
   --carte-graisse: 600;
   --carte-lignes:  2;
@@ -1127,14 +1127,12 @@ body.incognito-on::before {
 [data-densite="compact"],
 .lib2-grid--compact,
 .se-perso-card {
-  --carte-rayon:   8px;
   --carte-titre:   12px;
   --carte-graisse: 500;
   --carte-lignes:  1;
   --carte-ecart:   5px;
 }
-[data-densite="large"],
-.results-grid { --carte-rayon: 12px; }
+[data-densite="large"] { --carte-titre: 14px; }
 
 /* ── La densité d'affichage, en une préférence ─────────────
    Les trois jeux de jetons existaient depuis l'étape 2 — carte dense,
@@ -1160,7 +1158,6 @@ html[data-densite="dense"] {
 html[data-densite="spacieux"] {
   --grille-carte:     190px;
   --grille-gouttiere: var(--sp-5);
-  --carte-rayon:      12px;
   --carte-titre:      14px;
   --carte-ecart:      10px;
   --carte-action:     24px;

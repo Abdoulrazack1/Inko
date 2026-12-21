@@ -199,7 +199,7 @@
 .last-read-progress span { font-size: var(--t-xs); color: var(--text2); }
 
 .goal-card { display: flex; flex-direction: column; align-items: center; padding: var(--sp-4); gap: var(--sp-2); }
-.goal-title { font-size: var(--t-s); font-weight: 600; align-self: flex-start; }
+.goal-title { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); align-self: stretch; font-size: var(--t-s); font-weight: 600; }
 .goal-ring-wrap { position: relative; width: 80px; height: 80px; }
 .goal-ring { width: 80px; height: 80px; }
 .goal-ring-text {
@@ -212,7 +212,7 @@
 .overview-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); }
 .stat-mini-card { padding: 14px; }
 .stat-mini-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); }
-.stat-mini-icon { font-size: var(--t-l); }
+.stat-mini-icon { display: flex; color: var(--text2); }
 .stat-mini-badge {
   font-size: var(--pastille-taille); font-weight: var(--pastille-graisse);
   padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon);

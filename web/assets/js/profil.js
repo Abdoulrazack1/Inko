@@ -5,6 +5,7 @@
     let cacheMangas = new Map(); // id → manga details
 
     document.addEventListener('DOMContentLoaded', async () => {
+        document.querySelectorAll('.stat-mini-icon[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 18); });
         MH.initPage('profil');
 
         await (window.API?.ready || Promise.resolve());
@@ -377,6 +378,7 @@
         if (sub) sub.textContent = ratio >= 1 ? 'Bien joué cette semaine' : `Plus que ${goal - read} chapitre(s)`;
 
         const edit = document.getElementById('goalEdit');
+        if (edit) edit.innerHTML = MH.icon('crayon', 14);
         if (edit && !edit.dataset.bound) {
             edit.dataset.bound = '1';
             edit.addEventListener('click', async () => {

@@ -291,7 +291,7 @@
         }
         MH.poserEtatVide(el, {
             niveau: 1,
-            icone: '\u{1F517}',
+            icone: 'lien',
             titre: String(err || 'Chapitre indisponible'),
             texte: 'Le lien est peut-être incomplet.',
             actions: [retour, { libelle: 'Accueil', href: 'accueil.html' }],

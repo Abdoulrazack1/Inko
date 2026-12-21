@@ -989,8 +989,8 @@
         el.innerHTML = `<h2 class="upd-chrono-titre" id="updChronoTitre">Sorti récemment</h2>`
             + groupes.map((g, i) => `<div class="upd-chrono-groupe">
                 <div class="upd-chrono-tete"><h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
-                    ${g.items.some(f => unreadCount(f) !== 0) && API.isLoggedIn() ? `<button class="btn btn-sm" data-nouv="dl" data-groupe="${i}">Tout télécharger</button>
-                    <button class="btn btn-sm" data-nouv="lu" data-groupe="${i}">Tout marquer lu</button>` : ''}</div>
+                    ${g.items.some(f => unreadCount(f) !== 0) && API.isLoggedIn() ? `<button class="btn btn-ghost btn-sm" data-nouv="dl" data-groupe="${i}">Tout télécharger</button>
+                    <button class="btn btn-ghost btn-sm" data-nouv="lu" data-groupe="${i}">Tout marquer lu</button>` : ''}</div>
                 ${g.items.map(f => {
                     const u = unreadCount(f);
                     const unit = MH.unitLabel(f.source, { short: true });
@@ -1423,10 +1423,10 @@
                         unreadOnly = false; render();
                     } }] }
                 : actifs.length
-                    ? { icone: '\u{1F50E}', titre: 'Aucune série ne correspond',
+                    ? { icone: 'search', titre: 'Aucune série ne correspond',
                         texte: `Ta bibliothèque n'est pas vide : ${actifs.length} filtre(s) la réduisent à rien — ${actifs.map(f => f.l).join(', ')}.`,
                         actions: [{ libelle: 'Effacer les filtres', onClick: effacerFiltres }] }
-                    : { icone: '\u{1F4DA}', titre: 'Aucune série ici',
+                    : { icone: 'book', titre: 'Aucune série ici',
                         texte: 'Ajoute une série depuis le catalogue pour la retrouver dans ta bibliothèque.',
                         actions: [{ libelle: 'Découvrir le catalogue', href: 'catalogue.html' }] });
             if (grid.firstChild) grid.firstChild.style.gridColumn = '1/-1';

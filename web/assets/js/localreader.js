@@ -17,6 +17,13 @@
         setTimeout(() => el.remove(), duree);
     });
 
+    // Même raison : trois dessins de global.js, pas toute la feuille.
+    const ICONES_VIDE = {
+        alerte: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+        livre:  '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        page:   '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+    };
+
     const params = new URLSearchParams(location.search);
     const id   = params.get('id');
     const type = (params.get('type') || '').toLowerCase();
@@ -155,7 +162,7 @@
                 + 'Ouvre-le depuis tes fichiers importés, ou dépose-en un nouveau.',
             {
                 titre: 'Aucun fichier ouvert',
-                icone: '📖',
+                icone: 'livre',
                 actions: [
                     { libelle: 'Importer un fichier', href: 'import.html' },
                     { libelle: 'Mes fichiers importés', href: 'bibliotheque.html#downloads' },
@@ -229,7 +236,7 @@
                 ? fail('Il n’a pas encore été téléchargé, et tu es hors ligne. Ouvre un PDF '
                      + 'une fois connecté : le lecteur (1,4 Mo) sera alors conservé et '
                      + 'fonctionnera hors ligne. Les CBZ et les EPUB, eux, s’ouvrent sans lui.',
-                { icone: '📄', titre: 'Lecteur PDF indisponible hors ligne' })
+                { icone: 'page', titre: 'Lecteur PDF indisponible hors ligne' })
                 : fail('Le lecteur PDF n’a pas pu être chargé — réessaie dans un instant.');
         }
         pdfjs.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdf.worker.min.js';
@@ -281,7 +288,7 @@
         // même balisage, qui hérite du même style.
         body.innerHTML = `
             <div class="mh-etat-vide">
-                <div class="mh-vide-ico" aria-hidden="true">${escapeHtml((options && options.icone) || '⚠')}</div>
+                <div class="mh-vide-ico" aria-hidden="true"><svg class="mh-icon" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES_VIDE[options?.icone] || ICONES_VIDE.alerte}</svg></div>
                 <div class="mh-vide-titre">${escapeHtml((options && options.titre) || 'Lecture impossible')}</div>
                 <div class="mh-vide-texte">${escapeHtml(msg)}</div>
                 <div class="mh-vide-actions">${actions.map((a, i) =>
@@ -432,9 +439,9 @@
         const ttsSupported = 'speechSynthesis' in window;
         body.innerHTML = `<div class="lr-text" id="lrText"></div>
             <div class="lr-nav">
-                <button class="btn" id="lrPrev">← Précédent</button>
-                ${ttsSupported ? '<button class="btn" id="lrTTS" title="Lecture audio (synthèse vocale)">▶ Écouter</button>' : ''}
-                <button class="btn" id="lrNext">Suivant →</button>
+                <button class="btn btn-ghost" id="lrPrev">← Précédent</button>
+                ${ttsSupported ? '<button class="btn btn-ghost" id="lrTTS" title="Lecture audio (synthèse vocale)">▶ Écouter</button>' : ''}
+                <button class="btn btn-ghost" id="lrNext">Suivant →</button>
             </div>`;
 
         let current = 0;
@@ -497,7 +504,7 @@
             }
             function paint() {
                 const b = document.getElementById('lrTTS');
-                if (b) b.textContent = playing ? '⏸ Pause' : '▶ Écouter';
+                if (b) b.textContent = playing ? 'Pause' : 'Écouter';
             }
             function start(at) {
                 paras = [...document.querySelectorAll('#lrText p, #lrText h1, #lrText h2, #lrText h3')]

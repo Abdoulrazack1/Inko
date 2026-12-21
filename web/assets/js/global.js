@@ -301,6 +301,24 @@
         zap:       '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
         layers:    '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
         fileText:  '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+        /* Ceux-ci ont remplacé des emojis : un emoji change de dessin et de
+           couleur d'un système à l'autre, et ne suit pas le thème. */
+        oeil:      '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+        archive:   '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',
+        plus:      '<path d="M12 5v14M5 12h14"/>',
+        check:     '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        interdit:  '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+        externe:   '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        lien:      '<path d="M10 13.5a5 5 0 0 0 7.1.4l3-3a5 5 0 0 0-7-7l-1.6 1.6"/><path d="M14 10.5a5 5 0 0 0-7.1-.4l-3 3a5 5 0 0 0 7 7l1.6-1.6"/>',
+        reseau:    '<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M2 9a15 15 0 0 1 20 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/>',
+        cle:       '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m16 7 3 3"/>',
+        horloge:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+        globe:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c5 5.5 5 12.5 0 18-5-5.5-5-12.5 0-18z"/>',
+        alerte:    '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
+        telephone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+        ecran:     '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+        crayon:    '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/>',
+        pause:     '<path d="M8 5v14M16 5v14"/>',
         target:    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
     };
     window.MH.icon = function (name, size = 18) {
@@ -1682,10 +1700,10 @@
      * n'existe nulle part ailleurs.
      */
     const ACTIONS_GESTE = [
-        { id: 'lue',         ico: '✓', libelle: 'Marquer la série comme lue' },
-        { id: 'telecharger', ico: '⤓', libelle: 'Télécharger le prochain chapitre' },
-        { id: 'favori',      ico: '♥', libelle: 'Ajouter ou retirer des favoris' },
-        { id: 'liste',       ico: '＋', libelle: 'Ajouter à une liste' },
+        { id: 'lue',         ico: 'check', libelle: 'Marquer la série comme lue' },
+        { id: 'telecharger', ico: 'download', libelle: 'Télécharger le prochain chapitre' },
+        { id: 'favori',      ico: 'heart', libelle: 'Ajouter ou retirer des favoris' },
+        { id: 'liste',       ico: 'plus', libelle: 'Ajouter à une liste' },
         { id: 'aucun',       ico: '',  libelle: 'Rien' },
     ];
     const GESTES_CARTE = [
@@ -1759,7 +1777,7 @@
         // HUB_INJOIGNABLE — le réseau, pas le serveur
         if (e.horsLigne || e.network || st === 0) {
             return {
-                icone: '📡', code: 'HUB_INJOIGNABLE',
+                icone: 'reseau', code: 'HUB_INJOIGNABLE',
                 titre: 'Impossible de joindre le serveur',
                 texte: duServeur || 'Vérifie que le PC est allumé et sur le même réseau.',
                 actions: [...reessayer, { libelle: 'Mes téléchargements', href: 'downloads.html' }],
@@ -1768,7 +1786,7 @@
         // APPAREIL_REVOQUE — le compte est bon, c'est l'appareil qui est sorti
         if (st === 401 && e.data?.code === 'APPAREIL_REVOQUE') {
             return {
-                icone: '🔌', code: 'APPAREIL_REVOQUE',
+                icone: 'telephone', code: 'APPAREIL_REVOQUE',
                 titre: 'Cet appareil a été déconnecté',
                 texte: 'Il a été retiré depuis le PC. Ré-appaire-le pour retrouver ta bibliothèque.',
                 actions: [{ libelle: 'Ré-appairer', href: 'parametres.html#appareils' }],
@@ -1776,7 +1794,7 @@
         }
         if (st === 401) {
             return {
-                icone: '🔑', code: e.data?.code || 'SESSION',
+                icone: 'cle', code: e.data?.code || 'SESSION',
                 titre: 'Session terminée',
                 texte: duServeur || 'Reconnecte-toi pour continuer.',
                 actions: [{ libelle: 'Se connecter', href: 'connexion.html?retour=' + encodeURIComponent(location.pathname.replace(/^.*\//, '') + location.search) }],
@@ -1785,7 +1803,7 @@
         // SOURCE_LIMITEE — attendre suffit, ne pas proposer de réessayer tout de suite
         if (st === 429) {
             return {
-                icone: '⏳', code: 'SOURCE_LIMITEE',
+                icone: 'horloge', code: 'SOURCE_LIMITEE',
                 titre: `${nomSource} limite les requêtes`,
                 texte: duServeur || 'Réessaie dans un instant — la source refuse temporairement les appels.',
                 actions: [...reessayer, ...ailleurs],
@@ -1795,7 +1813,7 @@
         if (st === 502 || st === 503 || st === 504) {
             const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
-                icone: '🌐', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
+                icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
                 titre: enPause ? `${nomSource} est au repos` : `${nomSource} ne répond pas`,
                 texte: duServeur || 'Le site consulté est injoignable pour l’instant. Ce n’est pas ta connexion.',
                 actions: [...reessayer, ...ailleurs],
@@ -1803,7 +1821,7 @@
         }
         if (st >= 500) {
             return {
-                icone: '⚠', code: 'SERVEUR',
+                icone: 'alerte', code: 'SERVEUR',
                 titre: 'Le serveur a rencontré un problème',
                 texte: duServeur || 'Réessaie dans un instant. Si cela persiste, redémarre Inko sur le PC.',
                 actions: reessayer,
@@ -1815,7 +1833,7 @@
         // Règle 2 : jamais « une erreur est survenue ». Si le serveur a écrit
         // une phrase, elle est meilleure que tout ce qu'on inventerait.
         return {
-            icone: '⚠', code: 'ERREUR',
+            icone: 'alerte', code: 'ERREUR',
             titre: duServeur ? 'Chargement impossible' : 'Chargement impossible',
             texte: duServeur || 'La requête n’a pas abouti.',
             actions: reessayer,
@@ -2944,7 +2962,7 @@
         b.className = 'mh-invite';
         b.setAttribute('role', 'status');
         b.innerHTML = '<span>Mode invité : cette lecture n’est pas enregistrée.</span>'
-            + '<button type="button" class="btn btn-sm" id="mhInviteFin">Quitter le mode invité</button>';
+            + '<button type="button" class="btn btn-ghost btn-sm" id="mhInviteFin">Quitter le mode invité</button>';
         document.body.prepend(b);
         b.querySelector('#mhInviteFin').addEventListener('click', () => {
             try { window.Storage?.setPref?.('modeInvite', false); } catch (e) { /* rien */ }

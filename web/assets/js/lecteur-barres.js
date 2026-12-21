@@ -52,7 +52,7 @@ window.MHLecteur.barres = function (L) {
         }
         MH.poserEtatVide(el, {
             niveau: 1,
-            icone: '\u{1F517}',
+            icone: 'lien',
             titre: String(err || 'Chapitre indisponible'),
             texte: suivant ? 'La source liste ce chapitre sans en fournir les pages.' : 'Le lien est peut-être incomplet.',
             actions: [...versSuivant, retour, accueil],

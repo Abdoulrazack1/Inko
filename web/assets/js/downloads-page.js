@@ -148,13 +148,13 @@
             <div class="dl-ghead">
                 <div class="dl-gtitle">File d'attente
                     <div class="dl-gcount">${items.length} chapitre(s) en attente${
-                        bloques ? ` · ${bloques} en echec` : ''}${
+                        bloques ? ` · ${bloques} en échec` : ''}${
                         pause ? ' · en pause' : ''}</div>
                     ${!pause && window.DlFile.attente() ? MH.html`<div class="dl-attente" role="status">${window.MHDlPage.ATTENTES[window.DlFile.attente()]}</div>` : ''}
                 </div>
-                ${!pause && window.DlFile.attente() ? MH.html`<button class="btn btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
-                <button class="btn btn-sm" id="dlqPause">${pause ? '▶ Reprendre' : '⏸ Mettre en pause'}</button>
-                <button class="btn btn-sm" id="dlqVider" style="color:#ef4444">Vider la file</button>
+                ${!pause && window.DlFile.attente() ? MH.html`<button class="btn btn-ghost btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
+                <button class="btn btn-ghost btn-sm" id="dlqPause">${pause ? 'Reprendre' : 'Mettre en pause'}</button>
+                <button class="btn btn-ghost btn-sm" id="dlqVider" style="color:#ef4444">Vider la file</button>
             </div>
             ${items.map((it, i) => {
                 const actif = enCours && enCours.chapterId === it.chapterId;
@@ -166,13 +166,13 @@
                     <span class="tag">${actif ? '↓' : i + 1}</span>
                     <span class="grow">${MH.esc(titre)}${
                         actif ? `<span style="color:var(--accent-text, var(--accent));font-size:11px;margin-left:6px">${
-                            enCours.total ? `${pct}% · ${enCours.fait}/${enCours.total} pages` : 'demarrage…'}</span>` : ''}${
+                            enCours.total ? `${pct}% · ${enCours.fait}/${enCours.total} pages` : 'démarrage…'}</span>` : ''}${
                         it.bloque ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" title="${
-                            MH.esc(it.erreur || '')}">⚠ ${MH.esc(it.erreur || 'echec')}</span>` : ''}</span>
-                    ${it.bloque ? `<button class="btn btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
-                    <button class="btn btn-sm" data-dlqup="${MH.esc(it.chapterId)}" aria-label="Monter dans la file" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>
-                    <button class="btn btn-sm" data-dlqdown="${MH.esc(it.chapterId)}" aria-label="Descendre dans la file" title="Descendre"${i === items.length - 1 ? ' disabled' : ''}>↓</button>
-                    <button class="btn btn-sm" data-dlqdel="${MH.esc(it.chapterId)}" aria-label="Retirer de la file" title="Retirer de la file">✕</button>
+                            MH.esc(it.erreur || '')}">${MH.esc(it.erreur || 'échec')}</span>` : ''}</span>
+                    ${it.bloque ? `<button class="btn btn-ghost btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
+                    <button class="btn btn-ghost btn-sm" data-dlqup="${MH.esc(it.chapterId)}" aria-label="Monter dans la file" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>
+                    <button class="btn btn-ghost btn-sm" data-dlqdown="${MH.esc(it.chapterId)}" aria-label="Descendre dans la file" title="Descendre"${i === items.length - 1 ? ' disabled' : ''}>↓</button>
+                    <button class="btn btn-ghost btn-sm" data-dlqdel="${MH.esc(it.chapterId)}" aria-label="Retirer de la file" title="Retirer de la file">✕</button>
                 </div>`;
             }).join('')}
         </div>`;
@@ -420,8 +420,8 @@
                     <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
                         <div class="dl-gcount">${chaps.length} chapitre(s)<span data-poids="${MH.esc(g.mangaId)}"></span></div>
                     </div>
-                    ${chaps.some(c => c.kind !== 'novel') ? `<button class="btn btn-sm" data-cbz="${MH.esc(g.mangaId)}" title="Une archive CBZ, lisible par toutes les liseuses de BD">Exporter en CBZ</button>` : ''}
-                    <button class="btn btn-sm" data-delmanga="${MH.esc(g.mangaId)}" style="color:#ef4444">Supprimer la série</button>
+                    ${chaps.some(c => c.kind !== 'novel') ? `<button class="btn btn-ghost btn-sm" data-cbz="${MH.esc(g.mangaId)}" title="Une archive CBZ, lisible par toutes les liseuses de BD">Exporter en CBZ</button>` : ''}
+                    <button class="btn btn-ghost btn-sm" data-delmanga="${MH.esc(g.mangaId)}" style="color:#ef4444">Supprimer la série</button>
                 </div>
                 ${chaps.map(c => {
                     const incomplete = c.kind !== 'novel' && c.incomplete && c.failed > 0;
@@ -431,7 +431,7 @@
                         <a class="grow" href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" style="text-decoration:none;color:inherit">
                             ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}
                             ${c.auto ? '<span class="dl-auto" title="Préparé d’avance ; retiré une fois dépassé">d’avance</span>' : ''}
-                            ${incomplete ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">⚠ ${c.failed} page(s) manquante(s)</span>` : ''}
+                            ${incomplete ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">${c.failed} page(s) manquante(s)</span>` : ''}
                         </a>
                         <!-- Depuis quand cette copie dort ici.
                              « savedAt » était enregistré à chaque téléchargement
@@ -440,8 +440,8 @@
                              manque — et cette page prévient justement que le
                              système peut tout effacer. -->
                         ${dateTelechargement(c)}
-                        ${incomplete ? `<button class="btn btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
-                        <button class="btn btn-sm" data-delchap="${MH.esc(c.chapterId)}" aria-label="Supprimer le téléchargement de ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}" title="Supprimer ce téléchargement">✕</button>
+                        ${incomplete ? `<button class="btn btn-ghost btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
+                        <button class="btn btn-ghost btn-sm" data-delchap="${MH.esc(c.chapterId)}" aria-label="Supprimer le téléchargement de ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}" title="Supprimer ce téléchargement">✕</button>
                     </div>`; }).join('')}
             </div>`;
         }).join('');

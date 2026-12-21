@@ -82,7 +82,7 @@
                 <div style="flex:1;min-width:220px">
                     <h2 style="margin-bottom:6px">Objectif de la semaine</h2>
                     <div style="font-size:12.5px;color:var(--text3)" id="goalLabel">${goal > 0
-                        ? `${readThisWeek} / ${goal} chapitre(s) · ${pct}%${pct >= 100 ? ' — objectif atteint 🎉' : ''}`
+                        ? `${readThisWeek} / ${goal} chapitre(s) · ${pct}%${pct >= 100 ? ' — objectif atteint' : ''}`
                         : 'Aucun objectif défini. Fixe-toi un défi de lecture hebdomadaire.'}</div>
                     ${suggestion ? `<div style="font-size:11.5px;color:var(--text3);margin-top:5px">
                         Ton rythme : ${suggestion.mediane} chapitre(s)/semaine sur les ${suggestion.semaines} dernières semaines.
@@ -105,7 +105,7 @@
                 <div style="flex:1;min-width:220px">
                     <h2 style="margin-bottom:6px">Défi de lecture ${curYear}</h2>
                     <div style="font-size:12.5px;color:var(--text3)" id="yearLabel">${yGoal > 0
-                        ? `${readThisYear} / ${yGoal} chapitre(s) cette année · ${yPct}%${yPct >= 100 ? ' — défi relevé 🏆' : ''}`
+                        ? `${readThisYear} / ${yGoal} chapitre(s) cette année · ${yPct}%${yPct >= 100 ? ' — défi relevé' : ''}`
                         : 'Lance-toi un défi annuel (façon Goodreads) : combien de chapitres veux-tu lire cette année ?'}</div>
                     <div style="height:9px;border-radius:6px;background:var(--bg4);overflow:hidden;margin-top:10px" aria-hidden="true">
                         <div id="yearFill" style="height:100%;width:${yPct}%;background:linear-gradient(90deg,var(--graph-4),var(--graph-2));transition:width var(--transition2)"></div>
@@ -272,7 +272,7 @@
             // Et une absence de donnees dit POURQUOI elle est vide, plutot
             // que de laisser croire a une panne.
             window.MH?.poserEtatVide?.(hote, {
-                icone: '📊',
+                icone: 'chart',
                 titre: 'Rien de lu sur les douze derniers mois',
                 texte: 'La répartition par source apparaîtra dès le premier chapitre lu.',
                 actions: [{ libelle: 'Ouvrir ma bibliothèque', href: 'bibliotheque.html' }],
@@ -467,9 +467,9 @@
                 <ol style="margin:0;padding-left:20px;font-size:13px;color:var(--text2);line-height:1.7">
                     ${top.map(([id, n]) => `<li data-retroid="${MH.esc(id)}"><span class="retro-titre">${MH.esc(titreDe(id))}</span> <span style="color:var(--text3)">· ${n} chapitre${n > 1 ? 's' : ''}</span></li>`).join('')}
                 </ol></div>` : ''}
-            <button class="btn btn-sm" id="retroShare" style="margin-top:14px"
+            <button class="btn btn-ghost btn-sm" id="retroShare" style="margin-top:14px"
                 data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
-            <button class="btn btn-sm" id="retroImage" style="margin-top:14px;margin-left:var(--sp-2)"
+            <button class="btn btn-ghost btn-sm" id="retroImage" style="margin-top:14px;margin-left:var(--sp-2)"
                 title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button>
         </div>`;
     }
@@ -580,15 +580,15 @@
         const sources  = new Set((favs || []).map(f => f.source || 'mangadex')).size;
         const novels   = (favs || []).filter(f => window.MH?.isNovelSource?.(f.source)).length;
         const defs = [
-            { ico: '🌱', name: 'Premiers pas',      desc: '1er chapitre lu',            ok: chapters >= 1,   goal: 1,   val: chapters },
-            { ico: '📖', name: 'Lecteur assidu',    desc: '100 chapitres lus',          ok: chapters >= 100, goal: 100, val: chapters },
-            { ico: '🏆', name: 'Dévoreur',          desc: '1000 chapitres lus',         ok: chapters >= 1000,goal: 1000,val: chapters },
-            { ico: '📚', name: 'Collectionneur',    desc: '25 séries en bibliothèque',  ok: fav >= 25,       goal: 25,  val: fav },
-            { ico: '🔥', name: 'Marathon',          desc: '7 jours d’affilée',          ok: longest >= 7,    goal: 7,   val: longest },
-            { ico: '⚡', name: 'Inarrêtable',       desc: '30 jours d’affilée',         ok: longest >= 30,   goal: 30,  val: longest },
-            { ico: '🧭', name: 'Explorateur',       desc: 'Lire depuis 3 sources',      ok: sources >= 3,    goal: 3,   val: sources },
-            { ico: '📜', name: 'Rat de bibliothèque', desc: 'Suivre 5 romans',          ok: novels >= 5,     goal: 5,   val: novels },
-            { ico: '🎯', name: 'Touche-à-tout',     desc: '10 séries différentes lues', ok: series >= 10,    goal: 10,  val: series },
+            { ico: 'bookmark', name: 'Premiers pas',      desc: '1er chapitre lu',            ok: chapters >= 1,   goal: 1,   val: chapters },
+            { ico: 'book', name: 'Lecteur assidu',    desc: '100 chapitres lus',          ok: chapters >= 100, goal: 100, val: chapters },
+            { ico: 'trophy', name: 'Dévoreur',          desc: '1000 chapitres lus',         ok: chapters >= 1000,goal: 1000,val: chapters },
+            { ico: 'layers', name: 'Collectionneur',    desc: '25 séries en bibliothèque',  ok: fav >= 25,       goal: 25,  val: fav },
+            { ico: 'flame', name: 'Marathon',          desc: '7 jours d’affilée',          ok: longest >= 7,    goal: 7,   val: longest },
+            { ico: 'zap', name: 'Inarrêtable',       desc: '30 jours d’affilée',         ok: longest >= 30,   goal: 30,  val: longest },
+            { ico: 'globe', name: 'Explorateur',       desc: 'Lire depuis 3 sources',      ok: sources >= 3,    goal: 3,   val: sources },
+            { ico: 'fileText', name: 'Rat de bibliothèque', desc: 'Suivre 5 romans',          ok: novels >= 5,     goal: 5,   val: novels },
+            { ico: 'target', name: 'Touche-à-tout',     desc: '10 séries différentes lues', ok: series >= 10,    goal: 10,  val: series },
         ];
         const earned = defs.filter(d => d.ok).length;
 
@@ -607,7 +607,7 @@
             const manque = Math.max(0, d.goal - d.val);
             return `<div class="st-badge ${d.ok ? 'on' : ''}" title="${MH.esc(d.desc)}${d.ok ? ' ✓' : ` · plus que ${manque}`}"
             style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:12px;background:var(--bg3);border:1px solid ${!d.ok && d === prochain ? 'var(--orange)' : 'var(--border2)'};text-align:center">
-            <span style="font-size:26px;line-height:1;${d.ok ? '' : 'filter:grayscale(1);opacity:.62'}">${d.ico}</span>
+            <span class="st-badge-ico">${MH.icon(d.ico, 26)}</span>
             <span style="font-size:11.5px;font-weight:600;color:var(--text)">${MH.esc(d.name)}</span>
             <span style="font-size:10px;color:var(--text3)">${MH.esc(d.desc)}</span>
             ${d.ok

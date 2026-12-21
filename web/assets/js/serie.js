@@ -147,7 +147,7 @@
         if (err instanceof Error) { MH.poserEtatErreur(el, err, ctx); proposerAilleurs(el); return; }
         // Cas sans erreur technique : un lien incomplet, par exemple.
         MH.poserEtatVide(el, {
-            icone: '\u{1F50E}',
+            icone: 'search',
             titre: String(err || 'Série introuvable'),
             texte: 'Le lien est peut-être incomplet, ou la série a changé de source.',
             actions: [
@@ -1582,7 +1582,7 @@
                     <label class="comment-opt comment-opt-check" style="margin-right:auto">
                         <input type="checkbox" data-replyspoiler="${parentId}"> <span>Spoiler</span>
                     </label>
-                    <button class="btn btn-sm" data-replycancel="${parentId}">Annuler</button>
+                    <button class="btn btn-ghost btn-sm" data-replycancel="${parentId}">Annuler</button>
                     <button class="btn btn-primary btn-sm" data-replysend="${parentId}">Répondre</button>
                 </div>
             </div>`;
@@ -1870,7 +1870,7 @@
                 <div class="chapters-controls">
                     <input type="search" id="chapSearch" class="chap-search-input" placeholder="Chercher, ou n° + Entrée" enterkeyhint="go" aria-label="Chercher un chapitre ; un numéro suivi d’Entrée y mène" aria-describedby="chapSautInfo">
                     <select id="chapLang" class="chap-sort-btn" title="Langue des chapitres" style="cursor:pointer">
-                        ${[['fr,en','🌐 Toutes'],['fr','🇫🇷 Français'],['en','🇬🇧 Anglais'],['fr,en,ja','+ 日本語']].map(([v,l]) =>
+                        ${[['fr,en','Toutes'],['fr','Français'],['en','Anglais'],['fr,en,ja','+ 日本語']].map(([v,l]) =>
                             `<option value="${v}" ${(window.Storage?.getPref('readingLang')||'fr,en')===v?'selected':''}>${l}</option>`).join('')}
                     </select>
                     <button class="chap-sort-btn ic-btn" id="chapRandom" title="Ouvrir un chapitre au hasard">${MH.icon('dice', 14)} Au hasard</button>
