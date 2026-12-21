@@ -24,6 +24,7 @@
         reply: 'comment', mention: 'comment',
         chapter: 'book', new_chapter: 'book', badge: 'award',
         recommandation: 'heart',   // SOC-04
+        recherche_alerte: 'search',   // DEC-08
     }[t] || 'bell');
     window.MH.notifItemHTML = function (n, { variant = 'page', timeAgo } = {}) {
         const ago = (timeAgo || notifTimeAgo)(n.at);

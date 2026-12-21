@@ -28,3 +28,15 @@ test('au-delà du quota du jour, refus 429 sans notification', async () => {
     assert.strictEqual(r.statut, 429);
     assert.strictEqual(envoyes, 0);
 });
+
+test('DEC-08 : l’alerte d’une recherche ne pointe que vers une recherche', () => {
+    const m = reco.alerteRecherche({ nom: 'Seinen terminés', nombre: 5, lien: '/recherche.html?q=berserk&st=completed', exemples: ['A', 'B', 'C'] });
+    assert.strictEqual(m.type, 'recherche_alerte');
+    assert.strictEqual(m.title, '« Seinen terminés » : 5 nouveautés');
+    assert.strictEqual(m.body, 'A, B, C…');
+    assert.strictEqual(m.groupKey, 'recherche:Seinen terminés');
+    assert.strictEqual(reco.alerteRecherche({ nom: 'x', nombre: 1, lien: '/recherche.html?q=x' }).title, '« x » : 1 nouveauté');
+    for (const lien of ['https://ailleurs.test/recherche.html?q=x', '/serie.html?id=1', 'javascript:alert(1)', '/recherche.html?q="><script>']) {
+        assert.strictEqual(reco.alerteRecherche({ nom: 'x', nombre: 1, lien }), null, lien);
+    }
+});

@@ -99,3 +99,17 @@ test('refusée à soi-même, à un compte inconnu ou banni, et mal formée', asy
         assert.deepStrictEqual((await app('GET', '/me/foyer', A)).json.membres, []);
     } finally { await pool.query('UPDATE users SET banned = 0 WHERE id = ?', [idB]); }
 });
+
+test('DEC-08 : une alerte de recherche devient une notification pour soi', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const corps = { nom: 'Seinen terminés', nombre: 2, lien: '/recherche.html?q=berserk&st=completed', exemples: ['A', 'B'] };
+    assert.strictEqual((await app('POST', '/me/recherches/alerte', A, corps)).statut, 201);
+    const n = (await app('GET', '/me/notifications', A)).json;
+    const a = (Array.isArray(n) ? n : (n.notifications || n.items || [])).find((x) => x.type === 'recherche_alerte');
+    assert.ok(a);
+    assert.strictEqual(a.title, '« Seinen terminés » : 2 nouveautés');
+    assert.strictEqual(a.link, corps.lien);
+    assert.strictEqual((await app('POST', '/me/recherches/alerte', A, { ...corps, lien: 'https://x.test/' })).statut, 400);
+    assert.strictEqual((await app('POST', '/me/recherches/alerte', A, { ...corps, nombre: 0 })).statut, 400);
+    assert.strictEqual((await app('POST', '/me/recherches/alerte', null, corps)).statut, 401);
+});

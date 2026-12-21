@@ -183,6 +183,13 @@
         },
         clearSearchHistory() { data.searchHistory = []; scheduleSync(); },
 
+        // ── DEC-08 : recherches enregistrées (synchronisées entre appareils) ──
+        getRecherches() { return Array.isArray(data.recherches) ? data.recherches : []; },
+        setRecherches(liste) {
+            data.recherches = (Array.isArray(liste) ? liste : []).slice(0, 10);
+            scheduleSync();
+        },
+
         // ── Signets de lecture (chapitre + position) ──
         // Audit AMEL-41 : ils vivaient dans le blob de réglages, rechargé à
         // chaque page et réécrit EN ENTIER au moindre ajout — avec un plafond

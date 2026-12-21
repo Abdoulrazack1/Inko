@@ -3,6 +3,7 @@
 // ------------------------------------------------------------
 // GET  /api/me/foyer            — les autres membres du hub
 // POST /api/me/recommandations  — recommander une série à l'un d'eux
+// POST /api/me/recherches/alerte — une recherche enregistrée a des nouveautés (DEC-08)
 // ============================================================
 'use strict';
 
@@ -22,4 +23,14 @@ async function recommander(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { foyer, recommander };
+// POST /api/me/recherches/alerte — DEC-08 : une notification pour soi-même.
+async function alerteRecherche(req, res, next) {
+    try {
+        const m = reco.alerteRecherche(req.body || {});
+        if (!m) return res.status(400).json({ error: 'Le lien doit ouvrir une recherche.' });
+        await require('../lib/notify').createNotification(req.user.id, m);
+        res.status(201).json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+module.exports = { foyer, recommander, alerteRecherche };

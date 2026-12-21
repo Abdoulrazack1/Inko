@@ -146,3 +146,15 @@
 .se-source { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; cursor: pointer; }
 .se-etat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 36px; margin-bottom: var(--sp-2); }
 .se-etat .se-sub { margin: 0; }
+
+/* DEC-08 : recherches enregistrées et alertes. */
+.se-enreg { display: flex; justify-content: flex-end; margin: var(--sp-2) 0; }
+.se-enreg-feuille { display: grid; gap: var(--sp-2); }
+.se-enreg-etiquette { font-weight: 600; font-size: 13px; }
+.se-enreg-alerte { display: flex; align-items: center; gap: var(--sp-2); font-size: 14px; margin-top: var(--sp-2); }
+.se-enreg-note { margin: 0; font-size: 12.5px; color: var(--text3); }
+.se-enreg-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.se-enreg-liste li { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); }
+.se-enreg-liste a { flex: 1; min-width: 0; display: flex; flex-direction: column; color: var(--text); text-decoration: none; }
+.se-enreg-liste a span { font-size: 12.5px; color: var(--text3); }
+.se-enreg-liste [aria-pressed="true"] { color: var(--accent); }
