@@ -241,10 +241,6 @@
     let _reseauEnPanne = false;
     let _sessionPrete = false;   // `API.ready` terminée
     async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false } = {}) {
-        // Une requête partie avant la fin de la session automatique peut
-        // revenir en 401 : on la rejoue une fois la session ouverte (voir
-        // plus bas, `!res.ok`).
-        const avantSession = !_sessionPrete;
         if (ecritureDHistorique(method, path) && invite()) {
             return { ok: true, invite: true, ignore: path };
         }
@@ -270,6 +266,10 @@
             e.network = true; e.horsLigne = true;
             throw e;
         }
+        // Une requête partie avant la fin de la session automatique peut
+        // revenir en 401 : on la rejoue une fois la session ouverte (voir
+        // plus bas, `!res.ok`).
+        const avantSession = !_sessionPrete;
 
         // ── Mode autonome : aucun hub n'a jamais été connecté ──
         //
