@@ -39,6 +39,14 @@ progression, ses chapitres lus et ses notes restent. Pour la retrouver :
 menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
+## Effacer ce que j'ai lu ou regardé
+
+**Paramètres**, ligne **Effacer mes traces**, puis **Choisir…**. Tu coches
+ce qui part : ce que cet appareil garde en mémoire (couvertures et pages
+vues, positions de lecture fines, reprise de la lecture vocale), ton
+historique de lecture, tes notifications. Ta bibliothèque, tes listes, tes
+notes, tes chapitres téléchargés et tes réglages restent.
+
 ## Je confonds le vert et le rouge
 
 **Paramètres**, carte **Apparence**, ligne **Couleurs des signaux** :
