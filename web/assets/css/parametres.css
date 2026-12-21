@@ -247,3 +247,16 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .dossiers-ajout { display: flex; gap: var(--sp-2); align-items: flex-end; flex-wrap: wrap; margin-top: var(--sp-3); }
 .dossiers-champ { display: grid; gap: var(--sp-1); flex: 1 1 260px; }
 .dossier-erreur { color: var(--red-text); font-size: var(--t-s); margin: var(--sp-2) 0 0; }
+
+/* HUB-10 : revenir à l'origine — un réglage, une section, tout. */
+.set-raz {
+  margin-left: var(--sp-1); padding: var(--sp-0) var(--sp-2);
+  background: none; border: 1px solid var(--border2); border-radius: var(--r-controle);
+  color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer;
+}
+.set-raz:hover { color: var(--text); border-color: var(--accent); }
+.set-raz-carte { display: flex; justify-content: flex-end; margin-top: var(--sp-3); }
+.set-raz-intro { margin: 0 0 var(--sp-2); color: var(--text2); }
+.set-raz-liste { margin: 0; padding-left: var(--sp-4); display: grid; gap: var(--sp-1); }
+.set-raz-liste span { color: var(--text2); }
+@media (pointer: coarse) { .set-raz { min-height: 40px; min-width: 40px; } }

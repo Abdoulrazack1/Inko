@@ -80,6 +80,15 @@ de la dernière copie s'affiche dans **Paramètres › Santé de l'instance**.
 Pour restaurer depuis une copie, donne son chemin complet à
 `restore-backup.js`.
 
+## Revenir aux réglages d'origine
+
+Dans **Paramètres**, un réglage modifié porte un **↺** qui le remet à sa
+valeur d'origine. **Réinitialiser la lecture** et **Réinitialiser
+l’apparence** font de même pour toute la section, et **Tout réinitialiser**
+(carte Apparence, « Emporter tous mes réglages ») pour l'ensemble. Une
+feuille liste d'abord ce qui va changer. Ton compte, ta bibliothèque et tes
+notes ne sont pas touchés.
+
 ## Changer d'appareil
 
 **Paramètres › Données › Changer d'appareil** guide le déménagement d'un PC ou
