@@ -823,6 +823,24 @@
             });
         }
 
+        // ── Mode strict (CNF-08) ──
+        // Rechargement : la politique du navigateur se pose au chargement,
+        // et on ne la retire pas d'une page déjà ouverte.
+        const segStrict = document.getElementById('segStrict');
+        if (segStrict) {
+            const on = window.MH.modeStrict?.() === true;
+            segStrict.querySelectorAll('button').forEach((b) => {
+                b.classList.toggle('active', b.dataset.val === (on ? '1' : '0'));
+                b.onclick = () => {
+                    const voulu = b.dataset.val === '1';
+                    if (voulu === window.MH.modeStrict()) return;
+                    window.MH.poserModeStrict(voulu);
+                    toast(voulu ? 'Mode strict : tout passe par le hub' : 'Mode normal', 1200);
+                    setTimeout(() => location.reload(), 600);
+                };
+            });
+        }
+
         const segNsfw = document.getElementById('segNsfw');
         if (segNsfw) {
             const cur = window.MH.nsfwAllowed() ? '1' : '0';

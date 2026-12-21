@@ -577,6 +577,44 @@
         return prec[b.length];
     };
 
+    // ── Mode strict : aucune requête directe (CNF-08) ────────
+    // Quelques fonctions partent DIRECTEMENT du navigateur vers un tiers :
+    // la synchronisation AniList (avec le jeton de la personne), la
+    // vérification des mises à jour sur GitHub, la musique (radios, YouTube,
+    // annuaire Radio Browser) et, sans hub, les sources du téléphone. Ce
+    // tiers voit alors l'adresse IP de l'appareil.
+    //
+    // En mode strict, tout passe par le hub ou ne se fait pas. Deux verrous :
+    //   · chaque fonction concernée demande `MH.sortieDirecte(quoi)` et
+    //     s'arrête en le disant ;
+    //   · une politique de sécurité (CSP) posée par la page n'autorise plus
+    //     de connexion, d'image ou de son que vers la page elle-même et le
+    //     hub : un appel oublié serait bloqué par le navigateur, pas parti.
+    // Réglage de l'APPAREIL (localStorage) : c'est son adresse qu'on protège.
+    const CLE_STRICT = 'inko_mode_strict';
+    window.MH.modeStrict = function () {
+        try { return localStorage.getItem(CLE_STRICT) === '1'; } catch (e) { return false; }
+    };
+    window.MH.poserModeStrict = function (on) {
+        try { if (on) localStorage.setItem(CLE_STRICT, '1'); else localStorage.removeItem(CLE_STRICT); } catch (e) { window.MH?.err?.('global.js', e); }
+    };
+    /** true si la sortie directe est permise ; sinon le dit, et rend false. */
+    window.MH.sortieDirecte = function (quoi) {
+        if (!window.MH.modeStrict()) return true;
+        window.MH.toast?.(`Mode strict : ${quoi} part directement de cet appareil, c’est désactivé.`);
+        return false;
+    };
+    (function cspStricte() {
+        if (!window.MH.modeStrict() || document.querySelector('meta[data-mh-strict]')) return;
+        let hub = '';
+        try { if (window.INKO_HUB) hub = ' ' + new URL(window.INKO_HUB).origin; } catch (e) { /* adresse illisible : la page seule */ }
+        const m = document.createElement('meta');
+        m.httpEquiv = 'Content-Security-Policy';
+        m.dataset.mhStrict = '1';
+        m.content = `connect-src 'self'${hub}; img-src 'self' data: blob:${hub}; media-src 'self' blob:${hub}; frame-src 'self'`;
+        document.head.appendChild(m);
+    })();
+
     // ── Sources désactivées (audit §7.2/§9) ──────────────────
     // Préférence locale (comme la source « courante ») : une source désactivée
     // est exclue des résultats de recherche multi-sources et ne peut pas être

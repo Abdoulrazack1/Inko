@@ -303,6 +303,24 @@
       </div>
     </div>
 
+    <!-- MODE STRICT (CNF-08) -->
+    <div class="set-card" id="strictCard">
+      <h2>Mode strict</h2>
+      <div class="sub">Aucune requête ne part directement de cet appareil vers un site tiers : tout passe par le hub, ou ne se fait pas.
+        Sont alors coupées la synchronisation AniList, la vérification des mises à jour sur GitHub, la musique (radios, YouTube)
+        et, sur le téléphone sans PC, la lecture des sources. Réglage de cet appareil seulement.</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Tout faire passer par le hub</div>
+          <div class="set-row-desc">Le navigateur bloque aussi toute connexion, image ou son hors du hub. La page se recharge pour l’appliquer.</div>
+        </div>
+        <div class="seg" id="segStrict">
+          <button data-val="0">Normal</button>
+          <button data-val="1">Strict</button>
+        </div>
+      </div>
+    </div>
+
     <!-- CONTENU ADULTE (audit N20) -->
     <div class="set-card nsfw-card">
       <h2>Contenu adulte</h2>

@@ -2221,7 +2221,18 @@
     "Par source": "Per source",
     "Comme le chemin par défaut": "Same as the default route",
     "Aucune source installée.": "No source installed.",
-    "Réseau du hub enregistré": "Hub network saved"
+    "Réseau du hub enregistré": "Hub network saved",
+    "Mode strict": "Strict mode",
+    "Strict": "Strict",
+    "Normal": "Normal",
+    "Tout faire passer par le hub": "Route everything through the hub",
+    "Aucune requête ne part directement de cet appareil vers un site tiers : tout passe par le hub, ou ne se fait pas. Sont alors coupées la synchronisation AniList, la vérification des mises à jour sur GitHub, la musique (radios, YouTube) et, sur le téléphone sans PC, la lecture des sources. Réglage de cet appareil seulement.": "No request leaves this device directly for a third-party site: everything goes through the hub, or doesn’t happen. This turns off AniList sync, update checks on GitHub, music (radio, YouTube) and, on a phone without a PC, reading from sources. This device only.",
+    "Le navigateur bloque aussi toute connexion, image ou son hors du hub. La page se recharge pour l’appliquer.": "The browser also blocks any connection, image or sound outside the hub. The page reloads to apply it.",
+    "Pour que l'appareil lui-même ne contacte aucun site tiers (AniList, GitHub, radios), active le": "To keep the device itself from contacting any third-party site (AniList, GitHub, radio), turn on",
+    "mode strict": "strict mode",
+    ": tout passe alors par le hub, ou ne se fait pas.": ": everything then goes through the hub, or doesn’t happen.",
+    "Mode strict : tout passe par le hub": "Strict mode: everything goes through the hub",
+    "Mode normal": "Normal mode"
   },
   "patterns": [
     [
