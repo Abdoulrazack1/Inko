@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-237e62';
+const CACHE_VERSION = 'inko-2.9.0-0b3040';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -66,6 +66,7 @@ const STATIC_ASSETS = [
     '/assets/js/api.js',
     '/assets/js/appairage.js',
     '/assets/js/barre-fenetre.js',
+    '/assets/js/bibliotheque-vues.js',
     '/assets/js/bibliotheque.js',
     '/assets/js/card-hover.js',
     '/assets/js/cartes-gestes.js',
@@ -78,6 +79,8 @@ const STATIC_ASSETS = [
     '/assets/js/connexion.js',
     '/assets/js/connexions.js',
     '/assets/js/dl-file.js',
+    '/assets/js/dl-regles-page.js',
+    '/assets/js/dl-regles.js',
     '/assets/js/doublons.js',
     '/assets/js/downloads-page.js',
     '/assets/js/downloads.js',
@@ -96,6 +99,7 @@ const STATIC_ASSETS = [
     '/assets/js/lecteur-confort.js',
     '/assets/js/lecteur-curseur.js',
     '/assets/js/lecteur-gestes.js',
+    '/assets/js/lecteur-planche.js',
     '/assets/js/lecteur-prechargement.js',
     '/assets/js/lecteur-recadrage.js',
     '/assets/js/lecteur-reglages.js',
@@ -105,6 +109,7 @@ const STATIC_ASSETS = [
     '/assets/js/lecture.js',
     '/assets/js/lien-serie.js',
     '/assets/js/liste.js',
+    '/assets/js/listes-outils.js',
     '/assets/js/localreader.js',
     '/assets/js/menu-reprise.js',
     '/assets/js/migration.js',
@@ -115,6 +120,7 @@ const STATIC_ASSETS = [
     '/assets/js/notes.js',
     '/assets/js/notifications.js',
     '/assets/js/notifs-systeme.js',
+    '/assets/js/nouveautes.js',
     '/assets/js/onboarding.js',
     '/assets/js/palette.js',
     '/assets/js/parametres.js',
@@ -131,6 +137,7 @@ const STATIC_ASSETS = [
     '/assets/js/sauvegarde-chiffree.js',
     '/assets/js/sauvegarde-distante.js',
     '/assets/js/serie-chapitres.js',
+    '/assets/js/serie-perso.js',
     '/assets/js/serie.js',
     '/assets/js/source-secours.js',
     '/assets/js/sources-mortes.js',
