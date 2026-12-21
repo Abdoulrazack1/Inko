@@ -171,7 +171,7 @@ test('FEA-04 : le journal dit depuis quel client, et le titre de la série', asy
 test('temps de lecture : borné, additionné, et dit s’il a été mesuré', async (t) => {
     if (!disponible) return t.skip('MySQL indisponible');
     assert.strictEqual((await api('GET', '/me/temps-lecture', A)).json.mesure, false);
-    assert.strictEqual((await api('POST', '/me/temps-lecture', A, { secondes: 'abc' })).statut, 204);
+    assert.strictEqual((await api('POST', '/me/temps-lecture', A, { secondes: 'abc' })).statut, 400);
     await api('POST', '/me/temps-lecture', A, { secondes: 30 });
     await api('POST', '/me/temps-lecture', A, { secondes: 10_000_000 });
     const r = (await api('GET', '/me/temps-lecture', A)).json;

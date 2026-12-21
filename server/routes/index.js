@@ -117,11 +117,11 @@ router.get('/health', async (req, res) => {
 // MAJ intégrée (app desktop). authRequired (audit S2) : sans lui, n'importe
 // quelle page web ouverte pendant que l'app tourne pouvait POST ici (CSRF
 // simple request) et déclencher fermeture + réinstallation silencieuse.
-router.post('/app/update', auth.authRequired, adminRequired, Update.runUpdate);   // SEC-19
+router.post('/app/update', auth.authRequired, adminRequired, schema({ precedente: T.booleen() }), Update.runUpdate);   // SEC-19
 router.get('/app/version-precedente', auth.authRequired, adminRequired, relayLimiter, Update.precedente);   // DSK-02
 // DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la
 // sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).
-router.post('/app/avant-fermeture', authLimiter, require('../lib/fermeture').avantFermeture);
+router.post('/app/avant-fermeture', authLimiter, schema({}), require('../lib/fermeture').avantFermeture);
 
 // ── Reference de l'API (audit AMEL-119) ──────────
 // Generee depuis CE fichier par scripts/build/gen-openapi.js, et verifiee en CI :
@@ -149,13 +149,13 @@ router.get ('/auth/providers',      Auth.providers);
 // peut donc a la fois pilonner l'authentification et retenir les sockets du
 // serveur avec des jetons bidons. `skipSuccessfulRequests` ne compte que les
 // echecs : une connexion Google valide n'est jamais penalisee.
-router.post('/auth/google',         authLimiter, Auth.googleAuth);
+router.post('/auth/google',         authLimiter, schema({ credential: T.texte(8192), code: T.texte(32) }), Auth.googleAuth);
 router.get ('/auth/google-config',  auth.authRequired, adminRequired, Auth.getGoogleConfig);   // SEC-19 : réglage de toute l'instance
-router.put ('/auth/google-config',  auth.authRequired, adminRequired, Auth.setGoogleConfig);
-router.post('/auth/local',          auth.localOnly, authLimiter, Auth.localAuth);   // SEC-01 : boucle locale uniquement
-router.post('/auth/register',       authLimiter, Auth.register);
+router.put ('/auth/google-config',  auth.authRequired, adminRequired, schema({ clientId: T.texte(255) }), Auth.setGoogleConfig);
+router.post('/auth/local',          auth.localOnly, authLimiter, schema({}), Auth.localAuth);   // SEC-01 : boucle locale uniquement
+router.post('/auth/register',       authLimiter, schema({ username: T.texte(255), email: T.texte(255), password: T.texte(1024), invitation: T.texte(255) }), Auth.register);
 router.get ('/auth/inscriptions',   authLimiter, Inscriptions.etat);   // CPT-05
-router.post('/auth/login',          authLimiter, Auth.login);
+router.post('/auth/login',          authLimiter, schema({ email: T.texte(255), password: T.texte(1024), code: T.texte(32) }), Auth.login);
 // CPT-12 : double authentification (TOTP) et codes de secours.
 const DoubleAuth = require('../controllers/double-auth.controller');
 router.get   ('/me/2fa',             auth.authRequired, DoubleAuth.lire);
@@ -163,28 +163,28 @@ router.post  ('/me/2fa/preparer',    auth.authRequired, authLimiter, schema({}),
 router.post  ('/me/2fa/activer',     auth.authRequired, authLimiter, schema({ code: T.texte(12).requis() }), DoubleAuth.activer);
 router.post  ('/me/2fa/secours',     auth.authRequired, authLimiter, schema({ code: T.texte(16).requis() }), DoubleAuth.nouveauxSecours);
 router.post  ('/me/2fa/desactiver',  auth.authRequired, authLimiter, schema({ code: T.texte(16).requis() }), DoubleAuth.desactiver);
-router.post('/auth/logout',         Auth.logout);
+router.post('/auth/logout', schema({}), Auth.logout);
 // CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »
-router.post('/auth/profils',          Profils.liste);
-router.post('/auth/profils/garder',   Profils.garder);
-router.post('/auth/profils/choisir',  authLimiter, Profils.choisir);
-router.post('/auth/profils/oublier',  Profils.oublier);
+router.post('/auth/profils', schema({ jetons: T.liste(T.texte(2048), 50) }), Profils.liste);
+router.post('/auth/profils/garder', schema({ jetons: T.liste(T.texte(2048), 50) }), Profils.garder);
+router.post('/auth/profils/choisir',  authLimiter, schema({ jetons: T.liste(T.texte(2048), 50), id: T.entier(), code: T.numero() }), Profils.choisir);
+router.post('/auth/profils/oublier', schema({ jetons: T.liste(T.texte(2048), 50), id: T.entier(), code: T.numero() }), Profils.oublier);
 // Sessions actives et politique de mot de passe (audit AMEL-69/70)
 router.get   ('/auth/sessions',         auth.authRequired, Auth.listSessions);
 router.get   ('/auth/connexions',       auth.authRequired, Auth.journalConnexions);   // CPT-16
 router.delete('/auth/sessions/others',  auth.authRequired, Auth.revokeOtherSessions);
 router.delete('/auth/sessions/:id',     auth.authRequired, Auth.revokeSession);
-router.post  ('/auth/password-strength', authLimiter, Auth.passwordStrength);
+router.post  ('/auth/password-strength', authLimiter, schema({ password: T.texte(1024), username: T.texte(255), email: T.texte(255) }), Auth.passwordStrength);
 router.get ('/auth/me', auth.authRequired, Auth.me);
-router.post('/auth/forgot',         authLimiter, Auth.requestReset);
-router.post('/auth/reset',          authLimiter, Auth.resetPassword);
-router.put ('/auth/password', auth.authRequired, Auth.changePassword);
-router.put ('/auth/profile',  auth.authRequired, Auth.updateProfile);
+router.post('/auth/forgot',         authLimiter, schema({ email: T.texte(255) }), Auth.requestReset);
+router.post('/auth/reset',          authLimiter, schema({ email: T.texte(255), token: T.texte(255), newPassword: T.texte(1024) }), Auth.resetPassword);
+router.put ('/auth/password', auth.authRequired, schema({ currentPassword: T.texte(1024), newPassword: T.texte(1024) }), Auth.changePassword);
+router.put ('/auth/profile',  auth.authRequired, schema({ username: T.texte(255), avatar: T.texte(255) }), Auth.updateProfile);
 // CPT-14 : photo de profil, déjà recadrée par le navigateur.
 router.put   ('/me/photo',          auth.authRequired, writeLimiter, schema({ image: T.texte(220000).requis() }), Auth.definirPhoto);
 router.delete('/me/photo',          auth.authRequired, Auth.retirerPhoto);
 router.get   ('/users/:id/photo',   auth.authOptional, Auth.lirePhoto);
-router.post('/auth/delete',   auth.authRequired, Auth.deleteAccount);
+router.post('/auth/delete',   auth.authRequired, schema({ password: T.texte(1024) }), Auth.deleteAccount);
 
 // ── Sources (extensions installées) ───────────────
 router.get('/sources',              parental.garde('sources'), Manga.listSources);
@@ -219,40 +219,40 @@ router.delete('/instance/plantages', auth.authRequired, adminRequired, require('
 // CNF-06 : chaque hôte que le hub contacte, et un interrupteur par hôte.
 // Administrateur : couper un hôte vaut pour toute l'instance.
 router.get ('/instance/sorties',    auth.authRequired, adminRequired, require('../lib/sorties').servirListe);
-router.put ('/instance/sorties/:hote', auth.authRequired, adminRequired, require('../lib/sorties').servirBascule);
+router.put ('/instance/sorties/:hote', auth.authRequired, adminRequired, schema({ coupe: T.booleen() }), require('../lib/sorties').servirBascule);
 // CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
 router.get ('/instance/reseau',     auth.authRequired, adminRequired, require('../lib/reseau-sortant').servirLecture);
-router.put ('/instance/reseau',     auth.authRequired, adminRequired, require('../lib/reseau-sortant').servirEcriture);
+router.put ('/instance/reseau',     auth.authRequired, adminRequired, schema({ proxy: T.texte(2048), adresses: T.objet() }), require('../lib/reseau-sortant').servirEcriture);
 // HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.
-router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, require('../lib/reparation-instance').servir);
+router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, schema({}), require('../lib/reparation-instance').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);
 router.get ('/extensions/:id/versions', auth.authRequired, Ext.journalVersions);   // SRC-03
 // SRC-04 : réglages propres à chaque source (langues, qualité, rythme de vérification).
 router.get ('/extensions/:id/reglages', auth.authRequired, Ext.lireReglages);
-router.put ('/extensions/:id/reglages', auth.authRequired, adminRequired, Ext.ecrireReglages);
+router.put ('/extensions/:id/reglages', auth.authRequired, adminRequired, schema({}), Ext.ecrireReglages);
 router.get ('/extensions/:id/test', auth.authRequired, Ext.testSource);
 // Le bac a sable sort vers un site tiers a chaque appel : il passe par le
 // meme limiteur que les relais, pour qu'un clic repete ne devienne pas une
 // charge pour la source d'en face.
-router.post('/extensions/:id/bac-a-sable', auth.authRequired, relayLimiter, Ext.bacASable);
+router.post('/extensions/:id/bac-a-sable', auth.authRequired, relayLimiter, schema({ requete: T.texte(1000) }), Ext.bacASable);
 // applyUpdates écrit des fichiers .js exécutés côté serveur pour toute l'instance :
 // exige un rôle admin, pas seulement une session valide (audit §7.3).
-router.post('/extensions/update',   auth.authRequired, adminRequired, Ext.applyUpdates);
+router.post('/extensions/update',   auth.authRequired, adminRequired, schema({ ids: T.liste(T.id(64), 1000) }), Ext.applyUpdates);
 // SRC-02 : dépôts d'extensions tiers. Du code exécuté par le serveur :
 // administrateur seulement, signature obligatoire, clé retenue à l'ajout.
 router.get ('/extensions/depots',          auth.authRequired, adminRequired, Ext.depotsListe);
-router.post('/extensions/depots/apercu',   auth.authRequired, adminRequired, relayLimiter, Ext.depotsApercu);
-router.post('/extensions/depots',          auth.authRequired, adminRequired, relayLimiter, Ext.depotsAjouter);
-router.post('/extensions/depots/retirer',  auth.authRequired, adminRequired, Ext.depotsRetirer);
+router.post('/extensions/depots/apercu',   auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(2048) }), Ext.depotsApercu);
+router.post('/extensions/depots',          auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(2048), empreinteCle: T.texte(255) }), Ext.depotsAjouter);
+router.post('/extensions/depots/retirer',  auth.authRequired, adminRequired, schema({ url: T.texte(2048) }), Ext.depotsRetirer);
 // Audit S9 : uninstall/reinstall désactivent une source pour TOUTE l'instance
 // (même impact qu'applyUpdates) — adminRequired, pas seulement une session.
 // Sans conséquence en mode local (compte unique = admin de facto).
-router.post('/extensions/:id/uninstall', auth.authRequired, adminRequired, Ext.uninstall);
-router.post('/extensions/:id/reinstall', auth.authRequired, adminRequired, Ext.reinstall);
+router.post('/extensions/:id/uninstall', auth.authRequired, adminRequired, schema({}), Ext.uninstall);
+router.post('/extensions/:id/reinstall', auth.authRequired, adminRequired, schema({}), Ext.reinstall);
 // FEA-10 : les titres de Gutenberg gardés sur place. Le télécharger ou
 // l'effacer vaut pour toute l'instance : réservé à l'administrateur.
 router.get   ('/catalogue-local', auth.authRequired, Ext.catalogueLocal);
-router.post  ('/catalogue-local', auth.authRequired, adminRequired, Ext.telechargerCatalogue);
+router.post  ('/catalogue-local', auth.authRequired, adminRequired, schema({}), Ext.telechargerCatalogue);
 router.delete('/catalogue-local', auth.authRequired, adminRequired, Ext.supprimerCatalogue);
 router.get ('/extensions/uninstalled', auth.authRequired, (_q, res) => res.json(require('../extensions/loader').uninstalledList()));
 
@@ -264,7 +264,7 @@ router.get('/artwork',              relayLimiter, Artwork.artwork);
 
 // ── AniList (suivi : config OAuth implicite) ──────
 router.get('/anilist/config',       AniList.config);
-router.put('/anilist/config',       auth.authRequired, adminRequired, AniList.setConfig);   // SEC-19
+router.put('/anilist/config',       auth.authRequired, adminRequired, schema({ clientId: T.ou(T.id(64), T.texte(64)) }), AniList.setConfig);   // SEC-19
 router.get('/anilist/similar',      relayLimiter, AniList.similar);
 router.get('/anilist/public/:nom',  relayLimiter, AniList.publique);   // SEC-29
 
@@ -297,18 +297,18 @@ router.delete('/me/favorites/:mangaId',   auth.authRequired, User.removeFavorite
 // (audit DAT-01 / DAT-03, incident du 9 novembre).
 router.post  ('/me/favorites/bulk-remove',          auth.authRequired, writeLimiter, schema({ mangaIds: T.liste(T.id(), 10000).requis(), confirmer: T.entier() }), User.removeFavoritesBulk);
 router.get   ('/me/favorites/corbeille',            auth.authRequired, User.getCorbeille);
-router.post  ('/me/favorites/corbeille/restaurer',  auth.authRequired, writeLimiter, User.restaurerCorbeille);
+router.post  ('/me/favorites/corbeille/restaurer',  auth.authRequired, writeLimiter, schema({ lot: T.texte(64), mangaIds: T.liste(T.id(), 10000) }), User.restaurerCorbeille);
 // Chaque appel peut sortir vers une source et AniList : même limiteur que les relais.
-router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimiter, User.reparerCouvertures);
+router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimiter, schema({ mangaIds: T.liste(T.id(), 10000) }), User.reparerCouvertures);
 router.put   ('/me/favorites/:mangaId/category', auth.authRequired, schema({ category: T.texte(100), title: T.texte(512), cover: T.texte(65536), source: T.texte(64) }), User.setFavoriteCategory);
-router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
-router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, User.definirPerso);
+router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, schema({ title: T.texte(2000), cover: T.texte(65536) }), User.completerFavori);
+router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, schema({ title: T.texte(2000), titleAlt: T.texte(2000), author: T.texte(2000), description: T.texte(20000), tags: T.ou(T.texte(5000), T.liste(T.texte(200), 200)), cover: T.texte(262144) }), User.definirPerso);
 router.put   ('/me/favorites/:mangaId/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), User.archiverFavori);   // BIB-20
 router.put   ('/me/favorites/:mangaId/rappel',   auth.authRequired, writeLimiter, schema({ jours: T.entier(1, 365), chapitres: T.entier(1, 500) }), User.definirRappel);   // BIB-21
 router.delete('/me/favorites/:mangaId/rappel',   auth.authRequired, User.retirerRappel);
 
 router.get   ('/me/library',              auth.authRequired, User.getLibrary);
-router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);
+router.put   ('/me/library/:mangaId',     auth.authRequired, schema({ status: T.texte(16), rating: T.nombre() }), User.setLibraryStatus);
 
 router.get   ('/me/progress',             auth.authRequired, User.getAllProgress);
 router.put   ('/me/progress/:mangaId',    auth.authRequired, schema({ chapterId: T.id(), chapter: T.numero(), page: T.nombre(), totalPages: T.entier(0, 100000), source: T.texte(64), clientAt: T.texte(64), appareil: T.texte(200) }), User.setProgress);
@@ -325,20 +325,21 @@ router.post  ('/me/read-chapters/bulk',   auth.authRequired, schema({ mangaId: T
 router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, schema({ mangaId: T.id().requis(), chapterIds: T.liste(T.id(), 10000).requis() }), User.unmarkChaptersBulk);
 
 router.get   ('/me/lists',                auth.authRequired, User.getLists);
-router.post  ('/me/lists',                auth.authRequired, User.createList);
-router.post  ('/me/lists/copier',         auth.authRequired, writeLimiter, User.copierListes);   // PAGE-06, PAGE-08
-router.put   ('/me/lists/:id',            auth.authRequired, User.updateList);
+const LISTE = { name: T.texte(255), description: T.texte(20000), isPublic: T.ou(T.booleen(), T.entier(0, 1)), rules: T.ou(T.objet(), T.texte(20000)) };
+router.post  ('/me/lists',                auth.authRequired, schema(LISTE), User.createList);
+router.post  ('/me/lists/copier',         auth.authRequired, writeLimiter, schema({ depuis: T.liste(T.entier(1), 50), name: T.texte(255) }), User.copierListes);   // PAGE-06, PAGE-08
+router.put   ('/me/lists/:id',            auth.authRequired, schema(LISTE), User.updateList);
 router.delete('/me/lists/:id',            auth.authRequired, User.deleteList);
-router.post  ('/me/lists/:id/items',                auth.authRequired, User.addToList);
+router.post  ('/me/lists/:id/items',                auth.authRequired, schema({ mangaId: T.id(), source: T.texte(64), title: T.texte(2000), cover: T.texte(65536) }), User.addToList);
 router.delete('/me/lists/:id/items/:mangaId',       auth.authRequired, User.removeFromList);
 // Audit AMEL-37 : `list_items.position` servait deja au tri mais n'etait
 // ecrite nulle part — l'ordre affiche etait donc l'ordre d'ajout.
-router.put   ('/me/lists/:id/order',                auth.authRequired, User.reorderList);
+router.put   ('/me/lists/:id/order',                auth.authRequired, schema({ mangaIds: T.liste(T.id(), 10000) }), User.reorderList);
 
 // Audit AMEL-41 : les signets sortent du blob de reglages, qui etait recharge
 // a chaque page et reecrit en entier au moindre ajout.
 router.get   ('/me/bookmarks',            auth.authRequired, User.getBookmarks);
-router.post  ('/me/bookmarks',            auth.authRequired, User.addBookmark);
+router.post  ('/me/bookmarks',            auth.authRequired, schema({ mangaId: T.id(), chapterId: T.id(), source: T.texte(64), title: T.texte(2000), cover: T.texte(65536), chapterNum: T.numero(), page: T.nombre(), label: T.texte(2000), note: T.texte(5000) }), User.addBookmark);
 router.delete('/me/bookmarks/:mangaId/:chapterId', auth.authRequired, User.removeBookmark);
 
 // ── Migration entre sources (audit XIII.1) ──────────────────
@@ -356,8 +357,8 @@ router.delete('/me/bookmarks/:mangaId/:chapterId', auth.authRequired, User.remov
 // émis par un compte authentifié. `authLimiter` la protège du balayage —
 // 31^8 combinaisons, mais un attaquant sur le réseau ne doit pas pouvoir
 // essayer sans fin.
-router.post  ('/devices/pair-code',       auth.authRequired, pasDepuisUnAppareil, writeLimiter, Devices.emettreCode);   // SEC-27
-router.post  ('/devices/pair',            authLimiter,       Devices.appairer);
+router.post  ('/devices/pair-code',       auth.authRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Devices.emettreCode);   // SEC-27
+router.post  ('/devices/pair',            authLimiter, schema({ code: T.texte(64), nom: T.texte(1000), plateforme: T.texte(64), empreinte: T.texte(255), appVersion: T.texte(64) }),       Devices.appairer);
 router.get   ('/devices',                 auth.authRequired, Devices.lister);
 router.delete('/devices/:id',             auth.authRequired, Devices.revoquer);
 // P2.5 : le jeton de notification d'un appareil. Place AVANT `/devices/:id`
@@ -372,16 +373,16 @@ router.delete('/devices/:id',             auth.authRequired, Devices.revoquer);
 // ignorer un appui sur deux. Le garde-fou est ailleurs — une commande ne va
 // qu'aux appareils du même compte, et rien n'est stocké.
 router.get   ('/me/remote/stream',        auth.authRequired, Remote.flux);
-router.post  ('/me/remote',               auth.authRequired, Remote.commander);
+router.post  ('/me/remote',               auth.authRequired, schema({ action: T.texte(64), valeur: T.ou(T.nombre(), T.texte(32)) }), Remote.commander);
 router.get   ('/me/remote/ecrans',        auth.authRequired, Remote.ecrans);
 
-router.post  ('/devices/push-token',      auth.authRequired, writeLimiter, Devices.enregistrerJetonPush);
+router.post  ('/devices/push-token',      auth.authRequired, writeLimiter, schema({ token: T.texte(4096), plateforme: T.texte(64) }), Devices.enregistrerJetonPush);
 router.delete('/devices/push-token',      auth.authRequired, Devices.retirerJetonPush);
 
 router.get   ('/me/migrate',              auth.authRequired, Migration.liste);
 router.get   ('/me/migrate/candidats',    auth.authRequired, searchLimiter, Migration.candidats);
-router.post  ('/me/migrate',              auth.authRequired, writeLimiter,  Migration.migrer);
-router.post  ('/me/migrate/:id/annuler',  auth.authRequired, writeLimiter,  Migration.annuler);
+router.post  ('/me/migrate',              auth.authRequired, writeLimiter, schema({ de: T.objet(), vers: T.objet(), conserver: T.liste(T.texte(64), 20) }),  Migration.migrer);
+router.post  ('/me/migrate/:id/annuler',  auth.authRequired, writeLimiter, schema({}),  Migration.annuler);
 
 // Audit SEC-04 : cette route était la SEULE du groupe sans middleware d'auth.
 // Un visiteur anonyme obtenait un flux en direct de « qui lit quoi » — texte du
@@ -390,8 +391,8 @@ router.post  ('/me/migrate/:id/annuler',  auth.authRequired, writeLimiter,  Migr
 // Elle exige désormais une session, comme le reste de /me/*.
 router.get   ('/comments-recent',  auth.authRequired, User.getRecentComments);
 router.get   ('/comments/:mangaId',       auth.authOptional, User.getComments);
-router.post  ('/comments/:mangaId',       auth.authRequired, writeLimiter, champsTexte('text'), User.addComment);
-router.post  ('/comments/:commentId/report', auth.authRequired, writeLimiter, User.reportComment);
+router.post  ('/comments/:mangaId',       auth.authRequired, writeLimiter, champsTexte('text'), schema({ text: T.texte(20000), chapterId: T.ou(T.id(), T.texte(191)), parentId: T.entier(), spoiler: T.ou(T.booleen(), T.entier(0, 1)), visibility: T.texte(16) }), User.addComment);
+router.post  ('/comments/:commentId/report', auth.authRequired, writeLimiter, schema({ reason: T.texte(5000) }), User.reportComment);
 router.delete('/comments/:commentId',     auth.authRequired, User.deleteComment);
 
 // ── Import local (EPUB / PDF / CBZ) ─────────────
@@ -400,7 +401,7 @@ router.delete('/comments/:commentId',     auth.authRequired, User.deleteComment)
 // omettait le PDF, qui lui est réellement accepté. Voir ALLOWED dans
 // local.controller.js, seule source de vérité.
 router.post  ('/library/import/local',    auth.authRequired, Local.importLocal);
-router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, require('../lib/import-adresse').servir);   // PAGE-13
+router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, schema({ adresse: T.texte(4096) }), require('../lib/import-adresse').servir);   // PAGE-13
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.get   ('/library/local/:id/couverture', auth.authRequired, Local.couvertureLocale);   // FMT-02
@@ -413,7 +414,7 @@ router.put   ('/library/local/:id',       auth.authRequired, schema({ title: T.t
 // (middleware/auth.js le refuse avant le contrôleur).
 const JetonsApi = require('../controllers/compte/jetons-api');
 router.get   ('/me/api-tokens',           auth.authRequired, JetonsApi.lister);
-router.post  ('/me/api-tokens',           auth.authRequired, writeLimiter, JetonsApi.creer);
+router.post  ('/me/api-tokens',           auth.authRequired, writeLimiter, schema({ nom: T.texte(1000), portee: T.texte(16), jours: T.numero() }), JetonsApi.creer);
 router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer);
 
 // ── FEA-28 : catalogue OPDS des fichiers importés, pour les liseuses ──
@@ -423,7 +424,7 @@ router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer)
 // liseuse qui parcourt son catalogue n'est jamais freinée, un essai de
 // jetons au hasard l'est après 12 refus.
 router.get   ('/me/opds',                 auth.authRequired, Opds.etat);
-router.post  ('/me/opds',                 auth.authRequired, Opds.creer);
+router.post  ('/me/opds',                 auth.authRequired, schema({}), Opds.creer);
 router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
 router.get   ('/opds',                    authLimiter, Opds.authOpds, Opds.catalogue);
 router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
@@ -461,22 +462,22 @@ router.delete('/me/listes-suivies/:listId',    auth.authRequired, User.nePlusSui
 router.get   ('/me/notifications',            auth.authRequired, Notif.list);
 router.get   ('/me/notifications/unread',     auth.authRequired, Notif.unreadCount);
 router.delete('/me/notifications',            auth.authRequired, Notif.effacer);   // PAGE-10
-router.post  ('/me/notifications/read-all',   auth.authRequired, Notif.markAllRead);
-router.post  ('/me/notifications/:id/read',   auth.authRequired, Notif.markRead);
+router.post  ('/me/notifications/read-all',   auth.authRequired, schema({}), Notif.markAllRead);
+router.post  ('/me/notifications/:id/read',   auth.authRequired, schema({}), Notif.markRead);
 router.post  ('/me/notifications/:id/reporter', auth.authRequired, schema({ heures: T.entier(1, 168).requis() }), Notif.reporter);   // MAJ-07
 router.put   ('/me/notifications/:id/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), Notif.archiver);   // MAJ-07
 // Réglages de notification (audit AMEL-54)
 router.get   ('/me/notif-prefs',              auth.authRequired, Notif.getPrefs);
-router.put   ('/me/notif-prefs',              auth.authRequired, Notif.setPrefs);
-router.put   ('/me/notif-watch/:mangaId',     auth.authRequired, Notif.setWatch);
+router.put   ('/me/notif-prefs',              auth.authRequired, schema({ everyHours: T.entier(), calme: T.texte(16), resume: T.entier(), categories: T.objet(), fuseau: T.texte(64) }), Notif.setPrefs);
+router.put   ('/me/notif-watch/:mangaId',     auth.authRequired, schema({ notify: T.ou(T.booleen(), T.entier(0, 2), T.texte(16)) }), Notif.setWatch);
 router.get   ('/push/vapid',                   Notif.vapid);
-router.post  ('/me/push/subscribe',           auth.authRequired, Notif.subscribe);
+router.post  ('/me/push/subscribe',           auth.authRequired, schema({ endpoint: T.texte(2048), keys: T.objet() }), Notif.subscribe);
 
 // ── Administration & modération (role=admin) ────
 router.get   ('/admin/stats',                 auth.authRequired, adminRequired, Admin.stats);
 router.get   ('/admin/users',                 auth.authRequired, adminRequired, Admin.listUsers);
-router.put   ('/admin/users/:id/role',        auth.authRequired, adminRequired, Admin.setUserRole);
-router.put   ('/admin/users/:id/ban',         auth.authRequired, adminRequired, Admin.setUserBan);
+router.put   ('/admin/users/:id/role',        auth.authRequired, adminRequired, schema({ role: T.texte(16) }), Admin.setUserRole);
+router.put   ('/admin/users/:id/ban',         auth.authRequired, adminRequired, schema({ banned: T.ou(T.booleen(), T.entier(0, 1)) }), Admin.setUserBan);
 // CPT-11 : profil enfant d'un compte (classification, sources, horaires, code pour en sortir).
 router.get   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.lire);
 router.put   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, schema({ classification: T.parmi(['enfant', 'ado', 'tous']).requis(), sources: T.liste(T.texte(64), 200), plage: T.texte(5), fuseau: T.texte(64), code: T.texte(8) }), Parental.regler);
@@ -498,11 +499,11 @@ router.put   ('/admin/inscriptions',          auth.authRequired, adminRequired, 
 router.post  ('/admin/invitations',           auth.authRequired, adminRequired, writeLimiter, schema({ note: T.texte(80), jours: T.entier(1, 30) }), Inscriptions.inviter);
 router.delete('/admin/invitations/:id',       auth.authRequired, adminRequired, writeLimiter, Inscriptions.retirer);
 router.get   ('/admin/reports',               auth.authRequired, adminRequired, Admin.listReports);
-router.post  ('/admin/reports/:id/resolve',   auth.authRequired, adminRequired, Admin.resolveReport);
+router.post  ('/admin/reports/:id/resolve',   auth.authRequired, adminRequired, schema({ action: T.texte(16) }), Admin.resolveReport);
 
 // ── Ratings ─────────────────────────────────────
 router.get   ('/ratings/:mangaId',        auth.authOptional, User.getMangaRating);
-router.put   ('/ratings/:mangaId',        auth.authRequired, User.setMangaRating);
+router.put   ('/ratings/:mangaId',        auth.authRequired, schema({ rating: T.nombre(), scale: T.entier(), review: T.texte(20000) }), User.setMangaRating);
 router.delete('/ratings/:mangaId',        auth.authRequired, User.deleteMangaRating);
 // ── Journal de lecture : notes personnelles ──
 // DEC-08 : le navigateur relance les recherches enregistrées et signale
@@ -531,56 +532,56 @@ router.delete('/me/dates-lecture/:mangaId', auth.authRequired, writeLimiter, Use
 
 // ── Settings synchronisés ───────────────────────
 router.get   ('/me/settings',             auth.authRequired, User.getSettings);
-router.put   ('/me/settings',             auth.authRequired, User.setSettings);
+router.put   ('/me/settings',             auth.authRequired, schema({}), User.setSettings);
 // Audit PERF-09 : le cache titre → id AniList vivait dans user_settings.data,
 // rechargé À CHAQUE PAGE (7 348 des 8 188 octets du blob, sans éviction).
 // Table dédiée, chargée seulement par anilist.js.
 router.get   ('/me/anilist-links',        auth.authRequired, User.getAnilistLinks);
-router.put   ('/me/anilist-links',        auth.authRequired, User.setAnilistLinks);
+router.put   ('/me/anilist-links',        auth.authRequired, schema({}), User.setAnilistLinks);
 
 // ── Données ─────────────────────────────────────
 // SUI-01 à SUI-05 : services de suivi (MyAnimeList, MangaUpdates, Kitsu, Shikimori, Bangumi, MangaBaka).
 const Suivi = require('../controllers/suivi.controller');
 router.get   ('/me/suivi',                            auth.authRequired, Suivi.liste);
 router.get   ('/me/suivi/liens',                      auth.authRequired, Suivi.liens);
-router.post  ('/me/suivi/retour',                     auth.authRequired, authLimiter, Suivi.retour);
-router.post  ('/me/suivi/:service/connecter',         auth.authRequired, authLimiter, Suivi.connecter);
-router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, Suivi.autoriser);
+router.post  ('/me/suivi/retour',                     auth.authRequired, authLimiter, schema({ etat: T.texte(255), code: T.texte(4096) }), Suivi.retour);
+router.post  ('/me/suivi/:service/connecter',         auth.authRequired, authLimiter, schema({ identifiant: T.texte(255), motDePasse: T.texte(1024), jeton: T.texte(8192) }), Suivi.connecter);
+router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, schema({ redirection: T.texte(2048) }), Suivi.autoriser);
 router.delete('/me/suivi/:service',                   auth.authRequired, Suivi.deconnecter);
 router.get   ('/me/suivi/:service/chercher',          auth.authRequired, relayLimiter, Suivi.chercher);
-router.put   ('/me/suivi/:service/lien',              auth.authRequired, Suivi.lier);
-router.post  ('/me/suivi/:service/proposer',          auth.authRequired, relayLimiter, Suivi.proposer);   // SUI-04
-router.post  ('/me/suivi/:service/liens',             auth.authRequired, Suivi.lierEnLot);                // SUI-04
+router.put   ('/me/suivi/:service/lien',              auth.authRequired, schema({ mangaId: T.id(), source: T.texte(64), distantId: T.ou(T.id(64), T.texte(64)), distantTitre: T.texte(2000) }), Suivi.lier);
+router.post  ('/me/suivi/:service/proposer',          auth.authRequired, relayLimiter, schema({ series: T.liste(T.objet(), 1000) }), Suivi.proposer);   // SUI-04
+router.post  ('/me/suivi/:service/liens',             auth.authRequired, schema({ liens: T.liste(T.objet(), 1000) }), Suivi.lierEnLot);                // SUI-04
 router.get   ('/me/suivi/:service/ecarts',            auth.authRequired, relayLimiter, Suivi.ecarts);     // SUI-05
 router.get   ('/me/suivi/:service/liste',             auth.authRequired, relayLimiter, Suivi.listeDistante);
 router.get   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, Suivi.lire);
-router.put   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, Suivi.ecrire);
+router.put   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, schema({ entree: T.objet() }), Suivi.ecrire);
 router.get   ('/suivi/config',                        auth.authRequired, adminRequired, Suivi.config);
-router.put   ('/suivi/config/:service',               auth.authRequired, adminRequired, Suivi.poserConfig);
+router.put   ('/suivi/config/:service',               auth.authRequired, adminRequired, schema({ clientId: T.texte(255), secret: T.texte(1024) }), Suivi.poserConfig);
 router.get   ('/me/demenagement/bilan',  auth.authRequired, User.bilanDemenagement);   // SAU-07
 router.get   ('/me/export',               auth.authRequired, User.exportData);
-router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '48mb' }), User.importData);   // SEC-21 ; 48 Mo depuis que les notes portent des images (STA-08)
-router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);
+router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '48mb' }), schema({}), User.importData);   // SEC-21 ; 48 Mo depuis que les notes portent des images (STA-08)
+router.post  ('/me/clear-history',        auth.authRequired, schema({ days: T.entier(0, 100000) }), User.clearHistory);
 // Historique : suppression ciblee et export dedie (audit AMEL-112/113)
 router.get   ('/me/history',              auth.authRequired, User.lireHistorique);   // STA-04
 router.get   ('/me/history/export',       auth.authRequired, User.exportHistory);
 // Sauvegardes : lister, previsualiser, restaurer SON compte (audit AMEL-73)
 router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil, User.listBackups);   // SEC-27
-router.post  ('/me/backups',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, User.creerBackup);   // SAU-05
-router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
+router.post  ('/me/backups',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), User.creerBackup);   // SAU-05
+router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, schema({ passphrase: T.texte(1024) }), User.previewBackup);
 router.post  ('/me/backups/:file/verifier', auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), User.verifierBackup);   // SAU-11
 // FEA-05 : copie chiffrée sur un WebDAV. Réglage de toute l'instance.
 // HUB-07 : où sont les données, et les montrer dans l'explorateur.
 const Emplacements = require('../controllers/emplacements.controller');
 router.get   ('/app/emplacements',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.lire);
-router.post  ('/app/emplacements/:cle/ouvrir',  auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Emplacements.ouvrir);
+router.post  ('/app/emplacements/:cle/ouvrir',  auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Emplacements.ouvrir);
 const Distante = require('../controllers/sauvegarde-distante.controller');
 router.get   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Distante.lire);
-router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.regler);
+router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ url: T.texte(2048), utilisateur: T.texte(255), motDePasse: T.texte(1024), phrase: T.texte(1024) }), Distante.regler);
 router.delete('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.oublier);
-router.post  ('/app/sauvegarde-distante/copier',    auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.copier);
-router.post  ('/app/sauvegarde-distante/recuperer', auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.recuperer);
-router.post  ('/me/backups/:file/restore', auth.authRequired, pasDepuisUnAppareil, writeLimiter, User.restoreBackup);
+router.post  ('/app/sauvegarde-distante/copier',    auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, schema({}), Distante.copier);
+router.post  ('/app/sauvegarde-distante/recuperer', auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, schema({}), Distante.recuperer);
+router.post  ('/me/backups/:file/restore', auth.authRequired, pasDepuisUnAppareil, writeLimiter, schema({ passphrase: T.texte(1024) }), User.restoreBackup);
 router.post  ('/me/backups/:file/revenir', auth.authRequired, pasDepuisUnAppareil, writeLimiter, schema({ passphrase: T.texte(500) }), User.revenirBackup);   // SAU-08
 router.delete('/me/history/:mangaId',     auth.authRequired, User.deleteHistoryEntry);
 
@@ -589,7 +590,7 @@ router.get   ('/me/events',               auth.authRequired, User.getEvents);
 // manquait : les mesures partaient en 404 depuis toujours.
 // `writeLimiter` : une tranche toutes les 30 s par appareil, le plafond
 // d'ecriture habituel est largement au-dessus.
-router.post  ('/me/temps-lecture',        auth.authRequired, writeLimiter, User.ajouterTempsLecture);
+router.post  ('/me/temps-lecture',        auth.authRequired, writeLimiter, schema({ secondes: T.nombre(), mangaId: T.texte(191), source: T.texte(64) }), User.ajouterTempsLecture);
 router.get   ('/me/temps-lecture',        auth.authRequired, User.getTempsLecture);
 router.get   ('/me/stats',                auth.authRequired, User.getStats);
 router.get   ('/me/stats/periode',            auth.authRequired, User.getStatsPeriode);   // STA-02
@@ -597,11 +598,11 @@ router.get   ('/me/stats/vitesse',            auth.authRequired, User.getStatsVi
 router.get   ('/me/stats/temps-series',       auth.authRequired, User.getStatsTempsSeries);   // STA-03
 router.get   ('/me/stats/distribution',       auth.authRequired, User.getStatsDistribution);   // audit AMEL-57
 router.get   ('/me/updates',              auth.authRequired, User.checkUpdates);
-router.post  ('/me/updates/scan',         auth.authRequired, User.startUpdatesScan);
-router.post  ('/me/categories/rename',    auth.authRequired, User.renameCategory);
-router.post  ('/me/categories/delete',    auth.authRequired, User.deleteCategory);
-router.post  ('/me/favorites/category-bulk', auth.authRequired, User.setCategoryBulk);
-router.post  ('/me/favorites/etiquettes', auth.authRequired, writeLimiter, User.setEtiquettesBulk);   // FEA-21
+router.post  ('/me/updates/scan',         auth.authRequired, schema({ scope: T.texte(16), lang: T.texte(255), force: T.booleen() }), User.startUpdatesScan);
+router.post  ('/me/categories/rename',    auth.authRequired, schema({ from: T.texte(255), to: T.texte(255) }), User.renameCategory);
+router.post  ('/me/categories/delete',    auth.authRequired, schema({ name: T.texte(255) }), User.deleteCategory);
+router.post  ('/me/favorites/category-bulk', auth.authRequired, schema({ mangaIds: T.liste(T.id(), 10000), category: T.texte(255) }), User.setCategoryBulk);
+router.post  ('/me/favorites/etiquettes', auth.authRequired, writeLimiter, schema({ mangaIds: T.liste(T.id(), 10000), ajouter: T.liste(T.texte(255), 200), retirer: T.liste(T.texte(255), 200) }), User.setEtiquettesBulk);   // FEA-21
 router.get   ('/me/updates/scan',         auth.authRequired, User.getUpdatesScan);
 router.delete('/me/updates/scan',         auth.authRequired, User.annulerUpdatesScan);   // UPD-07
 
