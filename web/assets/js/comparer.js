@@ -189,6 +189,9 @@
         select.addEventListener('change', () => chargerB(autres[+select.value]));
         $('cmpAdopter').addEventListener('click', adopter);
         // Rien à déplacer pour une série qui n'est pas suivie ici.
+        // Au premier lancement la session s'ouvre pendant que la page se remplit :
+        // sans l'attendre, « Adopter » restait caché jusqu'au prochain passage.
+        await API.ready?.catch(() => false);
         try { suivie = !!API.isLoggedIn?.() && (await API.me.favorites()).some(f => f.mangaId === mangaId && (!f.source || f.source === sourceA)); } catch (e) { suivie = false; }
         chargerB(autres[+select.value || 0]);
     });
