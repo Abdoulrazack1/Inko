@@ -137,6 +137,11 @@ test('une planche chargée repose sa boîte avec son vrai ratio', () => {
     const i = SRC.indexOf('pageRatios.set(idx, r);');
     assert.notEqual(i, -1);
     const suite = SRC.slice(i, i + 400);
-    assert.match(suite, /const b = boiteReservee\(idx\);/);
-    assert.match(suite, /img\.style\.height = b\.h \+ 'px';/);
+    assert.match(suite, /poserBoite\(img, r, boiteReservee\(idx\)\);/);
+    // poserBoite : la boîte réservée, ou toute la largeur pour une bande (LEC-11).
+    const j = SRC.indexOf('function poserBoite(');
+    assert.notEqual(j, -1);
+    const corps = SRC.slice(j, j + 600);
+    assert.match(corps, /img\.style\.height = boite\.h \+ 'px';/);
+    assert.match(corps, /if \(estBande\(ratio\)\)/);
 });
