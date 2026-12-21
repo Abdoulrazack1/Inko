@@ -2667,10 +2667,12 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    reste masquée tant que le code n'est pas donné. */
 html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 .mh-verrou {
-  position: fixed; inset: 0; z-index: 10000;
+  position: fixed; inset: 0; z-index: 2147482000;   /* au-dessus des feuilles (feuille.js) */
   display: flex; align-items: center; justify-content: center;
   background: var(--bg); padding: var(--sp-6);
 }
+/* Une demande ponctuelle du code (CPT-10) : la page reste derrière, voilée. */
+.mh-verrou--demande { background: color-mix(in srgb, var(--bg) 92%, transparent); }
 .mh-verrou-boite { display: flex; flex-direction: column; gap: var(--sp-3); width: min(100%, 20rem); }
 .mh-verrou-boite h1 { font-family: var(--font-head); font-size: var(--t-l); margin: 0 0 var(--sp-2); text-align: center; }
 .mh-verrou-boite label { font-size: var(--t-s); color: var(--text2); }

@@ -1478,7 +1478,7 @@
         document.addEventListener('inko:verrou-oubli', async (e) => {
             e.preventDefault();
             try { await window.API.auth.logout(); } catch (er) { /* session locale effacée quand même */ }
-            try { localStorage.removeItem('inko_verrou'); sessionStorage.removeItem('inko_verrou_ok'); } catch (er) { /* noop */ }
+            try { localStorage.removeItem('inko_verrou'); sessionStorage.removeItem('inko_verrou_ok'); sessionStorage.removeItem('inko_cachees_ok'); } catch (er) { /* noop */ }
             location.replace('connexion.html');
         });
     }
