@@ -169,6 +169,7 @@
                 </div>
                 <div class="source-desc">${MH.esc(s.description || '')}</div>
                 ${MH.html`${origineDepot(s.depot)}`}
+                ${s.isolee ? MH.html`<div class="source-isolee">Tourne à part, sans accès au serveur. Sites permis : ${(s.hotes || []).join(', ') || 'aucun'}</div>` : ''}
                 <div class="source-caps">
                     ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
                 </div>

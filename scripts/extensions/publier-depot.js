@@ -51,7 +51,11 @@ function publier(dossier) {
         if (!d.isDirectory() || !fs.existsSync(f)) continue;
         const m = require(path.resolve(f));
         if (m.id !== d.name) { console.error(`✖ ${d.name}/index.js déclare l’id « ${m.id} » : le dossier doit porter le même nom.`); process.exit(1); }
-        extensions[m.id] = { version: String(m.version), nom: m.name || m.id, type: m.type === 'novel' ? 'novel' : 'manga' };
+        // SRC-01 : les sites que l'extension joindra. Inko l'isole et ne
+        // la laisse joindre que ceux-là ; sans `hotes`, elle ne joint rien.
+        const hotes = require('../../server/lib/isolement').hotesValides(m.hotes);
+        if (!hotes.length) console.warn(`⚠ ${m.id} ne déclare aucun site (« hotes ») : isolée, elle ne pourra rien joindre.`);
+        extensions[m.id] = { version: String(m.version), nom: m.name || m.id, type: m.type === 'novel' ? 'novel' : 'manga', hotes };
         hashes[m.id] = sha256(fs.readFileSync(f));
     }
     if (!Object.keys(extensions).length) { console.error('✖ aucune extension (<id>/index.js) dans ce dossier.'); process.exit(1); }
