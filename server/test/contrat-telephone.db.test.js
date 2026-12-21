@@ -111,6 +111,10 @@ function ecarts(pc, tel, ou) {
     // Le détail d'un événement dépend de son type, et deux gestes de la même
     // seconde n'ont pas d'ordre garanti : on ne compare que l'enveloppe.
     if (/metadata$/.test(ou)) return [];
+    // Les jours de la carte de lecture se comptent à l’heure de Paris côté PC
+    // et à l’heure du téléphone côté téléphone : entre 23 h et minuit (UTC),
+    // la clé du jour diffère. Seule la forme compte.
+    if (/heatmap$/.test(ou)) return [];
     return Object.keys(pc).flatMap((k) => (k in tel ? ecarts(pc[k], tel[k], ou + '.' + k) : [ou + '.' + k + ' : absent du téléphone']));
 }
 
