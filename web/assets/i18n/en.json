@@ -2232,7 +2232,10 @@
     "mode strict": "strict mode",
     ": tout passe alors par le hub, ou ne se fait pas.": ": everything then goes through the hub, or doesn’t happen.",
     "Mode strict : tout passe par le hub": "Strict mode: everything goes through the hub",
-    "Mode normal": "Normal mode"
+    "Mode normal": "Normal mode",
+    "Équipe de traduction": "Translation group",
+    "Toutes (version habituelle)": "All (usual version)",
+    "Masquer les autres équipes": "Hide other groups"
   },
   "patterns": [
     [

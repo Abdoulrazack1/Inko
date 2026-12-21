@@ -83,8 +83,16 @@ function mapManga(m) {
     };
 }
 
+/** Les équipes de traduction d'un chapitre (FIC-03), par leur nom. */
+function equipes(c) {
+    return (c.relationships || [])
+        .filter((r) => r.type === 'scanlation_group' && r.attributes?.name)
+        .map((r) => String(r.attributes.name).trim()).filter(Boolean);
+}
+
 function mapChapter(c) {
     const a = c.attributes || {};
+    const eq = equipes(c);
     return {
         id:           c.id,
         chapter:      a.chapter ? parseFloat(a.chapter) : null,
@@ -94,6 +102,7 @@ function mapChapter(c) {
         pages:        a.pages || 0,
         publishedAt:  a.publishAt || a.publishedAt,
         externalUrl:  a.externalUrl || null,
+        scanlator:    eq.length ? eq.join(' & ') : null,
     };
 }
 
@@ -104,7 +113,7 @@ module.exports = {
     lang:        'multi',
     baseUrl:     BASE,
     nsfw:        false,
-    version:     '1.3.0',
+    version:     '1.4.0',
     unit:      'chapter',
     description: 'Source officielle MangaDex API (scanlations communautaires, 80 000+ titres)',
     capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages', 'tags'],
@@ -233,6 +242,8 @@ module.exports = {
             'translatedLanguage[]': (lang || 'fr,en').split(','),
             'contentRating[]': ['safe', 'suggestive', 'erotica'],
             includeFutureUpdates: 0,
+            // FIC-03 : le nom des équipes, pour pouvoir en préférer une.
+            'includes[]': ['scanlation_group'],
         };
         let offset = 0, total = Infinity;
         const entries = [];
@@ -261,17 +272,30 @@ module.exports = {
         //
         // On compte donc ce qu'on ecarte et on le remonte. L'interface
         // peut le dire ; au minimum, le chiffre existe quelque part.
+        //
+        // Un même numéro existe souvent en plusieurs versions (langues,
+        // équipes). On en garde une par numéro — la liste reste une liste de
+        // chapitres — et les autres voyagent dans `versions` (FIC-03) : la
+        // fiche peut alors préférer une équipe sans redemander la source.
         const byNum = new Map();
+        const versions = new Map();
         let externes = 0;
         entries.forEach(c => {
             const m = mapChapter(c);
             if (m.chapter === null) return;
             if (m.externalUrl) { externes++; return; }
+            const v = { id: m.id, lang: m.lang, scanlator: m.scanlator, pages: m.pages, publishedAt: m.publishedAt, title: m.title };
+            if (!versions.has(m.chapter)) versions.set(m.chapter, []);
+            versions.get(m.chapter).push(v);
             const cur = byNum.get(m.chapter);
             const score = (x) => x.lang === 'fr' ? 2 : x.lang === 'en' ? 1 : 0;
             if (!cur || score(m) > score(cur)) byNum.set(m.chapter, m);
         });
         const results = [...byNum.values()].sort((a, b) => b.chapter - a.chapter);
+        for (const r of results) {
+            const v = versions.get(r.chapter);
+            if (v && v.length > 1) r.versions = v;
+        }
         return { total: results.length, results, externes };
     },
 

@@ -867,6 +867,11 @@
 }
 /* ── Sélection de chapitres (FIC-01) et numéros absents (FIC-04) ── */
 .chap-manquants { margin: 0 0 var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+/* FIC-03 — équipe de traduction préférée */
+.chap-equipe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+.chap-equipe > label:first-child { font-weight: 600; color: var(--text); }
+.chap-equipe-seule { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 36px; cursor: pointer; }
+.chapter-equipe { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chap-selection {
   position: sticky; top: var(--header-h, 56px); z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
