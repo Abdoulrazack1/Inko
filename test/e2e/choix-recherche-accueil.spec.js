@@ -44,7 +44,11 @@ test('accueil : masquer et déplacer un bloc, retrouvé sur un autre appareil', 
     const monter = page.getByRole('button', { name: 'Monter : Découvrir' });
     // Autant de fois qu’il y a de blocs avant lui (quatre depuis « Dans le foyer »).
     for (let i = 0; i < 4; i++) await monter.click();
-    const garde = page.waitForResponse((r) => r.url().includes('/me/settings') && r.request().method() === 'PUT');
+    // L'écriture qui porte le bloc masqué, pas une des précédentes.
+    const garde = page.waitForResponse((r) => {
+        if (!r.url().includes('/me/settings') || r.request().method() !== 'PUT') return false;
+        try { return JSON.parse(JSON.parse(r.request().postData() || '{}').accueilBlocs || '{}').caches?.includes('homeContinue'); } catch (e) { return false; }
+    });
     await page.getByRole('checkbox', { name: 'Reprendre la lecture' }).uncheck();
     await garde;
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-2.png') });
