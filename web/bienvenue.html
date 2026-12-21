@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Bienvenue</title>
+  <!-- meta:auto -->
+    <meta name="description" content="Régler Inko en quelques étapes : langue, thème, sources, import, sauvegarde et téléphone.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Bienvenue">
+    <meta property="og:description" content="Régler Inko en quelques étapes : langue, thème, sources, import, sauvegarde et téléphone.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Bienvenue">
+    <meta name="twitter:description" content="Régler Inko en quelques étapes : langue, thème, sources, import, sauvegarde et téléphone.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#eeece6">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/bienvenue.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container bv-page">
+    <h1 id="bvTitre">Bienvenue sur Inko</h1>
+    <p class="bv-sous">Six réglages, deux minutes. Chaque étape peut être passée et refaite plus tard dans les paramètres.</p>
+    <ol class="bv-etapes" id="bvEtapes" aria-label="Étapes"></ol>
+    <form class="bv-carte" id="bvCarte" novalidate>
+      <section class="bv-etape" data-etape="langue" aria-labelledby="bvT-langue">
+        <h2 id="bvT-langue" tabindex="-1">Langue</h2>
+        <p class="bv-aide">La langue de l’interface. Les chapitres gardent la langue de leur source.</p>
+        <div class="bv-choix" role="radiogroup" aria-labelledby="bvT-langue">
+          <label><input type="radio" name="bvLangue" value="fr"> Français</label>
+          <label><input type="radio" name="bvLangue" value="en"> English</label>
+        </div>
+      </section>
+      <section class="bv-etape" data-etape="theme" aria-labelledby="bvT-theme" hidden>
+        <h2 id="bvT-theme" tabindex="-1">Thème</h2>
+        <p class="bv-aide">Le changement s’applique tout de suite.</p>
+        <div class="bv-choix" role="radiogroup" aria-labelledby="bvT-theme">
+          <label><input type="radio" name="bvTheme" value="auto"> Comme l’appareil</label>
+          <label><input type="radio" name="bvTheme" value="light"> Clair</label>
+          <label><input type="radio" name="bvTheme" value="dark"> Sombre</label>
+          <label><input type="radio" name="bvTheme" value="amoled"> Noir pur (écran OLED)</label>
+          <label><input type="radio" name="bvTheme" value="contrast"> Contraste renforcé</label>
+        </div>
+      </section>
+      <section class="bv-etape" data-etape="sources" aria-labelledby="bvT-sources" hidden>
+        <h2 id="bvT-sources" tabindex="-1">Sources</h2>
+        <p class="bv-aide">Les sites où Inko cherche et lit. Décoche ceux qui ne t’intéressent pas : ils n’apparaîtront plus dans la recherche.</p>
+        <div class="bv-sources" id="bvSources" aria-busy="true">Chargement des sources…</div>
+        <p class="bv-aide"><a href="sources.html">Gérer les extensions</a></p>
+      </section>
+      <section class="bv-etape" data-etape="import" aria-labelledby="bvT-import" hidden>
+        <h2 id="bvT-import" tabindex="-1">Importer</h2>
+        <p class="bv-aide">Tu suivais déjà des séries ailleurs ? Reprends-les ici.</p>
+        <div class="bv-ligne">
+          <div>
+            <div class="bv-ligne-titre">Mihon, Tachiyomi, MyAnimeList ou AniList</div>
+            <div class="bv-aide">Une sauvegarde .tachibk, un export .xml (ou .xml.gz) ou un fichier .json.</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnImportListe">Choisir le fichier</button>
+          <input type="file" id="importListeFichier" aria-label="Fichier d’export à importer" accept=".xml,.gz,.json,.tachibk,.proto,application/xml,application/json,application/gzip,application/octet-stream" hidden>
+        </div>
+        <div class="bv-ligne import-liste-zone" id="importListeZone" hidden></div>
+        <div class="bv-ligne">
+          <div>
+            <div class="bv-ligne-titre">Tes propres fichiers</div>
+            <div class="bv-aide">EPUB, PDF ou CBZ, lus dans Inko.</div>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="import.html">Importer des fichiers</a>
+        </div>
+      </section>
+      <section class="bv-etape" data-etape="sauvegarde" aria-labelledby="bvT-sauvegarde" hidden>
+        <h2 id="bvT-sauvegarde" tabindex="-1">Sauvegarde</h2>
+        <p class="bv-aide">Ta bibliothèque, ta progression et ton journal restent chez toi. Garde-en une copie : un fichier chiffré, protégé par une phrase de passe qui ne quitte pas ton appareil.</p>
+        <div class="bv-ligne">
+          <div>
+            <div class="bv-ligne-titre">Sauvegarde chiffrée</div>
+            <div class="bv-aide">À garder sur une clé USB ou dans ton nuage. Une phrase perdue ne se récupère pas.</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="bvSauvegarder">Créer la sauvegarde</button>
+        </div>
+        <p class="bv-aide"><a href="parametres.html#backupCard">Voir les sauvegardes automatiques</a></p>
+      </section>
+      <section class="bv-etape" data-etape="appareil" aria-labelledby="bvT-appareil" hidden>
+        <h2 id="bvT-appareil" tabindex="-1">Téléphone</h2>
+        <div id="bvSurPc">
+          <p class="bv-aide">Lis ta bibliothèque sur ton téléphone : installe l’application Inko, puis scanne le code affiché ici.</p>
+          <div class="bv-ligne">
+            <div>
+              <div class="bv-ligne-titre">Connecter un téléphone</div>
+              <div class="bv-aide">Le code est valable 2 minutes et ne sert qu’une fois.</div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-appairer>Afficher le code</button>
+          </div>
+        </div>
+        <div id="bvSurTel" hidden>
+          <p class="bv-aide">Retrouve ta bibliothèque de l’ordinateur : sur le PC, ouvre Paramètres › Appareils › Afficher le code, puis scanne-le ici.</p>
+          <div class="bv-ligne">
+            <div class="bv-ligne-titre">Connecter un PC</div>
+            <button type="button" class="btn btn-secondary btn-sm" id="bvLierPc">Scanner le code</button>
+          </div>
+        </div>
+      </section>
+      <section class="bv-etape" data-etape="fin" aria-labelledby="bvT-fin" hidden>
+        <h2 id="bvT-fin" tabindex="-1">C’est prêt</h2>
+        <p class="bv-aide">Tout se retrouve dans les paramètres, et cet assistant aussi.</p>
+        <div class="bv-fin">
+          <a class="btn btn-primary" href="catalogue.html">Parcourir le catalogue</a>
+          <a class="btn btn-secondary" href="bibliotheque.html">Ma bibliothèque</a>
+        </div>
+      </section>
+      <div class="bv-nav" id="bvNav">
+        <button type="button" class="btn btn-ghost" id="bvPrec">Précédent</button>
+        <button type="button" class="btn btn-ghost" id="bvPasser">Passer cette étape</button>
+        <button type="submit" class="btn btn-primary" id="bvSuiv">Suivant</button>
+      </div>
+    </form>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/import-listes.js"></script>
+  <script src="assets/js/sauvegarde-chiffree.js"></script>
+  <script src="assets/js/appairage.js"></script>
+  <script src="assets/js/bienvenue.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

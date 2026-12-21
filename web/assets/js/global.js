@@ -2677,7 +2677,7 @@
         liste: 'Liste partagée', historique: 'Historique', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
         confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',
-        u: 'Profil public', serie: 'Série',
+        u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue',
     };
     const PARENTS = {
         notes: 'accueil', notifications: 'accueil', u: 'accueil',
@@ -2686,7 +2686,7 @@
         localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
         historique: 'profil', stats: 'profil', parametres: 'profil',
         sources: 'parametres', versions: 'parametres', systeme: 'parametres', anilist: 'parametres',
-        confidentialite: 'parametres', 'reference-api': 'parametres',
+        confidentialite: 'parametres', 'reference-api': 'parametres', bienvenue: 'parametres',
     };
     // Pages déjà dans l'en-tête du grand écran (pas de fil), ou qui ont le leur.
     const SANS_FIL = ['notes', 'sources', 'parametres', 'collection-detail', 'anilist', 'localreader'];

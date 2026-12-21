@@ -63,6 +63,9 @@
             title: 'Lis à ta façon',
             text: 'Page par page, double page ou défilement webtoon, sens manga, plein écran. Tes notes, ton journal et tes statistiques se remplissent pendant que tu lis.',
             cta: 'Commencer',
+            // HUB-01 : la visite présente, l'assistant règle. On le propose à
+            // la fin, sans l'imposer.
+            lien: { href: 'bienvenue.html', texte: 'Régler Inko pas à pas' },
         },
     ];
 
@@ -128,6 +131,8 @@
     .itr-next:hover{filter:brightness(1.08);transform:translateY(-1px)}
     .itr-prev{background:var(--bg3,#222);color:var(--text2,#bbb)}
     .itr-prev:hover{color:var(--text,#eee)}
+    .itr-lien{background:var(--bg3,#222);color:var(--text,#eee);text-decoration:none}
+    .itr-nav{flex-wrap:wrap}
     .itr-anim{animation:itrIn .32s ease both}
     @keyframes itrIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
     @media (max-width:480px){.itr-card{padding:38px 22px 24px}.itr-title{font-size:20px}.itr-text{font-size:13px}}
@@ -197,6 +202,7 @@
                 `<button class="itr-dot ${i === idx ? 'on' : ''}" data-i="${i}" aria-label="Étape ${i + 1}"></button>`).join('')}</div>
             <div class="itr-nav">
                 ${idx > 0 ? '<button class="itr-btn itr-prev">← Retour</button>' : ''}
+                ${s.lien && !location.pathname.endsWith('/' + s.lien.href) ? `<a class="itr-btn itr-lien" href="${window.MH.esc(s.lien.href)}">${window.MH.esc(s.lien.texte)}</a>` : ''}
                 <button class="itr-btn itr-next">${s.cta || 'Suivant →'}</button>
             </div>`;
         veil.querySelector('.itr-skip').onclick = () => done(true);
@@ -205,6 +211,8 @@
             window.MH?.toast?.(`Visite mise en pause — elle reprendra a l'etape ${idx + 1}`);
         };
         veil.querySelector('.itr-next').onclick = () => go(idx + 1);
+        const lien = veil.querySelector('.itr-lien');
+        if (lien) lien.addEventListener('click', () => done(true));
         const prev = veil.querySelector('.itr-prev');
         if (prev) prev.onclick = () => go(idx - 1);
         veil.querySelectorAll('.itr-dot').forEach(d => { d.onclick = () => go(+d.dataset.i); });

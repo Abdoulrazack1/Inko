@@ -39,7 +39,7 @@ async function listNotes(req, res, next) {
     try {
         const uid = req.user.id;
         const manga = req.query.manga;
-        const q = (req.query.q || '').trim();
+        const q = String(req.query.q || '').trim();
         const limit  = Math.min(Math.max(parseInt(req.query.limit || '500', 10) || 500, 1), 1000);   // API-14 : ?limit=abc
         // Audit J2/J3 : offset + total — au-delà de la limite, les notes les
         // plus anciennes disparaissaient silencieusement du Journal (et de sa
