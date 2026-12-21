@@ -3521,6 +3521,95 @@
         }
       }
     },
+    "/me/api-tokens": {
+      "get": {
+        "summary": "GET /me/api-tokens",
+        "operationId": "JetonsApi_lister",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "POST /me/api-tokens",
+        "operationId": "JetonsApi_creer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/api-tokens/{id}": {
+      "delete": {
+        "summary": "DELETE /me/api-tokens/:id",
+        "operationId": "JetonsApi_revoquer",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/opds": {
       "get": {
         "summary": "L'accès se gère depuis l'application (session ordinaire). Le flux, lui, n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une liseuse qui parcourt son catalogue n'est jamais freinée, un essai de jetons au hasard l'est après 12 refus.",
