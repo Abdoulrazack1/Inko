@@ -129,3 +129,13 @@
 .bilan-sources li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; }
 .bilan-sources li.bon { color: var(--text2); }
 .bilan-sources li.ko { color: var(--red-text); }
+
+/* SRC-06 : historique de santé, une barre par jour */
+.src-histo { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
+.src-histo-barres { display: inline-flex; align-items: flex-end; gap: var(--sp-0); height: 18px; }
+.src-jour { width: 6px; height: var(--h, 100%); border-radius: var(--r-trait); background: var(--bg4); }
+.src-jour-ok { background: var(--green-text, #22c55e); }
+.src-jour-moyen { background: #f59e0b; }
+.src-jour-ko { background: var(--red-text, #ef4444); }
+.src-jour-vide { background: var(--border2); }
+.src-histo-texte { min-width: 0; }

@@ -161,6 +161,7 @@
                 </div>
                 ${hotesHTML(s)}
                 ${pastilleSante(santeParId.get(s.id))}
+                ${MH.html`${historiqueSante(santeParId.get(s.id))}`}
                 ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
@@ -549,6 +550,26 @@
     }
 
     function formaterMs(ms) { return ms >= 1000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${ms} ms`; }
+    // SRC-06 : sept jours de disponibilité, une barre par jour, et la
+    // dernière panne avec sa cause en français. Rien tant que la source n'a
+    // pas servi : une courbe vide ne dirait rien.
+    function historiqueSante(h) {
+        const hist = h && h.historique;
+        if (!hist || hist.dispo == null) return '';
+        const noms = ['il y a 6 j', 'il y a 5 j', 'il y a 4 j', 'il y a 3 j', 'avant-hier', 'hier', 'aujourd’hui'];
+        const barres = hist.jours.map((j, i) => {
+            const d = j.dispo;
+            const classe = d == null ? 'src-jour-vide' : d >= 95 ? 'src-jour-ok' : d >= 60 ? 'src-jour-moyen' : 'src-jour-ko';
+            const titre = d == null ? `${noms[i]} : pas appelée` : `${noms[i]} : ${d} % de réussite (${j.oks + j.fails} requêtes)`;
+            return MH.html`<span class="${'src-jour ' + classe}" style="${'--h:' + (d == null ? 8 : Math.max(12, d)) + '%'}" title="${titre}"></span>`;
+        });
+        const panne = hist.dernierePanne;
+        return MH.html`<div class="src-histo">
+            <div class="src-histo-barres" role="img" aria-label="${'Disponibilité sur 7 jours : ' + String(hist.dispo).replace('.', ',') + ' %'}">${barres}</div>
+            <span class="src-histo-texte">${String(hist.dispo).replace('.', ',')} % sur 7 jours${panne ? MH.html` · dernière panne ${ilYA(panne.at)} : ${panne.cause}` : ' · aucune panne'}</span>
+        </div>`;
+    }
+
     function mesuresSante(h) {
         if (!h || !(h.requetes >= 3)) return '';
         const lente = h.latenceMs >= 3000, perdue = h.tauxEchec >= 20;
