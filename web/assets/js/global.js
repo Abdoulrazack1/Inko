@@ -3062,6 +3062,8 @@
     function initNotifications() {
         // DSK-05 : dans l'app de bureau, annoncer les nouveautés fenêtre réduite.
         if (window.__TAURI__) MH.charger('assets/js/notifs-systeme.js').then(() => window.MH.notificationsBureau(), () => {});
+        // PLT-06 / PLT-07 : fichiers et liens inko:// ouverts avec l'app de bureau.
+        if (window.__TAURI__) MH.charger('assets/js/ouvrir-bureau.js').then(() => window.MH.ouvertureBureau(), () => {});
         const btn = document.getElementById('btnNotif');
         if (!btn || !window.API?.isLoggedIn?.()) return;
         const refreshBadge = () =>

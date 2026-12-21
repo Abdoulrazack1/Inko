@@ -74,8 +74,42 @@
             if (/^https?:\/\/\S+$/i.test(texte) && !champ.form.hidden) { e.preventDefault(); champ.value = texte; champ.focus(); }
         });
 
-        loadList();
+        const premiereListe = loadList();
+        // PLT-06 : fichiers ouverts avec l'app de bureau (double-clic, glisser).
+        window.MH.importerDepuisBureau = () => premiereListe.then(importerDepuisBureau);
+        if (window.__TAURI__) window.MH.importerDepuisBureau();
     });
+
+    // ── PLT-06 : fichiers ouverts avec l'app de bureau ───────
+    // ouvrir-bureau.js les a mis de côté (chemin et nom). L'app de bureau ne
+    // donne leur contenu qu'à ces chemins-là. Ils suivent ensuite le chemin
+    // ordinaire de l'import ; s'il n'y en a qu'un, il s'ouvre aussitôt, qu'il
+    // vienne d'arriver ou qu'il ait déjà été là.
+    const CLE_BUREAU = 'inko_ouvrir_fichiers';
+    let enCoursBureau = false;
+    async function importerDepuisBureau() {
+        const invoke = window.__TAURI__?.core?.invoke;
+        if (!invoke || enCoursBureau) return;
+        let liste = [];
+        try { liste = JSON.parse(sessionStorage.getItem(CLE_BUREAU) || '[]'); } catch (e) { liste = []; }
+        sessionStorage.removeItem(CLE_BUREAU);
+        if (!Array.isArray(liste) || !liste.length) return;
+        enCoursBureau = true;
+        try {
+            const fichiers = [];
+            for (const f of liste) {
+                try {
+                    const octets = await invoke('lire_fichier', { chemin: f.chemin });
+                    fichiers.push(new File([octets], f.nom || f.chemin.split(/[\\/]/).pop()));
+                } catch (e) { MH.toast?.(`${f.nom} : ${e.message || e}`, 6000); }
+            }
+            if (!fichiers.length) return;
+            const entrees = await handleFiles(fichiers);
+            if (entrees && entrees.length === 1 && entrees[0].id) {
+                location.href = `localreader.html?id=${encodeURIComponent(entrees[0].id)}&type=${encodeURIComponent(entrees[0].type)}`;
+            }
+        } finally { enCoursBureau = false; }
+    }
 
     // ── Dossiers entiers (FMT-04) ────────────────────────────
     const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt)$/i;
@@ -86,6 +120,7 @@
     // donc ce qui est déjà là : c'est la reprise après une coupure.
     const cle = (nom, octets) => String(nom).split('/').pop().toLowerCase() + '|' + (+octets || 0);
     let connus = new Set();
+    let connusIds = new Map();   // clé → { id, type } : rouvrir un fichier déjà là (PLT-06)
 
     async function fichiersDeposes(dt) {
         const entrees = [...(dt.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
@@ -159,7 +194,10 @@
             const e = { fichier: f, nom: cheminDe(f), pct: 0, etat: 'attente', message: 'En attente',
                 origine: { fichier: cheminDe(f).split('/').pop(), octets: f.size || 0 } };
             const k = cle(f.name, f.size);
-            if (!f.adresse && f.size && (connus.has(k) || vus.has(k))) { e.etat = 'ignore'; e.message = 'Déjà importé'; e.pct = 1; }
+            if (!f.adresse && f.size && (connus.has(k) || vus.has(k))) {
+                e.etat = 'ignore'; e.message = 'Déjà importé'; e.pct = 1;
+                Object.assign(e, connusIds.get(k) || {});
+            }
             vus.add(k);
             return e;
         });
@@ -212,12 +250,14 @@
             const meta = await extraireMeta(e.fichier);
             e.message = 'Import…'; renderQueue(entrees);
             try {
-                await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: { ...(meta.meta || {}), ...e.origine } }, (p) => {
+                const rep = await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: { ...(meta.meta || {}), ...e.origine } }, (p) => {
                     e.pct = p;
                     e.message = `Import… ${Math.round(p * 100)} %`;
                     renderQueue(entrees);
                 });
                 e.etat = 'ok'; e.pct = 1; e.message = 'Importé';
+                e.id = rep && rep.id;
+                e.type = (rep && rep.type) || String(e.nom).split('.').pop().toLowerCase();
                 if (quota) { quota.utilise += e.fichier.size; renderQuota(); }
                 connus.add(cle(e.origine.fichier, e.origine.octets));
             } catch (err) {
@@ -233,6 +273,7 @@
         MH.toast?.([`${ok} importé(s)`, deja ? `${deja} déjà là` : '', ko ? `${ko} en échec` : '',
             horsFormat && liste.length ? `${horsFormat} ignoré(s), format non lu` : ''].filter(Boolean).join(' · '), ko || deja ? 6000 : 3500);
         loadList();
+        return entrees;
     }
 
     // ── Titre et couverture extraits du fichier (audit AMEL-25) ──
@@ -414,6 +455,7 @@
             // à jour du serveur ne doit pas se retrouver avec une page vide.
             items = Array.isArray(r) ? r : (r.items || []);
             connus = new Set(items.filter(it => it.meta && it.meta.fichier).map(it => cle(it.meta.fichier, it.meta.octets)));
+            connusIds = new Map(items.filter(it => it.meta && it.meta.fichier).map(it => [cle(it.meta.fichier, it.meta.octets), { id: it.id, type: it.type }]));
             quota = Array.isArray(r) ? null : (r.quota || null);
         } catch (e) {
             // « Aucun fichier importé » ferait croire les fichiers perdus.
