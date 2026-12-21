@@ -332,6 +332,14 @@ repris : les tomes d’une même série se rangent ensemble. Le bouton **Fiche**
 fichier permet de tout corriger : titre, couverture, série, auteurs, genres,
 résumé, et des notes visibles de toi seul.
 
+Tes propres textes s'importent aussi : un **.txt**, un **Markdown** (.md) ou un
+document **Word** (.docx) devient un EPUB sur ton appareil, avant d'être rangé.
+Les titres découpent les chapitres (dans un .txt, une ligne seule comme
+« Chapitre 3 ») ; le gras, l'italique, les listes et les citations sont gardés.
+Les images et les tableaux d'un document Word ne le sont pas. Dans un dossier
+importé en entier, les .txt et .md sont laissés de côté (ce sont souvent des
+« lisez-moi ») : choisis-les un par un.
+
 **Importer un dossier entier** prend tous les fichiers lisibles d’un dossier,
 sous-dossiers compris (on peut aussi le glisser sur la zone d’import). Ceux qui
 sont déjà dans Inko sont passés : si l’import s’est arrêté en route, relance

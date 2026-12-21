@@ -1,4 +1,4 @@
-// import.js — Import de fichiers locaux (EPUB / PDF / CBZ, et CBR, CB7, CBT convertis en CBZ)
+// import.js — Import de fichiers locaux (EPUB / PDF / CBZ ; CBR, CB7, CBT convertis en CBZ ; texte, Markdown, DOCX en EPUB)
 (function () {
     'use strict';
 
@@ -17,8 +17,8 @@
             <div class="im-drop" id="imDrop">
                 <div class="ic" style="color:var(--accent-text, var(--accent))">${MH.icon('upload', 34)}</div>
                 <div style="font-size:15px;color:var(--text);font-weight:600">Glisse un fichier ici, ou clique pour choisir</div>
-                <div class="hint">EPUB · PDF · CBZ · CBR · CB7 · CBT — jusqu'à 300 Mo</div>
-                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt" multiple hidden>
+                <div class="hint">EPUB · PDF · CBZ · CBR · CB7 · CBT · TXT · Markdown · DOCX — jusqu'à 300 Mo</div>
+                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.txt,.md,.markdown,.docx" multiple hidden>
             </div>
             <div class="im-dossier">
                 <button type="button" class="btn btn-sm" id="imChoisirDossier">Importer un dossier entier</button>
@@ -112,9 +112,14 @@
     }
 
     // ── Dossiers entiers (FMT-04) ────────────────────────────
-    const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt)$/i;
+    const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|txt|md|markdown|docx)$/i;
+    // FMT-07 : dans un DOSSIER, un .txt ou un .md est presque toujours un
+    // « lisez-moi » ou des notes, pas une lecture. On ne les prend que choisis
+    // un par un ; un DOCX, lui, entre aussi depuis un dossier.
+    const LISIBLE_DOSSIER = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|docx)$/i;
     // Chemin dans le dossier choisi (« Berserk/Tome 01.cbz ») ou, à défaut, le nom.
     const cheminDe = (f) => f.webkitRelativePath || f.cheminRelatif || f.name;
+    const lisible = (f) => (cheminDe(f).includes('/') ? LISIBLE_DOSSIER : LISIBLE).test(f.name);
     // Un fichier déjà importé se reconnaît à son nom et à sa taille d'origine,
     // gardés avec lui (meta.fichier, meta.octets). Relancer un dossier saute
     // donc ce qui est déjà là : c'est la reprise après une coupure.
@@ -186,8 +191,8 @@
         let liste = [...files];
         // Un dossier contient aussi des images isolées, des .txt, des .DS_Store :
         // on ne garde que ce qu'Inko sait lire, et on le dit à la fin.
-        const horsFormat = liste.filter(f => !f.adresse && !LISIBLE.test(f.name)).length;
-        if (liste.length > 1) liste = liste.filter(f => f.adresse || LISIBLE.test(f.name));
+        const horsFormat = liste.filter(f => !f.adresse && !lisible(f)).length;
+        if (liste.length > 1) liste = liste.filter(f => f.adresse || lisible(f));
         liste.sort((a, b) => cheminDe(a).localeCompare(cheminDe(b), 'fr', { numeric: true }));
         const vus = new Set();
         const entrees = liste.map(f => {
@@ -201,7 +206,7 @@
             vus.add(k);
             return e;
         });
-        if (!entrees.length) { if (horsFormat) MH.toast?.('Aucun fichier lisible ici (EPUB, PDF, CBZ, CBR, CB7, CBT).'); return; }
+        if (!entrees.length) { if (horsFormat) MH.toast?.('Aucun fichier lisible ici (EPUB, PDF, CBZ, CBR, CB7, CBT, TXT, Markdown, DOCX).'); return; }
 
         // Refus AVANT téléversement quand c'est déjà décidable : inutile
         // d'envoyer 300 Mo pour se voir refuser à l'arrivée.
@@ -240,6 +245,15 @@
                         e.message = `Conversion en CBZ… ${Math.round(p * 100)} %`;
                         renderQueue(entrees);
                     });
+                    e.nom = e.fichier.name;
+                    if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
+                } catch (err) { e.etat = 'echec'; e.message = err.message || 'Conversion impossible'; renderQueue(entrees); continue; }
+            }
+            // FMT-07 : texte, Markdown et DOCX deviennent un EPUB ici, avant l'envoi.
+            if (window.MH.versEpub?.aConvertir(e.nom)) {
+                e.etat = 'encours'; e.message = 'Conversion en EPUB…'; renderQueue(entrees);
+                try {
+                    e.fichier = await window.MH.versEpub.versEpub(e.fichier);
                     e.nom = e.fichier.name;
                     if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
                 } catch (err) { e.etat = 'echec'; e.message = err.message || 'Conversion impossible'; renderQueue(entrees); continue; }
