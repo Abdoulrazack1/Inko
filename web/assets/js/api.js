@@ -1021,6 +1021,9 @@
                     (rang.has(a.id) ? rang.get(a.id) : 1e9) - (rang.has(b.id) ? rang.get(b.id) : 1e9));
             },
             health:       ()      => get('/extensions/health'),
+            // SRC-11 : le contrôle quotidien, et le relancer (administrateur).
+            controle:       ()    => get('/extensions/controle'),
+            controleLancer: ()    => request('POST', '/extensions/controle', {}, { timeout: 180000 }),
         },
 
         // ── Mangas (public, route automatiquement selon la source courante) ──

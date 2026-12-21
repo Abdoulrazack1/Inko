@@ -199,3 +199,11 @@
 .versions-liste h3 span { color: var(--text3); font-weight: 400; }
 .versions-liste ul { margin: 0; padding-left: var(--sp-4); font-size: var(--t-s); }
 .versions-installee h3 { color: var(--accent-text, var(--accent)); }
+
+/* SRC-11 : le contrôle quotidien des sources */
+.controle-sources { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.controle-sources[hidden] { display: none; }
+.controle-etat { margin: var(--sp-2) 0 0; font-size: var(--t-s); color: var(--text2); }
+.controle-liste { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); font-size: var(--t-s); }
+.controle-liste li { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); }
+.controle-liste strong { margin-right: var(--sp-2); }

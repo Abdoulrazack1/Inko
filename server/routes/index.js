@@ -197,6 +197,10 @@ router.get ('/extensions/updates',  auth.authRequired, Ext.checkUpdates);
 // d'administrateur. Aucune donnee confidentielle : des compteurs de
 // disponibilite de sites publics.
 router.get ('/extensions/health',   auth.authRequired, Ext.healthStatus);
+// SRC-11 : le contrôle quotidien des sources. Le lire est utile à tous ;
+// le relancer sort vers chaque site, donc administrateur et limité.
+router.get ('/extensions/controle', auth.authRequired, require('../lib/controle-sources').servirLecture);
+router.post('/extensions/controle', auth.authRequired, adminRequired, relayLimiter, schema({}), require('../lib/controle-sources').servirLancement);
 // Sante de l'instance (audit AMEL-116) : /api/health repond par oui/non et
 // sert de sonde Docker. Celui-ci dit depuis quand, avec quoi, et si les
 // sauvegardes tournent encore.
