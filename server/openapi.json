@@ -3827,6 +3827,42 @@
         }
       }
     },
+    "/library/local/{id}/koreader": {
+      "get": {
+        "summary": "GET /library/local/:id/koreader",
+        "operationId": "Koreader_positionFichier",
+        "tags": [
+          "library"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/library/local/{id}": {
       "delete": {
         "summary": "DELETE /library/local/:id",
@@ -4121,6 +4157,104 @@
         "parameters": [
           {
             "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/koreader/users/create": {
+      "post": {
+        "summary": "INT-02 : serveur de synchronisation KOReader (protocole kosync). Même jeton que les liseuses OPDS, envoyé en MD5 par KOReader (koreader.controller.js).",
+        "operationId": "Koreader_creerCompte",
+        "tags": [
+          "koreader"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/koreader/users/auth": {
+      "get": {
+        "summary": "GET /koreader/users/auth",
+        "operationId": "Koreader_autorise",
+        "tags": [
+          "koreader"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/koreader/healthcheck": {
+      "get": {
+        "summary": "GET /koreader/healthcheck",
+        "operationId": "Koreader_sante",
+        "tags": [
+          "koreader"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/koreader/syncs/progress": {
+      "put": {
+        "summary": "PUT /koreader/syncs/progress",
+        "operationId": "Koreader_envoyer",
+        "tags": [
+          "koreader"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/koreader/syncs/progress/{document}": {
+      "get": {
+        "summary": "GET /koreader/syncs/progress/:document",
+        "operationId": "Koreader_lire",
+        "tags": [
+          "koreader"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "document",
             "in": "path",
             "required": true,
             "schema": {

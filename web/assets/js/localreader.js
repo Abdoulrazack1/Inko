@@ -79,6 +79,24 @@
         } catch (e) { /* hors-ligne : la position locale reste valable */ }
     }
 
+    // INT-02 : une liseuse KOReader synchronisée avec Inko a peut-être lu plus
+    // loin. Sa position, si elle est plus récente, devient celle d'ouverture.
+    async function progKoreader() {
+        if (window.INKO_AUTONOME || !window.API?.isLoggedIn?.() || !window.API.local?.koreader) return;
+        try {
+            const r = await window.API.local.koreader(id);
+            const p = r && r.position;
+            const local = progLoad();
+            if (!p || (local && (local.at || 0) >= (p.at || 0))) return;
+            // L'identifiant vient de l'adresse : jamais une clé du prototype.
+            if (id === '__proto__' || id === 'constructor' || id === 'prototype') return;
+            // Table reconstruite (Map) : aucune écriture par clé calculée.
+            const all = new Map(Object.entries(progAll())); all.set(id, p);
+            localStorage.setItem(PROG_KEY, JSON.stringify(Object.fromEntries(all)));
+            window.MH?.toast?.(r.appareil ? `Reprise à ta position sur ${r.appareil}.` : 'Reprise à ta position sur ta liseuse.');
+        } catch (e) { /* hors-ligne ou hub ancien : la position d'Inko reste valable */ }
+    }
+
     // Suit la page (image/canvas) en haut du viewport dans un conteneur empilé et
     // enregistre son index (débounce). Utilisé pour CBZ et PDF.
     function trackPages(cont, selector) {
@@ -88,7 +106,8 @@
                 if (!e.isIntersecting) continue;
                 const idx = +e.target.dataset.idx || 0;
                 clearTimeout(timer);
-                timer = setTimeout(() => progSave({ mode: 'page', page: idx }), 400);
+                // `total` : KOReader compare des pourcentages (INT-02).
+                timer = setTimeout(() => progSave({ mode: 'page', page: idx, total: cont.querySelectorAll(selector).length }), 400);
             }
         }, { rootMargin: '0px 0px -80% 0px' });   // « courante » = proche du haut
         cont.querySelectorAll(selector).forEach(el => io.observe(el));
@@ -149,6 +168,7 @@
 
         try {
             await progPull();   // audit MD2 : reprend la position la plus récente du compte
+            await progKoreader();
             // Mode autonome : le fichier vit dans IndexedDB, pas derrière une
             // URL. `API.local.fileUrl()` désignerait le hub — une adresse qui
             // n'existe pas ici, et l'ouverture échouerait sur un « Fichier
@@ -431,7 +451,7 @@
             document.getElementById('lrNext').disabled = i === spine.length - 1;
             document.getElementById('lrPrev').onclick = () => showChapter(i - 1);
             document.getElementById('lrNext').onclick = () => showChapter(i + 1);
-            progSave({ mode: 'epub', chapter: i });
+            progSave({ mode: 'epub', chapter: i, total: spine.length });
             TTS.stop();   // change de chapitre = on coupe la lecture audio en cours
         };
 

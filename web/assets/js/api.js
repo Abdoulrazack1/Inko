@@ -1343,6 +1343,8 @@
             remove:  (id) => del('/library/local/' + id),
             modifier: (id, fiche) => put('/library/local/' + encodeURIComponent(id), fiche),   // FMT-05
             fileUrl: (id) => API_BASE + '/library/local/' + encodeURIComponent(id) + '/file',
+            /** La dernière position venue de KOReader, convertie (INT-02). */
+            koreader: (id) => get('/library/local/' + encodeURIComponent(id) + '/koreader'),
             // `meta` accepte une chaîne (titre seul, forme historique) ou un
             // objet { title, cover }. Audit AMEL-25 : la vignette est extraite
             // du fichier par le client et voyage avec le téléversement.
