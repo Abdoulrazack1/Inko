@@ -3,8 +3,6 @@
    ============================================================ */
 .sv { max-width: 860px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .sv h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
-.sv-retour { margin-bottom: var(--sp-3); font-size: var(--t-s); }
-.sv-retour a { color: var(--text2); }
 .sv-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-5); }
 .sv-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0 0 var(--sp-4); }
 .sv-vide { color: var(--text2); font-size: var(--t-s); }
