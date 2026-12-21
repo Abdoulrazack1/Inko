@@ -60,3 +60,23 @@ test('sans session possible, l’erreur remonte telle quelle, sans boucle', asyn
     await assert.rejects(p, /Non authentifié/);
     assert.strictEqual(appels.filter((c) => c === '/api/me/favorites').length, 1);
 });
+
+test('les réglages partent un par un, dans l’ordre', async () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>',
+        { url: 'http://localhost:8088/accueil.html', runScripts: 'outside-only' });
+    const win = dom.window;
+    const ordre = [];
+    win.fetch = async (url, opts = {}) => {
+        const chemin = String(url).replace(/^https?:\/\/[^/]+/, '');
+        if (chemin === '/api/me/settings' && opts.method === 'PUT') {
+            const v = JSON.parse(opts.body).densite;
+            ordre.push('début ' + v);
+            await new Promise((r) => setTimeout(r, v === 'compact' ? 40 : 1));
+            ordre.push('fin ' + v);
+        }
+        return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: () => Promise.resolve({ ok: true, user: { id: 1 } }) };
+    };
+    win.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8'));
+    await Promise.all([win.API.me.saveSettings({ densite: 'compact' }), win.API.me.saveSettings({ densite: null })]);
+    assert.deepStrictEqual(ordre, ['début compact', 'fin compact', 'début null', 'fin null']);
+});
