@@ -205,9 +205,11 @@
             }
             renderSidebar();
             updateTabsLabels();
+            redessinerCommentaires();
         } catch(e) {
             chapters = [];
             chapitresRecus = true;
+            redessinerCommentaires();
             if (activeTab === 'chapitres') renderTab('chapitres');
             document.getElementById('apercuChapsList')?.replaceChildren(videChapitres());
         }
@@ -1268,6 +1270,23 @@
         return c ? chapLabel(c) : id;
     }
 
+    // SOC-02 : les commentaires déjà affichés, revus une fois la liste des chapitres connue.
+    function redessinerCommentaires() {
+        const l = document.getElementById('commentsList');
+        if (l && commentItems.length) renderCommentTree(l, commentItems);
+    }
+    // SOC-02 : jusqu'où la personne a lu — chapitres marqués lus et reprise.
+    function chapitreEnAvance(c) {
+        if (!c.chapterId || readChapsSet.has(c.chapterId) || progress?.chapterId === c.chapterId) return false;
+        if (!chapitresRecus) return true;   // la liste arrive : replié en attendant, redessiné ensuite
+        const ch = (chapters || []).find(x => x.id === c.chapterId);
+        if (!ch) return false;   // chapitre inconnu ici : rien pour juger, on montre
+        const n = parseFloat(ch.chapter);
+        let lu = parseFloat(progress?.chapter);
+        for (const x of chapters || []) if (readChapsSet.has(x.id) && Number.isFinite(parseFloat(x.chapter))) lu = Math.max(Number.isFinite(lu) ? lu : -Infinity, parseFloat(x.chapter));
+        return !(Number.isFinite(n) && Number.isFinite(lu) && n <= lu);
+    }
+
     // Pagination par fil (audit N51) : on garde en mémoire les fils déjà chargés,
     // et « Voir les commentaires précédents » va chercher les fils plus anciens.
     const COMMENTS_PAGE = 50;
@@ -1406,7 +1425,11 @@
         });
         roots.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)); // récents en haut
 
-        const one = (c, isReply) => {
+        // SOC-02 : un commentaire rattaché à un chapitre que l'on n'a pas encore
+        // atteint reste replié, même sans marque de spoiler — ses réponses aussi.
+        const voiles = new Set(roots.filter(r => r.user !== myName && chapitreEnAvance(r)).map(r => r.id));
+
+        const one = (c, isReply, enAvance = false) => {
             const canDel = loggedIn && (c.user === myName || isAdmin);
             const flagged = isAdmin && c.reports > 0 ? `<span title="${c.reports} signalement(s)" style="color:#ef4444;font-size:11px">⚑ ${c.reports}</span>` : '';
             // Audit AMEL-50 : la portée n'est affichée que quand elle s'écarte
@@ -1422,9 +1445,12 @@
             // dans le DOM (il est déjà arrivé du serveur) mais n'est pas
             // lisible : c'est un avertissement, pas un contrôle d'accès.
             const corps = linkifyMentions(MH.esc(c.text || ''));
-            const texte = c.spoiler
-                ? `<div class="comment-text comment-spoiler" data-spoiler="${c.id}" role="button" tabindex="0"
-                        aria-label="Spoiler masqué — afficher"><span class="comment-spoiler-veil">Spoiler — cliquer pour afficher</span><span class="comment-spoiler-body">${corps}</span></div>`
+            const voile = enAvance
+                ? (isReply ? 'Réponse à un commentaire sur un chapitre que tu n’as pas encore lu — afficher' : `Sur ${chapLabelParId(c.chapterId)}, que tu n’as pas encore lu — afficher`)
+                : c.spoiler ? 'Spoiler — cliquer pour afficher' : '';
+            const texte = voile
+                ? `<div class="comment-text comment-spoiler${enAvance ? ' comment-avance' : ''}" data-spoiler="${c.id}" role="button" tabindex="0"
+                        aria-label="${MH.esc(enAvance ? 'Commentaire masqué : chapitre pas encore lu — afficher' : 'Spoiler masqué — afficher')}"><span class="comment-spoiler-veil">${MH.esc(voile)}</span><span class="comment-spoiler-body">${corps}</span></div>`
                 : `<div class="comment-text">${corps}</div>`;
             return `
             <div class="comment-item" id="comment-${c.id}" data-cid="${c.id}" style="${isReply ? 'margin-left:42px;' : ''}">
@@ -1448,7 +1474,8 @@
 
         listEl.innerHTML = roots.map(r => {
             const replies = (repliesByRoot.get(r.id) || []).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
-            return one(r, false) + replies.map(rep => one(rep, true)).join('');
+            const enAvance = voiles.has(r.id);
+            return one(r, false, enAvance) + replies.map(rep => one(rep, true, enAvance)).join('');
         }).join('');
 
         if (commentHasMore) {
