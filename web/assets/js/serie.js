@@ -306,7 +306,7 @@
             </div>
             <div class="serie-info">
                 <div class="serie-title-tags">
-                    ${(fiche.tags || []).slice(0, 4).map(g => `<a href="catalogue.html?q=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
+                    ${(fiche.tags || []).slice(0, 4).map(g => `<a href="genre.html?nom=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
                 </div>
                 <h1 class="serie-title">${MH.esc(fiche.title)}</h1>
                 ${fiche.titleAlt ? `<div class="serie-title-jp">${MH.esc(fiche.titleAlt)}</div>` : ''}
@@ -1181,7 +1181,7 @@
         // explore, la place ne manque pas.
         (manga.tags || []).slice(0, 12).forEach(t => {
             liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:12.5px"
-                href="catalogue.html?tags=${encodeURIComponent(t)}">${MH.esc(t)}</a>`);
+                href="genre.html?nom=${encodeURIComponent(t)}">${MH.esc(t)}</a>`);
         });
         if (!liens.length) return;
         row.innerHTML = liens.join('');
@@ -1978,7 +1978,7 @@
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Tags</h2></div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
                 ${(vue().tags || []).map(t =>
-                    `<a href="catalogue.html?q=${encodeURIComponent(t)}" class="tag tag-link">${MH.esc(t)}</a>`
+                    `<a href="genre.html?nom=${encodeURIComponent(t)}" class="tag tag-link">${MH.esc(t)}</a>`
                 ).join('')}
             </div>
         </div>

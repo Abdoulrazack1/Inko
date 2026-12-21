@@ -1,0 +1,11 @@
+/* ── Page d'un genre (DEC-04) ── */
+.ge-page { padding-top: var(--sp-4); padding-bottom: var(--sp-6); }
+.ge-sur { margin: 0; color: var(--text3); font-size: var(--t-s); text-transform: uppercase; letter-spacing: .06em; }
+.ge-page h1 { margin: var(--sp-1) 0 var(--sp-2); }
+.ge-source { color: var(--text2); margin: 0 0 var(--sp-4); font-size: var(--t-s); }
+.ge-vues { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-4); border-bottom: 1px solid var(--border2); }
+.ge-vues [role="tab"] { min-height: 44px; padding: 0 var(--sp-3); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text2); font-weight: 600; cursor: pointer; }
+.ge-vues [role="tab"][aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.ge-vues [role="tab"]:hover { color: var(--text); }
+.ge-carte .se-cover { display: block; position: relative; }
+.ge-attente { color: var(--text3); }

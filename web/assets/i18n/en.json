@@ -2249,7 +2249,19 @@
     "Chercher une œuvre": "Search for a title",
     "Aucune œuvre trouvée": "No title found",
     "Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.": "Your sources know no title signed with this name. Some only search titles.",
-    "Chercher ce nom dans les titres": "Search this name in titles"
+    "Chercher ce nom dans les titres": "Search this name in titles",
+    "Genre": "Genre",
+    "Affiner dans le catalogue": "Refine in the catalogue",
+    "Récents": "Recent",
+    "La source n’a pas répondu": "The source did not respond",
+    "Réessaie dans un instant.": "Try again in a moment.",
+    "Tout est déjà commencé": "Everything is already started",
+    "Les séries populaires et récentes de ce genre sont toutes dans ta lecture.": "The popular and recent series of this genre are all in your reading.",
+    "Voir dans le catalogue": "See in the catalogue",
+    "Rien dans ce genre": "Nothing in this genre",
+    "La source active ne range aucune série sous ce nom.": "The active source files no series under this name.",
+    "Aucun genre choisi": "No genre chosen",
+    "Ouvre une série, puis un de ses genres.": "Open a series, then one of its genres."
   },
   "patterns": [
     [
