@@ -1,0 +1,80 @@
+// UXD-21 : la coquille sur grand écran — barre latérale, trois icônes en haut,
+// barre de titre fondue dans l'en-tête de l'application Windows.
+const { test, expect } = require('@playwright/test');
+const { figer } = require('../helpers/donnees-figees');
+
+test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
+
+async function ouvrir(page, largeur, hauteur = 900, adresse = '/bibliotheque.html') {
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await figer(page, 'dark');
+    await page.goto(adresse, { waitUntil: 'load' });
+    await page.locator('.site-header').waitFor();
+}
+const nav = (page) => page.getByRole('navigation', { name: 'Navigation principale' });
+const largeur = async (page) => Math.round((await nav(page).boundingBox()).width);
+
+test('grand écran : les pages à gauche avec leur mot, trois icônes en haut', async ({ page }) => {
+    await ouvrir(page, 1440);
+    expect(await largeur(page)).toBe(216);
+    for (const mot of ['Accueil', 'Catalogue', 'Journal', 'Mes listes', 'Téléchargements', 'Statistiques', 'Sources', 'Paramètres']) {
+        await expect(nav(page).getByRole('link', { name: mot, exact: true })).toBeVisible();
+    }
+    await expect(nav(page).locator('[aria-current="page"]')).toContainText('Bibliothèque');
+    const enHaut = page.locator('.header-actions').locator('.header-icon-btn:visible, .header-user:visible');
+    expect(await enHaut.count()).toBeLessThanOrEqual(3);
+    // La page commence après la barre, et rien ne déborde sur le côté.
+    expect((await page.locator('main').boundingBox()).x).toBeGreaterThanOrEqual(216);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('repliée d’un clic, elle le reste à la page suivante', async ({ page }) => {
+    await ouvrir(page, 1440);
+    const bascule = nav(page).getByRole('button', { name: 'Replier' });
+    await expect(bascule).toHaveAttribute('aria-expanded', 'true');
+    await bascule.click();
+    expect(await largeur(page)).toBe(64);
+    await page.goto('/accueil.html', { waitUntil: 'load' });
+    await page.locator('.site-header').waitFor();
+    expect(await largeur(page)).toBe(64);
+    // Sans le mot à l'écran, le lien garde son nom ; il s'affiche au clavier.
+    const lien = nav(page).getByRole('link', { name: 'Journal', exact: true });
+    await lien.focus();
+    await expect(lien.locator('.rail-mot')).toHaveCSS('opacity', '1');
+    await nav(page).getByRole('button', { name: 'Déplier' }).click();
+    expect(await largeur(page)).toBe(216);
+});
+
+test('fenêtre moyenne : icônes seules ; tablette : pas de barre latérale', async ({ page }) => {
+    await ouvrir(page, 1100);
+    expect(await largeur(page)).toBe(64);
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await expect(nav(page)).toBeHidden();
+    await expect(page.locator('#inkoMobileNav')).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).paddingLeft)).toBe('0px');
+});
+
+test('fenêtre basse : la barre défile, Paramètres reste atteignable', async ({ page }) => {
+    await ouvrir(page, 1440, 480);
+    const lien = nav(page).getByRole('link', { name: 'Paramètres' });
+    await lien.scrollIntoViewIfNeeded();
+    await expect(lien).toBeInViewport();
+});
+
+test('lecture privée depuis la barre', async ({ page }) => {
+    await ouvrir(page, 1440);
+    await nav(page).getByRole('button', { name: 'Lecture privée' }).click();
+    await expect(page.locator('body')).toHaveClass(/incognito-on/);
+});
+
+test('application Windows : les boutons de fenêtre dans l’en-tête, sans bande au-dessus', async ({ page }) => {
+    await page.addInitScript(() => { window.__TAURI__ = { window: { getCurrentWindow: () => ({ minimize() { window.__reduit = true; } }) } }; });
+    await ouvrir(page, 1440);
+    expect((await page.locator('.site-header').boundingBox()).y).toBe(0);
+    await expect(page.locator('.site-header')).toHaveAttribute('data-tauri-drag-region', '');
+    const profil = await page.locator('.header-actions').boundingBox();
+    const boutons = await page.locator('#inko-titlebar').boundingBox();
+    expect(profil.x + profil.width).toBeLessThanOrEqual(boutons.x);
+    await page.getByRole('button', { name: 'Réduire', exact: true }).click();
+    expect(await page.evaluate(() => window.__reduit)).toBe(true);
+});

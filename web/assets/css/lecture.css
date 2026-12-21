@@ -410,3 +410,9 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .tts-voix label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .tts-hauteur { border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .tts-hauteur label { display: flex; align-items: center; gap: var(--sp-1); }
+
+/* Téléphone : l'en-tête du roman garde musique, notifications et profil ;
+   le reste est dans « Plus ». */
+@media (max-width: 560px) {
+  .site-header :is(#btnIncognito, #btnContinue, #btnRefresh) { display: none !important; }
+}

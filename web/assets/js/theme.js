@@ -79,6 +79,20 @@
         };
     }
 
+    // UXD-21 : barre latérale large ou repliée. Posé tôt, comme le thème, pour
+    // que la page n'arrive pas large avant de se resserrer. Sans choix, la
+    // largeur de la fenêtre décide.
+    const grand = window.matchMedia('(min-width: 1280px)');
+    function poserRail() {
+        let choix = null;
+        try { choix = localStorage.getItem('inko_rail'); } catch (e) { /* stockage refusé */ }
+        document.documentElement.setAttribute('data-rail', choix || (grand.matches ? 'large' : 'replie'));
+        window.dispatchEvent?.(new CustomEvent('rail:change'));
+    }
+    window.MH.poserRail = poserRail;
+    poserRail();
+    grand.addEventListener?.('change', poserRail);
+
     let booted = false;
     // UXD-10 : « Plus de contraste » demandé par le système (macOS, iOS,
     // Android, Windows) bascule l'édition contraste — tant que la personne
