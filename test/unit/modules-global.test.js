@@ -81,3 +81,29 @@ test('un chargement raté est dit, et le suivant réessaie', async () => {
     assert.equal(demandes.filter((s) => /palette/.test(s)).length, 2);
     assert.ok(win.document.getElementById('cmdPalette'));
 });
+
+test('revenir à la version précédente : la question d’abord, puis la demande au serveur', async () => {
+    const win = loadGlobal({ api: { health: () => Promise.resolve({ ok: true }) } });
+    suivre(win);
+    const appels = [];
+    win.fetch = async (url, o = {}) => {
+        appels.push((o.method || 'GET') + ' ' + url + (o.body ? ' ' + o.body : ''));
+        return { ok: true, json: async () => (/precedente$/.test(url) ? { version: '2.8.2' } : { ok: true }) };
+    };
+    let reponse = false, question = null;
+    win.MH.confirm = async (q, o) => { question = o; return reponse; };
+    assert.equal(await win.MH.appUpdates.revenir(), false);
+    assert.match(question.title, /2\.8\.2/);
+    assert.equal(appels.length, 1, 'refusée : rien n’est installé');
+    reponse = true;
+    assert.equal(await win.MH.appUpdates.revenir(), true);
+    assert.equal(appels.at(-1), 'POST /api/app/update {"precedente":true}');
+});
+
+test('revenir : un refus du serveur est affiché, pas avalé', async () => {
+    const win = loadGlobal({ api: { health: () => Promise.resolve({ ok: true }) } });
+    suivre(win);
+    win.fetch = async () => ({ ok: false, json: async () => ({ error: 'GitHub ne répond pas' }) });
+    assert.equal(await win.MH.appUpdates.revenir(), false);
+    assert.match(win.document.body.textContent, /GitHub ne répond pas/);
+});

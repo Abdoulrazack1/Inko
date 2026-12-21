@@ -142,6 +142,29 @@
         // Télécharge ET installe directement (app desktop) : le backend récupère
         // l'installeur et le lance ; NSIS ferme Inko, met à jour, relance.
         // Repli navigateur si l'endpoint n'est pas dispo (hors app installée).
+        /** DSK-02 : la version d'avant, réinstallée après confirmation. */
+        async revenir() {
+            const base = (window.API?.base || '/api') + '/app/';
+            const lire = async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Réponse inattendue du serveur.'); return j; };
+            try {
+                const p = await fetch(base + 'version-precedente', { credentials: 'include' }).then(lire);
+                if (!p.version) { MH.toast('Aucune version antérieure n’est publiée.'); return false; }
+                const ok = await MH.confirm('Revenir à la version précédente ?', {
+                    title: 'Inko v' + p.version,
+                    message: 'Ta base est sauvegardée d’abord, puis Inko se ferme et rouvre en v' + p.version
+                        + '. Ta bibliothèque et ta progression restent en place ; les réglages propres à la version actuelle peuvent disparaître de l’écran.',
+                    okText: 'Réinstaller la v' + p.version,
+                });
+                if (!ok) return false;
+                await fetch(base + 'update', { method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ precedente: true }) }).then(lire);
+                // Ne pas proposer aussitôt la version qu'on vient de quitter.
+                const derniere = lireCacheMaj();
+                try { if (derniere) localStorage.setItem('inko_upd_dismissed', derniere.latest); } catch (e) { /* stockage refusé */ }
+                MH.toast('Téléchargement de la v' + p.version + '… Inko va redémarrer.', 6000);
+                return true;
+            } catch (e) { MH.toast(e.message || 'Retour à la version précédente impossible.', 6000); return false; }
+        },
         async install(info) {
             // DSK-02 : on installait sans dire CE QUI change. Les notes de la
             // release (déjà reçues avec le numéro de version) passent avant
