@@ -152,6 +152,17 @@ async function getLatestSource(id, expectedHash) {
     return src;
 }
 
+// GET /api/extensions/:id/versions — SRC-03 : le journal des versions d'une
+// extension officielle, la plus récente d'abord (changelog.json du dépôt).
+async function journalVersions(req, res, next) {
+    try {
+        const id = String(req.params.id || '');
+        if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(id)) return res.status(400).json({ error: 'Extension inconnue' });
+        const changelog = await getChangelog();
+        res.json({ id, versions: notesEntre(changelog[id], null, '999999.0.0') });
+    } catch (e) { next(e); }
+}
+
 // GET /api/extensions/updates — état des MAJ disponibles
 async function checkUpdates(_req, res, next) {
     try {
@@ -471,5 +482,5 @@ module.exports = {
     depotsListe, depotsApercu, depotsAjouter, depotsRetirer,
     lireReglages, ecrireReglages,
     catalogueLocal, telechargerCatalogue, supprimerCatalogue,
-    sourceLog, instanceStatus, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,
+    sourceLog, instanceStatus, journalVersions, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,
     _internes: { notesEntre, lireCommunaute, getExpectedHashes } };

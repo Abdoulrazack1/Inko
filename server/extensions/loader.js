@@ -212,6 +212,17 @@ function depotDe(id) {
     try { return require('../lib/depots-extensions').depotDe(id); } catch (e) { return null; }
 }
 
+// SRC-03 : une extension peut déclarer `contenu`. Sinon : `nsfw` vaut
+// « adulte », et les sources officielles connues pour tenir des titres pour
+// adultes à part (servis seulement dans l'espace +18) sont « mixtes ».
+const CONTENU_OFFICIEL = { mangadex: 'mixte', sushiscan: 'mixte' };
+function contenuDe(s) {
+    const declare = /** @type {any} */ (s).contenu;
+    if (['sur', 'mixte', 'adulte'].includes(declare)) return declare;
+    if (s.nsfw) return 'adulte';
+    return (OFFICIAL_IDS.has(s.id) && CONTENU_OFFICIEL[s.id]) || 'sur';
+}
+
 function manifest() {
     return getAll().map(s => ({
         id:           s.id,
@@ -227,6 +238,9 @@ function manifest() {
         isolee:       !!(/** @type {any} */ (s)).isolee,
         hotes:        (/** @type {any} */ (s)).isolee ? ((/** @type {any} */ (s)).hotesDeclares || []) : null,
         nsfw:         !!s.nsfw,
+        // SRC-03 : ce que la source montre — 'sur', 'mixte' (des titres pour
+        // adultes, à part dans l'espace +18) ou 'adulte'.
+        contenu:      contenuDe(s),
         version:      s.version,
         type:         s.type || 'manga',   // 'manga' (images) | 'novel' (texte)
         // unit : découpe l'affichage « Chapitre » vs « Tome » (audit §6). L'axe
@@ -295,4 +309,4 @@ function uninstalledList() { return [...readUninstalled()]; }
 
 const estOfficielle = (id) => OFFICIAL_IDS.has(id);
 
-module.exports = { estOfficielle, loadAll, getAll, get, manifest, defaultSource, reload, uninstall, reinstall, isUninstalled, uninstalledList };
+module.exports = { estOfficielle, contenuDe, loadAll, getAll, get, manifest, defaultSource, reload, uninstall, reinstall, isUninstalled, uninstalledList };
