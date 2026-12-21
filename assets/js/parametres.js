@@ -266,6 +266,7 @@
         renderDesktop();
         renderInstance();
         window.MH.moderation?.monter();
+        window.MH.sauvegardeDistante?.monter();
     }
 
     // ── MOT DE PASSE (FON-05) ───────────────────────────────
@@ -568,6 +569,7 @@
     }
     window.MH._phraseRetour = phraseRetour;   // exposé pour les tests
 
+    window.MH._renderBackups = () => renderBackups();
     async function renderBackups() {
         const carte = document.getElementById('backupCard');
         const liste = document.getElementById('backupList');
