@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Les auteurs viennent des fiches ouvertes sur cet appareil, ou de tes corrections.": "Authors come from the series pages opened on this device, or from your corrections.",
+    "Autour de l’œuvre": "Around this work",
+    "Ajouter une image": "Add an image",
+    "Capturer la page": "Capture the page",
+    "Changer l’image": "Change the image",
+    "Retirer l’image": "Remove the image",
+    "Noter cette page": "Note this page",
     "Aucun chapitre sur cette source": "No chapters on this source",
     "Chercher ce titre ailleurs": "Search this title elsewhere",
     "Elle ne répond peut-être plus, ou ne publie pas cette série dans ta langue de lecture.": "It may no longer respond, or it does not publish this series in your reading language.",

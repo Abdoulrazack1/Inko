@@ -4,8 +4,9 @@
 // Ici on regroupe, et on montre un VRAI tableau : un lecteur d'écran lit
 // ses en-têtes de colonnes, ce qu'un graphique en barres ne donne pas.
 //
-// Les genres ne sont pas gardés sur le hub : on prend ceux que l'appareil a
-// vus en ouvrant les fiches (`inko_tags_series`). Une série de deux genres
+// Genres et auteurs ne sont pas gardés sur le hub : on prend ceux que
+// l'appareil a vus en ouvrant les fiches (`inko_tags_series`,
+// `inko_auteurs_series`) ; un auteur corrigé à la main passe devant. Une série de deux genres
 // compte dans les deux : le tableau des genres ne s'additionne donc pas, et
 // il le dit.
 (function () {
@@ -16,15 +17,15 @@
     const MAX_LIGNES = 15;
     const SANS = { source: 'Source inconnue', genre: 'Genre inconnu', auteur: 'Auteur non renseigné' };
 
-    function tagsConnus() {
-        try { return JSON.parse(localStorage.getItem('inko_tags_series') || '{}') || {}; } catch (e) { return {}; }
+    function connus(cle) {
+        try { return JSON.parse(localStorage.getItem(cle) || '{}') || {}; } catch (e) { return {}; }
     }
 
     /**
      * Regroupe les séries mesurées. Rend [{ nom, secondes, series, lien? }],
      * du plus long au plus court ; le groupe « inconnu » en dernier.
      */
-    function regrouper(series, vue, { tags = {}, nomSource = (s) => s } = {}) {
+    function regrouper(series, vue, { tags = {}, auteurs = {}, nomSource = (s) => s } = {}) {
         if (vue === 'serie') {
             return series.map((s) => ({ nom: s.titre || s.mangaId, secondes: s.secondes, series: 1,
                 lien: `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}` }));
@@ -38,7 +39,7 @@
         for (const s of series) {
             if (vue === 'source') ajouter(s.source || '', s.source ? nomSource(s.source) : SANS.source, s);
             else if (vue === 'auteur') {
-                const a = String(s.auteur || '').trim();
+                const a = String(s.auteur || auteurs[`${s.source || ''}|${s.mangaId}`] || '').trim();
                 ajouter(a.toLowerCase(), a || SANS.auteur, s);
             } else if (vue === 'genre') {
                 const l = tags[`${s.source || ''}|${s.mangaId}`];
@@ -76,13 +77,14 @@
         let vue = window.Storage?.getPref?.('statsTempsVue');
         if (!VUES[vue]) vue = 'serie';
         const peindre = () => {
-            const lignes = regrouper(series, vue, { tags: tagsConnus(), nomSource: (s) => MH.sourceName?.(s) || s });
+            const lignes = regrouper(series, vue, { tags: connus('inko_tags_series'), auteurs: connus('inko_auteurs_series'), nomSource: (s) => MH.sourceName?.(s) || s });
             el.innerHTML = String(MH.html`<h2 id="sttTitre">Temps par série, source, genre et auteur</h2>
                 ${series.length ? MH.html`
                 <div class="seg stt-vues" role="group" aria-labelledby="sttTitre">
                     ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="${k === vue ? 'active' : ''}">${v}</button>`)}
                 </div>
                 ${tableau(lignes, vue, r.total)}
+                ${vue === 'auteur' ? MH.html`<p class="stt-note">Les auteurs viennent des fiches ouvertes sur cet appareil, ou de tes corrections.</p>` : ''}
                 ${vue === 'genre' ? MH.html`<p class="stt-note">Une série de plusieurs genres compte dans chacun. Les genres viennent des fiches ouvertes sur cet appareil.</p>` : ''}`
                 : MH.html`<p class="stt-note">Pas encore de temps mesuré par série. Il se compte quand tu lis dans Inko.</p>`}`);
             el.querySelectorAll('[data-vue]').forEach((b) => b.addEventListener('click', () => {
