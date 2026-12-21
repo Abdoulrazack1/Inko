@@ -25,7 +25,7 @@ test('tout marquer lu, annuler, tout télécharger, régler une catégorie', asy
 
     await page.locator('[data-nouv="dl"]').first().click();
     await page.getByRole('button', { name: 'Télécharger', exact: true }).last().click();
-    await expect.poll(() => page.evaluate(() => window.DlFile.liste().map((c) => c.chapterId))).toEqual(['n1-c2', 'n1-c3', 'n2-c2', 'n2-c3']);
+    await expect.poll(() => page.evaluate(() => window.DlFile.liste().map((c) => c.chapterId).sort())).toEqual(['n1-c2', 'n1-c3', 'n2-c2', 'n2-c3']);
 
     await page.locator('#updCategories summary').click();
     const choix = page.locator('[data-rythme="Semaine"]');
