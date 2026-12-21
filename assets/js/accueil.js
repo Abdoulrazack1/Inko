@@ -18,14 +18,10 @@
     let favSet = new Set();
 
     document.addEventListener('DOMContentLoaded', async () => {
-        // PER-03 : le squelette de « Reprendre » n'arrivait qu'après deux
-        // `await` : le premier rendu montait « Découvrir » à sa place, puis le
-        // squelette (300 px) la repoussait (CLS 0,31 au téléphone). La session
-        // est relue de façon synchrone par api.js : on sait déjà qui est là.
-        if (window.API?.isLoggedIn?.()) {
-            const zone = document.getElementById('homeContinue');
-            if (zone && !zone.firstChild) zone.innerHTML = '<div class="cont-skel"></div>';
-        }
+        // PER-03 : la place de « Reprendre » est tenue par un squelette écrit
+        // dans la page, celle de « Découvrir » dès maintenant. Les attendre
+        // poussait tout le reste au moment où la session s'ouvrait.
+        squelette('shelfPopularTrack');
         MH.initPage('accueil');
         await (window.API?.ready || Promise.resolve());
         await MH.loadSourceTypes();
