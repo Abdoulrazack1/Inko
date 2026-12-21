@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-12933e';
+const CACHE_VERSION = 'inko-2.9.0-6642e9';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -60,7 +60,6 @@ const STATIC_ASSETS = [
     '/assets/img/icon-512.png',
     '/assets/img/icon.svg',
     '/assets/js/accueil.js',
-    '/assets/js/ajout-liste.js',
     '/assets/js/anilist-retour.js',
     '/assets/js/anilist.js',
     '/assets/js/api.js',
@@ -71,7 +70,6 @@ const STATIC_ASSETS = [
     '/assets/js/cartes-gestes.js',
     '/assets/js/catalogue.js',
     '/assets/js/chapitre.js',
-    '/assets/js/cloche.js',
     '/assets/js/collection-detail.js',
     '/assets/js/collections.js',
     '/assets/js/comparer.js',
@@ -92,15 +90,12 @@ const STATIC_ASSETS = [
     '/assets/js/lecteur-annexes.js',
     '/assets/js/lecteur-barres.js',
     '/assets/js/lecteur-clavier.js',
-    '/assets/js/lecteur-confort.js',
     '/assets/js/lecteur-curseur.js',
     '/assets/js/lecteur-gestes.js',
     '/assets/js/lecteur-prechargement.js',
     '/assets/js/lecteur-recadrage.js',
-    '/assets/js/lecteur-reglages.js',
     '/assets/js/lecteur-reperes.js',
     '/assets/js/lecteur-reprise.js',
-    '/assets/js/lecteur-zoom.js',
     '/assets/js/lecture.js',
     '/assets/js/lien-serie.js',
     '/assets/js/liste.js',
@@ -113,7 +108,6 @@ const STATIC_ASSETS = [
     '/assets/js/notes-ui.js',
     '/assets/js/notes.js',
     '/assets/js/notifications.js',
-    '/assets/js/notifs-systeme.js',
     '/assets/js/onboarding.js',
     '/assets/js/palette.js',
     '/assets/js/parametres.js',
