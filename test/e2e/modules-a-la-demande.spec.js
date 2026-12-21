@@ -6,6 +6,7 @@
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
 
+test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => { await passerPremierLancement(page, { consentement: true }); });
 
 test('la télécommande s’ouvre depuis une page sans feuille montante', async ({ page }) => {
