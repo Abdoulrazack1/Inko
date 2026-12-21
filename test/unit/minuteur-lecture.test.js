@@ -16,7 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'chapitre.js'), 'utf8');
+const SRC = require('../helpers/source-lecteur').sourceLecteur();
 const bloc = SRC.slice(SRC.indexOf('    const CLE_MINUTEUR'), SRC.indexOf('    // ── Réglages lecteur : application + panneau ──'));
 
 function monter({ minuteur, page = 1, total = 4 } = {}) {
@@ -27,7 +27,7 @@ function monter({ minuteur, page = 1, total = 4 } = {}) {
     const env = { page, total, enchainementAnnule: 0, toasts: [] };
     // eslint-disable-next-line no-new-func
     const api = new Function('document', 'sessionStorage', 'setTimeout', 'clearTimeout', 'MH', 'env', `
-        let sleepMins = 0, sleepTimerId = null, autoTimer = null;
+        let sleepMins = 0, sleepTimerId = null, autoTimer = null, sleepEchu = false;
         const stopAutoScroll = () => {};
         const annulerEnchainement = () => { env.enchainementAnnule++; };
         let totalPages = env.total, currentPage = env.page;
