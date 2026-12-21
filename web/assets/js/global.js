@@ -2885,6 +2885,42 @@
     }
     window.MH.bandeauInvite = bandeauInvite;
 
+    /* ── PLT-14 : une liseuse est reconnue, le mode liseuse est proposé ──
+     *
+     * Le mode liseuse (LEC-19) existe, mais il faut savoir qu'il est dans
+     * les réglages. Sur une Kobo, une Kindle, une PocketBook ou une Boox,
+     * on le propose une fois, dans une barre : « Activer » ou la fermer.
+     * Rien n'est changé sans ce geste, et la question n'est plus reposée
+     * ensuite (pref `encre_propose`), quelle que soit la réponse.
+     */
+    const LISEUSES = /\b(Kobo|Kindle|Silk\/|PocketBook|BOOX|Onyx|tolino|NOOK|reMarkable|Bigme|Meebook)\b/i;
+    window.MH.estLiseuse = (ua = navigator.userAgent) => LISEUSES.test(String(ua || ''));
+    function proposerLiseuse() {
+        const S = window.Storage;
+        if (!S?.getPref || !window.MH.estLiseuse()) return;
+        if (S.getPref('encre') != null || S.getPref('encre_propose') === 'oui') return;
+        S.setPref('encre_propose', 'oui');
+        const bar = document.createElement('div');
+        bar.className = 'undo-bar liseuse-propose';
+        bar.setAttribute('role', 'status');
+        const texte = document.createElement('span');
+        texte.className = 'undo-bar-texte';
+        texte.textContent = 'Écran de liseuse reconnu : passer en mode liseuse (noir et blanc, sans animation) ?';
+        const oui = document.createElement('button');
+        oui.type = 'button'; oui.className = 'undo-bar-action'; oui.textContent = 'Activer';
+        const non = document.createElement('button');
+        non.type = 'button'; non.className = 'undo-bar-close'; non.setAttribute('aria-label', 'Non merci'); non.textContent = '✕';
+        bar.append(texte, oui, non);
+        oui.addEventListener('click', () => {
+            S.setPref('encre', 'oui');
+            window.Theme?.applyEncre?.('oui');
+            bar.remove();
+            window.MH.toast('Mode liseuse activé — Réglages › Apparence pour le couper.', 4000);
+        });
+        non.addEventListener('click', () => bar.remove());
+        document.body.appendChild(bar);
+    }
+
     // UX-12 / DSK-09 : « Confidentialité » et « Système » chargent global.js et
     // portent l'emplacement de l'en-tête, mais n'appelaient jamais initPage :
     // pas de navigation (aucun lien du tout sur « Système ») et, dans
@@ -2932,6 +2968,7 @@
         initFooterButtons();
         initHeaderButtons();
         initNotifications();
+        proposerLiseuse();
         bandeauInvite();
         showConsentBanner();
         if (window.MH.lang && window.MH.lang !== 'fr') window.MH.loadI18n();  // applique la traduction si ≠ FR

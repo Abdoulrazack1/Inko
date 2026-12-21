@@ -451,7 +451,8 @@ Sur une Kobo, une Boox ou une PocketBook, ouvrez **Réglages › Apparence** et
 mettez **Mode liseuse** sur **Oui**. L'écran passe en noir sur blanc, sans
 animation ni ombre, et les boutons grandissent. **Éclair à chaque page** fait
 un bref écran noir quand la page tourne : il efface les traces de la page
-précédente. Mettez-le sur **Non** s'il vous gêne.
+précédente. Mettez-le sur **Non** s'il vous gêne. Quand Inko reconnaît une liseuse, il
+vous propose ce mode une seule fois, au premier lancement.
 
 ## Retrouver mes notes et mes signets d'une série
 
