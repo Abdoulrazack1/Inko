@@ -1844,6 +1844,8 @@
     "Chemin sélectionné : Ctrl+C pour le copier": "Path selected: press Ctrl+C to copy it",
     "Ce dossier n’existe pas encore.": "This folder does not exist yet.",
     "Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes. Leur dossier est indiqué dans « Où sont mes données » : copie-le à part pour les garder.": "The files you imported (EPUB, CBZ, PDF) are not in these backups. Their folder is shown under “Where my data is”: copy it separately to keep them.",
+    "Glisser pour ranger": "Drag to reorder",
+    "Retenir le tri et l’affichage de chaque catégorie": "Remember the sort order and layout of each category",
     "Pas chargé": "Not loaded",
     "Zones tactiles": "Tap zones",
     "Côtés": "Sides",
