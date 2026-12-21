@@ -1211,3 +1211,15 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--text);
   font-size: var(--t-xs); font-variant-numeric: tabular-nums;
 }
+
+.reader-en-transition { overflow-x: clip; }
+/* LEC-20 : passage d'une page à l'autre. `translate` se compose avec le
+   `transform: scale()` du zoom posé sur l'enveloppe, sans l'écraser. Le
+   réglage « Animations réduites » coupe déjà toute animation (global.css). */
+.reader-page-wrapper.reader-anim-glisser { animation: readerGlisse 0.22s ease-out; }
+.reader-page-wrapper.reader-anim-fondu   { animation: readerFondu 0.2s ease-out; }
+@keyframes readerGlisse { from { translate: var(--glisse-de, 0) 0; opacity: 0.35; } to { translate: 0 0; opacity: 1; } }
+@keyframes readerFondu  { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .reader-page-wrapper.reader-anim-glisser, .reader-page-wrapper.reader-anim-fondu { animation: none; }
+}
