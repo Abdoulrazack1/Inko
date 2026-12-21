@@ -236,14 +236,14 @@
         Chaque jeton a sa portée et son échéance, et se révoque seul. Il ne peut jamais gérer le compte.</div>
       <form class="jeton-form" id="jetonForm">
         <label class="jeton-champ"><span>Nom</span>
-          <input type="text" id="jetonNom" maxlength="80" placeholder="ex. Raccourci du téléphone" required autocomplete="off"></label>
+          <input type="text" class="champ" id="jetonNom" maxlength="80" placeholder="ex. Raccourci du téléphone" required autocomplete="off"></label>
         <label class="jeton-champ"><span>Portée</span>
-          <select id="jetonPortee">
+          <select class="champ" id="jetonPortee">
             <option value="lecture">Lecture seule</option>
             <option value="ecriture">Lecture et écriture</option>
           </select></label>
         <label class="jeton-champ"><span>Échéance</span>
-          <select id="jetonJours">
+          <select class="champ" id="jetonJours">
             <option value="7">7 jours</option>
             <option value="30" selected>30 jours</option>
             <option value="90">90 jours</option>

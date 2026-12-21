@@ -186,19 +186,24 @@
             </div>
             <div class="source-actions">
                 ${disabled
-                    ? `<span class="source-active-badge" style="background:var(--bg4);color:var(--text3)">DÉSACTIVÉE</span>`
+                    ? `<span class="source-active-badge" style="background:var(--bg4);color:var(--text3)">Désactivée</span>`
                     : (s.id === active
-                        ? '<span class="source-active-badge">✓ ACTIVE</span>'
+                        ? '<span class="source-active-badge">✓ Active</span>'
                         : `<button class="btn btn-primary btn-sm" data-activate="${MH.esc(s.id)}">Activer</button>`)}
                 <button class="btn btn-secondary btn-sm" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
-                <button class="btn btn-secondary btn-sm" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
-                ${s.baseUrl ? `<button class="btn btn-ghost btn-sm" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
                 ${isAdmin ? `<button class="btn btn-secondary btn-sm" data-reglages="${MH.esc(s.id)}" title="Langues, qualité, rythme de vérification…">Réglages</button>` : ''}
-                <button class="btn btn-secondary btn-sm" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
-                <button class="btn btn-ghost btn-sm" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>
-                <button class="btn btn-ghost btn-sm" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference" aria-label="Remonter ${MH.esc(s.name)}">▲</button>
-                <button class="btn btn-secondary btn-sm" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
-                ${isAdmin ? `<button class="btn btn-ghost btn-sm" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
+                <details class="source-plus">
+                    <summary class="btn btn-ghost btn-sm" aria-label="Autres actions pour ${MH.esc(s.name)}" title="Autres actions">⋯</summary>
+                    <div class="source-plus-menu">
+                        <button class="source-plus-ligne" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
+                        ${s.baseUrl ? `<button class="source-plus-ligne" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
+                        <button class="source-plus-ligne" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
+                        <button class="source-plus-ligne" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>
+                        <button class="source-plus-ligne" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference">Remonter dans ma liste</button>
+                        <button class="source-plus-ligne" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
+                        ${isAdmin ? `<button class="source-plus-ligne" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
+                    </div>
+                </details>
                 <span class="source-test-result" data-test-result="${MH.esc(s.id)}" style="font-size:11px;margin-left:6px"></span>
             </div>
         </div>`;
@@ -565,7 +570,7 @@
         const muette = !casse && !fragile && h.vides > 0 && !h.oks;
         const couleur = casse ? 'var(--red-text,#ef4444)'
             : (fragile || muette) ? '#f59e0b' : 'var(--green-text,#22c55e)';
-        const etat = casse ? 'Ne repond plus'
+        const etat = casse ? 'Ne répond plus'
             : muette ? 'Repond, mais ne renvoie rien'
                 : fragile ? 'Instable' : 'Operationnelle';
         // EXT-12 : en pause (EXT-11), elle n'est plus appelée pendant un
@@ -573,12 +578,20 @@
         const pause = h.pauseMs > 0
             ? ` — mise en pause, nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s (« Tester » réessaie tout de suite)` : '';
         const detail = pause || (casse && h.error ? ` — ${h.error.slice(0, 90)}`
-            : muette ? ' — le site a probablement change' : '');
-        const quand = h.okAt ? ` · dernier succes ${ilYA(h.okAt)}` : '';
+            : muette ? ' — le site a probablement changé' : '');
+        const quand = h.okAt ? ` · dernier succès ${ilYA(h.okAt)}` : '';
         return `<div class="src-sante" style="color:${couleur}">
             <span class="src-sante-point" style="background:${couleur}"></span>${MH.esc(etat)}${MH.esc(detail)}
             <span style="color:var(--text3)">${MH.esc(quand)}</span>${mesuresSante(h)}</div>`;
     }
+
+    // « ⋯ » : un seul menu ouvert, fermé par un choix, un clic ailleurs ou Échap.
+    const fermerMenus = (sauf) => document.querySelectorAll('.source-plus[open]').forEach(d => { if (d !== sauf) d.open = false; });
+    document.addEventListener('click', (e) => fermerMenus(e.target.closest('.source-plus-ligne') ? null : e.target.closest('.source-plus')));
+    document.addEventListener('keydown', (e) => {
+        const d = e.key === 'Escape' && document.querySelector('.source-plus[open]');
+        if (d) { d.open = false; d.querySelector('summary').focus(); }
+    });
 
     // Ce que l'état ne dit pas : la vitesse, et la part de requêtes perdues.
     // Mesuré sur les dernières requêtes réelles (au plus 40) ; en dessous de

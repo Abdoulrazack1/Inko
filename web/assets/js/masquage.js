@@ -136,7 +136,7 @@
             <div class="set-row masq-ajout">
                 <label class="set-row-label" for="masqGenre">Masquer un genre</label>
                 <form class="masq-form" id="masqGenreForm">
-                    <input type="text" id="masqGenre" maxlength="80" placeholder="ex. Horreur" autocomplete="off">
+                    <input type="text" class="champ" id="masqGenre" maxlength="80" placeholder="ex. Horreur" autocomplete="off">
                     <button type="submit" class="btn btn-secondary">Masquer</button>
                 </form>
             </div>
