@@ -402,6 +402,14 @@
   .cat-sourcebar::-webkit-scrollbar { display: none; }
   .cat-sourcebar > .quick-filter-btn { flex: 0 0 auto; }
 }
+/* A11-05 : la zone étendue (::after) d'une puce de source ne peut pas
+   servir : la puce rogne ce qui dépasse (`overflow: hidden`, pour couper un
+   nom trop long), sa propre zone comprise. Au doigt, elle a donc ses 44 px
+   pour de vrai. */
+@media (pointer: coarse) {
+  /* `html` : la règle commune des puces (DS-09) pèse (0,2,1). */
+  html .cat-sourcebar > .quick-filter-btn { min-height: 44px; }
+}
 
 /* PER-03 : au téléphone, les filtres vivent dans une feuille (IX.6,
    catalogue.js `initFeuilleFiltres`). Le script masquait la barre latérale
