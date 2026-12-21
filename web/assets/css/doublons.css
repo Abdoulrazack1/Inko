@@ -1,0 +1,22 @@
+/* doublons.css — les séries suivies en double (BIB-18) */
+.db-page { padding-block: var(--sp-5); }
+.db-page h1 { font-family: var(--font-head); margin: 0; }
+.db-sous { color: var(--text2); margin: var(--sp-1) 0 var(--sp-4); max-width: 680px; line-height: 1.5; }
+.db-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
+.db-tout { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
+.db-etat { min-height: 1.4em; color: var(--text2); font-size: var(--t-s); margin: var(--sp-2) 0; }
+.db-groupe { padding-block: var(--sp-4); border-bottom: 1px solid var(--border); }
+.db-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.db-choix { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; color: var(--text); }
+.db-nb { color: var(--text3); font-size: var(--t-s); }
+.db-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--sp-3); border: 0; margin: 0; padding: 0; min-width: 0; }
+.db-carte { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "couv source" "couv faits" "couv ouvrir"; column-gap: var(--sp-3); row-gap: var(--sp-1); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); cursor: pointer; }
+.db-carte.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.db-carte input[type="radio"] { position: absolute; top: var(--sp-3); right: var(--sp-3); width: 20px; height: 20px; accent-color: var(--accent); }
+.db-couv { grid-area: couv; width: 72px; aspect-ratio: var(--carte-ratio); object-fit: cover; border-radius: var(--r-controle); background: var(--bg3); }
+.db-source { grid-area: source; font-weight: 600; color: var(--text); padding-right: 28px; overflow-wrap: anywhere; }
+.db-faits { grid-area: faits; margin: 0; display: grid; gap: var(--sp-0); font-size: var(--t-s); }
+.db-faits div { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.db-faits dt { color: var(--text3); }
+.db-faits dd { margin: 0; color: var(--text); text-align: right; }
+.db-ouvrir { grid-area: ouvrir; font-size: var(--t-s); color: var(--accent-text, var(--accent)); align-self: end; }

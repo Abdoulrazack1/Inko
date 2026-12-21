@@ -4,8 +4,8 @@
 // Vérifié dans la vraie bibliothèque (Chromium, serveur et MySQL réels) :
 // « Fusion Test » chez WeebCentral (pas commencée) et « FUSION TEST! » chez
 // MangaDex (chapitre 42) → bandeau « 1 série suivie sur deux sources à la
-// fois », la modale propose de garder MangaDex en premier ; « Garder
-// celle-ci » envoie la migration WeebCentral → MangaDex avec tout à reporter.
+// fois », la page des doublons propose de garder MangaDex en premier ; « Fusionner »
+// envoie la migration WeebCentral → MangaDex avec tout à reporter.
 // Le côté serveur (la plus avancée gagne, l'annulation rend la cible intacte)
 // est vérifié contre MySQL dans server/test/integration.db.test.js.
 'use strict';

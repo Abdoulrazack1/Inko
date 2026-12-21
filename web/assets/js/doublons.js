@@ -38,9 +38,7 @@
             .map(g => ({ titre: g[0].title, entrees: g.map(f => ({ ...f, chapitre: avance(f) || null })) }));
     }
 
-    function esc(s) { return window.MH?.esc ? window.MH.esc(s) : String(s ?? ''); }
-
-    /** Le bandeau dans la bibliothèque, puis la liste des doublons. */
+    /** Le bandeau dans la bibliothèque : il mène à la page des doublons (BIB-18). */
     function signaler(conteneur, favoris, progression) {
         if (!conteneur) return;
         const groupes = detecterDoublons(favoris, progression);
@@ -48,52 +46,25 @@
         const n = groupes.length;
         conteneur.hidden = false;
         conteneur.innerHTML = `<span>${n} série${n > 1 ? 's' : ''} suivie${n > 1 ? 's' : ''} sur deux sources à la fois.</span>
-            <button type="button" class="btn btn-ghost btn-sm" data-doublons>Voir et fusionner</button>`;
-        conteneur.querySelector('[data-doublons]').addEventListener('click', () => ouvrir(groupes));
+            <a class="btn btn-ghost btn-sm" href="doublons.html">Comparer et fusionner</a>`;
     }
 
-    function ouvrir(groupes) {
-        const { veil, fermer } = window.MH.fenetre(`<div class="mh-modal doublons-modal" role="dialog" aria-modal="true" aria-labelledby="doublonsTitre">
-            <div class="mh-modal-title" id="doublonsTitre">Séries suivies en double</div>
-            <p class="doublons-intro">Garder une source reporte la progression, les chapitres lus, les notes et les signets de l'autre, par numéro de chapitre. La progression la plus avancée gagne. Annulable pendant sept jours.</p>
-            ${groupes.map((g, gi) => `<div class="doublons-groupe">
-                <div class="doublons-titre">${esc(g.titre)}</div>
-                ${g.entrees.map((e, ei) => `<div class="doublons-ligne">
-                    <span>${esc(e.source)}${e.chapitre ? ` · chap. ${esc(String(e.chapitre))} lu` : ' · pas commencée'}</span>
-                    <button type="button" class="btn ${ei === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" data-garder="${gi}:${ei}">Garder celle-ci</button>
-                </div>`).join('')}
-            </div>`).join('')}
-            <div class="mh-modal-actions"><button type="button" class="btn btn-ghost" data-fermer>Fermer</button></div>
-        </div>`);
-        // DS-04 : focus, Échap, fond et retour tenus par la fenêtre commune.
-        veil.querySelector('[data-fermer]').addEventListener('click', () => fermer());
-        veil.querySelectorAll('[data-garder]').forEach(b => b.addEventListener('click', async () => {
-            const [gi, ei] = b.dataset.garder.split(':').map(Number);
-            const g = groupes[gi];
-            const garder = g.entrees[ei];
-            const retirer = g.entrees.filter((_, i) => i !== ei);
-            b.disabled = true;
-            b.textContent = 'Fusion…';
-            try {
-                for (const r of retirer) {
-                    await window.API.migrate.lancer({
-                        de: { source: r.source, mangaId: r.mangaId },
-                        vers: { source: garder.source, mangaId: garder.mangaId, titre: garder.title, cover: garder.cover },
-                        conserver: ['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'],
-                    });
-                }
-                window.MH?.toast?.(`« ${g.titre} » est désormais suivie sur ${garder.source} — annulable 7 jours`);
-                fermer();
-                setTimeout(() => location.reload(), 600);
-            } catch (e) {
-                b.disabled = false;
-                b.textContent = 'Garder celle-ci';
-                window.MH?.toast?.(e.message || 'La fusion a échoué');
-            }
-        }));
-        veil.querySelector('[data-garder]')?.focus();
+    /**
+     * Garde l'entrée `garde` du groupe et y reporte les autres : c'est la
+     * migration de source, annulable sept jours.
+     */
+    async function fusionner(groupe, garde) {
+        const cible = groupe.entrees[garde];
+        for (const r of groupe.entrees.filter((_, i) => i !== garde)) {
+            await window.API.migrate.lancer({
+                de: { source: r.source, mangaId: r.mangaId },
+                vers: { source: cible.source, mangaId: cible.mangaId, titre: cible.title, cover: cible.cover },
+                conserver: ['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'],
+            });
+        }
+        return cible;
     }
 
     window.MH = window.MH || {};
-    window.MH.doublons = { detecterDoublons, signaler, norm };
+    window.MH.doublons = { detecterDoublons, signaler, fusionner, norm };
 })();
