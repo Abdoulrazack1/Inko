@@ -13,6 +13,8 @@ test('le tableau change de regroupement, et le choix est retenu', async ({ page 
         { mangaId: 'tp3', source: 'weebcentral', titre: 'Troisième série', auteur: null, secondes: 600, dernier: '2026-12-17' },
     ] } }));
     await page.addInitScript(() => localStorage.setItem('inko_tags_series', JSON.stringify({ 'mangadex|tp1': ['Aventure'], 'mangadex|tp2': ['Aventure', 'Drame'] })));
+    // Une fiche ouverte sur l'appareil donne son auteur ; la correction de la personne passe devant.
+    await page.addInitScript(() => localStorage.setItem('inko_auteurs_series', JSON.stringify({ 'mangadex|tp2': 'Quelqu’un d’autre', 'weebcentral|tp3': 'Auteur B' })));
     await page.goto('/stats.html');
     const bloc = page.locator('#stTemps');
     await expect(bloc).toBeVisible();
@@ -22,7 +24,7 @@ test('le tableau change de regroupement, et le choix est retenu', async ({ page 
     await expect(table.getByRole('row').nth(1)).toContainText('67 %');
 
     await bloc.getByRole('button', { name: 'Auteur' }).click();
-    await expect(table.getByRole('rowheader')).toHaveText(['Autrice A', 'Auteur non renseigné']);
+    await expect(table.getByRole('rowheader')).toHaveText(['Autrice A', 'Auteur B']);
     await expect(bloc.getByRole('button', { name: 'Auteur' })).toHaveAttribute('aria-pressed', 'true');
 
     await bloc.getByRole('button', { name: 'Genre' }).click();

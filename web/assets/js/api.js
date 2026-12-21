@@ -730,16 +730,19 @@
     // (reco-tags.js). Une fiche seulement — pas les listes de résultats : on
     // veut les genres de ce qu'on a OUVERT, et pas cent écritures par page.
     function noterTagsSerie(m, source) {
-        if (!m?.id || !Array.isArray(m.tags) || !m.tags.length) return m;
-        try {
-            const c = JSON.parse(localStorage.getItem('inko_tags_series') || '{}') || {};
-            const k = `${source || ''}|${m.id}`;
-            delete c[k];
-            c[k] = m.tags.slice(0, 12).map(String);
-            const cles = Object.keys(c);
-            cles.slice(0, Math.max(0, cles.length - 400)).forEach(x => delete c[x]);
-            localStorage.setItem('inko_tags_series', JSON.stringify(c));
-        } catch (e) { /* stockage plein ou bloqué : le profil sera plus maigre */ }
+        if (!m?.id) return m;
+        const garder = (cle, valeur) => {
+            try {
+                const c = new Map(Object.entries(JSON.parse(localStorage.getItem(cle) || '{}') || {}));
+                const k = `${source || ''}|${m.id}`;
+                c.delete(k);
+                c.set(k, valeur);
+                localStorage.setItem(cle, JSON.stringify(Object.fromEntries([...c].slice(-400))));
+            } catch (e) { /* stockage plein ou bloqué : le profil sera plus maigre */ }
+        };
+        if (Array.isArray(m.tags) && m.tags.length) garder('inko_tags_series', m.tags.slice(0, 12).map(String));
+        // STA-03 : l'auteur, pour le temps de lecture par auteur.
+        if (typeof m.author === 'string' && m.author.trim()) garder('inko_auteurs_series', m.author.trim().slice(0, 120));
         return m;
     }
     function mapMangaPage(d) {
