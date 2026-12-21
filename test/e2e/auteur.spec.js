@@ -1,0 +1,49 @@
+// DEC-03 : la page d'un auteur, toutes sources réunies.
+const { test, expect } = require('@playwright/test');
+const { passerPremierLancement } = require('../helpers/e2e');
+test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
+
+const src = (id, name) => ({ id, name, type: 'manga', capabilities: ['search'] });
+const PAR_SOURCE = {
+    alpha: [
+        { id: 'a1', title: 'Lame du Nord', author: 'Mori Aki', year: 2012 },
+        { id: 'a2', title: 'Mori Aki, carnets', author: 'Quelqu’un d’autre', year: 2020 },
+    ],
+    beta: [
+        { id: 'b1', title: 'LAME DU NORD', authors: ['Aki Mori'], year: 2012 },
+        { id: 'b2', title: 'Ciel de cendres', authors: ['Aki MORI', 'Ren Sato'], year: 2021, status: 'ongoing' },
+    ],
+};
+
+test('ses œuvres seulement, une carte par œuvre, la plus récente d’abord', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    const demandes = [];
+    await page.route(/\/api\/sources(\?|$)/, (r) => r.fulfill({ json: [src('alpha', 'Alpha'), src('beta', 'Beta')] }));
+    await page.route(/\/api\/sources\/[^/]+\/mangas\/search/, (r) => {
+        const u = new URL(r.request().url()), id = u.pathname.match(/sources\/([^/]+)/)[1];
+        demandes.push(id + ':' + u.searchParams.get('q'));
+        return r.fulfill({ json: { results: PAR_SOURCE[id] || [], total: 2 } });
+    });
+    await page.goto('/auteur.html?nom=Mori%20Aki');
+    await expect(page.locator('h1')).toHaveText('Mori Aki');
+    await expect(page.locator('#auEtat')).toHaveText('2 œuvre(s) sur 2 source(s).');
+    await expect(page.locator('.au-carte .se-title')).toHaveText(['Ciel de cendres', 'Lame du Nord']);
+    await expect(page.locator('.au-carte').nth(1).locator('.se-src-chip')).toHaveText(['Alpha', 'Beta']);
+    expect(demandes.sort()).toEqual(['alpha:Mori Aki', 'beta:Mori Aki']);
+    await expect(page.locator('#auRecherche')).toHaveAttribute('href', 'recherche.html?q=Mori%20Aki');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('la fiche série y mène, et un nom inconnu le dit', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.route(/\/api\/sources(\?|$)/, (r) => r.fulfill({ json: [src('alpha', 'Alpha')] }));
+    await page.route(/\/api\/sources\/[^/]+\/mangas\/search/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
+    await page.route(/\/sources\/[^/]+\/mangas\/au-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'au-e2e', title: 'Série', author: 'Nom Inconnu', description: '', genres: [], authors: ['Nom Inconnu'], cover: '' } }));
+    await page.route(/\/mangas\/au-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
+    await page.goto('/serie.html?id=au-e2e&source=alpha');
+    const lien = page.getByRole('link', { name: /Du même auteur/ });
+    await expect(lien).toHaveAttribute('href', 'auteur.html?nom=Nom%20Inconnu');
+    await page.goto('/auteur.html?nom=Nom%20Inconnu');
+    await expect(page.locator('.mh-vide-titre')).toHaveText('Aucune œuvre trouvée');
+    await expect(page.getByRole('link', { name: 'Chercher ce nom dans les titres' })).toBeVisible();
+});

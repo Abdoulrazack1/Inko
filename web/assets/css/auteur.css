@@ -1,0 +1,7 @@
+/* ── Page d'un auteur (DEC-03) ── */
+.au-page { padding-top: var(--sp-4); padding-bottom: var(--sp-6); }
+.au-sur { margin: 0; color: var(--text3); font-size: var(--t-s); text-transform: uppercase; letter-spacing: .06em; }
+.au-page h1 { margin: var(--sp-1) 0 var(--sp-2); }
+.au-etat { color: var(--text2); margin: 0 0 var(--sp-1); }
+.au-autre { margin: 0 0 var(--sp-4); font-size: var(--t-s); }
+.au-carte .se-cover { display: block; position: relative; }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Auteur</title>
+  <!-- meta:auto -->
+    <meta name="description" content="Toutes les œuvres d’un auteur, sur toutes tes sources.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Auteur">
+    <meta property="og:description" content="Toutes les œuvres d’un auteur, sur toutes tes sources.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Auteur">
+    <meta name="twitter:description" content="Toutes les œuvres d’un auteur, sur toutes tes sources.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#eeece6">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/recherche.css">
+  <link rel="stylesheet" href="assets/css/auteur.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container au-page" id="auPage">
+    <p class="au-sur">Auteur</p>
+    <h1 id="auNom">Auteur</h1>
+    <p class="au-etat" id="auEtat" role="status" aria-live="polite">Recherche sur tes sources…</p>
+    <p class="au-autre"><a id="auRecherche" href="recherche.html">Chercher aussi ce nom dans les titres</a></p>
+    <div id="auListe" aria-busy="true"></div>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/auteur.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>

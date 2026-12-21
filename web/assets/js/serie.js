@@ -1175,7 +1175,7 @@
         const liens = [];
         if (manga.author) {
             liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:12.5px"
-                href="recherche.html?q=${encodeURIComponent(manga.author)}">Du même auteur · ${MH.esc(manga.author)}</a>`);
+                href="auteur.html?nom=${encodeURIComponent(manga.author)}">Du même auteur · ${MH.esc(manga.author)}</a>`);
         }
         // Tous les genres, pas seulement les 4 du titre : c'est ici qu'on
         // explore, la place ne manque pas.
