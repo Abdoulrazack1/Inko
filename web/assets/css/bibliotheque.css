@@ -506,6 +506,8 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   .lib2-head { margin-bottom: 0; }
   #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .lib2-search { min-width: 0; }
+  /* Avant que le script ne les range, ils ne prennent pas de place : la page ne bouge pas. */
+  #tabLibrary > .lib2-toolbar > :is(#libSort, #libGroup, #libViewToggle, #btnLibSelect, .lib-maj) { display: none; }
   .lib-filtres-texte { display: none; }
   #btnLibFilters svg { margin: 0; }
   #btnLibFilters, #btnLibMore { min-width: 44px; min-height: 44px; justify-content: center; }
