@@ -22,6 +22,42 @@
         } catch (e) { return 'dark'; }
     }
 
+    /**
+     * SEC-03 : pose une feuille écrite dans un script. La CSP refuse les
+     * balises <style> en ligne — un texte injecté pourrait sinon repeindre la
+     * page ou en lire des valeurs. Une feuille CONSTRUITE n'est pas du texte
+     * interprété dans le document : elle n'a pas besoin d'autorisation.
+     */
+    const posees = new Set();
+    window.MH = window.MH || {};
+    window.MH.poserStyle = function (id, css) {
+        if (posees.has(id)) return;
+        posees.add(id);
+        try {
+            const f = new window.CSSStyleSheet();
+            f.replaceSync(css);
+            document.adoptedStyleSheets = [...document.adoptedStyleSheets, f];
+            return;
+        } catch (e) { /* navigateur d'avant 2019 (Android 8), Safari < 16.4 */ }
+        const el = document.createElement('style');
+        el.id = id;
+        el.textContent = css;
+        document.head.appendChild(el);
+        if (el.sheet && el.sheet.cssRules.length) return;
+        // Safari 15.4 à 16.3 refuse la balise sans offrir la feuille construite :
+        // on ajoute les règles une à une à une feuille déjà chargée.
+        const cible = Array.from(document.styleSheets || []).reverse().find(f => { try { return f.cssRules.length; } catch (e) { return false; } });
+        let prof = 0, debut = 0;
+        const net = css.replace(/\/\*[\s\S]*?\*\//g, '');
+        for (let i = 0; cible && i < net.length; i++) {
+            if (net[i] === '{') prof++;
+            else if (net[i] === '}' && --prof === 0) {
+                try { cible.insertRule(net.slice(debut, i + 1).trim(), cible.cssRules.length); } catch (e) { /* règle inconnue de ce navigateur */ }
+                debut = i + 1;
+            }
+        }
+    };
+
     // Audit A11Y-02 : au changement de thème, les propriétés qui portent une
     // `transition` gardaient l'ANCIENNE couleur. Mesuré : en basculant en clair,
     // les liens du pied de page (`.footer-col a`, qui a `transition: color`)
@@ -32,14 +68,13 @@
     // Correctif : on neutralise les transitions le temps du basculement, puis on
     // force un recalcul de style avant de les réactiver.
     function suspendTransitions() {
-        const style = document.createElement('style');
-        style.id = 'theme-switching';
-        style.textContent = '*,*::before,*::after{transition:none !important}';
-        document.head.appendChild(style);
+        window.MH.poserStyle('theme-switching', '.theme-bascule *,.theme-bascule *::before,.theme-bascule *::after{transition:none !important}');
+        const racine = document.documentElement;
+        racine.classList.add('theme-bascule');
         return () => {
             void document.documentElement.offsetHeight;   // force le recalcul
             requestAnimationFrame(() => {
-                requestAnimationFrame(() => style.remove());
+                requestAnimationFrame(() => racine.classList.remove('theme-bascule'));
             });
         };
     }

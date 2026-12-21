@@ -44,10 +44,7 @@
     const SEUIL_MIN = 90;     // px, plancher du seuil de déclenchement
 
     function styles() {
-        if (document.getElementById('mh-gestes-css')) return;
-        const s = document.createElement('style');
-        s.id = 'mh-gestes-css';
-        s.textContent = `
+        window.MH.poserStyle('mh-gestes-css', `
         /* touch-action: pan-y dit au navigateur que le défilement VERTICAL lui
            appartient et que l'horizontal est à nous. Sans ça, il faudrait
            annuler l'événement pour empêcher la page de partir de côté — donc un
@@ -83,8 +80,7 @@
         .mh-menu-carte button:active{background:var(--bg3,#222)}
         .mh-menu-carte button[disabled]{opacity:.5}
         .mh-menu-carte .mh-menu-ico{flex:0 0 22px;text-align:center;font-size:17px;color:var(--text3,#888)}
-        .mh-menu-carte .mh-menu-danger{color:var(--hanko,#a83232)}`;
-        document.head.appendChild(s);
+        .mh-menu-carte .mh-menu-danger{color:var(--hanko,#a83232)}`);
     }
 
     // ── Ce que la carte sait d'elle-même ────────────────────

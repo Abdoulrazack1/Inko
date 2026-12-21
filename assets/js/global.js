@@ -726,10 +726,7 @@
 
        Une seule à la fois : deux bandeaux empilés, on ne sait plus lequel
        « Annuler » annule. */
-    if (!document.getElementById('mh-bandeau-css')) {
-        const sb = document.createElement('style');
-        sb.id = 'mh-bandeau-css';
-        sb.textContent = `
+    window.MH.poserStyle('mh-bandeau-css', `
         .mh-bandeau{position:fixed;left:12px;right:12px;z-index:2147482000;
             display:flex;align-items:center;gap:10px;
             background:var(--glass-bg,#26262b);color:var(--text,#eee);
@@ -755,9 +752,7 @@
         .mh-bandeau-action:active{background:rgba(255,255,255,.08)}
         @media (min-width: 901px){
             .mh-bandeau{left:24px;right:auto;max-width:min(460px,60vw)}
-        }`;
-        document.head.appendChild(sb);
-    }
+        }`);
 
     /**
      * @param {string} message
@@ -908,10 +903,7 @@
     /* ── Modales premium (remplacent alert/confirm/prompt natifs) ────
        Aucune fenêtre système : overlay glass, animé, clavier (Entrée/Échap),
        promesses. MH.confirm → bool, MH.prompt → string|null, MH.alert → void. */
-    if (!document.getElementById('mhModalStyles')) {
-        const st = document.createElement('style');
-        st.id = 'mhModalStyles';
-        st.textContent = `
+    window.MH.poserStyle('mhModalStyles', `
         @keyframes mhVeilIn{from{opacity:0}to{opacity:1}}
         @keyframes mhModalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
         /* Affichage instantané et garanti (aucune animation d'entrée dont
@@ -934,9 +926,7 @@
         .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff}
         .mh-modal-btn.primary:hover{filter:brightness(1.08)}
         .mh-modal-btn.danger{background:var(--hanko,#a83232);color:#fff}
-        .mh-modal-btn.danger:hover{filter:brightness(1.1)}`;
-        document.head.appendChild(st);
-    }
+        .mh-modal-btn.danger:hover{filter:brightness(1.1)}`);
     /**
      * Garde le clavier dans un dialogue, et le rend d'où il venait.
      *
