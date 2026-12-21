@@ -101,7 +101,7 @@
       <!-- Header catalogue -->
       <div class="catalogue-header">
         <!-- PER-03 : présent dès le premier rendu (affiché au téléphone par catalogue.css). -->
-        <button type="button" id="btnFiltresFeuille" class="btn btn-secondary btn-sm cat-btn-filtres">Filtres</button>
+        <button type="button" id="btnFiltresFeuille" class="btn btn-secondary btn-sm cat-btn-filtres"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg><span class="cat-filtres-mot">Filtres</span><span class="lib-filter-count" id="catFiltresN" hidden></span></button>
         <div class="catalogue-header-left">
           <h1 class="catalogue-title titre-page">Catalogue</h1>
           <p class="catalogue-desc" id="catalogueDesc">Parcours les séries de tes sources.</p>
@@ -112,10 +112,10 @@
           <div id="sourceBar" class="cat-sourcebar"></div>
           <div class="cat-search">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input type="search" id="catSearch" placeholder="Chercher un titre dans ce catalogue…" aria-label="Chercher un titre dans ce catalogue" autocomplete="off">
+            <input type="search" id="catSearch" placeholder="Chercher dans le catalogue…" aria-label="Chercher un titre dans ce catalogue" autocomplete="off">
           </div>
           <div class="catalogue-actions-bar">
-            <button class="btn btn-primary btn-sm" id="btnRandom">
+            <button class="btn btn-secondary btn-sm" id="btnRandom">
               Lecture aléatoire
             </button>
             <span class="catalogue-active-filters" id="activeFiltersCount"></span>
@@ -130,8 +130,8 @@
         <div class="results-count" id="resultsCount"></div>
         <div class="results-actions">
           <div class="view-toggle">
-            <button class="view-btn active" data-view="grid" title="Grille">⊞</button>
-            <button class="view-btn" data-view="list" title="Liste">☰</button>
+            <button class="view-btn active" data-view="grid" title="Grille" aria-label="Grille"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+            <button class="view-btn" data-view="list" title="Liste" aria-label="Liste"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
           </div>
           <!-- Audit QUAL-05 : sans nom accessible, annoncé « liste déroulante » sans objet. -->
           <select class="sort-select" id="sortSelect" aria-label="Trier le catalogue">
