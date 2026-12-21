@@ -19,6 +19,13 @@
 .nt-pill { padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pastille); font-size: var(--t-s); background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); cursor: pointer; }
 .nt-pill.active { background: var(--orange); border-color: var(--orange); color: var(--sur-couleur); font-weight: 600; }
 .nt-item { display: flex; gap: var(--sp-3); padding: var(--sp-4); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); margin-bottom: var(--sp-2); text-decoration: none; color: inherit; }
+/* MAJ-07 : la ligne porte ses gestes à côté du lien (un bouton ne peut pas vivre dans un lien). */
+.nt-ligne { display: flex; gap: var(--sp-2); align-items: stretch; margin-bottom: var(--sp-2); }
+.nt-ligne > .nt-item { flex: 1; min-width: 0; margin-bottom: 0; }
+.nt-gestes { display: flex; flex-direction: column; gap: var(--sp-1); justify-content: center; }
+.nt-geste { white-space: nowrap; }
+.nt-reports { display: grid; gap: var(--sp-2); }
+.nt-report { justify-content: flex-start; min-height: 44px; }
 .nt-item.unread { background: rgba(255,140,66,.06); border-color: rgba(255,140,66,.25); }
 .nt-ico { font-size: var(--t-xl); flex: 0 0 auto; }
 .nt-body { min-width: 0; flex: 1; }
@@ -46,6 +53,7 @@
   .nt-actions { width: 100%; }
   .nt-actions .btn { flex: 1 1 auto; min-height: 44px; }
   .nt-item { gap: var(--sp-3); }
+  .nt-geste { min-height: 44px; }
 }
 .nt-serie { max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pastille); font: inherit; font-size: var(--t-s);
   background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); }

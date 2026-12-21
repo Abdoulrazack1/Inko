@@ -59,7 +59,7 @@ const RETENTION_JOURS = 30;
 async function purgerNotificationsLues(jours = RETENTION_JOURS) {
     try {
         const [r] = await pool.query(
-            'DELETE FROM notifications WHERE is_read = 1 AND created_at < (NOW() - INTERVAL ? DAY)',
+            'DELETE FROM notifications WHERE is_read = 1 AND archivee_au IS NULL AND created_at < (NOW() - INTERVAL ? DAY)',   // MAJ-07 : l’archive se garde
             [jours]
         );
         return r.affectedRows || 0;

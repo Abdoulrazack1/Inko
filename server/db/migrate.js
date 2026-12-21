@@ -918,6 +918,11 @@ const MIGRATIONS = [
             await run('ALTER TABLE favorites ADD COLUMN archived_at DATETIME DEFAULT NULL');
         }
     } },
+    { version: 44, name: 'notifications : archivage (MAJ-07)', apply: async () => {
+        if (!(await columnExists('notifications', 'archivee_au'))) {
+            await run('ALTER TABLE notifications ADD COLUMN archivee_au DATETIME DEFAULT NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
