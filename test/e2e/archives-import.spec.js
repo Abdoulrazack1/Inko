@@ -19,7 +19,7 @@ async function contenuRange(page, titre) {
         if (!e) return null;
         const r = await fetch(window.API.local.fileUrl(e.id), { credentials: 'include' });
         const zip = await window.JSZip.loadAsync(await r.arrayBuffer());
-        return { id: e.id, type: e.type, noms: Object.keys(zip.files).filter((n) => !zip.files[n].dir) };
+        return { id: e.id, type: e.type, meta: e.meta, noms: Object.keys(zip.files).filter((n) => !zip.files[n].dir) };
     }, titre);
 }
 
@@ -31,15 +31,17 @@ test('un CBR et un CBT deviennent des CBZ lisibles, planches dans l’ordre', as
     const ids = [];
     try {
         await importer(page, [
-            { name: 'essai-rar.cbr', mimeType: 'application/vnd.comicbook-rar', buffer: rar4(planches()) },
-            { name: 'essai-tar.cbt', mimeType: 'application/x-tar', buffer: tar(planches()) },
+            { name: 'essai-rar.cbr', mimeType: 'application/vnd.comicbook-rar', buffer: rar4(planches('Essai RAR')) },
+            { name: 'essai-tar.cbt', mimeType: 'application/x-tar', buffer: tar(planches('Essai TAR')) },
         ]);
         await expect(page.locator('.im-q-item.ok')).toHaveCount(2);
-        for (const titre of ['essai-rar', 'essai-tar']) {
+        // FMT-03 : le titre vient du ComicInfo.xml (série et numéro), pas du nom du fichier.
+        for (const titre of ['Essai RAR n° 1', 'Essai TAR n° 1']) {
             const c = await contenuRange(page, titre);
             expect(c, titre).not.toBe(null);
             ids.push(c.id);
             expect(c.type).toBe('cbz');
+            expect(c.meta).toEqual({ serie: titre.replace(' n° 1', ''), numero: '1', auteurs: ['Autrice Essai'], genres: ['Test'] });
             expect(c.noms).toEqual(['ComicInfo.xml', 'Tome 1/1.png', 'Tome 1/2.png', 'Tome 1/10.png']);
         }
         // Le lecteur l'ouvre comme n'importe quel CBZ.
@@ -65,7 +67,7 @@ test('un CB7 est converti, une archive sans image est refusée clairement', asyn
         ]);
         await expect(page.locator('.im-q-item.ok')).toHaveCount(1);
         await expect(page.locator('.im-q-item.echec')).toContainText('Aucune image dans cette archive.');
-        const c = await contenuRange(page, 'essai-7z');
+        const c = await contenuRange(page, 'Essai n° 1');
         expect(c).not.toBe(null);
         ids.push(c.id);
         expect(c.noms).toEqual(['ComicInfo.xml', 'Tome 1/1.png', 'Tome 1/2.png', 'Tome 1/10.png']);

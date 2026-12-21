@@ -77,6 +77,32 @@ function validerVignette(v) {
     return VIGNETTE_RE.test(v) ? v : null;
 }
 
+// FMT-03 : ce que le fichier dit de lui-même (ComicInfo.xml, OPF d'un EPUB),
+// lu par le client. Donnée fournie par l'utilisateur : on ne garde que les
+// champs connus, en texte brut, bornés — le reste est jeté sans erreur.
+const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200 };
+const META_LISTES = { auteurs: 20, genres: 30 };
+function validerMeta(v) {
+    if (typeof v !== 'string' || !v || v.length > 20000) return null;
+    let o;
+    try { o = JSON.parse(v); } catch (e) { return null; }
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+    const r = {};
+    const texte = (x, max) => (typeof x === 'string' || typeof x === 'number') ? String(x).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, max) : '';
+    for (const [k, max] of Object.entries(META_TEXTES)) { const t = texte(o[k], max); if (t) r[k] = t; }
+    for (const [k, max] of Object.entries(META_LISTES)) {
+        if (!Array.isArray(o[k])) continue;
+        const l = [...new Set(o[k].map((x) => texte(x, 120)).filter(Boolean))].slice(0, max);
+        if (l.length) r[k] = l;
+    }
+    if (Number.isInteger(o.annee) && o.annee >= 1500 && o.annee <= 2100) r.annee = o.annee;
+    return Object.keys(r).length ? r : null;
+}
+function lireMeta(v) {
+    if (!v) return null;
+    try { return JSON.parse(v); } catch (e) { return null; }
+}
+
 // Le chemin du fichier reçu est construit par NOTRE `storage` (dossier de
 // l'utilisateur + nom horodaté, extension tirée d'une liste fermée) : il ne
 // peut pas sortir de UPLOAD_ROOT. On le vérifie quand même avant d'y toucher —
@@ -140,11 +166,12 @@ function importLocal(req, res, next) {
             //   · bornée en taille, pour qu'un envoi malveillant ne remplisse
             //     pas la base à coups de MEDIUMTEXT.
             const cover = validerVignette(req.body.cover);
+            const meta = validerMeta(req.body.meta);
             const [r] = await pool.query(
-                'INSERT INTO local_imports (user_id, title, type, filename, size, cover) VALUES (?, ?, ?, ?, ?, ?)',
-                [req.user.id, title, type, req.file.filename, req.file.size, cover]
+                'INSERT INTO local_imports (user_id, title, type, filename, size, cover, meta) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [req.user.id, title, type, req.file.filename, req.file.size, cover, meta ? JSON.stringify(meta) : null]
             );
-            res.json({ id: r.insertId, title, type, size: req.file.size, cover });
+            res.json({ id: r.insertId, title, type, size: req.file.size, cover, meta });
         } catch (e) {
             fs.unlink(fichier, () => {});   // rollback du fichier si l'insert échoue
             next(e);
@@ -156,12 +183,12 @@ function importLocal(req, res, next) {
 async function listLocal(req, res, next) {
     try {
         const [rows] = await pool.query(
-            'SELECT id, title, type, size, cover, created_at FROM local_imports WHERE user_id = ? ORDER BY created_at DESC',
+            'SELECT id, title, type, size, cover, meta, created_at FROM local_imports WHERE user_id = ? ORDER BY created_at DESC',
             [req.user.id]
         );
         const items = rows.map(r => ({
             id: r.id, title: r.title, type: r.type, size: r.size,
-            cover: r.cover || null, createdAt: r.created_at,
+            cover: r.cover || null, meta: lireMeta(r.meta), createdAt: r.created_at,
         }));
         // Audit AMEL-105 : le quota n'existait que dans le message de REFUS.
         // L'utilisateur téléversait donc un fichier de 300 Mo pour apprendre à
@@ -210,4 +237,4 @@ async function deleteLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { importLocal, listLocal, getLocalFile, deleteLocal };
+module.exports = { importLocal, listLocal, getLocalFile, deleteLocal, _validerMeta: validerMeta };

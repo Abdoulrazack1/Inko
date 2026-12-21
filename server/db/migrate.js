@@ -840,6 +840,11 @@ const MIGRATIONS = [
             CONSTRAINT fk_suivi_liens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    { version: 38, name: 'local_imports.meta — série, numéro, auteurs et genres lus dans le fichier (FMT-03)', apply: async () => {
+        if (!(await columnExists('local_imports', 'meta'))) {
+            await run('ALTER TABLE local_imports ADD COLUMN meta TEXT DEFAULT NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
