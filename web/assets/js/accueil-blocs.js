@@ -28,10 +28,24 @@
         const tout = document.getElementById('accueilVide');
         if (tout) tout.hidden = etat.caches.length < IDS.length;
     }
+    // Un envoi à la fois, et toujours le dernier état. Monter un bloc quatre
+    // fois de suite partait en quatre écritures simultanées : le serveur
+    // pouvait garder une ancienne, et l'autre appareil retrouvait un accueil
+    // qui n'était plus le bon.
+    let envoi = Promise.resolve();
+    let aEnvoyer = null;
+    function pousser(s) {
+        aEnvoyer = s;
+        envoi = envoi.then(() => {
+            if (aEnvoyer === null) return undefined;
+            const v = aEnvoyer; aEnvoyer = null;
+            return window.API.me.saveSettings({ [CLE]: v }).catch(() => { /* l'appareil les garde */ });
+        });
+    }
     function enregistrer() {
         const s = JSON.stringify(etat);
         window.Storage?.setPref?.(CLE, s);
-        if (window.API?.isLoggedIn?.()) window.API.me.saveSettings({ [CLE]: s }).catch(() => { /* l'appareil les garde */ });
+        if (window.API?.isLoggedIn?.()) pousser(s);
         appliquer();
     }
     async function recevoir() {
