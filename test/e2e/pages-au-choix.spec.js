@@ -79,6 +79,8 @@ test('comparer : adopter la source de droite, puis annuler', async ({ page }) =>
     await page.route('**/api/me/favorites*', (r) => r.fulfill({ json: [{ mangaId: 'a1', source: 'a', title: 'Ma série' }] }));
     const envois = [];
     await page.route('**/api/me/migrate**', (r) => { envois.push([new URL(r.request().url()).pathname, r.request().postDataJSON()]); return r.fulfill({ json: { id: 9, chapitresAbsents: ['3'] } }); });
+    // Le cas d'un premier lancement : la session arrive après le contenu.
+    await page.route(/\/auth\/local/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
     await page.goto('/comparer.html?manga=a1&chapter=c1&source=a');
     await page.locator('#cmpAdopter').click();
     await page.getByRole('button', { name: 'Adopter', exact: true }).click();
