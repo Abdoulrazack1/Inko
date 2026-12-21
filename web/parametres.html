@@ -49,8 +49,12 @@
       <p class="set-chercher-vide" id="setSearchEmpty" hidden role="status"></p>
     </div>
 
+    <!-- Rempli par parametres-sommaire.js : à gauche sur grand écran, en
+         rangée sous l'en-tête ailleurs. Sa place est tenue dès le départ. -->
+    <nav class="set-sommaire" id="setSommaire" aria-label="Rubriques des paramètres"></nav>
+
     <!-- COMPTE -->
-    <div class="set-card" id="accountCard">
+    <div class="set-card" data-groupe="compte" id="accountCard">
       <h2>Compte</h2>
       <div class="sub">Gère tes informations personnelles.</div>
       <div id="accountBody">
@@ -58,130 +62,23 @@
       </div>
     </div>
 
-    <!-- TON PC — n'apparaît que dans l'application mobile. Le téléphone est
-         autonome ; le PC appairé est un pair avec lequel il se synchronise
-         (synchro.js), comme Spotify entre ses appareils. -->
-    <div class="set-card" id="cardTonPc" hidden>
-      <h2>Ton PC</h2>
-      <div class="sub">L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable.</div>
+    <!-- SOC-06 : l'activité du foyer, réciproque. -->
+    <div class="set-card" data-groupe="compte" id="cardFoyer">
+      <h2>Foyer</h2>
       <div class="set-row">
         <div>
-          <div class="set-row-label" id="pcEtat">—</div>
-          <div class="set-row-desc" id="pcDetail"></div>
+          <div class="set-row-label">Partager mon activité avec le foyer</div>
+          <div class="set-row-desc">Les autres comptes de ce hub voient sur leur accueil les séries que tu commences ou termines (jamais celles de tes catégories cachées). Si tu dis non, tu ne vois pas non plus la leur.</div>
         </div>
-        <button class="btn btn-primary btn-sm" id="pcSync" hidden>Synchroniser maintenant</button>
-      </div>
-      <!-- Le PC et le téléphone ont changé la même chose chacun de leur côté :
-           on montre les deux, on laisse choisir. -->
-      <div class="set-row pc-conflits" id="pcConflits" hidden>
-        <div class="set-row-label">À trancher</div>
-        <ul class="pc-conflits-liste" id="pcConflitsListe"></ul>
-      </div>
-
-      <details class="set-row" id="pcJournal" hidden>
-        <summary class="set-row-label">Journal de synchronisation</summary>
-        <ol class="pc-journal" id="pcJournalListe"></ol>
-      </details>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label" id="pcLierLabel">Connecter un PC</div>
-          <div class="set-row-desc">Sur le PC : Paramètres › Appareils › Afficher le code, puis scanne-le ici.</div>
+        <div class="seg" id="segActiviteFoyer" role="group" aria-label="Partager mon activité avec le foyer">
+          <button data-val="oui">Oui</button>
+          <button data-val="non">Non</button>
         </div>
-        <button class="btn btn-secondary btn-sm" id="pcLier">Scanner le code</button>
-      </div>
-    </div>
-
-    <!-- APPAREILS (audit VIII.5.1) -->
-    <div class="set-card" id="cardAppareils">
-      <h2>Appareils</h2>
-      <div class="sub">Connecte ton téléphone pour lire ta bibliothèque en dehors de cet ordinateur.</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Connecter un appareil</div>
-          <div class="set-row-desc">Affiche un code à scanner depuis l'application mobile. Valable 2 minutes, usage unique.</div>
-        </div>
-        <button class="btn btn-primary btn-sm" data-appairer>Afficher le code</button>
-      </div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Appareils connectés</div>
-          <div class="set-row-desc">Voir les téléphones appairés, et en déconnecter un immédiatement s'il est perdu.</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" data-appareils>Gérer</button>
-      </div>
-      <!-- P2.5 : cette ligne n'apparaît QUE dans l'application mobile.
-           Sur le PC, les notifications de nouveaux chapitres passent déjà par
-           le navigateur (Web Push) : proposer les deux ici donnerait deux
-           interrupteurs pour la même chose, dont un sans effet. -->
-      <!-- P3.4 : n'apparaît qu'au doigt. À la souris, tout l'écran est déjà
-           à portée — proposer le réglage y serait du bruit. -->
-      <div class="set-row" id="rowUneMain" hidden>
-        <div>
-          <div class="set-row-label">Mode une main</div>
-          <div class="set-row-desc">Un balayage vers le bas depuis le bord inférieur fait descendre la page, pour atteindre le haut de l'écran avec le pouce. Se retire tout seul.</div>
-        </div>
-        <label class="rs-check"><input type="checkbox" id="chkUneMain"><span>Activer</span></label>
-      </div>
-      <div class="set-row" id="rowNotifsMobiles" hidden>
-        <div>
-          <div class="set-row-label">Notifications de nouveaux chapitres</div>
-          <div class="set-row-desc" id="notifsMobilesEtat">Être prévenu sur ce téléphone dès qu'une série suivie publie un chapitre.</div>
-        </div>
-        <button class="btn btn-primary btn-sm" id="btnNotifsMobiles">Activer</button>
-      </div>
-    </div>
-
-    <!-- LISEUSES (FEA-28) : catalogue OPDS des fichiers importés -->
-    <div class="set-card" id="cardOpds" hidden>
-      <h2>Liseuses (OPDS)</h2>
-      <div class="sub">Lis tes fichiers importés (EPUB, CBZ, PDF) depuis KOReader, Moon+ Reader, Librera ou Panels, sur le même réseau.</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label" id="opdsEtat">Accès fermé</div>
-          <div class="set-row-desc" id="opdsDetail">La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.</div>
-        </div>
-        <div class="opds-actions">
-          <button class="btn btn-primary btn-sm" id="btnOpdsCreer">Ouvrir l’accès</button>
-          <button class="btn btn-secondary btn-sm" id="btnOpdsRevoquer" hidden>Fermer l’accès</button>
-        </div>
-      </div>
-      <div class="opds-fiche" id="opdsFiche" hidden>
-        <p class="opds-note">À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le jeton ne sera plus affiché : note-le maintenant.</p>
-        <dl class="opds-champs">
-          <dt>Adresse</dt><dd><code id="opdsAdresse"></code></dd>
-          <dt>Nom d’utilisateur</dt><dd><code id="opdsUtilisateur"></code></dd>
-          <dt>Mot de passe</dt><dd><code id="opdsJeton"></code></dd>
-        </dl>
-        <p class="opds-note">KOReader peut aussi garder ta page à jour avec Inko : extension « Synchronisation de la progression », serveur personnalisé <code id="opdsKoreader"></code>, puis « Se connecter » avec le même nom et le même jeton.</p>
-        <button class="btn btn-secondary btn-sm" id="btnOpdsCopier">Copier le jeton</button>
-      </div>
-    </div>
-
-    <!-- MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties -->
-    <div class="set-card" id="cardFlux" hidden>
-      <h2>Flux et agenda</h2>
-      <div class="sub">Suis tes nouveaux chapitres dans un lecteur de flux (RSS), et les sorties probables dans ton agenda (ICS).</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label" id="fluxEtat">Adresses fermées</div>
-          <div class="set-row-desc" id="fluxDetail">Chaque adresse contient un jeton à elle : qui la connaît peut lire ces deux flux, rien d’autre. Tu peux la couper à tout moment.</div>
-        </div>
-        <div class="opds-actions">
-          <button class="btn btn-primary btn-sm" id="btnFluxCreer">Créer les adresses</button>
-          <button class="btn btn-secondary btn-sm" id="btnFluxRevoquer" hidden>Couper les adresses</button>
-        </div>
-      </div>
-      <div class="opds-fiche" id="fluxFiche" hidden>
-        <p class="opds-note">Ces adresses ne seront plus affichées : ajoute-les maintenant à ton lecteur de flux et à ton agenda (« S’abonner à un agenda par URL »).</p>
-        <dl class="opds-champs">
-          <dt>Nouveautés (RSS)</dt><dd><code id="fluxRss"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxRss">Copier</button></dd>
-          <dt>Sorties (ICS)</dt><dd><code id="fluxIcs"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxIcs">Copier</button></dd>
-        </dl>
       </div>
     </div>
 
     <!-- CPT-09 : verrou de l'application, propre à cet appareil -->
-    <div class="set-card" id="cardProfils" hidden>
+    <div class="set-card" data-groupe="compte" id="cardProfils" hidden>
       <h2>Profils sur cet appareil</h2>
       <div class="sub">Plusieurs comptes peuvent rester ouverts ici : chacun choisit le sien à l’ouverture, sans retaper son mot de passe.</div>
       <div class="set-row">
@@ -192,7 +89,8 @@
         <a class="btn btn-secondary btn-sm" href="profils.html?retour=parametres.html">Changer de profil</a>
       </div>
     </div>
-    <div class="set-card" id="cardVerrou" hidden>
+
+    <div class="set-card" data-groupe="compte" id="cardVerrou" hidden>
       <h2>Verrou de l’application</h2>
       <div class="sub">Un code demandé à l’ouverture, sur cet appareil seulement. Il protège d’un regard, il ne chiffre pas la bibliothèque.</div>
       <div class="set-row">
@@ -224,45 +122,53 @@
     </div>
 
     <!-- CPT-12 : double authentification (masquée en mode sans hub ou sans compte). -->
-    <div class="set-card" id="cardDoubleAuth" hidden>
+    <div class="set-card" data-groupe="compte" id="cardDoubleAuth" hidden>
       <h2>Double authentification</h2>
       <div class="sub">Un code à six chiffres en plus du mot de passe. Indispensable si ton hub est joignable depuis Internet.</div>
       <div id="doubleAuthZone"></div>
     </div>
 
-    <!-- INT-03 : jetons d'API personnels -->
-    <div class="set-card" id="cardJetonsApi" hidden>
-      <h2>Jetons d’API</h2>
-      <div class="sub">Pour un script, un raccourci ou une domotique qui lit ta bibliothèque sans ton mot de passe.
-        Chaque jeton a sa portée et son échéance, et se révoque seul. Il ne peut jamais gérer le compte.</div>
-      <form class="jeton-form" id="jetonForm">
-        <label class="jeton-champ"><span>Nom</span>
-          <input type="text" class="champ" id="jetonNom" maxlength="80" placeholder="ex. Raccourci du téléphone" required autocomplete="off"></label>
-        <label class="jeton-champ"><span>Portée</span>
-          <select class="champ" id="jetonPortee">
-            <option value="lecture">Lecture seule</option>
-            <option value="ecriture">Lecture et écriture</option>
-          </select></label>
-        <label class="jeton-champ"><span>Échéance</span>
-          <select class="champ" id="jetonJours">
-            <option value="7">7 jours</option>
-            <option value="30" selected>30 jours</option>
-            <option value="90">90 jours</option>
-            <option value="365">1 an</option>
-            <option value="">Sans échéance</option>
-          </select></label>
-        <button type="submit" class="btn btn-primary btn-sm">Créer le jeton</button>
-      </form>
-      <div class="jeton-neuf" id="jetonNeuf" hidden role="status">
-        <p class="opds-note">Copie-le maintenant : il ne sera plus affiché. À envoyer dans l’en-tête <code>Authorization: Bearer …</code></p>
-        <code id="jetonValeur"></code>
-        <button type="button" class="btn btn-secondary btn-sm" id="jetonCopier">Copier le jeton</button>
+    <!-- SESSIONS ACTIVES (audit AMEL-69) -->
+    <!-- `token_version` ne savait revoquer que TOUT : changer son mot de passe
+         deconnectait l'intrus ET tous ses propres appareils. Et rien ne
+         montrait ou l'on etait connecte, sur un jeton qui vit 30 jours. -->
+    <div class="set-card" data-groupe="compte" id="sessionsCard" style="display:none">
+      <h2>Sessions actives</h2>
+      <div class="sub">Les appareils sur lesquels ton compte est connecte. Ferme ceux que tu ne reconnais pas.</div>
+      <div id="sessionsList" style="margin-top:12px"></div>
+      <div class="set-row" style="border-bottom:none">
+        <div>
+          <div class="set-row-label">Fermer les autres sessions</div>
+          <div class="set-row-desc">Garde celle-ci, deconnecte tous les autres appareils</div>
+        </div>
+        <button class="btn btn-sm btn-danger" id="btnRevokeOthers">Fermer les autres</button>
       </div>
-      <ul class="jeton-liste" id="jetonListe" aria-label="Jetons existants"></ul>
+      <div class="set-row" style="border-bottom:none">
+        <div>
+          <div class="set-row-label">Journal des connexions</div>
+          <div class="set-row-desc" id="journalConnexionsResume">Les 100 dernières connexions à ton compte, réussies ou non.</div>
+        </div>
+        <button class="btn btn-sm btn-secondary" id="btnJournalConnexions">Voir</button>
+      </div>
+    </div>
+
+    <!-- COMPTES LIÉS -->
+    <div class="set-card" data-groupe="compte" id="cardComptes">
+      <h2>Comptes liés</h2>
+      <div class="sub">Connecte
+        <strong>AniList</strong> (synchronisation automatique de ta progression, tes statuts
+        et tes notes). Tu peux lier ou délier à tout moment.</div>
+      <div id="settingsConnections" style="margin-top:14px"></div>
+      <div id="anilistSyncRow" style="margin-top:12px"></div>
+      <!-- SUI-02 : les autres services de suivi, même interface pour tous -->
+      <div id="suiviServicesBloc" hidden>
+        <h3 class="suivi-titre">Autres services de suivi</h3>
+        <div id="suiviServices"></div>
+      </div>
     </div>
 
     <!-- LECTEUR -->
-    <div class="set-card">
+    <div class="set-card" data-groupe="lecture">
       <h2>Lecture</h2>
       <div class="sub">Réglages par défaut du lecteur de chapitres.</div>
 
@@ -317,7 +223,7 @@
     </div>
 
     <!-- APPARENCE -->
-    <div class="set-card">
+    <div class="set-card" data-groupe="lecture">
       <h2>Apparence</h2>
       <div class="sub">Thème de l'interface.</div>
       <div class="set-row">
@@ -440,8 +346,95 @@
       <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-ghost" data-raz-carte="apparence">Réinitialiser l’apparence</button></div>
     </div>
 
+    <!-- RACCOURCIS CLAVIER (audit AMEL-82) -->
+    <!-- Ils existaient (J, B, A…) mais etaient codes en dur : une lettre qui
+         tombe mal sur un clavier non-AZERTY ne pouvait pas etre changee. -->
+    <div class="set-card" data-groupe="lecture" id="shortcutsCard">
+      <h2>Raccourcis clavier</h2>
+      <div class="sub">Clique sur une touche pour la remplacer. Retour arrière la retire.</div>
+      <div id="shortcutsList" style="margin-top:12px"></div>
+      <div class="set-row" style="border-bottom:none">
+        <div>
+          <div class="set-row-label">Retour aux valeurs par défaut</div>
+          <div class="set-row-desc">Annule toutes tes personnalisations</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnResetShortcuts">Réinitialiser</button>
+      </div>
+    </div>
+
+    <!-- Les deux balayages étaient écrits en dur. Or un balayage se fait par
+         réflexe, et le réflexe de chacun ne va pas dans le même sens. -->
+    <div class="set-card" data-groupe="lecture" id="gesturesCard">
+      <h2>Gestes sur les cartes</h2>
+      <div class="sub">Balaie une carte de série vers la gauche ou la droite. L'appui long ouvre toujours le menu complet.</div>
+      <div id="gesturesList" style="margin-top:12px"></div>
+    </div>
+
+    <!-- MUSIQUE -->
+    <div class="set-card" data-groupe="lecture">
+      <h2>Musique</h2>
+      <div class="sub">Le lecteur de musique reste actif pendant la navigation (stations,
+        YouTube, fichiers locaux).</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Lecteur intégré</div>
+          <div class="set-row-desc">Ouvre le dock de musique en bas de page.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-secondary btn-sm" id="btnOpenMusic" style="display:inline-flex;align-items:center;gap:6px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            Ouvrir le lecteur
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENU ADULTE (audit N20) -->
+    <div class="set-card nsfw-card" data-groupe="contenu">
+      <h2>Contenu adulte</h2>
+      <div class="sub">Par défaut, les œuvres classées +18 sont <strong>floutées</strong> et leur
+        ouverture demande une confirmation. Les sources marquées NSFW restent signalées dans
+        « Sources ».</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Affichage des œuvres +18</div>
+          <div class="set-row-desc">« Visible » retire le flou et la confirmation d'ouverture</div>
+        </div>
+        <div class="seg" id="segNsfw">
+          <button data-val="0">Flouté</button>
+          <button data-val="1">Visible</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEC-05 : ce qu'on ne veut plus se voir proposer -->
+    <div class="set-card" data-groupe="contenu" id="masquageCard">
+      <h2>Contenus masqués</h2>
+      <div class="sub">Les œuvres écartées avec « Pas intéressé » et les genres masqués n'apparaissent plus
+        dans le catalogue, la recherche ni l'accueil. Ta bibliothèque n'est pas touchée.</div>
+      <div id="masquageListe" style="margin-top:12px"></div>
+    </div>
+
+    <!-- MODE STRICT (CNF-08) -->
+    <div class="set-card" data-groupe="contenu" id="strictCard">
+      <h2>Mode strict</h2>
+      <div class="sub">Aucune requête ne part directement de cet appareil vers un site tiers : tout passe par le hub, ou ne se fait pas.
+        Sont alors coupées la synchronisation AniList, la vérification des mises à jour sur GitHub, la musique (radios, YouTube)
+        et, sur le téléphone sans PC, la lecture des sources. Réglage de cet appareil seulement.</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Tout faire passer par le hub</div>
+          <div class="set-row-desc">Le navigateur bloque aussi toute connexion, image ou son hors du hub. La page se recharge pour l’appliquer.</div>
+        </div>
+        <div class="seg" id="segStrict">
+          <button data-val="0">Normal</button>
+          <button data-val="1">Strict</button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODE INVITÉ : prêter son appareil sans écrire dans l'historique -->
-    <div class="set-card">
+    <div class="set-card" data-groupe="contenu">
       <h2>Mode invité</h2>
       <div class="sub">Pour prêter l'appareil. La lecture n'est plus enregistrée :
         ni reprise, ni chapitres lus, ni temps de lecture, ni statistiques. Les favoris,
@@ -460,101 +453,81 @@
       </div>
     </div>
 
-    <!-- MODE STRICT (CNF-08) -->
-    <div class="set-card" id="strictCard">
-      <h2>Mode strict</h2>
-      <div class="sub">Aucune requête ne part directement de cet appareil vers un site tiers : tout passe par le hub, ou ne se fait pas.
-        Sont alors coupées la synchronisation AniList, la vérification des mises à jour sur GitHub, la musique (radios, YouTube)
-        et, sur le téléphone sans PC, la lecture des sources. Réglage de cet appareil seulement.</div>
+    <!-- APPAREILS (audit VIII.5.1) -->
+    <div class="set-card" data-groupe="appareils" id="cardAppareils">
+      <h2>Appareils</h2>
+      <div class="sub">Connecte ton téléphone pour lire ta bibliothèque en dehors de cet ordinateur.</div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Tout faire passer par le hub</div>
-          <div class="set-row-desc">Le navigateur bloque aussi toute connexion, image ou son hors du hub. La page se recharge pour l’appliquer.</div>
+          <div class="set-row-label">Connecter un appareil</div>
+          <div class="set-row-desc">Affiche un code à scanner depuis l'application mobile. Valable 2 minutes, usage unique.</div>
         </div>
-        <div class="seg" id="segStrict">
-          <button data-val="0">Normal</button>
-          <button data-val="1">Strict</button>
+        <button class="btn btn-primary btn-sm" data-appairer>Afficher le code</button>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Appareils connectés</div>
+          <div class="set-row-desc">Voir les téléphones appairés, et en déconnecter un immédiatement s'il est perdu.</div>
         </div>
+        <button class="btn btn-secondary btn-sm" data-appareils>Gérer</button>
+      </div>
+      <!-- P2.5 : cette ligne n'apparaît QUE dans l'application mobile.
+           Sur le PC, les notifications de nouveaux chapitres passent déjà par
+           le navigateur (Web Push) : proposer les deux ici donnerait deux
+           interrupteurs pour la même chose, dont un sans effet. -->
+      <!-- P3.4 : n'apparaît qu'au doigt. À la souris, tout l'écran est déjà
+           à portée — proposer le réglage y serait du bruit. -->
+      <div class="set-row" id="rowUneMain" hidden>
+        <div>
+          <div class="set-row-label">Mode une main</div>
+          <div class="set-row-desc">Un balayage vers le bas depuis le bord inférieur fait descendre la page, pour atteindre le haut de l'écran avec le pouce. Se retire tout seul.</div>
+        </div>
+        <label class="rs-check"><input type="checkbox" id="chkUneMain"><span>Activer</span></label>
+      </div>
+      <div class="set-row" id="rowNotifsMobiles" hidden>
+        <div>
+          <div class="set-row-label">Notifications de nouveaux chapitres</div>
+          <div class="set-row-desc" id="notifsMobilesEtat">Être prévenu sur ce téléphone dès qu'une série suivie publie un chapitre.</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnNotifsMobiles">Activer</button>
       </div>
     </div>
 
-    <!-- CONTENU ADULTE (audit N20) -->
-    <div class="set-card nsfw-card">
-      <h2>Contenu adulte</h2>
-      <div class="sub">Par défaut, les œuvres classées +18 sont <strong>floutées</strong> et leur
-        ouverture demande une confirmation. Les sources marquées NSFW restent signalées dans
-        « Sources ».</div>
+    <!-- TON PC — n'apparaît que dans l'application mobile. Le téléphone est
+         autonome ; le PC appairé est un pair avec lequel il se synchronise
+         (synchro.js), comme Spotify entre ses appareils. -->
+    <div class="set-card" data-groupe="appareils" id="cardTonPc" hidden>
+      <h2>Ton PC</h2>
+      <div class="sub">L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable.</div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Affichage des œuvres +18</div>
-          <div class="set-row-desc">« Visible » retire le flou et la confirmation d'ouverture</div>
+          <div class="set-row-label" id="pcEtat">—</div>
+          <div class="set-row-desc" id="pcDetail"></div>
         </div>
-        <div class="seg" id="segNsfw">
-          <button data-val="0">Flouté</button>
-          <button data-val="1">Visible</button>
-        </div>
+        <button class="btn btn-primary btn-sm" id="pcSync" hidden>Synchroniser maintenant</button>
       </div>
-    </div>
+      <!-- Le PC et le téléphone ont changé la même chose chacun de leur côté :
+           on montre les deux, on laisse choisir. -->
+      <div class="set-row pc-conflits" id="pcConflits" hidden>
+        <div class="set-row-label">À trancher</div>
+        <ul class="pc-conflits-liste" id="pcConflitsListe"></ul>
+      </div>
 
-    <!-- DEC-05 : ce qu'on ne veut plus se voir proposer -->
-    <div class="set-card" id="masquageCard">
-      <h2>Contenus masqués</h2>
-      <div class="sub">Les œuvres écartées avec « Pas intéressé » et les genres masqués n'apparaissent plus
-        dans le catalogue, la recherche ni l'accueil. Ta bibliothèque n'est pas touchée.</div>
-      <div id="masquageListe" style="margin-top:12px"></div>
-    </div>
-
-    <!-- SOC-06 : l'activité du foyer, réciproque. -->
-    <div class="set-card" id="cardFoyer">
-      <h2>Foyer</h2>
+      <details class="set-row" id="pcJournal" hidden>
+        <summary class="set-row-label">Journal de synchronisation</summary>
+        <ol class="pc-journal" id="pcJournalListe"></ol>
+      </details>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Partager mon activité avec le foyer</div>
-          <div class="set-row-desc">Les autres comptes de ce hub voient sur leur accueil les séries que tu commences ou termines (jamais celles de tes catégories cachées). Si tu dis non, tu ne vois pas non plus la leur.</div>
+          <div class="set-row-label" id="pcLierLabel">Connecter un PC</div>
+          <div class="set-row-desc">Sur le PC : Paramètres › Appareils › Afficher le code, puis scanne-le ici.</div>
         </div>
-        <div class="seg" id="segActiviteFoyer" role="group" aria-label="Partager mon activité avec le foyer">
-          <button data-val="oui">Oui</button>
-          <button data-val="non">Non</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- COMPTES LIÉS -->
-    <div class="set-card" id="cardComptes">
-      <h2>Comptes liés</h2>
-      <div class="sub">Connecte
-        <strong>AniList</strong> (synchronisation automatique de ta progression, tes statuts
-        et tes notes). Tu peux lier ou délier à tout moment.</div>
-      <div id="settingsConnections" style="margin-top:14px"></div>
-      <div id="anilistSyncRow" style="margin-top:12px"></div>
-      <!-- SUI-02 : les autres services de suivi, même interface pour tous -->
-      <div id="suiviServicesBloc" hidden>
-        <h3 class="suivi-titre">Autres services de suivi</h3>
-        <div id="suiviServices"></div>
-      </div>
-    </div>
-
-    <!-- MUSIQUE -->
-    <div class="set-card">
-      <h2>Musique</h2>
-      <div class="sub">Le lecteur de musique reste actif pendant la navigation (stations,
-        YouTube, fichiers locaux).</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Lecteur intégré</div>
-          <div class="set-row-desc">Ouvre le dock de musique en bas de page.</div>
-        </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="btn btn-secondary btn-sm" id="btnOpenMusic" style="display:inline-flex;align-items:center;gap:6px">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            Ouvrir le lecteur
-          </button>
-        </div>
+        <button class="btn btn-secondary btn-sm" id="pcLier">Scanner le code</button>
       </div>
     </div>
 
     <!-- APPLICATION -->
-    <div class="set-card">
+    <div class="set-card" data-groupe="appareils">
       <h2>Application</h2>
       <div class="sub">Version installée et mises à jour publiées sur le dépôt officiel.</div>
       <div class="set-row">
@@ -591,62 +564,94 @@
       <pre id="licencesSortie" class="licences-texte" hidden tabindex="0" aria-label="Licences des composants"></pre>
     </div>
 
-    <!-- AIDE -->
-    <div class="set-card">
-      <h2>Aide</h2>
-      <div class="sub">Un rappel du fonctionnement de l'app.</div>
+    <!-- APPLICATION DE BUREAU (audit AMEL-93) -->
+    <!-- Masquee hors de l'app Tauri : proposer « demarrer au login » dans un
+         navigateur serait une promesse que rien ne peut tenir. -->
+    <div class="set-card" data-groupe="appareils" id="desktopCard" style="display:none">
+      <h2>Application de bureau</h2>
+      <div class="sub">Inko sert aussi de hub : les autres appareils de la maison lisent via ce serveur.</div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Centre d’aide</div>
-          <div class="set-row-desc">Questions et pannes courantes, et le diagnostic à joindre à un signalement</div>
+          <div class="set-row-label">Demarrer avec Windows</div>
+          <div class="set-row-desc">Le serveur est pret des l'ouverture de session, sans avoir a y penser</div>
         </div>
-        <a class="btn btn-secondary btn-sm" href="aide.html">Ouvrir l’aide</a>
+        <div class="toggle" id="tglAutostart"></div>
       </div>
+      <div class="set-row" style="border-bottom:none">
+        <div>
+          <div class="set-row-label">Fermeture de la fenetre</div>
+          <div class="set-row-desc">La croix reduit dans la zone de notification et garde le serveur actif. Pour arreter vraiment : clic droit sur l'icone puis « Quitter Inko ».</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILE HORS-LIGNE (audit AMEL-79) -->
+    <!-- La file existait mais restait invisible : marquer des chapitres lus
+         sans reseau semblait ne rien faire. -->
+    <div class="set-card" data-groupe="appareils" id="syncCard" style="display:none">
+      <h2>Synchronisation en attente</h2>
+      <div class="sub" id="syncSub"></div>
+      <div id="syncList" style="margin-top:12px"></div>
+      <div class="set-row" style="border-bottom:none">
+        <div>
+          <div class="set-row-label">Envoyer maintenant</div>
+          <div class="set-row-desc">Rejoue les actions faites hors-ligne</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnFlushSync">Envoyer</button>
+      </div>
+    </div>
+
+    <!-- LISEUSES (FEA-28) : catalogue OPDS des fichiers importés -->
+    <div class="set-card" data-groupe="appareils" id="cardOpds" hidden>
+      <h2>Liseuses (OPDS)</h2>
+      <div class="sub">Lis tes fichiers importés (EPUB, CBZ, PDF) depuis KOReader, Moon+ Reader, Librera ou Panels, sur le même réseau.</div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Assistant de premier lancement</div>
-          <div class="set-row-desc">Langue, thème, sources, import, sauvegarde et téléphone, étape par étape</div>
+          <div class="set-row-label" id="opdsEtat">Accès fermé</div>
+          <div class="set-row-desc" id="opdsDetail">La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.</div>
         </div>
-        <a class="btn btn-secondary btn-sm" href="bienvenue.html">Ouvrir l’assistant</a>
+        <div class="opds-actions">
+          <button class="btn btn-primary btn-sm" id="btnOpdsCreer">Ouvrir l’accès</button>
+          <button class="btn btn-secondary btn-sm" id="btnOpdsRevoquer" hidden>Fermer l’accès</button>
+        </div>
       </div>
+      <div class="opds-fiche" id="opdsFiche" hidden>
+        <p class="opds-note">À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le jeton ne sera plus affiché : note-le maintenant.</p>
+        <dl class="opds-champs">
+          <dt>Adresse</dt><dd><code id="opdsAdresse"></code></dd>
+          <dt>Nom d’utilisateur</dt><dd><code id="opdsUtilisateur"></code></dd>
+          <dt>Mot de passe</dt><dd><code id="opdsJeton"></code></dd>
+        </dl>
+        <p class="opds-note">KOReader peut aussi garder ta page à jour avec Inko : extension « Synchronisation de la progression », serveur personnalisé <code id="opdsKoreader"></code>, puis « Se connecter » avec le même nom et le même jeton.</p>
+        <button class="btn btn-secondary btn-sm" id="btnOpdsCopier">Copier le jeton</button>
+      </div>
+    </div>
+
+    <!-- MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties -->
+    <div class="set-card" data-groupe="appareils" id="cardFlux" hidden>
+      <h2>Flux et agenda</h2>
+      <div class="sub">Suis tes nouveaux chapitres dans un lecteur de flux (RSS), et les sorties probables dans ton agenda (ICS).</div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Visite guidée</div>
-          <div class="set-row-desc">Revoir la présentation des pages et du fonctionnement d'Inko</div>
+          <div class="set-row-label" id="fluxEtat">Adresses fermées</div>
+          <div class="set-row-desc" id="fluxDetail">Chaque adresse contient un jeton à elle : qui la connaît peut lire ces deux flux, rien d’autre. Tu peux la couper à tout moment.</div>
         </div>
-        <button class="btn btn-secondary btn-sm" id="btnReplayTour">Revoir la visite</button>
-      </div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Quoi de neuf</div>
-          <div class="set-row-desc">Ce qui a changé, version par version</div>
-        </div>
-        <a class="btn btn-secondary btn-sm" href="versions.html">Voir</a>
-      </div>
-      <!-- Diagnostic — « ça marche pas » ne se corrige pas.
-           `MH.errors` retient déjà les cent dernières erreurs JavaScript ;
-           rien ne les avait jamais montrées. Sur une application qu'on héberge
-           soi-même, c'est pourtant la seule différence entre un problème qu'on
-           subit et un rapport de bug exploitable. -->
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Diagnostic</div>
-          <div class="set-row-desc">Version, mode, stockage et dernières erreurs — à joindre à un signalement</div>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn btn-secondary btn-sm" id="btnDiagVoir" aria-expanded="false" aria-controls="diagSortie">Afficher</button>
-          <button class="btn btn-primary btn-sm" id="btnDiagCopier">Copier le rapport</button>
-          <button class="btn btn-ghost btn-sm" id="btnPlantagesEffacer">Effacer les plantages</button>
+        <div class="opds-actions">
+          <button class="btn btn-primary btn-sm" id="btnFluxCreer">Créer les adresses</button>
+          <button class="btn btn-secondary btn-sm" id="btnFluxRevoquer" hidden>Couper les adresses</button>
         </div>
       </div>
-      <pre id="diagSortie" hidden tabindex="0" aria-label="Rapport de diagnostic"
-           style="margin-top:10px;padding:12px;background:var(--bg3);border:1px solid var(--border2);
-                  border-radius:10px;font-size:11.5px;line-height:1.55;color:var(--text2);
-                  white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto"></pre>
+      <div class="opds-fiche" id="fluxFiche" hidden>
+        <p class="opds-note">Ces adresses ne seront plus affichées : ajoute-les maintenant à ton lecteur de flux et à ton agenda (« S’abonner à un agenda par URL »).</p>
+        <dl class="opds-champs">
+          <dt>Nouveautés (RSS)</dt><dd><code id="fluxRss"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxRss">Copier</button></dd>
+          <dt>Sorties (ICS)</dt><dd><code id="fluxIcs"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxIcs">Copier</button></dd>
+        </dl>
+      </div>
     </div>
 
     <!-- DONNÉES -->
-    <div class="set-card" id="cardDonnees">
+    <div class="set-card" data-groupe="donnees" id="cardDonnees">
       <h2>Données</h2>
       <div class="sub">Exporte ou réinitialise tes données.</div>
       <!-- FEA-04 : qui a changé la bibliothèque, quand, et depuis quel appareil. -->
@@ -722,11 +727,70 @@
       </div>
     </div>
 
+    <!-- SAUVEGARDES (audit AMEL-73/75) -->
+    <!-- Le script de restauration existe (BUG-12) mais suppose un acces shell
+         au serveur. Une sauvegarde qu'on ne sait restaurer qu'en SSH n'existe
+         pas pour la personne qui utilise l'app. -->
+    <div class="set-card" data-groupe="donnees" id="backupCard" style="display:none">
+      <h2>Sauvegardes automatiques</h2>
+      <div class="sub" id="backupSub"></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" style="margin-top:12px" hidden>Sauvegarder maintenant</button>
+      <div id="backupList" style="margin-top:12px"></div>
+      <!-- DAT-19 : rien ne disait que les fichiers importés n'y sont pas. -->
+      <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes. Leur dossier est indiqué dans « Où sont mes données » : copie-le à part pour les garder.</p>
+    </div>
+
+    <!-- COPIE DISTANTE (FEA-05) -->
+    <div class="set-card" data-groupe="donnees" id="distanteCard" style="display:none">
+      <h2>Copie sur un autre serveur</h2>
+      <div class="sub">Chaque sauvegarde part aussi, chiffrée, sur un espace WebDAV : Nextcloud, ownCloud, NAS. Si cet ordinateur lâche, ta bibliothèque n'est pas perdue.</div>
+      <p class="set-row-desc" id="distEtat" role="status"></p>
+      <form id="distForm" class="dist-form">
+        <label class="set-row-label" for="distUrl">Adresse du dossier</label>
+        <input class="set-input" id="distUrl" type="url" placeholder="https://nuage.exemple.fr/remote.php/dav/files/moi/Inko" autocomplete="off" required>
+        <label class="set-row-label" for="distCompte">Identifiant</label>
+        <input class="set-input" id="distCompte" type="text" autocomplete="off">
+        <label class="set-row-label" for="distPasse">Mot de passe</label>
+        <input class="set-input" id="distPasse" type="password" autocomplete="new-password">
+        <label class="set-row-label" for="distPhrase">Phrase secrète</label>
+        <input class="set-input" id="distPhrase" type="password" autocomplete="new-password" minlength="12" aria-describedby="distPhraseAide">
+        <p class="set-row-desc" id="distPhraseAide">12 caractères au moins. Note-la ailleurs que sur cet ordinateur : sans elle, personne ne peut relire les copies.</p>
+        <button class="btn btn-primary btn-sm" id="distEnregistrer">Enregistrer</button>
+      </form>
+      <div class="dist-actions" id="distActions" hidden>
+        <button type="button" class="btn btn-secondary btn-sm" id="distCopier">Copier maintenant</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="distRecuperer">Récupérer la dernière copie</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="distOublier">Arrêter les copies</button>
+      </div>
+    </div>
+
+    <!-- OÙ SONT MES DONNÉES (HUB-07) -->
+    <div class="set-card" data-groupe="donnees" id="emplacementsCard" style="display:none">
+      <h2>Où sont mes données</h2>
+      <div class="sub">Ces dossiers sont sur l’ordinateur qui héberge Inko.</div>
+      <div id="emplacementsListe"></div>
+    </div>
+
+    <!-- DOSSIERS SURVEILLÉS (FMT-02) -->
+    <div class="set-card" data-groupe="donnees" id="dossiersCard" hidden>
+      <h2>Dossiers surveillés</h2>
+      <div class="sub">Un dossier de BD, mangas ou livres sur l’ordinateur qui héberge Inko. Ses CBZ, EPUB et PDF
+        apparaissent dans Bibliothèque › Mes fichiers, rangés par série et par tome, sans être copiés. Inko le relit
+        tout seul tous les quarts d’heure.</div>
+      <div id="dossiersListe"></div>
+      <form class="dossiers-ajout" id="dossiersAjout" novalidate>
+        <label class="dossiers-champ"><span class="set-row-label">Chemin du dossier</span>
+          <input class="set-input" id="dossiersChemin" name="chemin" autocomplete="off" spellcheck="false" placeholder="/home/moi/BD ou D:\BD"></label>
+        <button type="submit" class="btn btn-secondary btn-sm">Suivre ce dossier</button>
+      </form>
+      <p class="dossier-erreur" id="dossiersErreur" role="alert" hidden></p>
+    </div>
+
     <!-- SANTE DE L'INSTANCE (audit AMEL-116) -->
     <!-- /api/health repond par oui/non : il sert de sonde Docker. Il ne dit ni
          depuis quand, ni si les sauvegardes tournent, ni s'il reste de la
          place — donc rien de ce qu'on veut savoir AVANT que ca casse. -->
-    <div class="set-card" id="instanceCard" style="display:none">
+    <div class="set-card" data-groupe="hub" id="instanceCard" style="display:none">
       <h2>Santé de l’instance</h2>
       <div class="sub" id="instanceSub"></div>
       <div id="instanceList" style="margin-top:12px"></div>
@@ -743,142 +807,8 @@
       <ul class="sante-resultat" id="santeResultat" role="status" hidden></ul>
     </div>
 
-    <!-- JOURNAL DU SERVEUR (HUB-05) -->
-    <div class="set-card" id="journalServeurCard" hidden>
-      <h2>Journal du serveur</h2>
-      <div class="sub">Ce que le serveur a fait et ce qui a échoué. Visible par les administrateurs seulement.</div>
-      <details id="jsDetails">
-        <summary>Voir le journal</summary>
-        <div class="js-outils">
-          <select class="set-input" id="jsNiveau" aria-label="Niveau">
-            <option value="avert">Problèmes seulement</option>
-            <option value="erreur">Erreurs seulement</option>
-            <option value="debug">Tout</option>
-          </select>
-          <input class="set-input" id="jsRecherche" type="search" placeholder="Chercher un message, une référence…" aria-label="Chercher dans le journal">
-          <button type="button" class="btn btn-secondary btn-sm" id="jsActualiser">Actualiser</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="jsExporter" disabled>Exporter</button>
-        </div>
-        <p class="set-row-desc">Le fichier exporté ne contient ni compte, ni e-mail, ni adresse IP. Relis-le avant de l’envoyer.</p>
-        <div id="jsErreur"></div>
-        <p id="jsVide" class="set-row-desc" hidden>Rien à signaler.</p>
-        <ul class="js-liste" id="jsListe" tabindex="0" aria-label="Lignes du journal"></ul>
-      </details>
-    </div>
-
-    <!-- FON-05 : administrateur d'une instance à plusieurs comptes (moderation.js). -->
-    <div class="set-card" id="moderationCard" hidden>
-      <h2>Comptes et signalements</h2>
-      <div class="sub">Visible par les administrateurs seulement.</div>
-      <h3 class="mod-titre">Création de comptes</h3>
-      <div id="modInscriptions"></div>
-      <h3 class="mod-titre">Commentaires signalés</h3>
-      <div id="modSignalements"></div>
-      <h3 class="mod-titre">Derniers commentaires</h3>
-      <div id="modRecents"></div>
-      <h3 class="mod-titre">Comptes</h3>
-      <input type="search" class="set-input" id="modRecherche" placeholder="Pseudo ou adresse e-mail…" aria-label="Chercher un compte" autocomplete="off">
-      <div id="modComptes"></div>
-    </div>
-
-    <!-- APPLICATION DE BUREAU (audit AMEL-93) -->
-    <!-- Masquee hors de l'app Tauri : proposer « demarrer au login » dans un
-         navigateur serait une promesse que rien ne peut tenir. -->
-    <div class="set-card" id="desktopCard" style="display:none">
-      <h2>Application de bureau</h2>
-      <div class="sub">Inko sert aussi de hub : les autres appareils de la maison lisent via ce serveur.</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Demarrer avec Windows</div>
-          <div class="set-row-desc">Le serveur est pret des l'ouverture de session, sans avoir a y penser</div>
-        </div>
-        <div class="toggle" id="tglAutostart"></div>
-      </div>
-      <div class="set-row" style="border-bottom:none">
-        <div>
-          <div class="set-row-label">Fermeture de la fenetre</div>
-          <div class="set-row-desc">La croix reduit dans la zone de notification et garde le serveur actif. Pour arreter vraiment : clic droit sur l'icone puis « Quitter Inko ».</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- RACCOURCIS CLAVIER (audit AMEL-82) -->
-    <!-- Ils existaient (J, B, A…) mais etaient codes en dur : une lettre qui
-         tombe mal sur un clavier non-AZERTY ne pouvait pas etre changee. -->
-    <div class="set-card" id="shortcutsCard">
-      <h2>Raccourcis clavier</h2>
-      <div class="sub">Clique sur une touche pour la remplacer. Retour arrière la retire.</div>
-      <div id="shortcutsList" style="margin-top:12px"></div>
-      <div class="set-row" style="border-bottom:none">
-        <div>
-          <div class="set-row-label">Retour aux valeurs par défaut</div>
-          <div class="set-row-desc">Annule toutes tes personnalisations</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" id="btnResetShortcuts">Réinitialiser</button>
-      </div>
-    </div>
-
-    <!-- Les deux balayages étaient écrits en dur. Or un balayage se fait par
-         réflexe, et le réflexe de chacun ne va pas dans le même sens. -->
-    <div class="set-card" id="gesturesCard">
-      <h2>Gestes sur les cartes</h2>
-      <div class="sub">Balaie une carte de série vers la gauche ou la droite. L'appui long ouvre toujours le menu complet.</div>
-      <div id="gesturesList" style="margin-top:12px"></div>
-    </div>
-
-    <!-- FILE HORS-LIGNE (audit AMEL-79) -->
-    <!-- La file existait mais restait invisible : marquer des chapitres lus
-         sans reseau semblait ne rien faire. -->
-    <div class="set-card" id="syncCard" style="display:none">
-      <h2>Synchronisation en attente</h2>
-      <div class="sub" id="syncSub"></div>
-      <div id="syncList" style="margin-top:12px"></div>
-      <div class="set-row" style="border-bottom:none">
-        <div>
-          <div class="set-row-label">Envoyer maintenant</div>
-          <div class="set-row-desc">Rejoue les actions faites hors-ligne</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" id="btnFlushSync">Envoyer</button>
-      </div>
-    </div>
-
-    <!-- SAUVEGARDES (audit AMEL-73/75) -->
-    <!-- Le script de restauration existe (BUG-12) mais suppose un acces shell
-         au serveur. Une sauvegarde qu'on ne sait restaurer qu'en SSH n'existe
-         pas pour la personne qui utilise l'app. -->
-    <div class="set-card" id="backupCard" style="display:none">
-      <h2>Sauvegardes automatiques</h2>
-      <div class="sub" id="backupSub"></div>
-      <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" style="margin-top:12px" hidden>Sauvegarder maintenant</button>
-      <div id="backupList" style="margin-top:12px"></div>
-      <!-- DAT-19 : rien ne disait que les fichiers importés n'y sont pas. -->
-      <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes. Leur dossier est indiqué dans « Où sont mes données » : copie-le à part pour les garder.</p>
-    </div>
-
-    <!-- OÙ SONT MES DONNÉES (HUB-07) -->
-    <div class="set-card" id="emplacementsCard" style="display:none">
-      <h2>Où sont mes données</h2>
-      <div class="sub">Ces dossiers sont sur l’ordinateur qui héberge Inko.</div>
-      <div id="emplacementsListe"></div>
-    </div>
-
-    <!-- DOSSIERS SURVEILLÉS (FMT-02) -->
-    <div class="set-card" id="dossiersCard" hidden>
-      <h2>Dossiers surveillés</h2>
-      <div class="sub">Un dossier de BD, mangas ou livres sur l’ordinateur qui héberge Inko. Ses CBZ, EPUB et PDF
-        apparaissent dans Bibliothèque › Mes fichiers, rangés par série et par tome, sans être copiés. Inko le relit
-        tout seul tous les quarts d’heure.</div>
-      <div id="dossiersListe"></div>
-      <form class="dossiers-ajout" id="dossiersAjout" novalidate>
-        <label class="dossiers-champ"><span class="set-row-label">Chemin du dossier</span>
-          <input class="set-input" id="dossiersChemin" name="chemin" autocomplete="off" spellcheck="false" placeholder="/home/moi/BD ou D:\BD"></label>
-        <button type="submit" class="btn btn-secondary btn-sm">Suivre ce dossier</button>
-      </form>
-      <p class="dossier-erreur" id="dossiersErreur" role="alert" hidden></p>
-    </div>
-
     <!-- RÉSEAU DU HUB (CNF-07) -->
-    <div class="set-card" id="reseauCard" hidden>
+    <div class="set-card" data-groupe="hub" id="reseauCard" hidden>
       <h2>Réseau du hub</h2>
       <div class="sub">Par où le hub contacte les sources. Ces choix valent pour toute l’instance. Ils ne contournent aucune protection : un site qui refuse le hub le refuse aussi par un proxy.</div>
       <form id="reseauForm" novalidate>
@@ -921,56 +851,131 @@
       </form>
     </div>
 
-    <!-- COPIE DISTANTE (FEA-05) -->
-    <div class="set-card" id="distanteCard" style="display:none">
-      <h2>Copie sur un autre serveur</h2>
-      <div class="sub">Chaque sauvegarde part aussi, chiffrée, sur un espace WebDAV : Nextcloud, ownCloud, NAS. Si cet ordinateur lâche, ta bibliothèque n'est pas perdue.</div>
-      <p class="set-row-desc" id="distEtat" role="status"></p>
-      <form id="distForm" class="dist-form">
-        <label class="set-row-label" for="distUrl">Adresse du dossier</label>
-        <input class="set-input" id="distUrl" type="url" placeholder="https://nuage.exemple.fr/remote.php/dav/files/moi/Inko" autocomplete="off" required>
-        <label class="set-row-label" for="distCompte">Identifiant</label>
-        <input class="set-input" id="distCompte" type="text" autocomplete="off">
-        <label class="set-row-label" for="distPasse">Mot de passe</label>
-        <input class="set-input" id="distPasse" type="password" autocomplete="new-password">
-        <label class="set-row-label" for="distPhrase">Phrase secrète</label>
-        <input class="set-input" id="distPhrase" type="password" autocomplete="new-password" minlength="12" aria-describedby="distPhraseAide">
-        <p class="set-row-desc" id="distPhraseAide">12 caractères au moins. Note-la ailleurs que sur cet ordinateur : sans elle, personne ne peut relire les copies.</p>
-        <button class="btn btn-primary btn-sm" id="distEnregistrer">Enregistrer</button>
-      </form>
-      <div class="dist-actions" id="distActions" hidden>
-        <button type="button" class="btn btn-secondary btn-sm" id="distCopier">Copier maintenant</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="distRecuperer">Récupérer la dernière copie</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="distOublier">Arrêter les copies</button>
-      </div>
+    <!-- FON-05 : administrateur d'une instance à plusieurs comptes (moderation.js). -->
+    <div class="set-card" data-groupe="hub" id="moderationCard" hidden>
+      <h2>Comptes et signalements</h2>
+      <div class="sub">Visible par les administrateurs seulement.</div>
+      <h3 class="mod-titre">Création de comptes</h3>
+      <div id="modInscriptions"></div>
+      <h3 class="mod-titre">Commentaires signalés</h3>
+      <div id="modSignalements"></div>
+      <h3 class="mod-titre">Derniers commentaires</h3>
+      <div id="modRecents"></div>
+      <h3 class="mod-titre">Comptes</h3>
+      <input type="search" class="set-input" id="modRecherche" placeholder="Pseudo ou adresse e-mail…" aria-label="Chercher un compte" autocomplete="off">
+      <div id="modComptes"></div>
     </div>
 
-    <!-- SESSIONS ACTIVES (audit AMEL-69) -->
-    <!-- `token_version` ne savait revoquer que TOUT : changer son mot de passe
-         deconnectait l'intrus ET tous ses propres appareils. Et rien ne
-         montrait ou l'on etait connecte, sur un jeton qui vit 30 jours. -->
-    <div class="set-card" id="sessionsCard" style="display:none">
-      <h2>Sessions actives</h2>
-      <div class="sub">Les appareils sur lesquels ton compte est connecte. Ferme ceux que tu ne reconnais pas.</div>
-      <div id="sessionsList" style="margin-top:12px"></div>
-      <div class="set-row" style="border-bottom:none">
-        <div>
-          <div class="set-row-label">Fermer les autres sessions</div>
-          <div class="set-row-desc">Garde celle-ci, deconnecte tous les autres appareils</div>
+    <!-- JOURNAL DU SERVEUR (HUB-05) -->
+    <div class="set-card" data-groupe="hub" id="journalServeurCard" hidden>
+      <h2>Journal du serveur</h2>
+      <div class="sub">Ce que le serveur a fait et ce qui a échoué. Visible par les administrateurs seulement.</div>
+      <details id="jsDetails">
+        <summary>Voir le journal</summary>
+        <div class="js-outils">
+          <select class="set-input" id="jsNiveau" aria-label="Niveau">
+            <option value="avert">Problèmes seulement</option>
+            <option value="erreur">Erreurs seulement</option>
+            <option value="debug">Tout</option>
+          </select>
+          <input class="set-input" id="jsRecherche" type="search" placeholder="Chercher un message, une référence…" aria-label="Chercher dans le journal">
+          <button type="button" class="btn btn-secondary btn-sm" id="jsActualiser">Actualiser</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="jsExporter" disabled>Exporter</button>
         </div>
-        <button class="btn btn-sm btn-danger" id="btnRevokeOthers">Fermer les autres</button>
+        <p class="set-row-desc">Le fichier exporté ne contient ni compte, ni e-mail, ni adresse IP. Relis-le avant de l’envoyer.</p>
+        <div id="jsErreur"></div>
+        <p id="jsVide" class="set-row-desc" hidden>Rien à signaler.</p>
+        <ul class="js-liste" id="jsListe" tabindex="0" aria-label="Lignes du journal"></ul>
+      </details>
+    </div>
+
+    <!-- INT-03 : jetons d'API personnels -->
+    <div class="set-card" data-groupe="hub" id="cardJetonsApi" hidden>
+      <h2>Jetons d’API</h2>
+      <div class="sub">Pour un script, un raccourci ou une domotique qui lit ta bibliothèque sans ton mot de passe.
+        Chaque jeton a sa portée et son échéance, et se révoque seul. Il ne peut jamais gérer le compte.</div>
+      <form class="jeton-form" id="jetonForm">
+        <label class="jeton-champ"><span>Nom</span>
+          <input type="text" class="champ" id="jetonNom" maxlength="80" placeholder="ex. Raccourci du téléphone" required autocomplete="off"></label>
+        <label class="jeton-champ"><span>Portée</span>
+          <select class="champ" id="jetonPortee">
+            <option value="lecture">Lecture seule</option>
+            <option value="ecriture">Lecture et écriture</option>
+          </select></label>
+        <label class="jeton-champ"><span>Échéance</span>
+          <select class="champ" id="jetonJours">
+            <option value="7">7 jours</option>
+            <option value="30" selected>30 jours</option>
+            <option value="90">90 jours</option>
+            <option value="365">1 an</option>
+            <option value="">Sans échéance</option>
+          </select></label>
+        <button type="submit" class="btn btn-primary btn-sm">Créer le jeton</button>
+      </form>
+      <div class="jeton-neuf" id="jetonNeuf" hidden role="status">
+        <p class="opds-note">Copie-le maintenant : il ne sera plus affiché. À envoyer dans l’en-tête <code>Authorization: Bearer …</code></p>
+        <code id="jetonValeur"></code>
+        <button type="button" class="btn btn-secondary btn-sm" id="jetonCopier">Copier le jeton</button>
       </div>
-      <div class="set-row" style="border-bottom:none">
+      <ul class="jeton-liste" id="jetonListe" aria-label="Jetons existants"></ul>
+    </div>
+
+    <!-- AIDE -->
+    <div class="set-card" data-groupe="aide">
+      <h2>Aide</h2>
+      <div class="sub">Un rappel du fonctionnement de l'app.</div>
+      <div class="set-row">
         <div>
-          <div class="set-row-label">Journal des connexions</div>
-          <div class="set-row-desc" id="journalConnexionsResume">Les 100 dernières connexions à ton compte, réussies ou non.</div>
+          <div class="set-row-label">Centre d’aide</div>
+          <div class="set-row-desc">Questions et pannes courantes, et le diagnostic à joindre à un signalement</div>
         </div>
-        <button class="btn btn-sm btn-secondary" id="btnJournalConnexions">Voir</button>
+        <a class="btn btn-secondary btn-sm" href="aide.html">Ouvrir l’aide</a>
       </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Assistant de premier lancement</div>
+          <div class="set-row-desc">Langue, thème, sources, import, sauvegarde et téléphone, étape par étape</div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="bienvenue.html">Ouvrir l’assistant</a>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Visite guidée</div>
+          <div class="set-row-desc">Revoir la présentation des pages et du fonctionnement d'Inko</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btnReplayTour">Revoir la visite</button>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Quoi de neuf</div>
+          <div class="set-row-desc">Ce qui a changé, version par version</div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="versions.html">Voir</a>
+      </div>
+      <!-- Diagnostic — « ça marche pas » ne se corrige pas.
+           `MH.errors` retient déjà les cent dernières erreurs JavaScript ;
+           rien ne les avait jamais montrées. Sur une application qu'on héberge
+           soi-même, c'est pourtant la seule différence entre un problème qu'on
+           subit et un rapport de bug exploitable. -->
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Diagnostic</div>
+          <div class="set-row-desc">Version, mode, stockage et dernières erreurs — à joindre à un signalement</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" id="btnDiagVoir" aria-expanded="false" aria-controls="diagSortie">Afficher</button>
+          <button class="btn btn-primary btn-sm" id="btnDiagCopier">Copier le rapport</button>
+          <button class="btn btn-ghost btn-sm" id="btnPlantagesEffacer">Effacer les plantages</button>
+        </div>
+      </div>
+      <pre id="diagSortie" hidden tabindex="0" aria-label="Rapport de diagnostic"
+           style="margin-top:10px;padding:12px;background:var(--bg3);border:1px solid var(--border2);
+                  border-radius:10px;font-size:11.5px;line-height:1.55;color:var(--text2);
+                  white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto"></pre>
     </div>
 
     <!-- ZONE DANGER -->
-    <div class="set-card danger-zone" id="dangerCard" style="display:none">
+    <div class="set-card danger-zone" data-groupe="aide" id="dangerCard" style="display:none">
       <h2>Zone de danger</h2>
       <div class="sub">Actions irréversibles.</div>
       <div class="set-row">
@@ -1011,6 +1016,7 @@
   <script src="assets/js/exports.js"></script>
   <script src="assets/js/touches-lecteur.js"></script>
   <script src="assets/js/parametres.js"></script>
+  <script src="assets/js/parametres-sommaire.js"></script>
   <script src="assets/js/jetons-api.js"></script>
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/verrou.js"></script>
