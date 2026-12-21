@@ -496,3 +496,35 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .rangement-nom { font-weight: 600; color: var(--text); }
 .rangement-quoi { color: var(--text3); font-size: var(--t-s); }
 .rangement-titres { margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); }
+
+/* ── UXD-14 : au téléphone, une seule rangée avant les couvertures ─────
+   La barre du haut dit déjà « Bibliothèque » : le titre reste pour les
+   lecteurs d'écran. Le tri, le regroupement et la vue passent dans le
+   panneau, « Sélectionner » et « Vérifier » dans « ⋯ » (bibliotheque-mobile.js). */
+@media (max-width: 640px) {
+  .lib2-head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .lib2-head { margin-bottom: 0; }
+  #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+  .lib2-search { min-width: 0; }
+  /* Avant que le script ne les range, ils ne prennent pas de place : la page ne bouge pas. */
+  #tabLibrary > .lib2-toolbar > :is(#libSort, #libGroup, #libViewToggle, #btnLibSelect, .lib-maj) { display: none; }
+  .lib-filtres-texte { display: none; }
+  #btnLibFilters svg { margin: 0; }
+  #btnLibFilters, #btnLibMore { min-width: 44px; min-height: 44px; justify-content: center; }
+  .lib-pop { max-height: calc(100dvh - 160px); overflow-y: auto; }
+  .lib-pop .lib2-sort { width: 100%; }
+  .lib-pop .lib2-view { width: max-content; }
+  .lib-pop .lib2-filters { margin-top: var(--sp-3); }
+  .lib-menu .lib-maj { display: grid; padding: 0 0 6px; }
+  .lib-menu #btnLibRefresh { min-height: 44px; }
+  .lib-menu .lib-refresh-status { position: static; padding: var(--sp-1) 10px 0; }
+  .lib-menu #btnLibSelect { justify-content: flex-start; font-weight: 400; min-height: 0; }
+  /* La barre du bas recouvrait les actions groupées : elles se posent
+     au-dessus, défilent au doigt, et « Annuler » reste toujours en vue. */
+  .lib2-bulkbar { left: 8px; right: 8px; transform: none; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px) + 8px);
+    overflow-x: auto; scrollbar-width: none; }
+  .lib2-bulkbar > * { flex: 0 0 auto; }
+  #bulkCancel { position: sticky; right: -14px; min-height: 44px; background: var(--bg3); box-shadow: -8px 0 8px var(--bg3); border-radius: 0; }
+  /* La vérification continue menu fermé : « ⋯ » le montre. */
+  .lib2-toolbar:has(.en-cours) #btnLibMore { border-color: var(--accent); color: var(--accent-text, var(--accent)); }
+}

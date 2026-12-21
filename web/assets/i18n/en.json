@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Trier et filtrer": "Sort and filter",
+    "Regrouper": "Group",
+    "Affichage": "View",
     "Titres, auteurs et édition": "Titles, authors and publishing",
     "Autres titres": "Other titles",
     "Scénario et dessin": "Story and art",
