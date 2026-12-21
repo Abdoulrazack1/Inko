@@ -860,6 +860,25 @@ const MIGRATIONS = [
             CONSTRAINT fk_controle_parental_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // FMT-02 : dossiers surveillés. Leurs fichiers entrent dans local_imports
+    // sans copie : `dossier_id` et `chemin` (relatif au dossier) remplacent
+    // `filename`, `mtime` dit si le fichier a changé depuis le dernier passage.
+    { version: 40, name: 'dossiers_surveilles — dossiers du hub indexés sans copie (FMT-02)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS dossiers_surveilles (
+            id              INT AUTO_INCREMENT PRIMARY KEY,
+            user_id         INT NOT NULL,
+            chemin          VARCHAR(1024) NOT NULL,
+            nb_fichiers     INT NOT NULL DEFAULT 0,
+            nb_non_lus      INT NOT NULL DEFAULT 0,
+            erreur          VARCHAR(255) DEFAULT NULL,
+            dernier_passage TIMESTAMP NULL DEFAULT NULL,
+            created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            CONSTRAINT fk_dossiers_surveilles_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+        if (!(await columnExists('local_imports', 'dossier_id'))) {
+            await run('ALTER TABLE local_imports ADD COLUMN dossier_id INT DEFAULT NULL, ADD COLUMN chemin VARCHAR(1024) DEFAULT NULL, ADD COLUMN mtime BIGINT DEFAULT NULL, ADD INDEX idx_local_dossier (dossier_id)');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

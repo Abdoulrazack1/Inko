@@ -8,6 +8,7 @@ const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
 const Profils = require('../controllers/profils.controller');   // CPT-08
 const Parental = require('../controllers/parental.controller'); // CPT-11
+const Dossiers = require('../controllers/dossiers.controller'); // FMT-02
 const parental = require('../middleware/parental');
 const Update  = require('../controllers/update.controller');
 const Manga   = require('../controllers/manga.controller');
@@ -374,6 +375,7 @@ router.post  ('/library/import/local',    auth.authRequired, Local.importLocal);
 router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, require('../lib/import-adresse').servir);   // PAGE-13
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
+router.get   ('/library/local/:id/couverture', auth.authRequired, Local.couvertureLocale);   // FMT-02
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
 router.put   ('/library/local/:id',       auth.authRequired, schema({ title: T.texte(512), meta: T.objet(), cover: T.texte(300 * 1024) }), Local.modifierLocal);   // FMT-05
 
@@ -429,6 +431,11 @@ router.get   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, 
 router.put   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, schema({ classification: T.parmi(['enfant', 'ado', 'tous']).requis(), sources: T.liste(T.texte(64), 200), plage: T.texte(5), fuseau: T.texte(64), code: T.texte(8) }), Parental.regler);
 router.delete('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.retirer);
 router.get   ('/me/parental',                 auth.authRequired, Parental.moi);
+// FMT-02 : dossiers du hub indexés sans copie, depuis l'ordinateur qui héberge Inko.
+router.get   ('/admin/dossiers',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Dossiers.liste);
+router.post  ('/admin/dossiers',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ chemin: T.texte(1024).requis() }), Dossiers.ajouter);
+router.post  ('/admin/dossiers/:id/analyser', auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Dossiers.analyser);
+router.delete('/admin/dossiers/:id',          auth.authRequired, adminRequired, pasDepuisUnAppareil, Dossiers.retirer);
 router.get   ('/admin/reports',               auth.authRequired, adminRequired, Admin.listReports);
 router.post  ('/admin/reports/:id/resolve',   auth.authRequired, adminRequired, Admin.resolveReport);
 

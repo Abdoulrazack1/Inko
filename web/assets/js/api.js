@@ -1420,6 +1420,13 @@
             reglerParental:  (id, reglage) => put('/admin/users/' + id + '/parental', reglage),
             retirerParental: (id)          => del('/admin/users/' + id + '/parental'),
         },
+        // FMT-02 : dossiers du hub indexés sans copie (administrateur, depuis le hub).
+        dossiers: {
+            liste:    ()       => get('/admin/dossiers'),
+            ajouter:  (chemin) => post('/admin/dossiers', { chemin }),
+            analyser: (id)     => post('/admin/dossiers/' + encodeURIComponent(id) + '/analyser', {}),
+            retirer:  (id)     => del('/admin/dossiers/' + encodeURIComponent(id)),
+        },
         /** CPT-11 : les limites du profil connecté ({ actif:false } sans contrôle parental). */
         parental: () => get('/me/parental'),
 
