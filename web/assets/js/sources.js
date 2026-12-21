@@ -180,8 +180,7 @@
                 ${hotesHTML(s)}
                 ${pastilleSante(santeParId.get(s.id))}
                 ${MH.html`${historiqueSante(santeParId.get(s.id))}`}
-                ${MH.html`${verificationDemandee(s, santeParId.get(s.id))}`}
-                ${MH.html`${demenagementPropose(s, santeParId.get(s.id), isAdmin)}`}
+                ${MH.html`${demenagementPropose(s, santeParId.get(s.id), isAdmin) || verificationDemandee(s, santeParId.get(s.id))}`}
                 ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">

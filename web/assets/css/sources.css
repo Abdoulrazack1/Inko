@@ -224,3 +224,7 @@
 .controle-liste { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); font-size: var(--t-s); }
 .controle-liste li { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); }
 .controle-liste strong { margin-right: var(--sp-2); }
+
+/* Tant que la liste charge, elle tient la place d'un écran : ce qui la suit
+   attend dessous au lieu d'apparaître puis d'être repoussé. */
+.sources-grid:has(> .empty-state .spinner-inline) { min-height: 100vh; }

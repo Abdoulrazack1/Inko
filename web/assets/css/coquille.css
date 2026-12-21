@@ -79,3 +79,7 @@
 @media screen and (min-width: 1025px) and (max-height: 720px) {
   .header-nav { overflow: hidden auto; scrollbar-width: thin; }
 }
+
+/* La pastille musicale et « remonter » flottent dans le coin bas droit : le
+   pied de page leur laisse la place, ses boutons de langue restent dessous. */
+@media screen and (min-width: 1025px) { .footer-bottom { padding-right: 96px; } }

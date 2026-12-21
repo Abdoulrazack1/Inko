@@ -79,20 +79,6 @@
         };
     }
 
-    // UXD-21 : barre latérale large ou repliée. Posé tôt, comme le thème, pour
-    // que la page n'arrive pas large avant de se resserrer. Sans choix, la
-    // largeur de la fenêtre décide.
-    const grand = window.matchMedia('(min-width: 1280px)');
-    function poserRail() {
-        let choix = null;
-        try { choix = localStorage.getItem('inko_rail'); } catch (e) { /* stockage refusé */ }
-        document.documentElement.setAttribute('data-rail', choix || (grand.matches ? 'large' : 'replie'));
-        window.dispatchEvent?.(new CustomEvent('rail:change'));
-    }
-    window.MH.poserRail = poserRail;
-    poserRail();
-    grand.addEventListener?.('change', poserRail);
-
     let booted = false;
     // UXD-10 : « Plus de contraste » demandé par le système (macOS, iOS,
     // Android, Windows) bascule l'édition contraste — tant que la personne
@@ -242,8 +228,22 @@
         return eff;
     }
     applyEchelle();
+
+    // UXD-21 : barre latérale large ou repliée. Posé tôt, comme le thème, pour
+    // que la page n'arrive pas large avant de se resserrer. Sans choix, c'est la
+    // largeur UTILE qui décide : à 150 %, une fenêtre de 1280 px n'en offre que 853.
+    function poserRail() {
+        const root = document.documentElement;
+        let choix = null;
+        try { choix = localStorage.getItem('inko_rail'); } catch (e) { /* stockage refusé */ }
+        const utile = (window.innerWidth || 0) / (parseFloat(root.style.zoom) || 1);
+        root.setAttribute('data-rail', choix || (utile >= 1280 ? 'large' : 'replie'));
+        window.dispatchEvent?.(new CustomEvent('rail:change'));
+    }
+    window.MH.poserRail = poserRail;
+    poserRail();
     let echelleT = 0;
-    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(echelleT); echelleT = setTimeout(() => applyEchelle(), 150); });
+    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(echelleT); echelleT = setTimeout(() => { applyEchelle(); poserRail(); }, 150); });
 
     // ── A11-04 : réduire les animations, en plus du réglage du système ──
     const systemeReduit = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
