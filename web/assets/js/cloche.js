@@ -77,7 +77,14 @@
                 <a href="notifications.html" style="color:var(--text3);font-size:11.5px;text-decoration:none">Voir tout →</a>
             </span></div>`;
         if (!data.items.length) {
-            dd.innerHTML = head + `<div style="padding:26px 16px;text-align:center;color:var(--text3);font-size:13px">Aucune notification.</div>`;
+            // DS-07 : dire d'où viendront les notifications, et y mener.
+            dd.innerHTML = head;
+            dd.appendChild(window.MH.etatVide({
+                titre: 'Aucune notification',
+                texte: 'Les nouveaux chapitres des séries de ta bibliothèque s’afficheront ici.',
+                densite: 'compact', niveau: 3,
+                actions: [{ libelle: 'Ma bibliothèque', href: 'bibliotheque.html' }],
+            }));
         } else {
             dd.innerHTML = head + data.items.map(n => window.MH.notifItemHTML(n, { variant: 'dropdown' })).join('');
             dd.querySelector('#notifMarkAll')?.addEventListener('click', async (e) => {

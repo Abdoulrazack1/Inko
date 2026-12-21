@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Aucun chapitre sur cette source": "No chapters on this source",
+    "Chercher ce titre ailleurs": "Search this title elsewhere",
+    "Elle ne répond peut-être plus, ou ne publie pas cette série dans ta langue de lecture.": "It may no longer respond, or it does not publish this series in your reading language.",
+    "Les nouveaux chapitres des séries de ta bibliothèque s’afficheront ici.": "New chapters of the series in your library will show up here.",
+    "Retirer les filtres": "Clear filters",
+    "Revenir à l’accueil": "Back to home",
+    "Voir mes sources": "See my sources",
+    "Voir tous les chapitres": "Show all chapters",
     "Confirmation": "Confirmation",
     "Réponse": "Answer",
     "Vérifier les chapitres": "Check for chapters",
