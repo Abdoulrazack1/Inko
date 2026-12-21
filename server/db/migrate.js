@@ -948,6 +948,21 @@ const MIGRATIONS = [
             CONSTRAINT dates_lecture_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 47, name: 'invitations — créer un compte par lien à usage unique (CPT-05)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS invitations (
+            id           INT AUTO_INCREMENT PRIMARY KEY,
+            empreinte    CHAR(64) NOT NULL,
+            cree_par     INT NOT NULL,
+            note         VARCHAR(80) DEFAULT NULL,
+            cree_le      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            expire_le    DATETIME NOT NULL,
+            utilisee_le  DATETIME DEFAULT NULL,
+            utilisee_par INT DEFAULT NULL,
+            UNIQUE KEY uq_invitations_empreinte (empreinte),
+            CONSTRAINT invitations_cree_par_fk FOREIGN KEY (cree_par) REFERENCES users (id) ON DELETE CASCADE,
+            CONSTRAINT invitations_utilisee_par_fk FOREIGN KEY (utilisee_par) REFERENCES users (id) ON DELETE SET NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

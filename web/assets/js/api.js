@@ -795,8 +795,8 @@
 
         // ── Auth ──
         auth: {
-            async register({ username, email, password }) {
-                const r = await post('/auth/register', { username, email, password });
+            async register({ username, email, password, invitation }) {
+                const r = await post('/auth/register', { username, email, password, ...(invitation ? { invitation } : {}) });
                 _user = r.user; _token = r.token; persist();
                 profilOuvert();
                 return r;
@@ -808,6 +808,8 @@
                 return r;
             },
             providers() { return get('/auth/providers'); },
+            // CPT-05 : faut-il une invitation, et celle du lien vaut-elle encore ?
+            inscriptions(invitation) { return get('/auth/inscriptions' + (invitation ? '?invitation=' + encodeURIComponent(invitation) : '')); },
             // Sessions actives, revocables une a une (audit AMEL-69)
             sessions()            { return get('/auth/sessions'); },
             revokeSession(id)     { return del('/auth/sessions/' + encodeURIComponent(id)); },
@@ -1434,6 +1436,11 @@
             setBan:        (id, banned)    => put('/admin/users/' + id + '/ban', { banned }),
             reports:       (status = 'open') => get('/admin/reports?status=' + encodeURIComponent(status)),
             resolveReport: (id, action)    => post('/admin/reports/' + id + '/resolve', { action }),
+            // CPT-05 : mode d'inscription et liens d'invitation.
+            inscriptions:      ()          => get('/admin/inscriptions'),
+            reglerInscriptions: (mode)     => put('/admin/inscriptions', { mode }),
+            inviter:           (d = {})    => post('/admin/invitations', d),
+            retirerInvitation: (id)        => del('/admin/invitations/' + encodeURIComponent(id)),
             // CPT-11 : profil enfant d'un compte.
             parental:        (id)          => get('/admin/users/' + id + '/parental'),
             reglerParental:  (id, reglage) => put('/admin/users/' + id + '/parental', reglage),

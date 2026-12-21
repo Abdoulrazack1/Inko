@@ -8,6 +8,7 @@ const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
 const Profils = require('../controllers/profils.controller');   // CPT-08
 const Parental = require('../controllers/parental.controller'); // CPT-11
+const Inscriptions = require('../controllers/inscriptions.controller'); // CPT-05
 const Dossiers = require('../controllers/dossiers.controller'); // FMT-02
 const parental = require('../middleware/parental');
 const Update  = require('../controllers/update.controller');
@@ -152,6 +153,7 @@ router.get ('/auth/google-config',  auth.authRequired, adminRequired, Auth.getGo
 router.put ('/auth/google-config',  auth.authRequired, adminRequired, Auth.setGoogleConfig);
 router.post('/auth/local',          auth.localOnly, authLimiter, Auth.localAuth);   // SEC-01 : boucle locale uniquement
 router.post('/auth/register',       authLimiter, Auth.register);
+router.get ('/auth/inscriptions',   authLimiter, Inscriptions.etat);   // CPT-05
 router.post('/auth/login',          authLimiter, Auth.login);
 router.post('/auth/logout',         Auth.logout);
 // CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »
@@ -459,6 +461,11 @@ router.get   ('/admin/dossiers',              auth.authRequired, adminRequired, 
 router.post  ('/admin/dossiers',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ chemin: T.texte(1024).requis() }), Dossiers.ajouter);
 router.post  ('/admin/dossiers/:id/analyser', auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Dossiers.analyser);
 router.delete('/admin/dossiers/:id',          auth.authRequired, adminRequired, pasDepuisUnAppareil, Dossiers.retirer);
+// CPT-05 : ouvertes, sur invitation ou fermées ; liens d'invitation à usage unique.
+router.get   ('/admin/inscriptions',          auth.authRequired, adminRequired, Inscriptions.lire);
+router.put   ('/admin/inscriptions',          auth.authRequired, adminRequired, writeLimiter, schema({ mode: T.parmi(['ouvertes', 'invitation', 'fermees']).requis() }), Inscriptions.regler);
+router.post  ('/admin/invitations',           auth.authRequired, adminRequired, writeLimiter, schema({ note: T.texte(80), jours: T.entier(1, 30) }), Inscriptions.inviter);
+router.delete('/admin/invitations/:id',       auth.authRequired, adminRequired, writeLimiter, Inscriptions.retirer);
 router.get   ('/admin/reports',               auth.authRequired, adminRequired, Admin.listReports);
 router.post  ('/admin/reports/:id/resolve',   auth.authRequired, adminRequired, Admin.resolveReport);
 

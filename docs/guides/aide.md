@@ -63,6 +63,16 @@ l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
 du côté où l'on lit) ou **Fondu**. Si les animations sont réduites, sur
 l'appareil ou dans **Paramètres**, les pages changent toujours d'un coup.
 
+## Inviter quelqu'un sur mon hub
+
+Dans **Paramètres**, carte **Comptes et signalements** (administrateurs d'un
+hub à plusieurs comptes), **Création de comptes** propose trois choix :
+**Ouvertes**, **Sur invitation** ou **Fermées**. Sur invitation, **Créer un
+lien d'invitation** donne un lien valable 1, 7 ou 30 jours, et une seule fois.
+Copiez-le tout de suite : il ne sera plus affiché. La personne l'ouvre, et la
+création de compte est déjà remplie avec son code. **Retirer** annule un lien
+encore inutilisé.
+
 ## Noter quand j'ai commencé et fini une série
 
 Sur la fiche d'une série, sous **Mon avis**, le bloc **Mes dates** garde le
