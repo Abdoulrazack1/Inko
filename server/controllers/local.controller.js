@@ -65,17 +65,7 @@ function sniffType(filePath) {
     finally { if (fd !== undefined) { try { fs.closeSync(fd); } catch (e) { /* déjà fermé */ } } }
 }
 
-// Vignette de couverture (audit AMEL-25) : n'accepte qu'une data-URI d'image
-// raster, bornée à 256 Ko de base64 (~190 Ko d'image). Au-delà, on préfère
-// ne pas stocker de vignette qu'accepter n'importe quoi.
-const VIGNETTE_MAX = 256 * 1024;
-const VIGNETTE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-
-function validerVignette(v) {
-    if (typeof v !== 'string' || !v) return null;
-    if (v.length > VIGNETTE_MAX) return null;
-    return VIGNETTE_RE.test(v) ? v : null;
-}
+const validerVignette = require('../lib/vignette').valider;   // AMEL-25
 
 // FMT-03 : ce que le fichier dit de lui-même (ComicInfo.xml, OPF d'un EPUB),
 // lu par le client. Donnée fournie par l'utilisateur : on ne garde que les

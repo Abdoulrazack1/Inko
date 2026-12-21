@@ -154,6 +154,7 @@
                     MH.notePosLabel?.(n.source, n.page, { short: true }) || null]
                     .filter(Boolean).join(' · ');
                 lignes.push(`### ${d}${contexte ? ' — ' + contexte : ''}`);
+                if (n.image) lignes.push('*Une image est jointe à cette note.*', '');
                 if (n.mood) lignes.push(`*Humeur : ${MOOD_LABEL[n.mood] || n.mood}*`, '');
                 // `>` : le corps est cité, ce qui le distingue des en-têtes
                 // qu'on vient d'ajouter et rend le fichier lisible tel quel.
@@ -179,7 +180,7 @@
 
     async function loadNotes() {
         try {
-            const r = await API.me.notes();
+            const [r] = await Promise.all([API.me.notes(), MH.charger('assets/js/notes-image.js')]);
             allNotes = r.notes || [];
             notesTotal = r.total ?? allNotes.length;
         }
@@ -420,6 +421,7 @@
             body.querySelector('#jrMore')?.addEventListener('click', loadMoreNotes);
         }
 
+        window.MHNotesImage?.peindre(body);
         body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeNote(b.dataset.del)));
         body.querySelectorAll('[data-pin]').forEach(b => b.addEventListener('click', () => basculerEpingle(b.dataset.pin)));
         body.querySelectorAll('.jr-note-body [data-tag]').forEach(a => a.addEventListener('click', (e) => {
@@ -474,6 +476,7 @@
                     <button class="jr-note-tool" data-del="${n.id}" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                 </span>
             </div>
+            ${window.MHNotesImage?.figure(n, read) || ''}
             <div class="jr-note-body${n.kind === 'citation' ? ' jr-citation' : ''}" data-body="${n.id}">${corpsAvecTags(n.body)}</div>
         </article>`;
     }
@@ -577,8 +580,13 @@
                     <label><input type="radio" name="mood" value="" ${!e.mood ? 'checked' : ''}> Aucune</label></div>
             </div>
             <label class="jr-ed-l">Texte
-                <textarea id="jrEdTexte" rows="7" maxlength="5000" placeholder="Ce que tu as ressenti, une réplique qui t'a marqué, une théorie… Les #tags sont cliquables dans le journal." required>${MH.esc(e.body || '')}</textarea>
+                <textarea id="jrEdTexte" rows="7" maxlength="5000" placeholder="Ce que tu as ressenti, une réplique qui t'a marqué, une théorie… Les #tags sont cliquables dans le journal.">${MH.esc(e.body || '')}</textarea>
             </label>`;
+        await MH.charger('assets/js/notes-image.js');
+        const image = window.MHNotesImage.champ();
+        corps.append(image.el);
+        image.ecouterColler(corps.querySelector('#jrEdTexte'));
+        image.poser(existante);
         // Pré-remplit le chapitre en cours quand on choisit une série.
         corps.querySelector('#jrEdSerie')?.addEventListener('change', (ev) => {
             const f = favorisCache.find(x => (x.title || x.mangaId) === ev.target.value);
@@ -587,12 +595,12 @@
         });
         const enregistrer = async ({ fermer }) => {
             const texte = corps.querySelector('#jrEdTexte').value.trim();
-            if (!texte) { MH.toast?.('Écris quelque chose'); return; }
+            if (!texte && !image.present()) { MH.toast?.('Écris quelque chose'); return; }
             const kind = corps.querySelector('input[name="kind"]:checked')?.value || 'note';
             const mood = corps.querySelector('input[name="mood"]:checked')?.value || null;
             try {
                 if (existante) {
-                    const r = await API.me.updateNote(existante.id, { body: texte, mood, kind });
+                    const r = await API.me.updateNote(existante.id, { body: texte, mood, kind, image: image.valeur() });
                     Object.assign(existante, r.note || { body: texte, mood, kind });
                 } else {
                     const nom = corps.querySelector('#jrEdSerie').value.trim();
@@ -600,7 +608,7 @@
                     if (!f) { MH.toast?.('Choisis une série de ta bibliothèque dans la liste'); return; }
                     const ch = corps.querySelector('#jrEdChap').value.trim().replace(',', '.');
                     const r = await API.me.addNote({ mangaId: f.mangaId, source: f.source, mangaTitle: f.title, cover: f.cover,
-                        chapterNum: ch && !Number.isNaN(Number(ch)) ? Number(ch) : null, body: texte, mood, kind });
+                        chapterNum: ch && !Number.isNaN(Number(ch)) ? Number(ch) : null, body: texte, mood, kind, image: image.valeur() });
                     if (r.note) allNotes.unshift(r.note);
                     notesTotal++;
                 }
@@ -707,7 +715,8 @@
             render((document.getElementById('jrSearch').value || '').trim().toLowerCase());
         };
         try {
-            await API.me.removeNote(id);
+            const r = await API.me.removeNote(id);
+            if (avant) avant.donneesImage = r?.image;
             allNotes = allNotes.filter(x => String(x.id) !== String(id));
             notesTotal = Math.max(0, notesTotal - 1);
             await rafraichir();

@@ -34,7 +34,7 @@
             liste.push({
                 type: 'note', id: n.id, chapitreId: n.chapterId || null,
                 chapitre: num(n.chapterNum), page: n.page || null,
-                texte: String(n.body || ''), epingle: !!n.pinned, quand: temps(n.createdAt),
+                texte: String(n.body || '') || (n.image ? 'Une image, à voir dans le journal.' : ''), epingle: !!n.pinned, quand: temps(n.createdAt),
                 source: n.source || null,
             });
         }

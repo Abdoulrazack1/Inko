@@ -1013,6 +1013,9 @@ const MIGRATIONS = [
         if (!(await columnExists('users', 'totp_pas'))) await run('ALTER TABLE users ADD COLUMN totp_pas BIGINT DEFAULT NULL');
         if (!(await columnExists('users', 'totp_secours'))) await run('ALTER TABLE users ADD COLUMN totp_secours TEXT DEFAULT NULL');
     } },
+    { version: 53, name: 'reading_notes.image — une image jointe à la note (STA-08)', apply: async () => {
+        if (!(await columnExists('reading_notes', 'image'))) await run('ALTER TABLE reading_notes ADD COLUMN image MEDIUMTEXT DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

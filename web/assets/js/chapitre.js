@@ -62,6 +62,7 @@
         get renderModebar() { return renderModebar; },
         get renderThumbnails() { return renderThumbnails; },
         get remplacerPages() { return remplacerPages; },
+        get noterPage() { return noterPage; },
         get chargerLus() { return chargerLus; },
         get suiteChangee() { return () => { annulerEnchainement(); renderToolbar(); renderNextChapter(); refreshBookmarkBtn(); }; },
         get rerender() { return rerender; },
@@ -101,7 +102,7 @@
     const { brancherZones, presenterZones, reglagesZonesHtml, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
-    const { afficherEchec, installer: installerMenuPlanche } = window.MHLecteur.planche(L);
+    const { afficherEchec, imageDePage, installer: installerMenuPlanche } = window.MHLecteur.planche(L);
     const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
@@ -1372,7 +1373,12 @@
             chapterId: currentChap.id, chapterNum: currentChap.chapter, page: currentPage,
         };
     }
-    function openNotes() { window.NotesUI?.open(notesContext()); }
+    function openNotes() { window.NotesUI?.open({ ...notesContext(), capturer: () => imageDePage(currentPage) }); }
+    // STA-08 : « Noter cette page », dans le menu d'une planche.
+    function noterPage(page) {
+        const capturer = () => imageDePage(page);
+        window.NotesUI?.open({ ...notesContext(), page, capturer, capture: true });
+    }
 
     // Re-render selon le mode courant (utilisé après changement de réglage)
     /** Les planches du même chapitre, venues d'une autre source. */

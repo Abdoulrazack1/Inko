@@ -73,8 +73,6 @@ const SANS_SCHEMA_ENCORE = new Set([
     'PUT /admin/users/:id/ban',
     'POST /admin/reports/:id/resolve',
     'PUT /ratings/:mangaId',
-    'POST /me/notes',
-    'PUT /me/notes/:id',
     'PUT /me/settings',
     'PUT /me/anilist-links',
     'POST /me/suivi/retour',

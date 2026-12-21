@@ -26,6 +26,16 @@
 
     const esc = (s) => window.MH?.esc ? MH.esc(s) : String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+    // STA-08 : l'image d'une note, dans son module chargé à la première ouverture.
+    let image = null;
+    async function preparerImage() {
+        await MH.charger('assets/js/notes-image.js');
+        if (image) return;
+        image = window.MHNotesImage.champ();
+        root.querySelector('.notes-actions').before(image.el);
+        image.ecouterColler(root.querySelector('#notesText'));
+    }
+
     let root = null, ctx = null, editingId = null, selectedMood = null;
 
     function ensureRoot() {
@@ -94,7 +104,7 @@
         const el = root.querySelector('#notesList');
         el.innerHTML = `<div class="notes-empty"><span class="spinner-inline"></span></div>`;
         let notes = [];
-        try { notes = (await API.me.notes({ manga: ctx.mangaId })).notes || []; dernieresNotes = notes; }
+        try { await preparerImage(); notes = (await API.me.notes({ manga: ctx.mangaId })).notes || []; dernieresNotes = notes; }
         catch (e) {
             // Taxonomie P1.6 : dire ce qui se passe, et proposer une sortie.
             // Le motif remplacé (« Erreur : <message> » en rouge) donnait un
@@ -123,6 +133,7 @@
         el.innerHTML =
             (here.length ? `<div class="notes-sec">Ce chapitre</div>${here.map(noteCard).join('')}` : '') +
             (rest.length ? `<div class="notes-sec">Ailleurs dans la série</div>${rest.map(noteCard).join('')}` : '');
+        window.MHNotesImage.peindre(el);
         el.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => startEdit(notes.find(n => String(n.id) === b.dataset.edit))));
         el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => removeNote(b.dataset.del)));
     }
@@ -144,7 +155,8 @@
                     <button class="note-tool" data-del="${n.id}" title="Supprimer" aria-label="Supprimer"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
                 </span>
             </div>
-            <div class="note-body">${esc(n.body).replace(/\n/g, '<br>')}</div>
+            ${window.MHNotesImage.figure(n, n.chapterId ? MH.readerHref(n.mangaId, n.chapterId, n.source, n.page) : 'notes.html')}
+            ${n.body ? `<div class="note-body">${esc(n.body).replace(/\n/g, '<br>')}</div>` : ''}
         </article>`;
     }
 
@@ -152,6 +164,7 @@
         if (!n) return;
         editingId = n.id;
         selectedMood = n.mood || null;
+        image?.poser(n, ctx.capturer);
         const ta = root.querySelector('#notesText');
         ta.value = n.body; ta.focus();
         root.querySelector('#notesCharCount').textContent = `${n.body.length}/5000`;
@@ -162,6 +175,7 @@
 
     function resetComposer() {
         editingId = null; selectedMood = null;
+        image?.poser(null, ctx.capturer);
         const ta = root.querySelector('#notesText');
         ta.value = '';
         root.querySelector('#notesCharCount').textContent = '';
@@ -174,18 +188,18 @@
         e.preventDefault();
         const ta = root.querySelector('#notesText');
         const body = ta.value.trim();
-        if (!body) { ta.focus(); return; }
+        if (!body && !image?.present()) { ta.focus(); return; }
         const save = root.querySelector('#notesSave');
         save.disabled = true;
         try {
             if (editingId) {
-                await API.me.updateNote(editingId, { body, mood: selectedMood });
+                await API.me.updateNote(editingId, { body, mood: selectedMood, image: image?.valeur() });
                 MH.toast?.('Note mise à jour');
             } else {
                 const r = await API.me.addNote({
                     mangaId: ctx.mangaId, source: ctx.source, mangaTitle: ctx.mangaTitle, cover: ctx.cover,
                     chapterId: ctx.chapterId, chapterNum: ctx.chapterNum, page: ctx.page,
-                    body, mood: selectedMood,
+                    body, mood: selectedMood, image: image?.valeur(),
                 });
                 // DAT-20 : hors ligne, la note est gardée en file (api.js l'a
                 // dit). Relire la liste au serveur échouerait et afficherait
@@ -206,7 +220,9 @@
     async function removeNote(id) {
         const avant = dernieresNotes.find(x => String(x.id) === String(id));
         try {
-            await API.me.removeNote(id); await loadList(); updateBadge(); window.dispatchEvent(new CustomEvent('notes:change'));
+            const r = await API.me.removeNote(id);
+            if (avant) avant.donneesImage = r?.image;
+            await loadList(); updateBadge(); window.dispatchEvent(new CustomEvent('notes:change'));
             if (!avant || !MH.annuler) { MH.toast?.('Note supprimée'); return; }
             MH.annuler('Note supprimée', {
                 surAnnulation: async () => { await MH.recreerNote(avant); await loadList(); updateBadge(); },
@@ -255,6 +271,12 @@
         // DS-04 : le panneau couvre la page (voile, feuille au téléphone) :
         // le focus y entre, Tab y reste, Échap ferme et le focus revient.
         libererFocus = window.MH?.piegerFocus?.(root.querySelector('.notes-panel'), { surEchap: () => close() }) || (() => {});
+        const voulu = ctx;
+        preparerImage().then(async () => {
+            if (ctx !== voulu) return;      // rouvert entre-temps pour une autre page
+            await image.poser(null, voulu.capturer);
+            if (voulu.capture) image.prendre(voulu.capturer);
+        }).catch((e) => window.MH?.err?.('notes-ui.js', e));
         loadList();
     }
     let fermerPanneau = () => {};
