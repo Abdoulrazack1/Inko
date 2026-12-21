@@ -55,6 +55,15 @@ l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
 du côté où l'on lit) ou **Fondu**. Si les animations sont réduites, sur
 l'appareil ou dans **Paramètres**, les pages changent toujours d'un coup.
 
+## Me fixer plusieurs objectifs de lecture
+
+Sur la page **Statistiques**, sous l'objectif de la semaine et le défi de
+l'année, **Ajouter un objectif** en propose d'autres : des chapitres, des
+heures ou des séries terminées, par semaine, par mois ou par an, pour tout ce
+que vous lisez, les mangas et webtoons ou les romans seulement. Les heures
+comptent toujours tout : le temps de lecture ne sait pas quelle série est
+ouverte. Six objectifs au plus ; **Retirer** se rattrape avec **Annuler**.
+
 ## Quelqu'un a-t-il essayé d'entrer dans mon compte ?
 
 **Paramètres**, carte **Sessions actives**, ligne **Journal des
