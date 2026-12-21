@@ -1187,6 +1187,7 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
    peut rétrécir sous la largeur de son contenu. */
 .reader-nav-center { min-width: 0; }
 .reader-grille-btn {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
   margin: var(--sp-1) auto 0; padding: var(--sp-1) var(--sp-3);
   background: none; border: 1px solid var(--border2); border-radius: var(--r-controle);
   color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer;
@@ -1251,3 +1252,16 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 .rt-marques { display: inline-flex; gap: var(--sp-1); flex: 0 0 auto; color: var(--text2); font-size: var(--t-xs); }
 .reader-tiroir-vide { padding: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
 @media (pointer: coarse) { .reader-tiroir-item { min-height: 44px; } }
+
+/* Au téléphone, une seule rangée : ← · 3 / 24 · curseur · grille · →
+   Cinq boutons à mots écrasaient le curseur à 36 px, et « Grille » sortait
+   de son cadre. Le curseur mène déjà à la première et à la dernière page. */
+@media (max-width: 640px) {
+  .reader-navigation { gap: var(--sp-1); }
+  .reader-navigation .reader-nav-edge, .reader-navigation .reader-nav-mot, .reader-navigation .reader-shortcuts { display: none; }
+  .reader-navigation .reader-nav-btn { width: 44px; padding: 0; justify-content: center; }
+  .reader-nav-center { display: flex; align-items: center; gap: var(--sp-2); }
+  .reader-nav-page { flex: 0 0 auto; min-width: 4ch; }
+  .reader-nav-center .reader-scrub { flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
+  .reader-grille-btn { flex: 0 0 auto; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-color: transparent; }
+}

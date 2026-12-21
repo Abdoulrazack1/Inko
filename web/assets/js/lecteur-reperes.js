@@ -155,15 +155,20 @@ window.MHLecteur.reperes = function (L) {
     function renderNavigation() {
         const el = document.getElementById('readerNavigation');
         if (!el) return;
+        const trait = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+        const bouton = (page, dehors, classe, titre, contenu) => `<button class="reader-nav-btn ${classe}" data-act="page" data-arg="${page}" ${dehors ? 'disabled' : ''} title="${titre}" aria-label="${titre}">${contenu}</button>`;
+        const debut = L.currentPage <= 1, fin = L.currentPage >= L.totalPages;
+        // Au téléphone tout tient sur une rangée (chapitre.css) : les mots
+        // s'effacent, les icônes et le curseur restent.
         el.innerHTML = `
-        <button class="reader-nav-btn reader-nav-edge" data-act="page" data-arg="1" ${L.currentPage <= 1 ? 'disabled' : ''} title="Première page (Début)">⤒</button>
-        <button class="reader-nav-btn" data-act="page" data-arg="${L.currentPage - 1}" ${L.currentPage <= 1 ? 'disabled' : ''}>← Précédent</button>
+        ${bouton(1, debut, 'reader-nav-edge', 'Première page (Début)', trait('M17 18l-6-6 6-6M7 6v12'))}
+        ${bouton(L.currentPage - 1, debut, '', 'Page précédente', trait('M15 18l-6-6 6-6') + '<span class="reader-nav-mot">Précédent</span>')}
         <div class="reader-nav-center">
-            <div class="reader-nav-page">Page <strong>${L.currentPage}</strong> / ${L.totalPages}</div>
+            <div class="reader-nav-page"><span class="reader-nav-mot">Page </span><strong>${L.currentPage}</strong> / ${L.totalPages}</div>
             <input type="range" class="reader-scrub" id="pageScrub" min="1" max="${L.totalPages}" value="${L.currentPage}"
                    style="${L.rs.direction === 'rtl' && L.readMode !== 'scroll' ? 'direction:rtl' : ''}"
                    title="Aller à la page…" aria-label="Aller à la page">
-            <button type="button" class="reader-grille-btn" id="btnGrillePlanches" title="Toutes les planches (G)" aria-label="Toutes les planches">▦ Grille</button>
+            <button type="button" class="reader-grille-btn" id="btnGrillePlanches" title="Toutes les planches (G)" aria-label="Toutes les planches">${trait('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')}<span class="reader-nav-mot">Grille</span></button>
             <div class="reader-shortcuts">
                 <span class="shortcut-key">← →</span> pages &nbsp;
                 <span class="shortcut-key">B</span> signet &nbsp;
@@ -171,8 +176,8 @@ window.MHLecteur.reperes = function (L) {
                 <span class="shortcut-key">F</span> plein écran
             </div>
         </div>
-        <button class="reader-nav-btn" data-act="page" data-arg="${L.currentPage + 1}" ${L.currentPage >= L.totalPages ? 'disabled' : ''}>Suivant →</button>
-        <button class="reader-nav-btn reader-nav-edge" data-act="page" data-arg="${L.totalPages}" ${L.currentPage >= L.totalPages ? 'disabled' : ''} title="Dernière page (Fin)">⤓</button>`;
+        ${bouton(L.currentPage + 1, fin, '', 'Page suivante', '<span class="reader-nav-mot">Suivant</span>' + trait('M9 18l6-6-6-6'))}
+        ${bouton(L.totalPages, fin, 'reader-nav-edge', 'Dernière page (Fin)', trait('M7 18l6-6-6-6M17 6v12'))}`;
         el.querySelector('#btnGrillePlanches')?.addEventListener('click', ouvrirGrille);
         const scrub = el.querySelector('#pageScrub');
         if (scrub) {
