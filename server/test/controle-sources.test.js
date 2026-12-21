@@ -83,3 +83,17 @@ test('passer : rapport gardé, administrateurs prévenus d’une panne nouvelle 
     assert.deepStrictEqual(envoyees.map((e) => e[2]), ['La source X répond de nouveau', 'La source X répond de nouveau']);
     assert.strictEqual((await C.lire(pool)).sources[0].etat, 'ok');
 });
+
+test('servirLancement : répond tout de suite, sans attendre les sources', async () => {
+    // Un passage déjà en route sur une source qui tarde : la demande s'y joint.
+    let finir;
+    const lente = new Promise((r) => { finir = () => r({ count: 1 }); });
+    const pool = { query: async () => [[undefined]] };
+    const passage = C.passer({ pool, sources: [{ id: 'x', name: 'X' }], tester: () => lente, notifier: async () => {} });
+    const res = { status(c) { this.code = c; return this; }, json(j) { this.corps = j; } };
+    C.servirLancement({}, res);
+    assert.strictEqual(res.code, 202);
+    assert.deepStrictEqual(res.corps, { enCours: true });
+    finir();
+    assert.strictEqual((await passage).sources[0].etat, 'ok');
+});
