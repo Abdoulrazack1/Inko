@@ -39,6 +39,14 @@ progression, ses chapitres lus et ses notes restent. Pour la retrouver :
 menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
+## Quelqu'un a-t-il essayé d'entrer dans mon compte ?
+
+**Paramètres**, carte **Sessions actives**, ligne **Journal des
+connexions**, puis **Voir**. Les 100 dernières connexions y sont, réussies
+ou non, avec l'appareil, l'adresse et l'heure. Si des tentatives ont échoué
+ces 30 derniers jours, la ligne le dit. Une adresse inconnue : change ton
+mot de passe, puis **Fermer les autres**.
+
 ## Effacer ce que j'ai lu ou regardé
 
 **Paramètres**, ligne **Effacer mes traces**, puis **Choisir…**. Tu coches

@@ -9,6 +9,7 @@ const { pool } = require('../config/db');
 const jwt    = require('jsonwebtoken');
 const SECRET = require('../lib/secret');
 const { sign, revokeTokens } = require('../middleware/auth');
+const journal = require('../lib/journal-connexions');   // CPT-16
 const { enTransaction } = require('../lib/transaction');
 
 // Client ID Google : priorité à la variable d'environnement, sinon fichier de
@@ -144,6 +145,7 @@ async function localAuth(req, res, next) {
         }
 
         const token = await sign(owner, req);
+        await journal.noter(owner.id, req, { methode: 'local' });
         res.cookie(COOKIE_NAME, token, cookieOpts(req));
         res.json({ user: publicUser(owner), token, localMode: true });
     } catch (e) { next(e); }
@@ -248,6 +250,7 @@ async function register(req, res, next) {
         const [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [result.insertId]);
 
         const token = await sign(user, req);
+        await journal.noter(user.id, req, { methode: 'inscription' });
         res.cookie(COOKIE_NAME, token, cookieOpts(req));
         res.json({ user: publicUser(user), token });
     } catch (e) { next(e); }
@@ -264,12 +267,17 @@ async function login(req, res, next) {
         if (!user) return res.status(401).json({ error: 'Identifiants incorrects' });
 
         const ok = await bcrypt.compare(password, user.password_hash);
-        if (!ok) return res.status(401).json({ error: 'Identifiants incorrects' });
+        if (!ok) {
+            // CPT-16 : l'échec est noté chez le compte visé, pour qu'il le voie.
+            await journal.noter(user.id, req, { methode: 'mot-de-passe', reussie: false });
+            return res.status(401).json({ error: 'Identifiants incorrects' });
+        }
         // OPS-09 : un compte suspendu recevait encore un jeton à la connexion
         // (inutilisable ensuite, mais la porte devait rester fermée d'emblée).
         if (user.banned) return res.status(403).json({ error: 'Compte suspendu', code: 'BANNED' });
 
         const token = await sign(user, req);
+        await journal.noter(user.id, req, { methode: 'mot-de-passe' });
         res.cookie(COOKIE_NAME, token, cookieOpts(req));
         await require('./profils.controller').verrouillerSiEnfant(req, res, user.id);   // CPT-11
         res.json({ user: publicUser(user), token });
@@ -346,6 +354,7 @@ async function googleAuth(req, res, next) {
             [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [r.insertId]);
         }
         const token = await sign(user, req);
+        await journal.noter(user.id, req, { methode: 'google' });
         res.cookie(COOKIE_NAME, token, cookieOpts(req));
         await require('./profils.controller').verrouillerSiEnfant(req, res, user.id);   // CPT-11
         res.json({ user: publicUser(user), token });
@@ -615,6 +624,17 @@ async function listSessions(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// CPT-16 : le journal des connexions, réussies ou non.
+async function journalConnexions(req, res, next) {
+    try {
+        const rows = await journal.lister(req.user.id);
+        res.json(rows.map(r => ({
+            methode: r.methode, reussie: !!r.reussie,
+            device: decrireAppareil(r.user_agent), ip: r.ip, at: r.created_at,
+        })));
+    } catch (e) { next(e); }
+}
+
 // Un user-agent brut est illisible. On en tire ce qui permet de RECONNAITRE
 // un appareil : le navigateur et le systeme, rien de plus.
 function decrireAppareil(ua) {
@@ -669,6 +689,7 @@ function passwordStrength(req, res) {
 }
 
 module.exports = {
+    journalConnexions,
     listSessions, revokeSession, revokeOtherSessions, passwordStrength,
     register, login, me, logout, requestReset, resetPassword,
     changePassword, updateProfile, deleteAccount,
