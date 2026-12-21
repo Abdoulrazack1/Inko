@@ -275,8 +275,9 @@
         const connus = [...lot].map(id => poidsConnus.get(id)).filter(Boolean);
         const octets = connus.reduce((n, p) => n + p.bytes, 0);
         document.getElementById('dlLotCompte').textContent = lot.size
-            ? `${lot.size} série(s) choisie(s)${connus.length === lot.size ? ` · ${fmtSize(octets)}` : ''}` : 'Choisis les séries à supprimer';
+            ? `${lot.size} série(s) choisie(s)${connus.length === lot.size ? ` · ${fmtSize(octets)}` : ''}` : 'Choisis les séries à exporter ou supprimer';
         document.getElementById('dlLotSuppr').disabled = !lot.size;
+        document.getElementById('dlLotCbz').disabled = !lot.size;
     }
     function modeLot(actif) {
         document.getElementById('dlChoisir').setAttribute('aria-pressed', String(actif));
@@ -298,6 +299,27 @@
         document.getElementById('dlLotTout').addEventListener('click', () => {
             corps.querySelectorAll('.dl-group:not([hidden]) .dl-coche').forEach(c => { c.checked = true; lot.add(c.value); });
             compterLot();
+        });
+        document.getElementById('dlLotCbz').addEventListener('click', async (e) => {
+            const b = e.currentTarget, libelle = b.textContent;
+            b.disabled = true;
+            try {
+                const r = await window.Downloads.exporterCbzLot([...lot], {
+                    onProgress: (fait, total) => { b.textContent = `Archive… ${fait} / ${total}`; },
+                });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(r.blob);
+                a.download = r.nom;
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+                const morceaux = [`${r.nom} : ${r.series} série(s), ${r.chapitres} chapitre(s), ${r.pages} page(s)`];
+                if (r.manquantes) morceaux.push(`${r.manquantes} page(s) absente(s) du cache, non incluses`);
+                if (r.ratees.length) morceaux.push(`${r.ratees.length} série(s) sans image, écartée(s)`);
+                MH.toast?.(morceaux.join(' — '));
+                modeLot(false);
+            } catch (err) {
+                MH.toast?.(err.message || 'Export impossible');
+            } finally { b.textContent = libelle; compterLot(); }
         });
         document.getElementById('dlLotSuppr').addEventListener('click', async () => {
             const ids = [...lot];

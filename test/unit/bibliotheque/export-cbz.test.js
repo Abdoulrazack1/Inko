@@ -16,7 +16,7 @@ const path = require('path');
 const DL = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'downloads.js'), 'utf8');
 const methode = (debut) => require('../../helpers/extraire').extraire(DL, debut, { corps: true }).trim();
 // eslint-disable-next-line no-new-func
-const o = new Function(`return { ${methode('nomPage(chapitre, index, type)')}, ${methode('comicInfo(titre, chapitres)')} };`)();
+const o = new Function(`return { ${methode('nomPage(chapitre, index, type)')}, ${methode('comicInfo(titre, chapitres, { pages = null, source = null, langue = null } = {})')}, ${methode('nomCbz(titre)')} };`)();
 
 test('un dossier par chapitre, dans l\'ordre (zéros en tête), une page par fichier', () => {
     assert.equal(o.nomPage(1, 0, 'image/png'), 'Chapitre 0001.0/001.png');
@@ -41,4 +41,23 @@ test('rien n\'est retéléchargé ni inventé : les pages viennent du cache, les
     assert.match(f, /await cache\.match\(c\.pages\[i\]\)/);
     assert.match(f, /else manquantes\+\+;/);
     assert.match(f, /compression: 'STORE'/);
+});
+
+test('DL-08 : ComicInfo dit le nombre de chapitres et de pages, la source et la langue quand on les connaît', () => {
+    const x = o.comicInfo('Série', 4, { pages: 87, source: 'MangaDex', langue: 'fr' });
+    assert.match(x, /<Count>4<\/Count>/);
+    assert.match(x, /<PageCount>87<\/PageCount>/);
+    assert.match(x, /<Publisher>MangaDex<\/Publisher>/);
+    assert.match(x, /<LanguageISO>fr<\/LanguageISO>/);
+    const sans = o.comicInfo('Série', 2);
+    assert.doesNotMatch(sans, /PageCount|Publisher|LanguageISO/, 'un champ inconnu n’est pas écrit');
+});
+
+test('DL-08 : un nom de fichier sûr, et un lot d’archives sans doublon de nom', () => {
+    assert.equal(o.nomCbz('Ma série : édition / 2'), 'Ma série édition 2.cbz');
+    assert.equal(o.nomCbz(''), 'serie.cbz');
+    const f = methode('async exporterCbzLot(');
+    assert.match(f, /faits\.length === 1/, 'une seule série : son CBZ, sans archive autour');
+    assert.match(f, /\((\$\{n\+\+\})\)\.cbz/, 'deux titres identiques : « (2) »');
+    assert.match(f, /ratees\.push/, 'une série sans image n’arrête pas les autres');
 });
