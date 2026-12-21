@@ -2281,7 +2281,9 @@
     "Chapitres…": "Chapters…",
     "Aucun chapitre disponible sur cette source": "No chapters available on this source",
     "Chapitres indisponibles pour l’instant": "Chapters unavailable for now",
-    "Pas de résumé fourni par la source.": "No summary provided by the source."
+    "Pas de résumé fourni par la source.": "No summary provided by the source.",
+    "Taille de l'interface": "Interface size",
+    "Textes, boutons et marges ensemble. Sur un écran étroit, l'agrandissement s'arrête là où la page tiendrait plus.": "Text, buttons and spacing together. On a narrow screen, enlarging stops where the page would no longer fit."
   },
   "patterns": [
     [

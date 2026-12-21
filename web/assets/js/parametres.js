@@ -774,6 +774,7 @@
             { id: 'segLang',    key: 'readingLang', def: 'fr,en' },
             { id: 'segTheme',   key: 'theme',       def: 'dark' },
             { id: 'segDensite', key: 'densite',     def: 'confortable' },
+            { id: 'segEchelle', key: 'echelle',     def: '100' },
             { id: 'segAnimations', key: 'animations', def: 'systeme' },
         ];
         map.forEach(({ id, key, def }) => {
@@ -790,6 +791,7 @@
                     // Appliquée tout de suite : on choisit une densité en
                     // la regardant, pas en imaginant ce qu'elle donnera.
                     if (key === 'densite') window.Theme.applyDensite(b.dataset.val);
+                    if (key === 'echelle') window.Theme.applyEchelle(b.dataset.val);
                     if (key === 'animations') window.Theme.applyMouvement();
                     toast('Enregistré ✓', 1200);
                 };
