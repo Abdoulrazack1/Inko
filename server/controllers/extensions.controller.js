@@ -418,7 +418,25 @@ function supprimerCatalogue(_req, res, next) {
     try { res.json(catalogue.supprimer()); } catch (e) { next(e); }
 }
 
+// SRC-04 : les réglages propres à une source. Lus par tous (la page dit ce
+// qui est en vigueur), changés par un administrateur : ils valent pour
+// toute l'instance.
+function lireReglages(req, res) {
+    const src = extensions.get(req.params.id);
+    if (!src) return res.status(404).json({ error: 'Source inconnue' });
+    const R = require('../lib/reglages-sources');
+    res.json({ id: src.id, reglages: R.schema(src), valeurs: R.valeurs(src) });
+}
+function ecrireReglages(req, res, next) {
+    const src = extensions.get(req.params.id);
+    if (!src) return res.status(404).json({ error: 'Source inconnue' });
+    const R = require('../lib/reglages-sources');
+    try { res.json({ id: src.id, reglages: R.schema(src), valeurs: R.enregistrer(src, req.body) }); }
+    catch (e) { if (e.status === 400) res.status(400).json({ error: e.message }); else next(e); }
+}
+
 module.exports = {
+    lireReglages, ecrireReglages,
     catalogueLocal, telechargerCatalogue, supprimerCatalogue,
     sourceLog, instanceStatus, checkUpdates, applyUpdates, testSource, bacASable, healthStatus, uninstall, reinstall,
     _internes: { notesEntre, lireCommunaute, getExpectedHashes } };

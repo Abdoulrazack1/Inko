@@ -54,7 +54,8 @@
       "version": "1.4.0",
       "date": "2026-12-15",
       "notes": [
-        "Chaque chapitre porte le nom de son équipe de traduction, et les autres versions du même numéro (langues, équipes) l’accompagnent : la fiche peut préférer une équipe."
+        "Chaque chapitre porte le nom de son équipe de traduction, et les autres versions du même numéro (langues, équipes) l’accompagnent : la fiche peut préférer une équipe.",
+        "Deux réglages propres à la source : ses langues de chapitres (à la place de celles de la lecture) et des images allégées."
       ]
     },
     {

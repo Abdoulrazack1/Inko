@@ -270,7 +270,9 @@ async function chapters(req, res, next) {
         // qui a ete borne, en gardant le reste tel quel.
         const demande = { ...req.query, offset };
         if (limit !== undefined) demande.limit = limit;
-        const k = `c:${src.id}:${req.params.id}:${req.query.lang || ''}:${limit ?? ''}:${offset}`;
+        // SRC-04 : les réglages de la source (ses langues, par exemple)
+        // changent la liste ; ils font donc partie de la clé.
+        const k = `c:${src.id}:${req.params.id}:${req.query.lang || ''}:${limit ?? ''}:${offset}:${require('../lib/reglages-sources').empreinte(src)}`;
         const out = await cached(chapCache, k,
             () => health.track(src.id, () => viaFile(src, prioDe(req, 'haute'), () => src.getChapters(req.params.id, demande), 'chapitres'), 'chapitres'),
             ttlDe(src, CHAP_TTL));

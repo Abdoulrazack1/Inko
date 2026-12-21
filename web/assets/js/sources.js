@@ -175,6 +175,7 @@
                 <button class="btn btn-secondary btn-sm" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
                 <button class="btn btn-secondary btn-sm" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
                 ${s.baseUrl ? `<button class="btn btn-ghost btn-sm" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
+                ${isAdmin ? `<button class="btn btn-secondary btn-sm" data-reglages="${MH.esc(s.id)}" title="Langues, qualité, rythme de vérification…">Réglages</button>` : ''}
                 <button class="btn btn-secondary btn-sm" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
                 <button class="btn btn-ghost btn-sm" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference" aria-label="Remonter ${MH.esc(s.name)}">▲</button>
                 <button class="btn btn-secondary btn-sm" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
@@ -288,6 +289,14 @@
             btn.addEventListener('click', () => {
                 const s = sources.find(x => x.id === btn.dataset.site);
                 if (s) ouvrirSite(s.baseUrl);
+            });
+        });
+
+        // SRC-04 : les réglages propres à la source.
+        el.querySelectorAll('[data-reglages]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const s = sources.find(x => x.id === btn.dataset.reglages);
+                if (s) reglagesSource(s);
             });
         });
 
@@ -619,6 +628,45 @@
             <span>${s.adresse ? 'La nouvelle adresse ne répond pas non plus.' : 'Le site ne répond plus à son adresse : il a peut-être déménagé.'}${isAdmin ? '' : ' Un administrateur peut indiquer sa nouvelle adresse.'}</span>
             ${isAdmin ? MH.html`<button class="btn btn-primary btn-sm" data-adresse="${s.id}">Indiquer la nouvelle adresse</button>` : ''}
         </div>`;
+    }
+
+    /**
+     * SRC-04 : la feuille des réglages d'une source. Ce qui s'y trouve est
+     * DÉCLARÉ par l'extension (langues, qualité…), plus le rythme de
+     * vérification que le hub offre à toutes. La page ne connaît aucun
+     * réglage d'avance : elle peint ce qu'on lui décrit.
+     */
+    async function reglagesSource(s) {
+        if (!MH.feuille) return;
+        let r;
+        try { r = await API.sources.reglages(s.id); } catch (e) { MH.toastErreur(e); return; }
+        const corps = document.createElement('form');
+        corps.className = 'src-reglages';
+        corps.innerHTML = MH.html`${r.reglages.map((x) => {
+            const id = 'srcReg-' + x.cle;
+            const aide = x.aide ? MH.html`<span class="src-reglages-aide" id="${id + '-aide'}">${x.aide}</span>` : '';
+            if (x.type === 'toggle') {
+                return MH.html`<label class="src-reglages-ligne src-reglages-case"><input type="checkbox" id="${id}" data-cle="${x.cle}" ${r.valeurs[x.cle] ? MH.brut('checked') : ''}>
+                    <span>${x.libelle}</span></label>${aide}`;
+            }
+            return MH.html`<div class="src-reglages-ligne"><label for="${id}">${x.libelle}</label>
+                <select class="set-input" id="${id}" data-cle="${x.cle}" ${x.aide ? MH.brut(`aria-describedby="${MH.esc(id)}-aide"`) : ''}>${x.options.map((o) =>
+                    MH.html`<option value="${o.valeur}" ${o.valeur === r.valeurs[x.cle] ? MH.brut('selected') : ''}>${o.libelle}</option>`)}</select></div>${aide}`;
+        })}<p class="src-adresse-erreur" role="alert"></p>`;
+        const err = corps.querySelector('.src-adresse-erreur');
+        MH.feuille({ titre: 'Réglages de ' + s.name, hauteur: 'filtres', contenu: corps, actions: [
+            { libelle: 'Enregistrer', principal: true, onClick: async (f) => {
+                const v = {};
+                corps.querySelectorAll('[data-cle]').forEach((c) => {
+                    v[c.dataset.cle] = c.type === 'checkbox' ? /** @type {HTMLInputElement} */ (c).checked : /** @type {HTMLSelectElement} */ (c).value;
+                });
+                err.textContent = '';
+                try {
+                    await API.sources.enregistrerReglages(s.id, v);
+                    f?.fermer?.();
+                    MH.toast('Réglages de ' + s.name + ' enregistrés');
+                } catch (e) { err.textContent = e.message || 'Enregistrement impossible'; }
+            } }] });
     }
 
     function changerAdresse(s, apres) {
