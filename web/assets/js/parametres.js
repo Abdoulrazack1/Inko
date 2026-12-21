@@ -703,6 +703,7 @@
     const AVANT_SAUVEGARDE = {
         retrait: 'avant un retrait en lot', restauration: 'avant une restauration',
         import: 'avant un import', maj: 'avant une mise à jour', migration: 'avant une migration de la base',
+        retour: 'avant un retour en arrière',
     };
     // Ce que la restauration CHANGERAIT, pas seulement ce que le fichier contient.
     function phraseRetour(p) {
@@ -718,6 +719,17 @@
         if (r.readChapters) morceaux.push(`${r.readChapters} chapitre(s) seraient de nouveau marqués lus`);
         return morceaux.join(' ; ') + '.';
     }
+    // SAU-08 : revenir à un jour précis enlève aussi : on nomme ce qui part.
+    function phraseDepart(d) {
+        const morceaux = [];
+        if (d.favorites) {
+            const reste = d.favorites - (d.apercu || []).length;
+            morceaux.push(`${d.favorites} série(s) ajoutée(s) depuis partiront : ${(d.apercu || []).map(t => `« ${t} »`).join(', ')}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
+        }
+        if (d.modifiees) morceaux.push(`${d.modifiees} série(s) retrouveront leur statut et leur catégorie d’alors`);
+        return morceaux.length ? morceaux.join(' ; ') + '.' : '';
+    }
+    window.MH._phraseDepart = phraseDepart;
     window.MH._phraseRetour = phraseRetour;   // exposé pour les tests
 
     // SAU-05 : la carte reste visible pour qui peut sauvegarder, même sans aucune copie.
@@ -771,6 +783,7 @@
                 </div>
                 <div class="bk-actions">
                     ${API.user?.role === 'admin' ? `<button class="btn btn-ghost btn-sm" data-bk-verif="${MH.esc(b.file)}">Vérifier</button>` : ''}
+                    <button class="btn btn-ghost btn-sm" data-bk-revenir="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Revenir à ce jour</button>
                     <button class="btn btn-secondary btn-sm" data-bk-restore="${MH.esc(b.file)}" data-enc="${b.encrypted ? '1' : ''}">Restaurer</button>
                 </div>
             </div>`).join('');
@@ -788,6 +801,35 @@
                     renderBackups();
                 } catch (e) { MH.toastErreur(e); }
                 finally { b.disabled = false; b.textContent = avant; }
+            });
+        });
+
+        // SAU-08 : la bibliothèque redevient exactement celle de ce jour-là.
+        liste.querySelectorAll('[data-bk-revenir]').forEach(b => {
+            b.addEventListener('click', async () => {
+                const file = b.dataset.bkRevenir;
+                let phrase = null;
+                if (b.dataset.enc) {
+                    phrase = await MH.prompt('Cette sauvegarde est chiffrée.', {
+                        title: 'Phrase secrète', placeholder: 'BACKUP_PASSPHRASE', okText: 'Continuer' });
+                    if (phrase === null) return;
+                }
+                b.disabled = true;
+                try {
+                    const p = await API.me.backupPreview(file, phrase);
+                    if (!p.depart) { toast('Cette sauvegarde est trop ancienne pour revenir en arrière. « Restaurer » reste possible.', 5000); return; }
+                    const change = [phraseRetour(p), phraseDepart(p.depart)].filter(Boolean).join(' ');
+                    const ok = await MH.confirm(`Revenir à ta bibliothèque du ${MH.date(p.createdAt || Date.now())} ?`, {
+                        okText: 'Revenir à ce jour', danger: true,
+                        message: `${change || 'Les séries sont les mêmes ; la progression, les notes et les signets reviendront à ce jour.'} `
+                            + 'Séries, progression, chapitres lus, notes et signets seront ceux de ce jour. '
+                            + 'Ta bibliothèque d’aujourd’hui est sauvegardée avant : tu pourras y revenir de la même façon.' });
+                    if (!ok) return;
+                    await API.me.backupRevenir(file, phrase);
+                    toast('Ta bibliothèque est revenue à ce jour. Celle d’avant est dans la liste.', 6000);
+                    renderBackups();
+                } catch (e) { MH.toastErreur(e); }
+                finally { b.disabled = false; }
             });
         });
 

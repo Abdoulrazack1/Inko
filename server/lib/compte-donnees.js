@@ -208,6 +208,16 @@ async function importer(uid, photo, cx = pool) {
     return rendu;
 }
 
+/** SAU-08 : comme `importer`, mais ces tables ne gardent QUE ce que la photographie contient. */
+async function remplacer(uid, tables, cx) {
+    const s = await schema();
+    const permises = new Set(tablesDuCompte(s));
+    for (const t of Object.keys(tables)) {
+        if (permises.has(t)) await cx.query(`DELETE FROM \`${t}\` WHERE user_id = ?`, [uid]);
+    }
+    return importer(uid, { tables }, cx);
+}
+
 /** Une raison de refus compréhensible, sans le SQL. */
 function raisonLisible(e) {
     const c = e && e.code;
@@ -221,4 +231,4 @@ function raisonLisible(e) {
 }
 
 module.exports = {
-    bilan, exporter, importer, tablesDuCompte, EXCLUES, raisonLisible, schema };
+    bilan, exporter, importer, remplacer, tablesDuCompte, EXCLUES, raisonLisible, schema };

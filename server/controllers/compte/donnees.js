@@ -4,6 +4,7 @@
 const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
 const { enTransaction, idOeuvreValide } = require('./commun');
+const retourBibliotheque = require('../../lib/retour-bibliotheque');
 
 // ──────────────────────────────────────────────────────────────
 // EXPORT / RESET data
@@ -352,6 +353,8 @@ async function previewBackup(req, res, next) {
                 lists: n(mien.lists),
             },
             ...(await ceQuiReviendrait(req.user.id, mien)),
+            // SAU-08 : null si cette sauvegarde est trop ancienne pour y revenir.
+            depart: await retourBibliotheque.departs(req.user.id, mien),
         });
     } catch (e) {
         if (e.status) return res.status(e.status).json({ error: e.message });
@@ -373,6 +376,23 @@ async function restoreBackup(req, res, next) {
         return importData(req, res, next);
     } catch (e) {
         if (e.status) return res.status(e.status).json({ error: e.message });
+        next(e);
+    }
+}
+
+// SAU-08 : la bibliothèque redevient celle de ce jour-là ; l'état d'aujourd'hui est gardé avant.
+async function revenirBackup(req, res, next) {
+    try {
+        const data = sauvegardes.lireSauvegarde(req.params.file, req.body?.passphrase);
+        const mien = extraireMonCompte(data, req.user);
+        if (!mien) return res.status(404).json({ error: "Ton compte n'apparait pas dans cette sauvegarde" });
+        if (!retourBibliotheque.possible(mien)) return res.status(409).json({ error: 'Cette sauvegarde est trop ancienne pour revenir en arrière : « Restaurer » reste possible.', code: 'SAUVEGARDE_INCOMPLETE' });
+        const avant = await sauvegardeAvantImport(req.user.id, 'retour');
+        if (!avant.ok) return refusSansSauvegarde(res);
+        const rendu = await retourBibliotheque.revenir(req.user.id, mien);
+        res.json({ ok: true, rendu, sauvegarde: avant.fichier });
+    } catch (e) {
+        if (e.status) return res.status(e.status).json({ error: e.message, code: e.code });
         next(e);
     }
 }
@@ -486,4 +506,5 @@ module.exports = {
     verifierBackup,
     previewBackup,
     restoreBackup,
+    revenirBackup,
 };

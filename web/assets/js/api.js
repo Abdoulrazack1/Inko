@@ -1346,6 +1346,8 @@
                 post('/me/backups/' + encodeURIComponent(file) + '/preview', { passphrase }),
             backupRestore:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/restore', { passphrase }),
+            backupRevenir:    (file, passphrase) =>   // SAU-08
+                request('POST', '/me/backups/' + encodeURIComponent(file) + '/revenir', { passphrase }, { timeout: 120000, sansFile: true }),
             // HUB-07 : où sont les données (administrateur).
             emplacements:      ()    => get('/app/emplacements'),
             emplacementOuvrir: (cle) => request('POST', '/app/emplacements/' + encodeURIComponent(cle) + '/ouvrir', {}, { sansFile: true }),
