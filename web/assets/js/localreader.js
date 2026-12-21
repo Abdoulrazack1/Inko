@@ -90,8 +90,9 @@
             if (!p || (local && (local.at || 0) >= (p.at || 0))) return;
             // L'identifiant vient de l'adresse : jamais une clé du prototype.
             if (id === '__proto__' || id === 'constructor' || id === 'prototype') return;
-            const all = progAll(); all[id] = p;
-            localStorage.setItem(PROG_KEY, JSON.stringify(all));
+            // Table reconstruite (Map) : aucune écriture par clé calculée.
+            const all = new Map(Object.entries(progAll())); all.set(id, p);
+            localStorage.setItem(PROG_KEY, JSON.stringify(Object.fromEntries(all)));
             window.MH?.toast?.(r.appareil ? `Reprise à ta position sur ${r.appareil}.` : 'Reprise à ta position sur ta liseuse.');
         } catch (e) { /* hors-ligne ou hub ancien : la position d'Inko reste valable */ }
     }
