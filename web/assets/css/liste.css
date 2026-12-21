@@ -14,6 +14,7 @@
 .pl-name { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; margin: var(--sp-1) 0 var(--sp-2); }
 .pl-desc { color: var(--text2); font-size: var(--t-m); max-width: 62ch; line-height: 1.5; }
 .pl-meta { color: var(--text3); font-size: var(--t-s); margin-top: var(--sp-3); }
+.pl-actions { display:flex; flex-wrap:wrap; gap:var(--sp-2); margin-top:var(--sp-3); }
 .pl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: var(--sp-4); }
 .pl-card { display: block; color: inherit; }
 /* La couverture porte le ratio, l'image le remplit : c'est la forme que

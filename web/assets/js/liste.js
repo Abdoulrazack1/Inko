@@ -52,11 +52,22 @@
                     ${items.length} titre${items.length > 1 ? 's' : ''}
                     ${liste.owner ? ` · par <a href="u.html?u=${encodeURIComponent(liste.owner)}">${MH.esc(liste.owner)}</a>` : ''}
                 </div>
-                ${items.length && API.isLoggedIn() ? '<button type="button" class="btn btn-secondary btn-sm" id="plCopier">Copier chez moi</button>' : ''}
+                <div class="pl-actions">
+                    ${items.length && API.isLoggedIn() ? '<button type="button" class="btn btn-secondary btn-sm" id="plCopier">Copier chez moi</button>' : ''}
+                    <button type="button" class="btn btn-secondary btn-sm" id="plQr">Montrer le QR</button>
+                </div>
             </div>
             ${items.length
         ? `<div class="pl-grid">${items.map(carte).join('')}</div>`
         : `<div class="pl-state">Cette liste est encore vide.</div>`}`;
+        // SOC-03 : depuis la page publique aussi, pour passer la liste à
+        // quelqu'un à côté sans rien lui envoyer.
+        document.getElementById('plQr')?.addEventListener('click', async () => {
+            try {
+                if (!MH.partagerLien) await MH.charger('assets/js/partage-qr.js');
+                await MH.partagerLien({ titre: 'Partager la liste', url: location.href, texte: liste.name });
+            } catch (err) { MH.toastErreur(err); }
+        });
         document.getElementById('plCopier')?.addEventListener('click', async (e) => {
             const b = e.currentTarget;
             b.disabled = true;
