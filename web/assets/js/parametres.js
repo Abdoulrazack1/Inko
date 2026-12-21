@@ -290,6 +290,7 @@
         renderGestes();
         renderDesktop();
         renderInstance();
+        document.addEventListener('inko:instance', () => renderInstance());
         window.MH.moderation?.monter();
         window.MH.sauvegardeDistante?.monter();
         window.MH.emplacements?.monter();
