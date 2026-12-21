@@ -75,7 +75,8 @@ function expectedHashes() {
 
 // Renvoie null si l'extension est intègre (ou non vérifiable), sinon la raison.
 function integrityProblem(id, file) {
-    if (!OFFICIAL_IDS.has(id)) return null;          // hors canal officiel : pas de référence
+    // SRC-02 : une extension venue d'un dépôt tiers garde l'empreinte installée.
+    if (!OFFICIAL_IDS.has(id)) return require('../lib/depots-extensions').integrite(id, file);
     const want = expectedHashes()[id];
     if (!want) return null;                          // empreinte inconnue : rien à comparer
     let got;
@@ -169,7 +170,9 @@ function loadAll() {
                 // pouvoirs Node dans ce process. Le canal officiel est vérifié
                 // par SHA-256 ; tout id hors canal est signalé clairement pour
                 // que l'admin sache qu'il fait confiance à du code tiers.
-                if (!OFFICIAL_IDS.has(src.id)) {
+                const venue = OFFICIAL_IDS.has(src.id) ? null : require('../lib/depots-extensions').origine(src.id);
+                if (venue) console.log(`[ext]   « ${src.id} » vient du dépôt ${venue.depot} (empreinte et signature vérifiées à l'installation)`);
+                else if (!OFFICIAL_IDS.has(src.id)) {
                     console.warn(`[ext] ⚠ "${src.id}" n'est pas une extension officielle : code tiers non vérifié, exécuté avec les droits du serveur (audit S13)`);
                 }
             } catch (e) {
@@ -196,6 +199,10 @@ function adresseDe(id) {
     try { return require('../lib/reseau-sortant').adresseDe(id); } catch (e) { return null; }
 }
 
+function depotDe(id) {
+    try { return require('../lib/depots-extensions').depotDe(id); } catch (e) { return null; }
+}
+
 function manifest() {
     return getAll().map(s => ({
         id:           s.id,
@@ -205,6 +212,8 @@ function manifest() {
         // SRC-05 : la nouvelle adresse du site, quand il a déménagé et que
         // l'administrateur l'a indiquée. null sinon.
         adresse:      adresseDe(s.id),
+        // SRC-02 : le dépôt tiers d'où vient l'extension ; null pour une officielle.
+        depot:        OFFICIAL_IDS.has(s.id) ? null : depotDe(s.id),
         nsfw:         !!s.nsfw,
         version:      s.version,
         type:         s.type || 'manga',   // 'manga' (images) | 'novel' (texte)
@@ -267,4 +276,6 @@ function reinstall(id) {
 function isUninstalled(id) { return readUninstalled().has(id); }
 function uninstalledList() { return [...readUninstalled()]; }
 
-module.exports = { loadAll, getAll, get, manifest, defaultSource, reload, uninstall, reinstall, isUninstalled, uninstalledList };
+const estOfficielle = (id) => OFFICIAL_IDS.has(id);
+
+module.exports = { estOfficielle, loadAll, getAll, get, manifest, defaultSource, reload, uninstall, reinstall, isUninstalled, uninstalledList };

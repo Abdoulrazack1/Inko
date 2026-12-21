@@ -209,6 +209,12 @@ router.post('/extensions/:id/bac-a-sable', auth.authRequired, relayLimiter, Ext.
 // applyUpdates écrit des fichiers .js exécutés côté serveur pour toute l'instance :
 // exige un rôle admin, pas seulement une session valide (audit §7.3).
 router.post('/extensions/update',   auth.authRequired, adminRequired, Ext.applyUpdates);
+// SRC-02 : dépôts d'extensions tiers. Du code exécuté par le serveur :
+// administrateur seulement, signature obligatoire, clé retenue à l'ajout.
+router.get ('/extensions/depots',          auth.authRequired, adminRequired, Ext.depotsListe);
+router.post('/extensions/depots/apercu',   auth.authRequired, adminRequired, relayLimiter, Ext.depotsApercu);
+router.post('/extensions/depots',          auth.authRequired, adminRequired, relayLimiter, Ext.depotsAjouter);
+router.post('/extensions/depots/retirer',  auth.authRequired, adminRequired, Ext.depotsRetirer);
 // Audit S9 : uninstall/reinstall désactivent une source pour TOUTE l'instance
 // (même impact qu'applyUpdates) — adminRequired, pas seulement une session.
 // Sans conséquence en mode local (compte unique = admin de facto).

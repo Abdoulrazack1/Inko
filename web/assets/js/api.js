@@ -964,6 +964,11 @@
             // Mises à jour des extensions (modèle Mihon)
             checkUpdates: ()      => get('/extensions/updates'),
             update:       (ids)   => post('/extensions/update', { ids: ids || null }),
+            // SRC-02 : dépôts d'extensions tiers (administrateur)
+            depots:        ()                  => get('/extensions/depots'),
+            depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
+            depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
+            depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine
