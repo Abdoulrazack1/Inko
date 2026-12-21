@@ -1,0 +1,29 @@
+/* ============================================================
+   profils.css — « Qui lit ? » (CPT-08)
+   ============================================================ */
+.pf { max-width: 640px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); text-align: center; }
+.pf h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
+.pf-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-6); }
+.pf-liste { list-style: none; margin: 0 0 var(--sp-6); padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-5); }
+.pf-liste li { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.pf-profil {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
+  background: none; border: 0; padding: var(--sp-2); border-radius: var(--r-carte); color: var(--text); font: inherit; cursor: pointer; min-width: 112px;
+}
+.pf-avatar {
+  display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%;
+  background: var(--bg3); color: var(--text); font-family: var(--font-head); font-size: var(--t-xl);
+  border: 2px solid transparent; transition: border-color var(--transition), transform var(--transition);
+}
+.pf-profil:hover .pf-avatar, .pf-profil:focus-visible .pf-avatar { border-color: var(--accent); transform: scale(1.04); }
+.pf-profil[aria-current="true"] .pf-avatar { border-color: var(--accent); }
+.pf-nom { font-weight: 600; font-size: var(--t-m); }
+.pf-actuel { font-size: var(--t-xs); color: var(--text3); }
+.pf-oublier { min-height: 44px; }
+.pf-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-3); }
+.pf-actions .btn { min-height: 44px; }
+.pf-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0 0 var(--sp-4); }
+.pf-note { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-top: var(--sp-5); }
+.pf-demander { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); font-size: var(--t-s); color: var(--text2); min-height: 44px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pf-avatar { transition: none; } .pf-profil:hover .pf-avatar { transform: none; } }
+.pf [hidden] { display: none !important; }

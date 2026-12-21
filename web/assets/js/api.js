@@ -83,16 +83,43 @@
     // Nettoie TOUTES les données locales liées au compte (audit DF1) :
     // vie privée sur machine partagée — la déconnexion ne doit pas laisser
     // préférences, miroir bibliothèque, signets, tokens AniList, NSFW…
-    function clearLocalUserData() {
+    // Les profils de l'appareil (CPT-08) ne sont à aucun compte : ils restent.
+    // Changer de profil garde aussi le verrou et l'identifiant de l'appareil.
+    function clearLocalUserData({ garder = [] } = {}) {
+        const reste = new Set(['inko_profils', ...garder]);
         try {
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const k = localStorage.key(i);
-                if (!k) continue;
+                if (!k || reste.has(k)) continue;
                 if (/^(mh_|inko_)/i.test(k) || /anilist|nsfw|userdata|bookmark|mirror|music/i.test(k)) {
                     localStorage.removeItem(k);
                 }
             }
         } catch (e) { window.MH?.err?.('api.js', e); }
+    }
+
+    // ── CPT-08 : les profils de l'appareil ───────────────────
+    const GARDES_APPAREIL = ['inko_verrou', 'inko_appareil'];
+    function lireProfils() {
+        try { const o = JSON.parse(localStorage.getItem('inko_profils') || '{}'); return o && typeof o === 'object' ? o : {}; }
+        catch (e) { return {}; }
+    }
+    function ecrireProfils(maj) {
+        try { localStorage.setItem('inko_profils', JSON.stringify({ ...lireProfils(), ...maj })); } catch (e) { /* stockage plein ou refusé */ }
+    }
+    async function profilsAppel(chemin, corps = {}) {
+        const garde = lireProfils();
+        const r = await post(chemin, PERSIST_TOKEN ? { ...corps, jetons: garde.jetons || [] } : corps);
+        const maj = {};
+        if (PERSIST_TOKEN && Array.isArray(r && r.jetons)) maj.jetons = r.jetons;
+        if (Array.isArray(r && r.profils)) { maj.n = r.profils.length; maj.local = !!r.localMode; }
+        if (Object.keys(maj).length) ecrireProfils(maj);
+        return r;
+    }
+    /** Le profil de cette session est choisi : on ne redemande plus jusqu'à la prochaine ouverture. */
+    function profilOuvert({ rafraichir = true } = {}) {
+        try { sessionStorage.setItem('inko_profil_ok', '1'); } catch (e) { /* noop */ }
+        if (rafraichir) setTimeout(() => window.API?.profils.liste().catch(() => { /* hors ligne */ }), 0);
     }
 
     // ── Fetch helper ──────────────────────────────────────────
@@ -771,11 +798,13 @@
             async register({ username, email, password }) {
                 const r = await post('/auth/register', { username, email, password });
                 _user = r.user; _token = r.token; persist();
+                profilOuvert();
                 return r;
             },
             async login({ email, password }) {
                 const r = await post('/auth/login', { email, password });
                 _user = r.user; _token = r.token; persist();
+                profilOuvert();
                 return r;
             },
             providers() { return get('/auth/providers'); },
@@ -792,6 +821,7 @@
             async google(credential) {
                 const r = await post('/auth/google', { credential });
                 _user = r.user; _token = r.token; persist();
+                profilOuvert();
                 return r;
             },
             googleConfig()            { return get('/auth/google-config'); },
@@ -801,6 +831,8 @@
                 _user = null; _token = null;
                 clearLocalUserData();   // vie privée : purge les données locales du compte
                 persist();
+                try { sessionStorage.removeItem('inko_profil_ok'); } catch (e) { /* noop */ }
+                await API.profils.liste().catch(() => { /* hors ligne : le compte reste estimé */ });
                 // P3.5 : le widget d'écran d'accueil fait partie des données
                 // du compte. Sans cette remise à zéro, l'écran d'accueil
                 // continuerait d'annoncer la série d'un compte quitté — à la
@@ -840,6 +872,37 @@
                 return r;
             },
             validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email || ''); },
+        },
+
+        // ── CPT-08 : profils ouverts sur cet appareil (« Qui lit ? ») ──
+        // Sans cookie (application, autre origine), les jetons garés vivent
+        // ici, à côté du jeton actif, et voyagent dans le corps des requêtes.
+        profils: {
+            async liste()      { return profilsAppel('/auth/profils'); },
+            async garder() {
+                const r = await profilsAppel('/auth/profils/garder');
+                _user = null; _token = null;
+                clearLocalUserData({ garder: GARDES_APPAREIL });
+                persist();
+                try { sessionStorage.removeItem('inko_profil_ok'); } catch (e) { /* noop */ }
+                window.INKO_NATIF?.majWidget?.('');
+                return r;
+            },
+            async choisir(id) {
+                const avant = _user && _user.id;
+                const r = await profilsAppel('/auth/profils/choisir', { id });
+                if (avant !== r.user.id) {
+                    clearLocalUserData({ garder: GARDES_APPAREIL });
+                    window.INKO_NATIF?.majWidget?.('');
+                }
+                _user = r.user; _token = r.token; persist();
+                profilOuvert({ rafraichir: false });
+                return r;
+            },
+            async oublier(id)  { return profilsAppel('/auth/profils/oublier', { id }); },
+            /** { n, demander } : ce que l'appareil sait sans appeler le serveur. */
+            local() { return lireProfils(); },
+            demander(oui) { ecrireProfils({ demander: !!oui }); },
         },
 
         // ── Sources (extensions installées) ──
@@ -1462,14 +1525,28 @@
                 // ouverte vit dans le cookie. On la demande avant de conclure.
                 if (await API.auth.me()) return true;
                 const page = (location.pathname.split('/').pop() || '').toLowerCase();
-                if (!/^(connexion|confidentialite|offline|index|u)\.html$/.test(page)) {
-                    location.replace('connexion.html?retour=' + encodeURIComponent(page + location.search));
+                if (!/^(connexion|confidentialite|offline|index|u|profils)\.html$/.test(page)) {
+                    // CPT-08 : d'autres profils restent ouverts sur l'appareil.
+                    const autres = (lireProfils().n || 0) > 0;
+                    location.replace((autres ? 'profils.html' : 'connexion.html') + '?retour=' + encodeURIComponent(page + location.search));
                 }
             }
             return false;   // serveur down / mode local désactivé
         }
     })();
     API.ready.finally(() => { _sessionPrete = true; });
+    // CPT-08 : « Qui lit ? » à l'ouverture, quand plusieurs profils sont
+    // ouverts sur l'appareil. Une fois par session : naviguer ne redemande pas.
+    if (typeof document !== 'undefined') {
+        const p = lireProfils();
+        let ok = true;
+        try { ok = !!sessionStorage.getItem('inko_profil_ok'); } catch (e) { /* noop */ }
+        const page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        if (!ok && (p.n || 0) > 1 && !p.local && p.demander !== false
+            && !/^(connexion|confidentialite|offline|index|u|profils|404|bienvenue|localreader)\.html$/.test(page)) {
+            location.replace('profils.html?retour=' + encodeURIComponent(page + location.search));
+        }
+    }
     // CPT-09 : « Code oublié » sur l'écran du verrou. La sortie passe par la
     // déconnexion : retirer le verrou sans elle laisserait la bibliothèque à
     // qui a oublié — ou n'a jamais su — le code. `logout` efface la session

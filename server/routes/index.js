@@ -5,6 +5,7 @@ const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
 const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const Auth    = require('../controllers/auth.controller');
+const Profils = require('../controllers/profils.controller');   // CPT-08
 const Update  = require('../controllers/update.controller');
 const Manga   = require('../controllers/manga.controller');
 const User    = require('../controllers/user.controller');
@@ -147,6 +148,11 @@ router.post('/auth/local',          auth.localOnly, authLimiter, Auth.localAuth)
 router.post('/auth/register',       authLimiter, Auth.register);
 router.post('/auth/login',          authLimiter, Auth.login);
 router.post('/auth/logout',         Auth.logout);
+// CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »
+router.post('/auth/profils',          Profils.liste);
+router.post('/auth/profils/garder',   Profils.garder);
+router.post('/auth/profils/choisir',  authLimiter, Profils.choisir);
+router.post('/auth/profils/oublier',  Profils.oublier);
 // Sessions actives et politique de mot de passe (audit AMEL-69/70)
 router.get   ('/auth/sessions',         auth.authRequired, Auth.listSessions);
 router.delete('/auth/sessions/others',  auth.authRequired, Auth.revokeOtherSessions);
