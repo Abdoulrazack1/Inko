@@ -1264,6 +1264,7 @@
             // Répartition des lectures par source et par mois (audit AMEL-57)
             statsPeriode:     (du, au)     => get('/me/stats/periode?du=' + du + '&au=' + au),
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),
+            vitesse:          ()           => get('/me/stats/vitesse'),   // STA-06
 
             // Ratings
             myRatings:        ()           => get('/me/ratings'),

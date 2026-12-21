@@ -127,6 +127,15 @@ relectures. Si vous en avez déjà lu des chapitres, Inko propose ces dates
 d'après vos lectures : **Reprendre** les remplit, vous pouvez les corriger
 avant d'**Enregistrer mes dates**. Elles suivent votre compte et ses exports.
 
+## Savoir combien de temps il me faut pour rattraper
+
+Dans **Statistiques**, le bloc **Vitesse de lecture** donne ton temps moyen
+par chapitre, mesuré sur les trois derniers mois, puis le temps qu'il te
+faudrait pour lire tous les chapitres en retard de tes séries en cours, et
+les plus longues à rattraper : « Il te reste 3 h 20 ». Il faut au moins trois
+jours de lecture dans Inko pour avoir un chiffre. Les chapitres marqués lus
+en lot ne comptent pas dans le calcul.
+
 ## Me fixer plusieurs objectifs de lecture
 
 Sur la page **Statistiques**, sous l'objectif de la semaine et le défi de

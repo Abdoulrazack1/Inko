@@ -123,6 +123,7 @@
                 ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
             </div>
             <div class="st-panel" id="stPeriode" data-bloc="periodes"></div>
+            <div class="st-panel" id="stVitesse" data-bloc="vitesse" hidden></div>
             <div data-bloc="succes">${badgesPanel(t, streak, favs)}</div>
             <div data-bloc="statuts">${statusPanel(favs)}</div>
             <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
@@ -189,6 +190,7 @@
         window.MHStatsBlocs.appliquer();
         window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
         window.MHStatsObjectifs?.monter(document.getElementById('stObjectifs'));
+        window.MHStatsVitesse?.monter(document.getElementById('stVitesse'));   // STA-06
         chargerRepartition();
         resoudreTitresRetro(prog);
         completerRetroHeures();
