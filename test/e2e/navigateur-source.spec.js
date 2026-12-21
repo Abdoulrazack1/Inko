@@ -53,5 +53,5 @@ test('une panne ordinaire ne parle pas de vérification', async ({ page }) => {
     await simulerSante(page, { oks: 0, fails: 4, streak: 4, error: 'getaddrinfo ENOTFOUND api.mangadex.org' });
     await page.goto('/sources.html');
     await expect(page.locator('.source-card[data-id="mangadex"] .src-sante')).toContainText('Ne repond plus');
-    await expect(page.locator('.src-verif')).toHaveCount(0);
+    await expect(page.locator('.src-verif', { hasText: 'vérification' })).toHaveCount(0);
 });

@@ -196,6 +196,8 @@ function registrableDomain(host) {
 }
 function allowedDomains() {
     const set = new Set(EXTRA_ALLOWED);
+    // SRC-05 : le nouveau domaine d'une source qui a déménagé sert ses images.
+    try { for (const h of require('../lib/reseau-sortant').hotesDemenages()) set.add(registrableDomain(h)); } catch (e) { /* sans réglage */ }
     try {
         for (const s of require('../extensions/loader').getAll()) {
             try { set.add(registrableDomain(new URL(s.baseUrl).hostname)); } catch (e) { /* baseUrl absent */ }

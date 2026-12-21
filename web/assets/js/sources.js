@@ -163,6 +163,7 @@
                 ${pastilleSante(santeParId.get(s.id))}
                 ${MH.html`${historiqueSante(santeParId.get(s.id))}`}
                 ${MH.html`${verificationDemandee(s, santeParId.get(s.id))}`}
+                ${MH.html`${demenagementPropose(s, santeParId.get(s.id), isAdmin)}`}
                 ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
@@ -287,6 +288,14 @@
             btn.addEventListener('click', () => {
                 const s = sources.find(x => x.id === btn.dataset.site);
                 if (s) ouvrirSite(s.baseUrl);
+            });
+        });
+
+        // SRC-05 : indiquer la nouvelle adresse d'un site qui a déménagé.
+        el.querySelectorAll('[data-adresse]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const s = sources.find(x => x.id === btn.dataset.adresse);
+                if (s) changerAdresse(s, render);
             });
         });
 
@@ -484,12 +493,16 @@
     }
 
     function hotesHTML(s) {
-        const site = hote(s.baseUrl);
+        const isAdmin = API.user?.role === 'admin';
+        const origine = hote(s.baseUrl);
+        const site = s.adresse ? hote(s.adresse) : origine;
         const images = (s.imageHosts || []).map(h => String(h || '').trim().toLowerCase())
             .filter(h => h && h !== site);
         const puce = (h, titre) => `<span class="source-hote" title="${MH.esc(titre)}">${MH.esc(h)}</span>`;
         return `<div class="source-hotes">
-            ${site ? puce(site, 'Le site de la source') : ''}
+            ${site ? puce(site, s.adresse ? `Nouvelle adresse du site, au lieu de ${origine}` : 'Le site de la source') : ''}
+            ${s.adresse ? `<span class="source-hotes-note">a déménagé (avant : ${MH.esc(origine)})</span>` : ''}
+            ${isAdmin && s.baseUrl ? `<button class="btn btn-ghost btn-sm source-hote-modifier" data-adresse="${MH.esc(s.id)}" title="Le site a déménagé : indiquer sa nouvelle adresse">Changer l’adresse</button>` : ''}
             ${images.map(h => puce(h, 'Sert les images de cette source')).join('')}
             ${images.length ? `<span class="source-hotes-note">${images.length === 1
         ? 'Les images viennent d’un autre serveur. L’activer l’autorise lui aussi.'
@@ -587,6 +600,53 @@
             <span>Le site demande une vérification. Ouvrez-le et passez-la vous-même, puis appuyez sur « Tester ».</span>
             <button class="btn btn-primary btn-sm" data-site="${s.id}">Ouvrir le site</button>
         </div>`;
+    }
+
+    /**
+     * SRC-05 : le nom de domaine ne répond plus, ou son certificat est
+     * tombé. C'est souvent qu'un site a déménagé : on le propose, et un
+     * administrateur peut indiquer la nouvelle adresse sans attendre une
+     * mise à jour de l'extension. Inko ne devine pas l'adresse lui-même.
+     */
+    const RE_DEMENAGEMENT = /enotfound|getaddrinfo|eai_again|nom de domaine|cert|ssl|tls|self.signed|unable to verify/i;
+    function demenagementPropose(s, h, isAdmin) {
+        if (!s.baseUrl || !h) return '';
+        const panne = h.historique && h.historique.dernierePanne;
+        const touche = (h.streak > 0 && RE_DEMENAGEMENT.test(h.error || ''))
+            || !!(panne && RE_DEMENAGEMENT.test(panne.cause || '') && !(h.okAt && h.okAt > panne.at));
+        if (!touche) return '';
+        return MH.html`<div class="src-verif" role="note">
+            <span>${s.adresse ? 'La nouvelle adresse ne répond pas non plus.' : 'Le site ne répond plus à son adresse : il a peut-être déménagé.'}${isAdmin ? '' : ' Un administrateur peut indiquer sa nouvelle adresse.'}</span>
+            ${isAdmin ? MH.html`<button class="btn btn-primary btn-sm" data-adresse="${s.id}">Indiquer la nouvelle adresse</button>` : ''}
+        </div>`;
+    }
+
+    function changerAdresse(s, apres) {
+        if (!MH.feuille) return;
+        const corps = document.createElement('div');
+        corps.className = 'src-adresse';
+        corps.innerHTML = MH.html`
+            <p>Si ${s.name} a changé de nom de domaine, indiquez sa nouvelle adresse. Inko y enverra ses requêtes à la place de <strong>${hote(s.baseUrl)}</strong>.</p>
+            <label class="set-row-label" for="srcAdresse">Nouvelle adresse</label>
+            <input class="set-input" id="srcAdresse" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="${s.adresse || ''}">
+            <p class="src-adresse-aide">Vérifiez l’adresse sur une page officielle du site : une fausse adresse verrait passer tout ce que vous lisez sur cette source.</p>
+            <p class="src-adresse-erreur" role="alert"></p>`;
+        const champ = /** @type {HTMLInputElement} */ (corps.querySelector('#srcAdresse'));
+        const err = corps.querySelector('.src-adresse-erreur');
+        const enregistrer = async (f, valeur) => {
+            err.textContent = '';
+            try {
+                await API.enregistrerReseau({ adresses: { [s.id]: valeur } });
+                f?.fermer?.();
+                MH.toast(valeur ? 'Nouvelle adresse enregistrée. Appuyez sur « Tester » pour vérifier.' : 'Adresse d’origine rétablie');
+                apres();
+            } catch (e) { err.textContent = e.message || 'Enregistrement impossible'; champ.focus(); }
+        };
+        const actions = [];
+        if (s.adresse) actions.push({ libelle: 'Revenir à l’adresse d’origine', onClick: (f) => enregistrer(f, '') });
+        actions.push({ libelle: 'Enregistrer', principal: true, onClick: (f) => enregistrer(f, champ.value.trim()) });
+        MH.feuille({ titre: 'Adresse de ' + s.name, hauteur: 'filtres', contenu: corps, actions });
+        setTimeout(() => champ.focus(), 50);
     }
 
     async function ouvrirSite(adresse) {

@@ -148,3 +148,9 @@
 /* SRC-07 : le site demande une vérification à passer soi-même. */
 .src-verif { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); background: var(--bg3); border-left: 3px solid var(--amber-text, #f59e0b); font-size: var(--t-xs); color: var(--text); }
 .src-verif span { flex: 1 1 14rem; min-width: 0; }
+
+/* SRC-05 : nouvelle adresse d'un site qui a déménagé. */
+.source-hote-modifier { padding-block: 0; min-height: 0; font-size: var(--t-xs); }
+.src-adresse { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0; font-size: var(--t-s); color: var(--text2); }
+.src-adresse-aide { font-size: var(--t-xs); color: var(--text3); }
+.src-adresse-erreur { color: var(--red-text, #ef4444); font-size: var(--t-xs); min-height: 1em; }
