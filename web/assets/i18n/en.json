@@ -2235,7 +2235,14 @@
     "Mode normal": "Normal mode",
     "Équipe de traduction": "Translation group",
     "Toutes (version habituelle)": "All (usual version)",
-    "Masquer les autres équipes": "Hide other groups"
+    "Masquer les autres équipes": "Hide other groups",
+    "Plus de filtres": "More filters",
+    "un appui garde, deux appuis écartent": "tap once to keep, twice to exclude",
+    "Années": "Years",
+    "De": "From",
+    "à": "to",
+    "Langues": "Languages",
+    "Effacer ces filtres": "Clear these filters"
   },
   "patterns": [
     [
