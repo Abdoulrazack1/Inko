@@ -527,6 +527,10 @@ Sur un hub partagé (famille, colocation), l'accueil montre **Dans le foyer** : 
 
 Si ton hub est joignable depuis Internet, le mot de passe seul ne suffit pas. Dans **Paramètres › Double authentification**, touche **Activer**, scanne le QR code avec une application d'authentification (Aegis, 2FAS, celle de ton gestionnaire de mots de passe…), puis entre le code à six chiffres qu'elle affiche. Inko te donne alors **dix codes de secours** : garde-les hors du téléphone, chacun sert une fois. À la connexion, Inko demande désormais le code de l'application, ou un code de secours. Si tu as perdu le téléphone et les codes, un administrateur du hub peut retirer la double authentification de ton compte. La connexion automatique sur l'ordinateur qui héberge Inko n'en demande pas.
 
+## Emporter de la lecture pour un voyage
+
+Avant un trajet sans réseau, ouvre **Téléchargements** et touche **Valise de voyage**. Choisis une taille (500 Mo, 1 Go, 2 Go ou 5 Go) : Inko prend les prochains chapitres de tes séries en cours, la plus récemment lue d'abord, puis le début des séries rangées « À lire ». Il pioche à tour de rôle pour que la valise ne contienne pas qu'une seule série. Tu vois la liste et la taille estimée avant de toucher **Tout télécharger** ; les chapitres passent alors par la file habituelle, avec tes réglages Wi-Fi et secteur. Les romans ne sont pas concernés.
+
 ## Voir où j'en suis dans un roman
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche

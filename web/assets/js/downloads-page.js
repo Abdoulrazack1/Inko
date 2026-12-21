@@ -48,6 +48,7 @@
 
         window.MHDlPage?.brancher(render);
         document.getElementById('dlPurge')?.addEventListener('click', purgerLus);
+        document.getElementById('dlValise')?.addEventListener('click', () => window.MHValise?.ouvrir());
         const budget = document.getElementById('dlBudget');
         if (budget) {
             budget.value = String(window.Downloads.budget() || 0);
