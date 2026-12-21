@@ -346,6 +346,7 @@
 .lib-menu { min-width: 280px; padding: 6px; }
 .lib-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: var(--sp-2) 10px; border: 0; border-radius: var(--r-controle);
     background: none; color: var(--text); font-size: var(--t-s); text-align: left; cursor: pointer; }
+a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 : une entrée qui mène à une page */
 /* `outline: none` posé SUR :focus-visible retirait l’anneau du
    système, et le seul signal restant — le fond — était celui du
    SURVOL : au clavier, l’entrée visée devenait indiscernable de
