@@ -3064,6 +3064,23 @@
         } catch (err) { window.MH?.err?.('global.js', err); }
     })();
 
+    /* ── PLT-13 : raccourci « Prêter » ─────────────────────────
+     *
+     * Un appui long sur l'icône propose « Prêter (mode invité) » : on tend
+     * son téléphone sans passer par les réglages. L'adresse porte ?invite=1 ;
+     * on pose le mode, puis on recharge la page sans le paramètre, pour que
+     * le bandeau du mode invité s'affiche comme d'habitude et qu'un
+     * rechargement ne le repose pas.
+     */
+    (function inviteSiDemande() {
+        let u;
+        try { u = new URL(location.href); } catch (e) { return; }
+        if (u.searchParams.get('invite') !== '1') return;
+        try { window.Storage?.setPref?.('modeInvite', true); } catch (e) { return; }
+        u.searchParams.delete('invite');
+        location.replace(u.pathname + u.search + u.hash);
+    })();
+
     function initNotifications() {
         // DSK-05 : dans l'app de bureau, annoncer les nouveautés fenêtre réduite.
         if (window.__TAURI__) MH.charger('assets/js/notifs-systeme.js').then(() => window.MH.notificationsBureau(), () => {});

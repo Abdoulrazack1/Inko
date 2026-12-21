@@ -54,6 +54,11 @@
       "name": "Mes téléchargements",
       "short_name": "Hors ligne",
       "url": "/downloads.html"
+    },
+    {
+      "name": "Prêter (mode invité)",
+      "short_name": "Prêter",
+      "url": "/accueil.html?invite=1"
     }
   ],
   "prefer_related_applications": false,
