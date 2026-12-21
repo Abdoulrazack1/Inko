@@ -102,6 +102,17 @@
             L.push(`${quand}  ${e.ctx || '?'} : ${String(e.msg || '').slice(0, 160)}${e.rid ? ` [réf. ${e.rid}]` : ''}`);
         }
 
+        // ── HUB-09 : les plantages gardés sur cet appareil ──
+        const pl = (window.MH?.plantages?.() || []).slice().reverse();
+        L.push('');
+        L.push(`── ${pl.length} plantage(s) gardé(s) sur cet appareil ──`);
+        if (!pl.length) L.push('(aucun)');
+        for (const p of pl) {
+            const quand = new Date(p.at || Date.now()).toISOString().slice(5, 19).replace('T', ' ');
+            L.push(`${quand}  ${p.page || '?'} · ${p.type || '?'}${p.n > 1 ? ` ×${p.n}` : ''} : ${String(p.msg || '').slice(0, 160)}`);
+            if (p.pile) L.push(`    ${String(p.pile).slice(0, 300)}`);
+        }
+
         // ── API-08 : les derniers problèmes vus par le HUB ──
         // Administrateur seulement (le journal dit qui a fait quoi). Les
         // références [réf. …] ci-dessus s'y retrouvent.
@@ -117,6 +128,17 @@
                     L.push(`${quand}  ${quoi} [réf. ${l.rid || '?'}]${l.message ? ' : ' + String(l.message).slice(0, 160) : ''}`);
                 }
             } catch (e) { /* hub ancien ou injoignable : le reste du rapport vaut quand même */ }
+            // HUB-09 : les plantages du hub, gardés sur sa machine.
+            try {
+                const { plantages = [] } = await window.API.plantagesHub();
+                L.push('');
+                L.push(`── ${plantages.length} plantage(s) du hub ──`);
+                if (!plantages.length) L.push('(aucun)');
+                for (const p of plantages.slice(0, 10)) {
+                    L.push(`${String(p.t || '').slice(5, 19).replace('T', ' ')}  ${p.type || '?'}${p.version ? ' (v' + p.version + ')' : ''} : ${String(p.message || '').slice(0, 160)}`);
+                    if (p.pile) L.push('    ' + String(p.pile).split('\n').slice(0, 3).join(' | ').slice(0, 300));
+                }
+            } catch (e) { /* hub ancien : la route n'existe pas */ }
         }
         return L.join('\n');
     }

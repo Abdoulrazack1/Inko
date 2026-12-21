@@ -1154,6 +1154,14 @@
         document.getElementById('btnDiagVoir')?.addEventListener('click', afficherDiagnostic);
         document.getElementById('btnLicences')?.addEventListener('click', afficherLicences);
         document.getElementById('btnJournalVoir')?.addEventListener('click', afficherJournal);
+        // HUB-09 : oublier les plantages gardés (sur l'appareil, et sur le hub pour un administrateur).
+        document.getElementById('btnPlantagesEffacer')?.addEventListener('click', async () => {
+            window.MH.effacerPlantages?.();
+            if (window.API?.user?.role === 'admin') { try { await window.API.effacerPlantagesHub(); } catch (e) { MH.err('plantages', e); } }
+            MH.toast('Plantages effacés');
+            const zone = document.getElementById('diagSortie');
+            if (zone && !zone.hidden) zone.textContent = await window.MH.diagnostic.construire();
+        });
         document.getElementById('btnDiagCopier')?.addEventListener('click', () => window.MH.diagnostic.copier({ zone: document.getElementById('diagSortie'), bouton: document.getElementById('btnDiagVoir') }));
 
     // ── Vider le cache ──

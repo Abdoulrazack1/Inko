@@ -920,6 +920,62 @@
         }
       }
     },
+    "/instance/plantages": {
+      "get": {
+        "summary": "HUB-09 : les plantages du hub, gardés sur la machine, jamais envoyés.",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "delete": {
+        "summary": "DELETE /instance/plantages",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/instance/sorties": {
       "get": {
         "summary": "CNF-06 : chaque hôte que le hub contacte, et un interrupteur par hôte. Administrateur : couper un hôte vaut pour toute l'instance.",

@@ -786,6 +786,9 @@
         // API-08 : les dernières lignes du journal du hub (administrateur).
         journalHub: ({ n = 100, niveau = 'debug' } = {}) =>
             get(`/instance/journal?n=${encodeURIComponent(n)}&niveau=${encodeURIComponent(niveau)}`),
+        // HUB-09 : les plantages du hub, gardés sur sa machine (administrateur).
+        plantagesHub: () => get('/instance/plantages'),
+        effacerPlantagesHub: () => request('DELETE', '/instance/plantages'),
         // CNF-06 : les hôtes que le hub contacte, et l'interrupteur par hôte (administrateur).
         sorties: () => get('/instance/sorties'),
         couperHote: (hote, coupe) => put('/instance/sorties/' + encodeURIComponent(hote), { coupe: !!coupe }),
