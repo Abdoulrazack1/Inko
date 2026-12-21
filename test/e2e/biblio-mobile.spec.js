@@ -1,0 +1,52 @@
+// UXD-14 : au téléphone, une seule rangée d'outils avant les couvertures.
+const { test, expect } = require('@playwright/test');
+const { passerPremierLancement } = require('../helpers/e2e');
+test.use({ serviceWorkers: 'block', viewport: { width: 360, height: 740 }, hasTouch: true });
+
+test('couverture visible d’emblée, tri et sélection rangés, retour à la barre complète', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    const favs = Array.from({ length: 8 }, (_, i) => ({ mangaId: 'bm' + i, title: 'Série ' + (8 - i), source: i % 2 ? 'mangadex' : 'novelbin', status: i % 3 ? 'reading' : 'planned', cover: '', category: i % 2 ? 'Action' : 'Calme' }));
+    await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: favs }));
+    await page.goto('/bibliotheque.html');
+    const carte = page.locator('.lib2-card').first();
+    await expect(carte).toBeVisible();
+
+    // La première couverture tient entière au-dessus de la barre du bas.
+    const haut = async () => (await carte.boundingBox()).y;
+    await expect.poll(haut).toBeLessThan(330);
+    const barre = page.locator('#tabLibrary > .lib2-toolbar');
+    expect((await barre.boundingBox()).height).toBeLessThanOrEqual(48);
+    await expect(page.getByRole('heading', { level: 1, name: 'Ma bibliothèque' })).toHaveCount(1);
+    if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
+
+    const filtrer = page.getByRole('button', { name: 'Trier et filtrer' });
+    await filtrer.click();
+    const panneau = page.getByRole('dialog', { name: 'Trier et filtrer' });
+    await expect(panneau.locator('.lib-filter-label').first()).toHaveText('Trier');
+    if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-2.png') });
+    await panneau.locator('#libSort').selectOption('title');
+    await expect(carte).toContainText('Série 1');
+    await panneau.getByRole('button', { name: 'Vue liste' }).click();
+    await expect(page.locator('#libGrid')).toHaveClass(/lib2-list/);
+    await panneau.getByRole('button', { name: 'Vue grille' }).click();
+    await page.keyboard.press('Escape');
+    await expect(panneau).toBeHidden();
+
+    await page.locator('#btnLibMore').click();
+    await expect(page.locator('#libMoreMenu #btnLibRefresh')).toBeVisible();
+    await page.locator('#libMoreMenu #btnLibSelect').click();
+    await expect(page.locator('#libMoreMenu')).toBeHidden();
+    await expect(page.locator('#libBulkBar')).toBeVisible();
+    if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-3.png') });
+    await page.locator('#bulkTelecharger').scrollIntoViewIfNeeded();
+    await page.locator('#bulkCancel').click();   // elle était cachée par la barre du bas
+    await expect(page.locator('#libBulkBar')).toBeHidden();
+
+    // Écran élargi : chaque outil reprend sa place, dans l'ordre, avec sa valeur.
+    await page.setViewportSize({ width: 1000, height: 740 });
+    await expect(page.locator('#libFilterPanel #libSort')).toHaveCount(0);
+    expect(await barre.evaluate((b) => [...b.querySelectorAll('#libSearch,#btnLibFilters,#libSort,#libGroup,#libViewToggle,#btnLibSelect,#btnLibMore,#btnLibRefresh')].map((x) => x.id)))
+        .toEqual(['libSearch', 'btnLibFilters', 'libSort', 'libGroup', 'libViewToggle', 'btnLibSelect', 'btnLibMore', 'btnLibRefresh']);
+    await expect(page.locator('#libSort')).toHaveValue('title');
+    await expect(page.getByRole('button', { name: 'Filtres' })).toBeVisible();
+});
