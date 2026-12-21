@@ -29,7 +29,24 @@
     let active = false;   // traduction runtime active (lang !== 'fr')
     let observer = null;
 
-    MH.lang = (() => { try { return localStorage.getItem(KEY) || 'fr'; } catch (e) { return 'fr'; } })();
+    // UXD-30 : la pseudo-langue (« pseudo ») allonge chaque texte de
+    // l'interface de 40 % et en accentue les lettres. Elle montre, sans
+    // attendre une vraie traduction, les boutons qui débordent et les
+    // textes écrits en dur. On l'ouvre par l'adresse (?langue=pseudo) ou
+    // par MH.setLang('pseudo') ; elle ne touche que les textes connus du
+    // dictionnaire, jamais les titres d'œuvres ni les noms.
+    const PSEUDO = 'pseudo';
+    const ACCENTS = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', c: 'ç', n: 'ñ', y: 'ý', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú', C: 'Ç', N: 'Ñ' };
+    function pseudo(t) {
+        const corps = String(t).replace(/[aeiouycnAEIOUCN]/g, (c) => ACCENTS[c]);
+        const ajout = Math.max(1, Math.round(corps.length * 0.4));
+        return '⟦' + corps + ' ' + '·'.repeat(Math.max(0, ajout - 3)) + '⟧';
+    }
+    MH.pseudo = pseudo;
+    const langueAdresse = (() => {
+        try { return new URLSearchParams(location.search).get('langue') === PSEUDO ? PSEUDO : null; } catch (e) { return null; }
+    })();
+    MH.lang = langueAdresse || (() => { try { return localStorage.getItem(KEY) || 'fr'; } catch (e) { return 'fr'; } })();
     MH.t = (k, fb) => dict[k] || fb || k;
 
     // Audit I18N-05 : revenir au français imposait un rechargement complet —
@@ -261,10 +278,17 @@
         active = lang !== 'fr';
         if (active) {
             try {
-                const res = await fetch('/assets/i18n/' + lang + '.json');
+                // La pseudo-langue part du dictionnaire anglais pour savoir
+                // QUELS textes sont ceux de l'interface, puis les allonge.
+                const res = await fetch('/assets/i18n/' + (lang === PSEUDO ? 'en' : lang) + '.json');
                 const data = await res.json();
                 dict = data.keys || data;
                 strMap = data.strings || {};
+                if (lang === PSEUDO) {
+                    strMap = Object.fromEntries(Object.keys(strMap).map((fr) => [fr, pseudo(fr)]));
+                    dict = {};   // les clés n'ont pas de français : le texte de la page sert
+                    data.patterns = [];
+                }
                 // Construit une seule fois : recalculer la normalisation a
                 // chaque nœud texte coûterait sur des pages à 800 chaînes.
                 // La première occurrence gagne — deux libellés que la
@@ -280,7 +304,7 @@
             dict = {}; strMap = {}; patterns = []; normMap = {};
         }
         MH.lang = lang;
-        try { document.documentElement.lang = lang; } catch (e) { window.MH?.err?.('i18n.js', e); }
+        try { document.documentElement.lang = lang === PSEUDO ? 'fr-XA' : lang; } catch (e) { window.MH?.err?.('i18n.js', e); }
         // Audit I18N-05 : en repassant au français, on restaure les textes
         // d'origine mémorisés au lieu de recharger la page. Le titre revient
         // aussi à sa valeur source.
