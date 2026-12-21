@@ -62,6 +62,9 @@
 .im-q-item.ok .im-q-state { color: var(--green-text); }
 .im-q-item.echec { border-color: rgba(168,50,50,.4); }
 .im-q-item.echec .im-q-state { color: var(--red-text); white-space: normal; }
+.im-q-item.ignore .im-q-state { color: var(--text3); }
+.im-dossier { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+.im-dossier .hint { font-size: var(--t-xs); color: var(--text3); }
 
 /* ── Regroupement en séries (audit AMEL-104) ── */
 .im-serie { border: 1px solid var(--border); border-radius: var(--r-carte);

@@ -41,7 +41,7 @@ test('un CBR et un CBT deviennent des CBZ lisibles, planches dans l’ordre', as
             expect(c, titre).not.toBe(null);
             ids.push(c.id);
             expect(c.type).toBe('cbz');
-            expect(c.meta).toEqual({ serie: titre.replace(' n° 1', ''), numero: '1', auteurs: ['Autrice Essai'], genres: ['Test'] });
+            expect(c.meta).toMatchObject({ serie: titre.replace(' n° 1', ''), numero: '1', auteurs: ['Autrice Essai'], genres: ['Test'] });
             expect(c.noms).toEqual(['ComicInfo.xml', 'Tome 1/1.png', 'Tome 1/2.png', 'Tome 1/10.png']);
         }
         // Le lecteur l'ouvre comme n'importe quel CBZ.

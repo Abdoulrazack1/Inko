@@ -80,7 +80,8 @@ function validerVignette(v) {
 // FMT-03 : ce que le fichier dit de lui-même (ComicInfo.xml, OPF d'un EPUB),
 // lu par le client. Donnée fournie par l'utilisateur : on ne garde que les
 // champs connus, en texte brut, bornés — le reste est jeté sans erreur.
-const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200, notes: 4000 };
+// `fichier` et `octets` : nom et taille d'origine, pour reconnaître un fichier déjà importé (FMT-04).
+const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200, notes: 4000, fichier: 300 };
 const META_LISTES = { auteurs: 20, genres: 30 };
 function validerMeta(v) {
     if (typeof v !== 'string' || !v || v.length > 20000) return null;
@@ -96,6 +97,7 @@ function validerMeta(v) {
         if (l.length) r[k] = l;
     }
     if (Number.isInteger(o.annee) && o.annee >= 1500 && o.annee <= 2100) r.annee = o.annee;
+    if (Number.isSafeInteger(o.octets) && o.octets > 0) r.octets = o.octets;
     return Object.keys(r).length ? r : null;
 }
 function lireMeta(v) {
