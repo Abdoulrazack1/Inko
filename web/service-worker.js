@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-13fecd';
+const CACHE_VERSION = 'inko-2.9.0-fbaae1';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -75,7 +75,6 @@ const STATIC_ASSETS = [
     '/assets/js/ajout-liste.js',
     '/assets/js/anilist-retour.js',
     '/assets/js/anilist.js',
-    '/assets/js/apercu-rapide.js',
     '/assets/js/api.js',
     '/assets/js/appairage.js',
     '/assets/js/auteur.js',
