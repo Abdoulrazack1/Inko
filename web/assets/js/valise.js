@@ -157,6 +157,8 @@
 
     async function ouvrir() {
         const M = window.MH;
+        // Un appui juste après l'ouverture de la page précède la session.
+        await window.API?.ready?.catch(() => false);
         if (!window.API?.isLoggedIn?.()) { M.toast?.('Connecte-toi pour préparer une valise.', 'info'); return; }
         if (!M.feuille) await M.charger('assets/js/feuille.js');
         const choix = Number(window.Storage?.getPref?.('valiseTaille')) || TAILLES[2].octets;
