@@ -238,7 +238,12 @@
     }
 
     let _reseauEnPanne = false;
-    async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false } = {}) {
+    let _sessionPrete = false;   // `API.ready` terminée
+    async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false } = {}) {
+        // Une requête partie avant la fin de la session automatique peut
+        // revenir en 401 : on la rejoue une fois la session ouverte (voir
+        // plus bas, `!res.ok`).
+        const avantSession = !_sessionPrete;
         if (ecritureDHistorique(method, path) && invite()) {
             return { ok: true, invite: true, ignore: path };
         }
@@ -385,6 +390,16 @@
         try { data = await res.json(); } catch (e) { data = null; }
 
         if (!res.ok) {
+            // Au chargement, la page peut demander ses données avant que la
+            // session automatique (`API.ready`) ait posé son cookie : la
+            // réponse est alors « Non authentifié », alors que la session
+            // arrive quelques millisecondes plus tard. Un geste fait trop tôt
+            // (ajouter aux favoris dès l'ouverture) échouait ainsi au hasard.
+            // On attend la session, puis on rejoue la requête une seule fois.
+            if (res.status === 401 && avantSession && !apresDemarrage && !/^\/auth\//.test(path) && API.ready) {
+                const ok = await API.ready.catch(() => false);
+                if (ok) return request(method, path, body, { timeout, keepalive, sansFile, apresDemarrage: true });
+            }
             const err = new Error(data?.error || `HTTP ${res.status}`);
             err.status = res.status;
             err.data = data;
@@ -1412,4 +1427,5 @@
             return false;   // serveur down / mode local désactivé
         }
     })();
+    API.ready.finally(() => { _sessionPrete = true; });
 })();
