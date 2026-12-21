@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Centre d’aide</title>
+  <!-- meta:auto -->
+    <meta name="description" content="Les réponses aux questions et aux pannes courantes, et le diagnostic à joindre à un signalement.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Centre d’aide">
+    <meta property="og:description" content="Les réponses aux questions et aux pannes courantes, et le diagnostic à joindre à un signalement.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Centre d’aide">
+    <meta name="twitter:description" content="Les réponses aux questions et aux pannes courantes, et le diagnostic à joindre à un signalement.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#eeece6">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/aide.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container ai-page">
+    <h1>Centre d’aide</h1>
+    <p class="ai-sous">Les réponses suivent l’interface : les noms en gras sont ceux des boutons et des réglages.</p>
+    <form class="ai-recherche" id="aiForm" role="search">
+      <label for="aiQ">Chercher dans l’aide</label>
+      <input type="search" id="aiQ" autocomplete="off" placeholder="Une source, une sauvegarde, le téléphone…">
+    </form>
+    <p class="ai-compte" id="aiCompte" role="status" aria-live="polite"></p>
+    <div class="ai-grille">
+      <nav class="ai-sommaire" aria-labelledby="aiSommaireT">
+        <h2 id="aiSommaireT">Sujets</h2>
+        <ul id="aiSommaire"></ul>
+      </nav>
+      <div class="ai-sujets">
+        <section class="ai-diag" aria-labelledby="aiDiagT">
+          <h2 id="aiDiagT">Signaler un problème</h2>
+          <p>Le diagnostic dit la version, le mode, la source active et les dernières erreurs. Il ne contient ni mot de passe, ni adresse, ni titre d’œuvre : tu peux le coller tel quel dans un signalement.</p>
+          <div class="ai-diag-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="aiDiagCopier">Copier mon diagnostic</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="aiDiagVoir" aria-expanded="false" aria-controls="aiDiagSortie">Voir le diagnostic</button>
+          </div>
+          <pre class="ai-diag-sortie" id="aiDiagSortie" tabindex="0" hidden></pre>
+        </section>
+        <div id="aiListe" aria-busy="true"><p>Chargement de l’aide…</p></div>
+      </div>
+    </div>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/diagnostic.js"></script>
+  <script src="assets/js/aide.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</body>
+</html>
