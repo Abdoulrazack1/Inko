@@ -2744,6 +2744,7 @@
         injectSkipLink();
         applyAriaLabels();
         suivreArriveeImages();
+        brancherInterrupteurs();
         memoriserDefilement();
         initSearch();
         initFooterButtons();
@@ -2974,6 +2975,47 @@
      * que l'écouteur ne soit en place. Sans ce rattrapage, elle miroiterait
      * sous une image parfaitement visible.
      */
+    /* ── DS-09 : l'interrupteur commun est un vrai interrupteur ──
+     *
+     * `.toggle` était une <div> : ni atteignable au clavier, ni annoncée —
+     * un lecteur d'écran lisait « Profil privé » sans dire qu'on pouvait le
+     * changer, ni s'il était activé. Les pages gardent leur <div> et leur
+     * clic ; ici on la rend focalisable (`role="switch"`), on tient
+     * `aria-checked` en phase avec la classe `on`, et Espace ou Entrée
+     * cliquent. Le nom vient du libellé de la ligne.
+     */
+    function brancherInterrupteurs() {
+        if (window.MH._interrupteurs) return;
+        window.MH._interrupteurs = true;
+        const suivi = new MutationObserver((l) => l.forEach((m) => {
+            const t = /** @type {HTMLElement} */ (m.target);
+            t.setAttribute('aria-checked', String(t.classList.contains('on')));
+        }));
+        const preparer = () => document.querySelectorAll('.toggle:not([role])').forEach((t) => {
+            t.setAttribute('role', 'switch');
+            if (!t.hasAttribute('tabindex')) t.tabIndex = 0;
+            t.setAttribute('aria-checked', String(t.classList.contains('on')));
+            if (!t.hasAttribute('aria-label') && !t.hasAttribute('aria-labelledby')) {
+                const ligne = t.closest('.privacy-item, .notif-item, .set-row, .pref-row, label');
+                const nom = ligne?.querySelector('.privacy-name, .notif-name, .set-row-label, .pref-label');
+                if (nom) {
+                    if (!nom.id) nom.id = 'mhInter' + Math.random().toString(36).slice(2, 8);
+                    t.setAttribute('aria-labelledby', nom.id);
+                }
+            }
+            suivi.observe(t, { attributes: true, attributeFilter: ['class'] });
+        });
+        preparer();
+        new MutationObserver(() => { if (document.querySelector('.toggle:not([role])')) preparer(); })
+            .observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('keydown', (e) => {
+            const t = /** @type {HTMLElement} */ (e.target);
+            if (!t?.matches?.('.toggle[role="switch"]') || (e.key !== ' ' && e.key !== 'Enter')) return;
+            e.preventDefault();
+            t.click();
+        });
+    }
+
     function suivreArriveeImages() {
         if (window.MH._suiviImages) return;
         window.MH._suiviImages = true;
