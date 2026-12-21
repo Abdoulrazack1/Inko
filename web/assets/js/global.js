@@ -2149,6 +2149,31 @@
         });
     };
 
+    /* ── DS-10 : la réserve sous la barre d'onglets suit sa hauteur réelle ──
+     *
+     * `--mh-barre-onglets` valait 64 px, écrit à la main. La barre, elle,
+     * grandit : texte agrandi (67 px à 150 %), libellés traduits sur deux
+     * lignes, police du système plus haute. Tout ce qui s'ancre au-dessus
+     * d'elle (réserve de la page, bouton « remonter », dock musical, bandeau,
+     * messages) restait calé sur 64 et passait dessous.
+     *
+     * La hauteur est mesurée — encoche exclue, chaque règle l'ajoute déjà par
+     * env() — et republiée à chaque changement. Barre masquée (grand écran) :
+     * la variable est retirée, les feuilles reprennent leur valeur.
+     */
+    function reserverHauteurBarre(nav) {
+        const racine = document.documentElement;
+        const mesurer = () => {
+            const s = getComputedStyle(nav);
+            const h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
+            if (h > 0 && s.display !== 'none') racine.style.setProperty('--mh-barre-onglets', Math.ceil(h) + 'px');
+            else racine.style.removeProperty('--mh-barre-onglets');
+        };
+        mesurer();
+        if ('ResizeObserver' in window) new ResizeObserver(mesurer).observe(nav);
+        window.addEventListener('resize', mesurer, { passive: true });
+    }
+
     /* ── Navigation mobile (bottom bar, ≤1024px) ─────────────
        Le header masque sa nav sous 1024px : cette barre app-like
        prend le relais. Masquée pendant la lecture (immersion). */
@@ -2190,6 +2215,7 @@
             </button>`;
         document.body.appendChild(nav);
         nav.querySelector('#mnavMore')?.addEventListener('click', () => window.MH.openCommandPalette());
+        reserverHauteurBarre(nav);
 
         // IX.7 : un appui sur l'onglet DÉJÀ actif remonte en haut de liste,
         // puis recharge au second appui. C'est le comportement attendu sur
