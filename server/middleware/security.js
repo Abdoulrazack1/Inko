@@ -168,6 +168,7 @@ function corsOptions() {
     const boucleAdmise = !(IS_PROD || IS_DESKTOP);
     return {
         credentials: true,
+        exposedHeaders: ['X-Nom-Fichier'],   // lu par l'app du téléphone (PAGE-13)
         origin(origin, cb) {
             if (!origin) return cb(null, true);          // apps natives / curl / same-origin
             // L'APPLICATION ELLE-MEME. Son écran de démarrage est servi par la

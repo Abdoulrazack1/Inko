@@ -48,3 +48,9 @@
 .dl-outils[hidden], .dl-group[hidden] { display: none; }
 .dl-outils input { flex: 1 1 200px; min-width: 0; margin: 0; }
 .dl-outils select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2); }
+.dl-lot { position: sticky; top: var(--header-h); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; background: var(--bg); font-size: var(--t-s); }
+.dl-lot[hidden] { display: none; }
+.dl-lot > span { flex: 1 1 160px; color: var(--text2); }
+.dl-danger { color: var(--red-text); }
+.dl-coche { display: none; width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+.dl-en-lot .dl-coche { display: block; }

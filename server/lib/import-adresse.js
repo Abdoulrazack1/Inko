@@ -1,0 +1,121 @@
+// lib/import-adresse.js — importer un livre depuis son adresse (PAGE-13)
+//
+// Le navigateur ne peut pas lire un fichier d'un autre site ; le hub va le
+// chercher et le rend tel quel, puis la page l'importe comme un fichier choisi
+// sur le disque : mêmes contrôles, même file, même quota.
+//
+// Ce n'est pas un relais ouvert : compte exigé, aucune adresse interne (vérifiée
+// à CHAQUE connexion, redirections comprises, donc aussi contre un nom qui
+// change d'adresse entre deux lectures), et rien ne sort qui ne soit un ZIP ou
+// un PDF. Ni cookie ni identifiant n'est envoyé.
+'use strict';
+const http = require('http');
+const https = require('https');
+const dns = require('dns');
+const net = require('net');
+const path = require('path');
+
+const MAX = 300 * 1024 * 1024, SAUTS = 4, SILENCE = 20000;
+const refus = (message, status = 400) => Object.assign(new Error(message), { status, expose: true });
+
+function controlerAdresse(brut, interdite) {
+    let u;
+    try { u = new URL(String(brut || '').trim()); } catch (e) { throw refus('Adresse illisible.'); }
+    if (!/^https?:$/.test(u.protocol)) throw refus('Seules les adresses http et https sont lues.');
+    if (u.username || u.password) throw refus('L’adresse contient un mot de passe : retire-le.');
+    const hote = u.hostname.replace(/^\[|\]$/g, '');
+    // Une IP écrite en clair ne passe pas par `lookup` : elle se vérifie ici.
+    if (net.isIP(hote) ? interdite(hote) : /^localhost$|\.local$|\.internal$/i.test(hote)) throw refus('Cette adresse est interne au réseau.');
+    return u;
+}
+
+/** Résolution de nom qui refuse toute adresse interne, au moment de se connecter. */
+const resolveur = (interdite, resoudre) => (hote, options, rappel) => {
+    resoudre(hote, { ...options, all: true }, (err, adresses) => {
+        if (err) return rappel(err);
+        if (!adresses.length || adresses.some((a) => interdite(a.address))) return rappel(refus('Cette adresse est interne au réseau.'));
+        return options.all ? rappel(null, adresses) : rappel(null, adresses[0].address, adresses[0].family);
+    });
+};
+
+function nomDe(u, entete) {
+    const m = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(entete || '');
+    let nom = m ? (m[1] || m[2]) : u.pathname.split('/').pop();
+    try { nom = decodeURIComponent(nom); } catch (e) { /* nom mal encodé : gardé tel quel */ }
+    return path.basename(String(nom).replace(/\\/g, '/')).replace(/[\x00-\x1f<>:"|?*]/g, '').slice(0, 180) || 'livre';
+}
+
+/** 'zip' | 'pdf' | null, d'après les premiers octets. */
+function genre(b) {
+    if (b[0] === 0x50 && b[1] === 0x4B && [3, 5, 7].includes(b[2])) return 'zip';
+    return b.subarray(0, 4).toString('latin1') === '%PDF' ? 'pdf' : null;
+}
+
+function ouvrir(brut, { interdite = require('../controllers/image.controller')._internes.ipIsPrivate, resoudre = dns.lookup, sauts = SAUTS } = {}) {
+    return new Promise((ok, non) => {
+        let u;
+        try { u = controlerAdresse(brut, interdite); } catch (e) { return non(e); }
+        const req = (u.protocol === 'https:' ? https : http).get(u, {
+            lookup: resolveur(interdite, resoudre), timeout: SILENCE,
+            headers: { 'User-Agent': 'Inko', Accept: 'application/epub+zip, application/pdf, application/zip, */*' },
+        }, (r) => {
+            if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) {
+                r.destroy();
+                if (!sauts) return non(refus('Trop de redirections.', 502));
+                let vers;
+                try { vers = new URL(r.headers.location, u).href; } catch (e) { return non(refus('Redirection illisible.', 502)); }
+                return ok(ouvrir(vers, { interdite, resoudre, sauts: sauts - 1 }));
+            }
+            if (r.statusCode !== 200) { r.destroy(); return non(refus(r.statusCode === 404 ? 'Aucun fichier à cette adresse.' : `Le site a refusé (${r.statusCode}).`, 502)); }
+            if (Number(r.headers['content-length']) > MAX) { r.destroy(); return non(refus('Fichier trop volumineux (300 Mo au plus).', 413)); }
+            return ok({ flux: r, u, req });
+        });
+        req.on('timeout', () => req.destroy(refus('Le site ne répond pas.', 504)));
+        req.on('error', (e) => non(e.status ? e : refus('Site injoignable.', 502)));
+        return undefined;
+    });
+}
+
+async function servir(req, res, next) {
+    let source;
+    try { source = await ouvrir(req.body && req.body.adresse); } catch (e) {
+        return e.expose ? res.status(e.status).json({ error: e.message }) : next(e);
+    }
+    const { flux, u } = source;
+    res.on('close', () => flux.destroy());
+    let recu = 0, debut = Buffer.alloc(0), lance = false, fini = false;
+    const echec = (e) => {
+        if (fini) return;
+        fini = true;
+        flux.destroy();
+        if (res.headersSent) res.destroy(); else res.status(e.status || 502).json({ error: e.expose ? e.message : 'Le téléchargement s’est interrompu.' });
+    };
+    flux.on('error', echec);
+    flux.on('data', (morceau) => {
+        if (fini) return undefined;
+        recu += morceau.length;
+        if (recu > MAX) return echec(refus('Fichier trop volumineux (300 Mo au plus).', 413));
+        if (!lance) {
+            debut = Buffer.concat([debut, morceau]);
+            if (debut.length < 4) return undefined;
+            const g = genre(debut);
+            if (!g) return echec(refus('Cette adresse ne mène pas à un fichier EPUB, PDF ou CBZ.', 415));
+            lance = true;
+            let nom = nomDe(u, flux.headers['content-disposition']);
+            if (g === 'pdf' ? !/\.pdf$/i.test(nom) : !/\.(epub|cbz|zip)$/i.test(nom)) nom += g === 'pdf' ? '.pdf' : /epub/i.test(flux.headers['content-type'] || '') ? '.epub' : '.cbz';
+            res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Nom-Fichier': encodeURIComponent(nom) });
+            if (flux.headers['content-length'] && !flux.headers['content-encoding']) res.set('Content-Length', flux.headers['content-length']);
+            morceau = debut;
+        }
+        if (!res.write(morceau)) { flux.pause(); res.once('drain', () => flux.resume()); }
+        return undefined;
+    });
+    flux.on('end', () => {
+        if (fini || res.destroyed) return;
+        if (!lance) echec(refus('Cette adresse ne mène pas à un fichier EPUB, PDF ou CBZ.', 415));
+        else res.end();
+    });
+    return undefined;
+}
+
+module.exports = { servir, ouvrir, controlerAdresse, nomDe, genre };
