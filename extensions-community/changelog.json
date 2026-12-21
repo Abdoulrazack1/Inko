@@ -19,6 +19,13 @@
   ],
   "gutenberg": [
     {
+      "version": "1.2.4",
+      "date": "2026-12-14",
+      "notes": [
+        "La recherche tient compte du titre demandé, même quand le tri du site ne répond pas."
+      ]
+    },
+    {
       "version": "1.2.3",
       "date": "2026-10-20",
       "notes": [
@@ -27,6 +34,13 @@
     }
   ],
   "gutenberg-fr": [
+    {
+      "version": "1.0.4",
+      "date": "2026-12-14",
+      "notes": [
+        "La recherche tient compte du titre demandé, même quand le tri du site ne répond pas."
+      ]
+    },
     {
       "version": "1.0.3",
       "date": "2026-10-20",

@@ -111,3 +111,29 @@ test('le bac à sable choisit la porte sur le TYPE déclaré', async () => {
         assert.match(lire(f), /type:\s*'book'/, f + ' : la source doit declarer son type');
     }
 });
+
+test('un tri en panne ne fait pas oublier le titre cherché', async () => {
+    // Mesuré le 14 décembre : « hugo » et « berserk » rendaient la même liste.
+    const cp = require('child_process');
+    const vrai = cp.execFile;
+    const vues = [];
+    cp.execFile = (cmd, args, o, cb) => {
+        const url = args[args.length - 1];
+        vues.push(url);
+        if (url.includes('sort=')) return cb(new Error('délai'));
+        return cb(null, JSON.stringify({ count: 1, next: null, results: [{ id: 1, title: 'x', formats: {} }] }));
+    };
+    const avertir = console.warn;
+    console.warn = () => {};
+    try {
+        for (const f of LES_DEUX) {
+            const chemin = path.join(RACINE, 'extensions-community', f, 'index.js');
+            delete require.cache[chemin];
+            const ext = require(chemin);
+            await ext.popular({});                    // le tri échoue : abandonné pour la session
+            await ext.search({ q: 'victor hugo' });
+            assert.match(vues.at(-1), /&search=victor%20hugo$/, f);
+            delete require.cache[chemin];
+        }
+    } finally { cp.execFile = vrai; console.warn = avertir; }
+});
