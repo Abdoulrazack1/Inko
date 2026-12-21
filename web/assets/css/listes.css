@@ -6,7 +6,7 @@
    la liste. Un navigateur qui ne le connaît pas garde la sienne. */
 @supports (appearance: base-select) {
   select:not([multiple]):not([size]) { appearance: base-select; }
-  :where(select:not([multiple]):not([size])) { align-items: center; gap: var(--sp-2); min-width: 0; min-height: 0; cursor: pointer; }
+  :where(select:not([multiple]):not([size])) { align-items: center; gap: var(--sp-2); min-width: 0; min-height: 0; cursor: pointer; white-space: nowrap; overflow: hidden; }
   select::picker-icon { content: ""; flex: 0 0 auto; width: 7px; height: 7px; margin: -4px 2px 0 auto;
     border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .7; }
   select:not([multiple]):not([size])::picker(select) { appearance: base-select; }
