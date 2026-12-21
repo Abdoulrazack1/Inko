@@ -146,13 +146,15 @@ function importLocal(req, res, next) {
                 'SELECT COALESCE(SUM(size), 0) AS total FROM local_imports WHERE user_id = ? AND dossier_id IS NULL',   // FMT-02 : un dossier surveillé ne prend pas de place
                 [req.user.id]
             );
-            if (Number(used.total) + req.file.size > QUOTA_MB * 1024 * 1024) {
+            // CPT-15 : un administrateur peut fixer un quota propre à ce compte.
+            const quota = await require('../lib/quotas-comptes').quotaImports(req.user.id, QUOTA_MB);
+            if (Number(used.total) + req.file.size > quota) {
                 // Retiré AVANT de répondre : un client qui relit la place juste
                 // après le refus ne doit pas y trouver le fichier refusé.
                 try { fs.unlinkSync(fichier); } catch (e) { /* déjà parti */ }
                 const usedMb = Math.round(Number(used.total) / 1048576);
                 return res.status(413).json({
-                    error: `Quota de stockage atteint (${usedMb} Mo utilisés sur ${QUOTA_MB} Mo). Supprime d'anciens imports pour libérer de la place.`,
+                    error: `Quota de stockage atteint (${usedMb} Mo utilisés sur ${Math.round(quota / 1048576)} Mo). Supprime d'anciens imports pour libérer de la place.`,
                 });
             }
             const ext  = (path.extname(req.file.originalname) || '').toLowerCase();
@@ -204,7 +206,7 @@ async function listLocal(req, res, next) {
             items,
             quota: {
                 utilise,
-                total: QUOTA_MB * 1024 * 1024,
+                total: await require('../lib/quotas-comptes').quotaImports(req.user.id, QUOTA_MB),
                 maxFichier: 300 * 1024 * 1024,
             },
         });
