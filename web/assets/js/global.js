@@ -1646,7 +1646,7 @@
         const r = await window.API.me.addNote({
             mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
             chapterId: n.chapterId, chapterNum: n.chapterNum, page: n.page,
-            body: n.body, mood: n.mood, kind: n.kind, createdAt: n.createdAt,
+            body: n.body, mood: n.mood, kind: n.kind, createdAt: n.createdAt, image: n.donneesImage,
         });
         const nouvelle = r && r.note;
         if (nouvelle && n.pinned) {

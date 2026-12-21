@@ -30,20 +30,20 @@
 
     // Réduite ICI : une photo de téléphone pèse plusieurs mégaoctets, et cette
     // image voyage avec la bibliothèque et la sauvegarde.
-    async function reduire(fichier) {
+    async function reduire(fichier, { largeur = LARGEUR, poids = POIDS_MAX } = {}) {
         const adresse = URL.createObjectURL(fichier);
         try {
             const img = new Image();
             img.src = adresse;
             await img.decode();
-            for (let l = Math.min(LARGEUR, img.naturalWidth), q = 0.85; l > 80; l = Math.round(l * 0.85), q = 0.75) {
+            for (let l = Math.min(largeur, img.naturalWidth), q = 0.85; l > 80; l = Math.round(l * 0.85), q = 0.75) {
                 const c = document.createElement('canvas');
                 c.width = l; c.height = Math.round(l * img.naturalHeight / img.naturalWidth);
                 const x = c.getContext('2d');
                 x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);   // un fond transparent virerait au noir
                 x.drawImage(img, 0, 0, c.width, c.height);
                 const d = c.toDataURL('image/jpeg', q);
-                if (d.length <= POIDS_MAX) return d;
+                if (d.length <= poids) return d;
             }
             throw new Error('trop lourde');
         } finally { URL.revokeObjectURL(adresse); }

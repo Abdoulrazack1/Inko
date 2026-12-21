@@ -8,8 +8,16 @@
 const { pool } = require('../config/db');
 const couverture = require('../lib/couverture');   // SEC-22
 const { formateurJour } = require('../lib/jours');
+const vignette = require('../lib/vignette');   // STA-08
 
+const IMAGE_REFUSEE = { error: 'Cette image ne peut pas être jointe (format ou taille).', code: 'IMAGE_REFUSEE' };
 const MOODS = ['love', 'wow', 'laugh', 'cry', 'angry', 'think', 'fear', 'meh'];
+
+// STA-08 : l'image ne voyage jamais avec la liste (500 notes, 500 images) ;
+// la note dit seulement qu'elle existe.
+const COLONNES = `id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood,
+    created_at, updated_at, kind, pinned, image IS NOT NULL AS avec_image`;
+const relire = async (id) => mapNote((await pool.query(`SELECT ${COLONNES} FROM reading_notes WHERE id = ?`, [id]))[0][0]);
 
 function mapNote(r) {
     return {
@@ -27,6 +35,7 @@ function mapNote(r) {
         updatedAt: r.updated_at,
         kind: r.kind || 'note',
         pinned: !!r.pinned,
+        image: !!r.avec_image,
     };
 }
 
@@ -50,7 +59,7 @@ async function listNotes(req, res, next) {
         if (manga) { where.push('manga_id = ?'); params.push(manga); }
         if (q) { where.push('(body LIKE ? OR manga_title LIKE ?)'); params.push('%' + q + '%', '%' + q + '%'); }
         const [rows] = await pool.query(
-            `SELECT * FROM reading_notes WHERE ${where.join(' AND ')} ORDER BY pinned DESC, created_at DESC LIMIT ${limit} OFFSET ${offset}`,
+            `SELECT ${COLONNES} FROM reading_notes WHERE ${where.join(' AND ')} ORDER BY pinned DESC, created_at DESC LIMIT ${limit} OFFSET ${offset}`,
             params
         );
         const [[tot]] = await pool.query(
@@ -82,7 +91,9 @@ async function createNote(req, res, next) {
         const b = req.body || {};
         if (!b.mangaId) return res.status(400).json({ error: 'mangaId requis' });
         const body = String(b.body || '').trim();
-        if (!body) return res.status(400).json({ error: 'La note est vide' });
+        const image = b.image ? vignette.valider(b.image) : null;
+        if (b.image && !image) return res.status(400).json(IMAGE_REFUSEE);
+        if (!body && !image) return res.status(400).json({ error: 'La note est vide' });
         if (body.length > 5000) return res.status(400).json({ error: 'Note trop longue (5000 caractères max)' });
         const mood = MOODS.includes(b.mood) ? b.mood : null;
         const kind = KINDS.includes(b.kind) ? b.kind : 'note';
@@ -93,14 +104,13 @@ async function createNote(req, res, next) {
         const createdAt = quand && !Number.isNaN(quand.getTime()) && quand.getTime() <= Date.now() ? quand : new Date();
         const [r] = await pool.query(
             `INSERT INTO reading_notes
-                (user_id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood, kind, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                (user_id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood, kind, created_at, image)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [req.user.id, b.mangaId, b.source || null, b.mangaTitle || null, couverture.brute(b.cover),
              b.chapterId || null, b.chapterNum != null && b.chapterNum !== '' ? b.chapterNum : null,
-             b.page != null ? parseInt(b.page, 10) : null, body, mood, kind, createdAt]
+             b.page != null ? parseInt(b.page, 10) : null, body, mood, kind, createdAt, image]
         );
-        const [[row]] = await pool.query('SELECT * FROM reading_notes WHERE id = ?', [r.insertId]);
-        res.json({ ok: true, note: mapNote(row) });
+        res.json({ ok: true, note: await relire(r.insertId) });
     } catch (e) { next(e); }
 }
 
@@ -113,11 +123,17 @@ async function updateNote(req, res, next) {
             const [r0] = await pool.query('UPDATE reading_notes SET pinned = ? WHERE id = ? AND user_id = ?',
                 [b.pinned ? 1 : 0, req.params.id, req.user.id]);
             if (!r0.affectedRows) return res.status(404).json({ error: 'Note introuvable' });
-            const [[row0]] = await pool.query('SELECT * FROM reading_notes WHERE id = ?', [req.params.id]);
-            return res.json({ ok: true, note: mapNote(row0) });
+            return res.json({ ok: true, note: await relire(req.params.id) });
         }
         const body = String(b.body || '').trim();
-        if (!body) return res.status(400).json({ error: 'La note est vide' });
+        // `image` : une nouvelle, `null` pour la retirer, absente pour ne pas y toucher.
+        const image = b.image ? vignette.valider(b.image) : b.image;
+        if (b.image && !image) return res.status(400).json(IMAGE_REFUSEE);
+        if (!body && !image) {
+            const [[n]] = image === null ? [[null]]
+                : await pool.query('SELECT id FROM reading_notes WHERE id = ? AND user_id = ? AND image IS NOT NULL', [req.params.id, req.user.id]);
+            if (!n) return res.status(400).json({ error: 'La note est vide' });
+        }
         if (body.length > 5000) return res.status(400).json({ error: 'Note trop longue (5000 caractères max)' });
         // Audit B1 : COALESCE(?, mood) rendait l'humeur ineffaçable — un
         // mood:null explicite (décocher l'humeur) était ignoré par MySQL.
@@ -129,26 +145,37 @@ async function updateNote(req, res, next) {
         if (typeof b.pinned === 'boolean') { sets.push('pinned = ?'); vals.push(b.pinned ? 1 : 0); }
         if (MOODS.includes(b.mood)) { sets.push('mood = ?'); vals.push(b.mood); }
         else if (b.mood === null)   { sets.push('mood = NULL'); }
+        if (image !== undefined) { sets.push('image = ?'); vals.push(image); }
         vals.push(req.params.id, req.user.id);
         const [r] = await pool.query(
             `UPDATE reading_notes SET ${sets.join(', ')} WHERE id = ? AND user_id = ?`,
             vals
         );
         if (!r.affectedRows) return res.status(404).json({ error: 'Note introuvable' });
-        const [[row]] = await pool.query('SELECT * FROM reading_notes WHERE id = ?', [req.params.id]);
-        res.json({ ok: true, note: mapNote(row) });
+        res.json({ ok: true, note: await relire(req.params.id) });
     } catch (e) { next(e); }
 }
 
-// DELETE /api/me/notes/:id
+// GET /api/me/notes/:id/image — l'image jointe (propriétaire uniquement)
+async function imageNote(req, res, next) {
+    try {
+        const [[r]] = await pool.query('SELECT image FROM reading_notes WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+        if (!r) return res.status(404).json({ error: 'Note introuvable' });
+        // Une note importée d'un fichier n'est pas passée par notre contrôle.
+        res.json({ image: vignette.valider(r.image) });
+    } catch (e) { next(e); }
+}
+
+// DELETE /api/me/notes/:id — rend l'image retirée : « Annuler » recrée la note avec elle.
 async function deleteNote(req, res, next) {
     try {
+        const [[avant]] = await pool.query('SELECT image FROM reading_notes WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
         const [r] = await pool.query(
             'DELETE FROM reading_notes WHERE id = ? AND user_id = ?',
             [req.params.id, req.user.id]
         );
         if (!r.affectedRows) return res.status(404).json({ error: 'Note introuvable' });
-        res.json({ ok: true });
+        res.json({ ok: true, ...(avant && avant.image ? { image: avant.image } : {}) });
     } catch (e) { next(e); }
 }
 
@@ -200,4 +227,4 @@ async function activite(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { listNotes, notesStats, createNote, updateNote, deleteNote, activite };
+module.exports = { imageNote, listNotes, notesStats, createNote, updateNote, deleteNote, activite };

@@ -92,6 +92,12 @@ window.MHLecteur.planche = function (L) {
         if (!r.ok) throw new Error('Cette image ne peut pas être récupérée.');
         return r.blob();
     }
+    /** L'image d'une page affichée, pour la joindre à une note (STA-08). */
+    function imageDePage(page) {
+        const img = document.querySelector(`#readerPagesArea .reader-page-img[data-idx="${page - 1}"]`);
+        if (!img) throw new Error('Cette page n’est pas affichée.');
+        return octets(img);
+    }
     const nomFichier = (img, type) => `${L.manga.title} - ${L.currentChap.chapter} - ${String(numero(img)).padStart(3, '0')}`
         .replace(/[\\/:*?"<>|]+/g, ' ').slice(0, 120) + '.' + ((/image\/(jpeg|png|webp|gif|avif)/.exec(type) || [])[1] || 'jpg').replace('jpeg', 'jpg');
 
@@ -141,6 +147,7 @@ window.MHLecteur.planche = function (L) {
             !natif && ['Enregistrer l’image', enregistrer],
             !!navigator.canShare && ['Partager l’image', partager],
             !!window.ClipboardItem && !!navigator.clipboard?.write && ['Copier l’image', copier],
+            window.API.isLoggedIn() && !!window.NotesUI && ['Noter cette page', (im) => L.noterPage(numero(im))],
             window.API.isLoggedIn() && ['Définir comme couverture', enCouverture],
             ['Recharger la planche', recharger],
             ['Copier le diagnostic', copierDiagnostic],
@@ -214,5 +221,5 @@ window.MHLecteur.planche = function (L) {
         window.addEventListener('scroll', fermer, { passive: true });
     }
 
-    return { afficherEchec, installer, diagnostic };
+    return { afficherEchec, imageDePage, installer, diagnostic };
 };

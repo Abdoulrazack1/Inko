@@ -190,7 +190,7 @@
         note: (n) => ({
             kind: 'note', mood: null, page: null, chapterId: null, source: null, cover: null, mangaTitle: null,
             ...n,
-            pinned: !!n.pinned, chapterNum: numero(n.chapterNum), updatedAt: n.updatedAt || n.createdAt,
+            pinned: !!n.pinned, image: !!n.image, chapterNum: numero(n.chapterNum), updatedAt: n.updatedAt || n.createdAt,
         }),
         signet: (b) => ({
             mangaId: b.mangaId, chapterId: b.chapterId, source: nul(b.source), title: nul(b.title), cover: nul(b.cover),
@@ -555,6 +555,11 @@
                 for (const n of s.notes) if (n.mood) moods[n.mood] = (moods[n.mood] || 0) + 1;
                 return { total: s.notes.length, series: new Set(s.notes.map((n) => n.mangaId)).size, moods };
             }
+            // STA-08 : l'image d'une note reçue du PC est restée là-bas (`true`).
+            if (method === 'GET' && seg[3] === 'image') {
+                const n = s.notes.find((x) => String(x.id) === arg);
+                return n ? { image: typeof n.image === 'string' ? n.image : null } : ABSENT;
+            }
             if (method === 'GET') {
                 const m = q.get('manga') || q.get('mangaId');
                 const cherche = (q.get('q') || '').trim().toLowerCase();
@@ -576,9 +581,10 @@
                 return { ok: !!n, note: n ? formes.note(n) : null };
             }
             if (method === 'DELETE' && arg) {
+                const n = s.notes.find((x) => String(x.id) === arg);
                 s.notes = s.notes.filter((x) => String(x.id) !== arg);   // un numéro, si la note vient du PC
                 ecrire();
-                return { ok: true };
+                return { ok: true, ...(typeof n?.image === 'string' ? { image: n.image } : {}) };
             }
             return ABSENT;
         }

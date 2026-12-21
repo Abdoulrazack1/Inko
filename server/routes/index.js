@@ -516,8 +516,11 @@ router.post  ('/me/recommandations',      auth.authRequired, writeLimiter, schem
 router.get   ('/me/notes',                auth.authRequired, Notes.listNotes);
 router.get   ('/me/notes/stats',          auth.authRequired, Notes.notesStats);
 router.get   ('/me/journal/activite',     auth.authRequired, Notes.activite);
-router.post  ('/me/notes',                auth.authRequired, Notes.createNote);
-router.put   ('/me/notes/:id',            auth.authRequired, Notes.updateNote);
+router.get   ('/me/notes/:id/image',      auth.authRequired, Notes.imageNote);   // STA-08
+const NOTE = { body: T.texte(20000), mood: T.texte(32), kind: T.texte(32), image: T.texte(262144) };
+router.post  ('/me/notes',                auth.authRequired, schema({ ...NOTE, mangaId: T.id().requis(), source: T.texte(64), mangaTitle: T.texte(1000), cover: T.texte(65536),
+    chapterId: T.id(), chapterNum: T.numero(), page: T.nombre() }), Notes.createNote);
+router.put   ('/me/notes/:id',            auth.authRequired, schema({ ...NOTE, pinned: T.ou(T.booleen(), T.entier(0, 1)) }), Notes.updateNote);
 router.delete('/me/notes/:id',            auth.authRequired, Notes.deleteNote);
 
 router.get   ('/me/ratings',              auth.authRequired, User.getMyRatings);
@@ -556,7 +559,7 @@ router.get   ('/suivi/config',                        auth.authRequired, adminRe
 router.put   ('/suivi/config/:service',               auth.authRequired, adminRequired, Suivi.poserConfig);
 router.get   ('/me/demenagement/bilan',  auth.authRequired, User.bilanDemenagement);   // SAU-07
 router.get   ('/me/export',               auth.authRequired, User.exportData);
-router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '12mb' }), User.importData);   // SEC-21
+router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '48mb' }), User.importData);   // SEC-21 ; 48 Mo depuis que les notes portent des images (STA-08)
 router.post  ('/me/clear-history',        auth.authRequired, User.clearHistory);
 // Historique : suppression ciblee et export dedie (audit AMEL-112/113)
 router.get   ('/me/history',              auth.authRequired, User.lireHistorique);   // STA-04

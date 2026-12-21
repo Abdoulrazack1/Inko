@@ -1234,6 +1234,7 @@
                                               },
             notesStats:       ()           => get('/me/notes/stats'),
             journalActivite:  (jours = 60) => get('/me/journal/activite?jours=' + jours),
+            imageNote:        (id)         => get('/me/notes/' + encodeURIComponent(id) + '/image'),   // STA-08
             addNote:          (payload)    => post('/me/notes', payload),
             updateNote:       (id, payload) => put('/me/notes/' + encodeURIComponent(id), payload),
             removeNote:       (id)         => del('/me/notes/' + encodeURIComponent(id)),
