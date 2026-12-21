@@ -62,6 +62,8 @@ interface Error {
     horsLigne?: boolean;
     autonome?: boolean;
     portail?: boolean;
+    /** Délai dépassé : déjà attendu, on ne rejoue pas. */
+    delai?: boolean;
     /** Côté serveur : la source en cause (lib/source-health.js). */
     upstream?: string | boolean;
 }

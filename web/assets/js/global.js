@@ -1988,6 +1988,31 @@
         }
     })();
 
+    /* ── DS-02 : jamais d'attente sans issue ────────────────────────
+     * Un serveur qui accepte la connexion et ne répond pas laissait les
+     * squelettes une minute au moins, sur les dix-sept pages mesurées. Au
+     * bout de dix secondes on le dit, avec un bouton. Seulement si la page
+     * attend encore quelque chose de VISIBLE : une lecture de fond qui
+     * traîne ne regarde personne. */
+    (function attenteLongue() {
+        const ATTENTE = '[class*="skel"], [class*="spinner"], .loading, [aria-busy="true"]';
+        const attend = () => [...document.querySelectorAll(ATTENTE)].some((e) => e.getClientRects().length);
+        let bloc = null, veille = null;
+        const retirer = () => { clearInterval(veille); bloc?.remove(); bloc = null; };
+        window.addEventListener('api:lent', () => {
+            if (bloc || !attend()) return;
+            bloc = document.createElement('div');
+            bloc.className = 'attente-longue';
+            bloc.setAttribute('role', 'status');
+            bloc.innerHTML = '<span>C’est plus long que d’habitude.</span><button type="button" class="btn btn-primary btn-sm">Réessayer</button>';
+            bloc.querySelector('button').addEventListener('click', () => location.reload());
+            document.body.appendChild(bloc);
+            veille = setInterval(() => { if (!attend()) retirer(); }, 500);
+        });
+        // L'erreur a son propre écran, avec son propre bouton.
+        window.addEventListener('api:retour', retirer);
+    })();
+
     /* ── ROB-04 : un changement fait sur un autre appareil ──────────
      * Une série suivie, retirée ou lue depuis le téléphone n'apparaissait
      * sur l'ordinateur qu'après un rechargement manuel — rien ne le disait.

@@ -173,3 +173,17 @@ test('mangas.getFrom : la source est encodée, pas concaténée', async () => {
     assert.ok(gets()[0].chemin.startsWith('/api/sources/a%2Fb/mangas/'),
         `chemin inattendu : ${gets()[0].chemin}`);
 });
+
+test('DS-02 : un délai dépassé n’est pas rejoué en silence, une coupure l’est une fois', async () => {
+    const essais = async (erreur) => {
+        const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost:8088/', runScripts: 'outside-only' });
+        let n = 0;
+        dom.window.fetch = (url) => (String(url).includes('/me/favorites') ? (n++, Promise.reject(erreur))
+            : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ ok: true }) }));
+        dom.window.eval(fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8'));
+        await assert.rejects(() => dom.window.API.me.favorites());
+        return n;
+    };
+    assert.strictEqual(await essais(Object.assign(new Error('stop'), { name: 'AbortError' })), 1);
+    assert.strictEqual(await essais(new TypeError('coupé')), 2);
+});

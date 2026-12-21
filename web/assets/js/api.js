@@ -99,6 +99,7 @@
     // Timeout via AbortController : sans ça, un serveur qui ne répond pas
     // fige l'UI indéfiniment (audit API1/DF4, critique).
     const DEFAULT_TIMEOUT = 30000;
+    const LENTEUR = 10000;   // au-delà, l'écran propose de réessayer
     // Mode global, ou serie explicitement privee dont l'identifiant apparait
     // dans le chemin. Passer le drapeau a travers chaque appelant aurait
     // demande de toucher des dizaines de signatures pour le meme resultat.
@@ -319,6 +320,10 @@
 
         const ctrl  = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), timeout);
+        // DS-02 : une lecture ordinaire qui traîne se signale ; celles dont le
+        // délai est long (recherche de mises à jour…) sont lentes par nature.
+        const alerte = method === 'GET' && timeout <= DEFAULT_TIMEOUT
+            ? setTimeout(() => { try { window.dispatchEvent(new CustomEvent('api:lent')); } catch (_) { /* noop */ } }, LENTEUR) : null;
         const opts = {
             method,
             credentials: /** @type {RequestCredentials} */ ('include'),
@@ -348,6 +353,7 @@
                 ? 'Délai dépassé — le serveur met trop de temps à répondre.'
                 : 'Connexion impossible — vérifie ta connexion réseau.');
             err.status = 0; err.network = true; _reseauEnPanne = true;
+            err.delai = !!(e && e.name === 'AbortError');
             // Audit BUG-04 : mémorise la dernière erreur pour que l'UI puisse
             // distinguer « pas de session » de « serveur/base en panne ».
             try { (window.MH = window.MH || /** @type {any} */ ({})).lastApiError = err; } catch (_) { /* noop */ }
@@ -361,7 +367,7 @@
             try { window.dispatchEvent(new CustomEvent('api:error', { detail: err })); } catch (_) { window.MH?.err?.('api.js', _); }
             throw err;
         } finally {
-            clearTimeout(timer);
+            clearTimeout(timer); clearTimeout(alerte);
         }
         // ROB-01 : un portail Wi-Fi d'hôtel ou un proxy répond 200 avec sa
         // propre page HTML. Le corps illisible devenait `null`, rendu comme un
@@ -444,6 +450,8 @@
                 }
                 throw derniere;
             }
+            // DS-02 : trente secondes d'attente ne se doublent pas en silence.
+            if (e.delai) throw e;
             if (e.network || (e.status >= 500 && e.status <= 599)) {
                 await new Promise(r => setTimeout(r, 800));
                 return request('GET', p);

@@ -318,7 +318,7 @@ jobs:
       # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
       - name: Modules chargés à la demande
         if: ${{ !cancelled() }}
-        run: npx playwright test -c test/e2e test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js test/e2e/zones-tactiles.spec.js test/e2e/panne-reessayer.spec.js test/e2e/emplacements.spec.js test/e2e/categories-reglables.spec.js test/e2e/journal-serveur.spec.js
+        run: npx playwright test -c test/e2e test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js test/e2e/zones-tactiles.spec.js test/e2e/panne-reessayer.spec.js test/e2e/emplacements.spec.js test/e2e/categories-reglables.spec.js test/e2e/journal-serveur.spec.js test/e2e/attente-bornee.spec.js
 
       # Les textes illisibles : accueil, bibliothèque, fiche et lecteur, dans
       # les quatre thèmes.
