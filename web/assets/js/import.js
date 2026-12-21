@@ -403,18 +403,8 @@
     // entrée. Un mauvais regroupement n'abîme donc rien, il se corrige en
     // rechargeant la page — au lieu de fusionner des données qu'on ne saurait
     // plus séparer.
-    const RE_TOME = /[\s._-]*(?:tome|tomes|vol\.?|volume|t|v|#)\s*0*(\d{1,4})\s*$/i;
-
-    function cleSerie(titre) {
-        const base = String(titre || '').replace(/\.[a-z0-9]{2,4}$/i, '').trim();
-        const m = base.match(RE_TOME);
-        if (!m) return null;
-        const nom = base.slice(0, m.index).replace(/[\s._-]+$/, '').trim();
-        // Un « nom de série » d'un seul caractère vient presque toujours d'une
-        // fausse détection (« 1 - 2 »). On préfère ne pas regrouper.
-        if (nom.length < 2) return null;
-        return { nom, tome: parseInt(m[1], 10) };
-    }
+    // (`cleSerie` vit dans import-lot.js : le renommage en lot s'en sert aussi.)
+    const cleSerie = (titre) => MH.importLot.cleSerie(titre);
 
     function grouper(items) {
         const series = new Map();
@@ -500,7 +490,8 @@
 
         const { series, seuls } = grouper(items);
         list.innerHTML =
-            series.map(s => `
+            `<div class="im-lot-barre"><button type="button" class="btn btn-secondary btn-sm" id="imLot">Exporter ou renommer…</button></div>`
+            + series.map(s => `
                 <details class="im-serie" open>
                     <summary class="im-serie-head">
                         <span class="im-serie-nom">${MH.esc(s.nom)}</span>
@@ -510,6 +501,7 @@
                 </details>`).join('')
             + seuls.map(it => itemHTML(it, false)).join('');
 
+        document.getElementById('imLot').addEventListener('click', () => MH.importLot.ouvrir(items, { surChangement: loadList }));
         list.querySelectorAll('[data-fiche]').forEach(b => b.addEventListener('click', () => {
             const it = items.find(x => String(x.id) === b.dataset.fiche);
             if (it) ouvrirFiche(it);
