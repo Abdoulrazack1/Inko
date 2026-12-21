@@ -113,6 +113,7 @@
 .etagere-cta-texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .etagere-retirer { margin-left: auto; border: 0; background: none; cursor: pointer;
     color: var(--text3); font: inherit; font-size: var(--t-s); padding: 6px var(--sp-0); }
+.etagere-retirer:not([hidden]) + .etagere-retirer { margin-left: var(--sp-2); }   /* « Terminée » flottait au milieu */
 .etagere-retirer:hover { color: var(--text2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Au pointeur grossier, `global.css` relève TOUS les enfants d’un lien
@@ -159,6 +160,35 @@
   .etagere-retirer { flex: 0 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .latte, .latte-couv { transition: none; } }
+
+/* ── UXD-26 : l'accueil resserré au bureau ─────────────────────────────
+   400 px de couverture recadrée laissaient « Nouveaux chapitres » sous la
+   ligne de flottaison. Au bureau, trois reprises dans une bande de 240 px :
+   la couverture entière à gauche, le titre et la position à côté. */
+@media (min-width: 900px) {
+  .etagere { height: 240px; gap: var(--sp-3); background: none; }
+  .cont-skel { height: 240px; }
+  .latte, .latte:hover, .latte:focus-visible { flex-grow: 1; }
+  .latte:nth-child(n+4) { display: none; }
+  .latte { background: var(--bg2); color: var(--text); }
+  .latte--ouverte, .latte--ouverte:hover, .latte--ouverte:focus-visible { flex-grow: 1.7; }
+  .latte .latte-couv, .latte:hover .latte-couv, .latte:focus-visible .latte-couv { right: auto; width: 160px; filter: none; object-position: center; }
+  .latte .latte-dos { left: 160px; top: 0; justify-content: flex-end; padding: var(--sp-4); background: none; }
+  .latte .latte-titre, .latte:hover .latte-titre, .latte:focus-visible .latte-titre { writing-mode: horizontal-tb; transform: none; max-height: none; font-size: var(--t-l); margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .latte--ouverte .latte-titre, .latte--ouverte:hover .latte-titre, .latte--ouverte:focus-visible .latte-titre { font-size: var(--t-2xl); }
+  .latte .latte-ou { display: block; color: var(--text2); }
+  .latte .latte-jauge { left: 160px; background: var(--border2); }
+  .latte:hover { background: var(--bg3); }
+  .latte:focus-visible { outline-color: var(--accent); }
+  .latte::before { right: auto; width: 160px; }
+}
+/* Sans couverture : des vagues seigaiha, le papier de l'édition Washi. */
+.latte::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -3; background-color: var(--bg3);
+  background-image: radial-gradient(circle at 50% 100%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px),
+    radial-gradient(circle at 0 50%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px),
+    radial-gradient(circle at 100% 50%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px);
+  background-size: 28px 28px; }
 
 /* Quand il n’y a rien à montrer, il n’y a surtout aucune raison de
    dessiner une boîte vide. C’est le seul écran de l’application où les

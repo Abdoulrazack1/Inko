@@ -165,7 +165,7 @@
                    href="${lien(e)}" data-id="${MH.esc(e.mangaId)}"
                    data-titre="${MH.esc(e.title)}" data-fiche="${MH.esc(fiche(e))}"
                    aria-label="Reprendre ${MH.esc(e.title)}, ${MH.esc(ou(e))}">
-                    <img class="latte-couv" src="${couv(e)}" alt="" loading="${i === 0 ? 'eager' : 'lazy'}">
+                    ${e.cover ? `<img class="latte-couv" src="${couv(e)}" alt="" loading="${i === 0 ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}
                     <span class="latte-dos">
                         <span class="latte-titre">${MH.esc(e.title)}</span>
                         <span class="latte-ou">${i === 0 ? `Tu t\u2019es arr\u00eat\u00e9 ${MH.esc(MH.relTime(e.updatedAt))} \u00b7 ` : ''}${MH.esc(ou(e))}</span>
