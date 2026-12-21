@@ -107,6 +107,38 @@ fn jeton_lancement(etat: tauri::State<JetonLancement>) -> String {
     etat.0.clone()
 }
 
+/// SRC-07 : ouvrir le site d'une source dans une fenêtre à part, pour que la
+/// personne passe elle-même la vérification qu'il demande (anti-robots).
+///
+/// La fenêtre n'a AUCUN accès à l'app : les capacités (`capabilities/`) ne
+/// visent que la fenêtre « main », et seul le http(s) est accepté. Une
+/// fenêtre par site : rouvrir le même site la remet au premier plan.
+/// Asynchrone : créer une fenêtre depuis une commande synchrone bloque sous
+/// Windows.
+#[tauri::command]
+async fn ouvrir_site(app: tauri::AppHandle, adresse: String) -> Result<(), String> {
+    let url = tauri::Url::parse(&adresse).map_err(|_| "Adresse invalide".to_string())?;
+    if url.scheme() != "https" && url.scheme() != "http" {
+        return Err("Adresse invalide".into());
+    }
+    let hote = url.host_str().unwrap_or("site").to_string();
+    let etiquette: String = format!("site-{hote}")
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || c == '-' { c } else { '-' })
+        .collect();
+    if let Some(w) = app.get_webview_window(&etiquette) {
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(&app, etiquette, tauri::WebviewUrl::External(url))
+        .title(format!("{hote} — vérification"))
+        .inner_size(1000.0, 760.0)
+        .build()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         // Doit etre enregistre EN PREMIER : c'est lui qui decide si ce
@@ -134,7 +166,7 @@ fn main() {
         // decider tout seul qu'un logiciel se lance a l'ouverture de session
         // n'est pas une amelioration, c'est une intrusion.
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement])
+        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site])
         .setup(|app| {
             let resource_dir = app.path().resource_dir()?;
             // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
