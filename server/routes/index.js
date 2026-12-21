@@ -285,6 +285,8 @@ router.put   ('/me/favorites/:mangaId/category', auth.authRequired, schema({ cat
 router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, User.completerFavori);
 router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, User.definirPerso);
 router.put   ('/me/favorites/:mangaId/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), User.archiverFavori);   // BIB-20
+router.put   ('/me/favorites/:mangaId/rappel',   auth.authRequired, writeLimiter, schema({ jours: T.entier(1, 365), chapitres: T.entier(1, 500) }), User.definirRappel);   // BIB-21
+router.delete('/me/favorites/:mangaId/rappel',   auth.authRequired, User.retirerRappel);
 
 router.get   ('/me/library',              auth.authRequired, User.getLibrary);
 router.put   ('/me/library/:mangaId',     auth.authRequired, User.setLibraryStatus);

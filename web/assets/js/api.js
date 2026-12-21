@@ -1107,6 +1107,9 @@
             setCategory:      (mangaId, payload) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/category', payload),
             // BIB-20 : archiver (true) ou rendre (false) une série.
             archiverFavori:   (mangaId, archive) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/archive', { archive: !!archive }),
+            // BIB-21 : un rappel par série, { jours } ou { chapitres }.
+            definirRappel:    (mangaId, choix) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel', choix),
+            retirerRappel:    (mangaId) => del('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel'),
             // opts : string (lang, rétro-compat) ou { lang, scope: 'active'|'all', manga }
             updates: (opts) => {
                 const o = typeof opts === 'string' ? { lang: opts } : (opts || {});

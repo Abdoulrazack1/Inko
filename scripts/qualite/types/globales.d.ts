@@ -31,6 +31,8 @@ interface Favori {
     checkedAt: string | null;
     /** Archivée (BIB-20) : hors des vues et des vérifications. */
     archivedAt: string | null;
+    /** BIB-21 : « reprends dans deux semaines » (`le`) ou « attends dix chapitres » (`chapitres`). */
+    rappel: { le: string | null; chapitres: number | null } | null;
 }
 
 interface Window {

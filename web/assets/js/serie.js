@@ -77,6 +77,7 @@
                 libStatus   = myFav?.status || null;
                 libCategory = myFav?.category || null;
                 persoFiche  = myFav?.perso || null;
+                rappelSerie = myFav?.rappel || null;
                 if (persoFiche) document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
                 libNotify   = !myFav ? true : (myFav.notify === false ? false : (myFav.groupee ? 'groupee' : true));
                 // XIII.1 : la source du FAVORI, pas celle de la session — c'est
@@ -218,6 +219,7 @@
     }
 
     // ── HERO ──
+    let rappelSerie = null;    // BIB-21 : rappel posé sur la série, ou null
     let favSource = null;      // source enregistrée du favori (audit XIII.1)
 
     // Libellé du bouton de bibliothèque : il dit OÙ en est la série, pas
@@ -392,6 +394,8 @@
                                 <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libelleAlertes()}</span></button>` : ''}
                             ${favorited && !MH.isNovelSource(favSource || API.sources.current) ? `<button class="serie-pop-item" id="btnDlAuto" role="menuitem" aria-pressed="${!!window.MHDl?.serieAuto(manga.id)}"
                                 title="Garder les prochains chapitres sur cet appareil"><span>Téléchargement automatique</span><span class="serie-pop-val">${window.MHDl?.serieAuto(manga.id) ? 'Activé' : 'Désactivé'}</span></button>` : ''}
+                            ${favorited && window.MHRappelSerie ? `<button class="serie-pop-item" id="btnRappel" role="menuitem"
+                                title="Reprendre à une date, ou quand assez de chapitres attendent"><span>Me le rappeler…</span><span class="serie-pop-val">${MH.esc(window.MHRappelSerie.libelle(rappelSerie))}</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" role="menuitem" data-migrer="${MH.esc(manga.id)}"
                                 data-migrer-source="${MH.esc(favSource || API.sources.current || '')}" data-migrer-titre="${MH.esc(manga.title || '')}"
@@ -622,6 +626,27 @@
             if (!actif) { MH.toast('Téléchargement automatique désactivé'); return; }
             const r = await MH.prechauffe?.lancer({ force: true }).catch(() => null);
             MH.toast(r?.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Les prochains chapitres seront gardés sur cet appareil');
+        });
+
+        document.getElementById('btnRappel')?.addEventListener('click', () => {
+            const peindre = () => {
+                const v = document.querySelector('#btnRappel .serie-pop-val');
+                if (v) v.textContent = window.MHRappelSerie.libelle(rappelSerie);
+            };
+            window.MHRappelSerie.ouvrir({
+                rappel: rappelSerie, titre: vue().title,
+                enregistrer: async (choix) => {
+                    rappelSerie = (await API.me.definirRappel(manga.id, choix)).rappel || null;
+                    peindre();
+                    MH.toast(`Rappel posé : ${window.MHRappelSerie.libelle(rappelSerie).toLowerCase()}`);
+                },
+                retirer: async () => {
+                    await API.me.retirerRappel(manga.id);
+                    rappelSerie = null;
+                    peindre();
+                    MH.toast('Rappel retiré');
+                },
+            });
         });
 
         document.getElementById('btnPerso')?.addEventListener('click', () => window.MHPerso.ouvrir({
