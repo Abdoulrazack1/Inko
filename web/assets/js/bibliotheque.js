@@ -617,13 +617,30 @@
         MH.toast?.(ko ? `${ok} importée(s), ${ko} en échec` : `${ok} série(s) importée(s)`);
     }
 
+    /** Vue affichée après filtres (BIB-12), ou null avant le premier rendu. */
+    let vueCourante = null;
+    /** Le libellé du menu dit si le tirage porte sur un filtre, et sur combien. */
+    function libelleHasard(liste) {
+        const txt = document.getElementById('libRandomTxt');
+        if (!txt) return;
+        const filtre = liste.length !== favsOfKind().length;
+        txt.textContent = filtre
+            ? `Au hasard dans ce filtre (${liste.length})`
+            : 'Ouvrir une série au hasard';
+    }
+
     function wireLibRandom() {
         const btn = document.getElementById('btnLibRandom');
         if (!btn) return;
         btn.addEventListener('click', async () => {
             await chargement;   // cliqué pendant le chargement : on attend les séries
-            const pool = favsOfKind();
-            if (!pool.length) { MH.toast?.('Ta bibliothèque est vide'); return; }
+            // BIB-12 : le tirage se fait dans la vue affichée (type, statut,
+            // catégorie, source, recherche, non lus…), pas dans toute la
+            // bibliothèque. Sans rendu encore, on retombe sur le type courant.
+            const tout = favsOfKind();
+            const pool = vueCourante || tout;
+            if (!tout.length) { MH.toast?.('Ta bibliothèque est vide'); return; }
+            if (!pool.length) { MH.toast?.('Aucune série dans ce filtre'); return; }
             const f = pool[Math.floor(Math.random() * pool.length)];
             const prog = progressByManga[f.mangaId];
             const href = prog?.chapterId
@@ -1330,6 +1347,8 @@
         const pinned = (f) => window.UserData?.isPinned?.(f.mangaId, f.source) ? 0 : 1;
         list.sort((a, b) => pinned(a) - pinned(b));
 
+        vueCourante = list;
+        libelleHasard(list);
         if (!list.length) {
             // La branche vide sortait AVANT l'annonce : le cas qui merite le
             // plus d'etre dit — « il n'y a plus rien » — etait le seul a ne
