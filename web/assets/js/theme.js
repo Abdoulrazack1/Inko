@@ -358,4 +358,20 @@
         densites: DENSITES.slice(),
         currentDensite() { return window.Storage?.getPref('densite') || 'confortable'; },
     };
+    // CPT-09 : le verrou de l'application. Décidé ICI, avant que la page ne
+    // s'affiche : `data-verrou` masque tout (global.css) jusqu'à ce que
+    // verrou.js ait vérifié le code. Même règle que verrou.js.
+    (function verrouTot() {
+        try {
+            const c = JSON.parse(localStorage.getItem('inko_verrou') || 'null');
+            if (!c || !c.hash) return;
+            const ok = sessionStorage.getItem('inko_verrou_ok');
+            const vu = +localStorage.getItem('inko_verrou_vu') || 0;
+            const ferme = !ok || (!!vu && Date.now() - vu > Math.max((c.delai || 0) * 60000, 10000));
+            if (ferme) document.documentElement.setAttribute('data-verrou', '');
+            const s = document.createElement('script');
+            s.src = 'assets/js/verrou.js';
+            document.head.appendChild(s);
+        } catch (e) { /* stockage refusé : pas de verrou possible */ }
+    })();
 })();

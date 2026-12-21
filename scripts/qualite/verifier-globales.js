@@ -30,6 +30,7 @@ const FACULTATIFS = {
     'MH.toast': { pages: AUTONOMES, raison: 'pages sans sélecteur de langue : i18n.js n’y annonce rien' },
     'MH.isIncognito': { pages: ['localreader.html'], raison: 'un fichier importé n’a pas d’historique de série' },
     'MH.isSourceEnabled': { pages: ['localreader.html'], raison: 'un fichier importé n’a pas de source' },
+    'MH.piegerFocus': { pages: ['404.html', 'localreader.html'], raison: 'CPT-09 : l’écran du verrou garde le clavier là où global.js est chargé, et s’en passe ailleurs' },
     'UserData.getGoal': { raison: 'MH.objectifHebdo n’est appelé que par profil et stats, qui chargent userdata.js' },
     'UserData.setGoal': { raison: 'MH.definirObjectifHebdo : idem' },
 };

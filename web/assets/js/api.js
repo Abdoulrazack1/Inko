@@ -1470,4 +1470,16 @@
         }
     })();
     API.ready.finally(() => { _sessionPrete = true; });
+    // CPT-09 : « Code oublié » sur l'écran du verrou. La sortie passe par la
+    // déconnexion : retirer le verrou sans elle laisserait la bibliothèque à
+    // qui a oublié — ou n'a jamais su — le code. `logout` efface la session
+    // de cet appareil même hors ligne.
+    if (typeof document !== 'undefined') {
+        document.addEventListener('inko:verrou-oubli', async (e) => {
+            e.preventDefault();
+            try { await window.API.auth.logout(); } catch (er) { /* session locale effacée quand même */ }
+            try { localStorage.removeItem('inko_verrou'); sessionStorage.removeItem('inko_verrou_ok'); } catch (er) { /* noop */ }
+            location.replace('connexion.html');
+        });
+    }
 })();
