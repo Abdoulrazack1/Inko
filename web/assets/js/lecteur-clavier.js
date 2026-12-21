@@ -175,11 +175,12 @@ window.MHLecteur.clavier = function (L) {
             L.toggleReaderSettings();
             document.getElementById('btnReaderSettings')?.focus({ preventScroll: true });
         });
+        window.MHTouches?.reserver('images');
         document.addEventListener('keydown', e => {
             if (MH.toucheIgnoree(e)) return;
             const rtl = L.rs.direction === 'rtl';
             // Touches globales (tous modes)
-            switch (e.key) {
+            switch (window.MHTouches ? window.MHTouches.canonique(e.key, 'images') : e.key) {   // UXD-24 : la touche choisie
                 case 'n': case 'N': goChapter(1); return;
                 case 'p': case 'P': goChapter(-1); return;
                 case 'f': case 'F': window.toggleFullscreen(); return;

@@ -66,10 +66,21 @@
         const run = (it) => { if (!it) return; close(); if (it.act) it.act(); else if (it.go) location.href = it.go; };
         const filterNav = (q) => nav.filter(n => n.label.toLowerCase().includes(q.toLowerCase()));
 
+        const plat = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        function deLaBiblio(q) {
+            const mots = plat(q).split(/\s+/).filter(Boolean);
+            return (window.Storage?.getCachedLibrary?.()?.favs || [])
+                .filter(f => { const t = plat(f.title); return mots.every(m => t.includes(m)); }).slice(0, 6)
+                .map(f => ({ label: f.title, tag: 'Dans ta bibliothèque', cover: f.cover, icon: I('book'),
+                    go: `serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || 'mangadex')}` }));
+        }
+
         async function update() {
             const q = input.value.trim();
             if (!q) { items = nav.slice(); sel = 0; paint(); return; }
-            items = filterNav(q); sel = 0; paint();
+            // Les séries qu'on a déjà passent avant tout le reste, sans attendre le réseau.
+            const miennes = deLaBiblio(q), ids = new Set(miennes.map(m => m.go));
+            items = miennes.concat(filterNav(q)); sel = 0; paint();
             const my = ++seq;
             try {
                 const data = await API.mangas.search({ q, limit: 6 });
@@ -78,7 +89,7 @@
                     label: m.title, tag: m.author || '', cover: m.coverThumb || m.cover,
                     go: `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current||'')}`,
                 }));
-                items = filterNav(q).concat(results); paint();
+                items = miennes.concat(filterNav(q), results.filter(r => !ids.has(r.go))); paint();
             } catch (e) { window.MH?.err?.('global.js', e); }
         }
         let t; input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(update, 220); });
@@ -92,7 +103,8 @@
         setTimeout(() => input.focus(), 30);
     };
 
-    window.MH.aideRaccourcis = function () {
+    window.MH.aideRaccourcis = async function () {
+        await MH.charger('assets/js/touches-lecteur.js').catch(e => MH.err('palette.js', e));
         const ex = document.getElementById('mhShortcuts');
         if (ex) { ex.remove(); return; }
         // L'aide lit la configuration REELLE : la presenter en dur la ferait
@@ -100,14 +112,18 @@
         const rows = window.MH.raccourcis()
             .filter(r => r.touche)
             .map(r => [r.touche, r.label])
-            .concat([['Ctrl+K', 'Palette de commandes'], ['Echap', 'Fermer']]);
+            .concat([['Ctrl+K', 'Palette de commandes'], ['Échap', 'Fermer']]);
+        const deLecture = (window.MHTouches?.liste() || []).filter(r => r.touche)
+            .map(r => [r.touche, r.label + (r.ou.length === 2 ? '' : r.ou[0] === 'images' ? ' (mangas)' : ' (romans)')]);
+        const rangees = (l) => l.map(([k, t]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 0;font-size:13.5px;color:var(--text2)"><span>${esc(t)}</span><kbd style="background:var(--bg4);border:1px solid var(--border2);border-radius:6px;padding:2px 9px;font-family:var(--font-mono);color:var(--text)">${esc(k)}</kbd></div>`).join('');
         const ov = document.createElement('div');
         ov.id = 'mhShortcuts';
         ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)';
-        ov.innerHTML = `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px 24px;min-width:300px;max-width:90vw;box-shadow:0 20px 60px rgba(0,0,0,.5)">
+        ov.innerHTML = `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px 24px;min-width:300px;max-width:90vw;max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
             <div style="font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:14px">Raccourcis clavier</div>
-            ${rows.map(([k, l]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 0;font-size:13.5px;color:var(--text2)"><span>${l}</span><kbd style="background:var(--bg4);border:1px solid var(--border2);border-radius:6px;padding:2px 9px;font-family:var(--font-mono);color:var(--text)">${k}</kbd></div>`).join('')}
-            <div style="text-align:right;margin-top:14px"><button class="btn btn-primary btn-sm" id="mhShortcutsClose">Fermer</button></div>
+            ${rangees(rows)}
+            ${deLecture.length ? `<div style="font-weight:700;margin:14px 0 4px">Dans les lecteurs</div>${rangees(deLecture)}` : ''}
+            <div style="text-align:right;margin-top:14px"><a class="btn btn-ghost btn-sm" href="parametres.html#shortcutsCard">Modifier</a> <button class="btn btn-primary btn-sm" id="mhShortcutsClose">Fermer</button></div>
         </div>`;
         ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
         document.body.appendChild(ov);
