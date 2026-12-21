@@ -578,6 +578,7 @@ router.delete('/app/sauvegarde-distante',           auth.authRequired, adminRequ
 router.post  ('/app/sauvegarde-distante/copier',    auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.copier);
 router.post  ('/app/sauvegarde-distante/recuperer', auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, Distante.recuperer);
 router.post  ('/me/backups/:file/restore', auth.authRequired, pasDepuisUnAppareil, writeLimiter, User.restoreBackup);
+router.post  ('/me/backups/:file/revenir', auth.authRequired, pasDepuisUnAppareil, writeLimiter, schema({ passphrase: T.texte(500) }), User.revenirBackup);   // SAU-08
 router.delete('/me/history/:mangaId',     auth.authRequired, User.deleteHistoryEntry);
 
 router.get   ('/me/events',               auth.authRequired, User.getEvents);

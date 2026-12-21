@@ -8011,6 +8011,43 @@
         }
       }
     },
+    "/me/backups/{file}/revenir": {
+      "post": {
+        "summary": "POST /me/backups/:file/revenir",
+        "operationId": "User_revenirBackup",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/history/{mangaId}": {
       "delete": {
         "summary": "DELETE /me/history/:mangaId",
