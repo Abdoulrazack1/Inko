@@ -96,6 +96,22 @@ Les fichiers importés à la main (EPUB, CBZ, PDF) ne voyagent pas avec : copie
 leur dossier à part. Pour déménager tout un hub avec tous ses comptes, copie
 plutôt une sauvegarde automatique et restaure-la là-bas.
 
+## Relier un service de suivi
+
+**Paramètres › Comptes liés** relie, en plus d'AniList : MyAnimeList,
+MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
+
+- **MangaUpdates, Kitsu** : identifiant et mot de passe. Le mot de passe sert
+  une fois, à ouvrir la session ; le hub ne le garde pas.
+- **Bangumi, MangaBaka** : un jeton personnel, créé dans ton compte sur le
+  service, à coller dans Inko.
+- **MyAnimeList, Shikimori** : la page du service s'ouvre, tu acceptes, et tu
+  reviens dans Inko. L'administrateur du hub doit d'abord créer l'application
+  (gratuite) et en saisir l'identifiant : le bouton **Configurer** de la même
+  ligne explique quoi faire.
+
+Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
+
 ## Connecter mon téléphone au PC
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un

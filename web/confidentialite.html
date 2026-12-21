@@ -55,6 +55,12 @@
     <ul>
       <li><strong>Sources de contenu</strong> : les images/chapitres proviennent des sources que tu actives ; Inko agit comme client personnel.</li>
       <li><strong>Google / services externes / AniList</strong> : seulement si tu les relies, selon leurs propres politiques.</li>
+      <li><strong>Autres services de suivi</strong> (MyAnimeList, MangaUpdates, Kitsu, Shikimori, Bangumi, MangaBaka) :
+        seulement si tu y connectes ton compte. C'est <em>le serveur</em> qui leur parle
+        (<code>myanimelist.net</code>, <code>api.myanimelist.net</code>, <code>api.mangaupdates.com</code>, <code>kitsu.app</code>,
+        <code>shikimori.io</code>, <code>api.bgm.tv</code>, <code>api.mangabaka.org</code>) : ils reçoivent le titre ou l'identifiant
+        des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois à ouvrir la session et
+        n'est pas gardé ; les jetons restent chiffrés sur le serveur et ne voyagent pas dans l'export.</li>
       <li><strong>AniList sans compte lié</strong> : la note moyenne d'une série, ses séries proches et leurs couvertures
         sont demandées <em>par le serveur</em> (<code>graphql.anilist.co</code>, <code>s4.anilist.co</code>) : AniList voit
         l'adresse du serveur et le titre de l'œuvre, jamais la tienne. Si tu relies ton compte AniList, la synchronisation

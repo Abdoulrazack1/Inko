@@ -814,6 +814,32 @@ const MIGRATIONS = [
             KEY idx_sante_heure (heure)
         ) ENGINE=InnoDB`);
     } },
+    // SUI-02 : comptes des services de suivi (jetons chiffrés, propres à ce
+    // hub) et liens série Inko ↔ fiche du service (données du compte).
+    { version: 37, name: 'suivi_comptes et suivi_liens — services de suivi (SUI-02)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS suivi_comptes (
+            user_id     INT NOT NULL,
+            service     VARCHAR(32) NOT NULL,
+            jetons      TEXT NOT NULL,
+            compte_id   VARCHAR(64) NOT NULL DEFAULT '',
+            compte_nom  VARCHAR(120) NOT NULL DEFAULT '',
+            etat        VARCHAR(16) NOT NULL DEFAULT 'ok',
+            created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, service),
+            CONSTRAINT fk_suivi_comptes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+        await run(`CREATE TABLE IF NOT EXISTS suivi_liens (
+            user_id       INT NOT NULL,
+            service       VARCHAR(32) NOT NULL,
+            manga_id      VARCHAR(191) NOT NULL,
+            source        VARCHAR(64) NOT NULL DEFAULT '',
+            distant_id    VARCHAR(64) NOT NULL,
+            distant_titre VARCHAR(255) NOT NULL DEFAULT '',
+            created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, service, manga_id, source),
+            CONSTRAINT fk_suivi_liens_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

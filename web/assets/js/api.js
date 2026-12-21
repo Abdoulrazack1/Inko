@@ -1430,6 +1430,22 @@
         },
 
         // ── AniList (config OAuth) ──
+        // SUI-01 à SUI-05 : services de suivi. Les jetons restent sur le hub.
+        suivi: {
+            liste:        ()                  => get('/me/suivi'),
+            connecter:    (svc, champs)       => post('/me/suivi/' + encodeURIComponent(svc) + '/connecter', champs),
+            autoriser:    (svc, redirection)  => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection }),
+            retour:       (etat, code)        => post('/me/suivi/retour', { etat, code }),
+            deconnecter:  (svc)               => del('/me/suivi/' + encodeURIComponent(svc)),
+            chercher:     (svc, titre)        => get('/me/suivi/' + encodeURIComponent(svc) + '/chercher?titre=' + encodeURIComponent(titre)),
+            liens:        (mangaId, source)   => get('/me/suivi/liens' + (mangaId ? '?mangaId=' + encodeURIComponent(mangaId) + '&source=' + encodeURIComponent(source || '') : '')),
+            lier:         (svc, lien)         => put('/me/suivi/' + encodeURIComponent(svc) + '/lien', lien),
+            lire:         (svc, id)           => get('/me/suivi/' + encodeURIComponent(svc) + '/entree/' + encodeURIComponent(id)),
+            ecrire:       (svc, id, entree)   => put('/me/suivi/' + encodeURIComponent(svc) + '/entree/' + encodeURIComponent(id), { entree }),
+            listeDistante:(svc)               => get('/me/suivi/' + encodeURIComponent(svc) + '/liste'),
+            config:       ()                  => get('/suivi/config'),
+            poserConfig:  (svc, c)            => put('/suivi/config/' + encodeURIComponent(svc), c),
+        },
         anilist: {
             config()           { return get('/anilist/config'); },
             setConfig(clientId) { return put('/anilist/config', { clientId }); },

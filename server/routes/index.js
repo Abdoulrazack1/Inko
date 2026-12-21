@@ -447,6 +447,21 @@ router.get   ('/me/anilist-links',        auth.authRequired, User.getAnilistLink
 router.put   ('/me/anilist-links',        auth.authRequired, User.setAnilistLinks);
 
 // ── Données ─────────────────────────────────────
+// SUI-01 à SUI-05 : services de suivi (MyAnimeList, MangaUpdates, Kitsu, Shikimori, Bangumi, MangaBaka).
+const Suivi = require('../controllers/suivi.controller');
+router.get   ('/me/suivi',                            auth.authRequired, Suivi.liste);
+router.get   ('/me/suivi/liens',                      auth.authRequired, Suivi.liens);
+router.post  ('/me/suivi/retour',                     auth.authRequired, authLimiter, Suivi.retour);
+router.post  ('/me/suivi/:service/connecter',         auth.authRequired, authLimiter, Suivi.connecter);
+router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, Suivi.autoriser);
+router.delete('/me/suivi/:service',                   auth.authRequired, Suivi.deconnecter);
+router.get   ('/me/suivi/:service/chercher',          auth.authRequired, relayLimiter, Suivi.chercher);
+router.put   ('/me/suivi/:service/lien',              auth.authRequired, Suivi.lier);
+router.get   ('/me/suivi/:service/liste',             auth.authRequired, relayLimiter, Suivi.listeDistante);
+router.get   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, Suivi.lire);
+router.put   ('/me/suivi/:service/entree/:distantId', auth.authRequired, relayLimiter, Suivi.ecrire);
+router.get   ('/suivi/config',                        auth.authRequired, adminRequired, Suivi.config);
+router.put   ('/suivi/config/:service',               auth.authRequired, adminRequired, Suivi.poserConfig);
 router.get   ('/me/demenagement/bilan',  auth.authRequired, User.bilanDemenagement);   // SAU-07
 router.get   ('/me/export',               auth.authRequired, User.exportData);
 router.post  ('/me/import',               auth.authRequired, require('express').json({ limit: '12mb' }), User.importData);   // SEC-21
