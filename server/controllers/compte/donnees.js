@@ -285,7 +285,22 @@ async function listBackups(req, res, next) {
 async function creerBackup(req, res, next) {
     try {
         const r = await sauvegardes.runBackup();
-        res.json({ ok: true, accounts: r.accounts, encrypted: r.encrypted });
+        res.json({ ok: true, accounts: r.accounts, encrypted: r.encrypted,
+            ...(r.verification ? { verifiee: r.verification.ok } : {}) });   // SAU-11
+    } catch (e) { next(e); }
+}
+
+// SAU-11 : relire et restaurer à blanc une sauvegarde, à la demande.
+// Toute l'instance est en jeu : administrateur seulement.
+async function verifierBackup(req, res, next) {
+    try {
+        // Le nom passé plus loin (registre, journal) est celui lu sur le disque,
+        // jamais la valeur reçue : elle ne sert qu'à le choisir dans la liste.
+        const b = sauvegardes.listerSauvegardes().find(x => x.file === req.params.file);
+        if (!b) return res.status(404).json({ error: 'Sauvegarde introuvable' });
+        const r = await sauvegardes.verifierEtNoter(b.file);
+        if (!r) return res.status(500).json({ error: 'La vérification n’a pas pu se faire' });
+        res.json(r);
     } catch (e) { next(e); }
 }
 
@@ -468,6 +483,7 @@ module.exports = {
     exportHistory,
     listBackups,
     creerBackup,
+    verifierBackup,
     previewBackup,
     restoreBackup,
 };

@@ -221,4 +221,4 @@ function raisonLisible(e) {
 }
 
 module.exports = {
-    bilan, exporter, importer, tablesDuCompte, EXCLUES, raisonLisible };
+    bilan, exporter, importer, tablesDuCompte, EXCLUES, raisonLisible, schema };

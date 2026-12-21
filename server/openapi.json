@@ -7371,6 +7371,46 @@
         }
       }
     },
+    "/me/backups/{file}/verifier": {
+      "post": {
+        "summary": "POST /me/backups/:file/verifier",
+        "operationId": "User_verifierBackup",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/app/emplacements": {
       "get": {
         "summary": "GET /app/emplacements",

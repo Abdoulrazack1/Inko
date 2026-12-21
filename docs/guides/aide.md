@@ -257,6 +257,12 @@ complète.
 - **Paramètres › Sauvegardes automatiques** : le hub fait une sauvegarde
   chaque jour. Chaque ligne a un bouton **Restaurer** qui montre d'abord ce
   qu'elle contient.
+- Chaque sauvegarde du jour est aussitôt **relue et restaurée à blanc** : le
+  hub la remet dans la base sous un compte temporaire, compare table par table
+  avec le fichier, puis annule tout. La liste dit « vérifiée » ou « ne se
+  restaure pas entièrement » ; dans le second cas, les administrateurs
+  reçoivent une notification. Le bouton **Vérifier** relance l'essai sur
+  n'importe quelle sauvegarde (administrateur).
 - Les fichiers que tu as importés toi-même (EPUB, CBZ, PDF) ne sont **pas**
   dans ces sauvegardes. **Paramètres › Où sont mes données** indique leur
   dossier : copie-le à part.
