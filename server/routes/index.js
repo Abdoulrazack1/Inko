@@ -424,6 +424,10 @@ router.get   ('/me/backups',              auth.authRequired, pasDepuisUnAppareil
 router.post  ('/me/backups',              auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, User.creerBackup);   // SAU-05
 router.post  ('/me/backups/:file/preview', auth.authRequired, pasDepuisUnAppareil, User.previewBackup);
 // FEA-05 : copie chiffrée sur un WebDAV. Réglage de toute l'instance.
+// HUB-07 : où sont les données, et les montrer dans l'explorateur.
+const Emplacements = require('../controllers/emplacements.controller');
+router.get   ('/app/emplacements',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.lire);
+router.post  ('/app/emplacements/:cle/ouvrir',  auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Emplacements.ouvrir);
 const Distante = require('../controllers/sauvegarde-distante.controller');
 router.get   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Distante.lire);
 router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.regler);

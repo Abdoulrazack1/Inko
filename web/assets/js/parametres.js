@@ -292,6 +292,7 @@
         renderInstance();
         window.MH.moderation?.monter();
         window.MH.sauvegardeDistante?.monter();
+        window.MH.emplacements?.monter();
     }
 
     // ── MOT DE PASSE (FON-05) ───────────────────────────────

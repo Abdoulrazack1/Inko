@@ -51,8 +51,8 @@ complète.
   chaque jour. Chaque ligne a un bouton **Restaurer** qui montre d'abord ce
   qu'elle contient.
 - Les fichiers que tu as importés toi-même (EPUB, CBZ, PDF) ne sont **pas**
-  dans ces sauvegardes : ils restent dans le dossier `server/uploads` du hub.
-  Copie-le à part.
+  dans ces sauvegardes. **Paramètres › Où sont mes données** indique leur
+  dossier : copie-le à part.
 
 Si l'application ne démarre plus, la restauration se fait aussi en ligne de
 commande, sur le PC qui héberge Inko :

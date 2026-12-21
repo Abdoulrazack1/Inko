@@ -316,4 +316,9 @@ async function ensureDatabase() {
     return { mode: 'embedded' };
 }
 
-module.exports = { ensureDatabase, secureEmbedded, __test: { secureEmbedded, ensureSchemaOn } };
+/** Le dossier de la base embarquée si c'est elle qui sert, sinon null (MySQL). */
+function dossierActif() {
+    return String(process.env.DB_PORT) === String(EMBEDDED_PORT) ? dataDir() : null;
+}
+
+module.exports = { ensureDatabase, secureEmbedded, dossierActif, __test: { secureEmbedded, ensureSchemaOn } };

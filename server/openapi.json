@@ -4664,6 +4664,76 @@
         }
       }
     },
+    "/app/emplacements": {
+      "get": {
+        "summary": "GET /app/emplacements",
+        "operationId": "Emplacements_lire",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/app/emplacements/{cle}/ouvrir": {
+      "post": {
+        "summary": "POST /app/emplacements/:cle/ouvrir",
+        "operationId": "Emplacements_ouvrir",
+        "tags": [
+          "app"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "cle",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/app/sauvegarde-distante": {
       "get": {
         "summary": "GET /app/sauvegarde-distante",
