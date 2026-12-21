@@ -35,6 +35,46 @@ test.describe('au doigt', () => {
     });
 });
 
+// ARC-01 — sortis de global.js, chargés au premier usage.
+test('recherche instantanée : suggestions au premier focus, flèches, Entrée', async ({ page }) => {
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.route(/\/api\/.*mangas\/(search|popular)\?/, (r) => r.fulfill({ json: { results: [{ id: 'a', title: 'Alpha & <b>' }, { id: 'b', title: 'Bêta' }] } }));
+    await page.goto('/profil.html');
+    const champ = page.locator('#headerSearch');
+    await expect(champ).toHaveAttribute('role', 'combobox');
+    await champ.focus();
+    await page.keyboard.type('al');
+    await expect(page.locator('#searchOpt0 .title')).toHaveText('Alpha & <b>');
+    await expect(page.locator('#searchOptAll')).toHaveAttribute('href', /q=al$/);   // les résultats de « al » sont là
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('#searchOpt1')).toHaveAttribute('aria-selected', 'true');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/serie\.html\?id=b/);
+    expect(erreurs).toEqual([]);
+});
+
+test('recherche : sans le module, Entrée ouvre quand même la page de recherche', async ({ page }) => {
+    await page.route('**/recherche-rapide.js', (r) => r.abort());
+    await page.goto('/profil.html');
+    await page.locator('#headerSearch').focus();
+    await page.keyboard.type('monstre');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/recherche\.html\?q=monstre/);
+});
+
+test('menu « Reprendre » : s’ouvre au clic droit, se ferme avec Échap', async ({ page }) => {
+    await page.route('**/api/me/progress', (r) => r.fulfill({ json: { m1: { chapterId: 'c1', chapter: '3', source: 'weebcentral', page: 2, updatedAt: '2026-12-12T10:00:00Z' } } }));
+    await page.goto('/profil.html');
+    await page.waitForFunction(() => window.API?.isLoggedIn?.());
+    await page.evaluate(() => { document.getElementById('btnContinue').style.display = ''; });
+    await page.locator('#btnContinue').click({ button: 'right' });
+    await expect(page.locator('#mhContinueMenu [role="menuitem"]')).toHaveCount(1, { timeout: 20000 });
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mhContinueMenu')).toHaveCount(0);
+});
+
 test('une fenêtre déjà utilisée garde le champ où l’on écrit', async ({ page }) => {
     await page.goto('/profil.html');
     const actifs = await page.evaluate(() => {

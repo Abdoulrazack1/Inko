@@ -40,6 +40,8 @@ const ALWAYS = [
     // ARC-01 : demandés par `MH.charger` (global.js).
     '/assets/js/connexions.js',
     '/assets/js/palette.js',
+    '/assets/js/recherche-rapide.js',
+    '/assets/js/menu-reprise.js',
     '/assets/js/mise-a-jour.js',
     '/assets/js/onboarding.js',   // chargé dynamiquement par global.js
     // Même cas : chargés par `global.js` seulement sous `(hover: none)`,
