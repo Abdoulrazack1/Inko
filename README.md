@@ -316,6 +316,8 @@ docker compose up -d        # backend Node 22 + MySQL 8, HEALTHCHECK inclus
 ```
 
 Pour un hub toujours allumé, voir [Déploiement](#déploiement).
+L'image publiée existe en amd64 et arm64 : Synology, Unraid et Raspberry Pi sont
+décrits dans [docs/guides/docker-nas.md](docs/guides/docker-nas.md).
 
 ---
 

@@ -382,6 +382,22 @@ jobs:
           path: test-results/
           retention-days: 7
 
+  # PLT-05 : l'image publiée vaut aussi pour les NAS et Raspberry Pi (arm64).
+  # Construite ici sur une machine arm64 native (gratuite pour un dépôt
+  # public), sans émulation : on vérifie qu'elle se construit et démarre.
+  docker-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    needs: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Construire l'image arm64
+        run: docker build -t inko:arm64 .
+      - name: L'image est bien arm64 et Node y tourne
+        run: |
+          test "$(docker image inspect --format '{{.Architecture}}' inko:arm64)" = arm64
+          docker run --rm --entrypoint node inko:arm64 -e "console.log(process.arch, process.version); if (process.arch !== 'arm64') process.exit(1); require('/app/server/node_modules/bcryptjs')"
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 30   # CI-03 : un job bloqué consommait 6 h
