@@ -481,6 +481,10 @@ router.put   ('/admin/users/:id/ban',         auth.authRequired, adminRequired, 
 router.get   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.lire);
 router.put   ('/admin/users/:id/parental',    auth.authRequired, adminRequired, schema({ classification: T.parmi(['enfant', 'ado', 'tous']).requis(), sources: T.liste(T.texte(64), 200), plage: T.texte(5), fuseau: T.texte(64), code: T.texte(8) }), Parental.regler);
 router.delete('/admin/users/:id/parental',    auth.authRequired, adminRequired, Parental.retirer);
+// CPT-15 : quota d'imports et sources permises, compte par compte.
+router.get   ('/admin/users/:id/quotas',      auth.authRequired, adminRequired, require('../lib/quotas-comptes').servirLecture);
+router.put   ('/admin/users/:id/quotas',      auth.authRequired, adminRequired, schema({ importsMo: T.entier(0, 1024 * 1024), sources: T.liste(T.texte(64), 200) }), require('../lib/quotas-comptes').servirEcriture);
+router.delete('/admin/users/:id/quotas',      auth.authRequired, adminRequired, require('../lib/quotas-comptes').servirRetrait);
 router.delete('/admin/users/:id/2fa',         auth.authRequired, adminRequired, DoubleAuth.retirerParAdmin);   // CPT-12
 router.get   ('/me/parental',                 auth.authRequired, Parental.moi);
 // FMT-02 : dossiers du hub indexés sans copie, depuis l'ordinateur qui héberge Inko.

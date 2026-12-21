@@ -43,12 +43,20 @@ function garde(genre) {
         try {
             const extensions = require('../extensions/loader');
             if (!req.user) {
-                if (!require('../controllers/auth.controller').localModeEnabled() && await CP.enfantsExistent()) {
+                if (!require('../controllers/auth.controller').localModeEnabled()
+                    && (await CP.enfantsExistent() || await require('../lib/quotas-comptes').sourcesLimitees())) {
                     return res.status(401).json({ error: 'Connecte-toi pour lire sur ce hub.', code: 'COMPTE_REQUIS' });
                 }
                 return next();
             }
-            const c = await CP.de(req.user.id);
+            // CPT-15 : sans profil enfant, les sources permises fixées par un
+            // administrateur s'appliquent de la même façon, sans classification
+            // ni horaire.
+            let c = await CP.de(req.user.id);
+            if (!c && req.user.role !== 'admin') {
+                const q = await require('../lib/quotas-comptes').de(req.user.id);
+                if (q && q.sources) c = { classification: 'tous', sources: q.sources, plage: null, fuseau: null, quota: true };
+            }
             if (!c) return next();
             if (!CP.ouvert(c)) return refuser(res, 'HORS_HORAIRE', CP.messageFerme(c));
             const sourceDe = (id) => extensions.get(id) || null;
@@ -63,7 +71,7 @@ function garde(genre) {
             }
             const sid = req.query.source || req.params.sourceId;
             const src = sid ? sourceDe(sid) : extensions.defaultSource();
-            if (src && !CP.sourcePermise(c, src)) return refuser(res, 'SOURCE_INTERDITE', 'Cette source n’est pas ouverte sur ce profil.');
+            if (src && !CP.sourcePermise(c, src)) return refuser(res, 'SOURCE_INTERDITE', c.quota ? 'Cette source n’est pas ouverte pour ce compte.' : 'Cette source n’est pas ouverte sur ce profil.');
             if (genre === 'liste') res.json = (corps) => json(filtrerListe(c, corps, sourceDe));
             if (genre === 'fiche') {
                 res.json = (corps) => {

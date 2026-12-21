@@ -1490,6 +1490,10 @@
             parental:        (id)          => get('/admin/users/' + id + '/parental'),
             reglerParental:  (id, reglage) => put('/admin/users/' + id + '/parental', reglage),
             retirerParental: (id)          => del('/admin/users/' + id + '/parental'),
+            // CPT-15 : quota d'imports et sources permises d'un compte.
+            quotas:          (id)          => get('/admin/users/' + id + '/quotas'),
+            reglerQuotas:    (id, limites) => put('/admin/users/' + id + '/quotas', limites),
+            retirerQuotas:   (id)          => del('/admin/users/' + id + '/quotas'),
         },
         // FMT-02 : dossiers du hub indexés sans copie (administrateur, depuis le hub).
         dossiers: {

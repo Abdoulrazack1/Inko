@@ -56,6 +56,7 @@
             </div>
             ${u.id === moi ? '' : `<div class="mod-actions">
                 ${u.role === 'admin' ? '' : `<button type="button" class="btn btn-ghost btn-sm" data-parental>${u.enfant ? 'Profil enfant…' : 'Faire un profil enfant…'}</button>`}
+                ${u.role === 'admin' ? '' : '<button type="button" class="btn btn-ghost btn-sm" data-quotas>Limites…</button>'}
                 <button type="button" class="btn btn-ghost btn-sm" data-role="${u.role === 'admin' ? 'user' : 'admin'}">${u.role === 'admin' ? 'Retirer l’administration' : 'Nommer administrateur'}</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-suspendre="${u.banned ? '0' : '1'}">${u.banned ? 'Rétablir' : 'Suspendre'}</button>
             </div>`}
@@ -98,6 +99,10 @@
             const com = b.closest('[data-commentaire]');
             const nom = cpt?.dataset.nom;
             let question = '', faire, suite;
+            if (cpt && b.hasAttribute('data-quotas')) {
+                MH.quotasComptes?.regler({ id: +cpt.dataset.compte, nom });
+                return;
+            }
             if (cpt && b.hasAttribute('data-parental')) {
                 MH.parental?.regler({ id: +cpt.dataset.compte, nom, apres: () => comptes().catch(rate) });
                 return;
