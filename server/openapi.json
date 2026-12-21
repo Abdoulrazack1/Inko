@@ -1978,6 +1978,23 @@
         }
       }
     },
+    "/fiche/edition": {
+      "get": {
+        "summary": "GET /fiche/edition",
+        "tags": [
+          "fiche"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/anilist/public/{nom}": {
       "get": {
         "summary": "GET /anilist/public/:nom",

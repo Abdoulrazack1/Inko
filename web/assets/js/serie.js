@@ -943,6 +943,10 @@
                 </div>`}
             </div>
         </div>
+        <details class="chapters-block edition-bloc" id="editionBlock">
+            <summary class="chapters-block-title">Titres, auteurs et édition</summary>
+            <div class="edition-corps"></div>
+        </details>
         <div class="chapters-block" id="relationsBlock" style="display:none">
             <div class="chapters-block-header">
                 <h2 class="chapters-block-title">Autour de l’œuvre</h2>
@@ -996,6 +1000,8 @@
                 renderTab('chapitres');
             });
         });
+        MH.charger('assets/js/serie-edition.js').then(() => window.MHEdition.monter(document.getElementById('editionBlock'), vue()))
+            .catch(e => window.MH?.err?.('serie.js', e));
         MH.charger('assets/js/serie-relations.js').then(() => window.MHRelations.rendre({
             bloc: document.getElementById('relationsBlock'), titre: manga.title, memeTitre: titleMatch, verifier: verifyExistence,
         })).catch(e => window.MH?.err?.('serie.js', e));

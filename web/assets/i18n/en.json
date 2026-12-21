@@ -20,6 +20,15 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Titres, auteurs et édition": "Titles, authors and publishing",
+    "Autres titres": "Other titles",
+    "Scénario et dessin": "Story and art",
+    "Dessin": "Art",
+    "Éditeur d’origine": "Original publisher",
+    "Éditeur en anglais": "English publisher",
+    "Aucune fiche d’édition ne porte exactement ce titre.": "No publishing record has exactly this title.",
+    "Recherche des éditeurs et des autres titres…": "Looking up publishers and other titles…",
+    "Les éditeurs et les autres titres ne peuvent pas être récupérés pour le moment.": "Publishers and other titles cannot be fetched right now.",
     "Les auteurs viennent des fiches ouvertes sur cet appareil, ou de tes corrections.": "Authors come from the series pages opened on this device, or from your corrections.",
     "Autour de l’œuvre": "Around this work",
     "Ajouter une image": "Add an image",
