@@ -1023,7 +1023,7 @@
             health:       ()      => get('/extensions/health'),
             // SRC-11 : le contrôle quotidien, et le relancer (administrateur).
             controle:       ()    => get('/extensions/controle'),
-            controleLancer: ()    => request('POST', '/extensions/controle', {}, { timeout: 180000 }),
+            controleLancer: ()    => post('/extensions/controle', {}),
         },
 
         // ── Mangas (public, route automatiquement selon la source courante) ──

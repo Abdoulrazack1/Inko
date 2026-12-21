@@ -124,11 +124,15 @@ function demarrer() {
 
 // GET /api/extensions/controle — le dernier passage (null s'il n'y en a pas eu).
 async function servirLecture(_req, res, next) {
-    try { res.json({ rapport: await lire(require('../config/db').pool), periodeMs: UN_JOUR }); } catch (e) { next(e); }
+    try { res.json({ rapport: await lire(require('../config/db').pool), enCours: !!enCours, periodeMs: UN_JOUR }); } catch (e) { next(e); }
 }
 // POST /api/extensions/controle — lancer le contrôle maintenant (administrateur).
-async function servirLancement(_req, res, next) {
-    try { res.json({ rapport: await passer() }); } catch (e) { next(e); }
+// La réponse part tout de suite : interroger chaque site à tour de rôle prend
+// parfois plusieurs minutes, plus que ce qu'attend un navigateur ou un relais.
+// La page relit ensuite le rapport avec le GET.
+function servirLancement(_req, res) {
+    passer().catch((e) => console.warn('[sources] contrôle demandé impossible :', e.message));
+    res.status(202).json({ enCours: true });
 }
 
 module.exports = { servirLecture, servirLancement, classer, changements, controler, message, prevenir, lire, passer, demarrer, CLE };

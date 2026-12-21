@@ -19,6 +19,8 @@ test('valise de voyage : choisir une taille, voir le plan, tout télécharger', 
     // Les pages ne répondent jamais : la file garde ce qu'on lui confie.
     await page.route(/\/chapters\/[a-z]+\d+\/pages|\/chapter\/[a-z]+\d+/, () => {});
 
+    // La session s'ouvre après l'appui, comme au premier lancement.
+    await page.route(/\/auth\/local/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
     await page.goto('/downloads.html');
     await page.locator('#dlValise').click();
     const feuille = page.locator('.mh-feuille');
