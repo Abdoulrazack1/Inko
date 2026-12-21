@@ -148,7 +148,7 @@ test('le bac à sable n’active rien et n’écrit rien', async () => {
 
 test('la route passe par le limiteur des relais, et borne la requête', () => {
     const r = lire('server', 'routes', 'index.js');
-    assert.match(r, /router\.post\('\/extensions\/:id\/bac-a-sable', auth\.authRequired, relayLimiter, Ext\.bacASable\);/,
+    assert.match(r, /router\.post\('\/extensions\/:id\/bac-a-sable', auth\.authRequired, relayLimiter, schema\(\{ requete: T\.texte\(1000\) \}\), Ext\.bacASable\);/,
         'elle sort vers un site tiers : même limiteur que les relais');
     const c = lire('server', 'controllers', 'extensions.controller.js');
     assert.match(c, /\.slice\(0, 200\)/, 'ce champ part vers un site tiers : il se borne');

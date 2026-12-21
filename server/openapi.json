@@ -1201,6 +1201,7 @@
     "/instance/sorties/{hote}": {
       "put": {
         "summary": "PUT /instance/sorties/:hote",
+        "operationId": "T_booleen",
         "tags": [
           "instance"
         ],
@@ -1266,6 +1267,7 @@
       },
       "put": {
         "summary": "PUT /instance/reseau",
+        "operationId": "T_objet",
         "tags": [
           "instance"
         ],
@@ -4230,6 +4232,7 @@
     "/library/import/adresse": {
       "post": {
         "summary": "POST /library/import/adresse",
+        "operationId": "T_texte",
         "tags": [
           "library"
         ],

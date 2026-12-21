@@ -32,7 +32,7 @@ const ROUTES = lire('routes', 'index.js');
 const MIGRATE = lire('db', 'migrate.js');
 
 test('les deux routes existent, et l’écriture est limitée', () => {
-    assert.match(ROUTES, /router\.post\s*\('\/me\/temps-lecture',\s*auth\.authRequired, writeLimiter, User\.ajouterTempsLecture\)/,
+    assert.match(ROUTES, /router\.post\s*\('\/me\/temps-lecture',\s*auth\.authRequired, writeLimiter, schema\(\{[^\n]+\}\), User\.ajouterTempsLecture\)/,
         'l’écriture doit être authentifiée ET limitée');
     assert.match(ROUTES, /router\.get\s*\('\/me\/temps-lecture',\s*auth\.authRequired, User\.getTempsLecture\)/);
 });
