@@ -783,6 +783,62 @@
         }
       }
     },
+    "/instance/reseau": {
+      "get": {
+        "summary": "CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "put": {
+        "summary": "PUT /instance/reseau",
+        "tags": [
+          "instance"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/instance/reparer": {
       "post": {
         "summary": "HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.",
