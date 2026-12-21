@@ -155,6 +155,29 @@
       </div>
     </div>
 
+    <!-- MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties -->
+    <div class="set-card" id="cardFlux" hidden>
+      <h2>Flux et agenda</h2>
+      <div class="sub">Suis tes nouveaux chapitres dans un lecteur de flux (RSS), et les sorties probables dans ton agenda (ICS).</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label" id="fluxEtat">Adresses fermées</div>
+          <div class="set-row-desc" id="fluxDetail">Chaque adresse contient un jeton à elle : qui la connaît peut lire ces deux flux, rien d’autre. Tu peux la couper à tout moment.</div>
+        </div>
+        <div class="opds-actions">
+          <button class="btn btn-primary btn-sm" id="btnFluxCreer">Créer les adresses</button>
+          <button class="btn btn-secondary btn-sm" id="btnFluxRevoquer" hidden>Couper les adresses</button>
+        </div>
+      </div>
+      <div class="opds-fiche" id="fluxFiche" hidden>
+        <p class="opds-note">Ces adresses ne seront plus affichées : ajoute-les maintenant à ton lecteur de flux et à ton agenda (« S’abonner à un agenda par URL »).</p>
+        <dl class="opds-champs">
+          <dt>Nouveautés (RSS)</dt><dd><code id="fluxRss"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxRss">Copier</button></dd>
+          <dt>Sorties (ICS)</dt><dd><code id="fluxIcs"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxIcs">Copier</button></dd>
+        </dl>
+      </div>
+    </div>
+
     <!-- CPT-09 : verrou de l'application, propre à cet appareil -->
     <div class="set-card" id="cardProfils" hidden>
       <h2>Profils sur cet appareil</h2>

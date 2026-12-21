@@ -898,6 +898,19 @@ const MIGRATIONS = [
             CONSTRAINT fk_koreader_progress_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties, lus par un
+    // lecteur de flux ou un agenda qui ne sait pas s'authentifier. L'adresse
+    // porte un jeton à part, gardé en empreinte, révocable seul.
+    { version: 42, name: 'flux_prives — flux RSS et agenda ICS à jeton (MAJ-06)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS flux_prives (
+            user_id      INT NOT NULL PRIMARY KEY,
+            token_hash   CHAR(64) NOT NULL,
+            created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_used_at TIMESTAMP NULL DEFAULT NULL,
+            UNIQUE KEY uq_flux_token (token_hash),
+            CONSTRAINT fk_flux_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

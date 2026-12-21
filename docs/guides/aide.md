@@ -168,6 +168,22 @@ dans Inko, le livre reprend à la page lue sur la liseuse si elle est plus
 récente, et KOReader propose la page lue dans Inko. Pour un EPUB, la reprise se
 fait au début du chapitre. **Fermer l’accès** coupe aussi la synchronisation.
 
+## Suivre mes nouveautés dans un lecteur de flux ou un agenda
+
+Dans **Paramètres**, carte **Flux et agenda**, touche **Créer les
+adresses**. Tu obtiens deux adresses, affichées une seule fois :
+
+- **Nouveautés (RSS)** : à ajouter dans un lecteur de flux (Feedly,
+  NetNewsWire, Thunderbird). Chaque nouveau chapitre trouvé par la
+  vérification de fond y apparaît.
+- **Sorties (ICS)** : à ajouter dans un agenda, rubrique « S'abonner par
+  URL ». Les séries à rythme régulier y ont leur prochaine sortie probable.
+
+L'agenda ou le lecteur doit pouvoir joindre le hub : sur le même réseau, ou
+par l'adresse publique de ton serveur. Qui connaît une adresse peut lire ces
+deux flux, rien d'autre ; **Couper les adresses** les rend inutilisables
+aussitôt.
+
 ## Créer un profil enfant
 
 Sur un hub à plusieurs comptes, l'administrateur ouvre **Paramètres ›
