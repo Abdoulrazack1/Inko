@@ -430,12 +430,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 
 /* Doublons : la même œuvre suivie sur deux sources. */
 .lib2-doublons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.mh-modal.doublons-modal { width: min(520px, 94vw); }
-.doublons-intro { font-size: var(--t-s); color: var(--text2); margin: 0 0 var(--sp-3); }
-.doublons-groupe { border-top: 1px solid var(--border); padding: 10px 0; }
-.doublons-titre { font-weight: 600; margin-bottom: 6px; }
 .rattr-titre { color: var(--text); font-weight: 500; }
-.doublons-ligne { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: var(--sp-1) 0; font-size: var(--t-s); color: var(--text2); }
 
 /* Note d’un signet : la phrase qu’on a voulu retenir. */
 .bm-note { display: block; margin-top: var(--sp-1); font-size: var(--t-s); font-style: italic; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
