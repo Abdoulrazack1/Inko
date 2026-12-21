@@ -7,7 +7,7 @@ const corbeille = require('../../lib/corbeille');
 const etiquettes = require('../../lib/etiquettes');
 const fichePerso = require('../../lib/fiche-perso');
 const frequences = require('../../lib/frequences-categories');
-const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection } = require('./commun');
+const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection, pagination, pageSql, repondrePage } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
 // FAVORITES
@@ -18,13 +18,12 @@ async function getFavorites(req, res, next) {
         // primaire, ce qui imposait un LEFT JOIN sur la lecture la plus
         // fréquente de l'application. Il est désormais une colonne de
         // `favorites` (migration 7).
-        const [rows] = await pool.query(
-            `SELECT *
-             FROM favorites
-             WHERE user_id = ? ORDER BY added_at DESC`,
-            [req.user.id]
-        );
-        repondreCollection(res, req, rows, r => ({
+        // ING-07 : une tranche demandée est lue telle quelle en base.
+        const p = pagination(req);
+        let rows, total = null;
+        if (p.demande) ({ rows, total } = await pageSql(p, 'SELECT * FROM favorites WHERE user_id = ?', [req.user.id], 'ORDER BY added_at DESC, manga_id'));
+        else [rows] = await pool.query('SELECT * FROM favorites WHERE user_id = ? ORDER BY added_at DESC', [req.user.id]);
+        const enFavori = r => ({
             mangaId: r.manga_id, source: r.source || 'mangadex',
             title: r.title, cover: r.cover, lastChapter: r.last_chapter,
             category: r.category || null, status: r.status || null,
@@ -40,7 +39,9 @@ async function getFavorites(req, res, next) {
             perso: fichePerso.lire(r.perso),   // BIB-07
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
-        }));
+        });
+        if (p.demande) return repondrePage(res, p, rows.map(enFavori), total);
+        res.json(rows.map(enFavori));
     } catch (e) { next(e); }
 }
 
