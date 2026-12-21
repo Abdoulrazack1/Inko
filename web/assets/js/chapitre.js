@@ -30,6 +30,7 @@
         set autoDoubleDesarme(v) { autoDoubleDesarme = v; },
         get autoNextActif() { return autoNextActif; },
         get autoTimer() { return autoTimer; },
+        get basculerTiroir() { return basculerTiroir; },
         get bumpAutoSpeed() { return bumpAutoSpeed; },
         get chapitresTries() { return chapitresTries; },
         get chapters() { return chapters; },
@@ -104,6 +105,7 @@
     const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
+    const { basculerTiroir } = window.MHLecteur.tiroir(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
     const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderNextChapter, renderThumbnails } = window.MHLecteur.reperes(L);
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre } = window.MHLecteur.clavier(L);

@@ -101,6 +101,11 @@ window.MHLecteur.barres = function (L) {
                 ).join('')}
             </select>
             <button class="reader-icon-btn" ${!nextChap ? 'disabled' : ''} id="btnNextChap" title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
+            <!-- LEC-04 : tous les chapitres sur le côté, avec ce qui est lu
+                 et téléchargé, filtrables par numéro ou par titre. -->
+            <button class="reader-icon-btn" id="btnChapTiroir" title="Liste des chapitres (C)" aria-label="Liste des chapitres" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+            </button>
         </div>
         <div class="toolbar-right">
             <!-- Cinq gestes visibles — ceux qu'on fait en lisant. Le reste
@@ -148,6 +153,7 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('btnImmersive')?.addEventListener('click', L.toggleImmersive);
         document.getElementById('btnShare')?.addEventListener('click', L.shareChapter);
         document.getElementById('btnNotes')?.addEventListener('click', L.openNotes);
+        document.getElementById('btnChapTiroir')?.addEventListener('click', L.basculerTiroir);
         brancherMenuLecteur();
         window.NotesUI?.updateBadge?.(L.notesContext());
         L.refreshBookmarkBtn();
