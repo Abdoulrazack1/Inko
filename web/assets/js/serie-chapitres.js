@@ -52,6 +52,9 @@
         liste.before(barre);
 
         const rangees = () => [...liste.querySelectorAll('.chapter-row[data-chap]')];
+        // DS-06 : la liste peut être virtualisée — « Tout sélectionner » et
+        // Maj+clic portent alors sur les chapitres AFFICHÉS, posés ou non.
+        const affiches = () => (o.affiches ? o.affiches() : rangees().map((r) => r.dataset.chap));
         const choix = () => o.chapitres().filter((c) => choisis.has(String(c.id)));
         function peindre() {
             bloc.classList.toggle('en-selection', actif);
@@ -80,7 +83,7 @@
             if (!r) return;
             e.preventDefault(); e.stopPropagation();
             const id = r.dataset.chap, oui = !choisis.has(id);
-            const toutes = rangees().map((x) => x.dataset.chap), de = toutes.indexOf(ancre), a = toutes.indexOf(id);
+            const toutes = affiches(), de = toutes.indexOf(ancre), a = toutes.indexOf(id);
             const plage = e.shiftKey && de >= 0 ? toutes.slice(Math.min(de, a), Math.max(de, a) + 1) : [id];
             plage.forEach((x) => { if (oui || plage.length > 1) choisis.add(x); else choisis.delete(x); });
             ancre = id;
@@ -93,7 +96,7 @@
             const k = b.dataset.sel;
             if (k === 'fin') return basculer(false);
             if (k === 'tous') {
-                const toutes = rangees().map((r) => r.dataset.chap), plein = toutes.every((x) => choisis.has(x));
+                const toutes = affiches(), plein = toutes.every((x) => choisis.has(x));
                 toutes.forEach((x) => (plein ? choisis.delete(x) : choisis.add(x)));
                 return peindre();
             }
