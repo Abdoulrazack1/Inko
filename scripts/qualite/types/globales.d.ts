@@ -29,6 +29,8 @@ interface Favori {
     perso: { title?: string, titleAlt?: string, author?: string, description?: string, tags?: string[], cover?: string } | null;
     latestAt: string | null;
     checkedAt: string | null;
+    /** Archivée (BIB-20) : hors des vues et des vérifications. */
+    archivedAt: string | null;
 }
 
 interface Window {

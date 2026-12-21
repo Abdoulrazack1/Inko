@@ -911,6 +911,13 @@ const MIGRATIONS = [
             CONSTRAINT fk_flux_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // BIB-20 : archiver une série au lieu de la retirer. Elle sort des vues et
+    // des vérifications, mais garde sa progression, ses notes et ses lectures.
+    { version: 43, name: 'favoris : archivage (BIB-20)', apply: async () => {
+        if (!(await columnExists('favorites', 'archived_at'))) {
+            await run('ALTER TABLE favorites ADD COLUMN archived_at DATETIME DEFAULT NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

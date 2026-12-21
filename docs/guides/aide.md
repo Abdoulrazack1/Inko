@@ -31,6 +31,14 @@ appariés par leur numéro, et le résultat dit lesquels n'existent pas sur la
 nouvelle source. Il propose **Annuler la migration**, qui remet tout comme
 avant.
 
+## Archiver une série sans la retirer
+
+Dans la bibliothèque, clic droit (ou appui long) sur une série, puis
+**Archiver**. Elle quitte les vues et n'est plus vérifiée, mais sa
+progression, ses chapitres lus et ses notes restent. Pour la retrouver :
+menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
+série.
+
 ## J'ai retiré des séries par erreur
 
 Juste après un retrait, le message en bas de l'écran propose **Annuler** :

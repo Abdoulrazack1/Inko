@@ -158,7 +158,7 @@
 
     const formes = {
         favori: (s) => (f) => ({
-            etiquettes: [], category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
+            etiquettes: [], archivedAt: null, category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
             perso: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
