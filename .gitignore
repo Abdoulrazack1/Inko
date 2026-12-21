@@ -13,6 +13,7 @@ server/uploads/
 server/backups/
 server/catalogues/
 server/journaux/
+server/reglages/
 server/config/google.json
 server/config/anilist.json
 server/config/vapid.json

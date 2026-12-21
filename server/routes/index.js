@@ -182,6 +182,10 @@ router.get ('/instance/metrics',
 // API-08 : les dernières lignes du journal (?n=100&niveau=avert), pour le
 // diagnostic des réglages. Administrateur seulement : on y lit qui a fait quoi.
 router.get ('/instance/journal',    auth.authRequired, adminRequired, require('../lib/journal').servir);
+// CNF-06 : chaque hôte que le hub contacte, et un interrupteur par hôte.
+// Administrateur : couper un hôte vaut pour toute l'instance.
+router.get ('/instance/sorties',    auth.authRequired, adminRequired, require('../lib/sorties').servirListe);
+router.put ('/instance/sorties/:hote', auth.authRequired, adminRequired, require('../lib/sorties').servirBascule);
 // HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.
 router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, require('../lib/reparation-instance').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);

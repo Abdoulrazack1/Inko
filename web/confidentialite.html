@@ -115,6 +115,13 @@
       (Paramètres → Connexion au hub) : les requêtes repartent alors par lui.
     </p>
 
+    <h2 id="sorties">4 ter. Ce qui sort de ta machine</h2>
+    <p>Ce que cette page promet, vérifié : chaque site que le hub a contacté depuis son démarrage,
+    combien de fois et quand pour la dernière fois. Seul le <strong>nom du site</strong> est retenu,
+    jamais l'adresse complète. Un interrupteur coupe un site : le hub ne le contacte plus du tout,
+    et ce qui en dépend (une source, ses images) cesse de fonctionner jusqu'à ce que tu le rallumes.</p>
+    <div class="cf-sorties" id="cfSorties" aria-busy="true"><p>Chargement du relevé…</p></div>
+
     <h2>5. Conservation</h2>
     <p>Tes données sont conservées tant que ton compte existe. Les jetons de réinitialisation de
     mot de passe expirent après 1 heure.</p>
@@ -142,6 +149,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/confidentialite.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
 </body>
