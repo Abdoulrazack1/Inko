@@ -30,3 +30,21 @@ test('sur le vrai serveur : la carte s’affiche, sans « Ouvrir » hors de l’
     await expect(page.locator('#emplacementsListe .emplacement').first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('#emplacementsListe [data-ouvrir]')).toHaveCount(0);
 });
+
+test('HUB-08 : la place libre sous chaque dossier, et l’alerte quand le disque est presque plein', async ({ page }) => {
+    const GO = 1024 ** 3;
+    await page.addInitScript(() => { localStorage.setItem('inko_tour_done', '1'); localStorage.setItem('mh_eula_v2', '1'); });
+    await page.route('**/api/app/emplacements', (r) => r.fulfill({ json: { ouvrable: false, seuil: { go: 2, pourcent: 5 }, dossiers: [
+        { cle: 'sauvegardes', chemin: '/srv/inko/backups', existe: true, libre: 1.5 * GO, total: 64 * GO, alerte: true },
+        { cle: 'imports', chemin: '/mnt/nas/uploads', existe: true, libre: 812 * GO, total: 2000 * GO, alerte: false },
+    ] } }));
+    await page.goto('/parametres.html');
+    const carte = page.locator('#emplacementsCard');
+    await expect(carte.locator('.emplacement-alerte')).toContainText('Le disque est presque plein : il reste 1,5 Go.', { timeout: 20000 });
+    const places = carte.locator('.emplacement-place');
+    await expect(places.nth(0)).toHaveText('1,5 Go libres sur 64 Go · presque plein');
+    await expect(places.nth(0)).toHaveClass(/alerte/);
+    await expect(places.nth(1)).toHaveText('812 Go libres sur 2 000 Go');
+    await expect(places.nth(1).locator('[role="meter"]')).toHaveAttribute('aria-valuenow', '59');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

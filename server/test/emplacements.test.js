@@ -15,10 +15,10 @@ const ctrl = require('../controllers/emplacements.controller');
 test.after(() => fs.rmSync(racine, { recursive: true, force: true }));
 
 const de = (cle) => emplacements.lister().find((e) => e.cle === cle);
-function appeler(fn, req) {
+async function appeler(fn, req) {
     const r = { code: 200, corps: null };
     const res = { status(c) { r.code = c; return res; }, json(x) { r.corps = x; return res; } };
-    fn({ headers: {}, params: {}, ip: '127.0.0.1', socket: { remoteAddress: '127.0.0.1' }, ...req }, res, (e) => { throw e; });
+    await fn({ headers: {}, params: {}, ip: '127.0.0.1', socket: { remoteAddress: '127.0.0.1' }, ...req }, res, (e) => { throw e; });
     return r;
 }
 
@@ -50,19 +50,19 @@ test('ouvrir : un nom connu seulement, sans passer par un shell', () => {
     assert.ok(!options.shell);
 });
 
-test('ouvrir est refusé à distance, par un relais, depuis un autre site, et hors de l’app installée', () => {
+test('ouvrir est refusé à distance, par un relais, depuis un autre site, et hors de l’app installée', async () => {
     const avant = process.env.APP_VERSION, plateforme = Object.getOwnPropertyDescriptor(process, 'platform');
     Object.defineProperty(process, 'platform', { value: 'win32' });
     try {
         process.env.APP_VERSION = '9.9.9';
         const params = { cle: 'inconnu' };   // 404 = la garde est passée, sans rien lancer
-        assert.equal(appeler(ctrl.ouvrir, { params }).code, 404);
-        assert.equal(appeler(ctrl.ouvrir, { params, ip: '192.168.1.9', socket: { remoteAddress: '192.168.1.9' } }).code, 403);
-        assert.equal(appeler(ctrl.ouvrir, { params, headers: { 'x-forwarded-for': '10.0.0.2' } }).code, 403);
-        assert.equal(appeler(ctrl.ouvrir, { params, headers: { origin: 'https://ailleurs.example' } }).code, 403);
-        assert.equal(appeler(ctrl.lire, { ip: '192.168.1.9', socket: { remoteAddress: '192.168.1.9' } }).corps.ouvrable, false);
+        assert.equal((await appeler(ctrl.ouvrir, { params })).code, 404);
+        assert.equal((await appeler(ctrl.ouvrir, { params, ip: '192.168.1.9', socket: { remoteAddress: '192.168.1.9' } })).code, 403);
+        assert.equal((await appeler(ctrl.ouvrir, { params, headers: { 'x-forwarded-for': '10.0.0.2' } })).code, 403);
+        assert.equal((await appeler(ctrl.ouvrir, { params, headers: { origin: 'https://ailleurs.example' } })).code, 403);
+        assert.equal((await appeler(ctrl.lire, { ip: '192.168.1.9', socket: { remoteAddress: '192.168.1.9' } })).corps.ouvrable, false);
         delete process.env.APP_VERSION;
-        assert.equal(appeler(ctrl.ouvrir, { params }).code, 403);
+        assert.equal((await appeler(ctrl.ouvrir, { params })).code, 403);
     } finally {
         Object.defineProperty(process, 'platform', plateforme);
         if (avant === undefined) delete process.env.APP_VERSION; else process.env.APP_VERSION = avant;

@@ -1,14 +1,16 @@
 // HUB-07 — « Où sont mes données ». Administrateur, depuis l'ordinateur du hub.
 'use strict';
 const emplacements = require('../lib/emplacements');
+const disque = require('../lib/espace-disque');
 const { estLocale } = require('../lib/reseau');
 const { origineAdmiseEnLocal } = require('../middleware/security');
 
 // Ouvrir une fenêtre n'a de sens que devant l'écran du hub.
 const devantLEcran = (req) => emplacements.ouvrable() && estLocale(req) && origineAdmiseEnLocal(req.headers.origin);
 
-function lire(req, res, next) {
-    try { res.json({ dossiers: emplacements.lister(), ouvrable: devantLEcran(req) }); } catch (e) { next(e); }
+// HUB-08 : chaque dossier dit aussi la place qui reste sur son disque.
+async function lire(req, res, next) {
+    try { res.json({ dossiers: await disque.emplacements(), ouvrable: devantLEcran(req), seuil: disque.seuil() }); } catch (e) { next(e); }
 }
 
 function ouvrir(req, res, next) {
