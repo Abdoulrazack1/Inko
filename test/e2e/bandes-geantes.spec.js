@@ -22,6 +22,9 @@ async function ouvrir(page, hauteur) {
     await page.route(/\/api\/.*\/mangas\/[^/]+\/chapters/, r => r.fulfill({ json: { results: [{ id: 'c1', chapter: '1' }] } }));
     await page.route(/\/api\/.*\/mangas\/m-e2e(\?|$)/, r => r.fulfill({
         json: { id: 'm-e2e', title: 'Bandes', cover: '', coverThumb: '', tags: [], status: 'ongoing' } }));
+    // La position de lecture n'est ni lue ni écrite en base : une exécution
+    // précédente (autre groupe de la CI) ferait sinon reprendre à la page 5.
+    await page.route(/\/api\/me\/progress/, r => r.fulfill({ json: r.request().method() === 'GET' ? {} : { ok: true } }));
     await page.route(/\/api\/img\?|planches\.invalid/, r => r.fulfill({ body: bande(hauteur), contentType: 'image/svg+xml' }));
     await page.addInitScript(() => {
         try {
