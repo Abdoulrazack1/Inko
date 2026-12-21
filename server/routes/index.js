@@ -429,7 +429,12 @@ router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfi
 // l'exposait, donc marquer une liste « publique » ne la rendait publique nulle
 // part. Lecture seule, sans session (c'est le sens du mot), et une liste privée
 // répond 404 plutôt que 403 pour ne pas révéler son existence.
-router.get   ('/lists/:id',               Profile.publicList);
+router.get   ('/lists/:id',               auth.authOptional, Profile.publicList);
+// PAGE-18 : suivre ou signaler une liste publique.
+router.post  ('/lists/:listId/signaler',  auth.authRequired, writeLimiter, schema({ raison: T.texte(255) }), User.signalerListe);
+router.get   ('/me/listes-suivies',            auth.authRequired, User.listerListesSuivies);
+router.put   ('/me/listes-suivies/:listId',    auth.authRequired, writeLimiter, schema({}), User.suivreListe);
+router.delete('/me/listes-suivies/:listId',    auth.authRequired, User.nePlusSuivreListe);
 
 // ── Notifications in-app + Web Push ─────────────
 router.get   ('/me/notifications',            auth.authRequired, Notif.list);

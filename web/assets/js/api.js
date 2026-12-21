@@ -1321,6 +1321,14 @@
             distanteRecuperer: ()  => request('POST', '/app/sauvegarde-distante/recuperer', {}, { timeout: 200000, sansFile: true }),
         },
 
+        // PAGE-18 : une liste publique, la suivre, la signaler.
+        listes: {
+            lire:     (id)           => get('/lists/' + encodeURIComponent(id)),
+            signaler: (id, raison)   => post('/lists/' + encodeURIComponent(id) + '/signaler', raison ? { raison } : {}),
+            suivies:  ()             => get('/me/listes-suivies'),
+            suivre:   (id)           => put('/me/listes-suivies/' + encodeURIComponent(id), {}),
+            nePlusSuivre: (id)       => del('/me/listes-suivies/' + encodeURIComponent(id)),
+        },
         comments: {
             // Paginé par fil (audit N51) : renvoie { items, total, hasMore }
             // `chapterId` filtre le fil sur un chapitre précis (audit AMEL-52)
