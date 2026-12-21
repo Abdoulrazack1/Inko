@@ -226,6 +226,17 @@
     }
     applyMouvement();
     window.MH.mouvementReduit = mouvementReduit;
+
+    // ── A11-08 : palettes pour daltoniens ──
+    // Le vert (réussi, lu) et le rouge (erreur) se confondent pour une
+    // personne sur douze ; le vert et le bleu, pour les rares tritanopes.
+    // La palette change ces quatre teintes de signal, pas l'accent choisi.
+    const DALTONISMES = ['rouge-vert', 'bleu-jaune'];
+    function applyDaltonisme(v = window.Storage?.getPref('daltonisme')) {
+        if (DALTONISMES.includes(v)) document.documentElement.setAttribute('data-daltonisme', v);
+        else document.documentElement.removeAttribute('data-daltonisme');
+    }
+    applyDaltonisme();
     // Un défilement demandé en `smooth` par un script ignore le CSS, donc
     // aussi le réglage du système : on l'aplanit à l'entrée, une fois.
     const aplanir = (cible, nom) => {
@@ -272,6 +283,7 @@
         theme:       (v) => ['light', 'dark', 'amoled', 'contrast', 'auto'].includes(v),
         accent:      (v) => typeof v === 'string' && HEX.test(v),
         densite:     (v) => DENSITES.includes(v),
+        daltonisme:  (v) => ['aucune', 'rouge-vert', 'bleu-jaune'].includes(v),
         echelle:     (v) => ECHELLES.includes(+v),
         novel_size:  (v) => Number.isFinite(+v) && +v >= 12 && +v <= 32,
         novel_lh:    (v) => Number.isFinite(+v) && +v >= 1.2 && +v <= 2.6,
@@ -355,6 +367,7 @@
         echelleEffective,
         echelles: ECHELLES.slice(),
         applyMouvement,
+        applyDaltonisme,
         densites: DENSITES.slice(),
         currentDensite() { return window.Storage?.getPref('densite') || 'confortable'; },
     };

@@ -39,6 +39,14 @@ progression, ses chapitres lus et ses notes restent. Pour la retrouver :
 menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
+## Je confonds le vert et le rouge
+
+**Paramètres**, carte **Apparence**, ligne **Couleurs des signaux** :
+**Rouge-vert** remplace le vert par du bleu et le rouge par du vermillon,
+**Bleu-jaune** remplace le bleu par du violet. Seules les couleurs qui
+disent « réussi », « erreur », « information » et « attention » changent ;
+la couleur d'accent reste celle que tu as choisie.
+
 ## Me rappeler une notification plus tard
 
 Sur la page **Notifications**, chaque ligne a deux boutons. **Plus tard**

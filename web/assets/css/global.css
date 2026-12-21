@@ -537,6 +537,29 @@ html[data-theme="contrast"] :focus-visible {
 /* Aucun texte sous 12 px : la taille EST un facteur de lisibilite, au meme
    titre que le contraste. */
 html[data-theme="contrast"] body { font-size: var(--t-m); }
+
+/* ── A11-08 : palettes pour daltoniens ────────────────────────────────────
+   Les quatre teintes de SIGNAL (réussi, information, erreur, alerte), pas
+   l'accent. Mesurées par simulation (test palettes-daltoniens) : la paire
+   réussi/erreur et la paire réussi/information restent distinctes sous le
+   dichromatisme visé, et chaque texte garde 4,5:1 sur les fonds du thème.
+   Le thème « Contraste » garde ses teintes AAA : elles s'écartent déjà par
+   la clarté. */
+html[data-daltonisme="rouge-vert"]:not([data-theme="contrast"]) {
+  --green: #1f6fb2; --blue: #4a4f5c; --red: #b5400c; --amber: #8a6d00;
+  --green-text: #155a92; --blue-text: #3f4350; --red-text: #8f300a; --amber-text: #5e4a00;
+}
+html[data-daltonisme="rouge-vert"][data-theme="dark"],
+html[data-daltonisme="rouge-vert"][data-theme="amoled"] {
+  --green-text: #8cc8ff; --blue-text: #c4c7d0; --red-text: #ffab85; --amber-text: #f2dc6b;
+}
+html[data-daltonisme="bleu-jaune"]:not([data-theme="contrast"]) {
+  --blue: #7b3fa0; --blue-text: #673389;
+}
+html[data-daltonisme="bleu-jaune"][data-theme="dark"],
+html[data-daltonisme="bleu-jaune"][data-theme="amoled"] {
+  --blue-text: #e0b0ff;
+}
 /* MOB-02 : `html[data-theme="contrast"] * { min-height: 0 }` a été retiré.
    Son intention supposée — empêcher qu'une hauteur figée ne rogne un texte
    agrandi — ne pouvait pas être remplie : un `min-height` ne rogne JAMAIS,
