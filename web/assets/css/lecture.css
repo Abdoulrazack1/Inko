@@ -3,13 +3,39 @@
 ══════════════════════════════════════════════════════════ */
 
 /* Barre de progression */
-.novel-progressbar { position: sticky; top: calc(var(--reader-tb, 0px) + var(--lecteur-barre)); z-index: 70; height: var(--jauge-fine); transition: top var(--transition2); background: var(--bg3); border-radius: var(--r-pastille);}
-.novel-progressbar-fill { height: 100%; width: 0%; background: var(--accent); transition: width var(--transition); border-radius: var(--r-pastille);}
+.novel-progressbar { position: sticky; top: calc(var(--reader-tb, 0px) + var(--lecteur-barre)); z-index: 70; height: var(--jauge-fine); transition: top var(--transition2); background: var(--border); }
+.novel-progressbar-fill { height: 100%; width: 0%; background: var(--text); transition: width var(--transition); }
+
+/* ── UXD-65 : un seul papier ──────────────────────────────────
+   La barre, le texte, la fin du chapitre et les panneaux sont posés sur le
+   même fond. « Comme Inko » : celui de l'interface. Un papier choisi (sépia,
+   noir…) repeint toute la page ; ses nuances se tirent de son encre. */
+html[data-papier] { --bg: var(--papier); --text: var(--encre-papier); }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  html[data-papier] {
+    --bg2: color-mix(in srgb, var(--encre-papier) 4%, var(--papier));
+    --bg3: color-mix(in srgb, var(--encre-papier) 8%, var(--papier));
+    --bg4: color-mix(in srgb, var(--encre-papier) 13%, var(--papier));
+    --border: color-mix(in srgb, var(--encre-papier) 13%, transparent);
+    --border2: color-mix(in srgb, var(--encre-papier) 24%, transparent);
+    --text2: color-mix(in srgb, var(--encre-papier) 86%, var(--papier));
+    --text3: color-mix(in srgb, var(--encre-papier) 78%, var(--papier));
+  }
+}
+html[data-papier] body { background: var(--bg); color: var(--text); }
+/* Un texte long fatigue moins un cran sous le blanc. */
+html:is([data-theme="dark"], [data-theme="amoled"]):not([data-papier]) .novel-wrap { --novel-fg: #d8d8de; }
+.page-body .reader-toolbar { background: var(--bg); border-bottom-color: transparent; }
+.page-body .lecteur-pied { background: var(--bg); }
+/* Un livre ouvert n'a ni pied de site ni bouton « haut de page » : la barre du
+   bas et la touche Début y mènent. */
+.page-body #footer-slot { display: none; }
+.page-body #btnBackTop { display: none !important; }   /* son `display` est posé en ligne */
 
 /* Zone de lecture — les variables sont pilotées par lecture.js */
 .novel-wrap {
-  --novel-bg: #0d0d0f;
-  --novel-fg: #d8d8de;
+  --novel-bg: var(--bg);
+  --novel-fg: var(--text);
   --novel-size: 17px;
   --novel-lh: 1.85;
   --novel-width: 720px;
@@ -80,41 +106,59 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   padding: 80px 0; color: var(--text3); font-size: var(--t-s);
 }
 
-/* Fin de chapitre */
-.novel-endzone { max-width: var(--novel-width, 720px); margin: 0 auto; padding: 0 0 40px; }
-.novel-next-card {
-  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 18px 20px; margin-top: 30px;
+/* Fin de chapitre : le titre du suivant, sur toute la largeur du texte. */
+.novel-endzone { max-width: var(--novel-width, 720px); margin: 0 auto; padding: 0 0 40px; font-family: var(--novel-font); font-size: var(--novel-size); }
+.novel-suite {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5);
+  margin-top: var(--sp-7); padding: var(--sp-5) 0; border-block: 1px solid var(--border2);
+  color: var(--novel-fg); text-decoration: none;
 }
-.novel-next-info { flex: 1; min-width: 180px; }
-.novel-next-label { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-text, var(--orange)); margin-bottom: var(--sp-1); }
-.novel-next-title { font-size: var(--t-m); font-weight: 700; }
+button.novel-suite { width: 100%; border-inline: 0; background: none; text-align: left; cursor: pointer; }
+.novel-suite[hidden] { display: none; }
+.novel-suite > span { display: grid; gap: var(--sp-1); min-width: 0; }
+.novel-suite small { font: 500 var(--t-s)/1.4 var(--font-body); color: var(--text2); }
+.novel-suite strong { font: 700 var(--t-2xl)/1.2 var(--font-head); overflow-wrap: anywhere; }
+.novel-suite > svg { flex: none; transition: transform var(--transition); }
+.novel-suite:hover > svg { transform: translateX(6px); }
 
-/* Panneau de réglages typo */
+/* Panneau de réglages typo : des lignes, séparées par des filets. */
 .novel-settings-pop {
-  position: fixed; top: 64px; right: 18px; z-index: 130;
-  width: 300px; max-height: calc(100vh - 90px); overflow-y: auto;
-  background: var(--bg2); border: 1px solid var(--border2);
-  border-radius: var(--radius); padding: var(--sp-4);
+  position: fixed; top: 58px; right: var(--sp-3); z-index: 130;
+  width: 360px; max-height: calc(100vh - 76px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg); color: var(--text); border: 1px solid var(--border2);
+  border-radius: var(--r-carte); padding: 0 var(--sp-5) var(--sp-3); box-sizing: border-box;
   box-shadow: var(--e-modal);
 }
-.ns-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: var(--t-s); margin-bottom: 10px; }
-.ns-close { background: none; border: none; color: var(--text2); cursor: pointer; font-size: var(--t-m); }
-.ns-label { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--text2); margin: var(--sp-3) 0 6px; }
-.ns-range { width: 100%; }
-.ns-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.ns-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) 0; background: var(--bg); font-weight: 700; font-size: var(--t-m); }
+.ns-close { display: grid; place-items: center; width: 36px; height: 36px; margin-right: calc(-1 * var(--sp-2)); background: none; border: 0; border-radius: var(--r-controle); color: var(--text); cursor: pointer; }
+.ns-close:hover { background: var(--bg3); }
+.ns-head + .ns-groupe.ns-groupe { border-top: 0; }
+.ns-groupe { display: grid; gap: var(--sp-1); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.ns-label { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); }
+.ns-label > :last-child:not(:first-child), .ns-mesure > :last-child { color: var(--text2); font-variant-numeric: tabular-nums; }
+/* Nom, curseur, valeur : une ligne chacun. */
+.ns-mesure { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--sp-3); font-size: var(--t-s); }
+.ns-mesure .ns-range { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0; }
+.ns-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; font-size: var(--t-s); }
+.ns-seg { display: flex; gap: var(--sp-1); }
 .ns-seg button {
-  flex: 1; min-width: 60px; padding: 6px var(--sp-2); font-size: var(--t-s);
-  background: var(--bg3); border: 1px solid var(--border);
-  border-radius: var(--radius2); color: var(--text2); cursor: pointer;
+  min-width: 44px; min-height: 32px; padding: 0 var(--sp-3); font-size: var(--t-s); font-weight: 600;
+  background: none; border: 0; border-radius: var(--r-pastille); color: var(--text2); cursor: pointer;
 }
-.ns-seg button.on { background: var(--accent); border-color: var(--accent); color: var(--sur-couleur); }
+.ns-seg button:hover { color: var(--text); background: var(--bg3); }
+.ns-seg button.on { background: var(--puce-on-fond); color: var(--puce-on-encre); }
+.ns-seg[data-key="font"] { flex-wrap: wrap; margin-inline: calc(-1 * var(--sp-1)); }
+.ns-seg[data-key="font"] button { flex: 1 1 auto; font-size: var(--t-m); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Chaque thème se montre : son fond, son encre, et le choisi cerclé. */
-.ns-seg[data-key="theme"] { display: grid; grid-template-columns: repeat(3, 1fr); }
-.ns-seg[data-key="theme"] button { background: var(--fond); color: var(--encre); min-height: 44px; font-weight: 600; }
-.ns-seg[data-key="theme"] button.on { background: var(--fond); color: var(--encre); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+/* Les papiers se montrent : leur fond, leur encre ; le choisi est cerclé. */
+.ns-seg[data-key="theme"] { justify-content: space-between; padding: var(--sp-1) 0; }
+.ns-seg[data-key="theme"] button { flex: none; width: 36px; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--border2); border-radius: 50%; background: var(--fond); color: var(--encre); font-family: var(--font-read, Georgia, serif); font-size: var(--t-s); }
+.ns-seg[data-key="theme"] button.on { outline: 2px solid var(--text); outline-offset: 2px; }   /* un contour : l'e-ink retire les ombres */
+/* « Comme Inko » : moitié clair, moitié sombre. */
+.ns-seg[data-key="theme"] [data-val="auto"] { background: linear-gradient(90deg, #eeece6 50%, #111113 50%); color: transparent; }
+.ns-polices { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.ns-polices button, .ns-net { min-height: 36px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-s); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px; }
+.ns-polices button:hover, .ns-net:hover { color: var(--text); text-decoration-color: currentColor; }
 
 /* Synthèse vocale (TTS) : paragraphe en cours de lecture + bouton actif */
 .reader-icon-btn.active { color: var(--accent-text, var(--orange)); }
@@ -310,7 +354,6 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .novel-trad-src { color: var(--text3); font-size: var(--t-s); margin: 0; }
 .novel-trad-sortie { margin: 0; }
 .novel-trad-note { color: var(--text3); font-size: var(--t-xs); margin: 0; }
-.ns-net { width: 100%; margin-top: var(--sp-1); }
 .nt { display: grid; gap: var(--sp-3); }
 .nt-connus { display: flex; gap: var(--sp-2); align-items: flex-start; cursor: pointer; }
 .nt-connus span, .nt-champ { display: grid; gap: var(--sp-1); }
@@ -447,7 +490,6 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   border-top: 1px solid rgba(255, 255, 255, .18); border-bottom: 1px solid rgba(255, 255, 255, .18);
 }
 .novel-settings-pop .ns-note { margin: 0; color: var(--text3); font-size: var(--t-xs); }
-.ns-polices { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
 /* ROM-06 : la feuille « Voix » */
 .tts-voix { display: grid; gap: var(--sp-3); }
 .tts-voix label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }

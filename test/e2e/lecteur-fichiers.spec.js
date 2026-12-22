@@ -44,7 +44,7 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
 
         // Le chapitre suivant, une place dedans, et on la retrouve.
         await page.locator('#lrSuite').scrollIntoViewIfNeeded();
-        await expect(page.locator('#lrSuite')).toHaveText('Le puits →');
+        await expect(page.locator('#lrSuite strong')).toHaveText('Le puits');
         await page.locator('#lrSuite').click();
         await expect(page.locator('#lrChapters')).toHaveValue('1');
         await expect(page.locator('#lrSuite')).toBeHidden();

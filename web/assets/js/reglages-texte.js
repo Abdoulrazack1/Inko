@@ -52,7 +52,7 @@
         // (Segoe UI) et 1,00 (mono) : le libellé « caractères » est donc juste à
         // 7 % près. Corriger par un facteur selon la police coûterait plus de
         // machinerie que l'écart n'en vaut, pour un réglage qu'on ajuste à l'œil.
-        const ns = { size: 17, lh: 1.85, width: 60, font: 'serif', theme: 'dark', mode: 'scroll', para: 1, marge: null, justif: '0', cesure: '0', regle: '0', bionique: '0' };
+        const ns = { size: 17, lh: 1.85, width: 60, font: 'serif', theme: 'auto', mode: 'scroll', para: 1, marge: null, justif: '0', cesure: '0', regle: '0', bionique: '0' };
         const FONTS = {
             serif: "'Bitter', Georgia, 'Times New Roman', serif",   // §13 : serif à faible contraste, pensée écran
             sans:  "'Segoe UI', system-ui, -apple-system, sans-serif",
@@ -76,17 +76,32 @@
             // Police retirée sur un autre onglet, ou base effacée : on revient au serif sans toucher au choix enregistré.
             if (!policePerso && ns.font === 'perso') { ns.font = 'serif'; applySettings(); }
         }
+        // Le papier : son fond, son encre, et le thème d'Inko dont il prend le
+        // reste (accents, ombres, contrôles). `auto` : celui de l'interface.
         const THEMES = {
-            dark:  { bg: '#0d0d0f', fg: '#d8d8de' },
-            black: { bg: '#000000', fg: '#c9c9cf' },
-            sepia: { bg: '#f1e7d0', fg: '#3b2f1d' },
-            light: { bg: '#ffffff', fg: '#24242a' },
+            auto:  { nom: 'Comme Inko' },
+            light: { nom: 'Clair', bg: '#ffffff', fg: '#24242a', theme: 'light' },
+            sepia: { nom: 'Sépia', bg: '#f1e7d0', fg: '#3b2f1d', theme: 'light' },
+            dark:  { nom: 'Sombre', bg: '#0d0d0f', fg: '#d8d8de', theme: 'dark' },
+            black: { nom: 'Noir', bg: '#000000', fg: '#c9c9cf', theme: 'amoled' },
             // FEA-12 : contraste maximal, dans les deux sens. L'e-ink coupe en
             // plus toute animation : sur une liseuse, chaque transition est un
             // rafraîchissement d'écran raté.
-            contraste: { bg: '#000000', fg: '#ffffff' },
-            eink:      { bg: '#ffffff', fg: '#000000' },
+            contraste: { nom: 'Contraste', bg: '#000000', fg: '#ffffff', theme: 'amoled' },
+            eink:      { nom: 'E-ink', bg: '#ffffff', fg: '#000000', theme: 'contrast' },
         };
+        /** Toute la page prend le papier choisi, barres et panneaux compris (UXD-65). */
+        function poserPapier() {
+            const t = THEMES[ns.theme] || THEMES.auto;
+            const racine = document.documentElement;
+            if (racine.dataset.papier === (t.bg ? ns.theme : undefined)) return;
+            if (t.bg) {
+                racine.dataset.papier = ns.theme;
+                racine.style.setProperty('--papier', t.bg);
+                racine.style.setProperty('--encre-papier', t.fg);
+            } else delete racine.dataset.papier;
+            window.Theme?.poserPapier?.(t.bg ? { theme: t.theme, fond: t.bg } : null);
+        }
         function loadSettings() {
             ['size', 'lh', 'width', 'font', 'theme', 'mode', 'para', 'marge', 'justif', 'cesure', 'regle', 'bionique'].forEach(k => {
                 const v = window.Storage?.getPref('novel_' + k);
@@ -115,9 +130,7 @@
         function applySettings() {
             const w = zone();
             if (!w) return;
-            const t = THEMES[ns.theme] || THEMES.dark;
-            w.style.setProperty('--novel-bg', t.bg);
-            w.style.setProperty('--novel-fg', t.fg);
+            poserPapier();
             w.style.setProperty('--novel-size', ns.size + 'px');
             w.style.setProperty('--novel-lh', String(ns.lh));
             w.style.setProperty('--novel-width', ns.width + 'ch');
@@ -145,48 +158,54 @@
             panel.id = 'novelSettings';
             panel.className = 'novel-settings-pop';
             const marge = ns.marge || (window.innerWidth <= 600 ? 16 : 20);
-            const seg = (key, opts, cur) => `<div class="ns-seg" data-key="${key}">` +
-                opts.map(o => `<button data-val="${o.v}" class="${cur == o.v ? 'on' : ''}">${o.l}</button>`).join('') + `</div>`;
+            const seg = (key, opts, cur) => `<div class="ns-seg" role="group" aria-labelledby="nsNom-${key}" data-key="${key}">` +
+                opts.map(o => `<button type="button" data-val="${o.v}" class="${cur == o.v ? 'on' : ''}" aria-pressed="${cur == o.v}">${o.l}</button>`).join('') + `</div>`;
+            const ligne = (key, nom, opts, cur) => `<div class="ns-ligne"><span id="nsNom-${key}">${nom}</span>${seg(key, opts, cur)}</div>`;
+            const ouiNon = [{v:'0',l:'Non'},{v:'1',l:'Oui'}];
+            const mesure = (nom, champ, valeur) => `<div class="ns-mesure"><span>${nom}</span>${champ}${valeur}</div>`;
             panel.innerHTML = `
-                <div class="ns-head"><span>Réglages de lecture</span><button class="ns-close" id="nsClose" aria-label="Fermer les réglages de lecture">✕</button></div>
-                <div class="ns-label"><span>Thème</span></div>
-                ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
-                <div class="ns-label"><span>Taille du texte</span><span id="nsSizeVal">${ns.size}px</span></div>
-                <input type="range" id="nsSize" class="ns-range" min="13" max="26" step="1" value="${ns.size}">
-                <div class="ns-label"><span>Interligne</span><span id="nsLhVal">${ns.lh}</span></div>
-                <input type="range" id="nsLh" class="ns-range" min="1.4" max="2.4" step="0.05" value="${ns.lh}">
-                <div class="ns-label"><span>Largeur de colonne</span><span id="nsWidthVal">${ns.width} caractères</span></div>
-                <input type="range" id="nsWidth" class="ns-range" min="45" max="100" step="5" value="${ns.width}">
-                <div class="ns-label"><span>Police</span></div>
-                ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}].concat(policePerso ? [{v:'perso',l:'Ma police'}] : []), ns.font)}
-                <div class="ns-polices">
-                    <button type="button" class="btn btn-secondary btn-sm" id="nsPoliceImporter">${policePerso ? 'Changer de police…' : 'Importer une police…'}</button>
-                    ${policePerso ? '<button type="button" class="btn btn-secondary btn-sm" id="nsPoliceRetirer">Retirer ma police</button>' : ''}
-                    <input type="file" id="nsPoliceFichier" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+                <div class="ns-head"><span>Réglages de lecture</span><button type="button" class="ns-close" id="nsClose" aria-label="Fermer les réglages de lecture"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+                <div class="ns-groupe">
+                    <div class="ns-label"><span id="nsNom-theme">Papier</span><span id="nsThemeVal">${(THEMES[ns.theme] || THEMES.auto).nom}</span></div>
+                    ${seg('theme', Object.keys(THEMES).map((v) => ({ v, l: 'Aa' })), ns.theme)}
                 </div>
-                ${pages ? `<div class="ns-label"><span>Mode de lecture</span></div>
-                ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}` : ''}
-                ${outils.length ? '<div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>' : ''}
-                ${outils.map((o) => `<button type="button" class="btn btn-secondary btn-sm ns-net" id="${o.id}">${o.libelle}</button>`).join('')}`;
-            panel.querySelector('[data-key="font"]').previousElementSibling.insertAdjacentHTML('beforebegin', `<div class="ns-label"><span>Espace entre paragraphes</span><span id="nsParaVal">${Math.round(ns.para * 100)} %</span></div>
-                <input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">
-                <div class="ns-label"><span>Marges de l'écran</span><span id="nsMargeVal">${marge}px</span></div>
-                <input type="range" id="nsMarge" class="ns-range" min="4" max="60" step="4" value="${marge}" aria-label="Marges de l'écran">
-                <div class="ns-label"><span>Alignement</span></div>
-                ${(seg('justif', [{v:'0',l:'À gauche'},{v:'1',l:'Justifié'}], ns.justif))}
-                <div class="ns-label"><span>Couper les mots longs</span></div>
-                ${(seg('cesure', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.cesure))}
-                ${pages ? `<div class="ns-label"><span>Règle de lecture</span></div>
-                ${seg('regle', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.regle)}
-                <div class="ns-label"><span>Lecture bionique</span></div>
-                ${bionique() ? seg('bionique', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.bionique) : '<p class="ns-note">Ce navigateur ne sait pas l’afficher.</p>'}` : ''}`);
+                <div class="ns-groupe">
+                    <div class="ns-label"><span id="nsNom-font">Police</span></div>
+                    ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}].concat(policePerso ? [{v:'perso',l:'Ma police'}] : []), ns.font)}
+                    <div class="ns-polices">
+                        <button type="button" id="nsPoliceImporter">${policePerso ? 'Changer de police…' : 'Importer une police…'}</button>
+                        ${policePerso ? '<button type="button" id="nsPoliceRetirer">Retirer ma police</button>' : ''}
+                        <input type="file" id="nsPoliceFichier" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+                    </div>
+                </div>
+                <div class="ns-groupe">
+                    ${mesure('Taille du texte', `<input type="range" id="nsSize" class="ns-range" min="13" max="26" step="1" value="${ns.size}" aria-label="Taille du texte">`, `<span id="nsSizeVal">${ns.size}px</span>`)}
+                    ${mesure('Interligne', `<input type="range" id="nsLh" class="ns-range" min="1.4" max="2.4" step="0.05" value="${ns.lh}" aria-label="Interligne">`, `<span id="nsLhVal">${ns.lh}</span>`)}
+                    ${mesure('Largeur de colonne', `<input type="range" id="nsWidth" class="ns-range" min="45" max="100" step="5" value="${ns.width}" aria-label="Largeur de colonne">`, `<span id="nsWidthVal">${ns.width} caractères</span>`)}
+                    ${mesure('Espace entre paragraphes', `<input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">`, `<span id="nsParaVal">${Math.round(ns.para * 100)} %</span>`)}
+                    ${mesure('Marges de l’écran', `<input type="range" id="nsMarge" class="ns-range" min="4" max="60" step="4" value="${marge}" aria-label="Marges de l’écran">`, `<span id="nsMargeVal">${marge}px</span>`)}
+                </div>
+                <div class="ns-groupe">
+                    ${pages ? ligne('mode', 'Mode de lecture', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode) : ''}
+                    ${ligne('justif', 'Alignement', [{v:'0',l:'À gauche'},{v:'1',l:'Justifié'}], ns.justif)}
+                    ${ligne('cesure', 'Couper les mots longs', ouiNon, ns.cesure)}
+                    ${pages ? ligne('regle', 'Règle de lecture', ouiNon, ns.regle) : ''}
+                    ${!pages ? '' : bionique() ? ligne('bionique', 'Lecture bionique', ouiNon, ns.bionique) : '<div class="ns-ligne"><span>Lecture bionique</span></div><p class="ns-note">Ce navigateur ne sait pas l’afficher.</p>'}
+                </div>
+                ${outils.length ? `<div class="ns-groupe">
+                    <div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>
+                    ${outils.map((o) => `<button type="button" class="ns-net" id="${o.id}">${o.libelle}</button>`).join('')}
+                </div>` : ''}`;
             const maPolice = panel.querySelector('[data-val="perso"]');
             if (maPolice) maPolice.textContent = policePerso;
-            // Chaque thème se montre : son fond, son encre.
+            // Chaque papier se montre : son fond, son encre. Chaque police aussi.
             panel.querySelectorAll('[data-key="theme"] button').forEach((b) => {
-                b.style.setProperty('--fond', THEMES[b.dataset.val].bg);
-                b.style.setProperty('--encre', THEMES[b.dataset.val].fg);
+                const t = THEMES[b.dataset.val];
+                b.title = t.nom;
+                b.setAttribute('aria-label', t.nom);
+                if (t.bg) { b.style.setProperty('--fond', t.bg); b.style.setProperty('--encre', t.fg); }
             });
+            panel.querySelectorAll('[data-key="font"] button').forEach((b) => { b.style.fontFamily = FONTS[b.dataset.val]; });
             document.body.appendChild(panel);
             panel.querySelectorAll('input[type=\"range\"]').forEach((r) => window.MHBarre?.jauge(r));
             const retirer = () => panel.remove();
@@ -240,9 +259,9 @@
             panel.querySelectorAll('.ns-seg').forEach(sg => {
                 const key = sg.dataset.key;
                 sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-                    sg.querySelectorAll('button').forEach(x => x.classList.remove('on'));
-                    b.classList.add('on');
+                    sg.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
                     saveSetting(key, b.dataset.val);
+                    if (key === 'theme') panel.querySelector('#nsThemeVal').textContent = THEMES[b.dataset.val].nom;
                 }));
             });
         }

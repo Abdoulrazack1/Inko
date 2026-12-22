@@ -91,3 +91,34 @@ test('au bureau : les gestes rares sont dans « ⋯ », et un menu suivi d’une
     await page.mouse.move(640, 20);
     await expect.poll(() => nu(page)).toBe(false);
 });
+
+test('un seul papier : celui d’Inko, ou celui qu’on choisit, pour le texte comme pour les barres (UXD-65)', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await ouvrir(page);
+    const fonds = () => page.evaluate(() => ['#novelWrap', '#novelToolbar', 'body'].map((s) => getComputedStyle(document.querySelector(s)).backgroundColor));
+    const uni = async (couleur) => expect.poll(fonds).toEqual([couleur, couleur, couleur]);
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
+    // Rien de choisi : le papier de l'interface, et il change avec elle.
+    await page.evaluate(() => window.Theme.apply('light'));
+    await uni('rgb(238, 236, 230)');
+    await page.evaluate(() => window.Theme.apply('dark'));
+    await uni('rgb(17, 17, 19)');
+    // Un papier choisi vaut pour toute la page, sans changer le thème d'Inko.
+    const avant = await page.evaluate(() => window.Storage.getPref('theme'));
+    await page.locator('#btnNovelSettings').click();
+    const panneau = page.locator('#novelSettings');
+    await panneau.getByRole('button', { name: 'Sépia' }).click();
+    await uni('rgb(241, 231, 208)');
+    await expect(panneau.locator('#nsThemeVal')).toHaveText('Sépia');
+    expect(await theme()).toBe('light');
+    expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content)).toBe('#f1e7d0');
+    await page.evaluate(() => window.Theme.apply());   // un autre onglet, le système : le papier reste
+    await uni('rgb(241, 231, 208)');
+    expect(await page.evaluate(() => window.Storage.getPref('theme'))).toBe(avant);
+    await panneau.getByRole('button', { name: 'Comme Inko' }).click();
+    expect((await fonds())[0]).not.toBe('rgb(241, 231, 208)');
+    expect(await page.evaluate(() => document.documentElement.dataset.papier)).toBeUndefined();
+    // Un livre ouvert n'a ni pied de site ni bouton « haut de page ».
+    await expect(page.locator('#btnBackTop')).toBeHidden();
+    await expect(page.locator('footer:visible')).toHaveCount(0);
+});

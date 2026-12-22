@@ -516,7 +516,7 @@
         const ttsSupported = 'speechSynthesis' in window;
         body.innerHTML = `<div class="novel-wrap" id="novelWrap">
             <div class="novel-content lr-text" id="lrText"></div>
-            <div class="lr-suite"><button type="button" class="btn btn-primary" id="lrSuite"></button></div>
+            <div class="novel-endzone"><button type="button" class="novel-suite" id="lrSuite"><span><small>Chapitre suivant</small><strong></strong></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>`;
         const reglages = window.MHReglagesTexte({ zone: () => document.getElementById('novelWrap') });
         reglages.demarrer();
@@ -568,7 +568,7 @@
             const suite = document.getElementById('lrSuite');
             suite.hidden = !apres;
             suite.onclick = apres || null;
-            if (apres) suite.textContent = `${nomDe(i + 1)} →`;
+            if (apres) suite.querySelector('strong').textContent = nomDe(i + 1);
             pied = window.MHBarre.pied({ quoi: 'Avancement dans le chapitre', prec: avant, suiv: apres, deplacer: allerA });
             document.body.classList.remove('lecteur-nu');
             allerA(pct);

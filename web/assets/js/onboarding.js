@@ -268,6 +268,7 @@
         serie:        'Le bouton de bibliothèque range la série (statut, catégories, alertes) ; « ⋯ » regroupe le reste.',
         chapitre:     'Clique à gauche ou à droite pour tourner les pages. « S » ouvre les réglages, « F » passe en plein écran.',
         chapitreDoigt: 'Touche à gauche ou à droite pour tourner les pages.',
+        lecture:      'Sélectionne une phrase pour la surligner ou l’annoter. « Aa » règle le papier, la police et la taille.',
         stats:        'Ton objectif hebdomadaire peut se caler sur ton rythme réel — le lien est sous la barre de progression.',
         profil:       "L'onglet Historique permet d'exporter ou de retirer des lectures, une par une.",
         notifications:'Règle la fréquence de vérification ici. Une série se met en sourdine depuis sa fiche, sans cesser de la suivre.',
@@ -287,7 +288,7 @@
         if (!texte || astucesVues().has(page)) return false;
         // Jamais par-dessus la visite guidee : deux explications simultanees
         // n'en font aucune.
-        if (veil) return false;
+        if (veil || document.querySelector('dialog[open], .novel-settings-pop, .reader-settings-pop')) return false;
         marquerAstuceVue(page);
         injecterStyles();
         const el = document.createElement('div');

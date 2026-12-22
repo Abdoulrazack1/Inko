@@ -185,10 +185,9 @@ test('FEA-12 : la police aérée et les thèmes contraste / e-ink s’emportent 
 test('FEA-12 : le lecteur propose ces réglages et sait les appliquer', () => {
     const L = lire('web', 'assets', 'js', 'reglages-texte.js');
     assert.match(L, /\{v:'aere',l:'Aérée'\}/);
-    assert.match(L, /\{v:'contraste',l:'Contraste'\},\{v:'eink',l:'E-ink'\}/);
     assert.match(L, /aere: +"'Atkinson Hyperlegible'.*Verdana/, 'aucune police téléchargée : celles du système');
-    assert.match(L, /contraste: \{ bg: '#000000', fg: '#ffffff' \}/);
-    assert.match(L, /eink: +\{ bg: '#ffffff', fg: '#000000' \}/);
+    assert.match(L, /contraste: \{ nom: 'Contraste', bg: '#000000', fg: '#ffffff',/);
+    assert.match(L, /eink: +\{ nom: 'E-ink', bg: '#ffffff', fg: '#000000',/);
     assert.match(L, /w\.classList\.toggle\('novel-aere', ns\.font === 'aere'\);/);
     assert.match(L, /document\.body\.classList\.toggle\('lecture-eink', ns\.theme === 'eink'\);/);
     const css = lire('web', 'assets', 'css', 'lecture.css');
