@@ -1930,14 +1930,8 @@ a[data-nsfw] .manga-card-cover::after,
   .im-pill { bottom: 76px !important; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px) + 18px) !important; }
 }
 
-/* LARGEUR-DEBORDE : à 320 px, logo + cinq boutons + avatar dépassaient de
-   39 px et la page défilait de côté. Sous 360 px, l'actualisation quitte
-   l'en-tête (la bibliothèque a son bouton « Vérifier les chapitres ») et
-   les écarts se resserrent. */
-@media (max-width: 360px) {
-  .site-header #btnRefresh { display: none; }
-  .site-header, .header-actions { gap: var(--sp-1); }
-}
+/* LARGEUR-DEBORDE : sous 360 px les écarts de l'en-tête se resserrent. */
+@media (max-width: 360px) { .site-header, .header-actions { gap: var(--sp-1); } }
 
 /* MOB-ZOOM-SAISIE : sous 16 px, Safari iOS zoome toute la page à chaque
    champ touché. Plancher de 16 px pour la saisie, au téléphone seulement. */
@@ -2572,17 +2566,6 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    ne suffisait plus : un décalage (barre de titre, en-tête) le faisait
    dépasser par-dessus le titre de l'écran sur téléphone. */
 .skip-link:not(:focus) { opacity: 0; pointer-events: none; clip-path: inset(50%); }
-
-/* Téléphone : l'en-tête ne garde que musique, notifications et profil.
-   Les autres raccourcis (lecture privée, reprendre, actualiser, réglages) sont
-   dans « Plus » et sur les pages concernées ; sept icônes de 40 px ne tiennent
-   pas sur 375 px sans écraser le logo. */
-@media (max-width: 560px) {
-  .site-header #btnIncognito,
-  .site-header #btnContinue,
-  .site-header #btnRefresh,
-  .site-header a[href="parametres.html"] { display: none !important; }
-}
 
 /* ══ Contraste forcé (A11Y-16) ══════════════════════════════════════════
    En « Contraste élevé » de Windows, le navigateur remplace nos couleurs :

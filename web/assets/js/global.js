@@ -272,6 +272,8 @@
         chart:     '<path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="13" width="3" height="4"/>',
         folder:    '<path d="M4 5h5l2 3h9v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/>',
         puzzle:    '<path d="M10 3h4v3a2 2 0 1 0 4 0V6h3v4h-1a2 2 0 1 0 0 4h1v4h-4v-1a2 2 0 1 0-4 0v1H6v-4h1a2 2 0 1 0 0-4H6V6h4z"/>',
+        refresh:   '<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+        volet:     '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
         gear:      '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
         dice:      '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1.3" fill="currentColor" stroke="none"/>',
         play:      '<polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/>',
@@ -2574,6 +2576,40 @@
         return window.MH.ouvrirMenuReprise(btn);
     }
 
+    /* ── Navigation principale (UXD-21) ───────────────────────
+       Au-delà de 1024 px, coquille.css en fait une barre latérale : chaque
+       page y a son icône et son mot. Les commandes (reprendre, vérifier…) y
+       descendent aussi, ce qui laisse trois icônes en haut. Les lecteurs
+       gardent la rangée de mots et leurs commandes dans l'en-tête. */
+    const outilsHTML = (classe) => {
+        const mot = (icone, texte) => window.MH.icon(icone, 18) + (classe ? '' : `<span class="rail-mot">${texte}</span>`);
+        return `<button type="button" class="${classe}" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10" style="display:none">${mot('play', 'Reprendre')}</button>
+            <button type="button" class="${classe}" id="btnRefresh" title="Vérifier les nouveaux chapitres de mes séries" aria-label="Vérifier les nouveaux chapitres de mes séries">${mot('refresh', 'Vérifier')}</button>
+            <button type="button" class="${classe}" id="btnIncognito" title="Lecture privée : rien n’est noté dans l’historique">${mot('incognito', 'Lecture privée')}</button>`;
+    };
+    const navigationHTML = (page) => {
+        const lecteur = page === 'chapitre';
+        const lien = (id, mot, icone, { cle = '', actif = page === id, plus = '', attr = '' } = {}) =>
+            `<a href="${id}.html" class="${actif ? 'active' : ''}"${actif ? ' aria-current="page"' : ''}${attr}>${lecteur ? '' : window.MH.icon(icone, 18)}<span class="rail-mot"${cle ? ` data-i18n="nav.${cle}"` : ''}>${mot}</span>${plus}</a>`;
+        const hasard = lien('catalogue', 'Aléatoire', 'dice', { cle: 'random', actif: false, attr: ' id="navRandom" role="button"' });
+        return lien('accueil', 'Accueil', 'home', { cle: 'home' })
+            + lien('catalogue', 'Catalogue', 'catalogue', { cle: 'catalog', actif: ['catalogue', 'serie', 'chapitre'].includes(page) })
+            + lien('bibliotheque', 'Bibliothèque', 'book', { cle: 'library', plus: '<span class="nav-badge" id="navLibBadge" style="display:none"></span>' })
+            + lien('notes', 'Journal', 'bookmark')
+            + (lecteur ? hasard : lien('collections', 'Mes listes', 'folder') + lien('downloads', 'Téléchargements', 'download') + lien('stats', 'Statistiques', 'chart'))
+            + lien('sources', 'Sources', 'puzzle', { cle: 'sources' })
+            + (lecteur ? '' : `<div class="rail-outils" role="group" aria-label="Commandes">${outilsHTML('')}${hasard}</div>
+            <div class="rail-bas">${lien('parametres', 'Paramètres', 'gear')}
+            <button type="button" id="railBascule">${window.MH.icon('volet', 18)}<span class="rail-mot"></span></button></div>`);
+    };
+    function majRail() {
+        const b = document.getElementById('railBascule');
+        if (!b) return;
+        const replie = document.documentElement.dataset.rail === 'replie';
+        b.querySelector('.rail-mot').textContent = replie ? 'Déplier' : 'Replier';
+        b.setAttribute('aria-expanded', String(!replie));
+    }
+
     /* ── Header HTML ─────────────────────────────────────── */
     const headerHTML = (activePage) => {
         const u = window.API?.user;
@@ -2598,7 +2634,7 @@
         const adminBtn = '';
 
         return `
-        <header class="site-header">
+        <header class="site-header" data-tauri-drag-region>
           <a href="accueil.html" class="header-logo">
             <img src="/assets/img/icon.svg" alt="Inko" class="logo-icon" style="width:28px;height:28px;border-radius:7px">
             <span class="logo-text">Inko</span>
@@ -2608,13 +2644,7 @@
                Sans nom, un lecteur d'ecran les annonce tous « navigation », et la
                navigation par reperes ne sert plus a rien : on ne peut pas choisir
                ou aller. -->
-          <nav class="header-nav" aria-label="Navigation principale">
-            <a href="accueil.html" class="${activePage === 'accueil' ? 'active' : ''}" data-i18n="nav.home">Accueil</a>
-            <a href="catalogue.html" class="${['catalogue','serie','chapitre'].includes(activePage) ? 'active' : ''}" data-i18n="nav.catalog">Catalogue</a>
-            <a href="bibliotheque.html" class="${activePage === 'bibliotheque' ? 'active' : ''}" style="position:relative"><span data-i18n="nav.library">Bibliothèque</span><span class="nav-badge" id="navLibBadge" style="display:none"></span></a>
-            <a href="notes.html" class="${activePage === 'notes' ? 'active' : ''}">Journal</a>
-            <a href="catalogue.html" id="navRandom" role="button" data-i18n="nav.random">Aléatoire</a>
-            <a href="sources.html" class="${activePage === 'sources' ? 'active' : ''}" data-i18n="nav.sources">Sources</a>
+          <nav class="header-nav" aria-label="Navigation principale">${navigationHTML(activePage)}
           </nav>
           <div class="header-search">
             <span class="header-search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="vertical-align:middle"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
@@ -2622,13 +2652,10 @@
             <div class="search-dropdown" id="searchDropdown"></div>
           </div>
           <div class="header-actions">
-            <button class="header-icon-btn" id="btnIncognito" title="Mode incognito (lecture privée)">${window.MH.icon('incognito', 17)}</button>
-            <button class="header-icon-btn" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg></button>
-            <button class="header-icon-btn" id="btnRefresh" title="Vérifier les nouveaux chapitres de mes séries" aria-label="Vérifier les nouveaux chapitres de mes séries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" style="vertical-align:middle"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg></button>
+            ${activePage === 'chapitre' ? outilsHTML('header-icon-btn') : ''}
             <button class="header-icon-btn" id="btnMusic" title="Musique (s'ouvre dans une fenêtre qui reste en lecture)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             ${bell}
             ${adminBtn}
-            <a href="parametres.html" class="header-icon-btn ${activePage === 'parametres' ? 'active' : ''}" title="Paramètres" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></a>
             ${userBlock}
           </div>
         </header>`;
@@ -3048,6 +3075,7 @@
             const place = recherche && neuf.querySelector('.header-search');
             if (place) place.replaceWith(recherche);
             oldHeader.replaceWith(neuf);
+            majRail();
             if (actif && place) { champ.focus({ preventScroll: true }); champ.setSelectionRange(...position); }
             barreApp(activePage);              // l'en-tête reconstruit perdait sa barre d'app
             if (!place) initSearch();
@@ -3640,6 +3668,17 @@
         }, { passive: true });
         ['touchend', 'touchmove', 'touchcancel'].forEach(ev =>
             document.addEventListener(ev, () => clearTimeout(appuiLong), { passive: true }));
+
+        // UXD-21 : replier ou déplier la barre latérale ; le choix reste sur
+        // cet appareil, un grand écran et un portable n'ont pas la même place.
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#railBascule')) return;
+            const choix = document.documentElement.dataset.rail === 'replie' ? 'large' : 'replie';
+            try { localStorage.setItem('inko_rail', choix); } catch (err) { window.MH?.err?.('global.js:rail', err); }
+            window.MH.poserRail();
+        });
+        window.addEventListener('rail:change', majRail);
+        majRail();
 
         // Bouton incognito (lecture privée)
         document.addEventListener('click', e => {

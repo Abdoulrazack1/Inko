@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Vérifier": "Check",
+    "Reprendre": "Resume",
+    "Replier": "Collapse",
+    "Déplier": "Expand",
+    "Commandes": "Commands",
+    "Lecture privée : rien n’est noté dans l’historique": "Private reading: nothing is added to the history",
     "Autres actions": "More actions",
     "Remonter dans ma liste": "Move up in my list",
     "Active": "Active",

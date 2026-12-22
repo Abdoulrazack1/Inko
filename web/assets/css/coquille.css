@@ -1,0 +1,85 @@
+/* ══ Coquille d'application sur grand écran (UXD-21) ═════════════════════
+   Au-delà de 1024 px, la navigation de l'en-tête devient une barre latérale.
+   L'en-tête et la barre forment un seul cadre, de la même teinte ; la page
+   se lit à l'intérieur. En dessous, la barre d'onglets du bas prend le relais.
+
+   Trois largeurs de fenêtre, un seul balisage :
+   · dès 1280 px, icônes et mots ;
+   · entre 1025 et 1279 px, icônes seules — la place va au contenu ;
+   · le bouton du bas change l'un pour l'autre et s'en souvient (theme.js).
+   Les lecteurs ne chargent pas cette feuille : rien à côté de la planche. */
+@media screen and (min-width: 1025px) {
+  :root { --rail-l: 216px; }
+  :root[data-rail="replie"] { --rail-l: 64px; }
+
+  body.page-body { padding-left: var(--rail-l); }
+  .site-header { padding-left: 0; gap: var(--sp-5); }
+  .header-logo { box-sizing: border-box; width: var(--rail-l); padding-left: 18px; gap: 10px; }
+  .header-search { max-width: 460px; }
+  .header-search input { height: 38px; }
+
+  .header-nav {
+    position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--rail-l);
+    flex-direction: column; align-items: stretch; gap: var(--sp-0);
+    padding: var(--sp-3) var(--sp-2); box-sizing: border-box;
+    padding-bottom: calc(var(--sp-3) + var(--mh-dock-h, 0px));
+    background: var(--bg2); border-right: 1px solid var(--border);
+  }
+  .header-nav a, .header-nav button {
+    position: relative; flex-shrink: 0;
+    display: flex; align-items: center; gap: var(--sp-3);
+    height: 40px; padding: 0 14px; box-sizing: border-box; width: 100%;
+    background: none; border: 0; border-radius: var(--radius2);
+    font: 500 var(--t-s)/1 var(--font-body); color: var(--text2); text-align: left;
+    cursor: pointer;
+  }
+  .header-nav button:hover { color: var(--text); background: var(--bg3); }
+  .header-nav .mh-icon { flex-shrink: 0; }
+  /* La page ouverte : un pas de clarté et une encre pleine ; l'icône seule
+     prend la couleur d'accent. */
+  .header-nav a.active .mh-icon, .header-nav button.on { color: var(--accent-text, var(--accent)); }
+  .header-nav .nav-badge { position: static; margin-left: auto; }
+
+  .rail-outils, .rail-bas { display: grid; gap: var(--sp-0); padding-top: var(--sp-2); margin-top: var(--sp-2); }
+  .rail-outils { border-top: 1px solid var(--border); }
+  .rail-bas { margin-top: auto; }
+
+  /* Repliée : le mot passe en étiquette, au survol comme au clavier. Il reste
+     dans la page, donc le lien garde son nom pour un lecteur d'écran. */
+  :root[data-rail="replie"] .site-header .logo-text { display: none; }
+  :root[data-rail="replie"] .rail-mot {
+    position: absolute; left: calc(100% + 12px); z-index: 1;
+    padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle);
+    background: var(--bg4); color: var(--text); box-shadow: var(--e-flottant);
+    white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity var(--transition);
+  }
+  :root[data-rail="replie"] .header-nav :is(a, button):is(:hover, :focus-visible) .rail-mot { opacity: 1; }
+  :root[data-rail="replie"] .header-nav .nav-badge { position: absolute; top: 2px; right: 2px; }
+
+  /* Application Windows : plus de bande de titre au-dessus de l'en-tête.
+     L'en-tête sert de poignée, et réduire, agrandir et fermer se posent à
+     son bout droit. */
+  :root.tauri-app { --titlebar-h: 0px; }
+  #inko-titlebar { left: auto; height: var(--header-h); background: none; border: 0; }
+  #inko-titlebar .tb-brand { display: none; }
+  .tauri-app .site-header { padding-right: 150px; }
+
+  /* Ce qui s'ancre au bord gauche de la fenêtre s'écarte de la barre. */
+  body.page-body #inko-music { left: var(--rail-l); }
+  body.page-body .itr-astuce { left: calc(var(--rail-l) + var(--sp-4)); }
+}
+
+/* Avant que theme.js ait posé `data-rail`, la place est déjà la bonne. */
+@media screen and (min-width: 1025px) and (max-width: 1279px) {
+  :root:not([data-rail]) { --rail-l: 64px; }
+}
+
+/* Fenêtre basse : la barre défile (ses étiquettes y restent dans le cadre). */
+@media screen and (min-width: 1025px) and (max-height: 720px) {
+  .header-nav { overflow: hidden auto; scrollbar-width: thin; }
+}
+
+/* La pastille musicale et « remonter » flottent dans le coin bas droit : le
+   pied de page leur laisse la place, ses boutons de langue restent dessous. */
+@media screen and (min-width: 1025px) { .footer-bottom { padding-right: 96px; } }
