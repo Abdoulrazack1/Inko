@@ -144,7 +144,7 @@
             scrollTo({ top: 0, behavior: 'instant' });
             champ.focus({ preventScroll: true });
         });
-        addEventListener('popstate', () => { champ.value = new URLSearchParams(location.search).get('q') || ''; peindre(true); });
+        window.addEventListener('popstate', () => { champ.value = new URLSearchParams(location.search).get('q') || ''; peindre(true); });
         etroit.addEventListener('change', () => peindre(false));
         champ.value = new URLSearchParams(location.search).get('q') || '';
         peindre(false);
