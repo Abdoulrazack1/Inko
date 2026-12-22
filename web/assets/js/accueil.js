@@ -316,6 +316,7 @@
                 ? `${avec.length} série${avec.length > 1 ? 's' : ''} · ${total.toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))} chapitre${total > 1 ? 's' : ''} à lire`
                 : jamais ? 'Pas encore vérifié — lance une vérification pour voir ce qui est sorti' : 'Tout est lu. Rien de nouveau pour l’instant.';
         }
+        section.classList.toggle('shelf--rien', !avec.length);
         if (!avec.length) { track.innerHTML = ''; track.hidden = true; return; }
         track.hidden = false;
         track.innerHTML = avec.map(f => carte({

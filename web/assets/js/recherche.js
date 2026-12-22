@@ -671,11 +671,16 @@
                 : '';
             MH.contenuPret?.('recherche');
             out.innerHTML = chips + bandeauEchec + bandeauEnCours
-                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty">${nEchec && !groupesRecus.some(g => !g.error) ? 'Aucune source n’a répondu : impossible de dire si ce titre existe.' : `Aucun résultat ${filtresPoses ? 'avec ces filtres' : '. Essaie un autre titre ou vérifie tes sources'}.`}`
-                    // DS-07 : la sortie, à côté de la phrase qui l'explique.
-                    + (filtresPoses ? ' <button type="button" class="btn btn-ghost btn-sm" data-se-raz>Retirer les filtres</button>'
-                        : ' <a class="btn btn-ghost btn-sm" href="sources.html">Voir mes sources</a>')
-                    + `</div>${htmlCorr}`);
+                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty"></div>${htmlCorr}`);
+            // DS-07 : la sortie, à côté de la phrase qui l'explique.
+            const muettes = nEchec && !groupesRecus.some(g => !g.error);
+            MH.poserEtatVide(out.querySelector('.se-empty'), {
+                icone: muettes ? 'reseau' : 'search',
+                titre: muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
+                texte: muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
+                    : filtresPoses ? 'Rien ne correspond avec ces filtres.' : 'Essaie un autre titre, le titre original, ou une autre source.',
+                actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [{ libelle: 'Voir mes sources', href: 'sources.html' }],
+            });
         } else {
             out.innerHTML = chips + bandeauEchec
                 + `<div class="se-grid">${works.map(renderWorkCard).join('')}</div>` + bandeauEnCours;
@@ -725,9 +730,6 @@
         });
 
         out.querySelector('[data-se-enregistrer]')?.addEventListener('click', () => enregistrerRecherche(q));
-        out.querySelector('[data-se-raz]')?.addEventListener('click', () => {
-            typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts);
-        });
         brancherFiltres(out, q, opts);
         out.querySelectorAll('.se-chip[data-type]').forEach(b => b.addEventListener('click', () => {
             typeFilter = b.dataset.type; renderResults(q, opts);

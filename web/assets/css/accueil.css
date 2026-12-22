@@ -225,6 +225,8 @@
 .shelf { position: relative; margin-bottom: clamp(56px, 7vw, 92px); }
 .shelf--pile { margin-bottom: clamp(80px, 11vw, 140px); }
 .shelf-head { margin-bottom: var(--sp-3); }
+/* Rien à montrer : une phrase, pas la place d'une rangée. */
+.shelf--rien { margin-bottom: var(--sp-6); }
 .shelf--pile .shelf-title { font-size: var(--t-l); }
 .shelf--pile .shelf-track { grid-auto-columns: 104px; gap: 10px; }
 .shelf--pile { --carte-titre: var(--t-s); --carte-lignes: 1; }
