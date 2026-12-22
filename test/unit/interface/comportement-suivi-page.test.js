@@ -80,4 +80,5 @@ test('aucun service connecté : la page mène aux paramètres', async (t) => {
     const p = await ouvrir(t, { routes: { 'GET /me/suivi': { services: [] } } });
     await p.attendre(() => !p.$('#svAucun').hidden, 'le message');
     assert.equal(p.$('#svContenu').hidden, true);
+    assert.equal(p.$('#svAucun a').getAttribute('href'), 'parametres.html#cardComptes');
 });

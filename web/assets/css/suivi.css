@@ -5,7 +5,6 @@
 .sv h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
 .sv-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-5); }
 .sv-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0 0 var(--sp-4); }
-.sv-vide { color: var(--text2); font-size: var(--t-s); }
 .sv-service { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--t-s); color: var(--text2); margin-bottom: var(--sp-4); }
 .sv-select { min-height: 44px; padding: 0 var(--sp-3); border-radius: var(--r-controle); border: 1px solid var(--border2); background: var(--bg2); color: var(--text); font: inherit; }
 .sv-onglets { display: flex; gap: var(--sp-2); border-bottom: 1px solid var(--border2); margin-bottom: var(--sp-4); }

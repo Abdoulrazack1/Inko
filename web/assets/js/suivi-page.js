@@ -211,7 +211,15 @@
         await (window.API?.ready || Promise.resolve());
         if (!API.isLoggedIn()) { erreur({ message: 'Connecte-toi pour relier ta bibliothèque à un service.' }); return; }
         try { services = await MH.suivi.connectes(); } catch (e) { erreur(e); return; }
-        if (!services.length) { $('svAucun').hidden = false; return; }
+        if (!services.length) {
+            $('svAucun').hidden = false;
+            MH.poserEtatVide('svAucun', {
+                icone: 'lien', titre: 'Aucun service connecté',
+                texte: 'Relie un compte de suivi, et ta progression s’y met à jour toute seule pendant que tu lis.',
+                actions: [{ libelle: 'Connecter un service', href: 'parametres.html#cardComptes' }],
+            });
+            return;
+        }
         const choix = $('svService');
         for (const s of services) choix.append(el('option', { value: s.id }, s.nom));
         const demande = new URLSearchParams(location.search).get('service');

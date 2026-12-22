@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Aucune source n’a répondu": "No source replied",
+    "Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.": "There is no telling whether this title exists. Try again in a moment, or check your sources.",
+    "Rien ne correspond avec ces filtres.": "Nothing matches these filters.",
+    "Essaie un autre titre, le titre original, ou une autre source.": "Try another title, the original title, or another source.",
+    "Aucun service connecté": "No service connected",
+    "Relie un compte de suivi, et ta progression s’y met à jour toute seule pendant que tu lis.": "Link a tracking account and your progress updates there on its own while you read.",
+    "Connecter un service": "Connect a service",
     "Mes fichiers": "My files",
     "Aller à une page": "Go to a page",
     "Plus d'actions": "More actions",
@@ -2492,8 +2499,6 @@
     "Filtrer les extensions": "Filter extensions",
     "Chercher une extension": "Search for an extension",
     "Inko termine la connexion avec le service.": "Inko is finishing the connection with the service.",
-    "Aucun service de suivi n’est connecté.": "No tracking service is connected.",
-    "En connecter un dans les paramètres": "Connect one in settings",
     "Écarts": "Differences",
     "À associer": "To link",
     "Tout envoyer vers le service": "Send everything to the service",
