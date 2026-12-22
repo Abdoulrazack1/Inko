@@ -13,7 +13,7 @@ test('les sujets, la recherche sans accents, et rien trouvé', async ({ page }) 
     await expect(page.locator('#aiSommaire li')).toHaveCount(total);
     await expect(page.locator('.ai-sujet pre').first()).toBeAttached();
 
-    await page.getByLabel('Chercher dans l’aide').fill('TELEPHONE pc');
+    await page.getByLabel('Chercher dans l’aide').fill('TELEPHONE rattrape');
     await expect(page.locator('.ai-sujet:not([hidden])')).toHaveCount(1);
     await expect(page.locator('.ai-sujet:not([hidden]) h2')).toHaveText('Connecter mon téléphone au PC');
     await expect(page.locator('#aiCompte')).toHaveText(`1 sujet sur ${total}`);

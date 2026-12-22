@@ -67,4 +67,4 @@ async function deleteDatesLecture(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { getDatesLecture, setDatesLecture, deleteDatesLecture, _lireCorps: lireCorps };
+module.exports = { jourValide, getDatesLecture, setDatesLecture, deleteDatesLecture, _lireCorps: lireCorps };

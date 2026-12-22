@@ -1301,7 +1301,7 @@
             // UXD-28 : l'écran a déjà changé quand la demande part ; quitter la
             // page ne doit pas l'annuler. Au-delà de 64 Ko, le navigateur refuse
             // `keepalive` : les très grands lots partent normalement.
-            markChaptersBulk: (mangaId, chapters) => request('POST', '/me/read-chapters/bulk', { mangaId, chapters }, { keepalive: chapters.length < 300 }),
+            markChaptersBulk: (mangaId, chapters, le) => request('POST', '/me/read-chapters/bulk', { mangaId, chapters, le }, { keepalive: chapters.length < 300 }),
             // Audit AMEL-40 : annulation d'un marquage en masse.
             unmarkChaptersBulk: (mangaId, chapterIds) => request('POST', '/me/read-chapters/unmark-bulk', { mangaId, chapterIds }, { keepalive: chapterIds.length < 300 }),
 

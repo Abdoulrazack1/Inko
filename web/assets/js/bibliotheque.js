@@ -540,36 +540,10 @@
     // ── Import CSV (audit AMEL-34) ───────────────────────────
     // Symétrique de l'export : mêmes colonnes, même séparateur. Il sert aussi à
     // faire entrer une liste venue d'ailleurs (tableur, autre lecteur), d'où
-    // la tolérance sur l'ordre des colonnes et sur le séparateur.
-    function analyserCsv(texte) {
-        // BOM retiré : Excel l'ajoute à l'export, et il collerait au nom de la
-        // première colonne (« ﻿titre »), qui ne serait alors jamais reconnue.
-        const t = texte.replace(/^﻿/, '');
-        const sep = (t.split('\n')[0].match(/;/g) || []).length
-                 >= (t.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
-        const lignes = [];
-        let champ = '', ligne = [], dansGuillemets = false;
-        for (let i = 0; i < t.length; i++) {
-            const c = t[i];
-            if (dansGuillemets) {
-                if (c === '"') {
-                    if (t[i + 1] === '"') { champ += '"'; i++; }   // guillemet échappé
-                    else dansGuillemets = false;
-                } else champ += c;
-            } else if (c === '"') dansGuillemets = true;
-            else if (c === sep) { ligne.push(champ); champ = ''; }
-            else if (c === '\n') { ligne.push(champ); lignes.push(ligne); ligne = []; champ = ''; }
-            else if (c !== '\r') champ += c;
-        }
-        if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
-        // L'apostrophe posée à l'export devant une valeur qui ressemble à une
-        // formule (SEC-26) n'appartient pas au titre : l'aller-retour la retire.
-        return lignes.filter(l => l.some(v => String(v).trim()))
-            .map(l => l.map(v => (/^'[=+\-@\t\r]/.test(v) ? v.slice(1) : v)));
-    }
-
+    // la tolérance sur l'ordre des colonnes et sur le séparateur (csv.js).
     async function importerCsv(texte) {
-        const lignes = analyserCsv(texte);
+        await MH.charger('assets/js/csv.js');
+        const lignes = MH.lireCsv(texte);
         if (lignes.length < 2) throw new Error('CSV vide ou sans données');
         const entete = lignes[0].map(h => h.trim().toLowerCase());
         const col = (...noms) => {

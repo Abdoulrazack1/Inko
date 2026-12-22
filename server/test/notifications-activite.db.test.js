@@ -130,6 +130,11 @@ test('notes sur 10 : une ancienne note sur 5 est convertie, la moyenne est publi
     assert.deepStrictEqual(anonyme, { average: 7.5, count: 2, mine: null });
     assert.deepStrictEqual((await api('GET', '/ratings/oeuvre-n', A)).json.mine, { rating: 8, review: null });
     assert.deepStrictEqual((await api('GET', '/me/ratings', B)).json.map(r => [r.mangaId, r.rating, r.review]), [['oeuvre-n', 7, 'Bien.']]);
+    // Changer la note seule garde l'avis ; l'envoyer vide l'efface.
+    await api('PUT', '/ratings/oeuvre-n', B, { rating: 9 });
+    assert.deepStrictEqual((await api('GET', '/ratings/oeuvre-n', B)).json.mine, { rating: 9, review: 'Bien.' });
+    await api('PUT', '/ratings/oeuvre-n', B, { rating: 9, review: null });
+    assert.deepStrictEqual((await api('GET', '/ratings/oeuvre-n', B)).json.mine, { rating: 9, review: null });
     const avisTropLong = await api('PUT', '/ratings/oeuvre-n', A, { rating: 8, review: 'x'.repeat(70000) });
     assert.strictEqual(avisTropLong.statut, 400, 'un avis démesuré est une saisie refusée, pas une panne');
     await api('DELETE', '/ratings/oeuvre-n', A);
@@ -144,6 +149,12 @@ test('journal d’activité et statistiques suivent ce qui est fait', async (t) 
     const ev = (await api('GET', '/me/events', B)).json;
     assert.ok(ev.some(e => e.type === 'favorite'), JSON.stringify(ev).slice(0, 300));
     assert.ok(ev.some(e => e.type === 'rating'), 'la note de Basile est au journal');
+    // SUI-07 : un livre repris d'une autre liste garde le jour où il a été lu.
+    assert.strictEqual((await api('POST', '/me/read-chapters/bulk', B, { mangaId: 'act-1', chapters: [{ chapterId: 'c0', chapter: 0 }], le: '2026-02-31' })).statut, 400);
+    assert.strictEqual((await api('POST', '/me/read-chapters/bulk', B, { mangaId: 'act-2', chapters: [{ chapterId: 'x1', chapter: 1 }], le: '2020-05-04' })).statut, 200);
+    const [[lu]] = await pool.query("SELECT DATE_FORMAT(read_at, '%Y-%m-%d') AS j FROM read_chapters WHERE chapter_id = 'x1'");
+    assert.strictEqual(lu.j, '2020-05-04');
+    await api('POST', '/me/read-chapters/unmark-bulk', B, { mangaId: 'act-2', chapterIds: ['x1'] });
     const s = (await api('GET', '/me/stats', B)).json;
     assert.strictEqual(Number(s.totals.favorites), 1);
     assert.strictEqual(Number(s.totals.chapters_read), 2);

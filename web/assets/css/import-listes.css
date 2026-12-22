@@ -1,0 +1,17 @@
+/* import-listes.css — reprendre une liste d'ailleurs : Paramètres et premier
+   lancement. Une phrase, ce qu'on prend, où le chercher, un bouton. */
+.import-liste-zone:not([hidden]) { display: grid; gap: var(--sp-4); justify-items: start; }
+.il-titre { margin: 0; color: var(--text); font-size: var(--t-m); font-weight: 600; }
+.il-note { max-width: 64ch; margin: 0; color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+.il-statuts { display: flex; flex-wrap: wrap; gap: 0 var(--sp-5); margin: 0; padding: 0; border: 0; }
+.il-statuts legend { padding: 0; font-size: var(--t-s); font-weight: 600; }
+.il-statuts label { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; cursor: pointer; }
+.il-statuts input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.il-statuts small { color: var(--text3); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.il-ou { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); }
+.il-ou label { display: grid; gap: var(--sp-1); font-size: var(--t-s); font-weight: 600; }
+.il-ou select { min-width: 220px; max-width: 100%; min-height: 40px; font-weight: 400; }
+.il-geste { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.il-reste { width: 100%; }
+.il-reste summary { min-height: 44px; align-content: center; cursor: pointer; }
+.il-reste ul { max-height: 260px; margin: 0; padding: 0 0 0 var(--sp-5); overflow-y: auto; font-size: var(--t-s); line-height: 2; }
