@@ -1,0 +1,76 @@
+/* ============================================================
+   profil-affiche.css — le haut d'un profil (UXD-84)
+   ------------------------------------------------------------
+   La même affiche sur mon profil et sur un profil public : la
+   personne, ses chiffres, et en décor (`.decor`, coquille.css) la
+   couverture d'une œuvre qui est vraiment à elle : sa dernière
+   lecture, ou la première qu'elle a épinglée.
+   Rien ne s'ouvre dans ce bloc : les jetons du sombre peuvent se
+   poser sur lui en entier.
+   ============================================================ */
+.profil-hero {
+  position: relative; z-index: 0;
+  width: calc(100% - 2 * var(--sp-5)); max-width: calc(1200px - 2 * var(--sp-5)); margin: var(--sp-4) auto var(--sp-3);
+  border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
+  --decor-texte: 60%; --decor-bout: .62;
+  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78);
+  --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25); --accent-text: #ffa26b;
+}
+.profil-hero-inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); min-height: 196px; padding: var(--sp-6); }
+.profil-avatar-wrap { flex: none; }
+/* L'avatar garde la couleur de la marque : c'est le seul endroit de
+   l'application où elle désigne la personne. */
+.profil-avatar {
+  display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; overflow: hidden;
+  background: var(--accent); color: var(--sur-couleur);
+  font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 800;
+}
+.profil-avatar.a-photo { background: var(--voile); }
+.profil-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.profil-info { flex: 1; min-width: 200px; }
+.profil-name-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.profil-name { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 800; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
+/* Le niveau est une donnée : il garde la couleur, en encre. */
+.profil-level { color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 700; }
+.profil-meta { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: 6px; font-size: var(--t-s); color: var(--text2); }
+.profil-dot { color: var(--text3); }
+.profil-handle { font-weight: 500; }
+.profil-bio { max-width: 60ch; margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-m); line-height: 1.5; overflow-wrap: anywhere; }
+.profil-stats { display: flex; flex-shrink: 0; margin: 0; }
+.profil-stat { display: flex; flex-direction: column; padding: 0 var(--sp-5); border-right: 1px solid var(--border); }
+.profil-stat:first-child { padding-left: 0; }
+.profil-stat:last-child { border-right: none; padding-right: 0; }
+.profil-stat-num { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; color: var(--text); }
+.profil-stat-label { margin-top: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.profil-actions { display: flex; gap: var(--sp-2); flex-shrink: 0; }
+.profil-hero .skeleton { background: rgba(255,255,255,.12); }
+
+html[data-theme="contrast"] .profil-hero { background: #000; --text2: #fff; --text3: #fff; --border: #fff; border: 1px solid #fff; }
+html[data-encre] .profil-hero { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; }
+
+@media (max-width: 768px) {
+  .profil-hero-inner { gap: var(--sp-4); min-height: 0; padding: var(--sp-5); }
+  .profil-avatar { width: 80px; height: 80px; font-size: var(--t-2xl); }
+  .profil-name { font-size: var(--t-2xl); }
+}
+/* Au téléphone, d'un bord à l'autre : la personne, puis ses chiffres, puis ses gestes. */
+@media (max-width: 640px) {
+  .profil-hero { width: auto; margin: 0 0 var(--sp-2); border-radius: 0 0 var(--r-feuille) var(--r-feuille); --decor-bout: .84; --decor-texte: 80%; }
+  .profil-hero-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--sp-5) var(--page-cote); gap: var(--sp-4) var(--sp-3); }
+  .profil-info { min-width: 0; }
+  .profil-avatar-wrap { align-self: start; }
+  .profil-avatar { width: 72px; height: 72px; }
+  .profil-name { font-size: var(--t-xl); }
+  .profil-name-row { gap: var(--sp-0) var(--sp-2); }
+  /* Une ligne quoi qu'il arrive : la police de repli, plus large, en prenait
+     deux et tout ce qui suit sautait. */
+  .profil-meta { flex-wrap: nowrap; white-space: nowrap; }
+  .profil-since { overflow: hidden; text-overflow: ellipsis; }
+  .profil-bio { font-size: var(--t-s); }
+  .profil-stats, .profil-actions { grid-column: 1 / -1; }
+  .profil-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .profil-stat, .profil-stat:first-child, .profil-stat:last-child { padding: 0 var(--sp-1); text-align: center; }
+  .profil-stat-num { font-size: var(--t-2xl); }
+  .profil-stat-label { font-size: var(--t-xs); }
+  .profil-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
+}

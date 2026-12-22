@@ -229,6 +229,14 @@
         window.addEventListener('hashchange', () => { if (existe(demande())) activate(demande()); });
     }
 
+    /** UXD-84 : la dernière lecture fait le décor de l'affiche, et lui donne sa teinte. */
+    function poserDecor(m) {
+        const decor = document.getElementById('profilDecor');
+        if (!decor || !m.cover) return;
+        decor.innerHTML = MH.html`<img src="${MH.brut(MH.cover(m.coverThumb || m.cover, m.cover))}" alt="" data-repli="cacher">`.toString();
+        window.MHCouleur?.teinter(decor.parentNode, decor.firstChild);
+    }
+
     // ── Hero + Stats ──
     function renderHeroIdentity() {
         const u = API.user;
@@ -261,7 +269,7 @@
             // Niveau : progression douce basée sur les chapitres réellement lus
             const lvl = 1 + Math.floor(Math.sqrt(t.chapters_read || 0));
             const lvlEl = document.getElementById('profilLevel');
-            if (lvlEl) lvlEl.textContent = 'NIVEAU ' + lvl;
+            if (lvlEl) lvlEl.textContent = 'Niveau ' + lvl;
 
             const statCards = document.querySelectorAll('.stat-mini-card');
             if (statCards[0]) MH.chiffre(statCards[0].querySelector('.stat-mini-num'), t.chapters_this_month || 0);
@@ -759,6 +767,7 @@
                 // passe par le proxy comme partout ailleurs (PERF-08) ; c'était
                 // le seul endroit du fichier à contourner le helper.
                 lastCard.querySelector('.last-read-cover img').src = MH.cover(m.coverThumb, m.cover);
+                poserDecor(m);
                 lastCard.querySelector('.last-read-title').textContent = m.title;
                 lastCard.querySelector('.last-read-chap').textContent = `Chapitre ${MH.chapNum(items[0].chapter)}`;
                 // pct=null : nombre de pages inconnu (ancienne progression) —

@@ -48,3 +48,22 @@ test('un compte d’avant, sans réglage, garde son profil public', async (t) =>
     await pool.query("INSERT INTO users (username, email, password_hash) VALUES ('ancien', 'ancien@exemple.test', 'x')");
     assert.equal((await appeler(P.publicProfile, { params: { username: 'ancien' } })).corps.private, false);
 });
+
+test('une liste publique dit ce qu’elle contient, même intelligente, et montre trois couvertures (UXD-84)', async (t) => {
+    if (!disponible) return t.skip('MySQL injoignable');
+    const [u] = await pool.query("INSERT INTO users (username, email, password_hash) VALUES ('listes', 'listes@exemple.test', 'x')");
+    const id = u.insertId;
+    for (let i = 0; i < 4; i++) await pool.query("INSERT INTO favorites (user_id, manga_id, source, title, cover, status) VALUES (?, ?, 'mangadex', ?, ?, 'paused')", [id, 'p' + i, 'P' + i, `https://img.exemple.test/${i}.jpg`]);
+    await pool.query("INSERT INTO lists (user_id, name, is_public, rules) VALUES (?, 'En pause', 1, ?)", [id, JSON.stringify({ status: ['paused'] })]);
+    const [l] = await pool.query("INSERT INTO lists (user_id, name, is_public) VALUES (?, 'Ordinaire', 1)", [id]);
+    await pool.query("INSERT INTO list_items (list_id, manga_id, source, title, cover, position) VALUES (?, 'a', 'mangadex', 'A', NULL, 1), (?, 'b', 'mangadex', 'B', 'https://img.exemple.test/b.jpg', 0)", [l.insertId, l.insertId]);
+    await pool.query("INSERT INTO lists (user_id, name, is_public) VALUES (?, 'Secrète', 0)", [id]);
+    const { lists } = (await appeler(P.publicProfile, { params: { username: 'listes' } })).corps;
+    const par = Object.fromEntries(lists.map((x) => [x.name, x]));
+    assert.deepEqual(Object.keys(par).sort(), ['En pause', 'Ordinaire']);
+    assert.equal(par['En pause'].items, 4);   // elle annonçait 0
+    assert.equal(par['En pause'].covers.length, 3);
+    assert.equal(par.Ordinaire.items, 2);
+    assert.deepEqual(par.Ordinaire.covers, ['https://img.exemple.test/b.jpg']);
+    assert.equal(par.Ordinaire.contenu, undefined, 'le contenu entier ne part pas avec le profil');
+});

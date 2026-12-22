@@ -26,7 +26,9 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8');
-const CSS = lire('web', 'assets', 'css', 'profil.css').replace(/\r\n/g, '\n');
+// L'affiche est commune au profil public : sa propre feuille (UXD-84).
+const AFFICHE = lire('web', 'assets', 'css', 'profil-affiche.css').replace(/\r\n/g, '\n');
+const CSS = lire('web', 'assets', 'css', 'profil.css').replace(/\r\n/g, '\n') + '\n' + AFFICHE;
 const HTML = lire('web', 'profil.html').replace(/\r\n/g, '\n');
 const SANS_COMMENTAIRES = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -56,19 +58,21 @@ test('plus d’anneau qui pulse sans fin', () => {
     assert.ok(!/box-shadow/.test(av), 'sans halo ni ombre portée');
 });
 
-test('la bande suit le thème', () => {
-    // Elle se forçait en sombre parce que son fond était un dégradé codé
-    // en dur : elle redéfinissait --text, --text2, --text3, --bg3, --bg4,
-    // --border et --border2 pour que l'encre reste lisible dessus. Le fond
-    // parti, tout ce bloc n'a plus lieu d'être.
+test('le décor de l’affiche est une donnée : la dernière lecture (UXD-84)', () => {
+    // Elle portait des dégradés codés en dur, puis plus rien. Elle montre
+    // maintenant une œuvre qui est à la personne, avec la pièce commune.
     const h = regle('.profil-hero');
     assert.ok(h, '.profil-hero');
-    assert.match(h, /background: var\(--bg\)/);
-    assert.ok(!/--text:/.test(h), 'plus de palette forcée');
-    assert.ok(!/--border:/.test(h));
-    // Et les deux boutons en verre dépoli posés dessus.
-    assert.ok(!/\.profil-hero \.btn-secondary/.test(CSS));
-    assert.ok(!/backdrop-filter: blur\(14px\) saturate\(1\.5\)/.test(CSS));
+    assert.match(h, /border-radius: var\(--r-feuille\)/);
+    assert.match(HTML, /class="decor" id="profilDecor" aria-hidden="true"/);
+    assert.match(lire('web', 'assets', 'js', 'profil.js'), /poserDecor\(m\);/);
+    // La même feuille sur les deux pages : un seul dessin de profil.
+    for (const page of ['profil.html', 'u.html']) assert.match(lire('web', page), /assets\/css\/profil-affiche\.css/, page);
+    assert.ok(!/profil-hero/.test(lire('web', 'assets', 'css', 'profil.css') + lire('web', 'assets', 'css', 'u.css')), 'et rien ailleurs');
+    // Contraste élevé et liseuse : plus d'encre blanche forcée sur du blanc.
+    assert.match(AFFICHE, /html\[data-encre\] \.profil-hero \{[^}]*--text: #000/);
+    assert.match(AFFICHE, /html\[data-theme="contrast"\] \.profil-hero \{/);
+    assert.ok(!/backdrop-filter/.test(AFFICHE));
 });
 
 test('trois chiffres portent la bande', () => {

@@ -6,7 +6,7 @@
         MH.initPage('');
         const body = document.getElementById('upBody');
         const username = new URLSearchParams(location.search).get('u');
-        if (!username) { body.innerHTML = msg('Profil introuvable', "Aucun nom d'utilisateur fourni."); return; }
+        if (!username) { body.innerHTML = vide('Profil introuvable', 'L’adresse ne dit pas de qui montrer le profil.'); return; }
 
         // ?preview=1 : voir son propre profil comme un inconnu (audit AMEL-62)
         const apercu = new URLSearchParams(location.search).get('preview') === '1';
@@ -19,11 +19,11 @@
             // Seul un 404 dit que le profil n'existe pas. Réseau coupé ou
             // serveur en panne : le dire, avec « Réessayer ».
             if (e && e.status === 404) {
-                body.innerHTML = msg('Profil introuvable', `Aucun utilisateur nommé « ${MH.esc(username)} ».`);
+                body.innerHTML = vide('Profil introuvable', `Aucun utilisateur nommé « ${username} ».`);
             } else if (MH.poserEtatErreur) {
                 MH.poserEtatErreur(body, e, { onRetry: () => location.reload() });
             } else {
-                body.innerHTML = msg('Profil indisponible', MH.esc((e && e.message) || 'Le serveur ne répond pas.'));
+                body.innerHTML = vide('Profil indisponible', (e && e.message) || 'Le serveur ne répond pas.');
             }
             return;
         }
@@ -35,133 +35,83 @@
         render(body, p);
     });
 
-    function msg(title, m) {
-        return `<div class="up-msg">
-            <div style="font-size:var(--t-l);color:var(--text);font-weight:600;margin-bottom:8px">${MH.esc(title)}</div>
-            <div>${MH.esc(m)}</div>
-            <div style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="accueil.html">Revenir à l’accueil</a></div></div>`;
-    }
+    const vide = (titre, m) => MH.html`<div class="up-msg"><h2>${titre}</h2><p>${m}</p>
+        <a class="btn btn-secondary" href="accueil.html">Revenir à l’accueil</a></div>`.toString();
 
-    function avatarHtml(p) {
-        const a = p.avatar || (p.username || '?')[0].toUpperCase();
-        if (p.photo) return `<img src="${MH.esc((API.base || '/api') + p.photo)}" alt="">`;   // CPT-14
-        return /^https?:\/\//.test(a) ? `<img src="${MH.esc(a)}" alt="">` : MH.esc(a);
+    const fiche = (m) => `serie.html?id=${encodeURIComponent(m.mangaId)}&source=${encodeURIComponent(m.source)}`;
+    const couverture = (m) => MH.html`<img src="${MH.brut(MH.cover(m.cover, MH.placeholderCover(m.mangaId)))}" alt="" loading="lazy" decoding="async" data-repli="${MH.placeholderCover(m.mangaId)}">`;
+
+    // ── L'affiche : la même que sur mon profil (profil-affiche.css) ──
+    function affiche(p) {
+        const depuis = p.memberSince ? MH.date(p.memberSince, 'mois') : '';
+        const s = p.stats;
+        const chiffres = s ? [[s.chapters, 'Chapitres lus'], [s.series, 'Séries lues'], [s.favorites, 'Séries suivies'], [s.streak, 'Jours d’affilée']] : [];
+        // Le décor est ce que la personne montre d'elle : sa première série
+        // épinglée, sinon la dernière de sa bibliothèque si elle est publique.
+        const decor = [...(p.pins || []), ...(p.library || [])].find((m) => m.cover);
+        const lettre = p.avatar || (p.username || '?')[0].toUpperCase();
+        const photo = p.photo ? (API.base || '/api') + p.photo : /^https?:\/\//.test(lettre) ? lettre : '';   // CPT-14
+        return MH.html`<section class="profil-hero" aria-label="Profil de ${p.username}">
+            <span class="decor" aria-hidden="true">${decor ? MH.html`<img src="${MH.brut(MH.cover(decor.cover, ''))}" alt="" data-repli="cacher">` : ''}</span>
+            <div class="profil-hero-inner">
+                <div class="profil-avatar-wrap"><div class="profil-avatar${photo ? ' a-photo' : ''}">${photo ? MH.html`<img src="${photo}" alt="">` : lettre}</div></div>
+                <div class="profil-info">
+                    <div class="profil-name-row"><div class="profil-name">${p.username}</div>${p.isOwner ? MH.html`<span class="profil-level">C’est toi</span>` : ''}</div>
+                    ${depuis ? MH.html`<div class="profil-meta"><span class="profil-since">Membre depuis ${depuis}</span></div>` : ''}
+                    ${p.bio ? MH.html`<p class="profil-bio">${p.bio}</p>` : ''}
+                </div>
+                ${chiffres.length ? MH.html`<div class="profil-stats">${chiffres.map(([n, mot]) => MH.html`<div class="profil-stat"><span class="profil-stat-num">${MH.nombre(n || 0)}</span><span class="profil-stat-label">${mot}</span></div>`)}</div>` : ''}
+                ${p.isOwner ? MH.html`<div class="profil-actions"><a class="btn btn-ghost btn-sm" href="profil.html">Mon profil</a></div>` : ''}
+            </div>
+        </section>`;
     }
 
     function render(body, p) {
-        const since = MH.date(p.memberSince, 'mois');
-        const top = `
-            <div class="up-top">
-                <div class="up-avatar">${avatarHtml(p)}</div>
-                <div>
-                    <div class="up-name">${MH.esc(p.username)}${p.isOwner ? ' <span style="font-size:var(--t-s);color:var(--text3);font-weight:400">(toi)</span>' : ''}</div>
-                    ${since ? `<div class="up-since">Membre depuis ${since}</div>` : ''}
-                    ${p.bio ? `<div class="up-bio">${MH.esc(p.bio)}</div>` : ''}
-                </div>
-            </div>`;
-
-        if (p.hidden) {
-            // Le bandeau d'apercu passe AVANT le cadenas : c'est justement
-            // quand tout est masque qu'on a besoin de savoir pourquoi et
-            // comment revenir.
-            body.innerHTML = top + bandeauApercu(p)
-                + `<div class="up-panel"><div class="up-msg" style="padding:30px 20px">${MH.icon('lock', 16)} Ce profil est privé.</div></div>`;
-            return;
-        }
-
-        const s = p.stats;
-        const cards = s ? [
-            ['accent', s.chapters || 0, 'Chapitres lus'],
-            ['', s.series || 0, 'Séries'],
-            ['', s.favorites || 0, 'Favoris'],
-            ['accent', s.streak || 0, "Jours d'affilée"],
-            ['', s.ratings || 0, 'Notes'],
-        ] : [];
-        const badges = (p.badges || []);
-        const pins = p.pins || [];
-        const lists = p.lists || [];
-
-        body.innerHTML = top + bandeauApercu(p) + `
-            ${cards.length ? `<div class="up-cards">
-                ${cards.map(([c, v, l]) => `<div class="up-card ${c}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}
-            </div>` : ''}
-            ${vitrine(pins)}
-            ${s ? `<div class="up-panel">
-                <h2>Badges ${badges.length ? `<span style="color:var(--text3);font-weight:400">${badges.length}</span>` : ''}</h2>
-                ${badges.length
-        ? `<div class="up-badges">${badges.map(b => `<div class="up-badge" title="${MH.esc(b.name)}"><span class="ic">${b.icon}</span><span class="nm">${MH.esc(b.name)}</span></div>`).join('')}</div>`
-        : `<div class="up-msg" style="padding:20px">Aucun badge pour l'instant.</div>`}
-            </div>` : ''}
-            ${listesHtml(lists)}
-            ${bibliothequeHtml(p.library)}
-            ${sectionsMasquees(p)}`;
+        body.innerHTML = MH.html`${affiche(p)}<div class="up-wrap">${bandeauApercu(p)}${p.hidden
+            ? MH.html`<div class="up-msg">${MH.brut(MH.icon('lock', 28))}<h2>Ce profil est privé</h2></div>`
+            : MH.html`${couvertures('Séries épinglées', p.pins)}${listes(p.lists || [])}${succes(p.badges || [])}${couvertures('Bibliothèque', p.library)}${sectionsMasquees(p)}`}</div>`.toString();
+        const hero = body.querySelector('.profil-hero'), image = hero.querySelector('.decor img');
+        if (image) window.MHCouleur?.teinter(hero, image);
+        // Rien à montrer et rien de masqué : le dire, plutôt qu'une page vide.
+        const zone = body.querySelector('.up-wrap');
+        if (!zone.children.length) zone.innerHTML = MH.html`<div class="up-msg"><h2>Rien à montrer pour l’instant</h2><p>Les séries épinglées et les listes publiques de ${p.username} apparaîtront ici.</p></div>`.toString();
     }
 
     // Audit AMEL-62 : dire clairement qu'on regarde en tant qu'inconnu, et
-    // comment en sortir. Sans ce bandeau, l'aperçu se confond avec la vraie
-    // page et on croit avoir tout masqué alors qu'on n'a fait que regarder.
+    // comment en sortir. Le bandeau passe AVANT le cadenas : c'est quand tout
+    // est masqué qu'on a besoin de savoir pourquoi et comment revenir.
     function bandeauApercu(p) {
         if (!p.preview) return '';
-        return `<div class="up-panel" style="border-color:var(--orange);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px;font-size:var(--t-s);color:var(--text2)">
-                <strong style="color:var(--text)">Aperçu public</strong> — voici exactement ce que voit une personne qui n'est pas connectée.
-            </div>
-            <a class="btn btn-ghost btn-sm" href="u.html?u=${encodeURIComponent(p.username)}">Revenir à ma vue</a>
-        </div>`;
+        return MH.html`<div class="up-apercu"><p><strong>Aperçu public.</strong> Voici ce que voit une personne qui n’est pas connectée.</p>
+            <a class="btn btn-secondary btn-sm" href="u.html?u=${encodeURIComponent(p.username)}">Revenir à ma vue</a></div>`;
     }
 
-    // Audit AMEL-63 : la vitrine passe AVANT les badges. C'est le seul contenu
-    // choisi du profil ; les compteurs, eux, se remplissent tout seuls.
-    function vitrine(pins) {
-        if (!pins.length) return '';
-        return `<div class="up-panel">
-            <h2>Séries épinglées <span style="color:var(--text3);font-weight:400">${pins.length}</span></h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-top:12px">
-                ${pins.map(m => `<a href="serie.html?id=${encodeURIComponent(m.mangaId)}&source=${encodeURIComponent(m.source)}"
-                    style="text-decoration:none;color:inherit">
-                    <img src="${MH.cover(m.cover)}" alt="" loading="lazy"
-                         style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:var(--bg3)">
-                    <div style="font-size:var(--t-xs);margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MH.esc(m.title)}</div>
-                </a>`).join('')}
-            </div>
-        </div>`;
+    // Audit AMEL-63 : la vitrine passe en premier. C'est le seul contenu
+    // choisi du profil ; les succès et les compteurs se remplissent tout seuls.
+    const STATUTS = { reading: 'En cours', completed: 'Terminé', planned: 'À lire', paused: 'En pause', dropped: 'Abandonné' };
+    function couvertures(titre, series) {
+        if (!series || !series.length) return '';
+        return MH.html`<section class="up-part"><h2>${titre} <span class="up-n">${series.length}</span></h2>
+            <ul class="up-couvs">${series.map((m) => MH.html`<li><a class="up-serie" href="${fiche(m)}">
+                <span class="up-couv">${couverture(m)}</span>
+                <span class="up-titre">${m.title}</span>${STATUTS[m.status] ? MH.html`<span class="up-statut">${STATUTS[m.status]}</span>` : ''}</a></li>`)}</ul></section>`;
     }
 
-    // Les listes publiques étaient renvoyées par l'API depuis BUG-09 mais
-    // cette page ne les affichait nulle part : marquer une liste « publique »
-    // ne la rendait toujours visible sur aucun écran.
-    function listesHtml(lists) {
-        if (!lists.length) return '';
-        return `<div class="up-panel">
-            <h2>Listes publiques <span style="color:var(--text3);font-weight:400">${lists.length}</span></h2>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-                ${lists.map(l => `<a href="liste.html?id=${encodeURIComponent(l.id)}"
-                    style="display:flex;justify-content:space-between;gap:12px;padding:11px 13px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;text-decoration:none;color:inherit">
-                    <div style="min-width:0;overflow-wrap:anywhere">
-                        <div style="font-size:var(--t-s);font-weight:600">${MH.esc(l.name)}</div>
-                        ${l.description ? `<div style="font-size:var(--t-s);color:var(--text3);margin-top:2px">${MH.esc(l.description)}</div>` : ''}
-                    </div>
-                    <div style="font-size:var(--t-s);color:var(--text3);white-space:nowrap">${l.items} série${l.items > 1 ? 's' : ''}</div>
-                </a>`).join('')}
-            </div>
-        </div>`;
+    // Les listes publiques, avec leurs trois premières couvertures.
+    function listes(toutes) {
+        if (!toutes.length) return '';
+        return MH.html`<section class="up-part"><h2>Listes publiques <span class="up-n">${toutes.length}</span></h2>
+            <ul class="up-listes">${toutes.map((l) => MH.html`<li><a class="up-liste" href="liste.html?id=${encodeURIComponent(l.id)}">
+                <span class="up-pile" aria-hidden="true">${(l.covers || []).map((c) => MH.html`<span><img src="${MH.brut(MH.cover(c, ''))}" alt="" loading="lazy" data-repli="cacher"></span>`)}</span>
+                <span class="up-liste-texte"><strong>${l.name}</strong>${l.description ? MH.html`<span class="up-liste-mot">${l.description}</span>` : ''}
+                    <span class="up-statut">${l.items} série${l.items > 1 ? 's' : ''}</span></span></a></li>`)}</ul></section>`;
     }
 
-    const ST = { reading: 'En cours', completed: 'Terminé', planned: 'À lire', paused: 'En pause', dropped: 'Abandonné' };
-    function bibliothequeHtml(library) {
-        if (!library || !library.length) return '';
-        return `<div class="up-panel">
-            <h2>Bibliothèque <span style="color:var(--text3);font-weight:400">${library.length}</span></h2>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-top:12px">
-                ${library.map(m => `<a href="serie.html?id=${encodeURIComponent(m.mangaId)}&source=${encodeURIComponent(m.source)}"
-                    style="text-decoration:none;color:inherit">
-                    <img src="${MH.cover(m.cover)}" alt="" loading="lazy"
-                         style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:var(--bg3)">
-                    <div style="font-size:var(--t-xs);margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MH.esc(m.title)}</div>
-                    <div style="font-size:var(--t-xs);color:var(--text3)">${ST[m.status] || ''}</div>
-                </a>`).join('')}
-            </div>
-        </div>`;
+    const ICONES = { first: 'book', reader100: 'target', reader1000: 'trophy', explorer: 'bookmark', collector: 'layers', critic: 'star', streak7: 'zap', streak30: 'flame' };
+    function succes(obtenus) {
+        if (!obtenus.length) return '';
+        return MH.html`<section class="up-part"><h2>Succès <span class="up-n">${obtenus.length}</span></h2>
+            <ul class="up-succes">${obtenus.map((b) => MH.html`<li><span aria-hidden="true">${MH.brut(MH.icon(ICONES[b.id] || 'award', 18))}</span>${b.name}</li>`)}</ul></section>`;
     }
 
     // Audit AMEL-61 : le propriétaire doit savoir ce qu'il a masqué, sinon le
@@ -169,15 +119,9 @@
     // n'a pas à savoir qu'il existe des sections cachées.
     function sectionsMasquees(p) {
         if (!p.isOwner || !p.sections) return '';
-        const noms = { stats: 'statistiques et badges', lists: 'listes publiques',
-            library: 'bibliothèque', pins: 'séries épinglées' };
-        const off = Object.keys(noms).filter(k => !p.sections[k]);
+        const noms = { stats: 'statistiques et succès', lists: 'listes publiques', library: 'bibliothèque', pins: 'séries épinglées' };
+        const off = Object.keys(noms).filter((k) => !p.sections[k]);
         if (!off.length) return '';
-        return `<div class="up-panel" style="border-style:dashed">
-            <div style="font-size:var(--t-s);color:var(--text3)">
-                Masqué pour les autres : ${off.map(k => noms[k]).join(', ')}.
-                <a href="profil.html#confidentialite" style="color:var(--accent-text, var(--orange))">Modifier</a>
-            </div>
-        </div>`;
+        return MH.html`<p class="up-masque"><span>Masqué pour les autres :</span> ${off.map((k, i) => MH.html`${i ? ', ' : ''}<span>${noms[k]}</span>`)}. <a href="profil.html#confidentialite">Modifier</a></p>`;
     }
 })();
