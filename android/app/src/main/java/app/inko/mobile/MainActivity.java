@@ -59,6 +59,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VeillePlugin.class);
         registerPlugin(WidgetPlugin.class);
         registerPlugin(BarresPlugin.class);
+        registerPlugin(RetourPlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), getCacheDir()));
         BarresPlugin.auLancement(this, getBridge() == null ? null : getBridge().getWebView());

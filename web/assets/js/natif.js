@@ -42,35 +42,76 @@
         // Il faut donc le réécrire en entier, et c'est justement l'occasion :
         // le défaut ne connaît ni nos surcouches ni les téléchargements en
         // cours.
+        async retour() {
+            terminer();
+            // 1. Une surcouche ouverte ? On la ferme, et on ne quitte rien.
+            //    `MH.retour` a poussé une entrée d'historique pour ça.
+            if (window.MH?.retour?.taille?.()) { history.back(); return; }
+
+            // 2. Un écran empilé ? On revient. `history.length > 1` suffit :
+            //    chaque page d'Inko est un document, donc une entrée.
+            if (window.history.length > 1 && !estAccueil()) { history.back(); return; }
+
+            // 3. On est à la racine : quitter. Mais un téléchargement en
+            //    cours meurt avec le processus, et l'utilisateur ne le sait
+            //    pas — il a lancé dix chapitres pour le train et referme
+            //    l'app en croyant qu'ils continuent.
+            const enCours = await telechargementsEnCours();
+            if (enCours) {
+                const ok = await (window.MH?.confirm
+                    ? window.MH.confirm(
+                        enCours + ' téléchargement(s) en cours. Quitter maintenant '
+                        + 'les interrompra — ils reprendront à la prochaine ouverture, '
+                        + 'mais rien ne se téléchargera d’ici là.',
+                        { okText: 'Quitter quand même', cancelText: 'Rester', danger: true })
+                    : Promise.resolve(true));
+                if (!ok) return;
+            }
+            sûr(() => P().App.exitApp());
+        },
+
+        // ── Retour prédictif (UXD-16) ───────────────────────
+        // Android 14 montre où mène le geste avant qu'on lâche. À la racine,
+        // c'est lui qui anime la sortie ; ailleurs il nous donne l'avancement
+        // du doigt, et la feuille — ou l'écran — le suit.
+        gesteSuivi(avance, aDroite) {
+            const el = suiveur();
+            if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            // Le doigt entraîne vite, puis résiste : l'effet reste un aperçu.
+            const a = Math.min(1, Math.max(0, avance)), force = 1 - (1 - a) * (1 - a);
+            el.classList.add('geste-retour');
+            el.style.transition = 'none';
+            el.style.transform = el.matches(FEUILLES)
+                ? `translateY(${(force * 28).toFixed(1)}%)`
+                : `translateX(${(force * (aDroite ? -24 : 24)).toFixed(1)}px) scale(${(1 - force * 0.06).toFixed(3)})`;
+        },
+        gesteAnnule() { relacher(true); },
+
         installerRetour() {
             const App = P().App;
             if (!App || !App.addListener) return false;
-            App.addListener('backButton', async () => {
-                // 1. Une surcouche ouverte ? On la ferme, et on ne quitte rien.
-                //    `MH.retour` a poussé une entrée d'historique pour ça.
-                if (window.MH?.retour?.taille?.()) { history.back(); return; }
-
-                // 2. Un écran empilé ? On revient. `history.length > 1` suffit :
-                //    chaque page d'Inko est un document, donc une entrée.
-                if (window.history.length > 1 && !estAccueil()) { history.back(); return; }
-
-                // 3. On est à la racine : quitter. Mais un téléchargement en
-                //    cours meurt avec le processus, et l'utilisateur ne le sait
-                //    pas — il a lancé dix chapitres pour le train et referme
-                //    l'app en croyant qu'ils continuent.
-                const enCours = await telechargementsEnCours();
-                if (enCours) {
-                    const ok = await (window.MH?.confirm
-                        ? window.MH.confirm(
-                            enCours + ' téléchargement(s) en cours. Quitter maintenant '
-                            + 'les interrompra — ils reprendront à la prochaine ouverture, '
-                            + 'mais rien ne se téléchargera d’ici là.',
-                            { okText: 'Quitter quand même', cancelText: 'Rester', danger: true })
-                        : Promise.resolve(true));
-                    if (!ok) return;
-                }
-                sûr(() => P().App.exitApp());
-            });
+            App.addListener('backButton', () => N.retour());
+            const R = P().InkoRetour;
+            if (R) {
+                // `history.length` compte aussi les pages d'AVANT une entrée
+                // rendue : à la racine, seul l'accueil fait foi.
+                let annonce = null;
+                const annoncer = async () => {
+                    const pris = !!window.MH?.retour?.taille?.() || !(estAccueil() || window.history.length <= 1)
+                        || !!(await telechargementsEnCours());
+                    if (pris === annonce) return;
+                    annonce = pris;
+                    // Les deux rappels ensemble : tant qu'un seul écoute, Android
+                    // croit que l'application prendra le geste, et n'anime rien.
+                    await sûr(() => App.toggleBackButtonHandler?.({ enabled: pris }));
+                    await sûr(() => R.etat({ pris }));
+                };
+                annoncer();
+                window.addEventListener('inko:surcouches', () => setTimeout(annoncer));
+                window.addEventListener('pageshow', (e) => { if (!e.persisted) return; annonce = null; relacher(false); annoncer(); });
+                // Un téléchargement commence ou finit sans prévenir personne.
+                setInterval(() => { if (!document.hidden) annoncer(); }, 2000);
+            }
             return true;
         },
 
@@ -424,6 +465,30 @@
             if (/^\/\//.test(lien)) return;
             if (!/^\/[A-Za-z0-9_\-./?=&%]*$/.test(lien)) return;
             window.location.href = lien.replace(/^\//, '');
+        });
+    }
+
+    // Ce qui suit le doigt : la surcouche du dessus, sinon l'écran.
+    const FEUILLES = '.mh-feuille, .novel-settings-pop, .reader-settings-pop';
+    function suiveur() {
+        if (!window.MH?.retour?.taille?.()) return document.getElementById('main') || document.querySelector('main');
+        const vus = [...document.querySelectorAll(FEUILLES + ', .mh-modal, .reader-pop, [role=menu], [role=dialog]')]
+            .filter((e) => !e.closest('[hidden]') && e.getClientRects().length);
+        return vus.pop() || null;
+    }
+    /** Le geste est allé au bout : la feuille finit sa descente, l'écran attend la page d'avant. */
+    function terminer() {
+        const el = /** @type {HTMLElement|null} */ (document.querySelector('.geste-retour'));
+        if (!el) return;
+        if (el.matches(FEUILLES)) { el.style.transition = 'transform var(--transition)'; el.style.transform = 'translateY(100%)'; }
+        setTimeout(() => relacher(false), 600);
+    }
+    function relacher(anime) {
+        document.querySelectorAll('.geste-retour').forEach((el) => {
+            el.classList.remove('geste-retour');
+            el.style.transition = anime ? 'transform var(--transition2)' : '';
+            el.style.transform = '';
+            if (anime) el.addEventListener('transitionend', () => { el.style.transition = ''; }, { once: true });
         });
     }
 
