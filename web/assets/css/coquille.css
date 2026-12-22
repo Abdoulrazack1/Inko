@@ -173,7 +173,7 @@
    La couverture, la série, ce qui lui arrive, et depuis quand. Le point dit
    qu'elle n'a pas été lue ; aucun cadre, aucun fond. */
 .nt-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-0) var(--sp-3); color: inherit; text-decoration: none; }
-.nt-item.unread::before { content: ""; position: absolute; top: 50%; left: -11px; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); }
+.nt-item.unread::before { content: ""; position: absolute; top: 50%; left: -11px; width: 6px; height: 6px; transform: translateY(-50%); border-radius: 50%; background: var(--accent); }
 .nt-cover, .nt-ico { grid-row: 1 / 3; width: 44px; height: 66px; background: var(--bg3); }
 .nt-cover { object-fit: cover; }
 .nt-ico { display: grid; place-items: center; height: 44px; border-radius: 50%; color: var(--text2); }

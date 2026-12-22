@@ -30,7 +30,7 @@
   .nt-ligne::before { content: ""; position: absolute; inset: 0 calc(-1 * var(--sp-4)); border-radius: var(--r-controle); pointer-events: none; }
   .nt-ligne:hover::before { background: var(--bg2); }
   .nt-ligne > * { position: relative; }
-  .nt-gestes:not(.fixes) { position: absolute; right: 0; opacity: 0; }
+  .nt-gestes:not(.fixes) { position: absolute; z-index: 2; right: 0; background: var(--bg2); opacity: 0; }
   .nt-ligne:hover .nt-gestes, .nt-gestes:focus-within { opacity: 1; }
   .nt-ligne:not(:has(.fixes)):is(:hover, :focus-within) .nt-when { visibility: hidden; }
   .nt-plus { display: none; }
