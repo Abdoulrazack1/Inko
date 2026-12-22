@@ -1,5 +1,6 @@
 // Kavita comme source (SRC-12). API : https://www.kavitareader.com/docs/api/
 'use strict';
+const cheerio = require('cheerio');
 
 const STATUTS = ['ongoing', 'hiatus', 'completed', 'cancelled', 'completed'];
 const EPUB = 3;
@@ -46,7 +47,7 @@ function sources(c) {
         const cover = c.image(`/api/image/series-cover?seriesId=${+id}`);
         return {
             id: c.idSerie(id), title: x.localizedName || x.name, titleAlt: x.originalName && x.originalName !== x.name ? x.originalName : '',
-            author: noms(m.writers).join(', '), description: String(m.summary || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
+            author: noms(m.writers).join(', '), description: cheerio.load(String(m.summary || '')).text().replace(/\s+/g, ' ').trim(),
             status: STATUTS[m.publicationStatus] || null, year: m.releaseYear > 0 ? m.releaseYear : null, demographic: null,
             tags: [...new Set([...noms(m.genres), ...noms(m.tags)])], cover, coverLarge: cover, coverThumb: cover,
             langs: m.language ? [m.language.slice(0, 2)] : [],
