@@ -72,6 +72,10 @@
   font-size: var(--t-s); font-weight: 700; color: var(--text2); margin-bottom: var(--sp-2);
 }
 .filter-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.filter-plus { background: none; border: 0; padding: var(--sp-1) var(--sp-2); min-height: 28px; color: var(--accent-text, var(--accent)); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
+.filter-plus:hover { text-decoration: underline; }
+.filter-plus[hidden] { display: none; }
+@media (pointer: coarse) { .filter-plus { min-height: 44px; } }
 
 /* ── Un filtre s’allume d’une seule façon ─────────────────────
    Cette page avait QUATRE grammaires pour le même geste : le genre
@@ -462,3 +466,13 @@
 /* 320 px : sans cela, la rangée « compte, vue, tri » élargissait la page. */
 .catalogue-main { min-width: 0; }
 @media (max-width: 360px) { .results-header { flex-wrap: wrap; } }
+
+/* UXD-41 : sur PC, le champ et « Lecture aléatoire » partagent une rangée. */
+@media (min-width: 769px) {
+  .catalogue-header-left { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-3); min-width: 0; }
+  .catalogue-header-left > * { flex: 0 0 100%; }
+  .catalogue-header-left > .cat-search { flex: 0 1 560px; }
+  .catalogue-header-left > .catalogue-actions-bar { flex: 0 0 auto; }
+  .cat-search { max-width: none; margin: var(--sp-1) 0 0; }
+  .catalogue-actions-bar { margin: var(--sp-1) 0 0; }
+}
