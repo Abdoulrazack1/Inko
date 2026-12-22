@@ -7,6 +7,14 @@
 (function () {
     'use strict';
 
+    // UXD-08 : le navigateur renonce parfois à animer un changement de page
+    // (page déjà affichée, page d'arrivée sans transition). La page change
+    // quand même ; ce n'est pas une erreur, mais une promesse rejetée que
+    // personne n'attrape.
+    window.addEventListener('unhandledrejection', (e) => {
+        if (/^Transition was (aborted|skipped)/.test(e.reason?.message || '')) e.preventDefault();
+    });
+
     function resolve(theme) {
         if (theme === 'light')  return 'light';
         if (theme === 'dark')   return 'dark';
