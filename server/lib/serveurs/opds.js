@@ -10,7 +10,6 @@
 // correspondance reste dans un fichier du hub.
 'use strict';
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const cheerio = require('cheerio');
@@ -125,7 +124,8 @@ function garderIndex(s) {
 }
 
 // ── Le fichier du livre ─────────────────────────────────────
-const dossierLivres = () => process.env.INKO_LIVRES_DIR || path.join(os.tmpdir(), 'inko-livres');
+// Avec les autres données d'Inko : le dossier temporaire du système est ouvert à tous ses comptes.
+const dossierLivres = () => require('../dossiers').dossierDonnees('livres', 'INKO_LIVRES_DIR');
 const enRoute = new Map(), ouverts = new Map();
 async function livre(c, cle) {
     const cache = c.serveur.id + '-' + cle;
