@@ -2923,7 +2923,6 @@
     ["^Avant : ([\\s\\S]+)$", "Before: $1"],
     ["^(\\d+) chapitres? · (\\d+) incomplets?$", "$1 chapters · $2 incomplete"],
     ["^(\\d+) chapitres? · en pause$", "$1 chapters · paused"],
-    ["^(\\d+) pages? manquantes?$", "$1 missing pages"],
     ["^Il ne reste que (.+) pour Inko\\.$", "Only $1 left for Inko."],
     ["^Lire (.+), Chap\\. (.+)$", "Read $1, ch. $2"],
     ["^(\\d+) fichiers?$", "$1 files"],
