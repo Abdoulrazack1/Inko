@@ -115,6 +115,9 @@ module.exports = defineConfig({
             // production reste celle de security.js.
             IMG_RATE_MAX: '5000',
             SEARCH_RATE_MAX: '500',
+            // Un essai quitte la page sans attendre : ses connexions locales
+            // coupées comptaient comme des échecs, et la 12e fermait la porte.
+            AUTH_RATE_MAX: '5000',
             // Permet de rejouer la suite sur une base VIDE, comme en CI :
             //   DB_NAME=inko_e2e_vide npm run test:e2e
             // C'est ainsi qu'on reproduit localement les echecs qui ne se
@@ -135,6 +138,7 @@ module.exports = defineConfig({
             APP_VERSION: 'test-csp',    // → IS_DESKTOP → CSP active
             IMG_RATE_MAX: '5000',
             SEARCH_RATE_MAX: '500',
+            AUTH_RATE_MAX: '5000',
             DB_NAME: BASE_DE_DONNEES,
             INKO_REGLAGES_DIR: REGLAGES,
         },
