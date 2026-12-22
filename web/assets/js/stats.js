@@ -44,7 +44,7 @@
         const t = stats.totals || {};
         const streak = stats.streak || { current: 0, longest: 0 };
         const cards = [
-            ['accent', t.chapters_read || 0, 'Chapitres lus'],
+            ['', t.chapters_read || 0, 'Chapitres lus'],
             // Audit BUG-16 : « Séries lues » (au moins un chapitre lu) et les
             // « SÉRIES SUIVIES » du profil (statut de suivi) sont deux mesures
             // différentes qui portaient le même mot — 13 ici, 5 là-bas.
@@ -79,7 +79,7 @@
 
         body.innerHTML = `<div class="st-grille">
             <div class="st-cards" data-bloc="totaux">
-                ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
+                ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${MH.nombre(v)}</div><div class="l">${l}</div></div>`).join('')}
             </div>
             <div class="st-panel st-large" data-bloc="calendrier">
                 <h2>Activité sur l'année</h2>
@@ -309,7 +309,7 @@
                 <i style="width:10px;height:10px;border-radius:3px;background:${couleur[s]};display:inline-block"></i>${MH.esc(nomSource(s))} · ${somme(d.bySource[s])}</span>`).join('');
 
         hote.innerHTML = `<div class="st-panel">
-            <h2>Lectures par source <span class="st-compte">${MH.fmt(d.total)} chapitres en 12 mois</span></h2>
+            <h2>Lectures par source <span class="st-compte">${MH.nombre(d.total)} chapitres en 12 mois</span></h2>
             <div style="display:flex;align-items:flex-end;gap:4px;height:132px;margin:14px 0 4px" aria-hidden="true">${colonnes}</div>
             <div style="display:flex;flex-wrap:wrap;gap:4px 0;margin-top:8px">${legende}</div>
             <button type="button" class="st-chiffres-bouton" aria-expanded="false"
@@ -427,10 +427,10 @@
         const top = Object.entries(parSerie).sort((a, b) => b[1] - a[1]).slice(0, 3);
 
         const lignes = [
-            ['Chapitres lus', MH.fmt(chapitres)],
-            ['Jours de lecture', MH.fmt(jours.length) + ` sur ${jourDeLAnnee()}`],
+            ['Chapitres lus', MH.nombre(chapitres)],
+            ['Jours de lecture', MH.nombre(jours.length) + ` sur ${jourDeLAnnee()}`],
             ['Meilleure journée', `${dateLisible(meilleur)} · ${hm[meilleur]} chapitre${hm[meilleur] > 1 ? 's' : ''}`],
-            ['Mois le plus dense', `${nomMois} · ${MH.fmt(parMois[moisFort])} chapitres`],
+            ['Mois le plus dense', `${nomMois} · ${MH.nombre(parMois[moisFort])} chapitres`],
             ['Plus longue série', `${stats.streak?.longest || 0} jours d’affilée`],
         ];
         // FEA-23 : la même matière, gardée pour l'image (titres résolus au clic).
@@ -441,7 +441,7 @@
         };
         const texte = [
             `Ma rétrospective Inko ${annee}`,
-            `${MH.fmt(chapitres)} chapitres lus en ${jours.length} jours de lecture`,
+            `${MH.nombre(chapitres)} chapitres lus en ${jours.length} jours de lecture`,
             `Meilleure journée : ${hm[meilleur]} chapitre${hm[meilleur] > 1 ? 's' : ''} · mois le plus dense : ${nomMois}`,
             `Plus longue série : ${stats.streak?.longest || 0} jours d’affilée`,
             top.length ? 'Top séries : ' + top.map(([id, n]) => `${titreDe(id)} (${n})`).join(', ') : '',
@@ -449,21 +449,10 @@
 
         return `<div class="st-panel" id="retroPanel">
             <h2>Rétrospective ${annee}</h2>
-            <div class="retro-cases" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px">
-                ${lignes.map(([l, v]) => `<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px">
-                    <div style="font-size:var(--t-xs);color:var(--text3)">${MH.esc(l)}</div>
-                    <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-top:2px">${MH.esc(String(v))}</div>
-                </div>`).join('')}
-            </div>
-            ${top.length ? `<div style="margin-top:14px">
-                <div style="font-size:var(--t-s);color:var(--text3);margin-bottom:6px">Tes séries de l’année</div>
-                <ol style="margin:0;padding-left:20px;font-size:var(--t-s);color:var(--text2);line-height:1.7">
-                    ${top.map(([id, n]) => `<li data-retroid="${MH.esc(id)}"><span class="retro-titre">${MH.esc(titreDe(id))}</span> <span style="color:var(--text3)">· ${n} chapitre${n > 1 ? 's' : ''}</span></li>`).join('')}
-                </ol></div>` : ''}
-            <button class="btn btn-ghost btn-sm" id="retroShare" style="margin-top:14px"
-                data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
-            <button class="btn btn-ghost btn-sm" id="retroImage" style="margin-top:14px;margin-left:var(--sp-2)"
-                title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button>
+            <dl class="sr-cases">${lignes.map(([l, v]) => `<div><dt>${MH.esc(l)}</dt><dd>${MH.esc(String(v))}</dd></div>`).join('')}</dl>
+            ${top.length ? `<div class="sr-top">Tes séries de l’année<ol>${top.map(([id, n]) => `<li data-retroid="${MH.esc(id)}"><span class="retro-titre">${MH.esc(titreDe(id))}</span> <span>· ${n} chapitre${n > 1 ? 's' : ''}</span></li>`).join('')}</ol></div>` : ''}
+            <div class="sr-actions"><button class="btn btn-secondary btn-sm" id="retroShare" data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
+            <button class="btn btn-secondary btn-sm" id="retroImage" title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button></div>
         </div>`;
     }
     // Un slug d'URL se lit presque : « fullmetal-alchemist-perfect-edition »
@@ -516,7 +505,7 @@
     // plus longue série — les heures, c'est ce que l'année a coûté.
     let derniereRetro = null;
     async function completerRetroHeures() {
-        const grille = document.querySelector('#retroPanel .retro-cases');
+        const grille = document.querySelector('#retroPanel .sr-cases');
         if (!grille || !derniereRetro || !API.me.tempsLecture || !MH.retroImage) return;
         let r;
         try { r = await API.me.tempsLecture(365); } catch (e) { return; }
@@ -524,10 +513,8 @@
         if (!r?.mesure || !sec) return;
         const duree = MH.retroImage.libelleDuree(sec);
         const carte = document.createElement('div');
-        carte.style.cssText = 'background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px';
         carte.title = 'Mesuré dans les lecteurs, quand l’onglet est visible.';
-        carte.innerHTML = `<div style="font-size:var(--t-xs);color:var(--text3)">Heures de lecture</div>
-            <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-top:2px">${MH.esc(duree)}</div>`;
+        carte.innerHTML = `<dt>Heures de lecture</dt><dd>${MH.esc(duree)}</dd>`;
         grille.appendChild(carte);
         derniereRetro.cases[1] = ['Heures de lecture', duree];
         const btn = document.getElementById('retroShare');
@@ -571,9 +558,9 @@
             <div class="st-titre"><h2>Succès <span class="st-compte">${eus} sur ${tous.length}</span></h2><a class="btn btn-ghost btn-sm" href="profil.html#tab-badges">Tous les succès</a></div>
             ${eus === tous.length ? MH.html`<p class="st-note">Tu les as tous débloqués.</p>` : MH.html`<ul class="st-succes">${window.MHSucces.prochains(tous).map((b) => MH.html`<li>
                 <span class="st-succes-ico" aria-hidden="true">${MH.brut(MH.icon(b.ico, 20))}</span>
-                <div><p><strong>${b.name}</strong><span>${MH.fmt(b.val)} / ${MH.fmt(b.but)}</span></p>
+                <div><p><strong>${b.name}</strong><span>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</span></p>
                     <div class="so-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div>
-                    <p class="st-note">Encore ${MH.fmt(b.but - b.val)} ${b.unite}</p></div></li>`)}</ul>`}
+                    <p class="st-note">Encore ${MH.nombre(b.but - b.val)} ${b.unite}</p></div></li>`)}</ul>`}
         </div>`;
     }
 

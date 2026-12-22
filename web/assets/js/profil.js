@@ -255,9 +255,9 @@
             const t = stats.totals || {};
             const heat = stats.heatmap || {};
             const statsEls = document.querySelectorAll('.profil-stat .profil-stat-num');
-            MH.chiffre(statsEls[0], t.chapters_read || 0, MH.fmt(t.chapters_read || 0));
-            MH.chiffre(statsEls[1], t.series_read || 0, MH.fmt(t.series_read || 0));
-            MH.chiffre(statsEls[2], t.favorites || 0, MH.fmt(t.favorites || 0));
+            MH.chiffre(statsEls[0], t.chapters_read || 0, MH.nombre(t.chapters_read || 0));
+            MH.chiffre(statsEls[1], t.series_read || 0, MH.nombre(t.series_read || 0));
+            MH.chiffre(statsEls[2], t.favorites || 0, MH.nombre(t.favorites || 0));
 
             // Niveau : progression douce basée sur les chapitres réellement lus
             const lvl = 1 + Math.floor(Math.sqrt(t.chapters_read || 0));
@@ -611,7 +611,7 @@
             el.innerHTML = String(MH.html`${BADGES.map(b => MH.html`<div class="succes${b.ok ? ' succes-eu' : ''}">
                     <span class="succes-ico" aria-hidden="true">${MH.brut(MH.icon(b.ico, 24))}</span>
                     <div><strong>${b.name}</strong><p>${b.desc}</p>
-                        ${b.ok ? MH.html`<p class="succes-etat">Débloqué</p>` : MH.html`<div class="succes-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div><p>${MH.fmt(b.val)} / ${MH.fmt(b.but)}</p>`}</div>
+                        ${b.ok ? MH.html`<p class="succes-etat">Débloqué</p>` : MH.html`<div class="succes-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div><p>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</p>`}</div>
                 </div>`)}`);
             const compte = document.getElementById('badgesCompte');
             if (compte) compte.textContent = `${BADGES.filter(b => b.ok).length} sur ${BADGES.length} débloqués`;
