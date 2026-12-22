@@ -47,7 +47,7 @@
    filet. Un panneau se détache par une chose. */
 .set-card {
   background: var(--bg2);
-  border-radius: var(--r-carte); padding: 22px var(--sp-5); margin-bottom: 18px;
+  border-radius: var(--r-carte); padding: calc(var(--sp-5) * var(--densite)) var(--sp-5); margin-bottom: calc(var(--sp-5) * var(--densite));
 }
 .set-card h2 {
   font-size: var(--t-m); font-weight: 600; margin-bottom: var(--sp-1);
@@ -56,7 +56,7 @@
 .set-card .sub { color: var(--text3); font-size: var(--t-s); margin-bottom: 18px; }
 .set-row {
   display: flex; align-items: center; justify-content: space-between;
-  gap: var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--border);
+  gap: var(--sp-4); padding: calc(var(--sp-3) * var(--densite)) 0; border-top: 1px solid var(--border);
 }
 .set-row:first-of-type { border-top: none; }
 .set-row-label { font-size: var(--t-s); font-weight: 500; }

@@ -171,3 +171,18 @@ test('toutes les grilles lisent les mêmes deux jetons', () => {
         assert.match(m[0], /var\(--grille-gouttiere/, `${sel} prend la gouttière au jeton`);
     }
 });
+
+test('UXD-13 : un seul nombre règle l’air des listes et des cartes', () => {
+    const valeur = (bloc) => Number(/--densite:\s*([.\d]+)/.exec(bloc)[1]);
+    const souris = valeur(/:root \{[^}]*--densite:[^}]*\}/.exec(CSS)[0]);
+    const doigt = valeur(/@media \(pointer: coarse\) \{ :root \{[^}]*\}/.exec(CSS)[0]);
+    const compact = valeur(regle('html[data-densite="compact"],\nhtml[data-densite="dense"]'));
+    const spacieux = valeur(regle('html[data-densite="spacieux"]'));
+    assert.ok(compact < souris && souris < doigt && doigt < spacieux, [compact, souris, doigt, spacieux].join(' < '));
+    for (const [f, sel] of [['serie', '.chapter-row'], ['parametres', '.set-row'], ['bibliotheque', '.upd-row'], ['profil', '.history-entry'],
+        ['sources', '.source-card'], ['notifications', '.nt-item'], ['downloads', '.dl-chap'], ['notes', '.jr-note']]) {
+        const css = lire('web', 'assets', 'css', f + '.css');
+        const m = new RegExp('\\n' + sel.replace('.', '\\.') + ' \\{([^}]*)\\}').exec(css);
+        assert.match(m[1], /var\(--densite\)/, sel);
+    }
+});

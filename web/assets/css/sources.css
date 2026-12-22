@@ -42,7 +42,7 @@
 }
 .source-card {
   display: flex; align-items: center; gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-5); background: var(--bg2);
+  padding: calc(var(--sp-5) * var(--densite)) var(--sp-5); background: var(--bg2);
   border: 1px solid var(--border); border-radius: var(--r-carte);
   transition:border-color var(--transition);
   min-width: 0;   /* MOB-01 : sans ça, un enfant large fige la carte */

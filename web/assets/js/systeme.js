@@ -79,6 +79,11 @@
             jetons: ['--header-h', '--titlebar-h', '--reader-chrome', '--reader-tb', '--mh-barre-onglets'],
         },
         {
+            titre: 'Densité',
+            quoi: 'Un nombre, pas une taille : les marges des listes et des cartes le multiplient. Serré à la souris, ample au doigt, et réglable dans Paramètres.',
+            jetons: ['--densite'],
+        },
+        {
             titre: 'Lecture de roman',
             quoi: 'Posés à l’exécution d’après les réglages du lecteur : ils n’ont pas de valeur ici, et c’est normal.',
             jetons: ['--novel-bg', '--novel-fg', '--novel-size', '--novel-lh', '--novel-width', '--novel-font'],

@@ -337,7 +337,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px var(--sp-2);
+  padding: calc(var(--sp-3) * var(--densite)) var(--sp-2);
   border-bottom: 1px solid var(--border);
   text-decoration: none;
   color: inherit;
@@ -954,3 +954,6 @@
 .edition-liste dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .edition-liste .tag { white-space: normal; }
 .edition-note { font-size: var(--t-xs); color: var(--text3); margin: var(--sp-3) 0 0; }
+
+/* Même en densité compacte, une rangée reste assez haute pour le doigt. */
+@media (pointer: coarse) { .chapter-row { min-height: 44px; } }

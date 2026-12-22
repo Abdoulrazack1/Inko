@@ -219,7 +219,7 @@
    était elle aussi une carte bordée et arrondie sur fond relevé, avec
    l’orange de la marque au survol. Même correction que la vue liste :
    un cheveu sépare, la clarté répond au pointeur. */
-.upd-row { display:flex; align-items:center; gap:14px; padding:var(--sp-3);
+.upd-row { display:flex; align-items:center; gap:14px; padding:calc(var(--sp-3) * var(--densite)) var(--sp-3);
     border-bottom:1px solid var(--border); transition:background var(--transition); }
 .upd-row:last-child { border-bottom:0; }
 .upd-row:hover { background:var(--bg2); }
