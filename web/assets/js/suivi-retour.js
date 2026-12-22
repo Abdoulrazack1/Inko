@@ -30,6 +30,12 @@
             dire('', 'Relier un compte', 'Cette page reçoit la réponse du service après une autorisation. La connexion se lance depuis les paramètres.');
             return;
         }
+        // Ouverte directement (favori, retour arrière) : il n'y a rien à terminer.
+        if (!q.get('code')) {
+            $('srTitre').textContent = 'Relier un compte';
+            $('srMessage').textContent = 'Cette page reçoit la réponse du service après une autorisation. La connexion se lance depuis les paramètres.';
+            return;
+        }
         try {
             await (window.API?.ready || Promise.resolve());
             const r = await API.suivi.retour(q.get('state'), q.get('code'));
