@@ -21,6 +21,7 @@
      valeur du thème clair. Le sélecteur de chapitre s'écrivait blanc sur
      crème. */
   --champ-fond: var(--bg3); --champ-bordure: var(--border2);
+  --bouton: var(--bg4); --voile: rgba(233,231,224,.075); --voile2: rgba(233,231,224,.14);
   --glass-bg: var(--bg2); --glass-border: var(--border2);
   --accent-text: #f08a4b; --green-text: #7ee2a0; --blue-text: #93bdff;
   --amber-text: #ffc766; --red-text: #ff9d9d;

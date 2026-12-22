@@ -657,8 +657,13 @@
    Un seul bouton porte l'action, avec sa raison en sous-titre ; les replis
    (« Depuis le début », « 1er non-lu ») deviennent des liens discrets. */
 .btn-reprise {
-  flex-direction: column; align-items: flex-start; gap: 1px;
-  height: auto; padding: var(--sp-2) 20px; line-height: 1.25;
+  display: inline-grid; grid-template-columns: auto auto; justify-items: start; gap: 1px var(--sp-3);
+  height: auto; padding: var(--sp-2) 20px var(--sp-2) var(--sp-2); line-height: 1.25; text-align: left;
+}
+/* Le signe de lecture, dans un rond clair : le geste se lit avant les mots. */
+.reprise-rond {
+  grid-row: 1 / span 2; align-self: center; display: grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.18);
 }
 .reprise-label { font-size: var(--t-m); font-weight: 700; }
 .reprise-sub { font-size: var(--t-xs); font-weight: 500; }
@@ -693,12 +698,11 @@
 .serie-lib, .serie-more { position: relative; }
 .btn-lib {
   display: inline-flex; align-items: center; gap: var(--sp-2);
-  height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-feuille);
-  background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+  height: 44px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-controle);
+  background: var(--voile); color: var(--text);
   font-weight: 600; font-size: var(--t-s); cursor: pointer;
 }
-.btn-lib:hover { border-color: var(--accent); }
-.btn-lib.is-in { border-color: color-mix(in srgb, var(--accent) 55%, var(--border2)); }
+.btn-lib:hover { background: var(--voile2); }
 .btn-lib-check { color: var(--accent-text, var(--accent)); font-weight: 700; }
 .btn-lib-caret { opacity: .7; margin-left: var(--sp-0); }
 /* Plus grand que la variante du système : c’est la cible tactile d’un
@@ -739,7 +743,7 @@
   .serie-pop { position: fixed; z-index: 96; left: 12px; right: 12px; top: auto; bottom: 76px; min-width: 0;
     bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 12px); }
   .serie-pop-item { min-height: 44px; }
-  .serie-actions .btn-reprise { flex: 1 1 100%; min-width: 0; padding-inline: var(--sp-4); white-space: normal; text-align: left; }
+  .serie-actions .btn-reprise { flex: 1 1 100%; min-width: 0; padding-inline: var(--sp-4); white-space: normal; }
 }
 
 /* « Tu aimeras aussi » : une grille qui se replie, plus une rangée coupée
@@ -981,7 +985,6 @@
   .serie-actions { grid-area: 6 / 1 / 7 / 3; margin-top: var(--sp-4); }
   .serie-actions .serie-lib { flex: 1; }
   .serie-actions .btn-lib { width: 100%; min-height: 44px; }
-  .serie-actions .btn-reprise { align-items: center; text-align: center; }
   .serie-desc-short { grid-area: 7 / 1 / 8 / 3; margin: var(--sp-4) 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 }
 

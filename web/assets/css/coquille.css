@@ -147,7 +147,7 @@
 .mh-sq-grand { width: 70%; height: 38px; }
 .mh-sq-etiquette { width: 90px; height: 22px; border-radius: var(--r-pastille); }
 .mh-sq-boutons { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
-.mh-sq-boutons .skeleton { width: 180px; height: 46px; border-radius: var(--r-pastille); }
+.mh-sq-boutons .skeleton { width: 180px; height: 46px; border-radius: var(--r-controle); }
 .mh-sq-boutons .skeleton + .skeleton { width: 110px; }
 /* La phrase reste dite aux lecteurs d'écran ; elle se montre si l'attente dure (ROB-03). */
 .mh-attente-muette:not(:has(.mh-attente-lent)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

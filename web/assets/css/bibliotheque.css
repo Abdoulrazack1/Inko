@@ -54,7 +54,7 @@
 .lib2-view button:hover { color:var(--text); }
 /* L’actif d’une bascule est un ÉTAT de mobilier, pas une donnée : il se
    marque par un pas de clarté et par l’encre, comme les onglets. */
-.lib2-view button.on { background:var(--bg4); color:var(--text); }
+.lib2-view button.on { background:var(--bouton); color:var(--text); box-shadow:var(--e-pose); }
 
 .lib2-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(var(--grille-carte),1fr)); gap:var(--grille-gouttiere); }
 .lib2-grid.lib2-grid--compact { grid-template-columns:repeat(auto-fill, minmax(var(--grille-carte-dense),1fr)); gap:var(--grille-gouttiere-dense); }
@@ -441,7 +441,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .upd-categories { border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); }
 .upd-categories summary { cursor: pointer; font-size: var(--t-s); font-weight: 600; }
 .upd-categorie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); padding: var(--sp-1) 0; font-size: var(--t-s); }
-.upd-categorie select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
+.upd-categorie select { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .upd-chrono-tranche .cnt { font-weight: 500; margin-left: var(--sp-1); }
 .upd-chrono-ligne { display: grid; grid-template-columns: 32px 1fr auto; gap: 10px; align-items: center; padding: 6px var(--sp-2); border-radius: var(--r-carte); color: inherit; text-decoration: none; }
 .upd-chrono-ligne:hover { background: var(--bg2); }

@@ -107,6 +107,23 @@ test('un bouton désactivé ne se soulève plus sous la souris', () => {
     }
 });
 
+test('quatre degrés qui se distinguent, et une seule forme (UXD-79)', () => {
+    const regle = (sel) => new RegExp('(?:^|\\n)' + sel.replace(/[.]/g, '\\.') + '\\s*\\{([^}]*)\\}').exec(FEUILLES)?.[1] || '';
+    const fond = (sel) => /(?:^|[\s;])background:\s*([^;]+)/.exec(regle(sel))?.[1].trim();
+    // Une pilule bordée pour tout donnait un écran de boutons égaux.
+    assert.match(regle('.btn'), /border-radius:\s*var\(--r-controle\)/, 'les pilules restent aux filtres');
+    const fonds = ['.btn-primary', '.btn-secondary', '.btn-ghost', '.btn-danger'].map(fond);
+    assert.equal(new Set(fonds).size, 4, `chaque degré a son fond : ${fonds.join(' | ')}`);
+    assert.equal(fond('.btn-primary'), 'var(--accent)');
+    // Le bouton discret a un voile au repos : sans fond ni bord, rien ne dit qu'il se touche.
+    assert.equal(fond('.btn-ghost'), 'var(--voile)');
+    // Les fenêtres suivent les mêmes degrés.
+    assert.match(SCRIPTS, /\.mh-modal-btn\{[^}]*border-radius:var\(--r-controle/);
+    assert.match(SCRIPTS, /\.mh-modal-btn\.ghost\{background:var\(--voile/);
+    // Une page qui se force en sombre redonne aussi ces jetons-là.
+    assert.match(lire('web', 'assets', 'css', 'chapitre.css'), /--bouton:[^;]+; --voile:[^;]+; --voile2:/);
+});
+
 test('les boutons de danger sont dans le système', () => {
     const page = lire('web', 'parametres.html');
     for (const id of ['btnClearHistory', 'btnRevokeOthers', 'btnDeleteAccount']) {

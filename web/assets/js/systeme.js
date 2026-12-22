@@ -54,6 +54,11 @@
         { titre: 'Cibles tactiles', prefixe: '--h-', quoi: 'La hauteur d’un onglet, d’une puce et d’un segment au doigt (DS-09). Une même sorte de contrôle avait 21, 23 ou 35 px selon la page ; elle a désormais une seule taille, au pointeur grossier seulement.' },
         { titre: 'Pastilles et puces', prefixe: '--pastille-', quoi: 'Une pastille se POSE (elle annonce un état), une puce se CLIQUE (elle filtre). Deux intentions que trente-quatre dessins mélangeaient ; ces jetons portent la première.' },
         { titre: 'Jauges', prefixe: '--jauge-', quoi: 'Les trois épaisseurs de barre de progression, leur piste, leur couleur et leur durée. Trois et pas une : un fil sous une couverture, une barre de chapitre et une jauge d’objectif ne se lisent pas de la même distance.' },
+        {
+            titre: 'Boutons',
+            quoi: 'Quatre degrés : plein (accent, un seul par écran), neutre (« bouton »), discret (« voile », puis « voile2 » au survol), danger. « bouton-arete » est la lumière sur le bord haut du bouton plein.',
+            jetons: ['--bouton', '--bouton-arete', '--voile', '--voile2'],
+        },
         { titre: 'Champ de saisie', prefixe: '--champ-', quoi: 'Le contrat d’un champ : son fond, son filet, son rembourrage, son rayon, sa taille. Une page qui veut un champ plus dense change ces jetons-là — elle ne redessine pas le champ.' },
         { titre: 'Carte de série', prefixe: '--carte-', quoi: 'Le contrat d’une carte de série : son rapport, son rayon, et la densité de sa légende. Une page qui veut une carte plus dense change ces jetons-là — elle ne redessine pas la carte.' },
         { titre: 'Graphiques', prefixe: '--graph-', quoi: 'Les aplats de série : ils doivent se distinguer entre eux ET rester lisibles sous du texte.' },

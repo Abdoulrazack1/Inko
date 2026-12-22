@@ -155,8 +155,11 @@ test("rien n’est posé par-dessus l’œuvre", () => {
 });
 
 test('ce que la direction artistique interdit a disparu', () => {
-    assert.ok(!/box-shadow/.test(regle(GLOBAL, '.btn-primary') || ''),
-        'un bouton principal est un aplat, sans relief');
+    // UXD-79 : le bouton plein porte un relief léger (une arête claire, une
+    // ombre courte). Un dégradé ou un halo coloré au repos restent exclus.
+    const plein = regle(GLOBAL, '.btn-primary') || '';
+    assert.ok(!/gradient|glow/.test(plein) && !/box-shadow:[^;]*var\(--accent\)/.test(plein),
+        'un bouton principal garde une couleur franche, sans dégradé ni halo');
     assert.ok(!/text-shadow/.test(CSS),
         'la lisibilité sur une image vient du voile, pas d’une ombre portée sur le texte');
     assert.ok(!/font-size:\s*10px/.test(regle(GLOBAL, '.mnav-item') || ''),

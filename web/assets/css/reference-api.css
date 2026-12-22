@@ -20,7 +20,7 @@
 .ra-filtres { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: flex-end; margin-bottom: var(--sp-3); }
 .ra-champ { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-xs); color: var(--text3); }
 .ra-champ:first-child { flex: 1 1 16rem; }
-.ra-champ input, .ra-champ select { font: inherit; font-size: var(--t-s); color: var(--text); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); }
+.ra-champ input, .ra-champ select { font: inherit; font-size: var(--t-s); color: var(--text); background: var(--bouton); border: 1px solid var(--border); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); }
 .ra-compte { color: var(--text3); font-size: var(--t-s); margin-bottom: var(--sp-4); font-variant-numeric: tabular-nums; }
 
 .ra-famille { margin-bottom: var(--sp-5); }
