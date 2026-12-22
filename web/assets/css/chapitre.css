@@ -191,21 +191,21 @@
     bottom: 14px;
     left: 50%;
     transform: translateX(-50%);
-    /* Une pilule bordée et floutée posée sur la planche, en bas au
-       milieu : l’endroit exact où finit la dernière case. Le chiffre
-       seul, avec une ombre portée, se lit aussi bien sans rien cacher. */
+    /* Un aplat sombre, sans bordure ni flou. Le chiffre seul, avec une ombre,
+       disparaissait sur une planche blanche, c'est-à-dire presque toujours. */
     padding: var(--pastille-rembourrage);
+    border-radius: var(--pastille-rayon);
     font-size: var(--pastille-taille);
     font-weight: var(--pastille-graisse);
-    color: rgba(255,255,255,.72);
-    text-shadow: 0 1px 4px rgba(0,0,0,.8);
+    background: rgba(12,12,14,.72);
+    color: #e6e6ea;
     pointer-events: none;
     z-index: 5;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.03em;
 }
-.page-counter-badge strong { color: var(--sur-couleur); }
+.page-counter-badge strong { color: var(--sur-aplat-fixe); }
 
 /* Loading */
 .reader-loading {
@@ -544,7 +544,6 @@
 /* ── Lecteur pro : ajustement des images ── */
 .fit-width  .reader-page-img { width: 100% !important; height: auto !important; max-width: 100% !important; }
 .fit-height .reader-page-img { max-height: calc(100vh - 120px) !important; width: auto !important; }
-.reader-onlight .page-counter-badge,
 .reader-onlight .modebar-info { color: #15151a; }
 
 /* ── Panneau de réglages du lecteur ── */
@@ -926,7 +925,7 @@ body.reader-immersive .reader-pages-area.paged {
 .reader-thumbnails { margin-top: var(--sp-3); }
 /* Chapitre lu sur une source de secours : on le dit, une ligne. */
 .bandeau-secours {
-  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 120;
+  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
   display: flex; gap: 10px; align-items: center; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
   padding: 10px var(--sp-3) 10px var(--sp-4); border-radius:  var(--r-carte); font-size: var(--t-s);
   background: var(--bg2, #141417); color: var(--text, #f0f0f2);
@@ -936,7 +935,7 @@ body.reader-immersive .reader-pages-area.paged {
 
 /* Un autre appareil est allé plus loin dans la série : une ligne, pas un voile. */
 .autre-appareil {
-  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 120;
+  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
   display: flex; flex-wrap: wrap; gap: var(--sp-2) 10px; align-items: center;
   width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
   padding: 10px 36px 10px var(--sp-4); border-radius:  var(--r-carte); font-size: var(--t-s);
