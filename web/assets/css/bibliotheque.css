@@ -527,3 +527,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   /* La vérification continue menu fermé : « ⋯ » le montre. */
   .lib2-toolbar:has(.en-cours) #btnLibMore { border-color: var(--accent); color: var(--accent-text, var(--accent)); }
 }
+
+/* Au téléphone, « Gérer les catégories » est déjà dans « ⋯ » : l'invitation à
+   créer la première prenait une rangée au-dessus des couvertures. */
+@media (max-width: 768px) { .lib-cat-add { display: none; } }
