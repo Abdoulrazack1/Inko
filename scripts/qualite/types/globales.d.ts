@@ -33,6 +33,9 @@ interface Favori {
     archivedAt: string | null;
     /** BIB-21 : « reprends dans deux semaines » (`le`) ou « attends dix chapitres » (`chapitres`). */
     rappel: { le: string | null; chapitres: number | null } | null;
+    /** Saga ou univers (BIB-15) et rang de la série dedans. */
+    saga: string | null;
+    sagaRang: number | null;
 }
 
 interface Window {
