@@ -4,6 +4,7 @@ const { passerPremierLancement } = require('../helpers/e2e');
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
 
 test('corriger la fiche, importer une couverture, la retrouver, revenir à la source', async ({ page }) => {
+    test.setTimeout(90000);   // plusieurs pages chargées d’affilée
     await passerPremierLancement(page, { consentement: true });
     await page.route(/\/sources\/mangadex\/mangas\/perso-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'perso-e2e', title: 'Titre source', author: 'Autrice', description: 'Résumé source', tags: ['Action'], status: 'ongoing', cover: '' } }));
     await page.route(/\/mangas\/perso-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));

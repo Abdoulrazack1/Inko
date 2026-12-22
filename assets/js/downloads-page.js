@@ -46,6 +46,7 @@
             });
         }
 
+        window.MHDlPage?.brancher(render);
         document.getElementById('dlPurge')?.addEventListener('click', purgerLus);
         const budget = document.getElementById('dlBudget');
         if (budget) {
@@ -65,7 +66,15 @@
         // La file se redessine toute seule : elle avance sans que la page
         // soit touchee, et un ecran fige pendant un telechargement est
         // exactement ce qu'on vient verifier ici.
-        window.DlFile?.surChangement(rendreFile);
+        // Un chapitre qui quitte la file vient d'arriver sur l'appareil : la
+        // liste du dessous doit le montrer sans recharger la page.
+        let enFile = window.DlFile?.liste().length || 0;
+        window.DlFile?.surChangement(() => {
+            rendreFile();
+            const n = window.DlFile.liste().length;
+            if (n < enFile) render();
+            enFile = n;
+        });
         rendreFile();
         render();
     });
@@ -135,7 +144,9 @@
                     <div class="dl-gcount">${items.length} chapitre(s) en attente${
                         bloques ? ` · ${bloques} en echec` : ''}${
                         pause ? ' · en pause' : ''}</div>
+                    ${!pause && window.DlFile.attente() ? MH.html`<div class="dl-attente" role="status">${window.MHDlPage.ATTENTES[window.DlFile.attente()]}</div>` : ''}
                 </div>
+                ${!pause && window.DlFile.attente() ? MH.html`<button class="btn btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
                 <button class="btn btn-sm" id="dlqPause">${pause ? '▶ Reprendre' : '⏸ Mettre en pause'}</button>
                 <button class="btn btn-sm" id="dlqVider" style="color:#ef4444">Vider la file</button>
             </div>
@@ -168,6 +179,7 @@
             // passe pour un bouton casse.
             MH.toast?.(enPause ? 'En pause apres le chapitre en cours' : 'File reprise');
         });
+        document.getElementById('dlqForcer')?.addEventListener('click', () => { window.MHDl.passerOutre(); window.DlFile.reessayer(); });
         document.getElementById('dlqVider').addEventListener('click', async () => {
             if (!await MH.confirm('Vider la file d\'attente ?', {
                 danger: true, okText: 'Vider',
