@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Autres actions sur les chapitres": "More actions on chapters",
+    "Tout marquer comme lu": "Mark all as read",
+    "Un chapitre au hasard": "A random chapter",
+    "Toutes les langues": "All languages",
+    "Inverser l’ordre": "Reverse the order",
+    "Vérification…": "Checking…",
+    "Télécharger…": "Download…",
     "Densité": "Density",
     "Un nombre, pas une taille : les marges des listes et des cartes le multiplient. Serré à la souris, ample au doigt, et réglable dans Paramètres.": "A number, not a size: list and card margins multiply it. Tight with a mouse, roomy for a finger, and adjustable in Settings.",
     "Lire dans une autre fenêtre": "Read in another window",

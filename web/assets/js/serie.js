@@ -273,7 +273,8 @@
     // partagée par toutes les passes de `renderHero`.
     let rendreMenu = null;
     function brancherMenus(root) {
-        const masquerTout = (sauf) => root.querySelectorAll('.serie-pop').forEach(pop => {
+        // Partout dans la page : la barre des chapitres a son menu, comme l'en-tête.
+        const masquerTout = (sauf) => document.querySelectorAll('.serie-pop').forEach(pop => {
             if (pop === sauf) return;
             pop.hidden = true;
             pop.closest('[data-pop-wrap]')?.querySelector('[aria-haspopup]')?.setAttribute('aria-expanded', 'false');
@@ -304,7 +305,7 @@
             document.addEventListener('click', (e) => { if (!e.target.closest('[data-pop-wrap]') && !e.target.closest('.modal, .mh-modal, [role="dialog"]')) fermerTout(); });
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
-                const ouvert = root.querySelector('.serie-pop:not([hidden])');
+                const ouvert = document.querySelector('.serie-pop:not([hidden])');
                 if (!ouvert) return;
                 fermerTout();
                 ouvert.closest('[data-pop-wrap]')?.querySelector('[aria-haspopup]')?.focus();
@@ -1881,29 +1882,33 @@
                 <h2 class="chapters-block-title">Tous les chapitres · <span id="chapCount">${chapters.length}</span></h2>
                 <div class="chapters-controls">
                     <input type="search" id="chapSearch" class="chap-search-input" placeholder="Chercher, ou n° + Entrée" enterkeyhint="go" aria-label="Chercher un chapitre ; un numéro suivi d’Entrée y mène" aria-describedby="chapSautInfo">
-                    <select id="chapLang" class="chap-sort-btn" title="Langue des chapitres" style="cursor:pointer">
-                        ${[['fr,en','Toutes'],['fr','Français'],['en','Anglais'],['fr,en,ja','+ 日本語']].map(([v,l]) =>
-                            `<option value="${v}" ${(window.Storage?.getPref('readingLang')||'fr,en')===v?'selected':''}>${l}</option>`).join('')}
-                    </select>
-                    <button class="chap-sort-btn ic-btn" id="chapRandom" title="Ouvrir un chapitre au hasard">${MH.icon('dice', 14)} Au hasard</button>
-                    <button class="chap-sort-btn" id="chapCheckNew" title="Vérifier maintenant s'il y a de nouveaux chapitres sur cette série">↻ Vérifier les chapitres</button>
-                    <button class="chap-sort-btn" id="chapMarkAll" title="Marquer tous les chapitres comme lus">✓ Tout lu</button>
-                    <!-- Audit AMEL-99 : le téléchargement n'existait que DANS le
-                         lecteur, chapitre par chapitre. Préparer un trajet
-                         demandait d'ouvrir chaque chapitre l'un après l'autre. -->
-                    <button class="chap-sort-btn" id="chapDlRange" title="Télécharger une plage de chapitres pour le hors-ligne">↓ Télécharger…</button>
-                    <button class="chap-sort-btn" id="chapSelect" aria-pressed="false" title="Choisir plusieurs chapitres (Maj pour une plage)">Sélectionner</button>
-                    <button class="chap-sort-btn" id="chapSortBtn">${chapSortAsc ? '↑ Ancien' : '↓ Récent'}</button>
+                    <button class="chap-sort-btn" id="chapSortBtn" title="Inverser l’ordre">${chapSortAsc ? '↑ Ancien' : '↓ Récent'}</button>
+                    <button class="chap-sort-btn ic-btn" id="chapSelect" aria-pressed="false" title="Choisir plusieurs chapitres (Maj pour une plage)">${MH.icon('coches', 14)}<span class="chap-mot">Sélectionner</span></button>
+                    <!-- Ce qu'on fait de temps en temps : dans un menu, plus en
+                         pastilles sur trois rangées. -->
+                    <div class="chap-plus" data-pop-wrap>
+                        <button class="chap-sort-btn chap-plus-btn" id="chapPlus" aria-haspopup="menu" aria-expanded="false" aria-label="Autres actions sur les chapitres">${MH.icon('points', 16)}</button>
+                        <div class="serie-pop serie-pop--right" id="chapPlusMenu" role="menu" aria-label="Autres actions sur les chapitres" hidden>
+                            <button class="serie-pop-item" role="menuitem" id="chapCheckNew">Vérifier les chapitres</button>
+                            <button class="serie-pop-item" role="menuitem" id="chapMarkAll">Tout marquer comme lu</button>
+                            <button class="serie-pop-item" role="menuitem" id="chapDlRange">Télécharger…</button>
+                            <button class="serie-pop-item" role="menuitem" id="chapRandom">Un chapitre au hasard</button>
+                        </div>
+                    </div>
                 </div>
             </div>
             <p class="chap-verif" id="chapVerif" aria-live="polite" hidden></p>
             <p class="chap-verif" id="chapSautInfo" aria-live="polite"></p>
-            <div class="chap-filters" id="chapFilters" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+            <div class="chap-filters" id="chapFilters">
                 <button class="chap-filter ${readFilter === 'all' ? 'on' : ''}" data-rf="all">Tous</button>
                 <button class="chap-filter ${readFilter === 'unread' ? 'on' : ''}" data-rf="unread">Non lus</button>
                 <button class="chap-filter ${readFilter === 'read' ? 'on' : ''}" data-rf="read">Lus</button>
                 <button class="chap-filter ${readFilter === 'signets' ? 'on' : ''}" data-rf="signets">Avec signet</button>
                 <button class="chap-filter ${readFilter === 'telecharges' ? 'on' : ''}" data-rf="telecharges">Téléchargés</button>
+                <select id="chapLang" class="chap-sort-btn" title="Langue des chapitres" aria-label="Langue des chapitres">
+                    ${[['fr,en','Toutes les langues'],['fr','Français'],['en','Anglais'],['fr,en,ja','+ 日本語']].map(([v,l]) =>
+                        `<option value="${v}" ${(window.Storage?.getPref('readingLang')||'fr,en')===v?'selected':''}>${l}</option>`).join('')}
+                </select>
             </div>
             ${MH.html`${blocEquipe()}`}
             <p class="chap-manquants" id="chapManquants" hidden></p>
@@ -1912,6 +1917,9 @@
         </div>`;
 
         brancherEquipe(el);
+        const menuPlus = el.querySelector('#chapPlusMenu'), menus = brancherMenus(el);
+        el.querySelector('#chapPlus').addEventListener('click', (e) => { e.stopPropagation(); menus.ouvrir(e.currentTarget, menuPlus); });
+        menuPlus.addEventListener('click', () => menus.fermerTout());
         const input   = el.querySelector('#chapSearch');
         const sortBtn = el.querySelector('#chapSortBtn');
         const markAll = el.querySelector('#chapMarkAll');
@@ -1947,7 +1955,10 @@
         peindreVerif();
         el.querySelector('#chapCheckNew')?.addEventListener('click', async (e) => {
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour vérifier tes séries'); return; }
-            const b = e.currentTarget; b.disabled = true; const lbl = b.textContent; b.textContent = '…';
+            const b = e.currentTarget; b.disabled = true;
+            // Le menu s'est refermé : l'attente se lit là où viendra le résultat.
+            const p = el.querySelector('#chapVerif');
+            p.hidden = false; p.classList.remove('ko'); p.textContent = 'Vérification…';
             let resultat = null;
             try {
                 const d = await API.me.updates({ manga: manga.id, lang: window.Storage?.getPref('readingLang') || 'fr,en' });
@@ -1961,8 +1972,8 @@
                 MH.toastErreur(err);
                 resultat = { ko: true, texte: 'échec : ' + (err.network ? 'pas de réseau' : (err.data && err.data.error) || err.message) };
             }
-            finally { b.disabled = false; b.textContent = lbl; }
-            if (!resultat) return;
+            finally { b.disabled = false; }
+            if (!resultat) { peindreVerif(); return; }
             const majuscule = resultat.texte.charAt(0).toUpperCase() + resultat.texte.slice(1);
             MH.toast(resultat.ko ? 'Vérification impossible : ' + resultat.texte.replace(/^échec : /, '') : majuscule);
             if (!resultat.ko) favCheckedAt = new Date().toISOString();
