@@ -102,23 +102,24 @@
     });
 
     let avance = null;   // couverture et titre transmis par la carte touchée (UXD-08)
+    // La forme de la fiche est écrite dans la page : elle s'affiche avant ce script.
+    const HERO_ATTENTE = document.getElementById('serieHero')?.innerHTML || '';
     function showSkeleton(id) {
         const el = document.getElementById('serieHero');
         avance = MH.passage?.(id) || null;
         if (el && avance) {
             el.innerHTML = MH.html`<div class="serie-hero-inner">
                 <div class="serie-cover-wrap"><div class="serie-cover"><img class="img-arrivee" src="${avance.src}" alt=""></div></div>
-                <div class="serie-info">
+                <div class="serie-info mh-sq-fiche">
                     <h1 class="serie-title">${avance.titre}</h1>
-                    <p class="mh-attente" role="status"><span class="spinner-inline" aria-hidden="true"></span> Chargement de la fiche…</p>
+                    <div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t1"></div>
+                    <div class="mh-sq-boutons"><div class="skeleton"></div><div class="skeleton"></div></div>
+                    <p class="mh-attente mh-attente-muette" role="status">Chargement de la fiche…</p>
                 </div>
             </div>`;
             return;
         }
-        if (el) el.innerHTML = `<div style="padding:60px;text-align:center;color:var(--text3)">
-            <div class="spinner-inline"></div>
-            <div style="margin-top:12px;font-size:13px">Chargement de la fiche…</div>
-        </div>`;
+        if (el && HERO_ATTENTE) el.innerHTML = HERO_ATTENTE;
     }
     /**
      * L'écran d'échec de la fiche.
@@ -968,10 +969,7 @@
                 <button class="section-link" data-goto="chapitres">Voir tous →</button>
             </div>
             <div class="chapters-list" id="apercuChapsList">
-                ${chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : `<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">
-                    <div class="spinner-inline"></div>
-                    <div style="margin-top:8px">Chargement des chapitres…</div>
-                </div>`}
+                ${chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : ''}
             </div>
         </div>
         <details class="chapters-block edition-bloc" id="editionBlock">
@@ -1023,6 +1021,7 @@
             <div id="commentForm"></div>
             <div id="commentsList"></div>
         </section>`;
+        if (!chapters.length && !chapitresRecus) MH.squelette('apercuChapsList', { n: 5, type: 'rang' });
         el.querySelectorAll('[data-goto="chapitres"]').forEach(btn => {
             btn.addEventListener('click', e => {
                 e.preventDefault();
@@ -1863,13 +1862,10 @@
             <div class="chapters-block">
                 <div class="chapters-block-header"><h2 class="chapters-block-title">Tous les chapitres</h2></div>
                 <div class="chapters-list" id="chapsList">
-                    <div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">
-                        <div class="spinner-inline"></div>
-                        <div style="margin-top:8px">Chargement des chapitres…</div>
-                    </div>
                 </div>
             </div>`;
             if (chapitresRecus) el.querySelector('#chapsList').replaceChildren(videChapitres());
+            else MH.squelette('chapsList', { n: 8, type: 'rang' });
             return;
         }
 

@@ -48,7 +48,7 @@
         <button type="button" class="jr-vue" data-vue="carnet" aria-pressed="true">Carnet</button>
         <button type="button" class="jr-vue" data-vue="series" aria-pressed="false">Par série</button>
       </div>
-      <input type="text" class="jr-search" id="jrSearch" placeholder="Rechercher dans mes notes, ou #tag…" autocomplete="off" aria-label="Rechercher dans mes notes">
+      <input type="text" class="jr-search" id="jrSearch" placeholder="Chercher, ou #tag…" autocomplete="off" aria-label="Rechercher dans mes notes">
       <!-- Audit AMEL-45 : relire son journal comme un recit demande l'ordre
            chronologique ; la consultation courante veut le plus recent. -->
       <button class="btn btn-secondary btn-sm" id="jrRecit" aria-pressed="false" title="Lire chaque série du début à la fin">Mode récit</button>
@@ -90,7 +90,7 @@
       <button type="button" class="btn btn-ghost btn-sm" id="jrSelFin">Terminer</button>
     </div>
     <div id="jrBody">
-      <div class="jr-empty"><div class="spinner-inline"></div></div>
+      <p class="mh-attente mh-attente-muette" role="status">Chargement du journal…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-bloc" style="--h:120px"></div><div class="skeleton mh-sq-bloc" style="--h:120px"></div><div class="skeleton mh-sq-bloc" style="--h:120px"></div></div>
     </div>
   </div>
 

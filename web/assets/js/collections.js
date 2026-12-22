@@ -19,6 +19,7 @@
         const state = document.getElementById('listsState');
         const grid = document.getElementById('listsGrid');
         if (!grid || !state) return;
+        await (window.API?.ready || Promise.resolve());   // sinon « Connecte-toi » passait un instant
 
         if (!API.isLoggedIn()) {
             grid.innerHTML = '';
@@ -33,7 +34,7 @@
 
         afficherSuivies();   // PAGE-18 : sans attendre, et même sans liste à soi
         document.getElementById('listsOutils').hidden = true;
-        state.innerHTML = '<div style="text-align:center;padding:40px"><div class="spinner-inline"></div></div>';
+        if (!state.querySelector('.mh-sq')) MH.squelette(state, { n: 2, type: 'bloc' });
         grid.innerHTML = '';
         try {
             lists = await API.me.lists();

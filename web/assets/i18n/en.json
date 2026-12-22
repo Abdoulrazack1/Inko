@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chercher, ou #tag…": "Search, or #tag…",
     "Lire ce chapitre": "Read this chapter",
     "Ouvrir dans un nouvel onglet": "Open in a new tab",
     "Marquer lu": "Mark as read",

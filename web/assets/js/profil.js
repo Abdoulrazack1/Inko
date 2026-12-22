@@ -760,6 +760,7 @@
                 .slice(0, 4);
             if (!items.length) {
                 MH.poserEtatVide(el, { titre: 'Aucune lecture en cours', densite: 'compact' });
+                document.getElementById('lastReadEmpty')?.style.removeProperty('display');
                 return;
             }
             await MH.loadSourceTypes();
@@ -821,7 +822,7 @@
             panne(renderHistoryMini, e, el);
             // « Aucune lecture pour l'instant » serait faux : on n'en sait rien.
             document.getElementById('lastReadEmpty')?.style.setProperty('display', 'none');
-        }
+        } finally { document.getElementById('lastReadAttente')?.remove(); }
     }
 
     // (renderLibraryGrid/initLibFilters supprimés — audit N4/F.7 : l'onglet

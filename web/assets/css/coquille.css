@@ -124,3 +124,20 @@
 ::view-transition-old(couverture), ::view-transition-new(couverture) { height: 100%; object-fit: cover; }
 /* L'app Android avait déjà une entrée de page : une seule des deux suffit. */
 @supports selector(:active-view-transition) { html.inko-app main { animation: none; } }
+
+/* ── UXD-28 : les attentes à la forme de ce qui arrive ─────
+   Écrites dans les pages, elles s'affichent avant le premier script. */
+.mh-sq-bloc { height: var(--h, 110px); margin-bottom: var(--sp-4); border-radius: var(--r-carte); }
+.mh-sq-tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--sp-3); }
+.mh-sq-tuiles-larges { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-4); }
+.mh-sq-titre { width: 120px; height: 18px; margin-bottom: var(--sp-3); }
+.mh-sq-rang { display: flex; align-items: center; height: 43px; padding-inline: var(--sp-2); border-bottom: 1px solid var(--border); }
+.mh-sq-couv { aspect-ratio: var(--carte-ratio); border-radius: 0; }
+.mh-sq-fiche { display: grid; gap: var(--sp-3); align-content: start; width: 100%; max-width: 560px; }
+.mh-sq-grand { width: 70%; height: 38px; }
+.mh-sq-etiquette { width: 90px; height: 22px; border-radius: var(--r-pastille); }
+.mh-sq-boutons { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
+.mh-sq-boutons .skeleton { width: 180px; height: 46px; border-radius: var(--r-pastille); }
+.mh-sq-boutons .skeleton + .skeleton { width: 110px; }
+/* La phrase reste dite aux lecteurs d'écran ; elle se montre si l'attente dure (ROB-03). */
+.mh-attente-muette:not(:has(.mh-attente-lent)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
