@@ -48,26 +48,45 @@ function cliquerAjout(p) {
     p.w.document.body.append(b);
     b.click();
 }
-const repondre = async (p, valeur) => {
-    const champ = await p.attendre(() => p.$('.mh-modal-input'), 'la question');
-    champ.value = valeur;
-    p.$('.mh-modal [data-act="ok"]').click();
-    await p.attendre(() => !p.$('.mh-modal-input') || p.$('.mh-modal-input') !== champ, 'la question fermée');
-};
-
-test('ajouter à une liste existante', async (t) => {
-    const p = await ouvrir(t, 'liste.html', { 'GET /me/lists': [{ id: 3, name: 'À lire' }], 'POST /me/lists/3/*': { ok: true } });
+test('ajouter à une liste : une touche range, une autre retire', async (t) => {
+    const p = await ouvrir(t, 'liste.html', { 'GET /me/lists': [
+        { id: 3, name: 'À lire', mangaIds: ['m1'], items: [{ id: 'm1', title: 'Un' }] },
+        // Ni celle qui se remplit toute seule, ni celle qu'on ne fait que lire.
+        { id: 4, name: 'Toute seule', smart: true, mangaIds: [], items: [] }, { id: 5, name: 'De Sam', role: 'lire', mangaIds: [], items: [] },
+    ], 'POST /me/lists/3/*': { ok: true }, 'DELETE /me/lists/3/*': { ok: true } });
     cliquerAjout(p);
-    await repondre(p, '1');
+    const rangee = () => p.$('.mh-feuille [data-liste="3"]');
+    await p.attendre(rangee, 'la feuille');
+    assert.equal(p.w.document.querySelectorAll('.mh-feuille [data-liste]').length, 1);
+    assert.equal(rangee().getAttribute('aria-pressed'), 'false');
+    rangee().click();
     const [envoi] = await p.attendre(() => p.envois('POST', '/me/lists/3/').length && p.envois('POST', '/me/lists/3/'), 'l’ajout');
     assert.equal(envoi.corps.mangaId, 'm9');
     assert.equal(envoi.corps.source, 'mangadex');
+    assert.equal(rangee().getAttribute('aria-pressed'), 'true');
+    assert.match(rangee().textContent, /2 séries/);
+    rangee().click();
+    await p.attendre(() => p.appels.some((a) => a.methode === 'DELETE'), 'le retrait');
+    assert.equal(rangee().getAttribute('aria-pressed'), 'false');
+});
+
+test('un ajout refusé remet la coche comme avant', async (t) => {
+    const p = await ouvrir(t, 'liste.html', { 'GET /me/lists': [{ id: 3, name: 'À lire', mangaIds: [], items: [] }], 'POST /me/lists/3/*': { statut: 500, corps: { error: 'non' } } });
+    cliquerAjout(p);
+    const rangee = () => p.$('.mh-feuille [data-liste="3"]');
+    await p.attendre(rangee, 'la feuille');
+    rangee().click();
+    await p.attendre(() => p.envois('POST', '/me/lists/3/').length && rangee().getAttribute('aria-pressed') === 'false', 'le retour');
+    assert.match(rangee().textContent, /Vide/);
 });
 
 test('aucune liste : la première est créée, puis la série y entre', async (t) => {
-    const p = await ouvrir(t, 'liste.html', { 'POST /me/lists': { id: 8, name: 'Pépites' }, 'POST /me/lists/8/*': { ok: true } });
+    const p = await ouvrir(t, 'liste.html', { 'GET /me/lists': [], 'POST /me/lists': { id: 8, name: 'Pépites' }, 'POST /me/lists/8/*': { ok: true } });
     cliquerAjout(p);
-    await repondre(p, 'Pépites');
+    const champ = await p.attendre(() => p.$('.mh-feuille .al-creer input'), 'le nom');
+    champ.value = 'Pépites';
+    p.$('.mh-feuille .al-creer button').click();
     await p.attendre(() => p.envois('POST', '/me/lists/8/').length, 'l’ajout');
     assert.equal(p.envois('POST', '/me/lists')[0].corps.name, 'Pépites');
+    assert.equal(p.$('.mh-feuille [data-liste="8"]').getAttribute('aria-pressed'), 'true');
 });

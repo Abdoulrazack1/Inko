@@ -160,6 +160,11 @@ de la catégorie et des étiquettes :
 **Continuer** ouvre la première série déjà commencée, et la ligne sous le titre
 compte celles que tu as terminées.
 
+Depuis le catalogue, la page d'une série ou la bibliothèque, **Ajouter à une
+liste** montre tes listes : touche-en une pour y ranger la série, touche-la
+encore pour l'en retirer. Dans la bibliothèque, choisis plusieurs séries puis
+**Liste…** pour les ranger d'un coup.
+
 **Organiser** montre une rangée par série : glisse la poignée pour la changer
 de place (au clavier, flèche haut ou bas), la corbeille la retire. **Mon
 ordre** garde ce rangement ; les autres tris ne le touchent pas.

@@ -50,7 +50,7 @@
         const { boite: form, fermer } = MH.fenetre(MH.html`<form class="mh-modal" role="dialog" aria-modal="true" aria-labelledby="fusionTitre">
             <div class="mh-modal-title" id="fusionTitre">Fusionner des listes</div>
             <p class="mh-modal-msg">Une nouvelle liste réunit les titres, sans doublon. Tes listes d'origine ne changent pas.</p>
-            <div class="lp-lists">${o.listes().map((l) => MH.html`<label class="list-modal-check"><input type="checkbox" value="${l.id}"> <span>${l.name} (${(l.items || []).length})</span></label>`)}</div>
+            <div class="fusion-listes">${o.listes().map((l) => MH.html`<label class="list-modal-check"><input type="checkbox" value="${l.id}"> <span>${l.name} (${(l.items || []).length})</span></label>`)}</div>
             <label class="list-modal-label" for="fusionNom">Nom de la nouvelle liste</label>
             <input type="text" id="fusionNom" class="list-modal-input" maxlength="100">
             <div class="mh-modal-actions"><button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>

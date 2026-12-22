@@ -1241,20 +1241,21 @@
         const el = document.getElementById('collectionsMiniGrid');
         const section = el?.closest('.catalogue-collections');
         if (!el) return;
+        await (API.ready || Promise.resolve());   // arrivée directe : la session s'ouvre à peine
         if (!API.isLoggedIn()) return;
         try {
             const lists = await API.me.lists();
             if (!lists || !lists.length) return;   // la section reste masquée
-            el.innerHTML = lists.slice(0, 3).map(l => `
-                <div class="collection-mini-card" data-href="collection-detail.html?id=${l.id}" role="link" tabindex="0">
-                    <div class="collection-mini-cover">
-                        ${(l.covers || []).slice(0, 4).map(c => `<img src="${MH.esc(c)}" alt="" loading="lazy">`).join('') || ''}
-                    </div>
-                    <div class="collection-mini-info">
-                        <div class="collection-mini-title">${MH.esc(l.name)}</div>
-                        <div class="collection-mini-meta">${l.count || 0} série(s)</div>
-                    </div>
-                </div>`).join('');
+            // Les listes remplies d'abord : une liste vide n'a rien à montrer ici.
+            const vues = lists.filter((l) => l.items?.length).slice(0, 3);
+            if (!vues.length) return;
+            el.innerHTML = vues.map((l) => MH.html`<a class="collection-mini-card" href="collection-detail.html?id=${l.id}">
+                <span class="collection-mini-cover" aria-hidden="true">${l.items.slice(0, 3).map((i) => {
+        const repli = MH.placeholderCover(i.id);
+        return MH.html`<span><img src="${MH.brut(MH.cover(i.cover, repli))}" alt="" loading="lazy" data-repli="${MH.brut(repli)}"></span>`;
+    })}</span>
+                <span class="collection-mini-info"><span class="collection-mini-title">${l.name}</span>
+                    <span class="collection-mini-meta">${l.items.length} série${l.items.length > 1 ? 's' : ''}</span></span></a>`.toString()).join('');
             if (section) section.hidden = false;
         } catch (e) { window.MH?.err?.('catalogue.js', e); }
     }
