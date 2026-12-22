@@ -180,3 +180,12 @@ test('journal : borné, pour ne pas faire enfler le stockage', () => {
     assert.match(src, /const MAX_JOURNAL = 200;/);
     assert.match(src, /j\.slice\(0, MAX_JOURNAL\)/);
 });
+
+test('une saga rangée sur le téléphone part vers le PC, même faite avant l’appairage (BIB-15)', async () => {
+    const { ML, S, pc } = telephone({ donneesLocales: { favorites: [
+        { mangaId: 'b', title: 'B', saga: 'Avant', sagaRang: 2 }, { mangaId: 'a', title: 'A', saga: 'Avant', sagaRang: 1 }, { mangaId: 'c', title: 'C' }] } });
+    ML.repondre('PUT', '/me/sagas', { nom: 'Après', series: ['c'] });
+    assert.ok((await S.synchroniser()).ok);
+    assert.deepEqual(pc.recus.filter((o) => o.chemin === '/me/sagas').map((o) => [o.method, o.corps.nom, ...o.corps.series]),
+        [['PUT', 'Avant', 'a', 'b'], ['PUT', 'Après', 'c'], ['PUT', 'Après', 'c']]);
+});
