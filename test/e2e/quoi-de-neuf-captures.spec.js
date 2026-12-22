@@ -21,3 +21,25 @@ test('quoi de neuf : captures chargées, légendées, à la largeur de l’écra
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+// UXD-103 : une version à la fois, avec son adresse.
+test('quoi de neuf : la liste des versions, la précédente, et Retour', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/versions.html');
+    const actuelle = page.locator('#veNav [aria-current]'), numero = page.locator('.ve-version h2');
+    await expect(page.locator('.ve-version')).toHaveCount(1);
+    const derniere = await actuelle.locator('b').textContent();
+    expect((await numero.textContent()).trim()).toBe(derniere);
+    await page.getByRole('link', { name: /^Version précédente/ }).click();
+    await expect(actuelle).not.toContainText(derniere);
+    await expect(page.locator('.ve-version')).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.goBack();
+    await expect(actuelle).toContainText(derniere);
+    // Un lien direct vers une ancienne version ; la rangée l'amène à l'écran.
+    await page.goto('/versions.html#v2.5.0');
+    await page.reload();
+    await expect(numero).toHaveText('2.5.0');
+    await expect(actuelle).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

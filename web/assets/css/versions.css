@@ -1,30 +1,42 @@
-/* versions.css — « Quoi de neuf » (HUB-03, UXD-89)
-   Le numéro en grand reste à côté du texte pendant qu'on le lit ; à droite,
-   chaque nouveauté a son titre, et son détail dessous. */
-.ve-page { padding-block: var(--page-haut) var(--page-bas); }
-.ve-page h1 { font-family: var(--font-head); margin: 0; }
-.ve-sous { color: var(--text2); margin: var(--sp-1) 0 var(--sp-6); }
-.ve-version { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: var(--sp-7); padding-block: var(--sp-7); border-top: 1px solid var(--border); line-height: 1.6; color: var(--text2); overflow-wrap: anywhere; }
+/* versions.css — « Quoi de neuf » (HUB-03, UXD-89, UXD-103)
+   Les versions d'un côté, celle qu'on lit de l'autre : son numéro en grand,
+   puis une carte par nouveauté, l'idée en titre et son détail dessous. */
+.ve-page { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-block: var(--page-haut) var(--page-bas); }
+.ve-page h1 { margin: 0 0 var(--sp-4); }
+.ve-cote { position: sticky; top: calc(var(--header-h) + var(--sp-5)); display: flex; flex-direction: column; max-height: calc(100vh - var(--header-h) - var(--sp-7)); }
+#veNav { position: relative; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+#veNav ol { margin: 0; padding: 0; list-style: none; }
+#veNav a { display: block; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); color: var(--text); text-decoration: none; }
+#veNav a:hover { background: var(--bg2); }
+#veNav [aria-current] { background: var(--bg3); }
+#veNav b { font-family: var(--font-head); font-size: var(--t-l); font-variant-numeric: tabular-nums; }
+#veNav small { display: -webkit-box; overflow: hidden; color: var(--text2); font-size: var(--t-s); line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+
+.ve-version { line-height: 1.6; color: var(--text2); overflow-wrap: anywhere; }
 .ve-version:focus { outline: none; }
-.ve-cote { position: sticky; top: calc(var(--header-h) + var(--sp-5)); align-self: start; }
-.ve-cote h2 { margin: 0; font-family: var(--font-head); font-size: 6rem; font-weight: 800; letter-spacing: -.05em; line-height: .84; color: var(--text); }
-.ve-cote small { font-size: .42em; letter-spacing: -.02em; color: var(--text3); }
-.ve-ici { display: inline-block; margin-top: var(--sp-4); padding: var(--pastille-rembourrage); border-radius: var(--r-pastille); background: var(--text); color: var(--bg); font-size: var(--t-xs); font-weight: 600; }
-.ve-titre { max-width: 26ch; margin: 0 0 var(--sp-5); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; color: var(--text); }
-.ve-corps h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--t-l); color: var(--text); }
+.ve-affiche { --signe-taille: 420px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: var(--sp-3); min-height: 320px; padding: var(--sp-6) 38% var(--sp-6) var(--sp-7); border-radius: var(--r-feuille); box-sizing: border-box; }
+.ve-affiche h2 { margin: 0; font-family: var(--font-head); font-size: 8.5rem; font-weight: 800; letter-spacing: -.05em; line-height: .8; }
+.ve-affiche h2 small { font-size: .36em; letter-spacing: -.02em; }
+.ve-ici { padding: var(--pastille-rembourrage); border-radius: var(--r-pastille); background: var(--text); color: var(--bg); font-size: var(--t-xs); font-weight: 600; }
+.ve-titre { margin: var(--sp-2) 0 0; font-family: var(--font-head); font-size: clamp(1.375rem, 1rem + 1.2vw, 1.875rem); font-weight: 700; line-height: 1.14; text-wrap: balance; }
+.ve-corps { padding-top: var(--sp-5); }
+.ve-corps h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--t-2xl); color: var(--text); }
+.ve-corps > h3:first-child { margin-top: var(--sp-2); }
 .ve-corps strong { color: var(--text); }
 .ve-corps p { max-width: 72ch; margin-block: var(--sp-3); }
 .ve-corps ul { max-width: 72ch; margin: 0; padding-left: var(--sp-5); list-style: disc; }
-.ve-corps li { margin-block: var(--sp-2); }
+.ve-corps li { margin-block: var(--sp-3); }
+.ve-corps li > b { display: block; color: var(--text); font-weight: 600; }
 /* L'idée d'abord : c'est la seule encre pleine, elle se parcourt seule. */
 .ve-partie b, .ve-points b { display: block; color: var(--text); font-weight: 600; }
 .ve-partie { margin-top: var(--sp-6); }
-.ve-partie b { margin-bottom: var(--sp-1); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
-.ve-corps .ve-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-6); max-width: none; margin-block: var(--sp-5); padding: 0; list-style: none; }
-.ve-points li { margin: 0; padding-top: var(--sp-3); border-top: 1px solid var(--border); font-size: var(--t-s); line-height: 1.55; }
+.ve-partie b { margin-bottom: var(--sp-1); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; }
+.ve-corps .ve-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); max-width: none; margin-block: var(--sp-4); padding: 0; list-style: none; }
+.ve-points li { margin: 0; padding: var(--sp-5); border-radius: var(--r-carte); background: var(--bg2); line-height: 1.55; }
+html[data-theme="contrast"] .ve-points li, html[data-encre] .ve-points li { border: 1px solid var(--border); }
 .ve-points .ve-montre { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-6); }
 .ve-montre .ve-capture { margin: var(--sp-2) 0 var(--sp-3); }
-.ve-points b { margin-bottom: var(--sp-1); font-size: var(--t-m); line-height: 1.35; }
+.ve-points b { margin-bottom: var(--sp-1); font-size: var(--t-l); line-height: 1.3; }
 .ve-corps code, .ve-corps pre { font-family: var(--font-mono); font-size: var(--t-s); background: var(--bg3); border-radius: var(--r-trait); }
 .ve-corps code { padding: 1px var(--sp-1); }
 .ve-corps pre { padding: var(--sp-3); overflow-x: auto; }
@@ -34,13 +46,29 @@
 .ve-capture figcaption { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text3); }
 html[data-encre] .ve-capture img { border: 1px solid var(--text); }
 
+.ve-avant { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-6); padding: var(--sp-4) var(--sp-5); border: 1px solid var(--border); border-radius: var(--r-carte); color: var(--text); text-decoration: none; transition: background var(--transition); }
+.ve-avant:hover { background: var(--bg2); }
+.ve-avant small { display: block; color: var(--text2); font-size: var(--t-s); }
+.ve-avant b { margin-right: var(--sp-2); font-family: var(--font-head); font-size: var(--t-l); }
+.ve-avant svg { flex: none; color: var(--text3); transform: rotate(-90deg); }
+
 @media (max-width: 900px) {
-  .ve-version { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-4); padding-block: var(--sp-6); }
-  .ve-cote { position: static; display: flex; align-items: flex-end; gap: var(--sp-4); }
-  .ve-cote h2 { font-size: 4.5rem; }
-  .ve-ici { margin: 0 0 var(--sp-1); }
+  /* Les versions en rangée, au-dessus : le numéro suffit. */
+  .ve-page { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .ve-page h1 { margin-bottom: var(--sp-3); }
+  .ve-cote { position: static; }
+  #veNav { margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); overflow: auto hidden; scrollbar-width: none; }
+  #veNav::-webkit-scrollbar { display: none; }
+  #veNav ol { display: flex; gap: var(--sp-2); }
+  #veNav a { display: flex; align-items: center; min-height: 40px; padding: 0 var(--sp-4); border-radius: var(--r-pastille); background: var(--bg3); }
+  #veNav [aria-current] { background: var(--text); color: var(--bg); }
+  #veNav b { font-family: var(--font-body); font-size: var(--t-s); font-weight: 600; }
+  #veNav small { display: none; }
 }
 @media (max-width: 640px) {
-  .ve-corps .ve-points, .ve-points .ve-montre { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
-  .ve-titre { font-size: var(--t-xl); margin-bottom: var(--sp-4); }
+  .ve-corps .ve-points, .ve-points .ve-montre { grid-template-columns: minmax(0, 1fr); }
+  .ve-points li { padding: var(--sp-4); }
+  .ve-affiche { --signe-taille: 220px; min-height: 264px; padding: var(--sp-4); }
+  .ve-affiche.signe-genre::before { top: -.08em; bottom: auto; }
+  .ve-affiche h2 { font-size: 5.5rem; }
 }

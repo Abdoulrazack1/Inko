@@ -30,10 +30,7 @@ test('quoi de neuf : annoncé une fois après une mise à jour, jamais au premie
     await page.getByRole('button', { name: 'Quoi de neuf' }).click();
     await expect(page).toHaveURL(/versions/);
     await expect(page.locator('.ve-ici')).toHaveCount(1);
-    await expect(page.locator('.ve-version')).toHaveCount(3);
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-2.png') });
-    await page.locator('#veSuite').click();
-    await expect(page.locator('.ve-version').nth(3)).toBeFocused();
 });
 
 test('AniList : un refus est dit en français, avec de quoi réessayer', async ({ page }) => {
