@@ -227,4 +227,4 @@
 
 /* Tant que la liste charge, elle tient la place d'un écran : ce qui la suit
    attend dessous au lieu d'apparaître puis d'être repoussé. */
-.sources-grid:has(> .empty-state .spinner-inline) { min-height: 100vh; }
+.sources-grid:has(> .mh-sq) { min-height: 100vh; }

@@ -32,9 +32,9 @@
   <main id="main" tabindex="-1">
   <div class="nt-wrap">
     <div class="nt-head">
-      <h1 class="titre-page">Notifications</h1>
+      <div><h1 class="titre-page">Notifications</h1>
+        <span class="nt-fraiche" id="ntFreshness"></span></div>
       <div class="nt-actions">
-        <span id="ntFreshness" style="font-size:11.5px;color:var(--text3)"></span>
         <button class="btn btn-ghost btn-sm" id="ntRefresh" title="Actualiser" aria-label="Actualiser les notifications">Actualiser</button>
         <button class="btn btn-ghost btn-sm" id="ntEnablePush" title="Recevoir les notifications même Inko fermé">Activer le push</button>
         <button class="btn btn-ghost btn-sm" id="ntMarkAll">Tout marquer lu</button>
@@ -71,7 +71,7 @@
       <button class="nt-pill" aria-pressed="false" data-f="archives">Archivées</button>
       <select class="nt-serie" id="ntSerie" aria-label="Filtrer par série" hidden></select>
     </div>
-    <div id="ntList"><div class="nt-empty"><div class="spinner-inline"></div></div></div>
+    <div id="ntList"><p class="mh-attente mh-attente-muette" role="status">Chargement des notifications…</p><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div></div>
   </div>
   </main>
   <div id="footer-slot"></div>

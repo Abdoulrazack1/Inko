@@ -2006,6 +2006,8 @@
               + '<div class="shelf-name"><span class="skeleton mh-sq-t1"></span>'
               + '<span class="skeleton mh-sq-t2"></span></div>'
               + '<div class="shelf-meta"><span class="skeleton mh-sq-t2"></span></div></div>'
+            : type === 'bloc' ? '<div class="mh-sq skeleton mh-sq-bloc" aria-hidden="true"></div>'
+            : type === 'rang' ? '<div class="mh-sq mh-sq-rang" aria-hidden="true"><div class="skeleton mh-sq-t2"></div></div>'
             : type === 'ligne'
             ? '<div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div>'
               + '<div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div>'
@@ -2495,6 +2497,9 @@
         if (!btn) return;
         const last = await window.MH.lastReadTarget();
         btn.style.display = last ? '' : 'none';
+        // Retenu pour la page suivante : le bouton y est dès l'affichage, et ne
+        // pousse plus ceux du dessous en arrivant.
+        try { localStorage.setItem('inko_a_reprendre', last ? '1' : ''); } catch (e) { window.MH.err('global.js:reprendre', e); }
         if (last) btn.title = 'Reprendre ma dernière lecture (clic droit : choisir)';
     };
 
@@ -2590,9 +2595,10 @@
        page y a son icône et son mot. Les commandes (reprendre, vérifier…) y
        descendent aussi, ce qui laisse trois icônes en haut. Les lecteurs
        gardent la rangée de mots et leurs commandes dans l'en-tête. */
+    const aReprendre = () => { try { return !!localStorage.getItem('inko_a_reprendre'); } catch (e) { return false; } };
     const outilsHTML = (classe) => {
         const mot = (icone, texte) => window.MH.icon(icone, 18) + (classe ? '' : `<span class="rail-mot">${texte}</span>`);
-        return `<button type="button" class="${classe}" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10" style="display:none">${mot('play', 'Reprendre')}</button>
+        return `<button type="button" class="${classe}" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10"${aReprendre() ? '' : ' style="display:none"'}>${mot('play', 'Reprendre')}</button>
             <button type="button" class="${classe}" id="btnRefresh" title="Vérifier les nouveaux chapitres de mes séries" aria-label="Vérifier les nouveaux chapitres de mes séries">${mot('refresh', 'Vérifier')}</button>
             <button type="button" class="${classe}" id="btnIncognito" title="Lecture privée : rien n’est noté dans l’historique">${mot('incognito', 'Lecture privée')}</button>`;
     };

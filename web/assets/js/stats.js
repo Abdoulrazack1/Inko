@@ -16,7 +16,7 @@
             body.innerHTML = `<div class="st-empty">${MH.guestNotice()}</div>`;
             return;
         }
-        body.innerHTML = '<div class="st-empty"><span class="spinner-inline"></span> Chargement…</div>';
+        if (!body.querySelector('.mh-sq')) MH.squelette(body, { n: 4, type: 'bloc' });   // « Réessayer » : la page portait déjà le sien
         try {
             await window.UserData?.ready?.();
             // `events` est plafonne a 120 : suffisant pour l'activite recente,
