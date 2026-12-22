@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Tendances</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
+  <!-- meta:auto -->
+    <meta name="description" content="Les mangas et romans adaptés en anime cette saison, ceux qui montent et ceux qui commencent.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Tendances">
+    <meta property="og:description" content="Les mangas et romans adaptés en anime cette saison, ceux qui montent et ceux qui commencent.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Tendances">
+    <meta name="twitter:description" content="Les mangas et romans adaptés en anime cette saison, ceux qui montent et ceux qui commencent.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#eeece6">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/tendances.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container td-page">
+    <h1 class="titre-page">Tendances</h1>
+    <div id="tdVide"></div>
+    <div id="tdPage" hidden>
+      <section aria-labelledby="tdSaisonTitre">
+        <div class="td-tete">
+          <h2 id="tdSaisonTitre">Adaptés en anime</h2>
+          <div class="td-saison" role="group" aria-label="Saison">
+            <button type="button" class="btn btn-ghost btn-icon" id="tdAvant" aria-label="Saison précédente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <p id="tdSaison" aria-live="polite"></p>
+            <button type="button" class="btn btn-ghost btn-icon" id="tdApres" aria-label="Saison suivante"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div id="tdAnime"></div>
+      </section>
+      <div class="td-genres" id="tdGenres" role="group" aria-label="Type de lecture"></div>
+      <section aria-labelledby="tdMonteTitre">
+        <h2 id="tdMonteTitre">Ça monte en ce moment</h2>
+        <div id="tdMonte"></div>
+      </section>
+      <section aria-labelledby="tdNeufTitre">
+        <h2 id="tdNeufTitre">Séries qui commencent</h2>
+        <div id="tdNeuf"></div>
+      </section>
+      <section aria-labelledby="tdSourceTitre" id="tdSources" hidden>
+        <h2 id="tdSourceTitre">Nouveau sur tes sources</h2>
+        <div class="td-genres" id="tdSourceChoix" role="group" aria-label="Source"></div>
+        <div id="tdSource"></div>
+      </section>
+      <p class="td-note">Saisons et classements : <a class="link-orange" href="https://anilist.co/search/manga/trending" target="_blank" rel="noopener noreferrer">AniList</a>. Une série ouvre une recherche dans tes sources.</p>
+    </div>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/tendances.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+  <span id="page-prete" hidden></span>
+</body>
+</html>

@@ -276,6 +276,8 @@ router.put('/anilist/config',       auth.authRequired, adminRequired, schema({ c
 router.get('/anilist/similar',      relayLimiter, AniList.similar);
 router.get('/fiche/edition',        relayLimiter, require('../lib/edition').servir);   // FIC-11
 router.get('/fiche/couvertures',    relayLimiter, require('../lib/couvertures-tomes').servir);   // FIC-12
+router.get('/tendances',            auth.authRequired, relayLimiter, require('../lib/tendances').servir);   // DEC-10
+router.get('/tendances/saison',     auth.authRequired, relayLimiter, require('../lib/tendances').servirSaison);
 router.get('/fiche/propositions',   auth.authRequired, relayLimiter, require('../lib/fiches-proposees').servir);   // FMT-09
 router.get('/fiche/propositions/detail', auth.authRequired, relayLimiter, require('../lib/fiches-proposees').servirDetail);
 router.get('/anilist/public/:nom',  relayLimiter, AniList.publique);   // SEC-29

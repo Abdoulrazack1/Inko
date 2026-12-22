@@ -2816,14 +2816,14 @@
         accueil: 'Accueil', catalogue: 'Catalogue', bibliotheque: 'Bibliothèque', recherche: 'Recherche',
         profil: 'Profil', notes: 'Journal', sources: 'Sources', parametres: 'Paramètres',
         downloads: 'Téléchargements', import: 'Mes fichiers', collections: 'Mes listes', 'collection-detail': 'Liste',
-        liste: 'Liste partagée', historique: 'Historique', tomes: 'Collection papier', calendrier: 'Calendrier des sorties', stats: 'Statistiques', notifications: 'Notifications',
+        liste: 'Liste partagée', historique: 'Historique', tomes: 'Collection papier', calendrier: 'Calendrier des sorties', tendances: 'Tendances', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
         confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',
         u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue', aide: 'Centre d’aide', auteur: 'Auteur', genre: 'Genre',
     };
     const PARENTS = {
         notes: 'accueil', notifications: 'accueil', u: 'accueil',
-        serie: 'catalogue', auteur: 'recherche', genre: 'catalogue',
+        serie: 'catalogue', auteur: 'recherche', genre: 'catalogue', tendances: 'catalogue',
         downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', comparer: 'bibliotheque',
         suivi: 'bibliotheque', doublons: 'bibliotheque', tomes: 'bibliotheque', calendrier: 'bibliotheque', demenager: 'parametres',
         localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
