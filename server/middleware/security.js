@@ -260,6 +260,20 @@ const authLimiter = rateLimit({
     message: { error: 'Trop de tentatives. Réessaie dans quelques minutes.' },
 });
 
+// La connexion automatique du mode local n'a aucun secret à deviner : elle
+// n'existe que depuis cet ordinateur (`auth.localOnly`). Chaque page l'appelle,
+// et une page quittée avant la réponse n'envoie jamais de « succès » : avec
+// `authLimiter`, elle comptait comme un échec. Douze pages feuilletées vite,
+// et l'application se croyait déconnectée pendant un quart d'heure. Il reste un
+// plafond contre une boucle folle, qui se vide à la minute.
+const authLocaleLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Trop de connexions à la suite. Réessaie dans une minute.' },
+});
+
 // Anti-spam sur les écritures publiques (commentaires).
 const writeLimiter = rateLimit({
     windowMs: 60 * 1000,
@@ -377,4 +391,4 @@ const apiLimiter = rateLimit({
     message: { error: 'Trop de requêtes. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };
+module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };

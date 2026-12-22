@@ -2,7 +2,7 @@
 const router  = require('express').Router();
 const auth    = require('../middleware/auth');
 const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
-const { apiLimiter, authLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
+const { apiLimiter, authLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
@@ -152,7 +152,7 @@ router.get ('/auth/providers',      Auth.providers);
 router.post('/auth/google',         authLimiter, schema({ credential: T.texte(8192), code: T.texte(32) }), Auth.googleAuth);
 router.get ('/auth/google-config',  auth.authRequired, adminRequired, Auth.getGoogleConfig);   // SEC-19 : réglage de toute l'instance
 router.put ('/auth/google-config',  auth.authRequired, adminRequired, schema({ clientId: T.texte(255) }), Auth.setGoogleConfig);
-router.post('/auth/local',          auth.localOnly, authLimiter, schema({}), Auth.localAuth);   // SEC-01 : boucle locale uniquement
+router.post('/auth/local',          auth.localOnly, authLocaleLimiter, schema({}), Auth.localAuth);   // SEC-01 : boucle locale uniquement
 router.post('/auth/register',       authLimiter, schema({ username: T.texte(255), email: T.texte(255), password: T.texte(1024), invitation: T.texte(255) }), Auth.register);
 router.get ('/auth/inscriptions',   authLimiter, Inscriptions.etat);   // CPT-05
 router.post('/auth/login',          authLimiter, schema({ email: T.texte(255), password: T.texte(1024), code: T.texte(32) }), Auth.login);
