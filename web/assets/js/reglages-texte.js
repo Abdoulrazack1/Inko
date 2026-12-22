@@ -15,7 +15,7 @@
      * @param {() => void} [o.apres]   après chaque application
      * @param {boolean} [o.pages]      mode pages, règle et lecture bionique (lecteur de romans)
      * @param {() => boolean} [o.bionique]
-     * @param {{id: string, libelle: string, action: () => void}[]} [o.outils]
+     * @param {{id: string, libelle: string, icone?: string, action: () => void}[]} [o.outils]
      * @param {() => void} [o.ouvert]  le panneau vient de s'ouvrir
      */
     window.MHReglagesTexte = function ({ zone, apres = () => {}, pages = false, bionique = () => false, outils = [], ouvert = () => {} }) {
@@ -150,70 +150,99 @@
         }
 
 
-        // ── Panneau de réglages typo ──
+        // ── Le panneau, en volets (UXD-97) ──
+        // Dessiné d'abord dans Figma. Le papier et la lettre se choisissent sur ce
+        // qu'ils donnent ; le reste est rangé par question. Mêmes pièces que les
+        // réglages du lecteur de mangas (lecteur-panneau.css), sans global.js.
+        const dessin = (corps) => `<svg viewBox="0 0 44 32" width="44" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${corps}</svg>`;
+        const DESSINS = {
+            scroll: dessin('<rect x="11" y="2" width="22" height="28" rx="2"/><path d="M22 9v13m-4-4 4 4 4-4"/>'),
+            pages: dessin('<path d="M22 7c-4-3-10-3-18-2v20c8-1 14-1 18 2 4-3 10-3 18-2V5c-8-1-14-1-18 2Zm0 0v20"/>'),
+            gauche: dessin('<path d="M8 6h28M8 13h20M8 20h26M8 27h14"/>'),
+            justifie: dessin('<path d="M8 6h28M8 13h28M8 20h28M8 27h14"/>'),
+        };
+        let volet = 'texte';
         let fermerReglages = () => {};
+        const choix = (cle, nom, options, actuel, classe) => `<div class="rs-rubrique"><span class="rs-nom" id="nsNom-${cle}">${nom}</span>
+            <div class="rs-seg ${classe}" data-key="${cle}" role="group" aria-labelledby="nsNom-${cle}">${options.map((o) =>
+        `<button type="button" data-val="${o.v}" class="${actuel == o.v ? 'on' : ''}" aria-pressed="${actuel == o.v}">${o.dessin || ''}<span>${o.l}</span></button>`).join('')}</div></div>`;
+        const curseur = (cle, id, nom, min, max, pas, val, dit) => `<div class="rs-curseur"><label for="${id}">${nom}</label><output id="${id}Val" for="${id}">${dit(val)}</output>
+            <input type="range" class="rs-range" id="${id}" data-regle="${cle}" min="${min}" max="${max}" step="${pas}" value="${val}"></div>`;
+        const bascule = (cle, id, nom, aide) => `<label class="rs-ligne"><span>${nom}<small>${aide}</small></span><input type="checkbox" class="bascule" role="switch" id="${id}" data-bascule="${cle}"${ns[cle] === '1' ? ' checked' : ''}></label>`;
+        // Ce que dit chaque curseur à côté de son nom.
+        const DIT = {
+            lh: (v) => String(v).replace('.', ','),
+            width: (v) => `${v} caractères`,
+            para: (v) => `${Math.round(v * 100)} %`,
+            marge: (v) => `${v} px`,
+        };
+        const TAILLE = [13, 26];
+
+        function corpsTexte() {
+            const lettres = [{ v: 'serif', l: 'Serif' }, { v: 'sans', l: 'Sans' }, { v: 'mono', l: 'Mono' }, { v: 'aere', l: 'Aérée' }].concat(policePerso ? [{ v: 'perso', l: 'Ma police' }] : []);
+            return `${choix('theme', 'Papier', Object.keys(THEMES).map((v) => ({ v, l: THEMES[v].nom })), ns.theme, 'ns-papiers')}
+                <div class="rs-rubrique"><span class="rs-nom" id="nsNom-size">Taille du texte</span>
+                    <div class="ns-taille" role="group" aria-labelledby="nsNom-size">
+                        <button type="button" data-pas="-1" aria-label="Texte plus petit">A</button>
+                        <output id="nsSizeVal" aria-live="polite">${ns.size} px</output>
+                        <button type="button" data-pas="1" aria-label="Texte plus grand">A</button>
+                    </div></div>
+                ${choix('font', 'Police', lettres, ns.font, 'rs-seg--dessin ns-lettres')}
+                <div class="ns-polices">
+                    <button type="button" id="nsPoliceImporter">${policePerso ? 'Changer de police…' : 'Importer une police…'}</button>
+                    ${policePerso ? '<button type="button" id="nsPoliceRetirer">Retirer ma police</button>' : ''}
+                    <input type="file" id="nsPoliceFichier" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
+                </div>`;
+        }
+        const corpsPage = () => `${choix('justif', 'Alignement', [{ v: '0', l: 'À gauche', dessin: DESSINS.gauche }, { v: '1', l: 'Justifié', dessin: DESSINS.justifie }], ns.justif, 'rs-seg--dessin')}
+            ${curseur('lh', 'nsLh', 'Interligne', 1.4, 2.4, 0.05, ns.lh, DIT.lh)}
+            ${curseur('width', 'nsWidth', 'Largeur de colonne', 45, 100, 5, ns.width, DIT.width)}
+            ${curseur('para', 'nsPara', 'Espace entre paragraphes', 0, 3, 0.25, ns.para, DIT.para)}
+            ${curseur('marge', 'nsMarge', 'Marges de l’écran', 4, 60, 4, ns.marge || (window.innerWidth <= 600 ? 16 : 20), DIT.marge)}
+            ${bascule('cesure', 'nsCesure', 'Couper les mots longs', 'Des lignes plus régulières, surtout en texte justifié')}`;
+        const corpsLecture = () => `${choix('mode', 'Mode de lecture', [{ v: 'scroll', l: 'Défilement', dessin: DESSINS.scroll }, { v: 'pages', l: 'Pages', dessin: DESSINS.pages }], ns.mode, 'rs-seg--dessin')}
+            ${bascule('regle', 'nsRegle', 'Règle de lecture', 'Deux lignes éclairées, le reste assombri')}
+            ${bionique() ? bascule('bionique', 'nsBionique', 'Lecture bionique', 'Le début des mots ressort') : '<p class="rs-note">Ce navigateur ne sait pas afficher la lecture bionique.</p>'}
+            ${outils.length ? `<section class="rs-groupe"><h3>Nettoyage du texte <span id="nsNetVal"></span></h3><div class="rs-actions">${outils.map((o) => `<button type="button" class="rs-action" id="${o.id}">${o.icone || ''}<span>${o.libelle}</span></button>`).join('')}</div></section>` : ''}`;
+
         function toggleSettings() {
             if (document.getElementById('novelSettings')) { fermerReglages(); return; }
+            // Un livre importé n'a ni mode pages, ni règle, ni nettoyage.
+            const VOLETS = [['texte', 'Papier et texte', corpsTexte], ['page', 'Mise en page', corpsPage]].concat(pages ? [['lecture', 'Lecture', corpsLecture]] : []);
             const panel = document.createElement('div');
             panel.id = 'novelSettings';
-            panel.className = 'novel-settings-pop';
-            const marge = ns.marge || (window.innerWidth <= 600 ? 16 : 20);
-            const seg = (key, opts, cur) => `<div class="ns-seg" role="group" aria-labelledby="nsNom-${key}" data-key="${key}">` +
-                opts.map(o => `<button type="button" data-val="${o.v}" class="${cur == o.v ? 'on' : ''}" aria-pressed="${cur == o.v}">${o.l}</button>`).join('') + `</div>`;
-            const ligne = (key, nom, opts, cur) => `<div class="ns-ligne"><span id="nsNom-${key}">${nom}</span>${seg(key, opts, cur)}</div>`;
-            const ouiNon = [{v:'0',l:'Non'},{v:'1',l:'Oui'}];
-            const mesure = (nom, champ, valeur) => `<div class="ns-mesure"><span>${nom}</span>${champ}${valeur}</div>`;
-            panel.innerHTML = `
-                <div class="ns-head"><span>Réglages de lecture</span><button type="button" class="ns-close" id="nsClose" aria-label="Fermer les réglages de lecture"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-                <div class="ns-groupe">
-                    <div class="ns-label"><span id="nsNom-theme">Papier</span><span id="nsThemeVal">${(THEMES[ns.theme] || THEMES.auto).nom}</span></div>
-                    ${seg('theme', Object.keys(THEMES).map((v) => ({ v, l: 'Aa' })), ns.theme)}
+            panel.className = 'reader-settings-pop novel-settings-pop';
+            panel.setAttribute('role', 'dialog');
+            panel.setAttribute('aria-labelledby', 'nsTitre');
+            panel.innerHTML = `<div class="rs-tete">
+                    <h2 id="nsTitre">Réglages de lecture</h2>
+                    <button type="button" class="rs-close" id="nsClose" aria-label="Fermer les réglages de lecture"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+                    <div class="rs-onglets" role="tablist" aria-label="Réglages">${VOLETS.map(([id, nom]) => `<button type="button" role="tab" id="nsOnglet-${id}" data-volet="${id}" aria-controls="nsVolet-${id}">${nom}</button>`).join('')}</div>
                 </div>
-                <div class="ns-groupe">
-                    <div class="ns-label"><span id="nsNom-font">Police</span></div>
-                    ${seg('font', [{v:'serif',l:'Serif'},{v:'sans',l:'Sans'},{v:'mono',l:'Mono'},{v:'aere',l:'Aérée'}].concat(policePerso ? [{v:'perso',l:'Ma police'}] : []), ns.font)}
-                    <div class="ns-polices">
-                        <button type="button" id="nsPoliceImporter">${policePerso ? 'Changer de police…' : 'Importer une police…'}</button>
-                        ${policePerso ? '<button type="button" id="nsPoliceRetirer">Retirer ma police</button>' : ''}
-                        <input type="file" id="nsPoliceFichier" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
-                    </div>
-                </div>
-                <div class="ns-groupe">
-                    ${mesure('Taille du texte', `<input type="range" id="nsSize" class="ns-range" min="13" max="26" step="1" value="${ns.size}" aria-label="Taille du texte">`, `<span id="nsSizeVal">${ns.size}px</span>`)}
-                    ${mesure('Interligne', `<input type="range" id="nsLh" class="ns-range" min="1.4" max="2.4" step="0.05" value="${ns.lh}" aria-label="Interligne">`, `<span id="nsLhVal">${ns.lh}</span>`)}
-                    ${mesure('Largeur de colonne', `<input type="range" id="nsWidth" class="ns-range" min="45" max="100" step="5" value="${ns.width}" aria-label="Largeur de colonne">`, `<span id="nsWidthVal">${ns.width} caractères</span>`)}
-                    ${mesure('Espace entre paragraphes', `<input type="range" id="nsPara" class="ns-range" min="0" max="3" step="0.25" value="${ns.para}" aria-label="Espace entre paragraphes">`, `<span id="nsParaVal">${Math.round(ns.para * 100)} %</span>`)}
-                    ${mesure('Marges de l’écran', `<input type="range" id="nsMarge" class="ns-range" min="4" max="60" step="4" value="${marge}" aria-label="Marges de l’écran">`, `<span id="nsMargeVal">${marge}px</span>`)}
-                </div>
-                <div class="ns-groupe">
-                    ${pages ? ligne('mode', 'Mode de lecture', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode) : ''}
-                    ${ligne('justif', 'Alignement', [{v:'0',l:'À gauche'},{v:'1',l:'Justifié'}], ns.justif)}
-                    ${ligne('cesure', 'Couper les mots longs', ouiNon, ns.cesure)}
-                    ${pages ? ligne('regle', 'Règle de lecture', ouiNon, ns.regle) : ''}
-                    ${!pages ? '' : bionique() ? ligne('bionique', 'Lecture bionique', ouiNon, ns.bionique) : '<div class="ns-ligne"><span>Lecture bionique</span></div><p class="ns-note">Ce navigateur ne sait pas l’afficher.</p>'}
-                </div>
-                ${outils.length ? `<div class="ns-groupe">
-                    <div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>
-                    ${outils.map((o) => `<button type="button" class="ns-net" id="${o.id}">${o.libelle}</button>`).join('')}
-                </div>` : ''}`;
-            const maPolice = panel.querySelector('[data-val="perso"]');
+                <div class="rs-corps">${VOLETS.map(([id, , corps]) => `<div class="rs-volet" role="tabpanel" id="nsVolet-${id}" aria-labelledby="nsOnglet-${id}">${corps()}</div>`).join('')}</div>`;
+            const maPolice = panel.querySelector('[data-val="perso"] span');
             if (maPolice) maPolice.textContent = policePerso;
-            // Chaque papier se montre : son fond, son encre. Chaque police aussi.
             panel.querySelectorAll('[data-key="theme"] button').forEach((b) => {
                 const t = THEMES[b.dataset.val];
-                b.title = t.nom;
-                b.setAttribute('aria-label', t.nom);
                 if (t.bg) { b.style.setProperty('--fond', t.bg); b.style.setProperty('--encre', t.fg); }
             });
-            panel.querySelectorAll('[data-key="font"] button').forEach((b) => { b.style.fontFamily = FONTS[b.dataset.val]; });
+            panel.querySelectorAll('[data-key="font"] button').forEach((b) => b.style.setProperty('--lettre', FONTS[b.dataset.val]));
             document.body.appendChild(panel);
-            panel.querySelectorAll('input[type=\"range\"]').forEach((r) => window.MHBarre?.jauge(r));
+            window.MHBarre.volets(panel, volet, (id) => { volet = id; });
+            panel.querySelector('.ns-papiers .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+            panel.querySelectorAll('input[type="range"]').forEach((r) => window.MHBarre.jauge(r));
             const retirer = () => panel.remove();
             // Le retour d'Android referme la feuille, il ne quitte pas le chapitre.
             fermerReglages = MH.surcouche ? MH.surcouche(retirer) : retirer;
-
             panel.querySelector('#nsClose').addEventListener('click', () => fermerReglages());
-            // ROM-05 : importer sa police (OpenDyslexic, par exemple), gardée sur cet appareil.
+            brancherPolices(panel);
+            outils.forEach((o) => panel.querySelector('#' + o.id)?.addEventListener('click', () => { fermerReglages(); o.action(); }));
+            ouvert();
+            brancherChoix(panel);
+        }
+
+        // ROM-05 : importer sa police (OpenDyslexic, par exemple), gardée sur cet appareil.
+        function brancherPolices(panel) {
             const fichierPolice = panel.querySelector('#nsPoliceFichier');
             panel.querySelector('#nsPoliceImporter').addEventListener('click', () => fichierPolice.click());
             fichierPolice.addEventListener('change', async () => {
@@ -234,34 +263,27 @@
                 fermerReglages(); toggleSettings();
                 MH.toast?.('Police retirée');
             });
-            outils.forEach((o) => panel.querySelector('#' + o.id).addEventListener('click', () => { fermerReglages(); o.action(); }));
-            ouvert();
-            panel.querySelector('#nsSize').addEventListener('input', e => {
-                document.getElementById('nsSizeVal').textContent = e.target.value + 'px';
-                saveSetting('size', +e.target.value);
-            });
-            panel.querySelector('#nsLh').addEventListener('input', e => {
-                document.getElementById('nsLhVal').textContent = e.target.value;
-                saveSetting('lh', +e.target.value);
-            });
-            panel.querySelector('#nsWidth').addEventListener('input', e => {
-                document.getElementById('nsWidthVal').textContent = e.target.value + ' caractères';
-                saveSetting('width', +e.target.value);
-            });
-            panel.querySelector('#nsPara').addEventListener('input', e => {
-                document.getElementById('nsParaVal').textContent = Math.round(e.target.value * 100) + ' %';
-                saveSetting('para', +e.target.value);
-            });
-            panel.querySelector('#nsMarge').addEventListener('input', e => {
-                document.getElementById('nsMargeVal').textContent = e.target.value + 'px';
-                saveSetting('marge', +e.target.value);
-            });
-            panel.querySelectorAll('.ns-seg').forEach(sg => {
-                const key = sg.dataset.key;
-                sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-                    sg.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
-                    saveSetting(key, b.dataset.val);
-                    if (key === 'theme') panel.querySelector('#nsThemeVal').textContent = THEMES[b.dataset.val].nom;
+        }
+
+        function brancherChoix(panel) {
+            const pas = [...panel.querySelectorAll('.ns-taille button')];
+            const bornes = () => pas.forEach((b) => b.setAttribute('aria-disabled', String(+ns.size === TAILLE[+b.dataset.pas > 0 ? 1 : 0])));
+            bornes();
+            pas.forEach((b) => b.addEventListener('click', () => {
+                saveSetting('size', Math.max(TAILLE[0], Math.min(TAILLE[1], +ns.size + +b.dataset.pas)));
+                panel.querySelector('#nsSizeVal').textContent = ns.size + ' px';
+                bornes();
+            }));
+            panel.querySelectorAll('[data-regle]').forEach((r) => r.addEventListener('input', () => {
+                panel.querySelector('#' + r.id + 'Val').textContent = DIT[r.dataset.regle](+r.value);
+                saveSetting(r.dataset.regle, +r.value);
+            }));
+            panel.querySelectorAll('[data-bascule]').forEach((c) => c.addEventListener('change', () => saveSetting(c.dataset.bascule, c.checked ? '1' : '0')));
+            panel.querySelectorAll('.rs-seg').forEach((sg) => {
+                const boutons = [...sg.querySelectorAll('button')];
+                boutons.forEach((b) => b.addEventListener('click', () => {
+                    boutons.forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+                    saveSetting(sg.dataset.key, b.dataset.val);
                 }));
             });
         }

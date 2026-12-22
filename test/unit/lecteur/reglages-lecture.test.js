@@ -122,7 +122,7 @@ test('romans : paragraphes, marges, justification et césure, dans la langue du 
     p.$('#btnNovelSettings').click();
     const regler = (id, v) => { const c = p.$(id); c.value = v; c.dispatchEvent(new p.w.Event('input')); };
     regler('#nsPara', '0.5'); regler('#nsMarge', '40');
-    p.$('[data-key="justif"] [data-val="1"]').click(); p.$('[data-key="cesure"] [data-val="1"]').click();
+    p.$('[data-key="justif"] [data-val="1"]').click(); p.$('#nsCesure').click();
     assert.equal(zone.style.getPropertyValue('--novel-para'), '0.5');
     assert.equal(zone.style.getPropertyValue('--novel-marge'), '40px');
     assert.ok(zone.classList.contains('novel-justifie') && zone.classList.contains('novel-cesure'));

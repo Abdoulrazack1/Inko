@@ -16,9 +16,9 @@
         pages: true,
         bionique: () => highlightDispo(),
         outils: [
-            { id: 'nsNettoyage', libelle: 'Publicités et notes de la source…', action: () => ouvrirNettoyage() },
-            { id: 'nsRemplacer', libelle: 'Remplacements de noms…', action: () => ouvrirRemplacements() },
-            { id: 'nsDictionnaires', libelle: 'Dictionnaires hors ligne…', action: () => ouvrirDictionnaires() },
+            { id: 'nsNettoyage', icone: MH.icon('interdit'), libelle: 'Publicités et notes de la source…', action: () => ouvrirNettoyage() },
+            { id: 'nsRemplacer', icone: MH.icon('crayon'), libelle: 'Remplacements de noms…', action: () => ouvrirRemplacements() },
+            { id: 'nsDictionnaires', icone: MH.icon('book'), libelle: 'Dictionnaires hors ligne…', action: () => ouvrirDictionnaires() },
         ],
         ouvert: () => majNettoyage(),
     });
@@ -846,8 +846,8 @@
     }
     function majNettoyage() {
         const n = document.getElementById('nsNetVal');
-        if (n) n.textContent = dernierNettoyage.length ? `${dernierNettoyage.length} retiré${dernierNettoyage.length > 1 ? 's' : ''}` : 'rien de retiré';
-        const r = document.getElementById('nsRemplacer');
+        if (n) n.textContent = dernierNettoyage.length ? `${dernierNettoyage.length} retiré${dernierNettoyage.length > 1 ? 's' : ''}` : '';
+        const r = document.querySelector('#nsRemplacer span');
         if (r) r.textContent = derniersRemplacements ? `Remplacements (${derniersRemplacements} dans ce chapitre)…` : 'Remplacements de noms…';
     }
     async function remplacerSelection(texte) {
@@ -999,8 +999,8 @@
         const pop = document.createElement('div');
         pop.id = 'novelToc';
         pop.className = 'novel-toc-pop';
-        pop.innerHTML = `<div class="ns-head"><span>Sommaire · ${sections.length} sections</span>
-            <button class="ns-close" id="tocClose" aria-label="Fermer le sommaire">✕</button></div>
+        pop.innerHTML = `<div class="rs-tete"><h2>Sommaire · ${sections.length} sections</h2>
+            <button type="button" class="rs-close" id="tocClose" aria-label="Fermer le sommaire">${MH.icon('fermer')}</button></div>
             <div class="novel-toc-list">${sections.map(s =>
         `<button class="novel-toc-item lvl${s.niveau}" data-sec="${MH.esc(s.id)}">${MH.esc(s.texte)}</button>`).join('')}</div>`;
         document.body.appendChild(pop);
@@ -1042,8 +1042,8 @@
         panneau.id = 'novelChapitres';
         panneau.className = 'novel-chap-panel';
         panneau.setAttribute('aria-label', 'Table des chapitres');
-        panneau.innerHTML = MH.html`<div class="ns-head"><span id="ncTitre">Chapitres · ${chapters.length}</span>
-            <button class="ns-close" id="ncFermer" aria-label="Fermer la table des chapitres">✕</button></div>
+        panneau.innerHTML = MH.html`<div class="rs-tete"><h2 id="ncTitre">Chapitres · ${chapters.length}</h2>
+            <button type="button" class="rs-close" id="ncFermer" aria-label="Fermer la table des chapitres">${MH.brut(MH.icon('fermer'))}</button></div>
             <div class="novel-chap-list" id="ncListe"><div class="spinner-inline"></div></div>`;
         document.body.appendChild(panneau);
         document.getElementById('btnNovelChapitres')?.setAttribute('aria-expanded', 'true');

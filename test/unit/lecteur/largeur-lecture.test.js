@@ -53,18 +53,11 @@ test('le défaut tombe dans la plage confortable', () => {
 });
 
 test('le curseur propose des caractères, pas des pixels', () => {
-    assert.match(SRC, /min="45" max="100" step="5"/,
+    assert.match(SRC, /curseur\('width', 'nsWidth', 'Largeur de colonne', 45, 100, 5, ns\.width, DIT\.width\)/,
         'les bornes doivent être des nombres de caractères');
-    assert.match(SRC, /nsWidthVal.*\$\{ns\.width\} caract/,
-        'l’étiquette initiale doit dire l’unité');
-    assert.match(SRC, /textContent = e\.target\.value \+ ' caract/,
-        'et l’étiquette suivie aussi');
-    // Viser `nsWidthVal` et lui seul : la TAILLE du texte, elle, s'exprime
-    // bien en pixels, et une interdiction globale du suffixe « px » la
-    // condamnait avec le reste.
-    const bloc = SRC.slice(SRC.indexOf("#nsWidth'"), SRC.indexOf("#nsWidth'") + 400);
-    assert.ok(!/nsWidthVal.*\+ 'px'/.test(bloc),
-        'la largeur ne doit plus s’afficher en pixels');
+    // La même fonction écrit la valeur de départ et celle qui suit le curseur :
+    // l'unité ne peut plus différer de l'une à l'autre.
+    assert.match(SRC, /width: \(v\) => `\$\{v\} caractères`/, 'l’étiquette doit dire l’unité');
 });
 
 test('un réglage écrit avant le changement d’unité est converti', () => {

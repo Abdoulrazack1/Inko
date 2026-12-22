@@ -124,44 +124,46 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 .novel-suite > svg { flex: none; transition: transform var(--transition); }
 .novel-suite:hover > svg { transform: translateX(6px); }
 
-/* Panneau de réglages typo : des lignes, séparées par des filets. */
-.novel-settings-pop {
-  position: fixed; top: 58px; right: var(--sp-3); z-index: 130;
-  width: 360px; max-height: calc(100vh - 76px); overflow-y: auto; overscroll-behavior: contain;
-  background: var(--bg); color: var(--text); border: 1px solid var(--border2);
-  border-radius: var(--r-carte); padding: 0 var(--sp-5) var(--sp-3); box-sizing: border-box;
-  box-shadow: var(--e-modal);
+/* Les réglages de lecture (UXD-97) : le panneau est celui du lecteur de mangas
+   (lecteur-panneau.css). Ici, ce qui n'existe que pour un texte : des papiers
+   et des lettres qui se montrent. Le texte « Aa » ne se lit pas à voix haute. */
+.novel-settings-pop { z-index: 130; background: var(--bg); }
+.rs-seg.ns-papiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3) var(--sp-2); padding: 0; background: none; }
+.rs-seg.ns-papiers button { display: grid; gap: var(--sp-2); min-width: 0; min-height: 0; padding: 0; grid-template-columns: 100%; justify-content: stretch; font-size: var(--t-xs); background: none; color: var(--text2); }
+.rs-seg.ns-papiers button.on { color: var(--text); }
+.ns-papiers button::before {
+  content: 'Aa'; content: 'Aa' / ''; box-sizing: border-box; height: 88px; padding: var(--sp-3) var(--sp-3) 0;
+  --trait: color-mix(in srgb, var(--encre, #1c1b19) 42%, var(--fond, #fdfcfa));
+  border: 1px solid var(--border2); border-radius: var(--r-controle);
+  background:
+    linear-gradient(var(--trait) 0 0) 12px 52px / calc(100% - 24px) 2px no-repeat,
+    linear-gradient(var(--trait) 0 0) 12px 60px / calc(80% - 24px) 2px no-repeat,
+    linear-gradient(var(--trait) 0 0) 12px 68px / calc(60% - 12px) 2px no-repeat, var(--fond);
+  color: var(--encre); font: 400 var(--t-xl)/1.2 var(--font-read, Georgia, serif); text-align: left;
 }
-.ns-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: var(--sp-3) 0; background: var(--bg); font-weight: 700; font-size: var(--t-m); }
-.ns-close { display: grid; place-items: center; width: 36px; height: 36px; margin-right: calc(-1 * var(--sp-2)); background: none; border: 0; border-radius: var(--r-controle); color: var(--text); cursor: pointer; }
-.ns-close:hover { background: var(--bg3); }
-.ns-head + .ns-groupe.ns-groupe { border-top: 0; }
-.ns-groupe { display: grid; gap: var(--sp-1); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
-.ns-label { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); }
-.ns-label > :last-child:not(:first-child), .ns-mesure > :last-child { color: var(--text2); font-variant-numeric: tabular-nums; }
-/* Nom, curseur, valeur : une ligne chacun. */
-.ns-mesure { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--sp-3); font-size: var(--t-s); }
-.ns-mesure .ns-range { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0; }
-.ns-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; font-size: var(--t-s); }
-.ns-seg { display: flex; gap: var(--sp-1); }
-.ns-seg button {
-  min-width: 44px; min-height: 32px; padding: 0 var(--sp-3); font-size: var(--t-s); font-weight: 600;
-  background: none; border: 0; border-radius: var(--r-pastille); color: var(--text2); cursor: pointer;
-}
-.ns-seg button:hover { color: var(--text); background: var(--bg3); }
-.ns-seg button.on { background: var(--puce-on-fond); color: var(--puce-on-encre); }
-.ns-seg[data-key="font"] { flex-wrap: wrap; margin-inline: calc(-1 * var(--sp-1)); }
-.ns-seg[data-key="font"] button { flex: 1 1 auto; font-size: var(--t-m); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Les papiers se montrent : leur fond, leur encre ; le choisi est cerclé. */
-.ns-seg[data-key="theme"] { justify-content: space-between; padding: var(--sp-1) 0; }
-.ns-seg[data-key="theme"] button { flex: none; width: 36px; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--border2); border-radius: 50%; background: var(--fond); color: var(--encre); font-family: var(--font-read, Georgia, serif); font-size: var(--t-s); }
-.ns-seg[data-key="theme"] button.on { outline: 2px solid var(--text); outline-offset: 2px; }   /* un contour : l'e-ink retire les ombres */
 /* « Comme Inko » : moitié clair, moitié sombre. */
-.ns-seg[data-key="theme"] [data-val="auto"] { background: linear-gradient(90deg, #fdfcfa 50%, #151518 50%); color: transparent; }
-.ns-polices { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
-.ns-polices button, .ns-net { min-height: 36px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-s); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px; }
-.ns-polices button:hover, .ns-net:hover { color: var(--text); text-decoration-color: currentColor; }
+.ns-papiers [data-val="auto"]::before { background: linear-gradient(115deg, #fdfcfa 50%, #151518 50%); color: #1c1b19; }
+.ns-papiers button.on::before { outline: 2px solid var(--text); outline-offset: 2px; }   /* un contour : l'e-ink retire les ombres */
+.ns-papiers button:hover:not(.on)::before { border-color: var(--text2); }
+.ns-lettres button::before { content: 'Aa'; content: 'Aa' / ''; font: 400 var(--t-2xl)/1.1 var(--lettre); }
+.ns-lettres button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-polices { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin-top: var(--sp-1); }
+.ns-polices button { min-height: 36px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-s); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px; }
+.ns-polices button:hover { color: var(--text); text-decoration-color: currentColor; }
+/* Petit, grand : la lettre dit le geste. */
+.ns-taille { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; }
+.ns-taille output { font: 700 var(--t-xl)/1 var(--font-head); font-variant-numeric: tabular-nums; text-align: center; }
+.ns-taille button { height: 52px; border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: 400 var(--t-m)/1 var(--font-read, Georgia, serif); cursor: pointer; transition: background var(--transition); }
+.ns-taille button:last-child { font-size: var(--t-2xl); }
+.ns-taille button:hover { background: var(--bg4); }
+.ns-taille button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.novel-settings-pop .rs-groupe h3 { display: flex; justify-content: space-between; }
+@media (max-width: 600px) {
+  .novel-settings-pop { height: 54dvh; max-height: 54dvh; }   /* sept lignes de texte au-dessus */
+  /* Au doigt, les papiers défilent : le dernier visible, coupé, dit qu'il y en a d'autres. */
+  .rs-seg.ns-papiers { display: flex; flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--sp-4)); padding: var(--sp-1) var(--sp-4); scroll-padding-inline: var(--sp-4); scrollbar-width: none; }
+  .rs-seg.ns-papiers button { flex: 0 0 76px; }
+}
 
 /* Synthèse vocale (TTS) : paragraphe en cours de lecture + bouton actif */
 .reader-icon-btn.active { color: var(--accent-text, var(--orange)); }
@@ -492,7 +494,6 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .42);
   border-top: 1px solid rgba(255, 255, 255, .18); border-bottom: 1px solid rgba(255, 255, 255, .18);
 }
-.novel-settings-pop .ns-note { margin: 0; color: var(--text3); font-size: var(--t-xs); }
 /* ROM-06 : la feuille « Voix » */
 .tts-voix { display: grid; gap: var(--sp-3); }
 .tts-voix label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }

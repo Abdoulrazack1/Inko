@@ -1,4 +1,4 @@
-/* lecteur-panneau.css — les réglages du lecteur, en quatre volets (UXD-96).
+/* lecteur-panneau.css — les réglages des lecteurs, en volets (UXD-96, UXD-97).
    Au téléphone, une feuille en bas : la moitié haute reste à la page. */
 .reader-settings-pop {
   position: fixed; z-index: 1000; top: 58px; right: var(--sp-3); display: flex; flex-direction: column;
@@ -10,7 +10,7 @@
 .rs-tete h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
 .rs-close { display: grid; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text2); cursor: pointer; place-items: center; }
 .rs-close:hover { background: var(--bg4); color: var(--text); }
-.rs-onglets { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); gap: var(--sp-1); margin: var(--sp-2) var(--sp-2) 0 calc(-1 * var(--sp-2)); padding: var(--sp-1); border-radius: var(--r-pastille); background: var(--bg3); }
+.rs-onglets { display: grid; grid-column: 1 / -1; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sp-1); margin: var(--sp-2) var(--sp-2) 0 calc(-1 * var(--sp-2)); padding: var(--sp-1); border-radius: var(--r-pastille); background: var(--bg3); }
 .rs-onglets button { min-height: 36px; padding: 0 var(--sp-1); border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; transition: background var(--transition), color var(--transition); }
 .rs-onglets button:hover { color: var(--text); }
 .rs-onglets button[aria-selected="true"] { background: var(--text); color: var(--bg); }

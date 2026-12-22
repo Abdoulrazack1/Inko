@@ -16,8 +16,9 @@ test('règle qui suit le pointeur, fins de mots estompées, texte intact', async
 
     await page.keyboard.press('s');
     const panneau = page.locator('#novelSettings');
-    await panneau.locator('[data-key="regle"] [data-val="1"]').click();
-    await panneau.locator('[data-key="bionique"] [data-val="1"]').click();
+    await panneau.getByRole('tab', { name: 'Lecture' }).click();
+    await panneau.locator('#nsRegle').check();
+    await panneau.locator('#nsBionique').check();
     await panneau.locator('#nsClose').click();
 
     // Règle : posée, et suit le pointeur.
@@ -36,8 +37,9 @@ test('règle qui suit le pointeur, fins de mots estompées, texte intact', async
     await expect(regle).toBeAttached();
     await expect.poll(() => page.evaluate(() => CSS.highlights.get('inko-bionique')?.size || 0)).toBeGreaterThan(5);
     await page.keyboard.press('s');
-    await panneau.locator('[data-key="regle"] [data-val="0"]').click();
-    await panneau.locator('[data-key="bionique"] [data-val="0"]').click();
+    await panneau.getByRole('tab', { name: 'Lecture' }).click();
+    await panneau.locator('#nsRegle').uncheck();
+    await panneau.locator('#nsBionique').uncheck();
     await expect(regle).toHaveCount(0);
     expect(await page.evaluate(() => CSS.highlights.has('inko-bionique'))).toBe(false);
 });

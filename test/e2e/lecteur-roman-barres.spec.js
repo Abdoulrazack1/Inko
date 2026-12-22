@@ -109,7 +109,7 @@ test('un seul papier : celui d’Inko, ou celui qu’on choisit, pour le texte c
     const panneau = page.locator('#novelSettings');
     await panneau.getByRole('button', { name: 'Sépia' }).click();
     await uni('rgb(241, 231, 208)');
-    await expect(panneau.locator('#nsThemeVal')).toHaveText('Sépia');
+    await expect(panneau.getByRole('button', { name: 'Sépia' })).toHaveAttribute('aria-pressed', 'true');
     expect(await theme()).toBe('light');
     expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content)).toBe('#f1e7d0');
     await page.evaluate(() => window.Theme.apply());   // un autre onglet, le système : le papier reste

@@ -46,7 +46,7 @@ série.
 ## Ne plus sauter de ligne en lisant un roman
 <!-- thème : Romans -->
 
-Dans le lecteur de romans, **Réglages** (touche **S**) :
+Dans le lecteur de romans, **Réglages** (touche **S**), volet **Lecture** :
 - **Règle de lecture** : une bande claire de deux lignes suit la souris ou le
   doigt, et le reste de la page s'assombrit.
 - **Lecture bionique** : le début de chaque mot reste net, la fin s'estompe.
@@ -85,10 +85,25 @@ pour les romans en français ne lira pas un roman en anglais.
 <!-- thème : Romans -->
 
 Dans le lecteur de romans, ouvrez les réglages (touche **S**), puis
-**Importer une police…** sous le choix de la police. Choisissez un fichier
+**Importer une police…** sous les quatre polices proposées. Choisissez un fichier
 TTF, OTF, WOFF ou WOFF2 de 5 Mo au plus, par exemple OpenDyslexic ou Atkinson
 Hyperlegible. Elle apparaît à côté de **Aérée** et reste sur cet appareil
 seulement. **Retirer ma police** l'efface et revient à la police d'origine.
+
+## Régler le texte d'un roman
+<!-- thème : Romans -->
+
+Dans le lecteur de romans ou dans un livre importé, **Aa** (touche **S**)
+ouvre les réglages. Chaque choix s'applique tout de suite, derrière :
+
+- **Papier et texte** : la couleur du papier, la taille, la police.
+- **Mise en page** : alignement, interligne, largeur des lignes, espace entre
+  les paragraphes, marges, coupure des mots longs.
+- **Lecture** : défilement ou pages, règle de lecture, lecture bionique,
+  nettoyage du texte. Un livre importé n'a pas ce volet.
+
+**Comme Inko** suit le thème de l'application, clair le jour et sombre la
+nuit si tu l'as réglé ainsi. Les autres papiers ne changent que la lecture.
 
 ## Trouver un réglage du lecteur
 <!-- thème : Lire -->

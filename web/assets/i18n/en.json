@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Papier et texte": "Paper and text",
+    "Mise en page": "Layout",
+    "Texte plus petit": "Smaller text",
+    "Texte plus grand": "Larger text",
+    "Des lignes plus régulières, surtout en texte justifié": "More even lines, especially with justified text",
+    "Deux lignes éclairées, le reste assombri": "Two lines lit, the rest dimmed",
+    "Le début des mots ressort": "The start of each word stands out",
+    "Ce navigateur ne sait pas afficher la lecture bionique.": "This browser cannot display bionic reading.",
     "Parcours de lecture": "Reading paths",
     "Tous les parcours": "All paths",
     "Sur ton accueil": "On your home page",
@@ -3217,6 +3225,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d+) caractères$", "$1 characters"],
+      ["^(\\d+) retirés?$", "$1 removed"],
       ["^(\\d+) œuvres$", "$1 works"],
       ["^Déjà lu : (.+)$", "Already read: $1"],
       ["^Encore ([\\d\\s]+) chapitres après celui-là$", "$1 more chapters after this one"],

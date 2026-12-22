@@ -2465,7 +2465,7 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
     min-height: var(--h-puce);
     display: inline-flex; align-items: center; justify-content: center;
   }
-  html :is(.rs-seg button, .ns-seg button, .view-btn) {
+  html :is(.rs-seg button, .view-btn) {
     height: auto;
     min-height: var(--h-segment); min-width: var(--h-segment);
     display: inline-flex; align-items: center; justify-content: center;
