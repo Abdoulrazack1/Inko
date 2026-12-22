@@ -42,6 +42,8 @@ test('changer une touche du lecteur, l’échanger, la retrouver dans l’aide e
     await page.goto('/chapitre.html?manga=tk&chapter=tk1&source=mangadex');
     await expect(page.locator('#btnBookmark')).toBeVisible();
     await page.locator('#btnBookmark').hover();
+    await expect(page.locator('.mh-bulle.vue kbd')).toHaveText('G');
+    await page.mouse.move(640, 500);
     await expect(page.locator('#btnBookmark')).toHaveAttribute('title', /\(G\)$/);
     await page.keyboard.press('b');
     await expect(page.locator('.reader-grille, #grillePlanches, [aria-label="Toutes les planches"][role="dialog"]').first()).toBeVisible();
