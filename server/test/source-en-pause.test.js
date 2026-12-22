@@ -55,5 +55,5 @@ test('EXT-12 : la santé exposée dit combien de temps la source reste en pause'
 test('EXT-12 : la page Sources affiche la pause et ce que fait « Tester »', () => {
     const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'web', 'assets', 'js', 'sources.js'), 'utf8');
     assert.match(src, /h\.pauseMs > 0/);
-    assert.match(src, /mise en pause, nouvel essai dans/);
+    assert.match(src, /h\.pauseMs > 0\s*\? ` · nouvel essai dans/);
 });
