@@ -105,6 +105,7 @@ test('les marques posées sur une couverture gardent leurs coins', () => {
     const coins = {};
     for (const [, sel, corps] of [...reglesDe('lib2-badge'), ...reglesDe('lib2-kind-badge'),
         ...reglesDe('lib2-pin'), ...reglesDe('lib2-del')]) {
+        if (sel.includes('.lib2-ligne')) continue;   // au survol, sur la fin du titre : pas sur la couverture
         const v = /(?:^|;|\n)\s*(top|bottom)\s*:\s*([^;}]+)/.exec(corps);
         const h = /(?:^|;|\n)\s*(left|right)\s*:\s*([^;}]+)/.exec(corps);
         if (v && h) (coins[`${v[1]}-${h[1]}`] ||= []).push(sel);

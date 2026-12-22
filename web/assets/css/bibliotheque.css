@@ -21,14 +21,29 @@
 .lib2-tab .tab-count { margin-left:var(--sp-1); font-size: var(--t-s); font-weight:400; color:var(--text3);
     font-variant-numeric:tabular-nums; }
 .lib2-tab.active .tab-count { color:var(--text2); }
-.lib2-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
+.lib2-toolbar { display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; margin-bottom:var(--sp-4); }
+/* Ce que contient la bibliothèque, et de quoi la vérifier : une ligne sous le titre. */
+.lib-etat { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-3); margin:var(--sp-1) 0 0; color:var(--text2); font-size:var(--t-s); }
+.lib-maj { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-2); font-variant-numeric:tabular-nums; }
+#btnLibRefresh { display:inline-flex; align-items:center; gap:var(--sp-1); padding:0; border:0; background:none; color:var(--accent-text, var(--accent)); font:inherit; font-weight:600; cursor:pointer; }
+#libRefreshStatus:empty { display:none; }
+#btnLibRefresh:hover { text-decoration:underline; text-underline-offset:3px; }
 .lib2-search { flex:1; min-width:200px; }
-/* Une seule rangée : la recherche cède la place. Avec la police de repli, plus
-   large, « Vérifier les chapitres » passait dessous puis remontait, et toute la
-   grille sautait. */
-@media (min-width: 1101px) {
+/* Une seule rangée : la recherche prend ce qui reste, et cède la première.
+   Les réglages sont des puces, comme les filtres du catalogue. */
+@media (min-width: 840px) {
   #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; }
   #tabLibrary > .lib2-toolbar > .lib2-search { min-width: 0; }
+  #libViewToggle { margin-left: auto; }
+  #tabLibrary > .lib2-toolbar :is(#btnLibFilters, .lib2-sort) {
+    height: 36px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-pastille);
+    background-color: transparent; color: var(--text); font-size: var(--t-s); font-weight: 400; }
+  #tabLibrary > .lib2-toolbar .lib2-sort { max-width: 13em; padding-right: var(--sp-6); field-sizing: content; text-overflow: ellipsis; }
+  #tabLibrary > .lib2-toolbar :is(#btnLibFilters, .lib2-sort):hover, #btnLibFilters[aria-expanded="true"] { background-color: var(--bg3); }
+  @media (max-width: 1000px) { #tabLibrary > .lib2-toolbar .lib2-sort { max-width: 9.5em; } }
+  /* Deux gestes rares, réduits à leur icône : leur nom reste au survol et à la voix. */
+  #tabLibrary > .lib2-toolbar > #btnLibSelect, #btnLibMore { width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .lib2-toolbar > #btnLibSelect > .lib-choisir-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .lib2-search:focus { outline:none; border-color:var(--orange); }
 .lib2-sort { background:var(--bg3); border:1px solid var(--border2); color:var(--text); padding:var(--sp-2) var(--sp-3); border-radius: var(--r-controle); font-size: var(--t-s); }
@@ -98,6 +113,13 @@
 /* Épingélée, l’œuvre le dit en permanence — par l’encre, pas par un aplat. */
 .lib2-pin.on { opacity:1; color:var(--accent-text, var(--accent)); }
 .lib2-del:hover { color:var(--red, #ef4444); }
+/* À la souris, le titre garde toute sa largeur : les deux gestes ne passent
+   devant sa fin qu'au survol. */
+@media (hover: hover) {
+  .lib2-grid .lib2-ligne { position:relative; }
+  .lib2-grid .lib2-ligne > :is(.lib2-pin:not(.on), .lib2-del) { position:absolute; top:var(--sp-2); right:0; background:var(--bg); }
+  .lib2-grid .lib2-ligne > .lib2-pin:not(.on), .lib2-grid .lib2-pin.on + .lib2-del { right:24px; }
+}
 /* Au doigt : deux boutons de 24 px côte à côte se ratent. Un seul « ⋯ » de
    44 px ouvre le menu de la carte, qui porte les deux gestes et les autres. */
 .lib2-plus { display:none; flex:0 0 auto; width:44px; height:44px; margin:0 calc(-1 * var(--sp-2)) 0 0; border:0; background:none; color:var(--text3); align-items:center; justify-content:center; }
@@ -114,7 +136,7 @@
 .ic-btn svg { flex-shrink:0; }
 .lib2-progress { position:absolute; left:0; right:0; bottom:0; height:var(--jauge-normale); background:rgba(255,255,255,.18); }
 .lib2-progress-fill { height:100%; background:var(--accent); transition: width var(--transition2); }
-.lib2-title { font-size:var(--carte-titre); font-weight:var(--carte-graisse); margin-top:var(--sp-2); line-height:1.3; min-height:2.6em; display:-webkit-box; -webkit-line-clamp:var(--carte-lignes); -webkit-box-orient:vertical; overflow:hidden; }
+.lib2-title { font-size:var(--carte-titre); font-weight:var(--carte-graisse); margin-top:var(--sp-2); line-height:1.3; display:-webkit-box; -webkit-line-clamp:var(--carte-lignes); -webkit-box-orient:vertical; overflow:hidden; }
 .lib2-sub { font-size:var(--carte-meta); color:var(--text3); margin-top:var(--sp-0); }
 .lib2-empty { text-align:center; padding:70px 20px; color:var(--text3); }
 .lib2-empty .ico { font-size:48px; margin-bottom:10px; }
@@ -327,25 +349,17 @@
     border-radius:  var(--r-trait); background: var(--bg4, rgba(127,127,127,.2)); overflow: hidden; }
 .lib-scan-bar > span { display: block; height: 100%; background: var(--accent); transition: width var(--transition3); }
 
-/* ── Catégories en onglets ─────────────────────────────────────────── */
-.lib-cats { display: flex; align-items: center; gap: var(--sp-1); overflow-x: auto; scrollbar-width: none;
-    border-bottom: 1px solid var(--border); margin: 6px 0 var(--sp-3); }
+/* ── Catégories : des puces, comme les sources du catalogue ─────────── */
+.lib-cats { display: flex; align-items: center; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--sp-3); }
+.lib-cats:empty { display: none; }
 .lib-cats::-webkit-scrollbar { display: none; }
-.lib-cat { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sp-2);
-    padding: 10px var(--sp-3); border: 0; background: none; color: var(--text2); font-size: var(--t-s); font-weight: 600; cursor: pointer; }
-.lib-cat .cnt { font-size: var(--t-xs); font-weight: 600; color: var(--text3); background: var(--bg3); border-radius:  var(--r-carte); padding: 1px var(--sp-2); }
-.lib-cat:hover { color: var(--text); }
-.lib-cat.on { color: var(--text); }
-/* Le trait de l'onglet actif est un ::after de bouton : il hérite donc de la
-   zone tactile globale (top: 50 %, translate, 24 px minimum) et devenait un
-   pavé orange de 24 px qui masquait « Tout ». Sa géométrie est entière ici. */
-.lib-cat.on::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius:  var(--r-trait); background: var(--accent);
-  top: auto; width: auto; min-width: 0; min-height: 0; transform: none; pointer-events: none; }
-.lib-cat.on .cnt { background: color-mix(in srgb, var(--accent) 18%, var(--bg3)); color: var(--text); }
-.lib-cat-edit { flex: 0 0 auto; margin-left: auto; width: 34px; height: 34px; border-radius:  var(--r-controle); border: 0; background: none; color: var(--text3); cursor: pointer; }
+.lib-cat { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sp-1); padding: var(--puce-rembourrage); border: 0; border-radius: var(--puce-rayon);
+    background: var(--bg3); color: var(--text2); font-size: var(--puce-taille); font-weight: var(--puce-graisse); cursor: pointer; }
+.lib-cat .cnt { font-size: var(--t-xs); opacity: .85; font-variant-numeric: tabular-nums; }
+.lib-cat:hover { background: var(--bg4); color: var(--text); }
+.lib-cat.on { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
+.lib-cat-edit { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: none; color: var(--text3); cursor: pointer; }
 .lib-cat-edit:hover { color: var(--text); background: var(--bg3); }
-.lib-cat-add { border: 1px dashed var(--border2); background: none; color: var(--text2); border-radius:  var(--r-carte); padding: var(--sp-2) 14px; margin-bottom: 10px; cursor: pointer; font-size: var(--t-s); }
-.lib-cat-add:hover { color: var(--text); border-color: var(--accent); }
 
 /* ── Panneau de filtres et menu « ⋯ » ───────────────────────────────── */
 .lib-pop-wrap { position: relative; }
@@ -362,7 +376,6 @@
 .lib-filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 var(--sp-1);
     margin-left: 6px; border-radius:  var(--r-controle); background: var(--accent); color: var(--sur-couleur); font-size: var(--t-xs); font-weight: 700; }
 #btnLibFilters.is-active { border-color: var(--accent); }
-.lib-more-btn { min-width: 34px; font-size: var(--t-l); line-height: 1; letter-spacing: 1px; }
 .lib-menu { min-width: 280px; padding: 6px; }
 .lib-menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: var(--sp-2) 10px; border: 0; border-radius: var(--r-controle);
     background: none; color: var(--text); font-size: var(--t-s); text-align: left; cursor: pointer; }
@@ -375,24 +388,11 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .lib-menu-item:hover, .lib-menu-item:focus-visible { background: var(--bg3); }
 .lib-menu-item svg { flex: 0 0 auto; color: var(--text3); }
 .lib-menu-sep { height: 1px; background: var(--border); margin: 6px var(--sp-1); }
-/* Le bouton de vérification et son bilan (audit UPD-04). Le bilan est posé
-   SOUS le bouton, hors du flux : il apparaît sans rien déplacer. La largeur
-   minimale et les chiffres tabulaires évitent que le compteur fasse respirer
-   la barre à chaque pas. */
-.lib-maj { position: relative; display: inline-flex; }
-#btnLibRefresh { min-width: 15.5em; justify-content: center; font-variant-numeric: tabular-nums; }
-/* Sur une ligne avec le reste : le mot revient quand la vérification tourne
-   (elle y compte ses séries) et là où la place ne manque pas. */
-@media (min-width: 1101px) and (max-width: 1500px) {
-  .lib2-toolbar #btnLibRefresh { min-width: 0; }
-  .lib2-toolbar #btnLibRefresh:not(.en-cours) .lib-maj-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .lib2-toolbar #btnLibRefresh:not(.en-cours) svg { margin-right: 0 !important; }
-}
+/* La vérification se suit dans son propre bouton (audit UPD-04). */
 #btnLibRefresh.en-cours { cursor: progress; }
 #btnLibRefresh.en-cours svg { animation: lib-maj-tourne 0.9s linear infinite; }
 @keyframes lib-maj-tourne { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { #btnLibRefresh.en-cours svg { animation: none; } }
-.lib-refresh-status { position: absolute; top: 100%; right: 0; white-space: nowrap; line-height: 1.2; font-size: var(--t-s); color: var(--text3); display: inline-flex; align-items: center; gap: 6px; }
 
 /* ── Gestion des catégories (feuille) ───────────────────────────────── */
 .lib-catmgr-add { display: flex; gap: var(--sp-2); margin-bottom: 14px; }
@@ -419,7 +419,6 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .lib-catpick-opt:hover { border-color: var(--accent); }
 .lib-catpick-none { color: var(--text2); border-style: dashed; }
 @media (max-width: 560px) {
-  .lib-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 76px; max-width: none; min-width: 0; }
   /* Nom et nombre sur la première ligne, boutons dessous : à une seule
      rangée, les boutons réduisaient le nom à rien. */
   .lib-catmgr-list li { flex-wrap: wrap; }
@@ -471,21 +470,19 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .bm-note { display: block; margin-top: var(--sp-1); font-size: var(--t-s); font-style: italic; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Le miroir local : la bibliotheque qu'on a, quand le serveur n'est pas la.
-   La bordure d'accent a gauche dit « ceci n'est pas l'etat courant » sans
-   prendre la place d'un message d'erreur, puisque rien n'est casse. */
+   Une ligne entre deux filets, sans la place d'un message d'erreur, puisque
+   rien n'est casse. */
 .lib2-source-morte,
 .lib2-miroir {
-  display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
-  background: var(--bg2); border: 1px solid var(--border);
-  border-left: 3px solid var(--orange); border-radius: var(--r-carte);
-  padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4);
-  font-size: var(--t-s); color: var(--text2);
+  display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); flex-wrap: wrap;
+  border: solid var(--border); border-width: 1px 0;
+  padding: var(--sp-3) 0; margin-bottom: var(--sp-4);
+  font-size: var(--t-s); color: var(--text);
 }
 .lib2-miroir > span,
 .lib2-source-morte > span { flex: 1 1 200px; min-width: 0; }
 /* FEA-08 : plusieurs sources muettes, plusieurs bandeaux : pas collés. */
-.lib2-source-morte { margin-top: var(--sp-4); }
-.lib2-source-morte + .lib2-source-morte { margin-top: calc(-1 * var(--sp-2)); }
+.lib2-source-morte + .lib2-source-morte { margin-top: calc(-1 * var(--sp-4)); border-top: 0; }
 
 /* PER-13 : au-delà de 300 cartes, la suite vient au défilement ou par ce bouton. */
 .lib-plus { display: flex; justify-content: center; padding: var(--sp-4) 0; min-height: 1px; }
@@ -535,41 +532,33 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 
 /* ── UXD-14 : au téléphone, une seule rangée avant les couvertures ─────
    La barre du haut dit déjà « Bibliothèque » : le titre reste pour les
-   lecteurs d'écran. Le tri, le regroupement et la vue passent dans le
-   panneau, « Sélectionner » et « Vérifier » dans « ⋯ » (bibliotheque-mobile.js). */
-@media (max-width: 640px) {
-  .lib2-head { margin-bottom: 0; }
+   lecteurs d'écran. Le tri, le regroupement et la vue passent dans la feuille
+   « Trier et filtrer », « Sélectionner » dans « ⋯ » (bibliotheque-mobile.js). */
+@media (max-width: 839px) {
+  .lib2-head { gap: var(--sp-2); }
+  .lib2-head > div:first-child, .lib-etat { width: 100%; }
+  .lib-etat { justify-content: space-between; margin: 0; }
+  #btnLibRefresh { min-height: 44px; }
+  .lib2-wrap { padding-top: var(--sp-2); }
+  .lib2-tabs { width: 100%; }
   #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .lib2-search { min-width: 0; }
   /* Avant que le script ne les range, ils ne prennent pas de place : la page ne bouge pas. */
-  #tabLibrary > .lib2-toolbar > :is(#libSort, #libGroup, #libViewToggle, #btnLibSelect, .lib-maj) { display: none; }
+  #tabLibrary > .lib2-toolbar > :is(#libSort, #libGroup, #libViewToggle, #btnLibSelect) { display: none; }
   .lib-filtres-texte { display: none; }
   #btnLibFilters svg { margin: 0; }
   #btnLibFilters, #btnLibMore { min-width: 44px; min-height: 44px; justify-content: center; }
-  .lib-pop { max-height: calc(100dvh - 160px); overflow-y: auto; }
+  /* Dans la feuille, le panneau n'est plus que son contenu. */
+  .mh-feuille .lib-pop { position: static; min-width: 0; max-width: none; padding: 0; border: 0; box-shadow: none; }
   .lib-pop .lib2-sort { width: 100%; }
   .lib-pop .lib2-view { width: max-content; }
-  .lib-pop .lib2-filters { margin-top: var(--sp-3); }
-  .lib-menu .lib-maj { display: grid; padding: 0 0 6px; }
-  .lib-menu #btnLibRefresh { min-height: 44px; }
-  .lib-menu .lib-refresh-status { position: static; padding: var(--sp-1) 10px 0; }
-  .lib-menu #btnLibSelect { justify-content: flex-start; font-weight: 400; min-height: 0; }
+  .lib-pop .lib2-filters { margin-top: var(--sp-4); }
+  .lib-pop .lib-filter-group + .lib-filter-group { margin-top: var(--sp-4); }
+  .lib-menu-item, .lib-menu #btnLibSelect { justify-content: flex-start; min-height: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font-size: var(--t-m); font-weight: 400; gap: var(--sp-3); }
   /* La barre du bas recouvrait les actions groupées : elles se posent
      au-dessus, défilent au doigt, et « Annuler » reste toujours en vue. */
   .lib2-bulkbar { left: 8px; right: 8px; transform: none; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px) + 8px);
     overflow-x: auto; scrollbar-width: none; }
   .lib2-bulkbar > * { flex: 0 0 auto; }
   #bulkCancel { position: sticky; right: -14px; min-height: 44px; background: var(--bg3); box-shadow: -8px 0 8px var(--bg3); border-radius: 0; }
-  /* La vérification continue menu fermé : « ⋯ » le montre. */
-  .lib2-toolbar:has(.en-cours) #btnLibMore { border-color: var(--accent); color: var(--accent-text, var(--accent)); }
-}
-
-/* Au téléphone, « Gérer les catégories » est déjà dans « ⋯ » : l'invitation à
-   créer la première prenait une rangée au-dessus des couvertures. */
-@media (max-width: 768px) { .lib-cat-add { display: none; } }
-
-/* Fenêtre étroite (720 px au moins sous Windows) : le titre est dans
-   l'en-tête, les onglets commencent à gauche au lieu de flotter à droite. */
-@media (min-width: 641px) and (max-width: 839px) {
-  .lib2-tabs { width: 100%; }
 }

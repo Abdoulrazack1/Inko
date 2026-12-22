@@ -7,8 +7,6 @@
 }
 .bd-panneau { display: none; }
 .avec-detail .lib2-wrap { margin-right: 372px; max-width: none; }
-/* La barre latérale a déjà « Vérifier » : ici, la place va à la recherche. */
-.avec-detail .lib-maj { display: none; }
 .avec-detail .lib2-search { min-width: 140px; }
 .avec-detail .bd-panneau {
   display: block; position: fixed; right: 0; bottom: var(--mh-dock-h, 0px); width: 372px; box-sizing: border-box;
