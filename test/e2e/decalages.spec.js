@@ -101,6 +101,35 @@ test('catalogue : des puces plus larges ne déplacent ni la recherche ni la gril
     expect(await releve()).toEqual(avant);
 });
 
+// Les huit filtres se montraient tous, passaient à la ligne, puis disparaissaient
+// un à un quand le hub disait lesquels la source sait tenir : la grille sautait.
+test('catalogue : aucun filtre ne se montre pour disparaître, ni à la première visite ni ensuite', async ({ page }) => {
+    await passerPremierLancement(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.route(/\/api\/sources(\?|$)/, async (r) => { await new Promise((k) => setTimeout(k, 500)); await r.continue(); });
+    await page.addInitScript(() => {
+        const w = /** @type {any} */ (window); w.__vus = [];
+        const voir = () => {
+            const l = [...document.querySelectorAll('#filtersSidebar > .filter-section')].filter((s) => /** @type {any} */ (s).checkVisibility({ visibilityProperty: true })).map((s) => /** @type {HTMLElement} */ (s).dataset.groupe).join(' ');
+            if (document.getElementById('resultsGrid') && l !== w.__vus.at(-1)) w.__vus.push(l);
+            requestAnimationFrame(voir);
+        };
+        requestAnimationFrame(voir);
+    });
+    const etapes = async () => {
+        await expect(page.locator('#filtersSidebar')).not.toHaveAttribute('data-attente');
+        await page.waitForTimeout(1200);
+        return page.evaluate(() => /** @type {any} */ (window).__vus);
+    };
+    await page.goto('/catalogue.html', { waitUntil: 'load' });
+    const premiere = await etapes();
+    const connus = premiere.at(-1);
+    expect(connus).toContain('genres');
+    expect(premiere).toEqual(['', connus]);
+    await page.reload({ waitUntil: 'load' });
+    expect(await etapes()).toEqual([connus]);
+});
+
 test('bibliothèque : des lettres plus larges ne descendent pas la grille', async ({ page }) => {
     await passerPremierLancement(page);
     await page.setViewportSize({ width: 1920, height: 1080 });
