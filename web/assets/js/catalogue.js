@@ -265,7 +265,7 @@
             }
             sourceInfo = sourcesList.find(s => s.id === b.dataset.src) || null;
             renderSourceBar(); renderChips(); syncSortOptions(); syncSectionsFiltres();
-            renderFiltresEtendus(); syncSidebarState(); syncQuickFilters();
+            renderFiltresEtendus(); syncSidebarState();
             loadTags().then(renderFilterSidebar).catch(() => {});
             await runSearch();
         }));
@@ -394,7 +394,7 @@
         if (allSources) { el.textContent = 'Toutes tes sources à la fois, doublons fusionnés.'; return; }
         const name = sourceInfo?.name || 'la source active';
         const lang = (sourceInfo?.lang || '').toUpperCase();
-        el.textContent = `Catalogue de ${name}${lang ? ` · ${lang}` : ''}`;
+        el.textContent = `${name}${lang ? ` · ${lang}` : ''}`;
     }
 
     // Recherche dans le catalogue : les filtres restent appliqués.
@@ -417,16 +417,6 @@
     }
 
 
-    // Reflète l'état des sets sur les boutons rapides (plusieurs actifs possibles)
-    function syncQuickFilters() {
-        const none = !activeStatus.size && !activeDemo.size;
-        document.querySelectorAll('.quick-filter-btn').forEach(b => {
-            const v = b.dataset.quick, t = b.dataset.type;
-            const on = !v ? none : (t === 'status' ? activeStatus.has(v) : activeDemo.has(v));
-            b.classList.toggle('active', on);
-        });
-    }
-
     async function loadTags() {
         try { allTags = await API.mangas.tags() || []; }
         catch (e) { allTags = []; }
@@ -443,39 +433,40 @@
 
     // Audit AMEL-05 : trois états à rendre lisibles SANS s'appuyer seulement sur
     // la couleur — un daltonien doit distinguer « inclus » de « exclu ».
-    // D'où le préfixe « − » et le titre explicite, en plus du style.
+    // D'où le préfixe « − » et le texte barré, en plus du style.
     function tagButtonHTML(g) {
         const inclus = activeTags.has(g.id);
         const exclu  = excludedTags.has(g.id);
         const classe = inclus ? 'filter-tag active' : exclu ? 'filter-tag excluded' : 'filter-tag';
-        const titre  = inclus ? 'Inclus — cliquer pour exclure'
-            : exclu ? 'Exclu — cliquer pour ne plus filtrer'
-                : 'Cliquer pour inclure';
-        return `<button class="${classe}" aria-pressed="${inclus}" title="${titre}"
-            data-tag="${MH.esc(g.id)}">${exclu ? '−&nbsp;' : ''}${MH.esc(g.name)}</button>`;
+        // La phrase au-dessus de la liste dit le geste ; une bulle à chaque genre cachait ses voisins.
+        return MH.html`<button type="button" class="${classe}" aria-pressed="${String(inclus)}"
+            data-tag="${g.id}" data-nom="${g.name}">${exclu ? MH.html`<span class="sr-only">Écarté :</span> − ` : ''}${g.name}</button>`;
     }
 
     // Repeint un bouton après un changement d'état (le libellé change aussi :
     // on ne peut pas se contenter de basculer une classe).
     function peindreTag(btn) {
         const id = btn.dataset.tag;
-        const nom = btn.textContent.replace(/^−\s*/, '').trim();
-        const zone = btn.parentElement;
-        btn.outerHTML = tagButtonHTML({ id, name: nom });
+        const zone = btn.parentElement, actif = document.activeElement === btn, rang = [...zone.children].indexOf(btn);
+        btn.outerHTML = tagButtonHTML({ id, name: btn.dataset.nom });
+        if (actif) zone.children[rang].focus();   // au clavier, on continue d'où l'on était
         replierGroupe(zone);
     }
 
-    // Trente genres d'affilée repoussaient tous les autres filtres sous l'écran.
-    // On en montre dix, plus ceux qui filtrent ; le bouton donne les autres.
-    // Pendant une recherche de genre, c'est elle qui décide.
+    // Dans la feuille du téléphone, trente genres d'affilée repoussaient tous
+    // les autres filtres sous l'écran : on en montre dix, plus ceux qui
+    // filtrent, et le bouton donne les autres. Sur grand écran, chaque filtre a
+    // son panneau : tout y est. Pendant une recherche, c'est elle qui décide.
     const TAGS_VISIBLES = 10;
+    const EN_FEUILLE = window.matchMedia('(max-width: 900px)');
     function replierGroupe(zone) {
         if (!zone || (zone.id === 'filterGenres' && document.getElementById('filterGenreSearch')?.value.trim())) return;
         const tags = [...zone.querySelectorAll('.filter-tag')];
         zone.querySelector('.filter-plus')?.remove();
-        const ouvert = zone.dataset.ouvert === '1' || tags.length <= TAGS_VISIBLES + 3;
+        const court = !EN_FEUILLE.matches || tags.length <= TAGS_VISIBLES + 3;
+        const ouvert = zone.dataset.ouvert === '1' || court;
         tags.forEach((b, i) => { b.hidden = !ouvert && i >= TAGS_VISIBLES && !activeTags.has(b.dataset.tag) && !excludedTags.has(b.dataset.tag); });
-        if (tags.length <= TAGS_VISIBLES + 3) return;
+        if (court) return;
         const plus = document.createElement('button');
         plus.type = 'button';
         plus.className = 'filter-plus';
@@ -489,6 +480,10 @@
         });
         zone.appendChild(plus);
     }
+    const NOMS_STATUT = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
+    const capitale = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    /** Une case à cocher habillée comme les autres choix : la case reste, pour le clavier et la voix. */
+    const caseFiltre = (cle, valeur, nom, cochee) => MH.html`<label class="filter-case"><input type="checkbox" data-${MH.brut(cle)}="${valeur}" ${cochee ? MH.brut('checked') : ''}><span class="filter-tag">${nom}</span></label>`;
     function renderFilterSidebar() {
         // Tous les tags disponibles, répartis par groupe (genre / thème / format).
         // Plus de plafond : MangaDex expose 25 genres + 38 thèmes + 12 formats,
@@ -507,25 +502,14 @@
 
         const statusEl = document.getElementById('filterStatus');
         if (statusEl) {
-            statusEl.innerHTML = [
-                { v: 'ongoing',   l: 'En cours'  },
-                { v: 'completed', l: 'Terminé'   },
-                { v: 'hiatus',    l: 'En pause'  },
-                { v: 'cancelled', l: 'Annulé'    },
-            ].map(s =>
-                `<button class="filter-status-btn ${activeStatus.has(s.v) ? 'active' : ''}" aria-pressed="${activeStatus.has(s.v)}" data-status="${s.v}">${s.l}</button>`
-            ).join('');
+            statusEl.innerHTML = MH.html`${Object.entries(NOMS_STATUT).map(([v, nom]) =>
+                MH.html`<button type="button" class="filter-status-btn${activeStatus.has(v) ? ' active' : ''}" aria-pressed="${String(activeStatus.has(v))}" data-status="${v}">${nom}</button>`)}`;
         }
 
         const demoEl = document.getElementById('filterDemo');
         if (demoEl) {
-            demoEl.innerHTML = ['shounen','seinen','shoujo','josei'].map(d =>
-                `<label class="filter-checkbox">
-                    <input type="checkbox" data-demo="${d}" ${activeDemo.has(d) ? 'checked' : ''}> ${d.charAt(0).toUpperCase() + d.slice(1)}
-                </label>`
-            ).join('');
+            demoEl.innerHTML = MH.html`${['shounen', 'seinen', 'shoujo', 'josei'].map((d) => caseFiltre('demo', d, capitale(d), activeDemo.has(d)))}`;
         }
-        updateFiltersCount();
         // La recherche de genres se lie APRES le rendu des tags : avant, la
         // liste est vide et il n'y aurait rien a filtrer.
         initRechercheGenres();
@@ -539,7 +523,7 @@
         if (section) section.style.display = hasItems ? '' : 'none';
     }
 
-    // Resynchronise l'état visuel de la sidebar (plusieurs filtres actifs possibles)
+    // Resynchronise l'état visuel des filtres (plusieurs filtres actifs possibles)
     function syncSidebarState() {
         document.querySelectorAll('#filterStatus [data-status]').forEach(b =>
             b.classList.toggle('active', activeStatus.has(b.dataset.status)));
@@ -549,14 +533,6 @@
         // basculer une classe ne suffit plus, le libellé porte aussi le « − ».
         document.querySelectorAll('#filterGenres [data-tag], #filterThemes [data-tag], #filterFormats [data-tag]')
             .forEach(b => peindreTag(b));
-        updateFiltersCount();
-    }
-
-    function updateFiltersCount() {
-        const el = document.getElementById('activeFiltersCount');
-        if (!el) return;
-        const n = activeTags.size + excludedTags.size + activeStatus.size + activeDemo.size;
-        el.textContent = n ? `${n} filtre(s) actif(s)` : '';
     }
 
     // ── Recherche ──
@@ -564,10 +540,8 @@
         const grid = document.getElementById('resultsGrid');
         if (!grid) return;
         // Le resume des filtres actifs se refait ICI, et non dans chaque
-        // gestionnaire. Cocher un genre appelait cycleTag, peindreTag,
-        // updateFiltersCount et runSearch — mais PAS renderResumeFiltres :
-        // le bloc « Filtres actifs » restait vide et masque avec sept filtres
-        // en place. Le bloc dont c'est toute la raison d'etre.
+        // gestionnaire : cocher un genre l'oubliait, et la rangée restait vide
+        // avec sept filtres en place.
         renderResumeFiltres();
         const count = document.getElementById('resultsCount');
         // Nouvelle recherche ou filtre modifie : la grille repart de zero, donc
@@ -633,7 +607,7 @@
                 // une liste vide ne peut alors venir que de la source. On le
                 // dit, et on propose ce qui peut réellement aider.
                 // Le compte des filtres ÉTENDUS entrait déjà dans le résumé de
-                // la barre latérale mais pas ici : on cherchait pourquoi le
+                // la page mais pas ici : on cherchait pourquoi le
                 // catalogue restait vide alors qu'une langue ou une année
                 // filtrait encore, sans que ce message le mentionne.
                 const noms = [];
@@ -868,10 +842,9 @@
     function texteCompteur(charges, total) {
         const n = (v) => (MH.fmt ? MH.fmt(v) : String(v));
         if (!charges) return 'Aucune série';
-        if (estBorneBasse(charges, total)) {
-            return `Affichage de <strong>${n(charges)}</strong> séries<span style="color:var(--text3)"> — d’autres sont disponibles</span>`;
-        }
-        return `Affichage de <strong>${n(charges)}</strong> sur <strong>${n(total)}</strong> séries`;
+        if (estBorneBasse(charges, total)) return `Plus de <strong>${n(charges)}</strong> séries`;
+        if (total <= charges) return `<strong>${n(charges)}</strong> ${charges > 1 ? 'séries' : 'série'}`;
+        return `<strong>${n(charges)}</strong> sur <strong>${n(total)}</strong> séries`;
     }
 
 
@@ -951,8 +924,7 @@
         const zoneR = document.getElementById('filterRating');
         if (zoneR && !zoneR.dataset.lie) {
             zoneR.dataset.lie = '1';
-            zoneR.innerHTML = CLASSIFICATIONS.map(([c, n]) =>
-                '<label class="filter-checkbox"><input type="checkbox" data-rating="' + c + '"> <span>' + MH.esc(n) + '</span></label>').join('');
+            zoneR.innerHTML = MH.html`${CLASSIFICATIONS.map(([c, n]) => caseFiltre('rating', c, n, false))}`;
             zoneR.addEventListener('change', (e) => {
                 const i = e.target.closest('[data-rating]'); if (!i) return;
                 if (i.checked) activeRatings.add(i.dataset.rating); else activeRatings.delete(i.dataset.rating);
@@ -972,12 +944,12 @@
     }
 
     // ── Résumé des filtres actifs ────────────────────────────
-    // Sur une barre latérale longue, on perd de vue ce qui est coché — et donc
-    // pourquoi le catalogue semble vide. Chaque filtre actif se retire d'un clic.
+    // Ce qui filtre se voit au-dessus des couvertures — au téléphone aussi, la
+    // feuille refermée — et se retire d'un geste. Le bouton de chaque filtre
+    // dit en plus ce qu'il retient.
     function renderResumeFiltres() {
         const bloc = document.getElementById('filterSummary');
         const zone = document.getElementById('filterActiveChips');
-        const cpt  = document.getElementById('filterCount');
         if (!bloc || !zone) return;
         // MangaDex identifie ses genres par UUID : le resume affichait
         // « ea2bc92d-1c26-4930-9b7c-d5c0dc1b6869 » la ou l'utilisateur avait
@@ -988,14 +960,20 @@
         const actifs = [];
         activeTags.forEach(t    => actifs.push({ k: 'tag', v: t, l: nomTag(t) }));
         excludedTags.forEach(t  => actifs.push({ k: 'sans', v: t, l: 'sans ' + nomTag(t) }));
-        activeStatus.forEach(v  => actifs.push({ k: 'statut', v, l: v }));
-        activeDemo.forEach(v    => actifs.push({ k: 'demo', v, l: v }));
+        activeStatus.forEach(v  => actifs.push({ k: 'statut', v, l: NOMS_STATUT[v] || v }));
+        activeDemo.forEach(v    => actifs.push({ k: 'demo', v, l: capitale(v) }));
         activeLangs.forEach(v   => actifs.push({ k: 'langue', v, l: nomLangue(v) }));
         activeRatings.forEach(v => actifs.push({ k: 'classification', v, l: nomClasse(v) }));
         if (activeYear) actifs.push({ k: 'annee', v: activeYear, l: activeYear });
 
         bloc.hidden = !actifs.length;
-        if (cpt) cpt.textContent = actifs.length ? '(' + actifs.length + ')' : '';
+        const groupeDe = (id) => ({ theme: 'themes', format: 'formats' })[(allTags.find(t => t.id === id) || {}).group] || 'genres';
+        const noms = {};
+        for (const a of actifs) {
+            const g = a.k === 'tag' || a.k === 'sans' ? groupeDe(a.v) : a.k === 'demo' ? 'public' : a.k;
+            (noms[g] = noms[g] || []).push(a.l);
+        }
+        window.MHCatFiltres?.peindre(document.getElementById('filtersSidebar'), noms);
         zone.innerHTML = actifs.map(a =>
             '<button type="button" class="filter-active-chip" data-off="' + MH.esc(a.k) + '" data-val="' + MH.esc(a.v) + '"'
             + ' aria-label="Retirer le filtre ' + MH.esc(a.l) + '">' + MH.esc(a.l) + ' <span aria-hidden="true">×</span></button>').join('');
@@ -1274,7 +1252,6 @@
             cycleTag(btn.dataset.tag);
             peindreTag(btn);
             currentPage = 1;
-            updateFiltersCount();
             await runSearch();
         };
         ['filterGenres', 'filterThemes', 'filterFormats'].forEach(id =>
@@ -1287,7 +1264,6 @@
             const v = btn.dataset.status;
             activeStatus.has(v) ? activeStatus.delete(v) : activeStatus.add(v);
             syncSidebarState();
-            syncQuickFilters();
             currentPage = 1;
             await runSearch();
         });
@@ -1298,7 +1274,6 @@
             if (!inp) return;
             inp.checked ? activeDemo.add(inp.dataset.demo) : activeDemo.delete(inp.dataset.demo);
             syncSidebarState();
-            syncQuickFilters();
             currentPage = 1;
             await runSearch();
         });
@@ -1318,7 +1293,6 @@
             renderFilterSidebar();
             renderFiltresEtendus();
             renderResumeFiltres();
-            syncQuickFilters();
             await runSearch();
         }
         // Exposee au module : l'etat "aucun resultat" doit pouvoir la
@@ -1389,8 +1363,7 @@
     }
 
     // ── IX.6 : les filtres passent dans une feuille montante ──
-    // Sur téléphone, la barre latérale devient `position: static` : elle
-    // s'empile AU-DESSUS des résultats et repousse le catalogue hors de
+    // Sur téléphone, la rangée de filtres repousserait le catalogue hors de
     // l'écran. On ouvre donc les mêmes filtres dans une feuille.
     //
     // Le nœud est DÉPLACÉ, pas recopié. Recopier le balisage aurait dupliqué
@@ -1406,17 +1379,18 @@
         // rotation, mode fenêtré, outils de développement). La requête média,
         // elle, prévient exactement quand on FRANCHIT la frontière, une seule
         // fois. Vérifié : avec `resize`, passer de 375 à 1274 px laissait la
-        // barre latérale masquée et le bouton affiché.
+        // rangée masquée et le bouton affiché.
         const mq = window.matchMedia('(max-width: 900px)');
         const surTelephone = () => mq.matches;
         const bouton = document.getElementById('btnFiltresFeuille');
         const nombre = document.getElementById('catFiltresN');
+        window.MHCatFiltres?.monter(barre);
         if (!bouton || !nombre) return;
 
         // Le compteur sur le bouton dit ce qui est actif SANS ouvrir la
         // feuille : sans lui, il faut ouvrir pour savoir si on filtre.
-        const compter = () => activeTags.size + excludedTags.size + activeStatus.size
-            + activeDemo.size + (lastQuery ? 1 : 0);
+        const compter = () => activeTags.size + excludedTags.size + activeStatus.size + activeDemo.size
+            + activeLangs.size + activeRatings.size + (activeYear ? 1 : 0);
         const majBouton = () => {
             const n = compter();
             nombre.textContent = String(n);
@@ -1434,6 +1408,7 @@
             ouverte?.majPied(0, libelleVoirResultats(etat));
         };
         const placer = () => {
+            ['filterGenres', 'filterThemes', 'filterFormats'].forEach((id) => replierGroupe(document.getElementById(id)));
             if (surTelephone()) {
                 bouton.style.display = '';
                 barre.style.display = ouverte ? '' : 'none';

@@ -228,7 +228,7 @@ test('un filtre s’allume d’une seule façon', () => {
 });
 
 test('un panneau est un fond OU un filet, pas les deux', () => {
-    for (const sel of ['.filters-sidebar', '.team-pick-card', '.collection-mini-card']) {
+    for (const sel of ['.team-pick-card', '.collection-mini-card']) {
         const r = regle(CAT, sel);
         assert.ok(r, sel);
         assert.match(r, /background: var\(--bg[23]\)/, `${sel} : un pas de clarté`);
