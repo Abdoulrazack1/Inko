@@ -52,6 +52,7 @@ async function ouvrirPage(nom, { routes = {}, local = {}, requete = '' } = {}) {
     w.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     w.scrollTo = () => {};
     w.Element.prototype.scrollIntoView = () => {};
+    w.Element.prototype.scrollTo = () => {};
     w.localStorage.setItem('mh_eula_v2', JSON.stringify({ acceptedAt: Date.now(), version: 1 }));
     for (const [k, v] of Object.entries(local)) w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
 

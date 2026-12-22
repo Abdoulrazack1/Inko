@@ -103,6 +103,8 @@ window.MHLecteur.reglages = function (L) {
             warm.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#ff8a1e;pointer-events:none;z-index:76;mix-blend-mode:multiply;transition:opacity var(--transition)';
             document.body.appendChild(warm);
         }
+        L.appliquerFiltres();
+        L.majHeure();
         warm.style.opacity = String(Math.max(0, Math.min(0.6, chaleur / 100 * 0.6)));
         const note = document.getElementById('rsNuitNote');
         if (note) note.textContent = L.rs.nuitAuto !== '1' ? ''
@@ -129,7 +131,7 @@ window.MHLecteur.reglages = function (L) {
 
     function saveReaderSetting(key, val, doRerender) {
         L.rs[key] = val;
-        window.Storage?.setPref('reader_' + key, val);
+        L.enregistrerReglage(key, val);
         applyReaderSettings();
         if (key === 'orientation') appliquerOrientation();
         if (doRerender) L.rerender();
@@ -247,6 +249,10 @@ window.MHLecteur.reglages = function (L) {
                 <span>Double page automatique quand deux planches tiennent</span>
             </label>
             <label class="rs-check">
+                <input type="checkbox" id="rsDecal" ${L.decalDouble ? 'checked' : ''}>
+                <span>Décaler les doubles pages d'une planche (pour cette série)</span>
+            </label>
+            <label class="rs-check">
                 <input type="checkbox" id="rsDecouper" ${L.rs.decouper === '1' ? 'checked' : ''}>
                 <span>Découper les planches doubles en deux pages</span>
             </label>
@@ -271,6 +277,7 @@ window.MHLecteur.reglages = function (L) {
                 <button class="btn btn-secondary btn-sm" id="rsMarkAll" style="width:100%">Marquer tout le manga comme lu</button>
                 <div class="rs-shortcuts">← → pages · ↑ ↓ / molette défile puis tourne · Début/Fin première/dernière · N/P chapitre · F plein écran · I immersif · B signet · A défilement auto · [ ] vitesse · S réglages</div>
             </div>`;
+        panel.querySelector('[data-key="quality"]').previousElementSibling.insertAdjacentHTML('beforebegin', L.reglagesHtml(seg));
         document.body.appendChild(panel);
         applyReaderSettings();   // remplit la note de la nuit progressive
 
@@ -338,6 +345,8 @@ window.MHLecteur.reglages = function (L) {
             b.classList.add('on');
             setSleepTimer(+b.dataset.sleep);
         }));
+        panel.querySelector('#rsDecal')?.addEventListener('change', () => L.decalerDouble());
+        L.brancherReglages(panel, (cle, val) => saveReaderSetting(cle, val, false));
         panel.querySelector('#rsClose').addEventListener('click', toggleReaderSettings);
         panel.querySelector('#rsMarkAll').addEventListener('click', L.markAllManga);
     }
