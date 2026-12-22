@@ -132,15 +132,8 @@
         return false;
     }
 
-    // Un seul point pour le retour physique. `navigator.vibrate` rend la MÊME
-    // secousse pour un appui long et pour une action qui part : les motifs
-    // d'Android, eux, se distinguent sans regarder l'écran. L'adaptateur natif
-    // retombe de lui-même sur `vibrate` hors de l'app — ce repli est ici pour
-    // les pages du SITE, où `natif.js` n'existe pas du tout.
-    function vibrer(genre) {
-        if (window.INKO_NATIF) { window.INKO_NATIF.vibrer(genre); return; }
-        try { navigator.vibrate?.(genre === 'succes' ? 25 : 15); } catch (e) { /* refusée */ }
-    }
+    // Les motifs et le réglage qui les coupe sont dans vibrations.js.
+    const vibrer = (genre) => window.MH.vibrer?.(genre);
 
     // ── Balayage à droite : marquer la série lue ────────────
     async function marquerSerieLue(ctx) {
@@ -473,12 +466,6 @@ Laisse vide pour retirer la catégorie.`
                 // change avant que la feuille monte. Sans retour physique,
                 // l'utilisateur relâche avant les 500 ms parce qu'il croit
                 // que rien ne se passe.
-                //
-                // Le greffon Haptics plutôt que `navigator.vibrate` : celui-ci
-                // rend la MÊME secousse pour un appui long et pour une erreur,
-                // là où les motifs d'Android sont calibrés et se reconnaissent
-                // sans regarder l'écran. L'adaptateur retombe sur `vibrate`
-                // hors de l'app.
                 vibrer('leger');
                 menu(contexte(carte));
             }, APPUI_LONG),

@@ -1171,6 +1171,7 @@
     };
 
     function mhModal({ title, message, input, value, placeholder, okText, cancelText, danger, showCancel }) {
+        if (danger) window.MH.vibrer?.('avertissement');
         return new Promise((resolve) => {
             const inputHtml = input
                 ? `<input class="mh-modal-input" type="text" value="${(value || '').replace(/"/g, '&quot;')}" placeholder="${(placeholder || '').replace(/"/g, '&quot;')}"${title ? '' : ' aria-label="Réponse"'}>`
@@ -1892,6 +1893,7 @@
 
     window.MH.toastErreur = function (err, ctx = {}) {
         const m = window.MH.messageErreur(err, ctx);
+        window.MH.vibrer?.('erreur');
         // Le TITRE seul, et pas « titre — texte ».
         //
         // La traduction se fait par correspondance exacte de la chaîne
@@ -3767,6 +3769,7 @@
             };
             const willFav = !btn.classList.contains('is-fav');
             btn.dataset.favTouched = '1';
+            MH.vibrer?.(willFav ? 'succes' : 'selection');
             // Audit A11Y-08 : passe par le point unique, qui met aussi à jour
             // l'infobulle et aria-pressed (le clic ne le faisait pas non plus).
             if (isIcon) {
@@ -4063,7 +4066,7 @@
      */
     (function modulesDuDoigt() {
         if (!window.matchMedia || !matchMedia('(hover: none)').matches) return;
-        for (const f of ['une-main.js', 'tirer-rafraichir.js']) {
+        for (const f of ['une-main.js', 'tirer-rafraichir.js', 'vibrations.js']) {
             if (document.querySelector(`script[src$="${f}"]`)) continue;
             const sc = document.createElement('script');
             sc.src = 'assets/js/' + f;

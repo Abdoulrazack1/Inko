@@ -197,7 +197,7 @@ window.MHLecteur.planche = function (L) {
                 const img = plancheSous(x0, y0);
                 if (!img) return;
                 ouvertIci = true;
-                navigator.vibrate?.(12);
+                window.MH.vibrer?.('leger');
                 ouvrir(img, x0, y0);
             }, APPUI);
         }, { passive: true });

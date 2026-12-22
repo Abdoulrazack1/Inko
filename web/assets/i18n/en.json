@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Vibrations": "Vibration",
+    "Une légère secousse quand un choix change, qu'un geste est pris ou qu'une action échoue.": "A light tap when a choice changes, a gesture is recognised or an action fails.",
     "Chercher, ou #tag…": "Search, or #tag…",
     "Lire ce chapitre": "Read this chapter",
     "Ouvrir dans un nouvel onglet": "Open in a new tab",

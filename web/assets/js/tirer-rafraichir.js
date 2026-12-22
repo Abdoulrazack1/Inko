@@ -81,6 +81,7 @@
         e.classList.remove('retour');
         e.style.transform = `translateY(${Math.min(px, MAX) - 46}px)`;
         e.style.opacity = String(Math.min(1, px / SEUIL));
+        if (arme && !e.classList.contains('arme')) window.MH?.vibrer?.('cran');   // on peut lâcher
         e.classList.toggle('arme', !!arme);
     }
 
@@ -107,7 +108,7 @@
         e.classList.add('tourne');
         e.style.transform = `translateY(${SEUIL - 46}px)`;
         e.style.opacity = '1';
-        try { window.INKO_NATIF?.vibrer?.('leger'); } catch (err) { /* sans importance */ }
+        window.MH?.vibrer?.('leger');
         try {
             // Le rappel de la page, s'il y en a un. Sinon on recharge — c'est
             // le comportement attendu, et il vaut mieux que ne rien faire.

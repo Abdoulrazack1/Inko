@@ -297,3 +297,18 @@
             'Balaie vers le bas depuis le bord inférieur de l’écran pour faire descendre la page.');
     });
 })();
+
+// ── Vibrations (UXD-17) ─────────────────────────────────────
+// Le même endroit et la même règle : au doigt seulement. vibrations.js relit
+// la préférence à chaque secousse, il n'y a rien à lui dire.
+(function reglageVibrations() {
+    const ligne = document.getElementById('rowVibrations');
+    const choix = /** @type {HTMLInputElement|null} */ (document.getElementById('chkVibrations'));
+    if (!ligne || !choix || !window.matchMedia?.('(hover: none)').matches) return;
+    ligne.hidden = false;
+    choix.checked = window.Storage?.getPref?.('vibrations') !== 'off';
+    choix.addEventListener('change', () => {
+        window.Storage?.setPref?.('vibrations', choix.checked ? 'on' : 'off');
+        if (choix.checked) window.MH.vibrer?.('succes');   // qu'on sente ce qu'on vient d'activer
+    });
+})();

@@ -26,7 +26,7 @@ const RACINE = path.join(__dirname, '..', '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire('web', 'assets', 'js', 'global.js');
 
-const CONDITIONNELS = ['une-main.js', 'tirer-rafraichir.js'];
+const CONDITIONNELS = ['une-main.js', 'tirer-rafraichir.js', 'vibrations.js'];
 
 test('aucun gabarit ne les déclare plus', () => {
     const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
@@ -51,7 +51,7 @@ test('c’est la même condition que leur propre garde', () => {
         assert.match(lire('web', 'assets', 'js', m), /!matchMedia\('\(hover: none\)'\)\.matches\) return/,
             `${m} garde la même condition`);
     }
-    assert.match(bloc[1], /\['une-main\.js', 'tirer-rafraichir\.js'\]/);
+    assert.match(bloc[1], /\['une-main\.js', 'tirer-rafraichir\.js', 'vibrations\.js'\]/);
 });
 
 test('le précache les garde, lui', () => {

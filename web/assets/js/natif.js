@@ -125,6 +125,8 @@
             return sûr(async () => {
                 if (genre === 'succes') await H.notification({ type: 'SUCCESS' });
                 else if (genre === 'erreur') await H.notification({ type: 'ERROR' });
+                else if (genre === 'avertissement') await H.notification({ type: 'WARNING' });
+                else if (genre === 'selection') { await H.selectionStart(); await H.selectionChanged(); await H.selectionEnd(); }
                 else await H.impact({ style: genre === 'lourd' ? 'HEAVY' : 'LIGHT' });
                 return true;
             }, false);

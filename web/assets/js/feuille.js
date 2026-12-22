@@ -214,7 +214,7 @@
         let vientDeGlisser = false;
 
         const point = (e) => (e.touches ? e.touches[0] : e);
-        const poserCran = (c) => { cran = c; f.style.height = c + '%'; };
+        const poserCran = (c) => { if (c !== cran) window.MH.vibrer?.('cran'); cran = c; f.style.height = c + '%'; };
 
         // Un réglage qu'on règle au doigt, une zone de texte ou une liste déjà
         // descendue gardent leur propre geste.
