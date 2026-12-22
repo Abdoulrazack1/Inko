@@ -95,10 +95,12 @@ test('la couleur de marque ne va pas sur le mobilier du profil', () => {
 });
 
 test('un panneau est un fond OU un filet', () => {
-    const c = regle('.card');
-    assert.ok(c, '.card');
+    // UXD-61 : ni boîte ni fond, un seul filet en haut de chaque section.
+    const c = regle('.profil-main .card');
+    assert.ok(c, '.profil-main .card');
     assert.ok(!/border: 1px solid/.test(c), 'dix-huit cartes portaient les deux');
-    assert.match(c, /background: var\(--bg2\)/);
+    assert.match(c, /border-top: 1px solid var\(--border\)/);
+    assert.match(c, /background: none/);
 });
 
 test('plus de capitale écrite à la main ni par le style', () => {

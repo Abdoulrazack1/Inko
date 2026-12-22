@@ -98,7 +98,7 @@
         <!-- Dernière lecture + objectif -->
         <div class="overview-top-row">
           <div class="card last-read-card">
-            <div class="last-read-label">Dernière lecture</div>
+            <h2 class="card-title">Dernière lecture</h2>
             <!-- Corps rempli par profil.js à partir de la vraie progression ;
                  état vide affiché tant qu'il n'y a aucune lecture (pas de démo). -->
             <div class="last-read-body" id="lastReadBody" style="display:none">
@@ -106,7 +106,7 @@
                 <!-- Pas de src="" : un src vide fait recharger la page courante
                      comme image (audit BUG-14). L'attribut est posé par
                      profil.js quand la couverture est connue. -->
-                <img alt="" style="background:var(--bg3);min-width:80px;min-height:110px">
+                <img alt="">
               </div>
               <div class="last-read-info">
                 <div class="last-read-title"></div>
@@ -149,31 +149,19 @@
         <!-- Stats rapides -->
         <div class="overview-stats-row">
           <div class="card stat-mini-card">
-            <div class="stat-mini-top">
-              <span class="stat-mini-icon" data-ico="book"></span>
-              <span class="stat-mini-badge green" id="statTrendBadge" style="display:none"></span>
-            </div>
             <div class="stat-mini-num">—</div>
             <div class="stat-mini-label">Chapitres ce mois</div>
+            <span class="stat-mini-badge green" id="statTrendBadge" style="display:none"></span>
           </div>
           <div class="card stat-mini-card">
-            <div class="stat-mini-top">
-              <span class="stat-mini-icon" data-ico="horloge"></span>
-            </div>
             <div class="stat-mini-num">—</div>
             <div class="stat-mini-label">Temps de lecture estimé</div>
           </div>
           <div class="card stat-mini-card">
-            <div class="stat-mini-top">
-              <span class="stat-mini-icon" data-ico="flame"></span>
-            </div>
             <div class="stat-mini-num">—</div>
             <div class="stat-mini-label">Jours d’affilée</div>
           </div>
           <div class="card stat-mini-card">
-            <div class="stat-mini-top">
-              <span class="stat-mini-icon" data-ico="calendar"></span>
-            </div>
             <div class="stat-mini-num">—</div>
             <div class="stat-mini-label">Jours actifs</div>
           </div>
@@ -182,7 +170,7 @@
         <!-- Activité heatmap -->
         <div class="card activity-card">
           <div class="activity-header">
-            <span class="activity-title">Activité de lecture</span>
+            <h2 class="card-title">Activité de lecture</h2>
             <a class="card-link" href="stats.html">Toutes mes statistiques</a>
           </div>
           <div class="heatmap" id="heatmap"></div>
@@ -202,14 +190,14 @@
         <!-- Genres + Badges -->
         <div class="overview-bottom-row">
           <div class="card genres-card">
-            <div class="card-title">Genres préférés</div>
+            <h2 class="card-title">Genres préférés</h2>
             <div class="genre-bars" id="genreBars">
               <div style="color:var(--text3);font-size:var(--t-s);padding:8px 0">Ajoute des favoris pour voir tes genres.</div>
             </div>
           </div>
           <div class="card badges-card">
             <div class="card-title-row">
-              <span class="card-title">Derniers succès</span>
+              <h2 class="card-title">Derniers succès</h2>
               <a href="#tab-badges" class="card-link" data-goto="badges">Voir tout</a>
             </div>
             <div class="badges-grid" id="badgesMini"></div>
@@ -219,7 +207,7 @@
         <!-- Favoris récents -->
         <div class="card favs-card">
           <div class="card-title-row">
-            <span class="card-title">Favoris récents</span>
+            <h2 class="card-title">Favoris récents</h2>
             <a href="bibliotheque.html" class="card-link" data-goto="library">Voir toute la collection</a>
           </div>
           <div class="favs-grid" id="favsGrid"></div>
@@ -229,7 +217,7 @@
         <div class="overview-history-row">
           <div class="card history-mini-card">
             <div class="card-title-row">
-              <span class="card-title">Historique de lecture</span>
+              <h2 class="card-title">Historique de lecture</h2>
               <a href="#tab-history" class="card-link" data-goto="history">Voir tout</a>
             </div>
             <div id="historyMini"></div>
@@ -237,7 +225,7 @@
           <div class="overview-right-col">
             <div class="card last-review-card">
               <div class="card-title-row">
-                <span class="card-title">Mon dernier avis</span>
+                <h2 class="card-title">Mon dernier avis</h2>
                 <a href="#tab-reviews" class="card-link" data-goto="reviews">Voir tous</a>
               </div>
               <div class="review-preview" id="lastReviewBox">
@@ -264,7 +252,7 @@
         </div>
 
         <div class="history-search-bar">
-          <span></span>
+          <span class="sidebar-nav-icon" data-ico="search"></span>
           <input type="text" placeholder="Rechercher une série, un chapitre…"
                        aria-label="Rechercher dans mon historique">
         </div>
@@ -278,7 +266,7 @@
 
         <!-- Résumé -->
         <div class="card history-summary-card">
-          <div class="history-summary-title">Résumé de tes lectures récentes</div>
+          <h2 class="card-title">Résumé de tes lectures récentes</h2>
           <div class="history-summary-grid">
             <div class="hs-stat">
               <div class="hs-stat-label">Chapitres lus (7 derniers jours)</div>
@@ -308,7 +296,7 @@
         <div class="history-main-row">
           <div class="card history-timeline-card">
             <div class="history-timeline-header">
-              <span class="card-title">Ligne du temps</span>
+              <h2 class="card-title">Ligne du temps</h2>
               <button class="sort-btn">↕ Plus récent en premier</button>
             </div>
             <div id="historyTimeline"></div>
@@ -316,11 +304,11 @@
           </div>
           <div class="history-side">
             <div class="card history-top-series-card">
-              <div class="card-title">Séries les plus lues (7 j)</div>
+              <h2 class="card-title">Séries les plus lues (7 j)</h2>
               <div id="topSeries7"><div style="color:var(--text3);font-size:var(--t-xs);padding:8px 4px">Chargement…</div></div>
             </div>
             <div class="card history-details-card">
-              <div class="card-title">Détails de la période</div>
+              <h2 class="card-title">Détails de la période</h2>
               <div class="detail-grid">
                 <div><div class="detail-label">Période</div><div class="detail-val">7 derniers jours</div></div>
                 <div><div class="detail-label">Chapitres / jour</div><div class="detail-val" id="hsPerDay">—</div></div>
@@ -333,21 +321,21 @@
 
         <!-- Options historique -->
         <div class="card history-options-card">
-          <div class="card-title">Exporter ou effacer</div>
+          <h2 class="card-title">Exporter ou effacer</h2>
           <div class="history-options-row">
               <div class="export-block">
-                <div class="export-title" style="color:var(--accent-text, var(--orange))">Exporter mon historique</div>
+                <div class="export-title">Exporter mon historique</div>
                 <div class="export-desc">Télécharge un fichier contenant toutes tes activités de lecture pour analyse personnelle ou sauvegarde.</div>
                 <!-- Audit AMEL-113 : ces trois boutons n'avaient ni id ni
                      gestionnaire — ils ne faisaient rien depuis toujours. -->
-                <button class="btn btn-ghost btn-sm" id="btnExportHistCsv" style="margin-top:10px;width:100%">Exporter en .CSV</button>
-                <button class="btn btn-ghost btn-sm" id="btnExportHistJson" style="margin-top:6px;width:100%">Exporter en .JSON</button>
+                <button class="btn btn-secondary btn-sm" id="btnExportHistCsv">Exporter en .CSV</button>
+                <button class="btn btn-secondary btn-sm" id="btnExportHistJson">Exporter en .JSON</button>
               </div>
               <div class="delete-block">
                 <div class="delete-title">Effacer l'historique</div>
                 <div class="delete-desc">Tu peux effacer tout ou partie de ton historique. Cette action est irréversible.</div>
-                <button class="btn btn-ghost btn-sm" id="btnClearHist30" style="background:rgba(239,68,68,.15);color:#ef4444;width:100%;margin-top:8px">Effacer les 30 derniers jours</button>
-                <button class="btn btn-ghost btn-sm" id="btnClearHistAll" style="background:rgba(239,68,68,.2);color:#ef4444;width:100%;margin-top:6px">Effacer tout l'historique</button>
+                <button class="btn btn-ghost btn-sm" id="btnClearHist30">Effacer les 30 derniers jours</button>
+                <button class="btn btn-ghost btn-sm" id="btnClearHistAll">Effacer tout l'historique</button>
               </div>
           </div>
         </div>
@@ -361,7 +349,7 @@
         <div class="tab-header-row">
           <h2 class="tab-title">Mes avis</h2>
         </div>
-        <div class="card" style="padding:18px">
+        <div class="card">
           <div id="myReviewsList"><div class="spinner-inline"></div></div>
         </div>
       </div><!-- /tab-reviews -->
@@ -425,7 +413,7 @@
             </div>
             <div class="toggle" data-privacy="showLibrary"></div>
           </div>
-          <div class="privacy-item" style="border-bottom:none">
+          <div class="privacy-item">
             <div class="privacy-info">
               <div class="privacy-name">Ton profil vu par les autres</div>
               <div class="privacy-desc">Voir ton profil exactement comme le voit une personne non connectée.</div>

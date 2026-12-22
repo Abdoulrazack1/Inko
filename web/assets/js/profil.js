@@ -5,7 +5,6 @@
     let cacheMangas = new Map(); // id → manga details
 
     document.addEventListener('DOMContentLoaded', async () => {
-        document.querySelectorAll('.stat-mini-icon[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 18); });
         document.querySelectorAll(':is(.sidebar-nav-icon, .btn > span)[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 16); });
         MH.initPage('profil');
 
@@ -621,7 +620,7 @@
             if (mini) {
                 const unlocked = BADGES.filter(b => b.ok);
                 mini.innerHTML = unlocked.length
-                    ? unlocked.slice(-4).map(b => `<div class="badge-item" title="${b.name} — ${b.desc}" style="color:var(--accent-text, var(--accent))">${MH.icon(b.ico, 24)}</div>`).join('')
+                    ? unlocked.slice(-4).map(b => `<div class="badge-item succes-eu" title="${b.desc}"><span class="succes-ico" aria-hidden="true">${MH.icon(b.ico, 24)}</span>${b.name}</div>`).join('')
                     : '<div style="color:var(--text3);font-size:var(--t-s);padding:6px 0">Lis ton premier chapitre pour débloquer un badge !</div>';
             }
         } catch (e) {
@@ -695,7 +694,7 @@
             // (correct pour une bibliothèque multi-sources, et plus rapide)
             el.innerHTML = favs.slice(0, 6).map(f => `
                 <a href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}" class="fav-item">
-                    <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(f.mangaId)}">
+                    <div class="fav-couv"><img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(f.mangaId)}"></div>
                     <div class="fav-item-title">${MH.esc(f.title || f.mangaId)}</div>
                 </a>
             `).join('')
@@ -1040,7 +1039,6 @@
                     if (!m) return '';
                     return `
                     <div class="timeline-item">
-                        <div class="timeline-dot green"></div>
                         <div class="timeline-time">${new Date(item.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { hour:'2-digit', minute:'2-digit' })}</div>
                         <div class="timeline-cover"><img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy"></div>
                         <div class="timeline-info">
