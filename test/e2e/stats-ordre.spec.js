@@ -56,3 +56,18 @@ test('les succès : les mêmes sur les statistiques et sur le profil', async ({ 
     await expect(page.locator('.succes')).toHaveCount(15);
     await expect(page.locator('#badgesCompte')).toHaveText(`${ici} débloqués`);
 });
+
+// UXD-60
+for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone', 390, 844, 'light']]) test(`plus de boîtes : des chiffres nets, des sections séparées par un filet, ${nom}`, async ({ page }) => {
+    await page.setViewportSize({ width: l, height: h });
+    await figer(page, theme);
+    const jours = Object.fromEntries([...Array(200)].map((_, i) => [new Date(Date.UTC(2026, 0, 3 + i)).toISOString().slice(0, 10), (i % 4) + 1]));
+    await page.route(/\/api\/me\/stats(\?|$)/, (r) => r.fulfill({ json: { totals: { favorites: 38, library: 41, chapters_read: 1284, chapters_this_month: 47, series_read: 63, ratings: 4 }, heatmap: jours, streak: { current: 6, longest: 23 } } }));
+    await page.goto('/stats.html', { waitUntil: 'load' });
+    await expect(page.locator('.st-card .v').first()).toHaveText(/^1\s284$/);
+    const hauts = await page.locator('.st-card').evaluateAll((es) => new Set(es.map((e) => Math.round(e.getBoundingClientRect().top))).size);
+    expect(hauts).toBe(l > 1000 ? 1 : 2);
+    for (const s of await page.locator('.st-panel').evaluateAll((es) => es.filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderLeftWidth, c.borderTopWidth].join(); }))) expect(s).toBe('rgba(0, 0, 0, 0),0px,1px');
+    await expect(page.locator('#retroPanel dt')).toHaveText(['Chapitres lus', 'Jours de lecture', 'Meilleure journée', 'Mois le plus dense', 'Plus longue série']);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

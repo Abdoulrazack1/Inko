@@ -78,7 +78,7 @@
             // Une phrase, pas trois tuiles encadrées : on ne vient jamais sur
             // l’accueil pour ces chiffres, et ils pesaient autant que la série
             // qu’on est en train de lire.
-            const bloc = (n, l, href) => `<li><a href="${href}"><b>${MH.fmt(n || 0)}</b> ${l}</a></li>`;
+            const bloc = (n, l, href) => `<li><a href="${href}"><b>${MH.nombre(n || 0)}</b> ${l}</a></li>`;
             // Une série de lecture à ZÉRO n'est pas une statistique, c'est un
             // reproche. Elle occupait le même poids visuel que « 495 séries
             // suivies », en tête de l'accueil, et ne disait qu'une chose : tu

@@ -475,6 +475,8 @@
     // « févr. 2026 » restait tel quel dans l'interface anglaise. Un seul point
     // décide de la locale d'affichage ; les TRIS (localeCompare) n'en dépendent pas.
     window.MH.locale = () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
+    /** Un nombre en entier : « 1 284 ». `fmt` l'arrondit à « 1k », ce qui ne va qu'aux ordres de grandeur. */
+    window.MH.nombre = (n) => Number(n || 0).toLocaleString(window.MH.locale());
     window.MH.date = function (v, role = 'courte') {
         if (v == null || v === '') return '';
         const d = v instanceof Date ? v : new Date(v);
