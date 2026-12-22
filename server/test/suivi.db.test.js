@@ -54,7 +54,7 @@ test('connecter Bangumi : le jeton est chiffré en base, et le compte apparaît'
     const [[l]] = await pool.query('SELECT jetons FROM suivi_comptes WHERE user_id = ?', [uid]);
     assert.ok(!l.jetons.includes('secret-bgm'), 'le jeton n’est pas en clair');
     const b = (await S.services(uid)).find((s) => s.id === 'bangumi');
-    assert.deepEqual(b.compte, { nom: 'Lina', etat: 'ok' });
+    assert.deepEqual(b.compte, { nom: 'Lina', etat: 'ok', auto: true });
     const mal = (await S.services(uid)).find((s) => s.id === 'myanimelist');
     assert.equal(mal.pret, false, 'sans application du hub, MyAnimeList attend l’administrateur');
 });

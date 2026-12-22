@@ -338,6 +338,22 @@ MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
 
 Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
 
+### Ce que je lis part tout seul
+
+Le menu de la bibliothèque ouvre la page **Services de suivi**.
+Une fois tes séries associées, un chapitre lu, un statut ou une note partent
+vers le service dans la minute. Inko ne fait jamais reculer ta progression
+là-bas : si tu y es plus avancé, rien ne bouge.
+
+- **Envois** montre ce qui attend, ce qui est parti et ce qui n'est pas passé,
+  avec la raison. Si le service est en panne, Inko réessaie de plus en plus
+  tard pendant un jour et demi ; ensuite, **Réessayer** relance l'envoi.
+- L'interrupteur en haut de cet onglet arrête l'envoi automatique, service par
+  service.
+- **Écarts** met les deux versions côte à côte : touche celle que tu gardes.
+
+AniList a sa propre synchronisation, réglée dans **Paramètres › Comptes liés**.
+
 ## Reprendre ma liste Goodreads, Hardcover ou MyAnimeList
 
 **Paramètres › Données › Reprendre une liste d'ailleurs** lit le fichier que ces

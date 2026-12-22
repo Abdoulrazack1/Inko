@@ -3,6 +3,7 @@
 // ============================================================
 'use strict';
 const S = require('../lib/suivi');
+const Envois = require('../lib/suivi/envois');
 
 const envelopper = (fn) => async (req, res, next) => {
     try { const r = await fn(req, res); if (!res.headersSent) res.json(r === undefined ? { ok: true } : r); }
@@ -28,6 +29,12 @@ module.exports = {
     proposer:    envelopper(async (req) => ({ propositions: await S.proposer(uid(req), req.params.service, (req.body || {}).series) })),
     lierEnLot:   envelopper(async (req) => ({ associees: await S.lierEnLot(uid(req), req.params.service, (req.body || {}).liens) })),
     ecarts:      envelopper((req) => S.ecarts(uid(req), req.params.service)),
+    // SUI-06 : la file d'envoi
+    envois:      envelopper(async (req) => ({ envois: await Envois.lister(uid(req)) })),
+    rejouer:     envelopper(async (req) => ({ relances: await Envois.rejouer(uid(req), { id: parseInt((req.body || {}).id, 10) || null, service: (req.body || {}).service }) })),
+    retirerEnvoi: envelopper(async (req) => { await Envois.retirer(uid(req), parseInt(req.params.id, 10) || 0); }),
+    envoyer:     envelopper(async (req) => ({ ajoutees: await Envois.envoyer(uid(req), req.params.service, (req.body || {}).series) })),
+    regler:      envelopper(async (req) => { await Envois.regler(uid(req), req.params.service, (req.body || {}).auto === true); }),
     config:      envelopper(() => ({ clients: S.configClients() })),
     poserConfig: envelopper((req) => { S.poserClient(req.params.service, req.body || {}); return { clients: S.configClients() }; }),
 };

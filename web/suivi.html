@@ -8,51 +8,74 @@
   <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
        précédait chaque page sombre. La page d'avant reste affichée. -->
   <link rel="expect" href="#page-prete" blocking="render">
-  <meta name="description" content="Associer sa bibliothèque à un service de suivi et voir ce qui diffère.">
+  <meta name="description" content="Associer sa bibliothèque à un service de suivi, voir ce qui diffère et ce qui part.">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0d0d0f">
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/listes.css">
+  <link rel="stylesheet" href="assets/css/rangees.css">
   <link rel="stylesheet" href="assets/css/suivi.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
     <div class="sv">
-      <h1 class="titre-page">Services de suivi</h1>
-      <p class="sv-chapeau">Associe tes séries aux fiches d’un service, puis compare : statut, dernier chapitre lu, note. Tu choisis le sens, série par série ou d’un coup.</p>
+      <header class="sv-tete">
+        <h1 class="titre-page">Services de suivi</h1>
+        <div class="sv-services" id="svServices" role="group" aria-label="Service" hidden></div>
+      </header>
       <p class="sv-erreur" role="alert" id="svErreur" hidden></p>
       <div id="svAucun" hidden></div>
 
       <div id="svContenu" hidden>
-        <label class="sv-service">Service
-          <select id="svService" class="sv-select"></select>
-        </label>
+        <div class="sv-expire" id="svExpire" hidden>
+          <p id="svExpireTexte"></p>
+          <a class="btn btn-primary btn-sm" href="parametres.html#cardComptes">Reconnecter</a>
+        </div>
         <div class="sv-onglets" role="tablist" aria-label="Que faire">
           <button type="button" role="tab" id="svOngletEcarts" aria-controls="svEcarts" aria-selected="true">Écarts</button>
           <button type="button" role="tab" id="svOngletAssocier" aria-controls="svAssocier" aria-selected="false">À associer <span id="svNbAssocier"></span></button>
+          <button type="button" role="tab" id="svOngletEnvois" aria-controls="svEnvois" aria-selected="false">Envois <span id="svNbEnvois"></span></button>
         </div>
 
-        <!-- SUI-05 : tableau des écarts -->
+        <!-- SUI-05 : ce qui diffère, et quelle version garder -->
         <section id="svEcarts" role="tabpanel" aria-labelledby="svOngletEcarts">
-          <p class="sv-resume" id="svEcartsResume" aria-live="polite">Comparaison en cours…</p>
-          <div class="sv-actions" id="svEcartsTout" hidden>
-            <button type="button" class="btn btn-secondary btn-sm" id="svToutEnvoyer">Tout envoyer vers le service</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="svToutReprendre">Tout reprendre dans Inko</button>
+          <div class="sv-barre">
+            <p class="sv-resume" id="svEcartsResume" aria-live="polite">Comparaison en cours…</p>
+            <div class="sv-actions" id="svEcartsTout" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="svToutReprendre">Tout reprendre</button>
+              <button type="button" class="btn btn-primary btn-sm" id="svToutEnvoyer">Tout envoyer</button>
+            </div>
           </div>
           <ul class="sv-lignes" id="svEcartsListe"></ul>
+          <div id="svEcartsVide" hidden></div>
         </section>
 
         <!-- SUI-04 : association en lot -->
         <section id="svAssocier" role="tabpanel" aria-labelledby="svOngletAssocier" hidden>
-          <p class="sv-resume" id="svAssocierResume" aria-live="polite"></p>
-          <div class="sv-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="svProposer">Proposer les correspondances</button>
-            <button type="button" class="btn btn-primary btn-sm" id="svValider" disabled>Associer la sélection</button>
+          <div class="sv-barre">
+            <p class="sv-resume" id="svAssocierResume" aria-live="polite"></p>
+            <div class="sv-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="svProposer">Chercher leurs fiches</button>
+              <button type="button" class="btn btn-primary btn-sm" id="svValider" hidden disabled>Associer la sélection</button>
+            </div>
           </div>
+          <ul class="sv-mur" id="svMur" aria-hidden="true"></ul>
           <ul class="sv-lignes" id="svPropositions"></ul>
+        </section>
+
+        <!-- SUI-06 : ce qui part vers le service, et ce qui n'est pas passé -->
+        <section id="svEnvois" role="tabpanel" aria-labelledby="svOngletEnvois" hidden>
+          <div class="sv-auto">
+            <label for="svAuto">
+              <b id="svAutoNom">Envoyer tout seul ce que je lis</b>
+              <span id="svAutoAide">Chapitre lu, statut, note : la série associée se met à jour là-bas dans la minute. Inko ne fait jamais reculer ta progression.</span>
+            </label>
+            <input type="checkbox" class="bascule" id="svAuto" aria-labelledby="svAutoNom" aria-describedby="svAutoAide">
+          </div>
+          <div id="svFile" aria-live="polite"></div>
         </section>
       </div>
     </div>

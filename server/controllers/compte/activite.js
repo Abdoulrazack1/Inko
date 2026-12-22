@@ -3,6 +3,7 @@
 'use strict';
 const { pool } = require('../../config/db');
 const { pushEvent } = require('./commun');
+const { signaler } = require('../../lib/suivi/envois');
 const { fuseau, formateurJour, serieEnCours, plusLongueSerie, derniersMois } = require('../../lib/jours');
 
 // ──────────────────────────────────────────────────────────────
@@ -247,6 +248,7 @@ async function setMangaRating(req, res, next) {
             [req.user.id, mangaId, r, review || null]
         );
         await pushEvent(req.user.id, 'rating', { mangaId, metadata: { rating: r } }, req);
+        signaler(req.user.id, mangaId, 'note');   // SUI-06
         res.json({ ok: true });
     } catch (e) { next(e); }
 }

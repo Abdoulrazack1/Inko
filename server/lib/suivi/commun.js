@@ -44,7 +44,11 @@ async function requete(o, nomService) {
                 o.auth === false ? `${nomService} a refusé ces identifiants.` : `${nomService} ne reconnaît plus la connexion : reconnecte le compte.`, o.auth === false ? 422 : 409);
         }
         if (r.status === 404 && o.absentNul) return null;
-        if (r.status === 429) throw new ErreurSuivi('DISTANT', `${nomService} limite les requêtes : réessaie dans une minute.`, 503);
+        if (r.status === 429) {
+            const e = new ErreurSuivi('DISTANT', `${nomService} limite les requêtes : réessaie dans une minute.`, 503);
+            e.attendre = delaiDemande(r.headers);
+            throw e;
+        }
         if (r.status >= 500) throw new ErreurSuivi('DISTANT', `${nomService} ne répond pas pour l’instant (HTTP ${r.status}).`);
         if (r.status >= 400) {
             const msg = r.data && (r.data.error_description || r.data.message || r.data.error || (r.data.errors && r.data.errors[0] && (r.data.errors[0].detail || r.data.errors[0].title)));
@@ -55,6 +59,13 @@ async function requete(o, nomService) {
         if (e instanceof ErreurSuivi) throw e;
         throw new ErreurSuivi('DISTANT', `${nomService} est injoignable depuis le hub.`);
     }
+}
+
+/** Ce que demande `Retry-After` (secondes ou date), entre 30 s et 1 h ; une minute sans rien. */
+function delaiDemande(entetes) {
+    const v = entetes && entetes['retry-after'];
+    const s = v == null ? NaN : /^\d+$/.test(String(v).trim()) ? Number(v) : (Date.parse(v) - Date.now()) / 1000;
+    return Number.isFinite(s) ? Math.min(3600, Math.max(30, Math.ceil(s))) : 60;
 }
 
 // ── Conversions ──
@@ -89,4 +100,4 @@ function entreeValide(e) {
 const traduire = (table, v, defaut = null) => (v != null && Object.prototype.hasOwnProperty.call(table, v) ? table[v] : defaut);
 const inverser = (table) => Object.fromEntries(Object.entries(table).map(([a, b]) => [b, a]));
 
-module.exports = { AGENT, STATUTS, CHAMPS, ErreurSuivi, requete, entier, nombre, jour, versEchelle, depuisEchelle, entreeValide, traduire, inverser };
+module.exports = { AGENT, STATUTS, CHAMPS, ErreurSuivi, requete, delaiDemande, entier, nombre, jour, versEchelle, depuisEchelle, entreeValide, traduire, inverser };

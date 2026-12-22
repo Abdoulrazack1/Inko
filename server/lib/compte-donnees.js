@@ -25,6 +25,7 @@ const EXCLUES = new Set([
     'api_tokens',    // INT-03 : jetons d'API, secrets de CETTE installation
     'flux_prives',   // MAJ-06 : jeton des flux RSS et ICS, secret de CETTE installation
     'suivi_comptes', // SUI-02 : jetons des services de suivi, chiffrés avec la clé de CE hub
+    'suivi_envois',  // SUI-06 : ce qui attend de partir avec ces jetons
     'notif_canaux',  // MAJ-05 : adresses et clés, chiffrées avec la clé de CE hub
     'controle_parental', // CPT-11 : réglé par l'administrateur ; un import ne doit pas pouvoir le lever
     'dossiers_surveilles', // FMT-02 : des chemins de CE hub
