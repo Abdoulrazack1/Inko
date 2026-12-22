@@ -38,7 +38,8 @@ test('ComicInfo.xml porte le titre, échappé', () => {
 
 test('rien n\'est retéléchargé ni inventé : les pages viennent du cache, les absentes sont comptées', () => {
     const f = methode('async exporterCbz(');
-    assert.match(f, /await cache\.match\(c\.pages\[i\]\)/);
+    assert.match(f, /await this\.blobPage\(c, i\)/);
+    assert.match(methode('async blobPage('), /caches\.open\(CACHE\)\)\.match\(c\.pages\[i\]\)/);
     assert.match(f, /else manquantes\+\+;/);
     assert.match(f, /compression: 'STORE'/);
 });

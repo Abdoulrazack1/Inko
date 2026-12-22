@@ -444,7 +444,7 @@
                 </div>
                 <a class="btn btn-primary btn-sm" href="localreader.html?id=${it.id}&type=${MH.esc(it.type)}">Lire</a>
                 <button class="btn btn-ghost btn-sm" data-fiche="${it.id}" aria-label="Fiche de ${MH.esc(it.title)}">Fiche</button>
-                ${it.dossier ? '' : `<button class="btn btn-ghost btn-sm" data-del="${it.id}" style="color:var(--red-text)">Supprimer</button>`}
+                <button type="button" class="df-plus" data-plus="${it.id}" aria-haspopup="menu" aria-label="Autres actions pour ${MH.esc(it.title)}">${MH.icon('points', 18)}</button>
             </div>`;
     }
 
@@ -495,11 +495,31 @@
             const it = items.find(x => String(x.id) === b.dataset.fiche);
             if (it) ouvrirFiche(it);
         }));
-        list.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
-            if (!await MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer' })) return;
-            try { await API.local.remove(b.dataset.del); MH.toast?.('Supprimé'); loadList(); }
-            catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        list.querySelectorAll('[data-plus]').forEach(b => b.addEventListener('click', () => {
+            const it = items.find(x => String(x.id) === b.dataset.plus);
+            if (it) menuFichier(b, it);
         }));
+    }
+
+    async function menuFichier(btn, it) {
+        try { await MH.charger('assets/js/menu-contexte.js'); }
+        catch (e) { MH.toastErreur(e); return; }
+        const r = btn.getBoundingClientRect();
+        MH.menuContexte({
+            titre: it.title, x: r.right, y: r.bottom, declencheur: btn,
+            entrees: [
+                { ico: 'envoi', libelle: 'Envoyer à ma liseuse', act: async () => {   // INT-06
+                    try { await MH.charger('assets/js/liseuse.js'); await MH.liseuse.importe(it); } catch (e) { MH.toastErreur(e); }
+                } },
+                // Un fichier de dossier surveillé reviendrait au prochain passage.
+                ...(it.dossier ? [] : [null, { ico: 'corbeille', libelle: 'Supprimer', danger: true, act: () => supprimer(it) }]),
+            ],
+        });
+    }
+    async function supprimer(it) {
+        if (!await MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer', message: it.title })) return;
+        try { await API.local.remove(it.id); MH.toast?.('Supprimé'); loadList(); }
+        catch (e) { MH.toast?.('Erreur : ' + e.message); }
     }
 
     // ── Fiche d'un fichier importé (FMT-05) ──────────────────

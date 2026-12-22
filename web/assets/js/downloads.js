@@ -484,6 +484,14 @@
         nomCbz(titre) {
             return `${String(titre || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'serie'}.cbz`;
         },
+        /** Une planche téléchargée : depuis le cache, ou le fichier privé de l'APK. `null` si elle manque. */
+        async blobPage(c, i) {
+            let r = await (await caches.open(CACHE)).match(c.pages[i]);
+            if (!r && c.fichiers?.[i]) { try { r = await fetch(this.srcPage(c, i)); } catch (e) { r = null; } }
+            if (!r || r.ok === false) return null;
+            const b = await r.blob();
+            return b.type ? b : b.slice(0, b.size, r.headers.get('content-type') || '');
+        },
         async exporterCbz(mangaId, { onProgress } = {}) {
             if (typeof window.JSZip === 'undefined') throw new Error('Archivage indisponible sur cette page');
             const chapitres = (await this.list())
@@ -491,19 +499,12 @@
                 .sort((a, b) => (parseFloat(a.chapterNum) || 0) - (parseFloat(b.chapterNum) || 0));
             if (!chapitres.length) throw new Error('Aucun chapitre en images à exporter');
             const zip = new window.JSZip();
-            const cache = await caches.open(CACHE);
             let pages = 0, manquantes = 0;
             const total = chapitres.reduce((n, c) => n + c.pages.length, 0);
             for (const c of chapitres) {
                 for (let i = 0; i < c.pages.length; i++) {
-                    let r = await cache.match(c.pages[i]);
-                    // APK : la page peut vivre en fichier privé plutôt qu'en cache.
-                    if (!r && c.fichiers?.[i]) { try { r = await fetch(this.srcPage(c, i)); } catch (e) { r = null; } }
-                    if (r && r.ok !== false) {
-                        const blob = await r.blob();
-                        zip.file(this.nomPage(c.chapterNum, i, blob.type || r.headers.get('content-type') || ''), blob);
-                        pages++;
-                    } else manquantes++;
+                    const blob = await this.blobPage(c, i);
+                    if (blob) { zip.file(this.nomPage(c.chapterNum, i, blob.type), blob); pages++; } else manquantes++;
                     onProgress?.(pages + manquantes, total);
                 }
             }

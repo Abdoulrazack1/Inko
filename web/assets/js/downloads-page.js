@@ -269,6 +269,58 @@
             + ` title="Téléchargé le ${MH.fullDate(iso)}">${MH.relTime(iso)}</span>`;
     }
 
+    // ── Le menu d'une série : l'emporter, la supprimer ───────
+    async function menuSerie(btn, g) {
+        try { await MH.charger('assets/js/menu-contexte.js'); } catch (e) { MH.toastErreur(e); return; }
+        const r = btn.getBoundingClientRect();
+        MH.menuContexte({
+            titre: g.mangaTitle || g.mangaId, x: r.right, y: r.bottom, declencheur: btn,
+            entrees: [
+                { ico: 'envoi', libelle: 'Envoyer à ma liseuse', act: async () => {   // INT-06
+                    const num = (c) => parseFloat(c.chapterNum) || 0;
+                    try {
+                        await MH.charger('assets/js/liseuse.js');
+                        await MH.liseuse.chapitres([...g.chapters].sort((a, b) => num(a) - num(b)), g.mangaTitle || g.mangaId, (c, i) => window.Downloads.blobPage(c, i));
+                    } catch (e) { MH.toastErreur(e); }
+                } },
+                ...(g.chapters.some(c => c.kind !== 'novel') ? [{ ico: 'archive', libelle: 'Exporter en CBZ', act: () => exporterCbz(btn, g.mangaId) }] : []),
+                null,
+                { ico: 'corbeille', libelle: 'Supprimer la série', danger: true, act: () => supprimerSerie(g.mangaId) },
+            ],
+        });
+    }
+    async function supprimerSerie(id) {
+        // On dit CE QUE ÇA REPREND avant de détruire : sans le chiffre,
+        // « faire de la place » revient à supprimer au hasard — et à
+        // recommencer parce qu'on n'en a pas repris assez.
+        const p = poidsConnus.get(id);
+        const combien = p
+            ? `Cela libérera ${p.estimated ? 'environ ' : ''}${fmtSize(p.bytes)}.`
+            : 'Les chapitres devront être retéléchargés.';
+        if (!await MH.confirm('Supprimer tous les chapitres de cette série ?', {
+            danger: true, okText: 'Supprimer', message: combien })) return;
+        await window.Downloads.removeManga(id);
+        MH.toast?.('Série supprimée des téléchargements'); render();
+    }
+    async function exporterCbz(btn, id) {
+        const compte = btn.closest('.dl-ghead').querySelector('.dl-gcount'), avant = compte.innerHTML;
+        btn.disabled = true;
+        try {
+            const r = await window.Downloads.exporterCbz(id, {
+                onProgress: (fait, total) => { compte.textContent = `Archive : ${Math.round(fait / total * 100)} %`; },
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(r.blob);
+            a.download = r.nom;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            MH.toast?.(`${r.nom} : ${r.chapitres} chapitre(s), ${r.pages} page(s)`
+                + (r.manquantes ? ` — ${r.manquantes} page(s) absente(s) du cache, non incluses` : ''));
+        } catch (e) {
+            MH.toast?.(e.message || 'Export impossible');
+        } finally { btn.disabled = false; compte.innerHTML = avant; }
+    }
+
     async function render() {
         const body = document.getElementById('dlBody');
         const groups = await window.Downloads.byManga();
@@ -339,8 +391,7 @@
                     <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
                         <div class="dl-gcount">${chaps.length} chapitre(s)<span data-poids="${MH.esc(g.mangaId)}"></span></div>
                     </div>
-                    ${chaps.some(c => c.kind !== 'novel') ? `<button class="btn btn-ghost btn-sm" data-cbz="${MH.esc(g.mangaId)}" title="Une archive CBZ, lisible par toutes les liseuses de BD">Exporter en CBZ</button>` : ''}
-                    <button class="btn btn-ghost btn-sm" data-delmanga="${MH.esc(g.mangaId)}" style="color:#ef4444">Supprimer la série</button>
+                    <button type="button" class="df-plus" data-plus="${MH.esc(g.mangaId)}" aria-haspopup="menu" aria-label="Actions pour ${MH.esc(g.mangaTitle || g.mangaId)}">${MH.icon('points', 18)}</button>
                 </div>
                 ${chaps.map(c => {
                     const incomplete = c.kind !== 'novel' && c.incomplete && c.failed > 0;
@@ -368,36 +419,9 @@
         for (const id of [...lot]) if (!groups.some(g => g.mangaId === id)) lot.delete(id);
         ranger();
         compterLot();
-        body.querySelectorAll('[data-delmanga]').forEach(b => b.addEventListener('click', async () => {
-            // On dit CE QUE ÇA REPREND avant de détruire : sans le chiffre,
-            // « faire de la place » revient à supprimer au hasard — et à
-            // recommencer parce qu'on n'en a pas repris assez.
-            const p = poidsConnus.get(b.dataset.delmanga);
-            const combien = p
-                ? `Cela libérera ${p.estimated ? 'environ ' : ''}${fmtSize(p.bytes)}.`
-                : 'Les chapitres devront être retéléchargés.';
-            if (!await MH.confirm('Supprimer tous les chapitres de cette série ?', {
-                danger: true, okText: 'Supprimer', message: combien })) return;
-            await window.Downloads.removeManga(b.dataset.delmanga);
-            MH.toast?.('Série supprimée des téléchargements'); render();
-        }));
-        body.querySelectorAll('[data-cbz]').forEach(b => b.addEventListener('click', async () => {
-            const libelle = b.textContent;
-            b.disabled = true;
-            try {
-                const r = await window.Downloads.exporterCbz(b.dataset.cbz, {
-                    onProgress: (fait, total) => { b.textContent = `Archive… ${Math.round(fait / total * 100)} %`; },
-                });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(r.blob);
-                a.download = r.nom;
-                document.body.appendChild(a); a.click(); a.remove();
-                setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-                MH.toast?.(`${r.nom} : ${r.chapitres} chapitre(s), ${r.pages} page(s)`
-                    + (r.manquantes ? ` — ${r.manquantes} page(s) absente(s) du cache, non incluses` : ''));
-            } catch (e) {
-                MH.toast?.(e.message || 'Export impossible');
-            } finally { b.disabled = false; b.textContent = libelle; }
+        body.querySelectorAll('[data-plus]').forEach(b => b.addEventListener('click', () => {
+            const g = groups.find(x => x.mangaId === b.dataset.plus);
+            if (g) menuSerie(b, g);
         }));
         // Supprimer un chapitre téléchargé était un clic unique, sans
         // confirmation et sans retour arrière.
