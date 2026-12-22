@@ -3044,7 +3044,6 @@
       },
       "post": {
         "summary": "POST /comments/:mangaId",
-        "operationId": "User_addComment",
         "tags": [
           "comments"
         ],
