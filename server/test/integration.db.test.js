@@ -1759,3 +1759,24 @@ test('étiquettes personnelles : forme unique, en masse, et elles voyagent avec 
     const [[revenue]] = await pool.query("SELECT etiquettes FROM favorites WHERE user_id = ? AND manga_id = 'e1'", [u.id]);
     assert.equal(revenue.etiquettes, '["à-relire","prêté-à-léa","script"]', 'une série remise de la corbeille garde ses étiquettes');
 });
+
+test('listes intelligentes : aperçu sans rien enregistrer, par source et par étiquette (BIB-03)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const u = await createUser('Apercu Liste', 'apercu@test.local');
+    await pool.query(
+        `INSERT INTO favorites (user_id, manga_id, source, title, status, etiquettes) VALUES
+            (?, 'ap-1', 'weebcentral', 'Prêtée', 'reading', '["prêté","culte"]'),
+            (?, 'ap-2', 'mangadex', 'Prête à lire', 'reading', '["prêt"]'),
+            (?, 'ap-3', 'mangadex', 'Sans étiquette', 'reading', NULL)`, [u.id, u.id, u.id]);
+    const voir = async (rules) => {
+        const r = rr({ user: u, body: { rules } });
+        await User.apercuListe(r.req, r.res, nextThrow);
+        return r.res.body.items.map((i) => i.id).sort();
+    };
+    assert.deepStrictEqual(await voir({ etiquette: 'prêt' }), ['ap-2'], '« prêt » n’est pas « prêté »');
+    assert.deepStrictEqual(await voir({ etiquette: '#Prêté' }), ['ap-1'], 'la forme écrite ne compte pas');
+    assert.deepStrictEqual(await voir({ source: 'mangadex', status: ['reading'] }), ['ap-2', 'ap-3']);
+    assert.deepStrictEqual(await voir({}), [], 'sans règle, pas toute la bibliothèque');
+    const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM lists WHERE user_id = ?', [u.id]);
+    assert.equal(n, 0, 'rien n’est enregistré');
+});

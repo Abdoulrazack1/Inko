@@ -1300,6 +1300,9 @@
                 if (Array.isArray(l.items))  l.items.forEach(it => { if (it.cover) it.cover = proxyCover(it.cover); });
             }); return a; }),
             createList:       (data)       => post('/me/lists', data),
+            apercuListe:      (rules)      => post('/me/lists/apercu', { rules }).then((r) => (r?.items || [])
+                .filter((it) => !rules.sourceActive || !it.source || !window.MH?.isSourceEnabled || window.MH.isSourceEnabled(it.source))
+                .map((it) => ({ ...it, cover: it.cover ? proxyCover(it.cover) : it.cover }))),
             copierListes:     (depuis, name) => post('/me/lists/copier', { depuis, name }),
             updateList:       (id, data)   => put('/me/lists/' + id, data),
             deleteList:       (id)         => del('/me/lists/' + id),

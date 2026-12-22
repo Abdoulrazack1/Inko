@@ -328,6 +328,7 @@ router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, schema({ manga
 router.get   ('/me/lists',                auth.authRequired, User.getLists);
 const LISTE = { name: T.texte(255), description: T.texte(20000), isPublic: T.ou(T.booleen(), T.entier(0, 1)), rules: T.ou(T.objet(), T.texte(20000)) };
 router.post  ('/me/lists',                auth.authRequired, schema(LISTE), User.createList);
+router.post  ('/me/lists/apercu',         auth.authRequired, schema({ rules: T.ou(T.objet(), T.texte(20000)) }), User.apercuListe);   // BIB-03
 router.post  ('/me/lists/copier',         auth.authRequired, writeLimiter, schema({ depuis: T.liste(T.entier(1), 50), name: T.texte(255) }), User.copierListes);   // PAGE-06, PAGE-08
 router.put   ('/me/lists/:id',            auth.authRequired, schema(LISTE), User.updateList);
 router.delete('/me/lists/:id',            auth.authRequired, User.deleteList);

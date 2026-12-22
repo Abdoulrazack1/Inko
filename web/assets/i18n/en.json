@@ -20,6 +20,16 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Peu importe": "Any",
+    "Étiquette": "Tag",
+    "Note minimale": "Minimum rating",
+    "Choisis au moins un critère : les séries concernées s’affichent ici.": "Choose at least one rule: the matching series show up here.",
+    "Aucune série ne correspond pour l’instant.": "No series match yet.",
+    "correspond.": "matches.",
+    "correspondent.": "match.",
+    "500 séries ou plus": "500 series or more",
+    "Choisis au moins un critère, sinon la liste prendrait toute ta bibliothèque": "Choose at least one rule, otherwise the list would take your whole library",
+    "Statuts de lecture": "Reading status",
     "Vue tableau": "Table view",
     "Vue étagère": "Shelf view",
     "Choisir les colonnes": "Choose columns",

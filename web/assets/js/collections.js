@@ -186,13 +186,14 @@
         document.getElementById('listRuleInactif').value = regles?.inactifJours ? String(regles.inactifJours) : '';
         document.getElementById('listRuleNonLus').value = regles?.nonLusMin ? String(regles.nonLusMin) : '';
         document.getElementById('listRuleSourceActive').checked = !!regles?.sourceActive;
+        apercu?.ouvrir(regles);
         setTimeout(() => document.getElementById('listName')?.focus(), 50);
     }
     function closeModal() { fenetreListe?.fermer(); }
     // DS-04 : la boîte écrite dans la page passe par la fenêtre commune. Elle
     // n'était pas un dialogue : ni Échap, ni piège, et Tab partait dans la
     // page derrière le voile.
-    let modale = null, fenetreListe = null;
+    let modale = null, fenetreListe = null, apercu = null;
     function wireModal() {
         const fond = document.getElementById('listModal');
         modale = fond?.querySelector('.list-modal');
@@ -204,8 +205,30 @@
         modale.querySelector('#listSave')?.addEventListener('click', save);
         modale.querySelector('#listSmart')?.addEventListener('change', (e) => {
             modale.querySelector('#listRules').hidden = !e.target.checked;
+            apercu?.rafraichir();
         });
+        apercu = window.MHListesApercu?.brancher(modale, reglesSaisies);
         fond.remove();
+    }
+    /** Les règles du formulaire, telles que le hub les attend. */
+    function reglesSaisies() {
+        const statuts = [...document.querySelectorAll('#listRuleStatus input:checked')].map(i => i.value);
+        const cat = document.getElementById('listRuleCategory').value.trim();
+        const source = document.getElementById('listRuleSource').value;
+        const etiquette = document.getElementById('listRuleEtiquette').value;
+        const note = document.getElementById('listRuleRating').value;
+        const inactif = document.getElementById('listRuleInactif').value;
+        const nonLus = document.getElementById('listRuleNonLus').value;
+        const regles = {};
+        if (statuts.length) regles.status = statuts;
+        if (cat) regles.category = cat;
+        if (source) regles.source = source;
+        if (etiquette) regles.etiquette = etiquette;
+        if (note) regles.minRating = +note;
+        if (inactif) regles.inactifJours = +inactif;
+        if (nonLus) regles.nonLusMin = +nonLus;
+        if (document.getElementById('listRuleSourceActive').checked) regles.sourceActive = true;
+        return regles;
     }
     async function save() {
         const champNom = document.getElementById('listName');
@@ -223,20 +246,9 @@
         // ordinaire — le champ est donc TOUJOURS envoye, sinon decocher la case
         // n'aurait aucun effet.
         if (document.getElementById('listSmart').checked) {
-            const statuts = [...document.querySelectorAll('#listRuleStatus input:checked')].map(i => i.value);
-            const cat = document.getElementById('listRuleCategory').value.trim();
-            const note = document.getElementById('listRuleRating').value;
-            const inactif = document.getElementById('listRuleInactif').value;
-            const nonLus = document.getElementById('listRuleNonLus').value;
-            const regles = {};
-            if (statuts.length) regles.status = statuts;
-            if (cat) regles.category = cat;
-            if (note) regles.minRating = +note;
-            if (inactif) regles.inactifJours = +inactif;
-            if (nonLus) regles.nonLusMin = +nonLus;
-            if (document.getElementById('listRuleSourceActive').checked) regles.sourceActive = true;
+            const regles = reglesSaisies();
             if (!Object.keys(regles).length) {
-                MH.toast?.('Choisis au moins un critere, sinon la liste prendrait toute ta bibliotheque');
+                MH.toast?.('Choisis au moins un critère, sinon la liste prendrait toute ta bibliothèque');
                 return;
             }
             payload.rules = regles;

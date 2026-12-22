@@ -131,12 +131,23 @@
   display: inline-flex; align-items: center; gap: 6px;
   font-size: var(--t-s); color: var(--text2); cursor: pointer;
 }
-/* La restriction sur les genres est dite dans l'interface, pas seulement dans
-   le code : sinon on la cherche, on ne la trouve pas, et on croit à un oubli. */
-.list-rule-note {
-  font-size: var(--t-xs); color: var(--text3); line-height: 1.45;
-  border-left: 2px solid var(--border2); padding-left: var(--sp-2); margin: var(--sp-1) 0 6px;
-}
+.list-rule-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.list-rule-champs label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+select.list-modal-input, input.list-modal-input { resize: none; }
+/* Régler une liste demande de la place, et « Enregistrer » reste en vue. */
+.liste-reglage { max-width: 560px; }
+.liste-reglage .list-modal-foot { position: sticky; bottom: 0; padding: var(--sp-3) 0; margin-bottom: 0; background: var(--bg2); }
+/* BIB-03 : l'aperçu des règles. */
+.la-apercu { margin-top: var(--sp-4); padding: var(--sp-3); border-radius: var(--r-carte); background: var(--bg3); }
+.la-apercu[hidden] { display: none; }
+.la-compte { margin: 0; font-size: var(--t-s); color: var(--text2); }
+.la-compte strong { color: var(--text); }
+.la-series { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; }
+@media (max-width: 600px) { .la-series { grid-template-columns: repeat(4, minmax(0, 1fr)); } .la-series li:nth-child(n+5) { display: none; } }
+.la-series:empty { display: none; }
+.la-couv { display: block; position: relative; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg4); }
+.la-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.la-nom { display: block; margin-top: var(--sp-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); color: var(--text2); }
 /* PAGE-06 : chercher, trier, fusionner. */
 .lists-outils { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-4); }
 .lists-outils[hidden] { display: none; }
