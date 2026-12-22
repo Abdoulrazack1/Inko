@@ -443,3 +443,18 @@
 
 /* UPD-07 : arrêter la vérification en cours. */
 .lib-scan-stop { margin-left: var(--sp-2); border: 0; background: none; color: var(--accent-text, var(--accent)); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+/* BIB-04 : les vues enregistrées. */
+.lib-vues { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.lib-vues[hidden], .lib-index[hidden] { display: none; }
+.lib-vue { display: inline-flex; align-items: center; }
+.lib-vue-x { min-width: 24px; min-height: 24px; border: 0; background: none; color: var(--text3); font-size: var(--t-xs); cursor: pointer; }
+.lib-vue-x:hover { color: var(--text); }
+/* BIB-13 : l'index A→Z, sur le bord, quand la bibliothèque est triée par titre. */
+.lib-index {
+  position: fixed; right: 0; top: 50%; z-index: 20; transform: translateY(-50%);
+  display: flex; flex-direction: column; max-height: 70vh; overflow-y: auto; scrollbar-width: none;
+  background: var(--bg2); border-radius: var(--r-controle) 0 0 var(--r-controle);
+}
+.lib-index::-webkit-scrollbar { display: none; }
+.lib-index button { min-width: 24px; min-height: 24px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-xs); font-weight: 600; cursor: pointer; }
+.lib-index button:hover, .lib-index button:focus-visible { background: var(--bg4); color: var(--text); }

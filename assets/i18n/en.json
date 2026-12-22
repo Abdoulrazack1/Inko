@@ -1888,7 +1888,16 @@
     "Effacer les lues": "Clear read ones",
     "Aucune notification lue à effacer": "No read notifications to clear",
     "Les notifications déjà lues seront effacées. Les non lues restent.": "Read notifications will be cleared. Unread ones stay.",
-    "Toutes les séries": "All series"
+    "Toutes les séries": "All series",
+    "Vues enregistrées": "Saved views",
+    "Enregistrer cette vue…": "Save this view…",
+    "Enregistrer cette vue": "Save this view",
+    "Tri, filtres et catégorie actuels, sous un nom.": "Current sorting, filters and category, under a name.",
+    "Ex : À rattraper": "E.g. Catch up",
+    "Supprimer la vue": "Delete view",
+    "Aller à une lettre": "Jump to a letter",
+    "Aller aux autres titres": "Go to other titles",
+    "Ouvrir dans un nouvel onglet": "Open in a new tab"
   },
   "patterns": [
     [
@@ -2740,6 +2749,22 @@
     [
       "^(\\d+) notification\\(s\\) effacée\\(s\\)$",
       "$1 notification(s) cleared"
+    ],
+    [
+      "^Aller à la lettre ([A-Z])$",
+      "Go to letter $1"
+    ],
+    [
+      "^Supprimer la vue (.+)$",
+      "Delete view $1"
+    ],
+    [
+      "^Vue « (.+) » supprimée$",
+      "View “$1” deleted"
+    ],
+    [
+      "^(\\d+) vues au plus : supprimes-en une d’abord$",
+      "$1 views at most: delete one first"
     ]
   ]
 }
