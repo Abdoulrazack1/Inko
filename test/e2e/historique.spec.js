@@ -49,7 +49,7 @@ test('historique : remonter, chercher, retirer, relire', async ({ page }) => {
     expect(demandes.at(-1)).toBe('');
 });
 
-test('accueil : « Terminée » classe la série et la sort de Reprendre', async ({ page }) => {
+test('accueil : « Classer comme terminée » classe la série et la sort de Reprendre', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     const faits = [];
     let present = true;
@@ -61,7 +61,8 @@ test('accueil : « Terminée » classe la série et la sort de Reprendre', async
         return r.fulfill({ json: { ok: true } });
     });
     await page.goto('/accueil.html');
-    await page.getByRole('button', { name: 'Terminée' }).click();
-    await expect(page.locator('.latte')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Autres actions pour « Série A »' }).click();
+    await page.getByRole('menuitem', { name: 'Classer comme terminée' }).click();
+    await expect(page.locator('.rep-une')).toHaveCount(0);
     expect(faits).toEqual(['PUT completed', 'DELETE ']);
 });

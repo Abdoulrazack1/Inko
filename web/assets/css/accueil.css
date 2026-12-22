@@ -2,7 +2,7 @@
    accueil.css — Accueil : reprendre, nouveautés suivies, rayons
    ============================================================ */
 
-.home { padding-top: 28px; padding-bottom: var(--sp-7); }
+.home { --page-marge: var(--sp-5); padding-top: 28px; padding-bottom: var(--sp-7); }
 /* Le dernier rayon n’a pas à porter la marge qui sépare deux sections :
    c’est le pied de page qui pose l’écart suivant, et les deux s’ajoutaient
    en un vide de 200 px que rien n’occupait. */
@@ -13,7 +13,7 @@
    titre se tient entre 18 et 32 px. À 36 px, la salutation — qui ne dit
    rien — était le plus gros caractère de l’écran, devant la série qu’on
    est en train de lire. */
-.home-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-5); flex-wrap: wrap; margin-bottom: 26px; }
+.home-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-5); flex-wrap: wrap; margin-bottom: var(--sp-5); }
 .home-hello { font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; margin: 0; }
 .home-sub { margin: var(--sp-1) 0 0; color: var(--text3); font-size: var(--t-s); }
 .home-sub:empty { display: none; }
@@ -29,180 +29,79 @@
 .home-chiffres a:hover { color: var(--text2); text-decoration: underline; text-underline-offset: 3px; }
 .home-chiffres b { font-weight: 600; color: var(--text2); }
 
-/* ── L'étagère ─────────────────────────────────────
-   On ne regarde pas une bibliothèque en vignettes : on la regarde par la
-   TRANCHE, et on tire le volume qu'on veut. C'est ce que fait cette bande.
+/* ── Reprendre ─────────────────────────────────────────────
+   La lecture en cours en grand, sa couverture ENTIÈRE et ses gestes ; les
+   suivantes en rangées, chacune avec les siens. Les rangées se partagent la
+   hauteur du grand bloc : à deux, elles sont hautes ; à quatre, serrées.
+   La couverture n'a ni cadre, ni rayon, ni ombre : c'est elle, l'objet. */
+.home-continue { margin-bottom: clamp(40px, 5vw, 64px); }
+.cont-skel, .rep-une { --rep-haut: 288px; }
+.cont-skel { height: var(--rep-haut); background: var(--bg2); animation: squelette-souffle 1.6s ease-in-out infinite; }
+.reprise { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--sp-6); }
+.reprise--seule { grid-template-columns: minmax(0, 1fr); }
+.rep-une { display: grid; grid-template-columns: calc(var(--rep-haut) * 2 / 3) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: var(--sp-5); height: var(--rep-haut); background: var(--bg2); }
+.rep-ouvrir { grid-row: 1 / -1; }
+.rep-couv { position: relative; display: block; height: 100%; overflow: hidden; }
+.rep-couv img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.rep-texte { min-width: 0; align-self: end; padding-right: var(--sp-5); }
+.rep-titre { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.rep-ou { margin: var(--sp-2) 0 0; color: var(--text); font-size: var(--t-m); font-variant-numeric: tabular-nums; }
+.rep-quand { margin: var(--sp-0) 0 0; color: var(--text2); font-size: var(--t-s); }
+/* La seule couleur d'accent du bloc avec le bouton, et elle porte une valeur. */
+.rep-jauge { display: block; height: 4px; margin-top: var(--sp-3); background: var(--border2); }
+.rep-jauge > span { display: block; height: 100%; background: var(--accent); }
+.rep-gestes { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5) var(--sp-5) 0; }
+.rep-lire { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.rep-gestes .df-plus { color: var(--text2); }
 
-   Ce qu'elle remplace : une carte de reprise dans un cadre arrondi, puis
-   six autres cartes encadrées en dessous. Sept conteneurs pour montrer
-   sept couvertures. Ici il n'y en a aucun — la couverture EST la latte.
-
-   Ce qui est mesuré plutôt que décoré : la largeur d'une latte dit où on
-   en est (celle qu'on lit est ouverte), sa clarté dit la même chose, et
-   le filet du bas porte la progression réelle. Rien n'est ajouté qui ne
-   soit une donnée. */
-.home-continue { margin-bottom: 38px; }
-.cont-skel { height: clamp(300px, 32vw, 400px); background: var(--bg2);
-    animation: squelette-souffle 1.6s ease-in-out infinite; }
-
-.etagere { display: flex; gap: var(--sp-0); height: clamp(300px, 32vw, 400px);
-    overflow: hidden; background: var(--bg); }
-
-/* Une latte : la couverture, son dos, sa jauge. Pas de cadre, pas d'ombre,
-   pas de rayon — un livre serré contre ses voisins n'en a pas. */
-.latte { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden;
-    display: block; color: var(--sur-couleur); text-decoration: none; isolation: isolate;
-    transition: flex-grow var(--transition2); }
-/* `inset` est une propriete de Chrome 87 : le WebView d'Android 8
-   l'IGNORE, et une surcouche sans position passe de 375x812 a 0x0.
-   On l'abaisse donc partout, et le portillon de l'APK le verifie. */
-.latte-couv { position: absolute; top: 0; right: 0; bottom: 0; left: 0;
-    width: 100%; height: 100%;
-    object-fit: cover; object-position: center 22%; z-index: -2;
-    filter: brightness(.42) saturate(.78);
-    transition: filter var(--transition2); }
-
-/* Celle qu'on lit est tirée de l'étagère : plus large, et à sa vraie
-   lumière. Les autres restent dans l'ombre du rang. */
-.latte--ouverte { flex-grow: 3.4; }
-/* Ouverte, la latte est large et presque carrée : on cadre par le HAUT,
-   là où une couverture met son titre et son visage. */
-.latte--ouverte .latte-couv { filter: none; object-position: center top; }
-.latte:hover, .latte:focus-visible { flex-grow: 4.2; }
-.latte:hover .latte-couv, .latte:focus-visible .latte-couv { filter: brightness(.92) saturate(1); }
-/* La latte est une COUVERTURE : son fond est une image quelconque, pas une
-   surface du thème. L’anneau d’accent peut s’y perdre ; l’encre posée sur
-   une couleur, elle, est faite pour ça. */
-.latte:focus-visible { outline: 2px solid var(--sur-couleur); outline-offset: -4px; }
-
-/* Le dos porte le titre, debout, comme sur la tranche d'un volume. Il se
-   couche dès que la latte est ouverte ou tirée : c'est là qu'on lit. */
-/* Le dos porte son propre voile, et il est plat. Un dégradé n’est toléré
-   que pour poser du texte sur une image : c’est exactement son emploi ici.
-
-   J’ai essayé d’en faire du verre dépoli — il y a bien une image derrière,
-   donc le cas semblait fait pour. C’était faux : sur une tranche de 90 px,
-   le flou ne voile pas la couverture, il la SALIT, et la bande de verre
-   sur la latte ouverte est une dalle grise là où un dégradé s’efface.
-   Le verre reste donc où il sert vraiment dans cette application : la
-   barre fixe qui passe au-dessus du contenu qui défile, la barre du
-   lecteur, le panneau de musique. */
-.latte-dos { position: absolute; right: 0; bottom: 0; left: 0; padding: 14px;
-    display: flex; flex-direction: column; gap: var(--sp-1);
-    background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.72) 42%, rgba(0,0,0,0) 100%);
-    padding-top: 64px; }
-.latte-titre { font-family: var(--font-head); font-weight: 700; font-size: var(--t-m);
-    line-height: 1.2; writing-mode: vertical-rl; transform: rotate(180deg);
-    max-height: 190px; overflow: hidden; margin-bottom: 6px; }
-.latte-ou { font-size: var(--t-s); color: rgba(255,255,255,.76); display: none; }
-
-.latte--ouverte .latte-titre, .latte:hover .latte-titre, .latte:focus-visible .latte-titre {
-    writing-mode: horizontal-tb; transform: none; max-height: none;
-    font-size: clamp(20px, 2.1vw, 30px); letter-spacing: -.02em; margin-bottom: var(--sp-0); }
-.latte--ouverte .latte-ou, .latte:hover .latte-ou, .latte:focus-visible .latte-ou { display: block; }
-
-/* La jauge : deux pixels au ras du bois. La seule couleur d'accent de la
-   page, et elle porte une valeur. */
-.latte-jauge { position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
-    background: rgba(255,255,255,.18); }
-.latte-jauge > span { display: block; height: 100%; background: var(--accent); }
-
-.etagere-pied { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-.etagere-cta { display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%; min-width: 0; }
-/* UX-11 : « Reprendre <titre> » tient sur une ligne, quel que soit le titre. */
-.etagere-cta-texte { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.etagere-retirer { margin-left: auto; border: 0; background: none; cursor: pointer;
-    color: var(--text3); font: inherit; font-size: var(--t-s); padding: 6px var(--sp-0); }
-.etagere-retirer:not([hidden]) + .etagere-retirer { margin-left: var(--sp-2); }   /* « Terminée » flottait au milieu */
-.etagere-retirer:hover { color: var(--text2); text-decoration: underline; text-underline-offset: 3px; }
-
-/* Au pointeur grossier, `global.css` relève TOUS les enfants d’un lien
-   en `position: relative` pour qu’ils passent au-dessus de la zone
-   d’atteinte étendue. Pour une latte, ça décroche la couverture, le dos
-   et la jauge de leur conteneur : le dos tombait SOUS l’étagère, et le
-   titre de la lecture en cours disparaissait de l’écran. Ils reprennent
-   leur position, et leur rang, explicitement. */
-/* « Nouveaux chapitres » ne montre QUE des séries suivies : le cœur y
-   est allumé sur chaque couverture et n’apprend donc rien à personne.
-   Un marqueur qui vaut pour tout le rang ne marque rien. */
-/* « Nouveaux chapitres » ne montre QUE des séries suivies : le cœur y est
-   allumé sur chaque ligne et n’apprend donc rien à personne. Un marqueur
-   qui vaut pour tout le rang ne marque rien. */
-#shelfNew .card-fav-btn { display: none; }
-
-@media (pointer: coarse) {
-  .latte > .latte-couv { position: absolute; z-index: 0; }
-  .latte > .latte-dos { position: absolute; z-index: 1; }
-  .latte > .latte-jauge { position: absolute; z-index: 2; }
+.rep-suite { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: minmax(0, 1fr); height: 288px; }
+.rep-ligne { display: flex; align-items: center; min-width: 0; }
+.rep-ligne + .rep-ligne { border-top: 1px solid var(--border); }
+.rep-lien { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--sp-4); color: inherit; text-decoration: none; }
+.rep-lien .rep-couv { flex: none; aspect-ratio: var(--carte-ratio); }
+.rep-lien .rep-texte { flex: 1; align-self: center; padding: 0; }
+.rep-lien .rep-titre { font-family: inherit; font-size: var(--t-m); font-weight: 600; letter-spacing: 0; line-height: 1.3; -webkit-line-clamp: 1; }
+.rep-lien .rep-ou { display: block; margin: 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rep-lien .rep-jauge { height: 2px; margin-top: var(--sp-2); }
+.rep-lien:hover .rep-titre { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .rep-ligne .df-plus { opacity: 0; transition: opacity var(--transition); }
+  .rep-ligne:hover .df-plus, .rep-ligne .df-plus:focus-visible, .rep-ligne .df-plus[aria-expanded="true"] { opacity: 1; }
 }
-@media (hover: none) {
-    /* Au doigt, il n'y a pas de survol : la latte ouverte reste ouverte, et
-       les autres sont de vraies tranches — on les touche pour les tirer. */
-    .latte:hover { flex-grow: 1; }
-    .latte:hover .latte-couv { filter: brightness(.42) saturate(.78); }
-    .latte--ouverte:hover { flex-grow: 3.4; }
-    .latte--ouverte:hover .latte-couv { filter: none; }
+/* UXD-09 : le bloc reprend la teinte de sa couverture, comme la fiche. La
+   clarté vient du thème : le texte y garde son contraste. */
+@supports (color: oklch(50% 0.1 40)) {
+  html:not([data-theme="contrast"], [data-encre]) .rep-une.teintee { background: linear-gradient(90deg, oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .55) var(--teinte-h)), oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .2) var(--teinte-h))); }
+  html:is([data-theme="dark"], [data-theme="amoled"]) .rep-une { --teinte-l: .29; }
 }
-/* Le téléphone a sa propre composition, pas la même en plus petit.
-   Sept lattes dans 375 px donnaient des tranches de 35 px dont le
-   rembourrage de 14 px écrasait le titre. On en garde cinq : la latte
-   ouverte prend la moitié, les quatre tranches font 42 px — de quoi
-   lire un dos. */
-@media (max-width: 560px) {
-  .etagere { height: 316px; }
-  .latte:nth-child(n+6) { display: none; }
-  .latte--ouverte { flex-grow: 4.6; }
-  .latte-dos { padding: var(--sp-2); padding-top: var(--sp-7); }
-  .latte-titre { font-size: var(--t-s); max-height: 150px; }
-  .latte--ouverte .latte-titre { font-size: var(--t-xl); }
-  .latte--ouverte .latte-dos { padding: var(--sp-3); padding-top: 56px; }
-  /* UXD-45 : le geste principal prend sa ligne ; les autres tiennent sur la suivante. */
-  .etagere-pied .btn { min-height: 44px; justify-content: center; }
-  .etagere-pied .etagere-cta { flex: 1 0 100%; font-size: var(--t-m); }
-  .etagere-pied .etagere-fiche { flex: 0 0 auto; }
+/* Sous 900 px : le bloc va d'un bord à l'autre, la couverture à gauche, le
+   bouton sur toute la largeur sous le pouce, puis les rangées. */
+@media (max-width: 899px) {
+  .reprise { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rep-une { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: 192px auto; column-gap: var(--sp-4); height: auto;
+      margin: 0 calc(-1 * var(--page-marge)); padding: var(--sp-4) var(--page-marge); }
+  .rep-ouvrir { grid-row: 1; }
+  .rep-texte { padding: 0; }
+  .rep-gestes { grid-column: 1 / -1; padding: var(--sp-4) 0 0; }
+  .rep-gestes .btn { min-height: 44px; }
+  .rep-lire { flex: 1; justify-content: center; font-size: var(--t-m); }
+  .rep-gestes .df-plus { margin-right: calc(-1 * var(--sp-3)); }
+  .rep-suite { height: auto; grid-auto-rows: 96px; }
+  .rep-lien .rep-couv { height: 72px; }
+  .rep-ligne .df-plus { margin-right: calc(-1 * var(--sp-3)); }
 }
-@media (prefers-reduced-motion: reduce) { .latte, .latte-couv { transition: none; } }
-
-/* ── UXD-26 : l'accueil resserré au bureau ─────────────────────────────
-   400 px de couverture recadrée laissaient « Nouveaux chapitres » sous la
-   ligne de flottaison. Au bureau, trois reprises dans une bande de 240 px :
-   la couverture entière à gauche, le titre et la position à côté. */
-@media (min-width: 900px) {
-  .etagere { height: 240px; gap: var(--sp-3); background: none; }
-  .cont-skel { height: 240px; }
-  .latte, .latte:hover, .latte:focus-visible { flex-grow: 1; }
-  .latte:nth-child(n+4) { display: none; }
-  .latte { background: var(--bg2); color: var(--text); }
-  .latte--ouverte, .latte--ouverte:hover, .latte--ouverte:focus-visible { flex-grow: 1.7; }
-  .latte .latte-couv, .latte:hover .latte-couv, .latte:focus-visible .latte-couv { right: auto; width: 160px; filter: none; object-position: center; }
-  .latte .latte-dos { left: 160px; top: 0; justify-content: flex-end; padding: var(--sp-4); background: none; }
-  .latte .latte-titre, .latte:hover .latte-titre, .latte:focus-visible .latte-titre { writing-mode: horizontal-tb; transform: none; max-height: none; font-size: var(--t-l); margin: 0;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  .latte--ouverte .latte-titre, .latte--ouverte:hover .latte-titre, .latte--ouverte:focus-visible .latte-titre { font-size: var(--t-2xl); }
-  .latte .latte-ou { display: block; color: var(--text2); }
-  .latte .latte-jauge { left: 160px; background: var(--border2); }
-  .latte:hover { background: var(--bg3); }
-  /* UXD-09 : le bandeau reprend la teinte de sa couverture, comme la fiche. La
-     clarté vient du thème : le texte y garde son contraste. */
-  @supports (color: oklch(50% 0.1 40)) {
-    html:not([data-theme="contrast"], [data-encre]) .latte.teintee { background: linear-gradient(90deg, oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .5) var(--teinte-h)) 160px, var(--bg2)); }
-    html:is([data-theme="dark"], [data-theme="amoled"]) .latte { --teinte-l: .29; }
-  }
-  .latte:focus-visible { outline-color: var(--accent); }
-  .latte::before { right: auto; width: 160px; }
-  /* UXD-45 : une seule reprise, et le bandeau s'étirait sur mille pixels de
-     vide, ses boutons dessous. Ils montent dedans, sous la position. Avec
-     plusieurs reprises, le pied suit celle qu'on regarde : il reste dessous. */
-  .etagere--seule .latte-dos { padding: var(--sp-5); padding-bottom: 92px; }
-  .etagere--seule + .etagere-pied { position: relative; z-index: 3; height: 44px; margin: -68px 0 var(--sp-7); padding: 0 var(--sp-5) 0 184px; flex-wrap: nowrap; }
-  .etagere--seule + .etagere-pied .etagere-retirer { color: var(--text2); }
-}
+@media (max-width: 560px) { .rep-fiche { display: none; } }   /* elle est derrière « ⋯ » */
 /* Sans couverture : des vagues seigaiha, le papier de l'édition Washi. */
-.latte::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -3; background-color: var(--bg3);
+.rep-couv { background-color: var(--bg3);
   background-image: radial-gradient(circle at 50% 100%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px),
     radial-gradient(circle at 0 50%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px),
     radial-gradient(circle at 100% 50%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px);
   background-size: 28px 28px; }
+/* « Nouveaux chapitres » ne montre QUE des séries suivies : le cœur y est
+   allumé sur chaque ligne et n’apprend donc rien à personne. Un marqueur
+   qui vaut pour tout le rang ne marque rien. */
+#shelfNew .card-fav-btn { display: none; }
 
 /* Quand il n’y a rien à montrer, il n’y a surtout aucune raison de
    dessiner une boîte vide. C’est le seul écran de l’application où les
@@ -223,54 +122,63 @@
    donc plus petite ; ce que tu pourrais lire est une seule section à
    entrées. La différence de DENSITÉ fait le travail que cinq titres ne
    faisaient pas. */
-/* Tout était à 30 px de tout : aucune section ne respirait différemment, et
-   la page se lisait comme une liste de blocs équivalents. L’écart ENTRE
-   deux sections doit être nettement plus grand que n’importe quel écart à
-   l’intérieur de l’une d’elles — c’est ce qui fait qu’on les voit comme des
-   sections et non comme une suite.
-   Et la coupure la plus large sépare les deux familles : ce qui est à toi,
-   et ce qui ne l’est pas encore. */
-.shelf { position: relative; margin-bottom: clamp(56px, 7vw, 92px); }
-.shelf--pile { margin-bottom: clamp(80px, 11vw, 140px); }
-.shelf-head { margin-bottom: var(--sp-3); }
-/* Rien à montrer : une phrase, pas la place d'une rangée. */
+/* L'écart ENTRE deux sections reste nettement plus grand que n'importe quel
+   écart à l'intérieur de l'une d'elles : c'est ce qui les fait lire comme des
+   sections. À 140 px, il faisait l'inverse : la page semblait finie. */
+.shelf { position: relative; margin-bottom: clamp(40px, 5vw, 64px); }
+/* Rien à montrer : une phrase et son geste, pas un titre au-dessus d'un vide. */
 .shelf--rien { margin-bottom: var(--sp-6); }
+.shelf--rien .shelf-head { align-items: center; margin: 0; }
+.shelf--rien .shelf-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.shelf--rien .shelf-sub { flex: 0 1 auto; color: var(--text2); font-size: var(--t-m); white-space: normal; }
+.shelf--rien .shelf-actions { margin-left: 0; }
+.shelf--rien .shelf-actions a { display: none; }
 .shelf--pile .shelf-title { font-size: var(--t-l); }
-.shelf--pile .shelf-track { grid-auto-columns: 104px; gap: 10px; }
-.shelf--pile { --carte-titre: var(--t-s); --carte-lignes: 1; }
+.shelf--pile .shelf-track { --rail: 112px; }
+.shelf--pile { --carte-titre: var(--t-s); }
 .shelf--pile .shelf-meta { display: none; }
 
 /* Les entrées de « Découvrir ». Un onglet actif se marque par son encre,
    pas par une pastille colorée : la couleur de cette page est réservée
    aux données. */
-.decouvrir-onglets { display: flex; gap: 20px; margin: 0 0 14px; }
+.decouvrir-barre { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-5); margin-bottom: var(--sp-4); }
+.decouvrir-barre .shelf-sub { flex: 0 1 auto; }
+.decouvrir-onglets { flex: none; display: flex; gap: 20px; }
 .decouvrir-onglet { border: 0; background: none; padding: 0 0 6px; cursor: pointer;
     font: inherit; font-size: var(--t-m); font-weight: 600; color: var(--text3);
     border-bottom: 2px solid transparent; transition: color var(--transition); }
 .decouvrir-onglet:hover { color: var(--text2); }
 .decouvrir-onglet.on { color: var(--text); border-bottom-color: var(--text); }
-.shelf-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-bottom: var(--sp-3); }
-.shelf-title { font-family: var(--font-head); font-size: var(--t-xl); margin: 0; }
-.shelf-sub { margin: var(--sp-0) 0 0; color: var(--text3); font-size: var(--t-s); }
+/* Titre, compte et gestes sur une ligne ; au téléphone, le compte passe dessous. */
+.shelf-head { display: flex; align-items: baseline; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.shelf-title { flex: none; font-family: var(--font-head); font-size: var(--t-xl); margin: 0; }
+.shelf-sub { flex: 1 1 0; min-width: 0; margin: 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shelf-sub:empty { display: none; }
-.shelf-actions { display: flex; gap: 14px; align-items: center; }
-/* Deux liens insécables prenaient la moitié du téléphone : « Nouveaux / chapitres »
-   se lisait sur deux lignes et sa phrase sur quatre. */
+.shelf-actions { display: flex; gap: var(--sp-4); align-items: center; margin-left: auto; }
 @media (max-width: 640px) {
-  .shelf-head { flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
-  .shelf-head > :first-child { flex: 1 1 260px; }
+  .shelf-head { flex-wrap: wrap; row-gap: 0; }
+  .shelf-head > .shelf-sub { order: 1; flex: 1 0 100%; }
+  .shelf--rien .shelf-head { row-gap: var(--sp-1); }
+  .shelf--rien .shelf-head > .shelf-sub { order: 0; }
+  .decouvrir-barre { flex-direction: column; align-items: stretch; }
+  /* La flèche dit « vérifier » ; le mot ne revient que pendant la vérification. */
+  .shelf:not(.shelf--rien) .home-verifier:not(.en-cours) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .shelf-link { border: 0; background: none; padding: 0; color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.home-verifier { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); }
+.home-verifier.en-cours svg { animation: squelette-souffle 1.6s ease-in-out infinite; }
 .shelf-link:hover { text-decoration: underline; }
 .shelf-link:disabled { color: var(--text3); cursor: default; text-decoration: none; }
 
-/* Quatorze pixels entre chaque couverture : chacune redevenait un objet
-   séparé, c’est-à-dire une carte sans cadre. Quatre pixels, et le rayon se
-   lit comme une bande d’images — la même lecture que l’étagère du haut. */
-.shelf-track { display: grid; grid-auto-flow: column; grid-auto-columns: 152px; gap: var(--sp-1);
+/* Collées à quatre pixels, vingt couvertures de vingt dessinateurs se
+   mélangeaient en une seule bande bariolée. Douze pixels : on les sépare
+   sans que chacune redevienne une carte. */
+.shelf-track { --rail: 152px; display: grid; grid-auto-flow: column; grid-auto-columns: var(--rail); gap: var(--sp-3);
     overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 0 0 6px; }
 .shelf-track::-webkit-scrollbar { display: none; }
-.shelf-card { position: relative; scroll-snap-align: start; min-width: 0; background: none !important; border: 0 !important; box-shadow: none !important; }
+/* La hauteur se réserve sur la CARTE (deux lignes de titre) : réservée sur le
+   titre, elle creusait un trou entre un titre court et sa ligne de compte. */
+.shelf-card { position: relative; scroll-snap-align: start; min-width: 0; min-height: calc(var(--rail) / (var(--carte-ratio)) + var(--sp-2) + (var(--carte-titre) * 2 + var(--carte-meta)) * 1.5); background: none !important; border: 0 !important; box-shadow: none !important; }
 .shelf-card:hover { transform: none; }
 /* La même grammaire que l’étagère : la couverture EST l’objet. Un rayon
    de 10 px autour de quarante couvertures, c’est quarante cartes — et
@@ -279,7 +187,6 @@
 .shelf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--transition2); }
 .shelf-card:hover .shelf-cover img { transform: scale(1.04); }
 .shelf-name { margin-top: var(--sp-2); font-size: var(--carte-titre); font-weight: var(--carte-graisse); line-height: 1.3;
-    min-height: 2.6em;
     display: -webkit-box; -webkit-line-clamp: var(--carte-lignes); -webkit-box-orient: vertical; overflow: hidden; }
 .shelf-meta { margin-top: var(--sp-0); font-size: var(--carte-meta); color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Le compte de non-lus est une donnée : il reste coloré. Mais il n’a rien
@@ -294,8 +201,12 @@
     border-radius: var(--radius2); opacity: 0; transition: opacity var(--transition), color var(--transition); }
 .shelf-x:hover { color: var(--text); }
 .shelf-card:hover .shelf-x, .shelf-x:focus-visible { opacity: 1; }
+/* Le cœur ne fait pas la hauteur de la ligne : un titre court garde son sous-titre juste dessous. */
+.shelf-nom .card-fav-btn { margin-block: -4px; }
+/* Sur PC, la croix ne prend sa place qu'au survol : le titre a toute la largeur. */
+@media (hover: hover) { .shelf-x { position: absolute; right: 0; background: var(--bg); } }
 @media (hover: none) { .shelf-x { opacity: 1; } }
-.shelf-card--skel .shelf-cover { animation: home-pulse 1.4s ease-in-out infinite; }
+.shelf-card--skel .shelf-cover { animation: squelette-souffle 1.4s ease-in-out infinite; }
 .shelf-card--skel .shelf-name { height: 12px; width: 80%; border-radius:  var(--r-trait); background: var(--bg3); }
 
 /* Deux ronds bordés et ombrés flottant sur la rangée : c’est du mobilier
@@ -311,8 +222,9 @@
 @media (hover: none) { .shelf-arrow { display: none; } }
 
 @media (max-width: 640px) {
-  .home { padding-top: var(--sp-4); }
-  .shelf-track { grid-auto-columns: 120px; gap: var(--sp-1); }
+  .home { --page-marge: var(--sp-4); padding-top: var(--sp-4); }
+  /* Le rang court jusqu'au bord de l'écran : la couverture coupée dit qu'il continue. */
+  .shelf-track { --rail: 124px; gap: 10px; margin: 0 calc(-1 * var(--page-marge)); padding-inline: var(--page-marge); scroll-padding-inline: var(--page-marge); }
   .cont-empty { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {

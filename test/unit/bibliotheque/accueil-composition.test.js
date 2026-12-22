@@ -1,5 +1,5 @@
 // ============================================================
-// test/unit/bibliotheque/accueil-composition.test.js — l'accueil est une étagère
+// test/unit/bibliotheque/accueil-composition.test.js — la composition de l'accueil
 // ------------------------------------------------------------
 // La page posait trois compositions de même poids : une salutation de
 // 36 px qui ne dit rien, trois tuiles de statistiques encadrées, et une
@@ -12,11 +12,10 @@
 // était le vrai défaut — 163 surfaces arrondies sur une seule page, dont
 // 139 au même rayon de 12 px. Aucune palette ne corrige ça.
 //
-// On ne regarde pas une bibliothèque en vignettes : on la regarde par la
-// TRANCHE, et on tire le volume qu'on veut. Sept conteneurs pour montrer
-// sept couvertures sont devenus zéro : la couverture EST la latte, sa
-// largeur dit si c'est celle qu'on lit, et le filet du bas porte la
-// progression réelle.
+// UXD-73 : la reprise a d'abord été une étagère de tranches, où un bouton
+// commun changeait de série selon la latte survolée. Elle est devenue une
+// lecture en grand (couverture entière) et des rangées, chacune avec sa
+// propre lecture et ses propres gestes.
 //
 // Mesure de l'inspecteur de direction artistique : 0 FAIL à 1440, 768 et
 // 390, trois défenses écrites au rapport.
@@ -51,44 +50,31 @@ test('les chiffres sont une phrase, plus des tuiles encadrées', () => {
         'des chiffres qui changent de largeur d’un chargement à l’autre dansent');
 });
 
-test('la reprise n\'a plus un seul conteneur', () => {
-    // Sept cartes encadrées pour montrer sept couvertures. Ici, aucune :
-    // la couverture est la latte.
-    for (const mort of ['.cont-hero', '.cont-item', '.cont-row']) {
+test('la couverture de la reprise est l\'objet, pas le contenu d\'une carte', () => {
+    for (const mort of ['.cont-hero', '.cont-item', '.cont-row', '.latte', '.etagere']) {
         assert.ok(!new RegExp('\\' + mort + '(?![a-z0-9-])').test(CSS),
             `${mort} appartient à l'ancienne grammaire`);
     }
-    const latte = regle(CSS, '.latte');
-    assert.ok(latte, '.latte doit exister');
-    assert.ok(!/border-radius/.test(latte), 'un livre serré contre ses voisins n’a pas de rayon');
-    assert.ok(!/box-shadow/.test(latte), 'ni d’ombre portée');
-    assert.ok(!/border:/.test(latte), 'ni de cadre');
+    const couv = regle(CSS, '.rep-couv');
+    assert.ok(couv, '.rep-couv doit exister');
+    assert.ok(!/border-radius|box-shadow|border:/.test(couv), 'ni rayon, ni ombre, ni cadre');
+    assert.match(CSS, /\.rep-lien \.rep-couv \{[^}]*aspect-ratio: var\(--carte-ratio\)/, 'une couverture entière, pas une tranche');
 });
 
-test('la largeur et la clarté d\'une latte sont des données, pas un décor', () => {
-    assert.match(CSS, /\.latte--ouverte \{[^}]*flex-grow/,
-        'celle qu’on lit est tirée de l’étagère');
-    assert.match(CSS, /\.latte--ouverte \.latte-couv \{[^}]*filter: none/,
-        'et elle est à sa vraie lumière ; les autres restent dans l’ombre du rang');
-    assert.match(CSS, /\.latte-jauge > span \{[^}]*background: var\(--accent\)/,
-        'le filet du bas porte la progression — la seule couleur d’accent de la page');
-    assert.match(JS, /latte-jauge[^`]*width:\$\{pct\(e\)\}%/,
-        'et cette progression est la vraie valeur');
+test('la jauge porte la vraie progression', () => {
+    assert.match(CSS, /\.rep-jauge > span \{[^}]*background: var\(--accent\)/);
+    assert.match(JS, /rep-jauge[^`]*width:\$\{pct\(e\)\}%/);
 });
 
-test('le téléphone a sa propre composition', () => {
-    // Sept lattes dans 375 px donnaient des tranches de 35 px dont le
-    // rembourrage écrasait le titre.
-    assert.match(CSS, /@media \(max-width: 560px\) \{[\s\S]*?\.latte:nth-child\(n\+6\) \{ display: none/,
-        'cinq lattes au téléphone, pas sept');
-    // `global.css` relève tous les enfants d'un lien au pointeur grossier,
-    // pour la zone d'atteinte étendue : sans ce rattrapage, le dos de la
-    // latte tombait SOUS l'étagère et le titre disparaissait.
-    assert.match(CSS, /@media \(pointer: coarse\) \{[\s\S]*?\.latte > \.latte-dos \{ position: absolute/,
-        'et les lattes gardent leur empilement au doigt');
+test('chaque reprise porte ses propres gestes', () => {
+    // Un bouton commun sous sept lattes proposait de reprendre l'une pendant
+    // que l'autre était sous la souris.
+    assert.match(JS, /<a class="rep-lien" href="\$\{lien\(e\)\}" aria-label="Reprendre \$\{e\.title\}/);
+    assert.match(JS, /data-plus="\$\{e\.mangaId\}"[^`]*aria-label="Autres actions pour « \$\{e\.title\} »"/);
+    assert.ok(!/pointerenter/.test(JS), 'plus rien ne change sous la souris');
 });
 
-test('les rayons parlent la même langue que l\'étagère', () => {
+test('les rayons parlent la même langue que la reprise', () => {
     // Un rayon de 10 px autour de quarante couvertures, c'est quarante
     // cartes — et c'est ce dont la page venait de se défaire au-dessus.
     const couv = regle(CSS, '.shelf-cover');
@@ -110,7 +96,7 @@ test('cinq rangées identiques sont devenues trois poids', () => {
     assert.match(HTML, /<section class="shelf decouvrir" id="shelfDecouvrir">/);
     assert.match(HTML, /role="tablist"/, 'trois entrées dans une seule section');
     // Et la pile mise de côté est plus légère que les nouveautés.
-    assert.match(CSS, /\.shelf--pile \.shelf-track \{[^}]*grid-auto-columns: 104px/,
+    assert.match(CSS, /\.shelf--pile \.shelf-track \{[^}]*--rail: 112px/,
         'ce qu’on a mis de côté ne pèse pas autant que ce qui vient de sortir');
     // L'onglet actif se marque par son encre : la couleur est aux données.
     const onglet = regle(CSS, '.decouvrir-onglet.on');

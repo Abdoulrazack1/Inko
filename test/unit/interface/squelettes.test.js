@@ -77,7 +77,7 @@ test('une attente qui connaît sa forme finale ne montre plus une roue', () => {
 
 test('la carte d\'un rayon a une hauteur fixe, sinon rien ne peut la préfigurer', () => {
     const css = lire('web', 'assets', 'css', 'accueil.css');
-    assert.match(css, /\.shelf-name \{[^}]*min-height:/,
+    assert.match(css, /\.shelf-card \{[^}]*min-height: calc\(var\(--rail\)/,
         'sans hauteur figée, le titre fait une ou deux lignes selon l’œuvre');
     const g = lire('web', 'assets', 'css', 'global.css');
     assert.match(g, /\.shelf-card--skel \.shelf-meta \{[^}]*min-height:/,

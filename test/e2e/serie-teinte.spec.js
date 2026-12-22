@@ -39,13 +39,13 @@ test('contraste élevé : le fond reste uni', async ({ page }) => {
     expect(await page.locator('#serieHero').evaluate((e) => getComputedStyle(e, '::before').opacity)).toBe('0');
 });
 
-test('accueil : sur PC, le bandeau « Reprendre » prend la teinte de sa couverture', async ({ page }) => {
+test('accueil : sur PC, la grande reprise prend la teinte de sa couverture', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     for (const theme of ['dark', 'light']) {
         await figer(page, theme);
         await page.goto('/accueil.html', { waitUntil: 'load' });
-        const latte = page.locator('.latte--ouverte');
-        await expect(latte).toHaveClass(/teintee/);
-        expect(await latte.evaluate((l) => getComputedStyle(l).backgroundImage), theme).toContain('oklch');
+        const bloc = page.locator('.rep-une');
+        await expect(bloc).toHaveClass(/teintee/);
+        expect(await bloc.evaluate((l) => getComputedStyle(l).backgroundImage), theme).toContain('oklch');
     }
 });

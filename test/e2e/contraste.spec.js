@@ -87,10 +87,6 @@ const SCANNER = function (hors = false) {
             .filter(n => n.nodeType === 3 && n.textContent.trim())
             .map(n => n.textContent.trim()).join(' ');
         if (!propre) return;
-        // Texte blanc sur la couverture, derrière un voile noir à 72 % au moins
-        // (9:1 sur une image blanche) : le voile est un calque FRÈRE, que la
-        // remontée des parents ne voit pas.
-        if (el.closest('.latte-ou, .latte-titre')) return;
         if (hors && el.closest('[aria-hidden="true"]')) return;   // décor
         if (el.closest(':disabled')) return;                      // WCAG 1.4.3 exempte les contrôles inactifs
         const cs = getComputedStyle(el);

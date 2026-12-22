@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Lance une vérification pour voir ce qui est sorti.": "Run a check to see what’s out.",
+    "Classer comme terminée": "Mark as finished",
     "Aller à une date": "Go to a date",
     "Voir les chapitres lus": "See the chapters read",
     "Retirer de l’historique": "Remove from history",
@@ -843,7 +845,6 @@
     "Carnet": "Notebook",
     "Carte de série": "Series card",
     "Catalogue": "Catalog",
-    "Catalogue →": "Catalogue →",
     "Catégorie": "Category",
     "Catégorie :": "Category:",
     "Catégorie retirée": "Category removed",
@@ -1339,7 +1340,6 @@
     "MES COLLECTIONS": "MY COLLECTIONS",
     "Ma bibliothèque": "My library",
     "Ma bibliothèque par statut": "My library by status",
-    "Ma bibliothèque →": "My library →",
     "Ma note perso": "My personal rating",
     "Ma progression": "My progress",
     "MangaDex est momentanément indisponible.": "MangaDex is temporarily unavailable.",
@@ -1491,7 +1491,6 @@
     "Partager le lien": "Share link",
     "Pas de filtres par genre pour cette source.": "No genre filters for this source.",
     "Pas de notes publiées pour cette version.": "No release notes published for this version.",
-    "Pas encore vérifié — lance une vérification pour voir ce qui est sorti": "Not checked yet — run a check to see what's out",
     "Pas ouverte depuis": "Not opened for",
     "Pause": "On hold",
     "Permet de reprendre précisément là où tu t'es arrêté sur chaque série.": "Lets you resume exactly where you left off in each series.",
@@ -2420,7 +2419,6 @@
     "Le chapitre redevient non lu. La série reste dans ta bibliothèque.": "The chapter becomes unread again. The series stays in your library.",
     "Retirer ce chapitre de ton historique ?": "Remove this chapter from your history?",
     "Terminée": "Finished",
-    "Classer la série comme terminée": "Mark the series as finished",
     "Série classée comme terminée": "Series marked as finished",
     "Relire": "Read again",
     "Ajouter une série": "Add a series",
@@ -2973,6 +2971,14 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Reprendre (.+), Chap\\. (.+)$", "Resume $1, Ch. $2"],
+      ["^Autres actions pour « (.+) »$", "More actions for “$1”"],
+      ["^Tu t’es arrêté à l'instant$", "You stopped just now"],
+      ["^Tu t’es arrêté il y a (\\d+) (min|h)$", "You stopped $1 $2 ago"],
+      ["^Tu t’es arrêté il y a (\\d+) j$", "You stopped $1 d ago"],
+      ["^Tu t’es arrêté il y a (\\d+) sem$", "You stopped $1 wk ago"],
+      ["^Tu t’es arrêté il y a (\\d+) mois$", "You stopped $1 mo ago"],
+      ["^Tu t’es arrêté il y a (\\d+) ans?$", "You stopped $1 yr ago"],
       ["^Actions : (.+)$", "Actions: $1"],
       ["^« (.+) », jusqu’au (.+)$", "“$1”, up to $2"],
       ["^Jusqu’au (.+)$", "Up to $1"],
@@ -3656,14 +3662,6 @@
     [
       "^([\\d.,]+ ?[GMk]?o) utilisés sur ([\\d.,]+ ?[GMk]?o)$",
       "$1 used of $2"
-    ],
-    [
-      "^Tu t’es arrêté à l'instant · Chap\\. (.+) · page (\\d+)$",
-      "You stopped just now · Ch. $1 · page $2"
-    ],
-    [
-      "^Tu t’es arrêté il y a (.+) · Chap\\. (.+) · page (\\d+)$",
-      "You stopped $1 ago · Ch. $2 · page $3"
     ],
     [
       "^Actualisé à l'instant$",

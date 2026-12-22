@@ -24,6 +24,7 @@
   <link rel="icon" type="image/svg+xml" href="./assets/img/icon.svg">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/rangees.css">
   <link rel="stylesheet" href="assets/css/accueil.css">
 </head>
 <body class="page-body">
@@ -55,24 +56,24 @@
 
     <section class="shelf" id="shelfNew" hidden>
       <div class="shelf-head">
-        <div><h2 class="shelf-title">Nouveaux chapitres</h2><p class="shelf-sub" id="shelfNewSub">Dans les séries que tu suis</p></div>
+        <h2 class="shelf-title">Nouveaux chapitres</h2><p class="shelf-sub" id="shelfNewSub">Dans les séries que tu suis</p>
         <div class="shelf-actions">
-          <button class="shelf-link" id="homeCheck" type="button">Vérifier maintenant</button>
-          <a class="shelf-link" href="bibliotheque.html">Ma bibliothèque →</a>
+          <button class="shelf-link home-verifier" id="homeCheck" type="button" title="Vérifier maintenant"><span id="homeCheckTexte">Vérifier maintenant</span></button>
+          <a class="shelf-link" href="bibliotheque.html">Ma bibliothèque</a>
         </div>
       </div>
       <div class="shelf-track" id="shelfNewTrack"></div>
     </section>
 
     <section class="shelf shelf--pile" id="shelfFile" hidden>
-      <div class="shelf-head"><div><h2 class="shelf-title">À lire ensuite</h2><p class="shelf-sub">Ce que tu as mis de côté</p></div></div>
+      <div class="shelf-head"><h2 class="shelf-title">À lire ensuite</h2><p class="shelf-sub">Ce que tu as mis de côté</p></div>
       <div class="shelf-track" id="shelfFileTrack"></div>
     </section>
 
     <!-- SOC-06 : ce que lit le foyer, désactivable par chacun (Paramètres › Foyer). -->
     <section class="shelf shelf--foyer" id="shelfFoyer" hidden>
-      <div class="shelf-head"><div><h2 class="shelf-title">Dans le foyer</h2><p class="shelf-sub">Ce que les autres ont commencé ou terminé</p></div>
-        <a class="shelf-link" href="parametres.html#cardFoyer">Réglage</a></div>
+      <div class="shelf-head"><h2 class="shelf-title">Dans le foyer</h2><p class="shelf-sub">Ce que les autres ont commencé ou terminé</p>
+        <div class="shelf-actions"><a class="shelf-link" href="parametres.html#cardFoyer">Réglage</a></div></div>
       <ul class="foyer-liste" id="shelfFoyerListe"></ul>
     </section>
 
@@ -82,12 +83,10 @@
          trois sections, elles appellent trois ENTRÉES dans la même. -->
     <section class="shelf decouvrir" id="shelfDecouvrir">
       <div class="shelf-head">
-        <div>
-          <h2 class="shelf-title">Découvrir</h2>
-          <p class="shelf-sub" id="shelfDecouvrirSub"></p>
-        </div>
-        <span class="shelf-actions"><a class="shelf-link" href="tendances.html">Tendances</a> <a class="shelf-link" id="decouvrirLien" href="catalogue.html">Catalogue →</a></span>
+        <h2 class="shelf-title">Découvrir</h2>
+        <div class="shelf-actions"><a class="shelf-link" href="tendances.html">Tendances</a><a class="shelf-link" id="decouvrirLien" href="catalogue.html">Catalogue</a></div>
       </div>
+      <div class="decouvrir-barre">
       <div class="decouvrir-onglets" role="tablist" aria-label="Que découvrir">
         <button class="decouvrir-onglet" type="button" role="tab" id="ongletReco"
                 aria-controls="shelfRecoTrack" aria-selected="false" hidden>Pour toi</button>
@@ -95,6 +94,8 @@
                 aria-controls="shelfPopularTrack" aria-selected="true">Populaire</button>
         <button class="decouvrir-onglet" type="button" role="tab" id="ongletLatest"
                 aria-controls="shelfLatestTrack" aria-selected="false">Dernières sorties</button>
+      </div>
+      <p class="shelf-sub" id="shelfDecouvrirSub"></p>
       </div>
       <div class="shelf-track" id="shelfRecoTrack" role="tabpanel" aria-labelledby="ongletReco" hidden></div>
       <div class="shelf-track" id="shelfPopularTrack" role="tabpanel" aria-labelledby="ongletPopular"></div>
