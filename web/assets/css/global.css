@@ -1959,24 +1959,6 @@ a[data-nsfw] .manga-card-cover::after,
 .list-modal-check { display: flex; align-items: center; gap: var(--sp-2); margin-top: 14px; font-size: var(--t-s); color: var(--text2); cursor: pointer; }
 .list-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
 
-/* Sélecteur "Ajouter à une liste" */
-.lp-lists { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-0); }
-.lp-row {
-  display: flex; align-items: center; gap: var(--sp-3);
-  padding: 10px var(--sp-3);
-  border-radius: var(--radius2);
-  cursor: pointer;
-  transition: background var(--transition);
-}
-.lp-row:hover { background: var(--bg3); }
-.lp-row input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; }
-.lp-name { flex: 1; font-size: var(--t-m); }
-.lp-count { font-size: var(--t-s); color: var(--text3); background: var(--bg3); padding: 1px var(--sp-2); border-radius: var(--r-pastille); }
-.lp-empty { font-size: var(--t-s); color: var(--text3); padding: var(--sp-4) var(--sp-1); text-align: center; }
-.lp-new { display: flex; gap: var(--sp-2); margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
-.lp-new .list-modal-input { flex: 1; }
-.lp-new .btn { white-space: nowrap; }
-
 /* Badge de nouveautés sur la navigation (Bibliothèque) */
 .nav-badge {
   position: absolute;

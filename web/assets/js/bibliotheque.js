@@ -1808,6 +1808,7 @@
         document.getElementById('bulkStatus')?.addEventListener('click', bulkStatus);
         document.getElementById('bulkCategory')?.addEventListener('click', bulkCategory);   // audit AMEL-33
         document.getElementById('bulkEtiquettes')?.addEventListener('click', bulkEtiquettes);   // FEA-21
+        document.getElementById('bulkListe')?.addEventListener('click', () => ajouterAUneListe(seriesChoisies()));   // UXD-76
         document.getElementById('bulkLu')?.addEventListener('click', bulkLu);                   // BIB-06
         document.getElementById('bulkTelecharger')?.addEventListener('click', bulkTelecharger);
         document.getElementById('bulkExporter')?.addEventListener('click', bulkExporter);
@@ -1854,6 +1855,7 @@
         choisir: (ids, carte) => changerSelection(() => ids.forEach((id) => selected.add(id)), carte),
         tous: () => changerSelection(() => renderList.forEach((f) => selected.add(f.mangaId))),
         quitter: () => setSelectMode(false),
+        lister: (ids) => ajouterAUneListe(ids.map((id) => favs.find((f) => f.mangaId === id)).filter(Boolean)),
     };
     function renderBulkBar() {
         const bar = document.getElementById('libBulkBar');
@@ -1950,6 +1952,11 @@
     // retour à l'écran.
     function seriesChoisies() {
         return [...selected].map(id => favs.find(f => f.mangaId === id)).filter(Boolean);
+    }
+    async function ajouterAUneListe(series) {
+        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
+        try { await MH.charger('assets/js/ajout-liste.js'); } catch (e) { MH.toast('Listes indisponibles hors ligne'); return; }
+        MH.ajouterSeriesAListe(series.map((f) => ({ id: f.mangaId, source: f.source, title: f.title, cover: f.cover })));
     }
     async function bulkLu() {
         const series = seriesChoisies();

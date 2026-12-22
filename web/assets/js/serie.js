@@ -850,53 +850,8 @@
     // ── Sélecteur "Ajouter à une liste" ──
     async function openListPicker() {
         if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour utiliser les listes'); return; }
-        let lists = [];
-        try { lists = await API.me.listesARemplir(); } catch (e) { MH.toastErreur(e); return; }
-        const meta = { title: manga.title, cover: manga.cover || manga.coverThumb, source: API.sources.current };
-        const inSet = new Set(lists.filter(l => (l.mangaIds || []).map(String).includes(String(manga.id))).map(l => l.id));
-        document.getElementById('listPicker')?.remove();
-        // DS-04 : c'était un simple calque — ni dialogue, ni Échap, et le
-        // focus restait dans la fiche derrière le voile.
-        const { veil: wrap, fermer: close } = MH.fenetre(`
-            <div class="list-modal" role="dialog">
-                <div class="list-modal-head"><span data-titre>Ajouter à une liste</span><button class="list-modal-close" id="lpClose" aria-label="Fermer" title="Fermer">✕</button></div>
-                <div class="lp-lists" id="lpLists">
-                    ${lists.length ? lists.map(l => `
-                        <label class="lp-row">
-                            <input type="checkbox" data-list="${l.id}" ${inSet.has(l.id) ? 'checked' : ''}>
-                            <span class="lp-name">${MH.esc(l.name)}</span>
-                            <span class="lp-count">${(l.mangaIds || []).length}</span>
-                        </label>`).join('') : '<div class="lp-empty">Aucune liste pour l’instant. Crée-en une ci-dessous.</div>'}
-                </div>
-                <div class="lp-new">
-                    <input type="text" id="lpNewName" class="list-modal-input" maxlength="100" placeholder="Créer une nouvelle liste…">
-                    <button class="btn btn-primary btn-sm" id="lpCreate">Créer</button>
-                </div>
-            </div>`, { voile: 'list-modal-backdrop' });
-        wrap.id = 'listPicker';
-        wrap.style.display = 'flex';
-        wrap.querySelector('#lpClose').addEventListener('click', () => close());
-        wrap.querySelectorAll('input[data-list]').forEach(cb => cb.addEventListener('change', async () => {
-            const id = cb.dataset.list;
-            cb.disabled = true;
-            try {
-                if (cb.checked) await API.me.addToList(id, manga.id, meta);
-                else            await API.me.removeFromList(id, manga.id);
-                MH.toast(cb.checked ? 'Ajouté à la liste' : 'Retiré de la liste');
-            } catch (e) { MH.toastErreur(e); cb.checked = !cb.checked; }
-            finally { cb.disabled = false; }
-        }));
-        wrap.querySelector('#lpCreate').addEventListener('click', async () => {
-            const name = wrap.querySelector('#lpNewName').value.trim();
-            if (!name) { MH.toast('Donne un nom à la liste'); return; }
-            try {
-                const r = await API.me.createList({ name });
-                await API.me.addToList(r.id, manga.id, meta);
-                MH.toast(`Ajouté à « ${name} »`);
-                close();
-            } catch (e) { MH.toastErreur(e); }
-        });
-        wrap.querySelector('#lpNewName')?.addEventListener('keydown', e => { if (e.key === 'Enter') wrap.querySelector('#lpCreate').click(); });
+        try { await MH.charger('assets/js/ajout-liste.js'); } catch (e) { MH.toast('Listes indisponibles hors ligne'); return; }
+        MH.ajouterSeriesAListe([{ id: manga.id, title: manga.title, cover: manga.cover || manga.coverThumb, source: API.sources.current }]);
     }
 
     // ── TABS ──

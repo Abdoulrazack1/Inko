@@ -247,23 +247,16 @@
 .page-btn.active { background: var(--bg4); border-color: var(--border2); color: var(--text); font-weight: 600; }
 .page-sep { color: var(--text3); }
 
-/* Collections mini */
-.collections-mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); }
-.collection-mini-card {
-  background: var(--bg3); border-radius: var(--radius); padding: 14px;
-  display: flex; align-items: center; gap: var(--sp-3);
-  transition: var(--transition-etat); cursor: pointer;
-}
-.collection-mini-card:hover { background: var(--bg4); }
-.collection-mini-cover {
-  width: 56px; height: 56px;
-  overflow: hidden; flex-shrink: 0;
-  background: var(--bg4);
-  display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-0);
-}
-.collection-mini-cover img { width: 100%; height: 100%; object-fit: cover; }
-.collection-mini-title { font-size: var(--t-s); font-weight: 600; margin-bottom: var(--sp-0); line-height: 1.3; }
-.collection-mini-meta { font-size: var(--t-xs); color: var(--text2); }
+/* Mes listes, en bas du catalogue (UXD-76) : trois couvertures et un nom. */
+.collections-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
+.collection-mini-card { display: block; min-width: 0; color: inherit; text-decoration: none; }
+.collection-mini-cover { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.collection-mini-cover > span { position: relative; overflow: hidden; background: var(--bg4); }
+.collection-mini-cover > span::before { content: ''; display: block; padding-top: 150%; }
+.collection-mini-cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.collection-mini-title { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.collection-mini-card:hover .collection-mini-title { text-decoration: underline; }
+.collection-mini-meta { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
 
 /* ╔══════════════════════════════════════════════════════════╗
    ║  RESPONSIVE — catalogue.css                              ║
@@ -278,7 +271,9 @@
 /* ── Mobile landscape (≤ 768px) ─────────────────────────── */
 @media (max-width: 768px) {
   .results-grid { grid-template-columns: repeat(3, 1fr); gap: var(--grille-gouttiere-dense); }
-  .collections-mini-grid { grid-template-columns: 1fr; }
+  .collections-mini-grid { grid-template-columns: 1fr; gap: 0; }
+  .collection-mini-card { display: grid; grid-template-columns: 122px minmax(0, 1fr); align-items: center; gap: var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+  .collection-mini-cover { margin: 0; }
   .results-header { gap: 10px; }
   .catalogue-title { font-size: var(--t-xl); }
 }

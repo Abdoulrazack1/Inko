@@ -7,9 +7,9 @@ const { passerPremierLancement } = require('../helpers/e2e');
 const { bloquantes } = require('../helpers/axe');
 
 test.use({ serviceWorkers: 'block' });
-const serie = (n, par) => ({ mangaId: 'm' + n, title: 'Série ' + n, source: 'mangadex', addedAt: '2026-11-01T10:00:00Z', par });
+const serie = (n, par) => ({ id: 'm' + n, title: 'Série ' + n, source: 'mangadex', addedAt: '2026-11-01T10:00:00Z', par });
 const base = { description: '', isPublic: false, smart: false, rules: null, createdAt: '2026-10-02T10:00:00Z' };
-const liste = (o) => { const l = { ...base, ...o }; return { ...l, mangaIds: l.items.map((i) => i.mangaId) }; };
+const liste = (o) => { const l = { ...base, ...o }; return { ...l, mangaIds: l.items.map((i) => i.id) }; };
 
 /** Ouvre `page` avec ces listes ; rend ce que l'écran a envoyé. */
 async function avec(page, listes, chemin) {
