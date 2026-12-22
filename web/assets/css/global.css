@@ -1183,7 +1183,7 @@ html[data-densite="spacieux"] {
 /* Une colonne qui finit par une rangée — voir « La légende d'une carte »
    plus bas, où le pied et les actions sont définis. Déclarée ICI et une
    seule fois : elle l'était deux fois, à 400 lignes d'écart. */
-.manga-card-info { padding: 10px var(--sp-3) var(--sp-3); display: flex; flex-direction: column; }
+.manga-card-info { padding: 10px 0 var(--sp-3); display: flex; flex-direction: column; }
 .manga-card-title {
   font-size: var(--carte-titre); font-weight: var(--carte-graisse); color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -2500,7 +2500,7 @@ a[data-nsfw] .manga-card-cover::after,
   /* L'auteur ne tient pas sur 109 px et repousse le numéro de chapitre hors
      de la carte. Il reste sur la fiche série, où on va le chercher. */
   .manga-card-author { display: none; }
-  .manga-card-info { padding: 6px var(--sp-2) var(--sp-2); }
+  .manga-card-info { padding: 6px 0 var(--sp-2); }
   .manga-card-meta { font-size: var(--t-xs); gap: var(--sp-1); }
 
   /* `:hover` est COLLANT au doigt : sur plusieurs WebView, un appui laisse la

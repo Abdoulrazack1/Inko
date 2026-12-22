@@ -65,6 +65,10 @@
   #inko-titlebar .tb-brand { display: none; }
   .tauri-app .site-header { padding-right: 150px; }
 
+  /* La barre latérale dit déjà où l'on est : pas de fil au-dessus du titre,
+     qui reste ainsi à la même hauteur d'une entrée à l'autre. */
+  .mh-ariane--barre { display: none; }
+
   /* Chaque page garde la largeur qui convient à son contenu, mais toutes
      commencent au même endroit : sous le fil d'Ariane. Centrées chacune sur
      sa largeur, leur titre changeait de place d'une page à l'autre. */

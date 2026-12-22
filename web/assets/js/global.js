@@ -2590,6 +2590,9 @@
     };
     const navigationHTML = (page) => {
         const lecteur = page === 'chapitre';
+        // Une page qui a sa propre entrée l'allume, même si elle appartient à
+        // l'onglet d'une autre au téléphone (Téléchargements, sous Bibliothèque).
+        if (DANS_LA_BARRE.includes(nomPage())) page = nomPage();
         const lien = (id, mot, icone, { cle = '', actif = page === id, plus = '', attr = '' } = {}) =>
             `<a href="${id}.html" class="${actif ? 'active' : ''}"${actif ? ' aria-current="page"' : ''}${attr}>${lecteur ? '' : window.MH.icon(icone, 18)}<span class="rail-mot"${cle ? ` data-i18n="nav.${cle}"` : ''}>${mot}</span>${plus}</a>`;
         const hasard = lien('catalogue', 'Aléatoire', 'dice', { cle: 'random', actif: false, attr: ' id="navRandom" role="button"' });
@@ -2806,6 +2809,8 @@
     };
     // Pages déjà dans l'en-tête du grand écran (pas de fil), ou qui ont le leur.
     const SANS_FIL = ['notes', 'sources', 'parametres', 'collection-detail', 'anilist', 'localreader'];
+    // Les pages qui ont leur entrée dans la barre latérale du PC.
+    const DANS_LA_BARRE = ['collections', 'downloads', 'stats'];
     const nomPage = () => decodeURIComponent(location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
     function ascendants(nom) {
         const out = [];
@@ -2866,7 +2871,7 @@
         const main = document.getElementById('main') || document.querySelector('main');
         if (!main || !PARENTS[nom] || SANS_FIL.includes(nom) || main.querySelector('.mh-ariane')) return;
         const nav = document.createElement('nav');
-        nav.className = 'mh-ariane';
+        nav.className = 'mh-ariane' + (DANS_LA_BARRE.includes(nom) ? ' mh-ariane--barre' : '');
         nav.setAttribute('aria-label', 'Fil d’Ariane');
         const ol = document.createElement('ol');
         for (const l of cheminAriane(nom)) {

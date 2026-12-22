@@ -163,3 +163,5 @@
     background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r-carte); }
 .ls-suivie a { flex: 1 1 auto; min-width: 0; display: grid; gap: var(--sp-0); color: inherit; text-decoration: none; overflow-wrap: anywhere; }
 .ls-suivie a span { font-size: var(--t-xs); color: var(--text3); }
+
+@media (max-width: 768px) { .sans-liste #btnNewList { display: none; } }

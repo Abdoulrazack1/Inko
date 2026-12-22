@@ -8,7 +8,10 @@ test('un chapitre vide à la source est lu sur une autre, et le bandeau le dit',
     test.setTimeout(60000);
     await passerPremierLancement(page, { consentement: true });
     await page.route(/\/api\/sources(\?|$)/, async (r) => {
-        const reel = await (await r.fetch()).json();
+        // Rien que la source en défaut et son secours : les autres sources,
+        // réelles, étaient interrogées d'abord, et leur lenteur faisait
+        // échouer ce test une fois sur quinze en intégration continue.
+        const reel = (await (await r.fetch()).json()).filter((x) => x.id === 'weebcentral');
         return r.fulfill({ json: [...reel, { id: 'repli', name: 'Repli', type: 'manga', capabilities: ['search'] }] });
     });
     await page.route(/\/api\/.*\/chapters\/([^/?]+)\/pages/, (r) => r.fulfill({ json: /\/x1\/pages/.test(r.request().url())

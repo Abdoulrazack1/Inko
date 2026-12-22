@@ -18,7 +18,8 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
         await passerPremierLancement(page, { consentement: true });
         await page.route(/\/me\/lists(\?|$)/, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: [] }) : r.continue()));
         await page.goto('/collections.html');
-        const bouton = page.locator('#btnNewList');
+        // Sans aucune liste, le téléphone n'a que l'invitation du milieu.
+        const bouton = page.locator('#btnNewList:visible, #emptyCreate').first();
         await bouton.focus();
         await page.keyboard.press('Enter');
         const dialogue = page.getByRole('dialog', { name: 'Nouvelle liste' });

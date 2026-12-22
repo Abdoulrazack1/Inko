@@ -42,6 +42,8 @@
             return;
         }
 
+        // Une seule invitation à créer quand il n'y a rien : celle du milieu.
+        document.querySelector('.lists-head')?.classList.toggle('sans-liste', !lists.length);
         if (!lists.length) {
             state.innerHTML = `
                 <div class="lists-empty">
