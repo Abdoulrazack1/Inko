@@ -9,7 +9,7 @@ test('réglages : vérifier et réparer dit ce qui a été fait', async ({ page 
     await page.route('**/api/instance/reparer', (r) => (passe++ === 0 ? r.abort() : r.fulfill({ json: { etapes: [
         { id: 'base', etat: 'ok' }, { id: 'sauvegarde', etat: 'repare', comptes: 1 }, { id: 'couvertures', etat: 'ok' },
         { id: 'sources', etat: 'attention', revenues: ['Une'], muettes: [{ nom: '<i>Deux</i>', cause: 'certificat' }] }, { id: 'futur', etat: 'ok' }] } })));
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#hub');
     await page.locator('#btnSante').click();
     await page.locator('.mh-bandeau-action').click();
     const lignes = page.locator('#santeResultat li');

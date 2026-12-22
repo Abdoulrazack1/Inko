@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('la palette rouge-vert change les teintes de signal, pas l’accent', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#lecture');
     const teinte = (v) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), v);
     const vertAvant = await teinte('--green'), accentAvant = await teinte('--accent');
     const seg = page.locator('#segDaltonisme');
@@ -23,7 +23,7 @@ test('la palette rouge-vert change les teintes de signal, pas l’accent', async
     await page.goto('/bibliotheque.html');
     await expect(page.locator('html')).toHaveAttribute('data-daltonisme', 'rouge-vert');
 
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#lecture');
     await seg.getByRole('button', { name: 'D’origine' }).or(seg.getByRole('button', { name: "D'origine" })).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-daltonisme', /./);
     expect(await teinte('--green')).toBe(vertAvant);

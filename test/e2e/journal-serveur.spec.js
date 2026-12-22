@@ -15,7 +15,7 @@ test('le journal se lit, se filtre et s’exporte sans rien de personnel', async
             { t: '2026-12-14T09:00:00Z', niveau: 'avert', route: '/api/mangas/:id', methode: 'GET', statut: 404, ms: 3, rid: 'ef34ab', user: 1 },
         ] } });
     });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#hub');
     const carte = page.locator('#journalServeurCard');
     await expect(carte).toBeVisible({ timeout: 20000 });
     expect(demandes).toEqual([]);                    // fermé : rien n'est demandé
@@ -36,7 +36,7 @@ test('le journal se lit, se filtre et s’exporte sans rien de personnel', async
 
 test('sur le vrai serveur, « Tout » montre les requêtes', async ({ page }) => {
     await page.addInitScript(() => { localStorage.setItem('inko_tour_done', '1'); localStorage.setItem('mh_eula_v2', '1'); });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#hub');
     await page.locator('#journalServeurCard summary').click({ timeout: 20000 });
     await page.selectOption('#jsNiveau', 'debug');
     await expect(page.locator('#jsErreur [role="alert"]')).toHaveCount(0);

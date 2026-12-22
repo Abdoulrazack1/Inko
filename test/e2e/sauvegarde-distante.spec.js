@@ -12,7 +12,7 @@ test('régler, copier, lire un échec ; rien ne dépasse au téléphone', async 
     });
     await page.route('**/api/app/sauvegarde-distante/copier', (r) => r.fulfill({ json: { ...etat, dernier: { ok: false, le: '2026-12-12', erreur: 'Plus de place sur le serveur distant.' } } }));
     await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     await expect(page.locator('#distEtat')).toHaveText('Aucun serveur réglé.', { timeout: 20000 });
     await expect(page.locator('#distActions')).toBeHidden();
     await page.fill('#distUrl', 'https://nuage.exemple.fr/dav/');

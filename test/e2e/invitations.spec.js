@@ -12,7 +12,7 @@ test.use({ serviceWorkers: 'block' });
 test('inviter par lien : un compte créé, le lien ne resert pas, puis fermer et rouvrir', async ({ page, browser }) => {
     test.setTimeout(60000);
     await page.route('**/api/auth/providers', (q) => q.fulfill({ json: { motDePasse: true } }));
-    await ouvrir(page, '/parametres.html');
+    await ouvrir(page, '/parametres.html#hub');
     const bloc = page.locator('#modInscriptions');
     await expect(bloc.locator('[data-mode="ouvertes"]')).toHaveAttribute('aria-pressed', 'true');
     await bloc.locator('[data-mode="invitation"]').click();

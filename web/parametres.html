@@ -32,7 +32,7 @@
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
 
-  <div class="set-wrap">
+  <div class="set-wrap" data-ouvert="">
     <div class="set-head">
       <h1 class="titre-page">Paramètres</h1>
       <p>Personnalise ton expérience de lecture. Les réglages du compte sont synchronisés.</p>
@@ -52,9 +52,34 @@
       <p class="set-chercher-vide" id="setSearchEmpty" hidden role="status"></p>
     </div>
 
-    <!-- Rempli par parametres-sommaire.js : à gauche sur grand écran, en
-         rangée sous l'en-tête ailleurs. Sa place est tenue dès le départ. -->
-    <nav class="set-sommaire" id="setSommaire" aria-label="Rubriques des paramètres"></nav>
+    <!-- Une rubrique à la fois. Téléphone : cette liste est la page d'entrée,
+         chaque rubrique s'ouvre par-dessus. Grand écran : elle reste à gauche.
+         parametres-sommaire.js y ajoute les cartes de la rubrique ouverte. -->
+    <nav class="set-sommaire" id="setSommaire" aria-label="Rubriques des paramètres">
+      <ul>
+        <li data-groupe="compte"><a class="set-som-groupe" href="#compte">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          <span><b>Compte et sécurité</b><small>Nom, verrou, sessions, comptes liés</small></span></a></li>
+        <li data-groupe="lecture"><a class="set-som-groupe" href="#lecture">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C10 4.5 7 4 3 4v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/></svg>
+          <span><b>Lecture et apparence</b><small>Thème, sens de lecture, raccourcis, gestes</small></span></a></li>
+        <li data-groupe="contenu"><a class="set-som-groupe" href="#contenu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span><b>Contenu</b><small>Contenu adulte, œuvres et genres masqués</small></span></a></li>
+        <li data-groupe="appareils"><a class="set-som-groupe" href="#appareils">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="13" height="11" rx="2"/><path d="M6 19h6"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg>
+          <span><b>Appareils et application</b><small>Téléphone, PC, mise à jour, liseuses</small></span></a></li>
+        <li data-groupe="donnees"><a class="set-som-groupe" href="#donnees">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+          <span><b>Données</b><small>Sauvegardes, stockage, historique</small></span></a></li>
+        <li data-groupe="hub"><a class="set-som-groupe" href="#hub">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>
+          <span><b>Hub</b><small>Réseau, comptes du hub, journal</small></span></a></li>
+        <li data-groupe="aide"><a class="set-som-groupe" href="#aide">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 17h.01"/></svg>
+          <span><b>Aide</b><small>Guide, diagnostic, suppression du compte</small></span></a></li>
+      </ul>
+    </nav>
 
     <!-- COMPTE -->
     <div class="set-card" data-groupe="compte" id="accountCard">

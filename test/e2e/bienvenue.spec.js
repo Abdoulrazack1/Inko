@@ -82,7 +82,7 @@ test('les pastilles mènent à une étape, et l’assistant fini repart du débu
 
 test('les paramètres et la fin de la visite y mènent', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#aide');
     await expect(page.getByRole('link', { name: 'Ouvrir l’assistant' })).toHaveAttribute('href', 'bienvenue.html');
 });
 

@@ -64,7 +64,7 @@ test('lire, reprendre, sauvegarder, retirer, restaurer, mettre à jour', async (
         await expect(page.locator('.page-counter-badge').first()).toContainText('Page 3 / 5');
 
         // 4. Sauvegarder : l’export emporte la série et sa progression.
-        await page.goto('/parametres.html');
+        await page.goto('/parametres.html#donnees');
         await page.waitForFunction(() => window.API && window.API.me);
         const [telechargement] = await Promise.all([
             page.waitForEvent('download'),
@@ -89,7 +89,7 @@ test('lire, reprendre, sauvegarder, retirer, restaurer, mettre à jour', async (
         await expect.poll(async () => (await surServeur(page)).progression).toBe(null);
 
         // 6. Restaurer la sauvegarde : la série et la planche reviennent.
-        await page.goto('/parametres.html');
+        await page.goto('/parametres.html#donnees');
         await page.waitForFunction(() => window.API && window.API.me);
         await page.locator('#importFile').setInputFiles(chemin);
         await expect(page.locator('.toast').filter({ hasText: 'Import' }).first()).toBeVisible();

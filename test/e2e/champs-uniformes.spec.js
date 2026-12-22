@@ -1,5 +1,6 @@
 // UXD-39 : tous les champs de saisie ont le même dessin, et 44 px de haut au téléphone.
 const { test, expect } = require('@playwright/test');
+const { toutesRubriques } = require('../helpers/e2e');
 const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
@@ -13,6 +14,7 @@ for (const [nom, width] of [['au téléphone', 390], ['sur PC', 1280]]) test(nom
     for (const adresse of PAGES) {
         const [p, q] = adresse.split('?');
         await page.goto(`/${p}.html${q ? '?' + q : ''}`, { waitUntil: 'load' });
+        await toutesRubriques(page);
         await page.waitForTimeout(500);
         ecarts.push(...await page.locator(SEL).filter({ visible: true }).evaluateAll((es, o) => es.filter((e) => {
             const c = getComputedStyle(e);

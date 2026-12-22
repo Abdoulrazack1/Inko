@@ -22,8 +22,8 @@ const VIEILLIR = `(() => {
 for (const [page_, attendu] of [
     ['accueil.html', 'main'], ['bibliotheque.html', '.lib2-card[data-manga-id]'], ['catalogue.html', '#resultsGrid > *'],
     ['serie.html?id=ref-0&source=weebcentral', '#btnFavorite'], ['chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1', '.reader-page-img'],
-    ['parametres.html', '.set-row'], ['notifications.html', '#ntList .mh-etat-vide'], ['sources.html', '#sourcesGrid > *'],
-]) test('sur un vieux WebView : ' + page_.split('?')[0], async ({ page }) => {
+    ['parametres.html', '.set-som-groupe'], ['parametres.html#lecture', '#segEchelle'], ['notifications.html', '#ntList .mh-etat-vide'], ['sources.html', '#sourcesGrid > *'],
+]) test('sur un vieux WebView : ' + page_.split('?')[0].replace('#', ' '), async ({ page }) => {
     const erreurs = [];
     page.on('pageerror', (e) => erreurs.push(e.message));
     await figer(page, 'dark');

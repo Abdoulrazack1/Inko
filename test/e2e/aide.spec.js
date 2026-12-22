@@ -56,7 +56,7 @@ test('copier mon diagnostic, ou le voir si la copie est refusée', async ({ page
 
 test('les paramètres, le pied de page et le fil y mènent', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#aide');
     await expect(page.getByRole('link', { name: 'Ouvrir l’aide' })).toHaveAttribute('href', 'aide.html');
     await expect(page.locator('footer').getByRole('link', { name: 'Centre d’aide' })).toHaveAttribute('href', 'aide.html');
     await page.goto('/aide.html');

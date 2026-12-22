@@ -46,7 +46,7 @@ test('« Pas intéressé » retire la carte, s’annule, et se défait dans les 
     await expect(grille).toContainText('Aube');
     await expect(grille).not.toContainText('Brume');
 
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#contenu');
     const carte = page.locator('#masquageCard');
     await expect(carte).toContainText('Brume');
     await carte.getByRole('button', { name: 'Rétablir' }).click();
@@ -71,7 +71,7 @@ test('un genre masqué depuis sa page disparaît ailleurs, pas de sa propre page
     await expect(grille).toContainText('Aube');
     await expect(grille).not.toContainText('Cendre');
 
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#contenu');
     const carte = page.locator('#masquageCard');
     await expect(carte.locator('.masq-genres')).toContainText('Horreur');
     await carte.getByRole('button', { name: 'Ne plus masquer « Horreur »' }).click();

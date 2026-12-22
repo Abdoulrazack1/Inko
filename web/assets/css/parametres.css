@@ -77,7 +77,7 @@
 .seg { display: inline-flex; background: var(--bg3); border-radius: var(--r-controle); padding: var(--sp-1); gap: var(--sp-0); }
 .seg button {
   padding: var(--sp-2) 14px; border-radius: var(--r-controle); font-size: var(--t-s); color: var(--text2);
-  background: transparent; transition: var(--transition-etat);
+  background: transparent; transition: var(--transition-etat); white-space: nowrap;
 }
 /* Septième écran où le choix actif d’un contrôle segmenté était un
    aplat d’accent. Même réponse que partout ailleurs : un pas de
@@ -87,11 +87,6 @@
    même filet d’accent (rouge) que les états actifs ailleurs. */
 .danger-zone { box-shadow: inset 3px 0 0 var(--red, #a83232); }
 .danger-zone h2 { color: var(--red-text); }
-.btn-danger {
-  background: rgba(239,68,68,.12); color: var(--red-text); border: 1px solid rgba(239,68,68,.3);
-  padding: var(--sp-2) var(--sp-4); border-radius: var(--r-controle); font-size: var(--t-s); font-weight: 500;
-}
-.btn-danger:hover { background: rgba(239,68,68,.2); }
 .nsfw-card { box-shadow: inset 3px 0 0 #a3185c; }
 html[data-theme="dark"] .nsfw-card,
 html[data-theme="amoled"] .nsfw-card { box-shadow: inset 3px 0 0 #ec4899; }
@@ -136,6 +131,15 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
   }
   .set-row > * { min-width: 0; }
   .set-row > *:last-child:not(:only-child) { flex: 1 0 100%; }
+  /* Un bouton seul reste au bout de sa ligne : en pleine largeur, dix
+     « Fermer » empilés faisaient doubler la page. */
+  .set-row:has(> .btn:last-child:not(:only-child)),
+  .set-row:has(> :last-child:not(:first-child) > .btn:only-child) { flex-wrap: nowrap; align-items: center; }
+  .set-row > .btn:last-child:not(:only-child),
+  .set-row > :last-child:not(:first-child):has(> .btn:only-child) { flex: 0 0 auto; }
+  .set-row > .set-raz:last-child { flex: 0 0 auto; order: 1; }
+  .set-row:has(> .set-raz) > :first-child { flex: 1 1 calc(100% - 60px); }
+  .set-row:has(> .set-raz) > .seg { order: 2; }
   .seg { flex-wrap: wrap; width: 100%; }
   .seg button { flex: 1 1 auto; min-height: 44px; }
   .set-input { min-height: 44px; }
@@ -314,42 +318,55 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 /* UXD-24 : une seule carte des touches, rangée par endroit. */
 .raccourcis-groupe { margin: var(--sp-4) 0 0; font-size: var(--t-s); color: var(--text2); }
 
-/* ── Sommaire (parametres-sommaire.js) ────────────────────────────────
-   Téléphone et tablette : une rangée de thèmes collée sous l'en-tête.
-   Grand écran : une colonne à gauche, qui déplie le thème courant. */
-.set-card { scroll-margin-top: calc(var(--header-h) + 72px); }
+/* ── Une rubrique à la fois (parametres-sommaire.js) ──────────────────
+   `data-ouvert` porte la rubrique ouverte ; vide, c'est la page d'entrée du
+   téléphone. `data-cherche` : la recherche montre les cartes de partout. */
+.set-wrap[data-ouvert=""]:not([data-cherche]) .set-card,
+.set-wrap[data-ouvert="compte"]:not([data-cherche]) .set-card:not([data-groupe="compte"]),
+.set-wrap[data-ouvert="lecture"]:not([data-cherche]) .set-card:not([data-groupe="lecture"]),
+.set-wrap[data-ouvert="contenu"]:not([data-cherche]) .set-card:not([data-groupe="contenu"]),
+.set-wrap[data-ouvert="appareils"]:not([data-cherche]) .set-card:not([data-groupe="appareils"]),
+.set-wrap[data-ouvert="donnees"]:not([data-cherche]) .set-card:not([data-groupe="donnees"]),
+.set-wrap[data-ouvert="hub"]:not([data-cherche]) .set-card:not([data-groupe="hub"]),
+.set-wrap[data-ouvert="aide"]:not([data-cherche]) .set-card:not([data-groupe="aide"]) { display: none !important; }
+
+.set-card { scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
 .set-card:focus { outline: none; }
 .set-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.set-sommaire {
-  position: sticky; top: var(--header-h); z-index: 20;
-  min-height: 56px; box-sizing: border-box;
-  margin: 0 calc(-1 * var(--page-cote)) var(--sp-3); padding: var(--sp-2) var(--page-cote);
-  overflow-x: auto; scrollbar-width: none; background: var(--bg);
-}
-.set-sommaire::-webkit-scrollbar { display: none; }
 .set-sommaire ul { list-style: none; margin: 0; padding: 0; }
-.set-sommaire > ul { display: flex; gap: var(--sp-2); }
-.set-sommaire li ul { display: none; }
-.set-som-groupe {
-  display: flex; align-items: center; min-height: 44px; padding: 0 14px; white-space: nowrap;
-  border-radius: var(--r-pastille); background: var(--bg2); color: var(--text2); font-size: var(--t-s); font-weight: 500;
-}
-.on > .set-som-groupe { background: var(--text); color: var(--bg); }
+.set-som-groupe { display: flex; align-items: center; gap: var(--sp-4); }
+.set-som-groupe svg { flex: 0 0 auto; color: var(--text2); }
+.set-som-groupe b { display: block; font-weight: 600; }
+.set-som-groupe small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
 
+@media (max-width: 1099px) {
+  .set-wrap:is([data-cherche], :not([data-ouvert=""])) .set-sommaire,
+  .set-wrap:not([data-ouvert=""]) .set-head > :not(h1) { display: none; }
+  .set-sommaire > ul { background: var(--bg2); border-radius: var(--r-carte); overflow: hidden; }
+  .set-som-groupe { min-height: 72px; padding: var(--sp-3) var(--sp-4); box-sizing: border-box; }
+  .set-som-groupe span { flex: 1; min-width: 0; }
+  .set-som-groupe::after { content: ""; flex: 0 0 auto; width: 7px; height: 7px; border: solid var(--text3); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .set-sommaire li + li .set-som-groupe { box-shadow: inset 0 1px 0 var(--border); }
+  .set-som-groupe:active { background: var(--bg3); }
+  .set-som-groupe:focus-visible { outline-offset: -2px; }
+  .set-sommaire li ul { display: none; }
+}
 @media (min-width: 1100px) {
   .set-card { scroll-margin-top: calc(var(--header-h) + var(--sp-5)); }
-  .set-wrap { position: relative; max-width: 1080px; padding-left: calc(var(--page-cote) + 248px); }
-  .set-sommaire {
-    position: absolute; left: var(--page-cote); top: var(--page-haut); bottom: 0; width: 216px;
-    margin: 0; padding: 0; overflow: visible; background: none;
-  }
+  .set-wrap { position: relative; max-width: 1080px; min-height: calc(100vh - var(--header-h)); padding-left: calc(var(--page-cote) + 264px); }
+  .set-sommaire { position: absolute; left: var(--page-cote); top: var(--page-haut); bottom: 0; width: 232px; }
   .set-sommaire > ul { position: sticky; top: calc(var(--header-h) + var(--sp-5)); display: grid; gap: var(--sp-0); max-height: calc(100vh - var(--header-h) - 48px); overflow-y: auto; }
-  .set-som-groupe { min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--radius2); background: none; }
-  .set-som-groupe:hover { color: var(--text); }
-  .on > .set-som-groupe { background: none; color: var(--text); font-weight: 600; }
-  .set-sommaire .on ul { display: grid; margin: 0 0 var(--sp-2) var(--sp-3); border-left: 1px solid var(--border); }
-  .set-sommaire li li a { display: block; padding: 6px var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+  .set-som-groupe { min-height: 40px; padding: 0 var(--sp-3); gap: var(--sp-3); border-radius: var(--r-controle); color: var(--text2); font-size: var(--t-s); }
+  .set-som-groupe b { font-weight: 500; }
+  .set-som-groupe small { display: none; }
+  .set-som-groupe:hover { background: var(--bg2); color: var(--text); }
+  .on > .set-som-groupe { background: var(--bg2); color: var(--text); }
+  .on > .set-som-groupe b { font-weight: 600; }
+  .on > .set-som-groupe svg { color: var(--accent-text, var(--accent)); }
+  .set-sommaire li ul { display: none; }
+  .set-sommaire .on ul { display: grid; margin: var(--sp-1) 0 var(--sp-3) 22px; border-left: 1px solid var(--border); }
+  .set-sommaire li li a { display: block; padding: 6px var(--sp-4); font-size: var(--t-s); color: var(--text2); }
   .set-sommaire li li a:hover { color: var(--text); }
-  .set-sommaire [aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
+  .set-sommaire li li [aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 2px 0 0 var(--accent); }
 }
 @media print { .set-sommaire { display: none; } }

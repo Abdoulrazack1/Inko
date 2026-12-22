@@ -10,7 +10,7 @@ test('voir le journal des connexions, échecs signalés', async ({ page }) => {
         { methode: 'mot-de-passe', reussie: false, device: 'Firefox sur Windows', ip: '203.0.113.9', at: il },
         { methode: 'local', reussie: true, device: 'Chrome sur Linux', ip: '127.0.0.1', at: il },
     ] }));
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#compte');
     await expect(page.locator('#sessionsCard')).toBeVisible();
     await expect(page.locator('#journalConnexionsResume')).toContainText('1 tentative sans succès ces 30 derniers jours');
     await page.locator('#btnJournalConnexions').click();
@@ -23,7 +23,7 @@ test('voir le journal des connexions, échecs signalés', async ({ page }) => {
 
 test('le vrai serveur note la connexion de cet ordinateur', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#compte');
     const lignes = await page.evaluate(() => window.API.auth.connexions());
     expect(Array.isArray(lignes)).toBe(true);
     for (const l of lignes) expect(Object.keys(l).sort()).toEqual(['at', 'device', 'ip', 'methode', 'reussie']);

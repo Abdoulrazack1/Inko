@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Nom, verrou, sessions, comptes liés": "Name, lock, sessions, linked accounts",
+    "Thème, sens de lecture, raccourcis, gestes": "Theme, reading direction, shortcuts, gestures",
+    "Contenu adulte, œuvres et genres masqués": "Adult content, hidden works and genres",
+    "Téléphone, PC, mise à jour, liseuses": "Phone, PC, updates, e-readers",
+    "Sauvegardes, stockage, historique": "Backups, storage, history",
+    "Réseau, comptes du hub, journal": "Network, hub accounts, log",
+    "Guide, diagnostic, suppression du compte": "Guide, diagnostics, account deletion",
     "Tes fichiers apparaîtront ici, prêts à lire.": "Your files will show up here, ready to read.",
     "Plus tôt": "Earlier",
     "Détails · images sur un autre serveur": "Details · images on another server",

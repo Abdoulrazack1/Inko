@@ -11,7 +11,7 @@ test.afterEach(async ({ request }) => {
 
 test('régler un proxy, une source par lui, le DNS chiffré ; le mot de passe ne revient pas', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#hub');
     const carte = page.locator('#reseauCard');
     await expect(carte).toBeVisible();
     await expect(page.getByLabel('Chemin par défaut')).toHaveValue('systeme');

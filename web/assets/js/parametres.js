@@ -75,6 +75,8 @@
         const filtrer = () => {
             const q = plier(champ.value.trim());
             if (croix) croix.hidden = !q;
+            // On cherche dans toutes les rubriques, pas seulement dans celle qui est ouverte.
+            document.querySelector('.set-wrap')[q ? 'setAttribute' : 'removeAttribute']('data-cherche', '');
 
             let trouves = 0;
             for (const carte of cartes) {

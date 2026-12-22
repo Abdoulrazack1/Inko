@@ -18,7 +18,7 @@ test('emporter sa liste : le fichier, et ce qui est laissé de côté', async ({
         /Berserk/.test(r.request().url()) ? [{ id: 30002, title: { romaji: 'Berserk' }, synonyms: [] }] : [] } } } }));
     await page.route('**/api/**/anilist/public/mal**', r => r.fulfill({ json: { data: { Page: { media: [{ id: 30002, idMal: 2 }] } } } }));
     await passerPremierLancement(page);
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     const bouton = page.locator('#btnExportMal');
     await bouton.waitFor({ state: 'attached' });
     await page.waitForTimeout(1500);

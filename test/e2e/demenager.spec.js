@@ -9,7 +9,7 @@ test('départ puis arrivée : le fichier emporte le compte, et la vérification 
     page.setDefaultTimeout(15000);
     await passerPremierLancement(page, { consentement: true });
     // Paramètres mène à l'assistant.
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     await page.waitForFunction(() => window.API && window.API.me);
     await page.evaluate(() => window.API.me.addFavorite('demenagement-e2e', { source: 'mangadex', title: 'Valise', cover: '' }));
     await page.getByRole('link', { name: 'Déménager' }).click();

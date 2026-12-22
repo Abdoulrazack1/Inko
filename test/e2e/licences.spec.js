@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => { await passerPremierLancement(page, { conse
 test('Paramètres › Licences des composants : le texte livré s’affiche et se replie', async ({ page }) => {
     await page.route('**/assets/licences.txt', (r) => r.fulfill({ contentType: 'text/plain; charset=utf-8', body: generer('web') }));
     await page.setViewportSize({ width: 390, height: 800 });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#appareils');
     const bouton = page.locator('#btnLicences');
     await bouton.click();
     const zone = page.locator('#licencesSortie');
@@ -23,7 +23,7 @@ test('Paramètres › Licences des composants : le texte livré s’affiche et s
 
 test('depuis les sources, sans fichier livré : un message, pas une erreur', async ({ page }) => {
     await page.route('**/assets/licences.txt', (r) => r.fulfill({ status: 404, body: '' }));
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#appareils');
     await page.locator('#btnLicences').click();
     await expect(page.getByText('NOTICE.md')).toBeVisible();
     await expect(page.locator('#licencesSortie')).toBeHidden();
