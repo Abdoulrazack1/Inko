@@ -83,6 +83,23 @@
         sel.value = String(p.everyHours);
         bloc.hidden = false;
 
+        // MAJ-02 : résumé quotidien et heures calmes.
+        const resume = document.getElementById('ntResume'), calme = document.getElementById('ntCalme'),
+            de = document.getElementById('ntCalmeDe'), a = document.getElementById('ntCalmeA');
+        const heures = Array.from({ length: 24 }, (_, h) => MH.html`<option value="${h}">${h} h</option>`);
+        resume.insertAdjacentHTML('beforeend', MH.html`${Array.from({ length: 24 }, (_, h) => MH.html`<option value="${h}">une fois par jour, à ${h} h</option>`)}`);
+        de.innerHTML = a.innerHTML = MH.html`${heures}`;
+        resume.value = p.resume == null ? '' : String(p.resume);
+        [de.value, a.value] = (p.calme || '22-7').split('-').map(h => String(+h));
+        calme.checked = !!p.calme;
+        const griser = () => { de.disabled = a.disabled = !calme.checked; };
+        griser();
+        const poser = async (corps) => {
+            try { await API.notifications.setPrefs(corps); MH.toast?.('Enregistré ✓'); } catch (e) { MH.toastErreur(e); }
+        };
+        resume.addEventListener('change', () => poser({ resume: resume.value === '' ? null : +resume.value }));
+        for (const x of [calme, de, a]) x.addEventListener('change', () => { griser(); poser({ calme: calme.checked ? `${de.value}-${a.value}` : null }); });
+
         const note = document.getElementById('ntWatched');
         if (note && Number.isFinite(p.followed) && Number.isFinite(p.watched)) {
             const horsSuivi = p.followed - p.watched;

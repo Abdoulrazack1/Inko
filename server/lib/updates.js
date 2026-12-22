@@ -213,12 +213,12 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
     // Audit AMEL-54 : `notifyOnly` ne concerne QUE la tâche de fond. Le bouton
     // « Mettre à jour » de la bibliothèque doit continuer à tout vérifier —
     // couper les notifications d'une série n'est pas cesser de la suivre.
-    if (notifyOnly) where += ' AND f.notify = 1';
+    if (notifyOnly) where += ' AND f.notify > 0';
     const [favs] = await pool.query(
         // Audit DB-02 : le statut est une colonne de `favorites` depuis la
         // migration 7 — plus de LEFT JOIN sur cette requête, qui tourne pour
         // chaque compte à chaque scan de mises à jour.
-        `SELECT f.manga_id, f.source, f.title, f.cover, f.last_chapter, f.status, f.checked_at, f.latest_at
+        `SELECT f.manga_id, f.source, f.title, f.cover, f.last_chapter, f.status, f.checked_at, f.latest_at, f.notify
          FROM favorites f
          WHERE ${where}`,
         params
@@ -363,6 +363,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         return {
             mangaId:    f.manga_id,
             status:     f.status || null,
+            groupee:    f.notify === 2,
             retour,
             source:     f.source || 'mangadex',
             title:      f.title || f.manga_id,
@@ -428,7 +429,7 @@ async function backgroundScan() {
         const [users] = await pool.query(
             `SELECT DISTINCT f.user_id, u.notif_every_hours, u.last_notif_scan
              FROM favorites f JOIN users u ON u.id = f.user_id
-             WHERE f.notify = 1 AND u.notif_every_hours > 0`
+             WHERE f.notify > 0 AND u.notif_every_hours > 0`
         );
         for (const u of users) {
             try {
@@ -476,6 +477,7 @@ async function backgroundScan() {
                         link,
                         image: f.cover || null,
                         groupKey: f.mangaId,
+                        groupee: f.groupee,
                     });
                 }
                 const reste = aAnnoncer.slice(5);

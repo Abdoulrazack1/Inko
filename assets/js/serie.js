@@ -21,6 +21,7 @@
     let libCategory = null;     // catégorie (favorites.category)
     let persoFiche  = null;     // sa propre fiche (BIB-07), posée par-dessus celle de la source
     const vue = () => window.MHPerso.appliquer(manga, persoFiche);
+    const libelleAlertes = () => (libNotify === 'groupee' ? 'Groupées' : (libNotify ? 'Immédiates' : 'En sourdine'));
     let libNotify   = true;     // surveillée pour les nouveaux chapitres (audit AMEL-54)
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -70,7 +71,7 @@
                 libCategory = myFav?.category || null;
                 persoFiche  = myFav?.perso || null;
                 if (persoFiche) document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
-                libNotify   = myFav ? myFav.notify !== false : true;
+                libNotify   = !myFav ? true : (myFav.notify === false ? false : (myFav.groupee ? 'groupee' : true));
                 // XIII.1 : la source du FAVORI, pas celle de la session — c'est
                 // elle qu'on quitte, et elle peut différer de la source courante.
                 favSource   = myFav?.source || null;
@@ -348,9 +349,9 @@
                             <button class="serie-pop-item" id="btnCategory" role="menuitem">
                                 <span>Catégorie</span><span class="serie-pop-val">${libCategory ? MH.esc(libCategory) : 'Aucune'}</span></button>
                             <button class="serie-pop-item" id="btnAddList" role="menuitem"><span>Ajouter à une liste…</span></button>
-                            ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" aria-pressed="${libNotify}"
-                                title="${libNotify ? 'Ne plus être averti des nouveaux chapitres' : 'Être averti des nouveaux chapitres'}">
-                                <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libNotify ? 'Activées' : 'En sourdine'}</span></button>` : ''}
+                            ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" 
+                                title="Immédiates, groupées dans le résumé du jour, ou en sourdine">
+                                <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libelleAlertes()}</span></button>` : ''}
                             ${favorited && !MH.isNovelSource(favSource || API.sources.current) ? `<button class="serie-pop-item" id="btnDlAuto" role="menuitem" aria-pressed="${!!window.MHDl?.serieAuto(manga.id)}"
                                 title="Garder les prochains chapitres sur cet appareil"><span>Téléchargement automatique</span><span class="serie-pop-val">${window.MHDl?.serieAuto(manga.id) ? 'Activé' : 'Désactivé'}</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>` : ''}
@@ -551,12 +552,12 @@
             const btn = e.currentTarget;
             btn.disabled = true;
             try {
-                const r = await API.notifications.watch(manga.id, !libNotify);
-                libNotify = r.notify;
-                btn.innerHTML = `<span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libNotify ? 'Activées' : 'En sourdine'}</span>`;
-                btn.title = libNotify ? 'Ne plus être averti des nouveaux chapitres' : 'Être averti des nouveaux chapitres';
-                btn.setAttribute('aria-pressed', String(libNotify));
-                MH.toast(libNotify ? 'Tu seras averti des nouveaux chapitres' : 'Série mise en sourdine');
+                // MAJ-03 : immédiates → groupées → en sourdine. Sans hub, pas de résumé.
+                const suivant = libNotify === true ? (window.INKO_AUTONOME ? false : 'groupee') : libNotify === false;
+                await API.notifications.watch(manga.id, suivant);
+                libNotify = suivant;
+                btn.querySelector('.serie-pop-val').textContent = libelleAlertes();
+                MH.toast(suivant === 'groupee' ? 'Annoncés une fois par jour, dans le résumé' : (suivant ? 'Tu seras averti des nouveaux chapitres' : 'Série mise en sourdine'));
             } catch (err) { MH.toastErreur(err); }
             finally { btn.disabled = false; }
         });
