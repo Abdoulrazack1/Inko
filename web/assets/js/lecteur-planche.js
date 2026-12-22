@@ -142,6 +142,8 @@ window.MHLecteur.planche = function (L) {
     let reactions = null;
     /** Chargé une fois le chapitre affiché ; `auBout`, quand il est fini. */
     async function reagir(auBout) {
+        // Un chapitre court se finit avant que la session soit ouverte : on l'attend.
+        await (window.API.ready || Promise.resolve());
         if (!window.API.isLoggedIn()) return;
         try {
             await MH.charger('assets/js/lecteur-reactions.js');

@@ -91,3 +91,10 @@ test('seul sur le hub ou en lecture privée, rien ne s’affiche ; sans partage,
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#readerReactions')).toContainText('le foyer ne voit pas tes réactions');
 });
+
+test('la session s’ouvre après l’arrivée au bout du chapitre : la question vient quand même', async ({ page }) => {
+    // Une machine lente : la réponse du hub sur le compte tarde, les planches non.
+    await page.route(/\/api\/auth\/(local|me)$/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
+    await ouvrir(page, 4);
+    await expect(page.locator('#readerReactions').getByRole('heading', { name: 'Ce chapitre t’a fait quoi ?' })).toBeVisible();
+});
