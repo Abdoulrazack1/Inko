@@ -46,6 +46,15 @@ test('trois sources en échec : une ligne, le détail au clic, un seul bouton po
 });
 
 test('aucune source n’a répondu : la page ne conclut pas que le titre n’existe pas', async ({ page }) => {
-    await ouvrir(page, SOURCES.map((s) => s.id));
-    await expect(page.locator('.se-empty')).toContainText('Aucune source n’a répondu');
+    const enPanne = SOURCES.map((s) => s.id);
+    await ouvrir(page, enPanne);
+    const vide = page.locator('.se-empty');
+    await expect(vide).toContainText('Aucune source n’a répondu');
+    // Un seul « Réessayer », et rien à filtrer ni à enregistrer.
+    await expect(page.locator('.se-fail-tout')).toHaveCount(0);
+    await expect(page.locator('[data-se-enregistrer]')).toHaveCount(0);
+    await expect(page.locator('#seSub')).toBeEmpty();
+    enPanne.length = 0;
+    await vide.getByRole('button', { name: 'Réessayer' }).click();
+    await expect(page.locator('.se-grid .se-card')).toHaveCount(4);
 });

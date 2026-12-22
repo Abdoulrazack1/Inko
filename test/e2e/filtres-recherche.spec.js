@@ -81,14 +81,39 @@ test('au PC, un seul champ et les résultats près du haut ; « / » y mène', a
     await expect(page.locator('#seHist')).toBeHidden();   // une recherche est affichée
     const haut = (s) => page.locator(s).first().evaluate((e) => e.getBoundingClientRect().top);
     expect(await haut('.se-card')).toBeLessThan(260);
-    expect(Math.abs(await haut('#seFiltres summary') - await haut('[data-statut="all"]'))).toBeLessThan(8);
+    expect(Math.abs(await haut('#seFiltres summary') - await haut('[data-statut="completed"]'))).toBeLessThan(8);
     // Ouvert, le panneau prend sa ligne sous les outils.
     await page.locator('#seFiltres summary').click();
     expect((await page.locator('#seFiltres').boundingBox()).width).toBeGreaterThan(900);
     await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur());
     await page.keyboard.press('/');
     await expect(page.locator('#seInput')).toBeFocused();
-    // Champ vidé : les recherches récentes reviennent.
+    // Un statut allumé s'éteint au second appui.
+    await page.locator('[data-statut="completed"]').click();
+    await expect(page.locator('.se-card')).toHaveCount(1);
+    await expect(page.locator('[data-statut="completed"]')).toBeFocused();
+    await page.locator('[data-statut="completed"]').click();
+    await expect(page.locator('.se-card')).toHaveCount(4);
+});
+
+// UXD-70 : sans titre en tête, la page donne de quoi partir.
+test('champ vidé : récentes, genres et populaires', async ({ page }) => {
+    await page.route(/\/tags(\?|$)/, (r) => r.fulfill({ json: [{ id: 'g1', name: 'Tranche de vie', group: 'genre' }, { id: 't1', name: 'Cuisine', group: 'theme' }, { id: 'g2', name: 'Hentai', group: 'genre' }] }));
+    await ouvrir(page, '/recherche.html?q=lame');
+    await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+    await expect(page.locator('#seInput')).toBeFocused();
+    await expect(page.locator('#seInput')).toHaveValue('');
+    await expect(page).toHaveURL(/recherche\.html$/);
+    await expect(page.getByRole('button', { name: 'Effacer', exact: true })).toBeHidden();
+    const genres = page.getByRole('region', { name: 'Par genre' }).getByRole('link');
+    await expect(genres).toHaveText(['Tranche de vie']);      // ni thème, ni titre pour adultes
+    await expect(genres).toHaveAttribute('href', 'genre.html?nom=Tranche%20de%20vie');
+
+    const recentes = page.getByRole('region', { name: 'Recherches récentes' });
+    await recentes.getByRole('button', { name: 'lame', exact: true }).click();
+    await expect(page.locator('.se-card')).toHaveCount(4);
+    await expect(recentes).toBeHidden();
     await page.locator('#seInput').fill('');
-    await expect(page.locator('#seHist')).toContainText('lame');
+    await recentes.getByRole('button', { name: 'Retirer « lame »' }).click();
+    await expect(recentes.getByRole('button', { name: 'lame', exact: true })).toHaveCount(0);
 });

@@ -21,7 +21,7 @@ for (const [nom, width] of [['au téléphone', 390], ['sur PC', 1280]]) test(nom
         ecarts.push(...await page.locator(SEL).filter({ visible: true }).evaluateAll((es, o) => es.filter((e) => {
             const c = getComputedStyle(e);
             if (c.borderTopWidth === '0px') return false;   // le cadre est porté par son bloc
-            const outil = e.type === 'search' || (e.tagName === 'SELECT' && !e.matches('.set-input, .list-modal-input'));
+            const outil = e.matches('[type=search], [enterkeyhint=search]') || (e.tagName === 'SELECT' && !e.matches('.set-input, .list-modal-input'));
             return !(c.borderTopLeftRadius === '8px' || (outil && c.borderTopLeftRadius === '999px')) || c.borderTopStyle !== 'solid'
                 || (o.tel && !e.classList.contains('champ--compact') && e.getBoundingClientRect().height < 44);
         }).map((e) => `${o.p} : ${e.id || e.name || e.className} ${getComputedStyle(e).borderTopLeftRadius} ${Math.round(e.getBoundingClientRect().height)} px`), { p, tel: width < 641 }));

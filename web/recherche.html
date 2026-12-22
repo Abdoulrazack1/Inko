@@ -31,20 +31,21 @@
   <main id="main" tabindex="-1">
   <h1 class="a11y-invisible">Recherche sur toutes les sources</h1>
   <div class="se-wrap">
-    <div class="se-bar">
-      <input type="text" class="se-input" id="seInput" placeholder="Rechercher un manga sur toutes les sources…" autocomplete="off"
-             aria-label="Rechercher un manga sur toutes les sources">
-      <button class="btn btn-primary se-go" id="seGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Rechercher</span></button>
+    <div class="se-bar" role="search">
+      <input type="text" class="se-input" id="seInput" placeholder="Quel titre cherches-tu ?" autocomplete="off" enterkeyhint="search"
+             aria-label="Rechercher un titre sur toutes les sources">
+      <button type="button" class="se-go" id="seGo" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
+      <button type="button" class="se-vider" id="seVider" aria-label="Effacer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="se-etat">
-      <div class="se-sub" id="seSub">Tape un titre : Inko cherche sur toutes tes sources installées en même temps.</div>
+      <div class="se-sub" id="seSub"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="seArreter" hidden>Arrêter la recherche</button>
       <details class="se-choix" id="seSources" hidden>
         <summary id="seSourcesTitre">Toutes les sources</summary>
         <div class="se-choix-liste" id="seSourcesListe" role="group" aria-label="Sources interrogées"></div>
       </details>
     </div>
-    <div class="se-hist" id="seHist" style="display:none"></div>
+    <section class="se-hist" id="seHist" aria-label="Recherches récentes" hidden></section>
     <!-- Audit AMEL-12 : la bibliothèque est déjà en cache client. Elle
          s'affiche avant tout appel réseau, et fonctionne hors-ligne. -->
     <div class="se-local" id="seLocal" hidden></div>
