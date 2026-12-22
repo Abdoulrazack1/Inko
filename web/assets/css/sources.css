@@ -79,15 +79,7 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .src-mesures { margin-top: var(--sp-1); color: var(--text2); font-variant-numeric: tabular-nums; }
 .src-mesures-base { color: var(--text3); }
 .src-mesure-alerte { color: var(--amber-text); font-weight: 600; }   /* A11Y-15 */
-.source-icon {
-  grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: var(--r-controle); display: grid; place-items: center;
-  font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; background: var(--bg3); color: var(--text2);
-}
-@supports (color: oklch(.5 .1 20)) {
-  .source-icon { background: oklch(.87 .08 var(--source-h, 60)); color: oklch(.38 .11 var(--source-h, 60)); }
-  html[data-theme="dark"] .source-icon, html[data-theme="amoled"] .source-icon { background: oklch(.36 .08 var(--source-h, 60)); color: oklch(.9 .07 var(--source-h, 60)); }
-}
-html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { background: var(--bg); color: var(--text); border: 1px solid var(--text); }
+.source-card .source-icon { grid-row: 1 / span 2; }
 /* Le nom à côté de sa lettre, « ⋯ » au bout ; ce qui se lit prend toute la
    largeur, et « Choisir » ferme la carte en face des détails. */
 .source-meta, .source-actions { display: contents; }

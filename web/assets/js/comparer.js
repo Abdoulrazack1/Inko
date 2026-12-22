@@ -44,10 +44,51 @@
     const mangaId = params.get('manga'), chapterId = params.get('chapter'), sourceA = params.get('source');
     const $ = (id) => document.getElementById(id);
 
-    function colonne(el, { source, nom, numero, pages, message }) {
-        if (message) { el.innerHTML = `<div class="cmp-vide">${MH.esc(message)}</div>`; return; }
-        el.innerHTML = `<div class="cmp-tete"><strong>${MH.esc(nom)}</strong> · ${MH.esc(MH.unitLabel?.(source, { short: true }) || 'Chap.')} ${MH.esc(String(numero))} · ${pages.length} pages</div>`
-            + pages.map((p, i) => `<img class="cmp-page" loading="lazy" decoding="async" alt="Page ${i + 1}" src="${MH.esc(MH.proxify(p.url))}">`).join('');
+    // UXD-90 : une source garde sa couleur, la même que sur la page Sources.
+    const lettre = (nom) => MH.html`<i class="source-icon" style="--source-h:${window.MHSourceActuelle.teinte(nom)}" aria-hidden="true">${(nom || '?')[0].toUpperCase()}</i>`;
+    const combien = (n) => `${n} page${n > 1 ? 's' : ''}`;
+    const chez = { cmpA: null, cmpB: null };   // { nom, pages } une fois la colonne remplie
+
+    function colonne(el, { nom, pages, vide }) {
+        chez[el.id] = vide ? null : { nom, pages: pages.length };
+        if (!vide && !pages.length) vide = { icone: 'fileText', titre: `${nom} ne donne aucune page pour ce chapitre.` };
+        if (vide) MH.poserEtatVide(el, { densite: 'compact', ...vide });
+        else {
+            el.innerHTML = MH.html`<div class="cmp-tete">${lettre(nom)}<strong>${nom}</strong><span class="cmp-nombre"></span><span class="cmp-ou" aria-hidden="true"></span></div>
+                ${pages.map((p, i) => MH.html`<img class="cmp-page" loading="lazy" decoding="async" alt="Page ${i + 1}" src="${MH.proxify(p.url)}">`)}`;
+            situer(el);
+        }
+        accorder();
+    }
+
+    /** Laquelle des deux a des pages en plus : c'est souvent ce qu'on cherche. */
+    function accorder() {
+        for (const [id, autre] of [['cmpA', 'cmpB'], ['cmpB', 'cmpA']]) {
+            const n = $(id).querySelector('.cmp-nombre');
+            if (!n) continue;
+            const plus = chez[autre] ? chez[id].pages - chez[autre].pages : 0;
+            n.textContent = combien(chez[id].pages) + (plus > 0 ? `, ${plus} de plus` : '');
+        }
+        // Au téléphone, une seule colonne tient : on passe de l'une à l'autre
+        // d'un toucher, au même endroit du chapitre.
+        const voir = $('cmpVoir'), vue = $('cmpRoot').dataset.vue || 'cmpA';
+        voir.hidden = !chez.cmpA;
+        voir.innerHTML = MH.html`${['cmpA', 'cmpB'].map((id) => MH.html`<button type="button" data-voir="${id}" aria-pressed="${id === vue}" aria-controls="${id}">
+            <b>${chez[id]?.nom || (id === 'cmpB' && choisie?.nom) || 'Autre source'}</b><small>${chez[id] ? combien(chez[id].pages) : ' '}</small></button>`)}`;
+    }
+    function montrer(id) {
+        $('cmpRoot').dataset.vue = id;
+        document.querySelectorAll('[data-voir]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.voir === id)));
+    }
+
+    /** « 3 / 22 » : la page qu'on a sous les yeux, dans chaque colonne. */
+    function situer(el) {
+        const ou = el.querySelector('.cmp-ou'), pages = el.querySelectorAll('.cmp-page');
+        if (!ou || !pages.length) return;
+        const milieu = el.scrollTop + el.clientHeight / 2;
+        let n = 1;
+        pages.forEach((p, i) => { if (p.offsetTop <= milieu) n = i + 1; });
+        ou.textContent = `${n} / ${pages.length}`;
     }
 
     async function sourcesAvecLaSerie(titre) {
@@ -89,10 +130,12 @@
         // alors que plus rien ne cherchait.
         const sel = $('cmpSourceB');
         if (sel) { sel.disabled = true; sel.innerHTML = '<option>Aucune comparaison possible</option>'; }
+        document.querySelector('.cmp-reglages').hidden = !erreur;
+        $('cmpRoot').classList.toggle('cmp--vide', !erreur);
         $('cmpB').hidden = true;
         document.querySelector('.cmp-colonnes')?.classList.add('cmp-colonnes--seule');
         if (erreur) MH.poserEtatErreur('cmpA', erreur, { source: sourceA, onRetry: () => location.reload() });
-        else colonne($('cmpA'), { message });
+        else MH.poserEtatVide('cmpA', { icone: 'copy', titre: message, texte: 'Ouvre un chapitre, puis Réglages › Comparer avec une autre source.', actions: [{ libelle: 'Ouvrir ma bibliothèque', href: 'bibliotheque.html' }] });
     }
 
     // PAGE-17 : la série suivie passe à la source de droite, avec tout ce qui
@@ -116,18 +159,20 @@
         } });
     }
 
-    let numero = null, suivie = false;
+    let numero = null, suivie = false, autresSources = 0;
     async function chargerB(choix) {
         const el = $('cmpB');
         choisie = choix;
         $('cmpAdopter').hidden = !suivie;
-        el.innerHTML = '<div class="cmp-vide">Chargement…</div>';
+        chez.cmpB = null;
+        el.innerHTML = '<p class="a11y-invisible" role="status">Chargement…</p><div class="skeleton cmp-page"></div>';
+        accorder();
         try {
             const chaps = await API.mangas.chaptersFor(choix.source, choix.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
             const chap = chapitreEquivalent(chaps.results || [], numero);
-            if (!chap) { colonne(el, { message: `${choix.nom} ne propose pas le chapitre ${numero}.` }); return; }
+            if (!chap) { colonne(el, { vide: { icone: 'book', titre: `${choix.nom} ne propose pas le chapitre ${numero}.`, texte: autresSources > 1 ? 'Choisis une autre source en haut de la page.' : '' } }); return; }
             const p = await API.mangas.pagesFor(choix.source, chap.id);
-            colonne(el, { source: choix.source, nom: choix.nom, numero, pages: p.pages || [] });
+            colonne(el, { nom: choix.nom, pages: p.pages || [] });
             el.scrollTop = positionCorrespondante($('cmpA').scrollTop, $('cmpA').scrollHeight, $('cmpA').clientHeight, el.scrollHeight, el.clientHeight);
         } catch (e) {
             MH.poserEtatErreur(el, e, { source: choix.nom, onRetry: () => chargerB(choix) });
@@ -138,6 +183,7 @@
         const a = $('cmpA'), b = $('cmpB');
         let meneur = null, relache = null;
         const suivre = (de, vers) => () => {
+            situer(de);
             if (!$('cmpSync').checked) return;
             if (meneur && meneur !== de) return;   // l'autre colonne bouge parce qu'on la pousse
             meneur = de;
@@ -147,16 +193,22 @@
         };
         a.addEventListener('scroll', suivre(a, b), { passive: true });
         b.addEventListener('scroll', suivre(b, a), { passive: true });
+        // Les pages prennent leur hauteur en arrivant : « 1 / 5 » se recompte.
+        [a, b].forEach((el) => el.addEventListener('load', () => situer(el), true));
+        $('cmpVoir').addEventListener('click', (e) => { const x = e.target.closest('[data-voir]'); if (x) montrer(x.dataset.voir); });
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage?.('');
         $('cmpRetour').href = MH.readerHref(mangaId, chapterId, sourceA);
         if (!mangaId || !chapterId || !sourceA) {
-            panneDePage('Ouvre cette page depuis le lecteur : il manque la série ou le chapitre.');
+            panneDePage('Choisis d’abord un chapitre');
             return;
         }
         synchroniser();
+        const placer = () => { const r = $('cmpRoot'); r.style.setProperty('--cmp-haut', `${Math.round(r.getBoundingClientRect().top + window.scrollY)}px`); };
+        placer();
+        window.addEventListener('resize', placer);
         let manga, chaps, pages;
         try {
             [manga, chaps, pages] = await Promise.all([
@@ -170,16 +222,19 @@
         }
         const chap = (chaps.results || []).find(c => c.id === chapterId);
         numero = chap?.chapter ?? '?';
-        $('cmpTitre').textContent = `${manga.title} — chapitre ${numero}`;
-        document.title = `Comparer · ${manga.title} ${numero} — Inko`;
+        $('cmpTitre').textContent = manga.title;
+        $('cmpSous').textContent = `Chapitre ${numero}${chap?.title && !/^chapitre\s*[\d.]+$/i.test(chap.title) ? ` · ${chap.title}` : ''}`;
+        document.title = `Inko — ${manga.title}, chapitre ${numero}`;
         const nomA = (await API.sources.list().catch(() => [])).find?.(s => s.id === sourceA)?.name || sourceA;
-        colonne($('cmpA'), { source: sourceA, nom: nomA, numero, pages: pages.pages || [] });
+        colonne($('cmpA'), { nom: nomA, pages: pages.pages || [] });
 
+        $('cmpB').innerHTML = '<div class="skeleton cmp-page"></div>';
         const autres = await sourcesAvecLaSerie(manga.title);
+        autresSources = autres.length;
         const select = $('cmpSourceB');
         if (!autres.length) {
             select.innerHTML = '<option>Aucune autre source</option>';
-            colonne($('cmpB'), { message: 'Aucune autre source activée ne propose cette série.' });
+            colonne($('cmpB'), { vide: { icone: 'puzzle', titre: 'Aucune autre source activée ne propose cette série.', texte: 'Active ou ajoute une source, puis reviens ici.', actions: [{ libelle: 'Voir mes sources', href: 'sources.html' }] } });
             return;
         }
         select.innerHTML = autres.map((a, i) => `<option value="${i}">${MH.esc(a.nom)}</option>`).join('');
