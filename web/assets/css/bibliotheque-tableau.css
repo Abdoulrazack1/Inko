@@ -1,0 +1,54 @@
+/* bibliotheque-tableau.css — vues tableau et étagère (BIB-19) */
+
+/* ── Tableau : une série par ligne, colonnes alignées par --lt-colonnes ── */
+.lib2-table { display: block; border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); }
+.lt-tete, .lt-rangee { display: grid; grid-template-columns: var(--lt-colonnes); align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); }
+.lt-tete { position: sticky; top: var(--header-h, 58px); z-index: 2; min-height: 44px; background: var(--bg2); border-bottom: 1px solid var(--border2); border-radius: var(--r-carte) var(--r-carte) 0 0; color: var(--text3); font-size: var(--t-xs); font-weight: 600; }
+.lt-tri { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.lt-tri:hover, .lt-tri.on { color: var(--text); }
+.lt-tri i { display: flex; }
+.lt-tri .lt-inverse { transform: rotate(180deg); }
+.lt-colonnes { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--r-pastille); background: none; color: var(--text3); cursor: pointer; }
+.lt-colonnes:hover { background: var(--bg4); color: var(--text); }
+.lt-rangee { min-height: 56px; border-bottom: 1px solid var(--border); font-size: var(--t-s); color: var(--text2); }
+.lt-rangee:last-child { border-bottom: 0; }
+.lt-rangee:hover { background: var(--bg3); }
+.lt-rangee.selected, .lt-rangee.lib2-card--ouverte { background: var(--bg4); }
+.lt-titre { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
+.lt-titre .lib2-cover { flex: 0 0 32px; width: 32px; height: 44px; aspect-ratio: auto; }
+.lt-titre .lib2-title { display: block; min-height: 0; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: var(--t-s); font-weight: 600; }
+.lt-cel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lt-cel[data-col="progression"] { display: flex; align-items: center; gap: var(--sp-2); }
+.lt-jauge { flex: 1; height: 4px; border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; }
+.lt-jauge i { display: block; height: 100%; background: var(--accent); }
+.lt-ajour { color: var(--text3); }
+.lib2-table .lib-groupe { padding: 0 var(--sp-3); }
+.lib2-table .lib-plus { padding: var(--sp-3); text-align: center; }
+.lt-choix { list-style: none; margin: 0; padding: 0; }
+.lt-choix label { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; border-bottom: 1px solid var(--border); }
+
+/* ── Étagère : les livres vus par le dos, posés sur des planches ── */
+.lib2-etagere { --lt-haut: 220px; --lt-pas: 256px; display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--sp-0); row-gap: 36px; padding-bottom: 36px;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent var(--lt-haut), var(--border2) var(--lt-haut), var(--border2) calc(var(--lt-haut) + 6px), transparent calc(var(--lt-haut) + 6px), transparent var(--lt-pas)); }
+.lt-dos { flex: 0 0 var(--epaisseur); box-sizing: border-box; height: calc(var(--lt-haut) * var(--taille, 1)); margin-top: calc(var(--lt-haut) * (1 - var(--taille, 1))); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-3) 0;
+  border-radius: var(--r-trait) var(--r-trait) 0 0; color: var(--sur-couleur);
+  background: linear-gradient(to right, hsla(0, 0%, 0%, .28), transparent 18%, transparent 78%, hsla(0, 0%, 0%, .22)), hsl(var(--teinte), 38%, 30%);
+  transition: transform var(--transition2); }
+.lt-dos:hover, .lt-dos:focus-visible { transform: translateY(-10px); }
+.lt-dos-titre { flex: 1; min-height: 0; writing-mode: vertical-rl; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-head); font-size: var(--t-s); font-weight: 600; }
+.lt-dos-n { flex: none; min-width: 24px; padding: 1px var(--sp-1); border-radius: var(--r-pastille); background: hsla(0, 0%, 100%, .92); color: hsl(var(--teinte), 60%, 24%); font-size: var(--t-xs); font-weight: 700; text-align: center; }
+.lt-dos.selected { outline: 3px solid var(--accent); outline-offset: -3px; }
+.lib2-etagere .lib-groupe { flex: 0 0 100%; height: var(--lt-haut); display: flex; align-items: flex-end; background: var(--bg); }
+.lib2-etagere .lib-plus { flex: 0 0 100%; text-align: center; }
+
+/* Au téléphone, le tableau garde le titre, l'avancée et ce qui reste à lire. */
+@media (max-width: 760px) {
+  .lt-tete, .lt-rangee { grid-template-columns: minmax(0, 1fr) 84px 48px 36px; gap: var(--sp-2); padding: 0 var(--sp-2); }
+  .lt-cel:not([data-col="progression"]):not([data-col="nonlus"]) { display: none; }
+  .lt-jauge { display: none; }
+  .lib2-etagere { --lt-haut: 180px; --lt-pas: 216px; }
+}
+@media (hover: none) {
+  .lt-tri, .lt-colonnes { min-height: 44px; }
+  .lt-colonnes { min-width: 36px; }
+}
