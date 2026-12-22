@@ -16,6 +16,7 @@ body.cmp-corps { padding-bottom: 0; }
    message se dit une fois, sur toute la largeur, au lieu de laisser un
    second panneau gris et muet à côté de lui. */
 .cmp-colonnes--seule { grid-template-columns: 1fr; }
+.cmp--vide .cmp-colonnes { padding: 0 var(--page-cote); border-top: 0; background: none; }
 .cmp-col { position: relative; overflow-y: auto; min-width: 0; background: var(--bg); }
 .cmp-tete { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); background: var(--bg2); border-bottom: 1px solid var(--border); font-size: var(--t-s); color: var(--text2); }
 .cmp-tete .source-icon { width: 32px; height: 32px; font-size: var(--t-m); }
@@ -45,7 +46,7 @@ body.cmp-corps { padding-bottom: 0; }
   .cmp-sous { min-height: 34px; margin: 0; padding-right: 160px; overflow: hidden; line-height: 34px; white-space: nowrap; text-overflow: ellipsis; }
   html[data-encre] .cmp-sous { min-height: 48px; line-height: 48px; }
   .cmp--vide .cmp-bar { display: none; }
-  .cmp--vide .cmp-colonnes { border-top: 0; }
+  .cmp--vide .cmp-colonnes { padding-top: var(--sp-4); }
   #cmpRetour { position: absolute; top: var(--sp-3); right: var(--sp-4); }
   .cmp-choix { flex: 1 1 120px; min-width: 0; }
   .cmp-choix > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

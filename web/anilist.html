@@ -20,22 +20,25 @@
     <!-- meta:auto -->
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/coquille.css">
   <link rel="stylesheet" href="/assets/css/introuvable.css">
 </head>
 <body class="intro-page">
-  <main class="intro-boite" id="main" tabindex="-1" data-etat="attente">
-    <div class="intro-marque"><img src="/assets/img/icon.svg" alt="" class="intro-logo"><span class="intro-etat" aria-hidden="true"></span></div>
+  <a class="intro-marque" href="/accueil.html"><img src="/assets/img/icon.svg" alt="" class="intro-logo">Inko</a>
+  <main class="intro-boite signe-genre" id="main" tabindex="-1" data-signe="結" style="--genre-h:255" data-etat="attente">
+    <span class="intro-etat" aria-hidden="true"></span>
     <h1 id="t">Connexion à AniList…</h1>
     <p id="m" role="status">Un instant, on récupère ton autorisation.</p>
     <!-- Audit BUG-15 : quoi qu'il arrive, une sortie. -->
     <nav class="intro-liens" id="actions" aria-label="Suite" hidden>
       <a class="btn btn-primary" id="reessayer" hidden>Réessayer</a>
-      <a class="btn btn-secondary" id="retour" href="parametres.html">Retour aux paramètres</a>
-      <a class="btn btn-secondary" href="accueil.html">Accueil</a>
+      <a class="btn btn-ghost" id="retour" href="parametres.html">Retour aux paramètres</a>
+      <a class="btn btn-ghost" href="accueil.html">Accueil</a>
     </nav>
   </main>
   <script src="/assets/js/storage.js"></script>
   <script src="/assets/js/theme.js"></script>
+  <script src="/assets/js/transitions.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/barre-fenetre.js"></script>
   <script src="assets/js/anilist-retour.js"></script>

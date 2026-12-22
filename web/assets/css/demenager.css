@@ -1,43 +1,77 @@
 /* ============================================================
-   demenager.css — changer d'appareil (SAU-07)
+   demenager.css — changer d'appareil (SAU-07, UXD-100)
+   Le départ et l'arrivée, chacun à son signe et à sa couleur, comme sur le
+   tableau d'une gare. La feuille en étapes vient d'assistant.css.
    ============================================================ */
-.dm { max-width: 680px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
-.dm h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
-.dm h2 { font-family: var(--font-head); font-size: var(--t-xl); margin: var(--sp-4) 0 var(--sp-3); }
-.dm h3 { font-size: var(--t-m); margin: var(--sp-5) 0 var(--sp-2); }
-.dm-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-5); }
-.dm-sens { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-4); }
-.dm-carte {
-  display: flex; flex-direction: column; gap: var(--sp-2); text-align: left; padding: var(--sp-5);
-  background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); color: var(--text); font: inherit; cursor: pointer;
-  transition: border-color var(--transition);
-}
-.dm-carte:hover, .dm-carte:focus-visible { border-color: var(--accent); }
-.dm-carte-titre { font-family: var(--font-head); font-size: var(--t-l); font-weight: 600; }
-.dm-carte-desc { color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
-.dm-fil { list-style: none; display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: 0; margin: 0 0 var(--sp-2); font-size: var(--t-xs); color: var(--text3); }
-.dm-fil [aria-current="step"] { color: var(--accent); font-weight: 600; }
-.dm-bilan { list-style: none; padding: 0; margin: 0 0 var(--sp-4); display: grid; gap: var(--sp-2); }
-.dm-bilan li { font-size: var(--t-s); color: var(--text2); }
-.dm-bilan strong { color: var(--text); font-size: var(--t-m); }
-.dm-attente { color: var(--text3); }
-.dm-option { display: flex; align-items: flex-start; gap: var(--sp-2); font-size: var(--t-s); color: var(--text2); min-height: 44px; cursor: pointer; line-height: 1.5; }
-.dm-option input { margin-top: var(--sp-1); }
-.dm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-3); margin-top: var(--sp-4); }
-.dm-actions .btn { min-height: 44px; }
-.dm-fichier { font-weight: 600; margin: var(--sp-3) 0; word-break: break-word; }
-.dm-consignes { padding-left: var(--sp-5); line-height: 1.6; font-size: var(--t-s); display: grid; gap: var(--sp-2); }
-.dm-note { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-top: var(--sp-3); }
-.dm-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0 0 var(--sp-4); }
-.dm-verdict { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); font-size: var(--t-s); line-height: 1.5; background: var(--bg2); border: 1px solid var(--border2); }
-.dm-verdict--ok { border-color: var(--green, #2e7d32); }
-.dm-verdict--alerte { border-color: var(--red-text, #b3261e); }
-.dm-table { width: 100%; border-collapse: collapse; margin-top: var(--sp-4); font-size: var(--t-s); }
-.dm-table th, .dm-table td { padding: var(--sp-2); border-bottom: 1px solid var(--border2); text-align: left; }
-.dm-table td:nth-child(2), .dm-table td:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
-.dm-table thead th { color: var(--text3); font-weight: 600; font-size: var(--t-xs); }
-.dm-manque td:last-child { color: var(--red-text, #b3261e); font-weight: 600; }
-.dm-sources { padding-left: var(--sp-5); font-size: var(--t-s); font-family: var(--font-mono); }
+.dm-tete { display: block; }
+.dm-chapeau { max-width: 64ch; margin: var(--sp-2) 0 0; font-size: var(--t-m); line-height: 1.5; }
+.dm-part { --genre-h: 40; }
+.dm-arrive { --genre-h: 205; }
+.dm-arrive.dm-manques { --genre-h: 85; }
+
+.dm-sens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5); }
+.dm-porte { --signe-taille: 360px; display: flex; flex-direction: column; align-items: flex-start; min-height: 420px; padding: var(--sp-6); border: 0; border-radius: var(--r-feuille); font: inherit; font-size: var(--t-l); text-align: left; cursor: pointer; }
+.dm-porte b { margin-bottom: var(--sp-2); font-family: var(--font-head); font-size: clamp(32px, 3.6vw, 48px); letter-spacing: -.02em; line-height: 1.05; }
+.dm-porte .dm-geste { display: inline-flex; align-items: center; min-height: 46px; margin-top: auto; padding: 0 var(--sp-5); border-radius: var(--r-controle); background: var(--bg); font-size: var(--t-m); font-weight: 600; }
+.dm-porte::before { transition: transform var(--transition); }
+@media (hover: hover) { .dm-porte:hover::before { transform: translate(-10px, -12px); } }
+
+/* L'inventaire : ce qu'on a, en grands nombres. */
+.dm-bilan { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-5) var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.dm-bilan li { color: var(--text2); font-size: var(--t-s); }
+.dm-bilan strong { display: block; color: var(--text); font-family: var(--font-head); font-size: clamp(32px, 3.2vw, 44px); font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; }
+.dm-bilan .dm-attente { grid-column: 1 / -1; }
+.dm-option { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 44px; margin-top: var(--sp-6); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg3); cursor: pointer; }
+.dm-option b, .dm-option small { display: block; }
+.dm-option small { color: var(--text2); font-size: var(--t-s); }
+
+.dm-depot { display: grid; place-content: center; justify-items: center; gap: var(--sp-2); width: 100%; min-height: 260px; padding: var(--sp-5); border: 2px dashed var(--border2); border-radius: var(--r-carte); background: none; color: var(--text); font: inherit; cursor: pointer; transition: background var(--transition); }
+.dm-depot:hover, .dm-depot--survol { background: var(--bg3); }
+.dm-depot--survol { border-color: var(--accent); }
+.dm-depot b { margin-top: var(--sp-1); font-size: var(--t-l); }
+.dm-depot small { color: var(--text2); font-size: var(--t-s); }
+.dm-depot--autre { grid-auto-flow: column; min-height: 64px; margin-bottom: var(--sp-5); padding: var(--sp-2) var(--sp-4); }
+.dm-depot--autre small { display: none; }
+.dm-depot--autre b { align-self: center; margin: 0; font-size: var(--t-m); }
+#dmApercuTitre { margin: 0 0 var(--sp-4); font-size: var(--t-l); font-weight: 600; }
+.as-affiche .dm-fichier { overflow-wrap: anywhere; }
+
+/* Les consignes : le numéro en grand, dans la marge. */
+.dm-consignes { display: grid; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; counter-reset: pas; font-size: var(--t-m); line-height: 1.55; }
+.dm-consignes li { position: relative; padding-left: var(--sp-7); counter-increment: pas; }
+.dm-consignes li::before { position: absolute; left: 0; top: -.14em; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.1; content: counter(pas); }
+.dm-note { margin: var(--sp-4) 0 0; color: var(--text2); font-size: var(--t-s); line-height: 1.6; }
+.dm-note a { color: var(--accent-text); }
+.dm-erreur { margin: 0 0 var(--sp-4); color: var(--red-text); }
+
+.dm-table { width: 100%; border-collapse: collapse; }
+.dm-table th, .dm-table td { padding: var(--sp-3) var(--sp-2) var(--sp-3) 0; border-bottom: 1px solid var(--border); text-align: left; font-weight: 400; }
+.dm-table tbody th { font-weight: 600; }
+.dm-table tr:last-child > * { border-bottom: 0; }
+.dm-table th:nth-child(2), .dm-table th:nth-child(3), .dm-table td:nth-child(2), .dm-table td:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.dm-table th:last-child, .dm-table td:last-child { padding-right: 0; text-align: right; }
+.dm-table td:last-child { color: var(--green-text); font-weight: 600; }
+.dm-table thead th { color: var(--text2); font-size: var(--t-s); }
+.dm-manque td:last-child { color: var(--red-text); }
+#dmSources h3 { margin: var(--sp-5) 0 0; font-size: var(--t-l); }
+.dm-sources { padding-left: var(--sp-5); font-family: var(--font-mono); font-size: var(--t-s); }
 .dm-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .dm-carte { transition: none; } }
 .dm [hidden] { display: none !important; }
+.dm .as-carte { flex: 1; }
+
+@media (max-width: 860px) {
+  .dm-tete.dm-tete { display: block; margin-bottom: var(--sp-4); }
+  .dm-chapeau { margin: 0; }
+  /* Une étape ouverte a déjà sa phrase : celle de la page ne sert qu'au choix. */
+  .dm:has(#dmChoix[hidden]) .dm-tete { display: none; }
+  .dm-etape:not(.dm-sens) { display: flex; flex: 1; flex-direction: column; }
+}
+@media (max-width: 640px) {
+  .dm-sens { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .dm-porte { --signe-taille: 190px; min-height: 236px; padding: var(--sp-5); font-size: var(--t-m); }
+  .dm-option { margin-top: var(--sp-5); background: var(--bg2); }
+  .dm-depot { min-height: 200px; }
+  .dm-depot--autre { min-height: 60px; }
+  .dm-table { font-size: var(--t-s); }
+}
+html[data-theme="contrast"] .dm-geste, html[data-encre] .dm-geste, html[data-theme="contrast"] .dm-option, html[data-encre] .dm-option { border: 1px solid var(--text); background: var(--bg); }
