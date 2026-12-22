@@ -43,14 +43,12 @@
             background:rgba(0,0,0,.4);opacity:0;transition:opacity var(--transition)}
         .mh-feuille-fond.ouverte{opacity:1}
         .mh-feuille{position:fixed;left:0;right:0;bottom:0;z-index:2147481001;
-            /* Verre. Les jetons --glass-* portent DÉJÀ leur repli opaque
-               (global.css) : sur un moteur sans color-mix, cette surface est
-               simplement pleine, et reste lisible. */
-            background:var(--glass-bg,#1a1a1e);
-            -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+            /* Un fond plein : translucide à 46 %, la feuille laissait passer le
+               voile sombre et virait au gris en thème clair. */
+            background:var(--bg2,#1a1a1e);
             border-top-left-radius:18px;border-top-right-radius:18px;
-            border-top:1px solid var(--glass-border,#333);
-            box-shadow:var(--glass-inner),0 -12px 40px rgba(0,0,0,.5);
+            border-top:1px solid var(--border2,#333);
+            box-shadow:var(--e-flottant,0 -12px 40px rgba(0,0,0,.5));
             display:flex;flex-direction:column;max-height:100vh;
             transform:translateY(100%);transition:transform var(--transition2),height var(--transition2);
             padding-bottom:0;
@@ -62,16 +60,16 @@
         .mh-feuille-poignee::before{content:'';width:38px;height:4px;border-radius:2px;
             background:var(--text3,#888);opacity:.6}
         .mh-feuille-tete{flex:0 0 auto;display:flex;align-items:center;gap:12px;
-            padding:4px 18px 12px;border-bottom:1px solid var(--border,#333)}
+            padding:4px 16px 12px;border-bottom:1px solid var(--border,#333)}
         .mh-feuille-titre{flex:1 1 auto;font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;
             color:var(--text,#eee)}
         .mh-feuille-corps{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
-            -webkit-overflow-scrolling:touch;padding:14px 18px}
+            -webkit-overflow-scrolling:touch;padding:14px 16px}
         /* Deux déclarations : env() est du Chrome 69, et le WebView d'Android 8
            jetterait le raccourci padding TOUT ENTIER — l'action ancrée en bas
            se retrouverait collée aux bords de l'écran. */
-        .mh-feuille-pied{flex:0 0 auto;padding:12px 18px;
-            padding:12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+        .mh-feuille-pied{flex:0 0 auto;padding:12px 16px;
+            padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
             border-top:1px solid var(--border,#333);display:flex;gap:10px}
         .mh-feuille-pied .btn{flex:1 1 auto;min-height:48px}
         /* 901 et non 900 : à exactement 900 px, la requête max-width utilisée
@@ -110,7 +108,6 @@
         f.setAttribute('role', 'dialog');
         f.setAttribute('aria-modal', 'true');
         if (o.titre) f.setAttribute('aria-label', o.titre);
-        f.style.height = (HAUTEURS[o.hauteur] || HAUTEURS.filtres) + '%';
 
         const esc = (t) => window.MH?.esc ? window.MH.esc(t) : String(t ?? '');
         f.innerHTML = `
@@ -138,6 +135,7 @@
         let liberer = () => {};
         document.body.appendChild(fond);
         document.body.appendChild(f);
+        tailler(f, corps, HAUTEURS[o.hauteur] || HAUTEURS.filtres);
         // Deux images successives : sans ce délai, le navigateur applique
         // l'état final directement et la feuille APPARAÎT au lieu de monter.
         //
@@ -198,6 +196,18 @@
         };
     }
 
+    // Quatre champs dans une feuille de 844 px laissaient un grand vide avant
+    // les boutons. Un contenu court prend sa propre hauteur, et peut grandir
+    // jusqu'au cran ; un contenu long prend le cran, ce qui garde l'animation.
+    function tailler(f, corps, cran) {
+        f.style.maxHeight = cran + '%';
+        f.style.height = 'auto';
+        const court = corps.scrollHeight <= corps.clientHeight && f.offsetHeight < window.innerHeight * cran / 100 - 1;
+        if (court) return;
+        f.style.maxHeight = '';
+        f.style.height = cran + '%';
+    }
+
     // ── Le glissé ───────────────────────────────────────────
     // La poignée et l'en-tête prennent toujours le geste. Le corps ne le prend
     // que déjà en haut de sa lecture ET tiré vers le bas : partout ailleurs il
@@ -214,7 +224,9 @@
         let vientDeGlisser = false;
 
         const point = (e) => (e.touches ? e.touches[0] : e);
-        const poserCran = (c) => { if (c !== cran) window.MH.vibrer?.('cran'); cran = c; f.style.height = c + '%'; };
+        const poserCran = (c) => { if (c !== cran) window.MH.vibrer?.('cran'); cran = c; if (c === bas) tailler(f, corps, c); else { f.style.maxHeight = ''; f.style.height = c + '%'; } };
+        // Une feuille à la taille de son contenu n'a rien de plus à montrer plus haut.
+        const monte = () => haut && f.style.height !== 'auto';
 
         // Un réglage qu'on règle au doigt, une zone de texte ou une liste déjà
         // descendue gardent leur propre geste.
@@ -258,10 +270,10 @@
             f.classList.add('glisse');
             fond.classList.add('glisse');
             if (dy >= 0) {
-                f.style.height = cran + '%';
+                if (cran !== bas) f.style.height = cran + '%';
                 f.style.transform = `translateY(${dy}px)`;
                 fond.style.opacity = String(Math.max(0, 1 - dy / g.h));
-            } else if (haut) {
+            } else if (monte()) {
                 f.style.transform = '';
                 f.style.height = Math.min(window.innerHeight * haut / 100, g.h - dy) + 'px';
             }
@@ -290,7 +302,7 @@
             }
             f.style.transform = '';
             if (deplie && (vif || dy > SEUIL_FERMETURE)) poserCran(bas);
-            else if (haut && (dy < -60 || v < -VITESSE_NETTE)) poserCran(haut);
+            else if (monte() && (dy < -60 || v < -VITESSE_NETTE)) poserCran(haut);
             else poserCran(cran);
         }
 
@@ -306,7 +318,7 @@
             if (!duCorps) z.addEventListener('mousedown', (e) => { if (window.matchMedia(AU_DOIGT).matches) debut(e, false); });
         }
         // Le second cran sans glisser : toucher la poignée.
-        if (haut) entete[0].addEventListener('click', () => { if (!vientDeGlisser) poserCran(cran === bas ? haut : bas); });
+        if (haut) entete[0].addEventListener('click', () => { if (!vientDeGlisser && monte()) poserCran(cran === bas ? haut : bas); });
     }
 
     window.MH = window.MH || {};
