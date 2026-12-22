@@ -12,8 +12,8 @@ const { bloquantes } = require('../helpers/axe');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
 
 const PAGES = ['404', 'aide', 'aide.html?q=lire', 'aide.html#sauvegarder-et-restaurer', 'anilist', 'auteur.html?nom=Autrice+1', 'bienvenue',
-    'chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1', 'collections', 'comparer', 'confidentialite', 'connexion', 'doublons', 'downloads',
-    'genre.html?nom=Aventure', 'historique', 'import', 'liste', 'localreader', 'notes', 'offline', 'recherche.html?q=lune', 'reference-api',
+    'chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1', 'collections', 'collection-detail.html?id=1', 'comparer', 'confidentialite', 'connexion', 'doublons', 'downloads',
+    'genre.html?nom=Aventure', 'historique', 'import', 'liste', 'liste.html?id=9', 'localreader', 'notes', 'offline', 'recherche.html?q=lune', 'reference-api',
     'serie.html?id=ref-0&source=weebcentral', 'stats', 'suivi-retour', 'systeme', 'versions'];
 
 for (const p of PAGES) {

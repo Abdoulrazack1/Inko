@@ -33,19 +33,20 @@ test('suivre puis ne plus suivre une liste, et la signaler', async ({ page }) =>
     await expect(suivre).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#plAbonnes')).toHaveText(' · 3 abonnés');
 
-    // Signaler : la raison part avec, le bouton le dit.
-    await page.locator('#plSignaler').click();
+    // Signaler : derrière « ⋯ », la raison part avec.
+    const signalerPar = async () => { await page.locator('#plPlus').click(); await page.getByRole('menuitem', { name: 'Signaler' }).click(); };
+    await signalerPar();
     await page.locator('.mh-modal input').fill('Spam');
     await page.locator('.mh-modal [data-act="ok"]').click();
-    await expect(page.locator('#plSignaler')).toHaveText('Signalée');
+    await expect(page.getByText('Merci, la liste est signalée')).toBeVisible();
     expect(signalements).toEqual([{ raison: 'Spam' }]);
 
     // La liste suivie est dans les collections, et s'y retire.
     await page.goto('/collections.html');
     const zone = page.locator('#listesSuivies');
     await expect(zone).toBeVisible();
-    await expect(zone.locator('.ls-suivie a')).toHaveAttribute('href', 'liste.html?id=9301');
-    await expect(zone.locator('.ls-suivie')).toContainText('par Sam · 1 série');
+    await expect(zone.locator('.list-card-title')).toHaveAttribute('href', 'liste.html?id=9301');
+    await expect(zone.locator('.list-card-faits')).toHaveText('1 série · par Sam');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await zone.getByRole('button', { name: 'Ne plus suivre : Pépites de Sam' }).click();
     await expect(zone).toBeHidden();
@@ -58,5 +59,5 @@ test('sa propre liste : ni « Suivre » ni « Signaler »', async ({ page }) => 
     await page.goto('/liste.html?id=9302');
     await expect(page.locator('#plQr')).toBeVisible();
     await expect(page.locator('#plSuivre')).toHaveCount(0);
-    await expect(page.locator('#plSignaler')).toHaveCount(0);
+    await expect(page.locator('#plPlus')).toHaveCount(0);
 });

@@ -140,26 +140,25 @@ test('une panne de page ne laisse pas un panneau vide à côté d’elle', () =>
     assert.equal(demarrages.length, 3, '1 définition + 2 appels');
 });
 
-test('une page porte son titre même quand elle n’a rien à montrer', () => {
-    // `liste.html` arrive par un lien partagé, sans compte : c'est la
-    // page la plus susceptible d'être ouverte par quelqu'un qui ne
-    // connaît pas Inko. Sur ses trois chemins qui n'aboutissent pas, elle
-    // n'avait AUCUN `h1` — ses seuls titres étaient les trois colonnes du
-    // pied de page.
-    const js = lire('web', 'assets', 'js', 'liste.js');
-    const f = /function etat\(wrap, message\) \{([\s\S]*?)\n    \}/.exec(js);
-    assert.ok(f, 'la fonction d’état');
-    assert.match(f[1], /<h1 class="pl-name pl-name--etat">/,
-        'l’état porte le titre de la page');
-
-    // Même mesure, même défaut sur `collection-detail.html` : ses deux
-    // chemins qui n'aboutissent pas n'avaient pas de `h1` non plus.
-    const cd = lire('web', 'assets', 'js', 'collection-detail.js');
-    const g = /function renderGuard\(msg\) \{([\s\S]*?)\n    \}/.exec(cd);
-    assert.ok(g, 'la fonction de garde');
-    assert.match(g[1], /<h1 class="cd-garde-titre">/);
-    // Et ses trois attributs `style` sont partis avec : un style en
-    // ligne ne connaît ni le thème, ni les échelles, ni aucun test.
-    assert.ok(!/style="/.test(g[1]),
-        `encore des styles en ligne :\n${g[1]}`);
+test('une page porte son titre même quand elle n’a rien à montrer', async (t) => {
+    // `liste.html` arrive par un lien partagé, sans compte : c'est la page la
+    // plus susceptible d'être ouverte par quelqu'un qui ne connaît pas Inko.
+    // Ses chemins qui n'aboutissent pas n'avaient AUCUN `h1` ; ceux de
+    // `collection-detail.html` non plus.
+    const { ouvrirPage } = require('../../helpers/page');
+    const session = { token: 't', user: { id: 1, username: 'lectrice' } };
+    for (const [page, requete, local, attendu] of [
+        ['liste.html', '', {}, /Lien incomplet/],
+        ['liste.html', '?id=9', {}, /n’existe pas/],
+        ['collection-detail.html', '?id=9', {}, /Connecte-toi/],
+        ['collection-detail.html', '?id=9', { mh_session: session }, /introuvable/],
+    ]) {
+        const p = await ouvrirPage(page, { requete, local, routes: {
+            'GET /health': { ok: true }, 'GET /auth/me': { user: session.user }, 'GET /me/settings': {}, 'GET /me/favorites': [], 'GET /me/lists': [],
+        } });
+        t.after(p.fermer);
+        await p.attendre(() => attendu.test(p.texte('#main h1')), `le titre de ${page}${requete}`);
+        assert.equal(p.w.document.querySelectorAll('#main h1').length, 1, `${page}${requete} : un seul titre`);
+        assert.equal(p.w.document.querySelectorAll('#main [style]').length, 0, `${page}${requete} : aucun style en ligne`);
+    }
 });

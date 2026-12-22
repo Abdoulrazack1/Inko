@@ -22,39 +22,39 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/listes.css">
+  <link rel="stylesheet" href="assets/css/rangees.css">
   <link rel="stylesheet" href="assets/css/collections.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
 
-  <div class="container" style="padding-top:28px">
+  <div class="container ls-page">
 
     <div class="lists-head">
-      <div>
-        <h1 class="lists-title titre-page">Mes listes</h1>
-        <p class="lists-subtitle">Organise tes séries en collections : à lire, favoris, pépites, ce que tu veux.</p>
+      <h1 class="titre-page">Mes listes</h1>
+      <div class="ls-actions">
+        <button type="button" class="btn btn-ghost" id="btnFusionner" hidden>Fusionner</button>
+        <button type="button" class="btn btn-primary" id="btnNewList">Nouvelle liste</button>
       </div>
-      <button class="btn btn-primary" id="btnNewList" style="padding:0 20px">+ Nouvelle liste</button>
     </div>
 
     <div class="lists-outils" id="listsOutils" hidden>
-      <input type="search" class="list-modal-input" id="listsRecherche" placeholder="Chercher une liste ou un titre" aria-label="Chercher dans mes listes">
-      <select class="list-modal-input" id="listsTri" aria-label="Trier mes listes">
+      <input type="search" class="champ ls-recherche" id="listsRecherche" placeholder="Chercher une liste ou un titre" aria-label="Chercher dans mes listes">
+      <select class="champ ls-tri" id="listsTri" aria-label="Trier mes listes">
         <option value="recentes">Plus récentes</option>
         <option value="nom">Par nom</option>
         <option value="taille">Plus remplies</option>
       </select>
-      <button type="button" class="btn btn-secondary" id="btnFusionner">Fusionner…</button>
     </div>
 
     <div id="listsState"><p class="mh-attente mh-attente-muette" role="status">Chargement de tes listes…</p><div class="mh-sq" aria-hidden="true"><div class="mh-sq-tuiles mh-sq-tuiles-larges"><div class="skeleton mh-sq-bloc" style="--h:180px"></div><div class="skeleton mh-sq-bloc" style="--h:180px"></div><div class="skeleton mh-sq-bloc" style="--h:180px"></div></div></div></div>
-    <div class="lists-grid" id="listsGrid"></div>
+    <ul class="lists-grid" id="listsGrid"></ul>
 
     <!-- PAGE-18 : les listes publiques d'autres comptes que l'on suit. -->
     <section class="ls-suivies" id="listesSuivies" hidden aria-labelledby="listesSuiviesTitre">
       <h2 id="listesSuiviesTitre">Listes suivies</h2>
-      <ul class="ls-suivies-liste" id="listesSuiviesListe"></ul>
+      <ul class="lists-grid" id="listesSuiviesListe"></ul>
     </section>
 
   </div>
@@ -71,27 +71,29 @@
       </div>
       <label class="list-modal-label" for="listName">Nom</label>
       <input type="text" id="listName" class="list-modal-input" maxlength="100" placeholder="Ex : À lire absolument">
-      <label class="list-modal-label" for="listDesc">Description <span style="color:var(--text3)">(optionnel)</span></label>
+      <label class="list-modal-label" for="listDesc">Description (facultatif)</label>
       <textarea id="listDesc" class="list-modal-input" rows="2" maxlength="500" placeholder="Une courte description…"></textarea>
-      <label class="list-modal-check">
-        <input type="checkbox" id="listPublic"> <span>Liste publique</span>
+      <label class="ls-choix">
+        <span><b>Liste publique</b><small>Toute personne qui a le lien peut la lire.</small></span>
+        <input type="checkbox" class="bascule" id="listPublic">
       </label>
       <!-- Audit AMEL-38 : les filtres de la bibliothèque calculaient déjà
            « statut X + catégorie Y », mais ce calcul était jetable — impossible
            de le figer, de le nommer, d'y revenir. Une liste intelligente n'a
            pas de membres : elle a des règles, et se recalcule à chaque
            ouverture. Elle ne se périme donc jamais. -->
-      <label class="list-modal-check">
-        <input type="checkbox" id="listSmart"> <span>Liste intelligente (contenu calculé automatiquement)</span>
+      <label class="ls-choix">
+        <span><b>Liste intelligente</b><small>Elle se remplit toute seule avec les séries de ta bibliothèque qui suivent tes critères.</small></span>
+        <input type="checkbox" class="bascule" id="listSmart">
       </label>
       <div id="listRules" hidden>
         <div class="list-modal-label" id="listRuleStatusLabel">Statuts de lecture</div>
-        <div class="list-rule-row" id="listRuleStatus" role="group" aria-labelledby="listRuleStatusLabel">
-          <label><input type="checkbox" value="reading"> En cours</label>
-          <label><input type="checkbox" value="completed"> Terminé</label>
-          <label><input type="checkbox" value="planned"> À lire</label>
-          <label><input type="checkbox" value="paused"> En pause</label>
-          <label><input type="checkbox" value="dropped"> Abandonné</label>
+        <div class="ls-statuts" id="listRuleStatus" role="group" aria-labelledby="listRuleStatusLabel">
+          <label><input type="checkbox" value="reading"><span>En cours</span></label>
+          <label><input type="checkbox" value="completed"><span>Terminé</span></label>
+          <label><input type="checkbox" value="planned"><span>À lire</span></label>
+          <label><input type="checkbox" value="paused"><span>En pause</span></label>
+          <label><input type="checkbox" value="dropped"><span>Abandonné</span></label>
         </div>
         <div class="list-rule-champs">
           <label>Catégorie<input type="text" id="listRuleCategory" class="list-modal-input" maxlength="64" placeholder="Peu importe" list="listRuleCategories"></label>
@@ -123,8 +125,9 @@
             <option value="25">Au moins 25</option>
           </select></label>
         </div>
-        <label class="list-modal-check">
-          <input type="checkbox" id="listRuleSourceActive"> <span>Seulement les sources activées</span>
+        <label class="ls-choix">
+          <span><b>Seulement les sources activées</b></span>
+          <input type="checkbox" class="bascule" id="listRuleSourceActive">
         </label>
         <!-- BIB-03 : ce que donnent les règles, pendant qu'on les choisit. -->
         <div class="la-apercu" id="listApercu" hidden>

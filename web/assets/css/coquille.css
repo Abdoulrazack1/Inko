@@ -75,7 +75,7 @@
   /* Chaque page garde la largeur qui convient à son contenu, mais toutes
      commencent au même endroit : sous le fil d'Ariane. Centrées chacune sur
      sa largeur, leur titre changeait de place d'une page à l'autre. */
-  body.page-body :is(.st-wrap, .jr-wrap, .dl-wrap, .nt-wrap, .im-wrap, .set-wrap, .sources-wrap, .pl-wrap, .up-wrap,
+  body.page-body :is(.st-wrap, .jr-wrap, .dl-wrap, .nt-wrap, .im-wrap, .set-wrap, .sources-wrap, .up-wrap,
     .hi-page, .ve-page, .sv, .sy, .pp, .ra, .dm) { margin-left: max(0px, calc((100% - 1200px) / 2)); margin-right: auto; }
 
   /* Ce qui s'ancre au bord gauche de la fenêtre s'écarte de la barre. */

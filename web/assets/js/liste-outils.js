@@ -1,4 +1,6 @@
-// liste-outils.js — compléter et ranger une liste sans la quitter (PAGE-07)
+// liste-outils.js — compléter et ranger une liste sans la quitter (PAGE-07),
+// la partager, et la carte d'une série : la même sur sa liste et sur celle
+// qu'on partage (UXD-75).
 (function () {
     'use strict';
     const MH = window.MH;
@@ -89,5 +91,51 @@
             MH.toast('Liste modifiée');
         } }] });
     }
-    window.MHListe = { TRIS, trier, ajouter, modifier };
+    /** « 9 séries », « 1 série », « Vide ». */
+    const compte = (n) => (n > 1 ? `${n} séries` : n ? '1 série' : 'Vide');
+
+    /**
+     * La carte d'une série dans une liste.
+     * @param {any} m  @param {{ etat?: string, plus?: boolean, glisse?: boolean }} [o]
+     */
+    function carte(m, o = {}) {
+        const href = `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(m.source || window.API.sources?.current || '')}`;
+        const titre = m.title || 'Sans titre', repli = MH.placeholderCover(m.id);
+        return MH.html`<li class="cd-serie-card" data-id="${m.id}"${o.glisse ? MH.brut(' draggable="true"') : ''}>
+            <a class="cd-serie-card-cover" href="${href}" tabindex="-1" aria-hidden="true" draggable="false"><img src="${MH.brut(MH.cover(m.cover, repli))}" alt="" loading="lazy" draggable="false" data-repli="${MH.brut(repli)}"></a>
+            <div class="cd-serie-card-pied"><a class="cd-serie-card-texte" href="${href}" draggable="false"><span class="cd-serie-card-title">${titre}</span>
+                ${o.etat ? MH.html`<span class="cd-serie-card-etat">${o.etat}</span>` : ''}</a>
+                ${o.plus ? MH.html`<button type="button" class="df-plus" aria-haspopup="menu" aria-label="Actions sur « ${titre} »">${MH.brut(MH.icon('points', 18))}</button>` : ''}</div></li>`;
+    }
+
+    /** Le lien public d'une liste, en QR et en clair (SOC-03). */
+    async function partager(liste, surPublique) {
+        // Une liste privée n'a pas d'adresse que les autres puissent ouvrir :
+        // on le propose ici, au lieu d'envoyer chercher le réglage ailleurs.
+        if (!liste.isPublic) {
+            if (!await MH.confirm('Elle est privée. Une fois publique, toute personne qui a le lien peut la lire.', { title: `Partager « ${liste.name} »`, okText: 'Rendre publique' })) return;
+            await window.API.me.updateList(liste.id, { isPublic: true });
+            liste.isPublic = true;
+            surPublique?.();
+        }
+        // Le serveur refuse aussi une liste publique quand le PROFIL est privé —
+        // c'est voulu. Sans cet avertissement, on enverrait un lien qui affiche
+        // « cette liste n'existe pas » à tout le monde, sans savoir pourquoi.
+        try {
+            const st = await window.API.me.settings();
+            if (st?.privacy?.privateProfile) {
+                const ok = await MH.confirm(
+                    'Ton profil est réglé sur « privé » : le lien affichera « liste introuvable » '
+                    + 'pour les autres, même si la liste est publique.\n\n'
+                    + 'Copier le lien quand même ?',
+                    { okText: 'Copier quand même', cancelText: 'Annuler' });
+                if (!ok) return;
+            }
+        } catch (e) { /* réglages indisponibles : on n'empêche pas le partage */ }
+        const url = `${location.origin}/liste.html?id=${encodeURIComponent(liste.id)}`;
+        if (!MH.partagerLien) await MH.charger('assets/js/partage-qr.js');
+        await MH.partagerLien({ titre: 'Partager la liste', url, texte: liste.name });
+    }
+
+    window.MHListe = { TRIS, trier, ajouter, modifier, compte, carte, partager };
 })();

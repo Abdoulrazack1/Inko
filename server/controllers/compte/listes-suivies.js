@@ -41,9 +41,19 @@ async function lister(req, res, next) {
              JOIN users u ON u.id = l.user_id
              LEFT JOIN user_settings s ON s.user_id = l.user_id
              WHERE ls.user_id = ? ORDER BY ls.suivie_le DESC`, [req.user.id]);
+        // De quoi la reconnaître : ses cinq premières couvertures (UXD-75).
+        const couvertures = new Map();
+        if (lignes.length) {
+            const [c] = await pool.query(
+                `SELECT list_id, manga_id, cover FROM (
+                    SELECT list_id, manga_id, cover, ROW_NUMBER() OVER (PARTITION BY list_id ORDER BY position, added_at) AS rang
+                    FROM list_items WHERE list_id IN (?)) x WHERE rang <= 5 ORDER BY list_id, rang`, [lignes.map((l) => l.id)]);
+            for (const x of c) couvertures.set(x.list_id, [...(couvertures.get(x.list_id) || []), { id: x.manga_id, cover: x.cover }]);
+        }
         const prive = (d) => { try { return !!(typeof d === 'string' ? JSON.parse(d) : d)?.privacy?.privateProfile; } catch (e) { return false; } };
         res.json(lignes.filter((l) => !prive(l.reglages)).map((l) => ({
             id: l.id, name: l.name, description: l.description, owner: l.owner, items: Number(l.items), suivieLe: l.suivie_le,
+            couvertures: couvertures.get(l.id) || [],
         })));
     } catch (e) { next(e); }
 }

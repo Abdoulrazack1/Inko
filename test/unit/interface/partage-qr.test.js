@@ -29,7 +29,7 @@ test('tailleModule : un QR lisible, qui tient sur un téléphone', () => {
 });
 
 test('la feuille de partage est branchée sur la liste et sur sa page publique', () => {
-    const detail = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'collection-detail.js'), 'utf8');
+    const detail = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'liste-outils.js'), 'utf8');
     const publique = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'liste.js'), 'utf8');
     assert.match(detail, /MH\.partagerLien\(\{ titre: 'Partager la liste'/);
     assert.match(publique, /id="plQr"/);

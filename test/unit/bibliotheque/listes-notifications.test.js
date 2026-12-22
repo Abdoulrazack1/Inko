@@ -20,12 +20,15 @@ const liste = (id, name, titres, createdAt) => ({ id, name, description: '', isP
 const LISTES = [liste(1, 'Été', ['Berserk'], '2026-03-01'), liste(2, 'Automne <b>', ['Vagabond', 'Slam Dunk'], '2026-01-01')];
 
 test('chercher et trier ses listes, accents compris', async (t) => {
-    const p = await ouvrir(t, 'collections.html', { 'GET /me/lists': LISTES });
+    // À partir de six : en dessous, tout tient à l'écran.
+    const autres = [3, 4, 5, 6].map((n) => liste(n, `Liste ${n}`, [], `2025-01-0${n}`));
+    const p = await ouvrir(t, 'collections.html', { 'GET /me/lists': [...LISTES, ...autres] });
     const noms = () => p.tous('.list-card-title').map((x) => x.textContent);
-    await p.attendre(() => noms().length === 2, 'les deux listes');
-    assert.deepEqual(noms(), ['Été', 'Automne <b>']);
+    await p.attendre(() => noms().length === 6, 'les six listes');
+    assert.equal(p.$('#listsOutils').hidden, false);
+    assert.deepEqual(noms().slice(0, 3), ['Été', 'Automne <b>', 'Liste 6']);
     p.saisir(p.$('#listsTri'), 'taille');
-    assert.deepEqual(noms(), ['Automne <b>', 'Été']);
+    assert.deepEqual(noms().slice(0, 2), ['Automne <b>', 'Été']);
     p.saisir(p.$('#listsRecherche'), 'ete');
     assert.deepEqual(noms(), ['Été']);
     p.saisir(p.$('#listsRecherche'), 'slam');
@@ -36,7 +39,8 @@ test('chercher et trier ses listes, accents compris', async (t) => {
 
 test('fusionner deux listes ; dupliquer', async (t) => {
     const p = await ouvrir(t, 'collections.html', { 'GET /me/lists': LISTES, 'POST /me/lists/copier': { id: 3, count: 3 } });
-    (await p.attendre(() => !p.$('#listsOutils').hidden && p.$('#btnFusionner'), 'le bouton')).click();
+    (await p.attendre(() => !p.$('#btnFusionner').hidden && p.$('#btnFusionner'), 'le bouton')).click();
+    assert.equal(p.$('#listsOutils').hidden, true, 'deux listes : rien à chercher');
     const coches = p.tous('.mh-modal input[type=checkbox]'), ok = p.$('.mh-modal [type=submit]');
     coches[0].click();
     assert.equal(ok.disabled, true, 'une seule liste ne se fusionne pas');
@@ -46,7 +50,8 @@ test('fusionner deux listes ; dupliquer', async (t) => {
     await p.attendre(() => p.envoi('POST', '/me/lists/copier') && !p.$('.mh-modal'), 'la fusion');
     assert.deepEqual(p.envoi('POST', '/me/lists/copier').corps, { depuis: [1, 2], name: 'Été + Automne <b>' });
     const q = await ouvrir(t, 'collections.html', { 'GET /me/lists': LISTES, 'POST /me/lists/copier': { id: 3 } });
-    (await q.attendre(() => q.$('[data-copie="1"]'), 'dupliquer')).click();
+    (await q.attendre(() => q.$('[data-list-id="1"] .df-plus'), 'les actions')).click();
+    (await q.attendre(() => q.tous('.mh-contexte button').find((b) => b.textContent === 'Dupliquer'), 'dupliquer')).click();
     await q.attendre(() => q.envoi('POST', '/me/lists/copier'), 'la copie');
     assert.deepEqual(q.envoi('POST', '/me/lists/copier').corps, { depuis: [1], name: 'Été (copie)' });
 });

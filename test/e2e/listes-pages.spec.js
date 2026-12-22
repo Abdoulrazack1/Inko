@@ -1,0 +1,88 @@
+'use strict';
+// UXD-75 : la page d'une liste. On range à la poignée (au clavier ici, c'est la
+// même route), on retire et on annule, on rend publique en partageant, et une
+// liste intelligente se règle depuis sa page.
+const { test, expect } = require('@playwright/test');
+const { passerPremierLancement } = require('../helpers/e2e');
+
+test.use({ serviceWorkers: 'block' });
+const tient = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+
+for (const [nom, largeur, hauteur] of [['bureau', 1280, 800], ['téléphone', 390, 844]]) test(`organiser une liste : ${nom}`, async ({ page }) => {
+    test.setTimeout(60000);
+    await page.setViewportSize({ width: largeur, height: hauteur });
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/collections.html');
+    await page.waitForFunction(() => window.API?.isLoggedIn?.());
+    const id = await page.evaluate(async () => {
+        const l = await API.me.createList({ name: 'À organiser' });
+        for (const t of ['Un', 'Deux', 'Trois']) await API.me.addToList(l.id, 'org-' + t, { source: 'mangadex', title: t });
+        return l.id;
+    });
+    try {
+        await page.goto('/collection-detail.html?id=' + id);
+        const titres = page.locator('.cd-serie-card-title'), rangees = page.locator('.df-rangee .df-titre');
+        await expect(titres).toHaveText(['Un', 'Deux', 'Trois']);
+        await page.locator('#cdOrganiser').click();
+        await expect(rangees).toHaveText(['Un', 'Deux', 'Trois']);
+        // La poignée garde le focus pendant qu'on monte.
+        await page.getByRole('button', { name: 'Déplacer « Trois »' }).focus();
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('ArrowUp');
+        await expect(rangees).toHaveText(['Trois', 'Un', 'Deux']);
+        // Retirer, puis annuler : elle revient à sa place.
+        await page.getByRole('button', { name: 'Retirer « Un »' }).click();
+        await expect(rangees).toHaveText(['Trois', 'Deux']);
+        await page.getByRole('button', { name: 'Annuler' }).click();
+        await expect(rangees).toHaveText(['Trois', 'Un', 'Deux']);
+        expect(await tient(page)).toBe(true);
+        await page.locator('#cdFini').click();
+        await expect(titres).toHaveText(['Trois', 'Un', 'Deux']);
+        await page.reload();
+        await expect(titres).toHaveText(['Trois', 'Un', 'Deux']);
+        expect(await tient(page)).toBe(true);
+    } finally { await page.evaluate((x) => API.me.deleteList(x), id); }
+});
+
+test('partager une liste privée propose de la rendre publique ; son ⋯ la referme', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/collections.html');
+    await page.waitForFunction(() => window.API?.isLoggedIn?.());
+    const id = await page.evaluate(async () => (await API.me.createList({ name: 'Encore privée' })).id);
+    // Un profil privé demande une seconde confirmation : ce n'est pas l'objet ici.
+    await page.route('**/api/me/settings', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: { privacy: { privateProfile: false } } }) : r.continue()));
+    try {
+        await page.goto('/collection-detail.html?id=' + id);
+        const faits = page.locator('.cd-faits');
+        await expect(faits).toContainText('Privée');
+        await page.locator('#cdPlus').click();
+        await expect(page.getByRole('menuitem', { name: 'Rendre privée' })).toHaveCount(0);
+        await page.getByRole('menuitem', { name: 'Partager' }).click();
+        await page.getByRole('button', { name: 'Rendre publique' }).click();
+        await expect(page.locator('#pqrLien')).toHaveValue(new RegExp(`/liste\\.html\\?id=${id}$`));
+        await expect(faits).toContainText('Publique');
+        await page.getByRole('button', { name: 'Fermer' }).click();
+        await page.locator('#cdPlus').click();
+        await page.getByRole('menuitem', { name: 'Rendre privée' }).click();
+        await expect(faits).toContainText('Privée');
+        expect(await page.evaluate(async (x) => (await API.me.lists()).find((l) => l.id === x).isPublic, id)).toBe(false);
+    } finally { await page.evaluate((x) => API.me.deleteList(x), id); }
+});
+
+test('une liste intelligente se règle depuis sa page, et ne se range pas', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/collections.html');
+    await page.waitForFunction(() => window.API?.isLoggedIn?.());
+    const id = await page.evaluate(async () => (await API.me.createList({ name: 'Toute seule', rules: { status: ['paused'], category: 'aucune-xyz' } })).id);
+    try {
+        await page.goto('/collection-detail.html?id=' + id);
+        await expect(page.locator('.cd-faits')).toContainText('Intelligente');
+        await expect(page.locator('#cdAjouter, #cdOrganiser')).toHaveCount(0);
+        await expect(page.locator('#cdContent')).toContainText('ne suit ses critères');
+        await page.locator('#cdPlus').click();
+        await page.getByRole('menuitem', { name: 'Régler les critères' }).click();
+        await expect(page.locator('#listName')).toHaveValue('Toute seule');
+        await expect(page.locator('#listSmart')).toBeChecked();
+        await expect(page.locator('#listRuleStatus input[value="paused"]')).toBeChecked();
+    } finally { await page.evaluate((x) => API.me.deleteList(x), id); }
+});

@@ -99,10 +99,6 @@ test('la classe est declaree une fois, dans la feuille partagee', () => {
     // doublement la classe etait posee et sans effet.
     assert.match(css, /\.chiffre-zero\.chiffre-zero \{ color: var\(--text3\); \}/,
         'une seule declaration, dans global.css, et assez lourde pour gagner');
-    for (const [f, sel] of [['collection-detail.css', '.cd-stat-num']]) {
-        assert.match(lire('web', 'assets', 'css', f), new RegExp(sel.replace(/[.*]/g, '\\$&') + '[^}]*color:'),
-            f + ' colore encore son chiffre : c’est ce que le doublement paie');
-    }
     // Et nulle part ailleurs : la decision ne doit pas se redessiner page
     // par page — c'est exactement le defaut qu'on corrige.
     for (const f of fs.readdirSync(path.join(RACINE, 'web', 'assets', 'css'))) {
@@ -126,7 +122,6 @@ test('les tuiles de chiffres passent toutes par l’aide', () => {
     const ECRANS = {
         'profil.js': ['.profil-stat-num', '.stat-mini-num'],
         'stats.js': [],
-        'collection-detail.js': ['.cd-stat-num'],
     };
     for (const [f, selecteurs] of Object.entries(ECRANS)) {
         const src = lire('web', 'assets', 'js', f);
@@ -137,8 +132,6 @@ test('les tuiles de chiffres passent toutes par l’aide', () => {
                 f + ' : ' + nom + ' pose encore son texte sans passer par MH.chiffre');
         }
     }
-    assert.match(lire('web', 'assets', 'js', 'collection-detail.js'),
-        /class="cd-stat-num \$\{MH\.classeChiffre\(items\.length\)\}"/);
     // Sept tuiles, huit appels : le temps de lecture est ecrit deux fois —
     // l'estimation d'abord, la mesure quand la route repond.
     assert.equal((lire('web', 'assets', 'js', 'profil.js').match(/MH\.chiffre\(/g) || []).length, 8,

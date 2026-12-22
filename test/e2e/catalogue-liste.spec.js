@@ -74,7 +74,8 @@ test('liste : ajouter, trier, modifier', async ({ page }) => {
     await expect(titres).toHaveText(['Zèbre', 'Abeille']);
     await page.locator('#cdTri').selectOption('titre');
     await expect(titres).toHaveText(['Abeille', 'Zèbre']);
-    await page.locator('#cdModifier').click();
+    await page.locator('#cdPlus').click();
+    await page.getByRole('menuitem', { name: 'Modifier' }).click();
     await page.locator('#loDesc').fill('Des bêtes <b>rayées</b>');
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(page.locator('.cd-desc')).toHaveText('Des bêtes <b>rayées</b>');
