@@ -2,7 +2,9 @@ package app.inko.mobile;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.view.KeyEvent;
+import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 
 /**
@@ -34,8 +36,17 @@ import com.getcapacitor.BridgeActivity;
  */
 public class MainActivity extends BridgeActivity {
 
+    /** Au-delà, l'écran de démarrage part même si la page n'a rien dit. */
+    private static final long DEMARRAGE_MAX_MS = 3000;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // UXD-19 : l'écran de démarrage reste jusqu'à ce que la page ait annoncé
+        // son thème. Sinon il s'efface sur une vue encore vide, donc blanche.
+        final long debut = SystemClock.uptimeMillis();
+        BarresPlugin.pagePrete = false;
+        SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(
+            () -> !BarresPlugin.pagePrete && SystemClock.uptimeMillis() - debut < DEMARRAGE_MAX_MS);
         Tls13.installer();   // avant la première requête de la page
         // Enregistré AVANT super.onCreate, et ce n'est pas un détail : c'est
         // `onCreate` qui construit le pont à partir du `Bridge.Builder`.
@@ -50,6 +61,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BarresPlugin.class);
         super.onCreate(savedInstanceState);
         if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), getCacheDir()));
+        BarresPlugin.auLancement(this, getBridge() == null ? null : getBridge().getWebView());
         // L'intention de lancement est DÉPOSÉE ici ; c'est la page qui viendra
         // la chercher quand elle sera prête. Naviguer depuis `onCreate`
         // partirait dans le vide : le WebView n'a encore rien chargé.

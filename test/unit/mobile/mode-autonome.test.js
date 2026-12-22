@@ -90,14 +90,12 @@ test('l’écran de démarrage Android ne porte plus le gabarit Capacitor', () =
         if (fs.existsSync(path.join(res, d, 'splash.png'))) restants.push(d + '/splash.png');
     }
     assert.deepEqual(restants, [], `splash.png du gabarit encore présents : ${restants.join(', ')}`);
-    assert.ok(fs.existsSync(path.join(res, 'drawable', 'splash.xml')),
-        'un écran de démarrage vectoriel doit le remplacer');
-
-    // Un VectorDrawable ne se pose pas via `<bitmap>` : cette balise n'accepte
-    // qu'une image matricielle, et l'inflation échouerait — écran vide.
-    const splash = fs.readFileSync(path.join(res, 'drawable', 'splash.xml'), 'utf8');
-    assert.ok(!/<bitmap[^>]*splash_kanji/.test(splash),
-        'le kanji vectoriel doit être posé en android:drawable, pas en <bitmap>');
+    // UXD-19 : le système dessine l'écran, d'après le thème de lancement.
+    const styles = fs.readFileSync(path.join(res, 'values', 'styles.xml'), 'utf8');
+    assert.match(styles, /windowSplashScreenAnimatedIcon">@drawable\/demarrage_icone</);
+    // `<bitmap>` n'accepte qu'une image matricielle : un vecteur y laisserait un écran vide.
+    const icone = fs.readFileSync(path.join(res, 'drawable', 'demarrage_icone.xml'), 'utf8');
+    assert.ok(!/<bitmap/.test(icone) && /@drawable\/splash_kanji/.test(icone));
 });
 
 // ── Sans hub, on ne parle pas de « session expirée » ─────────
