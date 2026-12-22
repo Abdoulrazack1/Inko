@@ -298,7 +298,7 @@ jobs:
       # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
       - name: Modules chargés à la demande
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js
+        run: npx playwright test test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js
 
       # Les textes illisibles : accueil, bibliothèque, fiche et lecteur, dans
       # les quatre thèmes.

@@ -87,3 +87,50 @@ test('série introuvable : une explication et une sortie, pas de code technique'
     await p.attendre(() => /Réessayer/.test(p.texte('#serieHero')), 'le bouton Réessayer');
     assert.doesNotMatch(p.texte('#serieHero'), /Failed to fetch|undefined|null/);
 });
+
+/** Un serveur qui retient la note, pour suivre un aller-retour complet. */
+function serveurDeNotes(mine) {
+    const etat = { mine };
+    return { etat, routes: {
+        'GET /ratings/m1': () => ({ average: etat.mine ? etat.mine.rating : null, count: etat.mine ? 1 : 0, mine: etat.mine }),
+        'PUT /ratings/m1': (c) => { etat.mine = { ...c }; return { ok: true }; },
+        'DELETE /ratings/m1': () => { etat.mine = null; return { ok: true }; },
+    } };
+}
+
+test('retirer sa note : elle part avec l’avis, et « Annuler » rend les deux', async (t) => {
+    const s = serveurDeNotes({ rating: 7, review: 'Très <bien>' });
+    const p = await ouvrir(t, { sup: s.routes });
+    const b = await p.attendre(() => p.$('#btnRetirerNote'), 'le bouton');
+    assert.equal(b.hidden, false);
+    b.click();
+    await p.attendre(() => p.$('.undo-bar'), 'la barre d’annulation');
+    assert.equal(s.etat.mine, null);
+    assert.match(p.texte('#rateHint'), /Clique une étoile/);
+    assert.equal(p.$('#reviewText').value, '');
+    assert.equal(p.$('#btnRetirerNote').hidden, true, 'plus rien à retirer');
+    p.$('.undo-bar button').click();
+    await p.attendre(() => /3,5\/5/.test(p.texte('#rateHint')), 'la note revenue');
+    assert.deepEqual({ ...s.etat.mine }, { rating: 7, review: 'Très <bien>' });
+    assert.equal(p.$('#reviewText').value, 'Très <bien>');
+});
+
+test('noter puis retirer aussitôt : le bouton apparaît avec la note', async (t) => {
+    const s = serveurDeNotes(null);
+    const p = await ouvrir(t, { sup: s.routes });
+    const b = await p.attendre(() => p.$('#btnRetirerNote'), 'le panneau');
+    assert.equal(b.hidden, true);
+    p.$('.rate-hit[data-v="8"]').click();
+    await p.attendre(() => !p.$('#btnRetirerNote').hidden, 'le bouton');
+    p.$('#btnRetirerNote').click();
+    await p.attendre(() => s.etat.mine === null && p.$('.undo-bar'), 'le retrait');
+});
+
+test('retrait refusé par le serveur : la note reste affichée', async (t) => {
+    const s = serveurDeNotes({ rating: 6, review: null });
+    const p = await ouvrir(t, { sup: { ...s.routes, 'DELETE /ratings/m1': { statut: 500, corps: { error: 'panne' } } } });
+    (await p.attendre(() => p.$('#btnRetirerNote'), 'le bouton')).click();
+    await p.attendre(() => p.envois('DELETE', '/ratings/m1').length && !p.$('#btnRetirerNote').disabled, 'le bouton rendu');
+    assert.match(p.texte('#rateHint'), /3,0\/5/);
+    assert.equal(p.$('.undo-bar'), null);
+});
