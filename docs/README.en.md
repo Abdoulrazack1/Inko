@@ -114,6 +114,7 @@ before anything is written to disk.
 | Livres en français | book | fr |
 | Wikisource | book | fr |
 | Wikisource (anglais) | book | en |
+| Internet Archive | book (images) | multi |
 | Gallica | book (images) | fr |
 
 **A source depends on a third-party website**, which can change its pages,

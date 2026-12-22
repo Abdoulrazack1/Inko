@@ -46,6 +46,7 @@ Pour la désactiver : supprime le dossier `server/extensions/<id>/`.
 | `wikisource` | fr.wikisource.org (API) | fr | ✅ Stable | Domaine public, œuvres relues |
 | `wikisource-en` | en.wikisource.org (API) | en | 🆕 Nouvelle | Domaine public, œuvres relues |
 | `gallica` | gallica.bnf.fr (API) | fr | 🆕 Nouvelle | BD anciennes et livres du domaine public |
+| `internet-archive` | archive.org (API) | multi | 🆕 Nouvelle | Livres d’avant 1931, numérisés page par page |
 | `weebcentral` | weebcentral.com | en | ✅ Stable | Grand catalogue anglais (HTMX) |
 
 ## Développer ta propre extension
