@@ -25,16 +25,26 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/recherche.css">
+  <link rel="stylesheet" href="assets/css/eventail.css">
   <link rel="stylesheet" href="assets/css/auteur.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
   <div class="container au-page" id="auPage">
-    <p class="au-sur">Auteur</p>
-    <h1 id="auNom">Auteur</h1>
+    <div class="affiche au-une" id="auUne">
+      <div class="au-texte">
+        <p class="au-sur">Auteur</p>
+        <h1 id="auNom">Auteur</h1>
+        <p class="au-faits" id="auFaits"></p>
+        <div class="au-gestes">
+          <button type="button" class="btn btn-primary" id="auSuivre" aria-pressed="false" hidden></button>
+          <a class="btn btn-ghost" id="auRecherche" href="recherche.html">Chercher ce nom dans les titres</a>
+        </div>
+      </div>
+      <div class="eventail" aria-hidden="true"></div>
+    </div>
     <p class="au-etat" id="auEtat" role="status" aria-live="polite">Recherche sur tes sources…</p>
-    <p class="au-autre"><a id="auRecherche" href="recherche.html">Chercher aussi ce nom dans les titres</a></p>
     <div id="auListe" aria-busy="true"></div>
   </div>
   </main>
@@ -47,6 +57,11 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/masquage.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
+  <script src="assets/js/eventail.js"></script>
+  <script src="assets/js/recherche-filtres.js"></script>
+  <script src="assets/js/noms-auteurs.js"></script>
+  <script src="assets/js/recherches-enregistrees.js"></script>
   <script src="assets/js/auteur.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

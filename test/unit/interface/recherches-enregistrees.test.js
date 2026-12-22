@@ -11,7 +11,7 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 function charger() {
     const w = loadScripts(['recherche-filtres.js', 'recherches-enregistrees.js']);
     let stock = [];
-    w.UserData = { getRecherches: () => stock, setRecherches: (l) => { stock = [...l].slice(0, 10); } };
+    w.UserData = { getRecherches: () => stock, setRecherches: (l) => { stock = [...l].slice(0, 20); } };
     w.MH.isNovelSource = (s) => s === 'roman';
     return { w, R: w.MHRecherches, stock: () => stock };
 }
@@ -80,4 +80,36 @@ test('branché sur la recherche et l’accueil ; la page lit t et st', () => {
     const r = lire('web', 'assets', 'js', 'recherche.js');
     assert.match(r, /MHRecherches\?\.depuisAdresse\(location\.search\)/);
     assert.match(r, /data-se-enregistrer/);
+});
+
+test('DEC-14 : suivre un auteur ne signale que ses nouvelles œuvres, jamais une source de plus', async () => {
+    const w = loadScripts(['noms-auteurs.js', 'recherches-enregistrees.js']);
+    let stock = [];
+    w.UserData = { getRecherches: () => stock, setRecherches: (l) => { stock = [...l].slice(0, 20); } };
+    const R = w.MHRecherches;
+    const { recherche } = R.suivreAuteur('Aki Mori', ['Lame du Nord']);
+    assert.strictEqual(R.adresse(recherche), 'auteur.html?nom=Aki%20Mori');
+    assert.strictEqual(R.resume(recherche), 'auteur');
+    assert.strictEqual(R.auteurSuivi('MORI Aki').id, recherche.id, 'le même nom dans l’autre ordre');
+    assert.strictEqual(R.auteurSuivi('Ren Sato'), null);
+
+    const envois = [];
+    let items = [{ id: 1, title: 'LAME DU NORD', author: 'Mori Aki' }, { id: 2, title: 'Aki Mori, la vie', author: 'Quelqu’un' }];
+    const opts = (jours) => ({ maintenant: Date.now() + jours * 24 * 3600e3 + 1000, chercher: async () => groupes(items, 'autre-source'), notifier: async (r, n) => { envois.push([r.nom, [...n].map((x) => x.title)]); } });
+    assert.strictEqual(await R.verifier(opts(1)), 0, 'déjà connue ailleurs, et un titre qui cite le nom ne compte pas');
+    items = [...items, { id: 3, title: 'Ciel de cendres', authors: ['Aki Mori', 'Ren Sato'] }];
+    assert.strictEqual(await R.verifier(opts(3)), 1);
+    assert.deepStrictEqual(envois, [['Aki Mori', ['Ciel de cendres']]]);
+});
+
+test('DEC-14 : dix auteurs et dix recherches, chacun sa limite', () => {
+    const w = loadScripts(['noms-auteurs.js', 'recherches-enregistrees.js']);
+    let stock = [];
+    w.UserData = { getRecherches: () => stock, setRecherches: (l) => { stock = [...l].slice(0, 20); } };
+    const R = w.MHRecherches;
+    for (let i = 0; i < 10; i++) assert.ok(R.suivreAuteur('Nom ' + 'abcdefghij'[i]).recherche);
+    assert.match(R.suivreAuteur('Un de trop').erreur, /10 auteurs suivis au plus/);
+    for (let i = 0; i < 10; i++) assert.ok(R.enregistrer({ nom: 'r' + i, q: 'r' + i }).recherche);
+    assert.match(R.enregistrer({ nom: 'r10', q: 'r10' }).erreur, /10 recherches au plus/);
+    assert.strictEqual(stock.length, 20);
 });

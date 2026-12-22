@@ -6,7 +6,7 @@ const { loadScripts } = require('../../helpers/dom');
 const ici = (x) => JSON.parse(JSON.stringify(x));
 
 test('le même nom, sans casse, accents ni ordre, et parmi plusieurs auteurs', () => {
-    const { MHAuteur: A } = loadScripts(['auteur.js']);
+    const { MHAuteur: A } = loadScripts(['noms-auteurs.js']);
     assert.strictEqual(A.memeAuteur({ author: 'Eiichirō Oda' }, 'oda eiichiro'), true);
     assert.strictEqual(A.memeAuteur({ authors: ['Tite Kubo', 'ODA, Eiichiro'] }, 'Eiichiro Oda'), true);
     assert.strictEqual(A.memeAuteur({ author: 'Ohba Tsugumi, Obata Takeshi' }, 'Takeshi Obata'), true);
@@ -16,7 +16,7 @@ test('le même nom, sans casse, accents ni ordre, et parmi plusieurs auteurs', (
 });
 
 test('une carte par œuvre, toutes sources réunies, la plus récente d’abord', () => {
-    const { MHAuteur: A } = loadScripts(['auteur.js']);
+    const { MHAuteur: A } = loadScripts(['noms-auteurs.js']);
     const oeuvres = A.regrouper([
         { source: 'a', sourceName: 'A', items: [{ id: '1', title: 'Wanted!', author: 'Oda Eiichiro', year: 1992 }, { id: '2', title: 'One Piece', author: 'Oda Eiichiro', year: 1997 }, { id: '3', title: 'Oda, biographie', author: 'Autre' }] },
         { source: 'b', sourceName: 'B', items: [{ id: 'x', title: 'ONE PIECE', authors: ['Eiichiro Oda'] }] },

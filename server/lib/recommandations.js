@@ -58,15 +58,16 @@ async function recommander(pool, expediteur, corps, notifier = require('./notify
 module.exports = { message, membres, recommander, MOT_MAX, PAR_JOUR };
 
 // ── DEC-08 : alerte d'une recherche enregistrée ──
-/** La notification d'une recherche qui a des nouveautés, ou null si le lien n'est pas une recherche. */
+/** La notification d'une recherche ou d'un auteur suivi (DEC-14) qui a des nouveautés, ou null si le lien mène ailleurs. */
 function alerteRecherche({ nom, nombre, lien, exemples }) {
-    if (!/^\/recherche\.html\?[^\s<>"]*$/.test(String(lien || ''))) return null;
+    if (!/^\/(recherche|auteur)\.html\?[^\s<>"]*$/.test(String(lien || ''))) return null;
+    const auteur = lien.startsWith('/auteur.html');
     const n = Number(nombre);
     const ex = (Array.isArray(exemples) ? exemples : []).map((t) => String(t).trim()).filter(Boolean).slice(0, 3);
     return {
         type: 'recherche_alerte', groupKey: 'recherche:' + String(nom).slice(0, 80),
-        title: `« ${nom} » : ${n} nouveauté${n > 1 ? 's' : ''}`,
-        body: ex.length ? ex.join(', ') + (n > ex.length ? '…' : '') : 'De nouvelles œuvres répondent à ta recherche.',
+        title: auteur ? `${nom} : ${n} nouvelle${n > 1 ? 's' : ''} œuvre${n > 1 ? 's' : ''}` : `« ${nom} » : ${n} nouveauté${n > 1 ? 's' : ''}`,
+        body: ex.length ? ex.join(', ') + (n > ex.length ? '…' : '') : auteur ? 'À lire dans tes sources.' : 'De nouvelles œuvres répondent à ta recherche.',
         link: lien,
     };
 }

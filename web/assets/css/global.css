@@ -2554,8 +2554,6 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
-    .db-carte { height: 0; padding-top: 150%; }
-    .db-carte > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .rep-ouvrir { height: 0; padding-top: 150%; }
     .rep-ouvrir > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .shelf-cover { height: 0; padding-top: 150%; }
@@ -2585,6 +2583,8 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .rep-lien .rep-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .db-couv { height: 108px; }
     .dl-gcover { height: 84px; }
+    .ev-carte { height: 0; padding-top: 150%; }
+    .ev-carte > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .manga-card-cover { height: 0; padding-top: 150%; }
     .manga-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .hi-couv img { height: 132px; }
