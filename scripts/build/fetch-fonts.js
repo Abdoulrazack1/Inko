@@ -98,7 +98,8 @@ function get(url, asBuffer = false) {
     }
 
     // Les polices d'attente sont écrites à la main, en fin de feuille : on les garde.
-    const ancienne = fs.existsSync(OUT_CSS) ? fs.readFileSync(OUT_CSS, 'utf8') : '';
+    let ancienne = '';
+    try { ancienne = fs.readFileSync(OUT_CSS, 'utf8'); } catch (e) { /* première génération */ }
     const attente = ancienne.indexOf("/* Polices d'attente");
     if (attente >= 0) css += ancienne.slice(attente);
     fs.writeFileSync(OUT_CSS, css);
