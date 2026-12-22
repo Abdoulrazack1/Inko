@@ -53,7 +53,7 @@ const inko = {
     AniList: 'writable',   // anilist.js
     CSS: 'readonly',       // CSS.escape()
     // Bibliothèques vendorisées, chargées par <script> sur certaines pages
-    THREE: 'readonly', gsap: 'readonly', ScrollTrigger: 'readonly',
+    THREE: 'readonly',
     JSZip: 'readonly', pdfjsLib: 'readonly', YT: 'readonly',
 };
 

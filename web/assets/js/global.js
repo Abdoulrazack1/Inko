@@ -763,29 +763,12 @@
         (document.body || document.documentElement).appendChild(s);
     })();
 
-    // Injecte les animations (GSAP) sur toutes les pages — décoratif, non bloquant.
-    // Sauté si l'utilisateur préfère les mouvements réduits.
+    // L'arrivée des cartes : décoratif, chargé après la page (UXD-07).
     (function loadMotion() {
-        if (document.getElementById('inko-motion-js')) return;
-        if (window.MH?.mouvementReduit?.()) return;
-
-        // IX.14 : GSAP et ScrollTrigger — 114 Ko et du temps de calcul — pour
-        // des animations d'apparition au défilement. Sur un téléphone, ce
-        // temps de calcul se prend sur le défilement lui-même, c'est-à-dire
-        // sur le seul geste qui compte. Les TRANSITIONS CSS restent : elles
-        // sont gratuites et portent l'essentiel du retour visuel.
-        if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return;
-        const add = (src, id, onload) => {
-            const s = document.createElement('script');
-            s.src = src; if (id) s.id = id; s.defer = true; if (onload) s.onload = onload;
-            (document.body || document.documentElement).appendChild(s);
-            return s;
-        };
-        add('/assets/vendor/gsap.min.js', 'inko-gsap-js', () => {
-            add('/assets/vendor/ScrollTrigger.min.js', 'inko-st-js', () => {
-                add('/assets/js/motion.js', 'inko-motion-js');
-            });
-        });
+        if (document.getElementById('inko-motion-js') || window.MH?.mouvementReduit?.()) return;
+        const s = document.createElement('script');
+        s.id = 'inko-motion-js'; s.src = '/assets/js/motion.js'; s.async = false;
+        (document.body || document.documentElement).appendChild(s);
     })();
 
     /* ── Toast ───────────────────────────────────────────── */

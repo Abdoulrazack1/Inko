@@ -37,8 +37,6 @@ const VENDOR = {
     'jszip.min.js': { nom: 'JSZip 3.10.1 (comprend pako, MIT)', licence: 'MIT, choisie parmi MIT ou GPLv3', url: 'https://github.com/Stuk/jszip', texte: () => MIT('Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso') },
     'pdf.min.js': { nom: 'PDF.js', licence: 'Apache-2.0', url: 'https://github.com/mozilla/pdf.js', texte: () => 'Copyright 2023 Mozilla Foundation\n\nTexte : voir « Apache License 2.0 » en fin de document.' },
     'pdf.worker.min.js': null,   // même composant que pdf.min.js
-    'gsap.min.js': { nom: 'GSAP 3.13.0 et ScrollTrigger', licence: 'GreenSock Standard License (gratuite, non libre)', url: 'https://gsap.com/standard-license', texte: () => 'Copyright 2025, GreenSock. All rights reserved.\nSubject to the terms at https://gsap.com/standard-license' },
-    'ScrollTrigger.min.js': null,
     // FMT-01 : décodeur d'archives (CBR, CB7, CBT), chargé à la demande par archives.js.
     'libarchive/': { nom: 'libarchive.js 2.0.2 (libarchive en WebAssembly, avec Comlink)', licence: 'MIT ; libarchive : BSD-2-Clause ; Comlink : Apache-2.0',
         url: 'https://github.com/nika-begiashvili/libarchivejs',

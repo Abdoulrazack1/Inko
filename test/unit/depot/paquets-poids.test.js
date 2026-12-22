@@ -23,7 +23,7 @@ test('PER-10 : ni le paquet mobile ni la précache ne les embarquent', () => {
 
 test('PER-11 : les grosses bibliothèques ne sont pas précachées pour toutes les pages', () => {
     const sw = lire('web', 'service-worker.js');
-    for (const lourd of ['pdf.worker', 'three.min', 'gsap']) {
+    for (const lourd of ['pdf.worker', 'three.min']) {
         assert.ok(!sw.includes(lourd), `${lourd} ne doit pas entrer dans la précache`);
     }
 });
