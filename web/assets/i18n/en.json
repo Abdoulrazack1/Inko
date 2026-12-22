@@ -20,6 +20,19 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "File d’attente": "Queue",
+    "Relancer les échecs": "Retry failed",
+    "Vider la file": "Clear the queue",
+    "Flèche haut ou bas pour changer de place": "Up or down arrow to move it",
+    "Le prochain": "Up next",
+    "En attente": "Waiting",
+    "Démarrage…": "Starting…",
+    "Télécharger en premier": "Download first",
+    "Monter": "Move up",
+    "Descendre": "Move down",
+    "Mettre en dernier": "Move to the end",
+    "Vider la file d’attente ?": "Clear the queue?",
+    "File vidée": "Queue cleared",
     "Actions": "Actions",
     "Peu importe": "Any",
     "Étiquette": "Tag",
@@ -2622,6 +2635,12 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^(\\d+) pages sur (\\d+)$", "$1 of $2 pages"],
+    ["^Déplacer (.+), Chap\\. (.+)$", "Move $1, Ch. $2"],
+    ["^Actions pour (.+), Chap\\. (.+)$", "Actions for $1, Ch. $2"],
+    ["^(\\d+) chapitres? · (\\d+) en échec · en pause$", "$1 chapters · $2 failed · paused"],
+    ["^(\\d+) chapitres? · (\\d+) en échec$", "$1 chapters · $2 failed"],
+    ["^(\\d+) chapitres? · en pause$", "$1 chapters · paused"],
     [
       "^Trier par : (.+)$",
       "Sort by: $1"
