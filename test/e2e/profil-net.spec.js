@@ -21,6 +21,8 @@ for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone',
 test('l’historique du profil au téléphone : filtres lisibles, gestes assez grands', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await figer(page, 'dark');
+    // Sans ça, l'essai dépendrait de ce que les autres ont lu avant lui.
+    await page.route(/\/api\/me\/events/, (r) => r.fulfill({ json: [3, 2, 1].map((n) => ({ type: 'read', mangaId: 'ref-1', chapterId: `c${n}`, source: 'weebcentral', at: `2026-12-01T0${n + 5}:00:00Z`, metadata: { chapter: n } })) }));
     await page.goto('/profil.html#tab-history');
     const retirer = page.getByRole('button', { name: /^Retirer « / }).first();
     await expect(retirer).toBeVisible();
