@@ -14,8 +14,8 @@
 
     /**
      * @param {{ titre?: string, x: number, y: number, declencheur?: HTMLElement|null,
-     *   entrees: Array<{ ico: string, libelle: string, act: () => void, danger?: boolean }|null> }} o
-     *   `null` dans `entrees` pose un trait de séparation.
+     *   entrees: Array<{ ico: string, libelle: string, act: () => void, danger?: boolean, coche?: string|null }|null> }} o
+     *   `null` dans `entrees` pose un trait de séparation ; `coche` (« true », « false ») en fait une option.
      */
     window.MH.menuContexte = function (o) {
         fermer?.();
@@ -29,7 +29,7 @@
             border:0;border-radius:var(--r-controle);background:none;color:inherit;font:inherit;
             font-size:var(--t-s);text-align:left;cursor:pointer}
         .mh-contexte button:hover,.mh-contexte button:focus-visible{background:var(--bg3)}
-        .mh-contexte button svg{flex:none;color:var(--text3)}
+        .mh-contexte button svg{flex:none;color:var(--text3)} .mh-contexte button > span{flex:1}
         .mh-contexte .danger,.mh-contexte .danger svg{color:color-mix(in srgb,var(--hanko) 60%,var(--text))}
         .mh-contexte hr{margin:var(--sp-1) 10px;border:0;border-top:1px solid var(--border)}`);
 
@@ -46,12 +46,14 @@
             if (!e) { menu.append(document.createElement('hr')); continue; }
             const b = document.createElement('button');
             b.type = 'button';
-            b.setAttribute('role', 'menuitem');
+            b.setAttribute('role', e.coche ? 'menuitemcheckbox' : 'menuitem');
+            if (e.coche) b.setAttribute('aria-checked', e.coche);
             if (e.danger) b.className = 'danger';
             b.innerHTML = window.MH.icon(e.ico, 17);
             const t = document.createElement('span');
             t.textContent = e.libelle;
             b.append(t);
+            if (e.coche === 'true') b.insertAdjacentHTML('beforeend', window.MH.icon('check', 16));
             b.addEventListener('click', () => { clore(); e.act(); });
             menu.append(b);
         }

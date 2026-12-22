@@ -39,7 +39,8 @@ test('filtrer par date, choisir des notes, les exporter puis les supprimer', asy
     await expect(page.locator('.jr-note')).toHaveCount(3);
 
     // Sélection : deux notes cochées, exportées, puis supprimées.
-    await page.locator('#jrSelect').click();
+    await page.getByRole('button', { name: 'Plus d’actions' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Choisir des notes' }).click();
     await expect(page.locator('#jrSelBar')).toBeVisible();
     await expect(page.locator('#jrSelExport')).toBeDisabled();
     await page.locator('[data-coche="n1"]').check();

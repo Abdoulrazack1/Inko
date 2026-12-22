@@ -5,6 +5,8 @@
 //   data-actions        la rangée de boutons
 //   data-second         un bouton secondaire (sa valeur : un autre libellé)
 //   data-actions-plus   le bouton « ⋯ » (sa valeur : le titre du menu)
+//   data-actions="toujours"   « ⋯ » à toutes les largeurs (un menu à la souris)
+//   data-ouvre-panneau  un bouton visible qui montre ce panneau-là
 //   data-panneau        un bloc de réglages, ouvert depuis le menu
 // coquille.css range `data-second` et `data-panneau` sous 641 px. Le menu
 // presse les vrais boutons ; un panneau y vient entier, puis reprend sa place.
@@ -23,15 +25,22 @@
             ico: b.dataset.ico, coche: b.getAttribute('aria-pressed'), act: () => b.click(),
             libelle: b.dataset.second || b.textContent.trim(),
         }));
-        const panneaux = [...document.querySelectorAll('main [data-panneau]')].filter((p) => !p.hidden)
+        const panneaux = [...document.querySelectorAll('main [data-panneau]')].filter((p) => !p.hidden && !document.querySelector(`[data-ouvre-panneau="${p.id}"]`))
             .map((p) => ({ ico: 'gear', coche: null, libelle: p.dataset.panneau, act: () => ouvrirPanneau(p, p.dataset.panneau) }));
         return [...boutons, ...panneaux];
     }
 
     async function ouvrir(btn) {
-        try { if (!window.MH.feuille) await window.MH.charger('assets/js/feuille.js'); }
-        catch (e) { window.MH.toastErreur?.(e); return; }
-        const zone = btn.closest('[data-actions]');
+        const zone = btn.closest('[data-actions]'), aLaSouris = window.matchMedia('(min-width: 641px)').matches;
+        try {
+            if (aLaSouris && !window.MH.menuContexte) await window.MH.charger('assets/js/menu-contexte.js');
+            if (!aLaSouris && !window.MH.feuille) await window.MH.charger('assets/js/feuille.js');
+        } catch (e) { window.MH.toastErreur?.(e); return; }
+        if (aLaSouris) {
+            const r = btn.getBoundingClientRect();
+            window.MH.menuContexte({ x: r.right, y: r.bottom, declencheur: btn, entrees: entrees(zone) });
+            return;
+        }
         const boite = document.createElement('div');
         boite.className = 'actions-menu';
         boite.setAttribute('role', 'menu');
@@ -49,7 +58,9 @@
     }
 
     document.addEventListener('click', (e) => {
-        const btn = /** @type {HTMLElement} */ (e.target).closest?.('[data-actions-plus]');
-        if (btn) ouvrir(btn);
+        const btn = /** @type {HTMLElement} */ (e.target).closest?.('[data-actions-plus], [data-ouvre-panneau]');
+        if (!btn) return;
+        const panneau = document.getElementById(btn.dataset.ouvrePanneau);
+        if (panneau) ouvrirPanneau(panneau, panneau.dataset.panneau); else ouvrir(btn);
     });
 })();
