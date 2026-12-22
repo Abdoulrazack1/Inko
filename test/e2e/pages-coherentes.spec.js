@@ -63,3 +63,19 @@ test('au téléphone, toutes les pages ont la même marge de 16 px', async ({ pa
     }
     expect(Object.entries(bords).filter(([, x]) => x !== 16)).toEqual([]);
 });
+
+// UXD-50 : une page vide a une icône, une phrase et un seul geste.
+test('listes, historique et import vides : le même dessin, un seul geste', async ({ page }) => {
+    await figer(page, 'dark');
+    await page.route(/\/api\/me\/lists(\?|$)/, (r) => r.fulfill({ json: [] }));
+    await page.route(/\/api\/me\/(historique|history|lectures)/, (r) => r.fulfill({ json: { lectures: [], suite: null } }));
+    for (const [nom, zone, gestes] of /** @type {[string, string, number][]} */ ([['collections', '#listsState', 1], ['historique', '#hiListe', 1], ['import', 'main', 0]])) {
+        await page.goto(`/${nom}.html`);
+        const vide = page.locator(`${zone} .mh-etat-vide`);
+        await expect(vide, nom).toBeVisible();
+        await expect(vide.locator('.mh-vide-ico svg'), nom).toBeVisible();
+        await expect(vide.locator('.btn'), nom).toHaveCount(gestes);
+        if (nom === 'collections') await expect(page.locator('#btnNewList')).toBeHidden();
+        if (nom === 'historique') await expect(page.locator('.hi-outils')).toBeHidden();
+    }
+});

@@ -160,7 +160,7 @@ const LISTER = ({ DESTRUCTIF_SRC }) => {
 const CONTEXTE = () => {
     let connecte = null;
     try { connecte = !!(window.API && window.API.isLoggedIn && window.API.isLoggedIn()); } catch (e) { connecte = null; }
-    const g = document.querySelector('.empty-state,.lib2-empty,.lists-empty,.cd-guard,.guard,[data-guard]');
+    const g = document.querySelector('.empty-state,.lib2-empty,.mh-etat-vide,.cd-guard,.guard,[data-guard]');
     const t = g && (g.innerText || '').replace(/[\s ]+/g, ' ').trim();
     return {
         connecte,

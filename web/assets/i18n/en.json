@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Tes fichiers apparaîtront ici, prêts à lire.": "Your files will show up here, ready to read.",
     "Plus tôt": "Earlier",
     "Détails · images sur un autre serveur": "Details · images on another server",
     "À propos d’Inko": "About Inko",
@@ -1815,7 +1816,6 @@
     "Ton objectif hebdomadaire peut se caler sur ton rythme réel — le lien est sous la barre de progression.": "Your weekly goal can follow your real pace — the link is under the progress bar.",
     "Cette page reçoit la réponse d'AniList après une autorisation. La liaison se lance depuis les paramètres d'Inko.": "This page receives AniList's answer after an authorization. Linking starts from Inko's settings.",
     "Cette page lit un fichier que tu as importé — un EPUB, un CBZ ou un PDF. Ouvre-le depuis tes fichiers importés, ou dépose-en un nouveau.": "This page reads a file you imported — an EPUB, a CBZ or a PDF. Open it from your imported files, or drop a new one.",
-    "Inko lit les EPUB (romans), les CBZ (mangas) et les PDF. Les fichiers restent sur cet appareil : rien n'est envoyé.": "Inko reads EPUB (novels), CBZ (manga) and PDF files. Files stay on this device: nothing is uploaded.",
     "1er chapitre lu ✓": "1st chapter read ✓",
     "Premier pas — Lire son premier chapitre": "First step — Read your first chapter",
     "Lancé — 10 chapitres lus": "On a roll — 10 chapters read",

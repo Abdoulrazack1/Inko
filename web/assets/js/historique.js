@@ -42,11 +42,13 @@
     }
     function peindre() {
         const el = zone();
+        const filtre = recherche || depart;
+        // Rien à filtrer : les deux champs n'ont rien à y faire.
+        document.querySelector('.hi-outils').hidden = !lectures.length && !filtre;
         if (!lectures.length) {
-            const filtre = recherche || depart;
             MH.poserEtatVide(el, filtre
                 ? { titre: 'Aucune lecture ne correspond', densite: 'compact', actions: [{ libelle: 'Tout afficher', onClick: toutAfficher }] }
-                : { titre: 'Rien dans ton historique', texte: 'Lis un chapitre : il apparaîtra ici.', densite: 'compact' });
+                : { icone: 'horloge', titre: 'Rien dans ton historique', texte: 'Lis un chapitre : il apparaîtra ici.', actions: [{ libelle: 'Explorer le catalogue', href: 'catalogue.html' }] });
             return;
         }
         el.innerHTML = MH.html`${ranger(lectures).map((j) => MH.html`<section class="hi-jour"><h2>${nomJour(j.date)}</h2><ul class="hi-series">${j.series.map(rendreSerie)}</ul></section>`)}
