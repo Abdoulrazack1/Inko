@@ -1169,6 +1169,8 @@
                 return r;
             }),
             reparerCouvertures: (mangaIds) => request('POST', '/me/favorites/reparer-couvertures', { mangaIds }, { timeout: 90000 }),
+            // BIB-15 : une saga, ses séries dans l'ordre ; une liste vide la défait.
+            definirSaga:      (nom, series, ancien) => put('/me/sagas', { nom, series, ...(ancien ? { ancien } : {}) }),
             setCategory:      (mangaId, payload) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/category', payload),
             // BIB-20 : archiver (true) ou rendre (false) une série.
             archiverFavori:   (mangaId, archive) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/archive', { archive: !!archive }),

@@ -1016,6 +1016,11 @@ const MIGRATIONS = [
     { version: 53, name: 'reading_notes.image — une image jointe à la note (STA-08)', apply: async () => {
         if (!(await columnExists('reading_notes', 'image'))) await run('ALTER TABLE reading_notes ADD COLUMN image MEDIUMTEXT DEFAULT NULL');
     } },
+    { version: 54, name: 'favorites.saga et saga_rang — sagas et ordre de lecture (BIB-15)', apply: async () => {
+        // Le nom suffit à relier les séries : une saga n'a rien d'autre à elle.
+        if (!(await columnExists('favorites', 'saga'))) await run('ALTER TABLE favorites ADD COLUMN saga VARCHAR(160) DEFAULT NULL');
+        if (!(await columnExists('favorites', 'saga_rang'))) await run('ALTER TABLE favorites ADD COLUMN saga_rang SMALLINT UNSIGNED DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

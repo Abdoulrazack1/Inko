@@ -59,6 +59,7 @@
         if (!items.length || !o.bloc.isConnected) return 0;
         const favs = window.API.isLoggedIn() ? await window.API.me.favorites().catch(() => []) : [];
         const suivie = (m) => (m.anime ? null : favs.find((f) => m.titres.some((t) => o.memeTitre(t, f.titreSource || f.title || ''))) || null);
+        o.suivies?.(items.map((m) => ({ lien: m.rang, annee: m.annee, fav: suivie(m) })).filter((x) => x.fav));
         const rangee = o.bloc.querySelector('.sim-grid');
         rangee.innerHTML = MH.html`${items.map((m, i) => carte(m, i, suivie(m)))}`;
         o.bloc.style.display = '';

@@ -407,7 +407,8 @@
                                 title="Garder les prochains chapitres sur cet appareil"><span>Téléchargement automatique</span><span class="serie-pop-val">${window.MHDl?.serieAuto(manga.id) ? 'Activé' : 'Désactivé'}</span></button>` : ''}
                             ${favorited && window.MHRappelSerie ? `<button class="serie-pop-item" id="btnRappel" role="menuitem"
                                 title="Reprendre à une date, ou quand assez de chapitres attendent"><span>Me le rappeler…</span><span class="serie-pop-val">${MH.esc(window.MHRappelSerie.libelle(rappelSerie))}</span></button>` : ''}
-                            ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>` : ''}
+                            ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>
+                                <button class="serie-pop-item" id="btnSaga" role="menuitem"><span>Saga et ordre de lecture…</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" role="menuitem" data-migrer="${MH.esc(manga.id)}"
                                 data-migrer-source="${MH.esc(favSource || API.sources.current || '')}" data-migrer-titre="${MH.esc(manga.title || '')}"
                                 title="Suivre cette série depuis une autre source, en gardant ta progression"><span>Changer de source…</span></button>` : ''}
@@ -676,6 +677,7 @@
             });
         });
 
+        document.getElementById('btnSaga')?.addEventListener('click', ouvrirSaga);
         document.getElementById('btnPerso')?.addEventListener('click', () => window.MHPerso.ouvrir({
             manga, perso: persoFiche, couvertures: couverturesConnues,
             enregistrer: async (f) => {
@@ -947,6 +949,39 @@
         renderApercu(main);
     }
 
+    // ── Saga (BIB-15) ──
+    // `sagaPossible` : les suites, préquelles et dérivés déjà suivis, d'après AniList.
+    let sagaPossible = [];
+    async function monterSaga() {
+        const bloc = document.getElementById('sagaBlock');
+        if (!bloc || !favorited || !API.isLoggedIn()) return;
+        try {
+            const [favs] = await Promise.all([API.me.favorites(), chargerSagas()]);
+            MH.sagas.monter(bloc, favs, manga.id, monterSaga);
+            const tete = document.querySelector('#relationsBlock .chapters-block-header');
+            tete?.querySelector('[data-saga]')?.remove();
+            if (tete && bloc.hidden && sagaPossible.length) {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'section-link'; b.dataset.saga = ''; b.textContent = 'En faire une saga';
+                b.addEventListener('click', ouvrirSaga);
+                tete.append(b);
+            }
+        } catch (e) { window.MH?.err?.('serie.js', e); }
+    }
+    const chargerSagas = () => MH.charger('assets/js/sagas.js');
+    async function ouvrirSaga() {
+        try {
+            const [favs] = await Promise.all([API.me.favorites(), chargerSagas()]);
+            const moi = favs.find((f) => String(f.mangaId) === String(manga.id));
+            // Avant (préquelle, origine), elle, puis le reste : par année à rang égal.
+            const place = (x) => ([1, 2, 3].includes(x.lien) ? 0 : 2);
+            const autour = sagaPossible.filter((x) => !x.fav.saga).sort((a, b) => place(a) - place(b) || (a.annee || 9999) - (b.annee || 9999));
+            const id = (x) => x.fav.mangaId;
+            await MH.sagas.ouvrir({ favs, nom: moi?.saga, surChangement: monterSaga,
+                depart: [...autour.filter((x) => !place(x)).map(id), manga.id, ...autour.filter(place).map(id)] });
+        } catch (e) { MH.toastErreur(e); }
+    }
+
     // ── APERÇU ──
     function renderApercu(el) {
         // Le haut de la fiche montre déjà les 400 premiers caractères : on ne
@@ -957,6 +992,7 @@
             <div class="synopsis-block-header"><h2 class="synopsis-block-title">Synopsis complet</h2></div>
             <div class="synopsis-text">${MH.esc(fiche.description)}</div>
         </div>` : ''}
+        <div class="chapters-block" id="sagaBlock" hidden></div>
         <div class="chapters-block">
             <div class="chapters-block-header">
                 <h2 class="chapters-block-title">Derniers chapitres</h2>
@@ -1028,7 +1064,9 @@
             .catch(e => window.MH?.err?.('serie.js', e));
         MH.charger('assets/js/serie-relations.js').then(() => window.MHRelations.rendre({
             bloc: document.getElementById('relationsBlock'), titre: manga.title, memeTitre: titleMatch, verifier: verifyExistence,
+            suivies: (l) => { sagaPossible = l; monterSaga(); },
         })).catch(e => window.MH?.err?.('serie.js', e));
+        monterSaga();
         loadSimilar();
         chargerAutresSources();
         rendreLiees();

@@ -17,6 +17,7 @@
         auteur: 'Par auteur',
         categorie: 'Par catégorie',
         type: 'Mangas et romans',
+        saga: 'Par saga',
     };
 
     /** La clé et le libellé de la section d'une série. `vide` passe en dernier. */
@@ -37,6 +38,9 @@
         if (par === 'categorie') {
             const c = String(f.category || '').trim();
             return c ? { cle: c.toLowerCase(), libelle: c } : { cle: '~', libelle: 'Sans catégorie', vide: true };
+        }
+        if (par === 'saga') {
+            return f.saga ? { cle: f.saga.toLowerCase(), libelle: f.saga } : { cle: '~', libelle: 'Hors saga', vide: true };
         }
         if (par === 'type') {
             const roman = ctx.estRoman ? ctx.estRoman(f.source) : false;
@@ -69,6 +73,8 @@
         const sortie = [];
         for (const s of ordre) {
             const replie = replies.has(s.cle);
+            // Dans une saga, l'ordre de lecture passe avant le tri choisi.
+            if (par === 'saga' && !s.vide) s.series.sort((a, b) => (a.sagaRang ?? 999) - (b.sagaRang ?? 999));
             sortie.push({ __groupe: true, cle: s.cle, libelle: s.libelle, n: s.series.length, replie });
             if (!replie) sortie.push(...s.series);
         }

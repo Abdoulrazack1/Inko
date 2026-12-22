@@ -91,6 +91,7 @@ const GESTES = [
     ['PUT', '/me/settings', { theme: 'dark' }],
     ['POST', '/me/temps-lecture', { secondes: 60 }],
     ['PUT', '/me/dates-lecture/m1', { debut: '2026-01-02', relectures: 1 }],
+    ['PUT', '/me/sagas', { nom: 'S', series: ['m1'] }],
     ['POST', '/me/bookmarks', { mangaId: 'm1', chapterId: 'c1', page: 2, source: 'mangadex' }],
 ];
 const LECTURES = ['/me/favorites', '/me/progress', '/me/read-chapters', '/me/notes', '/me/notes/stats', '/me/lists', '/me/library',

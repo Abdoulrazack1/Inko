@@ -68,6 +68,7 @@
         [/^\w+ \/me\/notes/, 'Note'],
         [/^\w+ \/me\/library\//, 'Statut de lecture'],
         [/^\w+ \/me\/lists/, 'Liste'],
+        [/^PUT \/me\/sagas/, 'Saga'],
         [/^DELETE \/me\/history/, 'Retrait de l’historique'],
     ];
     function libelleDe(op) {
@@ -81,7 +82,7 @@
 
     // Ce qui voyage. Les réglages de l'appareil (thème, lecteur), les
     // notifications locales et AniList restent propres au téléphone.
-    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library|history)(\/|$|\?)/;
+    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library|history|sagas)(\/|$|\?)/;
 
     // ── 1. La boîte d'envoi ────────────────────────────────
     const repondreOrigine = ML.repondre;
@@ -136,6 +137,9 @@
         const s = ML._etat();
         const ops = [];
         for (const f of s.favorites || []) ops.push({ m: 'POST', c: '/me/favorites', b: { mangaId: f.mangaId, source: f.source, title: f.title, cover: f.cover } });
+        const sagas = new Map();
+        for (const f of s.favorites || []) if (f.saga) sagas.set(f.saga, [...(sagas.get(f.saga) || []), f]);
+        for (const [nom, l] of sagas) ops.push({ m: 'PUT', c: '/me/sagas', b: { nom, series: l.sort((x, y) => (x.sagaRang ?? 999) - (y.sagaRang ?? 999)).map(f => f.mangaId) } });
         for (const [m, v] of Object.entries(s.library || {})) if (v?.status) ops.push({ m: 'PUT', c: '/me/library/' + encodeURIComponent(m), b: { status: v.status } });
         for (const [m, p] of Object.entries(s.progress || {})) ops.push({ m: 'PUT', c: '/me/progress/' + encodeURIComponent(m), b: { ...p, clientAt: p.updatedAt } });
         for (const [m, l] of Object.entries(s.readChapters || {})) if (l.length) ops.push({ m: 'POST', c: '/me/read-chapters/bulk', b: { mangaId: m, chapters: l.map(x => ({ chapterId: x.chapterId, chapter: x.chapter })) } });
@@ -247,7 +251,8 @@
         const s = ML._etat();
         const liste = (x) => Array.isArray(x) ? x : (x?.items || []);
         s.favorites = liste(favoris).map(f => ({ mangaId: f.mangaId, title: f.title, cover: f.cover, source: f.source,
-            category: f.category ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null }));
+            category: f.category ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null,
+            etiquettes: f.etiquettes || [], perso: f.perso ?? null, saga: f.saga ?? null, sagaRang: f.sagaRang ?? null }));
         s.progress = progres || {};
         s.readChapters = lus || {};
         s.notes = notes?.notes || [];

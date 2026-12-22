@@ -172,7 +172,7 @@
     const formes = {
         favori: (s) => (f) => ({
             etiquettes: [], archivedAt: null, category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
-            perso: null, rappel: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
+            perso: null, saga: null, sagaRang: null, rappel: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
             notify: !!s.notifWatch[f.mangaId], groupee: false,
@@ -485,6 +485,21 @@
                 return { ok: true };
             }
             return ABSENT;
+        }
+
+        // ── Sagas (BIB-15) : un nom et un rang sur des séries suivies ──
+        case 'sagas': {
+            if (method !== 'PUT' || arg) return ABSENT;
+            const { nom, ancien, series = [] } = corps || {};
+            if (!nom) return { ok: false };
+            for (const f of s.favorites) if (f.saga === nom || (ancien && f.saga === ancien)) { f.saga = null; f.sagaRang = null; }
+            let n = 0;
+            for (const id of series) {
+                const f = s.favorites.find((x) => String(x.mangaId) === String(id));
+                if (f) { f.saga = nom; f.sagaRang = ++n; }
+            }
+            ecrire();
+            return { ok: true, nom, count: n };
         }
 
         // ── Progression de lecture ─────────────────────────
