@@ -2289,47 +2289,9 @@
         e.preventDefault(); e.stopPropagation();
         if (!window.API?.isLoggedIn?.()) { MH.toast('Connecte-toi pour utiliser les listes'); return; }
 
-        let listes = [];
-        try { listes = await API.me.lists(); } catch (err) { MH.toast('Listes indisponibles'); return; }
-
-        const meta = {
-            source: btn.dataset.src || undefined,
-            title:  btn.dataset.title || undefined,
-            cover:  btn.dataset.cover || undefined,
-        };
-        const id = btn.dataset.addlist;
-
-        // Aucune liste : on propose d'en créer une plutôt que d'annoncer un
-        // vide — c'est le premier usage, et il ne doit pas être un cul-de-sac.
-        if (!listes.length) {
-            const nom = await MH.prompt('Tu n’as pas encore de liste. Nom de la première ?',
-                { placeholder: 'ex. À lire', okText: 'Créer et ajouter' });
-            if (!nom || !nom.trim()) return;
-            try {
-                const l = await API.me.createList({ name: nom.trim() });
-                await API.me.addToList(l.id, id, meta);
-                MH.toast(`Ajouté à « ${nom.trim()} »`);
-            } catch (err) { MH.toastErreur(err); }
-            return;
-        }
-
-        const choix = await MH.prompt(`Ajouter « ${btn.dataset.title || id} » à une liste`, {
-            message: listes.map((l, i) => `${i + 1}. ${l.name}`).join('\n') + `\n${listes.length + 1}. Nouvelle liste…`,
-            value: '1', okText: 'Ajouter',
-        });
-        const n = parseInt(choix, 10);
-        if (!(n >= 1 && n <= listes.length + 1)) return;
-
-        try {
-            let cible = listes[n - 1];
-            if (n === listes.length + 1) {
-                const nom = await MH.prompt('Nom de la nouvelle liste', { placeholder: 'ex. Pépites', okText: 'Créer' });
-                if (!nom || !nom.trim()) return;
-                cible = await API.me.createList({ name: nom.trim() });
-            }
-            await API.me.addToList(cible.id, id, meta);
-            MH.toast(`Ajouté à « ${cible.name} »`);
-        } catch (err) { MH.toastErreur(err); }
+        try { await MH.charger('assets/js/ajout-liste.js'); }
+        catch (err) { MH.toast('Listes indisponibles hors ligne'); return; }
+        window.MH.ajouterAListe(btn.dataset);
     });
 
     // ── Choix parmi les lectures récentes (audit AMEL-30) ────
@@ -2698,14 +2660,6 @@
     };
 
     /* ── Notifications (cloche header) ───────────────────── */
-    function notifTimeAgo(d) {
-        const s = Math.floor((Date.now() - new Date(d).getTime()) / 1000);
-        if (s < 60) return "à l'instant";
-        const m = Math.floor(s / 60); if (m < 60) return `${m} min`;
-        const h = Math.floor(m / 60); if (h < 24) return `${h} h`;
-        const j = Math.floor(h / 24); if (j < 30) return `${j} j`;
-        return window.MH.date(d, 'courte');
-    }
     function setNotifBadge(n) {
         const b = document.getElementById('notifBadge');
         if (!b) return;
@@ -2725,84 +2679,11 @@
             bouton.setAttribute('aria-label', texte);
         }
     }
-    /* Rendu partagé d'une notification (audit N2) : la cloche déroulante et
-       la page notifications.html dupliquaient le même gabarit (icône par
-       type, image, titre, corps, horodatage) — toute évolution devait être
-       répliquée aux deux endroits. Source unique désormais. */
-    window.MH.notifIconName = t => ({
-        reply: 'comment', mention: 'comment',
-        chapter: 'book', new_chapter: 'book', badge: 'award',
-    }[t] || 'bell');
-    window.MH.notifItemHTML = function (n, { variant = 'page', timeAgo } = {}) {
-        const ago = (timeAgo || notifTimeAgo)(n.at);
-        const iconName = window.MH.notifIconName(n.type);
-        /* Audit AMEL-53 : une série qui publie trois fois entre deux visites
-           occupait trois lignes. Elle n'en occupe plus qu'une, et la pastille
-           dit combien de parutions elle recouvre — l'information perdue par le
-           regroupement est ainsi rendue, sans reprendre la place. */
-        // `aria-label` et pas seulement `title` : un lecteur d'écran annoncerait
-        // sinon « Nouveau chapitre 8 », qui ne veut rien dire.
-        const pastille = n.count > 1
-            ? `<span class="nt-count" title="${n.count} parutions regroupées" aria-label="${n.count} parutions regroupées">${n.count}</span>` : '';
-        if (variant === 'dropdown') {
-            return `
-                <a href="${esc(n.link || '#')}" data-nid="${n.id}" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;background:${n.read ? 'transparent' : 'rgba(255,140,66,.07)'}">
-                    ${n.image
-                        ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="flex:0 0 auto;width:34px;height:46px;object-fit:cover;border-radius:6px;background:var(--bg3)">`
-                        : `<div style="flex:0 0 auto;color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 16)}</div>`}
-                    <div style="min-width:0">
-                        <div style="font-size:12.5px;font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
-                        ${n.body ? `<div style="font-size:11.5px;color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
-                        <div style="font-size:10.5px;color:var(--text3);margin-top:3px">${ago}</div>
-                    </div>
-                </a>`;
-        }
-        // variant 'page' (notifications.html)
-        return `
-            <a class="nt-item ${n.read ? '' : 'unread'}" href="${esc(n.link || '#')}" data-nid="${n.id}">
-                ${n.image
-                    ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="width:38px;height:52px;object-fit:cover;border-radius:7px;background:var(--bg3);flex:0 0 auto">`
-                    : `<div class="nt-ico" style="color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 18)}</div>`}
-                <div class="nt-body">
-                    <div class="nt-title">${esc(n.title || '')}${pastille}</div>
-                    ${n.body ? `<div class="nt-text">${esc(n.body)}</div>` : ''}
-                    <div class="nt-when">${ago}</div>
-                </div>
-            </a>`;
-    };
-
+    // Le panneau de la cloche est dans cloche.js, chargé à sa première ouverture.
     async function renderNotifDropdown() {
-        const dd = document.getElementById('notifDropdown');
-        if (!dd) return;
-        dd.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text3);font-size:13px">Chargement…</div>`;
-        let data = { items: [], unread: 0 };
-        try { data = await window.API.notifications.list(30); } catch (e) { window.MH?.err?.('global.js', e); }
-        setNotifBadge(data.unread || 0);
-        const head = `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)">
-            <strong style="font-size:13.5px">Notifications</strong>
-            <span style="display:flex;gap:12px;align-items:center">
-                <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
-                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
-                <a href="notifications.html" style="color:var(--text3);font-size:11.5px;text-decoration:none">Voir tout →</a>
-            </span></div>`;
-        if (!data.items.length) {
-            dd.innerHTML = head + `<div style="padding:26px 16px;text-align:center;color:var(--text3);font-size:13px">Aucune notification.</div>`;
-        } else {
-            dd.innerHTML = head + data.items.map(n => window.MH.notifItemHTML(n, { variant: 'dropdown' })).join('');
-            dd.querySelector('#notifMarkAll')?.addEventListener('click', async (e) => {
-                e.preventDefault(); e.stopPropagation();
-                try { await window.API.notifications.markAll(); } catch (_) { window.MH?.err?.('global.js', _); }
-                setNotifBadge(0); renderNotifDropdown();
-            });
-            dd.querySelectorAll('[data-nid]').forEach(a => {
-                a.addEventListener('click', () => { window.API.notifications.markRead(a.dataset.nid).catch(() => {}); });
-            });
-        }
-        // Bouton Actualiser (refonte notifications, audit G.2) — présent aussi à vide
-        dd.querySelector('#notifRefresh')?.addEventListener('click', (e) => {
-            e.preventDefault(); e.stopPropagation();
-            renderNotifDropdown();
-        });
+        try { await MH.charger('assets/js/cloche.js'); }
+        catch (e) { MH.toast('Notifications indisponibles hors ligne'); return; }
+        return window.MH.remplirCloche(setNotifBadge);
     }
     /* ── FEA-22 : dire le doublon AU MOMENT de l'ajout ──────────
      *
@@ -2861,57 +2742,9 @@
         } catch (err) { window.MH?.err?.('global.js', err); }
     })();
 
-    /* ── DSK-05 : une notification Windows quand Inko vit réduit ──
-     *
-     * L'app de bureau se réduit dans la zone de notification (AMEL-93), et la
-     * cloche n'interroge le hub que page VISIBLE. Le scan de fond trouvait
-     * donc de nouveaux chapitres que personne ne voyait avant de rouvrir la
-     * fenêtre. Dans l'app de bureau seulement, fenêtre masquée, on consulte
-     * les notifications non lues toutes les cinq minutes et on annonce celles
-     * arrivées depuis — jamais l'historique, jamais deux fois.
-     *
-     * `choisirAnnonces` est pure : elle décide, le reste ne fait qu'appeler.
-     */
-    function choisirAnnonces(items, dejaVu) {
-        const neuves = (items || []).filter(n => n && !n.read && Number(n.id) > dejaVu)
-            .sort((a, b) => Number(a.id) - Number(b.id));
-        const vu = neuves.reduce((m, n) => Math.max(m, Number(n.id)), dejaVu);
-        if (!neuves.length) return { vu, annonces: [] };
-        // Au-delà de trois, une seule annonce qui résume : pas une rafale.
-        const annonces = neuves.length > 3
-            ? [{ title: 'Inko', body: `${neuves.length} nouveautés dans ta bibliothèque` }]
-            : neuves.map(n => ({ title: n.title || 'Inko', body: n.body || '' }));
-        return { vu, annonces };
-    }
-    window.MH._choisirAnnonces = choisirAnnonces;   // exposé pour les tests
-
-    function notificationsBureau() {
-        const T = window.__TAURI__;
-        if (!T || window.MH._notifBureau) return;
-        window.MH._notifBureau = true;
-        const envoyer = (o) => (T.notification?.sendNotification
-            ? T.notification.sendNotification(o)
-            : T.core?.invoke?.('plugin:notification|notify', { options: o }));
-        let vu = -1;   // -1 : pas encore de point de départ
-        const lire = async () => {
-            if (!window.API?.isLoggedIn?.()) return null;
-            try { return (await window.API.notifications.list(20)).items || []; } catch (e) { return null; }
-        };
-        // Point de départ : ce qui existe à l'ouverture est déjà dans la cloche.
-        lire().then(items => { if (items) vu = choisirAnnonces(items, 0).vu; });
-        setInterval(async () => {
-            if (vu < 0 || document.visibilityState === 'visible') return;
-            const items = await lire();
-            if (!items) return;
-            const r = choisirAnnonces(items, vu);
-            vu = r.vu;
-            for (const a of r.annonces) { try { await envoyer(a); } catch (e) { window.MH?.err?.('global.js', e); } }
-            if (r.annonces.length) window.MH.refreshNotifBadge?.();
-        }, 5 * 60 * 1000);
-    }
-
     function initNotifications() {
-        notificationsBureau();
+        // DSK-05 : dans l'app de bureau, annoncer les nouveautés fenêtre réduite.
+        if (window.__TAURI__) MH.charger('assets/js/notifs-systeme.js').then(() => window.MH.notificationsBureau(), () => {});
         const btn = document.getElementById('btnNotif');
         if (!btn || !window.API?.isLoggedIn?.()) return;
         const refreshBadge = () =>
@@ -3203,33 +3036,8 @@
         });
     }
 
-    /* ── Web Push : abonnement navigateur (audit §6.3) ───── */
-    function urlB64ToUint8(base64) {
-        const pad = '='.repeat((4 - base64.length % 4) % 4);
-        const b64 = (base64 + pad).replace(/-/g, '+').replace(/_/g, '/');
-        const raw = atob(b64);
-        const arr = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-        return arr;
-    }
-    window.MH.enablePush = async function () {
-        try {
-            if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-                window.MH.toast?.('Push non supporté par ce navigateur'); return false;
-            }
-            const perm = await Notification.requestPermission();
-            if (perm !== 'granted') { window.MH.toast?.('Notifications refusées'); return false; }
-            const reg = await navigator.serviceWorker.ready;
-            const { publicKey } = await window.API.notifications.vapid();
-            if (!publicKey) { window.MH.toast?.('Push non configuré côté serveur'); return false; }
-            const sub = await reg.pushManager.getSubscription()
-                || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(publicKey) });
-            const j = sub.toJSON();
-            await window.API.notifications.subscribe({ endpoint: j.endpoint, keys: j.keys });
-            window.MH.toast?.('Notifications push activées ✓');
-            return true;
-        } catch (e) { window.MH.toast?.('Push : ' + e.message); return false; }
-    };
+    window.MH.enablePush = () => MH.charger('assets/js/notifs-systeme.js')
+        .then(() => window.MH.activerPush(), () => { MH.toast('Notifications indisponibles hors ligne'); return false; });
 
     /* ── Recherche instantanée ───────────────────────────────
        ARC-01 : suggestions et clavier sont dans recherche-rapide.js, chargé

@@ -55,6 +55,16 @@ async function ouvrirPage(nom, { routes = {}, local = {}, requete = '' } = {}) {
     w.localStorage.setItem('mh_eula_v2', JSON.stringify({ acceptedAt: Date.now(), version: 1 }));
     for (const [k, v] of Object.entries(local)) w.localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
 
+    // Un module demandé plus tard (MH.charger) est une balise <script> ajoutée :
+    // jsdom ne l'exécute pas dans ce mode, on le fait à sa place.
+    const ajouter = w.Node.prototype.appendChild;
+    w.Node.prototype.appendChild = function (n) {
+        const r = ajouter.call(this, n);
+        const src = n.tagName === 'SCRIPT' && n.getAttribute('src');
+        if (src && /^assets\//.test(src)) setTimeout(() => { w.eval(fs.readFileSync(path.join(ROOT, src.split('?')[0]), 'utf8')); n.dispatchEvent(new w.Event('load')); }, 0);
+        return r;
+    };
+
     for (const s of [...w.document.querySelectorAll('script[src]')]) {
         const f = path.join(ROOT, s.getAttribute('src').split('?')[0]);
         w.eval(fs.readFileSync(f, 'utf8'));

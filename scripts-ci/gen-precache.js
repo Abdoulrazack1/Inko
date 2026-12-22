@@ -42,6 +42,9 @@ const ALWAYS = [
     '/assets/js/palette.js',
     '/assets/js/recherche-rapide.js',
     '/assets/js/menu-reprise.js',
+    '/assets/js/ajout-liste.js',
+    '/assets/js/cloche.js',
+    '/assets/js/notifs-systeme.js',
     '/assets/js/mise-a-jour.js',
     '/assets/js/onboarding.js',   // chargé dynamiquement par global.js
     // Même cas : chargés par `global.js` seulement sous `(hover: none)`,

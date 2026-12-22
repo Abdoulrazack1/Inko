@@ -113,6 +113,7 @@ const { loadGlobal } = require('../helpers/dom');
 // Un seul chargement pour tout le fichier : global.js n'a pas d'état mutable
 // partagé entre ces fonctions, et recharger un DOM par test coûterait ~1 s pièce.
 const win = loadGlobal();
+win.eval(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'js', 'cloche.js'), 'utf8'));
 const MH = win.MH;
 
 // Vérifie l'injection sur le DOM RÉSULTANT, pas sur la chaîne HTML.

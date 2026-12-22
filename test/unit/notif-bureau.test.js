@@ -6,37 +6,60 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8').replace(/\r\n/g, '\n');
-const G = lire('assets', 'js', 'global.js');
+const { loadGlobal } = require('../helpers/dom');
 
-function choisir() {
-    const m = /function choisirAnnonces\(items, dejaVu\) \{[\s\S]*?\n    \}/.exec(G);
-    assert.ok(m, 'choisirAnnonces doit rester repérable');
-    return new Function(m[0] + '; return choisirAnnonces;')();
+/** Le module, chargé pour de vrai dans une fenêtre d'application simulée. */
+function bureau({ tauri = true, items = [] } = {}) {
+    const etat = { items, envoyees: [], minuteries: [] };
+    const w = loadGlobal({ api: { isLoggedIn: () => true, notifications: { list: async () => ({ items: etat.items }), unread: async () => ({ unread: 0 }) } } });
+    if (tauri) w.__TAURI__ = { notification: { sendNotification: (o) => etat.envoyees.push(o) } };
+    w.setInterval = (f) => { etat.minuteries.push(f); return 1; };
+    w.eval(lire('assets', 'js', 'notifs-systeme.js'));
+    etat.visible = (v) => Object.defineProperty(w.document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
+    etat.w = w;
+    return etat;
 }
+const choisir = () => bureau().w.MH._choisirAnnonces;
+const egal = (a, b, m) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b, m);   // objets d'une autre fenêtre
 const n = (id, extra = {}) => ({ id, title: 'Série ' + id, body: 'Chapitre ' + id, read: false, ...extra });
 
 test('n’annonce que ce qui est arrivé depuis, et jamais deux fois', () => {
     const f = choisir();
     const r1 = f([n(5), n(6), n(4)], 4);
-    assert.deepStrictEqual(r1.annonces.map(a => a.title), ['Série 5', 'Série 6']);
+    egal(r1.annonces.map(a => a.title), ['Série 5', 'Série 6']);
     assert.strictEqual(r1.vu, 6);
-    assert.deepStrictEqual(f([n(5), n(6)], r1.vu).annonces, [], 'déjà annoncées');
+    egal(f([n(5), n(6)], r1.vu).annonces, [], 'déjà annoncées');
 });
 
 test('une notification déjà lue n’est pas annoncée', () => {
-    assert.deepStrictEqual(choisir()([n(9, { read: true })], 0).annonces, []);
+    egal(choisir()([n(9, { read: true })], 0).annonces, []);
 });
 
 test('au-delà de trois, une seule annonce qui résume', () => {
     const r = choisir()([n(1), n(2), n(3), n(4), n(5)], 0);
-    assert.deepStrictEqual(r.annonces, [{ title: 'Inko', body: '5 nouveautés dans ta bibliothèque' }]);
+    egal(r.annonces, [{ title: 'Inko', body: '5 nouveautés dans ta bibliothèque' }]);
     assert.strictEqual(r.vu, 5);
 });
 
-test('seulement dans l’app de bureau, fenêtre masquée, et branché au démarrage des notifications', () => {
-    assert.match(G, /const T = window\.__TAURI__;\n        if \(!T \|\| window\.MH\._notifBureau\) return;/);
-    assert.match(G, /if \(vu < 0 \|\| document\.visibilityState === 'visible'\) return;/);
-    assert.match(G, /function initNotifications\(\) \{\n        notificationsBureau\(\);/);
+test('fenêtre masquée : seules les nouveautés sont annoncées, une seule fois', async () => {
+    const e = bureau({ items: [n(1), n(2)] });
+    e.w.MH.notificationsBureau();
+    await new Promise((r) => setTimeout(r, 10));
+    e.items = [n(3), n(2), n(1)];
+    e.visible(true);
+    await e.minuteries[0]();
+    egal(e.envoyees, [], 'fenêtre visible : la cloche suffit');
+    e.visible(false);
+    await e.minuteries[0]();
+    egal(e.envoyees, [{ title: 'Série 3', body: 'Chapitre 3' }]);
+    await e.minuteries[0]();
+    assert.strictEqual(e.envoyees.length, 1);
+});
+
+test('hors de l’app de bureau, rien ne se met en route', () => {
+    const e = bureau({ tauri: false });
+    e.w.MH.notificationsBureau();
+    assert.strictEqual(e.minuteries.length, 0);
 });
 
 test('le greffon Tauri est enregistré et autorisé pour la fenêtre', () => {
