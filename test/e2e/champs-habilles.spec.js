@@ -1,5 +1,6 @@
 // Aucun champ laissé au style du navigateur : la recherche des sources était un champ blanc sur fond noir.
 const { test, expect } = require('@playwright/test');
+const { toutesRubriques } = require('../helpers/e2e');
 const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
 
@@ -11,6 +12,7 @@ for (const lot of [PAGES.slice(0, 9), PAGES.slice(9)]) test(`les champs suivent 
     for (const p of lot) {
         const [nom, q] = p.split('?');
         await page.goto(`/${nom}.html${q ? '?' + q : ''}`);
+        await toutesRubriques(page);
         await page.waitForTimeout(700);
         nus.push(...await page.evaluate((n) => [...document.querySelectorAll('input, select, textarea')].filter((c) => {
             if (/^(checkbox|radio|range|file|hidden|color|submit|button)$/.test(c.type) || !c.checkVisibility({ visibilityProperty: true })) return false;

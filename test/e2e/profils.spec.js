@@ -8,7 +8,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('la question est posée une fois par ouverture, puis l’ordinateur en mode local le dit', async ({ page, context }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#compte');
     await expect(page.locator('#cardProfils')).toBeHidden();   // mode local : un seul compte
     // Un appareil qui a connu deux profils, dans une nouvelle session.
     await page.evaluate(() => { localStorage.setItem('inko_profils', JSON.stringify({ n: 2 })); sessionStorage.clear(); });

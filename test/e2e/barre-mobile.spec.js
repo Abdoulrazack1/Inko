@@ -38,7 +38,7 @@ for (const [nom, css] of [['texte normal', ''], ['libellés agrandis', '.mnav-la
 
 test('le bouton « remonter » se pose au-dessus d’une barre agrandie', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#lecture');
     await page.addStyleTag({ content: '.mnav-label{font-size:200%!important;white-space:normal}' });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     const haut = page.locator('#btnBackTop');

@@ -15,6 +15,7 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
+const { toutesRubriques } = require('../helpers/e2e');
 
 const EULA_KEY = 'mh_eula_v2';
 const TOUR_KEY = 'inko_tour_done';
@@ -116,6 +117,7 @@ test.describe('au doigt', () => {
                 try { localStorage.setItem(e, '1'); localStorage.setItem(t, '1'); localStorage.setItem('inko_consent', '1'); } catch (err) { /* noop */ }
             }, [EULA_KEY, TOUR_KEY]);
             await page.goto(`/${nom}.html`, { waitUntil: 'domcontentloaded' });
+            await toutesRubriques(page);
             await page.waitForTimeout(2500);
             const rates = await page.evaluate(() => {
                 const SEL = 'a[href], button, input:not([type=hidden]), select, textarea, [role="button"], summary, [role="tab"], [role="switch"]';

@@ -27,7 +27,7 @@
 const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
-const { passerPremierLancement } = require('../helpers/e2e');
+const { passerPremierLancement, toutesRubriques } = require('../helpers/e2e');
 
 const RACINE = path.join(__dirname, '..', '..');
 const TOLERANCES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fumee-tolerances.json'), 'utf8'));
@@ -89,6 +89,7 @@ for (const nom of PAGES) {
         const url = `/${nom}`;
         await page.goto(url, { waitUntil: 'load' });
         await page.waitForTimeout(1500);
+        await toutesRubriques(page);
 
         // Inventaire des contrôles visibles, dédoublonnés par libellé.
         const controles = await page.evaluate(({ sel, max, perte }) => {
@@ -154,6 +155,7 @@ for (const nom of PAGES) {
             if (!page.url().split('#')[0].endsWith(url)) {
                 await page.goto(url, { waitUntil: 'domcontentloaded' }).catch(() => { });
                 await page.waitForTimeout(400);
+                await toutesRubriques(page);
                 // Les marqueurs sont perdus avec le document : on les repose.
                 await page.evaluate(({ sel, ids }) => {
                     document.querySelectorAll(sel).forEach((el, i) => { if (ids.includes(String(i))) el.setAttribute('data-fumee', String(i)); });

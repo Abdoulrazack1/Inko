@@ -22,7 +22,7 @@ const path = require('path');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 
-const { passerPremierLancement } = require('../helpers/e2e');
+const { passerPremierLancement, toutesRubriques } = require('../helpers/e2e');
 
 async function ouvrir(page, chemin) {
     await passerPremierLancement(page);
@@ -111,6 +111,7 @@ for (const p of PAGES) {
         // une violation — un rouge qui ne dit rien du sujet du test.
         test.setTimeout(180_000);
         await ouvrir(page, p);
+        await toutesRubriques(page);
         const violations = await analyser(page);
         // On bloque sur `critical` et `serious` : ce sont les défauts qui
         // empêchent réellement d'utiliser la page (contraste illisible, image
@@ -152,6 +153,7 @@ for (const p of PAGES_CLAIR) {
     test(`aucune violation critique ou sérieuse en thème clair sur ${p}`, async ({ page }) => {
         test.setTimeout(180_000);
         await ouvrir(page, p);
+        await toutesRubriques(page);
         await page.evaluate(() => window.Theme.apply('light'));
         await page.waitForTimeout(600);
         const attribut = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
@@ -217,6 +219,7 @@ test('recensement des violations modérées et mineures', async ({ page }) => {
     const total = {};
     for (const p of PAGES) {
         await ouvrir(page, p);
+        await toutesRubriques(page);
         for (const v of await analyser(page)) {
             const k = `${v.impact}/${v.id}`;
             total[k] = (total[k] || 0) + v.nb;

@@ -2851,6 +2851,7 @@
         return (document.title.split('—').slice(1).join('—') || TITRES[nom] || 'Inko').trim();
     }
     function revenir() {
+        if (window.MH.navigation.remonter?.()) return;   // une page à deux niveaux (Paramètres)
         const nom = nomPage();
         if (history.length > 1 && precedente()) history.back();
         else location.href = (PARENTS[nom] || 'accueil') + '.html';

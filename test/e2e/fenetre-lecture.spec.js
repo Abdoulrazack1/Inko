@@ -48,7 +48,7 @@ test('clic droit sur un chapitre, puis la fiche à jour au retour', async ({ pag
 
 test('Paramètres : toujours lire à part', async ({ page }) => {
     await application(page);
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#lecture');
     const bouton = page.locator('#tglLecteurAPart');
     await page.locator('#desktopCard').waitFor({ state: 'attached' });
     await page.waitForFunction(() => !document.getElementById('rowLecteurAPart').hidden);

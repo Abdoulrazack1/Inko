@@ -25,7 +25,7 @@ test('la fiche retrouve les positions précédentes', async ({ page }) => {
 });
 
 test('changer son mot de passe : absent en mode local, et une erreur ne déconnecte pas', async ({ page }) => {
-    await ouvrir(page, '/parametres.html');
+    await ouvrir(page, '/parametres.html#compte');
     await expect(page.locator('#inpUsername')).toBeVisible();
     await expect(page.locator('#formMotDePasse')).toHaveCount(0);
 

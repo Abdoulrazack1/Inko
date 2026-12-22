@@ -16,7 +16,7 @@ test('le mode liseuse se règle, coupe les animations et fait un éclair à chaq
     // les réglages du compte de test, que les specs suivantes relisent.
     await page.route(/\/me\/settings$/, (r) => (r.request().method() === 'PUT' ? r.fulfill({ json: { ok: true } }) : r.continue()));
 
-    await page.goto('/parametres.html', { waitUntil: 'domcontentloaded' });
+    await page.goto('/parametres.html#lecture', { waitUntil: 'domcontentloaded' });
     await page.locator('#segEncre [data-val="oui"]').evaluate((b) => b.click());
     await expect(page.locator('html')).toHaveAttribute('data-encre', '');
     await expect(page.locator('link#feuilleEncre')).toHaveAttribute('href', /encre\.css$/);

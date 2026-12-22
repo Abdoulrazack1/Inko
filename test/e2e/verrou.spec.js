@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('choisir un code, le retrouver à la réouverture, puis retirer le verrou', async ({ page, context }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#compte');
     const carte = page.locator('#cardVerrou');
     await expect(carte).toBeVisible();
     await expect(carte.locator('#verrouEtat')).toHaveText('Désactivé.');
@@ -47,7 +47,7 @@ test('choisir un code, le retrouver à la réouverture, puis retirer le verrou',
     await expect(autre.locator('html')).not.toHaveAttribute('data-verrou', '');
 
     // Retirer le verrou demande le code.
-    await autre.goto('/parametres.html');
+    await autre.goto('/parametres.html#compte');
     await autre.locator('#cardVerrou').getByRole('button', { name: 'Retirer le verrou' }).click();
     const retrait = autre.getByRole('dialog', { name: 'Retirer le verrou' });
     await retrait.getByLabel('Code actuel').fill('2468');
@@ -58,7 +58,7 @@ test('choisir un code, le retrouver à la réouverture, puis retirer le verrou',
 
 test('trop d’essais : une attente avant de réessayer', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#compte');
     await page.evaluate(() => window.MH.verrou.definir('9753'));
     await page.evaluate(() => sessionStorage.clear());
     await page.goto('/accueil.html');

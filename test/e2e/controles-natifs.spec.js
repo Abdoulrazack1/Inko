@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('sombre en thème sombre, clair en thème clair, à l’accent partout', async ({ page }) => {
     await figer(page, 'dark');
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#lecture');
     for (const [theme, attendu] of [['dark', 'dark'], ['amoled', 'dark'], ['light', 'normal'], ['contrast', 'normal']]) {
         await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await expect(page.locator('html'), theme).toHaveCSS('color-scheme', attendu);

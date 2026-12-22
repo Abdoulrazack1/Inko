@@ -12,7 +12,7 @@ test('les dossiers se lisent, s’ouvrent par leur nom, et rien ne dépasse au t
         { cle: 'imports', chemin: 'C:\\Users\\ines\\AppData\\Roaming\\Inko\\uploads', existe: false },
     ] } }));
     await page.route('**/api/app/emplacements/*/ouvrir', (r) => { ouvert = new URL(r.request().url()).pathname; return r.fulfill({ json: { ok: true } }); });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     const lignes = page.locator('#emplacementsListe .emplacement');
     await expect(lignes).toHaveCount(3, { timeout: 20000 });
     await expect(lignes.nth(0)).toContainText('Arrête Inko avant de copier');
@@ -26,7 +26,7 @@ test('les dossiers se lisent, s’ouvrent par leur nom, et rien ne dépasse au t
 
 test('sur le vrai serveur : la carte s’affiche, sans « Ouvrir » hors de l’application', async ({ page }) => {
     await page.addInitScript(() => { localStorage.setItem('inko_tour_done', '1'); localStorage.setItem('mh_eula_v2', '1'); });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     await expect(page.locator('#emplacementsListe .emplacement').first()).toBeVisible({ timeout: 20000 });
     await expect(page.locator('#emplacementsListe [data-ouvrir]')).toHaveCount(0);
 });
@@ -38,7 +38,7 @@ test('HUB-08 : la place libre sous chaque dossier, et l’alerte quand le disque
         { cle: 'sauvegardes', chemin: '/srv/inko/backups', existe: true, libre: 1.5 * GO, total: 64 * GO, alerte: true },
         { cle: 'imports', chemin: '/mnt/nas/uploads', existe: true, libre: 812 * GO, total: 2000 * GO, alerte: false },
     ] } }));
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     const carte = page.locator('#emplacementsCard');
     await expect(carte.locator('.emplacement-alerte')).toContainText('Le disque est presque plein : il reste 1,5 Go.', { timeout: 20000 });
     const places = carte.locator('.emplacement-place');

@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('un réglage, une section, puis tout, avec la liste avant', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#lecture');
     // Deux réglages de lecture changés : chacun porte un ↺.
     await page.locator('#segMode [data-val="scroll"]').click();
     await page.locator('#segQuality [data-val="saver"]').click();

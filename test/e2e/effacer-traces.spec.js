@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('effacer les traces de l’appareil, garder le reste', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#donnees');
     await page.evaluate(async () => {
         localStorage.setItem('inko_pos_fine', '{"a":1}');
         localStorage.setItem('inko_verif:mangadex:42', '1');

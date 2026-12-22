@@ -15,7 +15,7 @@ test.afterEach(async ({ page }) => {
 test('créer, utiliser en lecture seule, puis révoquer', async ({ page, request }) => {
     test.setTimeout(60000);
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#hub');
     const carte = page.locator('#cardJetonsApi');
     await expect(carte).toBeVisible();
     await carte.getByLabel('Nom').fill('Essai e2e');

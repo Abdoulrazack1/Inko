@@ -16,7 +16,7 @@ test('le plantage d’une page se retrouve dans le diagnostic, puis s’efface',
     await page.evaluate(() => { setTimeout(() => { throw new Error('plantage de démonstration'); }, 0); });
     await expect.poll(() => page.evaluate(() => (window.MH.plantages() || []).length)).toBe(1);
 
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#aide');
     await page.locator('#btnDiagVoir').click();
     const sortie = page.locator('#diagSortie');
     await expect(sortie).toContainText(/\d plantages? gardés? sur cet appareil/);

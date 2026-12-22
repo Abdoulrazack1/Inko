@@ -37,4 +37,13 @@ async function ouvrir(page, chemin, { attente = 2500 } = {}) {
     if (attente) await page.waitForTimeout(attente);
 }
 
-module.exports = { ouvrir, passerPremierLancement, EULA_KEY, TOUR_KEY };
+/**
+ * Les Paramètres n'ouvrent qu'une rubrique à la fois. Un balayage (contraste,
+ * cibles, débordement) les déplie toutes, comme le fait la recherche.
+ * Sans effet sur les autres pages.
+ */
+async function toutesRubriques(page) {
+    await page.evaluate(() => document.querySelector('.set-wrap')?.setAttribute('data-cherche', ''));
+}
+
+module.exports = { toutesRubriques, ouvrir, passerPremierLancement, EULA_KEY, TOUR_KEY };

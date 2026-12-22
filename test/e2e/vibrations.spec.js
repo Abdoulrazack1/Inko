@@ -15,7 +15,7 @@ test.describe('au doigt', () => {
     test('un choix se sent, une erreur autrement, et le réglage coupe tout', async ({ page }) => {
         await espionner(page);
         await figer(page, 'dark');
-        await page.goto('/parametres.html', { waitUntil: 'networkidle' });
+        await page.goto('/parametres.html#lecture', { waitUntil: 'networkidle' });
         await expect.poll(() => page.evaluate(() => typeof window['MH'].vibrer)).toBe('function');
         // La ligne peut être dans un thème replié : on agit sur la case elle-même.
         await expect(page.locator('#rowVibrations')).not.toHaveAttribute('hidden');
@@ -43,7 +43,7 @@ test.describe('au doigt', () => {
 test('à la souris : rien n’est chargé, le réglage reste caché', async ({ page }) => {
     await espionner(page);
     await figer(page, 'dark');
-    await page.goto('/parametres.html', { waitUntil: 'networkidle' });
+    await page.goto('/parametres.html#lecture', { waitUntil: 'networkidle' });
     expect(await page.evaluate(() => typeof window['MH'].vibrer)).toBe('undefined');
     await expect(page.locator('#rowVibrations')).toBeHidden();
 });

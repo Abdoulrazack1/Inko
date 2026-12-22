@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'block' });
 
 test('créer, lire puis couper les adresses du flux et de l’agenda', async ({ page, request }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#appareils');
     const carte = page.locator('#cardFlux');
     await expect(carte).toBeVisible();
     await expect(page.locator('#fluxEtat')).toHaveText('Adresses fermées');

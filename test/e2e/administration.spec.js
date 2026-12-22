@@ -12,8 +12,8 @@ test('suspendre puis rétablir un compte depuis les Paramètres', async ({ page 
     expect(r.ok(), await r.text()).toBe(true);
     await page.context().clearCookies();
 
-    await ouvrir(page, '/parametres.html');
-    await expect(page.locator('#inpUsername')).toBeVisible();
+    await ouvrir(page, '/parametres.html#hub');
+    await expect(page.locator('#inpUsername')).toBeAttached();
     await expect(page.locator('#moderationCard'), 'mode local : rien à administrer').toBeHidden();
 
     await page.route('**/api/auth/providers', (q) => q.fulfill({ json: { motDePasse: true } }));

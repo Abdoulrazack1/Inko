@@ -5,7 +5,7 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
 
 test('activé depuis les Paramètres : la page se recharge et le navigateur bloque toute sortie', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#contenu');
     expect(await page.locator('meta[data-mh-strict]').count()).toBe(0);
     await Promise.all([page.waitForEvent('load'), page.locator('#segStrict button[data-val="1"]').click()]);
     await expect(page.locator('meta[data-mh-strict]')).toHaveCount(1);
@@ -42,7 +42,7 @@ test('la vérification des mises à jour ne part pas vers GitHub', async ({ page
     await page.route('https://api.github.com/**', (r) => { github++; return r.abort(); });
     // En développement, le hub n'a pas de version : on lui en prête une.
     await page.route('**/api/health', (r) => r.fulfill({ json: { ok: true, version: '2.9.0' } }));
-    await page.goto('/parametres.html');
+    await page.goto('/parametres.html#contenu');
     const v = await page.evaluate(async () => (window.MH?.appUpdates?.check ? window.MH.appUpdates.check({ forcer: true }) : null));
     expect(v.echec).toContain('Mode strict');
     expect(github).toBe(0);
