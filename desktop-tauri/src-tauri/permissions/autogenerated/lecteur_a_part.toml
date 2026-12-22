@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-lecteur-a-part"
+description = "Enables the lecteur_a_part command without any pre-configured scope."
+commands.allow = ["lecteur_a_part"]
+
+[[permission]]
+identifier = "deny-lecteur-a-part"
+description = "Denies the lecteur_a_part command without any pre-configured scope."
+commands.deny = ["lecteur_a_part"]

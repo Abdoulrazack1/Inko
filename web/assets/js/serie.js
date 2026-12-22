@@ -329,6 +329,7 @@
             ? `↻ Reprendre Ch.${progress.chapter}` : '↻ Reprendre la lecture';
 
         const fiche = vue();
+        const arrivee = el.querySelector('.img-arrivee');
         el.innerHTML = `
         <div class="serie-hero-inner">
             <div class="serie-cover-wrap">
@@ -448,14 +449,14 @@
         </div>`;
 
         // La grande couverture remplace celle de la carte une fois chargée :
-        // sans ça, l'image disparaissait le temps de la télécharger.
+        // sans ça, l'image disparaissait le temps de la télécharger. On garde
+        // l'image déjà affichée au lieu de recopier son adresse.
         const couv = el.querySelector('.serie-cover img');
-        if (avance && couv && couv.getAttribute('src') !== avance.src) {
-            const grande = couv.src;
-            couv.src = avance.src;
-            const img = new Image();
-            img.onload = img.onerror = () => { couv.src = grande; };
-            img.src = grande;
+        if (arrivee && couv && !couv.complete) {
+            const poser = (e) => { arrivee.replaceWith(couv); if (e.type === 'error') couv.dispatchEvent(new Event('error')); };
+            couv.addEventListener('load', poser, { once: true });
+            couv.addEventListener('error', poser, { once: true });
+            couv.replaceWith(arrivee);
         }
         avance = null;
         window.MHCouleur?.teinter(el, couv);   // UXD-09
