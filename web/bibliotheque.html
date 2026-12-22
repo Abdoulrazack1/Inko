@@ -42,6 +42,7 @@
         <p class="lib-etat"><span id="libSummary"></span>
           <span class="lib-maj">
             <button type="button" id="btnLibRefresh" title="Vérifier les nouveaux chapitres de toute la bibliothèque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg><span class="lib-maj-texte">Vérifier</span></button>
+            <button type="button" id="btnLibRetraits" hidden>Séries retirées récemment</button>
             <span id="libRefreshStatus" role="status" aria-live="polite"></span>
           </span></p>
       </div>
@@ -131,6 +132,7 @@
       <div class="lib2-grid" id="libGrid">
         <div class="lib2-empty" style="grid-column:1/-1"><div class="spinner-inline"></div></div>
       </div>
+      <div id="libVide"></div>
     </div>
 
     <!-- TAB MISES À JOUR -->
