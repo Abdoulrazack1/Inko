@@ -92,7 +92,12 @@
         }, true);
 
         const jusquIci = (c) => o.chapitres().filter((x) => parseFloat(x.chapter) <= parseFloat(c.chapter));
-        const marquer = (lot, lu) => o.marquer(lot, lu).then(() => { if (actif) basculer(false); }, (err) => window.MH?.toastErreur?.(err));
+        // La sélection se ferme au clic ; un refus la rouvre telle quelle, pour réessayer.
+        const marquer = (lot, lu) => {
+            const garde = [...choisis], etait = actif;
+            basculer(false);
+            return o.marquer(lot, lu).catch(() => { garde.forEach((x) => choisis.add(x)); actif = etait; peindre(); });
+        };
 
         // UXD-23 : le clic droit sur un chapitre. Maj + clic droit rend le menu du navigateur.
         liste.addEventListener('contextmenu', async (e) => {
@@ -125,7 +130,7 @@
                 x, y, declencheur: r, entrees: entrees.filter((k) => k || k === null) });
         });
 
-        barre.addEventListener('click', async (e) => {
+        barre.addEventListener('click', (e) => {
             const b = e.target.closest('[data-sel]');
             if (!b) return;
             const k = b.dataset.sel;
@@ -141,8 +146,7 @@
                 if (!Number.isFinite(parseFloat(lot[0]?.chapter))) return;
                 lot = jusquIci(lot[0]);
             }
-            b.disabled = true;
-            try { await o.marquer(lot, k !== 'non-lus'); basculer(false); } catch (err) { window.MH?.toastErreur?.(err); peindre(); }
+            marquer(lot, k !== 'non-lus');
         });
         peindre();
         return { peindre };
