@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Lu": "Read",
+    "Ranger par tomes": "Group by volume",
+    "Pas encore en tome": "Not yet in a volume",
+    "Sur ton étagère": "On your shelf",
     "série complète": "complete series",
     "À compléter": "To complete",
     "Collection papier": "Print collection",
@@ -2699,6 +2703,9 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^Tome (\\d+)$", "Volume $1"],
+    ["^(\\d+) sur (\\d+) lus$", "$1 of $2 read"],
+    ["^(\\d+) à lire$", "$1 to read"],
     ["^(\\d+) tomes?$", "$1 volumes"],
     ["^Tout (\\d+)$", "All $1"],
     ["^À compléter (\\d+)$", "To complete $1"],

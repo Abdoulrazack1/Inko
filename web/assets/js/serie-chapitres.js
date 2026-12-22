@@ -152,7 +152,9 @@
             marquer(lot, k !== 'non-lus');
         });
         peindre();
-        return { peindre };
+        /** En sélection, l'en-tête d'un tome le prend ou le rend tout entier. */
+        const basculerLot = (ids) => { const plein = ids.every((x) => choisis.has(x)); ids.forEach((x) => (plein ? choisis.delete(x) : choisis.add(x))); peindre(); };
+        return { peindre, basculerLot, actif: () => actif };
     }
 
     /**
@@ -174,5 +176,29 @@
         return meilleur;
     }
 
-    window.MHChapitres = { decrireManquants, indexNumero, numerosManquants, selection };
+    /**
+     * BIB-16 — le tome de chaque chapitre, d'après la source : id → « 3 » ou null.
+     * Un chapitre sans tome entre deux du même tome en fait partie. Vide quand
+     * la source n'en sait pas assez pour que le rangement aide.
+     */
+    function tomesDe(chapitres) {
+        const l = chapitres.map((c) => ({ id: c.id, n: parseFloat(c.chapter), t: c.volume == null || c.volume === '' ? null : String(c.volume) })).sort((a, b) => a.n - b.n);
+        const connus = l.filter((c) => c.t !== null);
+        if (new Set(connus.map((c) => c.t)).size < 2 || connus.length * 2 < l.length) return new Map();
+        let avant = null;
+        l.forEach((c, i) => {
+            if (c.t !== null) { avant = c.t; return; }
+            if (avant !== null && l.slice(i + 1).find((x) => x.t !== null)?.t === avant) c.t = avant;
+        });
+        return new Map(l.map((c) => [c.id, c.t]));
+    }
+
+    /** Les chapitres d'une liste, regroupés par tome, dans l'ordre où ils arrivent. */
+    function parTome(liste, tomes) {
+        const m = new Map();
+        for (const c of liste) { const t = tomes.get(c.id) ?? null; if (!m.has(t)) m.set(t, []); m.get(t).push(c); }
+        return [...m].map(([tome, chapitres]) => ({ tome, chapitres }));
+    }
+
+    window.MHChapitres = { decrireManquants, indexNumero, numerosManquants, parTome, selection, tomesDe };
 })();

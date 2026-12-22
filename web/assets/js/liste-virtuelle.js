@@ -69,6 +69,7 @@
             debut = de; fin = a;
             haut.style.height = (de * h) + 'px';
             bas.style.height = ((elements.length - a) * h) + 'px';
+            conteneur.style.setProperty('--lv-h', h + 'px');   // un en-tête a la hauteur d'une rangée
             let html = '';
             for (let i = de; i < a; i++) html += o.rendre(elements[i], i);
             conteneur.replaceChildren(haut);
@@ -86,7 +87,7 @@
             }
             if (!mesuree && rangees[0]) {
                 mesuree = true;
-                const vraie = rangees[0].getBoundingClientRect().height;
+                const vraie = (rangees.find((r) => !r.hasAttribute('data-entete')) || rangees[0]).getBoundingClientRect().height;
                 if (vraie > 8 && Math.abs(vraie - h) > 0.5) { h = vraie; peindre(true); return; }
             }
             o.apresRendu?.();

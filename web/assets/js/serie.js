@@ -19,6 +19,7 @@
     // pas un reglage. Ils sont persistes globalement (et non par serie) : c'est
     // une habitude de lecture, pas une propriete de l'oeuvre.
     const PREF_TRI    = 'serie_chap_tri_asc';
+    const PREF_TOMES  = 'serie_chap_tomes';   // BIB-16
     const PREF_FILTRE = 'serie_chap_filtre';
     let chapSortAsc = window.Storage?.getPref(PREF_TRI) === '1';
     let chapFilter  = '';
@@ -1929,6 +1930,7 @@
                             <button class="serie-pop-item" role="menuitem" id="chapMarkAll">Tout marquer comme lu</button>
                             <button class="serie-pop-item" role="menuitem" id="chapDlRange">Télécharger…</button>
                             <button class="serie-pop-item" role="menuitem" id="chapRandom">Un chapitre au hasard</button>
+                            <button class="serie-pop-item" role="menuitemcheckbox" id="chapParTome" aria-checked="true" hidden>Ranger par tomes</button>
                         </div>
                     </div>
                 </div>
@@ -2049,9 +2051,9 @@
         // DS-06 : au-delà de 150 chapitres, seules les rangées proches de
         // l'écran existent. Les choix de la sélection vivent dans les
         // données (`affiches`), pas dans les rangées posées.
-        let affiches = [];
+        let affiches = [], rangees = [];
         const vl = MH.listeVirtuelle?.(list, {
-            rendre: (c) => renderChapterRow(c),
+            rendre: rendreRangee,
             hauteur: 43,
             apresRendu: () => { choix?.peindre(); garderFocusSaut(); },
         });
@@ -2094,6 +2096,43 @@
             return poser(lu);
         }
 
+        // BIB-16 : rangés par tomes quand la source les donne.
+        const tomes = window.MHChapitres.tomesDe(chapters), replis = new Map();
+        let papier = new Set();
+        const parTomeActif = () => window.Storage?.getPref(PREF_TOMES) !== '0';
+        function rendreRangee(x) {
+            if (!x.entete) return renderChapterRow(x);
+            const nums = x.chapitres.map(c => parseFloat(c.chapter)).filter(Number.isFinite), de = Math.min(...nums), a = Math.max(...nums);
+            const n = x.chapitres.length, titre = x.tome === null ? 'Pas encore en tome' : `Tome ${x.tome}`;
+            return MH.html`<div class="chap-tome${x.lus === n ? ' lu' : ''}" data-entete role="heading" aria-level="3"><button type="button" data-tome="${x.tome ?? ''}" aria-expanded="${x.ouvert ? 'true' : 'false'}">
+                ${MH.brut(MH.icon('chevron', 16))}<b>${titre}</b><span class="chap-tome-ch">${nums.length ? (de === a ? `ch. ${de}` : `ch. ${de}–${a}`) : ''}</span>
+                ${papier.has(Number(x.tome)) && x.tome !== null ? MH.html`<span class="chap-tome-papier">Sur ton étagère</span>` : ''}
+                <span class="chap-tome-lus">${x.lus === n ? 'Lu' : x.lus ? `${x.lus} sur ${n} lus` : `${n} à lire`}</span></button></div>`.toString();
+        }
+        if (tomes.size) {
+            const choixTome = el.querySelector('#chapParTome');
+            choixTome.hidden = false;
+            choixTome.setAttribute('aria-checked', String(parTomeActif()));
+            choixTome.addEventListener('click', () => {
+                window.Storage?.setPref(PREF_TOMES, parTomeActif() ? '0' : '1');
+                choixTome.setAttribute('aria-checked', String(parTomeActif()));
+                render();
+            });
+            list.addEventListener('click', (e) => {
+                const b = e.target.closest('[data-tome]');
+                if (!b) return;
+                const g = rangees.find(x => x.entete && String(x.tome ?? '') === b.dataset.tome);
+                if (choix.actif()) { choix.basculerLot(g.chapitres.map(c => String(c.id))); return; }
+                replis.set(g.tome, !g.ouvert);
+                render();
+                list.querySelector(`[data-tome="${CSS.escape(b.dataset.tome)}"]`)?.focus({ preventScroll: true });
+            });
+            if (API.isLoggedIn()) API.me.tomesSerie(manga.id).then((s) => {
+                papier = new Set(s.tomes.map(t => t.numero));
+                if (papier.size && el.contains(list)) render();
+            }).catch((e) => window.MH?.err?.('serie.js', e));
+        }
+
         function render() {
             const q = chapFilter.toLowerCase();
             let filtered = chapters.filter(c =>
@@ -2105,9 +2144,20 @@
             else if (readFilter === 'telecharges') filtered = filtered.filter(c => telecharges.has(c.id));
             if (chapSortAsc) filtered = [...filtered].reverse();
             if (countEl) countEl.textContent = filtered.length;
+            // Une recherche rend une liste à plat : on veut le chapitre, pas son tome.
+            const range = tomes.size && parTomeActif() && !q;
+            const groupes = range ? window.MHChapitres.parTome(filtered, tomes) : [];
+            if (range) filtered = groupes.flatMap(g => g.chapitres);
             affiches = filtered;
-            if (vl) { if (!vl.poser(filtered)) poserVide(); }
-            else if (filtered.length) list.innerHTML = filtered.map(c => renderChapterRow(c)).join('');
+            const toutLu = groupes.every(g => g.chapitres.every(c => readChapsSet.has(c.id)));
+            rangees = range ? groupes.flatMap(g => {
+                const lus = g.chapitres.filter(c => readChapsSet.has(c.id)).length;
+                // Un tome fini se replie de lui-même : la liste s'ouvre là où l'on en est.
+                const ouvert = replis.get(g.tome) ?? (toutLu || lus < g.chapitres.length || readFilter !== 'all');
+                return [{ ...g, entete: true, lus, ouvert }, ...(ouvert ? g.chapitres : [])];
+            }) : filtered;
+            if (vl) { if (!vl.poser(rangees)) poserVide(); }
+            else if (filtered.length) list.innerHTML = rangees.map(rendreRangee).join('');
             else poserVide();
             choix?.peindre();
         }
@@ -2147,8 +2197,9 @@
                 const visees = chapSortAsc ? [...chapters].reverse() : chapters;
                 const c = visees[window.MHChapitres.indexNumero(visees, saisie)];
                 chapSautId = c ? c.id : null;
+                if (c && tomes.size) replis.set(tomes.get(c.id) ?? null, true);
                 render();
-                const i = affiches.findIndex(x => x.id === chapSautId);
+                const i = rangees.findIndex(x => x.id === chapSautId);
                 // Deux visées : la première pose des rangées dont la hauteur
                 // n'est connue qu'une fois mesurée, ce qui décale la cible ;
                 // la seconde, une image plus tard, tombe juste et y met le focus.
