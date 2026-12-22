@@ -33,6 +33,15 @@
     <h1 class="titre-page">Tendances</h1>
     <div id="tdVide"></div>
     <div id="tdPage" hidden>
+      <div class="td-genres" id="tdGenres" role="group" aria-label="Type de lecture"></div>
+      <section aria-labelledby="tdMonteTitre">
+        <h2 id="tdMonteTitre">Ça monte en ce moment</h2>
+        <div id="tdMonte"></div>
+      </section>
+      <section aria-labelledby="tdNeufTitre">
+        <h2 id="tdNeufTitre">Séries qui commencent</h2>
+        <div id="tdNeuf"></div>
+      </section>
       <section aria-labelledby="tdSaisonTitre">
         <div class="td-tete">
           <h2 id="tdSaisonTitre">Adaptés en anime</h2>
@@ -43,15 +52,6 @@
           </div>
         </div>
         <div id="tdAnime"></div>
-      </section>
-      <div class="td-genres" id="tdGenres" role="group" aria-label="Type de lecture"></div>
-      <section aria-labelledby="tdMonteTitre">
-        <h2 id="tdMonteTitre">Ça monte en ce moment</h2>
-        <div id="tdMonte"></div>
-      </section>
-      <section aria-labelledby="tdNeufTitre">
-        <h2 id="tdNeufTitre">Séries qui commencent</h2>
-        <div id="tdNeuf"></div>
       </section>
       <section aria-labelledby="tdSourceTitre" id="tdSources" hidden>
         <h2 id="tdSourceTitre">Nouveau sur tes sources</h2>
@@ -70,6 +70,7 @@
   <script src="assets/js/transitions.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
   <script src="assets/js/tendances.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

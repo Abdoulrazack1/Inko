@@ -2,6 +2,7 @@
 // DEC-10 : la page Tendances. AniList et les sources sont simulés.
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
+const { pireContraste } = require('../helpers/fond-reel');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
 const oeuvre = (id, titre, o = {}) => ({ id, titre, titres: [titre], couverture: `https://s4.anilist.co/${id}.jpg`, genres: ['Action', 'Drame'], note: 8.4, debut: '2026-11-03', ...o });
@@ -72,6 +73,22 @@ for (const [nom, width, height] of /** @type {[string, number, number][]} */ ([[
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     });
 }
+
+// UXD-87 : la première du classement en affiche, sur la plus claire des couvertures.
+test('la première du classement se lit sur une couverture toute blanche', async ({ page }) => {
+    for (const [width, height] of /** @type {[number, number][]} */ ([[1280, 900], [768, 1024], [390, 844]])) {
+        await ouvrir(page, width, height);
+        await page.route(/\/api\/img\?|\.invalid\/|anilist\.co\//, (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#fff"/></svg>' }));
+        await page.reload();
+        const une = page.locator('.td-une');
+        await expect(une.locator('.td-couv img')).toBeVisible();
+        await expect(une.getByRole('link')).toHaveAttribute('href', 'recherche.html?q=tout%201');
+        await page.waitForTimeout(300);
+        for (const sel of ['.td-une .td-numero', '.td-une b', '.td-une small'])
+            expect(await pireContraste(page, sel), `${sel} en ${width} px`).toBeGreaterThanOrEqual(4.5);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`).toBe(true);
+    }
+});
 
 test('AniList muet : chaque partie le dit, et se redemande', async ({ page }) => {
     await figer(page, 'light');

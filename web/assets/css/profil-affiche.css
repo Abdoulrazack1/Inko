@@ -4,17 +4,12 @@
    La même affiche sur mon profil et sur un profil public : la
    personne, ses chiffres, et en décor (`.decor`, coquille.css) la
    couverture d'une œuvre qui est vraiment à elle : sa dernière
-   lecture, ou la première qu'elle a épinglée.
-   Rien ne s'ouvre dans ce bloc : les jetons du sombre peuvent se
-   poser sur lui en entier.
+   lecture, ou la première qu'elle a épinglée. Les couleurs du bloc
+   sont celles de `.affiche` (coquille.css).
    ============================================================ */
 .profil-hero {
-  position: relative; z-index: 0;
   width: calc(100% - 2 * var(--sp-5)); max-width: calc(1200px - 2 * var(--sp-5)); margin: var(--sp-4) auto var(--sp-3);
-  border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
   --decor-texte: 60%; --decor-bout: .62;
-  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78);
-  --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25); --accent-text: #ffa26b;
 }
 .profil-hero-inner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-5); min-height: 196px; padding: var(--sp-6); }
 .profil-avatar-wrap { flex: none; }
@@ -43,10 +38,6 @@
 .profil-stat-num { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; color: var(--text); }
 .profil-stat-label { margin-top: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .profil-actions { display: flex; gap: var(--sp-2); flex-shrink: 0; }
-.profil-hero .skeleton { background: rgba(255,255,255,.12); }
-
-html[data-theme="contrast"] .profil-hero { background: #000; --text2: #fff; --text3: #fff; --border: #fff; border: 1px solid #fff; }
-html[data-encre] .profil-hero { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; }
 
 @media (max-width: 768px) {
   .profil-hero-inner { gap: var(--sp-4); min-height: 0; padding: var(--sp-5); }

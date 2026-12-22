@@ -225,6 +225,17 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
   .teintee > .decor { --decor-voile: .19 calc(var(--teinte-c) * .45) var(--teinte-h); }
   .teintee > .decor::after { background: linear-gradient(90deg, oklch(var(--decor-voile) / .9), oklch(var(--decor-voile) / .74) var(--decor-texte, 52%), oklch(var(--decor-voile) / var(--decor-bout, .1))); }
 }
+/* UXD-87 : le bloc qui porte ce décor. Rien ne s'ouvre dedans : les jetons du
+   sombre peuvent se poser sur lui en entier, quel que soit le thème. */
+.affiche {
+  position: relative; z-index: 0; border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
+  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78);
+  --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
+  --accent-text: #ffa26b; --green-text: #8fe3ab; --amber-text: #ffd08a; --red-text: #ffb4b4;
+}
+.affiche .skeleton { background: rgba(255,255,255,.12); }
+html[data-theme="contrast"] .affiche { background: #000; border: 1px solid #fff; --text2: #fff; --text3: #fff; --border: #fff; }
+html[data-encre] .affiche { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; --green-text: #000; --amber-text: #000; --red-text: #000; }
 /* Contraste élevé et mode liseuse : plus d'image sous le texte. */
 html[data-theme="contrast"] .decor { background: #000; }
 html[data-encre] .decor { background: #fff; }
