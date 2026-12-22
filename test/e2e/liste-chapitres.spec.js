@@ -8,6 +8,9 @@ test('choisir des chapitres au téléphone, les marquer lus, et les retrouver ap
     const results = [12, 11, 10, 7, 6, 5, 4, 3, 1].map((n) => ({ id: 'lc' + n, chapter: n, title: 'Titre du chapitre ' + n, lang: 'fr', pages: 20, publishedAt: '2026-01-01' }));
     await page.route(/\/mangas\/liste-e2e\/chapters/, (r) => r.fulfill({ json: { results, total: 9 } }));
     await page.goto('/serie.html?id=liste-e2e&source=mangadex');
+    // Un essai précédent les a peut-être déjà marqués : on repart de zéro.
+    await page.evaluate(async (ids) => { await window.API.ready; await window.API.me.unmarkChaptersBulk('liste-e2e', ids); }, results.map((c) => c.id));
+    await page.reload();
     await page.locator('[data-tab="chapitres"]').click();
     await expect(page.locator('#chapManquants')).toHaveText('Absents de cette source : 2, 8–9');
     await page.locator('#chapSelect').click();
