@@ -16,9 +16,11 @@
 // est hors de portée du pouce. Un « Appliquer » en tête de feuille oblige à
 // changer de prise.
 //
-// LE CONTENU DÉFILE, PAS LA FEUILLE. Sans quoi un glissé pour lire la suite
-// des filtres refermerait la feuille — le geste de lecture et le geste de
-// fermeture seraient le même.
+// LE CONTENU DÉFILE, PAS LA FEUILLE — sauf tiré vers le bas quand il est déjà
+// tout en haut : il n'y a alors plus rien à lire de ce côté.
+//
+// DEUX CRANS. Tirée vers le haut, elle s'ouvre presque en plein écran ; un
+// geste vers le bas la ramène, un second la ferme.
 //
 // Aucun gestionnaire en ligne : la CSP de l'app installée les bloque
 // (DESK-01).
@@ -27,8 +29,13 @@
     if (window.MH?.feuille) return;
 
     const HAUTEURS = { rapide: 40, filtres: 75, edition: 100 };
+    // Le second cran, tirée vers le haut. « edition » occupe déjà tout.
+    const CRAN_HAUT = { rapide: 88, filtres: 94 };
     // En dessous, un glissé est une hésitation, pas une intention de fermer.
     const SEUIL_FERMETURE = 90;
+    // Un geste vif suffit, même court : en px par ms.
+    const VITESSE_NETTE = 0.55;
+    const AU_DOIGT = '(max-width: 900px)';
 
     function styles() {
         window.MH.poserStyle('mh-feuille-css', `
@@ -45,11 +52,11 @@
             border-top:1px solid var(--glass-border,#333);
             box-shadow:var(--glass-inner),0 -12px 40px rgba(0,0,0,.5);
             display:flex;flex-direction:column;max-height:100vh;
-            transform:translateY(100%);transition:transform var(--transition2);
+            transform:translateY(100%);transition:transform var(--transition2),height var(--transition2);
             padding-bottom:0;
             padding-bottom:env(safe-area-inset-bottom, 0)}
         .mh-feuille.ouverte{transform:translateY(0)}
-        .mh-feuille.glisse{transition:none}
+        .mh-feuille.glisse,.mh-feuille-fond.glisse{transition:none}
         .mh-feuille-poignee{flex:0 0 auto;padding:10px 0 4px;display:flex;justify-content:center;
             cursor:grab;touch-action:none}
         .mh-feuille-poignee::before{content:'';width:38px;height:4px;border-radius:2px;
@@ -178,7 +185,7 @@
             f.querySelector(`[data-f="${i}"]`)?.addEventListener('click', () => a.onClick({ fermer, corps }));
         });
 
-        glisserPourFermer(f, fermer);
+        glisser(f, fond, corps, o.hauteur, fermer);
 
         return {
             fermer,
@@ -192,44 +199,114 @@
     }
 
     // ── Le glissé ───────────────────────────────────────────
-    // Pris sur la POIGNÉE et sur l'en-tête, jamais sur le corps : sinon un
-    // glissé pour lire la suite des filtres refermerait la feuille, et le
-    // geste de lecture et le geste de fermeture seraient le même.
-    function glisserPourFermer(f, fermer) {
-        const zones = [f.querySelector('.mh-feuille-poignee'), f.querySelector('.mh-feuille-tete')].filter(Boolean);
-        let y0 = 0, dy = 0, actif = false;
+    // La poignée et l'en-tête prennent toujours le geste. Le corps ne le prend
+    // que déjà en haut de sa lecture ET tiré vers le bas : partout ailleurs il
+    // défile. Un même geste ne fait donc jamais les deux.
+    //
+    // Pendant le geste, la feuille est SOUS le doigt et le voile s'éclaircit à
+    // mesure ; au lâcher, c'est la vitesse autant que la distance qui décide.
+    function glisser(f, fond, corps, hauteur, fermer) {
+        const entete = [f.querySelector('.mh-feuille-poignee'), f.querySelector('.mh-feuille-tete')].filter(Boolean);
+        const bas = HAUTEURS[hauteur] || HAUTEURS.filtres;
+        const haut = CRAN_HAUT[hauteur] || (hauteur in HAUTEURS ? 0 : CRAN_HAUT.filtres);
+        let g = null;
+        let cran = bas;
+        let vientDeGlisser = false;
 
-        const debut = (e) => {
+        const point = (e) => (e.touches ? e.touches[0] : e);
+        const poserCran = (c) => { cran = c; f.style.height = c + '%'; };
+
+        // Un réglage qu'on règle au doigt, une zone de texte ou une liste déjà
+        // descendue gardent leur propre geste.
+        function corpsLibre(cible) {
+            if (!window.matchMedia(AU_DOIGT).matches) return false;
+            if (cible.closest('input, textarea, select, canvas, video, [contenteditable], [data-sans-glisser]')) return false;
+            for (let n = cible; n && n !== f; n = n.parentElement) if (n.scrollTop > 0) return false;
+            return true;
+        }
+
+        function debut(e, depuisCorps) {
             if (e.touches && e.touches.length !== 1) return;
-            actif = true; dy = 0;
-            y0 = (e.touches ? e.touches[0].clientY : e.clientY);
+            if (e.button) return;
+            vientDeGlisser = false;
+            if (depuisCorps && !corpsLibre(e.target)) return;
+            const p = point(e);
+            g = { x: p.clientX, y: p.clientY, dy: 0, v: 0, t: e.timeStamp, pris: !depuisCorps, h: f.offsetHeight };
+            if (!e.touches) {
+                window.addEventListener('mousemove', bouge);
+                window.addEventListener('mouseup', fin);
+            }
+        }
+        function bouge(e) {
+            if (!g) return;
+            const p = point(e);
+            const dy = p.clientY - g.y;
+            if (!g.pris) {
+                const dx = Math.abs(p.clientX - g.x);
+                if (Math.max(dx, Math.abs(dy)) < 6) return;
+                if (dy <= dx) { g = null; return; }   // défiler, ou balayer de côté
+                g.pris = true;
+                g.y = p.clientY;
+                return;
+            }
+            if (e.cancelable && e.touches) e.preventDefault();
+            const dt = Math.max(1, e.timeStamp - g.t);
+            g.v = 0.6 * ((dy - g.dy) / dt) + 0.4 * g.v;
+            g.t = e.timeStamp;
+            g.dy = dy;
+            if (Math.abs(dy) > 4) vientDeGlisser = true;
             f.classList.add('glisse');
-        };
-        const bouge = (e) => {
-            if (!actif) return;
-            const y = (e.touches ? e.touches[0].clientY : e.clientY);
-            dy = Math.max(0, y - y0);        // vers le HAUT : on ne suit pas
-            f.style.transform = `translateY(${dy}px)`;
-        };
-        const fin = () => {
-            if (!actif) return;
-            actif = false;
+            fond.classList.add('glisse');
+            if (dy >= 0) {
+                f.style.height = cran + '%';
+                f.style.transform = `translateY(${dy}px)`;
+                fond.style.opacity = String(Math.max(0, 1 - dy / g.h));
+            } else if (haut) {
+                f.style.transform = '';
+                f.style.height = Math.min(window.innerHeight * haut / 100, g.h - dy) + 'px';
+            }
+        }
+        function fin(e) {
+            window.removeEventListener('mousemove', bouge);
+            window.removeEventListener('mouseup', fin);
+            if (!g) return;
+            const { dy, pris, h } = g;
+            // Le doigt s'est arrêté avant de se lever : ce n'est plus un élan.
+            const v = e.timeStamp - g.t > 80 ? 0 : g.v;
+            g = null;
             f.classList.remove('glisse');
+            fond.classList.remove('glisse');
+            fond.style.opacity = '';
+            if (!pris) return;
+            const vif = v > VITESSE_NETTE && dy > 20;
+            const deplie = cran !== bas;
+            if (dy > (deplie ? h / 2 : SEUIL_FERMETURE) || (vif && !deplie)) {
+                // On finit le geste d'où il en est : la fermeture passe par
+                // l'historique, et la feuille remonterait le temps d'une image.
+                f.style.transform = 'translateY(100%)';
+                fond.style.opacity = '0';
+                fermer();
+                return;
+            }
             f.style.transform = '';
-            if (dy > SEUIL_FERMETURE) fermer();
-        };
+            if (deplie && (vif || dy > SEUIL_FERMETURE)) poserCran(bas);
+            else if (haut && (dy < -60 || v < -VITESSE_NETTE)) poserCran(haut);
+            else poserCran(cran);
+        }
 
-        for (const z of zones) {
-            z.addEventListener('touchstart', debut, { passive: true });
-            z.addEventListener('touchmove', bouge, { passive: true });
-            z.addEventListener('touchend', fin, { passive: true });
-            z.addEventListener('touchcancel', fin, { passive: true });
+        const passif = { passive: true };
+        for (const z of [...entete, corps]) {
+            const duCorps = z === corps;
+            z.addEventListener('touchstart', (e) => debut(e, duCorps), passif);
+            z.addEventListener('touchmove', bouge, { passive: false });
+            z.addEventListener('touchend', fin, passif);
+            z.addEventListener('touchcancel', fin, passif);
             // Souris aussi : la poignée est visible sur un écran tactile posé
             // sur un bureau, et l'y rendre inerte serait déroutant.
-            z.addEventListener('mousedown', debut);
+            if (!duCorps) z.addEventListener('mousedown', (e) => { if (window.matchMedia(AU_DOIGT).matches) debut(e, false); });
         }
-        window.addEventListener('mousemove', bouge);
-        window.addEventListener('mouseup', fin);
+        // Le second cran sans glisser : toucher la poignée.
+        if (haut) entete[0].addEventListener('click', () => { if (!vientDeGlisser) poserCran(cran === bas ? haut : bas); });
     }
 
     window.MH = window.MH || {};
