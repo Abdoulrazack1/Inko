@@ -9,6 +9,7 @@
     window.MH.rechercheRapide = function (input, dropdown) {
 
         let selIdx = -1;   // option surlignée au clavier (audit R1)
+        dropdown.tabIndex = -1;   // une zone qui défile prend la tabulation d'elle-même
 
         function openDropdown()  { dropdown.classList.add('open');    input.setAttribute('aria-expanded', 'true'); }
         function closeDropdown() { dropdown.classList.remove('open'); input.setAttribute('aria-expanded', 'false'); selIdx = -1; input.removeAttribute('aria-activedescendant'); }
@@ -36,7 +37,7 @@
                 });
             } else {
                 dropdown.innerHTML = results.map((m, i) => `
-                  <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" id="searchOpt${i}" aria-selected="false">
+                  <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" tabindex="-1" id="searchOpt${i}" aria-selected="false">
                       <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" data-repli="masquer">
                       <div class="search-result-info">
                           <div class="title">${esc(m.title)}</div>
@@ -45,7 +46,7 @@
                   </a>`).join('');
             }
             if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:var(--t-s);font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
+                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" tabindex="-1" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:var(--t-s);font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
             }
             openDropdown();
         }
@@ -78,7 +79,7 @@
                     if (!popularCache) popularCache = (await API.mangas.popular({ limit: 6 })).results || [];
                     results = popularCache;
                 }
-                if (q === lastQ) render(results, q);
+                if (q === lastQ && document.activeElement === input) render(results, q);
             } catch(e) {
                 dropdown.innerHTML = `<div style="padding:14px;text-align:center;color:#ef4444;font-size:var(--t-s)">Erreur de recherche</div>`;
                 openDropdown();
@@ -86,6 +87,12 @@
         }
 
         input.addEventListener('focus', () => go(input.value.trim()));
+        // Tab passe à la commande suivante : les suggestions se parcourent aux
+        // flèches. Elles interceptaient la tabulation, une par une, et restaient
+        // ouvertes derrière. Un clic sur l'une d'elles lui donne le focus.
+        input.addEventListener('blur', (e) => {
+            if (!dropdown.contains(/** @type {Node|null} */ (e.relatedTarget))) { clearTimeout(timeout); closeDropdown(); }
+        });
         input.addEventListener('input', () => {
             clearTimeout(timeout);
             const q = input.value.trim();
