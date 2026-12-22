@@ -401,27 +401,6 @@
 .fit-height .reader-page-img { max-height: calc(100vh - 120px) !important; width: auto !important; }
 .reader-onlight .modebar-info { color: #15151a; }
 
-/* ── Panneau de réglages du lecteur ── */
-.reader-settings-pop {
-  position: fixed; top: 64px; right: 16px; z-index: 1000;
-  width: 300px; max-width: calc(100vw - 32px); max-height: calc(100vh - 90px);
-  overflow-y: auto;
-  background: var(--bg2, #141417); border: 1px solid var(--border2, rgba(255,255,255,.12));
-  border-radius:  var(--r-carte); box-shadow: var(--e-modal);
-  padding: 14px var(--sp-4) var(--sp-4); color: var(--text, #f0f0f2);
-  font-family: var(--font-body, -apple-system, sans-serif);
-  animation: rsPop .16s ease;
-}
-/* Sur un petit ecran, le panneau se recolle au bord et se resserre.
-   Cette regle vivait 10 lignes PLUS HAUT, dans la requete media de
-   480 px — avant la regle de base, et de meme specificite. La base
-   la reecrivait donc toujours : mesure a 454 px, le panneau prenait
-   `top: 64px; right: 16px; width: 300px`, les valeurs du bureau.
-   Une regle mobile ecrite, jamais appliquee. */
-@media (max-width: 480px) {
-  .reader-settings-pop { top: 56px; right: 8px; width: 280px; }
-}
-
 /* Note d'un signet : même habillage que les réglages, ancrée sous la barre. */
 .signet-pop {
   position: fixed; top: 64px; right: 16px; z-index: 1000;
@@ -436,18 +415,6 @@
 .signet-pop .input { width: 100%; box-sizing: border-box; }
 .signet-pop-actions { display: flex; gap: var(--sp-2); margin-top: 10px; }
 @keyframes rsPop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-.rs-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: var(--t-m); margin-bottom: 10px; }
-.rs-close { background: none; border: none; color: var(--text3, #9a9aa6); font-size: var(--t-m); cursor: pointer; padding: var(--sp-1) 6px; border-radius:  var(--r-controle); }
-.rs-close:hover { background: var(--bg3, #1f1f26); color: var(--text, #fff); }
-.rs-label { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--text2, #a8a8b3); margin: var(--sp-3) var(--sp-0) 6px; font-weight: 500; }
-.rs-seg { display: flex; gap: var(--sp-1); flex-wrap: wrap; background: var(--bg3, #1f1f26); padding: var(--sp-1); border-radius:  var(--r-controle); }
-.rs-seg button { flex: 1; min-width: 52px; padding: var(--sp-2) 6px; border: none; background: transparent; color: var(--text2, #a8a8b3); border-radius:  var(--r-controle); font-size: var(--t-s); cursor: pointer; font-weight: 500; transition: var(--transition-etat); }
-.rs-seg button:hover { color: var(--text, #fff); }
-.rs-seg button.on { background: var(--orange, #ff6b1a); color: var(--sur-couleur); font-weight: 600; }
-.rs-range { width: 100%; margin-top: var(--sp-0); }
-.rs-lien { width: 100%; margin-bottom: 6px; }
-.rs-foot { margin-top: var(--sp-4); border-top: 1px solid var(--border, rgba(255,255,255,.08)); padding-top: var(--sp-3); }
-.rs-shortcuts { font-size: var(--t-xs); color: var(--text3, #6b6b78); line-height: 1.6; margin-top: 10px; }
 /* ══════════════════════════════════════════════════════════
    LECTEUR V2 — progression, scrubber, transitions
 ══════════════════════════════════════════════════════════ */
@@ -652,19 +619,11 @@ body.reader-immersive .reader-pages-area.paged {
    pastille se tait. Elle reste en immersif et en plein écran, sans barre. */
 body.reader-nav-vue .page-counter-badge { display: none; }
 
-/* Plan des zones tactiles : en petit dans les réglages, en grand une seule fois. */
-.rs-zones { position: relative; width: 104px; height: 150px; margin: 0 auto var(--sp-2); background: var(--bg3); border-radius: var(--r-controle); overflow: hidden; }
+/* Plan des zones tactiles, en grand une seule fois (en petit : lecteur-panneau.css). */
 .zones-presentation { position: fixed; z-index: 40; pointer-events: none; }
 .zone-plan { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--sur-couleur); font-size: var(--t-m); font-weight: 600; border: 1px solid rgba(255,255,255,.5); }
 .zone-plan.est-suite { background: rgba(20,96,58,.82); }
 .zone-plan.est-retour { background: rgba(120,52,12,.82); }
-.rs-seg[data-key="zones"] button { min-width: 68px; }
-.rs-zones .zone-plan { font-size: 0; }
-.rs-zones .zone-plan::after { content: '+'; font-size: var(--t-l); }
-.rs-zones .zone-plan.est-retour::after { content: '−'; }
-.rs-note.rs-note-zones { margin: 0 0 var(--sp-2); text-align: center; }
-.rs-note { font-size: var(--t-xs); color: var(--text3, var(--text2)); margin: -4px 0 8px 26px; min-height: 0; }
-.rs-note:empty { display: none; }
 
 /* ── P3.3 : planche double découpée en deux pages ────────────
    Une planche double est UNE image contenant DEUX pages. Sur un écran de

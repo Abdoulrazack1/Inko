@@ -18,10 +18,10 @@ window.MHLecteur.zones = function (L) {
     const VU = 'reader_zonesVues', DUREE = 3500;
 
     /** @returns {{x:number,y:number,l:number,h:number,sens:1|-1}[]} sens : 1 avance, -1 recule */
-    function rectangles() {
+    function rectangles(zones = L.rs.zones) {
         const rtl = L.rs.direction === 'rtl', inverse = L.rs.zonesInverse === '1' ? -1 : 1;
         const sens = { suite: 1, retour: -1, gauche: rtl ? 1 : -1, droite: rtl ? -1 : 1 };
-        return (GABARITS[L.rs.zones] || GABARITS.cotes).map(([x, y, l, h, role]) => ({ x, y, l, h, sens: /** @type {1|-1} */ (sens[role] * inverse) }));
+        return (GABARITS[zones] || GABARITS.cotes).map(([x, y, l, h, role]) => ({ x, y, l, h, sens: /** @type {1|-1} */ (sens[role] * inverse) }));
     }
     const place = (z) => `left:${z.x}%;top:${z.y}%;width:${z.l}%;height:${z.h}%`;
 
@@ -34,25 +34,10 @@ window.MHLecteur.zones = function (L) {
         }).join('');
     }
 
-    function planHtml() {
+    /** Le plan d'un gabarit ; `zones` donné : le petit dessin des réglages, sans mots. */
+    function planHtml(zones) {
         const t = (s) => window.MH?.t?.(s) || s;
-        return rectangles().map((z) => MH.html`<span class="zone-plan ${z.sens > 0 ? 'est-suite' : 'est-retour'}" style="${place(z)}">${t(z.sens > 0 ? 'Suivante' : 'Précédente')}</span>`).join('');
-    }
-
-    // ── Réglages ─────────────────────────────────────────────
-    function reglagesZonesHtml(seg) {
-        return MH.html`<label class="rs-label">Zones tactiles</label>
-            ${MH.brut(seg('zones', [{ v: 'cotes', l: 'Côtés' }, { v: 'l', l: 'En L' }, { v: 'liseuse', l: 'Liseuse' }, { v: 'bords', l: 'Bords' }, { v: 'aucune', l: 'Aucune' }], L.rs.zones))}
-            <div class="rs-zones" id="rsZonesPlan" aria-hidden="true">${MH.brut(planHtml())}</div>
-            <div class="rs-note rs-note-zones">Ailleurs sur la planche : afficher ou masquer la barre.</div>
-            <label class="rs-check"><input type="checkbox" id="rsZonesInverse" ${L.rs.zonesInverse === '1' ? 'checked' : ''}><span>Inverser les zones</span></label>`;
-    }
-    function brancherZones(panneau, regler) {
-        const refaire = () => { const p = panneau.querySelector('#rsZonesPlan'); if (p) p.innerHTML = planHtml(); if (L.readMode !== 'scroll') L.rerender(); };
-        panneau.querySelector('#rsZonesInverse')?.addEventListener('change', (e) => { regler('zonesInverse', e.target.checked ? '1' : '0'); refaire(); });
-        // Le choix du gabarit et le sens passent par les boutons communs du
-        // panneau, branchés avant : on ne fait que redessiner après eux.
-        panneau.querySelectorAll('[data-key="zones"] button, [data-key="direction"] button').forEach((b) => b.addEventListener('click', refaire));
+        return rectangles(zones).map((z) => MH.html`<span class="zone-plan ${z.sens > 0 ? 'est-suite' : 'est-retour'}" style="${place(z)}">${zones ? '' : t(z.sens > 0 ? 'Suivante' : 'Précédente')}</span>`).join('');
     }
 
     // ── Le plan, une fois, à la première ouverture au doigt ──
@@ -81,5 +66,5 @@ window.MHLecteur.zones = function (L) {
         window.addEventListener('scroll', retirer, { passive: true });
     }
 
-    return { brancherZones, presenterZones: presenter, rectangles, reglagesZonesHtml, zonesHtml };
+    return { planHtml, presenterZones: presenter, rectangles, zonesHtml };
 };

@@ -1,0 +1,102 @@
+/* lecteur-panneau.css — les réglages du lecteur, en quatre volets (UXD-96).
+   Au téléphone, une feuille en bas : la moitié haute reste à la page. */
+.reader-settings-pop {
+  position: fixed; z-index: 1000; top: 58px; right: var(--sp-3); display: flex; flex-direction: column;
+  box-sizing: border-box; width: 400px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 74px); overflow: hidden;
+  border: 1px solid var(--border2); border-radius: var(--r-feuille); background: var(--bg2); color: var(--text); box-shadow: var(--e-modal);
+  animation: rsPop .16s ease;
+}
+.rs-tete { display: grid; flex: none; grid-template-columns: 1fr auto; align-items: center; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5); }
+.rs-tete h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
+.rs-close { display: grid; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text2); cursor: pointer; place-items: center; }
+.rs-close:hover { background: var(--bg4); color: var(--text); }
+.rs-onglets { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); gap: var(--sp-1); margin: var(--sp-2) var(--sp-2) 0 calc(-1 * var(--sp-2)); padding: var(--sp-1); border-radius: var(--r-pastille); background: var(--bg3); }
+.rs-onglets button { min-height: 36px; padding: 0 var(--sp-1); border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; transition: background var(--transition), color var(--transition); }
+.rs-onglets button:hover { color: var(--text); }
+.rs-onglets button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+
+.rs-corps { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--sp-2) var(--sp-5) var(--sp-5); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--bg4) transparent; }
+.rs-pied { flex: none; padding: var(--sp-1) var(--sp-5); border-top: 1px solid var(--border); }
+
+.rs-rubrique { margin-top: var(--sp-4); }
+.rs-nom { display: block; margin-bottom: var(--sp-2); font-size: var(--t-s); font-weight: 600; }
+.rs-seg { display: flex; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-1); border-radius: var(--r-carte); background: var(--bg3); }
+.rs-seg button { flex: 1 1 0; min-width: max-content; min-height: 40px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-controle); background: none; color: var(--text2); font: inherit; font-size: var(--t-s); font-weight: 500; cursor: pointer; transition: background var(--transition), color var(--transition); }
+.rs-seg button:hover { color: var(--text); }
+.rs-seg button.on { background: var(--text); color: var(--bg); font-weight: 600; }
+
+/* Ce qui se regarde se choisit sur un dessin. */
+.rs-seg.rs-seg--dessin, .rs-seg.rs-seg--teintes, .rs-seg.rs-seg--plans { gap: var(--sp-2); padding: 0; background: none; }
+.rs-seg.rs-seg--dessin button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); min-width: 0; min-height: 84px; padding: var(--sp-2) var(--sp-1); border-radius: var(--r-carte); background: var(--bg3); }
+.rs-seg.rs-seg--dessin button:hover { background: var(--bg4); }
+.rs-seg.rs-seg--dessin button.on { background: var(--text); }
+.rs-seg.rs-seg--teintes button, .rs-seg.rs-seg--plans button { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; min-height: 0; padding: var(--sp-1) 0; border-radius: var(--r-carte); font-size: var(--t-xs); }
+.rs-seg.rs-seg--teintes button.on, .rs-seg.rs-seg--plans button.on { background: none; color: var(--text); }
+.rs-teinte { display: block; box-sizing: border-box; width: 40px; height: 40px; border: 1px solid var(--border2); border-radius: 50%; }
+.rs-seg button.on .rs-teinte, .rs-seg button.on .rs-plan { outline: 2px solid var(--text); outline-offset: 3px; }
+.rs-plan { position: relative; display: block; overflow: hidden; width: 48px; height: 70px; border-radius: var(--r-controle); background: var(--bg4); }
+.rs-plan .zone-plan { border: 0; }
+.rs-plan .est-suite, .rs-legende .est-suite { background: #3f9a6b; }
+.rs-plan .est-retour, .rs-legende .est-retour { background: #b06a3a; }
+.rs-legende i { width: 12px; height: 12px; border-radius: var(--r-trait); background: var(--bg4); }
+.rs-note.rs-legende { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.rs-legende span:not(:last-child) { margin-right: var(--sp-2); }
+
+.rs-corps .rs-ligne, .rs-pied .rs-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 52px; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
+.rs-ligne small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-xs); font-weight: 400; }
+.rs-rubrique + .rs-ligne, .rs-curseur + .rs-ligne { margin-top: var(--sp-2); }
+
+.rs-curseur { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: var(--sp-4); font-size: var(--t-s); }
+.rs-curseur label { font-weight: 600; }
+.rs-curseur output { color: var(--text2); font-variant-numeric: tabular-nums; }
+.rs-curseur .rs-range { grid-column: 1 / -1; width: 100%; height: 32px; margin: 0; }
+
+.rs-note { margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-xs); }
+.rs-note:empty { display: none; }
+.rs-groupe { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+.rs-groupe > h3 { margin: 0; font-family: var(--font-body); color: var(--text2); font-size: var(--t-xs); font-weight: 600; }
+.rs-groupe .rs-curseur:first-of-type { margin-top: var(--sp-3); }
+
+.rs-actions { margin: var(--sp-1) calc(-1 * var(--sp-2)) 0; }
+.rs-action { display: flex; align-items: center; gap: var(--sp-3); box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; font-size: var(--t-s); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.rs-action:hover { background: var(--bg3); }
+.rs-action svg { flex: none; width: 20px; height: 20px; color: var(--text2); }
+
+.rs-touches dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2) var(--sp-4); margin: var(--sp-3) 0 0; }
+.rs-touches dl > div { display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+.rs-touches dt { display: flex; flex: none; gap: var(--sp-0); }
+.rs-touches dd { margin: 0; color: var(--text2); font-size: var(--t-xs); }
+.rs-touches kbd { display: inline-grid; box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 var(--sp-1); border-radius: var(--r-trait); background: var(--bg4); font: inherit; font-size: var(--t-xs); place-items: center; }
+@media (hover: none) { .rs-touches { display: none; } }
+
+/* « Tes 20 minutes sont passées » : un encart, jamais un voile. */
+.rappel-minuteur {
+  position: fixed; z-index: 130; bottom: var(--sp-6); left: 50%; display: grid; box-sizing: border-box;
+  grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--sp-3); width: max-content; max-width: min(640px, calc(100vw - 32px));
+  padding: var(--sp-4) var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); color: var(--text);
+  box-shadow: var(--e-modal); font-size: var(--t-s); transform: translateX(-50%);
+}
+.rappel-minuteur > svg { color: var(--accent-text, var(--accent)); }
+.rappel-minuteur p { margin: 0; }
+.rappel-minuteur strong { display: block; font-size: var(--t-m); }
+.rappel-minuteur p span { color: var(--text2); }
+
+html[data-encre] .rs-seg button.on .rs-teinte { outline-width: 3px; }
+html[data-encre] .rs-plan .est-suite, html[data-encre] .rs-legende .est-suite { background: #000; }
+html[data-encre] .rs-plan .est-retour, html[data-encre] .rs-legende .est-retour { background: #999; }
+html[data-encre] .rs-plan, html[data-encre] .rs-legende i { border: 1px solid #000; background: #fff; }
+
+@media (max-width: 600px) {
+  .rappel-minuteur { grid-template-columns: auto 1fr; width: calc(100vw - 32px); padding: var(--sp-4); }
+  .rappel-minuteur .btn { grid-column: 1 / -1; justify-content: center; }
+  .reader-settings-pop {
+    top: auto; right: 0; bottom: 0; left: 0; width: auto; max-width: none; height: 58dvh; max-height: 58dvh;
+    border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0; animation: feuilleLecteur .22s var(--ease-out, ease-out);
+  }
+  .rs-tete { padding: var(--sp-2) var(--sp-2) var(--sp-3) var(--sp-4); }
+  .rs-onglets { margin: var(--sp-1) var(--sp-2) 0 0; }
+  .rs-onglets button { min-height: 44px; }
+  .rs-close { width: 44px; height: 44px; }
+  .rs-corps { padding: 0 var(--sp-4) var(--sp-5); }
+  .rs-pied { padding: var(--sp-1) var(--sp-4) calc(var(--sp-1) + env(safe-area-inset-bottom, 0px)); }
+}
