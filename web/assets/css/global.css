@@ -2552,6 +2552,9 @@ a[data-nsfw] .manga-card-cover::after,
   .site-header .header-logo span, .site-header .header-logo .logo-text { display: none; }
   .site-header.avec-retour .header-logo { display: none; }
   .site-header .header-user .header-avatar { width: 30px; height: 30px; }
+  /* La barre d'app porte déjà le nom de l'écran : le titre de la page ne le
+     répète pas à l'œil. Il reste dans la page pour les lecteurs d'écran. */
+  h1.titre-page { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* Dans l'APK seulement : ce qui trahit une page web. */
 html.inko-app { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }

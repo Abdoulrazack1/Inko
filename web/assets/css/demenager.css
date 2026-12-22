@@ -5,8 +5,6 @@
 .dm h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
 .dm h2 { font-family: var(--font-head); font-size: var(--t-xl); margin: var(--sp-4) 0 var(--sp-3); }
 .dm h3 { font-size: var(--t-m); margin: var(--sp-5) 0 var(--sp-2); }
-.dm-retour { margin-bottom: var(--sp-3); font-size: var(--t-s); }
-.dm-retour a { color: var(--text2); }
 .dm-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-5); }
 .dm-sens { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-4); }
 .dm-carte {

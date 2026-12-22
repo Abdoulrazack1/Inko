@@ -509,7 +509,6 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
    lecteurs d'écran. Le tri, le regroupement et la vue passent dans le
    panneau, « Sélectionner » et « Vérifier » dans « ⋯ » (bibliotheque-mobile.js). */
 @media (max-width: 640px) {
-  .lib2-head h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .lib2-head { margin-bottom: 0; }
   #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .lib2-search { min-width: 0; }

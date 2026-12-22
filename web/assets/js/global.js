@@ -2797,6 +2797,7 @@
         notes: 'accueil', notifications: 'accueil', u: 'accueil',
         serie: 'catalogue', auteur: 'recherche', genre: 'catalogue',
         downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', comparer: 'bibliotheque',
+        suivi: 'bibliotheque', doublons: 'bibliotheque', demenager: 'parametres',
         localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
         historique: 'profil', stats: 'profil', parametres: 'profil',
         sources: 'parametres', versions: 'parametres', systeme: 'parametres', anilist: 'parametres',
