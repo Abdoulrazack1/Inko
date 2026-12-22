@@ -91,6 +91,7 @@ const GESTES = [
     ['PUT', '/me/settings', { theme: 'dark' }],
     ['POST', '/me/temps-lecture', { secondes: 60 }],
     ['PUT', '/me/dates-lecture/m1', { debut: '2026-01-02', relectures: 1 }],
+    ['PUT', '/me/tomes/m1', { title: 'Un', source: 'mangadex', total: 3, poser: [{ numero: 1, prix: 7 }] }],
     ['PUT', '/me/sagas', { nom: 'S', series: ['m1'] }],
     ['POST', '/me/bookmarks', { mangaId: 'm1', chapterId: 'c1', page: 2, source: 'mangadex' }],
 ];
@@ -98,7 +99,7 @@ const LECTURES = ['/me/favorites', '/me/progress', '/me/read-chapters', '/me/not
     '/me/bookmarks', '/me/settings', '/me/anilist-links', '/me/events?limit=5', '/me/temps-lecture', '/me/stats',
     '/me/stats/distribution', '/me/ratings', '/me/notifications', '/me/notifications/unread', '/me/notif-prefs',
     '/me/journal/activite?jours=60', '/me/history', '/me/stats/periode?du=2020-01-01&au=2100-01-01',
-    '/me/dates-lecture/m1', '/me/stats/vitesse'];
+    '/me/dates-lecture/m1', '/me/stats/vitesse', '/me/tomes', '/me/tomes/m1'];
 
 /**
  * Ce que le PC donne et que le téléphone ne donne pas, ou donne autrement.

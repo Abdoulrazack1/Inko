@@ -69,6 +69,7 @@
         [/^\w+ \/me\/library\//, 'Statut de lecture'],
         [/^\w+ \/me\/lists/, 'Liste'],
         [/^PUT \/me\/sagas/, 'Saga'],
+        [/^PUT \/me\/tomes/, 'Collection papier'],
         [/^DELETE \/me\/history/, 'Retrait de l’historique'],
     ];
     function libelleDe(op) {
@@ -82,7 +83,7 @@
 
     // Ce qui voyage. Les réglages de l'appareil (thème, lecteur), les
     // notifications locales et AniList restent propres au téléphone.
-    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library|history|sagas)(\/|$|\?)/;
+    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library|history|sagas|tomes)(\/|$|\?)/;
 
     // ── 1. La boîte d'envoi ────────────────────────────────
     const repondreOrigine = ML.repondre;
@@ -144,6 +145,7 @@
         for (const [m, p] of Object.entries(s.progress || {})) ops.push({ m: 'PUT', c: '/me/progress/' + encodeURIComponent(m), b: { ...p, clientAt: p.updatedAt } });
         for (const [m, l] of Object.entries(s.readChapters || {})) if (l.length) ops.push({ m: 'POST', c: '/me/read-chapters/bulk', b: { mangaId: m, chapters: l.map(x => ({ chapterId: x.chapterId, chapter: x.chapter })) } });
         for (const n of (s.notes || []).slice().reverse()) if (String(n.id).startsWith('l')) ops.push({ m: 'POST', c: '/me/notes', b: n, idLocal: n.id });
+        for (const [m, t] of Object.entries(s.tomes || {})) ops.push({ m: 'PUT', c: '/me/tomes/' + encodeURIComponent(m), b: { source: t.source, title: t.title, cover: t.cover, total: t.total, poser: t.tomes } });
         return ops;
     }
 
@@ -241,9 +243,10 @@
 
     // ── 3. Rapatrier ───────────────────────────────────────
     async function rapatrier() {
-        const [favoris, progres, lus, notes, listes, biblio] = await Promise.all([
+        const [favoris, progres, lus, notes, listes, biblio, tomes] = await Promise.all([
             appel('GET', '/me/favorites'), appel('GET', '/me/progress'), appel('GET', '/me/read-chapters'),
             appel('GET', '/me/notes?limit=1000'), appel('GET', '/me/lists').catch(() => null), appel('GET', '/me/library').catch(() => null),
+            appel('GET', '/me/tomes').catch(() => null),
         ]);
         // Une modification faite PENDANT le rapatriement est dans la boîte :
         // on n'écrase alors rien, le prochain cycle la poussera d'abord.
@@ -257,6 +260,7 @@
         s.readChapters = lus || {};
         s.notes = notes?.notes || [];
         if (listes) s.lists = liste(listes);
+        if (Array.isArray(tomes)) s.tomes = Object.fromEntries(tomes.map((t) => [t.mangaId, t]));
         if (biblio) {
             s.library = {};
             for (const b of liste(biblio)) s.library[b.mangaId] = { status: b.status, rating: null };

@@ -17,3 +17,9 @@ test('les textes que ces motifs visent sont traduits', () => {
     assert.match(traduire('Notifications — 4 non lues'), /4/);
     assert.equal(traduire('— 1 série avec des chapitres non lus'), '— 1 series with unread chapters');
 });
+
+test('chaque motif est une paire : la suite d’un tableau plus long était ignorée', () => {
+    const motifs = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../../web/assets/i18n/en.json'), 'utf8')).patterns;
+    assert.deepStrictEqual(motifs.filter((m) => m.length !== 2), []);
+    for (const [re] of motifs) assert.doesNotThrow(() => new RegExp(re), re);
+});

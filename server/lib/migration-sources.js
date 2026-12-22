@@ -42,6 +42,8 @@ function dateOuNull(v) {
 // les autres.
 const TRANSPORTABLE = ['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'];
 
+const TABLES_OEUVRE = ['collection_papier', 'tomes', 'dates_lecture'];
+
 /**
  * Photographie tout ce qui se rattache à une œuvre, pour un utilisateur.
  * C'est à la fois l'entrée de la migration et son filet de sécurité.
@@ -65,10 +67,13 @@ async function etatDe(userId, mangaId) {
     // pour l'annulation (des identifiants suffisent pour les trois derniers).
     const [elements] = await pool.query(
         'SELECT li.* FROM list_items li JOIN lists l ON l.id = li.list_id WHERE l.user_id = ? AND li.manga_id = ?', [userId, mangaId]);
+    // Les volumes sur l'étagère et les dates de lecture tiennent à l'œuvre (BIB-17).
+    const oeuvre = {};
+    for (const t of TABLES_OEUVRE) [oeuvre[t]] = await pool.query(`SELECT * FROM \`${t}\` WHERE user_id = ? AND manga_id = ?`, [userId, mangaId]);
     const ids = async (table) => (await pool.query(`SELECT id FROM \`${table}\` WHERE user_id = ? AND manga_id = ?`, [userId, mangaId]))[0].map(r => r.id);
     return {
         favori: favori || null, progression: progression || null, chapitresLus, notes, notation: notation || null, signets,
-        elements, historique: await ids('progress_history'), activite: await ids('events'), commentaires: await ids('comments'),
+        elements, historique: await ids('progress_history'), activite: await ids('events'), commentaires: await ids('comments'), oeuvre,
     };
 }
 
@@ -112,6 +117,17 @@ async function reecrireTout(conn, table, lignes, remplacements = {}) {
                  ON DUPLICATE KEY UPDATE ${noms.map(n => `${n} = VALUES(${n})`).join(', ')}`,
                 [valeurs.slice(i, i + 500)]);
         }
+    }
+}
+
+/**
+ * Déplace ce qui tient à l'ŒUVRE et pas à la source : tomes papier et dates de
+ * lecture. Ce que l'arrivée a déjà l'emporte ; le doublon s'efface.
+ */
+async function suivreOeuvre(conn, userId, deId, versId) {
+    for (const table of TABLES_OEUVRE) {
+        await conn.query(`UPDATE IGNORE \`${table}\` SET manga_id = ? WHERE user_id = ? AND manga_id = ?`, [versId, userId, deId]);
+        await conn.query(`DELETE FROM \`${table}\` WHERE user_id = ? AND manga_id = ?`, [userId, deId]);
     }
 }
 
@@ -321,6 +337,9 @@ async function migrer(userId, de, vers, conserver, chapitresCible) {
                     await conn.query(`UPDATE \`${table}\` SET manga_id = ? WHERE user_id = ? AND id IN (?)`, [vers.mangaId, userId, liste]);
                 }
             }
+            // Les volumes sur l'étagère et les dates de lecture ne dépendent pas de la source (BIB-17).
+            await suivreOeuvre(conn, userId, de.mangaId, vers.mangaId);
+            await conn.query('UPDATE collection_papier SET source = ? WHERE user_id = ? AND manga_id = ?', [vers.source, userId, vers.mangaId]);
         }
 
         await conn.commit();
@@ -389,6 +408,13 @@ async function annuler(userId, migrationId) {
                     await conn.query(`UPDATE \`${table}\` SET manga_id = ? WHERE user_id = ? AND id IN (?)`, [m.id_avant, userId, liste]);
                 }
             }
+            // La photographie rend les deux côtés ; un tome rangé depuis reste
+            // avec l'œuvre, sauf si l'arrivée avait déjà sa propre étagère.
+            if (avant.oeuvre) {
+                const cible = avant.cible?.oeuvre || {};
+                if (!cible.tomes?.length) await suivreOeuvre(conn, userId, m.id_apres, m.id_avant);
+                else for (const t of avant.oeuvre.tomes) await conn.query('DELETE FROM tomes WHERE user_id = ? AND manga_id = ? AND numero = ?', [userId, m.id_apres, t.numero]);
+            }
         }
 
         await restaurerEtat(conn, userId, avant);
@@ -411,6 +437,7 @@ async function annuler(userId, migrationId) {
  * chapitres lus, signets). Sert à l'annulation, pour la source ET la cible.
  */
 async function restaurerEtat(conn, userId, etat) {
+    for (const t of TABLES_OEUVRE) await reecrireTout(conn, t, etat.oeuvre?.[t], { user_id: userId });
     // Chaque ligne photographiée est réécrite en entier (DAT-23).
     if (etat.favori) await reecrire(conn, 'favorites', etat.favori, { user_id: userId });
     if (etat.progression) await reecrire(conn, 'progress', etat.progression, { user_id: userId });
