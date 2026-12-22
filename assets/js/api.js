@@ -961,7 +961,16 @@
         me: {
             /** @returns {Promise<Favori[]>} */
             favorites:        ()           => get('/me/favorites').then(a => {
-                (a || []).forEach(f => { if (f.cover) f.cover = proxyCover(f.cover); });
+                (a || []).forEach(f => {
+                    if (f.cover) f.cover = proxyCover(f.cover);
+                    if (!f.perso) return;
+                    // BIB-07/08 : on affiche la fiche personnelle ; le titre de la
+                    // source reste à portée, c'est lui que les sources connaissent.
+                    if (f.perso.cover) f.perso.cover = proxyCover(f.perso.cover);
+                    f.titreSource = f.title; f.coverSource = f.cover;
+                    f.title = f.perso.title || f.title;
+                    f.cover = f.perso.cover || f.cover;
+                });
                 // Rafraîchit le miroir hors-ligne à CHAQUE fetch (audit DF3 :
                 // sinon inko_lib_mirror reste périmé après ajout/suppression).
                 try { window.Storage?.cacheLibrary?.(a); } catch (e) { window.MH?.err?.('api.js', e); }
@@ -983,6 +992,10 @@
             restaurerCorbeille: (corps)    => post('/me/favorites/corbeille/restaurer', corps),
             // Complète le titre ou la couverture MANQUANTS d'un favori (COV-02).
             completerFavori:  (mangaId, fiche) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/meta', fiche),
+            definirPerso:     (mangaId, fiche) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/perso', fiche).then(r => {
+                if (r?.perso?.cover) r.perso.cover = proxyCover(r.perso.cover);
+                return r;
+            }),
             reparerCouvertures: (mangaIds) => request('POST', '/me/favorites/reparer-couvertures', { mangaIds }, { timeout: 90000 }),
             setCategory:      (mangaId, payload) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/category', payload),
             // opts : string (lang, rétro-compat) ou { lang, scope: 'active'|'all', manga }

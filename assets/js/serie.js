@@ -19,6 +19,8 @@
     let favorited   = false;
     let libStatus   = null;     // statut de lecture (library)
     let libCategory = null;     // catégorie (favorites.category)
+    let persoFiche  = null;     // sa propre fiche (BIB-07), posée par-dessus celle de la source
+    const vue = () => window.MHPerso.appliquer(manga, persoFiche);
     let libNotify   = true;     // surveillée pour les nouveaux chapitres (audit AMEL-54)
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -66,6 +68,8 @@
                 favorited   = !!myFav;
                 libStatus   = myFav?.status || null;
                 libCategory = myFav?.category || null;
+                persoFiche  = myFav?.perso || null;
+                if (persoFiche) document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
                 libNotify   = myFav ? myFav.notify !== false : true;
                 // XIII.1 : la source du FAVORI, pas celle de la session — c'est
                 // elle qu'on quitte, et elle peut différer de la source courante.
@@ -271,6 +275,7 @@
         const resumeLabel = (progress?.chapter != null && progress.chapter !== '')
             ? `↻ Reprendre Ch.${progress.chapter}` : '↻ Reprendre la lecture';
 
+        const fiche = vue();
         el.innerHTML = `
         <div class="serie-hero-inner">
             <div class="serie-cover-wrap">
@@ -279,19 +284,19 @@
                      méta à côté. Celle du dessus part : rien ne se pose sur
                      l’œuvre. -->
                 <div class="serie-cover">
-                    <img src="${MH.cover(manga.coverLarge, manga.cover)}" alt="${MH.esc(manga.title)}"
+                    <img src="${MH.cover(fiche.coverLarge, fiche.cover)}" alt="${MH.esc(fiche.title)}"
                          data-repli="${MH.placeholderCover(manga.id)}">
                 </div>
                 ${manga.rating?.bayesian ? `<div class="serie-cover-rating">${manga.rating.bayesian.toFixed(2)}</div>` : ''}
             </div>
             <div class="serie-info">
                 <div class="serie-title-tags">
-                    ${(manga.tags || []).slice(0, 4).map(g => `<a href="catalogue.html?q=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
+                    ${(fiche.tags || []).slice(0, 4).map(g => `<a href="catalogue.html?q=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
                 </div>
-                <h1 class="serie-title">${MH.esc(manga.title)}</h1>
-                ${manga.titleAlt ? `<div class="serie-title-jp">${MH.esc(manga.titleAlt)}</div>` : ''}
+                <h1 class="serie-title">${MH.esc(fiche.title)}</h1>
+                ${fiche.titleAlt ? `<div class="serie-title-jp">${MH.esc(fiche.titleAlt)}</div>` : ''}
                 <div class="serie-meta-row">
-                    ${manga.author ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(manga.author)}</span>` : ''}
+                    ${fiche.author ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(fiche.author)}</span>` : ''}
                     <span class="serie-meta-item" id="chapCountMeta"><span class="serie-meta-icon"></span> <span class="spinner-inline" style="width:10px;height:10px;border-width:1px"></span> chapitres</span>
                     <!-- La date de la DERNIERE parution répond à la seule
                          question qu'on se pose devant une fiche inconnue :
@@ -306,7 +311,7 @@
                         <span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span>
                     </span>
                 </div>
-                <p class="serie-desc-short">${MH.esc((manga.description || '').slice(0, 400))}${manga.description?.length > 400 ? '…' : ''}</p>
+                <p class="serie-desc-short">${MH.esc((fiche.description || '').slice(0, 400))}${fiche.description?.length > 400 ? '…' : ''}</p>
                 <div class="serie-actions">
                     <!-- Trois éléments, pas quinze. L'action principale est
                          unique et nommée d'après la situation (reprendre ou
@@ -346,6 +351,7 @@
                             ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" aria-pressed="${libNotify}"
                                 title="${libNotify ? 'Ne plus être averti des nouveaux chapitres' : 'Être averti des nouveaux chapitres'}">
                                 <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libNotify ? 'Activées' : 'En sourdine'}</span></button>` : ''}
+                            ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" role="menuitem" data-migrer="${MH.esc(manga.id)}"
                                 data-migrer-source="${MH.esc(favSource || API.sources.current || '')}" data-migrer-titre="${MH.esc(manga.title || '')}"
                                 title="Suivre cette série depuis une autre source, en gardant ta progression"><span>Changer de source…</span></button>` : ''}
@@ -552,6 +558,16 @@
             } catch (err) { MH.toastErreur(err); }
             finally { btn.disabled = false; }
         });
+
+        document.getElementById('btnPerso')?.addEventListener('click', () => window.MHPerso.ouvrir({
+            manga, perso: persoFiche, couvertures: couverturesConnues,
+            enregistrer: async (f) => {
+                persoFiche = (await API.me.definirPerso(manga.id, f)).perso || null;
+                document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
+                renderHero(); renderTab('apercu'); renderSidebar(); updateTabsLabels();
+                MH.toast(persoFiche ? 'Fiche enregistrée' : 'Fiche de la source rétablie');
+            },
+        }));
 
         document.getElementById('btnCategory')?.addEventListener('click', async () => {
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi'); return; }
@@ -802,11 +818,11 @@
     function renderApercu(el) {
         // Le haut de la fiche montre déjà les 400 premiers caractères : on ne
         // répète le synopsis ici que s'il est plus long (texte complet).
-        const synopsisLong = (manga.description || '').length > 400;
+        const fiche = vue(), synopsisLong = (fiche.description || '').length > 400;
         el.innerHTML = `
         ${synopsisLong ? `<div class="synopsis-block">
             <div class="synopsis-block-header"><h2 class="synopsis-block-title">Synopsis complet</h2></div>
-            <div class="synopsis-text">${MH.esc(manga.description)}</div>
+            <div class="synopsis-text">${MH.esc(fiche.description)}</div>
         </div>` : ''}
         <div class="chapters-block">
             <div class="chapters-block-header">
@@ -1105,7 +1121,7 @@
                     try {
                         const r = await API.mangas.searchFor(s.id, { q: manga.title, limit: 6, prio: 'low' });
                         const m = (r.results || []).find(x => norm(x.title) === cible);
-                        if (m) trouves.push({ source: s.id, nom: s.name || s.id, id: m.id });
+                        if (m) trouves.push({ source: s.id, nom: s.name || s.id, id: m.id, cover: m.cover || m.coverThumb || '' });
                     } catch (e) { /* source muette : simplement pas listée */ }
                 }));
                 return trouves;
@@ -1125,6 +1141,12 @@
                 ${MH.esc(a.nom)}
             </a>`).join('');
         block.style.display = '';
+    }
+
+    // BIB-08 : les couvertures qu'on connaît déjà — AniList et les autres sources.
+    async function couverturesConnues() {
+        const [art, autres] = await Promise.all([API.art.get(manga.title).catch(() => null), Promise.resolve(autresSourcesPromesse).catch(() => null)]);
+        return [...(art?.cover ? [{ nom: 'AniList', url: art.cover }] : []), ...(autres || []).filter(a => a.cover).map(a => ({ nom: a.nom, url: a.cover }))];
     }
 
     // ── Explorer : auteur et genres (audit AMEL-101) ──────────
@@ -1861,7 +1883,7 @@
         <div class="sidebar-tags card" style="padding:14px">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Tags</h2></div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-                ${(manga.tags || []).map(t =>
+                ${(vue().tags || []).map(t =>
                     `<a href="catalogue.html?q=${encodeURIComponent(t)}" class="tag tag-link">${MH.esc(t)}</a>`
                 ).join('')}
             </div>
