@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Calendrier des sorties</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
+  <!-- meta:auto -->
+    <meta name="description" content="Les sorties de tes séries, semaine par semaine : ce qui est paru et ce qui est attendu.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Calendrier des sorties">
+    <meta property="og:description" content="Les sorties de tes séries, semaine par semaine : ce qui est paru et ce qui est attendu.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Calendrier des sorties">
+    <meta name="twitter:description" content="Les sorties de tes séries, semaine par semaine : ce qui est paru et ce qui est attendu.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#eeece6">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/calendrier.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container cal-page">
+    <h1 class="titre-page">Calendrier des sorties</h1>
+    <div id="calVide"></div>
+    <div id="calPage" hidden>
+      <div class="cal-barre">
+        <div class="cal-nav">
+          <button type="button" class="btn btn-ghost btn-icon" id="calAvant" aria-label="Période précédente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button type="button" class="btn btn-ghost btn-icon" id="calApres" aria-label="Période suivante"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          <p id="calPeriode" aria-live="polite"></p>
+          <button type="button" class="btn btn-secondary btn-sm" id="calAujourdhui" hidden>Aujourd’hui</button>
+        </div>
+        <div class="cal-outils">
+          <div class="cal-vues" role="group" aria-label="Vue">
+            <button type="button" data-vue-cal="semaine">Semaine</button>
+            <button type="button" data-vue-cal="mois">Mois</button>
+          </div>
+          <button type="button" class="btn btn-secondary" id="calAgenda">Vers mon agenda</button>
+        </div>
+      </div>
+      <div class="cal-corps">
+        <div id="calGrille"></div>
+        <section id="calJour" aria-live="polite" hidden></section>
+      </div>
+      <p class="cal-note"><span class="cal-mini" data-type="sorti"></span> paru <span class="cal-mini" data-type="estime"></span> estimé d’après le rythme des dernières sorties, à un jour ou deux près</p>
+    </div>
+  </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/calendrier.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+  <span id="page-prete" hidden></span>
+</body>
+</html>
