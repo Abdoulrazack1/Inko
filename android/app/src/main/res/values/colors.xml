@@ -21,4 +21,11 @@
     <color name="inko_fond">#17171b</color>
     <color name="inko_texte">#e9e7e0</color>
     <color name="inko_texte_doux">#a5a29a</color>
+
+    <!-- UXD-19 : les fonds des quatre éditions (jeton « bg » de global.css), pour
+         l'écran de démarrage. BarresPlugin choisit celui du thème courant. -->
+    <color name="demarrage_sumi">#111113</color>
+    <color name="demarrage_noir">#000000</color>
+    <color name="demarrage_washi">#eeece6</color>
+    <color name="demarrage_clair">#ffffff</color>
 </resources>

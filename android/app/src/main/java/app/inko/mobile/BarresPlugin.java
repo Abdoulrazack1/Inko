@@ -1,7 +1,12 @@
 package app.inko.mobile;
 
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.view.Window;
+import android.webkit.WebView;
 
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -25,6 +30,29 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "InkoBarres")
 public class BarresPlugin extends Plugin {
 
+    private static final String MEMOIRE = "inko_barres";
+
+    /** La page a annoncé son thème : l'écran de démarrage peut partir (UXD-19). */
+    static volatile boolean pagePrete = false;
+
+    /** Au lancement : le fond du dernier thème, avant que la page n'existe. */
+    static void auLancement(Activity activite, WebView vue) {
+        SharedPreferences m = activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE);
+        if (!m.contains("fond")) return;
+        int fond = m.getInt("fond", Color.BLACK);
+        colorer(activite.getWindow(), fond, m.getBoolean("sombre", true));
+        if (vue != null) vue.setBackgroundColor(fond);
+    }
+
+    /** Le système garde ce choix : c'est lui qui dessine l'écran de démarrage. */
+    private static void choisirDemarrage(Activity activite, int fond, boolean sombre) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+        int style = sombre ? R.style.AppTheme_NoActionBarLaunch : R.style.AppTheme_NoActionBarLaunch_Washi;
+        if (fond == Color.BLACK) style = R.style.AppTheme_NoActionBarLaunch_Noir;
+        else if (fond == Color.WHITE) style = R.style.AppTheme_NoActionBarLaunch_Clair;
+        activite.getSplashScreen().setSplashScreenTheme(style);
+    }
+
     @PluginMethod
     public void peindre(PluginCall call) {
         final int fond;
@@ -36,7 +64,14 @@ public class BarresPlugin extends Plugin {
         }
         final boolean sombre = Boolean.TRUE.equals(call.getBoolean("sombre", true));
         getActivity().runOnUiThread(() -> {
-            colorer(getActivity().getWindow(), fond, sombre);
+            Activity activite = getActivity();
+            colorer(activite.getWindow(), fond, sombre);
+            // Entre deux pages, la vue montre son propre fond : blanc, sans ceci.
+            if (getBridge() != null) getBridge().getWebView().setBackgroundColor(fond);
+            activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE).edit()
+                .putInt("fond", fond).putBoolean("sombre", sombre).apply();
+            choisirDemarrage(activite, fond, sombre);
+            pagePrete = true;
             call.resolve();
         });
     }
