@@ -8,7 +8,7 @@ for (const theme of ['light', 'dark']) test(`deux couvertures, deux teintes (${t
     const teintes = [];
     for (const n of [0, 1]) {
         // Les données figées rendent toujours la même série : c'est sa couverture qui change.
-        if (n) await page.route(/\/api\/img\?|\.invalid\//, (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#2f5bb0"/></svg>' }));
+        if (n) await page.route(/\/api\/img\?|\.invalid\//, (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#2f7d4a"/></svg>' }));
         await page.goto(`/serie.html?id=ref-0&source=weebcentral`, { waitUntil: 'load' });
         const hero = page.locator('#serieHero');
         await expect(hero).toHaveClass(/teintee/);
