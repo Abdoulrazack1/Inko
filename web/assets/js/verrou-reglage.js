@@ -28,7 +28,7 @@
                 : c ? 'Activé : un code est demandé à l’ouverture.' : 'Désactivé.';
             zone.innerHTML = !peut ? '' : c
                 ? '<button type="button" class="btn btn-secondary btn-sm" data-verrou="changer">Changer le code</button> <button type="button" class="btn btn-ghost btn-sm" data-verrou="retirer">Retirer le verrou</button>'
-                : '<button type="button" class="btn btn-primary btn-sm" data-verrou="activer">Choisir un code</button>';
+                : '<button type="button" class="btn btn-secondary btn-sm" data-verrou="activer">Choisir un code</button>';
             ligneDelai.hidden = !c;
             if (c) delai.value = String(c.delai || 0);
             ligneEmpreinte.hidden = !c || !bio;

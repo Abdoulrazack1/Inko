@@ -25,9 +25,10 @@ test('l’accueil montre ce que le foyer lit, le réglage se coupe', async ({ pa
     await expect(bloc.locator('.foyer-ligne a')).toHaveAttribute('href', 'serie.html?id=sf1&source=mangadex');
 
     await page.goto('/parametres.html#cardFoyer');
-    const seg = page.locator('#segActiviteFoyer');
-    await expect(seg.locator('button.active')).toHaveText('Oui');
-    await seg.getByRole('button', { name: 'Non' }).click();
-    await expect(seg.locator('button.active')).toHaveText('Non');
+    const partage = page.getByRole('checkbox', { name: 'Partager mon activité avec le foyer' });
+    await expect(partage).toBeChecked();
+    // Toute la ligne de texte bascule l'interrupteur.
+    await page.getByText('Partager mon activité avec le foyer').click();
+    await expect(partage).not.toBeChecked();
     await expect.poll(() => envoyes.some((c) => c.activite_foyer === 'non')).toBe(true);
 });

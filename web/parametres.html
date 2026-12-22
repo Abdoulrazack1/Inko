@@ -35,7 +35,14 @@
   <div class="set-wrap" data-ouvert="">
     <div class="set-head">
       <h1 class="titre-page">Paramètres</h1>
-      <p>Personnalise ton expérience de lecture. Les réglages du compte sont synchronisés.</p>
+    </div>
+
+    <!-- Une rubrique à la fois. Téléphone : cette liste est la page d'entrée,
+         chaque rubrique s'ouvre par-dessus. Grand écran : elle reste à gauche,
+         sous la recherche, et le titre de la page est celui de la rubrique.
+         parametres-sommaire.js y ajoute les cartes de la rubrique ouverte. -->
+    <nav class="set-sommaire" id="setSommaire" aria-label="Rubriques des paramètres">
+     <div class="set-cote">
       <!-- Vingt-sept réglages répartis sur neuf cartes : au-delà d'une
            dizaine, on ne parcourt plus, on cherche. Le champ filtre sur le
            libellé ET sur la description, parce qu'on retient souvent ce que
@@ -47,15 +54,8 @@
         </svg>
         <input type="search" id="setSearch" placeholder="Chercher un réglage…"
                aria-label="Chercher un réglage" autocomplete="off" spellcheck="false">
-        <button type="button" id="setSearchClear" aria-label="Effacer la recherche" hidden>✕</button>
+        <button type="button" id="setSearchClear" aria-label="Effacer la recherche" hidden><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <p class="set-chercher-vide" id="setSearchEmpty" hidden role="status"></p>
-    </div>
-
-    <!-- Une rubrique à la fois. Téléphone : cette liste est la page d'entrée,
-         chaque rubrique s'ouvre par-dessus. Grand écran : elle reste à gauche.
-         parametres-sommaire.js y ajoute les cartes de la rubrique ouverte. -->
-    <nav class="set-sommaire" id="setSommaire" aria-label="Rubriques des paramètres">
       <ul>
         <li data-groupe="compte"><a class="set-som-groupe" href="#compte">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
@@ -79,29 +79,27 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.700M12 17h.01"/></svg>
           <span><b>Aide</b><small>Guide, diagnostic, suppression du compte</small></span></a></li>
       </ul>
+     </div>
     </nav>
+    <p class="set-chercher-vide" id="setSearchEmpty" hidden role="status"></p>
 
     <!-- COMPTE -->
     <div class="set-card" data-groupe="compte" id="accountCard">
       <h2>Compte</h2>
-      <div class="sub">Gère tes informations personnelles.</div>
       <div id="accountBody">
-        <div style="color:var(--text3);font-size:var(--t-s);padding:8px 0">Chargement…</div>
+        <p class="set-row-desc">Chargement…</p>
       </div>
     </div>
 
     <!-- SOC-06 : l'activité du foyer, réciproque. -->
     <div class="set-card" data-groupe="compte" id="cardFoyer">
       <h2>Foyer</h2>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Partager mon activité avec le foyer</div>
-          <div class="set-row-desc">Les autres comptes de ce hub voient sur leur accueil les séries que tu commences ou termines (jamais celles de tes catégories cachées). Si tu dis non, tu ne vois pas non plus la leur.</div>
-        </div>
-        <div class="seg" id="segActiviteFoyer" role="group" aria-label="Partager mon activité avec le foyer">
-          <button data-val="oui">Oui</button>
-          <button data-val="non">Non</button>
-        </div>
+      <div class="set-row set-row--bascule">
+        <label for="segActiviteFoyer">
+          <span class="set-row-label" id="segActiviteFoyerNom">Partager mon activité avec le foyer</span>
+          <span class="set-row-desc" id="segActiviteFoyerAide">Les autres comptes de ce hub voient sur leur accueil les séries que tu commences ou termines (jamais celles de tes catégories cachées). Si tu dis non, tu ne vois pas non plus la leur.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="segActiviteFoyer" aria-labelledby="segActiviteFoyerNom" aria-describedby="segActiviteFoyerAide">
       </div>
     </div>
 
@@ -140,12 +138,12 @@
           <option value="15">15 minutes</option>
         </select>
       </div>
-      <div class="set-row" id="verrouLigneEmpreinte" hidden>
-        <div>
-          <div class="set-row-label">Empreinte ou visage</div>
-          <div class="set-row-desc">Déverrouiller avec ce que l’appareil propose (empreinte, visage, Windows Hello). Le code reste possible.</div>
-        </div>
-        <label class="rs-check"><input type="checkbox" id="verrouEmpreinte"><span>Activer</span></label>
+      <div class="set-row set-row--bascule" id="verrouLigneEmpreinte" hidden>
+        <label for="verrouEmpreinte">
+          <span class="set-row-label" id="verrouEmpreinteNom">Empreinte ou visage</span>
+          <span class="set-row-desc" id="verrouEmpreinteAide">Déverrouiller avec ce que l’appareil propose (empreinte, visage, Windows Hello). Le code reste possible.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="verrouEmpreinte" aria-labelledby="verrouEmpreinteNom" aria-describedby="verrouEmpreinteAide">
       </div>
     </div>
 
@@ -162,16 +160,16 @@
          montrait ou l'on etait connecte, sur un jeton qui vit 30 jours. -->
     <div class="set-card" data-groupe="compte" id="sessionsCard" style="display:none">
       <h2>Sessions actives</h2>
-      <div class="sub">Les appareils sur lesquels ton compte est connecte. Ferme ceux que tu ne reconnais pas.</div>
-      <div id="sessionsList" style="margin-top:12px"></div>
-      <div class="set-row" style="border-bottom:none">
+      <div class="sub">Les appareils sur lesquels ton compte est connecté. Ferme ceux que tu ne reconnais pas.</div>
+      <div id="sessionsList"></div>
+      <div class="set-row">
         <div>
           <div class="set-row-label">Fermer les autres sessions</div>
-          <div class="set-row-desc">Garde celle-ci, deconnecte tous les autres appareils</div>
+          <div class="set-row-desc">Garde celle-ci, déconnecte tous les autres appareils</div>
         </div>
         <button class="btn btn-sm btn-danger" id="btnRevokeOthers">Fermer les autres</button>
       </div>
-      <div class="set-row" style="border-bottom:none">
+      <div class="set-row">
         <div>
           <div class="set-row-label">Journal des connexions</div>
           <div class="set-row-desc" id="journalConnexionsResume">Les 100 dernières connexions à ton compte, réussies ou non.</div>
@@ -186,8 +184,8 @@
       <div class="sub">Connecte
         <strong>AniList</strong> (synchronisation automatique de ta progression, tes statuts
         et tes notes). Tu peux lier ou délier à tout moment.</div>
-      <div id="settingsConnections" style="margin-top:14px"></div>
-      <div id="anilistSyncRow" style="margin-top:12px"></div>
+      <div id="settingsConnections"></div>
+      <div id="anilistSyncRow"></div>
       <!-- SUI-02 : les autres services de suivi, même interface pour tous -->
       <div id="suiviServicesBloc" hidden>
         <h3 class="suivi-titre">Autres services de suivi</h3>
@@ -247,27 +245,28 @@
           <button data-val="fr,en,ja">+ JA</button>
         </div>
       </div>
-      <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-ghost" data-raz-carte="lecture">Réinitialiser la lecture</button></div>
+      <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-secondary" data-raz-carte="lecture">Réinitialiser la lecture</button></div>
     </div>
 
     <!-- APPARENCE -->
     <div class="set-card" data-groupe="lecture">
       <h2>Apparence</h2>
-      <div class="sub">Thème de l'interface.</div>
-      <div class="set-row">
+      <!-- Chaque thème se choisit sur un aperçu de l'application : ses vrais
+           fonds, son encre, et l'accent choisi. -->
+      <div class="set-row set-row--large">
         <div>
           <div class="set-row-label">Thème</div>
           <div class="set-row-desc">« Auto » suit ton système d'exploitation</div>
         </div>
-        <div class="seg" id="segTheme">
-          <button data-val="dark">Sombre</button>
-          <button data-val="amoled">AMOLED</button>
-          <button data-val="light">Clair</button>
+        <div class="themes" id="segTheme" role="group" aria-label="Thème">
+          <button data-val="dark"><svg class="th-apercu th-sombre" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Sombre</button>
+          <button data-val="amoled"><svg class="th-apercu th-amoled" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>AMOLED</button>
+          <button data-val="light"><svg class="th-apercu th-clair" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Clair</button>
           <!-- Audit AMEL-83 : AA est un PLANCHER. Ce theme vise AAA (7:1) pour
                la basse vision, les ecrans en plein soleil et les dalles mal
                calibrees. Choisi explicitement, jamais deduit du systeme. -->
-          <button data-val="contrast" title="Contraste renforcé (AAA) — texte plus sombre, bordures opaques, aucun texte sous 12 px">Contraste</button>
-          <button data-val="auto">Auto</button>
+          <button data-val="contrast" title="Contraste renforcé (AAA) — texte plus sombre, bordures opaques, aucun texte sous 12 px"><svg class="th-apercu th-contraste" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Contraste</button>
+          <button data-val="auto"><span class="th-moitie"><svg class="th-apercu th-clair" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg><svg class="th-apercu th-sombre" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg></span>Auto</button>
         </div>
       </div>
       <div class="set-row">
@@ -299,7 +298,7 @@
           <div class="set-row-label">Couleur d'accent</div>
           <div class="set-row-desc">Personnalise la couleur principale de l'interface</div>
         </div>
-        <div class="accent-swatches" id="accentSwatches" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"></div>
+        <div class="accent-swatches" id="accentSwatches"></div>
       </div>
       <div class="set-row">
         <div>
@@ -323,25 +322,19 @@
         </div>
       </div>
       <!-- LEC-19 : liseuses à encre électronique. -->
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Mode liseuse (encre électronique)</div>
-          <div class="set-row-desc">Noir sur blanc, sans animation ni ombre, boutons plus grands. Pour une liseuse Kobo, Boox ou PocketBook.</div>
-        </div>
-        <div class="seg" id="segEncre" role="group" aria-label="Mode liseuse">
-          <button data-val="non">Non</button>
-          <button data-val="oui">Oui</button>
-        </div>
+      <div class="set-row set-row--bascule">
+        <label for="segEncre">
+          <span class="set-row-label" id="segEncreNom">Mode liseuse (encre électronique)</span>
+          <span class="set-row-desc" id="segEncreAide">Noir sur blanc, sans animation ni ombre, boutons plus grands. Pour une liseuse Kobo, Boox ou PocketBook.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="segEncre" aria-labelledby="segEncreNom" aria-describedby="segEncreAide">
       </div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Éclair à chaque page</div>
-          <div class="set-row-desc">En mode liseuse, un bref écran noir à chaque page efface les traces de la précédente.</div>
-        </div>
-        <div class="seg" id="segEncreFlash" role="group" aria-label="Éclair à chaque page">
-          <button data-val="oui">Oui</button>
-          <button data-val="non">Non</button>
-        </div>
+      <div class="set-row set-row--bascule">
+        <label for="segEncreFlash">
+          <span class="set-row-label" id="segEncreFlashNom">Éclair à chaque page</span>
+          <span class="set-row-desc" id="segEncreFlashAide">En mode liseuse, un bref écran noir à chaque page efface les traces de la précédente.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="segEncreFlash" aria-labelledby="segEncreFlashNom" aria-describedby="segEncreFlashAide">
       </div>
       <!-- Emporter son apparence : le temps passé à régler thème, accent,
            densité et typographie était perdu au prochain appareil. Un
@@ -351,7 +344,7 @@
           <div class="set-row-label">Emporter mon apparence</div>
           <div class="set-row-desc">Thème, accent, densité et typographie des romans, dans un fichier</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="set-gestes">
           <button type="button" class="btn btn-ghost btn-sm" id="btnApparenceExport">Exporter</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnApparenceImport">Importer</button>
           <input type="file" id="apparenceFichier" accept="application/json,.json"
@@ -363,7 +356,7 @@
           <div class="set-row-label">Emporter tous mes réglages</div>
           <div class="set-row-desc">Apparence, lecture, romans, bibliothèque et notifications. Ni compte, ni mot de passe.</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="set-gestes">
           <button type="button" class="btn btn-ghost btn-sm" id="btnReglagesExport">Exporter</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btnReglagesImport">Importer</button>
           <!-- HUB-10 : revenir aux réglages d'origine, après en avoir vu la liste. -->
@@ -371,7 +364,11 @@
           <input type="file" id="reglagesFichier" accept="application/json,.json" aria-label="Fichier de réglages à importer" hidden>
         </div>
       </div>
-      <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-ghost" data-raz-carte="apparence">Réinitialiser l’apparence</button></div>
+      <svg width="0" height="0" class="th-dessin" aria-hidden="true"><symbol id="thApercu" viewBox="0 0 96 60">
+        <path class="th-fond" d="M0 0h96v60H0z"/><path class="th-encre" d="M8 9h30v5H8z"/><path class="th-accent" d="M76 9h12v5H76z"/>
+        <path class="th-carte" d="M8 22h23v38H8zM36.5 22h23v38h-23zM65 22h23v38H65z"/>
+      </symbol></svg>
+      <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-secondary" data-raz-carte="apparence">Réinitialiser l’apparence</button></div>
     </div>
 
     <!-- RACCOURCIS CLAVIER (audit AMEL-82) -->
@@ -380,8 +377,12 @@
     <div class="set-card" data-groupe="lecture" id="shortcutsCard">
       <h2>Raccourcis clavier</h2>
       <div class="sub">Clique sur une touche pour la remplacer. Retour arrière la retire.</div>
-      <div id="shortcutsList" style="margin-top:12px"></div>
-      <div class="set-row" style="border-bottom:none">
+      <!-- Trente touches : au téléphone, la liste ne s'ouvre qu'à la demande. -->
+      <details class="raccourcis-pli" id="shortcutsPli">
+        <summary>Voir toutes les touches</summary>
+        <div class="raccourcis" id="shortcutsList"></div>
+      </details>
+      <div class="set-row">
         <div>
           <div class="set-row-label">Retour aux valeurs par défaut</div>
           <div class="set-row-desc">Annule toutes tes personnalisations</div>
@@ -395,7 +396,7 @@
     <div class="set-card" data-groupe="lecture" id="gesturesCard">
       <h2>Gestes sur les cartes</h2>
       <div class="sub">Balaie une carte de série vers la gauche ou la droite. L'appui long ouvre toujours le menu complet.</div>
-      <div id="gesturesList" style="margin-top:12px"></div>
+      <div id="gesturesList"></div>
     </div>
 
     <!-- MUSIQUE -->
@@ -408,8 +409,8 @@
           <div class="set-row-label">Lecteur intégré</div>
           <div class="set-row-desc">Ouvre le dock de musique en bas de page.</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="btn btn-secondary btn-sm" id="btnOpenMusic" style="display:inline-flex;align-items:center;gap:6px">
+        <div class="set-gestes">
+          <button class="btn btn-secondary btn-sm" id="btnOpenMusic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             Ouvrir le lecteur
           </button>
@@ -418,7 +419,7 @@
     </div>
 
     <!-- CONTENU ADULTE (audit N20) -->
-    <div class="set-card nsfw-card" data-groupe="contenu">
+    <div class="set-card" data-groupe="contenu">
       <h2>Contenu adulte</h2>
       <div class="sub">Par défaut, les œuvres classées +18 sont <strong>floutées</strong> et leur
         ouverture demande une confirmation. Les sources marquées NSFW restent signalées dans
@@ -440,7 +441,7 @@
       <h2>Contenus masqués</h2>
       <div class="sub">Les œuvres écartées avec « Pas intéressé » et les genres masqués n'apparaissent plus
         dans le catalogue, la recherche ni l'accueil. Ta bibliothèque n'est pas touchée.</div>
-      <div id="masquageListe" style="margin-top:12px"></div>
+      <div id="masquageListe"></div>
     </div>
 
     <!-- MODE STRICT (CNF-08) -->
@@ -449,15 +450,12 @@
       <div class="sub">Aucune requête ne part directement de cet appareil vers un site tiers : tout passe par le hub, ou ne se fait pas.
         Sont alors coupées la synchronisation AniList, la vérification des mises à jour sur GitHub, la musique (radios, YouTube)
         et, sur le téléphone sans PC, la lecture des sources. Réglage de cet appareil seulement.</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Tout faire passer par le hub</div>
-          <div class="set-row-desc">Le navigateur bloque aussi toute connexion, image ou son hors du hub. La page se recharge pour l’appliquer.</div>
-        </div>
-        <div class="seg" id="segStrict">
-          <button data-val="0">Normal</button>
-          <button data-val="1">Strict</button>
-        </div>
+      <div class="set-row set-row--bascule">
+        <label for="segStrict">
+          <span class="set-row-label" id="segStrictNom">Tout faire passer par le hub</span>
+          <span class="set-row-desc" id="segStrictAide">Le navigateur bloque aussi toute connexion, image ou son hors du hub. La page se recharge pour l’appliquer.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="segStrict" aria-labelledby="segStrictNom" aria-describedby="segStrictAide">
       </div>
     </div>
 
@@ -468,16 +466,12 @@
         ni reprise, ni chapitres lus, ni temps de lecture, ni statistiques. Les favoris,
         les notes et les réglages, eux, restent des gestes décidés — ils continuent
         de fonctionner.</div>
-      <div class="set-row">
-        <div>
-          <div class="set-row-label">Ne rien inscrire dans l'historique</div>
-          <div class="set-row-desc">Un bandeau reste affiché tant que le mode est actif,
-            et il survit au redémarrage</div>
-        </div>
-        <div class="seg" id="segInvite">
-          <button data-val="0">Normal</button>
-          <button data-val="1">Invité</button>
-        </div>
+      <div class="set-row set-row--bascule">
+        <label for="segInvite">
+          <span class="set-row-label" id="segInviteNom">Ne rien inscrire dans l'historique</span>
+          <span class="set-row-desc" id="segInviteAide">Un bandeau reste affiché tant que le mode est actif, et il survit au redémarrage</span>
+        </label>
+        <input type="checkbox" class="bascule" id="segInvite" aria-labelledby="segInviteNom" aria-describedby="segInviteAide">
       </div>
     </div>
 
@@ -490,7 +484,7 @@
           <div class="set-row-label">Connecter un appareil</div>
           <div class="set-row-desc">Affiche un code à scanner depuis l'application mobile. Valable 2 minutes, usage unique.</div>
         </div>
-        <button class="btn btn-primary btn-sm" data-appairer>Afficher le code</button>
+        <button class="btn btn-secondary btn-sm" data-appairer>Afficher le code</button>
       </div>
       <div class="set-row">
         <div>
@@ -505,27 +499,27 @@
            interrupteurs pour la même chose, dont un sans effet. -->
       <!-- P3.4 : n'apparaît qu'au doigt. À la souris, tout l'écran est déjà
            à portée — proposer le réglage y serait du bruit. -->
-      <div class="set-row" id="rowUneMain" hidden>
-        <div>
-          <div class="set-row-label">Mode une main</div>
-          <div class="set-row-desc">Un balayage vers le bas depuis le bord inférieur fait descendre la page, pour atteindre le haut de l'écran avec le pouce. Se retire tout seul.</div>
-        </div>
-        <label class="rs-check"><input type="checkbox" id="chkUneMain"><span>Activer</span></label>
+      <div class="set-row set-row--bascule" id="rowUneMain" hidden>
+        <label for="chkUneMain">
+          <span class="set-row-label" id="chkUneMainNom">Mode une main</span>
+          <span class="set-row-desc" id="chkUneMainAide">Un balayage vers le bas depuis le bord inférieur fait descendre la page, pour atteindre le haut de l'écran avec le pouce. Se retire tout seul.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="chkUneMain" aria-labelledby="chkUneMainNom" aria-describedby="chkUneMainAide">
       </div>
       <!-- UXD-17 : au doigt seulement, comme la ligne du dessus. -->
-      <div class="set-row" id="rowVibrations" hidden>
-        <div>
-          <div class="set-row-label">Vibrations</div>
-          <div class="set-row-desc">Une légère secousse quand un choix change, qu'un geste est pris ou qu'une action échoue.</div>
-        </div>
-        <label class="rs-check"><input type="checkbox" id="chkVibrations"><span>Activer</span></label>
+      <div class="set-row set-row--bascule" id="rowVibrations" hidden>
+        <label for="chkVibrations">
+          <span class="set-row-label" id="chkVibrationsNom">Vibrations</span>
+          <span class="set-row-desc" id="chkVibrationsAide">Une légère secousse quand un choix change, qu'un geste est pris ou qu'une action échoue.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="chkVibrations" aria-labelledby="chkVibrationsNom" aria-describedby="chkVibrationsAide">
       </div>
       <div class="set-row" id="rowNotifsMobiles" hidden>
         <div>
           <div class="set-row-label">Notifications de nouveaux chapitres</div>
           <div class="set-row-desc" id="notifsMobilesEtat">Être prévenu sur ce téléphone dès qu'une série suivie publie un chapitre.</div>
         </div>
-        <button class="btn btn-primary btn-sm" id="btnNotifsMobiles">Activer</button>
+        <button class="btn btn-secondary btn-sm" id="btnNotifsMobiles">Activer</button>
       </div>
     </div>
 
@@ -540,7 +534,7 @@
           <div class="set-row-label" id="pcEtat">—</div>
           <div class="set-row-desc" id="pcDetail"></div>
         </div>
-        <button class="btn btn-primary btn-sm" id="pcSync" hidden>Synchroniser maintenant</button>
+        <button class="btn btn-secondary btn-sm" id="pcSync" hidden>Synchroniser maintenant</button>
       </div>
       <!-- Le PC et le téléphone ont changé la même chose chacun de leur côté :
            on montre les deux, on laisse choisir. -->
@@ -571,7 +565,7 @@
           <div class="set-row-label">Version <span id="appVersion" style="color:var(--text3);font-weight:400">…</span></div>
           <div class="set-row-desc" id="appUpdateStatus">Les mises à jour sont vérifiées automatiquement.</div>
         </div>
-        <div style="display:flex;gap:8px">
+        <div class="set-gestes">
           <button class="btn btn-secondary btn-sm" id="btnCheckUpdate">Chercher une nouvelle version</button>
           <button class="btn btn-primary btn-sm" id="btnDownloadUpdate" style="display:none">Installer la nouvelle version</button>
         </div>
@@ -620,7 +614,7 @@
         </div>
         <div class="toggle" id="tglLecteurAPart"></div>
       </div>
-      <div class="set-row" style="border-bottom:none">
+      <div class="set-row">
         <div>
           <div class="set-row-label">Fermeture de la fenêtre</div>
           <div class="set-row-desc">La croix réduit dans la zone de notification et garde le serveur actif. Pour arrêter vraiment : clic droit sur l’icône puis « Quitter Inko ».</div>
@@ -634,8 +628,8 @@
     <div class="set-card" data-groupe="appareils" id="syncCard" style="display:none">
       <h2>Synchronisation en attente</h2>
       <div class="sub" id="syncSub"></div>
-      <div id="syncList" style="margin-top:12px"></div>
-      <div class="set-row" style="border-bottom:none">
+      <div id="syncList"></div>
+      <div class="set-row">
         <div>
           <div class="set-row-label">Envoyer maintenant</div>
           <div class="set-row-desc">Rejoue les actions faites hors-ligne</div>
@@ -654,7 +648,7 @@
           <div class="set-row-desc" id="opdsDetail">La liseuse reçoit un jeton à elle, jamais ton mot de passe. Tu peux le retirer à tout moment.</div>
         </div>
         <div class="opds-actions">
-          <button class="btn btn-primary btn-sm" id="btnOpdsCreer">Ouvrir l’accès</button>
+          <button class="btn btn-secondary btn-sm" id="btnOpdsCreer">Ouvrir l’accès</button>
           <button class="btn btn-secondary btn-sm" id="btnOpdsRevoquer" hidden>Fermer l’accès</button>
         </div>
       </div>
@@ -680,7 +674,7 @@
           <div class="set-row-desc" id="fluxDetail">Chaque adresse contient un jeton à elle : qui la connaît peut lire ces deux flux, rien d’autre. Tu peux la couper à tout moment.</div>
         </div>
         <div class="opds-actions">
-          <button class="btn btn-primary btn-sm" id="btnFluxCreer">Créer les adresses</button>
+          <button class="btn btn-secondary btn-sm" id="btnFluxCreer">Créer les adresses</button>
           <button class="btn btn-secondary btn-sm" id="btnFluxRevoquer" hidden>Couper les adresses</button>
         </div>
       </div>
@@ -695,8 +689,7 @@
 
     <!-- DONNÉES -->
     <div class="set-card" data-groupe="donnees" id="cardDonnees">
-      <h2>Données</h2>
-      <div class="sub">Exporte ou réinitialise tes données.</div>
+      <h2>Importer, exporter, effacer</h2>
       <!-- FEA-04 : qui a changé la bibliothèque, quand, et depuis quel appareil. -->
       <div class="set-row">
         <div>
@@ -777,10 +770,10 @@
     <div class="set-card" data-groupe="donnees" id="backupCard" style="display:none">
       <h2>Sauvegardes automatiques</h2>
       <div class="sub" id="backupSub"></div>
-      <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" style="margin-top:12px" hidden>Sauvegarder maintenant</button>
-      <div id="backupList" style="margin-top:12px"></div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" hidden>Sauvegarder maintenant</button>
+      <div id="backupList"></div>
       <!-- DAT-19 : rien ne disait que les fichiers importés n'y sont pas. -->
-      <p class="sub" style="margin-top:12px">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes. Leur dossier est indiqué dans « Où sont mes données » : copie-le à part pour les garder.</p>
+      <p class="sub">Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces sauvegardes. Leur dossier est indiqué dans « Où sont mes données » : copie-le à part pour les garder.</p>
     </div>
 
     <!-- COPIE DISTANTE (FEA-05) -->
@@ -798,7 +791,7 @@
         <label class="set-row-label" for="distPhrase">Phrase secrète</label>
         <input class="set-input" id="distPhrase" type="password" autocomplete="new-password" minlength="12" aria-describedby="distPhraseAide">
         <p class="set-row-desc" id="distPhraseAide">12 caractères au moins. Note-la ailleurs que sur cet ordinateur : sans elle, personne ne peut relire les copies.</p>
-        <button class="btn btn-primary btn-sm" id="distEnregistrer">Enregistrer</button>
+        <button class="btn btn-secondary btn-sm" id="distEnregistrer">Enregistrer</button>
       </form>
       <div class="dist-actions" id="distActions" hidden>
         <button type="button" class="btn btn-secondary btn-sm" id="distCopier">Copier maintenant</button>
@@ -836,14 +829,14 @@
     <div class="set-card" data-groupe="hub" id="instanceCard" style="display:none">
       <h2>Santé de l’instance</h2>
       <div class="sub" id="instanceSub"></div>
-      <div id="instanceList" style="margin-top:12px"></div>
+      <div id="instanceList"></div>
       <div class="set-row" id="santeReparer" hidden>
         <div>
           <div class="set-row-label">Vérifier et réparer</div>
           <div class="set-row-desc">Relit la base, fait la sauvegarde qui manque, cherche les couvertures et réessaie les sources en panne. Rien n’est effacé.</div>
         </div>
         <div class="sante-gestes">
-          <button type="button" class="btn btn-primary btn-sm" id="btnSante">Vérifier et réparer</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnSante">Vérifier et réparer</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btnSanteCopier">Copier le diagnostic</button>
         </div>
       </div>
@@ -887,9 +880,9 @@
           <div id="reseauSources"></div>
         </details>
         <p class="set-row-desc reseau-erreur" id="reseauErreur" role="alert"></p>
-        <div class="set-row" style="border-bottom:none">
+        <div class="set-row">
           <span></span>
-          <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+          <button type="submit" class="btn btn-secondary btn-sm">Enregistrer</button>
         </div>
       </form>
     </div>
@@ -953,7 +946,7 @@
             <option value="365">1 an</option>
             <option value="">Sans échéance</option>
           </select></label>
-        <button type="submit" class="btn btn-primary btn-sm">Créer le jeton</button>
+        <button type="submit" class="btn btn-secondary btn-sm">Créer le jeton</button>
       </form>
       <div class="jeton-neuf" id="jetonNeuf" hidden role="status">
         <p class="opds-note">Copie-le maintenant : il ne sera plus affiché. À envoyer dans l’en-tête <code>Authorization: Bearer …</code></p>
@@ -965,8 +958,7 @@
 
     <!-- AIDE -->
     <div class="set-card" data-groupe="aide">
-      <h2>Aide</h2>
-      <div class="sub">Un rappel du fonctionnement de l'app.</div>
+      <h2>Guides et diagnostic</h2>
       <div class="set-row">
         <div>
           <div class="set-row-label">Centre d’aide</div>
@@ -1005,9 +997,9 @@
           <div class="set-row-label">Diagnostic</div>
           <div class="set-row-desc">Version, mode, stockage et dernières erreurs — à joindre à un signalement</div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="set-gestes">
           <button class="btn btn-secondary btn-sm" id="btnDiagVoir" aria-expanded="false" aria-controls="diagSortie">Afficher</button>
-          <button class="btn btn-primary btn-sm" id="btnDiagCopier">Copier le rapport</button>
+          <button class="btn btn-secondary btn-sm" id="btnDiagCopier">Copier le rapport</button>
           <button class="btn btn-ghost btn-sm" id="btnPlantagesEffacer">Effacer les plantages</button>
         </div>
       </div>

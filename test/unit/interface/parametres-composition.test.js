@@ -56,24 +56,36 @@ test('deux cent dix-neuf lignes ne tiennent pas dans une carte', () => {
     assert.match(JS, /plus\.setAttribute\('aria-expanded', String\(!ouvert\)\)/);
 });
 
-test('un panneau est un fond OU un filet', () => {
-    // Dix-huit cartes, chacune avec les deux.
+test('une section n’est ni un fond ni un cadre', () => {
+    // Trente-cinq boîtes du même gris : l'espace et un filet entre les lignes suffisent.
     const c = regle('.set-card');
     assert.ok(c, '.set-card');
-    assert.ok(!/border: 1px solid/.test(c), 'dix-huit cartes portaient les deux');
-    assert.match(c, /background: var\(--bg2\)/);
-    // La zone de danger et la carte NSFW se marquaient par la couleur de
-    // leur filet : elles prennent le filet d'accent utilisé partout ailleurs.
-    assert.match(regle('.danger-zone'), /box-shadow: inset 3px 0 0/);
-    assert.ok(!/\.danger-zone \{[^}]*border-color/.test(CSS));
+    assert.ok(!/border|background|box-shadow/.test(c), c);
+    assert.match(regle('.set-row'), /border-top: 1px solid var\(--border\)/);
+    // Seule la zone de danger se colore, et par son titre.
+    assert.match(regle('.danger-zone h2'), /color: var\(--red-text\)/);
+    assert.ok(!/\.danger-zone \{/.test(CSS));
+});
+
+test('un seul bouton plein : la nouvelle version à installer', () => {
+    const pleins = [...HTML.matchAll(/class="[^"]*btn-primary[^"]*"[^>]*id="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(pleins, ['btnDownloadUpdate']);
+    assert.equal((HTML.match(/btn-primary/g) || []).length, 1);
+});
+
+test('oui ou non : un interrupteur, nommé et décrit', () => {
+    for (const id of ['segActiviteFoyer', 'segEncre', 'segEncreFlash', 'segStrict', 'segInvite', 'chkVibrations', 'chkUneMain', 'verrouEmpreinte']) {
+        assert.match(HTML, new RegExp(`<input type="checkbox" class="bascule" id="${id}" aria-labelledby="${id}Nom" aria-describedby="${id}Aide">`), id);
+        assert.ok(HTML.includes(`id="${id}Nom"`) && HTML.includes(`id="${id}Aide"`) && HTML.includes(`<label for="${id}">`), id);
+    }
 });
 
 test('le choix actif d’un segment n’est pas un aplat d’accent', () => {
     const a = regle('.seg button.active');
     assert.ok(a, '.seg button.active');
     assert.ok(!/var\(--orange\)/.test(a), 'septième écran, même réponse');
-    assert.match(a, /background: var\(--bg4\)/, 'un pas de clarté');
-    assert.match(a, /color: var\(--text\)/, 'et l’encre pleine');
+    assert.match(a, /background: var\(--puce-on-fond\)/, 'l’encre pleine, comme toute puce choisie');
+    assert.match(a, /color: var\(--puce-on-encre\)/);
 });
 
 test('plus de style en ligne pour le repère « cet appareil »', () => {

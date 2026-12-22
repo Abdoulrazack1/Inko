@@ -24,6 +24,46 @@ test('grand écran : le thème courant se déplie, un clic mène à la carte', a
     await expect(lien).toBeInViewport();
 });
 
+test('grand écran : le titre est celui de la rubrique ; le thème se choisit sur son aperçu', async ({ page }) => {
+    await ouvrir(page, 1440, 900);
+    const titre = page.getByRole('heading', { level: 1 });
+    await expect(titre).toHaveText('Compte et sécurité');
+    await sommaire(page).getByRole('link', { name: 'Lecture et apparence' }).click();
+    await expect(titre).toHaveText('Lecture et apparence');
+    const theme = page.getByRole('group', { name: 'Thème' });
+    await expect(theme.getByRole('button')).toHaveText(['Sombre', 'AMOLED', 'Clair', 'Contraste', 'Auto']);
+    await expect(theme.getByRole('button', { name: 'Clair' })).toHaveAttribute('aria-pressed', 'true');
+    // L'aperçu montre le vrai fond de chaque thème : celui que la page prend en le choisissant.
+    for (const [nom, cle] of [['AMOLED', 'amoled'], ['Sombre', 'dark'], ['Contraste', 'contrast'], ['Clair', 'light']]) {
+        const bouton = theme.getByRole('button', { name: nom });
+        await bouton.click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', cle);
+        await expect(bouton).toHaveAttribute('aria-pressed', 'true');
+        const [apercu, reel] = await bouton.evaluate((b) => {
+            const en = (couleur) => { const d = document.createElement('i'); d.style.color = couleur; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+            return [en(getComputedStyle(b.querySelector('.th-apercu')).getPropertyValue('--th-fond')), en(getComputedStyle(document.documentElement).getPropertyValue('--bg'))];
+        });
+        expect(apercu, nom).toBe(reel);
+    }
+    await page.locator('#setSearch').fill('musique');
+    await expect(titre).toHaveText('Résultats');
+});
+
+test('les touches : dépliées au PC, à la demande au téléphone, et la recherche les ouvre', async ({ page }) => {
+    await ouvrir(page, 390, 844);
+    await sommaire(page).getByRole('link', { name: 'Lecture et apparence' }).click();
+    const touche = page.getByRole('button', { name: 'Modifier le raccourci Reprendre la lecture' });
+    await expect(touche).toBeHidden();
+    await page.getByText('Voir toutes les touches').click();
+    await expect(touche).toBeVisible();
+    await page.goto('/parametres.html');
+    await page.locator('#setSearch').fill('reprendre la lecture');
+    await expect(touche).toBeVisible();
+    await ouvrir(page, 1440, 900);
+    await sommaire(page).getByRole('link', { name: 'Lecture et apparence' }).click();
+    await expect(touche).toBeVisible();
+});
+
 test('grand écran : une rubrique à la fois, et la recherche regarde partout', async ({ page }) => {
     await ouvrir(page, 1440, 900);
     const carte = (titre) => page.getByRole('heading', { level: 2, name: titre, exact: true });

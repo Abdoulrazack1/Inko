@@ -17,11 +17,11 @@ test('le mode liseuse se règle, coupe les animations et fait un éclair à chaq
     await page.route(/\/me\/settings$/, (r) => (r.request().method() === 'PUT' ? r.fulfill({ json: { ok: true } }) : r.continue()));
 
     await page.goto('/parametres.html#lecture', { waitUntil: 'domcontentloaded' });
-    await page.locator('#segEncre [data-val="oui"]').evaluate((b) => b.click());
+    await page.locator('#segEncre').evaluate((b) => b.click());
     await expect(page.locator('html')).toHaveAttribute('data-encre', '');
     await expect(page.locator('link#feuilleEncre')).toHaveAttribute('href', /encre\.css$/);
     // Plus aucune transition : la feuille l'interdit partout.
-    const transition = await page.locator('#segEncre [data-val="oui"]').evaluate((b) => getComputedStyle(b).transitionDuration);
+    const transition = await page.locator('#segEncre').evaluate((b) => getComputedStyle(b).transitionDuration);
     expect(transition.split(',').every((d) => parseFloat(d) === 0)).toBe(true);
 
     await page.goto('/chapitre.html?manga=m-en&chapter=en1&source=weebcentral', { waitUntil: 'domcontentloaded' });
