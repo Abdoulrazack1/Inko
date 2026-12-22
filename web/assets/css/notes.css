@@ -153,7 +153,7 @@
 #jrBody > :is(.jour, .jr-group):first-child, .jr-astuce + .jour { border-top: 0; }
 .jr-pinned .jour-titre svg { display: block; margin-bottom: var(--sp-2); color: var(--accent-text, var(--accent)); }
 .jr-group-cover { grid-row: 1 / span 2; }
-.jr-group-cover img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.jr-group-cover img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); object-fit: cover; background: var(--bg4); }
 .jr-group-title { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
 .jr-group-title a { color: inherit; text-decoration: none; }
 .jr-group-title a:hover { text-decoration: underline; }
@@ -177,7 +177,7 @@
 /* Ce qu'on a lu ce jour-là : la couverture, le titre, les chapitres. */
 .jr-lu { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-3); }
 .jr-lu-item { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; max-width: 100%; color: var(--text); font-size: var(--t-s); text-decoration: none; }
-.jr-lu-item img { flex: none; width: 40px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.jr-lu-item img { flex: none; width: 40px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); object-fit: cover; background: var(--bg4); }
 .jr-lu-item span { display: grid; min-width: 0; }
 .jr-lu-item b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .jr-lu-item:hover b { text-decoration: underline; text-underline-offset: 3px; }

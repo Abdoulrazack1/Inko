@@ -25,7 +25,7 @@
 .hi-series { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--sp-5); margin: 0; padding: 0; list-style: none; }
 .hi-serie { display: flex; min-width: 0; gap: var(--sp-4); }
 .hi-couv { flex: none; }
-.hi-couv img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.hi-couv img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); object-fit: cover; background: var(--bg4); }
 .hi-corps { flex: 1; min-width: 0; padding-top: var(--sp-1); }
 .hi-titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }
 .hi-titre:hover { color: var(--accent-text); }

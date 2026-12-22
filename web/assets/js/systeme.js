@@ -31,7 +31,7 @@
         {
             titre: 'Surfaces et texte',
             quoi: 'Les fonds empilés du plus bas au plus haut, et les trois niveaux de texte qui se posent dessus.',
-            jetons: ['--bg', '--bg2', '--bg3', '--bg4', '--border', '--border2', '--text', '--text2', '--text3'],
+            jetons: ['--cadre', '--bg', '--bg2', '--bg3', '--bg4', '--border', '--border2', '--text', '--text2', '--text3'],
         },
         {
             titre: 'Accents',

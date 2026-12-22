@@ -24,8 +24,8 @@
 
     <!-- UXD-19 : les fonds des quatre éditions (jeton « bg » de global.css), pour
          l'écran de démarrage. BarresPlugin choisit celui du thème courant. -->
-    <color name="demarrage_sumi">#111113</color>
+    <color name="demarrage_sumi">#151518</color>
     <color name="demarrage_noir">#000000</color>
-    <color name="demarrage_washi">#eeece6</color>
+    <color name="demarrage_washi">#fdfcfa</color>
     <color name="demarrage_clair">#ffffff</color>
 </resources>

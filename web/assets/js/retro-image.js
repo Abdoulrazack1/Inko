@@ -56,8 +56,8 @@
         const cs = getComputedStyle(document.documentElement);
         const v = (nom, defaut) => (cs.getPropertyValue(nom) || '').trim() || defaut;
         return {
-            fond: v('--bg', '#111113'), carte: v('--bg3', '#1e1e23'),
-            encre: v('--text', '#eeece6'), discret: v('--text3', '#8a8a90'),
+            fond: v('--bg', '#151518'), carte: v('--bg3', '#25252a'),
+            encre: v('--text', '#e9e9ec'), discret: v('--text3', '#8a8a90'),
             accent: v('--accent', '#c1531b'),
             niveaux: [v('--hm0', '#26262b'), v('--hm1', '#6d3b1a'), v('--hm2', '#934a1a'), v('--hm3', '#be672d'), v('--hm4', '#e07b39')],
             police: getComputedStyle(document.body).fontFamily || 'system-ui, sans-serif',

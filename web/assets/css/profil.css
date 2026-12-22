@@ -230,11 +230,11 @@
 /* Six couvertures et la porte vers la suivante, sur toute la largeur. */
 .favs-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-4); }
 .fav-item { min-width: 0; }
-.fav-couv { position: relative; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg3); }
+.fav-couv { position: relative; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg3); }
 .fav-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fav-item-title { margin-top: var(--sp-2); color: var(--text); font-size: var(--t-s); display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .fav-item:hover .fav-item-title { text-decoration: underline; }
-.fav-add { display: flex; align-items: center; justify-content: center; aspect-ratio: var(--carte-ratio); border: 1px dashed var(--border2); font-size: var(--t-xl); color: var(--text2); transition: border-color var(--transition); }
+.fav-add { display: flex; align-items: center; justify-content: center; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); border: 1px dashed var(--border2); font-size: var(--t-xl); color: var(--text2); transition: border-color var(--transition); }
 .fav-add:hover { border-color: var(--text2); color: var(--text); }
 
 /* ── History mini ───────────────────────────────────────────── */

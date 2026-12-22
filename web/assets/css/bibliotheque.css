@@ -62,10 +62,7 @@
 .lib2-grid--compact .lib2-sub, .lib2-grid--compact .lib2-cat { display:none; }
 .lib2-card { position:relative; cursor:pointer; transition: transform var(--transition2);
     contain: layout style; }   /* ajouter des cartes ne remet pas en page les autres */
-/* La couverture EST l’objet : ni rayon, ni ombre. Cinq cents cartes
-   arrondies et ombrées font cinq cents objets ; cinq cents couvertures
-   serrées font une bibliothèque. */
-.lib2-cover { aspect-ratio:var(--carte-ratio); overflow:hidden; background:var(--bg4); position:relative; }
+.lib2-cover { aspect-ratio:var(--carte-ratio); border-radius: var(--carte-rayon); overflow:hidden; background:var(--bg4); position:relative; }
 .lib2-cover img { width:100%; height:100%; object-fit:cover; transition: transform var(--transition3); }
 /* COV-05 : la couverture arrive en fondu, à sa place déjà réservée (aspect-ratio
    ci-dessus) ; le dessin de secours, lui, apparaît sans effet. */

@@ -17,7 +17,7 @@
 .lists-grid > .mh-etat-vide { grid-column: 1 / -1; }
 .list-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; align-content: start; column-gap: var(--sp-2); min-width: 0; }
 .list-card-pile { grid-column: 1 / -1; position: relative; isolation: isolate; display: block; margin-bottom: var(--sp-3); aspect-ratio: 5 / 3; }
-.ls-couv { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * var(--pas, 15%)); z-index: calc(5 - var(--i)); width: 40%; overflow: hidden; background: var(--bg4); box-shadow: 0 0 0 2px var(--bg); transition: transform var(--transition2); }
+.ls-couv { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * var(--pas, 15%)); z-index: calc(5 - var(--i)); width: 40%; overflow: hidden; border-radius: var(--carte-rayon); background: var(--bg4); box-shadow: 0 0 0 2px var(--bg); transition: transform var(--transition2); }
 .ls-couv img { display: block; width: 100%; height: 100%; object-fit: cover; }
 [data-n="2"] { --pas: 43%; }
 [data-n="3"] { --pas: 30%; }
@@ -81,7 +81,7 @@ select.list-modal-input, input.list-modal-input { resize: none; }
 .la-series { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-2); margin: var(--sp-3) 0 0; padding: 0; }
 @media (max-width: 600px) { .la-series { grid-template-columns: repeat(4, minmax(0, 1fr)); } .la-series li:nth-child(n+5) { display: none; } }
 .la-series:empty { display: none; }
-.la-couv { display: block; position: relative; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg4); }
+.la-couv { display: block; position: relative; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg4); }
 .la-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .la-nom { display: block; margin-top: var(--sp-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--t-xs); color: var(--text2); }
 .fusion-listes { max-height: 280px; overflow-y: auto; }

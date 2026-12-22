@@ -2,9 +2,8 @@
 // référence, contraste) sans dépendre d'une source ni de l'heure.
 'use strict';
 const { passerPremierLancement } = require('./e2e');
+const { couverture, planche } = require('./couvertures-figees');
 
-const TEINTES = ['#8a3b2a', '#2f5d62', '#6b5b95', '#b8860b', '#3b6b3b', '#7a4a6a', '#44577a', '#9a5b2a'];
-const svg = (l, h, fond, texte) => `<svg xmlns="http://www.w3.org/2000/svg" width="${l}" height="${h}"><rect width="${l}" height="${h}" fill="${fond}"/><circle cx="${l / 2}" cy="${h / 2}" r="${l / 4}" fill="${texte}"/></svg>`;
 const SERIES = ['Le Passeur de lune', 'Kaze no Uta', 'Les Encres du Nord', 'Atelier Yoru', 'Minuit à Kanda', 'Sabre de papier', 'La Librairie des brumes', 'Orchidée noire']
     .map((title, i) => ({
         id: 'ref-' + i, title, cover: `https://couvertures.invalid/${i}.jpg`, source: 'weebcentral', author: 'Autrice ' + (i + 1), authors: ['Autrice ' + (i + 1)],
@@ -56,7 +55,7 @@ async function figer(page, theme) {
     await page.route(/\/api\/img\?|\.invalid\//, (r) => {
         const u = decodeURIComponent(r.request().url());
         const n = +(/\/(\d+)\.jpg/.exec(u) || [0, 0])[1];
-        return r.fulfill({ contentType: 'image/svg+xml', body: /planches/.test(u) ? svg(700, 1000, '#ffffff', '#222222') : svg(300, 450, TEINTES[n % 8], '#f4efe6') });
+        return r.fulfill({ contentType: 'image/svg+xml', body: /planches/.test(u) ? planche(n) : couverture(n) });
     });
 }
 
