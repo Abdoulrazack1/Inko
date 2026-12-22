@@ -108,10 +108,10 @@
             form.className = 'so-form';
             const options = (o) => Object.entries(o).map(([v, t]) => MH.html`<option value="${v}">${t}</option>`);
             form.innerHTML = MH.html`
-                <label>Ce que je compte<select name="mesure" class="set-input">${options(Object.fromEntries(Object.entries(MESURES).map(([k, m]) => [k, m.libelle])))}</select></label>
-                <label>Sur quelle durée<select name="periode" class="set-input">${options({ semaine: 'Par semaine', mois: 'Par mois', annee: 'Par an' })}</select></label>
-                <label class="so-format">Quoi<select name="format" class="set-input">${options({ tous: 'Tout ce que je lis', manga: 'Mangas et webtoons', roman: 'Romans' })}</select></label>
-                <label>Combien<input name="cible" class="set-input" type="number" min="1" max="100000" required inputmode="numeric"></label>
+                <label>Ce que je compte<select name="mesure" class="champ">${options(Object.fromEntries(Object.entries(MESURES).map(([k, m]) => [k, m.libelle])))}</select></label>
+                <label>Sur quelle durée<select name="periode" class="champ">${options({ semaine: 'Par semaine', mois: 'Par mois', annee: 'Par an' })}</select></label>
+                <label class="so-format">Quoi<select name="format" class="champ">${options({ tous: 'Tout ce que je lis', manga: 'Mangas et webtoons', roman: 'Romans' })}</select></label>
+                <label>Combien<input name="cible" class="champ" type="number" min="1" max="100000" required inputmode="numeric"></label>
                 <p class="so-aide" hidden>Le temps de lecture ne sait pas quelle série est ouverte : il compte tout.</p>`;
             const fmt = form.querySelector('.so-format'), aide = form.querySelector('.so-aide');
             const suivre = () => { const h = form.elements.mesure.value === 'heures'; fmt.hidden = h; aide.hidden = !h; };

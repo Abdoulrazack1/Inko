@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Fixer": "Set",
+    "Aucun objectif pour l’instant.": "No goal yet.",
+    "Combien de chapitres veux-tu lire cette année ?": "How many chapters do you want to read this year?",
+    "Chapitres par semaine": "Chapters per week",
+    "Modifier : Objectif de la semaine": "Edit: goal of the week",
+    "Fixer : Objectif de la semaine": "Set: goal of the week",
     "Mode de lecture": "Reading mode",
     "Mes notes de lecture": "My reading notes",
     "Télécharger ce chapitre": "Download this chapter",
@@ -3073,6 +3079,18 @@
     [
       "^Les images viennent de (\\d+) autres serveurs\\. Les activer les autorise aussi\\.$",
       "Images come from $1 other servers. Enabling it allows them too."
+    ],
+    [
+      "^Modifier : Défi de lecture (\\d{4})$",
+      "Edit: reading challenge $1"
+    ],
+    [
+      "^Fixer : Défi de lecture (\\d{4})$",
+      "Set: reading challenge $1"
+    ],
+    [
+      "^Chapitres en (\\d{4})$",
+      "Chapters in $1"
     ],
     [
       "^Défi de lecture (\\d{4})$",

@@ -78,64 +78,34 @@
         const yPct = yGoal > 0 ? Math.min(100, Math.round((readThisYear / yGoal) * 100)) : 0;
 
         body.innerHTML = `
-            <div class="st-panel" id="goalPanel" data-bloc="objectifs" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-                <div style="flex:1;min-width:220px">
-                    <h2 style="margin-bottom:6px">Objectif de la semaine</h2>
-                    <div style="font-size:var(--t-s);color:var(--text3)" id="goalLabel">${goal > 0
-                        ? `${readThisWeek} / ${goal} chapitre(s) · ${pct}%${pct >= 100 ? ' — objectif atteint' : ''}`
-                        : 'Aucun objectif défini. Fixe-toi un défi de lecture hebdomadaire.'}</div>
-                    ${suggestion ? `<div style="font-size:var(--t-xs);color:var(--text3);margin-top:5px">
-                        Ton rythme : ${suggestion.mediane} chapitre(s)/semaine sur les ${suggestion.semaines} dernières semaines.
-                        ${goal === suggestion.propose ? 'Ton objectif y correspond.'
-        : `<button type="button" id="goalSuggest" data-v="${suggestion.propose}"
-                                style="background:none;border:none;padding:0;color:var(--accent-text, var(--orange));font:inherit;cursor:pointer;text-decoration:underline">Viser ${suggestion.propose}/semaine</button>`}
-                    </div>` : ''}
-                    <div style="height:9px;border-radius:6px;background:var(--bg4);overflow:hidden;margin-top:10px" aria-hidden="true">
-                        <div id="goalFill" style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--graph-1),var(--orange));transition:width var(--transition2)"></div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px">
-                    <label style="font-size:var(--t-s);color:var(--text2)">Objectif / semaine</label>
-                    <input type="number" id="goalInput" min="0" max="500" value="${goal || ''}" placeholder="ex: 10"
-                        style="width:78px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:var(--t-s)">
-                    <button class="btn btn-primary btn-sm" id="goalSave">Définir</button>
-                </div>
-            </div>
-            <div class="st-panel" id="yearPanel" data-bloc="objectifs" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-                <div style="flex:1;min-width:220px">
-                    <h2 style="margin-bottom:6px">Défi de lecture ${curYear}</h2>
-                    <div style="font-size:var(--t-s);color:var(--text3)" id="yearLabel">${yGoal > 0
-                        ? `${readThisYear} / ${yGoal} chapitre(s) cette année · ${yPct}%${yPct >= 100 ? ' — défi relevé' : ''}`
-                        : 'Lance-toi un défi annuel (façon Goodreads) : combien de chapitres veux-tu lire cette année ?'}</div>
-                    <div style="height:9px;border-radius:6px;background:var(--bg4);overflow:hidden;margin-top:10px" aria-hidden="true">
-                        <div id="yearFill" style="height:100%;width:${yPct}%;background:linear-gradient(90deg,var(--graph-4),var(--graph-2));transition:width var(--transition2)"></div>
-                    </div>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px">
-                    <label style="font-size:var(--t-s);color:var(--text2)">Objectif ${curYear}</label>
-                    <input type="number" id="yearInput" min="0" max="100000" value="${yGoal || ''}" placeholder="ex: 365"
-                        style="width:90px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:var(--t-s)">
-                    <button class="btn btn-primary btn-sm" id="yearSave">Définir</button>
-                </div>
-            </div>
-            <div class="st-panel" id="stObjectifs" data-bloc="objectifs"></div>
             <div class="st-cards" data-bloc="totaux">
                 ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
             </div>
-            <div class="st-panel" id="stPeriode" data-bloc="periodes"></div>
-            <div class="st-panel" id="stVitesse" data-bloc="vitesse" hidden></div>
-            <div class="st-panel" id="stTemps" data-bloc="temps" hidden></div>
-            <div data-bloc="succes">${badgesPanel(t, streak, favs)}</div>
-            <div data-bloc="statuts">${statusPanel(favs)}</div>
-            <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
-                 doit pas attendre une requête de plus pour s'afficher. -->
-            <div id="stDistrib" data-bloc="sources"></div>
-            <div data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
             <div class="st-panel" data-bloc="calendrier">
                 <h2>Activité sur l'année</h2>
                 ${heatmap(stats.heatmap || {})}
                 <div class="hm-legend" aria-hidden="true">Moins <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> Plus</div>
             </div>
+            <section class="st-panel" data-bloc="objectifs">
+                <h2>Objectifs</h2>
+                <div class="so-grille">
+                    ${objectifFixe({ id: 'goal', titre: 'Objectif de la semaine', pct, champ: 'Chapitres par semaine', valeur: goal, max: 500, exemple: 10,
+        etat: goal > 0 ? `${readThisWeek} / ${goal} chapitre(s) · ${pct}%${pct >= 100 ? ' — objectif atteint' : ''}` : 'Aucun objectif pour l’instant.',
+        rythme: suggestion })}
+                    ${objectifFixe({ id: 'year', titre: `Défi de lecture ${curYear}`, pct: yPct, champ: `Chapitres en ${curYear}`, valeur: yGoal, max: 100000, exemple: 365,
+        etat: yGoal > 0 ? `${readThisYear} / ${yGoal} chapitre(s) cette année · ${yPct}%${yPct >= 100 ? ' — défi relevé' : ''}` : 'Combien de chapitres veux-tu lire cette année ?' })}
+                </div>
+                <div id="stObjectifs"></div>
+            </section>
+            <div class="st-panel" id="stPeriode" data-bloc="periodes"></div>
+            <div class="st-panel" id="stVitesse" data-bloc="vitesse" hidden></div>
+            <div class="st-panel" id="stTemps" data-bloc="temps" hidden></div>
+            <div data-bloc="statuts">${statusPanel(favs)}</div>
+            <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
+                 doit pas attendre une requête de plus pour s'afficher. -->
+            <div id="stDistrib" data-bloc="sources"></div>
+            <div data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
+            <div data-bloc="succes">${badgesPanel(t, streak, favs)}</div>
             <div class="st-panel" data-bloc="recent">
                 <h2>Activité récente</h2>
                 <div id="stAct"></div>
@@ -152,14 +122,23 @@
         }));
         renderActivity(document.getElementById('stAct'), events);
 
+        // « Modifier » ouvre le champ sous l'objectif ; Entrée enregistre.
+        body.querySelectorAll('[data-regler]').forEach((b) => b.addEventListener('click', () => {
+            const f = document.getElementById(b.dataset.regler);
+            f.hidden = !f.hidden;
+            b.setAttribute('aria-expanded', String(!f.hidden));
+            if (!f.hidden) f.querySelector('input').focus();
+        }));
         // Objectif de lecture : sauvegarde + re-rendu
-        document.getElementById('goalSave')?.addEventListener('click', () => {
+        document.getElementById('goalForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
             const v = Math.max(0, parseInt(document.getElementById('goalInput').value, 10) || 0);
             MH.definirObjectifHebdo(v);
             MH.toast?.(v ? `Objectif fixé : ${v} chapitre(s)/semaine` : 'Objectif retiré');
             render(body, stats, events, favs, lus, prog);
         });
-        document.getElementById('yearSave')?.addEventListener('click', () => {
+        document.getElementById('yearForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
             const v = Math.max(0, parseInt(document.getElementById('yearInput').value, 10) || 0);
             window.UserData?.setGoal?.({ yearly: v });
             MH.toast?.(v ? `Défi ${new Date().getFullYear()} : ${v} chapitre(s)` : 'Défi retiré');
@@ -189,6 +168,8 @@
         });
 
         window.MHStatsBlocs.appliquer();
+        // Au téléphone, l’année dépasse : on arrive sur les derniers jours, pas sur ceux d’il y a un an.
+        body.querySelectorAll('.hm').forEach((h) => { h.scrollLeft = h.scrollWidth; });
         window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
         window.MHStatsObjectifs?.monter(document.getElementById('stObjectifs'));
         window.MHStatsVitesse?.monter(document.getElementById('stVitesse'));   // STA-06
@@ -197,6 +178,22 @@
         resoudreTitresRetro(prog);
         completerRetroHeures();
         document.getElementById('retroImage')?.addEventListener('click', enregistrerRetroImage);
+    }
+
+    // L'objectif de la semaine et le défi de l'année : l'avancée se lit, le
+    // champ ne se montre que si on veut le changer.
+    function objectifFixe({ id, titre, etat, pct, champ, valeur, max, exemple, rythme }) {
+        return MH.html`<div class="so-fixe">
+            <div class="so-ligne"><h3>${titre}</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-regler="${id}Form" aria-expanded="false" aria-controls="${id}Form" aria-label="${(valeur ? 'Modifier : ' : 'Fixer : ') + titre}">${valeur ? 'Modifier' : 'Fixer'}</button></div>
+            <p class="so-etat" id="${id}Label">${etat}</p>
+            <div class="so-barre" aria-hidden="true"><span id="${id}Fill" style="width:${pct}%"></span></div>
+            ${rythme ? MH.html`<p class="so-aide">Ton rythme : ${rythme.mediane} chapitre(s)/semaine sur les ${rythme.semaines} dernières semaines.
+                ${valeur === rythme.propose ? 'Ton objectif y correspond.' : MH.html`<button type="button" class="so-lien" id="goalSuggest" data-v="${rythme.propose}">Viser ${rythme.propose}/semaine</button>`}</p>` : ''}
+            <form class="so-regler" id="${id}Form" hidden>
+                <label>${champ}<input type="number" id="${id}Input" class="champ" min="0" max="${max}" value="${valeur || ''}" placeholder="${'ex. ' + exemple}" inputmode="numeric"></label>
+                <button class="btn btn-primary btn-sm">Enregistrer</button>
+            </form></div>`;
     }
 
     // Médiane hebdomadaire des 8 dernières semaines COMPLÈTES, calculée sur la

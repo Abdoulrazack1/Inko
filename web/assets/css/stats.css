@@ -106,12 +106,24 @@
 .so-vide { color: var(--text3); font-size: var(--t-s); }
 .so-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 .so-atteint .so-texte { color: var(--green-text, var(--green)); font-weight: 600; }
-.so-barre { height: 9px; border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; margin-top: var(--sp-2); }
-.so-barre span { display: block; height: 100%; background: linear-gradient(90deg, var(--graph-3), var(--graph-1)); transition: width var(--transition2); }
+.so-barre { height: var(--jauge-epaisse, 8px); border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; margin-top: var(--sp-2); }
+.so-barre span { display: block; height: 100%; background: var(--accent); transition: width var(--transition2); }
 .so-form { display: grid; gap: var(--sp-3); }
 .so-form label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .so-aide { font-size: var(--t-xs); color: var(--text3); margin: 0; }
 .so-form [hidden] { display: none; }
+
+/* L'objectif de la semaine et le défi de l'année, côte à côte. */
+.so-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--sp-4) var(--sp-6); }
+.so-fixe h3 { font-size: var(--t-s); font-weight: 600; color: var(--text); margin: 0; }
+.so-etat { margin: 0; font-size: var(--t-s); color: var(--text2); font-variant-numeric: tabular-nums; }
+.so-fixe .so-aide { margin-top: var(--sp-2); }
+.so-lien { background: none; border: 0; padding: 0; color: var(--accent-text, var(--accent)); font: inherit; cursor: pointer; text-decoration: underline; }
+.so-regler { display: flex; align-items: flex-end; gap: var(--sp-2); margin-top: var(--sp-3); }
+.so-regler[hidden] { display: none; }
+.so-regler label { flex: 1; display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+#stObjectifs { margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+#stObjectifs h2 { font-size: var(--t-s); }
 
 /* STA-06 : vitesse de lecture et temps pour rattraper. */
 #stVitesse[hidden] { display: none; }
@@ -136,4 +148,13 @@
 @media (max-width: 360px) {
   .sp-table { font-size: var(--t-xs); }
   .sp-table th { overflow-wrap: anywhere; }
+}
+
+/* Au téléphone, les six chiffres tiennent en deux rangées. */
+@media (max-width: 640px) {
+  .st-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-4); }
+  .st-card { padding: var(--sp-3); }
+  .st-card .v { font-size: var(--t-xl); }
+  .st-card .l { font-size: var(--t-xs); }
+  .st-panel { padding: var(--sp-4); }
 }
