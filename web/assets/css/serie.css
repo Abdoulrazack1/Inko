@@ -100,6 +100,7 @@
   gap: var(--sp-1);
 }
 .serie-meta-icon { color: var(--accent-text, var(--orange)); }
+.serie-meta-icon:empty { display: none; }
 .serie-desc-short {
   font-size: var(--t-m);
   color: var(--text2);
@@ -598,14 +599,8 @@
 }
 
 @media (max-width: 500px) {
-  .serie-hero-inner {
-    grid-template-columns: auto 1fr;
-    padding: var(--sp-4);
-    gap: 14px;
-  }
   .serie-cover { width: 120px; }
   .chapter-meta .chapter-time { display: none; }
-  .serie-meta-row { gap: 10px; font-size: var(--t-s); }
 }
 /* ── Additional responsive fixes ─────────────────────────── */
 @media (max-width: 1024px) {
@@ -624,10 +619,6 @@
 }
 
 @media (max-width: 480px) {
-  .serie-hero-inner { padding: 14px; gap: var(--sp-3); }
-  .serie-cover { width: 116px; }
-  .serie-title { font-size: var(--t-xl); }
-  .serie-meta-row { flex-wrap: wrap; gap: var(--sp-2); font-size: var(--t-xs); }
   .serie-actions .btn { flex: 1; justify-content: center; }
 }
 
@@ -974,4 +965,22 @@
   .chap-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); }
   .chap-filters::-webkit-scrollbar { display: none; }
   .chap-filters > * { flex: none; }
+}
+
+/* UXD-40 : au téléphone, le titre et l'essentiel à côté de la couverture ;
+   dessous, sur toute la largeur, l'action puis le résumé. Ils tenaient dans
+   la colonne de droite, sous une couverture suivie de vide. */
+@media (max-width: 640px) {
+  .serie-hero-inner { padding: var(--sp-4); gap: 0 var(--sp-4); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; }
+  .serie-info:not(.mh-sq-fiche) { display: contents; }
+  .serie-cover-wrap { grid-area: 1 / 1 / 6 / 2; }
+  .serie-title { grid-area: 1 / 2; font-size: var(--t-xl); line-height: 1.15; margin-bottom: var(--sp-2); }
+  .serie-title-jp { grid-area: 2 / 2; margin-bottom: var(--sp-2); }
+  .serie-meta-row { grid-area: 3 / 2; gap: var(--sp-1) var(--sp-3); font-size: var(--t-s); }
+  .serie-title-tags { grid-area: 4 / 2; margin: 0; }
+  .serie-actions { grid-area: 6 / 1 / 7 / 3; margin-top: var(--sp-4); }
+  .serie-actions .serie-lib { flex: 1; }
+  .serie-actions .btn-lib { width: 100%; min-height: 44px; }
+  .serie-actions .btn-reprise { align-items: center; text-align: center; }
+  .serie-desc-short { grid-area: 7 / 1 / 8 / 3; margin: var(--sp-4) 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 }
