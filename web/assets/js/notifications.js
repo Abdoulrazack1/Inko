@@ -128,10 +128,28 @@
         });
     }
     function ligne(n) {
+        // UXD-48 : deux icônes dans la carte. Deux gros boutons par ligne
+        // pesaient plus que la notification.
+        const geste = (quoi, nom, icone) => MH.html`<button type="button" class="nt-geste" data-geste="${quoi}" title="${nom}" aria-label="${nom}">${MH.brut(MH.icon(icone, 18))}</button>`;
         const gestes = filter === 'archives'
-            ? MH.html`<button type="button" class="btn btn-secondary btn-sm nt-geste" data-geste="desarchiver">Remettre</button>`
-            : MH.html`<button type="button" class="btn btn-secondary btn-sm nt-geste" data-geste="reporter" aria-label="Me la rappeler plus tard">Plus tard</button><button type="button" class="btn btn-secondary btn-sm nt-geste" data-geste="archiver">Archiver</button>`;
-        return MH.html`<div class="nt-ligne" data-ligne="${n.id}">${MH.brut(MH.notifItemHTML(n, { variant: 'page', timeAgo }))}<div class="nt-gestes">${gestes}</div></div>`;
+            ? MH.html`<button type="button" class="btn btn-secondary btn-sm" data-geste="desarchiver">Remettre</button>`
+            : MH.html`${geste('reporter', 'Me la rappeler plus tard', 'horloge')}${geste('archiver', 'Archiver', 'archive')}`;
+        return MH.html`<div class="${'nt-ligne' + (n.read ? '' : ' unread')}" data-ligne="${n.id}">${MH.brut(MH.notifItemHTML(n, { variant: 'page', timeAgo }))}<div class="nt-gestes">${gestes}</div></div>`;
+    }
+    /** Le jour d'une notification, tel qu'on le dirait. */
+    function jourDe(at) {
+        const debut = new Date(); debut.setHours(0, 0, 0, 0);
+        const t = new Date(at).getTime();
+        return t >= debut.getTime() ? 'Aujourd’hui' : t >= debut.getTime() - 864e5 ? 'Hier' : 'Plus tôt';
+    }
+    function parJour(liste) {
+        let jour = '';
+        return liste.map((n) => {
+            const j = jourDe(n.at);
+            const titre = j === jour ? '' : MH.html`<h2 class="nt-jour">${j}</h2>`;
+            jour = j;
+            return MH.html`${titre}${MH.brut(ligne(n))}`;
+        }).join('');
     }
     MH._notifs = { libelleReport };
 
@@ -286,7 +304,7 @@
             return;
         }
         // Gabarit partagé avec la cloche du header (audit N2)
-        list.innerHTML = shown.map(ligne).join('');
+        list.innerHTML = parJour(shown);
         // Pagination (audit N3) : bouton « charger plus » tant que le serveur
         // a plus de notifications que ce qui est chargé, avec compteur honnête.
         if (filter === 'all' && !serie && items.length < total) {
