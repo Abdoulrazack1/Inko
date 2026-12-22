@@ -87,7 +87,7 @@ test('les réglages fusionnent en profondeur, sans écraser l’écriture voisin
     await api('PUT', '/me/settings', { corps: { lecture: { sens: 'rtl' }, theme: 'sombre' } });
     const r = await api('PUT', '/me/settings', { corps: { lecture: { zoom: 2 } } });
     assert.strictEqual(r.statut, 200);
-    assert.deepStrictEqual(r.json, { lecture: { sens: 'rtl', zoom: 2 }, theme: 'sombre' });
+    assert.deepStrictEqual(r.json, { lecture: { sens: 'rtl', zoom: 2 }, privacy: { privateProfile: true }, theme: 'sombre' });
     assert.deepStrictEqual((await api('GET', '/me/settings')).json, r.json);
 });
 
@@ -99,7 +99,7 @@ test('réglages : un tableau ou un blob trop gros est refusé', async (t) => {
 
 test('les réglages d’un compte ne se voient pas depuis un autre', async (t) => {
     if (!disponible) return t.skip('MySQL indisponible');
-    assert.deepStrictEqual((await api('GET', '/me/settings', { j: jetonB })).json, {});
+    assert.deepStrictEqual((await api('GET', '/me/settings', { j: jetonB })).json, { privacy: { privateProfile: true } });   // SOC-01 : rien d'autre que le défaut
 });
 
 // ── Liens AniList ──

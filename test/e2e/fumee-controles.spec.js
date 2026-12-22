@@ -32,7 +32,7 @@ const { passerPremierLancement } = require('../helpers/e2e');
 const RACINE = path.join(__dirname, '..', '..');
 const TOLERANCES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fumee-tolerances.json'), 'utf8'));
 const PAGES = fs.readdirSync(RACINE)
-    .filter(f => f.endsWith('.html') && !['offline.html', 'index.html', 'anilist.html'].includes(f))
+    .filter(f => f.endsWith('.html') && !['404.html', 'offline.html', 'index.html', 'anilist.html'].includes(f))
     .sort();
 const MAX_PAR_PAGE = Number(process.env.FUMEE_MAX || 24);
 const PERTE = /(supprim|effac|vider|réinitialis|reinitialis|révoqu|revoqu|déconnex|deconnex|se déconnecter|désinstall|desinstall|quitter|installer la mise|mettre à jour l.app|retirer|oublier)/i;

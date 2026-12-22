@@ -36,9 +36,11 @@
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
         <button class="btn btn-primary btn-sm" id="btnCheckExt" >Chercher des mises à jour d’extensions</button>
         <button class="btn btn-primary btn-sm" id="btnUpdateAll" style="display:none">Mettre à jour les extensions</button>
+        <button class="btn btn-secondary btn-sm" id="btnTesterTout" hidden>Tester toutes les sources</button>
         <span id="extStatus" style="font-size:12.5px;color:var(--text3)"></span>
       </div>
       <div id="extUpdates" style="margin-top:12px"></div>
+      <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
     </div>
 
     <div class="sources-warning">

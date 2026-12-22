@@ -1,0 +1,9 @@
+/* 404.html — HUB-04 */
+.intro-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.intro-boite { width: 100%; max-width: 460px; padding: var(--sp-5) var(--sp-4); text-align: center; }
+.intro-logo { width: 64px; height: 64px; margin: 0 auto var(--sp-4); display: block; }
+.intro-boite h1 { margin: 0 0 var(--sp-2); font-size: var(--t-l); }
+.intro-boite p { margin: 0 0 var(--sp-5); color: var(--text2); line-height: 1.6; }
+.intro-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
+.intro-recherche input { flex: 1; min-width: 0; }
+.intro-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
