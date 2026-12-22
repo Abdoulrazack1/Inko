@@ -183,6 +183,8 @@
                 <button class="etagere-retirer" type="button" data-retirer="${MH.esc(une.mangaId)}"
                     title="Retirer de \u00ab\u00a0Reprendre\u00a0\u00bb" aria-label="Retirer \u00ab\u00a0${MH.esc(une.title)}\u00a0\u00bb de \u00ab\u00a0Reprendre\u00a0\u00bb">Retirer</button>
             </div>`;
+        // UXD-09 : sur PC, chaque bandeau reprend la teinte de sa couverture.
+        zone.querySelectorAll('.latte').forEach((l) => window.MHCouleur?.teinter(l, l.querySelector('.latte-couv')));
         accueilPret();
 
         /* \u2500\u2500 Le pied suit la latte qu'on regarde \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500

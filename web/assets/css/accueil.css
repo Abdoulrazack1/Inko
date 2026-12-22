@@ -180,6 +180,12 @@
   .latte .latte-ou { display: block; color: var(--text2); }
   .latte .latte-jauge { left: 160px; background: var(--border2); }
   .latte:hover { background: var(--bg3); }
+  /* UXD-09 : le bandeau reprend la teinte de sa couverture, comme la fiche. La
+     clarté vient du thème : le texte y garde son contraste. */
+  @supports (color: oklch(50% 0.1 40)) {
+    html:not([data-theme="contrast"], [data-encre]) .latte.teintee { background: linear-gradient(90deg, oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .5) var(--teinte-h)) 160px, var(--bg2)); }
+    html:is([data-theme="dark"], [data-theme="amoled"]) .latte { --teinte-l: .29; }
+  }
   .latte:focus-visible { outline-color: var(--accent); }
   .latte::before { right: auto; width: 160px; }
 }
