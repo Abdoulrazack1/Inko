@@ -1021,6 +1021,32 @@ const MIGRATIONS = [
         if (!(await columnExists('favorites', 'saga'))) await run('ALTER TABLE favorites ADD COLUMN saga VARCHAR(160) DEFAULT NULL');
         if (!(await columnExists('favorites', 'saga_rang'))) await run('ALTER TABLE favorites ADD COLUMN saga_rang SMALLINT UNSIGNED DEFAULT NULL');
     } },
+    { version: 55, name: 'collection_papier et tomes — les volumes qu’on possède en vrai (BIB-17)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS collection_papier (
+            user_id    INT NOT NULL,
+            manga_id   VARCHAR(191) NOT NULL,
+            source     VARCHAR(64) DEFAULT NULL,
+            title      VARCHAR(255) DEFAULT NULL,
+            cover      TEXT DEFAULT NULL,
+            total      SMALLINT UNSIGNED DEFAULT NULL,
+            updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, manga_id),
+            CONSTRAINT collection_papier_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+        await run(`CREATE TABLE IF NOT EXISTS tomes (
+            user_id    INT NOT NULL,
+            manga_id   VARCHAR(191) NOT NULL,
+            numero     SMALLINT UNSIGNED NOT NULL,
+            prix       DECIMAL(8,2) DEFAULT NULL,
+            prete_a    VARCHAR(80) DEFAULT NULL,
+            prete_le   DATE DEFAULT NULL,
+            isbn       CHAR(13) DEFAULT NULL,
+            achete_le  DATE DEFAULT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, manga_id, numero),
+            CONSTRAINT tomes_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

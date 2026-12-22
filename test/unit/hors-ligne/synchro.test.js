@@ -189,3 +189,13 @@ test('une saga rangée sur le téléphone part vers le PC, même faite avant l�
     assert.deepEqual(pc.recus.filter((o) => o.chemin === '/me/sagas').map((o) => [o.method, o.corps.nom, ...o.corps.series]),
         [['PUT', 'Avant', 'a', 'b'], ['PUT', 'Après', 'c'], ['PUT', 'Après', 'c']]);
 });
+
+test('un tome ajouté au téléphone part vers le PC (BIB-17)', async () => {
+    const { ML, S, pc } = telephone();
+    const r = ML.repondre('PUT', '/me/tomes/m1', { title: 'Un', total: 3, poser: [{ numero: 2, prix: 7 }, { numero: 1 }] });
+    assert.deepEqual([...r.tomes].map((t) => [t.numero, t.prix]), [[1, null], [2, 7]]);
+    assert.ok((await S.synchroniser()).ok);
+    assert.equal(pc.recus.filter((o) => o.chemin === '/me/tomes/m1').length > 0, true);
+    assert.equal(ML.repondre('PUT', '/me/tomes/m1', { oter: [1, 2] }).tomes.length, 0);
+    assert.equal(ML.repondre('GET', '/me/tomes').length, 0);
+});

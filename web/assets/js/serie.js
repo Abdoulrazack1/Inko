@@ -982,6 +982,16 @@
         } catch (e) { MH.toastErreur(e); }
     }
 
+    // ── Tomes papier (BIB-17) ──
+    async function monterTomes() {
+        const bloc = document.getElementById('tomesBlock');
+        if (!bloc || !API.isLoggedIn()) return;
+        try {
+            await MH.charger('assets/js/tomes.js');
+            await MH.tomes.monterFiche(bloc, { mangaId: manga.id, source: API.sources.current, title: manga.title, cover: manga.cover });
+        } catch (e) { window.MH?.err?.('serie.js', e); }
+    }
+
     // ── APERÇU ──
     function renderApercu(el) {
         // Le haut de la fiche montre déjà les 400 premiers caractères : on ne
@@ -1002,6 +1012,7 @@
                 ${chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : ''}
             </div>
         </div>
+        <div class="chapters-block" id="tomesBlock" hidden></div>
         <details class="chapters-block edition-bloc" id="editionBlock">
             <summary class="chapters-block-title">Titres, auteurs et édition</summary>
             <div class="edition-corps"></div>
@@ -1066,7 +1077,7 @@
             bloc: document.getElementById('relationsBlock'), titre: manga.title, memeTitre: titleMatch, verifier: verifyExistence,
             suivies: (l) => { sagaPossible = l; monterSaga(); },
         })).catch(e => window.MH?.err?.('serie.js', e));
-        monterSaga();
+        monterSaga(); monterTomes();
         loadSimilar();
         chargerAutresSources();
         rendreLiees();

@@ -605,6 +605,10 @@ router.post  ('/me/categories/rename',    auth.authRequired, schema({ from: T.te
 router.post  ('/me/categories/delete',    auth.authRequired, schema({ name: T.texte(255) }), User.deleteCategory);
 router.post  ('/me/favorites/category-bulk', auth.authRequired, schema({ mangaIds: T.liste(T.id(), 10000), category: T.texte(255) }), User.setCategoryBulk);
 router.put   ('/me/sagas',                auth.authRequired, writeLimiter, schema({ nom: T.texte(160), ancien: T.texte(160), series: T.liste(T.id(), 200) }), User.definirSaga);   // BIB-15
+// BIB-17 : la collection papier.
+router.get   ('/me/tomes',                auth.authRequired, User.getTomes);
+router.get   ('/me/tomes/:mangaId',       auth.authRequired, User.getTomesSerie);
+router.put   ('/me/tomes/:mangaId',       auth.authRequired, writeLimiter, schema({ source: T.texte(64), title: T.texte(255), cover: T.texte(4096), total: T.entier(0, 999), poser: T.liste(T.objet(), 999), oter: T.liste(T.entier(0, 999), 999) }), User.modifierTomes);
 router.post  ('/me/favorites/etiquettes', auth.authRequired, writeLimiter, schema({ mangaIds: T.liste(T.id(), 10000), ajouter: T.liste(T.texte(255), 200), retirer: T.liste(T.texte(255), 200) }), User.setEtiquettesBulk);   // FEA-21
 router.get   ('/me/updates/scan',         auth.authRequired, User.getUpdatesScan);
 router.delete('/me/updates/scan',         auth.authRequired, User.annulerUpdatesScan);   // UPD-07

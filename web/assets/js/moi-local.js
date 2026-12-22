@@ -60,6 +60,7 @@
             tempsLecture: {},     // 'AAAA-MM-JJ' → secondes lues ce jour-là
             tempsSeries: {},      // 'source|mangaId' → { s, dernier }  (STA-03)
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
+            tomes: {},            // mangaId → { source, title, cover, total, tomes[] }  (BIB-17)
         };
     }
 
@@ -775,6 +776,27 @@
             return method === 'GET' ? [] : ABSENT;
 
         // FIC-14 : début, fin et relectures d'une série. Même contrat que le PC.
+        // BIB-17 : la collection papier. Mêmes règles que le PC : on pose, on
+        // complète, on retire ; la série part avec son dernier tome.
+        case 'tomes': {
+            const tous = s.tomes || {}, bornes = (n) => Number.isInteger(n) && n >= 0 && n <= 999;
+            const forme = (id) => ({ mangaId: id, source: null, title: null, cover: null, total: null, tomes: [], ...tous[id] });
+            if (method === 'GET') return arg ? forme(arg) : Object.keys(tous).map(forme).sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'fr'));
+            if (method !== 'PUT' || !arg) return ABSENT;
+            const c = corps || {}, f = forme(arg), par = new Map(f.tomes.map((x) => [x.numero, x]));
+            for (const n of c.oter || []) par.delete(n);
+            for (const p of c.poser || []) {
+                if (!bornes(p.numero)) return ABSENT;
+                const x = { prix: null, preteA: null, preteLe: null, isbn: null, acheteLe: null, ...par.get(p.numero), ...p };
+                par.set(p.numero, x.preteA ? x : { ...x, preteA: null, preteLe: null });
+            }
+            const suite = { mangaId: arg, source: c.source || f.source, title: c.title || f.title, cover: c.cover || f.cover,
+                total: 'total' in c ? c.total || null : f.total, tomes: [...par.values()].sort((a, b) => a.numero - b.numero) };
+            s.tomes = suite.tomes.length ? avec(tous, arg, suite) : sans(tous, arg);
+            ecrire();
+            return suite;
+        }
+
         case 'dates-lecture': {
             if (!arg) return ABSENT;
             const toutes = s.datesLecture || {};

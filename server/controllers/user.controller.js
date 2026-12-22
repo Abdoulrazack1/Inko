@@ -18,5 +18,6 @@ module.exports = {
     ...require('./compte/nouveautes'),
     ...require('./compte/dates-lecture'),   // FIC-14
     ...require('./compte/sagas'),           // BIB-15
+    ...require('./compte/tomes'),           // BIB-17
     ...require('./compte/listes-suivies'),  // PAGE-18
 };
