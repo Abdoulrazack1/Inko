@@ -1027,7 +1027,7 @@ body.incognito-on::before {
 .footer-bottom {
   max-width: 1200px; margin: var(--sp-6) auto 0;
   padding: 20px var(--sp-5) 0; border-top: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3);
 }
 .footer-bottom p { font-size: var(--t-s); color: var(--text3); }
 
