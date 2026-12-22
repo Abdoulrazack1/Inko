@@ -336,19 +336,19 @@
         const asc  = [...chapters].sort((a, b) => a.chapter - b.chapter);
         el.innerHTML = `
         <div class="toolbar-left">
-            <a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back">← ${MH.esc(manga.title)}</a>
+            <a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">←</span> <span class="toolbar-back-titre">${MH.esc(manga.title)}</span></a>
             <span class="toolbar-sep" aria-hidden="true">/</span>
             <span class="toolbar-chap">${MH.esc(currentChap.title || ('Chapitre ' + currentChap.chapter))}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
         </div>
         <div class="toolbar-center">
-            <button class="reader-icon-btn" id="btnPrevChap" ${!prev ? 'disabled' : ''} title="Chapitre précédent (←)">‹</button>
-            <select class="reader-chap-select" id="chapSelect">
+            <button class="reader-icon-btn" id="btnPrevChap" ${!prev ? 'disabled' : ''} title="Chapitre précédent (←)" aria-label="Chapitre précédent">‹</button>
+            <select class="reader-chap-select" id="chapSelect" aria-label="Aller à un chapitre">
                 ${asc.slice().reverse().map(c =>
                     `<option value="${MH.esc(c.id)}" ${c.id === currentChap.id ? 'selected' : ''}>${MH.esc(c.title || ('Chapitre ' + c.chapter))}${dateCourte(c)}</option>`
                 ).join('')}
             </select>
-            <button class="reader-icon-btn" id="btnNextChap" ${!next ? 'disabled' : ''} title="Chapitre suivant (→)">›</button>
+            <button class="reader-icon-btn" id="btnNextChap" ${!next ? 'disabled' : ''} title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
             <!-- ROM-09 : la table des chapitres, avec ce qui est lu,
                  téléchargé et annoté, sur le côté. -->
             <button class="reader-icon-btn" id="btnNovelChapitres" title="Table des chapitres (C)" aria-label="Table des chapitres" aria-expanded="false">
@@ -360,34 +360,37 @@
                  pas celui de texte — alors que c'est là que la question se
                  pose, sur des chapitres qui peuvent faire un livre entier. -->
             <span class="novel-timeleft" id="novelTimeLeft" aria-live="polite"></span>
-            <!-- Audit AMEL-20 : sommaire des sections détectées dans le texte -->
-            <button class="reader-icon-btn" id="btnNovelToc" title="Sommaire du chapitre" hidden>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <button class="reader-icon-btn" id="btnNotes" title="Mes notes de lecture (J)" aria-label="Mes notes de lecture">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
             </button>
-            <!-- Chercher DANS le chapitre. Un chapitre de web novel fait
+            <button class="reader-icon-btn" id="btnNovelTTS" title="Lecture audio (synthèse vocale)" aria-label="Lecture audio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+            </button>
+            <button class="reader-icon-btn" id="btnNovelSettings" title="Réglages de lecture (S)" aria-label="Réglages de lecture">Aa</button>
+            <!-- UXD-27 : les gestes rares sont rangés dans « ⋯ », comme au
+                 lecteur d'images. Neuf icônes prenaient quatre rangées au
+                 téléphone. -->
+            <div class="reader-more">
+                <button class="reader-icon-btn" id="btnNovelPlus" title="Plus d'actions" aria-label="Plus d'actions" aria-haspopup="menu" aria-expanded="false">${MH.icon('points', 16)}</button>
+                <div class="reader-pop" id="novelPlusMenu" role="menu" hidden>
+                    <!-- Chercher DANS le chapitre. Un chapitre de web novel fait
                  couramment dix mille mots : retrouver le nom qu'on a oublié,
                  ou l'endroit où on s'est arrêté, n'avait aucune réponse dans
                  l'application. Le Ctrl+F du navigateur ne voit d'ailleurs
                  rien en mode pages, le texte étant en colonnes hors écran. -->
-            <button class="reader-icon-btn" id="btnNovelFind" title="Rechercher dans le chapitre (F)" aria-label="Rechercher dans le chapitre">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            </button>
-            <button class="reader-icon-btn" id="btnNotes" title="Mes notes de lecture (J)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            </button>
-            <button class="reader-icon-btn" id="btnMarkRead" title="Marquer ce chapitre (et les précédents) comme lus">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg>
-            </button>
-            <button class="reader-icon-btn" id="btnNovelTTS" title="Lecture audio (synthèse vocale)">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
-            </button>
-            <button class="reader-icon-btn" id="btnNovelDl" title="Télécharger pour lire hors-ligne"></button>
-            <button class="reader-icon-btn" id="btnNovelSettings" title="Réglages de lecture (S)">Aa</button>
+                    <button class="reader-pop-item" id="btnNovelFind" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Rechercher dans le chapitre</span><kbd>F</kbd></button>
+                    <!-- Audit AMEL-20 : sommaire des sections détectées dans le texte -->
+                    <button class="reader-pop-item" id="btnNovelToc" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Sommaire du chapitre</span></button>
+                    <button class="reader-pop-item" id="btnMarkRead" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg><span>Marquer lu jusqu'ici</span></button>
+                    <button class="reader-pop-item" id="btnNovelDl" role="menuitem"></button>
+                </div>
+            </div>
         </div>`;
         el.querySelector('#chapSelect').addEventListener('change', e => { location.href = chapURL(e.target.value); });
         el.querySelector('#btnPrevChap')?.addEventListener('click', () => goChapter(-1));
         el.querySelector('#btnNextChap')?.addEventListener('click', () => goChapter(1));
         el.querySelector('#btnNovelSettings').addEventListener('click', toggleSettings);
+        window.MHBarre.menu(el.querySelector('#btnNovelPlus'), el.querySelector('#novelPlusMenu'));
         el.querySelector('#btnMarkRead').addEventListener('click', markUpToHere);
         el.querySelector('#btnNovelTTS').addEventListener('click', TTS.toggle);
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
@@ -395,6 +398,34 @@
         el.querySelector('#btnNovelChapitres')?.addEventListener('click', basculerTableChapitres);
         window.NotesUI?.updateBadge?.(notesContext());
         wireDownload();
+        renderPied(prev, next);
+    }
+
+    // ── La barre du bas, au téléphone (UXD-27) ──────────────
+    // Chapitre d'avant, chapitre d'après, et un curseur pour se déplacer dans
+    // le texte : tout ce que le pouce atteint sans changer de prise.
+    const chevron = (trace) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="${trace}"/></svg>`;
+    function renderPied(prev, next) {
+        document.getElementById('lecteurPied')?.remove();
+        const pied = document.createElement('div');
+        pied.id = 'lecteurPied';
+        pied.className = 'lecteur-pied';
+        pied.innerHTML = MH.html`<button type="button" id="piedPrec" aria-label="Chapitre précédent" ${prev ? '' : 'disabled'}>${MH.brut(chevron('m15 18-6-6 6-6'))}</button>
+            <input type="range" id="piedCurseur" min="0" max="100" value="0" aria-label="Avancement dans le chapitre">
+            <span class="lecteur-pied-etat"><output id="piedPct" for="piedCurseur">0 %</output><small id="piedTemps"></small></span>
+            <button type="button" id="piedSuiv" aria-label="Chapitre suivant" ${next ? '' : 'disabled'}>${MH.brut(chevron('m9 18 6-6-6-6'))}</button>`;
+        pied.querySelector('#piedPrec').addEventListener('click', () => goChapter(-1));
+        pied.querySelector('#piedSuiv').addEventListener('click', () => goChapter(1));
+        pied.querySelector('#piedCurseur').addEventListener('input', (e) => positionner(+e.target.value));
+        document.body.appendChild(pied);
+    }
+    function peindreAvancement(pct) {
+        const fill = document.getElementById('novelProgressFill');
+        if (fill) fill.style.width = pct + '%';
+        const curseur = document.getElementById('piedCurseur');
+        if (curseur && document.activeElement !== curseur) curseur.value = pct;
+        const lu = document.getElementById('piedPct');
+        if (lu) lu.textContent = pct + ' %';
     }
 
     // ── Chercher DANS le chapitre (F) ───────────────────────
@@ -1376,6 +1407,8 @@
         if (!cible || !motsTotal) return;
         const restantPct = Math.max(0, 100 - scrollPct());
         const mins = Math.round((motsTotal * restantPct / 100) / MOTS_PAR_MIN);
+        const court = document.getElementById('piedTemps');
+        if (court) court.textContent = restantPct <= 2 || mins < 1 ? '' : mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, '0')}`;
         cible.textContent = restantPct <= 2 ? 'terminé'
             : mins < 1 ? '< 1 min restante'
                 : mins < 60 ? `~${mins} min restantes`
@@ -1503,7 +1536,11 @@
 
     function bindScrollProgress() {
         brancherRedimensionnement();
-        const fill = document.getElementById('novelProgressFill');
+        window.MHBarre.effacer({
+            zone: document.getElementById('novelWrap'),
+            occupe: () => !!document.querySelector('#novelSettings, #novelFind, #novelToc, #novelChapitres, .novel-sel-bar'),
+            tourner: (sens) => { if (!estPagine()) return false; tournerPage(sens); return true; },
+        });
         // En mode pages, c'est le CONTENEUR qui défile, pas la fenêtre : sans
         // cet écouteur la barre de progression resterait figée à 0 %.
         const c = conteneurPagine();
@@ -1513,7 +1550,7 @@
                 if (!estPagine()) return;
                 const pct = scrollPct();
                 retenirPct(pct);
-                if (fill) fill.style.width = pct + '%';
+                peindreAvancement(pct);
                 majTempsRestant();
                 if (pct >= 96 && !readMarked) { readMarked = true; markChapterRead(); }
                 clearTimeout(saveTimer);
@@ -1524,7 +1561,7 @@
             if (estPagine()) return;   // la fenêtre ne défile plus dans ce mode
             const pct = scrollPct();
             retenirPct(pct);
-            if (fill) fill.style.width = pct + '%';
+            peindreAvancement(pct);
             majTempsRestant();   // audit AMEL-23
             if (pct >= 96 && !readMarked) { readMarked = true; markChapterRead(); }
             clearTimeout(saveTimer);
@@ -1618,12 +1655,12 @@
         if (!btn) return;
         if (!window.Downloads) { btn.style.display = 'none'; return; }
         const has = await window.Downloads.has(currentChap.id);
-        btn.innerHTML = dlIcon(has);
-        btn.title = has ? 'Téléchargé — cliquer pour supprimer' : 'Télécharger pour lire hors-ligne';
+        const peindre = (fait) => { btn.innerHTML = `${dlIcon(fait)}<span>${fait ? 'Supprimer le téléchargement' : 'Télécharger pour lire hors-ligne'}</span>`; };
+        peindre(has);
         btn.onclick = async () => {
             if (await window.Downloads.has(currentChap.id)) {
                 await window.Downloads.remove(currentChap.id);
-                btn.innerHTML = dlIcon(false); btn.title = 'Télécharger pour lire hors-ligne';
+                peindre(false);
                 MH.toast?.('Téléchargement supprimé');
                 return;
             }
@@ -1635,7 +1672,7 @@
                     mangaTitle: manga.title, cover: manga.cover || manga.coverThumb,
                     source: API.sources.current,
                 }, currentText.content);
-                btn.innerHTML = dlIcon(true); btn.title = 'Téléchargé — cliquer pour supprimer';
+                peindre(true);
                 MH.toast?.('Chapitre disponible hors-ligne');
             } catch (e) { MH.toast?.('Erreur : ' + e.message); }
         };
@@ -1666,7 +1703,7 @@
                 case 'j': case 'J': openNotes(); break;
                 case 'f': case 'F': e.preventDefault(); basculerRecherche(); break;
                 case 'c': case 'C': basculerTableChapitres(); break;
-                case 'Escape': document.getElementById('novelSettings')?.remove(); fermerRecherche(); fermerTableChapitres(); break;
+                case 'Escape': fermerReglages(); fermerRecherche(); fermerTableChapitres(); break;
             }
         });
         // LEC-18 : manette et télécommande. En mode pages la croix tourne la
@@ -1680,15 +1717,15 @@
             chapPrec: () => goChapter(-1),
             chapSuiv: () => goChapter(1),
             reglages: () => toggleSettings(),
-            retour: () => { document.getElementById('novelSettings')?.remove(); fermerRecherche(); fermerTableChapitres(); },
+            retour: () => { fermerReglages(); fermerRecherche(); fermerTableChapitres(); },
             defiler: px => { if (!estPagine()) window.scrollBy(0, px); },
         });
     }
 
     // ── Panneau de réglages typo ──
+    let fermerReglages = () => {};
     function toggleSettings() {
-        const ex = document.getElementById('novelSettings');
-        if (ex) { ex.remove(); return; }
+        if (document.getElementById('novelSettings')) { fermerReglages(); return; }
         const panel = document.createElement('div');
         panel.id = 'novelSettings';
         panel.className = 'novel-settings-pop';
@@ -1697,6 +1734,8 @@
             opts.map(o => `<button data-val="${o.v}" class="${cur == o.v ? 'on' : ''}">${o.l}</button>`).join('') + `</div>`;
         panel.innerHTML = `
             <div class="ns-head"><span>Réglages de lecture</span><button class="ns-close" id="nsClose" aria-label="Fermer les réglages de lecture">✕</button></div>
+            <div class="ns-label"><span>Thème</span></div>
+            ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Taille du texte</span><span id="nsSizeVal">${ns.size}px</span></div>
             <input type="range" id="nsSize" class="ns-range" min="13" max="26" step="1" value="${ns.size}">
             <div class="ns-label"><span>Interligne</span><span id="nsLhVal">${ns.lh}</span></div>
@@ -1710,8 +1749,6 @@
                 ${policePerso ? '<button type="button" class="btn btn-secondary btn-sm" id="nsPoliceRetirer">Retirer ma police</button>' : ''}
                 <input type="file" id="nsPoliceFichier" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden>
             </div>
-            <div class="ns-label"><span>Thème</span></div>
-            ${seg('theme', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'},{v:'contraste',l:'Contraste'},{v:'eink',l:'E-ink'}], ns.theme)}
             <div class="ns-label"><span>Mode de lecture</span></div>
             ${seg('mode', [{v:'scroll',l:'Défilement'},{v:'pages',l:'Pages'}], ns.mode)}
             <div class="ns-label"><span>Nettoyage du texte</span><span id="nsNetVal"></span></div>
@@ -1730,9 +1767,17 @@
             ${MH.brut(seg('regle', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.regle))}
             <div class="ns-label"><span>Lecture bionique</span></div>
             ${MH.brut(highlightDispo() ? seg('bionique', [{v:'0',l:'Non'},{v:'1',l:'Oui'}], ns.bionique) : '<p class="ns-note">Ce navigateur ne sait pas l’afficher.</p>')}`);
+        // Chaque thème se montre : son fond, son encre.
+        panel.querySelectorAll('[data-key="theme"] button').forEach((b) => {
+            b.style.setProperty('--fond', THEMES[b.dataset.val].bg);
+            b.style.setProperty('--encre', THEMES[b.dataset.val].fg);
+        });
         document.body.appendChild(panel);
+        const retirer = () => panel.remove();
+        // Le retour d'Android referme la feuille, il ne quitte pas le chapitre.
+        fermerReglages = MH.surcouche ? MH.surcouche(retirer) : retirer;
 
-        panel.querySelector('#nsClose').addEventListener('click', () => panel.remove());
+        panel.querySelector('#nsClose').addEventListener('click', () => fermerReglages());
         // ROM-05 : importer sa police (OpenDyslexic, par exemple), gardée sur cet appareil.
         const fichierPolice = panel.querySelector('#nsPoliceFichier');
         panel.querySelector('#nsPoliceImporter').addEventListener('click', () => fichierPolice.click());
@@ -1743,7 +1788,7 @@
                 await MH.charger('assets/js/polices-perso.js');
                 policePerso = await window.MHPolices.importer(f);
                 saveSetting('font', 'perso');
-                panel.remove(); toggleSettings();
+                fermerReglages(); toggleSettings();
                 MH.toast?.(`Police « ${policePerso} » utilisée`);
             } catch (e) { MH.toast?.(e.message); }
         });
@@ -1751,12 +1796,12 @@
             await window.MHPolices.retirer();
             policePerso = null;
             if (ns.font === 'perso') saveSetting('font', 'serif');
-            panel.remove(); toggleSettings();
+            fermerReglages(); toggleSettings();
             MH.toast?.('Police retirée');
         });
-        panel.querySelector('#nsNettoyage').addEventListener('click', () => { panel.remove(); ouvrirNettoyage(); });
-        panel.querySelector('#nsRemplacer').addEventListener('click', () => { panel.remove(); ouvrirRemplacements(); });
-        panel.querySelector('#nsDictionnaires').addEventListener('click', () => { panel.remove(); ouvrirDictionnaires(); });
+        panel.querySelector('#nsNettoyage').addEventListener('click', () => { fermerReglages(); ouvrirNettoyage(); });
+        panel.querySelector('#nsRemplacer').addEventListener('click', () => { fermerReglages(); ouvrirRemplacements(); });
+        panel.querySelector('#nsDictionnaires').addEventListener('click', () => { fermerReglages(); ouvrirDictionnaires(); });
         majNettoyage();
         panel.querySelector('#nsSize').addEventListener('input', e => {
             document.getElementById('nsSizeVal').textContent = e.target.value + 'px';

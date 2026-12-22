@@ -35,8 +35,8 @@ const lire = (f) => normal(fs.readFileSync(path.join(JS, f), 'utf8'));
 test('le lecteur de romans expose la recherche, au bouton ET au clavier', () => {
     const src = lire('lecture.js');
     assert.match(src, /id="btnNovelFind"/, 'un bouton doit exister dans la barre d’outils');
-    assert.match(src, /aria-label="Rechercher dans le chapitre"/,
-        'le bouton est une icône : sans nom accessible il n’annonce qu’un pictogramme');
+    assert.match(src, /id="btnNovelFind"[^>]*>[\s\S]*?<span>Rechercher dans le chapitre<\/span>/,
+        'l’entrée du menu porte son nom écrit');
     assert.match(src, /case 'f': case 'F':/, 'la touche F doit ouvrir la recherche');
     assert.match(src, /basculerRecherche/, 'le raccourci et le bouton partagent la même bascule');
 });

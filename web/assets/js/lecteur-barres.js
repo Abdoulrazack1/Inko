@@ -154,7 +154,7 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('btnShare')?.addEventListener('click', L.shareChapter);
         document.getElementById('btnNotes')?.addEventListener('click', L.openNotes);
         document.getElementById('btnChapTiroir')?.addEventListener('click', L.basculerTiroir);
-        brancherMenuLecteur();
+        window.MHBarre.menu(document.getElementById('btnReaderMore'), document.getElementById('readerMoreMenu'));
         window.NotesUI?.updateBadge?.(L.notesContext());
         L.refreshBookmarkBtn();
         L.wireDownloadBtn();
@@ -163,52 +163,6 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('chapSelect')?.addEventListener('change', e => { window.location.href = chapURL(e.target.value); });
         document.getElementById('btnPrevChap')?.addEventListener('click', () => { if (prevChap) window.location.href = L.urlChapitre(prevChap, -1); });
         document.getElementById('btnNextChap')?.addEventListener('click', () => { if (nextChap) window.location.href = L.urlChapitre(nextChap, 1); });
-    }
-
-    // Menu « ⋯ » du lecteur : fermé au clic ailleurs, par Échap, ou après
-    // une action (sauf le zoom, qu'on ajuste en plusieurs clics).
-    let menuLecteurBranche = false;
-    // Un seul chemin de fermeture, passant par `MH.surcouche` : le menu
-    // pousse une entree d'historique a l'ouverture, donc le bouton retour
-    // d'Android le referme au lieu de quitter le chapitre.
-    let fermerMenuLecteur = () => {};
-    function brancherMenuLecteur() {
-        const btn = document.getElementById('btnReaderMore');
-        const pop = document.getElementById('readerMoreMenu');
-        if (!btn || !pop) return;
-        const fermerReel = () => {
-            const p = document.getElementById('readerMoreMenu');
-            if (p) p.hidden = true;
-            document.getElementById('btnReaderMore')?.setAttribute('aria-expanded', 'false');
-        };
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (!pop.hidden) { fermerMenuLecteur(); return; }
-            pop.hidden = false;
-            btn.setAttribute('aria-expanded', 'true');
-            fermerMenuLecteur = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
-            // DS-05 : le focus entre dans le menu, qui se parcourt aux flèches.
-            // Les flèches ne tournent plus la page tant qu'il est ouvert.
-            window.MH?.menuClavier?.(pop, btn, () => fermerMenuLecteur());
-        });
-        pop.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (e.target.closest('.reader-pop-item')) fermerMenuLecteur();
-        });
-        if (menuLecteurBranche) return;
-        menuLecteurBranche = true;
-        document.addEventListener('click', () => {
-            const p = document.getElementById('readerMoreMenu');
-            if (p && !p.hidden) fermerMenuLecteur();
-        });
-        document.addEventListener('keydown', (e) => {
-            const p = document.getElementById('readerMoreMenu');
-            if (e.key === 'Escape' && p && !p.hidden) {
-                e.stopImmediatePropagation();
-                fermerMenuLecteur();
-                document.getElementById('btnReaderMore')?.focus();
-            }
-        }, true);
     }
 
     return { renderToolbar, showError, showLoader };

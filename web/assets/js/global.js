@@ -940,7 +940,19 @@
      */
     (function () {
         const pile = [];
-        let ignorerPop = false;
+        // `history.back()` n'aboutit qu'au `popstate` suivant. Fermer un menu
+        // et ouvrir une feuille dans la foulée empilait donc la nouvelle
+        // entrée AVANT le retour, qui la reprenait aussitôt : le « retour »
+        // suivant quittait la page. On compte ce qui est posé, et on accorde
+        // l'historique à la pile une opération à la fois.
+        let poses = 0, enRetour = 0;
+        function accorder() {
+            if (enRetour || poses === pile.length) return;
+            try {
+                if (poses > pile.length) { enRetour = poses - pile.length; history.go(-enRetour); return; }
+                while (poses < pile.length) { poses++; history.pushState({ mhSurcouche: poses }, ''); }
+            } catch (e) { enRetour = 0; window.MH?.err?.('global.js', e); }
+        }
 
         function retirer(entree) {
             const i = pile.indexOf(entree);
@@ -949,8 +961,7 @@
             try { entree.fermerReel(); } catch (e) { window.MH?.err?.('global.js', e); }
             // On rend l'entrée poussée à l'ouverture, sans que ce retour ne
             // referme quoi que ce soit une seconde fois.
-            ignorerPop = true;
-            try { history.back(); } catch (e) { ignorerPop = false; }
+            accorder();
         }
 
         window.MH.retour = {
@@ -962,8 +973,7 @@
             pousser(fermerReel) {
                 const entree = { fermerReel };
                 pile.push(entree);
-                try { history.pushState({ mhSurcouche: pile.length }, ''); }
-                catch (e) { window.MH?.err?.('global.js', e); }
+                accorder();
                 return () => retirer(entree);
             },
             taille() { return pile.length; },
@@ -989,10 +999,12 @@
         };
 
         window.addEventListener('popstate', () => {
-            if (ignorerPop) { ignorerPop = false; return; }
+            if (enRetour) { poses -= enRetour; enRetour = 0; accorder(); return; }
             if (!pile.length) return;        // rien à nous : navigation normale
             const e = pile.pop();
+            poses = Math.max(0, poses - 1);
             try { e.fermerReel(); } catch (err) { window.MH?.err?.('global.js', err); }
+            accorder();
         });
     })();
 
@@ -3577,9 +3589,13 @@
         // Doublon volontaire sur `bottom` : env() est du Chrome 69, et le
         // WebView d'Android 8 jette la declaration entiere au lieu de retomber
         // sur une valeur par defaut — meme raison qu'a la ligne ~478.
+        //
+        // Juste au-dessus de la barre d'onglets (95), sous les panneaux et les
+        // feuilles : il couvrait les reglages du lecteur, sans qu'on puisse les
+        // toucher avant de l'avoir ferme.
         bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;'
             + 'bottom:calc(12px + var(--mh-barre-onglets, 0px) + env(safe-area-inset-bottom, 0px));'
-            + 'z-index:9999;max-width:760px;margin:0 auto;background:var(--bg2);'
+            + 'z-index:96;max-width:760px;margin:0 auto;background:var(--bg2);'
             + 'border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);'
             + 'padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap';
         bar.innerHTML = `

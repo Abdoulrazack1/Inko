@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Plus d'actions": "More actions",
+    "Avancement dans le chapitre": "Position in the chapter",
+    "Supprimer le téléchargement": "Remove the download",
+    "Sommaire du chapitre": "Chapter contents",
+    "Lecture audio": "Read aloud",
+    "Aller à un chapitre": "Go to a chapter",
     "Autres actions sur les chapitres": "More actions on chapters",
     "Tout marquer comme lu": "Mark all as read",
     "Un chapitre au hasard": "A random chapter",
