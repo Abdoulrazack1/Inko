@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Trouver la plus nette": "Find the sharpest",
+    "Plus nette": "Sharper",
+    "Mesurer les images de ce chapitre chez chaque source": "Measure this chapter's images on every source",
+    "Chercher des images plus nettes": "Look for sharper images",
+    "Aucune autre source ne donne ce chapitre": "No other source has this chapter",
+    "Ta source est déjà parmi les plus nettes": "Your source is already among the sharpest",
     "Ajoute une série depuis le catalogue : elle t’attendra ici, avec ses nouveaux chapitres.": "Add a series from the catalogue: it will wait for you here, with its new chapters.",
     "Où en étais-tu ?": "Where were you?",
     "Où en étais-je ?": "Where was I?",
@@ -3133,6 +3139,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Mesure (\\d+) sur (\\d+)$", "Measured $1 of $2"],
+      ["^La plus nette : (.+), ([\\d\\s]+) px de large contre ([\\d\\s]+) px ici$", "The sharpest: $1, $2 px wide against $3 px here"],
+      ["^Ta source est déjà parmi les plus nettes : ([\\d\\s]+) px de large$", "Your source is already among the sharpest: $1 px wide"],
+      ["^(.+), sans réponse$", "$1, no answer"],
+      ["^(.+), pas ce chapitre$", "$1, not this chapter"],
       ["^La fin du chapitre (.+)$", "The end of chapter $1"],
       ["^Rouvrir la page (\\d+)$", "Reopen page $1"],
       ["^il y a 1 semaine$", "1 week ago"],

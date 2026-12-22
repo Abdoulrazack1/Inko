@@ -591,6 +591,7 @@
 .rs-seg button:hover { color: var(--text, #fff); }
 .rs-seg button.on { background: var(--orange, #ff6b1a); color: var(--sur-couleur); font-weight: 600; }
 .rs-range { width: 100%; margin-top: var(--sp-0); }
+.rs-lien { width: 100%; margin-bottom: 6px; }
 .rs-foot { margin-top: var(--sp-4); border-top: 1px solid var(--border, rgba(255,255,255,.08)); padding-top: var(--sp-3); }
 .rs-shortcuts { font-size: var(--t-xs); color: var(--text3, #6b6b78); line-height: 1.6; margin-top: 10px; }
 /* ══════════════════════════════════════════════════════════

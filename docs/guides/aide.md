@@ -203,6 +203,18 @@ photo de son téléphone et la liste s'ouvre, sans compte. Le lien est aussi
 affiché dessous, avec **Copier le lien** et **Envoyer…**. **⋯ › Rendre privée**
 la referme : le lien ne s'ouvre plus.
 
+## Trouver des images plus nettes
+<!-- thème : Lire -->
+
+Une page floue vient souvent de la source, pas de ton écran. Dans le lecteur,
+**Réglages › Chercher des images plus nettes** mesure le chapitre chez toutes les
+sources qui ont la série, et ouvre la meilleure à côté de la tienne.
+
+La largeur des images est écrite en pixels : plus elle est grande, plus l'image
+est fine. **Plus nette** n'apparaît que si la différence se voit. Si la série est
+dans ta bibliothèque, **Adopter cette source** y déplace ta lecture ; c'est
+annulable.
+
 ## Me souvenir d'une série laissée de côté
 <!-- thème : Lire -->
 

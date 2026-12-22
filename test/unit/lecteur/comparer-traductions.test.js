@@ -17,7 +17,7 @@ const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', '..', f), '
 const window = {};
 // eslint-disable-next-line no-new-func
 new Function('window', 'document', lire('web/assets/js/comparer.js'))(window, undefined);
-const { norm, chapitreEquivalent, positionCorrespondante } = window.MH.comparer;
+const { norm, chapitreEquivalent, positionCorrespondante, definition, plusNette } = window.MH.comparer;
 
 test('la même œuvre est reconnue malgré la casse, les accents et la ponctuation', () => {
     assert.equal(norm('BLUE LOCK'), norm('Blue Lock'));
@@ -47,6 +47,23 @@ test('la page est branchée : sources d\'images seulement, retour au lecteur, en
     assert.match(js, /!MH\.isNovelSource\?\.\(s\.id\)/);
     assert.match(js, /API\.mangas\.pagesFor\(/);
     assert.match(lire('web/assets/js/api.js'), /pagesFor: \(source, chapterId\) =>/);
-    assert.match(require('../../helpers/source-lecteur').sourceLecteur(), /href="comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
+    const lecteur = require('../../helpers/source-lecteur').sourceLecteur();
+    assert.match(lecteur, /comparer = `comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
+    assert.match(lecteur, /id="rsComparer" href="\$\{MH\.esc\(comparer\)\}"/);
+    assert.match(lecteur, /id="rsNette" href="\$\{MH\.esc\(comparer\)\}&amp;nette=1"/);
     assert.match(lire('web/comparer.html'), /<script src="assets\/js\/comparer\.js"><\/script>/);
+});
+
+test('LEC-21 : la définition est la largeur habituelle, sans les doubles pages', () => {
+    const p = (l, h) => ({ l, h });
+    assert.equal(definition([p(800, 1200), p(1600, 1200), p(810, 1200)]), 800, 'la double page de 1 600 px ne compte pas');
+    assert.equal(definition([p(1600, 1200)]), 1600, 'seule, elle vaut mieux que rien');
+    assert.equal(definition([p(0, 0), p(700, 1000)]), 700, 'une image en échec ne tire pas vers zéro');
+    assert.equal(definition([]), 0);
+});
+
+test('LEC-21 : « plus nette » demande un écart qui se voit', () => {
+    assert.ok(plusNette(1600, 800));
+    assert.ok(!plusNette(880, 800), '10 % de plus ne se remarque pas');
+    assert.ok(!plusNette(1600, 0), 'rien à comparer tant que l’autre n’est pas mesurée');
 });

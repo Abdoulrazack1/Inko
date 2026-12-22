@@ -216,6 +216,7 @@ window.MHLecteur.reglages = function (L) {
         const seg = (key, opts, cur) => `<div class="rs-seg" data-key="${key}">` +
             opts.map(o => `<button data-val="${o.v}" class="${cur == o.v ? 'on' : ''}">${o.l}</button>`).join('') + `</div>`;
         const q = window.Storage?.getPref('quality') || 'high';
+        const comparer = `comparer.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(L.currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`;
         panel.innerHTML = `
             <div class="rs-head"><span>Réglages du lecteur</span><button class="rs-close" id="rsClose" aria-label="Fermer les réglages de lecture">✕</button></div>
             <div class="rs-telephone"><label class="rs-label">Mode de lecture</label>
@@ -277,8 +278,8 @@ window.MHLecteur.reglages = function (L) {
                     `<button data-sleep="${v}" class="${String(L.sleepMins)===v?'on':''}">${l}</button>`).join('')}
             </div>
             <div class="rs-foot">
-                <a class="btn btn-ghost btn-sm" id="rsComparer" style="width:100%;margin-bottom:6px"
-                   href="comparer.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(L.currentChap.id)}&source=${encodeURIComponent(API.sources.current)}">Comparer avec une autre source</a>
+                <a class="btn btn-ghost btn-sm rs-lien" id="rsComparer" href="${MH.esc(comparer)}">Comparer avec une autre source</a>
+                <a class="btn btn-ghost btn-sm rs-lien" id="rsNette" href="${MH.esc(comparer)}&amp;nette=1">Chercher des images plus nettes</a>
                 <button class="btn btn-secondary btn-sm" id="rsMarkAll" style="width:100%">Marquer tout le manga comme lu</button>
                 <div class="rs-shortcuts">← → pages · ↑ ↓ / molette défile puis tourne · Début/Fin première/dernière · N/P chapitre · F plein écran · I immersif · B signet · A défilement auto · [ ] vitesse · S réglages</div>
             </div>`;

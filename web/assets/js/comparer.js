@@ -36,8 +36,22 @@
         return Math.round((scrollTop / courseA) * courseB);
     }
 
+    /**
+     * LEC-21 : la largeur habituelle des planches d'un chapitre, en pixels. La
+     * médiane, sans les doubles pages : toujours plus larges, elles feraient
+     * croire à une meilleure image.
+     * @param {{ l: number, h: number }[]} tailles
+     */
+    function definition(tailles) {
+        const vues = tailles.filter((t) => t.l > 0), seules = vues.filter((t) => t.h >= t.l);
+        const l = (seules.length ? seules : vues).map((t) => t.l).sort((a, b) => a - b);
+        return l.length ? l[Math.floor((l.length - 1) / 2)] : 0;
+    }
+    /** En dessous de 15 % d'écart, l'œil ne voit pas la différence. */
+    const plusNette = (a, b) => a > 0 && b > 0 && a >= b * 1.15;
+
     window.MH = window.MH || {};
-    window.MH.comparer = { norm, chapitreEquivalent, positionCorrespondante };
+    window.MH.comparer = { norm, chapitreEquivalent, positionCorrespondante, definition, plusNette };
     if (typeof document === 'undefined' || !document.getElementById?.('cmpRoot')) return;
 
     const params = new URLSearchParams(location.search);
@@ -47,14 +61,24 @@
     // UXD-90 : une source garde sa couleur, la même que sur la page Sources.
     const lettre = (nom) => MH.html`<i class="source-icon" style="--source-h:${window.MHSourceActuelle.teinte(nom)}" aria-hidden="true">${(nom || '?')[0].toUpperCase()}</i>`;
     const combien = (n) => `${n} page${n > 1 ? 's' : ''}`;
-    const chez = { cmpA: null, cmpB: null };   // { nom, pages } une fois la colonne remplie
+    const enPixels = (l) => (l ? `${MH.nombre(l)} px` : '');
+    const chez = { cmpA: null, cmpB: null };   // { nom, pages, def } une fois la colonne remplie
+    const taille = (img) => ({ l: img.naturalWidth, h: img.naturalHeight });
+    /** La définition se lit sur les planches déjà arrivées dans la colonne. */
+    function jauger(el) {
+        if (!chez[el.id]) return;
+        const def = definition([...el.querySelectorAll('.cmp-page')].map(taille));
+        if (def === chez[el.id].def) return;
+        chez[el.id].def = def;
+        accorder();
+    }
 
     function colonne(el, { nom, pages, vide }) {
         chez[el.id] = vide ? null : { nom, pages: pages.length };
         if (!vide && !pages.length) vide = { icone: 'fileText', titre: `${nom} ne donne aucune page pour ce chapitre.` };
         if (vide) MH.poserEtatVide(el, { densite: 'compact', ...vide });
         else {
-            el.innerHTML = MH.html`<div class="cmp-tete">${lettre(nom)}<strong>${nom}</strong><span class="cmp-nombre"></span><span class="cmp-ou" aria-hidden="true"></span></div>
+            el.innerHTML = MH.html`<div class="cmp-tete">${lettre(nom)}<strong>${nom}</strong><span class="cmp-nombre"></span><span class="cmp-nette"></span><span class="cmp-def"></span><span class="cmp-ou" aria-hidden="true"></span></div>
                 ${pages.map((p, i) => MH.html`<img class="cmp-page" loading="lazy" decoding="async" alt="Page ${i + 1}" src="${MH.proxify(p.url)}">`)}`;
             situer(el);
         }
@@ -68,13 +92,15 @@
             if (!n) continue;
             const plus = chez[autre] ? chez[id].pages - chez[autre].pages : 0;
             n.textContent = combien(chez[id].pages) + (plus > 0 ? `, ${plus} de plus` : '');
+            $(id).querySelector('.cmp-def').textContent = enPixels(chez[id].def);
+            $(id).querySelector('.cmp-nette').textContent = plusNette(chez[id].def, chez[autre]?.def) ? 'Plus nette' : '';
         }
         // Au téléphone, une seule colonne tient : on passe de l'une à l'autre
         // d'un toucher, au même endroit du chapitre.
         const voir = $('cmpVoir'), vue = $('cmpRoot').dataset.vue || 'cmpA';
         voir.hidden = !chez.cmpA;
         voir.innerHTML = MH.html`${['cmpA', 'cmpB'].map((id) => MH.html`<button type="button" data-voir="${id}" aria-pressed="${id === vue}" aria-controls="${id}">
-            <b>${chez[id]?.nom || (id === 'cmpB' && choisie?.nom) || 'Autre source'}</b><small>${chez[id] ? combien(chez[id].pages) : ' '}</small></button>`)}`;
+            <b>${chez[id]?.nom || (id === 'cmpB' && choisie?.nom) || 'Autre source'}</b><small>${chez[id] ? [combien(chez[id].pages), enPixels(chez[id].def)].filter(Boolean).join(' · ') : ' '}</small></button>`)}`;
     }
     function montrer(id) {
         $('cmpRoot').dataset.vue = id;
@@ -179,6 +205,42 @@
         }
     }
 
+    /** Trois planches du milieu du chapitre : ni la couverture, ni la page de crédits. */
+    async function mesurer(choix) {
+        const chaps = await API.mangas.chaptersFor(choix.source, choix.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
+        const chap = chapitreEquivalent(chaps.results || [], numero);
+        if (!chap) return 0;
+        const { pages = [] } = await API.mangas.pagesFor(choix.source, chap.id);
+        const depart = Math.max(0, Math.floor(pages.length / 2) - 1);
+        return definition(await Promise.all(pages.slice(depart, depart + 3).map((p) => new Promise((ok) => {
+            const img = new Image(), finir = () => { clearTimeout(attente); ok(taille(img)); };
+            const attente = setTimeout(finir, 15000);
+            img.onload = img.onerror = finir;
+            img.src = MH.proxify(p.url);
+        }))));
+    }
+
+    /**
+     * LEC-21 : mesurer le chapitre chez chaque source, et mettre la plus nette
+     * à droite. À la demande seulement : c'est quelques images par source.
+     */
+    async function chercherPlusNette(autres) {
+        const bouton = $('cmpNette'), texte = bouton.querySelector('span'), select = $('cmpSourceB');
+        bouton.disabled = true;
+        let faites = 0;
+        const dire = () => { texte.textContent = `Mesure ${faites} sur ${autres.length}`; };
+        dire();
+        const defs = await Promise.all(autres.map((a) => mesurer(a).catch(() => -1).then((d) => { faites++; dire(); return d; })));
+        bouton.disabled = false; texte.textContent = 'Trouver la plus nette';
+        defs.forEach((d, i) => { select.options[i].textContent = d > 0 ? `${autres[i].nom}, ${enPixels(d)}` : `${autres[i].nom}, ${d < 0 ? 'sans réponse' : 'pas ce chapitre'}`; });
+        const rang = defs.indexOf(Math.max(...defs)), meilleure = defs[rang], ici = chez.cmpA?.def || 0;
+        if (meilleure <= 0) { MH.toast('Aucune autre source ne donne ce chapitre'); return; }
+        if (select.value !== String(rang)) { select.value = String(rang); chargerB(autres[rang]); }
+        montrer('cmpB');
+        MH.toast(plusNette(meilleure, ici) ? `La plus nette : ${autres[rang].nom}, ${enPixels(meilleure)} de large contre ${enPixels(ici)} ici`
+            : `Ta source est déjà parmi les plus nettes${ici ? ` : ${enPixels(ici)} de large` : ''}`);
+    }
+
     function synchroniser() {
         const a = $('cmpA'), b = $('cmpB');
         let meneur = null, relache = null;
@@ -194,7 +256,7 @@
         a.addEventListener('scroll', suivre(a, b), { passive: true });
         b.addEventListener('scroll', suivre(b, a), { passive: true });
         // Les pages prennent leur hauteur en arrivant : « 1 / 5 » se recompte.
-        [a, b].forEach((el) => el.addEventListener('load', () => situer(el), true));
+        [a, b].forEach((el) => el.addEventListener('load', () => { situer(el); jauger(el); }, true));
         $('cmpVoir').addEventListener('click', (e) => { const x = e.target.closest('[data-voir]'); if (x) montrer(x.dataset.voir); });
     }
 
@@ -249,5 +311,9 @@
         await API.ready?.catch(() => false);
         try { suivie = !!API.isLoggedIn?.() && (await API.me.favorites()).some(f => f.mangaId === mangaId && (!f.source || f.source === sourceA)); } catch (e) { suivie = false; }
         chargerB(autres[+select.value || 0]);
+        const nette = $('cmpNette');
+        nette.hidden = false;
+        nette.addEventListener('click', () => chercherPlusNette(autres));
+        if (params.get('nette') === '1') chercherPlusNette(autres);
     });
 })();
