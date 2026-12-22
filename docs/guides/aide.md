@@ -348,6 +348,11 @@ repris : les tomes d’une même série se rangent ensemble. Le bouton **Fiche**
 fichier permet de tout corriger : titre, couverture, série, auteurs, genres,
 résumé, et des notes visibles de toi seul.
 
+Les livres **MOBI**, **AZW3** et **FB2** (anciennes liseuses, Kindle) deviennent
+des EPUB sur ton appareil, avec leur sommaire, leurs images, leur couverture et
+leurs notes. Un livre verrouillé par sa boutique (DRM) n'est pas ouvert : Inko te
+le dit et ne range rien. Le format KFX n'est pas lu.
+
 Tes propres textes s'importent aussi : un **.txt**, un **Markdown** (.md) ou un
 document **Word** (.docx) devient un EPUB sur ton appareil, avant d'être rangé.
 Les titres découpent les chapitres (dans un .txt, une ligne seule comme

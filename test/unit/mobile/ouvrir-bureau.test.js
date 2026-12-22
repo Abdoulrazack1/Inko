@@ -54,5 +54,5 @@ test('la page Importer lit les fichiers par l’app, et seulement ceux mis de c�
     assert.match(nsh, /Software\\Classes\\inko\\shell\\open\\command/);
     assert.match(nsh, /DeleteRegKey HKCU "Software\\Classes\\inko"/, 'la désinstallation retire le lien');
     const conf = JSON.parse(lire('desktop-tauri', 'src-tauri', 'tauri.conf.json'));
-    assert.deepStrictEqual(conf.bundle.fileAssociations.flatMap(a => a.ext).sort(), ['cb7', 'cbr', 'cbt', 'cbz', 'epub']);
+    assert.deepStrictEqual(conf.bundle.fileAssociations.flatMap(a => a.ext).sort(), ['azw3', 'cb7', 'cbr', 'cbt', 'cbz', 'epub', 'fb2', 'mobi']);
 });

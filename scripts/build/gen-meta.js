@@ -48,7 +48,7 @@ const DESCRIPTIONS = {
     'notes.html':             'Ton journal de lecture : tes impressions, chapitre après chapitre.',
     'notifications.html':     'Tes notifications : nouveaux chapitres des séries que tu suis.',
     'downloads.html':         'Tes chapitres téléchargés, disponibles hors connexion.',
-    'import.html':            'Importe tes propres fichiers EPUB, PDF, CBZ, CBR, CB7, CBT, texte, Markdown ou DOCX dans ta bibliothèque.',
+    'import.html':            'Importe tes propres fichiers EPUB, PDF, MOBI, AZW3, FB2, CBZ, CBR, CB7, CBT, texte, Markdown ou DOCX dans ta bibliothèque.',
     'sources.html':           'Gère tes sources de contenu : extensions mangas et romans.',
     'parametres.html':        'Réglages de lecture, apparence, confidentialité et comptes liés.',
     'systeme.html':           'Le système de style d’Inko, lu dans les feuilles réellement servies : couleurs, typographie, rayons, élévations, espacement.',

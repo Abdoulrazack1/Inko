@@ -8,12 +8,16 @@ const express = require('express');
 const I = require('../lib/import-adresse');
 
 const ZIP = Buffer.concat([Buffer.from([0x50, 0x4B, 3, 4]), Buffer.alloc(5000, 7)]);
+const MOBI = Buffer.concat([Buffer.alloc(60, 1), Buffer.from('BOOKMOBI'), Buffer.alloc(3000, 2)]);
+const FB2 = Buffer.from('<?xml version="1.0" encoding="windows-1251"?>\n<FictionBook xmlns="x"></FictionBook>');
 let site, port;
 before(async () => {
     site = http.createServer((req, res) => {
         const u = req.url;
         if (u === '/livre%20un.epub') return res.end(ZIP);
         if (u === '/goutte') { res.setHeader('content-type', 'application/epub+zip'); res.write(ZIP.subarray(0, 2)); return setTimeout(() => res.end(ZIP.subarray(2)), 30); }
+        if (u === '/kindle') return res.end(MOBI);
+        if (u === '/conte') return res.end(FB2);
         if (u === '/page') return res.end('<html>pas un livre</html>');
         if (u === '/interne') { res.writeHead(302, { location: 'http://169.254.169.254/latest' }); return res.end(); }
         if (u === '/boucle') { res.writeHead(302, { location: '/boucle' }); return res.end(); }
@@ -66,6 +70,11 @@ test('le fichier arrive entier et nommé ; une page web est refusée', async () 
         const g = await demander(`http://127.0.0.1:${port}/goutte`);
         assert.equal(g.headers.get('x-nom-fichier'), 'goutte.epub');
         assert.deepEqual(Buffer.from(await g.arrayBuffer()), ZIP, 'en-tête reçu en deux morceaux');
+        for (const [chemin, nom, attendu] of [['kindle', 'kindle.mobi', MOBI], ['conte', 'conte.fb2', FB2]]) {      // FMT-06 ; le FB2 est plus court que l'en-tête attendu
+            const l = await demander(`http://127.0.0.1:${port}/${chemin}`);
+            assert.equal(l.headers.get('x-nom-fichier'), nom);
+            assert.deepEqual(Buffer.from(await l.arrayBuffer()), attendu);
+        }
         const p = await demander(`http://127.0.0.1:${port}/page`);
         assert.equal(p.status, 415);
         assert.doesNotMatch(await p.text(), /html/);

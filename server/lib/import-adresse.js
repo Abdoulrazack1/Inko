@@ -6,8 +6,8 @@
 //
 // Ce n'est pas un relais ouvert : compte exigé, aucune adresse interne (vérifiée
 // à CHAQUE connexion, redirections comprises, donc aussi contre un nom qui
-// change d'adresse entre deux lectures), et rien ne sort qui ne soit un ZIP ou
-// un PDF. Ni cookie ni identifiant n'est envoyé.
+// change d'adresse entre deux lectures), et rien ne sort qui ne soit un ZIP,
+// un PDF, un MOBI ou un FB2. Ni cookie ni identifiant n'est envoyé.
 'use strict';
 const http = require('http');
 const https = require('https');
@@ -15,6 +15,7 @@ const dns = require('dns');
 const net = require('net');
 const path = require('path');
 
+const PAS_UN_LIVRE = 'Cette adresse ne mène pas à un livre ni à un manga qu’Inko sache lire.';
 const MAX = 300 * 1024 * 1024, SAUTS = 4, SILENCE = 20000;
 const refus = (message, status = 400) => Object.assign(new Error(message), { status, expose: true });
 
@@ -45,11 +46,16 @@ function nomDe(u, entete) {
     return path.basename(String(nom).replace(/\\/g, '/')).replace(/[\x00-\x1f<>:"|?*]/g, '').slice(0, 180) || 'livre';
 }
 
-/** 'zip' | 'pdf' | null, d'après les premiers octets. */
+const ENTETE = 256;   // assez pour reconnaître tous les formats
+/** 'zip' | 'pdf' | 'mobi' | 'fb2' | null, d'après les premiers octets. */
 function genre(b) {
     if (b[0] === 0x50 && b[1] === 0x4B && [3, 5, 7].includes(b[2])) return 'zip';
-    return b.subarray(0, 4).toString('latin1') === '%PDF' ? 'pdf' : null;
+    const t = b.subarray(0, ENTETE).toString('latin1');
+    if (t.startsWith('%PDF')) return 'pdf';
+    if (t.slice(60, 68) === 'BOOKMOBI') return 'mobi';
+    return /^(\u00EF\u00BB\u00BF)?\s*<\?xml[^>]*>\s*<FictionBook[\s>]/.test(t) ? 'fb2' : null;
 }
+const FINS = { pdf: /\.pdf$/i, mobi: /\.(mobi|azw3?|prc)$/i, fb2: /\.fb2$/i, zip: /\.(epub|cbz|zip|fbz)$/i };
 
 function ouvrir(brut, { interdite = require('../controllers/image.controller')._internes.ipIsPrivate, resoudre = dns.lookup, sauts = SAUTS } = {}) {
     return new Promise((ok, non) => {
@@ -57,7 +63,7 @@ function ouvrir(brut, { interdite = require('../controllers/image.controller')._
         try { u = controlerAdresse(brut, interdite); } catch (e) { return non(e); }
         const req = (u.protocol === 'https:' ? https : http).get(u, {
             lookup: resolveur(interdite, resoudre), timeout: SILENCE,
-            headers: { 'User-Agent': 'Inko', Accept: 'application/epub+zip, application/pdf, application/zip, */*' },
+            headers: { 'User-Agent': 'Inko', Accept: 'application/epub+zip, application/pdf, application/zip, application/x-mobipocket-ebook, */*' },
         }, (r) => {
             if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) {
                 r.destroy();
@@ -90,6 +96,17 @@ async function servir(req, res, next) {
         flux.destroy();
         if (res.headersSent) res.destroy(); else res.status(e.status || 502).json({ error: e.expose ? e.message : 'Le téléchargement s’est interrompu.' });
     };
+    /** Le début du fichier est là : on sait ce que c'est, ou on refuse. */
+    const commencer = () => {
+        const g = genre(debut);
+        if (!g) { echec(refus(PAS_UN_LIVRE, 415)); return false; }
+        lance = true;
+        let nom = nomDe(u, flux.headers['content-disposition']);
+        if (!FINS[g].test(nom)) nom += g !== 'zip' ? '.' + g : /epub/i.test(flux.headers['content-type'] || '') ? '.epub' : '.cbz';
+        res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Nom-Fichier': encodeURIComponent(nom) });
+        if (flux.headers['content-length'] && !flux.headers['content-encoding']) res.set('Content-Length', flux.headers['content-length']);
+        return true;
+    };
     flux.on('error', echec);
     flux.on('data', (morceau) => {
         if (fini) return undefined;
@@ -97,14 +114,8 @@ async function servir(req, res, next) {
         if (recu > MAX) return echec(refus('Fichier trop volumineux (300 Mo au plus).', 413));
         if (!lance) {
             debut = Buffer.concat([debut, morceau]);
-            if (debut.length < 4) return undefined;
-            const g = genre(debut);
-            if (!g) return echec(refus('Cette adresse ne mène pas à un fichier EPUB, PDF ou CBZ.', 415));
-            lance = true;
-            let nom = nomDe(u, flux.headers['content-disposition']);
-            if (g === 'pdf' ? !/\.pdf$/i.test(nom) : !/\.(epub|cbz|zip)$/i.test(nom)) nom += g === 'pdf' ? '.pdf' : /epub/i.test(flux.headers['content-type'] || '') ? '.epub' : '.cbz';
-            res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Nom-Fichier': encodeURIComponent(nom) });
-            if (flux.headers['content-length'] && !flux.headers['content-encoding']) res.set('Content-Length', flux.headers['content-length']);
+            if (debut.length < ENTETE) return undefined;
+            if (!commencer()) return undefined;
             morceau = debut;
         }
         if (!res.write(morceau)) { flux.pause(); res.once('drain', () => flux.resume()); }
@@ -112,8 +123,8 @@ async function servir(req, res, next) {
     });
     flux.on('end', () => {
         if (fini || res.destroyed) return;
-        if (!lance) echec(refus('Cette adresse ne mène pas à un fichier EPUB, PDF ou CBZ.', 415));
-        else res.end();
+        if (lance) res.end();
+        else if (commencer()) res.end(debut);      // plus court que l'en-tête attendu
     });
     return undefined;
 }
