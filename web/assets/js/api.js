@@ -1460,6 +1460,12 @@
             archiver:  (id, archive)=> put('/me/notifications/' + id + '/archive', { archive: !!archive }),
             subscribe: (sub)        => post('/me/push/subscribe', sub),
             vapid:     ()           => get('/push/vapid'),
+            // MAJ-05 : recevoir aussi par courriel, Discord, Telegram…
+            canaux:       ()          => get('/me/notif-canaux'),
+            canalAjouter: (c)         => post('/me/notif-canaux', c),
+            canalEssai:   (id)        => post('/me/notif-canaux/' + id + '/essai'),
+            canalRegler:  (id, actif) => put('/me/notif-canaux/' + id, { actif: !!actif }),
+            canalRetirer: (id)        => del('/me/notif-canaux/' + id),
             // Fréquence de scan et séries surveillées (audit AMEL-54)
             prefs:     ()           => get('/me/notif-prefs'),
             /** Une fréquence seule, ou { everyHours, calme, resume } (MAJ-02). */

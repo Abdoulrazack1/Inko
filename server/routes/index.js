@@ -475,6 +475,13 @@ router.delete('/me/notifications',            auth.authRequired, Notif.effacer);
 router.post  ('/me/notifications/read-all',   auth.authRequired, schema({}), Notif.markAllRead);
 router.post  ('/me/notifications/:id/read',   auth.authRequired, schema({}), Notif.markRead);
 router.post  ('/me/notifications/:id/reporter', auth.authRequired, schema({ heures: T.entier(1, 168).requis() }), Notif.reporter);   // MAJ-07
+// MAJ-05 : les canaux où recevoir aussi ses notifications.
+const Canaux = require('../lib/canaux-notif');
+router.get   ('/me/notif-canaux',           auth.authRequired, Canaux.lister);
+router.post  ('/me/notif-canaux',           auth.authRequired, relayLimiter, schema({ type: T.texte(16).requis(), adresse: T.texte(2048), jeton: T.texte(1024), conversation: T.texte(64) }), Canaux.ajouter);
+router.post  ('/me/notif-canaux/:id/essai', auth.authRequired, relayLimiter, schema({}), Canaux.essayer);
+router.put   ('/me/notif-canaux/:id',       auth.authRequired, schema({ actif: T.booleen().requis() }), Canaux.regler);
+router.delete('/me/notif-canaux/:id',       auth.authRequired, Canaux.retirer);
 router.put   ('/me/notifications/:id/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), Notif.archiver);   // MAJ-07
 // Réglages de notification (audit AMEL-54)
 router.get   ('/me/notif-prefs',              auth.authRequired, Notif.getPrefs);

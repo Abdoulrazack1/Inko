@@ -1047,6 +1047,20 @@ const MIGRATIONS = [
             CONSTRAINT tomes_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 56, name: 'notif_canaux — recevoir ses notifications ailleurs (MAJ-05)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS notif_canaux (
+            id         INT AUTO_INCREMENT PRIMARY KEY,
+            user_id    INT NOT NULL,
+            type       VARCHAR(16) NOT NULL,
+            reglage    TEXT NOT NULL,
+            actif      TINYINT(1) NOT NULL DEFAULT 1,
+            erreur     VARCHAR(255) DEFAULT NULL,
+            envoye_at  TIMESTAMP NULL DEFAULT NULL,
+            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY notif_canaux_user (user_id),
+            CONSTRAINT notif_canaux_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

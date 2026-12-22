@@ -33,7 +33,7 @@ function requete(c, { title, body, link, type } = {}) {
     const titre = String(title || 'Inko').slice(0, 200);
     const corps = String(body || '').slice(0, 2000);
     if (c.format === 'ntfy') {
-        const entetes = { 'Content-Type': 'text/plain; charset=utf-8', Title: encodeURIComponent(titre), Tags: 'books' };
+        const entetes = { 'Content-Type': 'text/plain; charset=utf-8', Title: `=?UTF-8?B?${Buffer.from(titre).toString('base64')}?=`, Tags: 'books' };
         if (c.jeton) entetes.Authorization = 'Bearer ' + c.jeton;
         // Un lien absolu seulement : un chemin du hub ne s'ouvrirait nulle part.
         if (/^https?:\/\//.test(link || '')) entetes.Click = link;
