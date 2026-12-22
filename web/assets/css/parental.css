@@ -11,4 +11,3 @@
 .pc-heures { display: flex; gap: var(--sp-2); align-items: center; padding-left: var(--sp-5); }
 .pc-heures select { width: auto; }
 .pc-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
-.pf-enfant { font-size: var(--t-xs); color: var(--text3); }

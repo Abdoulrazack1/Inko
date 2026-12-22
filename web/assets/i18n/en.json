@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ajouter un profil": "Add a profile",
+    "Chacun sa bibliothèque, sa progression et ses réglages.": "Everyone has their own library, progress and settings.",
+    "Cet ordinateur ouvre Inko tout seul, sur son compte. Les autres se connectent au leur depuis un autre appareil, relié au même hub.": "This computer opens Inko by itself, on its own account. Everyone else signs in to theirs from another device, linked to the same hub.",
     "Chaque étape peut être passée, puis refaite dans les paramètres.": "Every step can be skipped, then done again in the settings.",
     "Quelle langue ?": "Which language?",
     "Celle des menus. Les chapitres gardent la langue de leur source.": "For the menus. Chapters keep the language of their source.",
@@ -3163,7 +3166,6 @@
     "Tritanopie : le bleu devient violet": "Tritanopia: blue becomes purple",
     "Inko — Qui lit ?": "Inko — Who's reading?",
     "Qui lit ?": "Who's reading?",
-    "Chaque profil a sa bibliothèque, sa progression et ses réglages.": "Each profile has its own library, progress and settings.",
     "Demander qui lit à chaque ouverture": "Ask who's reading on every opening",
     "Fiche de la série": "Series page",
     "Chargement de la série…": "Loading series…",
