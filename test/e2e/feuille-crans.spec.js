@@ -65,3 +65,20 @@ test('le contenu défile ; tiré depuis son début, il emporte la feuille', asyn
     await geste(page, 195, 400, 220);
     await expect(page.locator('.mh-feuille')).toHaveCount(0);
 });
+
+test('un contenu court prend sa hauteur, et grandit jusqu’au cran si on l’allonge', async ({ page }) => {
+    await figer(page, 'light');
+    await page.goto('/stats.html', { waitUntil: 'load' });
+    await page.evaluate(() => {
+        const c = document.createElement('div');
+        c.innerHTML = '<p>Une ligne</p>';
+        const w = /** @type {any} */ (window);
+        w.f = w.MH.feuille({ titre: 'Court', hauteur: 'edition', contenu: c, actions: [{ libelle: 'Fermer', onClick: () => {} }] });
+    });
+    await expect(page.locator('.mh-feuille.ouverte')).toBeVisible();
+    await expect.poll(() => haut(page)).toBeGreaterThan(550);
+    expect(await page.locator('.mh-feuille').evaluate((f) => getComputedStyle(f).backgroundColor)).not.toMatch(/rgba|\/ 0/);   // un fond plein
+    await page.evaluate(() => { /** @type {any} */ (window).f.corps.innerHTML = '<p>Ligne</p>'.repeat(80); });
+    await expect.poll(() => haut(page)).toBeLessThanOrEqual(0);
+    expect(await page.locator('.mh-feuille-corps').evaluate((c) => c.scrollHeight > c.clientHeight)).toBe(true);
+});

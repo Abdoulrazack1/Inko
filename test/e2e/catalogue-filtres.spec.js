@@ -30,3 +30,16 @@ test('dix genres, tous à la demande, et le reste des filtres sans défiler', as
     const milieu = async (s) => { const b = await page.locator(s).boundingBox(); return b.y + b.height / 2; };
     expect(Math.abs(await milieu('#catSearch') - await milieu('#btnRandom'))).toBeLessThan(6);
 });
+
+test('au téléphone, « Effacer » vide vraiment les filtres', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await figer(page, 'light');
+    await page.goto('/catalogue.html', { waitUntil: 'load' });
+    await page.locator('#btnFiltresFeuille').click();
+    const feuille = page.locator('.mh-feuille');
+    await expect(feuille.locator('.filters-header')).toBeHidden();   // un seul titre, celui de la feuille
+    await feuille.locator('#filterGenres .filter-tag').first().click();
+    await expect(feuille.locator('.filter-tag.active')).toHaveCount(1);
+    await feuille.getByRole('button', { name: 'Effacer' }).click();
+    await expect(feuille.locator('.filter-tag.active')).toHaveCount(0);
+});

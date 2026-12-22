@@ -376,7 +376,7 @@
 @supports (background: color-mix(in srgb, red 50%, transparent)) {
   :root {
     --ring: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent);
-    --glass-bg:     color-mix(in srgb, var(--bg2) 46%, transparent);
+    --glass-bg:     color-mix(in srgb, var(--bg2) 90%, transparent);
   }
   html[data-theme="dark"], html[data-theme="amoled"] {
     --glass-border: color-mix(in srgb, #ffffff 30%, transparent);

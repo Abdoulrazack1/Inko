@@ -1458,7 +1458,7 @@
                     // On réutilise le bouton d'effacement DÉJÀ câblé plutôt que
                     // de réécrire la remise à zéro : deux implémentations de la
                     // même chose finissent toujours par diverger.
-                    document.getElementById('btnClearFilters')?.click();
+                    document.getElementById('filtersReset')?.click();
                     majBouton();
                 } },
                 actions: [{ libelle: libelleVoirResultats(etatRecherche), principal: true, onClick: ({ fermer }) => fermer() }],
