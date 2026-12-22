@@ -77,6 +77,7 @@
         <domain includeSubdomains="true">gutenberg.org</domain>
         <domain includeSubdomains="true">gutendex.com</domain>
         <domain includeSubdomains="true">wikisource.org</domain>
+        <domain includeSubdomains="true">peppercarrot.com</domain>
         <domain includeSubdomains="true">wikimedia.org</domain>
         <trust-anchors>
             <certificates src="system" />

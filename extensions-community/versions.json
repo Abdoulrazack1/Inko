@@ -8,5 +8,7 @@
   "novelbin": "1.3.1",
   "gutenberg": "1.2.4",
   "gutenberg-fr": "1.0.4",
-  "wikisource": "1.0.0"
+  "wikisource": "1.0.0",
+  "wikisource-en": "1.0.0",
+  "peppercarrot": "1.0.0"
 }

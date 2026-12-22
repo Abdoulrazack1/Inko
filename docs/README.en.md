@@ -112,6 +112,9 @@ before anything is written to disk.
 | Chireads | novel | fr |
 | Project Gutenberg | book | multi |
 | Livres en français | book | fr |
+| Wikisource | book | fr |
+| Wikisource (anglais) | book | en |
+| Pepper&Carrot | comic (images) | multi |
 
 **A source depends on a third-party website**, which can change its pages,
 limit access, or put an anti-bot check in front of them at any time. The

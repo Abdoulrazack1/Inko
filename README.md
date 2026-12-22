@@ -342,6 +342,9 @@ toute écriture sur le disque.
 | **Chireads** | roman | fr | Romans traduits en français |
 | **Project Gutenberg** | livre | multi | Classiques du domaine public |
 | **Livres en français** | livre | fr | Gutenberg, filtré sur le français |
+| **Wikisource** | livre | fr | Domaine public, œuvres relues |
+| **Wikisource (anglais)** | livre | en | Domaine public, œuvres relues |
+| **Pepper&Carrot** | BD (images) | multi | Webcomic de David Revoy, licence libre |
 
 > **L'état d'une source dépend d'un site tiers**, qui peut changer sa structure,
 > limiter les accès ou se placer derrière un anti-bot du jour au lendemain. Aucune
