@@ -101,9 +101,13 @@
         try { const p = JSON.parse(localStorage.getItem('mh_prefs') || '{}'); return (p && p.theme) || null; } catch (e) { return null; }
     };
     const suitLeSysteme = (theme) => { const c = theme || choixExplicite(); return !c || c === 'auto'; };
+    // UXD-65 : le papier choisi dans le lecteur de romans vaut pour toute sa
+    // page, barres et panneaux compris — sans toucher au thème de l'interface.
+    let papier = null;   // { theme, fond }
+    function poserPapier(p) { papier = p; apply(); }
     function apply(theme) {
         // §13 : l'édition claire « Washi » est la référence → défaut clair.
-        const t = suitLeSysteme(theme) && systemeContraste() ? 'contrast'
+        const t = papier ? papier.theme : suitLeSysteme(theme) && systemeContraste() ? 'contrast'
             : resolve(theme || (window.Storage?.getPref('theme')) || 'light');
         // Au tout premier appel (avant peinture) rien n'a encore de transition
         // en cours : inutile de payer le suspend.
@@ -112,7 +116,7 @@
         // Met aussi à jour la meta theme-color pour la PWA
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.content = t === 'light' ? '#eeece6'
+            meta.content = papier ? papier.fond : t === 'light' ? '#eeece6'
                 : t === 'amoled' ? '#000000'
                     : t === 'contrast' ? '#ffffff' : '#111113';
         }
@@ -362,7 +366,7 @@
         novel_lh:    (v) => Number.isFinite(+v) && +v >= 1.2 && +v <= 2.6,
         novel_width: (v) => Number.isFinite(+v) && +v >= 40 && +v <= 100,
         novel_font:  (v) => ['serif', 'sans', 'mono', 'aere'].includes(v),
-        novel_theme: (v) => ['dark', 'black', 'sepia', 'light', 'contraste', 'eink'].includes(v),
+        novel_theme: (v) => ['auto', 'dark', 'black', 'sepia', 'light', 'contraste', 'eink'].includes(v),
         novel_mode:  (v) => ['scroll', 'pages'].includes(v),
     };
 
@@ -422,6 +426,7 @@
 
     window.Theme = {
         apply,
+        poserPapier,
         exporterApparence,
         importerApparence,
         champsApparence: Object.keys(CHAMPS),

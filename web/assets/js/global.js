@@ -3069,7 +3069,7 @@
         // Audit AMEL-111 : astuce contextuelle a la premiere visite de cette
         // page. Differee : elle ne doit pas concurrencer le chargement, ni
         // s'afficher pendant la visite guidee (que InkoTour ecarte lui-meme).
-        if (activePage) setTimeout(() => window.InkoTour?.astuce?.(activePage), 2200);
+        if (activePage) setTimeout(() => window.InkoTour?.astuce?.(document.getElementById('novelWrap') ? 'lecture' : activePage), 2200);
         window.MH.syncDisabledSources();   // audit MD1 : état des sources suivi par compte
         // Check des nouveautés au lancement (pas pendant la lecture : priorité aux pages)
         if (activePage !== 'chapitre') launchUpdateCheck();
@@ -3811,7 +3811,7 @@
         btn.title = 'Retour en haut';
         btn.setAttribute('aria-label', 'Retour en haut');
         btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
-        btn.style.cssText = 'position:fixed;right:20px;bottom:22px;z-index:900;width:42px;height:42px;border-radius:50%;border:1px solid var(--border);background:var(--orange);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity var(--transition),transform var(--transition)';
+        btn.style.cssText = 'position:fixed;right:20px;bottom:22px;z-index:900;width:42px;height:42px;border-radius:50%;border:0;background:var(--text);color:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--e-souleve);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity var(--transition),transform var(--transition)';
         btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         document.body.appendChild(btn);
         const onScroll = () => {
@@ -4095,7 +4095,7 @@
             // charge aussi tant qu'il reste une page dont l'astuce n'a pas ete
             // vue, puis plus jamais.
             const vues = JSON.parse(localStorage.getItem('inko_astuces_vues') || '[]');
-            const PAGES = ['catalogue', 'bibliotheque', 'serie', 'chapitre', 'stats', 'profil', 'notifications'];
+            const PAGES = ['catalogue', 'bibliotheque', 'serie', 'chapitre', 'lecture', 'stats', 'profil', 'notifications'];
             if (PAGES.some(p => !vues.includes(p))) loadTour(false);
         }
     } catch (e) { window.MH?.err?.('global.js', e); }

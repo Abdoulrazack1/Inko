@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Papier": "Paper",
+    "Comme Inko": "Same as Inko",
+    "Noir": "Black",
+    "Marges de l’écran": "Screen margins",
+    "Règle de lecture": "Reading ruler",
+    "Lecture bionique": "Bionic reading",
+    "Nettoyage du texte": "Text clean-up",
+    "Sélectionne une phrase pour la surligner ou l’annoter. « Aa » règle le papier, la police et la taille.": "Select a sentence to highlight or annotate it. “Aa” sets the paper, the font and the size.",
     "Annoter le passage": "Annotate the passage",
     "Annotation": "Annotation",
     "Ce que ce passage t’inspire…": "What this passage makes you think of…",
@@ -2398,7 +2406,6 @@
     "Réglages gardés pour cette série": "Settings kept for this series",
     "Cette série reprendra les réglages généraux": "This series will go back to the general settings",
     "Espace entre paragraphes": "Paragraph spacing",
-    "Marges de l'écran": "Screen margins",
     "Alignement": "Alignment",
     "À gauche": "Left",
     "Justifié": "Justified",

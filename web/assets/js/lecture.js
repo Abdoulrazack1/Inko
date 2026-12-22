@@ -1116,18 +1116,13 @@
         const el = document.getElementById('novelEnd');
         if (!el) return;
         const next = neighborChapter(1);
-        el.innerHTML = `
-        <div class="novel-next-card">
-            <div class="novel-next-info">
-                <div class="novel-next-label">${next ? 'À suivre' : 'Fin'}</div>
-                <div class="novel-next-title">${next
-                    ? MH.esc(next.title || ('Chapitre ' + next.chapter))
-                    : 'Tu as atteint le dernier chapitre disponible.'}</div>
-            </div>
-            ${next
-                ? `<a class="btn btn-primary" href="${chapURL(next.id)}">Chapitre suivant →</a>`
-                : `<a class="btn btn-primary" href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}">Retour à la fiche</a>`}
-        </div>`;
+        // Toute la ligne mène au chapitre suivant : une cible large, au bout du texte.
+        const titre = next ? next.title || ('Chapitre ' + next.chapter) : 'Tu as atteint le dernier chapitre disponible.';
+        const vers = next ? chapURL(next.id) : `serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}`;
+        el.innerHTML = MH.html`<a class="novel-suite" href="${vers}">
+            <span><small>${next ? 'Chapitre suivant' : 'Retour à la fiche'}</small><strong>${titre}</strong></span>
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>`;
     }
 
     // ── Progression : % de défilement ──
