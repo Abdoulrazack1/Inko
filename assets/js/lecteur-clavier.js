@@ -86,10 +86,33 @@ window.MHLecteur.clavier = function (L) {
         const vides = chapitresVides();
         for (let t = idx + delta; t >= 0 && t < asc.length; t += delta) {
             const c = asc[t];
-            if (vides.has(String(c.id))) continue;
-            return c;
+            if (vides.has(String(c.id)) || enDouble(c, L.currentChap)) continue;
+            if (delta > 0 && sautables.has(numeroDe(c))) continue;
+            // Plusieurs versions du même numéro : celle de la langue qu'on lit.
+            return asc.find(o => o.lang === L.currentChap.lang && !vides.has(String(o.id)) && enDouble(o, c)) || c;
         }
         return null;
+    }
+    const numeroDe = (c) => { const n = parseFloat(c.chapter); return Number.isFinite(n) ? n : null; };
+    // LEC-08 : le même numéro dans une autre langue n'est pas « la suite ». Deux
+    // entrées de même numéro ET de même langue restent distinctes : ce peut
+    // être un chapitre en deux parties, ou une numérotation reprise par tome.
+    function enDouble(a, b) {
+        return a.id !== b.id && numeroDe(a) !== null && numeroDe(a) === numeroDe(b)
+            && !!a.lang && !!b.lang && a.lang !== b.lang && (!a.volume || !b.volume || String(a.volume) === String(b.volume));
+    }
+    // Numéros déjà lus à sauter en avançant — seulement si on l'a demandé.
+    const sautables = new Set();
+    async function chargerLus() {
+        const avant = neighborChapter(1)?.id;
+        sautables.clear();
+        if (window.Storage?.getPref('reader_sauter_lus') === '1' && API.isLoggedIn()) try {
+            for (const c of (await API.me.readChapters())?.[L.manga.id] || []) {
+                const n = parseFloat(c.chapter);
+                if (Number.isFinite(n)) sautables.add(n);
+            }
+        } catch (e) { return; }   // hors ligne : rien à sauter
+        if (neighborChapter(1)?.id !== avant) L.suiteChangee();
     }
     // Un seul ordre de chapitres pour tout le lecteur. La barre d'outils, le
     // bloc « À suivre » et l'enchaînement triaient chacun par
@@ -193,5 +216,5 @@ window.MHLecteur.clavier = function (L) {
         });
     }
 
-    return { bindKeyboard, chapitresTries, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre };
+    return { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre };
 };
