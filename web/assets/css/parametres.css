@@ -59,6 +59,10 @@
   gap: var(--sp-4); padding: calc(var(--sp-3) * var(--densite)) 0; border-top: 1px solid var(--border);
 }
 .set-row:first-of-type { border-top: none; }
+/* Un choix à plusieurs boutons passe sous son texte dès qu'il ne tient plus à
+   côté : agrandi à 150 %, il écrasait le texte et poussait « ↺ » hors de la page. */
+.set-row:has(> .seg) { flex-wrap: wrap; }
+.set-row:has(> .seg) > :first-child { flex: 1 1 200px; }
 .set-row-label { font-size: var(--t-s); font-weight: 500; }
 .set-row-desc  { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-0); }
 #pcJournal { display: block; }
