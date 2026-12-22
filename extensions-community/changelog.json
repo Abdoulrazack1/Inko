@@ -158,5 +158,14 @@
         "Première version : bandes dessinées anciennes, albums et livres libres de droits de la BnF, page par page."
       ]
     }
+  ],
+  "internet-archive": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-22",
+      "notes": [
+        "Première version : livres d’avant 1931 numérisés par de grandes bibliothèques, à lire page par page."
+      ]
+    }
   ]
 }

@@ -344,6 +344,7 @@ toute écriture sur le disque.
 | **Livres en français** | livre | fr | Gutenberg, filtré sur le français |
 | **Wikisource** | livre | fr | Domaine public, œuvres relues |
 | **Wikisource (anglais)** | livre | en | Domaine public, œuvres relues |
+| **Internet Archive** | livre (images) | multi | Livres d’avant 1931, numérisés page par page |
 | **Gallica** | livre (images) | fr | BD anciennes et livres du domaine public |
 
 > **L'état d'une source dépend d'un site tiers**, qui peut changer sa structure,

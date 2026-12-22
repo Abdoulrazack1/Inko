@@ -20,6 +20,11 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Langue des livres": "Book language",
+    "Français et anglais": "French and English",
+    "Espagnol": "Spanish",
+    "Allemand": "German",
+    "Italien": "Italian",
     "Rayon mis en avant": "Featured shelf",
     "Ce que montre le catalogue sans recherche. La recherche couvre toujours tous les livres.": "What the catalogue shows when you aren’t searching. Search always covers every book.",
     "Bandes dessinées": "Comics",
