@@ -102,7 +102,7 @@
     const { brancherZones, presenterZones, reglagesZonesHtml, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
-    const { afficherEchec, imageDePage, installer: installerMenuPlanche } = window.MHLecteur.planche(L);
+    const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir } = window.MHLecteur.planche(L);
     const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
@@ -435,6 +435,7 @@
             installerMenuPlanche(document.getElementById('readerPagesArea'));
             chargerLus();
             applyInitialScroll();
+            setTimeout(() => reagir(false), 1500);   // SOC-07 : après les planches
             proposerAutreAppareil();   // AVANT d'écrire notre propre position
             saveProgress();
             preloadNextChapter();
@@ -1072,6 +1073,7 @@
         // sinon on serait emmené au chapitre suivant après avoir explicitement
         // fait demi-tour.
         if (readMode === 'scroll' && rs.continu === '1' && p >= totalPages - 1) preparerSuite();
+        if (p >= totalPages) reagir(true);   // SOC-07
         if (p >= totalPages && autoNextActif() && !sleepEchu && !(readMode === 'scroll' && rs.continu === '1')) armerEnchainement(chapitreSuivant());
         else if (p < totalPages) annulerEnchainement();
     }
@@ -1198,6 +1200,7 @@
         // et une compensation animée se verrait glisser.
         if (img) window.scrollBy({ top: img.getBoundingClientRect().top - haut, behavior: 'instant' });
         saveProgress();
+        reagir(false);
         preloadNextChapter();
         const hA11y = document.getElementById('readerTitreA11y');
         if (hA11y) hA11y.textContent = `${manga.title} — chapitre ${currentChap.chapter}`;

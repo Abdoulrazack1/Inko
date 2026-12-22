@@ -1109,6 +1109,21 @@ const MIGRATIONS = [
             await run('ALTER TABLE list_items ADD CONSTRAINT fk_list_items_ajoute_par FOREIGN KEY (ajoute_par) REFERENCES users(id) ON DELETE SET NULL');
         }
     } },
+    { version: 61, name: 'reactions_planches — réagir à une planche ou à un chapitre (SOC-07)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS reactions_planches (
+            user_id        INT NOT NULL,
+            source         VARCHAR(64)  NOT NULL DEFAULT '',
+            chapter_id     VARCHAR(191) NOT NULL,
+            page           INT NOT NULL DEFAULT 0,
+            manga_id       VARCHAR(191) NOT NULL,
+            chapter_number DECIMAL(10,2) DEFAULT NULL,
+            reaction       VARCHAR(16)  NOT NULL,
+            cree_le        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, source, chapter_id, page),
+            KEY idx_reactions_chapitre (chapter_id, source),
+            CONSTRAINT fk_reactions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

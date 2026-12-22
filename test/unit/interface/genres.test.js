@@ -69,5 +69,6 @@ test('la police livrée trace tous les signes, et rien d’autre', () => {
     const manquants = [...signes()].filter((s) => !vus.has(s));
     assert.deepEqual(manquants, [], 'relancer scripts/build/gen-signes.js');
     assert.ok(vus.size <= signes().length + 3, `${vus.size} caractères pour ${signes().length} signes`);
-    assert.ok(fs.statSync(SORTIE).size < 40 * 1024);
+    // Un demi-Ko par signe : la police entière en ferait des milliers.
+    assert.ok(fs.statSync(SORTIE).size < signes().length * 600, 'la police pèse trop pour ses signes');
 });

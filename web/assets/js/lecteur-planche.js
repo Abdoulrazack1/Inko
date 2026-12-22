@@ -1,4 +1,4 @@
-// lecteur-planche.js — LEC-01 et LEC-03 : une planche qui ne vient pas, et le menu d'une planche
+// lecteur-planche.js — LEC-01, LEC-03 et SOC-07 : une planche qui ne vient pas, le menu d'une planche, y réagir
 //
 // `L` est l'état du lecteur, en LECTURE SEULE : seul chapitre.js le modifie.
 window.MHLecteur = window.MHLecteur || {};
@@ -138,6 +138,18 @@ window.MHLecteur.planche = function (L) {
         L.enqueueLoad(img);
     }
 
+    // ── Réagir (SOC-07) ─────────────────────────────────────
+    let reactions = null;
+    /** Chargé une fois le chapitre affiché ; `auBout`, quand il est fini. */
+    async function reagir(auBout) {
+        if (!window.API.isLoggedIn()) return;
+        try {
+            await MH.charger('assets/js/lecteur-reactions.js');
+            reactions = reactions || window.MHLecteur.reactions(L);
+            await reactions.charger(auBout);
+        } catch (e) { MH.err?.('lecteur-planche.js', e); }
+    }
+
     const fermer = () => document.getElementById('menuPlanche')?.remove();
     function ouvrir(img, x, y) {
         fermer();
@@ -158,6 +170,8 @@ window.MHLecteur.planche = function (L) {
         menu.setAttribute('role', 'menu');
         menu.setAttribute('aria-label', `Page ${numero(img)}`);
         menu.innerHTML = MH.html`${actions.map(([nom], i) => MH.html`<button type="button" role="menuitem" data-i="${i}">${nom}</button>`)}`;
+        const signes = reactions?.rangee(numero(img), fermer);
+        if (signes) menu.prepend(signes);
         document.body.appendChild(menu);
         const r = menu.getBoundingClientRect();
         menu.style.left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8)) + 'px';
@@ -221,5 +235,5 @@ window.MHLecteur.planche = function (L) {
         window.addEventListener('scroll', fermer, { passive: true });
     }
 
-    return { afficherEchec, imageDePage, installer, diagnostic };
+    return { afficherEchec, imageDePage, installer, diagnostic, reagir };
 };

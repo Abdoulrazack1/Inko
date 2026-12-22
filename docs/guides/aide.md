@@ -642,6 +642,21 @@ foyer**. Choisis un autre compte de ce hub, ajoute un mot si tu veux, puis
 **Envoyer**. La recommandation arrive dans ses notifications, avec ton nom et
 un lien vers la fiche. Trente envois par jour au plus.
 
+## Réagir à une planche
+<!-- thème : Comptes et foyer -->
+
+Garde le doigt sur une planche (ou fais un clic droit) : six signes en haut du
+menu disent si elle est drôle, surprenante, émouvante, effrayante, intense ou si
+tu l'adores. À la fin du chapitre, tu peux aussi réagir au chapitre entier. Un
+second appui retire la réaction.
+
+Les autres comptes de ce hub ne voient ta réaction **qu'après avoir lu la
+planche**, et celle du chapitre entier qu'après l'avoir fini : rien n'est dévoilé
+avant. Les réactions suivent le réglage **Partager mon activité avec le foyer**,
+dans **Paramètres** : si tu dis non, tu ne montres rien et ne vois rien. En
+lecture privée, les signes ne sont pas proposés. Effacer ton historique efface
+aussi tes réactions.
+
 ## Enregistrer une recherche et être prévenu des nouveautés
 <!-- thème : Bibliothèque et listes -->
 
