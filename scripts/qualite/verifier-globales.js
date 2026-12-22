@@ -20,7 +20,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const WEB = path.join(RACINE, 'web');
-const GLOBAUX = ['MH', 'API', 'Storage', 'UserData', 'Theme', 'Downloads', 'InkoTour', 'AniList', 'Music', 'THREE', 'gsap', 'ScrollTrigger', 'JSZip', 'pdfjsLib', 'qrcode', 'QRCode'];
+const GLOBAUX = ['MH', 'API', 'Storage', 'UserData', 'Theme', 'Downloads', 'InkoTour', 'AniList', 'Music', 'THREE', 'JSZip', 'pdfjsLib', 'qrcode', 'QRCode'];
 const ESPACES = ['MH', 'API', 'Storage', 'UserData', 'Theme', 'Downloads', 'AniList'];
 
 // Lu sans être posé, et c'est voulu : le code teste sa présence et s'en passe.

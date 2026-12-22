@@ -22,20 +22,21 @@ test('une page absente ou jamais remplie échoue', () => {
     assert.equal(depassements({}).length, PAGES.length);
 });
 
-test('l’apparition des cartes n’écrit que du style : GSAP n’en relit aucun par carte', () => {
-    // Le gel mesuré sur Android 8 venait de `gsap.set` appelé pour chacune des
-    // 400 cartes. On compte les appels, sur le vrai module.
+test('l’arrivée des cartes n’écrit rien dans leur style et n’en anime qu’un écran', () => {
+    // Le gel mesuré sur Android 8 (PER-12) venait d'un style relu et réécrit
+    // pour chacune des 400 cartes. On compte, sur le vrai module.
     const { JSDOM } = require('jsdom');
-    const w = new JSDOM('<main>' + '<a class="lib2-card"></a>'.repeat(400) + '</main>', { url: 'http://localhost/', runScripts: 'outside-only' }).window;
-    let appels = 0; const vues = [];
+    const w = new JSDOM('<main class="manga-grid">' + '<a class="lib2-card"></a>'.repeat(400) + '</main>', { url: 'http://localhost/', runScripts: 'outside-only' }).window;
+    let animees = 0; let lues = 0; const vues = [];
     w.matchMedia = () => ({ matches: false });
+    w.Element.prototype.animate = function () { animees++; };
+    w.Element.prototype.getBoundingClientRect = function () { lues++; return { top: 0 }; };
     w.IntersectionObserver = function (f) { this.observe = (c) => vues.push(c); this.unobserve = () => {}; w.__voir = (l) => f(l.map((target) => ({ target, isIntersecting: true })), this); };
-    const compter = () => { appels++; };
-    w.gsap = { set: compter, to: compter, fromTo: compter, registerPlugin() {} };
     w.eval(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'motion.js'), 'utf8'));
     if (w.document.readyState === 'loading') w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
-    assert.equal(vues.length, 400);
-    assert.ok(appels <= 2, appels + ' appels pour 400 cartes');
+    assert.ok(animees > 0 && animees <= 24, animees + ' cartes animées d’emblée');
+    assert.ok(lues <= 24, lues + ' positions lues pour 400 cartes');
+    assert.equal(vues.length, 400 - animees);
     w.__voir(vues.slice(0, 6));
-    assert.ok(appels <= 3, 'un seul appel pour toutes les cartes qui apparaissent');
+    assert.equal(w.document.querySelectorAll('[style]').length, 0, 'une carte reste visible quoi qu’il arrive');
 });

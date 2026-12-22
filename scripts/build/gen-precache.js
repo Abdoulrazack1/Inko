@@ -93,10 +93,6 @@ const ALWAYS = [
 //                                 la plupart n'ouvrent jamais est trop cher.
 //                                 → l'échec doit être EXPLICITE (localreader).
 //   three.min.js         594 Ko   ornement, et jamais chargé au doigt (IX.14).
-//   gsap + ScrollTrigger 114 Ko   animations d'apparition, jamais chargées au
-//                                 doigt non plus (IX.14). Leur absence hors
-//                                 ligne ne casse rien : les transitions CSS,
-//                                 elles, sont là.
 //
 // La règle qui en sort : on précache ce dont l'ABSENCE casse une fonction ; on
 // laisse dehors ce dont l'absence enlève un ornement — à condition que le
@@ -105,8 +101,6 @@ const VENDOR_SKIP = new Set([
     '/assets/vendor/pdf.worker.min.js',
     '/assets/vendor/pdf.min.js',
     '/assets/vendor/three.min.js',
-    '/assets/vendor/gsap.min.js',
-    '/assets/vendor/ScrollTrigger.min.js',
 ]);
 
 const pages = fs.readdirSync(WEB).filter(f => f.endsWith('.html')).sort();

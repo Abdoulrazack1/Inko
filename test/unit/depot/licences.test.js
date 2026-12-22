@@ -10,7 +10,7 @@ const RACINE = path.resolve(__dirname, '..', '..', '..');
 
 test('web : bibliothèques, polices et textes complets', () => {
     const t = L.generer('web');
-    for (const attendu of ['GSAP', 'JSZip', 'PDF.js', 'three.js', 'qrcode-generator', 'Bitter Project Authors', 'IBM Corp', 'SIL OPEN FONT LICENSE Version 1.1', 'Permission is hereby granted', 'END OF TERMS AND CONDITIONS']) assert.ok(t.includes(attendu), attendu);
+    for (const attendu of ['JSZip', 'PDF.js', 'three.js', 'qrcode-generator', 'Bitter Project Authors', 'IBM Corp', 'SIL OPEN FONT LICENSE Version 1.1', 'Permission is hereby granted', 'END OF TERMS AND CONDITIONS']) assert.ok(t.includes(attendu), attendu);
 });
 
 test('android : tout ce que les build.gradle embarquent est couvert', () => {
