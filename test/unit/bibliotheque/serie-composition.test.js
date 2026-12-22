@@ -80,13 +80,11 @@ test('mille cent quatre-vingt-quatorze rangées, une seule liste', () => {
     assert.match(CSS, /\.chapter-row:hover \{ background: var\(--bg4\); \}/, 'la clarté répond');
 });
 
-test('un panneau est un fond OU un filet, pas les deux', () => {
-    for (const sel of ['.chapters-block', '.sidebar-progress',
-        '.sidebar-rating,\n.sidebar-note']) {
+test('un filet sépare deux sections, plus aucune boîte (UXD-59)', () => {
+    for (const sel of ['.synopsis-block, .chapters-block', '.sidebar-progress', '.sidebar-rating,\n.sidebar-note']) {
         const r = regle(sel);
         assert.ok(r, sel);
-        assert.ok(!/border: 1px solid/.test(r), `${sel} portait les deux`);
-        assert.match(r, /background: var\(--bg[234]\)/, `${sel} : un pas de clarté`);
+        assert.ok(!/border: 1px solid|background|border-radius/.test(r), `${sel} : ni fond, ni cadre, ni coins`);
     }
 });
 
@@ -98,7 +96,7 @@ test('la couleur de marque ne va pas sur le mobilier', () => {
     const filtre = regle('.chap-filter.on');
     assert.ok(filtre && !/background: var\(--orange\)/.test(filtre),
         'cinquième écran où un filtre actif était un aplat d’accent');
-    assert.match(filtre, /background: var\(--bg4\)/);
+    assert.match(filtre, /background: var\(--puce-on-fond\)/, 'la même encre que les autres puces (UXD-49)');
     // Un avatar de personnage ne porte aucune donnée : pas de dégradé orange.
     assert.ok(!/linear-gradient\(135deg, var\(--bg3\), rgba\(255,107,26/.test(CSS));
 });

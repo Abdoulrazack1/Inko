@@ -197,21 +197,18 @@
 .serie-body {
   display: grid;
   grid-template-columns: 1fr 300px;
-  gap: 28px;
-  padding-top: 28px;
+  gap: var(--sp-7);
+  padding-top: var(--sp-5);
 }
 .serie-main { min-width: 0; }
 
 /* ══════════════════════════════════════════════════════════
    SYNOPSIS
 ══════════════════════════════════════════════════════════ */
-.synopsis-block {
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 20px;
-}
+/* UXD-59 : la fiche était une pile de boîtes de même ton, et un filet suffit
+   à séparer deux sections. Le contenu reprend toute la largeur. */
+.synopsis-block, .chapters-block { padding-bottom: var(--sp-5); }
+.serie-main > :not([hidden]) ~ .chapters-block { padding-top: var(--sp-5); border-top: 1px solid var(--border); }
 .synopsis-block-header {
   display: flex;
   justify-content: space-between;
@@ -223,7 +220,7 @@
   /* Promu de <div>/<span> a <h2> pour exister dans la navigation
      par titres : on neutralise la marge par defaut du h2. */
   margin: 0;
-  font-size: var(--t-m);
+  font-size: var(--t-l);
   font-weight: var(--pastille-graisse);
 }
 .synopsis-spoiler-btn {
@@ -241,17 +238,11 @@
 /* ══════════════════════════════════════════════════════════
    CHAPITRES
 ══════════════════════════════════════════════════════════ */
-.chapters-block {
-  background: var(--bg2);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin-bottom: 20px;
-}
 .chapters-block-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: var(--sp-3);
   gap: var(--sp-3);
   flex-wrap: wrap;
 }
@@ -260,7 +251,7 @@
   /* Promu de <div>/<span> a <h2> pour exister dans la navigation
      par titres : on neutralise la marge par defaut du h2. */
   margin: 0;
-  font-size: var(--t-m);
+  font-size: var(--t-l);
   font-weight: var(--pastille-graisse);
 }
 
@@ -307,6 +298,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  /* Le texte s'aligne sur le titre ; le survol déborde un peu. */
+  margin-inline: calc(-1 * var(--sp-2));
   padding: calc(var(--sp-3) * var(--densite)) var(--sp-2);
   border-bottom: 1px solid var(--border);
   text-decoration: none;
@@ -395,7 +388,7 @@
 .chap-filter:hover { color: var(--text); background: var(--bg4); }
 /* Cinquième écran où un filtre actif était un aplat d’accent. Même
    réponse que dans la bibliothèque et le catalogue. */
-.chap-filter.on { background: var(--bg4); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
+.chap-filter.on { background: var(--puce-on-fond); border-color: var(--puce-on-fond); color: var(--puce-on-encre); }
 
 .chapters-empty {
   text-align: center;
@@ -428,11 +421,7 @@
 /* Un panneau se détache par UNE chose : un pas de clarté ou un filet
    discret — pas les deux, sinon l’écran devient une grille de boîtes.
    Six panneaux de cette page portaient les deux. */
-.sidebar-progress {
-  background: var(--bg2);
-  border-radius: var(--radius);
-  padding: var(--sp-4);
-}
+.sidebar-progress { padding: 0; }
 .sidebar-progress-header { display: flex; justify-content: space-between; align-items: center; }
 .progress-reste { margin: var(--sp-2) 0 0; font-size: var(--t-s); color: var(--text2); }
 .positions { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
@@ -443,11 +432,7 @@
 .positions li span { padding: 6px 0; color: var(--text3); }
 
 .sidebar-rating,
-.sidebar-note {
-  background: var(--bg2);
-  border-radius: var(--radius);
-  padding: var(--sp-4);
-}
+.sidebar-note { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
 .sidebar-block-header {
   display: flex;
   justify-content: space-between;
@@ -706,7 +691,7 @@
 .serie-lib, .serie-more { position: relative; }
 .btn-lib {
   display: inline-flex; align-items: center; gap: var(--sp-2);
-  height: 44px; padding: 0 var(--sp-4); border-radius:  var(--r-carte);
+  height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-feuille);
   background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
   font-weight: 600; font-size: var(--t-s); cursor: pointer;
 }
@@ -716,7 +701,7 @@
 .btn-lib-caret { opacity: .7; margin-left: var(--sp-0); }
 /* Plus grand que la variante du système : c’est la cible tactile d’un
    menu, pas un bouton de barre. */
-.serie-more .btn-icon { height: 44px; width: 44px; font-size: var(--t-xl); line-height: 1; letter-spacing: 1px; }
+.serie-more .btn-icon { height: 44px; width: 44px; }
 
 .serie-pop {
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 60;
@@ -888,7 +873,10 @@
 .reco-note { margin: 0; font-size: var(--t-s); color: var(--text3); }
 
 /* FIC-11 : titres, auteurs et édition, repliés. */
-.edition-bloc > summary { cursor: pointer; }
+.edition-bloc > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; }
+.edition-bloc > summary::-webkit-details-marker { display: none; }
+.edition-bloc > summary::after { content: ""; width: 8px; height: 8px; margin: 0 var(--sp-1) var(--sp-1); border: solid var(--text3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--transition); }
+.edition-bloc[open] > summary::after { transform: rotate(225deg); }
 .edition-corps { padding-top: var(--sp-3); }
 .edition-liste { display: grid; gap: var(--sp-3); margin: 0; }
 .edition-liste dt { font-size: var(--t-xs); color: var(--text3); margin-bottom: var(--sp-1); }
@@ -901,9 +889,11 @@
 
 /* Téléphone : le titre, puis une seule rangée d'outils ; les filtres défilent. */
 @media (max-width: 640px) {
-  .chapters-controls { flex-basis: 100%; }
   .chapters-controls > :not(.chap-search-input) { flex: none; }
-  .chap-search-input { max-width: none; height: 44px; }
+  /* La recherche a sa rangée : « Chercher, … » n'y tenait pas. */
+  .chapters-controls { display: contents; }
+  .chapters-block-header:has(.chapters-controls) .chapters-block-title { flex: 1; }
+  .chap-search-input { order: 1; flex: 1 0 100%; max-width: none; height: 44px; }
   .chapters-controls .chap-sort-btn { height: 44px; min-width: 44px; justify-content: center; }
   .chapters-controls .chap-plus-btn { width: 44px; }
   .chap-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

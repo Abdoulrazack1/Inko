@@ -418,7 +418,7 @@
                         </div>
                     </div>
                     <div class="serie-more" data-pop-wrap>
-                        <button class="btn btn-ghost btn-icon" id="btnMore" aria-haspopup="menu" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">⋯</button>
+                        <button class="btn btn-ghost btn-icon" id="btnMore" aria-haspopup="menu" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">${MH.icon('points', 20)}</button>
                         <div class="serie-pop serie-pop--right" id="moreMenu" role="menu" hidden>
                             ${resumeChap ? `<button class="serie-pop-item" id="btnReadStart" role="menuitem"><span>Lire depuis le début</span></button>` : ''}
                             <button class="serie-pop-item" id="btnNextUnread" role="menuitem"><span>Premier chapitre non lu</span></button>
@@ -2263,13 +2263,13 @@
         </div>
 
         <!-- Notes -->
-        <div class="sidebar-rating card" id="ratingCard">
+        <div class="sidebar-rating" id="ratingCard">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Note</h2></div>
             <div id="ratingBody" style="margin-top:8px;color:var(--text3);font-size:var(--t-s)">Chargement…</div>
         </div>
 
         <!-- Notes personnelles (privées, synchronisées) -->
-        <div class="sidebar-note card" id="noteCard">
+        <div class="sidebar-note" id="noteCard">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Ma note perso</h2>
                 <span id="noteStatus" style="font-size:var(--t-xs);color:var(--text3)"></span></div>
             <textarea id="noteArea" class="champ" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"
