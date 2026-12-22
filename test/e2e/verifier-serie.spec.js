@@ -19,12 +19,14 @@ test('la dernière vérification reste écrite, échec compris', async ({ page }
     const ligne = page.locator('#chapVerif');
     await expect(ligne).toHaveText('Dernière vérification il y a 1 j');
 
-    await page.locator('#chapCheckNew').click();
+    await page.locator('#chapPlus').click();
+    await page.getByRole('menuitem', { name: 'Vérifier les chapitres' }).click();
     await expect(ligne).toHaveText("Dernière vérification à l'instant : série à jour");
     await expect(ligne).not.toHaveClass(/ko/);
 
     reponse = { updates: [], failures: [{ mangaId: 'verif-e2e', error: 'HTTP 503' }] };
-    await page.locator('#chapCheckNew').click();
+    await page.locator('#chapPlus').click();
+    await page.getByRole('menuitem', { name: 'Vérifier les chapitres' }).click();
     await expect(ligne).toHaveText("Dernière vérification à l'instant : échec : HTTP 503");
     await expect(ligne).toHaveClass(/ko/);
 

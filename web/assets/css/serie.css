@@ -300,18 +300,22 @@
 
 /* Contrôles de liste */
 .chapters-controls {
-  display: flex; flex-wrap: wrap;
+  display: flex; flex: 1 1 320px; min-width: 0; justify-content: flex-end;
   align-items: center;
   gap: var(--sp-2);
 }
-.chap-search-input { --champ-taille: 12px; --champ-rembourrage: 0 12px; --champ-fond: var(--bg4); --champ-rayon: 20px; height: 30px; width: 160px; transition: border-color var(--transition); }
+.chap-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+.chap-filters select { margin-left: auto; cursor: pointer; }
+.chap-plus { position: relative; }
+.chapters-controls .chap-plus-btn { display: grid; place-items: center; width: 34px; padding: 0; }
+.chap-search-input { --champ-taille: var(--t-s); --champ-rembourrage: 0 12px; --champ-fond: var(--bg4); --champ-rayon: 20px; height: 32px; flex: 1 1 0; width: 0; min-width: 0; max-width: 260px; transition: border-color var(--transition); }
 .chap-search-input:focus {
   outline: none;
   border-color: var(--orange);
 }
 .chap-search-input::placeholder { color: var(--text3); }
 .chap-sort-btn {
-  height: 30px;
+  height: 32px;
   padding: 0 var(--sp-3);
   background: var(--bg4);
   border: 1px solid var(--border);
@@ -617,7 +621,6 @@
   .serie-actions { flex-wrap: wrap; gap: var(--sp-2); }
   .serie-stats-row { flex-wrap: wrap; gap: 10px; }
   .serie-desc { font-size: var(--t-s); }
-  .chap-search-input { width: 140px; }
   .tab-btn { white-space: nowrap; flex-shrink: 0; }
 }
 
@@ -627,7 +630,6 @@
   .serie-title { font-size: var(--t-xl); }
   .serie-meta-row { flex-wrap: wrap; gap: var(--sp-2); font-size: var(--t-xs); }
   .serie-actions .btn { flex: 1; justify-content: center; }
-  .chap-search-input { width: 110px; }
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -827,7 +829,11 @@
 .serie-status-opt:hover { color: var(--text); border-color: var(--border2); }
 .serie-status-opt.on { background: color-mix(in srgb, var(--accent) 16%, var(--bg3)); border-color: var(--accent); color: var(--text); font-weight: 600; }
 @media (max-width: 560px) {
-  .serie-pop { position: fixed; left: 12px; right: 12px; top: auto; bottom: 12px; min-width: 0; }
+  /* Au-dessus de la barre du bas : elle cachait la fin du menu. Doublée pour
+     Android 8, qui jette env(). */
+  .serie-pop { position: fixed; z-index: 96; left: 12px; right: 12px; top: auto; bottom: 76px; min-width: 0;
+    bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 12px); }
+  .serie-pop-item { min-height: 44px; }
   .serie-actions .btn-reprise { flex: 1 1 100%; min-width: 0; padding-inline: var(--sp-4); white-space: normal; text-align: left; }
 }
 
@@ -957,3 +963,16 @@
 
 /* Même en densité compacte, une rangée reste assez haute pour le doigt. */
 @media (pointer: coarse) { .chapter-row { min-height: 44px; } }
+
+/* Téléphone : le titre, puis une seule rangée d'outils ; les filtres défilent. */
+@media (max-width: 640px) {
+  .chapters-controls { flex-basis: 100%; }
+  .chapters-controls > :not(.chap-search-input) { flex: none; }
+  .chap-search-input { max-width: none; height: 44px; }
+  .chapters-controls .chap-sort-btn { height: 44px; min-width: 44px; justify-content: center; }
+  .chapters-controls .chap-plus-btn { width: 44px; }
+  .chap-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .chap-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); }
+  .chap-filters::-webkit-scrollbar { display: none; }
+  .chap-filters > * { flex: none; }
+}
