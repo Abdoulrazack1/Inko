@@ -36,6 +36,10 @@ test('DEC-08 : l’alerte d’une recherche ne pointe que vers une recherche', (
     assert.strictEqual(m.body, 'A, B, C…');
     assert.strictEqual(m.groupKey, 'recherche:Seinen terminés');
     assert.strictEqual(reco.alerteRecherche({ nom: 'x', nombre: 1, lien: '/recherche.html?q=x' }).title, '« x » : 1 nouveauté');
+    // DEC-14 : un auteur suivi mène à sa page.
+    const a = reco.alerteRecherche({ nom: 'Aki Mori', nombre: 2, lien: '/auteur.html?nom=Aki%20Mori', exemples: ['Ciel de cendres'] });
+    assert.deepStrictEqual([a.title, a.body, a.link], ['Aki Mori : 2 nouvelles œuvres', 'Ciel de cendres…', '/auteur.html?nom=Aki%20Mori']);
+    assert.strictEqual(reco.alerteRecherche({ nom: 'Aki Mori', nombre: 1, lien: '/auteur.html?nom=Aki%20Mori' }).title, 'Aki Mori : 1 nouvelle œuvre');
     for (const lien of ['https://ailleurs.test/recherche.html?q=x', '/serie.html?id=1', 'javascript:alert(1)', '/recherche.html?q="><script>']) {
         assert.strictEqual(reco.alerteRecherche({ nom: 'x', nombre: 1, lien }), null, lien);
     }

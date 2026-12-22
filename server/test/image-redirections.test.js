@@ -17,6 +17,10 @@ let reponses = [];
 let appels = [];
 let derniersArgs = null;
 childProcess.execFile = (cmd, args, opts, cb) => {
+    // Charger les extensions en lance qui ont leurs propres demandes de fond
+    // (SushiScan relève ses genres) : elles prenaient une réponse d'ici, et la
+    // redirection attendue devenait une image. Elles échouent, sans compter.
+    if (!/\.mangadex\.org\//.test(args[args.length - 1])) return cb(new Error('hors de l’essai'));
     appels.push(args[args.length - 1]);
     derniersArgs = args;
     const [corps, code, vers] = reponses.shift() || [PNG, 200, ''];

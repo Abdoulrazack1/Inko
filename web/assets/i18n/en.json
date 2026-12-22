@@ -20,6 +20,11 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Alerte active": "Alert on",
+    "Alerte retirée": "Alert removed",
+    "Tu recevras une notification quand une nouvelle œuvre arrivera dans tes sources": "You will get a notification when a new work reaches your sources",
+    "À lire dans tes sources.": "Ready to read on your sources.",
+    "auteur": "author",
     "Trouver la plus nette": "Find the sharpest",
     "Plus nette": "Sharper",
     "Mesurer les images de ce chapitre chez chaque source": "Measure this chapter's images on every source",
@@ -2937,7 +2942,6 @@
     "à": "to",
     "Langues": "Languages",
     "Effacer ces filtres": "Clear these filters",
-    "Chercher aussi ce nom dans les titres": "Also search this name in titles",
     "Aucun auteur choisi": "No author chosen",
     "Ouvre une série, puis « Du même auteur ».": "Open a series, then “By the same author”.",
     "Chercher une œuvre": "Search for a title",
@@ -3140,6 +3144,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^10 auteurs suivis au plus : retires-en un d’abord\\.$", "10 followed authors at most: remove one first."],
+      ["^(.*) · (\\d+) dans ta bibliothèque$", "$1 · $2 in your library"],
+      ["^(\\d+) dans ta bibliothèque$", "$1 in your library"],
+      ["^(.+) : (\\d+) nouvelles? œuvres?$", "$1: $2 new work(s)"],
       ["^Mesure (\\d+) sur (\\d+)$", "Measured $1 of $2"],
       ["^La plus nette : (.+), ([\\d\\s]+) px de large contre ([\\d\\s]+) px ici$", "The sharpest: $1, $2 px wide against $3 px here"],
       ["^Ta source est déjà parmi les plus nettes : ([\\d\\s]+) px de large$", "Your source is already among the sharpest: $1 px wide"],

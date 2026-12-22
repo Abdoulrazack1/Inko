@@ -12,7 +12,7 @@
     'use strict';
     const MH = window.MH, API = window.API;
 
-    const FEUILLES = ['assets/css/genres.css', 'assets/css/accueil-debut.css'];
+    const FEUILLES = ['assets/css/genres.css', 'assets/css/eventail.css', 'assets/css/accueil-debut.css'];
     /** Une feuille de style, une seule fois ; absente, la page reste lisible. */
     const feuille = (href) => new Promise((ok) => {
         if (document.querySelector(`link[href="${href}"]`)) { ok(); return; }
@@ -32,7 +32,7 @@
      * @param {{ favoris: any[], populaires: Promise<any[]>, source: string }} o
      */
     async function poser(zone, { favoris, populaires, source }) {
-        await Promise.all(FEUILLES.map(feuille));
+        await Promise.all([...FEUILLES.map(feuille), MH.charger('assets/js/eventail.js').catch(() => {})]);
         const n = favoris.length;
         zone.setAttribute('aria-label', 'Commencer à lire');
         zone.innerHTML = MH.html`
@@ -47,7 +47,7 @@
                         <button class="btn btn-primary">Chercher</button>
                     </form>`}
                 </div>
-                <div class="db-eventail" aria-hidden="true"></div>
+                <div class="eventail" aria-hidden="true"></div>
             </div>
             ${n ? '' : MH.html`<ul class="db-chemins">
                 ${chemin('catalogue.html', 'catalogue', 'Parcourir le catalogue', source ? `Tout ce que propose ${source}` : 'Tout ce que proposent tes sources')}
@@ -60,18 +60,7 @@
         // Ses propres couvertures si elle en a assez, sinon les plus suivies.
         const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
         const miennes = avec(favoris);
-        eventail(zone.querySelector('.db-une'), miennes.length > 2 ? miennes : avec(await populaires.catch(() => [])));
-    }
-
-    /** Cinq couvertures tenues en main. Moins de trois : le sceau de la marque reste. */
-    function eventail(bloc, series) {
-        const lot = series.slice(0, series.length > 4 ? 5 : 3);
-        if (!bloc || lot.length < 3) return;
-        const milieu = (lot.length - 1) / 2;
-        const img = (s) => MH.brut(MH.cover(s.cover, s.coverThumb, MH.placeholderCover(s.mangaId || s.id)));
-        bloc.querySelector('.db-eventail').innerHTML = MH.html`${lot.map((s, i) => MH.html`<span class="db-carte" style="--db-rang:${i - milieu};z-index:${lot.length - Math.abs(i - milieu)}"><img src="${img(s)}" alt="" data-repli="cacher"></span>`)}`.toString();
-        bloc.insertAdjacentHTML('afterbegin', MH.html`<span class="decor" aria-hidden="true"><img src="${img(lot[milieu])}" alt="" data-repli="cacher"></span>`.toString());
-        window.MHCouleur?.teinter(bloc, bloc.querySelectorAll('.db-carte img')[milieu]);
+        MH.eventail?.(zone.querySelector('.db-une'), miennes.length > 2 ? miennes : avec(await populaires.catch(() => [])));
     }
 
     /** Les genres de la source, sous « Découvrir » : rien ne bouge au-dessus. */

@@ -1,7 +1,23 @@
-/* ── Page d'un auteur (DEC-03) ── */
+/* ── Page d'un auteur (DEC-03, UXD-93) ── */
 .au-page { padding-top: var(--sp-4); padding-bottom: var(--sp-6); }
-.au-sur { margin: 0; color: var(--text3); font-size: var(--t-s); text-transform: uppercase; letter-spacing: .06em; }
-.au-page h1 { margin: var(--sp-1) 0 var(--sp-2); }
-.au-etat { color: var(--text2); margin: 0 0 var(--sp-1); }
-.au-autre { margin: 0 0 var(--sp-4); font-size: var(--t-s); }
+.au-une { min-height: 340px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); align-items: center; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "筆"; --ev-police: 'Yuji Boku', serif; }
+.au-texte { padding: var(--sp-6); }
+.au-sur { margin: 0; color: var(--text2); font-size: var(--t-s); font-weight: 600; }
+.au-page h1 { margin: var(--sp-1) 0 0; font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.au-faits { min-height: 1.5em; margin: var(--sp-3) 0 var(--sp-5); color: var(--text2); font-size: var(--t-l); }
+.au-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.au-gestes .btn { min-height: 46px; padding-inline: 20px; }
+.au-etat { margin: var(--sp-5) 0 var(--sp-4); font-size: var(--t-l); font-weight: 600; }
 .au-carte .se-cover { display: block; position: relative; }
+
+@media (max-width: 1000px) {
+  .au-une { grid-template-columns: minmax(0, 1fr) minmax(0, 36%); }
+  .au-une .eventail { --ev-large: 150px; --ev-pas: 5deg; }
+}
+@media (max-width: 640px) {
+  .au-une { grid-template-columns: minmax(0, 1fr); grid-template-rows: 214px auto; align-items: end; --decor-texte: 100%; }
+  .au-une .eventail { grid-row: 1; }
+  .au-texte { grid-row: 2; padding: var(--sp-4); }
+  .au-faits { margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-m); }
+  .au-gestes .btn { flex: 1 1 100%; justify-content: center; }
+}

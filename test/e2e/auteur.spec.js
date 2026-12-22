@@ -48,3 +48,23 @@ test('la fiche série y mène, et un nom inconnu le dit', async ({ page }) => {
     await expect(page.locator('.mh-vide-titre')).toHaveText('Aucune œuvre trouvée');
     await expect(page.getByRole('link', { name: 'Chercher ce nom dans les titres' })).toBeVisible();
 });
+
+test('UXD-93, DEC-14 : ses couvertures en éventail, et une alerte qui se pose et se retire', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.route(/\/api\/sources(\?|$)/, (r) => r.fulfill({ json: [src('alpha', 'Alpha'), src('beta', 'Beta')] }));
+    const COULEUR = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30"><rect width="20" height="30" fill="#2a5a8a"/></svg>')}`;
+    await page.route(/\/api\/sources\/[^/]+\/mangas\/search/, (r) => r.fulfill({ json: { results: [2012, 2016, 2021].map((year, i) => ({ id: 'e' + i, title: 'Œuvre ' + i, author: 'Mori Aki', year, cover: COULEUR })) } }));
+    await page.route(/\/me\/settings$/, (r) => (r.request().method() === 'PUT' ? r.fulfill({ json: { ok: true } }) : r.continue()));
+    await page.goto('/auteur.html?nom=Mori%20Aki');
+    await expect(page.locator('#auFaits')).toHaveText('2012 – 2021');
+    await expect(page.locator('#auUne .ev-carte')).toHaveCount(3);
+    const alerte = page.getByRole('button', { name: 'Me prévenir des nouveautés' });
+    await alerte.click();
+    await expect(page.locator('#auSuivre')).toHaveText(/Alerte active/);
+    await expect(page.locator('#auSuivre')).toHaveAttribute('aria-pressed', 'true');
+    const r = await page.evaluate(() => window.UserData.getRecherches()[0]);
+    expect([r.nom, r.alerte, r.vus.length]).toEqual(['Mori Aki', true, 3]);
+    await page.locator('#auSuivre').click();
+    await expect(alerte).toBeVisible();
+    expect(await page.evaluate(() => window.UserData.getRecherches().length)).toBe(0);
+});

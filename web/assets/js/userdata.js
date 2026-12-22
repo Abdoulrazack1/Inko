@@ -186,7 +186,7 @@
         // ── DEC-08 : recherches enregistrées (synchronisées entre appareils) ──
         getRecherches() { return Array.isArray(data.recherches) ? data.recherches : []; },
         setRecherches(liste) {
-            data.recherches = (Array.isArray(liste) ? liste : []).slice(0, 10);
+            data.recherches = (Array.isArray(liste) ? liste : []).slice(0, 20);   // dix recherches, dix auteurs
             scheduleSync();
         },
 

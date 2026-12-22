@@ -653,6 +653,15 @@ notification si de nouvelles œuvres y entrent. Tes recherches enregistrées
 s'affichent sur la page **Recherche** quand le champ est vide : tu peux y
 couper l'alerte ou les retirer. Dix au plus.
 
+## Suivre un auteur
+<!-- thème : Bibliothèque et listes -->
+
+Sur la fiche d'une série, le nom de l'auteur ouvre sa page : toutes ses œuvres,
+sur toutes tes sources. **Me prévenir des nouveautés** t'envoie une notification
+quand une œuvre qui n'y était pas arrive. Une œuvre déjà connue qui paraît sur
+une source de plus n'en fait pas. Dix auteurs au plus ; ils s'affichent avec tes
+recherches enregistrées, sur la page **Recherche**.
+
 ## Prêter mon téléphone ou reprendre en un geste
 <!-- thème : Comptes et foyer -->
 

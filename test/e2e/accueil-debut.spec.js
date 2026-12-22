@@ -30,7 +30,7 @@ async function ouvrir(page, { favoris = [], populaires = null, theme = 'light' }
 test('un compte neuf voit des couvertures, un champ et trois façons de commencer', async ({ page }) => {
     await ouvrir(page);
     await expect(page.getByRole('heading', { name: 'Par où commencer ?' })).toBeVisible();
-    await expect(page.locator('.db-carte')).toHaveCount(5);
+    await expect(page.locator('.ev-carte')).toHaveCount(5);
     await expect(page.locator('.db-chemin')).toHaveCount(3);
     await expect(page.locator('#homeStats')).toBeEmpty();
     await expect(page.locator('#dbGenres .signe-genre')).toHaveCount(12);
@@ -54,7 +54,7 @@ test('une bibliothèque déjà remplie invite à l’ouvrir, avec ses propres co
     await ouvrir(page, { favoris });
     await expect(page.getByRole('heading', { name: 'Ta bibliothèque t’attend' })).toBeVisible();
     await expect(page.locator('.db-texte')).toContainText('4 séries à ouvrir');
-    await expect(page.locator('.db-carte')).toHaveCount(3);
+    await expect(page.locator('.ev-carte')).toHaveCount(3);
     await expect(page.locator('.db-chemin')).toHaveCount(0);
     await page.getByRole('link', { name: 'Ouvrir ma bibliothèque' }).click();
     await expect(page).toHaveURL(/bibliotheque\.html/);
@@ -62,8 +62,8 @@ test('une bibliothèque déjà remplie invite à l’ouvrir, avec ses propres co
 
 test('sans aucune couverture à montrer, le sceau de la marque tient la place', async ({ page }) => {
     await ouvrir(page, { populaires: [] });
-    await expect(page.locator('.db-carte')).toHaveCount(0);
-    expect(await page.locator('.db-eventail').evaluate((e) => getComputedStyle(e, '::before').content)).toContain('愛');
+    await expect(page.locator('.ev-carte')).toHaveCount(0);
+    expect(await page.locator('.eventail').evaluate((e) => getComputedStyle(e, '::before').content)).toContain('愛');
 });
 
 for (const theme of ['light', 'dark', 'contrast']) test(`rien de bloquant pour l’accessibilité, thème ${theme}`, async ({ page }) => {
