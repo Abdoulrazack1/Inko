@@ -325,7 +325,7 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   #readerModebar .modebar-reseau { order: -2; margin: 0 var(--sp-2) 0 0; }
   /* « Page 2 / 4 » tient sous la planche : les vignettes commencent sous l'écran, elles ne dépassent plus à moitié. */
   body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); max-height: none; }
-  .fit-height #readerPagesArea .reader-page-img { max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px) !important; }
+  .fit-height #readerPagesArea:not(.reader-scrollmode) .reader-page-img { max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px) !important; }
   .reader-thumb:first-child { margin-left: auto; }
   .reader-thumb:last-child { margin-right: auto; }
 }
