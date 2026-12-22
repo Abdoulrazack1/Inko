@@ -19,6 +19,8 @@ test('la page Sources montre sept jours de disponibilité et la cause de la dern
     });
     await page.goto('/sources.html');
     const histo = page.locator('.src-histo').first();
+    await expect(histo).toBeHidden();   // UXD-46 : dans les détails de la source
+    await page.locator('.source-card[data-id="mangadex"] .source-details > summary').click();
     await expect(histo).toBeVisible();
     await expect(histo.locator('.src-jour')).toHaveCount(7);
     await expect(histo.locator('.src-jour-ko')).toHaveCount(2);

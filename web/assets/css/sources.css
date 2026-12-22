@@ -73,8 +73,9 @@
 }
 .source-meta { flex: 1; min-width: 0; }
 .source-name { font-size: var(--t-m); font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
-.source-version { font-size: var(--t-xs); color: var(--text3); background: var(--bg4); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }
-.source-lang { font-size: var(--t-xs); color: var(--text3); background: var(--bg4); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }
+/* UXD-46 : version et langue se lisent, elles ne sont pas des boutons. */
+.source-version, .source-lang { font-size: var(--t-xs); font-weight: 400; color: var(--text3); }
+.source-test-result:empty { display: none; }
 .source-nsfw { font-size: var(--t-xs); color: #ef4444; background: rgba(239,68,68,.15); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }
 .source-desc { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-1); line-height: 1.45; }
 .source-caps { display: flex; gap: var(--sp-1); flex-wrap: wrap; margin-top: var(--sp-2); }
@@ -127,6 +128,12 @@
    sont pourtant déclarés par l'extension, et les activer élargit la
    liste blanche du proxy d'images : ce sont les serveurs qui verront
    passer la lecture. Ils se lisent donc AVANT le bouton « Activer ». */
+/* UXD-46 : le nom, l'état, ce qu'il y a à faire ; le reste se déplie. */
+.source-details { margin-top: var(--sp-2); font-size: var(--t-xs); color: var(--text2); }
+.source-details > summary { width: fit-content; cursor: pointer; color: var(--text3); }
+.source-details > summary:hover { color: var(--text); }
+.source-details > * + * { margin-top: var(--sp-2); }
+@media (pointer: coarse) { .source-details > summary { min-height: 44px; line-height: 44px; } }
 .source-hotes { display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--sp-1); margin-top: var(--sp-1); }
 .source-hote {
@@ -164,7 +171,7 @@
 .src-verif span { flex: 1 1 14rem; min-width: 0; }
 
 /* SRC-05 : nouvelle adresse d'un site qui a déménagé. */
-.source-hote-modifier { padding-block: 0; min-height: 0; font-size: var(--t-xs); }
+.source-hote-modifier { font-size: var(--t-xs); }
 .src-adresse { display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-2) 0; font-size: var(--t-s); color: var(--text2); }
 .src-adresse-aide { font-size: var(--t-xs); color: var(--text3); }
 .src-adresse-erreur { color: var(--red-text, #ef4444); font-size: var(--t-xs); min-height: 1em; }

@@ -37,6 +37,7 @@ test('un domaine qui ne répond plus propose une nouvelle adresse, appliquée pa
     expect(sources.find((s) => s.id === 'mangadex').adresse).toBe('https://mangadex.example');
 
     // Revenir en arrière.
+    await carte.locator('.source-details > summary').click();
     await carte.getByRole('button', { name: 'Changer l’adresse' }).click();
     await page.getByRole('dialog', { name: 'Adresse de MangaDex' }).getByRole('button', { name: 'Revenir à l’adresse d’origine' }).click();
     await expect(carte.locator('.source-hotes')).not.toContainText('a déménagé');
