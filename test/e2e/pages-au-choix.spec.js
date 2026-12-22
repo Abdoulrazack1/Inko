@@ -14,11 +14,14 @@ test('importer : une adresse collée devient un livre, un refus est dit', async 
         : r.fulfill({ body: Buffer.from('%PDF-1.4 essai'), headers: { 'X-Nom-Fichier': 'Mon%20livre.pdf', 'Content-Type': 'application/octet-stream' } })));
     await page.goto('/import.html');
     await expect(page.locator('#imLien')).toBeHidden();
-    await page.evaluate(() => {
-        const d = new DataTransfer(); d.setData('text/plain', 'https://exemple.test/x.pdf');
-        document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
-    });
-    await expect(page.locator('#imLien')).toHaveValue('https://exemple.test/x.pdf');
+    // La page écoute le collage une fois son script lancé : on recolle s'il le faut.
+    await expect(async () => {
+        await page.evaluate(() => {
+            const d = new DataTransfer(); d.setData('text/plain', 'https://exemple.test/x.pdf');
+            document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
+        });
+        await expect(page.locator('#imLien')).toHaveValue('https://exemple.test/x.pdf', { timeout: 500 });
+    }).toPass();
     await page.locator('#imLien').press('Enter');
     await expect(page.locator('.im-q-item')).toContainText('Mon livre.pdf');
     await expect(page.locator('.im-q-item')).toContainText('Importé');

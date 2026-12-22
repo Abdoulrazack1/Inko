@@ -10,6 +10,8 @@ async function ouvrir(page, largeur, hauteur = 900, adresse = '/bibliotheque.htm
     await figer(page, 'dark');
     await page.goto(adresse, { waitUntil: 'load' });
     await page.locator('.site-header').waitFor();
+    // La barre est redessinée quand la session s'ouvre : on mesure après.
+    await page.evaluate(async () => { await window.API?.ready; await new Promise((k) => setTimeout(k, 60)); });
 }
 const nav = (page) => page.getByRole('navigation', { name: 'Navigation principale' });
 const largeur = async (page) => Math.round((await nav(page).boundingBox()).width);
