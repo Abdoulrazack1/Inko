@@ -16,15 +16,20 @@ async function ouvrir(t, routes = {}) {
         },
     });
     t.after(p.fermer);
-    await p.attendre(() => p.$('[data-fiche="7"]'), 'la liste', 10000);
+    await p.attendre(() => p.$('[data-plus="7"]'), 'la liste', 10000);
     return p;
+}
+/** « ⋯ », puis « Fiche ». */
+async function ouvrirFiche(p) {
+    p.$('[data-plus="7"]').click();
+    (await p.attendre(() => [...p.w.document.querySelectorAll('[role="menuitem"]')].find((b) => /Fiche/.test(b.textContent)), 'le menu')).click();
+    return p.attendre(() => p.$('.im-fiche'));
 }
 
 test('la liste montre auteurs et genres, et la fiche reprend ce que le fichier déclarait', async (t) => {
     const p = await ouvrir(t);
     assert.match(p.$('.im-infos').textContent, /Kentaro Miura · Fantasy/);
-    p.$('[data-fiche="7"]').click();
-    const form = await p.attendre(() => p.$('.im-fiche'));
+    const form = await ouvrirFiche(p);
     assert.equal(form.querySelector('[name="title"]').value, 'Berserk T. 3');
     assert.equal(form.querySelector('[name="serie"]').value, 'Berserk');
     assert.equal(form.querySelector('[name="auteurs"]').value, 'Kentaro Miura');
@@ -33,8 +38,7 @@ test('la liste montre auteurs et genres, et la fiche reprend ce que le fichier d
 
 test('enregistrer envoie la fiche corrigée, en gardant ce qu’elle ne montre pas', async (t) => {
     const p = await ouvrir(t, { 'PUT /library/local/7': { ...ITEM, title: 'Berserk, tome 3' } });
-    p.$('[data-fiche="7"]').click();
-    const form = await p.attendre(() => p.$('.im-fiche'));
+    const form = await ouvrirFiche(p);
     form.querySelector('[name="title"]').value = 'Berserk, tome 3';
     form.querySelector('[name="genres"]').value = 'Fantasy, Seinen ,';
     form.querySelector('[name="notes"]').value = 'À relire avant le tome 4.';
@@ -51,8 +55,7 @@ test('enregistrer envoie la fiche corrigée, en gardant ce qu’elle ne montre p
 
 test('un titre vide est refusé sur place, sans appel ; une erreur du hub s’affiche en clair', async (t) => {
     const p = await ouvrir(t, { 'PUT /library/local/7': { statut: 400, corps: { error: 'Cette image ne peut pas servir de couverture (format ou taille).' } } });
-    p.$('[data-fiche="7"]').click();
-    const form = await p.attendre(() => p.$('.im-fiche'));
+    const form = await ouvrirFiche(p);
     const erreur = form.querySelector('.im-fiche-erreur');
     form.querySelector('[name="title"]').value = '  ';
     form.dispatchEvent(new p.w.Event('submit', { cancelable: true }));

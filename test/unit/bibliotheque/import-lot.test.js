@@ -22,6 +22,12 @@ test('« Série v01 » : la fiche d’abord, sinon ce que le titre laisse devine
     ], '{série} v{tome}')], ['Berserk v03', 'Naruto v12', 'One_Piece v05', 'Akira v03.5']);
 });
 
+test('la série se devine sans se tromper de mot', () => {
+    const simple = (t) => { const c = L.cleSerie(t); return c && `${c.nom} / ${c.tome}`; };
+    for (const [titre, attendu] of [['Berserk T. 3', 'Berserk / 3'], ['Berserk - Tome 03.cbz', 'Berserk / 3'], ['Naruto Volume 12', 'Naruto / 12'], ['Akira v2', 'Akira / 2'],
+        ['One Piece #104', 'One Piece / 104'], ['One_Piece_T5', 'One_Piece / 5'], ['Part 1', null], ['Fahrenheit 451', null], ['Catch-22', null], ['1 - 2', null]]) assert.equal(simple(titre), attendu, titre);
+});
+
 test('au-delà de 99 tomes, tous prennent trois chiffres', () => {
     assert.deepStrictEqual([...rendu([f(1, 'One Piece T5'), f(2, 'One Piece T104')], '{série} v{tome}')], ['One Piece v005', 'One Piece v104']);
 });

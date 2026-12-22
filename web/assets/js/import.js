@@ -3,6 +3,8 @@
     'use strict';
 
     const TYPE_ICON = { epub: 'book', cbz: 'layers', cbr: 'layers', pdf: 'fileText' };
+    const { fmtSize, urlCouverture } = MH.fichiersListe;
+    let vue = null;   // la liste affichée (fichiers-liste.js)
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('bibliotheque');
@@ -13,48 +15,59 @@
             body.innerHTML = `<div class="im-empty">${MH.guestNotice()}</div>`;
             return;
         }
-        body.innerHTML = `
-            <div class="im-drop" id="imDrop">
-                <div class="ic" style="color:var(--accent-text, var(--accent))">${MH.icon('upload', 34)}</div>
-                <div style="font-size:var(--t-m);color:var(--text);font-weight:600">Glisse un fichier ici, ou clique pour choisir</div>
-                <div class="hint">EPUB · PDF · CBZ · CBR · CB7 · CBT · TXT · Markdown · DOCX — jusqu'à 300 Mo</div>
-                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.txt,.md,.markdown,.docx" multiple hidden>
-            </div>
-            <div class="im-dossier">
-                <button type="button" class="btn btn-ghost btn-sm" id="imChoisirDossier">Importer un dossier entier</button>
-                <span class="hint">Les fichiers déjà importés sont passés : relancer le même dossier reprend là où l’import s’était arrêté.</span>
-                <input type="file" id="imDossier" webkitdirectory multiple hidden>
-            </div>
-            <form class="im-adresse" id="imAdresse"${window.INKO_AUTONOME && !window.INKO_HUB ? ' hidden' : ''}>
-                <label for="imLien">Ou colle l’adresse d’un fichier</label>
-                <div><input type="url" id="imLien" placeholder="https://…/livre.epub" autocomplete="off" required>
-                <button class="btn btn-primary">Importer</button></div>
-            </form>
-            <!-- Audit AMEL-105 : le quota n'était connu qu'au moment du REFUS,
-                 après le téléversement complet d'un fichier pouvant peser
-                 300 Mo. Il est désormais affiché avant. -->
-            <div class="im-quota" id="imQuota" hidden>
-                <div class="im-quota-head">
-                    <span id="imQuotaTxt"></span>
-                    <span id="imQuotaPct" class="im-quota-pct"></span>
+        const parAdresse = !(window.INKO_AUTONOME && !window.INKO_HUB);
+        body.innerHTML = MH.html`
+            <section class="im-drop" id="imDrop" aria-label="Ajouter des fichiers">
+                <span class="im-drop-ico" aria-hidden="true">${MH.brut(MH.icon('upload', 28))}</span>
+                <div class="im-drop-texte">
+                    <strong><span class="im-souris">Dépose tes fichiers sur cette page</span><span class="im-doigt">Ajoute tes livres et tes mangas</span></strong>
+                    <small>EPUB, PDF, CBZ, CBR, CB7, CBT, TXT, Markdown ou DOCX, jusqu’à 300 Mo.</small>
                 </div>
-                <div class="im-quota-bar"><div id="imQuotaFill"></div></div>
-            </div>
+                <div class="im-drop-gestes">
+                    <button type="button" class="btn btn-primary" id="imChoisir">Choisir des fichiers</button>
+                    <button type="button" class="btn btn-ghost" id="imChoisirDossier">Un dossier</button>
+                    ${parAdresse ? MH.html`<button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>` : ''}
+                </div>
+                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.txt,.md,.markdown,.docx" multiple hidden>
+                <input type="file" id="imDossier" webkitdirectory multiple hidden>
+                <form class="im-adresse" id="imAdresse" hidden>
+                    <label for="imLien">Adresse du fichier</label>
+                    <div><input type="url" class="champ" id="imLien" placeholder="https://…/livre.epub" autocomplete="off" required>
+                    <button class="btn btn-secondary">Importer</button></div>
+                </form>
+            </section>
             <!-- Audit AMEL-103 : file d'attente, un état par fichier -->
-            <div class="im-queue" id="imQueue" hidden></div>
+            <section class="im-queue" id="imQueue" aria-label="Import en cours" hidden></section>
             <div class="im-list" id="imList"></div>`;
 
-        const drop = document.getElementById('imDrop');
         const input = document.getElementById('imFile');
-        drop.addEventListener('click', () => input.click());
+        document.getElementById('imChoisir').addEventListener('click', () => input.click());
         input.addEventListener('change', () => { handleFiles(input.files); input.value = ''; });
-        ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('drag'); }));
-        ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('drag'); }));
-        // FMT-04 : un dossier déposé est parcouru en entier, sous-dossiers compris.
-        drop.addEventListener('drop', async e => handleFiles(await fichiersDeposes(e.dataTransfer)));
+        // Toute la page accepte un dépôt : à côté de la zone, le navigateur
+        // quittait Inko pour ouvrir le fichier.
+        const drop = document.getElementById('imDrop');
+        const avecFichiers = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+        document.addEventListener('dragover', (e) => { if (avecFichiers(e)) { e.preventDefault(); drop.classList.add('drag'); } });
+        document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) drop.classList.remove('drag'); });
+        document.addEventListener('drop', async (e) => {
+            if (!avecFichiers(e)) return;
+            e.preventDefault(); drop.classList.remove('drag');
+            // FMT-04 : un dossier déposé est parcouru en entier, sous-dossiers compris.
+            handleFiles(await fichiersDeposes(e.dataTransfer));
+        });
         const dossier = document.getElementById('imDossier');
         document.getElementById('imChoisirDossier').addEventListener('click', () => dossier.click());
         dossier.addEventListener('change', () => { handleFiles(dossier.files); dossier.value = ''; });
+        const montrerAdresse = (oui) => {
+            document.getElementById('imAdresse').hidden = !oui;
+            document.getElementById('imParAdresse')?.setAttribute('aria-expanded', String(oui));
+            if (oui) document.getElementById('imLien').focus();
+        };
+        document.getElementById('imParAdresse')?.addEventListener('click', () => montrerAdresse(document.getElementById('imAdresse').hidden));
+        document.getElementById('imQueue').addEventListener('click', (e) => {
+            if (/** @type {HTMLElement} */ (e.target).closest('#imQFermer')) renderQueue([]);
+        });
+        vue = MH.fichiersListe.creer({ zone: document.getElementById('imList'), actions: { fiche: ouvrirFiche, supprimer, recharger: () => loadList() } });
 
         document.getElementById('imAdresse').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -71,7 +84,7 @@
             if (fichiers.length) { e.preventDefault(); handleFiles(fichiers); return; }
             const texte = (e.clipboardData?.getData('text/plain') || '').trim();
             const champ = document.getElementById('imLien');
-            if (/^https?:\/\/\S+$/i.test(texte) && !champ.form.hidden) { e.preventDefault(); champ.value = texte; champ.focus(); }
+            if (/^https?:\/\/\S+$/i.test(texte) && parAdresse) { e.preventDefault(); champ.value = texte; montrerAdresse(true); }
         });
 
         const premiereListe = loadList();
@@ -152,21 +165,6 @@
     // ── Quota (audit AMEL-105) ───────────────────────────────
     let quota = null;
 
-    function renderQuota() {
-        const box = document.getElementById('imQuota');
-        if (!box || !quota) return;
-        box.hidden = false;
-        const pct = quota.total ? Math.min(100, Math.round((quota.utilise / quota.total) * 100)) : 0;
-        document.getElementById('imQuotaTxt').textContent =
-            `${fmtSize(quota.utilise)} utilisés sur ${fmtSize(quota.total)}`;
-        document.getElementById('imQuotaPct').textContent = pct + ' %';
-        const fill = document.getElementById('imQuotaFill');
-        fill.style.width = pct + '%';
-        // Au-delà de 85 %, l'information devient un avertissement : c'est là
-        // qu'un import de 300 Mo risque d'être refusé après coup.
-        box.classList.toggle('im-quota-warn', pct >= 85);
-    }
-
     function placeRestante() {
         return quota ? Math.max(0, quota.total - quota.utilise) : Infinity;
     }
@@ -179,12 +177,17 @@
         const q = document.getElementById('imQueue');
         if (!q) return;
         q.hidden = entrees.length === 0;
-        q.innerHTML = entrees.map(e => `
-            <div class="im-q-item ${e.etat}">
-                <div class="im-q-name" title="${MH.esc(e.nom)}">${MH.esc(e.nom)}</div>
-                <div class="im-q-state">${MH.esc(e.message)}</div>
-                <div class="im-q-bar"><div style="width:${Math.round(e.pct * 100)}%"></div></div>
-            </div>`).join('');
+        if (q.hidden) return;
+        const faits = entrees.filter(e => e.etat !== 'attente' && e.etat !== 'encours').length, fini = faits === entrees.length;
+        const total = entrees.reduce((n, e) => n + (e.etat === 'attente' ? 0 : e.etat === 'encours' ? e.pct : 1), 0) / entrees.length;
+        const haut = q.querySelector('.im-q-liste')?.scrollTop || 0;
+        q.innerHTML = MH.html`
+            <div class="im-q-tete"><h2 role="status">${fini ? 'Import terminé' : `Import de ${entrees.length} fichier${entrees.length > 1 ? 's' : ''}`}</h2>
+                ${fini ? MH.html`<button type="button" class="btn btn-ghost btn-sm" id="imQFermer">Masquer</button>` : MH.html`<span>${`${faits} sur ${entrees.length}`}</span>`}</div>
+            ${fini ? '' : MH.html`<div class="im-q-bar"><i style="width:${Math.round(total * 100)}%"></i></div>`}
+            <ul class="im-q-liste">${entrees.map(e => MH.html`<li class="${`im-q-item ${e.etat}`}">
+                <span class="im-q-name" title="${e.nom}">${e.nom}</span><span class="im-q-state">${e.message}</span></li>`)}</ul>`;
+        q.querySelector('.im-q-liste').scrollTop = haut;
     }
 
     async function handleFiles(files) {
@@ -272,7 +275,7 @@
                 e.etat = 'ok'; e.pct = 1; e.message = 'Importé';
                 e.id = rep && rep.id;
                 e.type = (rep && rep.type) || String(e.nom).split('.').pop().toLowerCase();
-                if (quota) { quota.utilise += e.fichier.size; renderQuota(); }
+                if (quota) quota.utilise += e.fichier.size;
                 connus.add(cle(e.origine.fichier, e.origine.octets));
             } catch (err) {
                 e.etat = 'echec';
@@ -394,63 +397,9 @@
         });
     }
 
-    // ── Regroupement en séries (audit AMEL-104) ──────────────
-    // Chaque fichier devenait une entrée isolée : importer 18 tomes donnait
-    // 18 lignes sans lien entre elles. Les noms de fichiers portent pourtant
-    // l'information — « Berserk - Tome 03 », « Naruto Vol. 12 », « One Piece T5 ».
-    //
-    // On regroupe à l'AFFICHAGE seulement : le stockage reste un fichier = une
-    // entrée. Un mauvais regroupement n'abîme donc rien, il se corrige en
-    // rechargeant la page — au lieu de fusionner des données qu'on ne saurait
-    // plus séparer.
-    // (`cleSerie` vit dans import-lot.js : le renommage en lot s'en sert aussi.)
-    const cleSerie = (titre) => MH.importLot.cleSerie(titre);
-
-    function grouper(items) {
-        const series = new Map();
-        const seuls = [];
-        for (const it of items) {
-            // FMT-03 : la série déclarée par le fichier passe avant le nom.
-            const m = it.meta || {};
-            const rang = parseFloat(m.tome || m.numero);
-            const c = m.serie && Number.isFinite(rang) ? { nom: m.serie, tome: rang } : cleSerie(it.title);
-            if (!c) { seuls.push(it); continue; }
-            const k = c.nom.toLowerCase();
-            if (!series.has(k)) series.set(k, { nom: c.nom, tomes: [] });
-            series.get(k).tomes.push({ ...it, tome: c.tome });
-        }
-        // Un seul tome ne fait pas une série : on le laisse en entrée simple,
-        // sinon on créerait un groupe pliable pour un unique fichier.
-        for (const [k, s] of [...series]) {
-            if (s.tomes.length < 2) { seuls.push(...s.tomes); series.delete(k); }
-            else s.tomes.sort((a, b) => a.tome - b.tome);
-        }
-        return { series: [...series.values()], seuls };
-    }
-
-    // FMT-02 : la couverture d'un fichier de dossier surveillé est servie par le hub.
-    const urlCouverture = (c) => (c && c.startsWith('/api/') ? API.base + c.slice(4) : c);
-
-    function itemHTML(it, compact) {
-        return `
-            <div class="im-item ${compact ? 'im-item-sub' : ''}" data-id="${it.id}">
-                <div class="im-cover" style="color:var(--accent-text, var(--accent))">${it.cover
-                    ? `<img src="${MH.esc(urlCouverture(it.cover))}" alt="" loading="lazy" class="im-cover-img">`
-                    : MH.icon(TYPE_ICON[it.type] || 'fileText', compact ? 20 : 26)}</div>
-                <div class="im-meta">
-                    <div class="im-title">${MH.esc(compact && it.tome != null ? `Tome ${it.tome}` : it.title)}</div>
-                    ${it.meta && (it.meta.auteurs || it.meta.genres) ? `<div class="im-infos">${MH.esc([(it.meta.auteurs || []).slice(0, 3).join(', '), (it.meta.genres || []).slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</div>` : ''}
-                    <div class="im-sub"><span class="tag">${MH.esc(it.type)}</span> · ${fmtSize(it.size)} · ${it.dossier ? 'dossier surveillé' : 'importé le ' + MH.date(it.createdAt)}</div>
-                </div>
-                <a class="btn btn-primary btn-sm" href="localreader.html?id=${it.id}&type=${MH.esc(it.type)}">Lire</a>
-                <button class="btn btn-ghost btn-sm" data-fiche="${it.id}" aria-label="Fiche de ${MH.esc(it.title)}">Fiche</button>
-                <button type="button" class="df-plus" data-plus="${it.id}" aria-haspopup="menu" aria-label="Autres actions pour ${MH.esc(it.title)}">${MH.icon('points', 18)}</button>
-            </div>`;
-    }
-
     async function loadList() {
         const list = document.getElementById('imList');
-        list.innerHTML = `<div class="im-empty"><div class="spinner-inline"></div></div>`;
+        if (!list.firstElementChild) list.innerHTML = '<div class="im-empty"><div class="spinner-inline"></div></div>';
         let items = [];
         try {
             const r = await API.local.list();
@@ -467,55 +416,12 @@
             MH.poserEtatErreur(list, e, { onRetry: () => loadList() });
             return;
         }
-        renderQuota();
-
-        if (!items.length) {
-            // La zone de dépôt est juste au-dessus : pas de second bouton. Et
-            // pas de promesse sur l'endroit où va le fichier : relié à un hub,
-            // Inko l'y range (le haut de la page le dit).
-            MH.poserEtatVide(list, { icone: 'book', titre: 'Aucun fichier importé', texte: 'Tes fichiers apparaîtront ici, prêts à lire.', densite: 'compact' });
-            return;
-        }
-
-        const { series, seuls } = grouper(items);
-        list.innerHTML =
-            `<div class="im-lot-barre"><button type="button" class="btn btn-secondary btn-sm" id="imLot">Exporter ou renommer…</button></div>`
-            + series.map(s => `
-                <details class="im-serie" open>
-                    <summary class="im-serie-head">
-                        <span class="im-serie-nom">${MH.esc(s.nom)}</span>
-                        <span class="im-serie-count">${s.tomes.length} tomes</span>
-                    </summary>
-                    ${s.tomes.map(t => itemHTML(t, true)).join('')}
-                </details>`).join('')
-            + seuls.map(it => itemHTML(it, false)).join('');
-
-        document.getElementById('imLot').addEventListener('click', () => MH.importLot.ouvrir(items, { surChangement: loadList }));
-        list.querySelectorAll('[data-fiche]').forEach(b => b.addEventListener('click', () => {
-            const it = items.find(x => String(x.id) === b.dataset.fiche);
-            if (it) ouvrirFiche(it);
-        }));
-        list.querySelectorAll('[data-plus]').forEach(b => b.addEventListener('click', () => {
-            const it = items.find(x => String(x.id) === b.dataset.plus);
-            if (it) menuFichier(b, it);
-        }));
+        document.getElementById('imDrop').classList.toggle('vide', !items.length);
+        // Rien à montrer : la zone d'ajout prend la place, avec le geste à faire.
+        if (!items.length) { list.innerHTML = ''; return; }
+        vue.peindre(items, quota);
     }
 
-    async function menuFichier(btn, it) {
-        try { await MH.charger('assets/js/menu-contexte.js'); }
-        catch (e) { MH.toastErreur(e); return; }
-        const r = btn.getBoundingClientRect();
-        MH.menuContexte({
-            titre: it.title, x: r.right, y: r.bottom, declencheur: btn,
-            entrees: [
-                { ico: 'envoi', libelle: 'Envoyer à ma liseuse', act: async () => {   // INT-06
-                    try { await MH.charger('assets/js/liseuse.js'); await MH.liseuse.importe(it); } catch (e) { MH.toastErreur(e); }
-                } },
-                // Un fichier de dossier surveillé reviendrait au prochain passage.
-                ...(it.dossier ? [] : [null, { ico: 'corbeille', libelle: 'Supprimer', danger: true, act: () => supprimer(it) }]),
-            ],
-        });
-    }
     async function supprimer(it) {
         if (!await MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer', message: it.title })) return;
         try { await API.local.remove(it.id); MH.toast?.('Supprimé'); loadList(); }
@@ -603,13 +509,5 @@
         });
         form.addEventListener('submit', (e) => { e.preventDefault(); envoyer(f); });
         form.querySelector('[name="title"]').focus();
-    }
-
-    function fmtSize(n) {
-        n = +n || 0;
-        if (n < 1024) return n + ' o';
-        if (n < 1048576) return (n / 1024).toFixed(0) + ' Ko';
-        if (n < 1073741824) return (n / 1048576).toFixed(1) + ' Mo';
-        return (n / 1073741824).toFixed(2) + ' Go';
     }
 })();

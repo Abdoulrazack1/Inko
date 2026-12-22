@@ -13,7 +13,7 @@ test('importer : une adresse collée devient un livre, un refus est dit', async 
     await page.route('**/api/library/import/adresse', (r) => (passe++ ? r.fulfill({ status: 415, json: { error: 'Cette adresse ne mène pas à un fichier EPUB, PDF ou CBZ.' } })
         : r.fulfill({ body: Buffer.from('%PDF-1.4 essai'), headers: { 'X-Nom-Fichier': 'Mon%20livre.pdf', 'Content-Type': 'application/octet-stream' } })));
     await page.goto('/import.html');
-    await expect(page.locator('#imLien')).toBeVisible();
+    await expect(page.locator('#imLien')).toBeHidden();
     await page.evaluate(() => {
         const d = new DataTransfer(); d.setData('text/plain', 'https://exemple.test/x.pdf');
         document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true }));
@@ -31,7 +31,7 @@ test('importer : une adresse collée devient un livre, un refus est dit', async 
 
 test('statistiques : un bloc masqué le reste', async ({ page }) => {
     await page.goto('/stats.html');
-    await expect(page.locator('#stPeriode table')).toBeVisible();
+    await expect(page.locator('#stPeriode').getByRole('group', { name: 'Période' })).toBeVisible();
     await page.locator('#stBlocs').click();
     await page.getByLabel('Comparer deux périodes').uncheck();
     await page.getByRole('button', { name: 'Terminé', exact: true }).click();

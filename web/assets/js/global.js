@@ -2803,7 +2803,7 @@
     const TITRES = {
         accueil: 'Accueil', catalogue: 'Catalogue', bibliotheque: 'Bibliothèque', recherche: 'Recherche',
         profil: 'Profil', notes: 'Journal', sources: 'Sources', parametres: 'Paramètres',
-        downloads: 'Téléchargements', import: 'Importer', collections: 'Mes listes', 'collection-detail': 'Liste',
+        downloads: 'Téléchargements', import: 'Mes fichiers', collections: 'Mes listes', 'collection-detail': 'Liste',
         liste: 'Liste partagée', historique: 'Historique', tomes: 'Collection papier', calendrier: 'Calendrier des sorties', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
         confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',

@@ -22,7 +22,8 @@
         ['{série} - Tome {tome}', 'Série - Tome 01'],
         ['{auteur} - {titre}', 'Auteur - Titre'],
     ];
-    const RE_TOME = /[\s._-]*(?:tome|tomes|vol\.?|volume|t|v|#)\s*0*(\d{1,4})\s*$/i;
+    // « Berserk T. 3 » est le titre qu'Inko compose lui-même ; « Part 1 » n'est pas « Par, tome 1 ».
+    const RE_TOME = /(?:[\s._-]+(?:tomes?|vol(?:ume)?\.?|[tv]\.?)|[\s._-]*#)\s*0*(\d{1,4})\s*$/i;
 
     /** La série et le tome qu'un titre laisse deviner, ou null (AMEL-104). */
     function cleSerie(titre) {
