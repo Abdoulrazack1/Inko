@@ -11,6 +11,7 @@
 FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS deps
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json server/.npmrc ./
+COPY server/compat ./compat
 RUN npm ci --omit=dev
 
 # ── Stage 2 : front minifié (PER-01) ──
