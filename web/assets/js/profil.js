@@ -6,6 +6,7 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         document.querySelectorAll('.stat-mini-icon[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 18); });
+        document.querySelectorAll(':is(.sidebar-nav-icon, .btn > span)[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 16); });
         MH.initPage('profil');
 
         await (window.API?.ready || Promise.resolve());
@@ -786,7 +787,7 @@
                         <div class="history-entry-chap">Chapitre ${MH.chapNum(p.chapter)}</div>
                         <div class="history-entry-time">${relativeTime(p.updatedAt)}</div>
                     </div>
-                    <a href="${MH.readerHref(m.id, p.chapterId, p.source)}" class="history-entry-status link-orange" style="text-decoration:none" aria-label="Reprendre ${MH.esc(m.title)} au chapitre ${MH.chapNum(p.chapter)}">▶</a>
+                    <a href="${MH.readerHref(m.id, p.chapterId, p.source)}" class="history-entry-status link-orange" style="text-decoration:none" aria-label="Reprendre ${MH.esc(m.title)} au chapitre ${MH.chapNum(p.chapter)}">${MH.icon('play', 16)}</a>
                 </div>`;
             }).join('');
 

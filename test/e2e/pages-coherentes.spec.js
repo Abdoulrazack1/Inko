@@ -31,3 +31,17 @@ test('ni les états vides, ni les actions, ni les badges ne portent d’emoji', 
         expect(emojis, p).toEqual([]);
     }
 });
+
+test('profil au téléphone : le nom à côté de l’avatar, trois chiffres sur une rangée, une icône par section', async ({ page }) => {
+    await figer(page, 'light');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/profil.html', { waitUntil: 'load' });
+    await expect(page.locator('.sidebar-nav-icon svg')).toHaveCount(await page.locator('.sidebar-nav-item').count());
+    const boite = (s) => page.locator(s).evaluateAll((es) => es.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, b: r.bottom }; }));
+    const [avatar] = await boite('.profil-avatar'), [nom] = await boite('.profil-name'), chiffres = await boite('.profil-stat-num');
+    expect(nom.y).toBeLessThan(avatar.b);
+    expect(nom.x).toBeGreaterThan(avatar.x + 60);
+    expect(new Set(chiffres.map((c) => Math.round(c.y))).size).toBe(1);
+    // La dernière lecture se voit sans défiler.
+    expect((await boite('.last-read-card'))[0].y).toBeLessThan(420);
+});

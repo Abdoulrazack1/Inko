@@ -149,7 +149,9 @@
   font-weight: 600;
   box-shadow: inset 2px 0 0 var(--accent);
 }
-.sidebar-nav-icon { font-size: var(--t-m); width: 16px; text-align: center; }
+.sidebar-nav-icon { display: inline-flex; flex: none; width: 16px; height: 16px; color: var(--text3); }
+.sidebar-nav-item.active .sidebar-nav-icon { color: var(--accent-text, var(--accent)); }
+.profil-actions .btn > span, .last-read-info .btn > span { display: inline-flex; width: 16px; height: 16px; }
 .sidebar-notif {
   margin-left: auto;
   background: var(--orange);
@@ -628,6 +630,8 @@
     min-height: 44px;          /* MOB-02 : cible tactile */
     display: flex; align-items: center;
   }
+  /* En onglets, le repère passe dessous, comme dans la bibliothèque. */
+  .sidebar-nav-item.active { background: none; border-radius: 0; box-shadow: inset 0 -2px 0 var(--text); }
   .overview-stats-row { grid-template-columns: repeat(2, 1fr); }
   .overview-top-row,
   .overview-bottom-row,
@@ -656,11 +660,30 @@
 
 /* ── Mobile portrait (≤ 480px) ──────────────────────────── */
 @media (max-width: 480px) {
-  .profil-hero-inner { padding: 20px 14px var(--sp-4); flex-direction: column; align-items: flex-start; }
+  /* L'avatar à côté du nom, les trois chiffres sur toute la largeur. */
+  .profil-hero-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--sp-4) var(--page-cote) var(--sp-4); gap: var(--sp-4) var(--sp-3); }
+  .profil-info { min-width: 0; }
+  .profil-stats, .profil-actions { grid-column: 1 / -1; }
+  .profil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .profil-stat, .profil-stat:first-child, .profil-stat:last-child { padding: 0 var(--sp-1); text-align: center; }
+  .profil-stat-num { font-size: var(--t-2xl); }
+  .profil-stat-label { font-size: var(--t-xs); }
+  .profil-layout { padding-top: var(--sp-2); gap: var(--sp-3); }
+  /* L'anneau à gauche, ce qu'il dit à droite. */
+  .goal-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); align-items: center; }
+  .goal-card .goal-title { grid-column: 1 / -1; }
+  .goal-card .goal-ring-wrap { grid-row: 2 / 4; margin: 0; }
+  .goal-card :is(.goal-label, .goal-sub) { text-align: left !important; }
+  .goal-card .goal-label { align-self: end; }
+  .goal-card .goal-sub { align-self: start; }
+  .profil-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
   .profil-avatar { width: 64px; height: 64px; font-size: var(--t-xl); }
   .profil-name { font-size: var(--t-l); }
   .profil-name-row { flex-wrap: wrap; gap: var(--sp-2); }
-  .profil-meta { font-size: var(--t-s); }
+  /* Une ligne quoi qu'il arrive : la police de repli, plus large, en prenait
+     deux et tout ce qui suit sautait. */
+  .profil-meta { font-size: var(--t-s); flex-wrap: nowrap; white-space: nowrap; }
+  .profil-since { overflow: hidden; text-overflow: ellipsis; }
   .profil-stats-bar { gap: var(--sp-3); }
   .profil-hero-actions { flex-wrap: wrap; gap: var(--sp-2); }
   .overview-stats-row { grid-template-columns: repeat(2, 1fr); gap: 6px; }
@@ -737,6 +760,5 @@
 .recadrage-note { margin: 0; font-size: var(--t-s); color: var(--text2); text-align: center; }
 
 @media (max-width: 360px) {
-  .profil-stats { width: 100%; }
-  .profil-stat { flex: 1 1 0; min-width: 0; padding: 0 var(--sp-2); overflow-wrap: anywhere; hyphens: auto; }
+  .profil-stat { overflow-wrap: anywhere; hyphens: auto; }
 }

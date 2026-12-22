@@ -68,7 +68,7 @@
       </div>
       <div class="profil-actions">
         <button class="btn btn-ghost btn-sm">Éditer</button>
-        <button class="btn btn-ghost btn-sm">↗ Partager</button>
+        <button class="btn btn-ghost btn-sm ic-btn"><span data-ico="externe"></span>Partager</button>
       </div>
     </div>
   </div>
@@ -82,18 +82,18 @@
         <div class="sidebar-section-label" id="sb-menu">Menu principal</div>
         <nav class="sidebar-nav" aria-labelledby="sb-menu">
           <a href="#tab-overview" class="sidebar-nav-item" data-tab="overview">
-            <span class="sidebar-nav-icon">⊞</span> Vue d'ensemble
+            <span class="sidebar-nav-icon" data-ico="grid"></span> Vue d'ensemble
           </a>
           <!-- Audit N4/F.7 : l'onglet interne (compteurs factices, donuts jamais
                mis à jour) est remplacé par un lien direct vers la page dédiée -->
           <a href="bibliotheque.html" class="sidebar-nav-item">
-            <span class="sidebar-nav-icon"></span> Ma bibliothèque
+            <span class="sidebar-nav-icon" data-ico="book"></span> Ma bibliothèque
           </a>
           <a href="#tab-history" class="sidebar-nav-item" data-tab="history">
-            <span class="sidebar-nav-icon"></span> Historique
+            <span class="sidebar-nav-icon" data-ico="horloge"></span> Historique
           </a>
           <a href="#tab-lists" class="sidebar-nav-item" data-tab="lists">
-            <span class="sidebar-nav-icon">≡</span> Listes de lecture
+            <span class="sidebar-nav-icon" data-ico="folder"></span> Listes de lecture
           </a>
         </nav>
       </div>
@@ -101,7 +101,7 @@
         <div class="sidebar-section-label" id="sb-avis">Avis</div>
         <nav class="sidebar-nav" aria-labelledby="sb-avis">
           <a href="#tab-reviews" class="sidebar-nav-item" data-tab="reviews">
-            <span class="sidebar-nav-icon">★</span> Mes avis
+            <span class="sidebar-nav-icon" data-ico="star"></span> Mes avis
           </a>
         </nav>
       </div>
@@ -109,17 +109,17 @@
         <div class="sidebar-section-label" id="sb-succes">Succès</div>
         <nav class="sidebar-nav" aria-labelledby="sb-succes">
           <a href="#tab-badges" class="sidebar-nav-item" data-tab="badges">
-            <span class="sidebar-nav-icon"></span> Badges
+            <span class="sidebar-nav-icon" data-ico="award"></span> Badges
           </a>
           <a href="stats.html" class="sidebar-nav-item">
-            <span class="sidebar-nav-icon"></span> Statistiques détaillées
+            <span class="sidebar-nav-icon" data-ico="chart"></span> Statistiques détaillées
           </a>
         </nav>
       </div>
       <div class="sidebar-section sidebar-bottom">
         <nav class="sidebar-nav" aria-label="Réglages et compte">
           <a href="parametres.html" class="sidebar-nav-item">
-            <span class="sidebar-nav-icon"></span> Paramètres
+            <span class="sidebar-nav-icon" data-ico="gear"></span> Paramètres
           </a>
         </nav>
       </div>
@@ -136,7 +136,7 @@
         <!-- Dernière lecture + objectif -->
         <div class="overview-top-row">
           <div class="card last-read-card">
-            <div class="last-read-label">DERNIÈRE LECTURE</div>
+            <div class="last-read-label">Dernière lecture</div>
             <!-- Corps rempli par profil.js à partir de la vraie progression ;
                  état vide affiché tant qu'il n'y a aucune lecture (pas de démo). -->
             <div class="last-read-body" id="lastReadBody" style="display:none">
@@ -155,7 +155,7 @@
                   </div>
                   <span>0%</span>
                 </div>
-                <a href="#" class="btn btn-primary btn-sm" style="margin-top:10px">▶ Reprendre</a>
+                <a href="#" class="btn btn-primary btn-sm ic-btn" style="margin-top:10px"><span data-ico="play"></span>Reprendre</a>
               </div>
             </div>
             <div class="mh-sq mh-sq-ligne" id="lastReadAttente" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-t1"></div></div></div>
@@ -165,7 +165,7 @@
             </div>
           </div>
           <div class="card goal-card">
-            <div class="goal-title">Objectif Hebdo
+            <div class="goal-title">Objectif de la semaine
               <button id="goalEdit" class="btn btn-ghost btn-sm btn-icon" title="Modifier l'objectif" aria-label="Modifier l'objectif"></button>
             </div>
             <div class="goal-ring-wrap">
@@ -544,7 +544,7 @@
       ══════════════════════════════════════════════════ -->
       <div class="tab-content" id="tab-lists">
         <div class="tab-header-row">
-          <h2 class="tab-title">≡ Listes de lecture</h2>
+          <h2 class="tab-title">Listes de lecture</h2>
         </div>
 
         <div class="lists-layout">
@@ -588,7 +588,7 @@
       ══════════════════════════════════════════════════ -->
       <div class="tab-content" id="tab-reviews">
         <div class="tab-header-row">
-          <h2 class="tab-title">★ Mes avis</h2>
+          <h2 class="tab-title">Mes avis</h2>
         </div>
         <div class="card" style="padding:18px">
           <div id="myReviewsList"><div class="spinner-inline"></div></div>
