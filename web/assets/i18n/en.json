@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Où en étais-tu ?": "Where were you?",
+    "Où en étais-je ?": "Where was I?",
+    "Masquer ce rappel": "Hide this reminder",
+    "Les dernières pages que tu as vues": "The last pages you saw",
+    "Les dernières phrases que tu as lues": "The last sentences you read",
+    "Ta dernière note,": "Your last note,",
+    "La source ne rend pas ce chapitre pour l’instant, et tu n’as pas pris de note.": "The source isn't returning this chapter right now, and you haven't taken any notes.",
     "Ta bibliothèque t’attend": "Your library is waiting",
     "Une série à ouvrir, quand tu veux.": "One series to open, whenever you like.",
     "Cherche une série que tu connais, ou choisis-en une plus bas.": "Search for a series you know, or pick one below.",
@@ -3126,6 +3133,13 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^La fin du chapitre (.+)$", "The end of chapter $1"],
+      ["^Rouvrir la page (\\d+)$", "Reopen page $1"],
+      ["^il y a 1 semaine$", "1 week ago"],
+      ["^il y a (\\d+) semaines$", "$1 weeks ago"],
+      ["^chapitre (\\d[\\d.,]*)$", "chapter $1"],
+      ["^Tome ([^,]+), page (\\d+)$", "Volume $1, page $2"],
+      ["^Chapitre ([^,]+), à (\\d+) %$", "Chapter $1, at $2%"],
       ["^(\\d[\\d\\s  ]*) séries à ouvrir\\. Choisis la première\\.$", "$1 series to open. Pick the first one."],
       ["^Tout ce que propose (.+)$", "Everything $1 offers"],
       ["^(.+) ne donne aucune page pour ce chapitre\\.$", "$1 returns no pages for this chapter."],

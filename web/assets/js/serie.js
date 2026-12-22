@@ -111,11 +111,32 @@
             renderSidebar();
 
             // Chargement des chapitres async (pour ne pas bloquer l'affichage du hero)
-            loadChapters();
+            chargement = loadChapters();
+            ouEnEtaisTu(false);
         } catch (e) {
             showError(e);
         }
     });
+
+    // FIC-16 : les dernières planches vues, d'office après deux semaines
+    // d'absence, sinon sur demande. La place est prise tout de suite : les
+    // onglets ne descendent pas quand le contenu arrive.
+    let chargement = Promise.resolve();
+    function ouEnEtaisTu(demande) {
+        const deja = document.getElementById('serieReprise');
+        if (!progress?.chapterId || deja) { deja?.scrollIntoView({ block: 'center' }); return; }
+        let masquees = {};
+        try { masquees = JSON.parse(localStorage.getItem('mh_reprise_masquee') || '{}'); } catch (e) { /* stockage interdit */ }
+        const absence = Date.now() - new Date(progress.updatedAt || Date.now()).getTime();
+        if (!demande && (absence < 14 * 86400000 || masquees[manga.id] === String(progress.updatedAt))) return;
+        const zone = document.createElement('section');
+        zone.id = 'serieReprise'; zone.className = 'ser-reprise'; zone.innerHTML = '<div class="skeleton"></div>';
+        zone.setAttribute('aria-busy', 'true');
+        document.getElementById('serieHero').after(zone);
+        MH.charger('assets/js/serie-reprise.js').then(() => window.MHSerieReprise.poser(zone, {
+            mangaId: manga.id, source: API.sources.current, progress, demande, chapitres: async () => { await chargement; return chapters; },
+        })).catch((e) => { zone.remove(); if (demande) MH.toastErreur(e); });
+    }
 
     let avance = null;   // couverture et titre transmis par la carte touchée (UXD-08)
     // La forme de la fiche est écrite dans la page : elle s'affiche avant ce script.
@@ -457,6 +478,7 @@
                         <div class="serie-pop serie-pop--right" id="moreMenu" role="menu" hidden>
                             ${resumeChap ? `<button class="serie-pop-item" id="btnReadStart" role="menuitem"><span>Lire depuis le début</span></button>` : ''}
                             <button class="serie-pop-item" id="btnNextUnread" role="menuitem"><span>Premier chapitre non lu</span></button>
+                            ${resumeChap ? '<button class="serie-pop-item" id="btnOuEnEtais" role="menuitem"><span>Où en étais-je ?</span></button>' : ''}
                             <button class="serie-pop-item" id="btnFile" role="menuitem"><span>${enFile ? 'Retirer de « À lire ensuite »' : 'Mettre dans « À lire ensuite »'}</span></button>
                             ${!favorited && window.MH.masquage ? `<button class="serie-pop-item" id="btnPasInteresse" role="menuitem"><span>${MH.esc(libellePasInteresse())}</span></button>` : ''}
                             <div class="serie-pop-sep"></div>
@@ -511,6 +533,7 @@
                 loadChapters();
             },
         }));
+        document.getElementById('btnOuEnEtais')?.addEventListener('click', () => ouEnEtaisTu(true));
         document.getElementById('btnNextUnread')?.addEventListener('click', () => {
             if (!chapters.length) { MH.toast('Chargement des chapitres en cours…'); return; }
             const asc = [...chapters].sort((a, b) => a.chapter - b.chapter);
