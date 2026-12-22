@@ -267,6 +267,49 @@
 
     let _reseauEnPanne = false;
     let _fileReglages = Promise.resolve();   // voir `saveSettings`
+
+    // Un réglage changé juste avant de quitter la page partait… ou pas. S'il
+    // ne partait pas, la page suivante relisait l'ancien sur le hub et
+    // défaisait le choix, sans rien dire. Tout ce que le hub n'a pas confirmé
+    // reste donc noté ici, passe devant ce qu'il renvoie, et repart.
+    const CLE_ATTENTE = 'inko_reglages_attente';
+    const _ecrits = new Map();   // clé → { v, t } : écrits par cette page
+    function attente() {
+        try {
+            const a = JSON.parse(localStorage.getItem(CLE_ATTENTE) || 'null');
+            return a && a.u === (_user?.id ?? null) && a.d && typeof a.d === 'object' ? a.d : {};
+        } catch (e) { return {}; }
+    }
+    function noterAttente(d) {
+        try {
+            if (Object.keys(d).length) localStorage.setItem(CLE_ATTENTE, JSON.stringify({ u: _user?.id ?? null, d }));
+            else localStorage.removeItem(CLE_ATTENTE);
+        } catch (e) { /* stockage plein : l'envoi part quand même */ }
+    }
+    function envoyerReglages(data) {
+        const p = _fileReglages.then(() => put('/me/settings', data)).then((r) => { confirmer(data); return r; }, (e) => {
+            // Refusé pour de bon : le garder le renverrait à chaque page.
+            if (e?.status >= 400 && e.status < 500 && ![401, 408, 429].includes(e.status)) confirmer(data);
+            throw e;
+        });
+        _fileReglages = p.catch(() => { /* l'appelant reçoit l'erreur */ });
+        return p;
+    }
+    /** Ces valeurs sont arrivées ; celles changées depuis restent à envoyer. */
+    function confirmer(data) {
+        const d = attente();
+        for (const [k, v] of Object.entries(data)) if (JSON.stringify(d[k]) === JSON.stringify(v)) delete d[k];
+        noterAttente(d);
+    }
+    let _repris = false;
+    async function lireReglages() {
+        const t = Date.now(), avant = attente();
+        if (!_repris && Object.keys(avant).length) { _repris = true; envoyerReglages(avant).catch(() => { /* la prochaine page */ }); }
+        const r = await get('/me/settings');
+        const recents = {};
+        for (const [k, e] of _ecrits) if (e.t >= t) recents[k] = e.v;
+        return r && typeof r === 'object' ? { ...r, ...avant, ...attente(), ...recents } : r;
+    }
     let _sessionPrete = false;   // `API.ready` terminée
     async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false } = {}) {
         if (ecritureDHistorique(method, path) && invite()) {
@@ -1317,14 +1360,14 @@
             deleteDatesLecture: (mangaId)  => del('/me/dates-lecture/' + encodeURIComponent(mangaId)),
 
             // Settings synchronisés
-            settings:         ()           => get('/me/settings'),
+            settings:         lireReglages,
             // Les écritures de réglages partent dans l'ordre, une à la fois :
             // deux envois simultanés pouvaient arriver à l'envers, et le
             // serveur gardait alors l'avant-dernier état.
             saveSettings(data) {
-                const p = _fileReglages.then(() => put('/me/settings', data));
-                _fileReglages = p.catch(() => { /* l'appelant reçoit l'erreur */ });
-                return p;
+                for (const [k, v] of Object.entries(data)) _ecrits.set(k, { v, t: Date.now() });
+                noterAttente({ ...attente(), ...data });
+                return envoyerReglages(data);
             },
 
             // Liens AniList — sortis du blob de réglages (audit PERF-09) :
