@@ -12,6 +12,9 @@ const COMMANDES: &[&str] = &[
     "ouvrir_site",
     "ouvertures_en_attente",
     "lire_fichier",
+    "ouvrir_lecteur",
+    "lecteur_a_part",
+    "definir_lecteur_a_part",
 ];
 
 fn main() {

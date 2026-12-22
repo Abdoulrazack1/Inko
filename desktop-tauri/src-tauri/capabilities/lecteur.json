@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "lecteur",
+  "description": "Fenêtre de lecture à part : ses boutons de fenêtre, rien d'autre (pas de sidecar, pas de notification).",
+  "windows": ["lecteur"],
+  "remote": {
+    "urls": ["http://127.0.0.1:8088/*"]
+  },
+  "permissions": [
+    "core:event:default",
+    "core:window:default",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging"
+  ]
+}

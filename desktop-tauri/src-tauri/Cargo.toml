@@ -23,6 +23,9 @@ tauri-plugin-single-instance = "2"
 # DSK-05 : notification Windows quand Inko vit réduit dans la zone de
 # notification (nouveaux chapitres). Greffon officiel de Tauri.
 tauri-plugin-notification = "2"
+# UXD-25 : taille et position des fenêtres gardées d'une fois sur l'autre.
+# Greffon officiel de Tauri.
+tauri-plugin-window-state = "2"
 
 [profile.release]
 strip = true

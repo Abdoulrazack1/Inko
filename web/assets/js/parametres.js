@@ -535,12 +535,30 @@
     // defaut : decider tout seul qu'un logiciel se lance a l'ouverture de
     // session n'est pas une amelioration, c'est une intrusion. C'est donc un
     // reglage, visible et reversible.
+    // UXD-25 : toujours lire dans une seconde fenêtre. Le choix est gardé par
+    // l'application, qui trie elle-même les pages : absent d'une ancienne
+    // version, la ligne ne s'affiche pas.
+    async function lectureAPart(invoke) {
+        const rang = document.getElementById('rowLecteurAPart');
+        const tgl = document.getElementById('tglLecteurAPart');
+        if (!rang || !tgl) return;
+        try { tgl.classList.toggle('on', !!(await invoke('lecteur_a_part'))); } catch (e) { return; }
+        rang.hidden = false;
+        tgl.addEventListener('click', async () => {
+            const veut = !tgl.classList.contains('on');
+            tgl.classList.toggle('on', veut);
+            try { tgl.classList.toggle('on', !!(await invoke('definir_lecteur_a_part', { actif: veut }))); }
+            catch (e) { tgl.classList.toggle('on', !veut); toast('Réglage non enregistré : ' + e); }
+        });
+    }
+
     async function renderDesktop() {
         const carte = document.getElementById('desktopCard');
         const tgl = document.getElementById('tglAutostart');
         const invoke = window.__TAURI__?.core?.invoke;
         if (!carte || !tgl || !invoke) return;   // hors app Tauri : rien a proposer
         carte.style.display = '';
+        lectureAPart(invoke);
         let actif = false;
         try { actif = await invoke('autostart_actif'); } catch (e) { return; }
         tgl.classList.toggle('on', !!actif);
@@ -553,10 +571,10 @@
                 // un antivirus peuvent refuser l'entree de registre.
                 const obtenu = await invoke('definir_autostart', { actif: veut });
                 tgl.classList.toggle('on', !!obtenu);
-                toast(obtenu ? 'Inko demarrera avec Windows' : 'Demarrage automatique desactive');
+                toast(obtenu ? 'Inko démarrera avec Windows' : 'Démarrage automatique désactivé');
             } catch (e) {
                 tgl.classList.toggle('on', !veut);
-                toast('Impossible de modifier le demarrage automatique : ' + e);
+                toast('Impossible de modifier le démarrage automatique : ' + e);
             }
         });
     }

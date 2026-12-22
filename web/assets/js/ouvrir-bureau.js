@@ -50,9 +50,29 @@
         else window.MH.toast?.('Ce lien Inko ne mène à aucune page connue.');
     }
 
+    // ── La fenêtre de lecture (UXD-25) ──────────────────────
+    // Un chapitre dans sa propre fenêtre, à poser à côté du reste ou sur un
+    // second écran. main.rs l'ouvre ; ici, la demande et le retour.
+    function lireAPart(adresse) {
+        return window.__TAURI__.core.invoke('ouvrir_lecteur', { adresse })
+            .catch((e) => { window.MH?.err?.('ouvrir-bureau.js', e); window.MH.toast?.('La fenêtre de lecture n’a pas pu s’ouvrir.'); });
+    }
+
+    // Au retour, ces pages montrent où l'on en est : elles se rechargent,
+    // sauf si l'on est en train d'y écrire ou d'y choisir quelque chose.
+    const MONTRENT_LA_LECTURE = /\/(accueil|serie|bibliotheque|historique|stats|notes)\.html$/;
+    function lecteurFerme() {
+        const f = document.activeElement;
+        const occupe = f?.matches?.('input, textarea, select, [contenteditable="true"]')
+            || document.querySelector('[role="dialog"]:not([hidden]):not([aria-hidden="true"]), .choisi, dialog[open]');
+        if (MONTRENT_LA_LECTURE.test(location.pathname) && !occupe) location.reload();
+    }
+
     window.MH.ouvertureBureau = function () {
         const T = window.__TAURI__;
         if (!T) return;
+        if (T.core?.invoke) window.MH.lireAPart = lireAPart;
+        window.addEventListener('inko:lecteur-ferme', lecteurFerme);
         vider();
         try { T.event?.listen?.('inko-ouverture', () => vider()); } catch (e) { window.MH?.err?.('ouvrir-bureau.js', e); }
     };
