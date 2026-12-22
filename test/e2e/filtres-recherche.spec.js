@@ -72,3 +72,23 @@ test('langue et source, retrouvées depuis l’adresse', async ({ page }) => {
     await expect(page.locator('.se-card')).toHaveCount(2);
     expect(new URL(page.url()).searchParams.get('s')).toBeNull();
 });
+
+// UXD-47 : un seul champ, une rangée d'outils, et les résultats tout de suite.
+test('au PC, un seul champ et les résultats près du haut ; « / » y mène', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ouvrir(page, '/recherche.html?q=lame');
+    await expect(page.locator('#headerSearch')).toBeHidden();
+    await expect(page.locator('#seHist')).toBeHidden();   // une recherche est affichée
+    const haut = (s) => page.locator(s).first().evaluate((e) => e.getBoundingClientRect().top);
+    expect(await haut('.se-card')).toBeLessThan(260);
+    expect(Math.abs(await haut('#seFiltres summary') - await haut('[data-statut="all"]'))).toBeLessThan(8);
+    // Ouvert, le panneau prend sa ligne sous les outils.
+    await page.locator('#seFiltres summary').click();
+    expect((await page.locator('#seFiltres').boundingBox()).width).toBeGreaterThan(900);
+    await page.evaluate(() => /** @type {HTMLElement} */ (document.activeElement).blur());
+    await page.keyboard.press('/');
+    await expect(page.locator('#seInput')).toBeFocused();
+    // Champ vidé : les recherches récentes reviennent.
+    await page.locator('#seInput').fill('');
+    await expect(page.locator('#seHist')).toContainText('lame');
+});

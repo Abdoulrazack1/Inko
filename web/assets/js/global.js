@@ -3940,7 +3940,7 @@
     });
     window.MH.executerRaccourci = async function (action) {
         switch (action) {
-            case 'recherche':    document.getElementById('headerSearch')?.focus(); break;
+            case 'recherche':    (document.getElementById('seInput') || document.getElementById('headerSearch'))?.focus(); break;
             case 'aleatoire':    document.getElementById('navRandom')?.click(); break;
             case 'bibliotheque': window.location.href = 'bibliotheque.html'; break;
             case 'accueil':      window.location.href = 'accueil.html'; break;

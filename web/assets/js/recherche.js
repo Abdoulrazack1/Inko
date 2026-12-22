@@ -61,7 +61,8 @@
         input.addEventListener('input', () => {
             const v = input.value.trim();
             clearTimeout(liveTimer);
-            if (v.length < 2) { reqSeq++; boutonArret(false); renderHistory(); renderSuggestions(); return; }
+            renderHistory();
+            if (v.length < 2) { reqSeq++; boutonArret(false); renderSuggestions(); return; }
             liveTimer = setTimeout(() => run(v), 300);
         });
         input.addEventListener('keydown', e => {
@@ -119,7 +120,9 @@
         if (!el || !window.UserData) return;
         histIdx = -1;
         const items = UserData.getSearchHistory();
-        if (!items.length) { el.style.display = 'none'; return; }
+        // UXD-47 : une recherche est affichée, les anciennes n'ont rien à y faire.
+        const occupe = document.getElementById('seInput').value.trim().length > 1;
+        if (!items.length || occupe) { el.style.display = 'none'; el.textContent = ''; return; }
         el.style.display = 'flex';
         el.innerHTML = `<span class="se-hist-label">Recherches récentes :</span>` +
             items.map(q => `<span class="se-chip" data-q="${MH.esc(q)}">${MH.esc(q)}<span class="x" data-del="${MH.esc(q)}" title="Retirer">×</span></span>`).join('') +
@@ -553,9 +556,6 @@
     }
 
     const STATUS_LABEL = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
-    // A11Y-15 : ces pastilles portent du texte blanc. Les teintes « 500 »
-    // tombaient entre 2,2:1 et 3,8:1 ; les « 700 » tiennent toutes 4,5:1.
-    const STATUS_COLOR = { ongoing: '#15803d', completed: '#1d4ed8', hiatus: '#b45309', cancelled: '#b91c1c' };
 
     let dernierRendu = null;   // ROB-02 : pour re-rendre quand les favoris arrivent
     function renderResults(q, opts = {}) {
@@ -616,8 +616,10 @@
         }
         chips += panneauFiltres();
         if (window.MHRecherches && API.isLoggedIn() && !opts.enCours) {
-            chips += '<div class="se-enreg"><button type="button" class="btn btn-ghost btn-sm" data-se-enregistrer>Enregistrer cette recherche…</button></div>';
+            chips += '<button type="button" class="btn btn-ghost btn-sm se-enreg" data-se-enregistrer>Enregistrer cette recherche…</button>';
         }
+        // UXD-47 : une seule rangée d'outils, au lieu de quatre avant les résultats.
+        if (chips) chips = `<div class="se-outils">${chips}</div>`;
 
         // Audit AMEL-11 : une source en echec etait ignoree en silence, la
         // recherche paraissant seulement incomplete. On dit ce qui manque.
@@ -836,10 +838,9 @@
         // Source principale : celle en bibliothèque si dispo, sinon la première.
         const primary = w.libSource ? w.sources.find(s => s.source === w.libSource.source && s.id === w.libSource.id) || w.sources[0] : w.sources[0];
         const primaryHref = serieHref(primary.source, primary.id);
-        const st = w.status && STATUS_LABEL[w.status]
-            ? `<div class="se-status" style="background:${STATUS_COLOR[w.status] || '#666'}">${STATUS_LABEL[w.status]}</div>` : '';
+        // UXD-47 : le statut est écrit sous le titre et les sources sont nommées
+        // dessous ; les répéter sur l'image cachait la couverture.
         const lib = w.inLibrary ? `<div class="se-lib-badge">✓ Dans ma biblio</div>` : '';
-        const multi = w.sources.length > 1 ? `<div class="se-multi">${w.sources.length} sources</div>` : '';
         const meta = [w.year, w.status && STATUS_LABEL[w.status]].filter(Boolean).join(' · ');
         const srcChips = w.sources.map(s =>
             `<a class="se-src-chip ${s.isNovel ? 'novel' : ''}" href="${serieHref(s.source, s.id)}" data-href="${serieHref(s.source, s.id)}">${MH.esc(s.sourceName || s.source)}</a>`).join('');
@@ -848,7 +849,7 @@
         <div class="se-card" data-href="${primaryHref}"${nsfw}>
             <div class="se-cover">
                 <img src="${MH.cover(w.cover, MH.placeholderCover(primary.id))}" alt="${MH.esc(w.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(primary.id)}">
-                ${st}${lib}${multi}
+                ${lib}
             </div>
             <div class="se-title"><a class="se-card-lien" href="${primaryHref}">${MH.esc(w.title || primary.id)}</a></div>
             ${meta ? `<div class="se-meta">${MH.esc(meta)}</div>` : ''}
