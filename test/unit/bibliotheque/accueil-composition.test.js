@@ -15,7 +15,8 @@
 // UXD-73 : la reprise a d'abord été une étagère de tranches, où un bouton
 // commun changeait de série selon la latte survolée. Elle est devenue une
 // lecture en grand (couverture entière) et des rangées, chacune avec sa
-// propre lecture et ses propres gestes.
+// propre lecture et ses propres gestes. UXD-80 : la couverture en grand fait le
+// décor du bloc, et les suivantes passent dessous, en cartes.
 //
 // Mesure de l'inspecteur de direction artistique : 0 FAIL à 1440, 768 et
 // 390, trois défenses écrites au rapport.
@@ -59,6 +60,11 @@ test('la couverture de la reprise est l\'objet, pas le contenu d\'une carte', ()
     assert.ok(couv, '.rep-couv doit exister');
     assert.ok(!/border-radius|box-shadow|border:/.test(couv), 'ni rayon, ni ombre, ni cadre');
     assert.match(CSS, /\.rep-lien \.rep-couv \{[^}]*aspect-ratio: var\(--carte-ratio\)/, 'une couverture entière, pas une tranche');
+    // Le décor est la même image, floutée ; un voile garde le texte lisible, et
+    // les thèmes qui l'exigent (contraste élevé, liseuse) le retirent.
+    assert.match(CSS, /\.rep-fond img \{[^}]*blur\(/);
+    assert.match(CSS, /html\[data-theme="contrast"\] \.rep-fond/);
+    assert.match(CSS, /html\[data-encre\] \.rep-fond/);
 });
 
 test('la jauge porte la vraie progression', () => {

@@ -29,69 +29,96 @@
 .home-chiffres a:hover { color: var(--text2); text-decoration: underline; text-underline-offset: 3px; }
 .home-chiffres b { font-weight: 600; color: var(--text2); }
 
-/* ── Reprendre ─────────────────────────────────────────────
-   La lecture en cours en grand, sa couverture ENTIÈRE et ses gestes ; les
-   suivantes en rangées, chacune avec les siens. Les rangées se partagent la
-   hauteur du grand bloc : à deux, elles sont hautes ; à quatre, serrées.
-   La couverture est l'objet : son arrondi et son ombre viennent de global.css. */
-.home-continue { margin-bottom: clamp(40px, 5vw, 64px); }
-.cont-skel, .rep-une { --rep-haut: 288px; }
-.cont-skel { height: var(--rep-haut); background: var(--bg2); animation: squelette-souffle 1.6s ease-in-out infinite; }
-.reprise { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: var(--sp-6); }
-.reprise--seule { grid-template-columns: minmax(0, 1fr); }
-.rep-une { display: grid; grid-template-columns: calc(var(--rep-haut) * 2 / 3) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: var(--sp-5); height: var(--rep-haut); background: var(--bg2); }
-.rep-ouvrir { grid-row: 1 / -1; }
+/* ── Reprendre (UXD-80) ────────────────────────────────────
+   La lecture en cours est la seule grande image de la page. Sa couverture,
+   agrandie et floutée, fait le décor ; la même, nette, est posée dessus. Le
+   texte est blanc sur un voile sombre dans tous les thèmes : il se lit quelle
+   que soit la couverture, même blanche.
+   Les suivantes viennent dessous, chacune avec sa lecture et ses gestes. */
+.home-continue { --rep-haut: clamp(300px, 26vw, 360px); margin-bottom: clamp(40px, 5vw, 64px); }
+.cont-skel { height: var(--rep-haut); border-radius: var(--r-feuille); background: var(--bg2); animation: squelette-souffle 1.6s ease-in-out infinite; }
+.cont-skel--suite { height: 100px; margin-top: var(--sp-3); border-radius: var(--r-carte); }
+.reprise { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.rep-une {
+  --text: #fff; --text2: rgba(255,255,255,.84); --border2: rgba(255,255,255,.26);
+  --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
+  position: relative; z-index: 0; overflow: hidden; border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: var(--sp-6);
+  height: var(--rep-haut); padding: var(--sp-6);
+}
+.rep-fond, .rep-une::after { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; }
+.rep-fond img { width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.25); transform: scale(1.16); }
+.rep-une::after { content: ""; background: linear-gradient(90deg, rgba(14,14,17,.88), rgba(14,14,17,.72) 52%, rgba(14,14,17,.12)); }
+.rep-ouvrir { grid-column: 2; grid-row: 1 / -1; aspect-ratio: var(--carte-ratio); height: calc(var(--rep-haut) - 2 * var(--sp-6)); }
 .rep-couv { position: relative; display: block; height: 100%; overflow: hidden; }
 .rep-couv img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
-.rep-texte { min-width: 0; align-self: end; padding-right: var(--sp-5); }
-.rep-titre { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance;
+.rep-ouvrir .rep-couv { border-radius: var(--carte-rayon); box-shadow: 0 24px 48px -16px rgba(0,0,0,.7); }
+.rep-texte { min-width: 0; align-self: end; }
+.rep-titre { margin: 0; font-family: var(--font-head); font-size: clamp(30px, 3.6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.rep-ou { margin: var(--sp-2) 0 0; color: var(--text); font-size: var(--t-m); font-variant-numeric: tabular-nums; }
+.rep-ou { margin: var(--sp-3) 0 0; color: var(--text); font-size: var(--t-m); font-variant-numeric: tabular-nums; }
 .rep-quand { margin: var(--sp-0) 0 0; color: var(--text2); font-size: var(--t-s); }
 /* La seule couleur d'accent du bloc avec le bouton, et elle porte une valeur. */
-.rep-jauge { display: block; height: 4px; margin-top: var(--sp-3); background: var(--border2); }
-.rep-jauge > span { display: block; height: 100%; background: var(--accent); }
-.rep-gestes { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5) var(--sp-5) 0; }
+.rep-jauge { display: block; height: 4px; margin-top: var(--sp-3); overflow: hidden; border-radius: var(--r-pastille); background: var(--border2); }
+.rep-jauge > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.rep-une .rep-jauge { max-width: 380px; }
+.rep-gestes { grid-column: 1; display: flex; align-items: center; gap: var(--sp-2); padding-top: var(--sp-4); }
+.rep-gestes .btn { height: 46px; padding-inline: 22px; }
 .rep-lire { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.rep-gestes .df-plus { color: var(--text2); }
+.rep-gestes .df-plus { color: var(--text); }
+.rep-gestes .df-plus:hover { background: var(--voile); }
 
-.rep-suite { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: minmax(0, 1fr); height: 288px; }
-.rep-ligne { display: flex; align-items: center; min-width: 0; }
-.rep-ligne + .rep-ligne { border-top: 1px solid var(--border); }
-.rep-lien { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--sp-4); color: inherit; text-decoration: none; }
+.rep-suite { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3); }
+.rep-ligne { display: flex; align-items: center; min-width: 0; height: 100px; border-radius: var(--r-carte); background: var(--bg2); transition: background var(--transition); }
+.rep-ligne:only-child { max-width: 560px; }
+.rep-ligne:hover { background: var(--bg3); }
+.rep-lien { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2); border-radius: inherit; color: inherit; text-decoration: none; }
 .rep-lien .rep-couv { flex: none; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); }
-.rep-lien .rep-texte { flex: 1; align-self: center; padding: 0; }
+.rep-lien .rep-texte { flex: 1; align-self: center; }
 .rep-lien .rep-titre { font-family: inherit; font-size: var(--t-m); font-weight: 600; letter-spacing: 0; line-height: 1.3; -webkit-line-clamp: 1; }
 .rep-lien .rep-ou { display: block; margin: 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rep-lien .rep-jauge { height: 2px; margin-top: var(--sp-2); }
-.rep-lien:hover .rep-titre { text-decoration: underline; text-underline-offset: 3px; }
+.rep-lien .rep-jauge { height: 3px; margin-top: var(--sp-2); }
 @media (hover: hover) {
   .rep-ligne .df-plus { opacity: 0; transition: opacity var(--transition); }
   .rep-ligne:hover .df-plus, .rep-ligne .df-plus:focus-visible, .rep-ligne .df-plus[aria-expanded="true"] { opacity: 1; }
 }
-/* UXD-09 : le bloc reprend la teinte de sa couverture, comme la fiche. La
-   clarté vient du thème : le texte y garde son contraste. */
+/* UXD-09 : le voile prend la teinte de la couverture, à une clarté fixe :
+   le contraste du texte ne dépend pas d'elle. */
 @supports (color: oklch(50% 0.1 40)) {
-  html:not([data-theme="contrast"], [data-encre]) .rep-une.teintee { background: linear-gradient(90deg, oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .55) var(--teinte-h)), oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .2) var(--teinte-h))); }
-  html:is([data-theme="dark"], [data-theme="amoled"]) .rep-une { --teinte-l: .29; }
+  .rep-une.teintee { --rep-voile: .19 calc(var(--teinte-c) * .45) var(--teinte-h); }
+  .rep-une.teintee::after { background: linear-gradient(90deg, oklch(var(--rep-voile) / .9), oklch(var(--rep-voile) / .74) 52%, oklch(var(--rep-voile) / .1)); }
 }
-/* Sous 900 px : le bloc va d'un bord à l'autre, la couverture à gauche, le
-   bouton sur toute la largeur sous le pouce, puis les rangées. */
-@media (max-width: 899px) {
-  .reprise { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .rep-une { grid-template-columns: 128px minmax(0, 1fr); grid-template-rows: 192px auto; column-gap: var(--sp-4); height: auto;
-      margin: 0 calc(-1 * var(--page-marge)); padding: var(--sp-4) var(--page-marge); }
-  .rep-ouvrir { grid-row: 1; }
-  .rep-texte { padding: 0; }
-  .rep-gestes { grid-column: 1 / -1; padding: var(--sp-4) 0 0; }
-  .rep-gestes .btn { min-height: 44px; }
+/* Au téléphone : une affiche. La couverture remplit le bloc et le texte se
+   pose en bas ; le voile suit la hauteur du texte, pas celle de l'image. */
+@media (max-width: 640px) {
+  .home-continue { --rep-haut: min(440px, 112vw); }
+  .rep-une { padding: 0; grid-template-columns: minmax(0, 1fr); }
+  .rep-une::after, .rep-fond { display: none; }
+  .rep-ouvrir { grid-area: auto; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+  .rep-ouvrir .rep-couv { border-radius: 0; box-shadow: none; }
+  .rep-ouvrir img { object-position: 50% 22%; }
+  .rep-une .rep-texte { padding: 88px var(--sp-5) 0; background: linear-gradient(to top, rgba(14,14,17,.86), rgba(14,14,17,.72) calc(100% - 88px), rgba(14,14,17,0)); }
+  .rep-une .rep-jauge { max-width: none; }
+  .rep-gestes { padding: var(--sp-4) var(--sp-3) var(--sp-5) var(--sp-5); background: rgba(14,14,17,.86); }
   .rep-lire { flex: 1; justify-content: center; font-size: var(--t-m); }
-  .rep-gestes .df-plus { margin-right: calc(-1 * var(--sp-3)); }
-  .rep-suite { height: auto; grid-auto-rows: 96px; }
-  .rep-lien .rep-couv { height: 72px; }
-  .rep-ligne .df-plus { margin-right: calc(-1 * var(--sp-3)); }
+  .rep-gestes .btn { height: 48px; }
+  .rep-fiche { display: none; }   /* elle est derrière « ⋯ » */
+  .rep-suite { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(84%, 320px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+      margin: 0 calc(-1 * var(--page-marge)); padding: 0 var(--page-marge); scroll-padding: 0 var(--page-marge); }
+  .rep-suite::-webkit-scrollbar { display: none; }
+  .rep-ligne { scroll-snap-align: start; }
+  .rep-ligne:only-child { max-width: none; grid-column: 1; }
+  .rep-suite:has(> :only-child) { grid-auto-columns: 100%; }
 }
-@media (max-width: 560px) { .rep-fiche { display: none; } }   /* elle est derrière « ⋯ » */
+/* Contraste élevé : plus d'image sous le texte. Mode liseuse : noir sur blanc. */
+html[data-theme="contrast"] .rep-une { --text2: #fff; background: #000; }
+html[data-theme="contrast"] .rep-fond, html[data-theme="contrast"] .rep-une::after { display: none; }
+html[data-theme="contrast"] .rep-une .rep-texte, html[data-theme="contrast"] .rep-gestes { padding-top: var(--sp-4); background: #000; }
+html[data-theme="contrast"] .rep-une .rep-jauge > span { background: #fff; }
+html[data-encre] .rep-jauge { background: #ccc; }
+html[data-encre] .rep-une { --text: #000; --text2: #111; --border2: #000; --voile: #eee; background: #fff; border: 1px solid #000; }
+html[data-encre] .rep-fond, html[data-encre] .rep-une::after { display: none; }
+html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top: var(--sp-4); background: #fff; }
 /* Sans couverture : des vagues seigaiha, le papier de l'édition Washi. */
 .rep-couv { background-color: var(--bg3);
   background-image: radial-gradient(circle at 50% 100%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px),

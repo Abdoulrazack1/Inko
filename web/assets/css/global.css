@@ -2700,10 +2700,12 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   35 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   37 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
+    .rep-ouvrir { height: 0; padding-top: 150%; }
+    .rep-ouvrir > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .rep-lien .rep-couv { height: 0; padding-top: 150%; }
     .rep-lien .rep-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .shelf-cover { height: 0; padding-top: 150%; }
@@ -2763,5 +2765,8 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .td-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .cp-couv { height: 0; padding-top: 150%; }
     .cp-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  @media (max-width: 640px) {
+      .rep-ouvrir { padding-top: 0; }
+  }
 }
 /* ══ fin du repli aspect-ratio ══ */
