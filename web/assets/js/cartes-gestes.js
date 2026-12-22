@@ -326,7 +326,7 @@ Laisse vide pour retirer la catégorie.`
             { ico: 'interdit', libelle: 'Tout désélectionner', act: () => S.quitter() },
         ] : [
             !!ctx.href && { ico: 'book', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
-            !TACTILE && !!ctx.href && { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
+            !TACTILE && !!ctx.href && !window.__TAURI__ && { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
             window.MH.apercuRapide && ctx.id && { ico: 'oeil', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
             null,
             dansLaBiblio && { ico: 'folder', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },

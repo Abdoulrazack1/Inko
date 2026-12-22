@@ -549,3 +549,9 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 /* Au téléphone, « Gérer les catégories » est déjà dans « ⋯ » : l'invitation à
    créer la première prenait une rangée au-dessus des couvertures. */
 @media (max-width: 768px) { .lib-cat-add { display: none; } }
+
+/* Fenêtre étroite (720 px au moins sous Windows) : le titre est dans
+   l'en-tête, les onglets commencent à gauche au lieu de flotter à droite. */
+@media (min-width: 641px) and (max-width: 839px) {
+  .lib2-tabs { width: 100%; }
+}

@@ -8,6 +8,8 @@
 // ============================================================
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod fenetres;
+
 use tauri::{Emitter, Manager};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
@@ -134,6 +136,8 @@ async fn ouvrir_site(app: tauri::AppHandle, adresse: String) -> Result<(), Strin
     tauri::WebviewWindowBuilder::new(&app, etiquette, tauri::WebviewUrl::External(url))
         .title(format!("{hote} — vérification"))
         .inner_size(1000.0, 760.0)
+        // Sans les mêmes arguments que la fenêtre principale, WebView2 refuse.
+        .additional_browser_args(&fenetres::arguments_navigateur(&app))
         .build()
         .map(|_| ())
         .map_err(|e| e.to_string())
@@ -184,11 +188,7 @@ fn recevoir_ouvertures(app: &tauri::AppHandle, liste: Vec<(String, String)>) {
     if let Some(o) = app.try_state::<Ouvertures>() {
         if let Ok(mut f) = o.file.lock() { f.extend(liste); }
     }
-    if let Some(w) = app.get_webview_window("main") {
-        let _ = w.show();
-        let _ = w.unminimize();
-        let _ = w.set_focus();
-    }
+    fenetres::montrer(app, fenetres::PRINCIPALE);
     let _ = app.emit_to("main", "inko-ouverture", ());
 }
 
@@ -227,15 +227,19 @@ fn main() {
         // disputait le port 8088 avec la premiere. Le second lancement rend
         // desormais simplement la fenetre existante.
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.show();
-                let _ = w.unminimize();
-                let _ = w.set_focus();
-            }
+            fenetres::montrer(app, fenetres::PRINCIPALE);
             // PLT-06 / PLT-07 : le second lancement apportait un fichier ou un lien.
             recevoir_ouvertures(app, ouvertures_de(args.into_iter().skip(1)));
         }))
         .manage(Ouvertures::default())
+        .manage(fenetres::Lecteur::default())
+        // UXD-25 : chaque fenêtre rouvre là où on l'a laissée. Le greffon ignore
+        // une place gardée sur un écran débranché depuis.
+        .plugin(tauri_plugin_window_state::Builder::default()
+            .with_state_flags(fenetres::memoire())
+            .with_filter(|etiquette| etiquette == fenetres::PRINCIPALE || etiquette == fenetres::LECTEUR)
+            .build())
+        .plugin(fenetres::greffon())
         .plugin(tauri_plugin_shell::init())
         // DSK-05 : notifications Windows natives (nouveaux chapitres, fenêtre réduite).
         .plugin(tauri_plugin_notification::init())
@@ -248,7 +252,8 @@ fn main() {
         // decider tout seul qu'un logiciel se lance a l'ouverture de session
         // n'est pas une amelioration, c'est une intrusion.
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier])
+        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier,
+            fenetres::ouvrir_lecteur, fenetres::lecteur_a_part, fenetres::definir_lecteur_a_part])
         .setup(|app| {
             let resource_dir = app.path().resource_dir()?;
             // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
@@ -265,6 +270,8 @@ fn main() {
             if let Some(o) = app.try_state::<Ouvertures>() {
                 if let Ok(mut f) = o.file.lock() { f.extend(ouvertures_de(std::env::args().skip(1))); }
             }
+
+            fenetres::relire_choix(app.handle());
 
             let jeton = jeton_aleatoire();
             app.manage(JetonLancement(jeton.clone()));
@@ -322,19 +329,13 @@ fn main() {
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, ev| match ev.id().as_ref() {
                     "ouvrir" => {
-                        if let Some(w) = app.get_webview_window("main") {
-                            let _ = w.show();
-                            let _ = w.unminimize();
-                            let _ = w.set_focus();
-                        }
+                        fenetres::montrer(app, fenetres::PRINCIPALE);
                     }
                     // La page sait trouver la dernière lecture (?reprendre=1,
                     // global.js) : la fenêtre n'a qu'à y aller.
                     "reprendre" => {
-                        if let Some(w) = app.get_webview_window("main") {
-                            let _ = w.show();
-                            let _ = w.unminimize();
-                            let _ = w.set_focus();
+                        fenetres::montrer(app, fenetres::PRINCIPALE);
+                        if let Some(w) = app.get_webview_window(fenetres::PRINCIPALE) {
                             let _ = w.eval("location.href = '/accueil.html?reprendre=1'");
                         }
                     }
@@ -344,6 +345,7 @@ fn main() {
                         // La fenêtre disparaît tout de suite ; la sauvegarde
                         // du jour (DAT-06) se fait avant que le serveur soit tué.
                         if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
+                        fenetres::enregistrer_lecture(app);
                         if let Some(j) = app.try_state::<JetonLancement>() {
                             sauvegarder_avant_fermeture(&j.0);
                         }
@@ -358,11 +360,7 @@ fn main() {
                         if button == tauri::tray::MouseButton::Left
                             && button_state == tauri::tray::MouseButtonState::Up
                         {
-                            if let Some(w) = tray.app_handle().get_webview_window("main") {
-                                let _ = w.show();
-                                let _ = w.unminimize();
-                                let _ = w.set_focus();
-                            }
+                            fenetres::montrer(tray.app_handle(), fenetres::PRINCIPALE);
                         }
                     }
                 })
@@ -381,11 +379,26 @@ fn main() {
             // Sur un hub, fermer la fenetre coupait la lecture des autres
             // appareils sans le dire. La sortie franche existe toujours :
             // « Quitter Inko » dans le menu de la zone de notification.
+            //
+            // UXD-25 : cela ne vaut que pour la fenêtre principale. La fenêtre
+            // d'un site se ferme pour de bon ; cachée, elle ne revenait plus.
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+                match window.label() {
+                    fenetres::PRINCIPALE => {
+                        api.prevent_close();
+                        fenetres::garder_places(window.app_handle());
+                        let _ = window.hide();
+                    }
+                    fenetres::LECTEUR => {
+                        api.prevent_close();
+                        fenetres::fermer_lecteur(window.app_handle());
+                    }
+                    _ => {}
+                }
                 return;
             }
+            // Fermer une fenêtre de lecture ou de site n'arrête pas le serveur.
+            if window.label() != fenetres::PRINCIPALE { return; }
             if let tauri::WindowEvent::Destroyed = event {
                 // Arrête proprement le backend quand la fenêtre se ferme.
                 if let Some(state) = window

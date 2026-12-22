@@ -118,7 +118,10 @@
                 { ico: 'interdit', libelle: 'Tout désélectionner', act: () => basculer(false) },
             ] : [
                 { ico: 'book', libelle: 'Lire ce chapitre', act: () => r.click() },
-                { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => window.open(r.href, '_blank', 'noopener') },
+                // L'application Windows n'a pas d'onglets : elle a une fenêtre de lecture (UXD-25).
+                window.MH.lireAPart
+                    ? { ico: 'externe', libelle: 'Lire dans une autre fenêtre', act: () => window.MH.lireAPart(r.getAttribute('href')) }
+                    : { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => window.open(r.href, '_blank', 'noopener') },
                 null,
                 { ico: lu ? 'oeil' : 'check', libelle: lu ? 'Marquer non lu' : 'Marquer lu', act: () => marquer([c], !lu) },
                 Number.isFinite(parseFloat(c.chapter)) && { ico: 'check', libelle: 'Lu jusqu’ici', act: () => marquer(jusquIci(c), true) },
