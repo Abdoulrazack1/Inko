@@ -7,7 +7,10 @@
 
     /** @param {any} liste  @param {() => void} surFait */
     async function ouvrir(liste, surFait) {
-        const [{ membres: foyer = [] }] = await Promise.all([window.API.me.foyer(), MH.feuille ? null : MH.charger('assets/js/feuille.js')]);
+        const [{ membres: foyer = [] }] = await Promise.all([
+            window.API.me.foyer().catch((e) => { if (e.status === 404) return {}; throw e; }),   // sur l'appareil seul : pas de foyer
+            MH.feuille ? null : MH.charger('assets/js/feuille.js'),
+        ]);
         const corps = document.createElement('div');
         if (!foyer.length) {
             corps.innerHTML = MH.html`<p class="lm-note">Tu es seul sur ce hub pour l’instant. Invite quelqu’un depuis l’administration, puis reviens ici.</p>`.toString();

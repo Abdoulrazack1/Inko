@@ -182,6 +182,8 @@
         lu: (x) => ({ ...x, chapter: numero(x.chapter) }),
         liste: (l) => ({
             description: null, rules: null, smart: false, ...l,
+            // Seul sur l'appareil : toute liste est à soi, sans invité (SOC-05).
+            role: 'proprietaire', proprietaire: { id: null, nom: '' }, membres: [],
             isPublic: !!(l.isPublic !== undefined ? l.isPublic : l.public),
             // Les pages lisent `id`, comme le PC le rend : sans lui, chaque série
             // d'une liste faite au téléphone ouvrait une fiche « undefined ».
