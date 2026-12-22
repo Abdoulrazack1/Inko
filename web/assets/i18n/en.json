@@ -20,6 +20,21 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Trouver la fiche": "Find the details",
+    "Une autre fiche": "Another match",
+    "Auteurs, résumé et couverture, chez AniList, MangaUpdates et Open Library.": "Authors, summary and cover, from AniList, MangaUpdates and Open Library.",
+    "Titre à chercher": "Title to look up",
+    "Aucune fiche à ce titre": "No match for this title",
+    "Essaie le titre d’origine, ou sans le sous-titre.": "Try the original title, or drop the subtitle.",
+    "Trouvée": "Found",
+    "Remettre": "Put back",
+    "Éditeur": "Publisher",
+    "Remplir aussi l’autre tome": "Fill in the other volume too",
+    "Série, auteurs, genres, éditeur et résumé. Leur titre et leur couverture ne changent pas.": "Series, authors, genres, publisher and summary. Their title and cover stay the same.",
+    "L’année s’écrit en quatre chiffres.": "Write the year with four digits.",
+    "La fiche ne s’est pas ouverte. Réessaie dans un instant.": "The details did not open. Try again in a moment.",
+    "Fiche de": "Details from",
+    ". Vérifie, puis enregistre.": ". Check them, then save.",
     "Garde des chapitres sur cet appareil pour les lire sans réseau.": "Keep chapters on this device to read them offline.",
     "Le système peut les effacer s’il manque de place.": "The system may erase them if space runs low.",
     "Protéger": "Protect",
@@ -2901,6 +2916,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^Sans réponse pour l’instant : (.+)$", "No answer for now: $1"],
+    ["^Remplir aussi les (\\d+) autres tomes$", "Fill in the $1 other volumes too"],
+    ["^Fiche enregistrée pour (\\d+) tomes$", "Details saved for $1 volumes"],
+    ["^Trouvé : ([\\s\\S]+)$", "Found: $1"],
+    ["^Avant : ([\\s\\S]+)$", "Before: $1"],
     ["^(\\d+) chapitres? · (\\d+) incomplets?$", "$1 chapters · $2 incomplete"],
     ["^(\\d+) chapitres? · en pause$", "$1 chapters · paused"],
     ["^(\\d+) pages? manquantes?$", "$1 missing pages"],

@@ -188,6 +188,8 @@ const EXTRA_ALLOWED = [
     'royalroadcdn.com',                      // couvertures RoyalRoad
     'gutenberg.org',                         // couvertures Gutenberg
     'wikimedia.org',                         // couvertures et illustrations de Wikisource
+    'mangaupdates.com',                      // fiches proposées (FMT-09)
+    'openlibrary.org', 'archive.org',        // idem ; Open Library range ses couvertures chez Internet Archive
     'compsci88.com', 'lowee.us',             // CDN WeebCentral
     'wp.com', 'gravatar.com',                // médias WordPress (Chireads & co)
 ];
