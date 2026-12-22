@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chercher dans le catalogue…": "Search the catalog…",
     "La liste est incomplète.": "The list is incomplete.",
     "Accès refusé par le site": "Access denied by the site",
     "Trop long à répondre": "Took too long to reply",
@@ -380,7 +381,6 @@
     "Chercher un réglage": "Search a setting",
     "Chercher un réglage…": "Search a setting…",
     "Chercher un titre dans ce catalogue": "Search a title in this catalogue",
-    "Chercher un titre dans ce catalogue…": "Search a title in this catalogue…",
     "Chiffrement indisponible sur ce navigateur": "Encryption unavailable in this browser",
     "Chiffrer et exporter": "Encrypt and export",
     "Choisir la bonne": "Pick the right one",

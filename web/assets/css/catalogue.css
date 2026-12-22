@@ -212,6 +212,7 @@
 .results-actions { display: flex; align-items: center; gap: 10px; }
 .view-toggle { display: flex; }
 .view-btn {
+  display: grid; place-items: center; padding: 0;
   width: 32px; height: 32px; border-radius: var(--radius2);
   border: 1px solid var(--border); background: var(--bg3);
   color: var(--text2); font-size: var(--t-m); transition: var(--transition-etat);
@@ -293,7 +294,7 @@
 @media (max-width: 768px) {
   .results-grid { grid-template-columns: repeat(3, 1fr); gap: var(--grille-gouttiere-dense); }
   .collections-mini-grid { grid-template-columns: 1fr; }
-  .results-header { flex-wrap: wrap; gap: 10px; }
+  .results-header { gap: 10px; }
   .catalogue-actions-bar { flex-wrap: wrap; }
   .catalogue-title { font-size: var(--t-xl); }
   .filter-section { margin-bottom: var(--sp-3); }
@@ -423,10 +424,11 @@
 
 /* PER-03 : « N résultats » arrive avec la première réponse. Vide, le
    compteur ne prenait aucune ligne et les boutons de vue montaient à sa
-   place ; rempli, il les repoussait d'une ligne. Sa ligne est réservée. */
+   place ; rempli, il les repoussait d'une ligne. Sa hauteur est réservée, et
+   il partage sa ligne avec les boutons sans jamais passer dessous. */
 .results-count { min-height: 1.5em; }
 @media (max-width: 768px) {
-  .results-count { flex: 1 0 100%; }
+  .results-count { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* PER-03 : le bouton « Filtres » est dans le HTML au lieu d'être inséré
@@ -436,4 +438,25 @@
 .cat-btn-filtres { display: none; min-height: 44px; }
 @media (max-width: 900px) {
   .cat-btn-filtres { display: inline-flex; }
+}
+
+/* ── Téléphone : chercher et filtrer sur une rangée ───────────────────
+   Bouton Filtres pleine largeur, sous-titre, puces, champ, « Lecture
+   aléatoire », compte puis tri : sept étages avant la première couverture.
+   Il en reste trois — le champ et ses filtres, les sources, le compte et le
+   tri. « Lecture aléatoire » est dans « Plus ». */
+.cat-btn-filtres .lib-filter-count { min-width: 18px; border-radius: var(--r-pastille); background: var(--accent); color: var(--sur-couleur); font-size: var(--t-xs); text-align: center; }
+@media (max-width: 768px) {
+  /* La seconde colonne, celle du bouton, naît de son placement. */
+  .catalogue-header { gap: var(--sp-3) var(--sp-2); margin-bottom: var(--sp-3); }
+  .catalogue-header-left { display: contents; }
+  .catalogue-desc, #btnRandom { display: none; }
+  .cat-search { grid-area: 1 / 1; margin: 0; max-width: none; }
+  .cat-search input { height: 44px; }
+  .cat-btn-filtres { grid-area: 1 / 2; position: relative; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .cat-filtres-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cat-btn-filtres .lib-filter-count { position: absolute; top: -4px; right: -4px; }
+  .cat-sourcebar { grid-area: 2 / 1 / auto / span 2; margin: 0; }
+  .catalogue-actions-bar { grid-area: 3 / 1 / auto / span 2; margin: 0; }
+  .catalogue-actions-bar:has(#activeFiltersCount:empty) { display: none; }
 }

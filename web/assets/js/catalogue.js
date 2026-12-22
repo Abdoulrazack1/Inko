@@ -1378,16 +1378,9 @@
         // barre latérale masquée et le bouton affiché.
         const mq = window.matchMedia('(max-width: 900px)');
         const surTelephone = () => mq.matches;
-        let bouton = document.getElementById('btnFiltresFeuille');
-        if (!bouton) {
-            bouton = document.createElement('button');
-            bouton.id = 'btnFiltresFeuille';
-            bouton.className = 'btn btn-secondary btn-sm';
-            bouton.style.cssText = 'min-height:44px;display:none';
-            bouton.textContent = 'Filtres';
-            const ancre = document.querySelector('.catalogue-toolbar, .catalogue-header') || barre.parentElement;
-            ancre.insertBefore(bouton, ancre.firstChild);
-        }
+        const bouton = document.getElementById('btnFiltresFeuille');
+        const nombre = document.getElementById('catFiltresN');
+        if (!bouton || !nombre) return;
 
         // Le compteur sur le bouton dit ce qui est actif SANS ouvrir la
         // feuille : sans lui, il faut ouvrir pour savoir si on filtre.
@@ -1395,7 +1388,8 @@
             + activeDemo.size + (lastQuery ? 1 : 0);
         const majBouton = () => {
             const n = compter();
-            bouton.textContent = n ? `Filtres (${n})` : 'Filtres';
+            nombre.textContent = String(n);
+            nombre.hidden = !n;
         };
 
         let ouverte = null;

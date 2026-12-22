@@ -40,7 +40,7 @@ test('catalogue : barre des sources et bouton « Filtres » présents dès le pr
     assert.match(CAT_CSS, /\n\.cat-sourcebar \{\s*display: flex; flex-wrap: nowrap; overflow-x: auto;/,
         'une seule rangée à toute largeur : à la ligne ou non selon la police, la page sautait');
 
-    assert.match(CAT_HTML, /<button type="button" id="btnFiltresFeuille" class="[^"]*cat-btn-filtres">Filtres<\/button>/);
+    assert.match(CAT_HTML, /<button type="button" id="btnFiltresFeuille" class="[^"]*cat-btn-filtres">.*Filtres<\/span>/);
     // Même frontière que `initFeuilleFiltres` (matchMedia 900 px).
     assert.match(lire('web', 'assets', 'js', 'catalogue.js'), /matchMedia\('\(max-width: 900px\)'\)/);
     assert.match(CAT_CSS, /@media \(max-width: 900px\) \{\s*\.cat-btn-filtres \{ display: inline-flex; \}/);
