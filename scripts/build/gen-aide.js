@@ -43,7 +43,13 @@ function lire(md) {
         else if (bloc) bloc[1] += ' ' + ligne.trim();
         else { bloc = ['p', ligne.trim()]; s.blocs.push(bloc); }
     }
-    for (const x of sujets) for (const b of x.blocs) if (b[0] !== 'code') b[1] = b[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+    // Une espace insécable devant « ? », « : » et dans les guillemets : le signe
+    // ne tombe plus seul au début d'une ligne.
+    const insecable = (t) => t.replace(/ (?=[?!:;»])/g, '\u00a0').replace(/« /g, '«\u00a0');
+    for (const x of sujets) {
+        x.titre = insecable(x.titre);
+        for (const b of x.blocs) if (b[0] !== 'code') b[1] = insecable(b[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'));
+    }
     return sujets;
 }
 

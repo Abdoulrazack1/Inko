@@ -7,7 +7,16 @@ test('les thèmes, la recherche sans accents, et rien trouvé', async ({ page })
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/aide.html');
     await expect(page.getByRole('heading', { name: 'Romans', level: 2 })).toBeVisible();
-    expect(await page.locator('.ai-theme a').count()).toBeGreaterThan(40);
+    // Neuf thèmes, chacun avec ses premiers sujets et la suite d'un geste.
+    await expect(page.locator('.ai-theme')).toHaveCount(9);
+    await expect(page.locator('.ai-debut a')).toHaveCount(4);
+    await page.getByRole('link', { name: /^Voir les \d+ sujets$/ }).nth(1).click();
+    await expect(page).toHaveURL(/#theme-romans$/);
+    await expect(page).toHaveTitle('Inko — Romans');
+    await expect(page.locator('#aiTitre')).toBeFocused();
+    expect(await page.locator('.ai-reponses li').count()).toBeGreaterThan(8);
+    await page.goBack();
+    await expect(page.locator('.ai-theme')).toHaveCount(9);
 
     const champ = page.getByLabel('Chercher dans l’aide');
     await champ.fill('TELEPHONE rattrape');
@@ -32,10 +41,15 @@ test('un sujet s’ouvre seul, en haut ; Retour ramène à la recherche', async 
     const reponse = page.locator('.ai-reponses a', { hasText: 'Sauvegarder et restaurer' });
     await reponse.click();
     await expect(page.locator('.ai-sujet')).toHaveCount(1);
-    await expect(page.locator('.ai-sujet > h2')).toBeFocused();
-    await expect(page.locator('.ai-sujet > h2')).toBeInViewport();
+    await expect(page.locator('#aiTitre')).toBeFocused();
+    await expect(page.locator('#aiTitre')).toBeInViewport();
     await expect(page).toHaveTitle('Inko — Sauvegarder et restaurer');
     await expect(page.locator('.ai-voisins [aria-current]')).toHaveText('Sauvegarder et restaurer');
+    // Du même thème, le sujet suivant est à un geste ; Retour y ramène.
+    await page.getByRole('link', { name: /^Sujet suivant/ }).click();
+    await expect(page.locator('#aiTitre')).toHaveText('Changer d\'appareil');
+    await page.goBack();
+    await expect(page.locator('#aiTitre')).toHaveText('Sauvegarder et restaurer');
     await page.goBack();
     await expect(reponse).toBeVisible();
     await expect(page.getByLabel('Chercher dans l’aide')).toHaveValue('sauvegarde');
@@ -45,15 +59,16 @@ test('un sujet s’ouvre seul, en haut ; Retour ramène à la recherche', async 
     await expect(page).toHaveURL(/aide\.html$/);
 });
 
-test('un lien direct vers un sujet ; au téléphone, les thèmes se déplient', async ({ page }) => {
+test('un lien direct vers un sujet ; au téléphone, un thème s’ouvre seul', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/aide.html#sauvegarder-et-restaurer');
-    await expect(page.locator('.ai-sujet > h2')).toHaveText('Sauvegarder et restaurer');
+    await expect(page.locator('#aiTitre')).toHaveText('Sauvegarder et restaurer');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/aide.html');
     const lien = page.getByRole('link', { name: 'Changer la voix qui lit un roman' });
     await expect(lien).toBeHidden();
-    await page.locator('summary', { hasText: 'Romans' }).click();
+    await page.locator('.ai-theme-tete', { hasText: 'Romans' }).click();
+    await expect(page.locator('.appbar-titre')).toHaveText('Romans');
     await expect(lien).toBeVisible();
     expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await lien.click();

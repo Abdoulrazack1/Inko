@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "De quoi as-tu besoin ?": "What do you need?",
+    "Une source, le téléphone…": "A source, the phone…",
+    "Sujet suivant": "Next topic",
+    "Dans ce thème": "In this section",
     "Oublié": "Forgot",
     "Chargement du journal…": "Loading the journal…",
     "Mots": "Words",
@@ -3044,7 +3048,6 @@
     "Centre d’aide": "Help centre",
     "Les réponses suivent l’interface : les noms en gras sont ceux des boutons et des réglages.": "Answers follow the interface: names in bold are those of buttons and settings.",
     "Chercher dans l’aide": "Search the help",
-    "Une source, une sauvegarde, le téléphone…": "A source, a backup, the phone…",
     "Signaler un problème": "Report a problem",
     "Le diagnostic dit la version, le mode, la source active et les dernières erreurs. Il ne contient ni mot de passe, ni adresse, ni titre d’œuvre : tu peux le coller tel quel dans un signalement.": "The diagnostic gives the version, mode, active source and latest errors. It contains no password, address or title: you can paste it as is into a report.",
     "Copier mon diagnostic": "Copy my diagnostic",
@@ -3301,6 +3304,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Voir les (\\d+) sujets$", "See all $1 topics"],
+      ["^(\\d+) sujets?$", "$1 topics"],
       ["^(1) mot gardé$", "$1 word saved"],
       ["^(.+) mots gardés$", "$1 words saved"],
       ["^(1) mot à revoir$", "$1 word to review"],
