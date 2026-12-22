@@ -36,16 +36,17 @@
         const foyer = document.activeElement?.closest?.('.df-rangee')?.dataset.id, quoi = document.activeElement?.className;
         const rates = items.filter((i) => i.bloque).length;
 
-        zone.innerHTML = MH.html`<section class="dl-group" aria-labelledby="dfTitre">
-            <div class="dl-ghead">
-                <div class="dl-gtitle"><span id="dfTitre">File d’attente</span>
-                    <div class="dl-gcount">${`${items.length} chapitre${items.length > 1 ? 's' : ''}${rates ? ` · ${rates} en échec` : ''}${pause ? ' · en pause' : ''}`}</div>
-                    ${attente ? MH.html`<div class="dl-attente" role="status">${window.MHDlPage.ATTENTES[attente]}</div>` : ''}
+        zone.innerHTML = MH.html`<section class="df-file" aria-labelledby="dfTitre">
+            <div class="df-tete">
+                <h2 id="dfTitre">File d’attente</h2>
+                <span class="df-compte">${`${items.length} chapitre${items.length > 1 ? 's' : ''}${rates ? ` · ${rates} en échec` : ''}${pause ? ' · en pause' : ''}`}</span>
+                <div class="df-gestes">
+                    ${attente ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
+                    ${rates ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqRates">Relancer les échecs</button>` : ''}
+                    <button type="button" class="btn btn-secondary btn-sm" id="dlqPause">${pause ? 'Reprendre' : 'Mettre en pause'}</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="dlqVider">Vider</button>
                 </div>
-                ${attente ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
-                ${rates ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqRates">Relancer les échecs</button>` : ''}
-                <button type="button" class="btn btn-secondary btn-sm" id="dlqPause">${pause ? 'Reprendre' : 'Mettre en pause'}</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="dlqVider">Vider la file</button>
+                ${attente ? MH.html`<p class="dl-attente" role="status">${window.MHDlPage.ATTENTES[attente]}</p>` : ''}
             </div>
             <ul class="df-rangees">${items.map((it, i) => MH.html`<li class="${'df-rangee' + (it.bloque ? ' rate' : '')}" data-id="${it.chapterId}">
                 <button type="button" class="df-poignee" aria-label="${`Déplacer ${titreDe(it)}, ${chapitreDe(it)}`}" aria-describedby="dfAide">${MH.brut(MH.glisserRangees.POIGNEE)}</button>

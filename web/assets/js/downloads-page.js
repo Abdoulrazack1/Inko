@@ -8,19 +8,7 @@
             document.getElementById('dlBody').innerHTML = `<div class="dl-empty">Téléchargements non supportés par ce navigateur.</div>`;
             return;
         }
-        document.getElementById('dlClearAll').addEventListener('click', async () => {
-            // Même raison qu'au-dessus, et le chiffre pèse davantage ici :
-            // c'est le geste le plus destructeur de la page.
-            const combien = poidsTotal
-                ? `Cela libérera ${fmtSize(poidsTotal)}, et les chapitres devront être retéléchargés.`
-                : 'Les chapitres devront être retéléchargés.';
-            if (!await MH.confirm('Supprimer TOUS les chapitres téléchargés ?', {
-                danger: true, okText: 'Tout supprimer', message: combien })) return;
-            const all = await window.Downloads.list();
-            await Promise.all(all.map(c => window.Downloads.remove(c.chapterId)));
-            MH.toast?.('Téléchargements supprimés');
-            render();
-        });
+        document.getElementById('dlPlus').addEventListener('click', (e) => menuPage(/** @type {HTMLElement} */ (e.currentTarget)));
         const pre = document.getElementById('dlPrechauffe');
         if (pre) {
             pre.checked = window.Storage?.getPref?.('prechauffe') === '1';
@@ -47,7 +35,6 @@
         }
 
         window.MHDlPage?.brancher(render);
-        document.getElementById('dlPurge')?.addEventListener('click', purgerLus);
         document.getElementById('dlValise')?.addEventListener('click', () => window.MHValise?.ouvrir());
         const budget = document.getElementById('dlBudget');
         if (budget) {
@@ -85,6 +72,32 @@
         render();
     });
 
+    // ── Le menu de la page : les deux gestes rares ───────────
+    async function menuPage(btn) {
+        try { await MH.charger('assets/js/menu-contexte.js'); } catch (e) { MH.toastErreur(e); return; }
+        const r = btn.getBoundingClientRect();
+        MH.menuContexte({
+            titre: 'Téléchargements', x: r.right, y: r.bottom, declencheur: btn,
+            entrees: [
+                { ico: 'zap', libelle: 'Retirer ce qui est déjà lu', act: purgerLus },
+                null,
+                { ico: 'corbeille', libelle: 'Tout supprimer', danger: true, act: toutSupprimer },
+            ],
+        });
+    }
+    async function toutSupprimer() {
+        // Même raison que pour une série, et le chiffre pèse davantage ici :
+        // c'est le geste le plus destructeur de la page.
+        const combien = poidsTotal
+            ? `Cela libérera ${MH.octets(poidsTotal)}, et les chapitres devront être retéléchargés.`
+            : 'Les chapitres devront être retéléchargés.';
+        if (!await MH.confirm('Supprimer TOUS les chapitres téléchargés ?', { danger: true, okText: 'Tout supprimer', message: combien })) return;
+        const all = await window.Downloads.list();
+        await Promise.all(all.map(c => window.Downloads.remove(c.chapterId)));
+        MH.toast?.('Téléchargements supprimés');
+        render();
+    }
+
     // ── Libérer de la place : le déjà lu d'abord ─────────────
     // Le contexte vient du serveur (chapitres lus, position par série). Sans
     // lui — hors ligne — on ne sait pas ce qui a été lu : on ne supprime rien
@@ -114,20 +127,12 @@
         const n = plan.aSupprimer.length;
         if (!await MH.confirm(`Supprimer ${n} chapitre${n > 1 ? 's' : ''} déjà lu${n > 1 ? 's' : ''} ?`, {
             okText: 'Supprimer',
-            message: (plan.octets ? `Cela libérera environ ${fmtSize(plan.octets)}. ` : '')
+            message: (plan.octets ? `Cela libérera environ ${MH.octets(plan.octets)}. ` : '')
                 + (plan.proteges ? `Les ${plan.proteges} chapitre(s) qui te restent à lire sont gardés.` : 'Ce qui reste à lire est gardé.'),
         })) return;
         for (const c of plan.aSupprimer) await window.Downloads.remove(c.chapterId);
         MH.toast?.(`${n} chapitre(s) supprimé(s)`);
         render();
-    }
-
-    function fmtSize(n) {
-        n = +n || 0;
-        if (n < 1024) return n + ' o';
-        if (n < 1048576) return (n / 1024).toFixed(0) + ' Ko';
-        if (n < 1073741824) return (n / 1048576).toFixed(1) + ' Mo';
-        return (n / 1073741824).toFixed(2) + ' Go';
     }
 
     // Audit AMEL-78 : « 6 Mo utilises » ne dit pas PAR QUOI. Sans repartition,
@@ -153,10 +158,11 @@
         tailles.forEach(t => {
             const el = document.querySelector(`[data-poids="${CSS.escape(t.mangaId)}"]`);
             if (!el) return;
-            const part = total ? Math.round((t.bytes / total) * 100) : 0;
-            el.textContent = ` · ${fmtSize(t.bytes)}${t.estimated ? ' (estime)' : ''}`
-                + (part >= 10 ? ` · ${part}% de tes téléchargements` : '');
+            el.textContent = `${t.estimated ? '≈ ' : ''}${MH.octets(t.bytes)}`;
+            if (t.estimated) el.title = 'Estimé d’après une partie des chapitres';
         });
+        const somme = document.getElementById('dlSomme');
+        if (somme && total) somme.textContent = ` · ${MH.octets(total)}`;
         // La plus lourde d'abord : c'est celle qu'on veut voir quand on cherche
         // de la place. Sans ce tri, la liste reste chronologique et la serie a
         // supprimer peut etre en bas.
@@ -195,7 +201,7 @@
         const connus = [...lot].map(id => poidsConnus.get(id)).filter(Boolean);
         const octets = connus.reduce((n, p) => n + p.bytes, 0);
         document.getElementById('dlLotCompte').textContent = lot.size
-            ? `${lot.size} série(s) choisie(s)${connus.length === lot.size ? ` · ${fmtSize(octets)}` : ''}` : 'Choisis les séries à exporter ou supprimer';
+            ? `${lot.size} série(s) choisie(s)${connus.length === lot.size ? ` · ${MH.octets(octets)}` : ''}` : 'Choisis les séries à exporter ou supprimer';
         document.getElementById('dlLotSuppr').disabled = !lot.size;
         document.getElementById('dlLotCbz').disabled = !lot.size;
     }
@@ -265,8 +271,7 @@
         const d = new Date(c.savedAt);
         if (Number.isNaN(d.getTime())) return '';
         const iso = d.toISOString();
-        return `<span class="dl-date" style="font-size:var(--t-xs);color:var(--text3);white-space:nowrap"`
-            + ` title="Téléchargé le ${MH.fullDate(iso)}">${MH.relTime(iso)}</span>`;
+        return MH.html`<span class="dl-date" title="${`Téléchargé le ${MH.fullDate(iso)}`}">${MH.relTime(iso)}</span>`;
     }
 
     // ── Le menu d'une série : l'emporter, la supprimer ───────
@@ -295,7 +300,7 @@
         // recommencer parce qu'on n'en a pas repris assez.
         const p = poidsConnus.get(id);
         const combien = p
-            ? `Cela libérera ${p.estimated ? 'environ ' : ''}${fmtSize(p.bytes)}.`
+            ? `Cela libérera ${p.estimated ? 'environ ' : ''}${MH.octets(p.bytes)}.`
             : 'Les chapitres devront être retéléchargés.';
         if (!await MH.confirm('Supprimer tous les chapitres de cette série ?', {
             danger: true, okText: 'Supprimer', message: combien })) return;
@@ -303,7 +308,7 @@
         MH.toast?.('Série supprimée des téléchargements'); render();
     }
     async function exporterCbz(btn, id) {
-        const compte = btn.closest('.dl-ghead').querySelector('.dl-gcount'), avant = compte.innerHTML;
+        const compte = btn.closest('.dl-ghead').querySelector('.dl-gcount'), avant = compte.textContent;
         btn.disabled = true;
         try {
             const r = await window.Downloads.exporterCbz(id, {
@@ -318,103 +323,114 @@
                 + (r.manquantes ? ` — ${r.manquantes} page(s) absente(s) du cache, non incluses` : ''));
         } catch (e) {
             MH.toast?.(e.message || 'Export impossible');
-        } finally { btn.disabled = false; compte.innerHTML = avant; }
+        } finally { btn.disabled = false; compte.textContent = avant; }
+    }
+
+    // ── Reprendre : le chapitre qu'on lirait maintenant ──────
+    // La position vient du compte. Sans réseau et sans copie, on propose le
+    // premier chapitre gardé : c'est encore le plus probable.
+    let positions = {};
+    const numero = (c) => parseFloat(c.chapterNum) || 0;
+    function aLire(chaps, mangaId) {
+        const p = positions[mangaId], n = parseFloat(p?.chapter);
+        if (!Number.isFinite(n)) return chaps[0];
+        const fini = p.total > 0 && p.page >= p.total;
+        return chaps.find(c => (fini ? numero(c) > n : numero(c) >= n)) || chaps[0];
+    }
+    const ouvertes = new Set();   // les séries dépliées, gardées quand la page se redessine
+
+    function chapitreHTML(c) {
+        const manque = c.kind !== 'novel' && c.incomplete && c.failed > 0 ? c.failed : 0;
+        const num = c.chapterNum == null || c.chapterNum === '' ? '' : `${MH.unitLabel(c.source)} ${c.chapterNum}`;
+        const nom = num || c.chapterTitle || 'Chapitre';
+        return MH.html`<li class="dl-chap">
+            <a class="grow" href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}"><span>${nom}</span>
+                ${num && c.chapterTitle && c.chapterTitle !== num ? MH.html`<small>${c.chapterTitle}</small>` : ''}
+                ${c.auto ? MH.html`<small title="Préparé d’avance ; retiré une fois dépassé">d’avance</small>` : ''}
+                ${manque ? MH.html`<small class="dl-manque" data-dlprog="${c.chapterId}">${`${manque} page${manque > 1 ? 's' : ''} manquante${manque > 1 ? 's' : ''}`}</small>` : ''}</a>
+            ${MH.brut(dateTelechargement(c))}
+            ${manque ? MH.html`<button type="button" class="btn btn-ghost btn-sm" data-retry="${c.chapterId}">Relancer</button>` : ''}
+            <button type="button" class="df-plus" data-delchap="${c.chapterId}" aria-label="${`Supprimer le téléchargement de ${nom}`}" title="Supprimer ce téléchargement">${MH.brut(MH.icon('corbeille', 16))}</button>
+        </li>`;
+    }
+    function groupeHTML(g, seul) {
+        const chaps = [...(g.chapters || [])].sort((a, b) => numero(a) - numero(b));
+        const titre = g.mangaTitle || g.mangaId, le = Math.max(0, ...chaps.map(c => new Date(c.savedAt || 0).getTime() || 0));
+        const ouvert = seul || ouvertes.has(g.mangaId), suite = aLire(chaps, g.mangaId), n = chaps.length;
+        const manque = chaps.filter(c => c.kind !== 'novel' && c.incomplete && c.failed > 0).length;
+        const unite = MH.unitLabel(suite.source, { short: true }), num = MH.chapNum(suite.chapterNum);
+        return MH.html`<section class="dl-group" data-manga="${g.mangaId}" data-titre="${titre}" data-le="${le}">
+            <div class="dl-ghead">
+                <input type="checkbox" class="dl-coche" value="${g.mangaId}" aria-label="${`Choisir : ${titre}`}"${lot.has(g.mangaId) ? MH.brut(' checked') : ''}>
+                <img class="dl-gcover" src="${MH.brut(MH.cover(g.cover || chaps[0]?.cover || ''))}" alt="" loading="lazy" decoding="async" data-repli="cacher">
+                <h2 class="dl-gtitle"><button type="button" aria-expanded="${String(ouvert)}">
+                    <span class="dl-gnom">${titre}</span>
+                    <span class="dl-gcount">${`${n} chapitre${n > 1 ? 's' : ''}${manque ? ` · ${manque} incomplet${manque > 1 ? 's' : ''}` : ''}`}</span></button></h2>
+                <span class="dl-poids" data-poids="${g.mangaId}"></span>
+                <a class="btn btn-ghost btn-sm dl-lire" href="${MH.readerHref(suite.mangaId, suite.chapterId, suite.source)}" aria-label="${`Lire ${titre}, ${unite} ${num}`}">${MH.brut(MH.icon('play', 14))}<span><i>${unite}</i> ${num}</span></a>
+                <button type="button" class="df-plus" data-plus="${g.mangaId}" aria-haspopup="menu" aria-label="${`Actions pour ${titre}`}">${MH.brut(MH.icon('points', 18))}</button>
+            </div>
+            <ul class="dl-chaps"${ouvert ? '' : MH.brut(' hidden')}>${chaps.map(chapitreHTML)}</ul>
+        </section>`;
+    }
+
+    /** Ce qui est gardé, et si le système peut l'effacer. */
+    async function resumer(total, series) {
+        const z = document.getElementById('dlStorage'), alertes = document.getElementById('dlAlertes');
+        alertes.textContent = '';
+        document.getElementById('dlPlus').hidden = !total;
+        document.getElementById('dlValise').classList.toggle('btn-primary', !total);
+        if (!total) { z.textContent = 'Garde des chapitres sur cet appareil pour les lire sans réseau.'; return; }
+        z.innerHTML = MH.html`<strong>${`${total} chapitre${total > 1 ? 's' : ''}`}</strong><i> · </i><span>${`${series} série${series > 1 ? 's' : ''}`}</span><span id="dlSomme"></span>`;
+        const st = await window.Downloads.storage().catch(() => null);
+        if (!st || !st.quota) return;
+        if (st.usage / st.quota > 0.8) {
+            alertes.insertAdjacentHTML('beforeend', MH.html`<p class="dl-alerte">${`Il ne reste que ${MH.octets(Math.max(0, st.quota - st.usage))} pour Inko.`}</p>`.toString());
+        }
+        // P2.3 : dire si ces téléchargements SURVIVRONT. Le stockage d'un
+        // WebView est effaçable par le système quand la place manque : se taire
+        // serait une promesse qui casse dans le train, sans réseau pour
+        // recommencer. Et rien à dire quand tout est protégé.
+        if (st.persistant || !navigator.storage?.persist) return;
+        alertes.insertAdjacentHTML('beforeend', '<p class="dl-alerte"><span>Le système peut les effacer s’il manque de place.</span> <button type="button" class="btn btn-ghost btn-sm" aria-label="Protéger ces téléchargements">Protéger</button></p>');
+        const b = /** @type {HTMLButtonElement} */ (alertes.querySelector('button'));
+        b.addEventListener('click', async () => {
+            b.disabled = true;
+            const ok = await window.Downloads.demanderPersistance();
+            MH.toast?.(ok
+                ? 'Téléchargements protégés — le système ne les effacera plus.'
+                : 'Le système a refusé. Installer l’application (ou l’ouvrir plus souvent) rend la demande acceptable.');
+            if (ok) b.closest('.dl-alerte').remove(); else b.disabled = false;
+        });
     }
 
     async function render() {
         const body = document.getElementById('dlBody');
         const groups = await window.Downloads.byManga();
         const total = await window.Downloads.count();
-        document.getElementById('dlClearAll').style.display = total ? '' : 'none';
-        const purge = document.getElementById('dlPurge');
-        if (purge) purge.hidden = !total;
-
-        // Estimation de l'espace (quota navigateur)
-        try {
-            const st = await window.Downloads.storage();
-            if (st && st.quota) {
-                const bar = document.getElementById('dlBar');
-                bar.style.display = '';
-                bar.firstElementChild.style.width = Math.min(100, (st.usage / st.quota) * 100) + '%';
-                // P2.3 : dire si ces téléchargements SURVIVRONT. Le stockage
-                // d'un WebView est effaçable par le système sous pression
-                // mémoire — annoncer « disponibles hors-ligne » sans le
-                // préciser serait une promesse qu'on ne tient pas, et qui se
-                // casse au pire moment : dans le train, sans réseau pour
-                // recommencer.
-                const garantie = st.persistant
-                    ? 'Conservés tant que tu ne les supprimes pas.'
-                    : 'Le système peut les effacer s’il manque de place — retélécharge avant un trajet.';
-                document.getElementById('dlStorage').textContent =
-                    `${total} chapitre(s) · ${fmtSize(st.usage)} utilisés sur ${fmtSize(st.quota)} disponibles. ${garantie}`;
-            } else {
-                document.getElementById('dlStorage').textContent = `${total} chapitre(s) disponible(s) hors-ligne.`;
-            }
-            // Proposer la persistance quand elle manque ET qu'il y a quelque
-            // chose à protéger. Un bouton qui apparaît sans raison est du bruit.
-            if (total && st && !st.persistant && navigator.storage?.persist) {
-                const z = document.getElementById('dlStorage');
-                const b = document.createElement('button');
-                b.className = 'btn btn-secondary btn-sm';
-                b.style.cssText = 'margin-left:10px;min-height:44px';
-                b.textContent = 'Protéger ces téléchargements';
-                b.addEventListener('click', async () => {
-                    b.disabled = true;
-                    const ok = await window.Downloads.demanderPersistance();
-                    window.MH?.toast?.(ok
-                        ? 'Téléchargements protégés — le système ne les effacera plus.'
-                        : 'Le système a refusé. Installer l’application (ou l’ouvrir plus souvent) rend la demande acceptable.');
-                    if (ok) render();
-                    else b.disabled = false;
-                });
-                z.appendChild(b);
-            }
-        } catch (e) { window.MH?.err?.('downloads-page.js', e); }
+        try { positions = (await API.me.progress()) || {}; } catch (e) { /* hors ligne : le premier chapitre gardé */ }
+        resumer(total, groups.length);
 
         if (!groups.length) {
             document.getElementById('dlOutils').hidden = true;
-            MH.poserEtatVide(body, {
-                icone: 'download', titre: 'Aucun téléchargement',
-                texte: 'Depuis un chapitre, clique sur l’icône de téléchargement pour le lire hors-ligne.',
-            });
+            body.textContent = '';
+            // Une file au-dessus : des chapitres arrivent, la page n'est pas vide.
+            if (!window.DlFile?.liste().length) {
+                MH.poserEtatVide(body, {
+                    icone: 'download', titre: 'Rien n’est encore téléchargé',
+                    texte: 'Sur la fiche d’une série ou dans un chapitre, touche l’icône de téléchargement.',
+                });
+            }
             return;
         }
 
-        body.innerHTML = groups.map(g => {
-            const chaps = (g.chapters || []).sort((a, b) => (parseFloat(a.chapterNum) || 0) - (parseFloat(b.chapterNum) || 0));
-            const cover = g.cover || (chaps[0] && chaps[0].cover) || '';
-            const le = Math.max(0, ...chaps.map(c => new Date(c.savedAt || 0).getTime() || 0));
-            return `<div class="dl-group" data-manga="${MH.esc(g.mangaId)}" data-titre="${MH.esc(g.mangaTitle || g.mangaId)}" data-le="${le}">
-                <div class="dl-ghead">
-                    <input type="checkbox" class="dl-coche" value="${MH.esc(g.mangaId)}" aria-label="Choisir : ${MH.esc(g.mangaTitle || g.mangaId)}"${lot.has(g.mangaId) ? ' checked' : ''}>
-                    <img class="dl-gcover" src="${MH.cover(cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
-                    <div class="dl-gtitle">${MH.esc(g.mangaTitle || g.mangaId)}
-                        <div class="dl-gcount">${chaps.length} chapitre(s)<span data-poids="${MH.esc(g.mangaId)}"></span></div>
-                    </div>
-                    <button type="button" class="df-plus" data-plus="${MH.esc(g.mangaId)}" aria-haspopup="menu" aria-label="Actions pour ${MH.esc(g.mangaTitle || g.mangaId)}">${MH.icon('points', 18)}</button>
-                </div>
-                ${chaps.map(c => {
-                    const incomplete = c.kind !== 'novel' && c.incomplete && c.failed > 0;
-                    return `
-                    <div class="dl-chap">
-                        <span class="tag">${c.kind === 'novel' ? 'texte' : 'manga'}</span>
-                        <a class="grow" href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" style="text-decoration:none;color:inherit">
-                            ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}
-                            ${c.auto ? '<span class="dl-auto" title="Préparé d’avance ; retiré une fois dépassé">d’avance</span>' : ''}
-                            ${incomplete ? `<span style="color:#f59e0b;font-size:var(--t-xs);margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">${c.failed} page(s) manquante(s)</span>` : ''}
-                        </a>
-                        <!-- Depuis quand cette copie dort ici.
-                             « savedAt » était enregistré à chaque téléchargement
-                             et n'était affiché nulle part. C'est pourtant ce
-                             qui permet de choisir quoi supprimer quand la place
-                             manque — et cette page prévient justement que le
-                             système peut tout effacer. -->
-                        ${dateTelechargement(c)}
-                        ${incomplete ? `<button class="btn btn-ghost btn-sm" data-retry="${MH.esc(c.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
-                        <button class="btn btn-ghost btn-sm" data-delchap="${MH.esc(c.chapterId)}" aria-label="Supprimer le téléchargement de ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}" title="Supprimer ce téléchargement">✕</button>
-                    </div>`; }).join('')}
-            </div>`;
-        }).join('');
+        body.innerHTML = MH.html`${groups.map(g => groupeHTML(g, groups.length === 1))}`;
+        body.querySelectorAll('.dl-gtitle button').forEach(b => b.addEventListener('click', () => {
+            const g = b.closest('.dl-group'), ouvrir = b.getAttribute('aria-expanded') !== 'true';
+            b.setAttribute('aria-expanded', String(ouvrir));
+            /** @type {HTMLElement} */ (g.querySelector('.dl-chaps')).hidden = !ouvrir;
+            ouvertes[ouvrir ? 'add' : 'delete'](g.dataset.manga);
+        }));
 
         for (const id of [...lot]) if (!groups.some(g => g.mangaId === id)) lot.delete(id);
         ranger();

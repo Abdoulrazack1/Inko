@@ -2,8 +2,8 @@
    téléchargement (DL-04), les séries d'une saga (BIB-15). Hauteur égale : le
    geste n'a qu'à compter. Mouvement : assets/js/glisser-rangees.js. */
 .df-rangees { list-style: none; margin: 0; padding: 0; }
-.df-rangee { display: flex; align-items: center; gap: var(--sp-3); height: 64px; box-sizing: border-box; padding: 0 var(--sp-2) 0 0; border-top: 1px solid var(--border); background: var(--bg2); font-size: var(--t-s); }
-.df-rangee:first-child { border-top: 0; }
+.df-rangee { display: flex; align-items: center; gap: var(--sp-3); height: 64px; box-sizing: border-box; padding: 0 var(--sp-2) 0 0; border-top: 1px solid var(--border); background: var(--bg); font-size: var(--t-s); }
+.saga-series .df-rangee:first-child { border-top: 0; }
 .df-poignee, .df-plus { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-controle); background: none; color: var(--text3); cursor: pointer; }
 .df-poignee { margin-right: calc(-1 * var(--sp-3)); cursor: grab; touch-action: none; }
 .df-poignee:hover, .df-plus:hover { color: var(--text); }

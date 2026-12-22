@@ -58,7 +58,7 @@ test('téléchargements : supprimer plusieurs séries, le filtre limite « Tout 
     await page.locator('#dlChoisir').click();
     await page.locator('#dlCherche').fill('alp');
     await page.locator('#dlLotTout').click();
-    await expect(page.locator('#dlLotCompte')).toHaveText('2 séries choisies · 2.0 Mo');
+    await expect(page.locator('#dlLotCompte')).toHaveText('2 séries choisies · 2 Mo');
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
     await page.locator('#dlLotSuppr').click();
     await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();

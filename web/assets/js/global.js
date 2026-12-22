@@ -480,6 +480,11 @@
     window.MH.locale = () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
     /** Un nombre en entier : « 1 284 ». `fmt` l'arrondit à « 1k », ce qui ne va qu'aux ordres de grandeur. */
     window.MH.nombre = (n) => Number(n || 0).toLocaleString(window.MH.locale());
+    /** Un poids de fichier : « 1,4 Mo ». */
+    window.MH.octets = (n) => {
+        const v = +n || 0, [d, u, f] = v < 1024 ? [1, 'o', 0] : v < 1048576 ? [1024, 'Ko', 0] : v < 1073741824 ? [1048576, 'Mo', 1] : [1073741824, 'Go', 2];
+        return (v / d).toLocaleString(window.MH.locale(), { maximumFractionDigits: f }) + ' ' + u;
+    };
     window.MH.date = function (v, role = 'courte') {
         if (v == null || v === '') return '';
         const d = v instanceof Date ? v : new Date(v);

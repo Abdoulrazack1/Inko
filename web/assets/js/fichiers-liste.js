@@ -17,14 +17,7 @@
     const plier = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     // FMT-02 : la couverture d'un fichier de dossier surveillé est servie par le hub.
     const urlCouverture = (c) => (c && c.startsWith('/api/') ? window.API.base + c.slice(4) : c);
-    function fmtSize(n) {
-        n = +n || 0;
-        const dire = (v, chiffres) => v.toLocaleString(MH.locale?.() || 'fr-FR', { maximumFractionDigits: chiffres });
-        if (n < 1024) return n + ' o';
-        if (n < 1048576) return dire(n / 1024, 0) + ' Ko';
-        if (n < 1073741824) return dire(n / 1048576, 1) + ' Mo';
-        return dire(n / 1073741824, 2) + ' Go';
-    }
+    const fmtSize = (n) => MH.octets(n);
 
     // ── Regroupement en séries (audit AMEL-104) ──────────────
     // À l'AFFICHAGE seulement : le stockage reste un fichier = une entrée. Un
