@@ -20,7 +20,7 @@
       a.hidden = false;
     }).catch(function () { /* hub injoignable : restent les paramètres */ });
   }
-  var t = document.getElementById('t'), m = document.getElementById('m');
+  var boite = document.getElementById('main'), t = document.getElementById('t'), m = document.getElementById('m');
   var hash = location.hash.replace(/^#/, '');
   var params = new URLSearchParams(hash);
   var token = params.get('access_token');
@@ -30,13 +30,14 @@
     var garde = false;
     try { localStorage.setItem('anilist_token', token); garde = localStorage.getItem('anilist_token') === token; } catch (e) { /* stockage refusé */ }
     if (!garde) {
+      boite.dataset.etat = 'refus';
       t.textContent = 'Connexion non enregistrée';
       m.textContent = "AniList a accepté, mais ce navigateur refuse de garder la connexion. Quitte la navigation privée ou autorise le stockage, puis réessaie.";
       proposerReessai();
       return;
     }
     t.textContent = 'Compte AniList lié';
-    t.className = 'ok';
+    boite.dataset.etat = 'ok';
     m.textContent = window.opener ? 'Tu peux fermer cette fenêtre.' : 'Retour à Inko…';
     // Si ouverte en popup, on se ferme ; sinon on revient aux paramètres
     setTimeout(function () {
@@ -52,6 +53,7 @@
     // n'a rien annulé, l'écran a simplement été ouvert directement (un
     // signet, un retour arrière). Annoncer un échec qui n'a pas eu lieu
     // envoie chercher un problème inexistant.
+    delete boite.dataset.etat;
     t.textContent = 'Lier un compte AniList';
     m.textContent = "Cette page reçoit la réponse d'AniList après une autorisation. "
       + "La liaison se lance depuis les paramètres d'Inko.";
@@ -59,6 +61,7 @@
   } else {
     var requete = new URLSearchParams(location.search);
     var code = params.get('error') || requete.get('error') || '';
+    boite.dataset.etat = 'refus';
     t.textContent = 'Connexion échouée';
     // Audit BUG-15 : on explique ET on propose une sortie, au lieu de
     // laisser l'utilisateur sur un cul-de-sac.

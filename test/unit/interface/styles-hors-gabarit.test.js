@@ -37,14 +37,13 @@ const RACINE = path.join(__dirname, '..', '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8')
     .replace(/\r\n/g, '\n');
 
-// Trois pages ne chargent AUCUNE feuille, et c'est voulu : elles doivent
+// Deux pages ne chargent AUCUNE feuille, et c'est voulu : elles doivent
 // s'afficher sans rien attendre.
-//   · anilist.html   — le retour d'OAuth, affiché une seconde ;
 //   · index.html     — la page d'entrée ;
 //   · offline.html   — servie par le service worker quand il n'y a plus
 //                      de réseau : aller chercher une feuille serait
 //                      exactement ce qui ne peut pas marcher.
-const AUTONOMES = ['anilist.html', 'index.html', 'offline.html'];
+const AUTONOMES = ['index.html', 'offline.html'];
 
 test('seules les pages autonomes gardent un bloc <style>', () => {
     const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));

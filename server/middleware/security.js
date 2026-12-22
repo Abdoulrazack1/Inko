@@ -69,12 +69,11 @@ const cspDirectives = {
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],  // Google Fonts CSS
     // SEC-03 : les attributs style= restent permis (l'interface en pose des
     // centaines, calculés), mais plus aucune balise <style> — sauf celles des
-    // trois pages autonomes, par leur empreinte. Un navigateur ancien ignore
+    // deux pages autonomes, par leur empreinte. Un navigateur ancien ignore
     // ces deux lignes et garde styleSrc. Test : entetes-production.test.js.
     styleSrcElem: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style',
-        "'sha256-aapDlsQplLCNFtpr+oKXFWKw49dQ9FtB0XYTQgamIH0='",    // anilist.html
         "'sha256-UiVfx//DnITFOM/26dyDBPEHhqLDFbGbm14U2j4qUu4='",    // index.html
-        "'sha256-CTZztXtiJbF0O8P/PPvKUn2682iCMaoChVD9YagxCi4='"],   // offline.html
+        "'sha256-hb6CQRL196JH6tcTRtWkJ6TFqoZPON7Nich1G1MK6zE='"],   // offline.html
     styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google

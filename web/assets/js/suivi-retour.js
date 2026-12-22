@@ -3,6 +3,12 @@
 (function () {
     'use strict';
     const $ = (id) => document.getElementById(id);
+    /** @param {'attente'|'ok'|'refus'|''} etat */
+    function dire(etat, titre, message) {
+        if (etat) $('main').dataset.etat = etat; else delete $('main').dataset.etat;
+        $('srTitre').textContent = titre;
+        $('srMessage').textContent = message;
+    }
     function retour() {
         let r = '';
         try { r = sessionStorage.getItem('inko_suivi_retour') || ''; sessionStorage.removeItem('inko_suivi_retour'); } catch (e) { /* noop */ }
@@ -15,19 +21,22 @@
         // Le code ne doit pas rester dans l'historique.
         try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
         if (q.get('error')) {
-            $('srTitre').textContent = 'Connexion annulée';
-            $('srMessage').textContent = 'Le service n’a pas donné l’accès. Tu peux réessayer depuis les paramètres.';
+            dire('refus', 'Connexion annulée', 'Le service n’a pas donné l’accès. Tu peux réessayer depuis les paramètres.');
+            return;
+        }
+        // Ouverte directement (favori, retour arrière) : il n'y a rien à
+        // terminer, et rien n'a échoué.
+        if (!q.get('code')) {
+            dire('', 'Relier un compte', 'Cette page reçoit la réponse du service après une autorisation. La connexion se lance depuis les paramètres.');
             return;
         }
         try {
             await (window.API?.ready || Promise.resolve());
             const r = await API.suivi.retour(q.get('state'), q.get('code'));
-            $('srTitre').textContent = 'Compte connecté';
-            $('srMessage').textContent = `Le compte ${r.nom} est relié. Retour aux paramètres…`;
+            dire('ok', 'Compte connecté', `Le compte ${r.nom} est relié. Retour aux paramètres…`);
             setTimeout(() => location.replace(lien), 1200);
         } catch (e) {
-            $('srTitre').textContent = 'La connexion n’a pas abouti';
-            $('srMessage').textContent = window.MH?.messageErreur ? MH.messageErreur(e) : (e.message || 'Une erreur est survenue.');
+            dire('refus', 'La connexion n’a pas abouti', window.MH?.messageErreur ? MH.messageErreur(e) : (e.message || 'Une erreur est survenue.'));
         }
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', finir); else finir();
