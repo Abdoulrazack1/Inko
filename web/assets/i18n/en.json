@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Rayon mis en avant": "Featured shelf",
+    "Ce que montre le catalogue sans recherche. La recherche couvre toujours tous les livres.": "What the catalogue shows when you aren’t searching. Search always covers every book.",
+    "Bandes dessinées": "Comics",
+    "Littérature": "Literature",
+    "Tous les livres": "All books",
+    "Le livre entier": "The whole book",
     "Mes serveurs": "My servers",
     "Connecter un serveur": "Connect a server",
     "Tu as déjà un serveur Komga, Kavita ou Suwayomi ? Ses séries peuvent rejoindre le catalogue, avec le suivi et les téléchargements d’Inko. Toutes les personnes de ce hub les verront.": "Already running a Komga, Kavita or Suwayomi server? Its series can join the catalogue, with Inko’s tracking and downloads. Everyone on this hub will see them.",
@@ -2753,6 +2759,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^Pages (\\d+) à (\\d+)$", "Pages $1 to $2"],
     ["^(\\d+) sources? choisies?$", "$1 selected"],
     ["^« (.+) » est connecté\\. Ses séries sont dans le catalogue\\.$", "“$1” is connected. Its series are in the catalogue."],
     ["^(.+) refuse la clé ou le mot de passe\\.$", "$1 refused the key or password."],

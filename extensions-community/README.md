@@ -45,6 +45,7 @@ Pour la désactiver : supprime le dossier `server/extensions/<id>/`.
 | `sushiscan` | sushiscan.fr | fr | ⚠️ Expérimental | Scraping HTML, peut casser à tout moment |
 | `wikisource` | fr.wikisource.org (API) | fr | ✅ Stable | Domaine public, œuvres relues |
 | `wikisource-en` | en.wikisource.org (API) | en | 🆕 Nouvelle | Domaine public, œuvres relues |
+| `gallica` | gallica.bnf.fr (API) | fr | 🆕 Nouvelle | BD anciennes et livres du domaine public |
 | `weebcentral` | weebcentral.com | en | ✅ Stable | Grand catalogue anglais (HTMX) |
 
 ## Développer ta propre extension
