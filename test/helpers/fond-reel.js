@@ -1,11 +1,11 @@
 // Le contraste d'un texte posé sur une image. axe ne sait pas le mesurer (il
 // rend « incomplet ») : on photographie l'endroit exact du texte, rendu
-// transparent, et l'on compare l'encre aux points les plus clairs qui restent dessous.
+// transparent, et l'on compare l'encre aux points extrêmes qui restent dessous.
 'use strict';
 
 /**
  * @param {import('@playwright/test').Page} page
- * @param {string} sel  le texte à mesurer (encre claire sur fond sombre)
+ * @param {string} sel  le texte à mesurer
  * @returns {Promise<number>} le rapport de contraste le plus faible
  */
 async function pireContraste(page, sel) {
@@ -34,13 +34,16 @@ async function pireContraste(page, sel) {
         const px = x.getImageData(0, 0, c.width, c.height).data;
         const lin = (n) => { n /= 255; return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; };
         const lum = (t) => 0.2126 * lin(t[0]) + 0.7152 * lin(t[1]) + 0.0722 * lin(t[2]);
-        // Le centième le plus clair est écarté : le bord d'un voisin qui touche la ligne.
+        // Un centième est écarté à chaque bout : le bord d'un voisin qui touche la ligne.
         const points = [];
         for (let o = 0; o < px.length; o += 4) { const t = [px[o], px[o + 1], px[o + 2]]; points.push([lum(t), t]); }
         points.sort((a, b) => a[0] - b[0]);
-        const [max, clair] = points[Math.floor(points.length * 0.99)];
-        const pose = [r, v, b].map((n, k) => n * (a / 255) + clair[k] * (1 - a / 255));
-        return (lum(pose) + 0.05) / (max + 0.05);
+        // Le plus clair pour une encre claire, le plus sombre pour une encre sombre : le pire des deux.
+        return Math.min(...[0.01, 0.99].map((q) => {
+            const [fond, t] = points[Math.floor(points.length * q)];
+            const pose = lum([r, v, b].map((n, k) => n * (a / 255) + t[k] * (1 - a / 255)));
+            return (Math.max(pose, fond) + 0.05) / (Math.min(pose, fond) + 0.05);
+        }));
     }, /** @type {[string, number[]]} */ ([image, encre]));
 }
 

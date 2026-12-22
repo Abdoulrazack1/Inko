@@ -75,7 +75,7 @@
         const zone = document.getElementById('geListe');
         zone.setAttribute('aria-labelledby', 'geVue-' + id);
         zone.setAttribute('aria-busy', 'true');
-        zone.innerHTML = '<p class="ge-attente">Chargement…</p>';
+        MH.squelette(zone, { n: 12, type: 'carte' });
         let liste;
         try { liste = await lots[id](); } catch (e) {
             if (vue !== id) return;
@@ -130,6 +130,7 @@
             return;
         }
         titre.textContent = nom;
+        window.MHGenres.poser(document.getElementById('geAffiche'), nom);
         document.title = `Inko — ${nom}`;
         const ecrireSource = () => {
             const id = API.sources.current;

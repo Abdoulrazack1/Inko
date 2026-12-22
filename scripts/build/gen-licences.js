@@ -57,6 +57,7 @@ const POLICES = {
     'archivo-narrow': 'Copyright 2019 The Archivo Narrow Project Authors (https://github.com/Omnibus-Type/ArchivoNarrow)',
     'bitter': 'Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)',
     'ibm-plex-sans': 'Copyright 2019 IBM Corp. All rights reserved. (Reserved Font Name "Plex")',
+    'yuji-boku': 'Copyright 2021 The Yuji Project Authors (https://github.com/Kinutafontfactory/Yuji)',
 };
 function polices() {
     const familles = [...new Set(fs.readdirSync(path.join(RACINE, 'web', 'assets', 'font')).filter((f) => f.endsWith('.woff2')).map((f) => f.replace(/-\d{3}-.*$/, '')))];
