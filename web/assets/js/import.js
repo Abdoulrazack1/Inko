@@ -470,21 +470,10 @@
         renderQuota();
 
         if (!items.length) {
-            // « Aucun fichier importé pour l'instant » était une phrase nue :
-            // aucune explication, aucun geste, sur la page dont c'est toute la
-            // raison d'être. On dit ce que l'application sait lire — la
-            // première question devant un import — et le bouton ramène à la
-            // zone de dépôt plutôt que de demander de la chercher.
-            MH.poserEtatVide(list, {
-                icone: 'upload',
-                titre: 'Aucun fichier importé',
-                texte: 'Inko lit les EPUB (romans), les CBZ (mangas) et les PDF. '
-                    + 'Les fichiers restent sur cet appareil : rien n\'est envoyé.',
-                actions: [{ libelle: 'Choisir un fichier', onClick: () => {
-                    document.getElementById('imDrop')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    document.getElementById('imFile')?.click();
-                } }],
-            });
+            // La zone de dépôt est juste au-dessus : pas de second bouton. Et
+            // pas de promesse sur l'endroit où va le fichier : relié à un hub,
+            // Inko l'y range (le haut de la page le dit).
+            MH.poserEtatVide(list, { icone: 'book', titre: 'Aucun fichier importé', texte: 'Tes fichiers apparaîtront ici, prêts à lire.', densite: 'compact' });
             return;
         }
 

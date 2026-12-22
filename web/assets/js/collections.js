@@ -23,12 +23,11 @@
 
         if (!API.isLoggedIn()) {
             grid.innerHTML = '';
-            state.innerHTML = `
-                <div class="lists-empty">
-                    <div class="lists-empty-title">Connecte-toi pour créer tes listes</div>
-                    <div class="lists-empty-desc">Garde tes séries organisées en collections personnalisées, synchronisées sur tous tes appareils.</div>
-                    <a href="connexion.html" class="btn btn-primary" style="padding:0 22px;margin-top:14px">Se connecter</a>
-                </div>`;
+            MH.poserEtatVide(state, {
+                icone: 'folder', titre: 'Connecte-toi pour créer tes listes',
+                texte: 'Garde tes séries organisées en collections personnalisées, synchronisées sur tous tes appareils.',
+                actions: [{ libelle: 'Se connecter', href: 'connexion.html' }],
+            });
             return;
         }
 
@@ -46,13 +45,11 @@
         // Une seule invitation à créer quand il n'y a rien : celle du milieu.
         document.querySelector('.lists-head')?.classList.toggle('sans-liste', !lists.length);
         if (!lists.length) {
-            state.innerHTML = `
-                <div class="lists-empty">
-                    <div class="lists-empty-title">Aucune liste pour l'instant</div>
-                    <div class="lists-empty-desc">Crée ta première collection pour ranger tes séries comme tu veux.</div>
-                    <button class="btn btn-primary" id="emptyCreate" style="padding:0 22px;margin-top:14px">+ Créer une liste</button>
-                </div>`;
-            document.getElementById('emptyCreate')?.addEventListener('click', () => openModal());
+            MH.poserEtatVide(state, {
+                icone: 'folder', titre: "Aucune liste pour l'instant",
+                texte: 'Crée ta première collection pour ranger tes séries comme tu veux.',
+                actions: [{ libelle: '+ Créer une liste', onClick: () => openModal() }],
+            });
             return;
         }
 
