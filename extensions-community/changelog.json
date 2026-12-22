@@ -149,14 +149,5 @@
         "Première version : les œuvres anglaises du domaine public, relues, avec leur sommaire par chapitre."
       ]
     }
-  ],
-  "peppercarrot": [
-    {
-      "version": "1.0.0",
-      "date": "2026-12-22",
-      "notes": [
-        "Première version : tous les épisodes de Pepper&Carrot, dans la langue de ton choix, crédits compris."
-      ]
-    }
   ]
 }

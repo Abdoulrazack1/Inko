@@ -38,7 +38,7 @@ function writeUninstalled(set) {
 const OFFICIAL_IDS = new Set([
     'mangadex', 'weebcentral', 'sushiscan', 'novelfull', 'novelbin',
     'royalroad', 'chireads', 'gutenberg', 'gutenberg-fr', 'wikisource',
-    'wikisource-en', 'peppercarrot',
+    'wikisource-en',
 ]);
 
 // ── Audit SEC-08 : vérification d'empreinte AU CHARGEMENT ────

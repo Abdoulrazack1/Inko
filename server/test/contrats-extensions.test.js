@@ -20,7 +20,6 @@ const SANS_FIXTURE = {
     gutenberg: 'Project Gutenberg en maintenance (503) le 4 décembre 2026 : à enregistrer à son retour',
     'gutenberg-fr': 'même site que gutenberg, en maintenance le 4 décembre 2026',
     'wikisource-en': 'écrite sans accès au site le 22 décembre 2026 : à enregistrer depuis une connexion domestique',
-    peppercarrot: 'écrite sans accès au site le 22 décembre 2026 : à enregistrer depuis une connexion domestique',
     novelbin: 'page de vérification anti-robot : ne s’enregistre pas sans la contourner',
     royalroad: 'refuse l’accès automatisé (HTTP 403)',
 };
