@@ -15,7 +15,7 @@ test('le pied de page n’a plus de lien vers une ancre inexistante', () => {
     const g = lire('web', 'assets', 'js', 'global.js');
     assert.ok(!g.includes('href="#raccourcis"'));
     assert.match(g, /<button type="button" class="footer-lien" data-aide-raccourcis>Raccourcis clavier \(\?\)<\/button>/);
-    assert.match(lire('web', 'assets', 'css', 'global.css'), /\.footer-col \.footer-lien \{ background: none; border: 0;/);
+    assert.match(lire('web', 'assets', 'css', 'global.css'), /\.footer-lien \{ padding: 0; border: 0; background: none;/);
 });
 
 test('profil : chaque lien a une destination réelle', () => {

@@ -26,3 +26,25 @@ test('trois reprises, couvertures entières, motif quand l’image manque', asyn
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('.latte:visible')).toHaveCount(5);
 });
+
+// UXD-45 : une seule reprise, et ses boutons tiennent dans le bandeau.
+test('une seule reprise : les boutons sont dans le bandeau, au téléphone le principal prend sa ligne', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [{ mangaId: 'ab0', title: 'Le Passeur de lune et les sept îles du bout du monde, édition complète', source: 'mangadex', status: 'reading', cover: IMG }] }));
+    await page.route(/\/me\/progress(\?|$)/, (r) => r.fulfill({ json: { ab0: { chapterId: 'c0', chapter: '3', page: 4, totalPages: 20, source: 'mangadex', updatedAt: new Date().toISOString() } } }));
+    await page.goto('/accueil.html');
+    const cta = page.locator('.etagere-cta');
+    await expect(cta).toBeVisible();
+    const boite = (s) => page.locator(s).first().boundingBox();
+    const [bandeau, bouton, ou, retirer] = [await boite('.etagere'), await boite('.etagere-cta'), await boite('.latte-ou'), await boite('[data-retirer]')];
+    expect(bouton.y + bouton.height).toBeLessThanOrEqual(bandeau.y + bandeau.height);
+    expect(bouton.y).toBeGreaterThanOrEqual(ou.y + ou.height);
+    expect(retirer.x + retirer.width).toBeLessThanOrEqual(bandeau.x + bandeau.width);
+    await cta.click({ trial: true });
+    await page.setViewportSize({ width: 390, height: 844 });
+    const [large, fiche, ret] = [await boite('.etagere-cta'), await boite('.etagere-fiche'), await boite('[data-retirer]')];
+    expect(large.width).toBeGreaterThan(340);
+    expect(Math.abs((fiche.y + fiche.height / 2) - (ret.y + ret.height / 2))).toBeLessThan(6);
+    // Le pied de page est une rangée, pas une deuxième page.
+    expect((await boite('.site-footer')).height).toBeLessThan(330);
+});

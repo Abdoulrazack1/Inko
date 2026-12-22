@@ -159,7 +159,7 @@
         const couv = (e) => MH.cover(e.cover, MH.placeholderCover(e.mangaId));
 
         zone.innerHTML = `
-            <div class="etagere" role="list">
+            <div class="etagere${visibles.length === 1 ? ' etagere--seule' : ''}" role="list">
                 ${visibles.map((e, i) => `
                 <a class="latte${i === 0 ? ' latte--ouverte' : ''}" role="listitem"
                    href="${lien(e)}" data-id="${MH.esc(e.mangaId)}"

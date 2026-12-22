@@ -172,8 +172,6 @@ test("rien n’est posé par-dessus l’œuvre", () => {
 test('ce que la direction artistique interdit a disparu', () => {
     assert.ok(!/box-shadow/.test(regle(GLOBAL, '.btn-primary') || ''),
         'un bouton principal est un aplat, sans relief');
-    assert.ok(!/text-transform:\s*uppercase/.test(regle(GLOBAL, '.footer-col h4') || ''),
-        'plus de petite capitale espacée en titre de colonne');
     assert.ok(!/text-shadow/.test(CSS),
         'la lisibilité sur une image vient du voile, pas d’une ombre portée sur le texte');
     assert.ok(!/font-size:\s*10px/.test(regle(GLOBAL, '.mnav-item') || ''),

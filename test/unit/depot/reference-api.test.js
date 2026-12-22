@@ -58,7 +58,7 @@ test('branchements : page, /api/docs, pied de page', () => {
     assert.match(page, /<script src="assets\/js\/reference-api\.js"><\/script>/);
     assert.match(page, /<link rel="stylesheet" href="assets\/css\/reference-api\.css">/);
     assert.match(lire('server', 'routes', 'index.js'), /router\.get\('\/docs', \(_req, res\) => res\.redirect\(302, '\/reference-api\.html'\)\);/);
-    assert.match(lire('web', 'assets', 'js', 'global.js'), /<li><a href="reference-api\.html">Référence de l’API<\/a><\/li>/);
+    assert.match(lire('web', 'assets', 'js', 'global.js'), /<a href="reference-api\.html">Référence de l’API<\/a>/);
     // Rien de chargé depuis un CDN : la CSP le refuse, et hors ligne il manque.
     assert.ok(!/https?:\/\//.test(page.replace(/<!-- meta:auto -->[\s\S]*?<!-- meta:auto -->/, '')), 'aucune ressource externe');
 });

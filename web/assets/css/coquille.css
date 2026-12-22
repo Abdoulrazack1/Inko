@@ -104,7 +104,7 @@
 
 /* La pastille musicale et « remonter » flottent dans le coin bas droit : le
    pied de page leur laisse la place, ses boutons de langue restent dessous. */
-@media screen and (min-width: 840px) { .footer-bottom { padding-right: 96px; } }
+@media screen and (min-width: 840px) { .site-footer { padding-right: 96px; } }
 
 /* ══ D'une page à l'autre (UXD-08) ═══════════════════════════════════════
    La nouvelle page se fond dans l'ancienne, sans écran vide entre les deux ;
