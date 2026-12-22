@@ -25,8 +25,10 @@
         const memes = el.dataset.id === s.id && el.querySelector('.source-actuelle-vues');
         const genre = s.type === 'novel' || s.type === 'book' ? 'Romans et livres' : 'Mangas';
         el.hidden = false;
+        const decor = el.dataset.id === s.id && el.querySelector('.decor');
         el.dataset.id = s.id;
-        el.innerHTML = MH.html`
+        if (!decor) el.classList.remove('teintee');
+        el.innerHTML = MH.html`<span class="decor" aria-hidden="true"></span>
             <div class="source-actuelle-texte">
                 <p class="source-actuelle-rang">Tu parcours</p>
                 <h2 class="source-actuelle-nom" id="sourceActuelleNom">${s.name}</h2>
@@ -34,10 +36,11 @@
                 ${MH.brut(etat)}
                 <div class="source-actuelle-actions">
                     <a class="btn btn-primary" href="catalogue.html">Ouvrir le catalogue</a>
-                    ${reglages ? MH.html`<button type="button" class="btn btn-secondary" data-actuelle-reglages>Réglages</button>` : ''}
+                    ${reglages ? MH.html`<button type="button" class="btn btn-ghost" data-actuelle-reglages>Réglages</button>` : ''}
                 </div>
             </div>`;
         el.querySelector('[data-actuelle-reglages]')?.addEventListener('click', () => reglages(s));
+        if (decor) el.querySelector('.decor').replaceWith(decor);
         // Un nouveau rendu (réglage changé, source testée) garde les couvertures déjà là.
         if (memes) { el.append(memes); return; }
         const vues = document.createElement('div');
@@ -49,11 +52,22 @@
             const oeuvres = (r.results || []).filter((m) => m.cover).slice(0, VUES);
             if (!oeuvres.length) throw new Error('rien à montrer');
             vues.innerHTML = MH.html`${oeuvres.map((m) => MH.html`<a href="${`serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(s.id)}`}" aria-label="${m.title}" title="${m.title}"><img src="${MH.brut(MH.cover(m.coverThumb, m.cover))}" alt="" loading="lazy" decoding="async"></a>`)}`;
+            // UXD-86 : la première couverture, floutée, donne sa couleur au bloc.
+            const fond = el.querySelector('.decor'), une = oeuvres[0];
+            fond.innerHTML = MH.html`<img src="${MH.brut(MH.cover(une.coverThumb, une.cover))}" alt="" data-repli="cacher">`.toString();
+            window.MHCouleur?.teinter(el, fond.firstChild);
         }).catch(() => {
             vues.classList.add('vide');
             vues.textContent = 'Ses couvertures ne se chargent pas pour l’instant.';
         });
     }
 
-    window.MHSourceActuelle = { peindre, langue };
+    /** Une teinte tirée du nom, la même à chaque visite : on retrouve une source à sa couleur. */
+    function teinte(nom) {
+        let h = 0;
+        for (const c of String(nom || '')) h = (h * 31 + c.charCodeAt(0)) % 360;
+        return h;
+    }
+
+    window.MHSourceActuelle = { peindre, langue, teinte };
 })();

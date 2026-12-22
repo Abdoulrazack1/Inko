@@ -13,44 +13,58 @@
 .sources-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
 .sources-etat { margin-right: var(--sp-2); font-size: var(--t-s); color: var(--text3); }
 
-/* UXD-62 : la source qu'on parcourt, en tête. Sa hauteur est réservée : les
-   couvertures arrivent après, sans rien pousser. */
-.source-actuelle { --vue: 124px; display: flex; align-items: center; gap: var(--sp-6); min-height: calc(var(--vue) * 1.5 + 2 * var(--sp-5)); padding: var(--sp-5) 0; border-block: 1px solid var(--border); }
+/* UXD-62, UXD-86 : la source qu'on parcourt, en affiche. Sa première
+   couverture, floutée, fait le décor (`.decor`, coquille.css). La hauteur est
+   réservée : les couvertures arrivent après, sans rien pousser. */
+.source-actuelle {
+  --vue: 132px; position: relative; z-index: 0; display: flex; align-items: center; gap: var(--sp-6);
+  min-height: calc(var(--vue) * 1.5 + 2 * var(--sp-6)); padding: var(--sp-6); border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
+  --decor-texte: 46%; --decor-bout: .3;
+  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78); --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
+  --accent-text: #ffa26b; --green-text: #8fe3ab; --amber-text: #ffd08a; --red-text: #ffb4b4;
+}
 .source-actuelle[hidden] { display: none; }
+.source-actuelle .skeleton { background: rgba(255,255,255,.12); }
 .source-actuelle-texte { flex: 0 0 300px; min-width: 0; }
-.source-actuelle-rang { margin: 0; font-size: var(--t-s); color: var(--accent-text); font-weight: 600; }
-.source-actuelle-nom { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.source-actuelle-rang { margin: 0; font-size: var(--t-s); color: var(--text2); font-weight: 600; }
+.source-actuelle-nom { margin: 0; font-family: var(--font-head); font-size: clamp(2rem, 1.4rem + 2vw, 3rem); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
 .source-actuelle-genre { margin: var(--sp-1) 0 0; color: var(--text2); }
-.source-actuelle-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
-.source-actuelle-vues { flex: 1 1 0; container-type: inline-size; display: flex; justify-content: flex-end; gap: var(--sp-3); min-width: 0; height: calc(var(--vue) * 1.5); overflow: hidden; }
-.source-actuelle-vues > * { flex: none; width: var(--vue); height: 100%; overflow: hidden; background: var(--bg3); }
-.source-actuelle-vues img { display: block; width: 100%; height: 100%; border-radius: var(--carte-rayon); object-fit: cover; }
-.source-actuelle-vues a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.source-actuelle-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-5); }
+.source-actuelle-vues { flex: 1 1 0; container-type: inline-size; display: flex; justify-content: flex-end; gap: var(--sp-3); min-width: 0; height: calc(var(--vue) * 1.5); }
+.source-actuelle-vues > * { flex: none; width: var(--vue); height: 100%; overflow: hidden; border-radius: var(--carte-rayon); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); transition: transform var(--transition2); }
+.source-actuelle-vues img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .source-actuelle-vues > a:hover { transform: translateY(-6px); } }
+.source-actuelle-vues a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Seulement des couvertures entières. */
-@container (max-width: 803px) { .source-actuelle-vues > :nth-child(6) { display: none; } }
-@container (max-width: 667px) { .source-actuelle-vues > :nth-child(5) { display: none; } }
-@container (max-width: 531px) { .source-actuelle-vues > :nth-child(4) { display: none; } }
-@container (max-width: 395px) { .source-actuelle-vues > :nth-child(3) { display: none; } }
-.source-actuelle-vues.vide { align-items: center; color: var(--text3); font-size: var(--t-s); }
+@container (max-width: 851px) { .source-actuelle-vues > :nth-child(6) { display: none; } }
+@container (max-width: 707px) { .source-actuelle-vues > :nth-child(5) { display: none; } }
+@container (max-width: 563px) { .source-actuelle-vues > :nth-child(4) { display: none; } }
+@container (max-width: 419px) { .source-actuelle-vues > :nth-child(3) { display: none; } }
+.source-actuelle-vues.vide { align-items: center; color: var(--text2); font-size: var(--t-s); }
+html[data-theme="contrast"] .source-actuelle { background: #000; --text2: #fff; --text3: #fff; --border: #fff; border: 1px solid #fff; }
+html[data-encre] .source-actuelle { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; --green-text: #000; --amber-text: #000; --red-text: #000; }
 
 .sources-warning { margin: var(--sp-6) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); color: var(--text3); line-height: 1.55; }
 .sources-warning strong { color: var(--text2); }
-/* Les mangas d'un côté, les textes de l'autre, dès que la largeur le permet. */
-.sources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--sp-6) var(--sp-7); align-items: start; }
-.sources-grid > .mh-sq, .sources-grid > .boutique-vide, .sources-grid > .mh-attente { grid-column: 1 / -1; }
+/* UXD-86 : une carte par source, à sa couleur. Les mangas, puis les textes. */
+.sources-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+.sources-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--sp-3); }
 /* MOB-01 : `minmax(0, 1fr)` autorise la piste à se réduire, sinon la ligne la
    plus large élargit toute la page. */
 .sources-group { display: grid; grid-template-columns: minmax(0, 1fr); }
-.sources-group-head { display: flex; align-items: baseline; gap: var(--sp-2); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border2); }
+.sources-group-head { display: flex; align-items: baseline; gap: var(--sp-2); padding-bottom: var(--sp-3); }
 .sources-group-title { font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
 .sources-group-count { color: var(--text3); font-variant-numeric: tabular-nums; }
 .source-nouvelle { font-size: var(--t-s); font-weight: 600; color: var(--green-text); }
 .source-card {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--sp-3) var(--sp-4);
-  padding: calc(var(--sp-4) * var(--densite)) 0; min-width: 0;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; gap: 0 var(--sp-3);
+  padding: calc(var(--sp-4) * var(--densite)) var(--sp-4); min-width: 0; border: 2px solid transparent; border-radius: var(--r-carte); background: var(--bg2);
 }
 .source-card[hidden] { display: none; }
-.source-card + .source-card { border-top: 1px solid var(--border); }
+/* La source choisie porte la couleur d'accent, elle seule. */
+.source-card.active { border-color: var(--accent); }
+html[data-encre] .source-card { border: 1px solid var(--text); }
+html[data-encre] .source-card.active { border-width: 3px; }
 /* L'état de la source (AMEL-65). La couleur ne porte pas seule l'information :
    le mot l'accompagne toujours. */
 .src-sante { font-size: var(--t-s); color: var(--text2); line-height: 1.45; overflow-wrap: anywhere; }
@@ -71,11 +85,27 @@
 .src-mesures-base { color: var(--text3); }
 .src-mesure-alerte { color: var(--amber-text); font-weight: 600; }   /* A11Y-15 */
 .source-icon {
-  width: 48px; height: 48px; border-radius: var(--r-controle); display: grid; place-items: center;
+  grid-row: 1 / span 2; width: 48px; height: 48px; border-radius: var(--r-controle); display: grid; place-items: center;
   font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; background: var(--bg3); color: var(--text2);
 }
-.source-card.active .source-icon { background: var(--text); color: var(--bg); }
-.source-meta { min-width: 0; }
+@supports (color: oklch(.5 .1 20)) {
+  .source-icon { background: oklch(.87 .08 var(--source-h, 60)); color: oklch(.38 .11 var(--source-h, 60)); }
+  html[data-theme="dark"] .source-icon, html[data-theme="amoled"] .source-icon { background: oklch(.36 .08 var(--source-h, 60)); color: oklch(.9 .07 var(--source-h, 60)); }
+}
+html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { background: var(--bg); color: var(--text); border: 1px solid var(--text); }
+/* Le nom à côté de sa lettre, « ⋯ » au bout ; ce qui se lit prend toute la
+   largeur, et « Choisir » ferme la carte en face des détails. */
+.source-meta, .source-actions { display: contents; }
+.source-meta > * { grid-column: 1 / -1; min-width: 0; }
+.source-card .source-name { grid-area: 1 / 2; align-self: end; }
+.source-card .source-name:only-child { grid-row: 1 / span 2; align-self: center; }
+.source-card .source-lang { grid-area: 2 / 2; }
+.source-card .source-plus { grid-area: 1 / 3 / span 2; justify-self: end; }
+.source-meta > .source-details { grid-column: 1 / 3; }
+.source-actions > :not(.source-plus) { grid-column: 3; justify-self: end; align-self: start; margin-top: var(--sp-2); }
+.source-meta > .source-details > summary { line-height: 34px; }
+.source-card .source-name:only-child ~ *, .source-card:not([data-id]) .source-actions > .btn { grid-area: 1 / 3 / span 2; align-self: center; margin-top: 0; }
+.source-meta > .src-sante, .source-meta > .source-test-result { margin-top: var(--sp-2); }
 .source-name { font-size: var(--t-l); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .source-lang { font-size: var(--t-s); color: var(--text2); }
 .source-test-result { margin: 0; font-size: var(--t-s); color: var(--text2); overflow-wrap: anywhere; }
@@ -90,19 +120,8 @@
 .source-card:has(.source-details[open]) .source-desc { display: block; }
 .source-caps { display: flex; gap: var(--sp-1); flex-wrap: wrap; margin-top: var(--sp-2); }
 .source-cap { font-size: var(--t-xs); padding: var(--sp-0) var(--sp-2); background: var(--bg3); border-radius: var(--r-trait); color: var(--text3); }
-.source-actions { display: flex; gap: var(--sp-1); align-items: center; justify-content: flex-end; }
 @media (max-width: 640px) {
-  /* Le nom à côté de sa lettre ; ce qui se lit prend toute la largeur. */
-  .source-card { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--sp-3); }
-  .source-card:not(:has(.source-icon)) { grid-template-columns: minmax(0, 1fr) auto; }
-  .source-card:has(.source-icon) .source-meta { display: contents; }
-  .source-card:has(.source-icon) .source-meta > * { grid-column: 1 / -1; }
-  .source-card .source-icon { grid-row: 1 / span 2; }
-  .source-card:has(.source-icon) .source-name { grid-area: 1 / 2; align-self: end; }
-  .source-card:has(.source-icon) .source-lang { grid-area: 2 / 2; }
-  .source-card:has(.source-icon) .source-actions { grid-area: 1 / 3 / span 2; }
-  .source-meta > .src-sante, .source-meta > .source-test-result { margin-top: var(--sp-2); }
-  .source-icon { width: 44px; height: 44px; }
+  .source-meta > .source-details > summary { line-height: 44px; }
   .source-actions .btn { min-height: 44px; padding-inline: var(--sp-4); }
   .source-actions .source-plus > summary { padding-inline: 0; }
 }
@@ -123,9 +142,8 @@
   .source-plus-menu { position: fixed; inset: auto 0 0; z-index: 300; padding: var(--sp-3) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
   .source-plus-ligne { font-size: var(--t-m); }
 }
-.source-active-badge { padding-inline: var(--sp-2); font-size: var(--t-s); color: var(--accent-text); font-weight: 600; }
-.source-eteinte { padding-inline: var(--sp-2); font-size: var(--t-s); color: var(--text3); }
-.empty-state { text-align: center; padding: var(--sp-7) var(--sp-5); color: var(--text3); }
+.source-active-badge { line-height: 34px; font-size: var(--t-s); color: var(--accent-text); font-weight: 600; }
+.source-eteinte { line-height: 34px; font-size: var(--t-s); color: var(--text3); }
 
 /* ── Les hôtes qu'une source contacte ─────────────────────────
    La carte n'affichait que le site. Les CDN qui servent les planches
@@ -277,15 +295,16 @@
 .serveur-sources small { color: var(--text3); font-size: var(--t-s); }
 
 @media (max-width: 860px) {
-  /* Le nom, puis les couvertures sur une rangée qui défile. */
-  .source-actuelle { --vue: 92px; flex-direction: column; align-items: stretch; gap: var(--sp-4); min-height: calc(var(--vue) * 1.5 + 190px); }
+  /* Le nom, puis les couvertures sur une rangée qui défile jusqu'aux bords. */
+  .source-actuelle { --vue: 104px; --decor-texte: 100%; --decor-bout: .6; flex-direction: column; align-items: stretch; gap: var(--sp-5); min-height: calc(var(--vue) * 1.5 + 210px); padding: var(--sp-5); }
   .source-actuelle-texte { flex: none; }
-  .source-actuelle-vues { flex: none; container-type: normal; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); }
+  .source-actuelle-vues { flex: none; container-type: normal; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--sp-5)); padding-inline: var(--sp-5); }
   .source-actuelle-vues::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 640px) {
-  .sources-head { flex-wrap: nowrap; margin-bottom: 0; }
+  .sources-head { flex-wrap: nowrap; }
   .sources-etat { flex: 1; margin: 0; }
   .sources-actions { flex: 1; }
-  .source-actuelle { padding-top: var(--sp-3); border-top: 0; }
+  .source-actuelle { min-height: calc(var(--vue) * 1.5 + 216px); padding: var(--sp-4); }
+  .source-actuelle-vues { margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); }
 }
