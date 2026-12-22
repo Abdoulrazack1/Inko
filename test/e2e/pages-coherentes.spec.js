@@ -31,11 +31,3 @@ test('ni les états vides, ni les actions, ni les badges ne portent d’emoji', 
         expect(emojis, p).toEqual([]);
     }
 });
-
-test('notifications au téléphone : les boutons tiennent deux par ligne, de même largeur', async ({ page }) => {
-    await figer(page, 'light');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/notifications.html', { waitUntil: 'load' });
-    const l = await page.locator('.nt-actions .btn:visible').evaluateAll((bs) => bs.map((b) => Math.round(b.getBoundingClientRect().width)));
-    expect(new Set(l).size).toBe(1);
-});

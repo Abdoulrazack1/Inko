@@ -10,6 +10,7 @@
 .sources-wrap { max-width: 980px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .sources-head { display: flex; flex-direction: column; gap: var(--sp-2); margin-bottom: var(--sp-6); }
 .sources-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; }
+.sources-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); }
 .sources-head p { color: var(--text2); font-size: var(--t-s); max-width: 700px; }
 .sources-warning {
   margin: var(--sp-4) 0 var(--sp-6); padding: var(--sp-4) var(--sp-4);
@@ -50,8 +51,8 @@
 .source-card.active { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
 /* Etat de la source, visible en permanence (audit AMEL-65). La couleur ne
    porte pas seule l'information : le mot l'accompagne toujours. */
-.src-sante { font-size: var(--t-xs); margin-top: var(--sp-1); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.src-sante-point { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.src-sante { font-size: var(--t-xs); margin-top: var(--sp-1); }
+.src-sante-point { width: 7px; height: 7px; margin-right: var(--sp-1); border-radius: 50%; display: inline-block; vertical-align: middle; }
 .maj-notes { margin-top: var(--sp-2); font-size: var(--t-s); color: var(--text2); }
 .maj-notes summary { cursor: pointer; color: var(--accent-text, var(--accent)); }
 .maj-notes-vide { color: var(--text3); }
@@ -60,7 +61,7 @@
 .maj-empreinte { margin-top: var(--sp-1); font-size: var(--t-xs); color: var(--text3); }
 .maj-empreinte code { font-size: var(--t-xs); }
 .maj-empreinte-absente { color: #f59e0b; }
-.src-mesures { flex-basis: 100%; color: var(--text2); font-variant-numeric: tabular-nums; }
+.src-mesures { margin-top: var(--sp-1); color: var(--text2); font-variant-numeric: tabular-nums; }
 .src-mesures-base { color: var(--text3); }
 .src-mesure-alerte { color: var(--amber-text, #f59e0b); font-weight: 600; }   /* A11Y-15 */
 .source-icon {
@@ -94,7 +95,8 @@
    sous laquelle une cible tactile se rate (MOB-02, 34 px auparavant). */
 @media (max-width: 640px) {
   .source-card { flex-wrap: wrap; padding: var(--sp-4); gap: var(--sp-3); }
-  .source-meta { flex: 1 1 auto; }
+  .source-icon { width: 40px; height: 40px; }
+  .source-meta { flex: 1 1 0; }
   .source-actions {
     flex: 1 0 100%;          /* ligne à part entière */
     max-width: none;
@@ -103,7 +105,8 @@
   }
   .source-actions .btn { min-height: 44px; padding-inline: 12px; }
   .sources-group-head { flex-wrap: wrap; row-gap: var(--sp-0); }
-  .sources-group-sub { flex: 1 1 100%; }
+  .sources-group-title { flex: 1; }
+  .sources-group-sub { flex: 1 1 100%; order: 1; }
 }
 /* Dix boutons par carte noyaient les deux qui servent : le reste est dans « ⋯ ». */
 .source-plus { position: relative; }
@@ -201,11 +204,17 @@
 /* SRC-03 : la boutique — filtres, contenu, versions */
 .boutique-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
 .boutique-filtres input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.boutique-listes { display: contents; }
+#extUpdates:not(:empty) { margin-top: var(--sp-3); }
 .sources-entretien { margin-top: var(--sp-7); }
 @media (max-width: 640px) {
-  /* Deux listes par rangée, la recherche sur la sienne. */
+  /* La recherche, puis les listes sur une rangée qui défile. */
+  .sources-head { margin-bottom: var(--sp-3); }
   .boutique-filtres input[type="search"] { flex-basis: 100%; }
-  .boutique-filtres select { flex: 1 1 calc(50% - var(--sp-2)); }
+  .boutique-listes { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; flex: 1 0 100%;
+    margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); }
+  .boutique-listes::-webkit-scrollbar { display: none; }
+  .boutique-listes select { flex: none; width: auto; }
 }
 .boutique-compte, .boutique-vide { color: var(--text3); font-size: var(--t-s); }
 .source-contenu-mixte { font-size: var(--t-xs); color: var(--amber-text); background: color-mix(in srgb, var(--amber) 12%, transparent); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }

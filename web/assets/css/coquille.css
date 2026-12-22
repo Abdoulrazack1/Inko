@@ -146,3 +146,17 @@
 @media (max-width: 480px) {
   .btn { max-width: 100%; height: auto; min-height: 34px; padding-block: var(--sp-1); white-space: normal; }
 }
+
+/* UXD-33 : au téléphone, les actions secondaires d'une page sont dans « ⋯ »
+   (actions-page.js). Le contenu commence au premier écran. */
+.actions-plus { display: none; }
+.actions-menu { display: grid; }
+.actions-menu button { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 0 var(--sp-2);
+  border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.actions-menu button:active { background: var(--bg3); }
+.actions-menu button > span { flex: 1; }
+.actions-menu svg { flex: none; color: var(--text3); }
+@media (max-width: 640px) {
+  .actions-plus { display: inline-flex; justify-content: center; min-width: 44px; min-height: 44px; }
+  [data-actions] [data-second], main [data-panneau] { display: none; }
+}

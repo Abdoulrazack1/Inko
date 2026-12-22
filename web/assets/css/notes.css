@@ -101,6 +101,14 @@
 .jr-stat b { font-family: var(--font-head); font-size: var(--t-xl); color: var(--accent-text, var(--accent)); }
 .jr-stat span { font-size: var(--t-s); color: var(--text3); }
 .jr-toolbar { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; align-items: center; }
+@media (max-width: 640px) {
+  .jr-head { margin-bottom: 0; }
+  .jr-stats { margin-top: var(--sp-2); }
+  .jr-toolbar { margin: var(--sp-3) 0; gap: var(--sp-2); }
+  /* Chercher et « ⋯ » d'abord, écrire et choisir la vue dessous. */
+  .jr-toolbar .jr-search { order: -2; flex: 1 1 calc(100% - 60px); min-width: 0; }
+  .jr-toolbar .actions-plus { order: -1; }
+}
 .jr-search { --champ-rembourrage: 10px 14px; flex: 1; min-width: 160px; }
 .jr-group { margin-bottom: 26px; }
 .jr-group-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }

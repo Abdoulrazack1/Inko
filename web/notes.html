@@ -40,7 +40,7 @@
          restitue par UNE valeur dominante ; l'evolution etait perdue. -->
     <div class="jr-moods" id="jrMoods" hidden></div>
     </div>
-    <div class="jr-toolbar">
+    <div class="jr-toolbar" data-actions>
       <button class="btn btn-primary btn-sm" id="jrNew">＋ Nouvelle entrée</button>
       <!-- Deux façons de relire : le CARNET, jour par jour (ce qu'on a lu et
            ce qu'on a écrit), ou PAR SÉRIE. -->
@@ -51,13 +51,14 @@
       <input type="text" class="jr-search" id="jrSearch" placeholder="Chercher, ou #tag…" autocomplete="off" aria-label="Rechercher dans mes notes">
       <!-- Audit AMEL-45 : relire son journal comme un recit demande l'ordre
            chronologique ; la consultation courante veut le plus recent. -->
-      <button class="btn btn-secondary btn-sm" id="jrRecit" aria-pressed="false" title="Lire chaque série du début à la fin">Mode récit</button>
+      <button class="btn btn-secondary btn-sm" id="jrRecit" data-second data-ico="book" aria-pressed="false" title="Lire chaque série du début à la fin">Mode récit</button>
       <!-- Audit AMEL-43 : l'export global est du JSON, fait pour etre reimporte,
            pas pour etre lu. Une note de lecture s'ouvre dans un carnet. -->
-      <button class="btn btn-secondary btn-sm" id="jrExportMd" title="Exporter en Markdown (Obsidian, Logseq…)">Export Markdown</button>
+      <button class="btn btn-secondary btn-sm" id="jrExportMd" data-second data-ico="download" title="Exporter en Markdown (Obsidian, Logseq…)">Export Markdown</button>
       <!-- PAGE-09 : choisir plusieurs notes pour les exporter ou les supprimer
            ensemble, au lieu de tout exporter ou de supprimer une par une. -->
-      <button class="btn btn-secondary btn-sm" id="jrSelect" aria-pressed="false">Sélectionner</button>
+      <button class="btn btn-secondary btn-sm" id="jrSelect" data-second data-ico="coches" aria-pressed="false">Sélectionner</button>
+      <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Journal" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
     </div>
 
     <!-- Filtrer par humeur et par série.
@@ -113,6 +114,7 @@
        fonctions, et n'insère son panneau qu'au premier `open()`. -->
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/notes-ui.js"></script>
+  <script src="assets/js/actions-page.js"></script>
   <script src="assets/js/notes.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

@@ -34,17 +34,18 @@
     <div class="nt-head">
       <div><h1 class="titre-page">Notifications</h1>
         <span class="nt-fraiche" id="ntFreshness"></span></div>
-      <div class="nt-actions">
-        <button class="btn btn-ghost btn-sm" id="ntRefresh" title="Actualiser" aria-label="Actualiser les notifications">Actualiser</button>
-        <button class="btn btn-ghost btn-sm" id="ntEnablePush" title="Recevoir les notifications même Inko fermé">Activer le push</button>
+      <div class="nt-actions" data-actions>
+        <button class="btn btn-ghost btn-sm" id="ntRefresh" data-second data-ico="refresh" title="Actualiser" aria-label="Actualiser les notifications">Actualiser</button>
+        <button class="btn btn-ghost btn-sm" id="ntEnablePush" data-second="Recevoir même Inko fermé" data-ico="bell" title="Recevoir les notifications même Inko fermé">Activer le push</button>
         <button class="btn btn-ghost btn-sm" id="ntMarkAll">Tout marquer lu</button>
-        <button class="btn btn-ghost btn-sm" id="ntEffacer">Effacer les lues</button>
+        <button class="btn btn-ghost btn-sm" id="ntEffacer" data-second data-ico="corbeille">Effacer les lues</button>
+        <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Notifications" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
       </div>
     </div>
     <!-- Audit AMEL-54 : le scan était global et non paramétrable. Le réglage
          vit ici, à côté de ce qu'il produit, plutôt que noyé dans les
          préférences générales. -->
-    <div class="nt-prefs" id="ntPrefs" hidden>
+    <div class="nt-prefs" id="ntPrefs" data-panneau="Réglages des notifications" hidden>
       <label style="display:inline-flex;align-items:center;gap:8px">
         <span>Me prévenir</span>
         <select id="ntFreq" aria-label="Fréquence de vérification des nouveaux chapitres">
@@ -84,6 +85,7 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/cloche.js"></script>
+  <script src="assets/js/actions-page.js"></script>
   <script src="assets/js/notifications.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
