@@ -338,6 +338,22 @@ MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
 
 Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
 
+## Reprendre ma liste Goodreads, Hardcover ou MyAnimeList
+
+**Paramètres › Données › Reprendre une liste d'ailleurs** lit le fichier que ces
+sites te laissent télécharger :
+
+- **Goodreads** : « My Books », puis « Import and export ».
+- **Hardcover, StoryGraph, Open Library** : l'export de ta bibliothèque, dans les
+  réglages de ton compte.
+- **MyAnimeList, AniList, Mihon** : l'export de ta liste ou la sauvegarde de
+  l'application.
+
+Inko cherche chaque titre dans ses sources. Un livre n'est ajouté que si le titre
+et l'auteur correspondent ; ses statut, note, avis et dates suivent. Les autres
+sont listés à la fin : beaucoup de romans récents n'existent dans aucune source
+d'Inko. Reprendre deux fois le même fichier ne crée pas de doublon.
+
 ## Lire mes propres fichiers
 
 **Bibliothèque › Importer un fichier** accepte les EPUB, PDF et CBZ, et aussi
@@ -573,9 +589,10 @@ appareil à l'autre.
 
 ## Exporter ou supprimer plusieurs notes
 
-Dans **Journal**, la barre de filtres trie les notes par type, humeur, série
-et date (les 7 ou 30 derniers jours, ou un mois où tu as écrit). Pour agir sur
-plusieurs notes, touche **Sélectionner**, coche-les (ou **Tout sélectionner**,
+Dans **Journal**, les filtres (à droite sur PC, bouton **Filtres** au téléphone)
+trient les notes par type, humeur, tag, série et date (les 7 ou 30 derniers
+jours, ou un mois où tu as écrit). Pour agir sur plusieurs notes, ouvre le menu
+**⋯**, touche **Choisir des notes**, coche-les (ou **Tout sélectionner**,
 qui prend les notes affichées par les filtres), puis **Exporter** en Markdown
 ou **Supprimer**. Exporte avant de supprimer si tu veux les garder.
 

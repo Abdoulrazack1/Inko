@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/bienvenue.css">
+  <link rel="stylesheet" href="assets/css/import-listes.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
@@ -64,11 +65,11 @@
         <p class="bv-aide">Tu suivais déjà des séries ailleurs ? Reprends-les ici.</p>
         <div class="bv-ligne">
           <div>
-            <div class="bv-ligne-titre">Mihon, Tachiyomi, MyAnimeList ou AniList</div>
-            <div class="bv-aide">Une sauvegarde .tachibk, un export .xml (ou .xml.gz) ou un fichier .json.</div>
+            <div class="bv-ligne-titre">Une liste d’ailleurs</div>
+            <div class="bv-aide">Mangas : MyAnimeList, AniList ou Mihon. Livres : Goodreads, Hardcover, Open Library ou StoryGraph.</div>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="btnImportListe">Choisir le fichier</button>
-          <input type="file" id="importListeFichier" aria-label="Fichier d’export à importer" accept=".xml,.gz,.json,.tachibk,.proto,application/xml,application/json,application/gzip,application/octet-stream" hidden>
+          <input type="file" id="importListeFichier" aria-label="Fichier d’export à importer" accept=".csv,.xml,.gz,.json,.tachibk,.proto,text/csv,application/xml,application/json,application/gzip,application/octet-stream" hidden>
         </div>
         <div class="bv-ligne import-liste-zone" id="importListeZone" hidden></div>
         <div class="bv-ligne">

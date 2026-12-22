@@ -172,8 +172,9 @@ position de lecture suit ton compte. Quota réglable (`LOCAL_IMPORT_QUOTA_MB`,
 - **Mise à jour intelligente** : ignore par défaut les séries terminées ou
   abandonnées, échecs de vérification visibles, compteur de non-lus **sans plafond**.
 - **Notifications de nouveaux chapitres** : tâche de fond et Web Push.
-- **Import MyAnimeList / AniList** depuis un export — utile précisément quand
-  l'API de l'un d'eux est coupée.
+- **Reprendre une liste d'ailleurs** depuis son fichier d'export : MyAnimeList,
+  AniList et Mihon pour les mangas ; Goodreads, Hardcover, Open Library et
+  StoryGraph pour les livres.
 - **Export / import JSON** complet, **sauvegardes** automatiques restaurables.
 
 ### Découverte

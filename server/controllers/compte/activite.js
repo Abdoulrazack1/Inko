@@ -238,10 +238,12 @@ async function setMangaRating(req, res, next) {
         if (surCinq && r >= 1 && r <= 5) r = r * 2;
         if (!r || r < 1 || r > 10)
             return res.status(400).json({ error: 'Note entre 1 et 10 requise (demi-etoiles)' });
+        // Une note seule (les étoiles, le suivi) ne dit rien de l'avis : on le
+        // garde. Elle l'effaçait.
         await pool.query(
             `INSERT INTO ratings (user_id, manga_id, rating, review)
              VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE rating = VALUES(rating), review = VALUES(review)`,
+             ON DUPLICATE KEY UPDATE rating = VALUES(rating)${review === undefined ? '' : ', review = VALUES(review)'}`,
             [req.user.id, mangaId, r, review || null]
         );
         await pushEvent(req.user.id, 'rating', { mangaId, metadata: { rating: r } }, req);

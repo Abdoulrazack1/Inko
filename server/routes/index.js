@@ -335,7 +335,7 @@ router.get   ('/me/progress/:mangaId/appareils', auth.authRequired, User.getProg
 
 router.get   ('/me/read-chapters',        auth.authRequired, User.getReadChapters);
 router.post  ('/me/read-chapters',        auth.authRequired, schema({ mangaId: T.id().requis(), chapterId: T.id().requis(), chapter: T.numero(), read: T.booleen() }), User.markChapter);
-router.post  ('/me/read-chapters/bulk',   auth.authRequired, schema({ mangaId: T.id().requis(), chapters: T.liste(T.objet(), 10000).requis() }), User.markChaptersBulk);
+router.post  ('/me/read-chapters/bulk',   auth.authRequired, schema({ mangaId: T.id().requis(), chapters: T.liste(T.objet(), 10000).requis(), le: T.texte(10) }), User.markChaptersBulk);
 // Audit AMEL-40 : annulation d'un marquage en masse.
 router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, schema({ mangaId: T.id().requis(), chapterIds: T.liste(T.id(), 10000).requis() }), User.unmarkChaptersBulk);
 

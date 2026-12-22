@@ -62,7 +62,7 @@ test('notes : échelle d\'Inko, rien quand il n\'y a pas de note', () => {
 });
 
 test('un fichier qui n\'est ni l\'un ni l\'autre est refusé avec un message clair', () => {
-    assert.throws(() => lireExport('bonjour'), /Ni un export MyAnimeList/);
+    assert.throws(() => lireExport('bonjour'), /Format non reconnu/);
 });
 
 // ── FEA-29 : sauvegarde Mihon / Tachiyomi ─────────────────────

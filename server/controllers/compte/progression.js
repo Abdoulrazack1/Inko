@@ -3,6 +3,7 @@
 'use strict';
 const { pool } = require('../../config/db');
 const Auth = require('../auth.controller');
+const { jourValide } = require('./dates-lecture');
 const { numeroChapitre, pushEvent, pagination, pageSql, repondrePage } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -279,12 +280,16 @@ async function markChaptersBulk(req, res, next) {
         const { mangaId, chapters } = req.body;
         if (!mangaId || !Array.isArray(chapters) || !chapters.length)
             return res.status(400).json({ error: 'mangaId et chapters[] requis' });
+        // SUI-07 : un livre importé a été lu un autre jour. Sans ce jour, vingt
+        // livres repris de Goodreads feraient de ce soir le record de l'année.
+        const { le } = req.body;
+        if (le && (!jourValide(le) || Date.parse(le) > Date.now() + 864e5)) return res.status(400).json({ error: 'Jour de lecture invalide' });
         const values = chapters
             .filter(c => c && c.chapterId)
-            .map(c => [req.user.id, mangaId, c.chapterId, (c.chapter ?? null)]);
+            .map(c => [req.user.id, mangaId, c.chapterId, (c.chapter ?? null), ...(le ? [le + ' 12:00:00'] : [])]);
         if (!values.length) return res.json({ ok: true, count: 0 });
         const [r] = await pool.query(
-            'INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number) VALUES ?',
+            `INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number${le ? ', read_at' : ''}) VALUES ?`,
             [values]
         );
         await ajusterNonLus(req.user.id, mangaId, -(r.affectedRows || 0));

@@ -40,8 +40,6 @@
 .pc-conflit-choix button { text-align: left; white-space: normal; height: auto; padding: var(--sp-2) 10px; }
 .pc-conflit-choix small { display: block; color: var(--text3); font-weight: 400; }
 
-.import-liste-zone { display: block; }
-.import-liste-source select { margin-left: 6px; }
 /* Une section est un titre, une phrase et des lignes : ni fond, ni cadre. Ce
    qui les sépare est l'espace ; ce qui sépare deux lignes est un filet. */
 .set-card { padding: 0; margin-bottom: calc(var(--sp-7) * var(--densite)); }

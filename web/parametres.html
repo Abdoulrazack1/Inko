@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="assets/css/listes.css">
   <link rel="stylesheet" href="assets/css/parametres.css">
   <link rel="stylesheet" href="assets/css/parental.css">
+  <link rel="stylesheet" href="assets/css/import-listes.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
@@ -731,12 +732,12 @@
       </div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Importer depuis MyAnimeList, AniList ou Mihon</div>
-          <div class="set-row-desc">Export « Manga List » de MyAnimeList (.xml ou .xml.gz), collection AniList (.json), ou sauvegarde Mihon / Tachiyomi (.tachibk)</div>
+          <div class="set-row-label">Reprendre une liste d’ailleurs</div>
+          <div class="set-row-desc">Mangas : export de MyAnimeList ou d’AniList, sauvegarde Mihon. Livres : export CSV de Goodreads, Hardcover, Open Library ou StoryGraph.</div>
         </div>
         <button class="btn btn-secondary btn-sm" id="btnImportListe">Choisir le fichier</button>
-        <input type="file" id="importListeFichier" accept=".xml,.gz,.json,.tachibk,.proto,application/xml,application/json,application/gzip,application/octet-stream" style="display:none"
-               aria-label="Export MyAnimeList, AniList ou sauvegarde Mihon à importer">
+        <input type="file" id="importListeFichier" accept=".csv,.xml,.gz,.json,.tachibk,.proto,text/csv,application/xml,application/json,application/gzip,application/octet-stream" style="display:none"
+               aria-label="Liste à reprendre">
       </div>
       <div class="set-row import-liste-zone" id="importListeZone" hidden></div>
       <div class="set-row">
