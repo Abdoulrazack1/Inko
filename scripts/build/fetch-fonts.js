@@ -97,6 +97,10 @@ function get(url, asBuffer = false) {
         console.log(`  ${fam.slug} : ${blocks.length} coupe(s)`);
     }
 
+    // Les polices d'attente sont écrites à la main, en fin de feuille : on les garde.
+    const ancienne = fs.existsSync(OUT_CSS) ? fs.readFileSync(OUT_CSS, 'utf8') : '';
+    const attente = ancienne.indexOf("/* Polices d'attente");
+    if (attente >= 0) css += ancienne.slice(attente);
     fs.writeFileSync(OUT_CSS, css);
     console.log(`\n✔ ${downloaded} fichier(s) téléchargé(s) — ${Math.round(bytes / 1024)} Ko`);
     console.log(`✔ ${path.relative(ROOT, OUT_CSS)} généré`);
