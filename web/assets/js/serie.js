@@ -2185,8 +2185,8 @@
                 </div>`;
             })()}
             <div class="progress-bar-big"><div class="progress-fill" style="width:${pct}%"></div></div>
-            ${resumeChap ? `<button class="btn btn-primary sidebar-resume-btn" id="sidebarResumeBtn">
-                ${chapRead > 0 ? '↻ Reprendre' : '▶ Commencer'}
+            ${resumeChap ? `<button class="btn btn-primary sidebar-resume-btn ic-btn" id="sidebarResumeBtn">
+                ${MH.icon('play', 15)}${chapRead > 0 ? 'Reprendre' : 'Commencer'}
             </button>` : ''}
             <details class="positions" id="positions" hidden><summary>Positions précédentes</summary><ol id="positionsListe"></ol></details>
         </div>
