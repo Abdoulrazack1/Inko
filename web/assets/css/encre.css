@@ -9,11 +9,11 @@
 html[data-encre],
 html[data-encre][data-theme] {
   color-scheme: light;
-  --bg: #fff; --bg2: #fff; --bg3: #eee; --bg4: #ddd;
+  --cadre: #fff; --bg: #fff; --bg2: #fff; --bg3: #eee; --bg4: #ddd;
   --text: #000; --text2: #111; --text3: #222;
   --border: #000; --border2: #000; --bouton: #fff; --voile: #eee; --voile2: #ddd;
   /* L’accent choisi est posé en ligne sur <html> : seul !important le couvre. */
-  --accent: #000 !important; --orange: #000 !important; --sur-couleur: #fff;
+  --accent: #000 !important; --accent-text: #000 !important; --orange: #000 !important; --sur-couleur: #fff;
 }
 html[data-encre] body { background: #fff; color: #000; }
 

@@ -106,7 +106,10 @@
         const zone = document.getElementById('homeContinue');
         if (!zone) return;
         if (!API.isLoggedIn()) { zone.innerHTML = MH.guestNotice({ compact: true }); return; }
-        zone.innerHTML = `<div class="cont-skel"></div>`;
+        // La place des lectures suivantes est gardée si la dernière visite en avait :
+        // sans elle, tout le bas de la page descendait à leur arrivée.
+        const plusieurs = (() => { try { return localStorage.getItem('mh_reprises') === '1'; } catch (e) { return false; } })();
+        zone.innerHTML = MH.html`<div class="cont-skel"></div>${plusieurs ? MH.html`<div class="cont-skel cont-skel--suite"></div>` : ''}`.toString();
         let entrees = [];
         try {
             const [prog] = await Promise.all([API.me.progress(), favorisPret]);
@@ -161,13 +164,15 @@
         const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="width:${pct(e)}%"></span></span>` : '');
         const plus = (e) => MH.html`<button class="df-plus" type="button" data-plus="${e.mangaId}" aria-haspopup="menu" aria-label="Autres actions pour « ${e.title} »">${MH.brut(MH.icon('points', 20))}</button>`;
 
-        // La lecture en cours en grand, les suivantes en rangées à côté. Chaque
-        // rangée ouvre SA lecture et porte SES gestes : plus de bouton commun
+        // La lecture en cours en grand, les suivantes en cartes dessous. Chaque
+        // carte ouvre SA lecture et porte SES gestes : plus de bouton commun
         // qui changeait de série selon l'endroit où passait la souris.
         const suite = visibles.slice(1);
+        try { localStorage.setItem('mh_reprises', suite.length ? '1' : '0'); } catch (e) { /* stockage plein ou interdit : le bas de page bougera un peu */ }
         zone.innerHTML = MH.html`
-            <div class="reprise${suite.length ? '' : ' reprise--seule'}">
+            <div class="reprise">
                 <article class="rep-une">
+                    ${une.cover ? MH.html`<span class="rep-fond" aria-hidden="true"><img src="${MH.cover(une.cover, MH.placeholderCover(une.mangaId))}" alt="" data-repli="cacher"></span>` : ''}
                     <a class="rep-ouvrir" href="${lien(une)}" tabindex="-1" aria-hidden="true">${couv(une, true)}</a>
                     <div class="rep-texte">
                         <h2 class="rep-titre">${une.title}</h2>
@@ -187,7 +192,7 @@
             </div>`.toString();
         // UXD-09 : la grande reprise prend la teinte de sa couverture.
         const grande = zone.querySelector('.rep-une');
-        window.MHCouleur?.teinter(grande, grande.querySelector('img'));
+        window.MHCouleur?.teinter(grande, grande.querySelector('.rep-ouvrir img'));
         accueilPret();
 
         const parReprise = new Map(visibles.map((e) => [String(e.mangaId), e]));

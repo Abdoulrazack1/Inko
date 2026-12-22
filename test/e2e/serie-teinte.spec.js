@@ -46,6 +46,6 @@ test('accueil : sur PC, la grande reprise prend la teinte de sa couverture', asy
         await page.goto('/accueil.html', { waitUntil: 'load' });
         const bloc = page.locator('.rep-une');
         await expect(bloc).toHaveClass(/teintee/);
-        expect(await bloc.evaluate((l) => getComputedStyle(l).backgroundImage), theme).toContain('oklch');
+        expect(await bloc.evaluate((l) => getComputedStyle(l, '::after').backgroundImage), theme).toContain('oklch');
     }
 });
