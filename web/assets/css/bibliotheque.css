@@ -23,6 +23,13 @@
 .lib2-tab.active .tab-count { color:var(--text2); }
 .lib2-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
 .lib2-search { --champ-rayon: 9px; flex:1; min-width:200px; }
+/* Une seule rangée : la recherche cède la place. Avec la police de repli, plus
+   large, « Vérifier les chapitres » passait dessous puis remontait, et toute la
+   grille sautait. */
+@media (min-width: 1101px) {
+  #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; }
+  #tabLibrary > .lib2-toolbar > .lib2-search { min-width: 0; }
+}
 .lib2-search:focus { outline:none; border-color:var(--orange); }
 .lib2-sort { background:var(--bg3); border:1px solid var(--border2); color:var(--text); padding:var(--sp-2) var(--sp-3); border-radius: var(--r-controle); font-size: var(--t-s); }
 
