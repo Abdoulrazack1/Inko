@@ -83,7 +83,7 @@
       <a href="#tab-overview" class="sidebar-nav-item" data-tab="overview"><span class="sidebar-nav-icon" data-ico="grid"></span> Vue d'ensemble</a>
       <a href="#tab-history" class="sidebar-nav-item" data-tab="history"><span class="sidebar-nav-icon" data-ico="horloge"></span> Historique</a>
       <a href="#tab-reviews" class="sidebar-nav-item" data-tab="reviews"><span class="sidebar-nav-icon" data-ico="star"></span> Mes avis</a>
-      <a href="#tab-badges" class="sidebar-nav-item" data-tab="badges"><span class="sidebar-nav-icon" data-ico="award"></span> Badges</a>
+      <a href="#tab-badges" class="sidebar-nav-item" data-tab="badges"><span class="sidebar-nav-icon" data-ico="award"></span> Succès</a>
       <a href="#tab-confidentialite" class="sidebar-nav-item" data-tab="confidentialite"><span class="sidebar-nav-icon" data-ico="lock"></span> Confidentialité</a>
     </nav>
 
@@ -209,7 +209,7 @@
           </div>
           <div class="card badges-card">
             <div class="card-title-row">
-              <span class="card-title">Badges récents</span>
+              <span class="card-title">Derniers succès</span>
               <a href="#tab-badges" class="card-link" data-goto="badges">Voir tout</a>
             </div>
             <div class="badges-grid" id="badgesMini"></div>
@@ -371,10 +371,10 @@
       ══════════════════════════════════════════════════ -->
       <div class="tab-content" id="tab-badges">
         <div class="tab-header-row">
-          <h2 class="tab-title">Badges</h2>
+          <h2 class="tab-title">Succès</h2>
+          <span class="succes-compte" id="badgesCompte"></span>
         </div>
-        <p style="color:var(--text3);font-size:var(--t-s);margin:-6px 0 14px">Débloqués automatiquement selon ta lecture réelle.</p>
-        <div id="badgesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px"></div>
+        <div id="badgesGrid" class="succes-grille"></div>
       </div><!-- /tab-badges -->
 
       <!-- ══════════════════════════════════════════════════
@@ -448,6 +448,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/succes.js"></script>
   <script src="assets/js/profil.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

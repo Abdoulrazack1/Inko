@@ -47,7 +47,7 @@ const MH = {
     },
 };
 // eslint-disable-next-line no-new-func
-const charger = (nom) => new Function('MH', `${fn(nom)}; return ${nom};`)(MH);
+const charger = (nom) => new Function('MH', `const nomSource = (s) => s; ${fn(nom)}; return ${nom};`)(MH);
 
 test('la carte de l\'année se résume en une phrase', () => {
     const resume = charger('resumeHeatmap');

@@ -77,11 +77,11 @@
         const readThisYear = Object.entries(stats.heatmap || {}).reduce((n, [k, v]) => k.startsWith(curYear) ? n + v : n, 0);
         const yPct = yGoal > 0 ? Math.min(100, Math.round((readThisYear / yGoal) * 100)) : 0;
 
-        body.innerHTML = `
+        body.innerHTML = `<div class="st-grille">
             <div class="st-cards" data-bloc="totaux">
                 ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${v}</div><div class="l">${l}</div></div>`).join('')}
             </div>
-            <div class="st-panel" data-bloc="calendrier">
+            <div class="st-panel st-large" data-bloc="calendrier">
                 <h2>Activité sur l'année</h2>
                 ${heatmap(stats.heatmap || {})}
                 <div class="hm-legend" aria-hidden="true">Moins <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> Plus</div>
@@ -104,18 +104,18 @@
             <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
                  doit pas attendre une requête de plus pour s'afficher. -->
             <div id="stDistrib" data-bloc="sources"></div>
-            <div data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
-            <div data-bloc="succes">${badgesPanel(t, streak, favs)}</div>
-            <div class="st-panel" data-bloc="recent">
-                <h2>Activité récente</h2>
+            <div class="st-large" data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
+            <div data-bloc="succes">${succesPanel(stats, favs)}</div>
+            <div class="st-panel st-large" data-bloc="recent">
+                <div class="st-titre"><h2>Activité récente</h2><a class="btn btn-ghost btn-sm" href="historique.html">Tout l’historique</a></div>
                 <div id="stAct"></div>
             </div>
-            <div class="st-panel">
-                <h2>Emporter mes statistiques</h2>
-                <p class="st-export-aide">CSV : une ligne par série, pour un tableur. JSON : les totaux et le détail jour par jour.</p>
+            <div class="st-panel st-large st-export">
+                <div><h2>Emporter mes statistiques</h2>
+                    <p class="st-export-aide">CSV : une ligne par série, pour un tableur. JSON : les totaux et le détail jour par jour.</p></div>
                 <button type="button" class="btn btn-secondary btn-sm" data-export="csv">CSV</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-export="json">JSON</button>
-            </div>`;
+            </div></div>`;
         body.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
             window.MHExports.exporterStats(b.dataset.export, { stats, favoris: favs, lus });
             MH.toast?.('Statistiques enregistrées');
@@ -168,8 +168,6 @@
         });
 
         window.MHStatsBlocs.appliquer();
-        // Au téléphone, l’année dépasse : on arrive sur les derniers jours, pas sur ceux d’il y a un an.
-        body.querySelectorAll('.hm').forEach((h) => { h.scrollLeft = h.scrollWidth; });
         window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
         window.MHStatsObjectifs?.monter(document.getElementById('stObjectifs'));
         window.MHStatsVitesse?.monter(document.getElementById('stVitesse'));   // STA-06
@@ -268,9 +266,10 @@
         if (!d || !d.total) {
             // Et une absence de donnees dit POURQUOI elle est vide, plutot
             // que de laisser croire a une panne.
-            window.MH?.poserEtatVide?.(hote, {
+            hote.innerHTML = '<div class="st-panel"><h2>Lectures par source</h2><div></div></div>';
+            window.MH?.poserEtatVide?.(hote.querySelector('.st-panel > div'), {
                 icone: 'chart',
-                titre: 'Rien de lu sur les douze derniers mois',
+                titre: 'Rien de lu sur les douze derniers mois', densite: 'compact',
                 texte: 'La répartition par source apparaîtra dès le premier chapitre lu.',
                 actions: [{ libelle: 'Ouvrir ma bibliothèque', href: 'bibliotheque.html' }],
             });
@@ -297,7 +296,7 @@
             const segments = sources.filter(s => d.bySource[s][i]).map(s =>
                 `<div style="height:${(d.bySource[s][i] / totalMois) * 100}%;background:${couleur[s]}"></div>`).join('');
             const detail = sources.filter(s => d.bySource[s][i])
-                .map(s => `${s} : ${d.bySource[s][i]}`).join('\n');
+                .map(s => `${nomSource(s)} : ${d.bySource[s][i]}`).join('\n');
             return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0">
                 <div title="${MH.esc(m + '\n' + (detail || 'aucune lecture'))}"
                      style="width:100%;max-width:34px;height:${Math.max(3, (totalMois / maxMois) * 110)}px;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;background:var(--bg4)">${segments}</div>
@@ -307,24 +306,21 @@
 
         const legende = sources.map(s =>
             `<span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);color:var(--text2);margin-right:14px">
-                <i style="width:10px;height:10px;border-radius:3px;background:${couleur[s]};display:inline-block"></i>${MH.esc(s)} · ${somme(d.bySource[s])}</span>`).join('');
+                <i style="width:10px;height:10px;border-radius:3px;background:${couleur[s]};display:inline-block"></i>${MH.esc(nomSource(s))} · ${somme(d.bySource[s])}</span>`).join('');
 
         hote.innerHTML = `<div class="st-panel">
-            <h2>Répartition sur 12 mois <span style="font-size:var(--t-s);color:var(--text3);font-weight:400">${MH.fmt(d.total)} chapitres</span></h2>
+            <h2>Lectures par source <span class="st-compte">${MH.fmt(d.total)} chapitres en 12 mois</span></h2>
             <div style="display:flex;align-items:flex-end;gap:4px;height:132px;margin:14px 0 4px" aria-hidden="true">${colonnes}</div>
             <div style="display:flex;flex-wrap:wrap;gap:4px 0;margin-top:8px">${legende}</div>
             <button type="button" class="st-chiffres-bouton" aria-expanded="false"
                 aria-controls="st-repartition-chiffres">Voir les chiffres</button>
             ${tableauRepartition(d, sources, 'st-repartition-chiffres')}
-            ${totalFormat ? `<div style="margin-top:14px;font-size:var(--t-s);color:var(--text2)">
+            ${parFormat.Romans && parFormat.Scans ? `<div style="margin-top:14px;font-size:var(--t-s);color:var(--text2)">
                 Format : ${Math.round((parFormat.Scans / totalFormat) * 100)} % de scans, ${Math.round((parFormat.Romans / totalFormat) * 100)} % de romans</div>` : ''}
-            <!-- Le genre n'est pas affiché parce qu'il n'est calculable :
-                 aucune table ne stocke les tags des œuvres. -->
-            <div style="margin-top:6px;font-size:var(--t-xs);color:var(--text3)">
-                Pas de répartition par genre : les tags des œuvres ne sont pas conservés en base.</div>
         </div>`;
         brancherChiffres(hote);
     }
+    const nomSource = (s) => (s === 'inconnue' ? 'Source inconnue' : MH.sourceName?.(s) || s);
     const somme = (a) => a.reduce((n, v) => n + v, 0);
 
     // ── Les chiffres derrière la couleur ────────────────────
@@ -373,7 +369,7 @@
         return `<div id="${id}" class="a11y-invisible st-chiffres" role="group"
             aria-label="Répartition par mois et par source, défilement horizontal"><table class="st-chiffres-table">
             <caption>Chapitres lus par mois et par source</caption>
-            <thead><tr><th scope="col">Mois</th><th scope="col">Total</th>${sources.map(s => `<th scope="col">${MH.esc(s)}</th>`).join('')}</tr></thead>
+            <thead><tr><th scope="col">Mois</th><th scope="col">Total</th>${sources.map(s => `<th scope="col">${MH.esc(nomSource(s))}</th>`).join('')}</tr></thead>
             <tbody>${lignes}</tbody></table></div>`;
     }
 
@@ -568,68 +564,17 @@
         return Math.ceil((n - new Date(n.getFullYear(), 0, 0)) / 86400000);
     }
 
-    // Badges / accomplissements de lecture (calculés depuis les stats existantes)
-    function badgesPanel(t, streak, favs) {
-        const chapters = t.chapters_read || 0;
-        const series   = t.series_read || 0;
-        const fav      = (favs || []).length || t.favorites || 0;
-        const longest  = streak.longest || 0;
-        const sources  = new Set((favs || []).map(f => f.source || 'mangadex')).size;
-        const novels   = (favs || []).filter(f => window.MH?.isNovelSource?.(f.source)).length;
-        const defs = [
-            { ico: 'bookmark', name: 'Premiers pas',      desc: '1er chapitre lu',            ok: chapters >= 1,   goal: 1,   val: chapters },
-            { ico: 'book', name: 'Lecteur assidu',    desc: '100 chapitres lus',          ok: chapters >= 100, goal: 100, val: chapters },
-            { ico: 'trophy', name: 'Dévoreur',          desc: '1000 chapitres lus',         ok: chapters >= 1000,goal: 1000,val: chapters },
-            { ico: 'layers', name: 'Collectionneur',    desc: '25 séries en bibliothèque',  ok: fav >= 25,       goal: 25,  val: fav },
-            { ico: 'flame', name: 'Marathon',          desc: '7 jours d’affilée',          ok: longest >= 7,    goal: 7,   val: longest },
-            { ico: 'zap', name: 'Inarrêtable',       desc: '30 jours d’affilée',         ok: longest >= 30,   goal: 30,  val: longest },
-            { ico: 'globe', name: 'Explorateur',       desc: 'Lire depuis 3 sources',      ok: sources >= 3,    goal: 3,   val: sources },
-            { ico: 'fileText', name: 'Rat de bibliothèque', desc: 'Suivre 5 romans',          ok: novels >= 5,     goal: 5,   val: novels },
-            { ico: 'target', name: 'Touche-à-tout',     desc: '10 séries différentes lues', ok: series >= 10,    goal: 10,  val: series },
-        ];
-        const earned = defs.filter(d => d.ok).length;
-
-        // Audit AMEL-59 : le compteur « 4/25 » existait déjà, mais rien ne
-        // disait CE QU'IL RESTE À FAIRE ni lequel était à portée. Une barre
-        // rend l'avancement lisible d'un coup d'œil, et le prochain palier est
-        // nommé en clair au-dessus de la grille — c'est la seule information
-        // sur laquelle on peut agir.
-        const restants = defs.filter(d => !d.ok)
-            .map(d => ({ ...d, manque: d.goal - Math.min(d.val, d.goal), part: Math.min(d.val, d.goal) / d.goal }))
-            .sort((a, b) => b.part - a.part);
-        const prochain = restants[0];
-
-        const card = (d) => {
-            const part = Math.min(1, d.val / d.goal);
-            const manque = Math.max(0, d.goal - d.val);
-            return `<div class="st-badge ${d.ok ? 'on' : ''}" title="${MH.esc(d.desc)}${d.ok ? ' ✓' : ` · plus que ${manque}`}"
-            style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:12px;background:var(--bg3);border:1px solid ${!d.ok && d === prochain ? 'var(--orange)' : 'var(--border2)'};text-align:center">
-            <span class="st-badge-ico">${MH.icon(d.ico, 26)}</span>
-            <span style="font-size:var(--t-xs);font-weight:600;color:var(--text)">${MH.esc(d.name)}</span>
-            <span style="font-size:var(--t-xs);color:var(--text3)">${MH.esc(d.desc)}</span>
-            ${d.ok
-        ? '<span style="font-size:var(--t-xs);color:var(--green-text,#22c55e);font-weight:700">DÉBLOQUÉ</span>'
-        : `<div style="width:100%;height:4px;border-radius:2px;background:var(--bg4);overflow:hidden;margin-top:2px">
-                       <div style="height:100%;width:${part * 100}%;background:var(--orange)"></div>
-                   </div>
-                   <span style="font-size:var(--t-xs);color:var(--text3)">${Math.min(d.val, d.goal)}/${d.goal} · plus que ${manque}</span>`}
+    // Les succès à portée ; la liste complète est sur le profil (UXD-55).
+    function succesPanel(stats, favs) {
+        const tous = window.MHSucces.liste(stats, favs), eus = tous.filter((b) => b.ok).length;
+        return MH.html`<div class="st-panel">
+            <div class="st-titre"><h2>Succès <span class="st-compte">${eus} sur ${tous.length}</span></h2><a class="btn btn-ghost btn-sm" href="profil.html#tab-badges">Tous les succès</a></div>
+            ${eus === tous.length ? MH.html`<p class="st-note">Tu les as tous débloqués.</p>` : MH.html`<ul class="st-succes">${window.MHSucces.prochains(tous).map((b) => MH.html`<li>
+                <span class="st-succes-ico" aria-hidden="true">${MH.brut(MH.icon(b.ico, 20))}</span>
+                <div><p><strong>${b.name}</strong><span>${MH.fmt(b.val)} / ${MH.fmt(b.but)}</span></p>
+                    <div class="so-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div>
+                    <p class="st-note">Encore ${MH.fmt(b.but - b.val)} ${b.unite}</p></div></li>`)}</ul>`}
         </div>`;
-        };
-        return `<div class="st-panel">
-            <h2>Accomplissements <span style="font-size:var(--t-s);color:var(--text3);font-weight:400">${earned}/${defs.length}</span></h2>
-            ${prochain ? `<div style="font-size:var(--t-s);color:var(--text2);margin-top:8px">
-                Prochain palier : <strong style="color:var(--text)">${MH.esc(prochain.name)}</strong> — plus que ${MH.fmt(prochain.manque)} ${uniteDe(prochain)}.</div>` : ''}
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px">${defs.map(card).join('')}</div>
-        </div>`;
-    }
-    // Le libellé de ce qui manque doit nommer la BONNE unité : « plus que 3 »
-    // ne veut rien dire si on ne sait pas 3 quoi.
-    function uniteDe(d) {
-        if (/chapitres/.test(d.desc)) return 'chapitre(s)';
-        if (/jours/.test(d.desc))     return 'jour(s) d’affilée';
-        if (/sources/.test(d.desc))   return 'source(s)';
-        if (/romans/.test(d.desc))    return 'roman(s)';
-        return 'série(s)';
     }
 
     // Répartition de la bibliothèque par statut (barre empilée)
@@ -658,10 +603,10 @@
         const today = new Date();
         const start = new Date(today);
         start.setDate(start.getDate() - 364);
-        // recule au dimanche
-        start.setDate(start.getDate() - start.getDay());
+        // recule au lundi
+        start.setDate(start.getDate() - (start.getDay() + 6) % 7);
         const cells = [];
-        const d = new Date(start);
+        const d = new Date(start), mois = [];
         const max = Math.max(1, ...Object.values(map));
         // Clé en date LOCALE (audit N55) : toISOString basculait la case en UTC —
         // avant 1h/2h du matin heure de Paris, la grille pointait sur la veille.
@@ -669,11 +614,14 @@
         while (d <= today) {
             const key = localKey(d);
             const c = map[key] || 0;
+            // Le nom du mois se pose sur la semaine où il commence.
+            if (d.getDate() === 1) mois.push([Math.floor(cells.length / 7) + 1, MH.date(new Date(d), 'moisSeul')]);
             const lvl = c === 0 ? 0 : c >= max * 0.75 ? 4 : c >= max * 0.5 ? 3 : c >= max * 0.25 ? 2 : 1;
             cells.push(`<i class="${lvl ? 'l' + lvl : ''}" title="${key} : ${c} chapitre(s)"></i>`);
             d.setDate(d.getDate() + 1);
         }
-        return `<div class="hm" role="img" aria-label="${MH.esc(resumeHeatmap(map))}">${cells.join('')}</div>`;
+        return `<div class="hm" role="img" aria-label="${MH.esc(resumeHeatmap(map))}">${cells.join('')}</div>
+            <div class="hm-mois" aria-hidden="true">${mois.filter(([col]) => col < 52).map(([col, nom]) => `<span${col < 32 ? ' class="hm-passe"' : ''} style="--c:${col - 1}">${MH.esc(nom)}</span>`).join('')}</div>`;
     }
 
     function renderActivity(el, events) {
@@ -684,23 +632,31 @@
             });
             return;
         }
-        const label = e => {
+        // Dix fois « Chapitre lu » de suite n'apprend rien : la série d'abord,
+        // et une seule ligne pour des gestes identiques qui se suivent.
+        const quoi = (e, n) => {
+            const ch = e.metadata?.chapter;
             switch (e.type) {
-                case 'read': return 'Chapitre lu';
+                case 'read': return n > 1 ? `${n} chapitres lus` : ch != null ? `Chapitre ${ch} lu` : 'Chapitre lu';
                 case 'favorite': return 'Ajouté aux favoris';
                 case 'unfavorite': return 'Retiré des favoris';
                 case 'rating': return 'Note attribuée';
                 case 'comment': return 'Commentaire publié';
-                case 'status_change': return 'Statut modifié' + (e.metadata?.status ? ' (' + e.metadata.status + ')' : '');
+                case 'status_change': return ST_LABELS[e.metadata?.status] ? `Passé en « ${ST_LABELS[e.metadata.status][0]} »` : 'Statut modifié';
                 default: return e.type;
             }
         };
-        el.innerHTML = events.slice(0, 40).map(e => `
-            <div class="act">
-                <span class="dot"></span>
-                <span>${label(e)}</span>
-                <span class="when">${rel(e.at)}</span>
-            </div>`).join('');
+        const lignes = [];
+        for (const e of events) {
+            const d = lignes[lignes.length - 1];
+            if (d && d.e.type === e.type && d.e.mangaId === e.mangaId) d.n++;
+            else if (lignes.length === 8) break;
+            else lignes.push({ e, n: 1 });
+        }
+        const lien = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
+        el.innerHTML = String(MH.html`<ul class="st-act">${lignes.map(({ e, n }) => MH.html`<li>
+                ${e.title && e.mangaId ? MH.html`<a href="${lien(e)}">${e.title}</a>` : MH.html`<b>${embellirId(e.mangaId) || 'Série retirée'}</b>`}
+                <span>${quoi(e, n)}</span><time datetime="${e.at}">${rel(e.at)}</time></li>`)}</ul>`);
     }
 
     function rel(dateStr) {

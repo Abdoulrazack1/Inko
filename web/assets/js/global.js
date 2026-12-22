@@ -461,11 +461,12 @@
         longue:    { day: 'numeric', month: 'long', year: 'numeric' },     // 5 novembre 2026
         mois:      { month: 'long', year: 'numeric' },                     // novembre 2026
         moisCourt: { month: 'short', year: 'numeric' },                    // nov. 2026
+        moisSeul:  { month: 'short' },                                     // nov.
         jourHeure: { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
     };
     /**
      * @param {string|number|Date} v
-     * @param {'courte'|'longue'|'mois'|'moisCourt'|'jourHeure'} role
+     * @param {'courte'|'longue'|'mois'|'moisCourt'|'moisSeul'|'jourHeure'} role
      * Une date absente ou illisible rend '' — jamais « Invalid Date »,
      * qui s'est déjà affiché tel quel dans des interfaces.
      */

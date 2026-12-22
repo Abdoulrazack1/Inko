@@ -57,8 +57,16 @@
             const [a, b] = r, lignes = [['Chapitres lus', 'chapitres'], ['Séries lues', 'series'], ['Jours de lecture', 'jours'], ['Temps mesuré', 'secondes']];
             const dit = (x, k) => (k === 'secondes' ? duree(x[k]) : String(x[k]));
             const na = compte(paire[0]), nb = compte(paire[1]);
-            sortie.innerHTML = MH.html`<table class="sp-table"><thead><tr><th scope="col"><span class="a11y-invisible">Mesure</span></th><th scope="col">${nom(paire[0])}</th><th scope="col">${nom(paire[1])}</th><th scope="col">Écart</th></tr></thead>
-                <tbody>${lignes.map(([t, k]) => MH.html`<tr><th scope="row">${t}</th><td>${dit(a, k)}</td><td>${dit(b, k)}</td><td>${ecart(a[k], b[k])}</td></tr>`)}</tbody></table>
+            if (mode !== 'libre' && !a.chapitres && !b.chapitres) {
+                sortie.innerHTML = MH.html`<p class="sp-note">${mode === 'annee' ? 'Rien de lu cette année, ni l’an dernier à la même date.' : 'Rien de lu ce mois-ci, ni le mois dernier à la même date.'}</p>`;
+                return;
+            }
+            // « Ce mois » se lit mieux que deux dates ; les dates restent dessous.
+            const noms = { mois: ['Ce mois', 'Mois dernier'], annee: ['Cette année', 'L’an dernier'] }[mode];
+            const tete = (i) => (noms ? MH.html`${noms[i]}<small>${nom(paire[i])}</small>` : nom(paire[i]));
+            const montrees = lignes.filter(([, k]) => mode === 'libre' || k !== 'secondes' || a[k] != null || b[k] != null);
+            sortie.innerHTML = MH.html`<table class="sp-table"><thead><tr><th scope="col"><span class="a11y-invisible">Mesure</span></th><th scope="col">${tete(0)}</th><th scope="col">${tete(1)}</th><th scope="col">Écart</th></tr></thead>
+                <tbody>${montrees.map(([t, k]) => MH.html`<tr><th scope="row">${t}</th><td>${dit(a, k)}</td><td>${dit(b, k)}</td><td>${ecart(a[k], b[k])}</td></tr>`)}</tbody></table>
                 ${mode === 'libre' ? (na === nb ? '' : MH.html`<p class="sp-note">Les deux périodes n’ont pas la même longueur : ${na} et ${nb} jours.</p>`) : MH.html`<p class="sp-note">Comparé au même nombre de jours de la période précédente.</p>`}`;
         }
         el.querySelector('.sp-choix').addEventListener('click', (e) => {

@@ -225,6 +225,17 @@
 }
 .badge-item:hover { border-color: var(--orange); transform: scale(1.08); }
 
+/* Les succès : obtenus en couleur, les autres avec ce qu'il reste. */
+.succes-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--sp-3); }
+.succes { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--sp-3); align-items: center; padding: var(--sp-4); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); font-size: var(--t-s); }
+.succes p { margin: 0; font-size: var(--t-xs); color: var(--text3); font-variant-numeric: tabular-nums; }
+.succes-ico { width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--r-pastille); background: var(--bg4); color: var(--text3); }
+.succes-eu .succes-ico { background: var(--accent); color: var(--on-accent, #fff); }
+.succes .succes-etat { color: var(--green-text); font-weight: 600; }
+.succes-barre { height: var(--jauge-epaisse); margin: var(--sp-1) 0; border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; }
+.succes-barre span { display: block; height: 100%; background: var(--accent); }
+.succes-compte { color: var(--text3); font-size: var(--t-s); }
+
 /* ── Favoris ────────────────────────────────────────────────── */
 .favs-grid {
   display: flex; gap: var(--sp-4); margin-top: var(--sp-1);

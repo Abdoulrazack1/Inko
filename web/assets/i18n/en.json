@@ -20,6 +20,23 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Tous les succès": "All achievements",
+    "Tu les as tous débloqués.": "You have unlocked them all.",
+    "Tout l’historique": "Full history",
+    "Source inconnue": "Unknown source",
+    "Derniers succès": "Latest achievements",
+    "Débloqué": "Unlocked",
+    "Mois dernier": "Last month",
+    "L’an dernier": "Last year",
+    "Rien de lu cette année, ni l’an dernier à la même date.": "Nothing read this year, nor last year at this date.",
+    "Rien de lu ce mois-ci, ni le mois dernier à la même date.": "Nothing read this month, nor last month at this date.",
+    "Série retirée": "Removed series",
+    "En feu": "On fire",
+    "3 jours d’affilée": "3 days in a row",
+    "7 jours de lecture": "7 reading days",
+    "Pilier": "Pillar",
+    "30 jours de lecture": "30 reading days",
+    "Suivre des séries de 3 sources": "Follow series from 3 sources",
     "Noter et donner mon avis…": "Rate and review…",
     "Choisis une étoile (sa moitié gauche : une demie)": "Pick a star (its left half: a half star)",
     "À jour ✓": "Up to date ✓",
@@ -2587,6 +2604,26 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    [
+      "^(\\d+) chapitres lus$",
+      "$1 chapters read"
+    ],
+    [
+      "^(\\d+) sur (\\d+) débloqués$",
+      "$1 of $2 unlocked"
+    ],
+    [
+      "^Encore ([\\d\\s.,k]+) (.+)$",
+      "$1 more: $2"
+    ],
+    [
+      "^Passé en « (.+) »$",
+      "Moved to “$1”"
+    ],
+    [
+      "^(\\d+) chapitres en 12 mois$",
+      "$1 chapters in 12 months"
+    ],
     [
       "^(\\d+) à lire, environ (.+)$",
       "$1 to read, about $2"
