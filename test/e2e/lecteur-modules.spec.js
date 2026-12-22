@@ -94,12 +94,16 @@ test('réglages, zoom, minuteur, immersif et double-clic sur une case', async ({
     await expect(panneau).toBeVisible();
     // Chaque réglage du panneau, actionné : c'est là que vivent les écritures
     // d'état du module (mode, double page automatique, minuteur).
-    const n = await panneau.locator('button:visible').count();
-    expect(n).toBeGreaterThan(5);
-    for (let i = 0; i < n; i++) {
-        const b = panneau.locator('button:visible').nth(i);
-        if (await b.count() && !/fermer|série/i.test((await b.getAttribute('aria-label') || '') + await b.innerText())) await b.click({ timeout: 3000 }).catch(() => {});
-        if (!await panneau.isVisible()) break;
+    for (const onglet of ['Page', 'Image', 'Gestes', 'Lecture']) {
+        await panneau.getByRole('tab', { name: onglet }).click();
+        const boutons = panneau.locator('.rs-corps button:visible'), n = await boutons.count();
+        expect(n, onglet).toBeGreaterThan(1);
+        for (let i = 0; i < n; i++) {
+            const b = boutons.nth(i);
+            if (await b.count() && !/série/i.test(await b.innerText())) await b.click({ timeout: 3000 }).catch(() => {});
+        }
+        for (const c of await panneau.locator('.rs-corps input[type="checkbox"]:visible').all()) await c.click();
+        await expect(panneau).toBeVisible();
     }
     await page.setViewportSize({ width: 1600, height: 800 });
     await page.waitForTimeout(400);

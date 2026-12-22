@@ -27,9 +27,12 @@ test('plan à la première ouverture, puis gabarit choisi et retenu', async ({ p
 
     await page.evaluate(() => window.MH.lecteur?.reglages?.() || document.getElementById('btnReglages')?.click() || document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true })));
     const panneau = page.locator('#readerSettings');
+    await panneau.getByRole('tab', { name: 'Gestes' }).click();
+    // Chaque gabarit se choisit sur son dessin.
+    await expect(panneau.locator('[data-plan="cotes"] .zone-plan')).toHaveCount(2);
     await panneau.locator('[data-key="zones"] [data-val="liseuse"]').click();
-    await expect(panneau.locator('#rsZonesPlan .est-suite')).toHaveCount(1);
-    if (process.env.INKO_CAPTURE) { await panneau.locator('#rsZonesPlan').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-2.png') }); }
+    await expect(panneau.locator('[data-val="liseuse"]')).toHaveAttribute('aria-pressed', 'true');
+    if (process.env.INKO_CAPTURE) { await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-2.png') }); }
     await panneau.locator('#rsClose').click();
 
     const avant = +await numero();

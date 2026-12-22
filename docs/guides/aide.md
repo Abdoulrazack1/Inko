@@ -90,11 +90,24 @@ TTF, OTF, WOFF ou WOFF2 de 5 Mo au plus, par exemple OpenDyslexic ou Atkinson
 Hyperlegible. Elle apparaît à côté de **Aérée** et reste sur cet appareil
 seulement. **Retirer ma police** l'efface et revient à la police d'origine.
 
+## Trouver un réglage du lecteur
+<!-- thème : Lire -->
+
+Dans le lecteur, **Réglages** (touche **S**) s'ouvre sur quatre volets :
+
+- **Page** : mode et sens de lecture, ajustement, écart, planches doubles.
+- **Image** : fond, luminosité, lumière chaude, couleurs, qualité.
+- **Gestes** : où toucher pour tourner la page, défilement, clavier.
+- **Lecture** : quand compter un chapitre comme lu, rappel pour t'arrêter.
+
+En bas, **Pour cette série seulement** garde le fond, le sens, l'ajustement
+et les couleurs pour la série ouverte, sans toucher aux autres.
+
 ## Faire glisser les pages en les tournant
 <!-- thème : Lire -->
 
-Dans le lecteur, **Réglages** (touche **S**), ligne **Passage d'une page à
-l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
+Dans le lecteur, **Réglages** (touche **S**), volet **Gestes**, **D'une page
+à l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
 du côté où l'on lit) ou **Fondu**. Si les animations sont réduites, sur
 l'appareil ou dans **Paramètres**, les pages changent toujours d'un coup.
 

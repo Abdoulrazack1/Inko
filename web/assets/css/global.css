@@ -1453,13 +1453,6 @@ html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0
   --champ-rayon:       var(--r-controle);
   --champ-taille:      var(--t-s);
 }
-/* Case à cocher et son libellé : réglages du lecteur (AMEL-17) et Paramètres. */
-.rs-check {
-  display: flex; align-items: center; gap: var(--sp-2);
-  font-size: var(--t-s); color: var(--text2); cursor: pointer; margin-bottom: 10px;
-}
-.rs-check input { cursor: pointer; }
-
 /* Les densites, comme pour la carte : ce qui change d'un champ a l'autre
    est sa place, pas sa nature. */
 .champ--compact,

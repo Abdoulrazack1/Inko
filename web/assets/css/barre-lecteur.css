@@ -246,14 +246,14 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 /* ── Les réglages au téléphone : une feuille en bas ──────────
    La moitié haute reste à la page : on voit ce qu'on règle. */
 @media (max-width: 600px) {
-  body .reader-settings-pop, body .novel-settings-pop {
+  body .novel-settings-pop {
     top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
     max-height: 52vh; padding: 0 var(--sp-4) var(--sp-4);
     padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
     border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0;
     overscroll-behavior: contain; animation: feuilleLecteur .22s var(--ease-out, ease-out);
   }
-  .reader-settings-pop > .rs-head, .novel-settings-pop > .ns-head {
+  .novel-settings-pop > .ns-head {
     position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-4);
     background: inherit; border-bottom: 1px solid var(--border);
   }

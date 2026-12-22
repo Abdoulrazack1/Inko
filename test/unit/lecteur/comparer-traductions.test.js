@@ -48,9 +48,9 @@ test('la page est branchée : sources d\'images seulement, retour au lecteur, en
     assert.match(js, /API\.mangas\.pagesFor\(/);
     assert.match(lire('web/assets/js/api.js'), /pagesFor: \(source, chapterId\) =>/);
     const lecteur = require('../../helpers/source-lecteur').sourceLecteur();
-    assert.match(lecteur, /comparer = `comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
-    assert.match(lecteur, /id="rsComparer" href="\$\{MH\.esc\(comparer\)\}"/);
-    assert.match(lecteur, /id="rsNette" href="\$\{MH\.esc\(comparer\)\}&amp;nette=1"/);
+    assert.match(lecteur, /comparer = \(\) => `comparer\.html\?manga=\$\{encodeURIComponent\(manga\.id\)\}&chapter=/);
+    assert.match(lecteur, /id="rsComparer" href="\$\{comparer\(\)\}"/);
+    assert.match(lecteur, /id="rsNette" href="\$\{comparer\(\)\}&nette=1"/);
     assert.match(lire('web/comparer.html'), /<script src="assets\/js\/comparer\.js"><\/script>/);
 });
 

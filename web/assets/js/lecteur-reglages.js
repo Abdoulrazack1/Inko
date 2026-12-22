@@ -1,4 +1,4 @@
-// lecteur-reglages.js — panneau de réglages, minuteur, nuit progressive, orientation, veille de l’écran
+// lecteur-reglages.js — application des réglages, minuteur, nuit progressive, orientation, veille de l’écran
 //
 // Sorti de chapitre.js (ARC-02). `L` est l'état du lecteur ; seules
 // les variables dotées d'un `set` dans chapitre.js peuvent être modifiées d'ici.
@@ -63,9 +63,9 @@ window.MHLecteur.reglages = function (L) {
         const el = document.createElement('div');
         el.id = 'sleepRappel';
         el.setAttribute('role', 'status');
-        el.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:130;max-width:min(420px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:rgba(20,20,24,.94);color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);display:flex;gap:12px;align-items:center;font-size:var(--t-s)';
-        el.innerHTML = `<span style="color:var(--accent-text, var(--accent));flex:none">${MH.icon('moon', 22)}</span>
-            <span style="flex:1"><span>${mins ? `Tes ${mins} minutes sont passées.` : 'Le temps prévu est passé.'}</span> <span>${entreDeux ? 'Entre deux chapitres' : 'Fin de chapitre'} : un bon moment pour t'arrêter.</span></span>
+        el.className = 'rappel-minuteur';
+        el.innerHTML = `${MH.icon('moon', 22)}
+            <p><strong>${mins ? `Tes ${mins} minutes sont passées.` : 'Le temps prévu est passé.'}</strong> <span>${entreDeux ? 'Entre deux chapitres' : 'Fin de chapitre'} : un bon moment pour t'arrêter.</span></p>
             <button class="btn btn-ghost btn-sm" id="sleepEncore">Encore 10 min</button>
             <a class="btn btn-primary btn-sm" href="accueil.html">Arrêter</a>`;
         document.body.appendChild(el);
@@ -197,169 +197,6 @@ window.MHLecteur.reglages = function (L) {
         L.rerender();
     }
 
-    // UX-10 : le panneau passe par `MH.surcouche`, comme le menu du lecteur.
-    // Sans elle, le bouton Retour du téléphone quittait le chapitre en
-    // laissant les réglages ouverts.
-    let rendreReglages = null;
-    function toggleReaderSettings() {
-        const ex = document.getElementById('readerSettings');
-        if (ex) {
-            if (rendreReglages) { const r = rendreReglages; rendreReglages = null; r(); }
-            else ex.remove();
-            return;
-        }
-        const panel = document.createElement('div');
-        const fermerReel = () => { rendreReglages = null; panel.remove(); };
-        rendreReglages = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
-        panel.id = 'readerSettings';
-        panel.className = 'reader-settings-pop';
-        const seg = (key, opts, cur) => `<div class="rs-seg" data-key="${key}">` +
-            opts.map(o => `<button data-val="${o.v}" class="${cur == o.v ? 'on' : ''}">${o.l}</button>`).join('') + `</div>`;
-        const q = window.Storage?.getPref('quality') || 'high';
-        const comparer = `comparer.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(L.currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`;
-        panel.innerHTML = `
-            <div class="rs-head"><span>Réglages du lecteur</span><button class="rs-close" id="rsClose" aria-label="Fermer les réglages de lecture">✕</button></div>
-            <div class="rs-telephone"><label class="rs-label">Mode de lecture</label>
-            ${seg('mode', [{v:'page',l:'Page'},{v:'scroll',l:'Défilement'},{v:'double',l:'Double'}], L.readMode)}</div>
-            <label class="rs-label">Fond</label>
-            ${seg('bg', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'gray',l:'Gris'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'}], L.rs.bg)}
-            <label class="rs-label">Ajustement</label>
-            ${seg('fit', [{v:'original',l:'Original'},{v:'width',l:'Largeur'},{v:'height',l:'Hauteur'}], L.rs.fit)}
-            <label class="rs-label">Sens de lecture</label>
-            ${seg('direction', [{v:'rtl',l:'← Droite à gauche'},{v:'ltr',l:'Gauche à droite →'}], L.rs.direction)}
-            <label class="rs-label">Passage d'une page à l'autre</label>
-            ${seg('transition', [{v:'aucune',l:'Direct'},{v:'glisser',l:'Glisser'},{v:'fondu',l:'Fondu'}], L.rs.transition)}
-            ${L.reglagesZonesHtml(seg)}
-            <label class="rs-label">Marges des scans</label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsAutoCrop" ${L.autoCropActif() ? 'checked' : ''}>
-                <span>Rogner automatiquement les bordures</span>
-            </label>
-            <label class="rs-label">Luminosité <span id="rsBrightVal">${L.rs.brightness}%</span></label>
-            <input type="range" id="rsBright" min="40" max="100" value="${L.rs.brightness}" class="rs-range">
-            <label class="rs-label">Confort des yeux (lumière chaude) <span id="rsWarmVal">${L.rs.warm || 0}%</span></label>
-            <input type="range" id="rsWarm" min="0" max="100" value="${L.rs.warm || 0}" class="rs-range">
-            <label class="rs-check">
-                <input type="checkbox" id="rsNuitAuto" ${L.rs.nuitAuto === '1' ? 'checked' : ''}>
-                <span>Nuit progressive selon l'heure</span>
-            </label>
-            <div class="rs-note" id="rsNuitNote" aria-live="polite"></div>
-            <label class="rs-label">Écart entre pages <span id="rsGapVal">${L.rs.gap}px</span></label>
-            <input type="range" id="rsGap" min="0" max="40" value="${L.rs.gap}" class="rs-range">
-            <label class="rs-label">Vitesse défilement auto <span id="rsAutoVal">${(+L.rs.autospeed || 1.4).toFixed(1)}×</span></label>
-            <input type="range" id="rsAuto" min="0.4" max="6" step="0.2" value="${L.rs.autospeed}" class="rs-range">
-            <label class="rs-label">Orientation de l'écran</label>
-            ${seg('orientation', [{v:'libre',l:'Libre'},{v:'portrait',l:'Portrait'},{v:'landscape',l:'Paysage'}], L.rs.orientation)}
-            <label class="rs-check">
-                <input type="checkbox" id="rsAutoDouble" ${L.rs.autoDouble === '1' ? 'checked' : ''}>
-                <span>Double page automatique quand deux planches tiennent</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsDecal" ${L.decalDouble ? 'checked' : ''}>
-                <span>Décaler les doubles pages d'une planche (pour cette série)</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsDecouper" ${L.rs.decouper === '1' ? 'checked' : ''}>
-                <span>Découper les planches doubles en deux pages</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsPivoter" ${L.rs.pivoter === '1' ? 'checked' : ''}>
-                <span>Pivoter les planches paysage sur un écran en portrait</span>
-            </label>
-            <label class="rs-check">
-                <input type="checkbox" id="rsContinu" ${L.rs.continu === '1' ? 'checked' : ''}>
-                <span>Enchaîner les chapitres en défilement</span>
-            </label>
-            <label class="rs-label">Qualité des images</label>
-            ${seg('quality', [{v:'high',l:'Haute'},{v:'saver',l:'Éco'}], q)}
-            <label class="rs-label">Minuteur de lecture</label>
-            <div class="rs-seg" id="rsSleep">
-                ${[['0','Off'],['10','10m'],['20','20m'],['30','30m'],['45','45m'],['60','60m']].map(([v,l]) =>
-                    `<button data-sleep="${v}" class="${String(L.sleepMins)===v?'on':''}">${l}</button>`).join('')}
-            </div>
-            <div class="rs-foot">
-                <a class="btn btn-ghost btn-sm rs-lien" id="rsComparer" href="${MH.esc(comparer)}">Comparer avec une autre source</a>
-                <a class="btn btn-ghost btn-sm rs-lien" id="rsNette" href="${MH.esc(comparer)}&amp;nette=1">Chercher des images plus nettes</a>
-                <button class="btn btn-secondary btn-sm" id="rsMarkAll" style="width:100%">Marquer tout le manga comme lu</button>
-                <div class="rs-shortcuts">← → pages · ↑ ↓ / molette défile puis tourne · Début/Fin première/dernière · N/P chapitre · F plein écran · I immersif · B signet · A défilement auto · [ ] vitesse · S réglages</div>
-            </div>`;
-        panel.querySelector('[data-key="quality"]').previousElementSibling.insertAdjacentHTML('beforebegin', L.reglagesHtml(seg));
-        document.body.appendChild(panel);
-        panel.querySelectorAll('input[type=\"range\"]').forEach((r) => window.MHBarre?.jauge(r));
-        applyReaderSettings();   // remplit la note de la nuit progressive
-
-        panel.querySelectorAll('.rs-seg').forEach(sg => {
-            const key = sg.dataset.key;
-            sg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-                sg.querySelectorAll('button').forEach(x => x.classList.remove('on'));
-                b.classList.add('on');
-                const val = b.dataset.val;
-                if (key === 'mode') { document.querySelector(`#readerModebar [data-mode="${val}"]`)?.click(); return; }
-                if (key === 'quality') { window.Storage?.setPref('quality', val); L.rerender(); L.renderThumbnails(); return; }
-                saveReaderSetting(key, val, ['gap', 'fit', 'direction'].includes(key));
-            }));
-        });
-        // Audit AMEL-17 : bascule du recadrage. Le cache de mesures est vidé
-        // à chaque changement, sinon désactiver puis réactiver resservirait des
-        // marges calculées pour d'autres pages.
-        panel.querySelector('#rsDecouper')?.addEventListener('change', e => {
-            saveReaderSetting('decouper', e.target.checked ? '1' : '0');
-            L.demi = null;              // on repart de la planche entiere
-            L.rerender();
-        });
-        panel.querySelector('#rsAutoDouble')?.addEventListener('change', e => {
-            saveReaderSetting('autoDouble', e.target.checked ? '1' : '0');
-            // Reprise immediate : cocher la case en paysage doit basculer tout
-            // de suite, sinon le reglage a l'air sans effet et on le decoche.
-            L.autoDoubleDesarme = false;
-            surRotation();
-        });
-        panel.querySelector('#rsAutoCrop')?.addEventListener('change', e => {
-            window.Storage?.setPref(L.CROP_KEY, e.target.checked ? '1' : '0');
-            L.cropCache.clear();
-            document.querySelectorAll('.reader-page-img').forEach(im => {
-                im.style.clipPath = ''; im.style.marginTop = ''; im.style.marginBottom = '';
-            });
-            L.rerender();
-        });
-        panel.querySelector('#rsBright').addEventListener('input', e => {
-            document.getElementById('rsBrightVal').textContent = e.target.value + '%';
-            saveReaderSetting('brightness', +e.target.value, false);
-        });
-        panel.querySelector('#rsWarm').addEventListener('input', e => {
-            document.getElementById('rsWarmVal').textContent = e.target.value + '%';
-            saveReaderSetting('warm', +e.target.value, false);
-        });
-        panel.querySelector('#rsPivoter')?.addEventListener('change', e => {
-            saveReaderSetting('pivoter', e.target.checked ? '1' : '0', false);
-            L.appliquerPivot();
-        });
-        panel.querySelector('#rsContinu')?.addEventListener('change', e => {
-            saveReaderSetting('continu', e.target.checked ? '1' : '0', false);
-        });
-        panel.querySelector('#rsNuitAuto')?.addEventListener('change', e => {
-            saveReaderSetting('nuitAuto', e.target.checked ? '1' : '0', false);
-        });
-        panel.querySelector('#rsGap').addEventListener('input', e => {
-            document.getElementById('rsGapVal').textContent = e.target.value + 'px';
-            saveReaderSetting('gap', +e.target.value, true);
-        });
-        panel.querySelector('#rsAuto').addEventListener('input', e => {
-            document.getElementById('rsAutoVal').textContent = (+e.target.value).toFixed(1) + '×';
-            saveReaderSetting('autospeed', +e.target.value, false);
-        });
-        panel.querySelector('#rsSleep')?.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
-            panel.querySelectorAll('#rsSleep button').forEach(x => x.classList.remove('on'));
-            b.classList.add('on');
-            setSleepTimer(+b.dataset.sleep);
-        }));
-        panel.querySelector('#rsDecal')?.addEventListener('change', () => L.decalerDouble());
-        L.brancherReglages(panel, (cle, val) => saveReaderSetting(cle, val, false));
-        L.brancherZones(panel, (cle, val) => saveReaderSetting(cle, val, false));
-        panel.querySelector('#rsClose').addEventListener('click', toggleReaderSettings);
-        panel.querySelector('#rsMarkAll').addEventListener('click', L.markAllManga);
-    }
-
     // ── Mode immersif (masque l'interface pour une lecture sans distraction) ──
     function toggleImmersive() {
         const on = document.body.classList.toggle('reader-immersive');
@@ -382,5 +219,5 @@ window.MHLecteur.reglages = function (L) {
         if (document.visibilityState === 'visible' && !wakeLock) requestWakeLock();
     });
 
-    return { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, surRotation, toggleImmersive, toggleReaderSettings };
+    return { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive };
 };

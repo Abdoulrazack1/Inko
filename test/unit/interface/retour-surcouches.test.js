@@ -168,7 +168,7 @@ test('sans MH.retour, la surcouche se ferme quand meme', () => {
 // ── L'inventaire : les six converties, et les cinq qui ne doivent pas l'etre ──
 test('les vraies surcouches passent par MH.surcouche', () => {
     const ATTENDU = {
-        'lecteur-reglages.js': 1, // les réglages (UX-10)
+        'lecteur-panneau.js': 1, // les réglages (UX-10)
         'barre-lecteur.js': 1,  // le menu « ⋯ » des lecteurs
         'lecteur-annexes.js': 1, // la note de signet
         'serie.js': 1,          // les menus de la fiche (UX-10)

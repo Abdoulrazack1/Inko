@@ -105,11 +105,13 @@ test('les trois cas trouvés restent corrigés', () => {
     //    rien de vrai (mesuré 8px 0 / 0 partout).
     assert.ok(!/\.reader-page-wrapper \{ padding: var\(--sp-2\); min-height: 400px; \}/.test(chap));
 
-    // 2. le panneau de réglages : sa règle mobile est désormais APRÈS la base.
-    const iBase = chap.indexOf('.reader-settings-pop {\n  position: fixed;');
-    const iMob = chap.indexOf('.reader-settings-pop { top: 56px; right: 8px; width: 280px; }');
-    assert.ok(iBase > 0 && iMob > 0, 'les deux règles existent');
-    assert.ok(iMob > iBase, 'la règle mobile vient après la base, donc elle s’applique');
+    // 2. le panneau de réglages : sa règle mobile est APRÈS la base, et nulle
+    //    autre feuille ne la redéfinit (UXD-96).
+    const pan = fs.readFileSync(path.join(DIR, 'lecteur-panneau.css'), 'utf8').replace(/\r\n/g, '\n');
+    const iBase = pan.indexOf('.reader-settings-pop {\n  position: fixed;');
+    const iMob = pan.lastIndexOf('.reader-settings-pop {');
+    assert.ok(iBase >= 0 && iMob > pan.indexOf('@media (max-width: 600px)'), 'les deux règles existent, la règle mobile en dernier');
+    assert.ok(!/\.reader-settings-pop/.test(chap));
 
     // 3. l’en-tête du catalogue : une seule déclaration, sans `!important`.
     const cols = cat.match(/\.catalogue-header[^{]*\{[^}]*grid-template-columns[^}]*\}/g) || [];

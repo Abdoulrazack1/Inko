@@ -85,13 +85,9 @@
         get updateAutoBtn() { return updateAutoBtn; },
         get decalDouble() { return decalDouble; },
         get decalerDouble() { return decalerDouble; },
-        get brancherZones() { return brancherZones; },
-        get reglagesZonesHtml() { return reglagesZonesHtml; },
-        get brancherReglages() { return brancherReglages; },
         get enregistrerReglage() { return enregistrerReglage; },
         get appliquerFiltres() { return appliquerFiltres; },
         get majHeure() { return majHeure; },
-        get reglagesHtml() { return reglagesHtml; },
         get urlChapitre() { return urlChapitre; },
         get wireDownloadBtn() { return wireDownloadBtn; },
         get zoom() { return zoom; },
@@ -99,8 +95,8 @@
         get zoomCaseActif() { return zoomCaseActif; },
         get zoomerSurCase() { return zoomerSurCase; },
     };
-    const { appliquerFiltres, brancherReglages, enregistrerReglage, estLu, majHeure, reglagesHtml, reglagesSerie } = window.MHLecteur.confort(L);
-    const { brancherZones, presenterZones, reglagesZonesHtml, zonesHtml } = window.MHLecteur.zones(L);
+    const { appliquerFiltres, enregistrerReglage, estLu, garderPourSerie, majHeure, reglagesSerie } = window.MHLecteur.confort(L);
+    const { planHtml, presenterZones, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
     const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir } = window.MHLecteur.planche(L);
@@ -113,7 +109,8 @@
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre } = window.MHLecteur.clavier(L);
     const { renderNextChapter, showChapterTransition } = window.MHLecteur.fin(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
-    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, surRotation, toggleImmersive, toggleReaderSettings } = window.MHLecteur.reglages(L);
+    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive } = window.MHLecteur.reglages(L);
+    const { toggleReaderSettings } = window.MHLecteur.panneau(L, { applyReaderSettings, garderPourSerie, planHtml, reglagesSerie, saveReaderSetting, setSleepTimer, surRotation });
 
     // ── Réglages lecteur (persistés) ──
     // « Hauteur » par défaut : la planche entière tient à l'écran, comme dans

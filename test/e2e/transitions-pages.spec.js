@@ -31,6 +31,7 @@ test('glisser dans le sens de lecture, retenu, coupé par les animations réduit
     await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true })));
     const panneau = page.locator('#readerSettings');
     await panneau.locator('[data-key="direction"] [data-val="ltr"]').click();
+    await panneau.getByRole('tab', { name: 'Gestes' }).click();
     await panneau.locator('[data-key="transition"] [data-val="glisser"]').click();
     await panneau.locator('#rsClose').click();
     await suivre();
