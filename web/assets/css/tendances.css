@@ -80,3 +80,8 @@ html[data-encre] .td-rangs > li:not(.td-une) .td-rang { border: 1px solid var(--
   .td-grille.rail { display: flex; margin-inline: calc(-1 * var(--sp-4)); padding: 0 var(--sp-4); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--sp-4); scrollbar-width: none; }
   .td-grille.rail > li { flex: 0 0 36vw; scroll-snap-align: start; }
 }
+
+/* DEC-13 : vers les parcours de lecture. */
+.td-parcours { --signe-taille: 170px; display: grid; align-content: center; gap: var(--sp-1); min-height: 148px; margin-bottom: var(--sp-6); padding: var(--sp-5) 180px var(--sp-5) var(--sp-5); border-radius: var(--r-feuille); text-decoration: none; }
+.td-parcours strong { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; }
+.td-parcours span { font-size: var(--t-m); }

@@ -31,10 +31,10 @@ test('on ne peut pas tout écarter, et une préférence illisible ne vide pas la
     assert.equal(ids(avecPrefs('recherche-sources.js', { rechercheSansSources: '{{' }).MHRechercheSources.retenues(S)), 'abc');
 });
 
-test('accueil : toujours les cinq blocs, une fois chacun (SOC-06 : « Dans le foyer »)', () => {
+test('accueil : toujours les six blocs, une fois chacun (SOC-06 : « Dans le foyer »)', () => {
     const { valider } = avecPrefs('accueil-blocs.js').MHAccueilBlocs;
     const defaut = [...valider(null).ordre];
-    assert.equal(defaut.length, 5);
+    assert.equal(defaut.length, 6);
     const v = valider(JSON.stringify({ ordre: ['shelfDecouvrir', 'shelfDecouvrir', 'inconnu'], caches: ['shelfNew', 'inconnu'] }));
     assert.equal(v.ordre[0], 'shelfDecouvrir');
     assert.deepEqual([...v.ordre].sort(), [...defaut].sort());

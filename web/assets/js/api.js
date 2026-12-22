@@ -842,6 +842,8 @@
         ficheEdition: (titre) => get('/fiche/edition?titre=' + encodeURIComponent(titre || '')),   // FIC-11
         /** Ce qui monte et ce qui commence, et les œuvres adaptées d'une saison (DEC-10). */
         tendances: (genre) => get('/tendances' + (genre ? '?genre=' + encodeURIComponent(genre) : '')),
+        parcours: () => get('/parcours'),
+        parcoursCouvertures: (id) => get(`/parcours/${encodeURIComponent(id)}/couvertures`),
         tendancesSaison: (saison, annee) => get(`/tendances/saison?saison=${encodeURIComponent(saison)}&annee=${encodeURIComponent(annee)}`),
         /** Des fiches possibles pour un livre importé (FMT-09) : { propositions, muets }. */
         ficheProposees: (titre, livre) => get(`/fiche/propositions?titre=${encodeURIComponent(titre || '')}${livre ? '&livre=1' : ''}`),

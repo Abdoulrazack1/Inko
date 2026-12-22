@@ -4,8 +4,9 @@
 // ------------------------------------------------------------
 // Yuji Boku entière pèse 3,5 Mo ; Inko n'en trace qu'une soixantaine de
 // caractères : ceux des genres (web/assets/js/genres.js), ceux des pages
-// encore vides (`signe: ['蔵', 205]`, partout dans web/assets/js) et ceux
-// écrits dans une page (`data-signe="愛"`, web/*.html).
+// encore vides (`signe: ['蔵', 205]`, partout dans web/assets/js), ceux
+// écrits dans une page (`data-signe="愛"`, web/*.html) et ceux des parcours
+// de lecture (web/assets/parcours.json).
 //
 // À relancer après avoir ajouté un signe. Il faut Python avec fonttools et
 // brotli, et la police d'origine (paquet npm @fontsource/yuji-boku, OFL-1.1) :
@@ -30,7 +31,8 @@ function signes() {
     const web = path.join(RACINE, 'web');
     const pages = fs.readdirSync(web).filter((f) => f.endsWith('.html'))
         .flatMap((f) => [...fs.readFileSync(path.join(web, f), 'utf8').matchAll(/data-signe="([^"]+)"/g)].flatMap((m) => [...m[1]]));
-    return [...new Set([...fenetre.MHGenres.SIGNES, ...vides, ...pages])].join('');
+    const parcours = JSON.parse(fs.readFileSync(path.join(web, 'assets', 'parcours.json'), 'utf8')).map((p) => p.signe[0]);
+    return [...new Set([...fenetre.MHGenres.SIGNES, ...vides, ...pages, ...parcours])].join('');
 }
 
 if (require.main === module) {

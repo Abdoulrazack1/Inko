@@ -20,6 +20,20 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Parcours de lecture": "Reading paths",
+    "Tous les parcours": "All paths",
+    "Sur ton accueil": "On your home page",
+    "Des classiques à lire dans l’ordre, un genre à la fois. Ce que tu as déjà terminé compte.": "Classics to read in order, one genre at a time. What you have already finished counts.",
+    "Suivre ce parcours": "Follow this path",
+    "Déjà lu": "Already read",
+    "Chercher dans mes sources": "Search my sources",
+    "Aussi connu comme": "Also known as",
+    "La prochaine étape est sur ton accueil": "The next step is on your home page",
+    "Retiré de ton accueil": "Removed from your home page",
+    "Parcours terminé. Un autre t’attend.": "Path complete. Another one is waiting.",
+    "Voir le parcours": "See the path",
+    "Choisir un parcours": "Choose a path",
+    "Les classiques d’un genre, dans l’ordre.": "The classics of a genre, in order.",
     "Affiche la barre": "Shows the bar",
     "Au clavier": "On the keyboard",
     "Ces réglages": "These settings",
@@ -3203,6 +3217,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d+) œuvres$", "$1 works"],
+      ["^Déjà lu : (.+)$", "Already read: $1"],
       ["^Encore ([\\d\\s]+) chapitres après celui-là$", "$1 more chapters after this one"],
       ["^Réaction posée sur la page (\\d+)$", "Reaction added on page $1"],
       ["^Toi, (.+)$", "You, $1"],

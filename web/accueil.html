@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/rangees.css">
   <link rel="stylesheet" href="assets/css/accueil.css">
+  <link rel="stylesheet" href="assets/css/parcours.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
@@ -69,6 +70,13 @@
     <section class="shelf shelf--pile" id="shelfFile" hidden>
       <div class="shelf-head"><h2 class="shelf-title">À lire ensuite</h2><p class="shelf-sub">Ce que tu as mis de côté</p></div>
       <div class="shelf-track" id="shelfFileTrack"></div>
+    </section>
+
+    <!-- DEC-13 : la prochaine étape du parcours suivi (accueil-parcours.js). -->
+    <section class="shelf" id="shelfParcours" hidden>
+      <div class="shelf-head"><h2 class="shelf-title">Parcours de lecture</h2>
+        <div class="shelf-actions"><a class="shelf-link" href="parcours.html">Tous les parcours</a></div></div>
+      <div data-corps></div>
     </section>
 
     <!-- SOC-06 : ce que lit le foyer, désactivable par chacun (Paramètres › Foyer). -->

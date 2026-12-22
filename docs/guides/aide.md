@@ -133,6 +133,17 @@ langue. Pour plusieurs séries, touchez **Sélectionner**, cochez-les, puis
 Rien n'est retéléchargé : seules les pages déjà sur l'appareil sont incluses,
 et les romans sont écartés.
 
+## Suivre un parcours de lecture
+<!-- thème : Bibliothèque et listes -->
+
+**Catalogue › Tendances › Parcours de lecture** propose des classiques à lire
+dans l'ordre : enquêtes, science-fiction, sport, webtoons, romans… Une série
+**Terminée** dans ta bibliothèque compte toute seule. Pour une œuvre lue
+ailleurs, touche **Déjà lu**.
+
+**Suivre ce parcours** met la prochaine étape sur ton accueil, sur tous tes
+appareils. **Sur ton accueil** l'en retire.
+
 ## Composer mon accueil
 <!-- thème : Bibliothèque et listes -->
 
