@@ -1069,11 +1069,14 @@
         });
     }
 
+    /** Les images d'un livre du hub portent une adresse que seul son proxy sait lire. */
+    const imagesDuHub = (html) => html.replace(/(<img src=")(https:\/\/srv[0-9a-f]{6}\.inko\.invalid\/[^"]+)/g, (_, debut, u) => debut + MH.esc(MH.proxify(u.replace(/&amp;/g, '&'))));
+
     function renderContent(textData) {
         const el = document.getElementById('novelContent');
         if (!el) return;
         const title = textData.title || currentChap.title || ('Chapitre ' + currentChap.chapter);
-        el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + (textData.content || '');
+        el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + imagesDuHub(textData.content || '');
         // La césure et la lecture vocale du système suivent la langue du TEXTE,
         // pas celle de l'interface.
         el.lang = currentChap.lang || manga.langs?.[0] || '';

@@ -5,6 +5,8 @@ const { passerPremierLancement } = require('../helpers/e2e');
 test.use({ serviceWorkers: 'block' });
 test.describe.configure({ mode: 'serial' });
 
+const { livre } = require('../../server/test/helpers/epub');
+
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4nGP4z8DwHx9mGBoK/uPHAL6SP8FB8yNgAAAAAElFTkSuQmCC', 'base64');
 let srv, url, images = 0;
 test.beforeAll(async () => {
@@ -14,6 +16,8 @@ test.beforeAll(async () => {
         const json = (d) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
         let corps = ''; q.on('data', (d) => { corps += d; });
         q.on('end', () => {
+            if (p === '/opds') { r.writeHead(200, { 'content-type': 'application/atom+xml' }); return r.end('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Vingt mille lieues</title><author><name>Jules Verne</name></author><link rel="http://opds-spec.org/acquisition" type="application/epub+zip" href="/verne.epub"/></entry></feed>'); }
+            if (p === '/verne.epub') { r.writeHead(200); return r.end(livre()); }
             if (p === '/api/graphql') return json({ data: { sources: { nodes: [{ id: '11', displayName: 'Un site français', lang: 'fr' }, { id: '12', displayName: 'Ein Verlag', lang: 'de' }] } } });
             if (q.headers['x-api-key'] !== 'bonne-cle') { r.writeHead(401); return r.end(); }
             if (/thumbnail$|pages\/\d$/.test(p)) { images++; r.writeHead(200, { 'content-type': 'image/png' }); return r.end(PNG); }
@@ -81,4 +85,28 @@ test('Suwayomi : ses sources se choisissent, puis le serveur se retire', async (
     await page.locator('[role="dialog"], [role="alertdialog"]').getByRole('button', { name: 'Retirer', exact: true }).click();
     await expect(zone.locator('.serveur')).toHaveCount(0);
     await expect(page.locator('#sourcesGrid')).not.toContainText('Un site français');
+});
+
+test('OPDS : un catalogue de livres se connecte, et un livre s’ouvre avec son image', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/sources.html');
+    await page.locator('#serveurs').getByRole('button', { name: 'Connecter un serveur' }).click();
+    await page.getByRole('radio', { name: 'Livres (OPDS)' }).check();
+    await page.getByLabel('Adresse').fill(url + '/opds');
+    await page.getByLabel('Nom affiché').fill('Étagère');
+    await capture(page, 'opds');
+    await page.getByRole('button', { name: 'Connecter', exact: true }).click();
+    const carte = page.locator('#sourcesGrid .source-card', { hasText: 'Un catalogue de livres.' });
+    await expect(carte).toHaveCount(1);
+    const source = await carte.getAttribute('data-id');
+    const m = (await page.evaluate((s) => API.mangas.popularFor(s), source)).results[0];
+    expect(m.title).toBe('Vingt mille lieues');
+    await page.goto(`/serie.html?id=${m.id}&source=${source}`);
+    await expect(page.getByRole('heading', { name: 'Vingt mille lieues' }).first()).toBeVisible();
+    await capture(page, 'opds-fiche');
+    await page.goto(`/lecture.html?manga=${m.id}&chapter=${encodeURIComponent(m.id + ':2')}&source=${source}`);
+    await expect(page.locator('#novelContent')).toContainText('Deuxième texte');
+    await expect.poll(() => page.locator('#novelContent img').first().evaluate((i) => i.naturalWidth)).toBe(8);
+    await capture(page, 'opds-lecture');
 });

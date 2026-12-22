@@ -1,7 +1,7 @@
 // sources-serveurs.js — « Mes serveurs » sur la page Sources (SRC-12)
 //
-// Komga, Kavita ou Suwayomi : une adresse, une clé, et leurs séries rejoignent
-// le catalogue. Rien n'est gardé avant que le serveur ait répondu. Suwayomi
+// Komga, Kavita, Suwayomi ou un catalogue de livres OPDS : une adresse, une clé
+// s'il en faut une, et leurs œuvres rejoignent le catalogue. Rien n'est gardé avant que le serveur ait répondu. Suwayomi
 // porte ses propres sources : on choisit celles qu'on veut voir ici.
 (function () {
     'use strict';
@@ -10,6 +10,7 @@
         komga: { nom: 'Komga', port: 25600, cle: 'Clé d’API', aide: 'Dans Komga, elle se crée depuis ton compte.' },
         kavita: { nom: 'Kavita', port: 5000, cle: 'Clé d’API', aide: 'Dans Kavita, elle est dans les réglages de ton compte.' },
         suwayomi: { nom: 'Suwayomi', port: 4567, compte: true, aide: 'À remplir seulement si ton serveur demande un mot de passe.' },
+        opds: { nom: 'Livres (OPDS)', compte: true, exemple: 'http://192.168.1.20:8083/opds', aide: 'Calibre-Web, COPS ou une bibliothèque en ligne. L’adresse du catalogue finit souvent par /opds. L’identifiant et le mot de passe sont facultatifs.' },
     };
     // Le motif du serveur dit quoi corriger ; le bouton du formulaire relance.
     const texteErreur = (e) => (e && e.data && e.data.error) || MH.messageErreur(e, { onRetry: null }).titre;
@@ -38,7 +39,7 @@
     const rafraichir = () => Promise.all([charger(), window.MHSources?.rendre()]);
 
     async function retirer(s) {
-        const ok = await MH.confirm(`Retirer « ${s.nom} » ?`, { message: 'Ses séries restent dans ta bibliothèque, mais ne s’ouvriront plus. Rien n’est effacé sur ton serveur.', danger: true, okText: 'Retirer' });
+        const ok = await MH.confirm(`Retirer « ${s.nom} » ?`, { message: `${s.type === 'opds' ? 'Ses livres' : 'Ses séries'} restent dans ta bibliothèque, mais ne s’ouvriront plus. Rien n’est effacé sur ton serveur.`, danger: true, okText: 'Retirer' });
         if (!ok) return;
         try { await API.sources.serveurRetirer(s.id); MH.toast(`« ${s.nom} » retiré`); await rafraichir(); }
         catch (e) { MH.toastErreur(e); }
@@ -65,8 +66,8 @@
             corps.querySelector('[data-compte]').hidden = !t.compte;
             corps.querySelector('[data-libelle-cle]').textContent = t.cle || 'Mot de passe';
             corps.querySelector('[data-aide]').textContent = t.aide;
-            corps.url.placeholder = `http://192.168.1.20:${t.port}`;
-            corps.nom.placeholder = t.nom;
+            corps.url.placeholder = t.exemple || `http://192.168.1.20:${t.port}`;
+            corps.nom.placeholder = t.exemple ? 'Ma bibliothèque' : t.nom;
         };
         corps.querySelectorAll('[name="type"]').forEach((r) => r.addEventListener('change', adapter));
         adapter();
@@ -99,7 +100,7 @@
     async function garder(v, f) {
         const { serveur } = await API.sources.serveurAjouter(v);
         f.fermer();
-        MH.toast(`« ${serveur.nom} » est connecté. Ses séries sont dans le catalogue.`, 5000);
+        MH.toast(`« ${serveur.nom} » est connecté. ${serveur.type === 'opds' ? 'Ses livres' : 'Ses séries'} sont dans le catalogue.`, 5000);
         await rafraichir();
     }
 
