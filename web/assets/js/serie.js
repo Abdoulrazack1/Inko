@@ -697,9 +697,8 @@
         document.getElementById('btnPerso')?.addEventListener('click', () => window.MHPerso.ouvrir({
             manga, perso: persoFiche, couvertures: couverturesConnues,
             enregistrer: async (f) => {
-                persoFiche = (await API.me.definirPerso(manga.id, f)).perso || null;
-                document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
-                renderHero(); renderTab('apercu'); renderSidebar(); updateTabsLabels();
+                await poserPerso(f);
+                renderTab('apercu');
                 MH.toast(persoFiche ? 'Fiche enregistrée' : 'Fiche de la source rétablie');
             },
         }));
@@ -1028,6 +1027,7 @@
                 ${chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : ''}
             </div>
         </div>
+        <div class="chapters-block" id="couverturesBlock" hidden></div>
         <div class="chapters-block" id="tomesBlock" hidden></div>
         <details class="chapters-block edition-bloc" id="editionBlock">
             <summary class="chapters-block-title">Titres, auteurs et édition</summary>
@@ -1092,6 +1092,9 @@
         MH.charger('assets/js/serie-relations.js').then(() => window.MHRelations.rendre({
             bloc: document.getElementById('relationsBlock'), titre: manga.title, memeTitre: titleMatch, verifier: verifyExistence,
             suivies: (l) => { sagaPossible = l; monterSaga(); },
+        })).catch(e => window.MH?.err?.('serie.js', e));
+        MH.charger('assets/js/serie-couvertures.js').then(() => window.MHCouvertures.monter({
+            bloc: document.getElementById('couverturesBlock'), manga, source: API.sources.current, choisir: choisirCouverture,
         })).catch(e => window.MH?.err?.('serie.js', e));
         monterSaga(); monterTomes();
         loadSimilar();
@@ -1326,6 +1329,18 @@
     }
 
     // BIB-08 : les couvertures qu'on connaît déjà — AniList et les autres sources.
+    async function poserPerso(f) {
+        persoFiche = (await API.me.definirPerso(manga.id, f)).perso || null;
+        document.getElementById('pageTitle').textContent = 'Inko — ' + vue().title;
+        renderHero(); renderSidebar(); updateTabsLabels();
+    }
+    // FIC-12 : la couverture choisie dans la galerie se pose sur la fiche personnelle.
+    const choisirCouverture = () => (favorited ? async (cover) => {
+        const avant = persoFiche;
+        await poserPerso({ ...(avant || {}), cover });
+        MH.bandeau('C’est la nouvelle couverture de ta série', { action: 'Annuler', duree: 6000, onAction: () => poserPerso(avant || {}).catch((e) => MH.toastErreur(e)) });
+    } : null);
+
     async function couverturesConnues() {
         const [art, autres] = await Promise.all([API.art.get(manga.title).catch(() => null), Promise.resolve(autresSourcesPromesse).catch(() => null)]);
         return [...(art?.cover ? [{ nom: 'AniList', url: art.cover }] : []), ...(autres || []).filter(a => a.cover).map(a => ({ nom: a.nom, url: a.cover }))];

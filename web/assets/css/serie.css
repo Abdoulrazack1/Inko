@@ -872,11 +872,60 @@
 .reco-compteur { justify-self: end; font-size: var(--t-s); color: var(--text3); }
 .reco-note { margin: 0; font-size: var(--t-s); color: var(--text3); }
 
+/* ── FIC-12 : les couvertures de tous les tomes ───────────────────
+   Une rangée qui défile sur la fiche ; en grand, une par écran. */
+.couv-rangee { display: flex; gap: var(--sp-3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); scroll-padding-inline: var(--page-cote); }
+.couv-rangee::-webkit-scrollbar { display: none; }
+/* À la souris, la rangée s'arrête avec sa colonne et montre sa barre. */
+@media (min-width: 821px) {
+  .couv-rangee { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
+}
+@media (pointer: fine) {
+  .couv-rangee { padding-bottom: var(--sp-2); scrollbar-width: thin; scrollbar-color: var(--border2) transparent; }
+  .couv-rangee::-webkit-scrollbar { display: block; height: 6px; }
+}
+.couv { flex: none; width: 132px; padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); text-align: left; scroll-snap-align: start; cursor: pointer; }
+.couv img { display: block; width: 132px; height: 198px; object-fit: cover; background: var(--bg3); transition: opacity var(--transition); }
+.couv:hover img { opacity: .85; }
+.couv:hover { color: var(--text); }
+.couv span { display: block; margin-top: var(--sp-2); }
+.couv-langues { display: flex; gap: var(--sp-1); overflow-x: auto; scrollbar-width: none; }
+.couv-langues button { flex: none; min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid transparent; border-radius: var(--puce-rayon); background: none; color: var(--text2); font: inherit; font-size: var(--puce-taille); cursor: pointer; }
+.couv-langues button[aria-pressed="true"] { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
+.couv-voile { position: fixed; inset: 0; z-index: 2147481000; background: #0b0b0d; }
+.couv-vue { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; height: 100dvh; color: #f4f2ee; }
+.couv-piste { display: flex; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.couv-piste::-webkit-scrollbar { display: none; }
+.couv-piste:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.couv-page { flex: 0 0 100%; display: grid; place-items: center; min-width: 0; min-height: 0; margin: 0; padding: var(--sp-4); box-sizing: border-box; overflow: hidden; scroll-snap-align: center; scroll-snap-stop: always; cursor: zoom-in; }
+.couv-page img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.couv-page.grand { display: block; padding: 0; overflow: auto; cursor: zoom-out; }
+.couv-page.grand img { display: block; width: max(100%, 1100px); max-width: none; max-height: none; margin: 0 auto; }
+.couv-cote { position: absolute; top: 45%; display: none; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid #55514b; border-radius: 50%; background: #0b0b0d; color: #f4f2ee; cursor: pointer; }
+.couv-cote[data-pas="-1"] { left: var(--sp-5); }
+.couv-cote[data-pas="1"] { right: var(--sp-5); }
+.couv-cote:disabled { visibility: hidden; }
+.couv-cote svg { transform: rotate(90deg); }
+.couv-cote[data-pas="1"] svg { transform: rotate(-90deg); }
+@media (pointer: fine) and (min-width: 821px) { .couv-cote { display: flex; } }
+.couv-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); }
+.couv-barre b { font-family: var(--font-head); font-size: var(--t-l); }
+.couv-barre [data-rang] { flex: 1; color: #b9b5ad; font-size: var(--t-s); }
+.couv-barre .btn { background: none; border: 1px solid #55514b; color: #f4f2ee; }
+.couv-barre [data-choisir] { background: #f4f2ee; border-color: #f4f2ee; color: #141414; }
+@media (max-width: 640px) {
+  .couv, .couv img { width: 112px; }
+  .couv img { height: 168px; }
+  .couv-barre .btn { min-height: 44px; flex: 1 1 auto; }
+  .couv-barre [data-rang] { flex: 1 0 60%; }
+}
+
 /* FIC-11 : titres, auteurs et édition, repliés. */
 .edition-bloc > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; }
 .edition-bloc > summary::-webkit-details-marker { display: none; }
-.edition-bloc > summary::after { content: ""; width: 8px; height: 8px; margin: 0 var(--sp-1) var(--sp-1); border: solid var(--text3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--transition); }
-.edition-bloc[open] > summary::after { transform: rotate(225deg); }
+/* `::before` : le `::after` d'un <summary> est déjà sa zone de toucher (global.css). */
+.edition-bloc > summary::before { content: ""; order: 1; width: 8px; height: 8px; margin: 0 var(--sp-1) var(--sp-1); border: solid var(--text3); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--transition); }
+.edition-bloc[open] > summary::before { transform: rotate(225deg); }
 .edition-corps { padding-top: var(--sp-3); }
 .edition-liste { display: grid; gap: var(--sp-3); margin: 0; }
 .edition-liste dt { font-size: var(--t-xs); color: var(--text3); margin-bottom: var(--sp-1); }

@@ -275,6 +275,7 @@ router.get('/anilist/config',       AniList.config);
 router.put('/anilist/config',       auth.authRequired, adminRequired, schema({ clientId: T.ou(T.id(64), T.texte(64)) }), AniList.setConfig);   // SEC-19
 router.get('/anilist/similar',      relayLimiter, AniList.similar);
 router.get('/fiche/edition',        relayLimiter, require('../lib/edition').servir);   // FIC-11
+router.get('/fiche/couvertures',    relayLimiter, require('../lib/couvertures-tomes').servir);   // FIC-12
 router.get('/anilist/public/:nom',  relayLimiter, AniList.publique);   // SEC-29
 
 // ── Mangas (relais vers source active, ?source=<id> pour cibler) ──
