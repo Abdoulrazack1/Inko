@@ -201,7 +201,7 @@ window.MHLecteur.reperes = function (L) {
         // « Bonus 1 » — il pouvait annoncer un autre chapitre que celui où
         // menait la flèche.
         const next = L.neighborChapter(1);
-        if (!next) { el.innerHTML = finDeSerie(); return; }
+        if (!next) { el.innerHTML = finDeSerie(); ensuiteDansLaSaga(el); return; }
         el.innerHTML = `
         <div class="reader-next-chapter">
             <div class="next-chapter-cover">
@@ -256,6 +256,23 @@ window.MHLecteur.reperes = function (L) {
             </div>
             <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="btn btn-ghost">Voir la fiche</a>
         </div>`;
+    }
+
+    // BIB-15 : une série finie n'est pas toujours la fin de l'histoire.
+    async function ensuiteDansLaSaga(el) {
+        if (!API.isLoggedIn()) return;
+        try {
+            const favs = await API.me.favorites();
+            if (!favs.find(f => String(f.mangaId) === String(L.manga.id))?.saga) return;
+            await MH.charger('assets/js/sagas.js');
+            const f = MH.sagas.suivante(favs, L.manga.id), bloc = el.querySelector('.reader-fin-serie');
+            if (!f || !bloc) return;
+            bloc.querySelector('.next-chapter-cover img').src = MH.cover(f.cover, MH.placeholderCover(f.mangaId));
+            bloc.querySelector('.next-chapter-label').textContent = `Ensuite dans ${f.saga}`;
+            bloc.querySelector('.next-chapter-title').textContent = MH.sagas.titreDe(f);
+            const a = bloc.querySelector('a.btn');
+            a.href = MH.sagas.lien(f); a.textContent = 'Ouvrir'; a.className = 'btn btn-primary';
+        } catch (e) { window.MH?.err?.('lecteur-reperes.js', e); }
     }
 
     return { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderNextChapter, renderThumbnails };

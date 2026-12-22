@@ -1780,3 +1780,24 @@ test('listes intelligentes : aperçu sans rien enregistrer, par source et par é
     const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM lists WHERE user_id = ?', [u.id]);
     assert.equal(n, 0, 'rien n’est enregistré');
 });
+
+test('sagas : ordre posé, renommée, défaite, jamais chez un autre (BIB-15)', async (t) => {
+    if (!available) return t.skip('MySQL indisponible');
+    const u = await createUser('Saga Une', 'saga1@test.local'), v = await createUser('Saga Deux', 'saga2@test.local');
+    for (const [qui, id] of [[u, 'sg-1'], [u, 'sg-2'], [u, 'sg-3'], [v, 'sg-1']]) {
+        await pool.query('INSERT INTO favorites (user_id, manga_id, source, title) VALUES (?, ?, ?, ?)', [qui.id, id, 'mangadex', id]);
+    }
+    const poser = async (corps) => { const r = rr({ user: u, body: corps }); await User.definirSaga(r.req, r.res, nextThrow); return r.res; };
+    const lire = async (qui) => {
+        const r = rr({ user: qui }); await User.getFavorites(r.req, r.res, nextThrow);
+        return Object.fromEntries(r.res.body.map((f) => [f.mangaId, f.saga ? `${f.saga} ${f.sagaRang}` : null]));
+    };
+    assert.equal((await poser({ nom: ' Ma  saga ', series: ['sg-2', 'inconnue', 'sg-1', 'sg-2'] })).body.count, 2);
+    assert.deepStrictEqual(await lire(u), { 'sg-1': 'Ma saga 2', 'sg-2': 'Ma saga 1', 'sg-3': null });
+    assert.deepStrictEqual(await lire(v), { 'sg-1': null });
+    await poser({ nom: 'Autre nom', ancien: 'Ma saga', series: ['sg-3', 'sg-2'] });
+    assert.deepStrictEqual(await lire(u), { 'sg-1': null, 'sg-2': 'Autre nom 2', 'sg-3': 'Autre nom 1' });
+    await poser({ nom: 'Autre nom', series: [] });
+    assert.deepStrictEqual(await lire(u), { 'sg-1': null, 'sg-2': null, 'sg-3': null });
+    assert.equal((await poser({ nom: '  ', series: ['sg-1'] })).statusCode, 400);
+});

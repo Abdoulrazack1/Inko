@@ -8588,6 +8588,34 @@
         }
       }
     },
+    "/me/sagas": {
+      "put": {
+        "summary": "PUT /me/sagas",
+        "operationId": "User_definirSaga",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/favorites/etiquettes": {
       "post": {
         "summary": "POST /me/favorites/etiquettes",

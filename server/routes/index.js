@@ -604,6 +604,7 @@ router.post  ('/me/updates/scan',         auth.authRequired, schema({ scope: T.t
 router.post  ('/me/categories/rename',    auth.authRequired, schema({ from: T.texte(255), to: T.texte(255) }), User.renameCategory);
 router.post  ('/me/categories/delete',    auth.authRequired, schema({ name: T.texte(255) }), User.deleteCategory);
 router.post  ('/me/favorites/category-bulk', auth.authRequired, schema({ mangaIds: T.liste(T.id(), 10000), category: T.texte(255) }), User.setCategoryBulk);
+router.put   ('/me/sagas',                auth.authRequired, writeLimiter, schema({ nom: T.texte(160), ancien: T.texte(160), series: T.liste(T.id(), 200) }), User.definirSaga);   // BIB-15
 router.post  ('/me/favorites/etiquettes', auth.authRequired, writeLimiter, schema({ mangaIds: T.liste(T.id(), 10000), ajouter: T.liste(T.texte(255), 200), retirer: T.liste(T.texte(255), 200) }), User.setEtiquettesBulk);   // FEA-21
 router.get   ('/me/updates/scan',         auth.authRequired, User.getUpdatesScan);
 router.delete('/me/updates/scan',         auth.authRequired, User.annulerUpdatesScan);   // UPD-07

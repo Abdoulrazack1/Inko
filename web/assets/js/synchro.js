@@ -247,7 +247,8 @@
         const s = ML._etat();
         const liste = (x) => Array.isArray(x) ? x : (x?.items || []);
         s.favorites = liste(favoris).map(f => ({ mangaId: f.mangaId, title: f.title, cover: f.cover, source: f.source,
-            category: f.category ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null }));
+            category: f.category ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null,
+            etiquettes: f.etiquettes || [], perso: f.perso ?? null, saga: f.saga ?? null, sagaRang: f.sagaRang ?? null }));
         s.progress = progres || {};
         s.readChapters = lus || {};
         s.notes = notes?.notes || [];

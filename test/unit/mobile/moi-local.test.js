@@ -317,3 +317,13 @@ test('l’historique, la période et les listes répondent sans PC', () => {
     M.repondre('DELETE', `/me/lists/${l.id}/items/pc`);
     assert.equal(M.repondre('GET', '/me/lists')[0].mangaIds.join(), 'a');
 });
+
+test('une saga se range sans PC (BIB-15)', () => {
+    const M = charger();
+    for (const id of ['a', 'b', 'c']) M.repondre('POST', '/me/favorites', { mangaId: id, title: id, source: 'x' });
+    assert.equal(M.repondre('PUT', '/me/sagas', { nom: 'S', series: ['c', 'a', 'absente'] }).count, 2);
+    const lire = () => Object.fromEntries(M.repondre('GET', '/me/favorites').map((f) => [f.mangaId, f.saga && f.saga + f.sagaRang]));
+    assert.deepEqual(lire(), { a: 'S2', b: null, c: 'S1' });
+    M.repondre('PUT', '/me/sagas', { nom: 'T', ancien: 'S', series: ['b'] });
+    assert.deepEqual(lire(), { a: null, b: 'T1', c: null });
+});

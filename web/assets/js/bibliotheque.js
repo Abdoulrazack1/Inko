@@ -1303,7 +1303,16 @@
     }
     // Le menu des cartes (cartes-gestes.js) propose l'entrée quand la page
     // sait archiver.
+    /** BIB-15 : la saga d'une série, depuis le menu de sa carte. */
+    async function rangerSaga(id) {
+        try {
+            await MH.charger('assets/js/sagas.js');
+            await MH.sagas.ouvrir({ favs, nom: favs.find(x => String(x.mangaId) === String(id))?.saga, depart: [id],
+                surChangement: () => { window.Storage?.cacheLibrary?.(favs); render(); } });
+        } catch (e) { MH.toastErreur?.(e); }
+    }
     MH.archivage = {
+        saga: rangerSaga,
         estArchivee: (id) => !!favs.find(x => String(x.mangaId) === String(id))?.archivedAt,
         basculer: (id) => archiverSerie(id, !favs.find(x => String(x.mangaId) === String(id))?.archivedAt),
     };

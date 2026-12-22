@@ -40,6 +40,7 @@ async function getFavorites(req, res, next) {
             rythme: r.rythme ?? null, rythmeJours: r.rythme_jours ?? null,
             etiquettes: etiquettes.lire(r.etiquettes),   // FEA-21
             perso: fichePerso.lire(r.perso),   // BIB-07
+            saga: r.saga || null, sagaRang: r.saga ? r.saga_rang ?? null : null,   // BIB-15
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
             archivedAt: r.archived_at || null,   // BIB-20

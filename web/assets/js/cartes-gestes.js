@@ -332,6 +332,7 @@ Laisse vide pour retirer la catégorie.`
             null,
             epingle && { ico: 'pin', libelle: epingle.classList.contains('on') ? 'Désépingler' : 'Épingler en haut', act: () => epingle.click() },
             dansLaBiblio && { ico: 'folder', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
+            dansLaBiblio && window.MH.archivage && ctx.id && { ico: 'layers', libelle: 'Saga et ordre de lecture…', act: () => window.MH.archivage.saga(ctx.id) },
             // BIB-20 : archiver plutôt que retirer, quand la page sait le faire.
             dansLaBiblio && window.MH.archivage && ctx.id && {
                 ico: 'archive', libelle: window.MH.archivage.estArchivee(ctx.id) ? 'Rendre à la bibliothèque' : 'Archiver',
