@@ -1,0 +1,68 @@
+/* accueil-debut.css — l'accueil tant que rien n'est commencé (UXD-91).
+   Même hauteur que la grande reprise : le squelette ne ment pas, et le jour
+   où une lecture commence, elle prend exactement cette place. */
+.db-une { min-height: var(--rep-haut); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 47%); align-items: center; --decor-texte: 56%; --decor-bout: .3; }
+.db-texte { padding: var(--sp-6); max-width: 620px; }
+.db-texte h2 { margin: 0; font-family: var(--font-head); font-size: clamp(34px, 4vw, 56px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
+.db-texte p { margin: var(--sp-3) 0 var(--sp-5); color: var(--text2); font-size: var(--t-l); }
+.db-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.db-gestes .btn { height: 46px; padding-inline: 22px; }
+
+/* Le champ et son bouton ne font qu'un : une feuille claire posée sur l'affiche. */
+.db-champ { position: relative; max-width: 500px; margin: 0; }
+.db-champ .champ { --champ-taille: var(--t-l); --champ-rembourrage: 0 132px 0 52px; --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-fond: #fff; width: 100%; height: 58px; color: #17171b; }
+.db-champ .champ::placeholder { color: #5b5b63; opacity: 1; }
+.db-champ .champ:focus-visible { outline: 3px solid var(--sur-couleur); outline-offset: 3px; }
+.db-loupe { position: absolute; z-index: 1; left: 20px; top: 0; height: 100%; display: flex; align-items: center; color: #5b5b63; pointer-events: none; }
+.db-champ .btn { position: absolute; right: 7px; top: 7px; height: 44px; padding-inline: 22px; border-radius: var(--r-pastille); }
+
+/* L'éventail : des cartes tenues en main, coupées par le bas du bloc. */
+.db-eventail { position: relative; align-self: stretch; pointer-events: none; --db-large: 200px; --db-pas: 5.8deg; }
+.db-carte { position: absolute; left: 50%; bottom: -38px; width: var(--db-large); aspect-ratio: var(--carte-ratio); margin-left: calc(var(--db-large) / -2); overflow: hidden; border-radius: var(--carte-rayon); background: var(--bg3); box-shadow: 0 18px 40px -14px rgba(0,0,0,.75);
+  transform-origin: 50% 300%; transform: rotate(calc(var(--db-rang) * var(--db-pas))); animation: db-ouvre var(--transition3) backwards; }
+.db-carte img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@keyframes db-ouvre { from { transform: rotate(0deg) translateY(24px); } }
+/* Aucune couverture à montrer : le sceau de la marque, en filigrane. */
+.db-eventail:empty::before { content: "愛"; position: absolute; right: var(--sp-6); bottom: 0; color: rgba(255,255,255,.16); font-family: var(--font-head); font-size: 260px; font-weight: 700; line-height: 1; }
+
+/* Trois façons d'arriver avec quelque chose à lire. */
+.db-chemins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
+.db-chemin { display: flex; align-items: center; gap: var(--sp-3); min-height: 84px; height: 100%; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); color: var(--text); text-decoration: none; transition: background var(--transition); }
+.db-chemin:hover { background: var(--bg3); }
+.db-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-controle); background: var(--bg4); color: var(--text); }
+.db-chemin-texte { min-width: 0; }
+.db-chemin b { display: block; font-size: var(--t-m); font-weight: 600; }
+.db-chemin small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
+
+/* Douze genres : des rangées toujours pleines. */
+#dbGenres .se-genres { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1200px) { #dbGenres .se-genres { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+@media (max-width: 1000px) {
+  .db-une { grid-template-columns: minmax(0, 1fr) minmax(0, 36%); }
+  .db-eventail { --db-large: 150px; --db-pas: 5deg; }
+}
+/* Au téléphone : l'éventail au-dessus, tenu par le bord du haut du texte. */
+@media (max-width: 640px) {
+  .db-une { grid-template-columns: minmax(0, 1fr); grid-template-rows: 214px auto; align-items: end; --decor-texte: 100%; }
+  .db-eventail { grid-row: 1; --db-large: 116px; --db-pas: 7.6deg; }
+  .db-carte { bottom: 14px; }
+  .db-champ { max-width: none; }
+  .db-eventail:empty::before { right: 50%; transform: translateX(50%); font-size: 180px; }
+  .db-texte { grid-row: 2; max-width: none; padding: var(--sp-4); }
+  .db-texte h2 { font-size: var(--t-3xl); }
+  .db-texte p { margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-m); }
+  .db-champ .champ { --champ-rembourrage: 0 112px 0 46px; height: 54px; }
+  .db-loupe { left: 16px; }
+  .db-champ .btn { right: 5px; top: 5px; padding-inline: 16px; }
+  .db-gestes .btn { flex: 1 1 auto; height: 48px; justify-content: center; }
+  .db-chemins { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .db-chemin { min-height: 72px; }
+  #dbGenres .se-genres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #dbGenres li:nth-child(n + 9) { display: none; }
+}
+html[data-theme="contrast"] .db-chemin, html[data-encre] .db-chemin { border: 1px solid var(--text); background: var(--bg); }
+html[data-theme="contrast"] .db-eventail:empty::before, html[data-encre] .db-eventail:empty::before { color: var(--text); }
+html[data-encre] .db-champ .champ { border: 1px solid #000; }
+html[data-encre] .db-carte { border: 1px solid #000; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .db-carte { animation: none; } }

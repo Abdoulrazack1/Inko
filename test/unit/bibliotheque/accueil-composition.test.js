@@ -119,10 +119,11 @@ test('les sections que je n\'avais pas regardées', () => {
     assert.ok(!/border-radius:\s*50%/.test(ic), 'une commande n’est pas un objet rond');
     assert.ok(!/border: 1px/.test(ic), 'ni un objet encadré');
 
-    // L'état vide était une boîte vide dessinée autour de rien.
-    const vide = regle(CSS, '.cont-empty');
-    assert.ok(!/border-radius/.test(vide) && !/border:/.test(vide),
-        'quand il n’y a rien à montrer, il n’y a pas de boîte à dessiner');
+    // UXD-91 : l'accueil d'un compte neuf montre des œuvres, pas un vide. Son
+    // module ne se charge que là : quelqu'un qui lit déjà n'en paie rien.
+    assert.ok(!/cont-empty/.test(CSS + JS), 'le sceau seul au milieu d’un vide est parti');
+    assert.match(JS, /MH\.charger\('assets\/js\/accueil-debut\.js'\)/);
+    assert.ok(!/accueil-debut|genres\.css/.test(HTML), 'rien de tout cela dans la page de tout le monde');
 
     // Le pied répétait la navigation du haut.
     const g = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'global.js'), 'utf8');

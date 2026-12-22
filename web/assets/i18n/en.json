@@ -20,6 +20,18 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ta bibliothèque t’attend": "Your library is waiting",
+    "Une série à ouvrir, quand tu veux.": "One series to open, whenever you like.",
+    "Cherche une série que tu connais, ou choisis-en une plus bas.": "Search for a series you know, or pick one below.",
+    "Chercher une autre série": "Search for another series",
+    "Un titre, un auteur": "A title, an author",
+    "Tout ce que proposent tes sources": "Everything your sources offer",
+    "Ouvrir tes fichiers": "Open your files",
+    "EPUB, CBZ, PDF…": "EPUB, CBZ, PDF…",
+    "Reprendre ta liste": "Bring your list over",
+    "MyAnimeList, AniList, Mihon, Goodreads…": "MyAnimeList, AniList, Mihon, Goodreads…",
+    "Commencer à lire": "Start reading",
+    "Rien en cours de lecture": "Nothing being read",
     "Choisis d’abord un chapitre": "Pick a chapter first",
     "Ouvre un chapitre, puis Réglages › Comparer avec une autre source.": "Open a chapter, then Settings › Compare with another source.",
     "Aucune comparaison possible": "Nothing to compare",
@@ -3114,6 +3126,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d[\\d\\s  ]*) séries à ouvrir\\. Choisis la première\\.$", "$1 series to open. Pick the first one."],
+      ["^Tout ce que propose (.+)$", "Everything $1 offers"],
       ["^(.+) ne donne aucune page pour ce chapitre\\.$", "$1 returns no pages for this chapter."],
       ["^(\\d+) pages?$", "$1 page(s)"],
       ["^(\\d+) pages?, (\\d+) de plus$", "$1 page(s), $2 more"],
