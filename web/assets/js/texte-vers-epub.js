@@ -159,31 +159,45 @@ ${corps}
         return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
     }
 
-    /** Monte l'EPUB 3 (avec une table NCX pour les liseuses plus anciennes). */
-    async function monter({ titre, auteur, langue = 'fr', chap }) {
+    const nomChapitre = (i) => `chap${String(i + 1).padStart(3, '0')}.xhtml`;
+
+    /**
+     * Monte l'EPUB 3 (avec une table NCX pour les liseuses plus anciennes).
+     * Un livre converti (FMT-06) apporte en plus ses images, sa couverture,
+     * son sommaire et sa fiche ; un texte s'en passe.
+     */
+    async function monter({ titre, auteur, langue = 'fr', chap, images = [], couverture = '', sommaire = [], description = '', sujets = [], editeur = '', date = '', serie = '', numero = '' }) {
         const zip = new JSZip();
         zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
         zip.file('META-INF/container.xml', '<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
         const id = 'urn:uuid:' + uuid();
-        const fichiers = chap.map((c, i) => ({ ...c, nom: `chap${String(i + 1).padStart(3, '0')}.xhtml`, id: `c${i + 1}` }));
+        const fichiers = chap.map((c, i) => ({ ...c, nom: nomChapitre(i), id: `c${i + 1}` }));
+        const table = sommaire.length ? sommaire : fichiers.map((c) => ({ titre: c.titre, lien: c.nom }));
         for (const c of fichiers) zip.file('OEBPS/' + c.nom, xhtml(c.titre, c.html.join('\n'), langue));
-        zip.file('OEBPS/nav.xhtml', xhtml(titre, `<nav epub:type="toc" id="toc"><h1>Sommaire</h1><ol>${fichiers.map((c) => `<li><a href="${c.nom}">${esc(c.titre)}</a></li>`).join('')}</ol></nav>`, langue));
+        for (const i of images) zip.file('OEBPS/' + i.nom, i.octets, { compression: 'STORE' });
+        zip.file('OEBPS/nav.xhtml', xhtml(titre, `<nav epub:type="toc" id="toc"><h1>Sommaire</h1><ol>${table.map((c) => `<li><a href="${esc(c.lien)}">${esc(c.titre)}</a></li>`).join('')}</ol></nav>`, langue));
         zip.file('OEBPS/toc.ncx', `<?xml version="1.0" encoding="utf-8"?>
 <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head><meta name="dtb:uid" content="${esc(id)}"/></head>
-<docTitle><text>${esc(titre)}</text></docTitle><navMap>${fichiers.map((c, i) => `<navPoint id="n${i + 1}" playOrder="${i + 1}"><navLabel><text>${esc(c.titre)}</text></navLabel><content src="${c.nom}"/></navPoint>`).join('')}</navMap></ncx>`);
+<docTitle><text>${esc(titre)}</text></docTitle><navMap>${table.map((c, i) => `<navPoint id="n${i + 1}" playOrder="${i + 1}"><navLabel><text>${esc(c.titre)}</text></navLabel><content src="${esc(c.lien)}"/></navPoint>`).join('')}</navMap></ncx>`);
         const maintenant = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+        const champ = (nom, v) => (v ? `<dc:${nom}>${esc(v)}</dc:${nom}>\n` : '');
+        const fiche = [].concat(auteur || []).map((a) => champ('creator', a)).join('') + champ('description', description) + sujets.map((s) => champ('subject', s)).join('')
+            + champ('publisher', editeur) + champ('date', date)
+            + (serie ? `<meta name="calibre:series" content="${esc(serie)}"/>\n${numero ? `<meta name="calibre:series_index" content="${esc(numero)}"/>\n` : ''}` : '')
+            + (couverture ? '<meta name="cover" content="couverture"/>\n' : '');
         zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="uid">${esc(id)}</dc:identifier>
 <dc:title>${esc(titre)}</dc:title>
-${auteur ? `<dc:creator>${esc(auteur)}</dc:creator>\n` : ''}<dc:language>${esc(langue)}</dc:language>
+${fiche}<dc:language>${esc(langue)}</dc:language>
 <meta property="dcterms:modified">${maintenant}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
 ${fichiers.map((c) => `<item id="${c.id}" href="${c.nom}" media-type="application/xhtml+xml"/>`).join('\n')}
+${images.map((im, i) => `<item id="${im.nom === couverture ? 'couverture' : `i${i + 1}`}" href="${im.nom}" media-type="${im.type}"${im.nom === couverture ? ' properties="cover-image"' : ''}/>`).join('\n')}
 </manifest>
 <spine toc="ncx">${fichiers.map((c) => `<itemref idref="${c.id}"/>`).join('')}</spine>
 </package>`);
@@ -221,5 +235,5 @@ ${fichiers.map((c) => `<item id="${c.id}" href="${c.nom}" media-type="applicatio
     }
 
     window.MH = window.MH || {};
-    window.MH.versEpub = { aConvertir, nomEpub, versEpub, monter, decoder, blocsMarkdown, blocsTexte, blocsDocx, chapitres };
+    window.MH.versEpub = { esc, aConvertir, nomEpub, nomChapitre, versEpub, monter, decoder, blocsMarkdown, blocsTexte, blocsDocx, chapitres };
 })();

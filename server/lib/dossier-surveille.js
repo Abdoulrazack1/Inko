@@ -17,7 +17,7 @@ const { pool } = require('../config/db');
 const zip = require('./zip-lecture');
 
 const LISIBLES = { '.cbz': 'cbz', '.zip': 'cbz', '.epub': 'epub', '.pdf': 'pdf' };
-const NON_LUS = new Set(['.cbr', '.cb7', '.cbt', '.rar', '.7z']);   // convertis par le navigateur seulement (FMT-01)
+const NON_LUS = new Set(['.cbr', '.cb7', '.cbt', '.rar', '.7z', '.mobi', '.azw', '.azw3', '.prc', '.fb2', '.fbz']);   // convertis par le navigateur seulement (FMT-01, FMT-06)
 const MAX_FICHIERS = 20000;
 const PROFONDEUR = 8;
 const PERIODE_MS = 15 * 60 * 1000;

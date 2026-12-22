@@ -37,7 +37,9 @@
     ],
     "fileAssociations": [
       { "ext": ["cbz", "cbr", "cb7", "cbt"], "name": "Bande dessinée", "description": "Archive de bande dessinée ou de manga", "role": "Viewer", "mimeType": "application/vnd.comicbook+zip" },
-      { "ext": ["epub"], "name": "Livre EPUB", "description": "Livre numérique EPUB", "role": "Viewer", "mimeType": "application/epub+zip" }
+      { "ext": ["epub"], "name": "Livre EPUB", "description": "Livre numérique EPUB", "role": "Viewer", "mimeType": "application/epub+zip" },
+      { "ext": ["mobi", "azw3"], "name": "Livre Kindle", "description": "Livre numérique MOBI ou AZW3", "role": "Viewer", "mimeType": "application/x-mobipocket-ebook" },
+      { "ext": ["fb2"], "name": "Livre FB2", "description": "Livre numérique FictionBook", "role": "Viewer", "mimeType": "application/x-fictionbook+xml" }
     ],
     "externalBin": ["binaries/node"],
     "resources": {

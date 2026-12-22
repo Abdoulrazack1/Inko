@@ -160,7 +160,7 @@ struct Ouvertures {
     permis: std::sync::Mutex<std::collections::HashSet<std::path::PathBuf>>,
 }
 
-const EXTENSIONS_OUVRABLES: [&str; 6] = ["cbz", "cbr", "cb7", "cbt", "epub", "pdf"];
+const EXTENSIONS_OUVRABLES: [&str; 9] = ["cbz", "cbr", "cb7", "cbt", "epub", "pdf", "mobi", "azw3", "fb2"];
 const TAILLE_MAX_FICHIER: u64 = 1024 * 1024 * 1024;   // 1 Go : au-delà, on passe par Importer
 
 /// Trie les arguments reçus : liens inko://, fichiers lisibles. Le reste
