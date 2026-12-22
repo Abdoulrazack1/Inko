@@ -51,7 +51,7 @@
         const decor = [...(p.pins || []), ...(p.library || [])].find((m) => m.cover);
         const lettre = p.avatar || (p.username || '?')[0].toUpperCase();
         const photo = p.photo ? (API.base || '/api') + p.photo : /^https?:\/\//.test(lettre) ? lettre : '';   // CPT-14
-        return MH.html`<section class="profil-hero" aria-label="Profil de ${p.username}">
+        return MH.html`<section class="profil-hero affiche" aria-label="Profil de ${p.username}">
             <span class="decor" aria-hidden="true">${decor ? MH.html`<img src="${MH.brut(MH.cover(decor.cover, ''))}" alt="" data-repli="cacher">` : ''}</span>
             <div class="profil-hero-inner">
                 <div class="profil-avatar-wrap"><div class="profil-avatar${photo ? ' a-photo' : ''}">${photo ? MH.html`<img src="${photo}" alt="">` : lettre}</div></div>

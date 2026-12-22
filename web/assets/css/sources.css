@@ -14,17 +14,14 @@
 .sources-etat { margin-right: var(--sp-2); font-size: var(--t-s); color: var(--text3); }
 
 /* UXD-62, UXD-86 : la source qu'on parcourt, en affiche. Sa première
-   couverture, floutée, fait le décor (`.decor`, coquille.css). La hauteur est
+   couverture, floutée, fait le décor (`.affiche`, coquille.css). La hauteur est
    réservée : les couvertures arrivent après, sans rien pousser. */
 .source-actuelle {
-  --vue: 132px; position: relative; z-index: 0; display: flex; align-items: center; gap: var(--sp-6);
-  min-height: calc(var(--vue) * 1.5 + 2 * var(--sp-6)); padding: var(--sp-6); border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
+  --vue: 132px; display: flex; align-items: center; gap: var(--sp-6);
+  min-height: calc(var(--vue) * 1.5 + 2 * var(--sp-6)); padding: var(--sp-6);
   --decor-texte: 46%; --decor-bout: .3;
-  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78); --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
-  --accent-text: #ffa26b; --green-text: #8fe3ab; --amber-text: #ffd08a; --red-text: #ffb4b4;
 }
 .source-actuelle[hidden] { display: none; }
-.source-actuelle .skeleton { background: rgba(255,255,255,.12); }
 .source-actuelle-texte { flex: 0 0 300px; min-width: 0; }
 .source-actuelle-rang { margin: 0; font-size: var(--t-s); color: var(--text2); font-weight: 600; }
 .source-actuelle-nom { margin: 0; font-family: var(--font-head); font-size: clamp(2rem, 1.4rem + 2vw, 3rem); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
@@ -41,8 +38,6 @@
 @container (max-width: 563px) { .source-actuelle-vues > :nth-child(4) { display: none; } }
 @container (max-width: 419px) { .source-actuelle-vues > :nth-child(3) { display: none; } }
 .source-actuelle-vues.vide { align-items: center; color: var(--text2); font-size: var(--t-s); }
-html[data-theme="contrast"] .source-actuelle { background: #000; --text2: #fff; --text3: #fff; --border: #fff; border: 1px solid #fff; }
-html[data-encre] .source-actuelle { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; --green-text: #000; --amber-text: #000; --red-text: #000; }
 
 .sources-warning { margin: var(--sp-6) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); color: var(--text3); line-height: 1.55; }
 .sources-warning strong { color: var(--text2); }

@@ -81,7 +81,7 @@
     async function peindreListes() {
         const moi = ++tourListes, monte = $('tdMonte'), neuf = $('tdNeuf');
         $('tdGenres').innerHTML = MH.html`${GENRES.map(([g, nom]) => MH.html`<button type="button" data-genre="${g}" aria-pressed="${String(g === genre)}">${nom}</button>`)}`.toString();
-        MH.squelette(monte, { n: 5, type: 'ligne' });
+        monte.innerHTML = '<div class="td-une affiche" aria-hidden="true"><span class="decor"></span></div>';
         neuf.innerHTML = attente(6, true);
         let r;
         try { r = await window.API.tendances(genre); }
@@ -89,9 +89,14 @@
         if (moi !== tourListes) return;
         const rien = (z, titre) => MH.poserEtatVide(z, { icone: 'search', titre, niveau: 3 });
         if (r.montent.length) {
-            monte.innerHTML = MH.html`<ol class="td-rangs">${r.montent.slice(0, 10).map((o, i) => MH.html`<li><a class="td-rang" href="${lien(o)}"><span>${i + 1}</span>
-                <span class="td-couv">${o.couverture ? MH.html`<img src="${MH.proxify(o.couverture)}" alt="" loading="lazy" decoding="async" data-repli="${MH.placeholderCover(o.titre)}">` : ''}</span>
-                <span><b>${o.titre}</b><small>${faits(o)}</small>${chezMoi(o) ? MH.html`<small>Dans ta bibliothèque</small>` : ''}</span></a></li>`)}</ol>`.toString();
+            // UXD-87 : la première en affiche, dans le décor de sa couverture ; les neuf autres à la suite.
+            const image = (o) => (o.couverture ? MH.html`<img src="${MH.proxify(o.couverture)}" alt="" decoding="async" data-repli="${MH.placeholderCover(o.titre)}">` : '');
+            const rang = (o, i) => MH.html`<li class="${i ? '' : 'td-une affiche'}">${i ? '' : MH.html`<span class="decor" aria-hidden="true">${image(o)}</span>`}<a class="td-rang" href="${lien(o)}"><span class="td-numero">${i + 1}</span>
+                <span class="td-couv">${image(o)}</span>
+                <span class="td-dit"><b>${o.titre}</b><small>${faits(o)}</small>${chezMoi(o) ? MH.html`<small>Dans ta bibliothèque</small>` : ''}</span></a></li>`;
+            monte.innerHTML = MH.html`<ol class="td-rangs">${r.montent.slice(0, 10).map(rang)}</ol>`.toString();
+            const une = monte.querySelector('.td-une');
+            window.MHCouleur?.teinter(une, une.querySelector('.decor img'));
         } else rien(monte, 'Rien ne monte ici en ce moment');
         const neuves = r.nouvelles.filter((o) => !r.montent.slice(0, 10).some((x) => x.id === o.id)).slice(0, 12);
         if (neuves.length) neuf.innerHTML = MH.html`<ul class="td-grille rail">${neuves.map((o) => carte(o, o.debut ? MH.html`Depuis ${date(new Date(o.debut + 'T12:00:00'), { month: 'long', year: 'numeric' })}` : ''))}</ul>`.toString();
