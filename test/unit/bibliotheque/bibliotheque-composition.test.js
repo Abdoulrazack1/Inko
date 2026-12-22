@@ -125,9 +125,21 @@ test('la rangée « Reprendre » a son propre nom', () => {
     assert.ok(!/lib2-badge/.test(JS), 'la pastille orpheline a disparu du DOM');
     assert.equal((JS.match(/lib2-nonlus">\$\{u\}/g) || []).length, 2,
         'les deux rangées de couvertures affichent le compte de la même façon');
+    // UXD-82 : la carte de l'accueil, pas un troisième dessin.
+    assert.match(JS, /<ul class="rep-suite rep-suite--rail">/);
+    assert.ok(!/lib2-resume-card|lib2-resume-row/.test(JS + CSS), 'l’ancien rail est parti');
     // Un titre de section s'annonce par du texte, pas par un filet orange.
     assert.ok(!/\.lib2-section-head \.bar/.test(CSS), 'plus de filet d’accent');
     assert.ok(!/<span class="bar">/.test(JS), 'ni dans le DOM');
+});
+
+test('sous une couverture : une ligne, et rien de dit deux fois (UXD-82)', () => {
+    assert.match(CSS, /\n\.lib2-sub \{[^}]*white-space:nowrap;[^}]*text-overflow:ellipsis/);
+    // « À lire · 9 à lire · Pas commencé » : le statut se tait quand il n'apprend rien.
+    assert.match(JS, /\['paused', 'completed', 'dropped'\]\.includes\(f\.status\)/);
+    assert.match(CSS, /\.lib2-grid \.lib2-statut--tu \{[^}]*clip-path/, 'il reste dit aux lecteurs d’écran');
+    // Le coin corné ne dit plus que « il y a un signet ».
+    assert.match(JS, /\$\{hasBm \? `<div class="dog-ear/);
 });
 
 test('une rangée de liste n’est pas une carte', () => {

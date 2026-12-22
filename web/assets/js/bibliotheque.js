@@ -1225,27 +1225,26 @@
         const inProgress = favsOfKind()
             .filter(f => progressByManga[f.mangaId]?.chapterId)
             .sort((a, b) => new Date(progressByManga[b.mangaId]?.updatedAt || 0) - new Date(progressByManga[a.mangaId]?.updatedAt || 0))
-            .slice(0, 12);
+            .slice(0, 8);
         if (active || inProgress.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
         box.style.display = '';
         box.innerHTML = `
             <div class="lib2-section-head"><h2>Reprendre où j'en étais</h2></div>
-            <div class="lib2-resume-row">${inProgress.map(f => {
+            <ul class="rep-suite rep-suite--rail">${inProgress.map(f => {
                 const prog = progressByManga[f.mangaId];
                 const u = unreadCount(f);
                 const href = MH.readerHref(f.mangaId, prog.chapterId, f.source || prog.source);
                 const unit = MH.unitLabel(f.source, { short: true });
+                // Un roman range son pourcentage dans `page` ; un manga, sa page sur le total.
+                const pct = MH.isNovelSource(f.source) ? prog.page : prog.totalPages > 0 ? Math.round((prog.page / prog.totalPages) * 100) : 0;
                 return `
-                <a class="lib2-card lib2-resume-card" href="${href}">
-                    <div class="lib2-cover">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
-                    </div>
-                    <div class="lib2-info">
-                        <div class="lib2-title">${MH.esc(titreLisible(f))}</div>
-                        <div class="lib2-sub">${u > 0 ? `<b class="lib2-nonlus">${u} à lire</b> · ` : ''}${unit} ${MH.esc(MH.chapNum(prog.chapter))}</div>
-                    </div>
-                </a>`;
-            }).join('')}</div>`;
+                <li class="rep-ligne"><a class="rep-lien" href="${href}">
+                    <span class="rep-couv"><img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async" data-repli="cacher"></span>
+                    <span class="rep-texte"><span class="rep-titre">${MH.esc(titreLisible(f))}</span>
+                        <span class="rep-ou">${unit} ${MH.esc(MH.chapNum(prog.chapter))}${u > 0 ? ` · <b class="lib2-nonlus">${u} à lire</b>` : ''}</span>
+                        ${pct > 0 ? `<span class="rep-jauge" aria-hidden="true"><span style="width:${Math.min(100, pct)}%"></span></span>` : ''}</span>
+                </a></li>`;
+            }).join('')}</ul>`;
     }
 
     // Favoris filtrés par type (manga/roman)
@@ -1572,10 +1571,13 @@
             const prog = progressByManga[f.mangaId];
             const u = unreadCount(f);
             const isPin = window.UserData?.isPinned?.(f.mangaId, f.source);
-            // Le statut était posé SUR la couverture. Il descend dans la
-            // ligne de méta, où sa couleur devient une pastille de 6 px.
+            // Une ligne, pas deux : « À lire · 9 à lire · Pas commencé » disait
+            // trois fois la même chose. Sous une couverture, le statut ne se
+            // montre que s'il apprend quelque chose (en pause, terminé, abandonné) ;
+            // la vue Liste, qui a la place, le montre toujours.
+            const parle = ['paused', 'completed', 'dropped'].includes(f.status);
             const st = f.status && STATUS[f.status]
-                ? `<span class="lib2-statut" style="--statut:${STATUS[f.status][1]}">${STATUS[f.status][0]}</span>` : '';
+                ? `<span class="lib2-statut${parle ? '' : ' lib2-statut--tu'}" style="--statut:${STATUS[f.status][1]}">${STATUS[f.status][0]}</span>` : '';
             // Progression de lecture : chapitres lus / total connu
             const readN = (readByManga[f.mangaId] || []).length;
             const total = Math.max(readN + u, readN, Math.round(f.lastChapter || 0));
@@ -1598,7 +1600,7 @@
                 <div class="lib2-cover">
                     <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
                     ${selectMode ? `<div class="lib2-check">${isSel ? '✓' : ''}</div>` : ''}
-                    ${(hasBm || prog) ? `<div class="dog-ear ${MH.isNovelSource(f.source) ? 'novel' : ''}" title="${hasBm ? 'Contient un signet' : 'Reprise de lecture possible'}"></div>` : ''}
+                    ${hasBm ? `<div class="dog-ear ${MH.isNovelSource(f.source) ? 'novel' : ''}" title="Contient un signet"></div>` : ''}
                     ${progBar}
                 </div>
                 <div class="lib2-info">
@@ -1610,12 +1612,12 @@
                         title="Retirer de ma bibliothèque" aria-label="Retirer">×</button>
                         <button type="button" class="lib2-plus" aria-haspopup="menu" aria-label="Actions">${MH.icon('points', 18)}</button>
                     </div>
-                    <div class="lib2-sub">
-                        ${st ? st + ' · ' : ''}
-                        ${u > 0 ? `<b class="lib2-nonlus">${u} à lire</b> · ` : ''}
-                        ${prog ? unit + ' ' + MH.chapNum(prog.chapter) : 'Pas commencé'}
-                        ${MH.isNovelSource(f.source) ? ' · roman' : ''}
-                    </div>
+                    <div class="lib2-sub">${[
+                        u > 0 ? `<b class="lib2-nonlus">${u} à lire</b>` : '',
+                        st,
+                        prog ? `<span>${unit} ${MH.esc(MH.chapNum(prog.chapter))}</span>` : `<span${parle ? ' class="lib2-statut--tu"' : ''}>Pas commencé</span>`,
+                        MH.isNovelSource(f.source) ? '<span>roman</span>' : '',
+                    ].join('')}</div>
                     ${f.category ? `<div class="lib2-cat">${MH.esc(f.category)}</div>` : ''}
                     ${(f.etiquettes || []).length ? `<div class="lib2-tags">${f.etiquettes.map(t => `<button type="button" class="lib2-tag" data-tag="${MH.esc(t)}" title="Voir les séries étiquetées #${MH.esc(t)}">#${MH.esc(t)}</button>`).join('')}</div>` : ''}
                     ${tri === 'rythme' ? `<div class="lib2-cat lib2-rythme">${MH.esc(libelleRythme(f) || 'Rythme pas encore connu')}</div>` : ''}

@@ -28,7 +28,8 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8');
-const CSS = lire('web', 'assets', 'css', 'accueil.css').replace(/\r\n/g, '\n');
+// La carte d'une lecture en cours est commune à la bibliothèque : coquille.css (UXD-82).
+const CSS = (lire('web', 'assets', 'css', 'accueil.css') + '\n' + lire('web', 'assets', 'css', 'coquille.css')).replace(/\r\n/g, '\n');
 const GLOBAL = lire('web', 'assets', 'css', 'global.css').replace(/\r\n/g, '\n');
 const JS = lire('web', 'assets', 'js', 'accueil.js');
 const HTML = lire('web', 'accueil.html');
@@ -56,7 +57,7 @@ test('la couverture de la reprise est l\'objet, pas le contenu d\'une carte', ()
         assert.ok(!new RegExp('\\' + mort + '(?![a-z0-9-])').test(CSS),
             `${mort} appartient à l'ancienne grammaire`);
     }
-    const couv = regle(CSS, '.rep-couv');
+    const couv = regle(lire('web', 'assets', 'css', 'coquille.css'), '.rep-couv');
     assert.ok(couv, '.rep-couv doit exister');
     assert.ok(!/border-radius|box-shadow|border:/.test(couv), 'ni rayon, ni ombre, ni cadre');
     assert.match(CSS, /\.rep-lien \.rep-couv \{[^}]*aspect-ratio: var\(--carte-ratio\)/, 'une couverture entière, pas une tranche');
