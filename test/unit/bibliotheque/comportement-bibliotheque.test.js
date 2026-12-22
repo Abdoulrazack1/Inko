@@ -52,7 +52,7 @@ test('retirer deux séries : une seule requête, écran et copie à jour', async
     const p = await ouvrir(t, 4, { 'POST /me/favorites/remove': { ok: true, lot: 'L1' }, 'DELETE /me/favorites': { ok: true, lot: 'L1' }, '*': (c, chemin) => (/favorites/.test(chemin) ? { ok: true, lot: 'L1' } : { statut: 404 }) });
     await p.attendre(() => p.cartes().length === 4, 'quatre cartes');
     await p.choisir('m1', 'm3');
-    p.$('#bulkDelete').click();
+    p.$('[data-lot="retirer"]').click();
     await p.repondre('ok');
     await p.attendre(() => p.cartes().length === 2, 'deux cartes restantes');
     assert.deepEqual(p.cartes().sort(), ['m2', 'm4']);
@@ -66,7 +66,7 @@ test('renoncer dans la confirmation ne retire rien', async (t) => {
     const p = await ouvrir(t, 3);
     await p.attendre(() => p.cartes().length === 3, 'trois cartes');
     await p.choisir('m1');
-    p.$('#bulkDelete').click();
+    p.$('[data-lot="retirer"]').click();
     await p.repondre('cancel');
     await new Promise((r) => setTimeout(r, 100));
     assert.equal(p.cartes().length, 3);
@@ -76,7 +76,7 @@ test('renoncer dans la confirmation ne retire rien', async (t) => {
 test('tout sélectionner puis retirer : la question dit que c’est TOUTE la bibliothèque', async (t) => {
     const p = await ouvrir(t, 3, { '*': (c, chemin) => (/favorites/.test(chemin) ? { ok: true } : { statut: 404 }) });
     await p.attendre(() => p.cartes().length === 3, 'trois cartes');
-    p.$('#btnLibSelect').click(); p.$('#bulkAll').click(); p.$('#bulkDelete').click();
+    p.$('#btnLibSelect').click(); p.$('#bulkAll').click(); p.$('[data-lot="retirer"]').click();
     await p.attendre(() => p.$('.mh-modal'), 'la boîte de confirmation');
     assert.match(p.texte('.mh-modal'), /TOUTE ta bibliothèque \(3 séries/);
     await p.repondre('ok');
@@ -87,7 +87,7 @@ test('ancien serveur sans retrait groupé : une série en échec reste affichée
     const p = await ouvrir(t, 3, { 'DELETE /me/favorites/m1': { ok: true }, 'DELETE /me/favorites/m2': { statut: 500 } });
     await p.attendre(() => p.cartes().length === 3, 'trois cartes');
     await p.choisir('m1', 'm2');
-    p.$('#bulkDelete').click();
+    p.$('[data-lot="retirer"]').click();
     await p.repondre('ok');
     await p.attendre(() => p.cartes().length === 2, 'une seule série partie');
     assert.deepEqual(p.cartes().sort(), ['m2', 'm3']);
@@ -98,7 +98,7 @@ test('retrait refusé par le serveur : rien ne disparaît', async (t) => {
     const p = await ouvrir(t, 3, { '*': (c, chemin) => (/favorites/.test(chemin) ? { statut: 500, corps: { error: 'base en panne' } } : { statut: 404 }) });
     await p.attendre(() => p.cartes().length === 3, 'trois cartes');
     await p.choisir('m1');
-    p.$('#bulkDelete').click();
+    p.$('[data-lot="retirer"]').click();
     await p.repondre('ok');
     await p.attendre(() => p.envois('POST', '/me/favorites').concat(p.envois('DELETE', '/me/favorites')).length, 'la demande de retrait');
     await new Promise((r) => setTimeout(r, 100));

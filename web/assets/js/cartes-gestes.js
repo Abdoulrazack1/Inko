@@ -316,15 +316,16 @@ Laisse vide pour retirer la catégorie.`
         // Clic droit sur une des séries choisies : le menu vaut pour toutes.
         const S = window.MHSelection;
         const lot = S?.actif() ? S.choisis() : [];
-        const clic = (id) => () => document.getElementById(id)?.click();
+        const faire = (id) => () => S.faire(id, ctx.carte);
         const entrees = point && lot.length > 1 && lot.includes(ctx.id) ? [
-            { ico: 'check', libelle: 'Marquer lu', act: clic('bulkLu') },
-            { ico: 'download', libelle: 'Télécharger…', act: clic('bulkTelecharger') },
-            { ico: 'folder', libelle: 'Catégorie…', act: clic('bulkCategory') },
-            { ico: 'plus', libelle: 'Étiquettes…', act: clic('bulkEtiquettes') },
-            { ico: 'bookmark', libelle: 'Ajouter à une liste', act: clic('bulkListe') },
+            { ico: 'coches', libelle: 'Marquer lu', act: faire('lu') },
+            { ico: 'download', libelle: 'Télécharger…', act: faire('telecharger') },
+            { ico: 'bookmark', libelle: 'Ajouter à une liste', act: faire('liste') },
+            { ico: 'folder', libelle: 'Catégorie…', act: faire('categorie') },
+            { ico: 'book', libelle: 'Statut…', act: faire('statut') },
+            { ico: 'pin', libelle: 'Étiquettes…', act: faire('etiquettes') },
             null,
-            { ico: 'corbeille', libelle: 'Retirer', danger: true, act: clic('bulkDelete') },
+            { ico: 'corbeille', libelle: 'Retirer', danger: true, act: faire('retirer') },
             { ico: 'interdit', libelle: 'Tout désélectionner', act: () => S.quitter() },
         ] : [
             !!ctx.href && { ico: 'book', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },

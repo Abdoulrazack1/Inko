@@ -143,8 +143,8 @@ L'auteur est celui saisi dans la fiche de la série (**Modifier la fiche**).
 <!-- thème : Bibliothèque et listes -->
 
 Dans la **Bibliothèque**, touchez **Sélectionner**, puis les séries voulues
-(ou **Tout sélectionner**). La barre du bas propose alors, en plus du statut,
-de la catégorie et des étiquettes :
+(ou **Tout**). Une barre apparaît en bas ; les actions qui n'y ont pas la
+place, comme le statut, les étiquettes ou l'export, sont derrière **Plus** :
 
 - **Marquer lu** marque tous les chapitres des séries choisies. **Annuler**,
   juste après, ne retire que ce qui vient d'être marqué.
