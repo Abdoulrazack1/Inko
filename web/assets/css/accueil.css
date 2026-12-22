@@ -156,8 +156,10 @@
   .latte-titre { font-size: var(--t-s); max-height: 150px; }
   .latte--ouverte .latte-titre { font-size: var(--t-xl); }
   .latte--ouverte .latte-dos { padding: var(--sp-3); padding-top: 56px; }
-  .etagere-pied .btn { flex: 1 1 auto; justify-content: center; }
-  .etagere-retirer { flex: 0 0 auto; }
+  /* UXD-45 : le geste principal prend sa ligne ; les autres tiennent sur la suivante. */
+  .etagere-pied .btn { min-height: 44px; justify-content: center; }
+  .etagere-pied .etagere-cta { flex: 1 0 100%; font-size: var(--t-m); }
+  .etagere-pied .etagere-fiche { flex: 0 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { .latte, .latte-couv { transition: none; } }
 
@@ -188,6 +190,12 @@
   }
   .latte:focus-visible { outline-color: var(--accent); }
   .latte::before { right: auto; width: 160px; }
+  /* UXD-45 : une seule reprise, et le bandeau s'étirait sur mille pixels de
+     vide, ses boutons dessous. Ils montent dedans, sous la position. Avec
+     plusieurs reprises, le pied suit celle qu'on regarde : il reste dessous. */
+  .etagere--seule .latte-dos { padding: var(--sp-5); padding-bottom: 92px; }
+  .etagere--seule + .etagere-pied { position: relative; z-index: 3; height: 44px; margin: -68px 0 var(--sp-7); padding: 0 var(--sp-5) 0 184px; flex-wrap: nowrap; }
+  .etagere--seule + .etagere-pied .etagere-retirer { color: var(--text2); }
 }
 /* Sans couverture : des vagues seigaiha, le papier de l'édition Washi. */
 .latte::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -3; background-color: var(--bg3);

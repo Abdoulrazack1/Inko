@@ -2700,67 +2700,27 @@
     /* ── Footer HTML ─────────────────────────────────────── */
     const footerHTML = `
     <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <div class="footer-logo"><img src="/assets/img/icon.svg" alt="Inko" style="width:24px;height:24px;border-radius:6px;vertical-align:middle;margin-right:6px">Inko</div>
-          <p class="footer-desc">Lecteur de mangas open-source. Découvre, lis et organise ta bibliothèque, sur toutes tes plateformes.</p>
-          <!-- Audit S15 : formulaire newsletter retiré — il affichait
-               « Inscription confirmée ! » sans jamais envoyer la donnée
-               nulle part (aucune route serveur, aucun appel réseau). -->
-        </div>
-        <div class="footer-col">
-          <!-- Cette colonne répétait la barre du haut : « Catalogue » y est
-               déjà, et « Nouveautés » comme « Top » sont la même page avec
-               un tri. Un pied de page qui redit la navigation n’aide
-               personne et allonge la page de trois lignes mortes. Restent
-               les deux destinations qui ne sont nulle part ailleurs. -->
-          <h2>Tes fichiers</h2>
-          <ul>
-            <li><a href="import.html">Importer un fichier</a></li>
-            <li><a href="downloads.html">Téléchargements</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2>Projet</h2>
-          <ul>
-            <!-- Audit UX-03 : « Forum », « Discord » et « Contact » pointaient
-                 vers href="#" et affichaient « Bientôt disponible » — trois
-                 liens morts sur les 22 pages, pour des espaces qui n'existent
-                 pas. Remplacés par les seuls canaux réels du projet. -->
-            <li><a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a></li>
-            <!-- HUB-02 : l'aide d'abord, le ticket ensuite. -->
-            <li><a href="aide.html">Centre d’aide</a></li>
-            <li><a href="https://github.com/Abdoulrazack1/Inko/issues" target="_blank" rel="noopener noreferrer">Signaler un bug</a></li>
-            <li><a href="https://github.com/Abdoulrazack1/Inko/releases" target="_blank" rel="noopener noreferrer">Versions</a></li>
-            <!-- DOC-09 : pour les auto-hébergeurs et les auteurs d'extensions. -->
-            <li><a href="reference-api.html">Référence de l’API</a></li>
-            <!-- ARC-10 : « Système de style » (systeme.html) est un outil de
-                 développement ; il n'est plus proposé à tous dans le pied de
-                 page. La page reste accessible par son adresse. -->
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2>Légal</h2>
-          <ul>
-            <!-- Audit UX-04 : « Conditions » pointait vers la politique de
-                 confidentialité. Deux libellés, une seule page : la licence
-                 (Apache-2.0) est le vrai texte qui régit l'usage du logiciel. -->
-            <li><a href="confidentialite.html">Confidentialité</a></li>
-            <!-- UX-05 : l'aide des raccourcis se découvre ici aussi. -->
-            <li><button type="button" class="footer-lien" data-aide-raccourcis>Raccourcis clavier (?)</button></li>
-            <li><a href="https://github.com/Abdoulrazack1/Inko/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p>© 2026 Inko. Tous droits réservés. Données issues des sources installées (MangaDex, RoyalRoad, Gutenberg…).</p>
-        <!-- Sélecteur restauré (audit N40 v2) : la traduction runtime par texte
-             source (i18n.js) couvre désormais toute l'interface. -->
-        <div class="footer-lang" style="display:flex;gap:8px;align-items:center;font-size:var(--t-s);color:var(--text3)">
-          <span data-i18n="common.language">Langue</span>
-          <button type="button" data-setlang="fr" class="footer-lang-btn">FR</button>
-          <button type="button" data-setlang="en" class="footer-lang-btn">EN</button>
-        </div>
+      <!-- UXD-45 : une application, pas un site. Quatre colonnes de liens
+           faisaient mille pixels de haut au téléphone, sous chaque page ; il
+           reste une rangée. La page « Aide » mène au signalement d'un bug
+           (HUB-02), et la page « Système de style » est un outil de
+           développement (ARC-10) : aucune des deux n'a sa place ici. -->
+      <nav class="footer-liens" aria-label="À propos d’Inko">
+        <a href="import.html">Importer un fichier</a>
+        <a href="aide.html">Centre d’aide</a>
+        <button type="button" class="footer-lien" data-aide-raccourcis>Raccourcis clavier (?)</button>
+        <a href="versions.html">Versions</a>
+        <a href="reference-api.html">Référence de l’API</a>
+        <a href="confidentialite.html">Confidentialité</a>
+        <a href="https://github.com/Abdoulrazack1/Inko/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a>
+        <a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a>
+      </nav>
+      <!-- Sélecteur restauré (audit N40 v2) : la traduction runtime par texte
+           source (i18n.js) couvre désormais toute l'interface. -->
+      <div class="footer-lang">
+        <span data-i18n="common.language">Langue</span>
+        <button type="button" data-setlang="fr" class="footer-lang-btn">FR</button>
+        <button type="button" data-setlang="en" class="footer-lang-btn">EN</button>
       </div>
     </footer>`;
 

@@ -966,71 +966,23 @@ body.incognito-on::before {
    par l’espace. Un bandeau d’une autre teinte sous une page sombre, c’est
    une deuxième page collée sous la première. */
 .site-footer {
-  background: none;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5);
+  max-width: 1200px; margin: var(--sp-7) auto 0; padding: var(--sp-4) var(--page-cote);
   border-top: 1px solid var(--border);
-  padding: var(--sp-7) 0 var(--sp-5);
-  margin-top: 96px;
+  font-size: var(--t-s); color: var(--text3);
 }
+.footer-liens { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); }
+/* UX-06 : « Raccourcis clavier » ouvre une fenêtre, c'est un bouton. Il garde
+   l'allure des liens voisins. */
+.footer-liens a, .footer-lien { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; }
+.footer-liens :hover { color: var(--accent-text, var(--orange)); }
+.footer-lang { display: flex; align-items: center; gap: var(--sp-2); }
 /* Les deux boutons de langue portaient leur dessin en attribut `style`. */
 .footer-lang-btn { background: none; border: 1px solid var(--border2); color: var(--text2);
   border-radius: var(--radius2); padding: var(--sp-1) var(--sp-2); cursor: pointer; font: inherit; font-size: var(--t-s); }
 .footer-lang-btn:hover { color: var(--text); border-color: var(--text3); }
-.footer-inner {
-  max-width: 1200px; margin: 0 auto; padding: 0 var(--sp-5);
-  display: grid; grid-template-columns: 280px repeat(3,1fr); gap: 40px;
-}
-.footer-brand { display: flex; flex-direction: column; gap: var(--sp-3); }
-.footer-logo {
-  display: flex; align-items: center; gap: var(--sp-2);
-  font-family: var(--font-head); font-size: var(--t-l); font-weight: 800;
-}
-.footer-logo .logo-icon { width: 26px; height: 26px; font-size: var(--t-s); }
-.footer-desc { font-size: var(--t-s); color: var(--text2); line-height: 1.6; }
-/* Une petite capitale espacée est le signe le plus sûr d’un gabarit, et
-   elle se lit moins bien que la même chose en bas de casse. Le titre de
-   colonne garde son rôle par sa graisse et sa couleur. */
-/* h2 et non h4 : le pied de page est au PREMIER niveau du plan de la
-   page, a cote de son titre. Mesure sur les 24 pages : chacune sautait
-   de h1 ou h2 directement a h4, un trou de deux ou trois niveaux qu'un
-   lecteur d'ecran annonce a chaque navigation par titre. La taille,
-   elle, ne bouge pas -- un niveau de titre n'est pas une taille. */
-.footer-col h2 {
-  font-family: var(--font-head); font-size: var(--t-s);
-  font-weight: 700; color: var(--text);
-  margin-bottom: 14px;
-}
-.footer-col ul { display: flex; flex-direction: column; gap: var(--sp-2); }
-.footer-col a, .footer-col .footer-lien { font-size: var(--t-s); color: var(--text2); transition: color var(--transition); }
-.footer-col a:hover, .footer-col .footer-lien:hover { color: var(--accent-text, var(--orange)); }
-/* UX-06 : « Raccourcis clavier » ouvre une fenêtre, il ne mène nulle part —
-   c'est un bouton (l'ancre #raccourcis n'existait sur aucune page). Il garde
-   l'allure des liens voisins. */
-.footer-col .footer-lien { background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; text-align: left; }
-
-/* ── Les liens de pied de page, au doigt ─────────────────────
-   Ils font 17 px de haut : la hauteur d'une ligne de texte de 13 px, sans
-   rembourrage. Au doigt, viser « Top » (21x17) ou « Licence » (44x17) rate
-   plus souvent qu'il ne touche, et le lien voisin est a 8 px.
-
-   L'audit mobile le comptait 197 fois — dix liens sur vingt-trois pages. Ce
-   n'est pas 197 defauts, c'est CELUI-CI, et il se corrige une fois.
-
-   Seulement au pointeur grossier : sur un ecran a la souris, la cible de 17 px
-   se vise tres bien, et etirer chaque lien a 44 px etirerait le pied de page
-   sans rien apporter. La zone cliquable grandit, pas le texte. */
-@media (pointer: coarse) {
-  .footer-col ul { gap: 0; }
-  .footer-col a, .footer-col .footer-lien {
-    display: flex; align-items: center;
-    min-height: 44px;   /* recommandation tactile iOS/Material */
-  }
-}
-.footer-bottom {
-  max-width: 1200px; margin: var(--sp-6) auto 0;
-  padding: 20px var(--sp-5) 0; border-top: 1px solid var(--border);
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3);
-}
-.footer-bottom p { font-size: var(--t-s); color: var(--text3); }
+/* Au doigt, la zone grandit, pas le texte. */
+@media (pointer: coarse) { .footer-liens > *, .footer-lang-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } .footer-lang-btn { min-width: 44px; } }
 
 /* ╔══════════════════════════════════════════════════════════╗
    ║  COMPOSANTS PARTAGÉS                                      ║
@@ -1943,10 +1895,6 @@ a[data-nsfw] .manga-card-cover::after,
   .site-header { padding: 0 var(--sp-4); gap: var(--sp-4); }
   .header-nav { display: none; }
   .header-search { max-width: 240px; }
-  .footer-inner {
-    grid-template-columns: 1fr 1fr;
-    gap: 28px;
-  }
 }
 
 /* ── Mobile landscape (≤ 768px) ─────────────────────────── */
@@ -1954,10 +1902,6 @@ a[data-nsfw] .manga-card-cover::after,
   .site-header { padding: 0 var(--sp-3); gap: 10px; }
   .header-search { max-width: 180px; }
   .header-user .user-label { display: none; }
-  .footer-inner {
-    grid-template-columns: 1fr;
-    gap: var(--sp-5);
-  }
   .section-header { flex-wrap: wrap; gap: var(--sp-2); }
 }
 
@@ -1971,7 +1915,6 @@ a[data-nsfw] .manga-card-cover::after,
      presque le bord de l’écran. */
   .container { padding: 0 var(--sp-4); }
   .btn { height: 34px; font-size: var(--t-s); }
-  .footer-inner { padding: 0 14px; }
 }
 /* ══════════════════════════════════════════════════════════
    LISTES — modale partagée + sélecteur (toutes pages)

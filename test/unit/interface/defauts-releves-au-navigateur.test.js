@@ -25,17 +25,11 @@ test('le plan de la page ne saute pas de niveau de titre', () => {
     // chacune passait de `h1` ou `h2` directement à `h4`. Un lecteur
     // d'écran qui navigue par titre entend un trou de deux ou trois
     // niveaux, à chaque page, et ne peut pas savoir s'il a manqué
-    // quelque chose. Les colonnes du pied sont au PREMIER niveau du plan,
-    // à côté du titre de la page : `h2`.
-    for (const titre of ['Tes fichiers', 'Projet', 'Légal']) {
-        assert.ok(GLOBAL_JS.includes(`<h2>${titre}</h2>`),
-            `« ${titre} » est un h2`);
-        assert.ok(!GLOBAL_JS.includes(`<h4>${titre}</h4>`),
-            `« ${titre} » n’est plus un h4`);
-    }
-    // Et la feuille suit, sinon le titre perdrait sa mise en forme.
-    assert.match(GLOBAL_CSS, /\.footer-col h2 \{/);
-    assert.ok(!/\.footer-col h4 \{/.test(GLOBAL_CSS));
+    // quelque chose. Le pied n'a plus de titre du tout (UXD-45) : une rangée
+    // de liens, nommée par son repère de navigation.
+    const pied = GLOBAL_JS.slice(GLOBAL_JS.indexOf('<footer class="site-footer">'), GLOBAL_JS.indexOf('</footer>'));
+    assert.ok(!/<h[1-6]/.test(pied));
+    assert.match(pied, /<nav class="footer-liens" aria-label="[^"]+">/);
 });
 
 test('un placeholder n’est pas un nom accessible', () => {
