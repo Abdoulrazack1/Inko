@@ -72,11 +72,12 @@ test('rien ne se pose sur la planche', () => {
     assert.ok(f && !/backdrop-filter/.test(f), 'la flèche n’est plus un disque flouté');
     assert.ok(!/border-radius: 50%/.test(f) && !/border:/.test(f));
     assert.match(f, /text-shadow/, 'une ombre portée suffit à la tenir lisible');
-    // Le compteur de page était une pilule bordée et floutée, en bas au
-    // milieu — là où finit la dernière case.
+    // Le compteur de page était une pilule bordée et floutée. Réduit à un
+    // chiffre blanc et son ombre, il disparaissait sur une planche blanche :
+    // un aplat sombre le porte, sans bordure ni flou (UXD-42).
     const c = regle('.page-counter-badge') || '';
-    assert.ok(!/backdrop-filter/.test(c) && !/border: 1px/.test(c) && !/border-radius/.test(c),
-        'le chiffre seul, avec une ombre portée');
+    assert.ok(!/backdrop-filter/.test(c) && !/border: 1px/.test(c), 'ni flou ni bordure');
+    assert.match(c, /background: rgba\(12,12,14,/, 'un fond sombre, lisible sur toute planche');
 });
 
 test('la couleur de marque ne va pas sur le mobilier du lecteur', () => {

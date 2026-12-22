@@ -136,9 +136,9 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 .reader-icon-btn {
     width: 32px;
     height: 32px;
-    border-radius: var(--radius2);
-    background: var(--bg3);
-    border: 1px solid var(--border);
+    border-radius: var(--r-controle);
+    background: none;   /* dix cadres côte à côte : l'icône suffit, le fond vient au survol */
+    border: 1px solid transparent;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -151,7 +151,6 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 /* Dix boutons dans cette barre : au survol, dix aplats d’accent. */
 .reader-icon-btn:hover:not([disabled]) {
     background: var(--bg4);
-    border-color: var(--border2);
     color: var(--text);
 }
 .reader-icon-btn[disabled] {
@@ -164,7 +163,6 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
    disent par l’encre, comme l’épingle de la bibliothèque. */
 .reader-icon-btn.on {
     background: var(--bg4);
-    border-color: var(--border2);
     color: var(--accent-text, var(--accent));
 }
 .reader-icon-btn.on:hover:not([disabled]) {
@@ -303,3 +301,33 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .page-body .reader-modebar:has(.modebar-reseau:not([hidden])) { display: flex; }
   .reader-modebar .modebar-btn, .reader-pop-item kbd { display: none; }
 }
+
+/* ── UXD-42 : sur PC, une seule barre ─────────────────────────────────
+   Les modes prenaient une seconde rangée, et le numéro de chapitre
+   s'écrivait deux fois. Les modes se posent dans la barre, à gauche des
+   icônes : la planche gagne 38 px de haut. */
+@media (min-width: 1100px) {
+  body.page-body { --reader-chrome: 50px; }
+  #readerToolbar .toolbar-left { flex: 0 1 auto; }
+  #readerToolbar :is(.toolbar-sep, .toolbar-chap) { display: none; }
+  #readerToolbar .toolbar-back { flex-shrink: 1; min-width: 0; }
+  #readerToolbar .toolbar-back-titre { overflow: hidden; text-overflow: ellipsis; }
+  /* La place des modes : un long titre se coupe avant de passer dessous. */
+  #readerToolbar .toolbar-center { margin-right: 250px; }
+  #readerToolbar .toolbar-right { margin-left: auto; }
+  /* Six icônes de 32 px, leurs écarts et le bord : la place laissée à droite. */
+  #readerModebar {
+    position: sticky; top: var(--reader-tb, 0px); z-index: 91; height: 50px; margin: -50px 262px 0 auto;
+    width: max-content; padding: 0; gap: var(--sp-1); background: none; border: 0;
+  }
+  #readerModebar .modebar-btn { height: 32px; border-radius: var(--r-controle); }
+  #readerModebar .modebar-info { order: -1; margin: 0 var(--sp-3) 0 0; }
+  #readerModebar .modebar-reseau { order: -2; margin: 0 var(--sp-2) 0 0; }
+  /* « Page 2 / 4 » tient sous la planche : les vignettes commencent sous l'écran, elles ne dépassent plus à moitié. */
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); max-height: none; }
+  .fit-height #readerPagesArea .reader-page-img { max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px) !important; }
+  .reader-thumb:first-child { margin-left: auto; }
+  .reader-thumb:last-child { margin-right: auto; }
+}
+@media (min-width: 1100px) and (max-width: 1399px) { #readerModebar .modebar-info { display: none; } }
+@media (min-width: 1400px) { #readerToolbar .toolbar-center { margin-right: 430px; } }

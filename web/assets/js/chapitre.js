@@ -448,8 +448,8 @@
         const el = document.getElementById('readerModebar');
         if (!el) return;
         const modes = [
-            { id: 'page',   label: 'Page/page' },
-            { id: 'scroll', label: '↕ Défilement' },
+            { id: 'page',   label: 'Page' },
+            { id: 'scroll', label: 'Défilement' },
             { id: 'double', label: 'Double' },
         ];
         el.innerHTML = modes.map(m => `
