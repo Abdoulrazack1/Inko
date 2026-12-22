@@ -11,18 +11,18 @@
 }
 .toolbar-left { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
 .toolbar-back {
-  color: var(--accent-text, var(--orange)); text-decoration: none; font-size: 13px; font-weight: 600;
+  color: var(--accent-text, var(--orange)); text-decoration: none; font-size: var(--t-s); font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px;
 }
 .toolbar-sep  { color: var(--text3); }
-.toolbar-chap { font-size: 13px; color: var(--text2); white-space: nowrap; }
+.toolbar-chap { font-size: var(--t-s); color: var(--text2); white-space: nowrap; }
 .toolbar-center { display: flex; align-items: center; gap: 6px; }
 .toolbar-right  { display: flex; align-items: center; gap: 6px; }
 
 .reader-icon-btn {
   width: 32px; height: 32px; border-radius: var(--radius2);
   background: var(--bg3); border: 1px solid var(--border);
-  color: var(--text2); font-size: 15px; cursor: pointer;
+  color: var(--text2); font-size: var(--t-m); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
   transition: var(--transition-etat);
 }
@@ -107,7 +107,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 
 .novel-loading {
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-3);
-  padding: 80px 0; color: var(--text3); font-size: 13px;
+  padding: 80px 0; color: var(--text3); font-size: var(--t-s);
 }
 
 /* Fin de chapitre */
@@ -118,8 +118,8 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   border-radius: var(--radius); padding: 18px 20px; margin-top: 30px;
 }
 .novel-next-info { flex: 1; min-width: 180px; }
-.novel-next-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-text, var(--orange)); margin-bottom: var(--sp-1); }
-.novel-next-title { font-size: 14.5px; font-weight: 700; }
+.novel-next-label { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-text, var(--orange)); margin-bottom: var(--sp-1); }
+.novel-next-title { font-size: var(--t-m); font-weight: 700; }
 
 /* Panneau de réglages typo */
 .novel-settings-pop {
@@ -129,13 +129,13 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   border-radius: var(--radius); padding: var(--sp-4);
   box-shadow: var(--e-modal);
 }
-.ns-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 13.5px; margin-bottom: 10px; }
-.ns-close { background: none; border: none; color: var(--text2); cursor: pointer; font-size: 14px; }
-.ns-label { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text2); margin: var(--sp-3) 0 6px; }
+.ns-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: var(--t-s); margin-bottom: 10px; }
+.ns-close { background: none; border: none; color: var(--text2); cursor: pointer; font-size: var(--t-m); }
+.ns-label { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--text2); margin: var(--sp-3) 0 6px; }
 .ns-range { width: 100%; accent-color: var(--orange); }
 .ns-seg { display: flex; gap: 6px; flex-wrap: wrap; }
 .ns-seg button {
-  flex: 1; min-width: 60px; padding: 6px var(--sp-2); font-size: 12px;
+  flex: 1; min-width: 60px; padding: 6px var(--sp-2); font-size: var(--t-s);
   background: var(--bg3); border: 1px solid var(--border);
   border-radius: var(--radius2); color: var(--text2); cursor: pointer;
 }
@@ -186,7 +186,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 
 /* ── Temps restant (audit AMEL-23) ── */
 .novel-timeleft {
-  font-size: 11.5px; color: var(--text3); white-space: nowrap;
+  font-size: var(--t-xs); color: var(--text3); white-space: nowrap;
   margin-right: 6px; font-variant-numeric: tabular-nums;
 }
 
@@ -202,13 +202,13 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .novel-toc-item {
   display: block; width: 100%; text-align: left;
   padding: var(--sp-2) 10px; border-radius: var(--radius2);
-  font-size: 13px; color: var(--text2); line-height: 1.35;
+  font-size: var(--t-s); color: var(--text2); line-height: 1.35;
 }
 .novel-toc-item:hover { background: var(--bg3); color: var(--text); }
 /* Le niveau de titre se lit par l'indentation : un sommaire plat ne dit pas
    ce qui est section et ce qui est sous-section. */
-.novel-toc-item.lvl2 { padding-left: 22px; font-size: 12.5px; }
-.novel-toc-item.lvl3 { padding-left: 36px; font-size: 12px; color: var(--text3); }
+.novel-toc-item.lvl2 { padding-left: 22px; font-size: var(--t-s); }
+.novel-toc-item.lvl3 { padding-left: 36px; font-size: var(--t-s); color: var(--text3); }
 
 /* ── Mode « pages » façon liseuse (audit AMEL-21) ──
    Colonnes CSS de la largeur du conteneur : chaque « page » est une colonne,
@@ -293,7 +293,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .novel-find .nf-champ {
   width: 210px; min-width: 0;
   background: transparent; border: none; outline: none;
-  color: var(--text, #eee); font: inherit; font-size: 13.5px;
+  color: var(--text, #eee); font: inherit; font-size: var(--t-s);
 }
 /* Le « outline: none » ci-dessus porte sur l'etat de BASE : il retire donc
    aussi le contour au clavier, et sa specificite (0,2,0) l'emporte sur la
@@ -308,7 +308,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .novel-find .nf-champ::placeholder { color: var(--text3, #8a8a90); }
 .novel-find .nf-compteur {
   flex: 0 0 auto; min-width: 62px; text-align: right;
-  font-size: 12px; color: var(--text3, #8a8a90);
+  font-size: var(--t-s); color: var(--text3, #8a8a90);
   font-variant-numeric: tabular-nums;
 }
 .novel-find .nf-btn {
@@ -319,7 +319,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
   min-width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
   background: transparent; border: none; border-radius:  var(--r-controle);
-  color: var(--text2, #cfccc2); font: inherit; font-size: 15px; cursor: pointer;
+  color: var(--text2, #cfccc2); font: inherit; font-size: var(--t-m); cursor: pointer;
 }
 .novel-find .nf-btn:hover { background: var(--bg3, #2a2a30); color: var(--text, #eee); }
 

@@ -93,7 +93,7 @@
 .profil-stat:last-child { border-right: none; padding-right: 0; }
 .profil-stat-num {
   font-family: var(--font-head);
-  font-size: clamp(26px, 2.6vw, 34px); font-weight: 800;
+  font-size: var(--t-3xl); font-weight: 800;
   letter-spacing: -.02em;
   font-variant-numeric: tabular-nums;
   color: var(--text); line-height: 1;
@@ -742,3 +742,8 @@
 .recadrage-zoom { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--t-s); width: min(260px, 70vw); }
 .recadrage-zoom input { flex: 1; }
 .recadrage-note { margin: 0; font-size: var(--t-s); color: var(--text2); text-align: center; }
+
+@media (max-width: 360px) {
+  .profil-stats { width: 100%; }
+  .profil-stat { flex: 1 1 0; min-width: 0; padding: 0 var(--sp-2); overflow-wrap: anywhere; hyphens: auto; }
+}

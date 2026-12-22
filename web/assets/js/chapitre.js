@@ -1252,7 +1252,7 @@
         <div class="reader-details-block">
             <h2 class="reader-block-title">Détails</h2>
             <div class="detail-tags">
-                ${(manga.tags || []).slice(0, 8).map(g => `<span class="tag" style="font-size:10.5px;padding:2px 8px">${MH.esc(g)}</span>`).join('')}
+                ${(manga.tags || []).slice(0, 8).map(g => `<span class="tag" style="font-size:var(--t-xs);padding:2px 8px">${MH.esc(g)}</span>`).join('')}
             </div>
             <div class="detail-summary"><strong>Synopsis :</strong><br>${MH.esc(manga.description || '')}</div>
         </div>`;

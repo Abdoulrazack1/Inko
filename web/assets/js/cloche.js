@@ -44,9 +44,9 @@
                         ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="flex:0 0 auto;width:34px;height:46px;object-fit:cover;border-radius:6px;background:var(--bg3)">`
                         : `<div style="flex:0 0 auto;color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 16)}</div>`}
                     <div style="min-width:0">
-                        <div style="font-size:12.5px;font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
-                        ${n.body ? `<div style="font-size:11.5px;color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
-                        <div style="font-size:10.5px;color:var(--text3);margin-top:3px">${ago}</div>
+                        <div style="font-size:var(--t-s);font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
+                        ${n.body ? `<div style="font-size:var(--t-xs);color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
+                        <div style="font-size:var(--t-xs);color:var(--text3);margin-top:3px">${ago}</div>
                     </div>
                 </a>`;
         }
@@ -67,16 +67,16 @@
     window.MH.remplirCloche = async function (setNotifBadge) {
         const dd = document.getElementById('notifDropdown');
         if (!dd) return;
-        dd.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text3);font-size:13px">Chargement…</div>`;
+        dd.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text3);font-size:var(--t-s)">Chargement…</div>`;
         let data = { items: [], unread: 0 };
         try { data = await window.API.notifications.list(30); } catch (e) { window.MH?.err?.('cloche.js', e); }
         setNotifBadge(data.unread || 0);
         const head = `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)">
-            <strong style="font-size:13.5px">Notifications</strong>
+            <strong style="font-size:var(--t-s)">Notifications</strong>
             <span style="display:flex;gap:12px;align-items:center">
-                <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:11.5px;cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
-                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:11.5px;cursor:pointer">Tout marquer lu</button>` : ''}
-                <a href="notifications.html" style="color:var(--text3);font-size:11.5px;text-decoration:none">Voir tout →</a>
+                <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:var(--t-xs);cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
+                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:var(--t-xs);cursor:pointer">Tout marquer lu</button>` : ''}
+                <a href="notifications.html" style="color:var(--text3);font-size:var(--t-xs);text-decoration:none">Voir tout →</a>
             </span></div>`;
         if (!data.items.length) {
             // DS-07 : dire d'où viendront les notifications, et y mener.

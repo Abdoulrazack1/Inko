@@ -130,9 +130,9 @@
         if (!sources.length) {
             el.innerHTML = `
             <div class="empty-state">
-                <div style="font-size:36px;margin-bottom:8px"></div>
-                <div style="font-size:15px;color:var(--text);font-weight:500;margin-bottom:6px">Aucune extension installée</div>
-                <div style="font-size:12.5px">Place une source dans <code>server/extensions/&lt;id&gt;/index.js</code> et redémarre le backend.</div>
+                <div style="font-size:var(--t-3xl);margin-bottom:8px"></div>
+                <div style="font-size:var(--t-m);color:var(--text);font-weight:500;margin-bottom:6px">Aucune extension installée</div>
+                <div style="font-size:var(--t-s)">Place une source dans <code>server/extensions/&lt;id&gt;/index.js</code> et redémarre le backend.</div>
             </div>`;
             return;
         }
@@ -203,7 +203,7 @@
                         ${isAdmin ? `<button class="source-plus-ligne" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
                     </div>
                 </details>
-                <span class="source-test-result" data-test-result="${MH.esc(s.id)}" style="font-size:11px;margin-left:6px"></span>
+                <span class="source-test-result" data-test-result="${MH.esc(s.id)}" style="font-size:var(--t-xs);margin-left:6px"></span>
             </div>
         </div>`;
         };

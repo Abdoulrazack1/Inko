@@ -597,7 +597,7 @@
                 : '';
             chips = `<div class="se-types">${c('all', 'Tout', lastMerged.length)}` +
                     `${c('manga', 'Mangas', nManga, note)}${c('novel', 'Romans', nNovel, note)}</div>` +
-                    (nBoth ? `<div class="se-note" style="font-size:11.5px;color:var(--text3);margin:2px 0 8px">
+                    (nBoth ? `<div class="se-note" style="font-size:var(--t-xs);color:var(--text3);margin:2px 0 8px">
                         Dont ${nBoth} disponible(s) dans les deux formats.</div>` : '');
         }
 

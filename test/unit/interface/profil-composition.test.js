@@ -78,7 +78,7 @@ test('trois chiffres portent la bande', () => {
     assert.ok(box && !/border:/.test(box) && !/border-radius/.test(box) && !/background/.test(box));
     assert.ok(!/\.profil-stat:hover/.test(CSS), 'ni survol sur du non-cliquable');
     const num = regle('.profil-stat-num');
-    assert.match(num, /font-size: clamp\(26px, 2\.6vw, 34px\)/, 'ce sont les données : qu’on les voie');
+    assert.match(num, /font-size: var\(--t-3xl\)/, 'ce sont les données : qu’on les voie');
     assert.match(num, /font-variant-numeric: tabular-nums/);
     // Le niveau est une donnée : il garde sa couleur, en encre.
     const lvl = regle('.profil-level');

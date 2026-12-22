@@ -336,11 +336,11 @@
             <div class="im-row"><input class="im-input" id="im-rbq" placeholder="Rechercher une radio (nom)…"><button class="im-btn" id="im-rbgo">Chercher</button></div>
             ${favs.length ? `<div class="im-hint" style="margin:8px 0 4px">Mes stations</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-                ${favs.map((f, i) => `<button class="im-btn" data-fav="${i}" style="padding:4px 10px;font-size:11.5px"
+                ${favs.map((f, i) => `<button class="im-btn" data-fav="${i}" style="padding:4px 10px;font-size:var(--t-xs)"
                     title="${esc([f.country, f.tags].filter(Boolean).join(' · '))}">${esc(f.name)}</button>`).join('')}
             </div>` : ''}
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
-                ${RB_TAGS.map(t => `<button class="im-btn" data-rbtag="${t}" style="padding:4px 10px;font-size:11.5px">${t}</button>`).join('')}
+                ${RB_TAGS.map(t => `<button class="im-btn" data-rbtag="${t}" style="padding:4px 10px;font-size:var(--t-xs)">${t}</button>`).join('')}
             </div>
             <div id="im-rblist"><div class="im-hint">Choisis un genre ou cherche une radio — annuaire libre Radio Browser, des milliers de stations.</div></div>`;
 
@@ -355,7 +355,7 @@
                 <div style="display:flex;align-items:stretch;gap:4px;margin-bottom:5px">
                     <button class="im-station im-rb" data-rbi="${i}" style="flex:1;text-align:left">
                         <span style="font-weight:600">${MH.esc(st.name || 'Sans nom')}</span>
-                        <span style="font-size:10.5px;color:var(--text3);display:block">${MH.esc([st.country, (st.tags || '').split(',').slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</span>
+                        <span style="font-size:var(--t-xs);color:var(--text3);display:block">${MH.esc([st.country, (st.tags || '').split(',').slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</span>
                     </button>
                     <button class="im-btn im-fav${gardee ? ' on' : ''}" data-rbfav="${i}" aria-pressed="${gardee}"
                             title="${gardee ? 'Retirer de mes stations' : 'Garder cette station'}"

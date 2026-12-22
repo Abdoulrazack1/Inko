@@ -11,7 +11,7 @@
 .pp h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
 .pp .upd { color: var(--text3); font-size: var(--t-s); margin-bottom: var(--sp-5); }
 .pp h2 { font-size: var(--t-l); margin: var(--sp-6) 0 var(--sp-3); }
-.pp p, .pp li { color: var(--text2); font-size: 14.5px; line-height: 1.65; }
+.pp p, .pp li { color: var(--text2); font-size: var(--t-m); line-height: 1.65; }
 .pp ul { padding-left: var(--sp-5); }
 .pp li { margin-bottom: var(--sp-2); }
 .pp strong { color: var(--text); }

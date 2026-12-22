@@ -38,9 +38,9 @@
         ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);display:flex;align-items:flex-start;justify-content:center;padding-top:12vh';
         ov.innerHTML = `<div style="width:560px;max-width:92vw;background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.55);overflow:hidden">
             <input id="cmdInput" type="text" placeholder="Rechercher un manga, aller à une page…" autocomplete="off"
-                style="width:100%;box-sizing:border-box;background:var(--bg3);border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:15px;padding:16px 18px;outline:none">
+                style="width:100%;box-sizing:border-box;background:var(--bg3);border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:var(--t-m);padding:16px 18px;outline:none">
             <div id="cmdList" style="max-height:52vh;overflow-y:auto"></div>
-            <div style="padding:8px 14px;font-size:11px;color:var(--text3);border-top:1px solid var(--border);display:flex;gap:14px">
+            <div style="padding:8px 14px;font-size:var(--t-xs);color:var(--text3);border-top:1px solid var(--border);display:flex;gap:14px">
                 <span><kbd>↑↓</kbd> naviguer</span><span><kbd>↵</kbd> ouvrir</span><span><kbd>Échap</kbd> fermer</span></div>
         </div>`;
         document.body.appendChild(ov);
@@ -51,14 +51,14 @@
         ov.addEventListener('click', e => { if (e.target === ov) close(); });
 
         const rowHTML = (it, i) => `<div class="cmd-row" data-i="${i}" style="display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;${i===sel?'background:var(--bg4)':''}">
-            ${it.cover ? `<img src="${MH.cover(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" data-repli="cacher">` : `<span style="width:30px;text-align:center;font-size:17px">${it.icon||'•'}</span>`}
-            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px">${esc(it.label)}</span>
-            ${it.tag ? `<span style="font-size:10.5px;color:var(--text3)">${esc(it.tag)}</span>` : ''}</div>`;
+            ${it.cover ? `<img src="${MH.cover(it.cover)}" style="width:30px;height:40px;object-fit:cover;border-radius:4px" data-repli="cacher">` : `<span style="width:30px;text-align:center;font-size:var(--t-l)">${it.icon||'•'}</span>`}
+            <span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-s)">${esc(it.label)}</span>
+            ${it.tag ? `<span style="font-size:var(--t-xs);color:var(--text3)">${esc(it.tag)}</span>` : ''}</div>`;
         const paint = () => {
             const q = input.value.trim();
             // DS-07 : rien ici ne veut pas dire rien du tout — on propose
             // la recherche dans les sources.
-            list.innerHTML = items.map(rowHTML).join('') || `<div style="padding:18px;color:var(--text3);font-size:13px;text-align:center">Aucun résultat${q
+            list.innerHTML = items.map(rowHTML).join('') || `<div style="padding:18px;color:var(--text3);font-size:var(--t-s);text-align:center">Aucun résultat${q
                 ? `<div style="margin-top:10px"><a class="btn btn-ghost btn-sm" href="recherche.html?q=${encodeURIComponent(q)}">Chercher « ${esc(q)} » dans les sources</a></div>` : ''}</div>`;
             list.querySelectorAll('.cmd-row').forEach(r => {
                 r.addEventListener('mouseenter', () => { sel = +r.dataset.i; highlight(); });
@@ -118,12 +118,12 @@
             .concat([['Ctrl+K', 'Palette de commandes'], ['Échap', 'Fermer']]);
         const deLecture = (window.MHTouches?.liste() || []).filter(r => r.touche)
             .map(r => [r.touche, r.label + (r.ou.length === 2 ? '' : r.ou[0] === 'images' ? ' (mangas)' : ' (romans)')]);
-        const rangees = (l) => l.map(([k, t]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 0;font-size:13.5px;color:var(--text2)"><span>${esc(t)}</span><kbd style="background:var(--bg4);border:1px solid var(--border2);border-radius:6px;padding:2px 9px;font-family:var(--font-mono);color:var(--text)">${esc(k)}</kbd></div>`).join('');
+        const rangees = (l) => l.map(([k, t]) => `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:6px 0;font-size:var(--t-s);color:var(--text2)"><span>${esc(t)}</span><kbd style="background:var(--bg4);border:1px solid var(--border2);border-radius:6px;padding:2px 9px;font-family:var(--font-mono);color:var(--text)">${esc(k)}</kbd></div>`).join('');
         const ov = document.createElement('div');
         ov.id = 'mhShortcuts';
         ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)';
         ov.innerHTML = `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:22px 24px;min-width:300px;max-width:90vw;max-height:86vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5)">
-            <div style="font-family:var(--font-head);font-size:17px;font-weight:700;margin-bottom:14px">Raccourcis clavier</div>
+            <div style="font-family:var(--font-head);font-size:var(--t-l);font-weight:700;margin-bottom:14px">Raccourcis clavier</div>
             ${rangees(rows)}
             ${deLecture.length ? `<div style="font-weight:700;margin:14px 0 4px">Dans les lecteurs</div>${rangees(deLecture)}` : ''}
             <div style="text-align:right;margin-top:14px"><a class="btn btn-ghost btn-sm" href="parametres.html#shortcutsCard">Modifier</a> <button class="btn btn-primary btn-sm" id="mhShortcutsClose">Fermer</button></div>

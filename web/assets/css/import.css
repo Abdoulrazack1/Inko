@@ -8,7 +8,7 @@
    les tests de composition.
    ============================================================ */
 .im-wrap { max-width: 880px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
-.im-head h1 { font-family: var(--font-head); font-size: 27px; font-weight: 700; margin-bottom: var(--sp-1); }
+.im-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; margin-bottom: var(--sp-1); }
 .im-head p { color: var(--text2); font-size: var(--t-s); margin-bottom: var(--sp-5); }
 .im-drop { border: 2px dashed var(--border2); border-radius: var(--r-feuille); padding: var(--sp-7) var(--sp-5); text-align: center; color: var(--text2); cursor: pointer; transition:border-color var(--transition),background var(--transition); background: var(--bg2); }
 .im-drop.drag { border-color: var(--orange); background: rgba(255,140,66,.06); }

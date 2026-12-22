@@ -11,7 +11,7 @@
    valeur en dur ici, sinon elle démentirait son propre propos. */
 .sy { max-width: 1020px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .sy h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin: 0 0 var(--sp-2); }
-.sy .chapeau { color: var(--text2); font-size: 14.5px; line-height: 1.65; max-width: 62ch; }
+.sy .chapeau { color: var(--text2); font-size: var(--t-m); line-height: 1.65; max-width: 62ch; }
 .sy .chapeau strong { color: var(--text); }
 #sy-source { color: var(--text3); font-size: var(--t-s); margin: var(--sp-4) 0 0; }
 
@@ -45,7 +45,7 @@
 #sy-controle { margin-top: var(--sp-7); display: grid; gap: var(--sp-4); }
 .sy-ctl { border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius2, 8px);
           background: var(--bg2); padding: var(--sp-4) var(--sp-4); }
-.sy-ctl h3 { font-size: 14.5px; margin: 0 0 var(--sp-1); }
+.sy-ctl h3 { font-size: var(--t-m); margin: 0 0 var(--sp-1); }
 .sy-ctl ul { margin: var(--sp-3) 0 0; padding-left: var(--sp-4); }
 .sy-ctl li { color: var(--text2); font-size: var(--t-s); line-height: 1.75; }
 .sy-ctl code { font-family: var(--font-mono); color: var(--text); }

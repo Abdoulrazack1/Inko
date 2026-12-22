@@ -261,19 +261,19 @@
           /* La géométrie du voile est posée en ligne (voir hub.js) : elle ne
              doit pas pouvoir être contredite par la feuille de la page. */
           #inko-hub-config .boite{width:100%;max-width:420px}
-          #inko-hub-config h1{font-size:21px;font-weight:700;margin:0 0 6px}
-          #inko-hub-config p{font-size:13.5px;line-height:1.6;color:#aaa;margin:0 0 18px}
-          #inko-hub-config label{display:block;font-size:12px;color:#bbb;margin-bottom:6px}
+          #inko-hub-config h1{font-size:var(--t-xl);font-weight:700;margin:0 0 6px}
+          #inko-hub-config p{font-size:var(--t-s);line-height:1.6;color:#aaa;margin:0 0 18px}
+          #inko-hub-config label{display:block;font-size:var(--t-s);color:#bbb;margin-bottom:6px}
           #inko-hub-config input{width:100%;background:#1c1c22;border:1px solid #3a3a44;color:#eee;
-            padding:14px;border-radius:10px;font-size:16px;min-height:48px}
+            padding:14px;border-radius:10px;font-size:var(--t-l);min-height:48px}
           #inko-hub-config input:focus{outline:none;border-color:#ff8c42}
           #inko-hub-config button{width:100%;margin-top:12px;min-height:48px;border:none;border-radius:10px;
-            background:#ff8c42;color:#111;font-size:15px;font-weight:700;cursor:pointer}
+            background:#ff8c42;color:#111;font-size:var(--t-m);font-weight:700;cursor:pointer}
           #inko-hub-config button[disabled]{opacity:.55}
-          #inko-hub-config .etat{font-size:13px;margin-top:14px;line-height:1.5;min-height:20px}
+          #inko-hub-config .etat{font-size:var(--t-s);margin-top:14px;line-height:1.5;min-height:20px}
           #inko-hub-config .ko{color:#ff9d9d}
           #inko-hub-config .ok{color:#7ee2a8}
-          #inko-hub-config .aide{font-size:12px;color:#888;margin-top:18px;line-height:1.6}
+          #inko-hub-config .aide{font-size:var(--t-s);color:#888;margin-top:18px;line-height:1.6}
         </style>
         <div class="boite">
           <h1>Connecter cette application</h1>
@@ -493,7 +493,7 @@
             + 'box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif';
         v.innerHTML = '<div style="max-width:420px;text-align:center">'
             + '<div style="font-size:56px;line-height:1;margin-bottom:14px">愛</div>'
-            + '<h1 style="font-size:22px;margin:0 0 10px">Bienvenue dans Inko</h1>'
+            + '<h1 style="font-size:var(--t-xl);margin:0 0 10px">Bienvenue dans Inko</h1>'
             + '<p style="color:#aaa;line-height:1.55;margin:0 0 22px">'
             + 'L’application fonctionne seule : elle interroge <b>MangaDex</b> '
             + 'directement, et tes lectures téléchargées, tes fichiers '
@@ -503,12 +503,12 @@
             + 'pas obligatoire, et ça se fait plus tard.'
             + '</p>'
             + '<button id="iaSeul" style="width:100%;padding:14px;border-radius:12px;border:0;'
-            + 'background:#c1531b;color:#fff;font-size:16px;font-weight:600;cursor:pointer">'
+            + 'background:#c1531b;color:#fff;font-size:var(--t-l);font-weight:600;cursor:pointer">'
             + 'Commencer sans ordinateur</button>'
             + '<button id="iaLier" style="width:100%;margin-top:10px;padding:13px;border-radius:12px;'
-            + 'border:1px solid #444;background:transparent;color:#ddd;font-size:15px;cursor:pointer">'
+            + 'border:1px solid #444;background:transparent;color:#ddd;font-size:var(--t-m);cursor:pointer">'
             + 'Connecter un ordinateur</button>'
-            + '<p style="color:#666;font-size:12px;margin-top:16px">'
+            + '<p style="color:#666;font-size:var(--t-s);margin-top:16px">'
             + 'Tu pourras le faire à tout moment dans Paramètres → Ton PC.</p>'
             + '</div>';
         document.body.appendChild(v);
@@ -641,7 +641,7 @@
             + 'top:calc(env(safe-area-inset-top, 0px) + 12px);'
             + 'z-index:2147482000;display:flex;gap:10px;align-items:center;'
             + 'padding:10px 12px;border-radius:12px;background:#3a2a12;border:1px solid #8a6420;'
-            + 'color:#f3e6cc;font-size:12.5px;line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
+            + 'color:#f3e6cc;font-size:var(--t-s);line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
             + 'box-shadow:0 8px 24px rgba(0,0,0,.35)';
         const texte = ecart === 'app'
             ? '<b>Mets l’app à jour</b> — ton PC fait tourner une version d’Inko'
@@ -650,7 +650,7 @@
                 + ' est trop ancienne pour cette app : certaines pages peuvent échouer.';
         el.innerHTML = '<span style="flex:1;min-width:0">' + texte + '</span>'
             + '<button type="button" aria-label="Fermer" style="min-width:40px;min-height:40px;background:none;'
-            + 'border:none;color:#f3e6cc;font-size:18px;cursor:pointer">×</button>';
+            + 'border:none;color:#f3e6cc;font-size:var(--t-l);cursor:pointer">×</button>';
         document.body.appendChild(el);
         el.querySelector('button').addEventListener('click', () => el.remove());
     }
@@ -698,12 +698,12 @@
             + 'bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 12px);'
             + 'z-index:2147482000;display:flex;gap:10px;align-items:center;'
             + 'padding:10px 12px;border-radius:12px;background:#1f2229;border:1px solid #3a3f4b;'
-            + 'color:#e6e8ee;font-size:12.5px;line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
+            + 'color:#e6e8ee;font-size:var(--t-s);line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
             + 'box-shadow:0 8px 24px rgba(0,0,0,.35)';
         el.innerHTML = '<span style="flex:1;min-width:0"><b>Mode autonome</b> — ton PC ne répond pas ('
             + esc(raison) + '). Tout ce que tu fais ici se synchronisera à son retour.</span>'
             + '<button type="button" aria-label="Fermer" style="min-width:40px;min-height:40px;background:none;'
-            + 'border:none;color:#e6e8ee;font-size:18px;cursor:pointer">×</button>';
+            + 'border:none;color:#e6e8ee;font-size:var(--t-l);cursor:pointer">×</button>';
         document.body.appendChild(el);
         el.querySelector('button').addEventListener('click', () => {
             el.remove();
@@ -731,7 +731,7 @@
             + 'bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 12px);'
             + 'z-index:2147482000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;'
             + 'padding:12px 14px;border-radius:12px;background:#2a2118;border:1px solid #6b4a22;'
-            + 'color:#f0d9b8;font-size:13px;line-height:1.5;'
+            + 'color:#f0d9b8;font-size:var(--t-s);line-height:1.5;'
             + 'font-family:system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)';
         el.innerHTML = '<span style="flex:1 1 200px;min-width:0">'
             + '<b>Hors ligne</b> — le serveur ne répond pas (' + esc(raison) + ').<br>'
@@ -743,7 +743,7 @@
             + '<button type="button" data-hl="config" style="min-height:44px;padding:0 12px;border-radius:9px;'
             + 'background:transparent;border:1px solid #6b4a22;color:#f0d9b8;cursor:pointer">Changer d\'adresse</button>'
             + '<button type="button" data-hl="fermer" aria-label="Fermer" style="min-height:44px;min-width:44px;'
-            + 'background:transparent;border:none;color:#f0d9b8;font-size:18px;cursor:pointer">×</button>';
+            + 'background:transparent;border:none;color:#f0d9b8;font-size:var(--t-l);cursor:pointer">×</button>';
         document.body.appendChild(el);
         el.querySelector('[data-hl="config"]').addEventListener('click', () => ecran(''));
         el.querySelector('[data-hl="fermer"]').addEventListener('click', () => el.remove());

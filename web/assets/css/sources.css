@@ -136,7 +136,7 @@
 /* Catalogue Gutenberg gardé sur le hub (FEA-10) */
 .cat-local {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
-  margin-top: var(--sp-2); font-size: 12.5px; color: var(--text2);
+  margin-top: var(--sp-2); font-size: var(--t-s); color: var(--text2);
 }
 /* PAGE-14 : le bilan de toutes les sources */
 .bilan-sources { margin-top: var(--sp-3); padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-carte); font-size: var(--t-s); }

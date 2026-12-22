@@ -853,7 +853,7 @@
         if (!favs.length) {
             grid.innerHTML = `<div class="lib2-empty" style="grid-column:1/-1">
                 <div class="ico"></div>
-                <div style="font-size:15px;color:var(--text);font-weight:500;margin-bottom:6px">Ta bibliothèque est vide</div>
+                <div style="font-size:var(--t-m);color:var(--text);font-weight:500;margin-bottom:6px">Ta bibliothèque est vide</div>
                 <div style="margin-bottom:16px">Ajoute des mangas en favoris (♡) depuis le catalogue.</div>
                 <a href="catalogue.html" class="btn btn-primary btn-sm">Explorer le catalogue →</a>
             </div>`;
@@ -2315,7 +2315,7 @@
         // Injecte la case à cocher à côté du bouton (évite de toucher au HTML)
         if (btn && !document.getElementById('updScopeAll')) {
             const label = document.createElement('label');
-            label.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-left:4px;cursor:pointer';
+            label.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--text2);margin-left:4px;cursor:pointer';
             label.innerHTML = `<input type="checkbox" id="updScopeAll" ${includeFinished() ? 'checked' : ''}> Inclure terminé/abandonné`;
             btn.after(label);
             label.querySelector('input').addEventListener('change', (e) => {

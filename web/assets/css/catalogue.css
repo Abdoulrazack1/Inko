@@ -460,3 +460,7 @@
   .catalogue-actions-bar { grid-area: 3 / 1 / auto / span 2; margin: 0; }
   .catalogue-actions-bar:has(#activeFiltersCount:empty) { display: none; }
 }
+
+/* 320 px : sans cela, la rangée « compte, vue, tri » élargissait la page. */
+.catalogue-main { min-width: 0; }
+@media (max-width: 360px) { .results-header { flex-wrap: wrap; } }

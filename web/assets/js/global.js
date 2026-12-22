@@ -826,7 +826,7 @@
             background:var(--glass-bg,#26262b);color:var(--text,#eee);
             -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
             border:1px solid var(--glass-border,#333);border-radius:12px;
-            padding:10px 6px 10px 14px;font-size:13.5px;line-height:1.35;
+            padding:10px 6px 10px 14px;font-size:var(--t-s);line-height:1.35;
             box-shadow:var(--glass-inner),0 8px 28px rgba(0,0,0,.45);
             opacity:0;transform:translateY(14px);
             transition:opacity var(--transition),transform var(--transition);
@@ -841,7 +841,7 @@
         .mh-bandeau-action{flex:0 0 auto;
             min-height:44px;min-width:64px;padding:0 14px;
             background:transparent;border:0;border-radius:8px;
-            color:var(--accent,#c1531b);font-weight:700;font-size:13.5px;
+            color:var(--accent,#c1531b);font-weight:700;font-size:var(--t-s);
             font-family:inherit;cursor:pointer}
         .mh-bandeau-action:active{background:rgba(255,255,255,.08)}
         @media (min-width: 901px){
@@ -1008,13 +1008,13 @@
         .mh-modal-veil.closing{opacity:0;transition:opacity var(--transition)}
         .mh-modal{width:min(420px,94vw);background:var(--bg2,#1a1a1e);border:1px solid var(--border,#333);border-radius:18px;
           padding:24px 24px 20px;box-shadow:0 24px 70px -18px rgba(0,0,0,.55)}
-        .mh-modal-title{font-family:var(--font-head,inherit);font-size:17px;font-weight:700;color:var(--text,#eee);margin-bottom:8px}
-        .mh-modal-msg{font-size:13.5px;line-height:1.55;color:var(--text2,#bbb);white-space:pre-line}
+        .mh-modal-title{font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;color:var(--text,#eee);margin-bottom:8px}
+        .mh-modal-msg{font-size:var(--t-s);line-height:1.55;color:var(--text2,#bbb);white-space:pre-line}
         .mh-modal-input{width:100%;margin-top:14px;background:var(--bg3,#222);border:1px solid var(--border2,#3a3a3a);color:var(--text,#eee);
-          border-radius:10px;padding:11px 13px;font-size:14px;outline:none;transition:border-color var(--transition)}
+          border-radius:10px;padding:11px 13px;font-size:var(--t-m);outline:none;transition:border-color var(--transition)}
         .mh-modal-input:focus{border-color:var(--accent,#c1531b)}
         .mh-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
-        .mh-modal-btn{border:none;cursor:pointer;border-radius:10px;padding:9px 18px;font-size:13px;font-weight:600;transition:filter var(--transition),background var(--transition)}
+        .mh-modal-btn{border:none;cursor:pointer;border-radius:10px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:filter var(--transition),background var(--transition)}
         .mh-modal-btn.ghost{background:var(--bg3,#222);color:var(--text2,#bbb)}
         .mh-modal-btn.ghost:hover{color:var(--text,#eee)}
         .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff}
@@ -1379,10 +1379,10 @@
         const quoi = opts.quoi || 'série';
         return `
         <div class="src-muette" style="grid-column:1/-1;text-align:center;padding:38px 20px;color:var(--text2)">
-            <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">
+            <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-bottom:6px">
                 ${window.MH.esc(nom)} n'a renvoyé aucune ${window.MH.esc(quoi)}
             </div>
-            <div style="font-size:13px;line-height:1.6;max-width:440px;margin:0 auto 16px">
+            <div style="font-size:var(--t-s);line-height:1.6;max-width:440px;margin:0 auto 16px">
                 Aucun filtre n'est actif : ce n'est donc pas ta recherche. Le site est
                 peut-être momentanément indisponible, ou il a changé et la source doit
                 être mise à jour.
@@ -2646,7 +2646,7 @@
         // Cloche de notifications (connecté) + accès admin (role admin)
         const bell = u ? `
           <div class="notif-wrap" style="position:relative;display:inline-flex">
-            <button class="header-icon-btn" id="btnNotif" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge" style="display:none;position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#b91c1c;color:#fff;font-size:9px;font-weight:700;line-height:15px;text-align:center"></span></button>
+            <button class="header-icon-btn" id="btnNotif" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge" style="display:none;position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#b91c1c;color:#fff;font-size:var(--t-xs);font-weight:700;line-height:15px;text-align:center"></span></button>
             <div id="notifDropdown" role="group" aria-label="Notifications" style="display:none;position:absolute;right:0;top:44px;width:330px;max-height:440px;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:200"></div>
           </div>` : '';
         // L'administration vivra dans une app dédiée (Inko Admin) — pas de
@@ -2740,7 +2740,7 @@
         <p>© 2026 Inko. Tous droits réservés. Données issues des sources installées (MangaDex, RoyalRoad, Gutenberg…).</p>
         <!-- Sélecteur restauré (audit N40 v2) : la traduction runtime par texte
              source (i18n.js) couvre désormais toute l'interface. -->
-        <div class="footer-lang" style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--text3)">
+        <div class="footer-lang" style="display:flex;gap:8px;align-items:center;font-size:var(--t-s);color:var(--text3)">
           <span data-i18n="common.language">Langue</span>
           <button type="button" data-setlang="fr" class="footer-lang-btn">FR</button>
           <button type="button" data-setlang="en" class="footer-lang-btn">EN</button>
@@ -3581,7 +3581,7 @@
             + 'border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);'
             + 'padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap';
         bar.innerHTML = `
-            <div style="flex:1;min-width:220px;font-size:13px;color:var(--text2);line-height:1.5">
+            <div style="flex:1;min-width:220px;font-size:var(--t-s);color:var(--text2);line-height:1.5">
                 Inko stocke des données locales (session, préférences) pour fonctionner et synchroniser ta bibliothèque.
                 Aucune télémétrie, aucune publicité. <a href="confidentialite.html" style="color:var(--accent-text);text-decoration:underline">En savoir plus</a>.
             </div>
@@ -4008,9 +4008,9 @@
             if (!h.dbFallback || document.getElementById('dbFallbackBar')) return;
             const bar = document.createElement('div');
             bar.id = 'dbFallbackBar';
-            bar.style.cssText = 'position:sticky;top:0;z-index:9998;background:#a83232;color:#fff;padding:10px 16px;font-size:13px;display:flex;gap:12px;align-items:center;justify-content:center;text-align:center';
+            bar.style.cssText = 'position:sticky;top:0;z-index:9998;background:#a83232;color:#fff;padding:10px 16px;font-size:var(--t-s);display:flex;gap:12px;align-items:center;justify-content:center;text-align:center';
             bar.innerHTML = '<span>Ta base de données habituelle est injoignable — Inko tourne sur une base temporaire (ta bibliothèque n’est pas perdue). Redémarre MySQL puis relance Inko pour la retrouver.</span>' +
-                '<button style="background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:12px">OK</button>';
+                '<button style="background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:var(--t-s)">OK</button>';
             bar.querySelector('button').onclick = () => { bar.remove(); try { sessionStorage.setItem('inko_dbfb_seen', '1'); } catch (e) { window.MH?.err?.('global.js', e); } };
             document.body.prepend(bar);
         } catch (e) { window.MH?.err?.('global.js', e); }

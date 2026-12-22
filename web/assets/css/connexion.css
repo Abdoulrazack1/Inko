@@ -13,7 +13,7 @@
 .cx-form { display: flex; flex-direction: column; gap: var(--sp-3); }
 .cx-form label { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); font-weight: 600; color: var(--text); }
 .cx-form input {
-  font-size: 16px; padding: 10px var(--sp-3); min-height: 44px; border-radius: var(--radius2);
+  font-size: var(--t-l); padding: 10px var(--sp-3); min-height: 44px; border-radius: var(--radius2);
   border: 1px solid var(--border2); background: var(--bg2); color: var(--text);
 }
 .cx-form .btn { min-height: 44px; justify-content: center; }

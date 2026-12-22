@@ -37,7 +37,7 @@
 
     function msg(title, m) {
         return `<div class="up-msg">
-            <div style="font-size:16px;color:var(--text);font-weight:600;margin-bottom:8px">${MH.esc(title)}</div>
+            <div style="font-size:var(--t-l);color:var(--text);font-weight:600;margin-bottom:8px">${MH.esc(title)}</div>
             <div>${MH.esc(m)}</div>
             <div style="margin-top:14px"><a class="btn btn-ghost btn-sm" href="accueil.html">Revenir à l’accueil</a></div></div>`;
     }
@@ -54,7 +54,7 @@
             <div class="up-top">
                 <div class="up-avatar">${avatarHtml(p)}</div>
                 <div>
-                    <div class="up-name">${MH.esc(p.username)}${p.isOwner ? ' <span style="font-size:12px;color:var(--text3);font-weight:400">(toi)</span>' : ''}</div>
+                    <div class="up-name">${MH.esc(p.username)}${p.isOwner ? ' <span style="font-size:var(--t-s);color:var(--text3);font-weight:400">(toi)</span>' : ''}</div>
                     ${since ? `<div class="up-since">Membre depuis ${since}</div>` : ''}
                     ${p.bio ? `<div class="up-bio">${MH.esc(p.bio)}</div>` : ''}
                 </div>
@@ -103,7 +103,7 @@
     function bandeauApercu(p) {
         if (!p.preview) return '';
         return `<div class="up-panel" style="border-color:var(--orange);display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-            <div style="flex:1;min-width:220px;font-size:13px;color:var(--text2)">
+            <div style="flex:1;min-width:220px;font-size:var(--t-s);color:var(--text2)">
                 <strong style="color:var(--text)">Aperçu public</strong> — voici exactement ce que voit une personne qui n'est pas connectée.
             </div>
             <a class="btn btn-ghost btn-sm" href="u.html?u=${encodeURIComponent(p.username)}">Revenir à ma vue</a>
@@ -121,7 +121,7 @@
                     style="text-decoration:none;color:inherit">
                     <img src="${MH.cover(m.cover)}" alt="" loading="lazy"
                          style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:var(--bg3)">
-                    <div style="font-size:11.5px;margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MH.esc(m.title)}</div>
+                    <div style="font-size:var(--t-xs);margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MH.esc(m.title)}</div>
                 </a>`).join('')}
             </div>
         </div>`;
@@ -138,10 +138,10 @@
                 ${lists.map(l => `<a href="liste.html?id=${encodeURIComponent(l.id)}"
                     style="display:flex;justify-content:space-between;gap:12px;padding:11px 13px;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;text-decoration:none;color:inherit">
                     <div style="min-width:0;overflow-wrap:anywhere">
-                        <div style="font-size:13.5px;font-weight:600">${MH.esc(l.name)}</div>
-                        ${l.description ? `<div style="font-size:12px;color:var(--text3);margin-top:2px">${MH.esc(l.description)}</div>` : ''}
+                        <div style="font-size:var(--t-s);font-weight:600">${MH.esc(l.name)}</div>
+                        ${l.description ? `<div style="font-size:var(--t-s);color:var(--text3);margin-top:2px">${MH.esc(l.description)}</div>` : ''}
                     </div>
-                    <div style="font-size:12px;color:var(--text3);white-space:nowrap">${l.items} série${l.items > 1 ? 's' : ''}</div>
+                    <div style="font-size:var(--t-s);color:var(--text3);white-space:nowrap">${l.items} série${l.items > 1 ? 's' : ''}</div>
                 </a>`).join('')}
             </div>
         </div>`;
@@ -157,8 +157,8 @@
                     style="text-decoration:none;color:inherit">
                     <img src="${MH.cover(m.cover)}" alt="" loading="lazy"
                          style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:var(--bg3)">
-                    <div style="font-size:11.5px;margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MH.esc(m.title)}</div>
-                    <div style="font-size:10px;color:var(--text3)">${ST[m.status] || ''}</div>
+                    <div style="font-size:var(--t-xs);margin-top:5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${MH.esc(m.title)}</div>
+                    <div style="font-size:var(--t-xs);color:var(--text3)">${ST[m.status] || ''}</div>
                 </a>`).join('')}
             </div>
         </div>`;
@@ -174,7 +174,7 @@
         const off = Object.keys(noms).filter(k => !p.sections[k]);
         if (!off.length) return '';
         return `<div class="up-panel" style="border-style:dashed">
-            <div style="font-size:12.5px;color:var(--text3)">
+            <div style="font-size:var(--t-s);color:var(--text3)">
                 Masqué pour les autres : ${off.map(k => noms[k]).join(', ')}.
                 <a href="profil.html#confidentialite" style="color:var(--accent-text, var(--orange))">Modifier</a>
             </div>
