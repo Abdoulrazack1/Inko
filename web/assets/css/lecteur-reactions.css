@@ -1,0 +1,47 @@
+/* lecteur-reactions.css — réagir à une planche ou au chapitre (SOC-07).
+   Chaque réaction a sa teinte (--re-h, posée par lecteur-reactions.js) : le
+   signe la porte au repos, la tuile entière quand elle est choisie. */
+.reader-reactions { max-width: 760px; margin: var(--sp-7) auto; padding: 0 var(--sp-3); }
+.re-titre { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; text-align: center; }
+.re-aide { max-width: 56ch; margin: var(--sp-2) auto var(--sp-5); color: var(--text2); font-size: var(--t-s); text-align: center; }
+.re-aide a { color: var(--text); font-weight: 600; }
+.re-choix { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sp-2); }
+
+/* Le lecteur est toujours sombre : une seule palette. */
+[data-reaction] { --re-fond: oklch(.26 .05 var(--re-h)); --re-encre: oklch(.79 .13 var(--re-h)); --re-dessus: oklch(.2 .04 var(--re-h)); }
+html[data-theme="contrast"] [data-reaction], html[data-encre] [data-reaction] { --re-fond: var(--bg); --re-encre: var(--text); --re-dessus: var(--bg); }
+
+.re-tuile { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 124px; padding: var(--sp-3) var(--sp-1); border: 0; border-radius: var(--r-carte); background: var(--re-fond); color: var(--text); font: inherit; cursor: pointer; transition: background var(--transition), transform var(--transition); }
+.re-signe::before { display: block; color: var(--re-encre); font: 400 48px/1.1 'Yuji Boku', serif; transition: transform var(--transition); content: attr(data-signe); content: attr(data-signe) / ""; }
+.re-nom { margin-top: var(--sp-1); font-size: var(--t-s); font-weight: 600; }
+.re-qui { max-width: 100%; overflow: hidden; padding: 0 var(--sp-1); color: var(--text2); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
+.re-tuile[aria-pressed="true"], .re-petit[aria-checked="true"] { background: var(--re-encre); color: var(--re-dessus); }
+.re-tuile[aria-pressed="true"] .re-qui, [aria-pressed="true"] .re-signe::before, [aria-checked="true"] .re-signe::before { color: var(--re-dessus); }
+.re-tuile:active { transform: scale(.97); }
+@media (hover: hover) { .re-tuile:hover .re-signe::before, .re-petit:hover .re-signe::before { transform: translateY(-3px) rotate(-5deg); } }
+html[data-theme="contrast"] .re-tuile, html[data-encre] .re-tuile { border: 1px solid var(--text); }
+
+.re-sous-titre { margin: var(--sp-6) 0 var(--sp-3); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
+.re-moments { display: flex; gap: var(--sp-4); padding-bottom: var(--sp-2); overflow-x: auto; scroll-snap-type: x proximity; }
+.re-moment { display: flex; flex: 0 0 112px; flex-direction: column; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t-s); text-align: left; cursor: pointer; scroll-snap-align: start; }
+.re-moment .re-qui { padding: 0; }
+.re-vignette { position: relative; margin-bottom: var(--sp-4); }
+.re-vignette img { display: block; width: 112px; height: 158px; border-radius: var(--r-carte); background: var(--bg3); object-fit: cover; object-position: top; }
+.re-pile { position: absolute; bottom: -14px; left: var(--sp-2); display: flex; }
+.re-sceau { display: grid; width: 36px; height: 36px; border: 2px solid var(--bg); border-radius: 50%; background: var(--re-encre); place-items: center; }
+.re-sceau + .re-sceau { margin-left: -10px; }
+.re-sceau::before { color: var(--re-dessus); font: 400 21px/1 'Yuji Boku', serif; content: attr(data-signe); content: attr(data-signe) / ""; }
+
+/* En tête du menu d'une planche. */
+.re-rangee { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--sp-0); margin-bottom: var(--sp-1); padding-bottom: var(--sp-1); border-bottom: 1px solid var(--border); }
+.menu-planche .re-petit { min-width: 44px; padding: 0; border-radius: var(--r-controle); text-align: center; }
+.menu-planche .re-petit:hover, .menu-planche .re-petit:focus-visible { background: var(--re-fond); }
+.menu-planche .re-petit[aria-checked="true"] { background: var(--re-encre); }
+.re-petit .re-signe::before { font: 400 27px/44px 'Yuji Boku', serif; }
+
+@media (max-width: 640px) {
+  .reader-reactions { margin: var(--sp-5) auto; padding: 0 var(--sp-1); }
+  .re-titre { font-size: var(--t-xl); }
+  .re-choix { grid-template-columns: repeat(3, 1fr); }
+  .re-tuile { min-height: 112px; }
+}

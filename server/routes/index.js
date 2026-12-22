@@ -22,6 +22,7 @@ const Admin   = require('../controllers/admin.controller');
 const Notif   = require('../controllers/notif.controller');
 const Notes   = require('../controllers/notes.controller');
 const Reco    = require('../controllers/recommandations.controller');   // SOC-04
+const Reactions = require('../controllers/reactions.controller');       // SOC-07
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
 const Opds    = require('../controllers/opds.controller');
@@ -542,6 +543,9 @@ router.delete('/ratings/:mangaId',        auth.authRequired, User.deleteMangaRat
 router.post  ('/me/recherches/alerte',    auth.authRequired, writeLimiter, schema({ nom: T.texte(80).requis(), nombre: T.entier(1, 500).requis(), lien: T.texte(1000).requis(), exemples: T.liste(T.texte(255), 3) }), Reco.alerteRecherche);
 // SOC-04 : recommander une série à un membre du foyer.
 router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
+// SOC-07 : réagir à une planche ; le foyer ne le voit qu'après l'avoir lue.
+router.get   ('/me/reactions',            auth.authRequired, Reactions.lire);
+router.put   ('/me/reactions',            auth.authRequired, writeLimiter, schema({ mangaId: T.id().requis(), source: T.texte(64), chapitre: T.ou(T.id(), T.texte(191)).requis(), numero: T.nombre(), page: T.entier(0, 5000), reaction: T.texte(16) }), Reactions.poser);
 // SOC-06 : l'activité récente du foyer, désactivable par chacun.
 router.get   ('/me/foyer/activite',       auth.authRequired, Reco.activiteFoyer);
 router.post  ('/me/recommandations',      auth.authRequired, writeLimiter, schema({ destinataire: T.entier(1).requis(), mangaId: T.id().requis(), source: T.texte(64), titre: T.texte(255), cover: T.texte(512), mot: T.texte(280) }), Reco.recommander);

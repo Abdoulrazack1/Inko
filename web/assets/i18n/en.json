@@ -20,6 +20,19 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ce chapitre t’a fait quoi ?": "How did this chapter hit you?",
+    "Surprenant": "Surprising",
+    "J’adore": "Love it",
+    "Effrayant": "Scary",
+    "Intense": "Intense",
+    "Le foyer le voit une fois le chapitre lu. Pour une seule planche, garde le doigt dessus ou fais un clic droit.": "Your household sees it once they've read the chapter. For a single page, press and hold it or right-click.",
+    "Tu ne partages pas ton activité : le foyer ne voit pas tes réactions.": "You don't share your activity: your household can't see your reactions.",
+    "Les moments du chapitre": "Moments from this chapter",
+    "Réagir": "React",
+    "Réaction retirée": "Reaction removed",
+    "Les autres comptes de ce hub voient sur leur accueil les séries que tu commences ou termines, et tes réactions sur les planches qu’ils ont déjà lues (jamais pour tes catégories cachées). Si tu dis non, tu ne vois pas non plus les leurs.": "Other accounts on this hub see on their home page the series you start or finish, and your reactions on pages they have already read (never for your hidden categories). If you say no, you don't see theirs either.",
+    "Changer": "Change",
+    "Toi": "You",
     "Reprends où tu en étais.": "Pick up where you left off.",
     "Ta bibliothèque et tes lectures, les mêmes sur tous tes appareils.": "Your library and your reading, the same on all your devices.",
     "Avec le compte que tu as sur ce hub.": "With the account you have on this hub.",
@@ -3149,6 +3162,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Réaction posée sur la page (\\d+)$", "Reaction added on page $1"],
+      ["^Toi, (.+)$", "You, $1"],
       ["^Bonjour, (.+)$", "Hello, $1"],
       ["^10 auteurs suivis au plus : retires-en un d’abord\\.$", "10 followed authors at most: remove one first."],
       ["^(.*) · (\\d+) dans ta bibliothèque$", "$1 · $2 in your library"],

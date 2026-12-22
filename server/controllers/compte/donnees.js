@@ -244,6 +244,8 @@ async function clearHistory(req, res, next) {
                 'DELETE FROM events WHERE user_id = ? AND created_at > (NOW() - INTERVAL ? DAY)', [uid, jours]);
             const [r] = await pool.query(
                 'DELETE FROM read_chapters WHERE user_id = ? AND read_at > (NOW() - INTERVAL ? DAY)', [uid, jours]);
+            // SOC-07 : une réaction dit au foyer « j'ai lu cette planche ».
+            await pool.query('DELETE FROM reactions_planches WHERE user_id = ? AND cree_le > (NOW() - INTERVAL ? DAY)', [uid, jours]);
             // `progress` porte la position COURANTE, pas une trace datée : la
             // purger sur une fenêtre reviendrait à perdre sa place dans les
             // séries qu'on est en train de lire. On n'y touche pas ici.
@@ -252,6 +254,7 @@ async function clearHistory(req, res, next) {
         await pool.query('DELETE FROM events WHERE user_id = ?', [uid]);
         await pool.query('DELETE FROM progress WHERE user_id = ?', [uid]);
         await pool.query('DELETE FROM read_chapters WHERE user_id = ?', [uid]);
+        await pool.query('DELETE FROM reactions_planches WHERE user_id = ?', [uid]);
         res.json({ ok: true, scope: 'tout' });
     } catch (e) { next(e); }
 }
@@ -424,11 +427,13 @@ async function deleteHistoryEntry(req, res, next) {
             const [p] = await pool.query(
                 'DELETE FROM progress WHERE user_id = ? AND manga_id = ? AND chapter_id = ?',
                 [uid, mangaId, chapterId]);
+            await pool.query('DELETE FROM reactions_planches WHERE user_id = ? AND manga_id = ? AND chapter_id = ?', [uid, mangaId, chapterId]);
             compte.events = e.affectedRows; compte.readChapters = r.affectedRows; compte.progress = p.affectedRows;
         } else {
             const [e] = await pool.query('DELETE FROM events WHERE user_id = ? AND manga_id = ?', [uid, mangaId]);
             const [r] = await pool.query('DELETE FROM read_chapters WHERE user_id = ? AND manga_id = ?', [uid, mangaId]);
             const [p] = await pool.query('DELETE FROM progress WHERE user_id = ? AND manga_id = ?', [uid, mangaId]);
+            await pool.query('DELETE FROM reactions_planches WHERE user_id = ? AND manga_id = ?', [uid, mangaId]);
             compte.events = e.affectedRows; compte.readChapters = r.affectedRows; compte.progress = p.affectedRows;
         }
         // Le favori n'est PAS touché : effacer sa trace de lecture n'est pas
