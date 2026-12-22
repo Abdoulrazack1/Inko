@@ -96,22 +96,29 @@
         const faits = [window.MHListe.compte(items.length), ...(finies ? [`${finies} terminée${finies > 1 ? 's' : ''}`] : []),
             ...(list.smart ? ['Intelligente'] : []), ...(aMoi() ? [list.isPublic ? 'Publique' : 'Privée'] : [`par ${list.proprietaire?.nom}`, ...(ecrire() ? [] : ['lecture seule'])]),
             ...(list.createdAt ? [`créée le ${MH.date(list.createdAt, 'longue')}`] : [])];
-        q('cdTete').innerHTML = MH.html`
-            <a class="cd-retour" href="collections.html">${MH.brut(MH.icon('chevron', 16))}Mes listes</a>
-            <h1 class="cd-title titre-page">${list.name}</h1>
+        // L'affiche ne se pose qu'une fois : la refaire à chaque réponse du hub
+        // rejouerait l'éventail et ferait sauter la couleur.
+        if (!q('cdTexte')) {
+            q('cdTete').innerHTML = MH.html`<a class="cd-retour" href="collections.html">${MH.brut(MH.icon('chevron', 16))}Mes listes</a>
+                <div class="affiche cd-affiche" id="cdAffiche"><div class="cd-texte" id="cdTexte"></div><div class="eventail" aria-hidden="true"></div></div>
+                <div class="cd-barre" id="cdBarre"></div>`.toString();
+        }
+        MH.eventail(q('cdAffiche'), items, 1);
+        q('cdTexte').innerHTML = MH.html`<h1 class="cd-title">${list.name}</h1>
             ${list.description ? MH.html`<p class="cd-desc">${list.description}</p>` : ''}
             <p class="cd-faits">${faits.map((f, i) => MH.html`${i ? ' · ' : ''}<span>${f}</span>`)}</p>
             ${gens()}
             ${finies ? MH.html`<div class="cd-avance" aria-hidden="true"><i style="width:${Math.round((finies / items.length) * 100)}%"></i></div>` : ''}
             <div class="cd-actions">
-                ${organise ? MH.html`<button type="button" class="btn btn-primary" id="cdFini">Terminé</button>` : MH.html`
-                ${suite ? MH.html`<a class="btn btn-primary" id="cdLire" href="serie.html?id=${encodeURIComponent(suite.id)}&source=${encodeURIComponent(srcOf(suite))}" aria-label="${mot} : ${suite.title || suite.id}" title="${suite.title || ''}">${mot}</a>` : ''}
-                ${!ecrire() ? '' : MH.html`<button type="button" class="btn ${items.length ? 'btn-secondary' : 'btn-primary'}" id="cdAjouter">Ajouter une série</button>`}
+                ${suite ? MH.html`<a class="btn btn-primary" id="cdLire" href="serie.html?id=${encodeURIComponent(suite.id)}&source=${encodeURIComponent(srcOf(suite))}" aria-label="${mot} : ${suite.title || suite.id}" title="${suite.title || suite.id}">${mot}</a>` : ''}
+                ${!ecrire() ? '' : MH.html`<button type="button" class="btn ${items.length ? 'btn-ghost' : 'btn-primary'}" id="cdAjouter">Ajouter une série</button>`}
                 <button type="button" class="df-plus" id="cdPlus" aria-haspopup="menu" aria-label="Actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>
-                ${items.length > 1 ? MH.html`<div class="cd-outils">
-                    <select class="champ cd-tri" id="cdTri" aria-label="Trier la liste">${Object.entries(window.MHListe.TRIS).map(([v, l]) => MH.html`<option value="${v}"${v === tri ? MH.brut(' selected') : ''}>${l}</option>`)}</select>
-                    ${!ecrire() ? '' : MH.html`<button type="button" class="btn btn-ghost" id="cdOrganiser">Organiser</button>`}</div>` : ''}`}
             </div>`.toString();
+        // Sous l'affiche, ce qui agit sur la grille : l'ordre, et la ranger.
+        q('cdBarre').hidden = items.length < 2 && !organise;
+        q('cdBarre').innerHTML = organise ? MH.html`<p>Glisse une série, ou déplace-la avec les flèches.</p><button type="button" class="btn btn-secondary" id="cdFini">Terminé</button>`.toString() : MH.html`
+            <select class="champ cd-tri" id="cdTri" aria-label="Trier la liste">${Object.entries(window.MHListe.TRIS).map(([v, l]) => MH.html`<option value="${v}"${v === tri ? MH.brut(' selected') : ''}>${l}</option>`)}</select>
+            ${!ecrire() ? '' : MH.html`<button type="button" class="btn btn-ghost" id="cdOrganiser">Organiser</button>`}`.toString();
         q('cdFini')?.addEventListener('click', () => { organise = false; render(); q('cdOrganiser')?.focus(); });
         q('cdOrganiser')?.addEventListener('click', organiser);
         q('cdAjouter')?.addEventListener('click', ajouterSerie);

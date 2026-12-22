@@ -1,25 +1,35 @@
 /* collection-detail.css — une liste : la sienne (collection-detail.html) et
-   celle qu'on partage (liste.html). Refaite pour UXD-75 : le nom, une ligne de
-   faits, les couvertures. Les gestes rares sont derrière « ⋯ ». */
+   celle qu'on partage (liste.html). Une affiche porte le nom, où l'on en est et
+   ses couvertures (UXD-102) ; les gestes rares sont derrière « ⋯ ». */
 .cd-page { max-width: 1200px; padding-block: var(--sp-5) var(--sp-7); }
 .cd-retour { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; margin-bottom: var(--sp-2); color: var(--text2); font-size: var(--t-s); text-decoration: none; }
 .cd-retour svg { transform: rotate(90deg); }
 .cd-retour:hover { color: var(--text); }
-.cd-title { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.cd-desc { max-width: 62ch; margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-m); line-height: 1.55; overflow-wrap: anywhere; }
-.cd-faits { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-s); }
+.cd-affiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; min-height: 320px; overflow: hidden; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "束"; --ev-police: 'Yuji Boku', serif; }
+.cd-affiche .eventail { --ev-large: 184px; }
+.cd-texte { padding: var(--sp-6) 0 var(--sp-6) var(--sp-7); }
+.cd-title { margin: 0; font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem); line-height: 1.04; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.cd-desc { max-width: 46ch; margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-l); line-height: 1.45; overflow-wrap: anywhere; }
+.cd-faits { margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-m); }
 .cd-faits a { color: var(--text); font-weight: 600; }
 /* SOC-05 : avec qui on remplit la liste. */
 .cd-gens { display: flex; align-items: center; gap: var(--sp-2); width: fit-content; min-height: 32px; margin: var(--sp-2) 0 0; padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); text-align: left; }
 button.cd-gens { cursor: pointer; }
 button.cd-gens:hover { color: var(--text); }
 .cd-inis { display: flex; padding-left: 6px; }
-.cd-inis .cd-ini { margin-left: -6px; box-shadow: 0 0 0 2px var(--bg); }
+.cd-inis .cd-ini { margin-left: -6px; box-shadow: 0 0 0 2px #1b1b20; }
 /* Ce qui est fini, sur l'ensemble : la seule jauge de la page. */
-.cd-avance { width: min(320px, 100%); height: 3px; margin-top: var(--sp-3); background: var(--bg4); }
+.cd-avance { width: min(300px, 100%); height: 4px; margin-top: var(--sp-4); overflow: hidden; border-radius: var(--r-trait); background: var(--voile2); }
 .cd-avance i { display: block; height: 100%; background: var(--accent); }
-.cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-5) 0 var(--sp-6); }
-.cd-outils { display: flex; align-items: center; gap: var(--sp-2); margin-left: auto; }
+.cd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); }
+.cd-actions .btn { min-height: 46px; padding-inline: 20px; }
+.cd-actions .df-plus { width: 46px; height: 46px; color: var(--text); }
+.cd-actions .df-plus:hover { background: var(--voile); }
+/* Ce qui agit sur la grille. */
+.cd-barre { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-5); }
+.cd-barre[hidden] { display: none; }
+.cd-barre p { margin: 0; color: var(--text2); }
+#cdContent, .cd-affiche + .cd-series-grid, #plVide { margin-top: var(--sp-5); }
 .cd-tri { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); height: 40px; }
 
 .cd-series-grid {
@@ -47,9 +57,14 @@ button.cd-gens:hover { color: var(--text); }
 
 @media (max-width: 600px) {
   .cd-page { padding-top: var(--sp-4); }
+  .cd-affiche { grid-template-columns: minmax(0, 1fr); grid-template-rows: 204px auto; min-height: 0; --decor-texte: 100%; }
+  .cd-affiche .eventail { --ev-large: 112px; grid-row: 1; }
+  .cd-texte { grid-row: 2; padding: var(--sp-3) var(--sp-4) var(--sp-4); }
+  .cd-desc { margin-top: var(--sp-2); font-size: var(--t-m); }
+  .cd-faits { margin-top: var(--sp-2); }
+  .cd-actions .btn { flex: 1; justify-content: center; white-space: nowrap; }
+  .cd-barre { margin-top: var(--sp-4); }
   .cd-retour { display: none; }
-  .cd-actions { margin: var(--sp-4) 0 var(--sp-5); }
-  .cd-outils { width: 100%; justify-content: space-between; margin-left: 0; }
   .cd-tri { height: 44px; }
   /* Sur telephone, la grille passe en densite dense : c’est la meme
      bascule que la bibliotheque compacte. */

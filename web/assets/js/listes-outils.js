@@ -72,29 +72,35 @@
         });
     }
 
-    /** Les premières couvertures, entières, l'une derrière l'autre. */
+    /** Les premières couvertures, tenues en main ; la première est au milieu. */
     function pile(oeuvres) {
-        const MH = window.MH, cinq = (oeuvres || []).slice(0, 5);
-        if (!cinq.length) return MH.html`<span class="ls-couv ls-couv--vide" style="--i:0">${MH.brut(MH.icon('plus', 22))}</span>`;
-        return MH.html`${cinq.map((o, i) => MH.html`<span class="ls-couv" style="--i:${i}"><img src="${MH.brut(MH.cover(o.cover, MH.placeholderCover(o.id)))}" alt="" loading="lazy" data-repli="${MH.brut(MH.placeholderCover(o.id))}"></span>`)}`;
+        const MH = window.MH, lot = (oeuvres || []).slice(0, 5), milieu = (lot.length - 1) / 2;
+        // Du centre vers les bords : 0, -1, +1, -2, +2 (ou -½, +½ quand il y en a deux).
+        const rangs = lot.map((_, i) => i - milieu).sort((x, y) => Math.abs(x) - Math.abs(y) || x - y);
+        return MH.html`${lot.map((o, i) => MH.html`<span class="ls-couv ev-carte" style="${`--ev-rang:${rangs[i]};z-index:${5 - i}`}"><img src="${MH.brut(MH.cover(o.cover, MH.placeholderCover(o.id)))}" alt="" loading="lazy" data-repli="${MH.brut(MH.placeholderCover(o.id))}"></span>`)}`;
     }
 
     /** « 9 séries », « 1 série », « Vide ». */
     const compte = (n) => (n > 1 ? `${n} séries` : n ? '1 série' : 'Vide');
 
     /**
-     * Une liste : ses couvertures, son nom, une ligne de faits, une action.
-     * @param {{ id: any, href: string, nom: string, texte?: string, faits: string[], oeuvres: any[], bouton: any }} l
+     * Une liste : son nom, une ligne de faits, ses couvertures en éventail et
+     * « ⋯ ». Sans couverture, le signe du faisceau à la place.
+     * @param {{ id: any, href: string, nom: string, texte?: string, faits: string[], oeuvres: any[] }} l
      */
     function carte(l) {
-        const MH = window.MH;
-        return MH.html`<li class="list-card" data-list-id="${String(l.id)}">
-            <a class="list-card-pile" href="${l.href}" tabindex="-1" aria-hidden="true" data-n="${Math.min(5, l.oeuvres.length)}">${pile(l.oeuvres)}</a>
+        const MH = window.MH, vide = !l.oeuvres.length;
+        return MH.html`<li class="list-card${vide ? ' signe-genre' : ''}" data-list-id="${String(l.id)}"${vide ? MH.brut(' data-signe="束" style="--genre-h:170"') : ''}>
+            <a class="list-card-pile" href="${l.href}" tabindex="-1" aria-hidden="true"><span class="eventail">${pile(l.oeuvres)}</span></a>
             <div class="list-card-texte"><a class="list-card-title" href="${l.href}">${l.nom}</a>
-                ${l.texte ? MH.html`<p class="list-card-desc">${l.texte}</p>` : ''}
-                <p class="list-card-faits">${l.faits.map((f, i) => MH.html`${i ? ' · ' : ''}<span>${f}</span>`)}</p></div>
-            ${l.bouton}</li>`;
+                <p class="list-card-faits">${l.faits.map((f, i) => MH.html`${i ? ' · ' : ''}<span>${f}</span>`)}</p>
+                ${l.texte ? MH.html`<p class="list-card-desc">${l.texte}</p>` : ''}</div>
+            <button type="button" class="df-plus" aria-haspopup="menu" aria-label="Actions sur « ${l.nom} »">${MH.brut(MH.icon('points', 20))}</button></li>`;
+    }
+    /** Chaque carte prend la couleur de sa première couverture. */
+    function teinter(grille) {
+        for (const c of grille.querySelectorAll('.list-card')) window.MHCouleur?.teinter(c, c.querySelector('.ls-couv img'));
     }
 
-    window.MHListes = { brancher, choisir, dupliquer, carte, compte };
+    window.MHListes = { brancher, choisir, dupliquer, carte, compte, teinter };
 })();
