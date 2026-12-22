@@ -55,10 +55,10 @@
   .nt-head { flex-wrap: nowrap; margin-bottom: var(--sp-3); }
   .nt-actions { flex-wrap: nowrap; }
   .nt-actions .btn { min-height: 44px; }
-  /* Une rangée qui défile, comme les sources du catalogue. */
-  .nt-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); }
+  /* Une rangée qui défile, comme les sources du catalogue. Le retrait en hauteur laisse aux puces leur zone de 44 px, qu'un défilement couperait. */
+  .nt-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--page-cote)); padding: var(--sp-1) var(--page-cote); }
   .nt-filters::-webkit-scrollbar { display: none; }
-  .nt-pill { flex: none; min-height: 44px; }
+  .nt-pill { flex: none; }
   /* Dans sa feuille, le panneau n'est plus une carte. */
   .mh-feuille .nt-prefs { border: 0; background: none; padding: 0; margin: 0; }
   .nt-item { gap: var(--sp-3); }
