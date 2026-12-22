@@ -9,6 +9,9 @@ test('noter, retirer, annuler : le serveur suit, et le bouton se montre au bon m
     await page.route(/\/sources\/[^/]+\/mangas\/note-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'note-e2e', title: 'Série notée', description: '', genres: [], authors: [], cover: '' } }));
     await page.route(/\/mangas\/note-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
     await page.goto('/serie.html?id=note-e2e&source=mangadex');
+    // Une exécution coupée avant la fin aurait laissé une note.
+    await page.evaluate(() => window.API.ready.then(() => window.API.ratings.remove('note-e2e')).catch(() => {}));
+    await page.reload();
     const bouton = page.locator('#btnRetirerNote');
     await expect(page.locator('#btnSaveReview')).toBeVisible();
     await expect(bouton).toBeHidden();
