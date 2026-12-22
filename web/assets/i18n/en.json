@@ -3093,6 +3093,10 @@
       "Chapters in $1"
     ],
     [
+      "^Tout voir \\((\\d+)\\)$",
+      "See all ($1)"
+    ],
+    [
       "^Défi de lecture (\\d{4})$",
       "Reading challenge $1"
     ],

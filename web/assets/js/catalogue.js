@@ -438,6 +438,7 @@
         el.innerHTML = items.length
             ? items.map(g => tagButtonHTML(g)).join('')
             : (emptyMsg ? `<div style="font-size:var(--t-s);color:var(--text3);padding:8px">${emptyMsg}</div>` : '');
+        replierGroupe(el);
     }
 
     // Audit AMEL-05 : trois états à rendre lisibles SANS s'appuyer seulement sur
@@ -459,7 +460,34 @@
     function peindreTag(btn) {
         const id = btn.dataset.tag;
         const nom = btn.textContent.replace(/^−\s*/, '').trim();
+        const zone = btn.parentElement;
         btn.outerHTML = tagButtonHTML({ id, name: nom });
+        replierGroupe(zone);
+    }
+
+    // Trente genres d'affilée repoussaient tous les autres filtres sous l'écran.
+    // On en montre dix, plus ceux qui filtrent ; le bouton donne les autres.
+    // Pendant une recherche de genre, c'est elle qui décide.
+    const TAGS_VISIBLES = 10;
+    function replierGroupe(zone) {
+        if (!zone || (zone.id === 'filterGenres' && document.getElementById('filterGenreSearch')?.value.trim())) return;
+        const tags = [...zone.querySelectorAll('.filter-tag')];
+        zone.querySelector('.filter-plus')?.remove();
+        const ouvert = zone.dataset.ouvert === '1' || tags.length <= TAGS_VISIBLES + 3;
+        tags.forEach((b, i) => { b.hidden = !ouvert && i >= TAGS_VISIBLES && !activeTags.has(b.dataset.tag) && !excludedTags.has(b.dataset.tag); });
+        if (tags.length <= TAGS_VISIBLES + 3) return;
+        const plus = document.createElement('button');
+        plus.type = 'button';
+        plus.className = 'filter-plus';
+        plus.setAttribute('aria-expanded', String(ouvert));
+        plus.textContent = ouvert ? 'Moins' : `Tout voir (${tags.length})`;
+        plus.addEventListener('click', (e) => {
+            e.stopPropagation();
+            zone.dataset.ouvert = ouvert ? '' : '1';
+            replierGroupe(zone);
+            zone.querySelector('.filter-plus').focus();
+        });
+        zone.appendChild(plus);
     }
     function renderFilterSidebar() {
         // Tous les tags disponibles, répartis par groupe (genre / thème / format).
@@ -1002,6 +1030,8 @@
         inp.addEventListener('input', () => {
             const q = inp.value.trim().toLowerCase();
             let visibles = 0;
+            const plus = zone.querySelector('.filter-plus');
+            if (plus) plus.hidden = !!q;
             zone.querySelectorAll('.filter-tag').forEach(b => {
                 const ok = !q || b.textContent.toLowerCase().includes(q);
                 b.hidden = !ok;
@@ -1017,6 +1047,7 @@
                 }
                 vide.hidden = false;
             } else if (vide) { vide.hidden = true; }
+            if (!q) replierGroupe(zone);
         });
     }
 
