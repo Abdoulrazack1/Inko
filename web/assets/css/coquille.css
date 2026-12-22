@@ -1,15 +1,18 @@
 /* ══ Coquille d'application sur grand écran (UXD-21) ═════════════════════
-   Au-delà de 1024 px, la navigation de l'en-tête devient une barre latérale.
+   Dès 840 px, la navigation de l'en-tête devient une barre latérale.
    L'en-tête et la barre forment un seul cadre, de la même teinte ; la page
-   se lit à l'intérieur. En dessous, la barre d'onglets du bas prend le relais.
+   se lit à l'intérieur. En dessous, et sur un téléphone couché (moins de
+   481 px de haut), la barre d'onglets du bas prend le relais.
 
    Trois largeurs de fenêtre, un seul balisage :
    · dès 1280 px, icônes et mots ;
-   · entre 1025 et 1279 px, icônes seules — la place va au contenu ;
+   · en dessous, icônes seules — la place va au contenu ; au doigt, qui n'a
+     pas de survol, le mot se lit sous l'icône ;
    · le bouton du bas change l'un pour l'autre et s'en souvient (theme.js).
    Les lecteurs ne chargent pas cette feuille : rien à côté de la planche. */
-@media screen and (min-width: 1025px) {
-  :root { --rail-l: 216px; }
+@media screen and (min-width: 1025px), screen and (min-width: 840px) and (min-height: 481px) {
+  :root { --rail-l: 216px; --mh-barre-onglets: 0px; }
+  .mobile-nav { display: none; }
   :root[data-rail="replie"] { --rail-l: 64px; }
 
   body.page-body { padding-left: var(--rail-l); }
@@ -19,7 +22,7 @@
   .header-search input { height: 38px; }
 
   .header-nav {
-    position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--rail-l);
+    display: flex; position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--rail-l);
     flex-direction: column; align-items: stretch; gap: var(--sp-0);
     padding: var(--sp-3) var(--sp-2); box-sizing: border-box;
     padding-bottom: calc(var(--sp-3) + var(--mh-dock-h, 0px));
@@ -81,18 +84,27 @@
 }
 
 /* Avant que theme.js ait posé `data-rail`, la place est déjà la bonne. */
-@media screen and (min-width: 1025px) and (max-width: 1279px) {
+@media screen and (min-width: 840px) and (max-width: 1279px) {
   :root:not([data-rail]) { --rail-l: 64px; }
 }
 
+/* Tablette, pliable ouvert : le mot sous l'icône, des cibles pour le doigt. */
+@media screen and (hover: none) and (min-width: 840px) and (min-height: 481px) {
+  :root[data-rail="replie"], :root:not([data-rail]) { --rail-l: 96px; }
+  :root[data-rail="replie"] .header-nav { padding-inline: var(--sp-0); overflow: hidden auto; scrollbar-width: none; }
+  :root[data-rail="replie"] .header-nav :is(a, button) { flex-direction: column; justify-content: center; gap: var(--sp-1); height: 50px; padding: 0; }
+  :root[data-rail="replie"] .rail-mot { position: static; padding: 0; background: none; box-shadow: none; color: inherit; font-size: var(--t-xs); opacity: 1; }
+  :root[data-rail="replie"] .header-logo { padding-left: 0; justify-content: center; }
+}
+
 /* Fenêtre basse : la barre défile (ses étiquettes y restent dans le cadre). */
-@media screen and (min-width: 1025px) and (max-height: 720px) {
+@media screen and (min-width: 840px) and (min-height: 481px) and (max-height: 720px), screen and (min-width: 1025px) and (max-height: 720px) {
   .header-nav { overflow: hidden auto; scrollbar-width: thin; }
 }
 
 /* La pastille musicale et « remonter » flottent dans le coin bas droit : le
    pied de page leur laisse la place, ses boutons de langue restent dessous. */
-@media screen and (min-width: 1025px) { .footer-bottom { padding-right: 96px; } }
+@media screen and (min-width: 840px) { .footer-bottom { padding-right: 96px; } }
 
 /* ══ D'une page à l'autre (UXD-08) ═══════════════════════════════════════
    La nouvelle page se fond dans l'ancienne, sans écran vide entre les deux ;
