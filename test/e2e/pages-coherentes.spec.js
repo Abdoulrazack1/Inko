@@ -69,7 +69,7 @@ test('au téléphone, toutes les pages ont la même marge de 16 px', async ({ pa
     await page.setViewportSize({ width: 390, height: 844 });
     const bords = {};
     for (const [p, s] of Object.entries({
-        accueil: 'main h1', catalogue: '.results-count', bibliotheque: '.lib2-toolbar', recherche: '.se-sub', stats: '.st-panel',
+        accueil: 'main h1', catalogue: '.results-count', bibliotheque: '.lib2-toolbar', recherche: '.se-bar', stats: '.st-panel',
         parametres: '.set-chercher', collections: '.lists-subtitle', historique: '.hi-sous', notes: '.jr-sub', downloads: '.dl-reglages',
         sources: '#sourceActuelleNom', profil: '.profil-layout .card', import: '.im-drop', versions: '.ve-sous', connexion: 'main h1',
     })) {

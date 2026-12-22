@@ -61,7 +61,7 @@
         return MH.html`<div class="se-card au-carte">
             <a class="se-cover" href="${href(p)}" tabindex="-1" aria-hidden="true">
                 <img src="${MH.brut(MH.cover(w.cover, MH.placeholderCover(p.id)))}" alt="" loading="lazy">
-                ${dans && MH.html`<span class="se-lib-badge">✓ Dans ma biblio</span>`}
+                ${dans && MH.html`<span class="se-lib-badge">Dans ta bibliothèque</span>`}
             </a>
             <div class="se-title"><a class="se-card-lien" href="${href(p)}">${w.title}</a></div>
             ${meta && MH.html`<div class="se-meta">${meta}</div>`}

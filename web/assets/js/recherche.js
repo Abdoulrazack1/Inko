@@ -57,12 +57,21 @@
         // Rien ici n'a besoin de `favSet` : il ne sert qu'au rendu des
         // resultats, et il est relu a ce moment-la.
         document.getElementById('seGo').addEventListener('click', () => submit(input.value));
+        const vider = document.getElementById('seVider');
+        vider.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
         // Recherche live : débounce 300 ms dès 2 caractères (audit §11)
         input.addEventListener('input', () => {
             const v = input.value.trim();
+            vider.hidden = !v;
             clearTimeout(liveTimer);
             renderHistory();
-            if (v.length < 2) { reqSeq++; boutonArret(false); renderSuggestions(); return; }
+            if (v.length < 2) {
+                reqSeq++; boutonArret(false);
+                history.replaceState(history.state, '', 'recherche.html');
+                rechercheLocale('', reqSeq);
+                renderSuggestions();
+                return;
+            }
             liveTimer = setTimeout(() => run(v), 300);
         });
         input.addEventListener('keydown', e => {
@@ -80,7 +89,7 @@
         // préalable).
         const q = qInitial;
         const lancee = !!(q && input.value === '');
-        if (lancee) { input.value = q; run(q); }
+        if (lancee) { input.value = q; vider.hidden = false; run(q); }
 
         await window.UserData?.ready?.();
         try { favSet = await MH.getFavSet(); } catch (e) { window.MH?.err?.('recherche.js', e); }
@@ -101,8 +110,10 @@
     });
 
     // ── Historique (UserData) — navigable au clavier (audit §11) ──
+    const CROIX = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     let histIdx = -1;
-    function historyChips() { return [...document.querySelectorAll('#seHist .se-chip')]; }
+    const RECENTES = 6;
+    function historyChips() { return [...document.querySelectorAll('#seHist li')]; }
     function moveHistoryHighlight(dir, e) {
         const chips = historyChips();
         if (!chips.length) return;
@@ -122,23 +133,23 @@
         const items = UserData.getSearchHistory();
         // UXD-47 : une recherche est affichée, les anciennes n'ont rien à y faire.
         const occupe = document.getElementById('seInput').value.trim().length > 1;
-        if (!items.length || occupe) { el.style.display = 'none'; el.textContent = ''; return; }
-        el.style.display = 'flex';
-        el.innerHTML = `<span class="se-hist-label">Recherches récentes :</span>` +
-            items.map(q => `<span class="se-chip" data-q="${MH.esc(q)}">${MH.esc(q)}<span class="x" data-del="${MH.esc(q)}" title="Retirer">×</span></span>`).join('') +
-            `<button class="se-hist-clear" id="seHistClear">tout effacer</button>`;
-        el.querySelectorAll('.se-chip').forEach(c => c.addEventListener('click', (e) => {
-            if (e.target.dataset.del != null) {
-                const rest = UserData.getSearchHistory().filter(x => x !== e.target.dataset.del);
-                UserData.clearSearchHistory(); rest.reverse().forEach(x => UserData.pushSearch(x));
+        el.hidden = !items.length || occupe;
+        if (el.hidden) { el.textContent = ''; return; }
+        el.innerHTML = MH.html`<div class="se-ghead"><h2 class="se-gname">Récentes</h2><button type="button" class="se-hist-clear" id="seHistClear">Tout effacer</button></div>
+            <ul class="se-recentes">${items.slice(0, RECENTES).map((q) => MH.html`<li data-q="${q}">
+                <button type="button" class="se-recente">${MH.brut(MH.icon('horloge', 18))}<span>${q}</span></button>
+                <button type="button" class="se-retirer" data-del="${q}" aria-label="${`Retirer « ${q} »`}">${MH.brut(CROIX)}</button></li>`)}</ul>`.toString();
+        el.querySelectorAll('li').forEach((li) => {
+            const q = li.dataset.q;
+            li.querySelector('.se-recente').addEventListener('click', () => { document.getElementById('seInput').value = q; document.getElementById('seVider').hidden = false; submit(q); });
+            li.querySelector('.se-retirer').addEventListener('click', () => {
+                const reste = UserData.getSearchHistory().filter((x) => x !== q);
+                UserData.clearSearchHistory(); reste.reverse().forEach((x) => UserData.pushSearch(x));
                 renderHistory();
-                return;
-            }
-            const q = c.dataset.q;
-            document.getElementById('seInput').value = q;
-            submit(q);
-        }));
-        document.getElementById('seHistClear')?.addEventListener('click', () => { UserData.clearSearchHistory(); renderHistory(); });
+                /** @type {HTMLElement} */ (el.querySelector('.se-recente') || document.getElementById('seInput')).focus();
+            });
+        });
+        document.getElementById('seHistClear').addEventListener('click', () => { UserData.clearSearchHistory(); renderHistory(); document.getElementById('seInput').focus(); });
     }
 
     // ── DEC-08 : recherches enregistrées ──
@@ -175,12 +186,12 @@
         if (!R || !API.isLoggedIn()) return '';
         const liste = R.liste();
         if (!liste.length) return '';
-        return MH.html`<div class="se-group se-enregistrees"><div class="se-ghead"><span class="se-gname">Mes recherches enregistrées</span></div>
+        return MH.html`<section class="se-group" aria-label="Enregistrées"><div class="se-ghead"><h2 class="se-gname">Enregistrées</h2></div>
             <ul class="se-enreg-liste">${liste.map((r) => MH.html`<li data-rech="${r.id}">
                 <a href="${R.adresse(r)}"><strong>${r.nom}</strong>${R.resume(r) ? MH.html`<span>${R.resume(r)}</span>` : ''}</a>
-                <button type="button" class="btn btn-ghost btn-sm" data-rech-alerte aria-pressed="${r.alerte ? 'true' : 'false'}">${r.alerte ? 'Alerte activée' : 'Sans alerte'}</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-rech-retirer aria-label="${'Retirer « ' + r.nom + ' »'}">Retirer</button>
-            </li>`)}</ul></div>`.toString();
+                <button type="button" class="se-cloche" data-rech-alerte aria-pressed="${r.alerte ? 'true' : 'false'}" aria-label="${`Me prévenir des nouveautés de « ${r.nom} »`}" title="Me prévenir des nouveautés">${MH.brut(MH.icon('bell', 18))}</button>
+                <button type="button" class="se-retirer" data-rech-retirer aria-label="${'Retirer « ' + r.nom + ' »'}">${MH.brut(CROIX)}</button>
+            </li>`)}</ul></section>`.toString();
     }
     document.addEventListener('click', (e) => {
         const li = e.target.closest('[data-rech]');
@@ -188,53 +199,47 @@
         const id = li.dataset.rech;
         if (e.target.closest('[data-rech-retirer]')) {
             window.MHRecherches.retirer(id);
-            li.remove();
+            (li.parentElement.children.length > 1 ? li : li.closest('section')).remove();
             MH.toast('Recherche retirée');
         } else if (e.target.closest('[data-rech-alerte]')) {
             const b = e.target.closest('[data-rech-alerte]'), oui = b.getAttribute('aria-pressed') !== 'true';
             window.MHRecherches.basculerAlerte(id, oui);
             b.setAttribute('aria-pressed', String(oui));
-            b.textContent = oui ? 'Alerte activée' : 'Sans alerte';
+            MH.toast(oui ? 'Tu seras prévenu des nouveautés' : 'Alerte coupée');
         }
     });
 
-    // ── Suggestions à vide : Populaires + rappel personnalisé de la bibliothèque ──
-    async function renderSuggestions() {
+    // ── Rien de tapé : de quoi partir quand on n'a pas de titre en tête ──
+    function renderSuggestions() {
         const out = document.getElementById('seResults');
-        const sub = document.getElementById('seSub');
         if (!out) return;
-        // Une roué qui tourne ne réserve aucune place : mesuré dans la page,
-        // cette attente occupait 143 px là où la grille en prend 937. La page
-        // sautait donc de près de 800 px à l'arrivée des résultats — ce que
-        // les squelettes du système existent précisément pour empêcher.
-        MH.squelette(out, { n: 12, type: 'carte' });
-        let persoHtml = '';
-        // « Depuis ta bibliothèque » : accès rapide personnalisé (audit §11)
-        if (API.isLoggedIn()) {
-            try {
-                const favs = (await API.me.favorites()).slice(0, 12);
-                if (favs.length) {
-                    persoHtml = `<div class="se-group"><div class="se-ghead"><span class="se-gname">Depuis ta bibliothèque</span></div>
-                        <div class="se-perso-row">${favs.map(f => `
-                            <a class="se-card se-perso-card" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                                <div class="se-cover"><img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" data-repli="${MH.placeholderCover(f.mangaId)}"></div>
-                                <div class="se-title">${MH.esc(f.title || f.mangaId)}</div>
-                            </a>`).join('')}</div></div>`;
-                }
-            } catch (e) { window.MH?.err?.('recherche.js', e); }
-        }
-        try {
-            const data = await API.mangas.popular({ limit: 18 });
-            const list = data.results || [];
-            if (sub) sub.textContent = 'Populaires en ce moment — ou tape un titre ci-dessus.';
-            const popHtml = list.length ? `<div class="se-group"><div class="se-ghead"><span class="se-gname">Populaires</span></div>
-                <div class="se-grid">${list.map(m => `
-                    <a class="se-card" href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current)}">
-                        <div class="se-cover"><img src="${MH.cover(m.cover, m.coverThumb, MH.placeholderCover(m.id))}" alt="${MH.esc(m.title||'')}" loading="lazy" data-repli="${MH.placeholderCover(m.id)}"></div>
-                        <div class="se-title">${MH.esc(m.title || m.id)}</div>
-                    </a>`).join('')}</div></div>` : '';
-            out.innerHTML = recherchesHtml() + persoHtml + popHtml;
-        } catch (e) { out.innerHTML = recherchesHtml() + persoHtml; }
+        const my = reqSeq;
+        document.getElementById('seSub').textContent = '';
+        // Ce qu'on a sur place d'abord ; chaque bloc arrive ensuite à son rythme.
+        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2></div><div class="se-genres-attente skeleton"></div></section>
+            <section class="se-group" aria-label="Populaires" id="sePopulaires"><div class="se-ghead"><h2 class="se-gname">Populaires</h2><a class="se-suite" href="tendances.html">Tendances</a></div><div></div></section>`.toString();
+        // Les recherches enregistrées arrivent avec les données du compte.
+        Promise.resolve(window.UserData?.ready?.()).then(() => {
+            if (my === reqSeq) document.getElementById('seEnreg').outerHTML = recherchesHtml();
+        });
+        const genres = document.getElementById('seGenres'), pop = document.getElementById('sePopulaires');
+        MH.squelette(pop.lastElementChild, { n: 12, type: 'carte' });
+        API.mangas.tags().catch(() => []).then((tags) => {
+            if (my !== reqSeq) return;      // une recherche est partie entre-temps
+            const liste = (Array.isArray(tags) ? tags : []).filter((t) => t && t.name && (!t.group || t.group === 'genre')
+                && (MH.nsfwAllowed?.() || !/hentai|smut|ecchi|adult|mature|doujin/i.test(t.name))).slice(0, 18);
+            if (!liste.length) { genres.remove(); return; }
+            genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${liste.map((g) => MH.html`<li><a href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}</ul>`.toString();
+        });
+        API.mangas.popular({ limit: 18 }).then((d) => d.results || []).catch(() => []).then((liste) => {
+            if (my !== reqSeq) return;
+            if (!liste.length) { pop.remove(); return; }
+            pop.lastElementChild.outerHTML = MH.html`<div class="se-grid">${liste.map((m) => MH.html`
+                <a class="se-card" href="${`serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current)}`}">
+                    <div class="se-cover"><img src="${MH.brut(MH.cover(m.cover, m.coverThumb, MH.placeholderCover(m.id)))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(m.id)}"></div>
+                    <div class="se-title">${m.title || m.id}</div>
+                </a>`)}</div>`.toString();
+        });
     }
 
     // Recherche explicite : mémorise dans l'historique + URL, puis lance.
@@ -410,14 +415,14 @@
         try { favs = window.Storage?.getCachedLibrary?.()?.favs || []; } catch (e) { favs = []; }
         const trouves = favs.filter(f => {
             const hay = n(f.title) + ' ' + n(f.mangaId);
-            return termes.every(t => hay.includes(t));
+            return termes.length > 0 && termes.every(t => hay.includes(t));
         }).slice(0, 12);
 
         if (my !== reqSeq) return;
         zone.hidden = trouves.length === 0;
         if (!trouves.length) { zone.innerHTML = ''; return; }
         zone.innerHTML = `
-            <div class="se-local-head">Dans ta bibliothèque · ${trouves.length}</div>
+            <h2 class="se-gname">Dans ta bibliothèque</h2>
             <div class="se-local-grid">${trouves.map(f => `
                 <a class="se-local-item" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
                     <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy">
@@ -586,6 +591,9 @@
         const nBoth = lastMerged.filter(w =>
             w.sources.some(s => !s.isNovel) && w.sources.some(s => s.isNovel)).length;
 
+        // Personne n'a répondu : ni compte, ni outils, un seul geste au milieu.
+        const muettes = !opts.enCours && sourcesEnEchec.length > 0 && !groupesRecus.some(g => !g.error);
+
         let chips = '';
         if (nManga && nNovel) {
             const c = (val, label, count, title) =>
@@ -595,10 +603,8 @@
             const note = nBoth
                 ? `${nBoth} œuvre(s) à la fois en manga et en roman, comptée(s) dans les deux catégories`
                 : '';
-            chips = `<div class="se-types">${c('all', 'Tout', lastMerged.length)}` +
-                    `${c('manga', 'Mangas', nManga, note)}${c('novel', 'Romans', nNovel, note)}</div>` +
-                    (nBoth ? `<div class="se-note" style="font-size:var(--t-xs);color:var(--text3);margin:2px 0 8px">
-                        Dont ${nBoth} disponible(s) dans les deux formats.</div>` : '');
+            chips = `<div class="se-types" role="group" aria-label="Type">${c('all', 'Tout', lastMerged.length)}` +
+                    `${c('manga', 'Mangas', nManga, note)}${c('novel', 'Romans', nNovel, note)}</div>`;
         }
 
         // Audit AMEL-13 : puces de statut, construites a partir de ce que les
@@ -611,12 +617,12 @@
             const c = (val, label, n) =>
                 `<button class="se-chip ${statutFiltre === val ? 'on' : ''}" data-statut="${val}" ` +
                 `aria-pressed="${statutFiltre === val}">${label}${n != null ? ` · ${n}` : ''}</button>`;
-            chips += `<div class="se-types se-statuts">${c('all', 'Tous statuts', lastMerged.length)}` +
+            chips += '<div class="se-types" role="group" aria-label="Statut">' +
                 statuts.map(st => c(st, STATUS_LABEL[st] || st, parStatut[st])).join('') + `</div>`;
         }
         chips += panneauFiltres();
-        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours) {
-            chips += '<button type="button" class="btn btn-ghost btn-sm se-enreg" data-se-enregistrer>Enregistrer cette recherche…</button>';
+        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours && !muettes) {
+            chips += `<button type="button" class="se-enreg" data-se-enregistrer title="Enregistrer cette recherche">${MH.icon('bookmark', 18)}<span>Enregistrer</span></button>`;
         }
         // UXD-47 : une seule rangée d'outils, au lieu de quatre avant les résultats.
         if (chips) chips = `<div class="se-outils">${chips}</div>`;
@@ -642,7 +648,7 @@
                     <button type="button" class="se-fail-retry" data-retry-src="${MH.esc(s.id)}"
                             data-retry-nom="${MH.esc(s.nom)}"${enRelance.has(s.id) ? ' disabled' : ''}>Réessayer ${MH.esc(s.nom)}</button>`).join('')}</div>
                  </details>
-                 <button type="button" class="btn btn-secondary btn-sm se-fail-tout"${enRelance.size ? ' disabled' : ''}>${enRelance.size ? 'Nouvel essai…' : 'Réessayer'}</button>
+                 ${muettes ? '' : `<button type="button" class="btn btn-ghost btn-sm se-fail-tout"${enRelance.size ? ' disabled' : ''}>${enRelance.size ? 'Nouvel essai…' : 'Réessayer'}</button>`}
                </div>`
             : '';
         // Audit AMEL-10 : etat d'avancement, les resultats arrivant source par source.
@@ -658,7 +664,7 @@
             ? `<div class="se-loading se-partiel"><div class="spinner-inline"></div> ${phraseAttente}…</div>`
             : opts.arretee ? `<div class="se-loading se-partiel" role="status">Recherche arrêtée avant la réponse de ${opts.arretee.map(n => `<strong>${MH.esc(n)}</strong>`).join(', ')}. <button type="button" class="btn btn-ghost btn-sm se-relancer">Relancer</button></div>` : '';
 
-        sub.textContent = `${works.length} œuvre(s) pour « ${q} »${opts.enCours ? ' (recherche en cours)' : opts.arretee ? ' (recherche arrêtée)' : ''}.`;
+        sub.textContent = muettes ? '' : `${works.length} œuvre(s) pour « ${q} »${opts.enCours ? ' (recherche en cours)' : opts.arretee ? ' (recherche arrêtée)' : ''}.`;
         if (!opts.enCours) MH.announce?.(`${works.length} résultat(s) pour ${q}`);   // audit A11Y-06
         if (!works.length) {
             // Une correction n'a de sens qu'une fois la recherche finie : la
@@ -672,16 +678,15 @@
                    </div>`
                 : '';
             MH.contenuPret?.('recherche');
-            out.innerHTML = chips + bandeauEchec + bandeauEnCours
-                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty"></div>${htmlCorr}`);
+            out.innerHTML = chips + (muettes ? '' : bandeauEchec) + bandeauEnCours
+                + (opts.enCours || opts.arretee ? '' : `<div class="se-empty"></div>${htmlCorr}`) + (muettes ? bandeauEchec : '');
             // DS-07 : la sortie, à côté de la phrase qui l'explique.
-            const muettes = nEchec && !groupesRecus.some(g => !g.error);
             MH.poserEtatVide(out.querySelector('.se-empty'), {
                 icone: muettes ? 'reseau' : 'search',
                 titre: muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
                 texte: muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
                     : filtresPoses ? 'Rien ne correspond avec ces filtres.' : 'Essaie un autre titre, le titre original, ou une autre source.',
-                actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [{ libelle: 'Voir mes sources', href: 'sources.html' }],
+                actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [...(muettes ? [{ libelle: 'Réessayer', onClick: () => run(q) }] : []), { libelle: 'Voir mes sources', href: 'sources.html' }],
             });
         } else {
             out.innerHTML = chips + bandeauEchec
@@ -735,9 +740,12 @@
         brancherFiltres(out, q, opts);
         out.querySelectorAll('.se-chip[data-type]').forEach(b => b.addEventListener('click', () => {
             typeFilter = b.dataset.type; renderResults(q, opts);
+            out.querySelector(`[data-type="${typeFilter}"]`)?.focus();
         }));
         out.querySelectorAll('.se-chip[data-statut]').forEach(b => b.addEventListener('click', () => {
-            statutFiltre = b.dataset.statut; renderResults(q, opts);
+            statutFiltre = statutFiltre === b.dataset.statut ? 'all' : b.dataset.statut;
+            renderResults(q, opts);
+            out.querySelector(`[data-statut="${CSS.escape(b.dataset.statut)}"]`)?.focus();
         }));
         // Navigation : clic sur une puce de source → cette source ; sinon → source principale.
         out.querySelectorAll('.se-card[data-href]').forEach(card => card.addEventListener('click', async (e) => {
@@ -776,7 +784,7 @@
         const bascule = (attr, val, nom, on, compte) => `<button type="button" class="se-chip${on ? ' on' : ''}" ${attr}="${MH.esc(val)}"
             aria-pressed="${on}">${MH.esc(nom)} · ${compte}</button>`;
         return `<details class="se-filtres" id="seFiltres"${panneauOuvert ? ' open' : ''}>
-            <summary>Plus de filtres${n ? ` <span class="se-filtres-n">${n}</span>` : ''}</summary>
+            <summary>Filtres${n ? ` <span class="se-filtres-n">${n}</span>` : ''}</summary>
             ${genres.length ? `<fieldset class="se-filtre"><legend>Genres <span class="se-filtre-aide">un appui garde, deux appuis écartent</span></legend>
                 <div class="se-types">${genres.map(genre).join('')}</div></fieldset>` : ''}
             ${o.anMin != null ? `<fieldset class="se-filtre"><legend>Années</legend>
@@ -840,9 +848,9 @@
         const primaryHref = serieHref(primary.source, primary.id);
         // UXD-47 : le statut est écrit sous le titre et les sources sont nommées
         // dessous ; les répéter sur l'image cachait la couverture.
-        const lib = w.inLibrary ? `<div class="se-lib-badge">✓ Dans ma biblio</div>` : '';
+        const lib = w.inLibrary ? `<div class="se-lib-badge">Dans ta bibliothèque</div>` : '';
         const meta = [w.year, w.status && STATUS_LABEL[w.status]].filter(Boolean).join(' · ');
-        const srcChips = w.sources.map(s =>
+        const srcChips = w.sources.map((s) =>
             `<a class="se-src-chip ${s.isNovel ? 'novel' : ''}" href="${serieHref(s.source, s.id)}" data-href="${serieHref(s.source, s.id)}">${MH.esc(s.sourceName || s.source)}</a>`).join('');
         const nsfw = w.adult && !MH.nsfwAllowed?.() ? ' data-nsfw="1"' : '';
         return `

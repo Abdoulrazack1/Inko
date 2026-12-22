@@ -47,6 +47,6 @@ test('enregistrer « terminé » sur une recherche, la rouvrir, couper l’alert
 
     await page.goto('/recherche.html');
     await page.locator('.se-enreg-liste li [data-rech-retirer]').click();
-    await expect(page.locator('.se-enreg-liste li')).toHaveCount(0);
+    await expect(page.locator('.se-enreg-liste')).toHaveCount(0);
     expect(await page.evaluate(() => window.UserData.getRecherches().length)).toBe(0);
 });

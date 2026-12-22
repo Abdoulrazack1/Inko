@@ -98,11 +98,11 @@ test('aucune famille ne réinvente le titre de la carte', () => {
 });
 
 test('la densité est nommée une fois, pas réinventée par page', () => {
-    // `.lib2-grid--compact` et `.se-perso-card` posaient chacune leur titre
-    // de 11 px et leur rayon : c'étaient deux densités sans nom.
+    // `.lib2-grid--compact` posait son titre de 11 px et son rayon : une
+    // densité sans nom.
     const bloc = SANS_REPLI.match(/\[data-densite="dense"\][^}]*\}/);
     assert.ok(bloc, 'la densité dense doit être déclarée');
-    for (const sel of ['.lib2-grid--compact', '.se-perso-card']) {
+    for (const sel of ['.lib2-grid--compact']) {
         assert.ok(bloc[0].includes(sel), `${sel} doit prendre la densité dense, pas ses propres valeurs`);
     }
     assert.ok(SANS_REPLI.includes('[data-densite="large"]'),

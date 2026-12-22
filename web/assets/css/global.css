@@ -1067,7 +1067,7 @@ body.incognito-on::before {
    l'exception tactile disparaît — elle n'avait plus de raison d'être.
 
    Et la densité EXISTAIT déjà, inventée deux fois sans être nommée :
-   `.lib2-grid--compact` et `.se-perso-card` posaient chacune leur titre de
+   `.lib2-grid--compact` et les suggestions de la recherche posaient chacune leur titre de
    11 px et leur rayon à eux. C'est ce que ce bloc nomme : ce qui varie
    d'une page à l'autre est la DENSITÉ, pas la carte. Une bibliothèque de
    508 titres en veut des petites à une ligne ; un catalogue qu'on parcourt
@@ -1092,8 +1092,7 @@ body.incognito-on::before {
    avant qu'une préférence existe pour les choisir. */
 [data-densite="dense"],
 [data-densite="compact"],
-.lib2-grid--compact,
-.se-perso-card {
+.lib2-grid--compact {
   --carte-titre:   12px;
   --carte-graisse: 500;
   --carte-lignes:  1;
@@ -2248,7 +2247,6 @@ a[data-nsfw] .manga-card-cover::after,
                                      autant de fois qu'il y a de chapitres
      .itr-astuce-x       14 x 17   — la croix qui ferme une astuce
      .filters-reset      60 x 14   — « Réinitialiser » du catalogue
-     .se-hist-clear      57 x 14   — « Effacer » de l'historique
      .chapter-bm         22 x 18   — le signet d'un chapitre
      .section-link       67 x 18   — « Voir tout »
      .filter-tag          ·  x 23  — un pixel de trop peu, quarante fois
