@@ -210,6 +210,7 @@
 @media (max-width: 640px) {
   /* La recherche, puis les listes sur une rangée qui défile. */
   .sources-head { margin-bottom: var(--sp-3); }
+  .source-name { flex-wrap: wrap; row-gap: var(--sp-0); }
   .boutique-filtres input[type="search"] { flex-basis: 100%; }
   .boutique-listes { display: flex; gap: var(--sp-2); overflow-x: auto; scrollbar-width: none; flex: 1 0 100%;
     margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); }
