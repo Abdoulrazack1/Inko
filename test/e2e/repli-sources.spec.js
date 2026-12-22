@@ -12,7 +12,8 @@ test('un chapitre vide à la source est lu sur une autre, et le bandeau le dit',
         // réelles, étaient interrogées d'abord, et leur lenteur faisait
         // échouer ce test une fois sur quinze en intégration continue.
         const reel = (await (await r.fetch()).json()).filter((x) => x.id === 'weebcentral');
-        return r.fulfill({ json: [...reel, { id: 'repli', name: 'Repli', type: 'manga', capabilities: ['search'] }] });
+        // Sans les autres vraies sources : interrogées une à une, elles prenaient plus de dix secondes.
+        return r.fulfill({ json: [...reel.filter((s) => s.id === 'weebcentral'), { id: 'repli', name: 'Repli', type: 'manga', capabilities: ['search'] }] });
     });
     await page.route(/\/api\/.*\/chapters\/([^/?]+)\/pages/, (r) => r.fulfill({ json: /\/x1\/pages/.test(r.request().url())
         ? { pages: [1, 2, 3].map((n) => ({ url: `https://ailleurs.invalid/${n}.jpg` })) }

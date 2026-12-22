@@ -63,10 +63,11 @@
         const table = new Map(liste);
         // Le plus long d'abord : « Lin Feng » avant « Lin ».
         const motifs = [...table.keys()].sort((a, b) => b.length - a.length).map(echapper);
-        const re = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${motifs.join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
+        // Le caractère d'avant est repris tel quel : `(?<!…)` fait lever les WebView d'Android 8.
+        const re = new RegExp(`(^|[^\\p{L}\\p{N}_])(${motifs.join('|')})(?![\\p{L}\\p{N}_])`, 'gu');
         return (texte) => {
             let n = 0;
-            const sortie = String(texte).replace(re, (m) => { n++; return table.get(m); });
+            const sortie = String(texte).replace(re, (t, avant, m) => { n++; return avant + table.get(m); });
             return { texte: sortie, n };
         };
     }

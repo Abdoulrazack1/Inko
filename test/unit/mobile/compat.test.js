@@ -56,3 +56,41 @@ test('compat.js est injecté EN PREMIER dans les pages de l’APK', () => {
     const j = build.indexOf("'<script src=\"assets/js/natif.js\"></script>'");
     assert.ok(i > 0 && i < j, 'avant natif.js, donc avant tout le reste');
 });
+
+test('les familles de lettres `\\p{…}` se lisent sans le moteur', () => {
+    const ctx = vm.createContext({});
+    vm.runInContext(`
+        var window = globalThis;
+        const Vrai = RegExp;
+        window.RegExp = function (m, f) { if (/\\\\p\\{/.test(String(m))) throw new SyntaxError('Invalid escape'); return new Vrai(m, f); };
+        window.RegExp.prototype = Vrai.prototype;
+    `, ctx);
+    vm.runInContext(SRC, ctx);
+    const lire = (code) => vm.runInContext(code, ctx);
+    assert.equal(lire(`'« Élan ç’est 12 漢字 »'.match(new RegExp("[\\\\p{L}\\\\p{N}][\\\\p{L}\\\\p{M}\\\\p{N}'’-]*", 'gu')).join('|')`), 'Élan|ç’est|12|漢字');
+    assert.equal(lire(`'été'.normalize('NFD').replace(new RegExp('\\\\p{M}', 'gu'), '')`), 'ete');
+    assert.equal(lire(`new RegExp('a') instanceof RegExp`), true);
+});
+
+// Le garde-fou : `replaceChildren` est entré dans seize scripts sans que rien
+// ne le dise, et la bibliothèque restait vide sur Android 8.
+test('chaque fonction trop récente pour Android 8 a son complément', () => {
+    const RECENTES = {
+        replaceChildren: /\.replaceChildren\(/, toggleAttribute: /\.toggleAttribute\(/, hasOwn: /Object\.hasOwn\(/,
+        allSettled: /\.allSettled\(/, any: /Promise\.any\(/, fromEntries: /\.fromEntries\(/, groupBy: /\.groupBy\(/,
+        flat: /\.flat\(/, flatMap: /\.flatMap\(/, at: /\.at\(/, findLast: /\.findLast\(/, findLastIndex: /\.findLastIndex\(/,
+        toSorted: /\.toSorted\(/, toReversed: /\.toReversed\(/, matchAll: /\.matchAll\(/, replaceAll: /\.replaceAll\(/,
+        trimStart: /\.trimStart\(/, trimEnd: /\.trimEnd\(/, finally: /\.finally\(/, queueMicrotask: /\bqueueMicrotask\(/,
+        RelativeTimeFormat: /RelativeTimeFormat/, ListFormat: /ListFormat/, AbortController: /new AbortController/, ResizeObserver: /new ResizeObserver/,
+        'AbortSignal.timeout': /AbortSignal\.(timeout|any)\(/, '(?<!': /\(\?<[!=]/, '\\p{…} autre que L, N, M': /\\p\{(?![LNM]\})/,
+    };
+    const dir = path.join(ROOT, 'web', 'assets', 'js');
+    const manques = [];
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'compat.js')) {
+        const code = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+        for (const [nom, re] of Object.entries(RECENTES)) {
+            if (re.test(code) && !new RegExp(`'${nom.replace(/[^\w]/g, '\\$&')}'|window\\.${nom.replace(/[^\w]/g, '\\$&')} =`).test(SRC)) manques.push(`${f} : ${nom}`);
+        }
+    }
+    assert.deepEqual(manques, []);
+});
