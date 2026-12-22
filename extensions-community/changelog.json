@@ -140,5 +140,14 @@
         "Première version : environ 9 300 œuvres françaises du domaine public, relues, avec leur sommaire par chapitre."
       ]
     }
+  ],
+  "wikisource-en": [
+    {
+      "version": "1.0.0",
+      "date": "2026-12-22",
+      "notes": [
+        "Première version : les œuvres anglaises du domaine public, relues, avec leur sommaire par chapitre."
+      ]
+    }
   ]
 }

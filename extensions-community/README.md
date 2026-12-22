@@ -44,6 +44,7 @@ Pour la désactiver : supprime le dossier `server/extensions/<id>/`.
 | `mangadex` | mangadex.org (API) | multi | ✅ Stable | API officielle, scanlations communautaires |
 | `sushiscan` | sushiscan.fr | fr | ⚠️ Expérimental | Scraping HTML, peut casser à tout moment |
 | `wikisource` | fr.wikisource.org (API) | fr | ✅ Stable | Domaine public, œuvres relues |
+| `wikisource-en` | en.wikisource.org (API) | en | 🆕 Nouvelle | Domaine public, œuvres relues |
 | `weebcentral` | weebcentral.com | en | ✅ Stable | Grand catalogue anglais (HTMX) |
 
 ## Développer ta propre extension
