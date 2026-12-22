@@ -50,7 +50,7 @@
             zone.innerHTML = String(MH.html`<div class="set-row">
                 <div><div class="set-row-label">Inactive</div>
                 <div class="set-row-desc">Avec elle, se connecter demande aussi un code à six chiffres, calculé par une application d’authentification sur ton téléphone (Aegis, 2FAS, celle de ton gestionnaire de mots de passe…).</div></div>
-                <button type="button" class="btn btn-primary btn-sm" data-da="preparer">Activer</button></div>`);
+                <button type="button" class="btn btn-secondary btn-sm" data-da="preparer">Activer</button></div>`);
             zone.querySelector('[data-da="preparer"]').addEventListener('click', () => preparer(zone));
             return;
         }

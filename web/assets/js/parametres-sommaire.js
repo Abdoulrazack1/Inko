@@ -6,7 +6,8 @@
 // (`data-groupe`) ; une seule rubrique est ouverte.
 //   · Téléphone et tablette : la liste des rubriques est la page d'entrée,
 //     chacune s'ouvre par-dessus, le retour ramène à la liste.
-//   · Grand écran : la liste reste à gauche et déplie la rubrique ouverte.
+//   · Grand écran : la liste reste à gauche, sous la recherche, et déplie la
+//     rubrique ouverte ; le titre de la page est celui de la rubrique.
 // `#cardFoyer` ouvre la rubrique de cette carte et y mène ; `#appareils`
 // ouvre la rubrique. La recherche, elle, regarde partout.
 //
@@ -55,14 +56,18 @@
         const { groupe, carte } = demande();
         const change = cadre.dataset.ouvert !== groupe;
         cadre.dataset.ouvert = groupe;
-        // Sur téléphone, la barre du haut porte le nom de la rubrique.
-        const seule = groupe && !grand.matches;
-        document.title = seule ? 'Inko — ' + nomDe(groupe) : titrePage;
-        h1.textContent = seule ? nomDe(groupe) : h1Page;
+        // Le titre est celui de la rubrique ; au téléphone, la barre du haut le reprend.
+        document.title = groupe && !grand.matches ? 'Inko — ' + nomDe(groupe) : titrePage;
+        titrer();
         attendue = null;
         peindre();
         if (carte) aller(carte);
         else if (change) window.scrollTo(0, 0);
+    }
+
+    function titrer() {
+        const cherche = grand.matches && cadre.hasAttribute('data-cherche');
+        h1.textContent = cherche ? 'Résultats' : (nomDe(cadre.dataset.ouvert) || h1Page);
     }
 
     let signature = '';
@@ -103,6 +108,7 @@
     const bientot = (f) => () => { cancelAnimationFrame(prevu); prevu = requestAnimationFrame(f); };
     window.addEventListener('scroll', bientot(suivre), { passive: true });
     const veille = new MutationObserver(bientot(peindre));
+    new MutationObserver(titrer).observe(cadre, { attributes: true, attributeFilter: ['data-cherche'] });
     cartes.forEach((c) => veille.observe(c, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] }));
 
     nav.addEventListener('click', (e) => {

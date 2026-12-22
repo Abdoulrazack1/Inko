@@ -40,7 +40,7 @@
                 ${etat.mode === 'invitation' ? MH.html`<form class="inv-nouvelle">
                     <label>Pour qui (facultatif)<input class="set-input" name="note" maxlength="80" autocomplete="off"></label>
                     <label>Valable<select class="set-input" name="jours"><option value="1">1 jour</option><option value="7" selected>7 jours</option><option value="30">30 jours</option></select></label>
-                    <button type="submit" class="btn btn-primary btn-sm">Créer un lien d’invitation</button>
+                    <button type="submit" class="btn btn-secondary btn-sm">Créer un lien d’invitation</button>
                 </form>` : ''}
                 ${nouveau ? MH.html`<div class="inv-lien" role="status">
                     <p>Envoie ce lien à la personne invitée. Il ne sera plus affiché, et ne sert qu’une fois.</p>

@@ -7,9 +7,9 @@ test('activé depuis les Paramètres : la page se recharge et le navigateur bloq
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/parametres.html#contenu');
     expect(await page.locator('meta[data-mh-strict]').count()).toBe(0);
-    await Promise.all([page.waitForEvent('load'), page.locator('#segStrict button[data-val="1"]').click()]);
+    await Promise.all([page.waitForEvent('load'), page.getByRole('checkbox', { name: 'Tout faire passer par le hub' }).check()]);
     await expect(page.locator('meta[data-mh-strict]')).toHaveCount(1);
-    await expect(page.locator('#segStrict button[data-val="1"]')).toHaveClass(/active/);
+    await expect(page.locator('#segStrict')).toBeChecked();
 
     const r = await page.evaluate(async () => {
         const violations = [];
@@ -31,7 +31,7 @@ test('activé depuis les Paramètres : la page se recharge et le navigateur bloq
     await expect(page.locator('.toast, [role="status"]').filter({ hasText: 'Mode strict : YouTube' }).first()).toBeVisible();
 
     // Et on en sort de la même façon.
-    await Promise.all([page.waitForEvent('load'), page.locator('#segStrict button[data-val="0"]').click()]);
+    await Promise.all([page.waitForEvent('load'), page.locator('#segStrict').uncheck()]);
     expect(await page.locator('meta[data-mh-strict]').count()).toBe(0);
 });
 

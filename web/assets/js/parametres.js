@@ -102,6 +102,9 @@
                     visiblesIci = lignes.filter(l => !l.hidden).length;
                 }
                 carte.classList.toggle('sr-filtre', !!q && visiblesIci === 0);
+                // Ce que la recherche trouve dans un pli se voit.
+                const pli = q && carte.querySelector('details:has(.set-row:not(.sr-filtre))');
+                if (pli) pli.open = true;
                 trouves += visiblesIci;
             }
 
@@ -217,6 +220,7 @@
         const seg = s && document.getElementById(s.id);
         const ligne = seg?.closest('.set-row')?.querySelector('.set-row-label')?.textContent?.trim();
         const bouton = seg && [...seg.querySelectorAll('button')].find(b => b.dataset.val === String(valeur));
+        if (seg?.type === 'checkbox' && valeur !== undefined) return { nom: ligne || cle, val: valeur === 'oui' ? 'Oui' : 'Non' };
         if (cle === 'accent') return { nom: 'Couleur d’accent', val: valeur === undefined ? 'retirée' : String(valeur) };
         return { nom: ligne || cle, val: valeur === undefined ? 'valeur d’origine' : (bouton?.textContent?.trim() || String(valeur)) };
     }
@@ -327,20 +331,19 @@
         // aria-pressed dit EN PLUS laquelle est choisie : la bordure ne le
         // dit qu'à l'œil.
         const presets = [
-            ['#ff6b1a', 'Orange'], ['#3b82f6', 'Bleu'], ['#a855f7', 'Violet'],
+            [ACCENT_DEFAUT, 'd’origine'], ['#ff6b1a', 'Orange'], ['#3b82f6', 'Bleu'], ['#a855f7', 'Violet'],
             ['#22c55e', 'Vert'], ['#ec4899', 'Rose'], ['#ef4444', 'Rouge'],
             ['#06b6d4', 'Cyan'], ['#f59e0b', 'Ambre'],
         ];
         const cur = window.Theme.currentAccent();
         el.innerHTML = presets.map(([c, nom]) =>
-            `<button class="accent-dot" data-accent="${c}" title="${nom}" aria-label="Couleur d’accentuation ${nom}" aria-pressed="${c.toLowerCase() === cur.toLowerCase()}" style="width:26px;height:26px;border-radius:50%;background:${c};border:2px solid ${c.toLowerCase()===cur.toLowerCase()?'var(--text)':'transparent'};cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)"></button>`
+            `<button class="accent-dot" data-accent="${c}" title="${nom}" aria-label="Couleur d’accentuation ${nom}" aria-pressed="${c.toLowerCase() === cur.toLowerCase()}" style="background:${c}"></button>`
         ).join('') +
-        `<label title="Couleur personnalisée" style="width:26px;height:26px;border-radius:50%;overflow:hidden;cursor:pointer;border:2px dashed var(--border2);display:inline-flex;align-items:center;justify-content:center;color:var(--text2)"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+        `<label class="accent-libre" title="Couleur personnalisée"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
             <!-- Audit QUAL-05 : le <label> qui l'entoure ne contient qu'une
                  icône SVG, donc aucun texte à annoncer — pour un lecteur
                  d'écran le champ n'a pas de nom. aria-label le donne. -->
-            <input type="color" id="accentCustom" value="${cur}" aria-label="Couleur d’accentuation personnalisée"
-                   style="opacity:0;width:0;height:0;position:absolute">
+            <input type="color" id="accentCustom" value="${cur}" aria-label="Couleur d’accentuation personnalisée">
         </label>`;
         const choose = (hex) => {
             window.Theme.setAccent(hex);
@@ -484,7 +487,7 @@
             sous.textContent = [`Version ${d.version || 'dev'}`,
                 d.node && `Node ${d.node}`,
                 Number.isFinite(d.uptimeSec) && `en ligne depuis ${duree(d.uptimeSec)}`,
-                Number.isFinite(d.memoireMo) && `${d.memoireMo} Mo de memoire`].filter(Boolean).join(' · ');
+                Number.isFinite(d.memoireMo) && `${d.memoireMo} Mo de mémoire`].filter(Boolean).join(' · ');
         }
 
         // La sauvegarde est le seul poste ou l'AGE compte plus que l'etat :
@@ -494,17 +497,17 @@
             : age > 3 ? 'warn' : 'ok';
         const lignes = [
             [d.base.ok ? 'ok' : 'err', 'Base de données',
-                d.base.ok ? `repond en ${d.base.latenceMs} ms` : (d.base.error || 'injoignable')],
+                d.base.ok ? `répond en ${d.base.latenceMs} ms` : (d.base.error || 'injoignable')],
             [d.volumes ? 'ok' : 'warn', 'Contenu',
                 d.volumes ? `${MH.nombre(d.volumes.comptes)} compte(s) · ${MH.nombre(d.volumes.favoris)} favoris · ${MH.nombre(d.volumes.chapitresLus)} chapitres lus`
                     : 'non mesurable'],
             [d.extensions.total ? 'ok' : 'err', 'Extensions',
-                d.extensions.total ? `${d.extensions.total} source(s) chargee(s)` : 'aucune — catalogue vide'],
+                d.extensions.total ? `${d.extensions.total} source(s) chargée(s)` : 'aucune — catalogue vide'],
             [sauvEtat, 'Sauvegardes',
                 d.sauvegardes.derniere
-                    ? `${d.sauvegardes.total} fichier(s) · derniere il y a ${age} j`
-                        + (d.sauvegardes.chiffrees ? ' · chiffrees' : ' · EN CLAIR')
-                    : 'aucune sauvegarde trouvee'],
+                    ? `${d.sauvegardes.total} fichier(s) · dernière il y a ${age} j`
+                        + (d.sauvegardes.chiffrees ? ' · chiffrées' : ' · EN CLAIR')
+                    : 'aucune sauvegarde trouvée'],
             // OPS-03 : la copie hors machine (BACKUP_COPIE_DIR), quand elle est configurée.
             ...(d.sauvegardes.copie ? [[!d.sauvegardes.copie.le ? 'warn' : d.sauvegardes.copie.ok ? 'ok' : 'err', 'Copie hors machine',
                 !d.sauvegardes.copie.le ? 'pas encore faite depuis le démarrage'
@@ -633,6 +636,8 @@
     function renderRaccourcis() {
         const liste = document.getElementById('shortcutsList');
         if (!liste || !MH.raccourcis) return;
+        const pli = /** @type {HTMLDetailsElement} */ (document.getElementById('shortcutsPli'));
+        if (window.matchMedia('(min-width: 1100px)').matches || location.hash === '#shortcutsCard') pli.open = true;
         const T = window.MHTouches, lecteur = T.liste();
         const seul = (o) => lecteur.filter(r => r.ou.length === 1 && r.ou[0] === o);
         // Une seule carte pour toutes les touches (UXD-24), rangée par endroit.
@@ -646,13 +651,12 @@
             <div class="set-row">
                 <div>
                     <div class="set-row-label">${MH.esc(r.label)}</div>
-                    <div class="set-row-desc">${r.touche ? '' : 'Désactivé'}</div>
+                    ${r.touche ? '' : '<div class="set-row-desc">Désactivé</div>'}
                 </div>
-                <button class="btn btn-secondary btn-sm" data-sc="${MH.esc(r.id)}" data-portee="${portee}"
-                    aria-label="Modifier le raccourci ${MH.esc(r.label)}"
-                    style="font-family:var(--font-mono);min-width:64px">${r.touche ? MH.esc(r.touche) : '—'}</button>
+                <button class="raccourci-touche" data-sc="${MH.esc(r.id)}" data-portee="${portee}"
+                    aria-label="Modifier le raccourci ${MH.esc(r.label)}">${r.touche ? MH.esc(r.touche) : '—'}</button>
             </div>`;
-        liste.innerHTML = groupes.map(([titre, l, portee]) => `<h3 class="raccourcis-groupe">${titre}</h3>${l.map(r => ligne(r, portee)).join('')}`).join('');
+        liste.innerHTML = groupes.map(([titre, l, portee]) => `<section class="raccourcis-groupe"><h3>${titre}</h3>${l.map(r => ligne(r, portee)).join('')}</section>`).join('');
 
         liste.querySelectorAll('[data-sc]').forEach(b => {
             b.addEventListener('click', () => {
@@ -715,7 +719,7 @@
         if (sous) {
             sous.textContent = navigator.onLine
                 ? `${q.length} action(s) en attente d'envoi.`
-                : `${q.length} action(s) gardees hors-ligne — elles partiront au retour du reseau.`;
+                : `${q.length} action(s) gardées hors-ligne : elles partiront au retour du réseau.`;
         }
         liste.innerHTML = q.slice(0, 20).map(e => `
             <div class="set-row">
@@ -814,7 +818,7 @@
         carte.style.display = '';
 
         if (sous) {
-            sous.textContent = `${d.items.length} sauvegarde(s) · ${d.encrypted ? 'chiffrees (AES-256-GCM)' : 'en clair sur le disque'}`
+            sous.textContent = `${d.items.length} sauvegarde(s) · ${d.encrypted ? 'chiffrées (AES-256-GCM)' : 'en clair sur le disque'}`
                 + ` · dossier ${d.directory}`;
         }
         liste.innerHTML = d.items.map(b => `
@@ -904,7 +908,7 @@
                     const r = await API.me.backupRestore(file, phrase);
                     const n = r.imported || {};
                     // DAT-14 : l'état d'avant a été photographié ; on le dit, c'est le filet.
-                    toast(`Restaure : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`
+                    toast(`Restauré : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`
                         + (r.sauvegarde ? ' · état précédent sauvegardé (voir la liste ci-dessus)' : ''), r.sauvegarde ? 6000 : 3500);
                 } catch (e) { MH.toastErreur(e); }
                 finally { b.disabled = false; }
@@ -1026,7 +1030,7 @@
 
     function ilYA(ts) {
         const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
-        if (s < 60) return "a l'instant";
+        if (s < 60) return "à l'instant";
         if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
         if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
         return `le ${MH.date(ts)}`;
@@ -1053,11 +1057,27 @@
             const seg = document.getElementById(id);
             if (!seg) return;
             const cur = window.Storage.getPref(key) || def;
+            // Un choix oui / non est un interrupteur, pas deux boutons.
+            if (seg.type === 'checkbox') {
+                seg.checked = cur === 'oui';
+                seg.onchange = async () => {
+                    const val = seg.checked ? 'oui' : 'non';
+                    const envoi = savePref(key, val);
+                    if (key === 'encre') window.Theme.applyEncre(val);
+                    peindreRaz();
+                    await envoi;
+                    toast('Enregistré ✓', 1200);
+                };
+                return;
+            }
             seg.querySelectorAll('button').forEach(b => {
                 b.classList.toggle('active', b.dataset.val === cur);
+                b.setAttribute('aria-pressed', String(b.dataset.val === cur));
                 b.onclick = async () => {
-                    seg.querySelectorAll('button').forEach(x => x.classList.remove('active'));
-                    b.classList.add('active');
+                    seg.querySelectorAll('button').forEach(x => {
+                        x.classList.toggle('active', x === b);
+                        x.setAttribute('aria-pressed', String(x === b));
+                    });
                     const envoi = savePref(key, b.dataset.val);   // l'effet n'attend pas le hub
                     if (key === 'theme') window.Theme.apply(b.dataset.val);
                     // Appliquée tout de suite : on choisit une densité en
@@ -1066,7 +1086,6 @@
                     if (key === 'echelle') window.Theme.applyEchelle(b.dataset.val);
                     if (key === 'animations') window.Theme.applyMouvement();
                     if (key === 'daltonisme') window.Theme.applyDaltonisme(b.dataset.val);
-                    if (key === 'encre') window.Theme.applyEncre(b.dataset.val);
                     peindreRaz();
                     await envoi;
                     toast('Enregistré ✓', 1200);
@@ -1080,44 +1099,31 @@
         // ── Mode invité ──
         // Le seul réglage de cette page dont l'oubli coûte des données :
         // on le dit au moment de l'activer, pas seulement dans le bandeau.
-        const segInvite = document.getElementById('segInvite');
+        const segInvite = /** @type {HTMLInputElement|null} */ (document.getElementById('segInvite'));
         if (segInvite) {
-            const peindre = () => {
-                let on = false;
-                try { on = window.Storage?.getPref?.('modeInvite') === true; } catch (e) { /* defaut */ }
-                segInvite.querySelectorAll('button').forEach((b) =>
-                    b.classList.toggle('active', b.dataset.val === (on ? '1' : '0')));
+            try { segInvite.checked = window.Storage?.getPref?.('modeInvite') === true; } catch (e) { /* defaut */ }
+            segInvite.onchange = () => {
+                const on = segInvite.checked;
+                try { window.Storage?.setPref?.('modeInvite', on); } catch (e) { /* rien */ }
+                window.MH?.bandeauInvite?.();
+                toast(on
+                    ? 'Mode invité : plus rien n’est inscrit dans l’historique'
+                    : 'Mode normal : tes lectures sont de nouveau enregistrées', 2200);
             };
-            peindre();
-            segInvite.querySelectorAll('button').forEach((b) => {
-                b.onclick = () => {
-                    const on = b.dataset.val === '1';
-                    try { window.Storage?.setPref?.('modeInvite', on); } catch (e) { /* rien */ }
-                    peindre();
-                    window.MH?.bandeauInvite?.();
-                    toast(on
-                        ? 'Mode invité : plus rien n’est inscrit dans l’historique'
-                        : 'Mode normal : tes lectures sont de nouveau enregistrées', 2200);
-                };
-            });
         }
 
         // ── Mode strict (CNF-08) ──
         // Rechargement : la politique du navigateur se pose au chargement,
         // et on ne la retire pas d'une page déjà ouverte.
-        const segStrict = document.getElementById('segStrict');
+        const segStrict = /** @type {HTMLInputElement|null} */ (document.getElementById('segStrict'));
         if (segStrict) {
-            const on = window.MH.modeStrict?.() === true;
-            segStrict.querySelectorAll('button').forEach((b) => {
-                b.classList.toggle('active', b.dataset.val === (on ? '1' : '0'));
-                b.onclick = () => {
-                    const voulu = b.dataset.val === '1';
-                    if (voulu === window.MH.modeStrict()) return;
-                    window.MH.poserModeStrict(voulu);
-                    toast(voulu ? 'Mode strict : tout passe par le hub' : 'Mode normal', 1200);
-                    setTimeout(() => location.reload(), 600);
-                };
-            });
+            segStrict.checked = window.MH.modeStrict?.() === true;
+            segStrict.onchange = () => {
+                const voulu = segStrict.checked;
+                window.MH.poserModeStrict(voulu);
+                toast(voulu ? 'Mode strict : tout passe par le hub' : 'Mode normal', 1200);
+                setTimeout(() => location.reload(), 600);
+            };
         }
 
         const segNsfw = document.getElementById('segNsfw');
@@ -1125,9 +1131,12 @@
             const cur = window.MH.nsfwAllowed() ? '1' : '0';
             segNsfw.querySelectorAll('button').forEach(b => {
                 b.classList.toggle('active', b.dataset.val === cur);
+                b.setAttribute('aria-pressed', String(b.dataset.val === cur));
                 b.onclick = () => {
-                    segNsfw.querySelectorAll('button').forEach(x => x.classList.remove('active'));
-                    b.classList.add('active');
+                    segNsfw.querySelectorAll('button').forEach(x => {
+                        x.classList.toggle('active', x === b);
+                        x.setAttribute('aria-pressed', String(x === b));
+                    });
                     window.MH.setNsfwAllowed(b.dataset.val === '1');
                     toast(b.dataset.val === '1'
                         ? 'Contenu adulte visible (flou retiré)'

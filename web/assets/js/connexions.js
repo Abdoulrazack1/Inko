@@ -14,14 +14,13 @@
     const STYLE = `
         .conn-list { display: flex; flex-direction: column; gap: 10px; }
         .conn-card {
-          display: flex; align-items: center; gap: 14px;
-          padding: 14px var(--sp-4); background: var(--bg2);
-          border: 1px solid var(--border); border-radius:  var(--r-carte);
+          display: flex; align-items: center; gap: var(--sp-4);
+          padding: var(--sp-4) 0; border-top: 1px solid var(--border);
         }
         .conn-logo {
-          width: 42px; height: 42px; border-radius:  var(--r-carte); flex-shrink: 0;
+          width: 42px; height: 42px; border-radius: var(--r-controle); flex-shrink: 0;
           display: flex; align-items: center; justify-content: center;
-          background: var(--bg3); border: 1px solid var(--border);
+          background: var(--bg3);
         }
         .conn-body { flex: 1; min-width: 0; }
         .conn-name { font-size: var(--t-m); font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
@@ -35,15 +34,8 @@
         .conn-pill.ok { color: var(--green); background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.3); }
         .conn-pill.muted { color: var(--text3); }
         .conn-action { flex-shrink: 0; }
-        .conn-btn-anilist { background: #0369a1; color: var(--sur-couleur); }  /* audit QUAL-05 : #02a9ff donnait 2,59:1 avec du blanc */
-        .conn-btn-anilist:hover { background: #2bb8ff; }
         .conn-btn-danger { color: var(--red-text); border: 1px solid rgba(239,68,68,.3); }
-        .conn-btn-danger:hover { background: rgba(239,68,68,.1); }
-        @media (max-width: 560px) {
-          .conn-card { flex-wrap: wrap; }
-          .conn-action { width: 100%; }
-          .conn-action .btn { width: 100%; }
-        }`;
+        .conn-btn-danger:hover { background: rgba(239,68,68,.1); }`;
 
     // Rend les cartes de comptes connectés dans `el`. opts.onChange() après lien/délier.
     window.MH.renderConnections = async function (el, opts = {}) {
@@ -88,7 +80,7 @@
                 wrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;width:100%';
                 wrap.innerHTML = `<input type="text" id="al-cid" placeholder="ex: 12345" inputmode="numeric"
                     style="flex:1;min-width:140px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:var(--t-s)">
-                    <button class="btn btn-primary btn-sm" id="al-cid-save">Activer</button>`;
+                    <button class="btn btn-secondary btn-sm" id="al-cid-save">Activer</button>`;
                 action.appendChild(wrap);
                 wrap.querySelector('#al-cid-save').onclick = async () => {
                     const v = wrap.querySelector('#al-cid').value.trim();
@@ -111,7 +103,7 @@
         } else {
             pill('conn-al-pill', 'Non connecté', '');
             const btn = document.createElement('button');
-            btn.className = 'btn btn-sm conn-btn-anilist';
+            btn.className = 'btn btn-secondary btn-sm';
             btn.textContent = 'Connecter';
             btn.onclick = async () => {
                 btn.disabled = true; btn.textContent = 'Redirection vers AniList…';
