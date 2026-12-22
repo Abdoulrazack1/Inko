@@ -27,10 +27,13 @@ test('au survol : la phrase et sa touche, puis tout redevient comme avant', asyn
 test('au clavier elle s’ouvre, Échap la ferme', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/catalogue.html', { waitUntil: 'networkidle' });
-    await page.locator('#headerSearch').focus();
-    await page.keyboard.press('Tab');
-    // La bulle est lue avant l'attribut : selon la vitesse, il est déjà retiré.
-    await expect(bulle(page)).toBeVisible();
+    // L'en-tête se redessine quand le compte arrive : le focus posé avant s'y perdrait.
+    await expect(async () => {
+        await page.locator('#headerSearch').focus();
+        await page.keyboard.press('Tab');
+        // La bulle est lue avant l'attribut : selon la vitesse, il est déjà retiré.
+        await expect(bulle(page)).toBeVisible({ timeout: 2000 });
+    }).toPass();
     const nom = await page.evaluate(() => document.activeElement?.getAttribute('title') || document.activeElement?.getAttribute('aria-label'));
     expect(nom).toBeTruthy();
     await page.keyboard.press('Escape');
