@@ -83,7 +83,7 @@ test('au téléphone, toutes les pages ont la même marge de 16 px', async ({ pa
 });
 
 // UXD-50, UXD-92 : une page vide a son signe, une phrase et de quoi continuer.
-const VIDES = { collections: '#listsState', historique: '#hiListe', downloads: '#dlBody', calendrier: 'main', tomes: '#cpListe', suivi: '#svAucun', doublons: 'main', bibliotheque: '#libGrid', notifications: 'main' };
+const VIDES = { collections: '#listsState', historique: '#hiListe', downloads: '#dlBody', calendrier: 'main', tomes: '#cpListe', suivi: '#svAucun', doublons: 'main', bibliotheque: '#libVide', notifications: 'main' };
 for (const [largeur, theme] of /** @type {[number, 'light' | 'dark'][]} */ ([[1280, 'light'], [360, 'dark']])) test(`les pages vides ont le même dessin, chacune son signe — ${largeur} px`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: largeur, height: 800 });
