@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Vue tableau": "Table view",
+    "Vue étagère": "Shelf view",
+    "Choisir les colonnes": "Choose columns",
+    "Colonnes du tableau": "Table columns",
+    "Ajoutée le": "Added on",
+    "Rythme": "Pace",
+    "Colonnes": "Columns",
     "Tous les succès": "All achievements",
     "Tu les as tous débloqués.": "You have unlocked them all.",
     "Tout l’historique": "Full history",
@@ -2604,6 +2611,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    [
+      "^Trier par : (.+)$",
+      "Sort by: $1"
+    ],
     [
       "^(\\d+) chapitres lus$",
       "$1 chapters read"

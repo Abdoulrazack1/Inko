@@ -11,7 +11,7 @@
         try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { v = null; }
         const par = new Map();
         for (const [cat, r] of Object.entries(v?.par || {}).slice(0, MAX)) {
-            if (r && typeof r.tri === 'string') par.set(cat, { tri: r.tri, vue: r.vue === 'list' ? 'list' : 'grid' });
+            if (r && typeof r.tri === 'string') par.set(cat, { tri: r.tri, vue: ['list', 'table', 'dos'].includes(r.vue) ? r.vue : 'grid' });
         }
         return { actif: v?.actif === true, par };
     }

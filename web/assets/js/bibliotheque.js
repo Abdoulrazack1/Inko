@@ -168,7 +168,8 @@
     // Ordre des catégories + catégories vides (une catégorie qu'on vient de
     // créer n'a encore aucune série : elle doit exister quand même).
     let categoriesPerso = [];
-    let viewMode = 'grid';     // 'grid' | 'list' (audit §10.3)
+    let viewMode = 'grid';     // 'grid' | 'list' (audit §10.3) | 'table' | 'dos' (BIB-19)
+    let triInverse = false;    // tableau : second clic sur la même colonne
     let selectMode = false;    // mode sélection multiple (audit §10.3)
     const selected = new Set(); // mangaIds sélectionnés
 
@@ -199,7 +200,7 @@
         }
 
         initTabs();
-        try { viewMode = window.Storage?.getPref?.('libView') === 'list' ? 'list' : 'grid'; } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
+        try { const v = window.Storage?.getPref?.('libView'); viewMode = window.MHTableau.VUES.includes(v) ? v : 'grid'; } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
         // ── Brancher D'ABORD, charger ENSUITE (audit UPD-01) ──
         // Les écouteurs ne dépendent que du HTML. Branchés après le chargement,
         // ils manquaient tant que le réseau n'avait pas répondu : « Mettre à
@@ -1317,13 +1318,13 @@
         const grid = document.getElementById('libGrid');
         // un clic pendant le chargement laisse le squelette en place
         if (!seriesConnues && !favs.length) return;
-        grid.classList.toggle('lib2-grid', viewMode !== 'list');
-        grid.classList.toggle('lib2-list', viewMode === 'list');
         // Le résumé des filtres se rafraîchit ICI, et non dans `renderFilters`
         // seul : celui-ci n'est appelé que par les puces, alors que la
         // RECHERCHE — qui est aussi un filtre — n'appelle que `render()`. Taper
         // un mot rétrécissait donc la liste sans que le résumé le dise.
         renderResumeFiltres();
+        for (const [vue, classe] of [['grid', 'lib2-grid'], ['list', 'lib2-list'], ['table', 'lib2-table'], ['dos', 'lib2-etagere']]) grid.classList.toggle(classe, viewMode === vue);
+        if (viewMode === 'table') grid.style.setProperty('--lt-colonnes', window.MHTableau.gabarit());
         // Même raison que le résumé ci-dessus : `render()` est le seul point
         // par lequel TOUT changement de filtre passe. S'accrocher aux dix-sept
         // endroits qui les modifient reviendrait à en oublier un au prochain
@@ -1392,6 +1393,10 @@
         if (sort === 'rythme') list.sort((a, b) => ordreRythme(a) - ordreRythme(b)
             || (a.rythmeJours ?? 999) - (b.rythmeJours ?? 999));
 
+        if (sort === 'status') list.sort((a, b) => Object.keys(STATUS).indexOf(a.status) - Object.keys(STATUS).indexOf(b.status));
+        if (sort === 'source') list.sort((a, b) => (MH.sourceName?.(a.source) || '').localeCompare(MH.sourceName?.(b.source) || ''));
+        if (viewMode === 'table' && triInverse) list.reverse();
+
         // Épingles toujours en tête (stable vis-à-vis du tri choisi)
         const pinned = (f) => window.UserData?.isPinned?.(f.mangaId, f.source) ? 0 : 1;
         list.sort((a, b) => pinned(a) - pinned(b));
@@ -1454,7 +1459,7 @@
         // quoi un tri rapidement suivi d'un autre mélangerait les deux listes.
         chunkObserver?.disconnect();
         const token = ++renderToken;
-        grid.innerHTML = '';
+        grid.innerHTML = viewMode === 'table' ? window.MHTableau.entete(tri, triInverse) : '';
         appendChunk(token);
         while (garder && renderedCount < garder.n && renderedCount < renderList.length) appendChunk(token);
         if (garder) window.MHVues.reprendre(garder.ou);
@@ -1531,7 +1536,7 @@
         if (!slice.length) return;
 
         document.getElementById('libGridSentinel')?.remove();
-        grid.insertAdjacentHTML('beforeend', slice.map(f => (f.__groupe ? window.MHGroupes.entete(f) : cardHTML(f, renderBmSet))).join(''));
+        grid.insertAdjacentHTML('beforeend', slice.map(f => (f.__groupe ? window.MHGroupes.entete(f) : viewMode === 'table' ? window.MHTableau.rangee(donneesDe(f)) : viewMode === 'dos' ? window.MHTableau.dos(donneesDe(f)) : cardHTML(f, renderBmSet))).join(''));
         renderedCount += slice.length;
         if (renderedCount >= renderList.length) return;
 
@@ -1630,6 +1635,19 @@
             </a>`;
     }
 
+    /** BIB-19 : une série telle que le tableau et l'étagère la montrent. */
+    function donneesDe(f) {
+        const prog = progressByManga[f.mangaId], d = detailDe(f), sel = selected.has(f.mangaId);
+        return {
+            id: f.mangaId, src: f.source || '', titre: d.titre, cover: MH.cover(f.cover, MH.placeholderCover(f.mangaId)),
+            href: d.lire || d.fiche, lus: d.lus, total: d.total, pct: d.total ? Math.min(100, Math.round((d.lus / d.total) * 100)) : 0,
+            nonLus: unreadCount(f), statut: STATUS[f.status]?.[0], teinteStatut: STATUS[f.status]?.[1],
+            lecture: prog?.updatedAt, ajout: f.addedAt, source: d.nomSource, categorie: f.category, rythme: libelleRythme(f),
+            epingle: !!window.UserData?.isPinned?.(f.mangaId, f.source), choix: selectMode ? (sel ? '✓' : '') : null,
+            classes: `${selectMode ? ' selectable' : ''}${sel ? ' selected' : ''}${window.MHDetail?.ouverte() === f.mangaId ? ' lib2-card--ouverte' : ''}`,
+        };
+    }
+
     /** UXD-22 : ce que le panneau de détail montre avant même d'interroger la source. */
     function detailDe(f) {
         const prog = progressByManga[f.mangaId];
@@ -1655,6 +1673,16 @@
         if (!grid) return;
 
         grid.addEventListener('click', async (e) => {
+            const colonne = e.target.closest('.lt-tri');
+            if (colonne) {
+                const select = document.getElementById('libSort'), v = colonne.dataset.tri;
+                triInverse = select.value === v ? !triInverse : false;
+                select.value = v; tri = v;
+                render(); retenirCategorie();
+                document.querySelector(`#libGrid .lt-tri[data-tri="${v}"]`)?.focus({ preventScroll: true });
+                return;
+            }
+            if (e.target.closest('.lt-colonnes')) { window.MHTableau.choisirColonnes(render); return; }
             const tag = !selectMode && e.target.closest('.lib2-tag');
             if (tag) {
                 e.preventDefault(); e.stopPropagation();
@@ -1727,7 +1755,7 @@
         clearTimeout(searchTimer);
         searchTimer = setTimeout(render, 200);
     });
-    document.addEventListener('change', e => { if (e.target.id === 'libSort') { render(); retenirCategorie(); } });
+    document.addEventListener('change', e => { if (e.target.id === 'libSort') { triInverse = false; render(); retenirCategorie(); } });
     document.addEventListener('change', e => { if (e.target.id === 'libGroup') render(); });
     // Replier ou déplier une section ; le focus reste sur son en-tête.
     document.addEventListener('click', e => {
