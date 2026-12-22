@@ -52,7 +52,7 @@ function pileReelle() {
     const src = lire('web/assets/js/global.js');
     const bloc = src.slice(src.indexOf('        const pile = [];\n'), src.indexOf('window.MH.surcouche = function'));
     const ecouteurs = [], attente = [], h = { entrees: ['page'], quittee: false };
-    const window = { MH: {}, addEventListener: (_, f) => ecouteurs.push(f) };
+    const window = { MH: {}, addEventListener: (_, f) => ecouteurs.push(f), dispatchEvent() {} };
     const fin = src.slice(src.indexOf("        window.addEventListener('popstate'", src.indexOf('window.MH.surcouche = function')));
     const popstate = fin.slice(0, fin.indexOf('    })();'));
     const reculer = (n) => attente.push(() => {

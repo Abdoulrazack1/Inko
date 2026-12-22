@@ -947,6 +947,8 @@
         // l'historique à la pile une opération à la fois.
         let poses = 0, enRetour = 0;
         function accorder() {
+            // UXD-16 : l'application mobile annonce à Android qui prendra le retour.
+            window.dispatchEvent(new CustomEvent('inko:surcouches'));
             if (enRetour || poses === pile.length) return;
             try {
                 if (poses > pile.length) { enRetour = poses - pile.length; history.go(-enRetour); return; }
