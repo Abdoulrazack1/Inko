@@ -7,10 +7,13 @@
    couvertures par rangée. Chaque filtre est un bouton qui ouvre ses choix ;
    les couvertures ont toute la largeur. */
 .cat-filtres { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Quels filtres la source sait tenir n'est pas encore connu : la rangée garde
+   sa hauteur, sans montrer des boutons qui disparaîtraient aussitôt. */
+.cat-filtres[data-attente] { visibility: hidden; flex: 0 1 0; min-width: 0; height: 36px; overflow: hidden; }
 @media (min-width: 901px) {
   /* Les filtres à gauche, le compte, la vue et le tri à droite ; faute de place, dessous. */
   .cat-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
-  .cat-outils > .results-header { flex: 1 0 320px; margin: 0; }
+  .cat-outils > .results-header { flex: 1 0 280px; margin: 0; }
 }
 .filter-section { position: relative; }
 .filtre-ouvre, .cat-filtres > .filter-section > .filter-select {

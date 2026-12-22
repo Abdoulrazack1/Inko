@@ -8,6 +8,7 @@
     let lastResults   = [];
     let lastTotal     = 0;
     let allTags       = [];
+    let genresLus     = false;        // la liste des genres de la source est arrivée
     let activeTags    = new Set();   // genres (multi)
     // Audit AMEL-05 : un genre a trois états — neutre, inclus, exclu. Deux
     // ensembles disjoints plutôt qu'une valeur par genre : les deux listes
@@ -41,14 +42,15 @@
         restoreCtx();        // restaure le dernier contexte (filtres/tri/vue)
         readURLParams();     // l'URL (?q=, ?tag=, ?sort=) reste prioritaire
         if (location.search) filtresDuLien = JSON.stringify(filtresActuels());
-        try { allSources = localStorage.getItem('inko_cat_allsrc') === '1'; } catch (e) { window.MH?.err?.('catalogue.js', e); }
         bindEvents();
         brancherRecherche();
         renderSourceBar();   // bascule source unique / toutes les sources
 
         // Sections annexes : chargement non bloquant, en parallèle
-        loadSourceInfo().then(renderChips).catch(() => {});   // renseigne aussi la description
-        loadTags().then(renderFilterSidebar).catch(() => {});
+        filtresConnus([
+            loadSourceInfo().then(renderChips).catch(() => {}),   // renseigne aussi la description
+            loadTags().then(renderFilterSidebar).catch(() => {}),
+        ]);
         renderTeamPicks();
         renderFocus();
         renderLatestMini();
@@ -249,6 +251,7 @@
             allSources = true;
             try { localStorage.setItem('inko_cat_allsrc', '1'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
             currentPage = 1; renderSourceBar(); renderChips();
+            syncSortOptions(); syncSectionsFiltres(); filtresConnus();
             await runSearch();
         }));
         bar.querySelectorAll('[data-src]').forEach(b => b.addEventListener('click', async () => {
@@ -266,7 +269,7 @@
             sourceInfo = sourcesList.find(s => s.id === b.dataset.src) || null;
             renderSourceBar(); renderChips(); syncSortOptions(); syncSectionsFiltres();
             renderFiltresEtendus(); syncSidebarState();
-            loadTags().then(renderFilterSidebar).catch(() => {});
+            filtresConnus([loadTags().then(renderFilterSidebar).catch(() => {})]);
             await runSearch();
         }));
     }
@@ -499,6 +502,8 @@
         renderTagGroup(document.getElementById('filterFormats'), formats, '');
         toggleSection('filterThemes', themes.length);
         toggleSection('filterFormats', formats.length);
+        genresLus = true;
+        syncSectionsFiltres();
 
         const statusEl = document.getElementById('filterStatus');
         if (statusEl) {
@@ -868,9 +873,30 @@
     // qui ne change rien est pire qu'un filtre absent : on le coche, le résultat
     // ne bouge pas, et on croit le catalogue cassé.
     function syncSectionsFiltres() {
+        if (!allSources && !sourceInfo) return;
         document.querySelectorAll('.filter-section[data-filter]').forEach(sec => {
+            // Thèmes et formats dépendent aussi de la liste des genres : tant
+            // qu'elle n'est pas lue, ils restent comme la dernière fois.
+            if (!genresLus && ['themes', 'formats'].includes(sec.dataset.groupe)) return;
             sec.hidden = !sourceGere(sec.dataset.filter);
         });
+    }
+
+    // ── Quels filtres montrer, avant que le hub ait répondu ──
+    const rangeeFiltres = document.getElementById('filtersSidebar');
+    const cleFiltres = () => (allSources ? '*' : API.sources.current);
+    function filtresMemorises() {
+        const l = MEMOIRE.montres(cleFiltres());
+        if (!l || !rangeeFiltres) return;
+        for (const s of rangeeFiltres.querySelectorAll('.filter-section')) s.hidden = !l.includes(s.dataset.groupe);
+        rangeeFiltres.removeAttribute('data-attente');
+    }
+    async function filtresConnus(attendre = []) {
+        const cle = cleFiltres();
+        await Promise.all(attendre);
+        if (!rangeeFiltres || cle !== cleFiltres()) return;
+        rangeeFiltres.removeAttribute('data-attente');
+        if (sourceInfo) MEMOIRE.garderMontres(cle, [...rangeeFiltres.querySelectorAll('.filter-section')].filter(s => !s.hidden && s.style.display !== 'none').map(s => s.dataset.groupe));
     }
 
     const LANGUES = [
@@ -1474,5 +1500,9 @@
         document.addEventListener('click', () => setTimeout(majBouton, 0), true);
     }
     initFeuilleFiltres();
+
+    // Tout de suite, sans attendre DOMContentLoaded : la page peut se peindre avant.
+    try { allSources = localStorage.getItem('inko_cat_allsrc') === '1'; } catch (e) { window.MH?.err?.('catalogue.js', e); }
+    filtresMemorises();
 
 })();
