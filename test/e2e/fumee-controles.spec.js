@@ -57,7 +57,9 @@ for (const nom of PAGES) {
         const echeance = Date.now() + 150_000;
         let interrompu = 0;
         const exceptions = [];
-        page.on('pageerror', e => exceptions.push(String(e.message || e).slice(0, 200)));
+        // Un aller-retour rapide fait renoncer le navigateur à l'animation entre
+        // deux pages, avant même le premier script : aucun code n'y peut rien.
+        page.on('pageerror', e => { if (!/^Transition was (aborted|skipped)/.test(e.message || '')) exceptions.push(String(e.message || e).slice(0, 200)); });
         page.on('dialog', d => d.dismiss().catch(() => { }));
         // Une page ouverte à côté (lien externe, nouvel onglet) est refermée aussitôt.
         page.context().on('page', p => { if (p !== page) p.close().catch(() => { }); });
