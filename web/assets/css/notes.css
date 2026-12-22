@@ -149,13 +149,9 @@
 .jr-suite { padding: var(--sp-5) 0; text-align: center; color: var(--text2); font-size: var(--t-s); }
 
 /* ── Un jour, ou une série : ce qui le nomme en marge, ce qu'on en dit à côté ── */
-.jr-day, .jr-group { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 var(--sp-5); padding: var(--sp-5) 0; border-top: 1px solid var(--border); }
-#jrBody > :is(.jr-day, .jr-group):first-child, .jr-astuce + .jr-day { border-top: 0; }
-.jr-day-title { margin: 0; color: var(--text2); font-family: inherit; font-size: var(--t-s); font-weight: 400; line-height: 1.4; }
-.jr-day-title b { display: block; color: var(--text); font-family: var(--font-head); font-size: var(--t-3xl); font-variant-numeric: tabular-nums; line-height: 1; }
-.jr-day-title span { color: var(--text); font-weight: 600; }
-.jr-day-title small { display: block; font-size: inherit; }
-.jr-pinned .jr-day-title svg { display: block; margin-bottom: var(--sp-2); color: var(--accent-text, var(--accent)); }
+.jr-group { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 var(--sp-5); padding: var(--sp-5) 0; border-top: 1px solid var(--border); }
+#jrBody > :is(.jour, .jr-group):first-child, .jr-astuce + .jour { border-top: 0; }
+.jr-pinned .jour-titre svg { display: block; margin-bottom: var(--sp-2); color: var(--accent-text, var(--accent)); }
 .jr-group-cover { grid-row: 1 / span 2; }
 .jr-group-cover img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
 .jr-group-title { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
@@ -169,11 +165,8 @@
   .jr-toolbar { flex-wrap: wrap; gap: 0 var(--sp-2); margin-top: var(--sp-4); }
   .jr-search { order: -1; flex: 1 1 100%; width: 100%; height: 44px; margin: 0 0 var(--sp-1); }
   .jr-ouvrir-filtres { margin-left: auto; }
-  .jr-day { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) 0; }
-  .jr-day-title { display: flex; align-items: baseline; gap: var(--sp-2); margin-bottom: var(--sp-2); }
-  .jr-day-title b { font-size: var(--t-2xl); }
-  .jr-pinned .jr-day-title { align-items: center; }
-  .jr-pinned .jr-day-title svg { margin: 0; }
+  .jr-pinned .jour-titre { align-items: center; }
+  .jr-pinned .jour-titre svg { margin: 0; }
   .jr-group { grid-template-columns: 56px minmax(0, 1fr); gap: 0 var(--sp-3); padding: var(--sp-4) 0; }
   .jr-group-cover { grid-row: auto; }
   .jr-group-cover img { width: 56px; }

@@ -387,7 +387,7 @@
         }
         const epinglees = notes.filter(n => n.pinned);
         const blocEpingle = epinglees.length && !filtreSerie && vue === 'carnet'
-            ? `<section class="jr-day jr-pinned"><h2 class="jr-day-title">${MH.icon('pin', 20)}<span>Épinglées</span></h2><div>${epinglees.map(renderNote).join('')}</div></section>` : '';
+            ? `<section class="jour jr-pinned"><h2 class="jour-titre">${MH.icon('pin', 20)}<span>Épinglées</span></h2><div>${epinglees.map(renderNote).join('')}</div></section>` : '';
         body.innerHTML = blocEpingle + (vue === 'carnet' ? renderCarnet(notes) : [...groups.values()].map(renderGroup).join(''));
         renderMoodTimeline(allNotes);   // audit AMEL-46
 
@@ -500,13 +500,6 @@
 
     // ── Carnet : un jour = ce qu'on a lu + ce qu'on a écrit ──
     const jourLocal = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
-    /** « 29 / nov. / dimanche » : le jour se repère au chiffre, comme sur un calendrier. */
-    function titreJour(j) {
-        const d = new Date(j + 'T12:00:00');
-        const auj = jourLocal(new Date()), hier = jourLocal(Date.now() - 864e5);
-        const nom = j === auj ? "Aujourd'hui" : j === hier ? 'Hier' : d.toLocaleDateString(MH.locale(), { weekday: 'long' });
-        return MH.html`<b>${d.getDate()}</b> <span>${MH.date(d, d.getFullYear() === new Date().getFullYear() ? 'moisSeul' : 'moisCourt')}</span> <small>${nom}</small>`;
-    }
     function renderCarnet(notes) {
         const filtre = filtreActifs() || !!requete();
         const jours = new Map();
@@ -530,8 +523,8 @@
                     <img src="${MH.cover(s.cover, MH.placeholderCover(s.mangaId))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(s.mangaId)}">
                     <span><b>${MH.esc(s.titre || 'Série')}</b>${s.chapitres ? `<small>${unite(s)} ${s.de === s.a || s.a == null ? s.de : `${s.de} → ${s.a}`}</small>` : ''}</span>
                 </a>`).join('')}${lu.length > 6 ? `<span class="jr-lu-plus">+${lu.length - 6}</span>` : ''}</div>` : '';
-            return `<section class="jr-day">
-                <h2 class="jr-day-title">${titreJour(j)}</h2>
+            return `<section class="jour">
+                <h2 class="jour-titre">${MH.titreJour(new Date(j + 'T12:00:00'))}</h2>
                 <div>${ligneLu}${ns.map(renderNote).join('')}</div>
             </section>`;
         }).join('');

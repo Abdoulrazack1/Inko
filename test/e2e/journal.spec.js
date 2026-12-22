@@ -52,8 +52,8 @@ test.describe('au téléphone', () => {
 
 test('sur PC : le jour en marge, les filtres à droite, les gestes d’une note dans son menu', async ({ page }) => {
     await ouvrir(page, NOTES);
-    await expect(page.locator('.jr-day-title').nth(1)).toHaveText(/1\s*déc\.\s*Aujourd'hui/);
-    await expect(page.locator('.jr-day-title').nth(2)).toHaveText(/30\s*nov\.\s*Hier/);
+    await expect(page.locator('.jour-titre').nth(1)).toHaveText(/1\s*déc\.\s*Aujourd’hui/);
+    await expect(page.locator('.jour-titre').nth(2)).toHaveText(/30\s*nov\.\s*Hier/);
     await expect(page.locator('#jrFiltres')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Filtres' })).toBeHidden();
 
@@ -71,7 +71,7 @@ test('sur PC : le jour en marge, les filtres à droite, les gestes d’une note 
     await note.getByRole('button', { name: 'Actions sur cette note' }).click();
     await page.getByRole('menuitem', { name: 'Désépingler' }).click();
     await expect(page.locator('.jr-pinned')).toHaveCount(0);
-    await expect(page.locator('.jr-day').last()).toContainText('son frère');
+    await expect(page.locator('.jour').last()).toContainText('son frère');
 
     // Par série : une fois chacune, sous sa couverture.
     await page.getByRole('button', { name: 'Par série' }).click();

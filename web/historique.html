@@ -24,18 +24,22 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/rangees.css">
+  <link rel="stylesheet" href="assets/css/jour-marge.css">
   <link rel="stylesheet" href="assets/css/historique.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
   <div class="container hi-page">
-    <h1 class="titre-page">Historique de lecture</h1>
-    <p class="hi-sous">Tous les chapitres que tu as lus, du plus récent au plus ancien.</p>
-    <div class="hi-outils">
-      <label><span>Série</span><input type="search" id="hiRecherche" placeholder="Rechercher une série…" autocomplete="off"></label>
-      <label><span>Remonter jusqu’au</span><input type="date" id="hiDate"></label>
+    <div class="hi-tete">
+      <h1 class="titre-page">Historique</h1>
+      <div class="hi-outils" id="hiOutils" hidden>
+        <input type="search" class="champ hi-search" id="hiRecherche" placeholder="Chercher une série" aria-label="Chercher une série" autocomplete="off">
+        <label class="hi-date"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="hiDateTexte">Aller à une date</span><input type="date" id="hiDate" aria-label="Aller à une date"></label>
+      </div>
     </div>
+    <p class="hi-resultat" id="hiResultat" role="status" hidden></p>
     <div id="hiListe"></div>
   </div>
   </main>
@@ -48,6 +52,7 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/feuille.js"></script>
+  <script src="assets/js/jour-marge.js"></script>
   <script src="assets/js/historique.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
