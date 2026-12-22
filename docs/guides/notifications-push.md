@@ -107,7 +107,7 @@ une installation antérieure garde l'ancien réglage, modifiable dans
 
 ### Vers courriel, Discord, Telegram, ntfy, Gotify ou un webhook, par compte
 
-Sur la page **Notifications**, « Recevoir ailleurs » : chacun relie ses canaux
+Sur la page **Notifications**, « Où les recevoir » : chacun relie ses canaux
 (huit au plus). Relier envoie un essai ; rien n'est gardé s'il n'arrive pas.
 Les canaux reçoivent ce que reçoit la cloche, au même moment : heures calmes,
 résumé du jour et séries en sourdine s'appliquent. Plusieurs nouveautés

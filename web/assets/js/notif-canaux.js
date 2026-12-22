@@ -105,12 +105,29 @@
         adapter();
     }
 
+    // Le navigateur ou le PC d'où l'on regarde : le premier endroit où recevoir.
+    async function cetAppareil() {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+        const b = $('ntEnablePush'), abonnement = async () => (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+        $('ntAppareilIco').innerHTML = MH.icon('ecran', 18);
+        $('ntAppareil').hidden = false;
+        try { b.checked = Notification.permission === 'granted' && !!(await abonnement()); } catch (e) { b.checked = false; }
+        b.addEventListener('change', async () => {
+            b.disabled = true;
+            if (b.checked) b.checked = !!(await MH.enablePush());
+            // Le hub oublie de lui-même un appareil qui ne répond plus.
+            else try { await (await abonnement())?.unsubscribe(); MH.toast('Cet appareil ne recevra plus rien'); } catch (e) { b.checked = true; MH.toastErreur(e); }
+            b.disabled = false;
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());
         // Sans hub, personne n'est là pour envoyer quand l'application est fermée.
         if (!API.isLoggedIn() || !$('ntCanaux') || (window.INKO_AUTONOME && !window.INKO_HUB)) return;
         $('ntCanalAjouter').addEventListener('click', ouvrir);
         $('ntCanauxListe').addEventListener('click', geste);
+        cetAppareil();
         await charger();
     });
 })();

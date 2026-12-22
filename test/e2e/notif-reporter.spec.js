@@ -70,3 +70,48 @@ test('la liste se lit par jour et passe avant les réglages', async ({ page }) =
     await page.setViewportSize({ width: 900, height: 900 });
     expect((await b('#ntPrefs')).y).toBeGreaterThan((await page.locator('.nt-ligne').last().boundingBox()).y);
 });
+
+// UXD-63 : la série d'abord, un seul « ⋯ » au doigt, et la même ligne dans la cloche.
+const serie = (id, titre, corps, extra = {}) => ({ id, type: 'new_chapter', title: titre, body: corps, link: `/chapitre.html?manga=m${id}&chapter=1`, read: false, at: new Date().toISOString(), count: 1, archivedAt: null, ...extra });
+const LISTE = [serie(1, '3 nouveaux chapitres', 'Berserk · 3 chapitres à lire (reprends au 375)'), serie(2, 'Nouveau chapitre', 'Re:Zero · Arc 4 · Chap. 12', { read: true }), { ...serie(3, '@Yanis a répondu à ton commentaire', 'Pareil !'), type: 'reply' }];
+
+test.describe('au doigt', () => {
+    test.use({ hasTouch: true, isMobile: true });
+    test('« ⋯ » rassemble les gestes ; une série se tait, et le geste s’annule', async ({ page }) => {
+        await passerPremierLancement(page, { consentement: true });
+        await page.route(/\/me\/notifications(\?|$)/, (r) => r.fulfill({ json: { items: LISTE, total: 3, unread: 2 } }));
+        const demandes = [];
+        await page.route(/\/me\/notif-watch\//, (r) => { demandes.push([r.request().url().split('/').pop(), r.request().postDataJSON().notify]); r.fulfill({ json: { ok: true } }); });
+        await page.goto('/notifications.html');
+        const l = page.locator('.nt-ligne');
+        await expect(l.locator('.nt-title')).toHaveText(['Non lueBerserk', 'Re:Zero · Arc 4', 'Non lue@Yanis a répondu à ton commentaire']);
+        await expect(l.locator('.nt-text')).toHaveText(['3 nouveaux chapitres · reprends au 375', 'Chap. 12', 'Pareil !']);
+        await expect(page.locator('#ntFreshness')).toHaveText('2 non lues');
+        await expect(l.first().getByRole('button')).toHaveCount(1);
+        await l.last().getByRole('button', { name: 'Plus d’actions' }).tap();
+        await expect(page.getByRole('menuitem')).toHaveText(['Me la rappeler plus tard', 'Archiver']);
+        await page.goBack();
+        await expect(page.locator('.mh-feuille')).toHaveCount(0);
+        await l.first().getByRole('button', { name: 'Plus d’actions' }).tap();
+        await page.getByRole('menuitem', { name: 'Ne plus me prévenir pour cette série' }).tap();
+        await expect(page.locator('#mh-bandeau')).toContainText('« Berserk » ne t’enverra plus de notification');
+        await page.locator('#mh-bandeau').getByRole('button', { name: 'Annuler' }).tap();
+        await expect.poll(() => demandes).toEqual([['m1', false], ['m1', true]]);
+    });
+});
+
+test('la cloche montre les mêmes lignes, et mène à la page', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await passerPremierLancement(page, { consentement: true });
+    let lues = false;
+    await page.route(/\/me\/notifications(\?|$)/, (r) => r.fulfill({ json: { items: LISTE.map((n) => ({ ...n, read: n.read || lues })), total: 3, unread: lues ? 0 : 2 } }));
+    await page.route(/\/me\/notifications\/read-all$/, (r) => { lues = true; r.fulfill({ json: { ok: true } }); });
+    await page.goto('/bibliotheque.html');
+    await page.locator('#btnNotif').click();
+    const dd = page.locator('#notifDropdown');
+    await expect(dd.locator('.nt-item.unread')).toHaveCount(2);
+    await dd.getByRole('button', { name: 'Tout marquer lu' }).click();
+    await expect(dd.locator('.nt-item.unread')).toHaveCount(0);
+    await expect(dd.getByRole('button', { name: 'Tout marquer lu' })).toHaveCount(0);
+    await expect(dd.getByRole('link', { name: 'Voir toutes les notifications' })).toHaveAttribute('href', 'notifications.html');
+});

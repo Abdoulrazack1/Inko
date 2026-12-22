@@ -26,58 +26,53 @@
         recommandation: 'heart',   // SOC-04
         recherche_alerte: 'search',   // DEC-08
     }[t] || 'bell');
-    window.MH.notifItemHTML = function (n, { variant = 'page', timeAgo } = {}) {
-        const ago = (timeAgo || notifTimeAgo)(n.at);
-        const iconName = window.MH.notifIconName(n.type);
-        /* Audit AMEL-53 : une série qui publie trois fois entre deux visites
-           occupait trois lignes. Elle n'en occupe plus qu'une, et la pastille
-           dit combien de parutions elle recouvre — l'information perdue par le
-           regroupement est ainsi rendue, sans reprendre la place. */
-        // `aria-label` et pas seulement `title` : un lecteur d'écran annoncerait
-        // sinon « Nouveau chapitre 8 », qui ne veut rien dire.
-        const pastille = n.count > 1
+    /**
+     * UXD-63 : la série d'abord, ce qui lui arrive dessous. Le hub écrit
+     * « Nouveau chapitre » en titre et « Série · Chap. 12 » en texte : dix
+     * lignes de suite commençaient par les mêmes mots.
+     */
+    function mots(n) {
+        const titre = String(n.title || ''), corps = String(n.body || '');
+        if (n.type !== 'new_chapter') return { titre, sous: corps };
+        const retour = /^(.+) reprend : (chap\. .+)$/.exec(corps);
+        if (retour) return { titre: retour[1], sous: `${titre} · ${retour[2]}` };
+        const k = corps.lastIndexOf(' · ');
+        if (k < 1) return { titre, sous: corps };
+        const reste = corps.slice(k + 3), reprise = /\(reprends au (.+)\)$/.exec(reste);
+        return { titre: corps.slice(0, k), sous: reprise ? `${titre} · reprends au ${reprise[1]}` : titre === 'Nouveau chapitre' ? reste : `${titre} · ${reste}` };
+    }
+    window.MH._motsNotif = mots;
+    window.MH.notifItemHTML = function (n, { timeAgo } = {}) {
+        const m = mots(n);
+        /* Audit AMEL-53 : plusieurs parutions d'une même série tiennent sur une
+           ligne. Le texte dit d'ordinaire combien ; sinon, la pastille. */
+        const pastille = n.count > 1 && !/\d/.test(n.title || '')
             ? `<span class="nt-count" title="${n.count} parutions regroupées" aria-label="${n.count} parutions regroupées">${n.count}</span>` : '';
-        if (variant === 'dropdown') {
-            return `
-                <a href="${esc(n.link || '#')}" data-nid="${n.id}" style="display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);text-decoration:none;color:inherit;background:${n.read ? 'transparent' : 'rgba(255,140,66,.07)'}">
-                    ${n.image
-                        ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="flex:0 0 auto;width:34px;height:46px;object-fit:cover;border-radius:6px;background:var(--bg3)">`
-                        : `<div style="flex:0 0 auto;color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 16)}</div>`}
-                    <div style="min-width:0">
-                        <div style="font-size:var(--t-s);font-weight:600;line-height:1.3">${esc(n.title || '')}${pastille}</div>
-                        ${n.body ? `<div style="font-size:var(--t-xs);color:var(--text2);line-height:1.35;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(n.body)}</div>` : ''}
-                        <div style="font-size:var(--t-xs);color:var(--text3);margin-top:3px">${ago}</div>
-                    </div>
-                </a>`;
-        }
-        // variant 'page' (notifications.html)
         return `
-            <a class="nt-item ${n.read ? '' : 'unread'}" href="${esc(n.link || '#')}" data-nid="${n.id}">
+            <a class="nt-item${n.read ? '' : ' unread'}" href="${esc(n.link || '#')}" data-nid="${n.id}">
                 ${n.image
-                    ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy" style="width:38px;height:52px;object-fit:cover;border-radius:7px;background:var(--bg3);flex:0 0 auto">`
-                    : `<div class="nt-ico" style="color:var(--accent-text, var(--accent))">${window.MH.icon(iconName, 18)}</div>`}
-                <div class="nt-body">
-                    <div class="nt-title">${esc(n.title || '')}${pastille}</div>
-                    ${n.body ? `<div class="nt-text">${esc(n.body)}</div>` : ''}
-                    <div class="nt-when">${ago}</div>
-                </div>
+                    ? `<img class="nt-cover" src="${cover(n.image)}" alt="" loading="lazy">`
+                    : `<span class="nt-ico">${window.MH.icon(window.MH.notifIconName(n.type), 20)}</span>`}
+                <span class="nt-body">
+                    <span class="nt-title">${n.read ? '' : '<span class="sr-only">Non lue</span>'}${esc(m.titre)}${pastille}</span>
+                    ${m.sous ? `<span class="nt-text">${esc(m.sous)}</span>` : ''}
+                </span>
+                <span class="nt-when">${(timeAgo || notifTimeAgo)(n.at)}</span>
             </a>`;
     };
 
     window.MH.remplirCloche = async function (setNotifBadge) {
         const dd = document.getElementById('notifDropdown');
         if (!dd) return;
-        dd.innerHTML = `<div style="padding:18px;text-align:center;color:var(--text3);font-size:var(--t-s)">Chargement…</div>`;
+        dd.innerHTML = '<p class="nt-cloche-attente">Chargement…</p>';
         let data = { items: [], unread: 0 };
         try { data = await window.API.notifications.list(30); } catch (e) { window.MH?.err?.('cloche.js', e); }
         setNotifBadge(data.unread || 0);
-        const head = `<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)">
-            <strong style="font-size:var(--t-s)">Notifications</strong>
-            <span style="display:flex;gap:12px;align-items:center">
-                <button id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications" style="background:none;border:none;color:var(--text3);font-size:var(--t-xs);cursor:pointer;display:inline-flex;align-items:center;gap:4px">↻ Actualiser</button>
-                ${data.items.length ? `<button id="notifMarkAll" style="background:none;border:none;color:var(--accent-text, var(--orange));font-size:var(--t-xs);cursor:pointer">Tout marquer lu</button>` : ''}
-                <a href="notifications.html" style="color:var(--text3);font-size:var(--t-xs);text-decoration:none">Voir tout →</a>
-            </span></div>`;
+        const nonLues = data.items.some((n) => !n.read);
+        const head = `<div class="nt-cloche-tete"><strong>Notifications</strong>
+                <button type="button" class="nt-geste" id="notifRefresh" title="Actualiser" aria-label="Actualiser les notifications">${window.MH.icon('refresh', 16)}</button>
+                ${nonLues ? `<button type="button" class="nt-geste" id="notifMarkAll" title="Tout marquer lu" aria-label="Tout marquer lu">${window.MH.icon('check', 18)}</button>` : ''}
+            </div>`;
         if (!data.items.length) {
             // DS-07 : dire d'où viendront les notifications, et y mener.
             dd.innerHTML = head;
@@ -88,7 +83,7 @@
                 actions: [{ libelle: 'Ma bibliothèque', href: 'bibliotheque.html' }],
             }));
         } else {
-            dd.innerHTML = head + data.items.map(n => window.MH.notifItemHTML(n, { variant: 'dropdown' })).join('');
+            dd.innerHTML = head + data.items.map(n => window.MH.notifItemHTML(n)).join('') + '<a class="nt-cloche-tout" href="notifications.html">Voir toutes les notifications</a>';
             dd.querySelector('#notifMarkAll')?.addEventListener('click', async (e) => {
                 e.preventDefault(); e.stopPropagation();
                 try { await window.API.notifications.markAll(); } catch (_) { window.MH?.err?.('cloche.js', _); }

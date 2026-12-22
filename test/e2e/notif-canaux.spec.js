@@ -31,7 +31,7 @@ test('au téléphone : relier Telegram, l’essai refusé se corrige sur place',
     const demandes = await hub(page);
     await page.goto('/notifications.html');
     await page.locator('[data-actions-plus]').click();
-    await page.getByRole('menuitem', { name: 'Recevoir ailleurs' }).click();
+    await page.getByRole('menuitem', { name: 'Où les recevoir' }).click();
     await page.getByRole('button', { name: 'Ajouter un canal' }).click();
     const f = page.getByRole('dialog', { name: 'Recevoir aussi par' });
     await expect(f.getByLabel('Adresse')).toHaveValue('moi@exemple.fr');
@@ -41,8 +41,8 @@ test('au téléphone : relier Telegram, l’essai refusé se corrige sur place',
     await expect(f.getByRole('alert')).toContainText('@BotFather');
     await f.getByLabel('Jeton du robot').fill('123456:bon');
     await f.getByRole('button', { name: 'Relier' }).click();
-    await expect(page.locator('.nt-canal')).toContainText(['Telegram']);
-    await expect(page.locator('.nt-canal-detail')).toHaveText('conversation 42');
+    await expect(page.locator('[data-canal]')).toContainText(['Telegram']);
+    await expect(page.locator('[data-canal] .nt-canal-detail')).toHaveText('conversation 42');
     expect(demandes.at(-1)).toEqual(['POST', '', '', { type: 'telegram', jeton: '123456:bon', conversation: '' }]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -52,7 +52,7 @@ test('au PC : un échec se lit, l’essai le lève, la pause et le retrait', asy
     await passerPremierLancement(page, { consentement: true });
     const demandes = await hub(page, { canaux: [{ id: 3, type: 'discord', nom: 'Discord', cible: 'discord.com', actif: true, erreur: 'Discord ne connaît plus ce lien : le webhook a été supprimé.' }] });
     await page.goto('/notifications.html');
-    const c = page.locator('.nt-canal');
+    const c = page.locator('[data-canal]');
     await expect(c.locator('.nt-canal-detail')).toHaveClass(/echec/);
     await c.getByRole('button', { name: 'Envoyer un essai par Discord' }).click();
     await expect(c.locator('.nt-canal-detail')).toHaveText('discord.com');

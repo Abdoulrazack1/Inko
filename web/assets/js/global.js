@@ -316,6 +316,7 @@
         lien:      '<path d="M10 13.5a5 5 0 0 0 7.1.4l3-3a5 5 0 0 0-7-7l-1.6 1.6"/><path d="M14 10.5a5 5 0 0 0-7.1-.4l-3 3a5 5 0 0 0 7 7l1.6-1.6"/>',
         reseau:    '<path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M2 9a15 15 0 0 1 20 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/>',
         cle:       '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9"/><path d="m16 7 3 3"/>',
+        muet:      '<path d="M13.7 21a2 2 0 0 1-3.4 0M18.6 13A17.9 17.9 0 0 1 18 8M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14M18 8a6 6 0 0 0-9.3-5M2 2l20 20"/>',
         horloge:   '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
         globe:     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c5 5.5 5 12.5 0 18-5-5.5-5-12.5 0-18z"/>',
         alerte:    '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
@@ -2680,7 +2681,7 @@
         const bell = u ? `
           <div class="notif-wrap" style="position:relative;display:inline-flex">
             <button class="header-icon-btn" id="btnNotif" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge" style="display:none;position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#b91c1c;color:#fff;font-size:var(--t-xs);font-weight:700;line-height:15px;text-align:center"></span></button>
-            <div id="notifDropdown" role="group" aria-label="Notifications" style="display:none;position:absolute;right:0;top:44px;width:330px;max-height:440px;overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:200"></div>
+            <div id="notifDropdown" role="group" aria-label="Notifications" style="display:none;position:absolute;right:0;top:44px;width:min(380px,92vw);max-height:min(560px,76vh);overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:200"></div>
           </div>` : '';
         // L'administration vivra dans une app dédiée (Inko Admin) — pas de
         // page admin dans l'app de lecture.
