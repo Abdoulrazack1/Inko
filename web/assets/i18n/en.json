@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Choisis d’abord un chapitre": "Pick a chapter first",
+    "Ouvre un chapitre, puis Réglages › Comparer avec une autre source.": "Open a chapter, then Settings › Compare with another source.",
+    "Aucune comparaison possible": "Nothing to compare",
+    "Traduction affichée": "Translation shown",
+    "Autre source": "Other source",
+    "Choisis une autre source en haut de la page.": "Pick another source at the top of the page.",
+    "Active ou ajoute une source, puis reviens ici.": "Enable or add a source, then come back here.",
     "Sept derniers jours": "Last seven days",
     "Mes autres objectifs": "My other goals",
     "Ajouter un objectif": "Add a goal",
@@ -1612,7 +1619,6 @@
     "Orange": "Orange",
     "Ordre non enregistré :": "Order not saved:",
     "Orientation de l'écran": "Screen orientation",
-    "Ouvre cette page depuis le lecteur : il manque la série ou le chapitre.": "Open this page from the reader: the series or chapter is missing.",
     "Ouvre le dock de musique en bas de page.": "Opens the music dock at the bottom of the page.",
     "Ouvre-le depuis tes fichiers importés, ou dépose-en un nouveau.": "Open it from your imported files, or drop in a new one.",
     "Ouvrir": "Open",
@@ -3108,6 +3114,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(.+) ne donne aucune page pour ce chapitre\\.$", "$1 returns no pages for this chapter."],
+      ["^(\\d+) pages?$", "$1 page(s)"],
+      ["^(\\d+) pages?, (\\d+) de plus$", "$1 page(s), $2 more"],
+      ["^Suivre cette série sur (.+) \\?$", "Follow this series on $1?"],
+      ["^La série est suivie sur (.+)\\.$", "The series is now followed on $1."],
       ["^Record : (\\d+)$", "Best: $1"],
       ["^(\\d+) jours? de lecture$", "$1 day(s) of reading"],
       ["^(\\d+) jours$", "$1 days"],

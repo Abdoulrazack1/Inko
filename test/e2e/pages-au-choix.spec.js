@@ -85,6 +85,8 @@ test('comparer : adopter la source de droite, puis annuler', async ({ page }) =>
     // Le cas d'un premier lancement : la session arrive après le contenu.
     await page.route(/\/auth\/local/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); });
     await page.goto('/comparer.html?manga=a1&chapter=c1&source=a');
+    // Au téléphone, « Adopter cette source » accompagne la source qu'on regarde (UXD-90).
+    await page.getByRole('button', { name: /^Deux/ }).click();
     await page.locator('#cmpAdopter').click();
     await page.getByRole('button', { name: 'Adopter', exact: true }).click();
     await expect(page.locator('#mh-bandeau')).toContainText('1 chapitre lu introuvable là-bas');

@@ -24,21 +24,25 @@
   <link rel="stylesheet" href="assets/css/listes.css">
   <link rel="stylesheet" href="assets/css/comparer.css">
 </head>
-<body class="page-body">
+<body class="page-body cmp-corps">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
     <div class="cmp" id="cmpRoot">
       <div class="cmp-bar">
-        <h1 class="cmp-titre" id="cmpTitre">Comparer deux traductions</h1>
+        <div class="cmp-quoi">
+          <h1 class="cmp-titre titre-page" id="cmpTitre">Comparer deux traductions</h1>
+          <p class="cmp-sous" id="cmpSous"></p>
+        </div>
         <div class="cmp-reglages">
-          <label class="cmp-choix">Comparer avec
-            <select id="cmpSourceB" disabled><option>Recherche des autres sources…</option></select>
+          <label class="cmp-choix"><span>Comparer avec</span>
+            <select class="champ" id="cmpSourceB" disabled><option>Recherche des autres sources…</option></select>
           </label>
-          <label class="cmp-sync"><input type="checkbox" id="cmpSync" checked> Défilement synchronisé</label>
+          <label class="cmp-sync">Défilement synchronisé <input type="checkbox" class="bascule" id="cmpSync" checked></label>
           <button type="button" class="btn btn-secondary btn-sm" id="cmpAdopter" hidden>Adopter cette source</button>
           <a class="btn btn-ghost btn-sm" id="cmpRetour" href="#">Retour au lecteur</a>
         </div>
       </div>
+      <div class="cmp-voir" id="cmpVoir" role="group" aria-label="Traduction affichée" hidden></div>
       <div class="cmp-colonnes">
         <section class="cmp-col" id="cmpA" aria-label="Première source"></section>
         <section class="cmp-col" id="cmpB" aria-label="Seconde source"></section>
@@ -53,6 +57,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/source-actuelle.js"></script>
   <script src="assets/js/comparer.js"></script>
   <span id="page-prete" hidden></span>
 </body>

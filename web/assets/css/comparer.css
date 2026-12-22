@@ -1,18 +1,60 @@
 /* comparer.html — le même chapitre chez deux sources, côte à côte. */
-.cmp { display: flex; flex-direction: column; height: calc(100vh - var(--header-h, 58px)); }
-.cmp-bar { display: flex; flex-wrap: wrap; gap: 10px var(--sp-4); align-items: center; justify-content: space-between; padding: 10px var(--sp-4); border-bottom: 1px solid var(--border); }
-.cmp-titre { font-size: var(--t-m); font-weight: 700; margin: 0; }
-.cmp-reglages { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: var(--t-s); color: var(--text2); }
-.cmp-choix select { margin-left: 6px; background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); }
-.cmp-sync { display: flex; gap: 6px; align-items: center; cursor: pointer; }
-.cmp-colonnes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-0); background: var(--border); }
+body.cmp-corps { padding-bottom: 0; }
+/* Du bas du bandeau au bas de l'écran : la page ne défile pas, les colonnes si. */
+.cmp { display: flex; flex-direction: column; height: calc(100vh - var(--cmp-haut, var(--header-h, 58px)) - var(--cmp-bas, 0px)); min-height: 420px; }
+.cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); padding: var(--sp-3) var(--page-cote) var(--sp-4); }
+.cmp-quoi { min-width: 0; }
+.cmp-titre { margin: 0; overflow: hidden; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }
+.cmp-sous { margin: var(--sp-1) 0 0; font-size: var(--t-s); color: var(--text2); }
+.cmp-sous:empty { display: none; }
+.cmp-reglages { flex: none; display: flex; align-items: center; gap: var(--sp-3) var(--sp-4); font-size: var(--t-s); color: var(--text2); }
+.cmp-choix, .cmp-sync { display: flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+.cmp-choix select { width: auto; max-width: 220px; }
+.cmp-sync { cursor: pointer; }
+.cmp-colonnes { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-0); background: var(--border); border-top: 1px solid var(--border); }
 /* Quand la PAGE n'a pas pu démarrer, il n'y a rien à comparer : le
    message se dit une fois, sur toute la largeur, au lieu de laisser un
    second panneau gris et muet à côté de lui. */
 .cmp-colonnes--seule { grid-template-columns: 1fr; }
-.cmp-col { overflow-y: auto; background: var(--bg); min-width: 0; }
-.cmp-tete { position: sticky; top: 0; z-index: 1; padding: var(--sp-2) var(--sp-3); font-size: var(--t-s); background: var(--bg2); border-bottom: 1px solid var(--border); color: var(--text2); }
-.cmp-tete strong { color: var(--text); }
-.cmp-page { display: block; width: 100%; height: auto; min-height: 120px; background: var(--bg3); }
+.cmp-col { position: relative; overflow-y: auto; min-width: 0; background: var(--bg); }
+.cmp-tete { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); background: var(--bg2); border-bottom: 1px solid var(--border); font-size: var(--t-s); color: var(--text2); }
+.cmp-tete .source-icon { width: 32px; height: 32px; font-size: var(--t-m); }
+.cmp-tete strong { min-width: 0; overflow: hidden; color: var(--text); font-size: var(--t-m); white-space: nowrap; text-overflow: ellipsis; }
+.cmp-nombre { flex: 1; white-space: nowrap; }
+.cmp-ou { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-page { display: block; width: 100%; height: auto; min-height: 50vw; background: var(--bg3); }
 .cmp-page + .cmp-page { margin-top: var(--sp-1); }
-.cmp-vide { padding: var(--sp-6) var(--sp-4); text-align: center; color: var(--text2); font-size: var(--t-s); }
+.cmp-voir { display: none; }
+
+@media (max-width: 1100px) {
+  .cmp-bar { flex-direction: column; align-items: stretch; }
+  .cmp-reglages { flex-wrap: wrap; }
+}
+@media (max-width: 1024px) {
+  .cmp { --cmp-bas: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px)); }
+}
+/* Deux planches de 190 px ne se lisent pas. Au téléphone, une seule à la
+   fois : les deux noms servent de bouton, et l'on reste au même endroit. */
+@media (max-width: 640px) {
+  /* Le titre est déjà dans le bandeau du haut. */
+  .cmp-bar { position: relative; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+  .cmp-sous { min-height: 34px; margin: 0; padding-right: 160px; overflow: hidden; line-height: 34px; white-space: nowrap; text-overflow: ellipsis; }
+  html[data-encre] .cmp-sous { min-height: 48px; line-height: 48px; }
+  .cmp--vide .cmp-bar { display: none; }
+  .cmp--vide .cmp-colonnes { border-top: 0; }
+  #cmpRetour { position: absolute; top: var(--sp-3); right: var(--sp-4); }
+  .cmp-choix { flex: 1 1 100%; }
+  .cmp-choix > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cmp-sync, .cmp:not([data-vue="cmpB"]) #cmpAdopter { display: none; }   /* on adopte celle qu'on regarde */
+  .cmp-choix select { flex: 1; max-width: none; }
+  .cmp-voir:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); margin: 0 var(--sp-4) var(--sp-3); padding: var(--sp-1); border-radius: var(--r-carte); background: var(--bg3); }
+  .cmp-voir button { min-width: 0; min-height: 48px; padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text2); font: inherit; text-align: left; cursor: pointer; }
+  .cmp-voir b { display: block; overflow: hidden; font-size: var(--t-s); font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+  .cmp-voir small { font-size: var(--t-xs); }
+  .cmp-voir [aria-pressed="true"] { background: var(--puce-on-fond); color: var(--puce-on-encre); }
+  .cmp-colonnes { grid-template-columns: minmax(0, 1fr); }
+  .cmp-col { grid-area: 1 / 1; }
+  .cmp-tete { display: none; }
+  .cmp-page { min-height: 120vw; }
+  .cmp:not([data-vue="cmpB"]) #cmpB, .cmp[data-vue="cmpB"] #cmpA { visibility: hidden; }
+}
