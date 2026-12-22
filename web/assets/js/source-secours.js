@@ -35,8 +35,20 @@
      * Cherche le chapitre `numero` de `titre` ailleurs. Rend
      * { source, nomSource, mangaId, chapitre, pages } ou null.
      */
-    async function chercher({ titre, numero, enPanne, API, MH, max = 4 }) {
-        if (!titre || numero == null || !Number.isFinite(parseFloat(numero))) return null;
+    async function chercher({ titre, numero, enPanne, API, MH, max = 4, liees = [] }) {
+        if (numero == null || !Number.isFinite(parseFloat(numero))) return null;
+        const lire = async (source, mangaId, nomSource) => {
+            const chs = await API.mangas.chaptersFor(source, mangaId, {});
+            const c = chapitreDeMemeNumero(chs.results || chs.chapters || [], numero);
+            const p = c && await API.mangas.pagesFor(source, c.id);
+            return (p?.pages || []).length ? { source, nomSource, mangaId, chapitre: c, pages: p.pages } : null;
+        };
+        // BIB-09 : les sources liées à la série d'abord. Rien à deviner, c'est elle.
+        for (const l of liees) {
+            if (l.source === enPanne) continue;
+            try { const r = await lire(l.source, l.id, MH?.sourceName?.(l.source) || l.source); if (r) return r; } catch (e) { /* muette aussi */ }
+        }
+        if (!titre) return null;
         let sources = [];
         try { sources = (await API.sources.list()) || []; } catch (e) { return null; }
         const liste = candidates(sources, enPanne, {
@@ -50,12 +62,8 @@
                 const r = await API.mangas.searchFor(s.id, { q: titre, limit: 6 });
                 const m = (r.results || []).find(x => norm(x.title) === cible);
                 if (!m) continue;
-                const chs = await API.mangas.chaptersFor(s.id, m.id, {});
-                const c = chapitreDeMemeNumero(chs.results || chs.chapters || [], numero);
-                if (!c) continue;
-                const p = await API.mangas.pagesFor(s.id, c.id);
-                if (!(p?.pages || []).length) continue;
-                return { source: s.id, nomSource: s.name || s.id, mangaId: m.id, chapitre: c, pages: p.pages };
+                const trouve = await lire(s.id, m.id, s.name || s.id);
+                if (trouve) return trouve;
             } catch (e) { /* cette source aussi est muette : la suivante */ }
         }
         return null;

@@ -89,6 +89,7 @@
                     cover: /^data:/.test(f.cover || '') ? (f.coverSource || null) : f.cover,
                     source: f.source, status: f.status, category: f.category,
                     lastChapter: f.lastChapter,
+                    ...(f.liees?.length ? { liees: f.liees } : {}),   // BIB-09 : lues par sources-liees.js
                 }));
                 if (!slim.length) {
                     const avant = this.getCachedLibrary();

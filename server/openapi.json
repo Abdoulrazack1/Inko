@@ -2943,6 +2943,43 @@
         }
       }
     },
+    "/me/favorites/{mangaId}/sources": {
+      "put": {
+        "summary": "PUT /me/favorites/:mangaId/sources",
+        "operationId": "User_definirSources",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "mangaId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/favorites/{mangaId}/archive": {
       "put": {
         "summary": "PUT /me/favorites/:mangaId/archive",

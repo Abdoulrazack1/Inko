@@ -313,6 +313,7 @@ router.post  ('/me/favorites/reparer-couvertures',  auth.authRequired, relayLimi
 router.put   ('/me/favorites/:mangaId/category', auth.authRequired, schema({ category: T.texte(100), title: T.texte(512), cover: T.texte(65536), source: T.texte(64) }), User.setFavoriteCategory);
 router.put   ('/me/favorites/:mangaId/meta',     auth.authRequired, schema({ title: T.texte(2000), cover: T.texte(65536) }), User.completerFavori);
 router.put   ('/me/favorites/:mangaId/perso',    auth.authRequired, writeLimiter, schema({ title: T.texte(2000), titleAlt: T.texte(2000), author: T.texte(2000), description: T.texte(20000), tags: T.ou(T.texte(5000), T.liste(T.texte(200), 200)), cover: T.texte(262144) }), User.definirPerso);
+router.put   ('/me/favorites/:mangaId/sources',  auth.authRequired, writeLimiter, schema({ sources: T.liste(T.objet(), 10).requis() }), User.definirSources);   // BIB-09
 router.put   ('/me/favorites/:mangaId/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), User.archiverFavori);   // BIB-20
 router.put   ('/me/favorites/:mangaId/rappel',   auth.authRequired, writeLimiter, schema({ jours: T.entier(1, 365), chapitres: T.entier(1, 500) }), User.definirRappel);   // BIB-21
 router.delete('/me/favorites/:mangaId/rappel',   auth.authRequired, User.retirerRappel);
@@ -392,7 +393,7 @@ router.delete('/devices/push-token',      auth.authRequired, Devices.retirerJeto
 
 router.get   ('/me/migrate',              auth.authRequired, Migration.liste);
 router.get   ('/me/migrate/candidats',    auth.authRequired, searchLimiter, Migration.candidats);
-router.post  ('/me/migrate',              auth.authRequired, writeLimiter, schema({ de: T.objet(), vers: T.objet(), conserver: T.liste(T.texte(64), 20) }),  Migration.migrer);
+router.post  ('/me/migrate',              auth.authRequired, writeLimiter, schema({ de: T.objet(), vers: T.objet(), conserver: T.liste(T.texte(64), 20), lier: T.booleen() }),  Migration.migrer);
 router.post  ('/me/migrate/:id/annuler',  auth.authRequired, writeLimiter, schema({}),  Migration.annuler);
 
 // Audit SEC-04 : cette route était la SEULE du groupe sans middleware d'auth.

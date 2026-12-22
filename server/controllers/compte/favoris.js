@@ -7,6 +7,7 @@ const corbeille = require('../../lib/corbeille');
 const etiquettes = require('../../lib/etiquettes');
 const fichePerso = require('../../lib/fiche-perso');
 const frequences = require('../../lib/frequences-categories');
+const sourcesLiees = require('../../lib/sources-liees');
 const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection, pagination, pageSql, repondrePage } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -41,6 +42,7 @@ async function getFavorites(req, res, next) {
             etiquettes: etiquettes.lire(r.etiquettes),   // FEA-21
             perso: fichePerso.lire(r.perso),   // BIB-07
             saga: r.saga || null, sagaRang: r.saga ? r.saga_rang ?? null : null,   // BIB-15
+            liees: sourcesLiees.lire(r.liees),   // BIB-09
             latestAt: r.latest_at || null,
             checkedAt: r.checked_at || null,
             archivedAt: r.archived_at || null,   // BIB-20
@@ -168,6 +170,19 @@ async function definirPerso(req, res, next) {
         await pool.query('UPDATE favorites SET perso = ? WHERE user_id = ? AND manga_id = ?',
             [perso ? JSON.stringify(perso) : null, req.user.id, req.params.mangaId]);
         res.json({ ok: true, perso });
+    } catch (e) { next(e); }
+}
+
+// PUT /me/favorites/:mangaId/sources { sources: [{ source, id }] } — la même
+// série ailleurs (BIB-09). Remplace la liste ; vide, la série n'a plus que la sienne.
+async function definirSources(req, res, next) {
+    try {
+        const [[f]] = await pool.query('SELECT source FROM favorites WHERE user_id = ? AND manga_id = ?', [req.user.id, req.params.mangaId]);
+        if (!f) return res.status(404).json({ error: 'Série absente de la bibliothèque' });
+        const liees = sourcesLiees.normaliser(req.body?.sources, f.source || 'mangadex');
+        await pool.query('UPDATE favorites SET liees = ? WHERE user_id = ? AND manga_id = ?',
+            [liees.length ? JSON.stringify(liees) : null, req.user.id, req.params.mangaId]);
+        res.json({ ok: true, liees });
     } catch (e) { next(e); }
 }
 
@@ -400,6 +415,7 @@ module.exports = {
     restaurerCorbeille,
     completerFavori,
     definirPerso,
+    definirSources,
     reparerCouvertures,
     getLibrary,
     setLibraryStatus,

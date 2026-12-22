@@ -36,6 +36,8 @@ interface Favori {
     /** Saga ou univers (BIB-15) et rang de la série dedans. */
     saga: string | null;
     sagaRang: number | null;
+    /** La même série ailleurs (BIB-09) : complète ses chapitres, et prend le relais. */
+    liees: Array<{ source: string; id: string }>;
 }
 
 interface Window {

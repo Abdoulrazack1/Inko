@@ -39,6 +39,8 @@ async function figer(page, theme) {
     // Ce qu'un essai précédent a laissé dans la base ne doit pas entrer dans l'image.
     await json(/\/api\/me\/progress\/[^/]+\/(appareils|history)/, []);
     await json(/\/api\/sources(\?|$)/, SOURCES);
+    // Une source en panne dans un autre essai ferait paraître son avertissement ici.
+    await json(/\/api\/extensions\/health/, []);
     await json(/\/api\/me\/stats(\?|$)/, STATS);
     await json(/\/api\/.*(updates|nouveautes|recommendations|suggestions)/, { results: [], items: [] });
     await page.route(/\/api\/img\?|\.invalid\//, (r) => {

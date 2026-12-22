@@ -10,13 +10,18 @@
     const appliquerEquipe = () => {
         const E = window.MH.equipes;
         // FIC-04 : lu dans une version, c'est lu dans toutes.
-        for (const c of chapitresBruts) if (c.versions) { const ids = E.idsDe(c); if (ids.some((x) => readChapsSet.has(x))) ids.forEach((x) => readChapsSet.add(x)); }
+        for (const c of chapitresBruts) if (c.versions || c.source) {
+            const ids = E.idsDe(c);
+            if (ids.some((x) => readChapsSet.has(x)) || (c.source && numerosLus.has(Number(c.chapter)))) ids.forEach((x) => readChapsSet.add(x));
+        }
         return E.appliquer(chapitresBruts, E.lire(API.sources.current, manga.id), E.langues());
     };
     /** Le chapitre qui porte cet identifiant, quelle que soit sa version. */
     const chapitreParId = (id) => (chapters || []).find((c) => window.MH.equipes.contient(c, id));
     const marquerLu = (c, oui) => window.MH.equipes.idsDe(c).forEach((x) => (oui ? readChapsSet.add(x) : readChapsSet.delete(x)));
     let readChapsSet= new Set();
+    let numerosLus = new Set();   // BIB-09 : une autre source a d'autres identifiants pour les mêmes chapitres
+    let liees = [];               // BIB-09 : la même série ailleurs, [{ source, id }]
     let progress    = null;
     let activeTab   = 'apercu';
     // Audit AMEL-98 : sur One Piece (1 183 chapitres), la liste brute est
@@ -92,6 +97,8 @@
                 favSource   = myFav?.source || null;
                 favCheckedAt = myFav?.checkedAt || null;
                 readChapsSet = new Set((allRead[manga.id] || []).map(r => r.chapterId));
+                numerosLus = new Set((allRead[manga.id] || []).map(r => Number(r.chapter)));
+                liees = myFav?.liees || [];
                 progress    = allProg[manga.id] || null;
             }
 
@@ -214,6 +221,9 @@
             + `mais publié${s} sur le lecteur officiel de l’éditeur — elle ne peut pas les servir ici.</div>`;
     }
 
+    let relais = null;   // BIB-09 : la source qui répond à la place de celle de la série
+    const noteRelais = () => (relais ? MH.html`<p class="chap-relais" role="status">${`${MH.sourceName(API.sources.current)} ne répond pas : chapitres de ${MH.sourceName(relais)} en attendant.`}</p>` : '');
+
     async function loadChapters() {
         try {
             // Pas de limite : la liste complète, même pour les très longues séries
@@ -228,6 +238,7 @@
             // affichait « 1 chapitre » sans un mot, et on en conclut que
             // l'application est cassee.
             chapitresAilleurs = Number(data.externes) || 0;
+            relais = data.relais || null;
             if (activeTab === 'chapitres') {
                 renderTab('chapitres');
             } else if (activeTab === 'apercu') {
@@ -235,7 +246,7 @@
                 // pour préserver les commentaires en cours de saisie et les similaires.
                 const cl = document.getElementById('apercuChapsList');
                 if (cl) {
-                    cl.innerHTML = (chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : '') + noteAilleurs();
+                    cl.innerHTML = noteRelais() + (chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : '') + noteAilleurs();
                     if (!chapters.length) cl.prepend(videChapitres());
                 } else {
                     renderTab('apercu');
@@ -276,7 +287,8 @@
         const src = sourcesConnues.find(x => x.id === API.sources.current);
         const artiste = manga.artist && manga.artist !== manga.author ? `Dessin : ${manga.artist}` : '';
         const demo = manga.demographic ? manga.demographic.charAt(0).toUpperCase() + manga.demographic.slice(1) : '';
-        return [artiste, demo, src?.name || API.sources.current || ''].filter(Boolean)
+        const nom = src?.name || API.sources.current || '';
+        return [artiste, demo, liees.length ? `${nom} et ${liees.length} autre${liees.length > 1 ? 's' : ''}` : nom].filter(Boolean)
             .map((f) => MH.html`<span class="serie-meta-item">${f}</span>`).join('');
     }
 
@@ -335,10 +347,9 @@
         // Le repli etait `|| manga.status`, c'est-a-dire la valeur BRUTE. Quand
         // la source ne renseigne pas le statut, elle vaut `null`, et le gabarit
         // ecrivait litteralement « null » a l'ecran — constate sur une fiche
-        // dont l'identifiant n'existe pas. Un tiret cadratin dit la meme chose
-        // sans avoir l'air d'une panne.
+        // dont l'identifiant n'existe pas. Sans statut, pas de pastille.
         const STATUTS = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
-        const statusLabel = STATUTS[manga.status] || (manga.status ? String(manga.status) : '—');
+        const statusLabel = STATUTS[manga.status] || (manga.status ? String(manga.status) : '');
         const enFile = !!window.UserData?.dansLaFile?.(manga.id, API.sources.current);
         const resumeChap = progress?.chapterId;
         // Libellé du bouton Reprendre : numéro de chapitre si connu, sinon générique
@@ -377,10 +388,7 @@
                          Remplie par updateTabsLabels(), avec les chapitres. -->
                     <span class="serie-meta-item" id="lastReleaseMeta" hidden></span>
                     ${manga.year ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(manga.year)}</span>` : ''}
-                    <span class="serie-meta-item">
-                        <span class="serie-meta-icon"></span>
-                        <span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span>
-                    </span>
+                    ${!statusLabel ? '' : `<span class="serie-meta-item"><span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span></span>`}
                     ${faits()}
                     ${(manga.langs || []).length ? `<span class="serie-meta-item">${manga.langs.slice(0, 6).map(l => `<span class="lang-badge">${MH.esc(String(l).toUpperCase())}</span>`).join('')}</span>` : ''}
                 </div>
@@ -431,6 +439,7 @@
                                 title="Reprendre à une date, ou quand assez de chapitres attendent"><span>Me le rappeler…</span><span class="serie-pop-val">${MH.esc(window.MHRappelSerie.libelle(rappelSerie))}</span></button>` : ''}
                             ${favorited ? `<button class="serie-pop-item" id="btnPerso" role="menuitem"><span>Modifier la fiche et la couverture…</span></button>
                                 <button class="serie-pop-item" id="btnSaga" role="menuitem"><span>Saga et ordre de lecture…</span></button>` : ''}
+                            ${favorited ? '<button class="serie-pop-item" id="btnSources" role="menuitem"><span>Sources de la série…</span></button>' : ''}
                             ${favorited ? `<button class="serie-pop-item" role="menuitem" data-migrer="${MH.esc(manga.id)}"
                                 data-migrer-source="${MH.esc(favSource || API.sources.current || '')}" data-migrer-titre="${MH.esc(manga.title || '')}"
                                 title="Suivre cette série depuis une autre source, en gardant ta progression"><span>Changer de source…</span></button>` : ''}
@@ -488,6 +497,15 @@
             }
         });
 
+        document.getElementById('btnSources')?.addEventListener('click', () => MH.sourcesLiees.gerer({
+            manga, source: favSource || API.sources.current, titre: manga.title, liees,
+            surChangement: async (nouvelles) => {
+                liees = nouvelles;
+                await API.me.favorites().catch(() => {});   // le miroir local, où la liste des chapitres lit les liens
+                renderHero();
+                loadChapters();
+            },
+        }));
         document.getElementById('btnNextUnread')?.addEventListener('click', () => {
             if (!chapters.length) { MH.toast('Chargement des chapitres en cours…'); return; }
             const asc = [...chapters].sort((a, b) => a.chapter - b.chapter);
@@ -1864,7 +1882,8 @@
                 <span class="chapter-date" title="${c.publishedAt ? MH.fullDate(c.publishedAt) : ''}">${c.publishedAt ? MH.relTime(c.publishedAt) : ''}</span>
                 <span class="chapter-time">${c.pages ? c.pages + ' p.' : ''}</span>
                 <span class="chapter-time">${(c.lang || '').toUpperCase()}</span>
-                ${c.scanlator ? `<span class="chapter-time chapter-equipe" title="Équipe de traduction">${MH.esc(c.scanlator)}</span>` : ''}
+                ${c.source ? `<span class="chapter-time chapter-equipe" title="Lu sur une autre source de la série">${MH.esc(MH.sourceName(c.source))}</span>`
+        : c.scanlator ? `<span class="chapter-time chapter-equipe" title="Équipe de traduction">${MH.esc(c.scanlator)}</span>` : ''}
                 ${window.MH.equipes.versionsDe(c).length > 1 ? `<button type="button" class="chapter-versions" data-versions="${MH.esc(c.id)}" aria-haspopup="menu" aria-label="${window.MH.equipes.versionsDe(c).length} versions" title="Choisir une autre version de ce chapitre">${MH.icon('copy', 12)}${window.MH.equipes.versionsDe(c).length}</button>` : ''}
                 <button class="chapter-bm${isBm ? ' on' : ''}" title="${isBm ? 'Retirer le signet' : 'Ajouter un signet'}"
                     data-bm="${MH.esc(c.id)}" data-bmnum="${MH.esc(c.chapter)}" data-bmtitle="${MH.esc(c.title || '')}">${MH.icon('bookmark', 14)}</button>
@@ -1914,7 +1933,7 @@
                 titre: `Chapitre ${c.chapter}`, x: r.left, y: r.bottom + 4, declencheur: b,
                 entrees: window.MH.equipes.versionsDe(c).map((v) => ({
                     ico: v.id === c.id ? 'check' : 'book',
-                    libelle: [(v.lang || '').toUpperCase(), v.scanlator || (v.title && v.title !== c.title ? v.title : ''), v.publishedAt ? MH.relTime(v.publishedAt) : ''].filter(Boolean).join(' · ') || 'Autre version',
+                    libelle: [(v.lang || '').toUpperCase(), v.source && MH.sourceName(v.source), v.scanlator || (v.title && v.title !== c.title ? v.title : ''), v.publishedAt ? MH.relTime(v.publishedAt) : ''].filter(Boolean).join(' · ') || 'Autre version',
                     act: () => { window.location.href = MH.readerHref(manga.id, v.id, API.sources.current); },
                 })),
             });
@@ -2010,6 +2029,7 @@
                 </select>
                 ${MH.html`${blocEquipe()}`}
             </div>
+            ${noteRelais()}
             <p class="chap-manquants" id="chapManquants" hidden></p>
             <div class="chapters-list" id="chapsList"></div>
             ${noteAilleurs()}

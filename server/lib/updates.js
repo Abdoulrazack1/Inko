@@ -21,6 +21,7 @@ const extensions = require('../extensions/loader');
 const { planifier } = require('./ordonnanceur');
 const { listeDe } = require('./formes-extensions');
 const frequences = require('./frequences-categories');
+const sourcesLiees = require('./sources-liees');
 const { createNotification, purgerNotificationsLues, RETENTION_JOURS } = require('./notify');
 
 // Concurrence bornée (reprend le mapLimit du controller, ici partagé)
@@ -161,6 +162,27 @@ async function chapitresDe(src, mangaId, lang, { force = false, prio = 'normale'
     return chaps;
 }
 
+/**
+ * BIB-09 : les chapitres d'une série, complétés par ses autres sources. Sa
+ * source muette ou désinstallée, les autres suffisent ; toutes muettes, c'est
+ * l'erreur de la sienne qui remonte.
+ */
+async function chapitresDeSerie(f, lang, options) {
+    const src = extensions.get(f.source || 'mangadex') || extensions.defaultSource();
+    const lisible = (s) => !!s && typeof s.getChapters === 'function';
+    const unite = (s) => (s && s.unit) || 'chapter';
+    const autres = sourcesLiees.lire(f.liees).map((l) => ({ ...l, src: extensions.get(l.source) }))
+        // Des tomes et des chapitres ne se numérotent pas pareil.
+        .filter((l) => lisible(l.src) && (!lisible(src) || unite(l.src) === unite(src)));
+    const [sienne, ...listes] = await Promise.allSettled([
+        lisible(src) ? chapitresDe(src, f.manga_id, lang, options) : Promise.reject(new Error(`Source « ${f.source} » indisponible`)),
+        ...autres.map((l) => chapitresDe(l.src, l.id, lang, options)),
+    ]);
+    const recues = listes.map((r, i) => ({ source: autres[i].source, chapitres: r.status === 'fulfilled' ? r.value : [] }));
+    if (sienne.status === 'rejected' && !recues.some((r) => r.chapitres.length)) throw sienne.reason;
+    return sourcesLiees.completer(sienne.status === 'fulfilled' ? sienne.value : [], recues);
+}
+
 // Timeout par série (robustesse) : une source lente/bloquée (Cloudflare,
 // site HS) ne doit pas figer tout le scan.
 const PER_SERIES_MS = 20000;
@@ -222,7 +244,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         // Audit DB-02 : le statut est une colonne de `favorites` depuis la
         // migration 7 — plus de LEFT JOIN sur cette requête, qui tourne pour
         // chaque compte à chaque scan de mises à jour.
-        `SELECT f.manga_id, f.source, f.title, f.cover, f.last_chapter, f.status, f.checked_at, f.latest_at, f.notify, f.category
+        `SELECT f.manga_id, f.source, f.title, f.cover, f.last_chapter, f.status, f.checked_at, f.latest_at, f.notify, f.category, f.liees
          FROM favorites f
          WHERE ${where}`,
         params
@@ -314,14 +336,9 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         // UPD-07 : « Arrêter » — les séries pas encore commencées sont
         // laissées ; celles déjà en vol se terminent normalement.
         if (jeton && jeton.annule) { annulees++; return null; }
-        const src = extensions.get(f.source || 'mangadex') || extensions.defaultSource();
-        if (!src || typeof src.getChapters !== 'function') {
-            failures.push({ mangaId: f.manga_id, title: f.title || f.manga_id, cover: f.cover || null, error: `Source « ${f.source} » indisponible` });
-            return null;
-        }
         let chaps = [];
         try {
-            chaps = await chapitresDe(src, f.manga_id, lang, { force: force || !!mangaId, prio: mangaId ? 'haute' : 'normale' });
+            chaps = await chapitresDeSerie(f, lang, { force: force || !!mangaId, prio: mangaId ? 'haute' : 'normale' });
         } catch (e) {
             // §15.2 : l'échec est remonté, plus jamais avalé en silence
             failures.push({ mangaId: f.manga_id, title: f.title || f.manga_id, cover: f.cover || null, source: f.source, error: String(e.message || e).slice(0, 200) });

@@ -173,7 +173,7 @@
     const formes = {
         favori: (s) => (f) => ({
             etiquettes: [], archivedAt: null, category: null, cover: null, checkedAt: null, lastChapter: null, latestAt: null,
-            perso: null, saga: null, sagaRang: null, rappel: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
+            perso: null, liees: [], saga: null, sagaRang: null, rappel: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
             notify: !!s.notifWatch[f.mangaId], groupee: false,
@@ -479,6 +479,13 @@
                 f.perso = Object.keys(corps || {}).length ? { ...corps } : null;
                 ecrire();
                 return { ok: true, perso: f.perso };
+            }
+            if (method === 'PUT' && sous === 'sources') {   // BIB-09
+                const f = s.favorites.find((x) => String(x.mangaId) === String(arg));
+                if (!f) return { ok: false };
+                f.liees = ((corps || {}).sources || []).filter((l, i, t) => l.source !== f.source && t.findIndex((x) => x.source === l.source) === i).slice(0, 5);
+                ecrire();
+                return { ok: true, liees: f.liees };
             }
             if (method === 'PUT' && sous === 'category') {
                 const f = s.favorites.find((x) => String(x.mangaId) === String(arg));

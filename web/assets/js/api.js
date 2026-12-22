@@ -1081,6 +1081,9 @@
 
         // ── Mangas (public, route automatiquement selon la source courante) ──
         mangas: {
+            // BIB-09 : posé par sources-liees.js sur la fiche et les lecteurs ; les
+            // autres sources de la série y complètent ou remplacent la sienne.
+            _relais: null,
             _qs(params)        {
                 // Les tableaux deviennent des clés répétées (?status=a&status=b),
                 // ce qui permet de combiner plusieurs valeurs d'un même filtre.
@@ -1104,8 +1107,11 @@
             // `source` optionnel : sans lui on interroge la source COURANTE, ce
             // qui est faux dès qu'on résout une œuvre lue ailleurs (stats,
             // historique). Omis, le comportement d'origine est conservé.
-            get:      (id, source)  => get((source ? '/sources/' + encodeURIComponent(source) : API.mangas._prefix())
-                + `/mangas/${encodeURIComponent(id)}`).then(mapManga).then(m => noterTagsSerie(m, source || API.sources.current)),
+            get:      (id, source)  => {
+                const d = get((source ? '/sources/' + encodeURIComponent(source) : API.mangas._prefix())
+                    + `/mangas/${encodeURIComponent(id)}`).then(mapManga).then(m => noterTagsSerie(m, source || API.sources.current));
+                return source || !API.mangas._relais ? d : API.mangas._relais.fiche(d, API.sources.current, id);
+            },
             // BUG-01 : sans `source`, l'URL partait SANS préfixe et le serveur
             // appliquait la source courante. Mesuré pendant l'audit : 14
             // requêtes avec un identifiant étranger à la source appelée, dont
@@ -1120,19 +1126,27 @@
             getFrom:  (source, id)  => (source
                 ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}`).then(mapManga).then(m => noterTagsSerie(m, source))
                 : Promise.reject(new Error(`source inconnue pour « ${id} » — requête non envoyée (BUG-01)`))),
-            chapters: (id, params={}) => get(API.mangas._prefix() + `/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params)),
+            chapters: (id, params={}) => {
+                const d = get(API.mangas._prefix() + `/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params));
+                return API.mangas._relais ? API.mangas._relais.chapitres(d, API.sources.current, id, params) : d;
+            },
             // Même défaut que `getFrom`, mêmes conséquences : demander les
             // chapitres d'une série à un catalogue qui ne la contient pas.
             chaptersFor: (source, id, params={}) => (source
                 ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params))
                 : Promise.reject(new Error(`source inconnue pour « ${id} » — requête non envoyée (BUG-01)`))),
-            pages:    (chapterId)   => get(API.mangas._prefix() + `/chapters/${encodeURIComponent(chapterId)}/pages`),
+            // BIB-09 : « @weebcentral~01J… » se demande à WeebCentral, quelle que soit la source de la série.
+            _chapitre: (chapterId)  => {
+                const m = /^@([\w-]+)~([\s\S]+)$/.exec(String(chapterId));
+                return (m ? '/sources/' + encodeURIComponent(m[1]) : API.mangas._prefix()) + '/chapters/' + encodeURIComponent(m ? m[2] : chapterId);
+            },
+            pages:    (chapterId)   => get(API.mangas._chapitre(chapterId) + '/pages'),
             // Les pages d'un chapitre chez une source PRÉCISE (comparaison de
             // traductions : deux sources ouvertes en même temps).
             pagesFor: (source, chapterId) => (source
                 ? get(`/sources/${encodeURIComponent(source)}/chapters/${encodeURIComponent(chapterId)}/pages`)
                 : Promise.reject(new Error(`source inconnue pour « ${chapterId} » — requête non envoyée (BUG-01)`))),
-            text:     (chapterId)   => get(API.mangas._prefix() + `/chapters/${encodeURIComponent(chapterId)}/text`),
+            text:     (chapterId)   => get(API.mangas._chapitre(chapterId) + '/text'),
         },
 
         // ── User data (auth required) ──
@@ -1174,6 +1188,8 @@
                 if (r?.perso?.cover) r.perso.cover = proxyCover(r.perso.cover);
                 return r;
             }),
+            // BIB-09 : la même série sur d'autres sources ; remplace la liste.
+            definirSources:   (mangaId, sources) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/sources', { sources }),
             reparerCouvertures: (mangaIds) => request('POST', '/me/favorites/reparer-couvertures', { mangaIds }, { timeout: 90000 }),
             // BIB-15 : une saga, ses séries dans l'ordre ; une liste vide la défait.
             definirSaga:      (nom, series, ancien) => put('/me/sagas', { nom, series, ...(ancien ? { ancien } : {}) }),

@@ -23,6 +23,7 @@
 
 const { pool } = require('../config/db');
 const appariement = require('./appariement');
+const sourcesLiees = require('./sources-liees');
 
 const FENETRE_JOURS = 7;
 
@@ -140,8 +141,9 @@ async function suivreOeuvre(conn, userId, deId, versId) {
  * @param {{source:string, mangaId:string, titre?:string, cover?:string}} vers
  * @param {string[]} conserver  sous-ensemble de TRANSPORTABLE
  * @param {Array} chapitresCible  chapitres de la source d'arrivée : { id, number }
+ * @param {{ lier?: boolean }} [options]  `lier` : la source quittée reste liée à la série (BIB-09)
  */
-async function migrer(userId, de, vers, conserver, chapitresCible) {
+async function migrer(userId, de, vers, conserver, chapitresCible, { lier = false } = {}) {
     const garder = new Set((conserver || []).filter(x => TRANSPORTABLE.includes(x)));
     if (!garder.size) {
         const e = new Error('Rien à conserver : la migration n’aurait aucun effet.');
@@ -228,6 +230,18 @@ async function migrer(userId, de, vers, conserver, chapitresCible) {
             if (!memeId) {
                 await conn.query('DELETE FROM favorites WHERE user_id = ? AND manga_id = ?', [userId, de.mangaId]);
             }
+        }
+
+        // BIB-09 : les autres sources de la série la suivent, celle qu'on quitte
+        // aussi si on l'a demandé (fusion de deux fiches).
+        if (garder.has('favori') && avant.favori) {
+            const liees = sourcesLiees.normaliser([
+                ...sourcesLiees.lire(cible?.favori?.liees),
+                ...(lier && de.source ? [{ source: de.source, id: de.mangaId }] : []),
+                ...sourcesLiees.lire(avant.favori.liees),
+            ], vers.source);
+            await conn.query('UPDATE favorites SET liees = ? WHERE user_id = ? AND manga_id = ?',
+                [liees.length ? JSON.stringify(liees) : null, userId, vers.mangaId]);
         }
 
         if (garder.has('chapitres_lus') && reportes.length) {

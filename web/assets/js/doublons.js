@@ -60,6 +60,7 @@
                 de: { source: r.source, mangaId: r.mangaId },
                 vers: { source: cible.source, mangaId: cible.mangaId, titre: cible.title, cover: cible.cover },
                 conserver: ['favori', 'progression', 'chapitres_lus', 'notes', 'notation', 'signets'],
+                lier: true,   // BIB-09 : l'autre source continue d'aider celle qu'on garde
             });
         }
         return cible;
