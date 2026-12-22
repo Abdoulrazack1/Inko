@@ -58,6 +58,7 @@
         get quitterZoomCase() { return quitterZoomCase; },
         get readMode() { return readMode; },
         set readMode(v) { readMode = v; },
+        get reagir() { return reagir; },
         get refreshBookmarkBtn() { return refreshBookmarkBtn; },
         get renderModebar() { return renderModebar; },
         get renderThumbnails() { return renderThumbnails; },
@@ -108,8 +109,9 @@
     const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
     const { basculerTiroir } = window.MHLecteur.tiroir(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
-    const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderNextChapter, renderThumbnails } = window.MHLecteur.reperes(L);
-    const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre } = window.MHLecteur.clavier(L);
+    const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderThumbnails } = window.MHLecteur.reperes(L);
+    const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre } = window.MHLecteur.clavier(L);
+    const { renderNextChapter, showChapterTransition } = window.MHLecteur.fin(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
     const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, surRotation, toggleImmersive, toggleReaderSettings } = window.MHLecteur.reglages(L);
 
@@ -1216,22 +1218,20 @@
         annulerEnchainement();
         if (!next || currentPage < totalPages) return;   // seulement à la fin
 
-        const hote = document.querySelector('.reader-next-chapter');
-        if (!hote) return;
+        // En bas de l'écran, pas dans le bloc « À suivre » : en pages, il est
+        // sous la planche, et l'on partait sans avoir vu le seul bouton qui
+        // l'empêche.
         const info = document.createElement('div');
         info.id = 'autoNextCountdown';
-        info.className = 'next-chapter-countdown';
+        info.className = 'fin-delai';
+        info.setAttribute('role', 'status');
         let reste = Math.round(AUTONEXT_MS / 1000);
-        const peindre = () => {
-            info.innerHTML = `Chapitre suivant dans ${reste} s · `
-                + '<button type="button" class="next-chapter-cancel">Annuler</button>';
-            info.querySelector('.next-chapter-cancel').onclick = () => {
-                annulerEnchainement();
-                MH.toast?.('Enchaînement annulé');
-            };
-        };
-        peindre();
-        hote.appendChild(info);
+        info.innerHTML = MH.html`<span>Chapitre ${next.chapter}</span> <b>${reste} s</b>
+            <button type="button" class="btn btn-secondary btn-sm">Annuler</button>`.toString();
+        info.style.setProperty('--fin-delai', AUTONEXT_MS + 'ms');
+        info.querySelector('button').addEventListener('click', () => { annulerEnchainement(); MH.toast?.('Enchaînement annulé'); });
+        const peindre = () => { info.querySelector('b').textContent = `${reste} s`; };
+        document.body.appendChild(info);
 
         const tic = setInterval(() => {
             reste -= 1;
@@ -1242,25 +1242,17 @@
         minuterieEnchainement = setTimeout(() => {
             clearInterval(tic);
             if (!document.getElementById('autoNextCountdown')) return;   // annulé entre-temps
-            // `chapURL` est local à renderToolbar : on reprend la même forme
-            // d'URL que le lien « Lire → » juste au-dessus, source comprise.
-            const lien = document.getElementById('btnNextChapterCTA');
-            window.location.href = lien ? lien.getAttribute('href')
-                : `chapitre.html?manga=${encodeURIComponent(manga.id)}&chapter=${encodeURIComponent(next.id)}`;
+            window.location.href = urlChapitre(next);
         }, AUTONEXT_MS);
     }
 
     function renderDetails() {
         const el = document.getElementById('readerDetails');
         if (!el) return;
-        el.innerHTML = `
-        <div class="reader-details-block">
-            <h2 class="reader-block-title">Détails</h2>
-            <div class="detail-tags">
-                ${(manga.tags || []).slice(0, 8).map(g => `<span class="tag" style="font-size:var(--t-xs);padding:2px 8px">${MH.esc(g)}</span>`).join('')}
-            </div>
-            <div class="detail-summary"><strong>Synopsis :</strong><br>${MH.esc(manga.description || '')}</div>
-        </div>`;
+        const genres = (manga.tags || []).slice(0, 8);
+        el.innerHTML = MH.html`<h2 class="fin-titre-serie"><a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}">${manga.title}${MH.brut(MH.icon('chevron'))}</a></h2>
+            ${genres.length ? MH.html`<div class="detail-tags">${genres.map((g) => MH.html`<span class="tag">${g}</span>`)}</div>` : ''}
+            ${manga.description ? MH.html`<p class="detail-summary">${manga.description}</p>` : ''}`.toString();
     }
 
     // ── Controls globaux ──

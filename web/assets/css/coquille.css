@@ -174,34 +174,6 @@
   /* Un champ se vise au pouce, comme un bouton. */
   main :is(select, .champ, .set-input, .lib2-search, .jr-search, .chap-search-input):not(textarea, .champ--compact) { min-height: 44px; }
 }
-/* Une case à cocher en forme d'interrupteur : elle garde son rôle et son clavier. */
-.bascule { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 40px; height: 24px; margin: 0; border-radius: var(--r-pastille); background: var(--bg4); cursor: pointer; transition: background var(--transition); }
-.bascule::before { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--text2); transition: transform var(--transition), background var(--transition); }
-.bascule:checked { background: var(--puce-on-fond); }
-.bascule:checked::before { transform: translateX(16px); background: var(--puce-on-encre); }
-@media (forced-colors: active) { .bascule { appearance: auto; -webkit-appearance: auto; width: 20px; } .bascule::before { content: none; } }
-
-/* ══ Une notification (UXD-63) : la même ligne dans la cloche et sur la page ══
-   La couverture, la série, ce qui lui arrive, et depuis quand. Le point dit
-   qu'elle n'a pas été lue ; aucun cadre, aucun fond. */
-.nt-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-0) var(--sp-3); color: inherit; text-decoration: none; }
-.nt-item.unread::before { content: ""; position: absolute; top: 50%; left: -11px; width: 6px; height: 6px; transform: translateY(-50%); border-radius: 50%; background: var(--accent); }
-.nt-cover, .nt-ico { grid-row: 1 / 3; width: 44px; height: 66px; background: var(--bg3); }
-.nt-cover { object-fit: cover; }
-.nt-ico { display: grid; place-items: center; height: 44px; border-radius: 50%; color: var(--text2); }
-.nt-body { grid-row: 1 / 3; display: grid; gap: var(--sp-0); min-width: 0; }
-.nt-title { font-size: var(--t-s); font-weight: 500; line-height: 1.3; color: var(--text2); overflow-wrap: anywhere; }
-.nt-item.unread .nt-title { font-weight: 700; color: var(--text); }
-.nt-text { font-size: var(--t-s); line-height: 1.4; color: var(--text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.nt-when { grid-row: 1 / 3; font-size: var(--t-xs); color: var(--text3); white-space: nowrap; }
-.nt-count { display: inline-block; margin-left: var(--sp-2); padding: 0 var(--sp-2); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); font-size: var(--t-xs); font-weight: 700; line-height: 18px; vertical-align: middle; }
-.nt-geste { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); cursor: pointer; }
-.nt-geste:hover { background: var(--bg4); color: var(--text); }
-@media (pointer: coarse) { .nt-geste { width: 44px; height: 44px; } }
-.nt-cloche-tete { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); background: var(--bg2); border-bottom: 1px solid var(--border); }
-.nt-cloche-tete strong { flex: 1; font-family: var(--font-head); font-size: var(--t-m); }
-#notifDropdown > .nt-item { padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5); }
-#notifDropdown > .nt-item:hover { background: var(--bg3); }
 #notifDropdown > .nt-item + .nt-item { border-top: 1px solid var(--border); }
 #notifDropdown > .nt-item.unread::before { left: 9px; }
 .nt-cloche-attente { margin: 0; padding: var(--sp-5); text-align: center; color: var(--text2); font-size: var(--t-s); }
@@ -212,35 +184,6 @@
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-left: var(--sp-2); background: currentColor; opacity: .6; cursor: pointer;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px no-repeat; }
 input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
-
-/* UXD-80, UXD-81 : le décor d'un grand bloc. La couverture, agrandie et
-   floutée, sous un voile sombre qui prend sa teinte à une clarté fixe : le
-   texte blanc posé dessus se lit quelle que soit l'image. À mettre dans un
-   bloc en position relative, avec son propre z-index et ses coins ;
-   `--decor-texte` dit jusqu'où va le texte, `--decor-bout` ce qui reste du voile après. */
-.decor { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit; background: #1b1b20; }
-.decor img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.25); transform: scale(1.16); }
-.decor::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, rgba(14,14,17,.88), rgba(14,14,17,.72) var(--decor-texte, 52%), rgba(14,14,17,var(--decor-bout, .12))); }
-@supports (color: oklch(50% 0.1 40)) {
-  .teintee > .decor { --decor-voile: .19 calc(var(--teinte-c) * .45) var(--teinte-h); }
-  .teintee > .decor::after { background: linear-gradient(90deg, oklch(var(--decor-voile) / .9), oklch(var(--decor-voile) / .74) var(--decor-texte, 52%), oklch(var(--decor-voile) / var(--decor-bout, .1))); }
-}
-/* UXD-87 : le bloc qui porte ce décor. Rien ne s'ouvre dedans : les jetons du
-   sombre peuvent se poser sur lui en entier, quel que soit le thème. */
-.affiche {
-  position: relative; z-index: 0; border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
-  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78);
-  --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
-  --accent-text: #ffa26b; --green-text: #8fe3ab; --amber-text: #ffd08a; --red-text: #ffb4b4;
-}
-.affiche .skeleton { background: rgba(255,255,255,.12); }
-html[data-theme="contrast"] .affiche { background: #000; border: 1px solid #fff; --text2: #fff; --text3: #fff; --border: #fff; }
-html[data-encre] .affiche { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; --green-text: #000; --amber-text: #000; --red-text: #000; }
-/* Contraste élevé et mode liseuse : plus d'image sous le texte. */
-html[data-theme="contrast"] .decor { background: #000; }
-html[data-encre] .decor { background: #fff; }
-html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
-html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
 
 /* ── Une lecture en cours, en carte (UXD-80, UXD-82) ─────────
    La même carte sur l'accueil et dans la bibliothèque : la couverture, le

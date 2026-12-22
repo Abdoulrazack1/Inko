@@ -275,10 +275,6 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 }
 .reader-scrub::-moz-range-thumb, .rs-range::-moz-range-thumb, .ns-range::-moz-range-thumb, .lecteur-pied input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--text); }
 
-/* ── « À suivre » : une seule carte, pas une carte dans une carte ── */
-.reader-next-chapter .reader-next-chapter { flex: 1 1 260px; margin: 0; padding: 0; border: 0; background: none; }
-.reader-next-chapter .reader-next-chapter::before { display: none; }
-
 /* ── Le lecteur de mangas au téléphone (UXD-36) ───────────────
    Trois commandes : où l'on est (et la liste des chapitres), le signet, les
    réglages ; le reste dans « ⋯ ». Les modes sont dans les réglages : on les

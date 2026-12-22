@@ -64,8 +64,8 @@ test('le décor de l’affiche est une donnée : la dernière lecture (UXD-84)',
     const h = regle('.profil-hero');
     assert.ok(h, '.profil-hero');
     // Le bloc (coins, fond, encres) est celui de toutes les affiches (UXD-87).
-    const COQUILLE = lire('web', 'assets', 'css', 'coquille.css').replace(/\r\n/g, '\n');
-    assert.match(/\n\.affiche \{([^}]*)\}/.exec(COQUILLE)?.[1] || '', /border-radius: var\(--r-feuille\)/);
+    const BLOCS = lire('web', 'assets', 'css', 'blocs.css').replace(/\r\n/g, '\n');
+    assert.match(/\n\.affiche \{([^}]*)\}/.exec(BLOCS)?.[1] || '', /border-radius: var\(--r-feuille\)/);
     assert.match(HTML, /class="profil-hero affiche"/);
     assert.match(HTML, /class="decor" id="profilDecor" aria-hidden="true"/);
     assert.match(lire('web', 'assets', 'js', 'profil.js'), /poserDecor\(m\);/);
@@ -73,8 +73,8 @@ test('le décor de l’affiche est une donnée : la dernière lecture (UXD-84)',
     for (const page of ['profil.html', 'u.html']) assert.match(lire('web', page), /assets\/css\/profil-affiche\.css/, page);
     assert.ok(!/profil-hero/.test(lire('web', 'assets', 'css', 'profil.css') + lire('web', 'assets', 'css', 'u.css')), 'et rien ailleurs');
     // Contraste élevé et liseuse : plus d'encre blanche forcée sur du blanc.
-    assert.match(COQUILLE, /html\[data-encre\] \.affiche \{[^}]*--text: #000/);
-    assert.match(COQUILLE, /html\[data-theme="contrast"\] \.affiche \{/);
+    assert.match(BLOCS, /html\[data-encre\] \.affiche \{[^}]*--text: #000/);
+    assert.match(BLOCS, /html\[data-theme="contrast"\] \.affiche \{/);
     assert.ok(!/backdrop-filter/.test(AFFICHE));
 });
 
