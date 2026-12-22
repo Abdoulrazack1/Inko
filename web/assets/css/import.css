@@ -136,7 +136,6 @@
 /* FMT-09 : trouver la fiche, en couvertures */
 .fp-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
 .fp-recherche .champ { flex: 1; min-width: 0; }
-.fp-recherche .champ::-webkit-search-cancel-button { filter: grayscale(1); }
 .fp-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--sp-4) var(--sp-3); }
 .fp-carte { display: block; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fp-couv { display: grid; place-items: center; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg3); transition: opacity var(--transition); }

@@ -1,9 +1,11 @@
 # Aide — questions fréquentes
 
 Les réponses suivent l'interface telle qu'elle est : les noms entre
-guillemets sont ceux des boutons et des réglages.
+guillemets sont ceux des boutons et des réglages. La ligne « thème » sous chaque
+titre dit où le sujet est rangé dans le centre d'aide.
 
 ## Une source ne répond plus
+<!-- thème : Dépannage -->
 
 1. Ouvre la page **Sources** et clique **Essayer** sur la source en cause.
    Le bac à sable déroule la chaîne complète sur une série (recherche, fiche,
@@ -23,6 +25,7 @@ page anti-robot. Inko ne contourne pas ces protections : la source reste
 indiquée comme indisponible.
 
 ## Passer une série sur une autre source
+<!-- thème : Bibliothèque et listes -->
 
 Sur la fiche de la série, menu de la série › **Changer de source…**. Tu
 choisis ce qui suit : favori, progression, chapitres lus, notes, note sur 10,
@@ -32,6 +35,7 @@ nouvelle source. Il propose **Annuler la migration**, qui remet tout comme
 avant.
 
 ## Archiver une série sans la retirer
+<!-- thème : Bibliothèque et listes -->
 
 Dans la bibliothèque, clic droit (ou appui long) sur une série, puis
 **Archiver**. Elle quitte les vues et n'est plus vérifiée, mais sa
@@ -40,6 +44,7 @@ menu **⋯**, **Séries archivées**, puis **Rendre à la bibliothèque** sur la
 série.
 
 ## Ne plus sauter de ligne en lisant un roman
+<!-- thème : Romans -->
 
 Dans le lecteur de romans, **Réglages** (touche **S**) :
 - **Règle de lecture** : une bande claire de deux lignes suit la souris ou le
@@ -49,6 +54,7 @@ Dans le lecteur de romans, **Réglages** (touche **S**) :
   et la lecture vocale ne changent pas.
 
 ## Lire une note de bas de page sans perdre sa ligne
+<!-- thème : Romans -->
 
 Dans un roman ou un livre EPUB, touchez un appel de note (comme **[1]**) : la
 note s'ouvre dans une bulle, juste à côté. Échap, un toucher ailleurs ou un
@@ -56,6 +62,7 @@ défilement la referme. **Aller à la note** descend jusqu'à la note, comme
 avant.
 
 ## Renommer un personnage dans un roman
+<!-- thème : Romans -->
 
 Quand une traduction change le nom d'un personnage en cours de route,
 sélectionnez le nom dans le texte, puis touchez **Remplacer…** et écrivez le
@@ -66,6 +73,7 @@ la liste, une ligne par remplacement (`Ancien → Nouveau`), pour la série ou
 pour toute la source. Effacez une ligne pour revenir au texte d'origine.
 
 ## Changer la voix qui lit un roman
+<!-- thème : Romans -->
 
 Pendant la lecture audio, la petite barre en bas propose **Voix** : choisissez
 une des voix installées sur l'appareil pour la langue du livre, et sa hauteur
@@ -74,6 +82,7 @@ fait entendre une phrase. Le choix est retenu par langue : la voix choisie
 pour les romans en français ne lira pas un roman en anglais.
 
 ## Lire un roman avec ma propre police
+<!-- thème : Romans -->
 
 Dans le lecteur de romans, ouvrez les réglages (touche **S**), puis
 **Importer une police…** sous le choix de la police. Choisissez un fichier
@@ -82,6 +91,7 @@ Hyperlegible. Elle apparaît à côté de **Aérée** et reste sur cet appareil
 seulement. **Retirer ma police** l'efface et revient à la police d'origine.
 
 ## Faire glisser les pages en les tournant
+<!-- thème : Lire -->
 
 Dans le lecteur, **Réglages** (touche **S**), ligne **Passage d'une page à
 l'autre** : **Direct** (la page change d'un coup), **Glisser** (elle arrive
@@ -89,6 +99,7 @@ du côté où l'on lit) ou **Fondu**. Si les animations sont réduites, sur
 l'appareil ou dans **Paramètres**, les pages changent toujours d'un coup.
 
 ## Inviter quelqu'un sur mon hub
+<!-- thème : Comptes et foyer -->
 
 Dans **Paramètres**, carte **Comptes et signalements** (administrateurs d'un
 hub à plusieurs comptes), **Création de comptes** propose trois choix :
@@ -99,6 +110,7 @@ création de compte est déjà remplie avec son code. **Retirer** annule un lien
 encore inutilisé.
 
 ## Exporter mes téléchargements en CBZ
+<!-- thème : Fichiers et hors ligne -->
 
 Dans **Téléchargements**, **Exporter en CBZ** sous une série crée une archive
 lisible par toutes les liseuses de BD (et par Komga ou Kavita), avec un
@@ -109,6 +121,7 @@ Rien n'est retéléchargé : seules les pages déjà sur l'appareil sont incluse
 et les romans sont écartés.
 
 ## Composer mon accueil
+<!-- thème : Bibliothèque et listes -->
 
 En bas de l'accueil, **Personnaliser l'accueil** permet de masquer et de
 ranger les blocs. **Ajouter un rayon de ma bibliothèque** y ajoute un rayon
@@ -118,6 +131,7 @@ lu depuis 30 jours). Huit rayons au plus ; ✕ en retire un, **Rétablir**
 revient à l'accueil d'origine.
 
 ## Regrouper ma bibliothèque
+<!-- thème : Bibliothèque et listes -->
 
 À côté du tri, la liste **Sans regroupement** propose de découper la
 bibliothèque en sections : par statut, par source, par auteur, par catégorie,
@@ -126,6 +140,7 @@ titre d'une section pour la replier ou la déplier ; Inko s'en souvient.
 L'auteur est celui saisi dans la fiche de la série (**Modifier la fiche**).
 
 ## Agir sur plusieurs séries d'un coup
+<!-- thème : Bibliothèque et listes -->
 
 Dans la **Bibliothèque**, touchez **Sélectionner**, puis les séries voulues
 (ou **Tout sélectionner**). La barre du bas propose alors, en plus du statut,
@@ -139,6 +154,7 @@ de la catégorie et des étiquettes :
   un tableur.
 
 ## Suivre ou signaler la liste de quelqu'un
+<!-- thème : Bibliothèque et listes -->
 
 Sur la page publique d'une liste, **Suivre** la range dans **Collections ›
 Listes suivies** : c'est l'original, qui se met à jour quand son auteur y
@@ -147,6 +163,7 @@ ajoute des séries (pour en faire votre version, utilisez **Copier chez moi**).
 du hub, avec la raison que vous donnez ; ils peuvent la rendre privée.
 
 ## Montrer une liste à quelqu'un à côté de moi
+<!-- thème : Bibliothèque et listes -->
 
 Ouvrez la liste, rendez-la publique, puis touchez **Partager**. Un QR
 apparaît : la personne le scanne avec l'appareil photo de son téléphone et la
@@ -155,6 +172,7 @@ le lien** et **Envoyer…**. Sur la page publique d'une liste, **Montrer le QR**
 fait la même chose.
 
 ## Me rappeler de reprendre une série
+<!-- thème : Bibliothèque et listes -->
 
 Sur la fiche d'une série de ta bibliothèque, le bouton de bibliothèque
 propose **Me le rappeler…** : dans une semaine, deux semaines, un mois ou
@@ -163,6 +181,7 @@ arrive dans tes notifications, puis s'efface. Un nouveau choix remplace
 l'ancien ; **Retirer le rappel** l'annule.
 
 ## Noter quand j'ai commencé et fini une série
+<!-- thème : Journal et statistiques -->
 
 Sur la fiche d'une série, sous **Mon avis**, le bloc **Mes dates** garde le
 jour où vous l'avez commencée, celui où vous l'avez finie, et le nombre de
@@ -171,6 +190,7 @@ d'après vos lectures : **Reprendre** les remplit, vous pouvez les corriger
 avant d'**Enregistrer mes dates**. Elles suivent votre compte et ses exports.
 
 ## Savoir combien de temps il me faut pour rattraper
+<!-- thème : Journal et statistiques -->
 
 Dans **Statistiques**, le bloc **Vitesse de lecture** donne ton temps moyen
 par chapitre, mesuré sur les trois derniers mois, puis le temps qu'il te
@@ -180,6 +200,7 @@ jours de lecture dans Inko pour avoir un chiffre. Les chapitres marqués lus
 en lot ne comptent pas dans le calcul.
 
 ## Voir à quoi je passe mon temps de lecture
+<!-- thème : Journal et statistiques -->
 
 Dans **Statistiques**, le bloc **Temps par série, source, genre et auteur**
 montre le temps passé à lire, en tableau. Les boutons **Série**, **Source**,
@@ -190,6 +211,7 @@ compte dans les deux. L'auteur vient de la fiche de la série dans ta
 bibliothèque.
 
 ## Me fixer plusieurs objectifs de lecture
+<!-- thème : Journal et statistiques -->
 
 Sur la page **Statistiques**, sous l'objectif de la semaine et le défi de
 l'année, **Ajouter un objectif** en propose d'autres : des chapitres, des
@@ -199,6 +221,7 @@ comptent toujours tout : le temps de lecture ne sait pas quelle série est
 ouverte. Six objectifs au plus ; **Retirer** se rattrape avec **Annuler**.
 
 ## Mettre une photo de profil
+<!-- thème : Comptes et foyer -->
 
 Sur ton profil, **Éditer** puis **Importer une photo…** : choisis une image,
 fais-la glisser et règle le zoom pour choisir ce qui reste dans le cercle,
@@ -207,6 +230,7 @@ l'envoi ; la photo d'origine ne quitte pas ton appareil. **Retirer la photo**
 remet ta lettre ou ton emoji. Si ton profil est privé, toi seul vois la photo.
 
 ## Quelqu'un a-t-il essayé d'entrer dans mon compte ?
+<!-- thème : Comptes et foyer -->
 
 **Paramètres**, carte **Sessions actives**, ligne **Journal des
 connexions**, puis **Voir**. Les 100 dernières connexions y sont, réussies
@@ -215,6 +239,7 @@ ces 30 derniers jours, la ligne le dit. Une adresse inconnue : change ton
 mot de passe, puis **Fermer les autres**.
 
 ## Effacer ce que j'ai lu ou regardé
+<!-- thème : Journal et statistiques -->
 
 **Paramètres**, ligne **Effacer mes traces**, puis **Choisir…**. Tu coches
 ce qui part : ce que cet appareil garde en mémoire (couvertures et pages
@@ -223,6 +248,7 @@ historique de lecture, tes notifications. Ta bibliothèque, tes listes, tes
 notes, tes chapitres téléchargés et tes réglages restent.
 
 ## Je confonds le vert et le rouge
+<!-- thème : Lire -->
 
 **Paramètres**, carte **Apparence**, ligne **Couleurs des signaux** :
 **Rouge-vert** remplace le vert par du bleu et le rouge par du vermillon,
@@ -231,6 +257,7 @@ disent « réussi », « erreur », « information » et « attention » changen
 la couleur d'accent reste celle que tu as choisie.
 
 ## Me rappeler une notification plus tard
+<!-- thème : Appareils et sauvegardes -->
 
 Sur la page **Notifications**, chaque ligne a deux boutons. **Plus tard**
 la fait disparaître et la ramène, non lue, dans 1 heure, 3 heures, demain ou
@@ -239,6 +266,7 @@ n'est plus effacée, ni par **Effacer les lues** ni au bout de 30 jours.
 **Remettre** la renvoie dans la liste.
 
 ## J'ai retiré des séries par erreur
+<!-- thème : Bibliothèque et listes -->
 
 Juste après un retrait, le message en bas de l'écran propose **Annuler** :
 les séries reviennent avec tout ce qui les accompagnait. Côté serveur, une
@@ -247,6 +275,7 @@ Avant de retirer 10 séries ou plus d'un coup, Inko fait aussi une sauvegarde
 complète.
 
 ## Sauvegarder et restaurer
+<!-- thème : Appareils et sauvegardes -->
 
 - **Paramètres › Données › Exporter mes données** : un fichier JSON de tout ton
   compte. **Exporter une sauvegarde chiffrée** : le même, protégé par une
@@ -298,6 +327,7 @@ Pour restaurer depuis une copie, donne son chemin complet à
 `restore-backup.js`.
 
 ## Revenir aux réglages d'origine
+<!-- thème : Dépannage -->
 
 Dans **Paramètres**, un réglage modifié porte un **↺** qui le remet à sa
 valeur d'origine. **Réinitialiser la lecture** et **Réinitialiser
@@ -307,6 +337,7 @@ feuille liste d'abord ce qui va changer. Ton compte, ta bibliothèque et tes
 notes ne sont pas touchés.
 
 ## Changer d'appareil
+<!-- thème : Appareils et sauvegardes -->
 
 **Paramètres › Données › Changer d'appareil** guide le déménagement d'un PC ou
 d'un hub à un autre :
@@ -323,6 +354,7 @@ leur dossier à part. Pour déménager tout un hub avec tous ses comptes, copie
 plutôt une sauvegarde automatique et restaure-la là-bas.
 
 ## Relier un service de suivi
+<!-- thème : Services et autres applications -->
 
 **Paramètres › Comptes liés** relie, en plus d'AniList : MyAnimeList,
 MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
@@ -355,6 +387,7 @@ là-bas : si tu y es plus avancé, rien ne bouge.
 AniList a sa propre synchronisation, réglée dans **Paramètres › Comptes liés**.
 
 ## Reprendre ma liste Goodreads, Hardcover ou MyAnimeList
+<!-- thème : Services et autres applications -->
 
 **Paramètres › Données › Reprendre une liste d'ailleurs** lit le fichier que ces
 sites te laissent télécharger :
@@ -371,6 +404,7 @@ sont listés à la fin : beaucoup de romans récents n'existent dans aucune sour
 d'Inko. Reprendre deux fois le même fichier ne crée pas de doublon.
 
 ## Lire mes propres fichiers
+<!-- thème : Fichiers et hors ligne -->
 
 **Bibliothèque › Importer un fichier** accepte les EPUB, PDF et CBZ, et aussi
 les CBR, CB7 et CBT : ceux-là sont convertis en CBZ sur ton appareil avant
@@ -417,6 +451,7 @@ cette page. Pour qu'Inko ouvre ces fichiers par défaut : clic droit sur un
 fichier, **Ouvrir avec › Choisir une autre application**, **Inko**, **Toujours**.
 
 ## Ouvrir dans Inko une série vue sur un autre site
+<!-- thème : Services et autres applications -->
 
 **Paramètres › Depuis le navigateur** donne deux outils, déjà réglés sur ton
 Inko. **Le favori** se glisse dans la barre de favoris : touche-le sur la page
@@ -430,6 +465,7 @@ touches son bouton. Pour changer l’adresse d’Inko : clic droit sur le bouton
 chose, une fois Inko installé sur l’écran d’accueil.
 
 ## Garder ma page avec KOReader
+<!-- thème : Services et autres applications -->
 
 Dans **Paramètres › Liseuses (OPDS)**, **Ouvrir l’accès** (ou **Nouveau jeton**
 pour un jeton créé avant cette fonction) donne un nom, un jeton et l’adresse du
@@ -444,6 +480,7 @@ récente, et KOReader propose la page lue dans Inko. Pour un EPUB, la reprise se
 fait au début du chapitre. **Fermer l’accès** coupe aussi la synchronisation.
 
 ## Suivre mes nouveautés dans un lecteur de flux ou un agenda
+<!-- thème : Services et autres applications -->
 
 Dans **Paramètres**, carte **Flux et agenda**, touche **Créer les
 adresses**. Tu obtiens deux adresses, affichées une seule fois :
@@ -460,6 +497,7 @@ deux flux, rien d'autre ; **Couper les adresses** les rend inutilisables
 aussitôt.
 
 ## Créer un profil enfant
+<!-- thème : Comptes et foyer -->
 
 Sur un hub à plusieurs comptes, l'administrateur ouvre **Paramètres ›
 Comptes et signalements**, cherche le compte de l'enfant et choisit **Faire un profil
@@ -480,6 +518,7 @@ Un administrateur ne peut pas être un profil enfant. L'application Android en
 mode autonome, sans hub, n'est pas concernée.
 
 ## Aller à un chapitre précis
+<!-- thème : Lire -->
 
 Sur la fiche d'une série, onglet **Chapitres**, tape un numéro dans
 « Chercher » puis **Entrée** : la liste entière défile jusqu'à ce chapitre,
@@ -493,12 +532,14 @@ ceux déjà lus en gris. Tape un numéro ou un mot du titre pour filtrer, puis
 l'ordre ; **Échap** referme.
 
 ## Voir toutes les planches d'un chapitre
+<!-- thème : Lire -->
 
 Dans le lecteur, **▦ Grille** sous la planche (ou la touche **G**) montre
 toutes les planches du chapitre d'un coup, la planche en cours encadrée.
 Touche une planche pour y aller ; **Échap** referme la grille.
 
 ## Lire à la manette ou à la télécommande
+<!-- thème : Lire -->
 
 Branche une manette (Xbox, PlayStation, Switch Pro, 8BitDo) en USB ou en
 Bluetooth, puis appuie sur un bouton : Inko l'annonce. Dans les deux lecteurs,
@@ -510,6 +551,7 @@ Les touches « piste suivante » et « chaîne + » d'une télécommande de
 télévision changent aussi de chapitre.
 
 ## Agir sur un passage d'un roman
+<!-- thème : Romans -->
 
 Sélectionne un passage : une barre propose **Surligner** (le passage reste
 surligné et entre dans ton journal), **Annoter** (une note qui commence par la
@@ -520,6 +562,7 @@ par le navigateur quand il sait traduire sur l'appareil ; sinon, le passage
 s'ouvre dans DeepL.
 
 ## Lire sur une liseuse à encre électronique
+<!-- thème : Lire -->
 
 Sur une Kobo, une Boox ou une PocketBook, ouvrez **Réglages › Apparence** et
 mettez **Mode liseuse** sur **Oui**. L'écran passe en noir sur blanc, sans
@@ -529,6 +572,7 @@ précédente. Mettez-le sur **Non** s'il vous gêne. Quand Inko reconnaît une l
 vous propose ce mode une seule fois, au premier lancement.
 
 ## Retrouver mes notes et mes signets d'une série
+<!-- thème : Journal et statistiques -->
 
 Sur la fiche d'une série, l'onglet **Carnet** réunit tes notes de lecture et
 tes signets, dans l'ordre des chapitres. Les notes épinglées viennent en
@@ -536,6 +580,7 @@ premier. Un clic sur « Chapitre 12, page 7 » rouvre la page où tu as pris la
 note. **Tout le journal** ouvre toutes tes notes, toutes séries confondues.
 
 ## Recommander une série à quelqu'un du foyer
+<!-- thème : Comptes et foyer -->
 
 Sur la fiche d'une série, le menu **⋯** propose **Recommander à quelqu'un du
 foyer**. Choisis un autre compte de ce hub, ajoute un mot si tu veux, puis
@@ -543,6 +588,7 @@ foyer**. Choisis un autre compte de ce hub, ajoute un mot si tu veux, puis
 un lien vers la fiche. Trente envois par jour au plus.
 
 ## Enregistrer une recherche et être prévenu des nouveautés
+<!-- thème : Bibliothèque et listes -->
 
 Après une recherche, règle les filtres (type, statut, genres, années), puis
 appuie sur **Enregistrer cette recherche**. Donne-lui un nom et laisse
@@ -553,6 +599,7 @@ s'affichent sur la page **Recherche** quand le champ est vide : tu peux y
 couper l'alerte ou les retirer. Dix au plus.
 
 ## Prêter mon téléphone ou reprendre en un geste
+<!-- thème : Comptes et foyer -->
 
 Un appui long sur l'icône d'Inko propose **Prêter (mode invité)** : la
 lecture de la personne à qui vous prêtez le téléphone n'entre ni dans votre
@@ -562,26 +609,32 @@ Inko** aux réglages rapides (volet des notifications, crayon) : elle rouvre
 la dernière planche lue.
 
 ## Quand Inko a planté
+<!-- thème : Dépannage -->
 
 Si une page s'est figée ou a affiché une erreur, Inko la note sur ton appareil, même après un rechargement. Dans **Paramètres › Aide › Diagnostic**, touche **Afficher** : les derniers plantages y sont, avec la page et le message. **Copier le rapport** les met dans le presse-papiers pour un signalement ; rien n'est envoyé sans ce geste. Si tu administres le hub, le rapport montre aussi les plantages du serveur. **Effacer les plantages** les oublie.
 
 ## Ranger ma bibliothèque sans tout faire à la main
+<!-- thème : Bibliothèque et listes -->
 
 Dans la bibliothèque, ouvre **⋯ › Gérer les catégories…** puis touche **Proposer un rangement…**. Inko regarde les genres de tes séries sans catégorie et propose : la catégorie où tu ranges déjà ce genre de séries, ou une nouvelle catégorie quand au moins trois séries partagent un genre. Décoche ce qui ne te va pas, puis touche **Ranger la sélection**. Rien ne bouge sans ce geste.
 
 ## Voir ce que lit le foyer
+<!-- thème : Comptes et foyer -->
 
 Sur un hub partagé (famille, colocation), l'accueil montre **Dans le foyer** : les séries que les autres comptes ont commencées ou terminées ces deux dernières semaines. Rien d'autre : ni chapitre, ni heure, ni note. Les séries rangées dans une catégorie cachée n'y apparaissent jamais. **Paramètres › Foyer** coupe le partage ; c'est réciproque : si tu ne montres pas ton activité, tu ne vois pas celle des autres. Un compte sous contrôle parental ne voit pas ce bloc.
 
 ## Protéger mon compte avec un code en plus
+<!-- thème : Comptes et foyer -->
 
 Si ton hub est joignable depuis Internet, le mot de passe seul ne suffit pas. Dans **Paramètres › Double authentification**, touche **Activer**, scanne le QR code avec une application d'authentification (Aegis, 2FAS, celle de ton gestionnaire de mots de passe…), puis entre le code à six chiffres qu'elle affiche. Inko te donne alors **dix codes de secours** : garde-les hors du téléphone, chacun sert une fois. À la connexion, Inko demande désormais le code de l'application, ou un code de secours. Si tu as perdu le téléphone et les codes, un administrateur du hub peut retirer la double authentification de ton compte. La connexion automatique sur l'ordinateur qui héberge Inko n'en demande pas.
 
 ## Emporter de la lecture pour un voyage
+<!-- thème : Fichiers et hors ligne -->
 
 Avant un trajet sans réseau, ouvre **Téléchargements** et touche **Valise de voyage**. Choisis une taille (500 Mo, 1 Go, 2 Go ou 5 Go) : Inko prend les prochains chapitres de tes séries en cours, la plus récemment lue d'abord, puis le début des séries rangées « À lire ». Il pioche à tour de rôle pour que la valise ne contienne pas qu'une seule série. Tu vois la liste et la taille estimée avant de toucher **Tout télécharger** ; les chapitres passent alors par la file habituelle, avec tes réglages Wi-Fi et secteur. Les romans ne sont pas concernés.
 
 ## Voir où j'en suis dans un roman
+<!-- thème : Romans -->
 
 Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche
 **C**) ouvre la liste des chapitres sur le côté. Chacun dit s'il est lu (✓),
@@ -589,6 +642,7 @@ téléchargé sur cet appareil (↓) ou annoté (✎, avec le nombre de notes). 
 chapitre en cours est mis en avant ; un clic ouvre un autre chapitre.
 
 ## Définir un mot sans réseau
+<!-- thème : Romans -->
 
 **Définir**, dans la barre qui apparaît sur un mot sélectionné, ouvre le
 Wiktionnaire. Pour définir sans réseau, ajoute un dictionnaire : **Réglages de
@@ -603,6 +657,7 @@ pluriel ou élidé (« l'arbre », « plaines ») est cherché aussi sous sa for
 simple. **Wiktionnaire**, dans la fiche, reste à portée quand le mot manque.
 
 ## Retirer les publicités d'un roman
+<!-- thème : Romans -->
 
 Dans un roman, les lignes que les sites glissent entre les paragraphes
 (« Read the latest chapters at… », « Translator: … », liens Patreon) sont
@@ -617,6 +672,7 @@ ou une expression entre barres obliques. Les règles suivent ton compte d'un
 appareil à l'autre.
 
 ## Exporter ou supprimer plusieurs notes
+<!-- thème : Journal et statistiques -->
 
 Dans **Journal**, les filtres (à droite sur PC, bouton **Filtres** au téléphone)
 trient les notes par type, humeur, tag, série et date (les 7 ou 30 derniers
@@ -626,6 +682,7 @@ qui prend les notes affichées par les filtres), puis **Exporter** en Markdown
 ou **Supprimer**. Exporte avant de supprimer si tu veux les garder.
 
 ## Éviter les spoilers dans les commentaires
+<!-- thème : Lire -->
 
 Un commentaire rattaché à un chapitre que tu n'as pas encore lu reste replié
 sur la fiche de la série, ses réponses aussi : touche-le pour l'afficher. Un
@@ -633,6 +690,7 @@ chapitre compte comme lu s'il est marqué lu ou si ta lecture en est là. Tes
 propres commentaires restent toujours visibles.
 
 ## Connecter mon téléphone au PC
+<!-- thème : Appareils et sauvegardes -->
 
 Sur le PC : **Paramètres › Appareils › Connecter un appareil** affiche un
 code valable 2 minutes, à usage unique. Scanne-le depuis l'application
@@ -642,6 +700,7 @@ d'adresse sur le réseau (redémarrage de la box), le téléphone le retrouve
 tout seul. Un appareil se déconnecte depuis la même section.
 
 ## Windows bloque l'installeur
+<!-- thème : Dépannage -->
 
 L'installeur n'est pas signé : Windows affiche « éditeur inconnu ». Compare
 d'abord son empreinte avec le fichier `SHA256SUMS` de la version :
@@ -654,6 +713,7 @@ Si elles sont identiques : **Informations complémentaires › Exécuter quand
 même**.
 
 ## Signaler un problème
+<!-- thème : Dépannage -->
 
 **Paramètres › Aide › Diagnostic › Copier le rapport** donne la version, le
 mode et les dernières erreurs. Un message d'erreur d'Inko finit souvent par
