@@ -40,16 +40,12 @@ const GLOBAL = lire('global.js');
 // `music.js` vit dans un panneau sombre dans les quatre thèmes, comme la
 // chrome d'un lecteur vidéo : son vocabulaire visuel est à lui, et le
 // composant y jurerait. Même raison que `.im-input` et `.im-panel`.
-// `notes.js` est un cas à part, pas un oubli : son message n'est pas un
-// état vide mais une ASTUCE posée AU-DESSUS d'un repli — « tu n'as encore
-// rien écrit : voici ce que tu as lu ». Le composant remplace le contenu
-// du conteneur ; ici il effacerait justement ce qu'on veut montrer.
-// `systeme.js` aussi, et pour une raison de même nature : son message
+// `systeme.js` est un cas à part, pas un oubli : son message
 // n'annonce pas un contenu absent mais un DIAGNOSTIC en panne — « les
 // feuilles de style sont illisibles, la page ne peut rien affirmer ».
 // Le composant d'état vide invite à remplir ; ici il n'y a rien à
 // remplir, il y a quelque chose de cassé.
-const HORS_CONTRAT = new Set(['music.js', 'notes.js', 'systeme.js']);
+const HORS_CONTRAT = new Set(['music.js', 'systeme.js']);
 
 test('aucun état vide n\'est plus écrit à la main', () => {
     const fautes = [];

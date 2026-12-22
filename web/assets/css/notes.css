@@ -91,164 +91,139 @@
 }
 #btnNotes { position: relative; }
 
-/* ── Page Journal de lecture ── */
-.jr-wrap { max-width: 900px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
-.jr-head { margin-bottom: 20px; }
+/* ── Page Journal de lecture (UXD-71) ──
+   Un carnet : le jour en marge, le texte au milieu, la table des matières à
+   droite. Pas de cadre autour des notes : l'espace et un filet suffisent. */
+.jr-wrap { max-width: 1200px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
+.jr-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--sp-4); }
 .jr-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.02em; }
-.jr-sub { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-1); }
-/* La hauteur du compte est réservée : il arrive après coup et poussait la barre. */
-.jr-stats { display: flex; gap: 18px; margin-top: 14px; min-height: calc(var(--t-xl) * 1.5); flex-wrap: wrap; }
-.jr-stat { display: flex; align-items: baseline; gap: 6px; }
-.jr-stat b { font-family: var(--font-head); font-size: var(--t-xl); color: var(--accent-text, var(--accent)); }
-.jr-stat span { font-size: var(--t-s); color: var(--text3); }
-.jr-toolbar { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; align-items: center; }
+.jr-etat { grid-column: 1; margin: var(--sp-1) 0 0; min-height: 1.5em; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+#jrNew { grid-area: 1 / 2 / span 2; gap: var(--sp-2); }
+.jr-toolbar { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-5) 0 0; border-bottom: 1px solid var(--border); }
+.jr-toolbar[hidden], .jr-filtres[hidden], .jr-moods[hidden], #jrNew[hidden] { display: none; }
+.jr-vues { display: flex; gap: var(--sp-1); align-self: stretch; }
+.jr-vue { min-height: 44px; margin-bottom: -1px; padding: 0 var(--sp-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text2); font: inherit; font-weight: 600; cursor: pointer; }
+.jr-vue:first-child { padding-left: 0; }
+.jr-vue:hover { color: var(--text); }
+.jr-vue[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); }
+.jr-search { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); width: min(280px, 40%); height: 36px; margin-left: auto; }
+.jr-ouvrir-filtres { min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid var(--border2); border-radius: var(--puce-rayon); background: none; color: var(--text); font: inherit; font-size: var(--puce-taille); white-space: nowrap; cursor: pointer; }
+.jr-toolbar .actions-plus { margin-right: calc(-1 * var(--sp-3)); }
+
+.jr-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-7); }
+.jr-notes { min-width: 0; }
+.jr-filtres { display: none; }
+@media (min-width: 1100px) {
+  .jr-page { grid-template-columns: minmax(0, 1fr) 232px; }
+  .jr-filtres { display: grid; align-content: start; gap: var(--sp-6); padding-top: var(--sp-5); }
+  .jr-ouvrir-filtres { display: none; }
+}
+.mh-feuille .jr-filtres { display: grid; gap: var(--sp-6); }
+.jr-filtres section { min-width: 0; }
+.jr-filtres h2 { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; }
+.jr-tri { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 32px; padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); text-align: left; cursor: pointer; }
+.jr-tri > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jr-tri small { color: var(--text3); font-size: inherit; font-variant-numeric: tabular-nums; }
+.jr-tri:hover, .jr-tri[aria-pressed="true"] { color: var(--text); }
+.jr-tri:hover > span { text-decoration: underline; text-underline-offset: 3px; }
+.jr-tri[aria-pressed="true"] { font-weight: 700; }
+.jr-tri[aria-pressed="true"]::before { content: ""; align-self: stretch; width: 2px; margin: var(--sp-1) 0; background: var(--accent); }
+/* La couleur d'une humeur, éclaircie ou foncée selon le thème pour rester visible. */
+.jr-point { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--h); background: color-mix(in srgb, var(--h) 78%, var(--text)); }
+.jr-choix { display: grid; gap: var(--sp-2); }
+.jr-choix select { width: 100%; }
+@media (pointer: coarse) { .jr-tri { min-height: 44px; } }
+
+/* ── Humeurs au fil du temps (audit AMEL-46) ── */
+.jr-moods-row { display: flex; gap: var(--sp-0); }
+.jr-mood-col { flex: 1 1 0; min-width: 0; max-width: 56px; text-align: center; }
+.jr-mood-bar { display: flex; flex-direction: column-reverse; height: 72px; }
+.jr-mood-bar > span { display: block; background: var(--h); background: color-mix(in srgb, var(--h) 78%, var(--text)); }
+.jr-mood-label { margin-top: var(--sp-1); overflow: hidden; color: var(--text3); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
+
+.jr-resultat { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0 0; color: var(--text2); font-size: var(--t-s); }
+.jr-resultat[hidden] { display: none; }
+.jr-resultat button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text, var(--accent)); font: inherit; font-weight: 600; cursor: pointer; }
+.jr-resultat button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.jr-astuce { max-width: 62ch; margin: var(--sp-5) 0 0; color: var(--text2); font-size: var(--t-s); }
+.jr-suite { padding: var(--sp-5) 0; text-align: center; color: var(--text2); font-size: var(--t-s); }
+
+/* ── Un jour, ou une série : ce qui le nomme en marge, ce qu'on en dit à côté ── */
+.jr-day, .jr-group { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 var(--sp-5); padding: var(--sp-5) 0; border-top: 1px solid var(--border); }
+#jrBody > :is(.jr-day, .jr-group):first-child, .jr-astuce + .jr-day { border-top: 0; }
+.jr-day-title { margin: 0; color: var(--text2); font-family: inherit; font-size: var(--t-s); font-weight: 400; line-height: 1.4; }
+.jr-day-title b { display: block; color: var(--text); font-family: var(--font-head); font-size: var(--t-3xl); font-variant-numeric: tabular-nums; line-height: 1; }
+.jr-day-title span { color: var(--text); font-weight: 600; }
+.jr-day-title small { display: block; font-size: inherit; }
+.jr-pinned .jr-day-title svg { display: block; margin-bottom: var(--sp-2); color: var(--accent-text, var(--accent)); }
+.jr-group-cover { grid-row: 1 / span 2; }
+.jr-group-cover img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.jr-group-title { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
+.jr-group-title a { color: inherit; text-decoration: none; }
+.jr-group-title a:hover { text-decoration: underline; }
+.jr-group-tete p { margin: 0; color: var(--text2); font-size: var(--t-s); }
 @media (max-width: 640px) {
-  .jr-head { margin-bottom: 0; }
-  .jr-stats { margin-top: var(--sp-2); }
-  .jr-toolbar { margin: var(--sp-3) 0; gap: var(--sp-2); }
-  /* Chercher et « ⋯ » d'abord, écrire et choisir la vue dessous. */
-  .jr-toolbar .jr-search { order: -2; flex: 1 1 calc(100% - 60px); min-width: 0; }
-  .jr-toolbar .actions-plus { order: -1; }
-}
-.jr-search { flex: 1; min-width: 160px; }
-.jr-group { margin-bottom: 26px; }
-.jr-group-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
-.jr-group-cover { width: 42px; height: 56px; border-radius:  var(--r-controle); overflow: hidden; flex-shrink: 0; background: var(--bg4); box-shadow: var(--shadow-1); }
-.jr-group-cover img { width: 100%; height: 100%; object-fit: cover; }
-.jr-group-title { font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; margin: 0; }
-.jr-group-title a { color: inherit; }
-.jr-group-meta { font-size: var(--t-s); color: var(--text3); }
-.jr-timeline { display: flex; flex-direction: column; gap: var(--sp-3); padding-left: var(--sp-2); border-left: 2px solid var(--border); margin-left: 20px; }
-.jr-note { position: relative; padding: calc(var(--sp-4) * var(--densite)) 14px; background: var(--bg2); border: 1px solid var(--border);
-  border-radius: var(--radius2); }
-.jr-note::before { content: ''; position: absolute; left: -17px; top: 16px; width: 9px; height: 9px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
-.jr-note-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; min-width: 0; }
-.jr-note-mood { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.jr-note-loc { font-size: var(--t-xs); font-weight: 600; color: var(--accent-text, var(--accent)); }
-.jr-note-tool svg, .note-tool svg { display: block; }
-.jr-note-date { font-size: var(--t-xs); color: var(--text3); }
-.jr-note-tools { margin-left: auto; display: flex; gap: var(--sp-0); }
-.jr-note-tool { width: 26px; height: 26px; border-radius:  var(--r-controle); color: var(--text3); font-size: var(--t-s);
-  display: flex; align-items: center; justify-content: center; }
-.jr-note-tool:hover { background: var(--bg3); color: var(--text); }
-.jr-note-body { font-size: var(--t-m); line-height: 1.6; color: var(--text); white-space: pre-wrap; word-break: break-word;
-  font-family: var(--font-read); }
-.jr-empty { text-align: center; color: var(--text3); padding: 70px 20px; line-height: 1.7; }
-.jr-empty .ico { font-size: 44px; margin-bottom: var(--sp-3); }
-
-/* ── Humeurs au fil du temps (audit AMEL-46) ──
-   Le champ « humeur » était collecté à chaque note et restitué par UNE valeur
-   dominante : toute l'évolution était perdue. */
-.jr-moods { margin-top: var(--sp-4); }
-.jr-moods-title {
-  font-size: var(--t-xs); font-weight: 700; letter-spacing: .05em;
-  text-transform: uppercase; color: var(--text3); /* promu en <h2> : marge posee en entier */ margin: 0 0 var(--sp-2);
-}
-.jr-moods-row { display: flex; align-items: flex-end; gap: 6px; }
-.jr-mood-col { flex: 1 1 0; min-width: 0; text-align: center; }
-.jr-mood-bar {
-  display: flex; flex-direction: column-reverse;
-  height: 54px; border-radius:  var(--r-trait); overflow: hidden; background: var(--bg3);
-}
-.jr-mood-bar > span { display: block; width: 100%; }
-.jr-mood-label {
-  font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-1);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  .jr-head { grid-template-columns: minmax(0, 1fr) auto; }
+  .jr-etat { grid-column: 1; margin: 0; }
+  #jrNew { grid-area: auto; }
+  .jr-toolbar { flex-wrap: wrap; gap: 0 var(--sp-2); margin-top: var(--sp-4); }
+  .jr-search { order: -1; flex: 1 1 100%; width: 100%; height: 44px; margin: 0 0 var(--sp-1); }
+  .jr-ouvrir-filtres { margin-left: auto; }
+  .jr-day { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) 0; }
+  .jr-day-title { display: flex; align-items: baseline; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+  .jr-day-title b { font-size: var(--t-2xl); }
+  .jr-pinned .jr-day-title { align-items: center; }
+  .jr-pinned .jr-day-title svg { margin: 0; }
+  .jr-group { grid-template-columns: 56px minmax(0, 1fr); gap: 0 var(--sp-3); padding: var(--sp-4) 0; }
+  .jr-group-cover { grid-row: auto; }
+  .jr-group-cover img { width: 56px; }
+  .jr-group-tete { align-self: center; }
+  .jr-group-notes { grid-column: 1 / -1; }
 }
 
-/* ── Barre de filtres du journal ─────────────────────────────
-   Sous la barre d'outils, au-dessus des notes : on filtre avant de lire, pas
-   après. Elle disparaît complètement sous trois notes — une barre de filtres
-   plus grande que ce qu'elle trie est du bruit. */
-.jr-filtres {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
-  margin: 10px 0 14px;
-}
-.jr-filtres-humeurs { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Ce qu'on a lu ce jour-là : la couverture, le titre, les chapitres. */
+.jr-lu { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-3); }
+.jr-lu-item { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; max-width: 100%; color: var(--text); font-size: var(--t-s); text-decoration: none; }
+.jr-lu-item img { flex: none; width: 40px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.jr-lu-item span { display: grid; min-width: 0; }
+.jr-lu-item b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.jr-lu-item:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.jr-lu-item small, .jr-lu-plus { color: var(--text2); font-size: var(--t-s); }
 
-.jr-humeur {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: var(--sp-1) 10px;
-  background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-pastille);
-  color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer;
-  transition: border-color var(--transition), color var(--transition);
-}
-.jr-humeur:hover { border-color: var(--h, var(--accent)); color: var(--text); }
-/* L'humeur active porte SA couleur, celle qu'elle a dans le lecteur : une
-   pastille « Émouvant » bleue ici et rouge là-bas serait deux objets. */
-.jr-humeur.on {
-  border-color: var(--h, var(--accent));
-  color: var(--h, var(--accent));
-  background: color-mix(in srgb, var(--h, var(--accent)) 12%, transparent);
-}
-.jr-humeur-n { font-size: var(--t-xs); opacity: .7; font-variant-numeric: tabular-nums; }
-
-.jr-filtre-serie select {
-  max-width: 240px;
-  padding: 6px 10px;
-  background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-controle);
-  color: var(--text); font: inherit; font-size: var(--t-s); cursor: pointer;
-}
-
-@media (pointer: coarse) {
-  /* Au doigt, une pastille de 26 px se rate. */
-  .jr-humeur { min-height: 40px; padding: var(--sp-2) 14px; }
-  .jr-filtre-serie select { min-height: 40px; }
-}
-
-/* ── Journal : vues, types, tags, carnet, éditeur ─────────────────── */
-.jr-vues { display: inline-flex; border: 1px solid var(--border2); border-radius:  var(--r-controle); overflow: hidden; }
-.jr-vue { border: 0; background: none; color: var(--text2); padding: 6px var(--sp-3); font-size: var(--t-s); cursor: pointer; }
-.jr-vue[aria-pressed="true"] { background: var(--bg3); color: var(--text); font-weight: 600; }
-.jr-types, .jr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.jr-chip { border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); border-radius: var(--puce-rayon); padding: var(--puce-rembourrage); font-size: var(--puce-taille); cursor: pointer; }
-.jr-chip span { color: var(--text3); margin-left: var(--sp-0); }
-.jr-chip.on { border-color: transparent; background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
-.jr-chip.on span { color: inherit; }
-.jr-chip-tag { font-family: var(--font-mono); }
-.jr-tag { color: var(--accent-text, var(--accent)); text-decoration: none; font-weight: 600; }
-.jr-tag:hover { text-decoration: underline; }
-.jr-note-kind { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: var(--sp-0) var(--sp-2); border-radius:  var(--r-controle); background: var(--bg3); color: var(--text2); }
-.jr-kind-citation { background: color-mix(in srgb, var(--ai, #3d5170) 25%, var(--bg3)); color: var(--text); }
-.jr-kind-reflexion { background: color-mix(in srgb, #3f7d4e 25%, var(--bg3)); color: var(--text); }
-.jr-note-serie { font-weight: 600; font-size: var(--t-s); color: var(--text); text-decoration: none;
-    min-width: 0; overflow-wrap: anywhere; }   /* UX-11 */
-.jr-note-serie:hover { text-decoration: underline; }
-.jr-citation { font-family: var(--font-read, Georgia, serif); font-style: italic; border-left: 3px solid var(--accent); padding-left: var(--sp-3); }
+/* Une note : d'où elle vient, puis ce qu'elle dit. */
+.jr-note { padding: calc(var(--sp-3) * var(--densite)) 0; }
+.jr-note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); min-width: 0; padding-right: 36px; position: relative; color: var(--text2); font-size: var(--t-s); }
+.jr-note-head > .df-plus { position: absolute; top: calc(-1 * var(--sp-3)); right: calc(-1 * var(--sp-3)); }
+.jr-note-serie { min-width: 0; color: var(--text); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }   /* UX-11 */
+.jr-note-loc { color: inherit; text-decoration: none; }
+.jr-note-serie:hover, .jr-note-loc:hover { text-decoration: underline; text-underline-offset: 3px; }
+.jr-note-mood, .jr-note-epingle { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.jr-note-date { color: var(--text3); }
+.jr-note .note-image { margin: var(--sp-2) 0; }
+.jr-note-body { max-width: 62ch; margin-top: var(--sp-1); color: var(--text); font-family: var(--font-read); font-size: var(--t-l); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.jr-citation { margin-top: var(--sp-2); padding-left: var(--sp-4); border-left: 3px solid var(--accent); font-style: italic; }
 .jr-citation[data-couleur] { border-left-color: var(--passage); }
 .jr-citation[data-couleur="jaune"] { --passage: #e8b52f; }
 .jr-citation[data-couleur="vert"] { --passage: #58b777; }
 .jr-citation[data-couleur="bleu"] { --passage: #5b9fe6; }
 .jr-citation[data-couleur="rose"] { --passage: #e57ba6; }
-.jr-note.is-pinned { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
-.jr-note-tool.on { color: var(--accent-text, var(--accent)); }
-.jr-pinned { margin-bottom: 18px; }
-.jr-day { margin-bottom: 22px; }
-.jr-day-title { font-family: var(--font-head); font-size: var(--t-m); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--text); }
-.jr-lu { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: 10px; }
-.jr-lu-item { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 10px var(--sp-1) var(--sp-1); border-radius:  var(--r-carte); background: var(--bg2); border: 1px solid var(--border); color: var(--text2); font-size: var(--t-s); text-decoration: none; max-width: 320px; }
-.jr-lu-item:hover { border-color: var(--border2); }
-.jr-lu-item img { width: 26px; height: 36px; object-fit: cover; border-radius:  var(--r-trait); flex: 0 0 auto; }
-.jr-lu-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jr-lu-item b { color: var(--text); font-weight: 600; margin-right: 6px; }
-.jr-lu-plus { align-self: center; color: var(--text3); font-size: var(--t-s); }
-.jr-editeur { display: flex; flex-direction: column; gap: 14px; }
-.jr-ed-l { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-s); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); }
-.jr-ed-l input, .jr-ed-l textarea { font: inherit; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--t-m); color: var(--text);
-  background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-2) var(--sp-3); }
-.jr-ed-l textarea { resize: vertical; min-height: 140px; line-height: 1.55; }
-.jr-ed-court input { max-width: 160px; }
-.jr-ed-serie-fixe { font-weight: 700; font-size: var(--t-m); }
-.jr-ed-seg, .jr-ed-moods { display: flex; flex-wrap: wrap; gap: 6px; text-transform: none; letter-spacing: 0; font-weight: 500; }
-.jr-ed-seg label, .jr-ed-moods label { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 6px var(--sp-3); border: 1px solid var(--border2); border-radius:  var(--r-feuille); color: var(--text2); font-size: var(--t-s); cursor: pointer; }
-.jr-ed-seg input, .jr-ed-moods input { position: absolute; opacity: 0; pointer-events: none; }
-.jr-ed-seg label:has(input:checked) { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.jr-ed-moods label:has(input:checked) { border-color: var(--h, var(--accent)); color: var(--text); background: color-mix(in srgb, var(--h, var(--accent)) 18%, transparent); }
-.jr-ed-seg label:focus-within, .jr-ed-moods label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.jr-tag { color: var(--accent-text, var(--accent)); text-decoration: none; font-weight: 600; }
+.jr-tag:hover { text-decoration: underline; }
 
-.jr-filtre-serie .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.jr-astuce { color: var(--text3); font-size: var(--t-s); margin: var(--sp-1) 0 var(--sp-4); }
+/* ── Écrire une entrée ── */
+.jr-editeur { display: flex; flex-direction: column; gap: var(--sp-4); }
+.jr-ed-l { display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--t-s); font-weight: 600; color: var(--text); }
+.jr-ed-l input, .jr-ed-l textarea { font: inherit; font-weight: 400; font-size: var(--t-m); color: var(--text);
+  background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-2) var(--sp-3); }
+.jr-ed-l textarea { resize: vertical; min-height: 140px; font-family: var(--font-read); font-size: var(--t-l); line-height: 1.55; }
+.jr-ed-ou { display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: var(--sp-3); }
+.jr-ed-l input { width: 100%; min-width: 0; }
+.jr-ed-serie-fixe { font-family: var(--font-head); font-weight: 700; font-size: var(--t-l); }
+.jr-ed-seg, .jr-ed-moods { display: flex; flex-wrap: wrap; gap: var(--sp-2); font-weight: 400; }
+.jr-ed-seg label, .jr-ed-moods label { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--puce-rayon); background: var(--bg3); color: var(--text); cursor: pointer; }
+.jr-ed-seg input, .jr-ed-moods input { position: absolute; opacity: 0; pointer-events: none; }
+.jr-ed-seg label:has(input:checked), .jr-ed-moods label:has(input:checked) { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: 600; }
+.jr-ed-seg label:focus-within, .jr-ed-moods label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── Sélection multiple (PAGE-09) ──────────────────────────
    Une barre qui ne paraît qu'en mode sélection, collée en haut quand on
@@ -256,13 +231,13 @@
 .jr-selbar {
   position: sticky; top: var(--sp-2); z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
-  margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3);
-  background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-controle);
+  margin: var(--sp-3) 0 0; padding: var(--sp-2) var(--sp-3);
+  background: var(--bg2); border-radius: var(--r-carte); box-shadow: var(--shadow-1);
 }
 .jr-selbar[hidden] { display: none; }
 #jrSelN { font-size: var(--t-s); color: var(--text2); margin-right: auto; font-variant-numeric: tabular-nums; }
 .jr-note-coche { width: 18px; height: 18px; margin: 0; cursor: pointer; flex: 0 0 auto; }
-.jr-note.is-choisie { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--bg2)); }
+.jr-note.is-choisie { box-shadow: -10px 0 0 -7px var(--accent); }
 @media (pointer: coarse) {
   .jr-note-coche { width: 22px; height: 22px; }
 }

@@ -44,7 +44,7 @@ const PASTILLES = ['shelf-badge', 'lib2-badge', 'lib2-kind-badge', 'manga-card-t
 // catalogue, elle ne filtre rien. Une pastille se pose, une puce se
 // clique — c’est la définition posée ici même, et elle tranche.
 const PUCES = ['lib2-chip', 'filter-active-chip', 'filter-tag',
-    'hero-tag', 'tag', 'jr-chip', 'se-chip'];
+    'hero-tag', 'tag', 'se-chip'];
 
 // Les éléments INTERNES d'une puce ne sont pas des puces : un compteur,
 // une icône, une croix ont leur propre taille, et la puce les contient.
@@ -122,7 +122,7 @@ test('les marques posées sur une couverture gardent leurs coins', () => {
 
 test('une puce allumée a le même dessin sur toutes les pages (UXD-49)', () => {
     // Sept dessins : aplat orange, voile orange, liseré à gauche, bordure…
-    const attendues = ['.lib2-chip.on', '.quick-filter-btn.active', '.jr-chip.on', '.nt-pill.active',
+    const attendues = ['.lib2-chip.on', '.quick-filter-btn.active', '.nt-pill.active',
         '.se-chip.on', '.se-genre.inclus', '.history-filter-pills .tag.on', '.hqf-btn.active'];
     for (const sel of attendues) {
         const m = new RegExp('(?:^|[\\n,] ?)' + sel.replace(/\./g, '\\.') + ' \\{([^}]*)\\}').exec(TOUT);

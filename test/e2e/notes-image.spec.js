@@ -56,23 +56,24 @@ test('noter une page avec sa capture, la revoir dans le journal, revenir à la p
     // Au journal : la même image, qui ramène à la page. Changer le texte n'y touche pas.
     await page.goto('/notes.html');
     const carte = page.locator('.jr-note');
+    const geste = async (nom) => { await carte.getByRole('button', { name: 'Actions sur cette note' }).click(); await page.getByRole('menuitem', { name: nom }).click(); };
     await expect(carte.locator('.note-image img')).toBeVisible();
     await expect(carte.locator('.note-image')).toHaveAttribute('href', /chapitre\.html\?manga=m-img&chapter=c1&source=weebcentral&page=2$/);
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE + '-journal.png' });
-    await carte.locator('[data-edit]').click();
+    await geste('Modifier');
     await page.locator('#jrEdTexte').fill('Quelle page !');
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect.poll(() => envois.length).toBe(2);
     expect(envois[1].corps.image).toBeUndefined();
 
     // Supprimer puis annuler rend la note avec son image.
-    await carte.locator('[data-del]').click();
+    await geste('Supprimer');
     await page.getByRole('button', { name: 'Annuler' }).click();
     await expect.poll(() => envois.length).toBe(4);
     expect(envois[3].corps.image).toMatch(/^data:image\/jpeg/);
 
     // Retirer l'image d'une note qui a un texte.
-    await carte.locator('[data-edit]').click();
+    await geste('Modifier');
     await page.getByRole('button', { name: 'Retirer l’image' }).click();
     await page.getByRole('button', { name: 'Enregistrer' }).click();
     await expect.poll(() => envois.length).toBe(5);

@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/listes.css">
+  <link rel="stylesheet" href="assets/css/rangees.css">
   <link rel="stylesheet" href="assets/css/notes.css">
 </head>
 <body class="page-body">
@@ -34,55 +35,30 @@
   <div class="jr-wrap">
     <div class="jr-head">
       <h1 class="titre-page">Journal de lecture</h1>
-      <div class="jr-sub">Tes pensées, chapitre après chapitre — comme un carnet qui suit ta lecture.</div>
-      <div class="jr-stats" id="jrStats"></div>
-    <!-- Audit AMEL-46 : le champ « humeur » etait collecte a chaque note et
-         restitue par UNE valeur dominante ; l'evolution etait perdue. -->
-    <div class="jr-moods" id="jrMoods" hidden></div>
+      <p class="jr-etat" id="jrStats"></p>
+      <button type="button" class="btn btn-primary btn-sm" id="jrNew"></button>
     </div>
-    <div class="jr-toolbar" data-actions>
-      <button class="btn btn-primary btn-sm" id="jrNew">＋ Nouvelle entrée</button>
+    <div class="jr-toolbar" data-actions="toujours" id="jrOutils">
       <!-- Deux façons de relire : le CARNET, jour par jour (ce qu'on a lu et
            ce qu'on a écrit), ou PAR SÉRIE. -->
       <div class="jr-vues" role="group" aria-label="Affichage">
         <button type="button" class="jr-vue" data-vue="carnet" aria-pressed="true">Carnet</button>
         <button type="button" class="jr-vue" data-vue="series" aria-pressed="false">Par série</button>
       </div>
-      <input type="text" class="jr-search" id="jrSearch" placeholder="Chercher, ou #tag…" autocomplete="off" aria-label="Rechercher dans mes notes">
+      <input type="search" class="jr-search" id="jrSearch" placeholder="Un mot, un #tag…" autocomplete="off" aria-label="Rechercher dans mes notes">
+      <button type="button" class="jr-ouvrir-filtres" id="jrFiltrer" data-ouvre-panneau="jrFiltres" aria-haspopup="dialog">Filtres</button>
       <!-- Audit AMEL-45 : relire son journal comme un recit demande l'ordre
            chronologique ; la consultation courante veut le plus recent. -->
-      <button class="btn btn-secondary btn-sm" id="jrRecit" data-second data-ico="book" aria-pressed="false" title="Lire chaque série du début à la fin">Mode récit</button>
-      <!-- Audit AMEL-43 : l'export global est du JSON, fait pour etre reimporte,
-           pas pour etre lu. Une note de lecture s'ouvre dans un carnet. -->
-      <button class="btn btn-secondary btn-sm" id="jrExportMd" data-second data-ico="download" title="Exporter en Markdown (Obsidian, Logseq…)">Export Markdown</button>
+      <button type="button" id="jrRecit" data-second="Du plus ancien au plus récent" data-ico="book" aria-pressed="false"></button>
       <!-- PAGE-09 : choisir plusieurs notes pour les exporter ou les supprimer
            ensemble, au lieu de tout exporter ou de supprimer une par une. -->
-      <button class="btn btn-secondary btn-sm" id="jrSelect" data-second data-ico="coches" aria-pressed="false">Sélectionner</button>
-      <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Journal" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
+      <button type="button" id="jrSelect" data-second="Choisir des notes" data-ico="coches" aria-pressed="false"></button>
+      <!-- Audit AMEL-43 : l'export global est du JSON, fait pour etre reimporte,
+           pas pour etre lu. Une note de lecture s'ouvre dans un carnet. -->
+      <button type="button" id="jrExportMd" data-second="Exporter en Markdown" data-ico="download"></button>
+      <button type="button" class="df-plus actions-plus" data-actions-plus="Journal" aria-haspopup="menu" aria-label="Plus d’actions"></button>
     </div>
 
-    <!-- Filtrer par humeur et par série.
-         La frise des humeurs montrait « 3 notes émouvantes en mars » sans
-         qu'on puisse les ouvrir, et retrouver ses notes sur une série
-         demandait d'en taper le titre. Deux questions courantes, aucune
-         réponse. Les deux listes sont construites à partir des notes
-         RÉELLES : proposer une humeur que personne n'a jamais posée
-         reviendrait à offrir un filtre qui ne rend jamais rien. -->
-    <div class="jr-filtres" id="jrFiltres" hidden>
-      <div class="jr-types" id="jrTypes" role="group" aria-label="Filtrer par type"></div>
-      <div class="jr-filtres-humeurs" id="jrFiltreHumeurs" role="group" aria-label="Filtrer par humeur"></div>
-      <div class="jr-tags" id="jrTags" role="group" aria-label="Filtrer par tag"></div>
-      <label class="jr-filtre-serie">
-        <span class="visually-hidden">Filtrer par série</span>
-        <select id="jrFiltreSerie" aria-label="Filtrer par série"></select>
-      </label>
-      <!-- PAGE-09 : les mois proposés sont ceux où l'on a écrit. -->
-      <label class="jr-filtre-serie">
-        <span class="visually-hidden">Filtrer par date</span>
-        <select id="jrFiltreDate" aria-label="Filtrer par date"></select>
-      </label>
-      <button type="button" class="btn btn-ghost btn-sm" id="jrFiltresRaz" hidden>Tout afficher</button>
-    </div>
     <div class="jr-selbar" id="jrSelBar" role="toolbar" aria-label="Notes sélectionnées" hidden>
       <span id="jrSelN" aria-live="polite">Aucune note sélectionnée</span>
       <button type="button" class="btn btn-ghost btn-sm" id="jrSelTout">Tout sélectionner</button>
@@ -90,8 +66,27 @@
       <button type="button" class="btn btn-danger btn-sm" id="jrSelSuppr" disabled>Supprimer</button>
       <button type="button" class="btn btn-ghost btn-sm" id="jrSelFin">Terminer</button>
     </div>
-    <div id="jrBody">
-      <p class="mh-attente mh-attente-muette" role="status">Chargement du journal…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-bloc" style="--h:120px"></div><div class="skeleton mh-sq-bloc" style="--h:120px"></div><div class="skeleton mh-sq-bloc" style="--h:120px"></div></div>
+    <div class="jr-page">
+      <div class="jr-notes">
+        <p class="jr-resultat" id="jrResultat" role="status" hidden></p>
+        <div id="jrBody">
+          <p class="mh-attente mh-attente-muette" role="status">Chargement du journal…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-bloc" style="--h:120px"></div><div class="skeleton mh-sq-bloc" style="--h:120px"></div><div class="skeleton mh-sq-bloc" style="--h:120px"></div></div>
+        </div>
+      </div>
+      <!-- La table des matières du carnet : à droite sur grand écran, dans une
+           feuille ailleurs. Tout y vient des notes RÉELLES : proposer une
+           humeur que personne n'a posée offrirait un filtre qui ne rend rien. -->
+      <div class="jr-filtres" id="jrFiltres" data-panneau="Filtres" hidden>
+        <section class="jr-moods" id="jrMoods" hidden></section>
+        <section id="jrFiltreHumeurs" role="group" aria-label="Filtrer par humeur"></section>
+        <section id="jrTypes" role="group" aria-label="Filtrer par type"></section>
+        <section id="jrTags" role="group" aria-label="Filtrer par tag"></section>
+        <section class="jr-choix">
+          <select id="jrFiltreSerie" class="champ" aria-label="Filtrer par série"></select>
+          <!-- PAGE-09 : les mois proposés sont ceux où l'on a écrit. -->
+          <select id="jrFiltreDate" class="champ" aria-label="Filtrer par date"></select>
+        </section>
+      </div>
     </div>
   </div>
 

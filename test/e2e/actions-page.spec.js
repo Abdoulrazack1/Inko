@@ -38,14 +38,14 @@ test('« ⋯ » presse le vrai bouton, et le panneau y vient entier puis reprend
     expect(page.url()).toContain('notifications.html');
 });
 
-test('journal : « Mode récit » garde son état dans le menu', async ({ page }) => {
+test('journal : l’ordre de lecture garde son état dans le menu', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/notes.html', { waitUntil: 'networkidle' });
     await page.locator('[data-actions-plus]').tap();
-    await page.getByRole('menuitemcheckbox', { name: 'Mode récit' }).tap();
+    await page.getByRole('menuitemcheckbox', { name: 'Du plus ancien au plus récent' }).tap();
     await expect(page.locator('.mh-feuille')).toHaveCount(0);
     await page.locator('[data-actions-plus]').tap();
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Mode récit' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByRole('menuitemcheckbox', { name: 'Du plus ancien au plus récent' })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('sur ordinateur, tout reste à plat', async ({ page }) => {

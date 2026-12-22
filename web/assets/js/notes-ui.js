@@ -18,7 +18,7 @@
         ['cry', 'Émouvant', '#3d5170'],
         ['angry', 'Rageant', '#8a3a2a'],
         ['fear', 'Stressant', '#5a4a6a'],
-        ['think', 'Réflexion', '#3f7d4e'],
+        ['think', 'Intrigant', '#3f7d4e'],
         ['meh', 'Mitigé', '#6d685b'],
     ];
     const moodLabel = (m) => (MOODS.find(x => x[0] === m) || [])[1] || '';

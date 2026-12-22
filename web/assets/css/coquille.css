@@ -150,6 +150,8 @@
 /* UXD-33 : au téléphone, les actions secondaires d'une page sont dans « ⋯ »
    (actions-page.js). Le contenu commence au premier écran. */
 .actions-plus { display: none; }
+[data-actions="toujours"] .actions-plus { display: inline-flex; }
+[data-actions="toujours"] [data-second] { display: none; }
 .actions-menu { display: grid; }
 .actions-menu button { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 0 var(--sp-2);
   border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
