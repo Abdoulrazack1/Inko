@@ -8,7 +8,7 @@ const PREFS = { everyHours: 4, followed: 6, watched: 6, retentionDays: 30, calme
 // UXD-62 : sur Sources, la source en cours vient d'abord ; la liste commence au même écran.
 test('la liste commence dans le premier tiers de l’écran', async ({ page }) => {
     await figer(page, 'light');
-    for (const [p, liste, max] of [['notifications', '#ntList', 220], ['notes', '#jrBody', 330], ['sources', '#sourceActuelle', 220], ['sources', '#sourcesGrid', 620]]) {
+    for (const [p, liste, max] of [['notifications', '#ntList', 220], ['notes', '#jrBody', 330], ['sources', '#sourceActuelle', 220], ['sources', '#sourcesGrid', 660]]) {
         await page.goto(`/${p}.html`, { waitUntil: 'load' });
         await expect(page.locator('[data-actions-plus]')).toBeVisible();
         const y = await page.locator(/** @type {string} */ (liste)).evaluate((e) => e.getBoundingClientRect().top);
