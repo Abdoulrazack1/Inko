@@ -96,7 +96,8 @@
 .jr-head { margin-bottom: 20px; }
 .jr-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.02em; }
 .jr-sub { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-1); }
-.jr-stats { display: flex; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
+/* La hauteur du compte est réservée : il arrive après coup et poussait la barre. */
+.jr-stats { display: flex; gap: 18px; margin-top: 14px; min-height: calc(var(--t-xl) * 1.5); flex-wrap: wrap; }
 .jr-stat { display: flex; align-items: baseline; gap: 6px; }
 .jr-stat b { font-family: var(--font-head); font-size: var(--t-xl); color: var(--accent-text, var(--accent)); }
 .jr-stat span { font-size: var(--t-s); color: var(--text3); }
