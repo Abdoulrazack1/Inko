@@ -54,7 +54,10 @@
             }
             document.getElementById('pageTitle').textContent = 'Inko — ' + manga.title;
 
-            // Données user (si connecté)
+            // Données user (si connecté). Sur l'ordinateur qui héberge Inko, la
+            // session s'ouvre APRÈS le chargement : sans attendre, la fiche
+            // s'affichait parfois comme hors favoris, sans progression.
+            if (!API.isLoggedIn()) { try { await API.ready; } catch (e) { /* sans compte */ } }
             if (API.isLoggedIn()) {
                 const [favs, allRead, allProg] = await Promise.all([
                     API.me.favorites(),
