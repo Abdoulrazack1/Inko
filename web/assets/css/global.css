@@ -2689,7 +2689,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   27 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   28 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
@@ -2719,6 +2719,8 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .db-couv { height: 108px; }
     .manga-card-cover { height: 0; padding-top: 150%; }
     .manga-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .im-cover { height: 0; padding-top: 150%; }
+    .im-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .im-fiche-couv { height: 144px; }
     .pl-card-cover { height: 0; padding-top: 150%; }
     .pl-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
