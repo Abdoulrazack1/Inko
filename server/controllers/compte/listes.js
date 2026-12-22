@@ -3,6 +3,7 @@
 'use strict';
 const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
+const etiquettes = require('../../lib/etiquettes');
 const { idOeuvreValide } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -29,6 +30,8 @@ function lireRegles(brut) {
     if (Array.isArray(r.status)) out.status = r.status.filter(s => REGLES_STATUT.has(s));
     if (typeof r.category === 'string' && r.category.trim()) out.category = r.category.trim().slice(0, 64);
     if (typeof r.source === 'string' && r.source.trim()) out.source = r.source.trim().slice(0, 64);
+    // BIB-03 : une étiquette (« prêté », « à relire »), sous sa forme unique.
+    if (typeof r.etiquette === 'string') { const [e] = etiquettes.normaliser([r.etiquette]); if (e) out.etiquette = e; }
     if (Number.isFinite(+r.minRating) && +r.minRating >= 1 && +r.minRating <= 5) out.minRating = +r.minRating;
     // « Non lu depuis N jours » : la règle qui fait d'une liste un rappel —
     // ce qu'on a commencé puis laissé filer. Bornée à dix ans.
@@ -52,6 +55,8 @@ async function itemsDeRegles(userId, regles) {
     }
     if (regles.category) { where.push('f.category = ?'); params.push(regles.category); }
     if (regles.source)   { where.push('f.source = ?');   params.push(regles.source); }
+    // La colonne est un tableau JSON : les guillemets évitent que « prêt » trouve « prêté ».
+    if (regles.etiquette) { where.push('LOCATE(?, f.etiquettes) > 0'); params.push(JSON.stringify(regles.etiquette)); }
     let jointure = '';
     if (regles.minRating) {
         // Les règles parlent en ÉTOILES (1 à 5, c'est ce que propose le
@@ -114,6 +119,15 @@ async function getLists(req, res, next) {
             });
         }
         res.json(sortie);
+    } catch (e) { next(e); }
+}
+
+// BIB-03 : ce que donneraient des règles pas encore enregistrées. Rien n'est écrit.
+async function apercuListe(req, res, next) {
+    try {
+        const regles = lireRegles(req.body?.rules);
+        if (!regles) return res.json({ items: [] });
+        res.json({ items: await itemsDeRegles(req.user.id, regles) });
     } catch (e) { next(e); }
 }
 
@@ -323,6 +337,7 @@ async function removeFromList(req, res, next) {
 module.exports = {
     contenuDeListe,
     copierListes,
+    apercuListe,
     lireRegles,
     getLists,
     createList,
