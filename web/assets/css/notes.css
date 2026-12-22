@@ -204,7 +204,8 @@
 .jr-types, .jr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .jr-chip { border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); border-radius: var(--puce-rayon); padding: var(--puce-rembourrage); font-size: var(--puce-taille); cursor: pointer; }
 .jr-chip span { color: var(--text3); margin-left: var(--sp-0); }
-.jr-chip.on { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, var(--bg2)); }
+.jr-chip.on { border-color: transparent; background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
+.jr-chip.on span { color: inherit; }
 .jr-chip-tag { font-family: var(--font-mono); }
 .jr-tag { color: var(--accent-text, var(--accent)); text-decoration: none; font-weight: 600; }
 .jr-tag:hover { text-decoration: underline; }

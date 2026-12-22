@@ -118,3 +118,14 @@ test('les marques posées sur une couverture gardent leurs coins', () => {
     assert.deepEqual(partages, [],
         `deux marques au même coin : ${JSON.stringify(Object.fromEntries(partages))}`);
 });
+
+test('une puce allumée a le même dessin sur toutes les pages (UXD-49)', () => {
+    // Sept dessins : aplat orange, voile orange, liseré à gauche, bordure…
+    const attendues = ['.lib2-chip.on', '.quick-filter-btn.active', '.jr-chip.on', '.nt-pill.active',
+        '.se-chip.on', '.se-genre.inclus', '.history-filter-pills .tag.on', '.hqf-btn.active'];
+    for (const sel of attendues) {
+        const m = new RegExp('(?:^|[\\n,] ?)' + sel.replace(/\./g, '\\.') + ' \\{([^}]*)\\}').exec(TOUT);
+        assert.ok(m, sel);
+        assert.match(m[1], /background: var\(--puce-on-fond\); color: var\(--puce-on-encre\)/, sel);
+    }
+});

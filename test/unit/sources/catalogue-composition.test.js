@@ -219,12 +219,10 @@ test('un filtre s’allume d’une seule façon', () => {
         const seule = new RegExp('\\n\\' + sel + ' \\{').test(CAT);
         assert.ok(!seule, `${sel} n’a plus de règle à elle seule`);
     }
-    // L'actif se marque par la clarté et un filet d'accent, jamais par un aplat.
+    // UXD-49 : l'actif se marque par l'encre pleine, comme toutes les puces.
     const actif = /\n\.filter-tag\.active, \.filter-status-btn\.active, \.quick-filter-btn\.active \{([^}]*)\}/.exec(CAT);
     assert.ok(actif, 'et une règle pour leur état actif');
-    assert.match(actif[1], /background: var\(--bg4\)/, 'un pas de clarté');
-    assert.ok(!/var\(--orange\)|var\(--accent\)(?!\))/.test(actif[1].replace(/inset 2px 0 0 var\(--accent\)/, '')),
-        'pas d’aplat d’accent');
+    assert.match(actif[1], /background: var\(--puce-on-fond\)/);
     // La pagination rejoint .view-btn.active, qui le faisait déjà bien.
     assert.ok(!/\.page-btn\.active \{[^}]*var\(--orange\)/.test(CAT));
 });
