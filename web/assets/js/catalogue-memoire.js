@@ -40,6 +40,23 @@
         try { localStorage.setItem(CLE, JSON.stringify({ view, sources: lire().sources })); } catch (e) { /* idem */ }
     }
 
+    // Les filtres que montrait chaque source (« * » : toutes à la fois). Posés
+    // avant le premier affichage, ils évitent que la rangée passe de deux
+    // lignes à une pendant que le hub répond.
+    const CLE_FILTRES = 'inko_catalogue_filtres';
+    function lireMontres() {
+        try { return new Map(Object.entries(JSON.parse(localStorage.getItem(CLE_FILTRES)) || {})); } catch (e) { return new Map(); }
+    }
+    function montres(source) {
+        const l = lireMontres().get(source);
+        return Array.isArray(l) ? l.map(String) : null;
+    }
+    function garderMontres(source, groupes) {
+        const m = lireMontres();
+        m.delete(source); m.set(source, groupes);
+        try { localStorage.setItem(CLE_FILTRES, JSON.stringify(Object.fromEntries([...m].slice(-30)))); } catch (e) { /* plein : la rangée attendra la réponse */ }
+    }
+
     // La place est rangée SOUS l'adresse de la page (dans le nom de la clé) :
     // elle ne vaut que pour cette adresse, et rien de l'adresse n'est relu.
     const clePlace = () => `${CLE_PLACE}:${location.pathname}${location.search}`;
@@ -81,5 +98,5 @@
         return { source, tout, resultats, total: n(p.total), page: Math.max(1, n(p.page)), charges: n(p.charges),
             decalage: n(p.decalage), reste: p.reste === true, y: n(p.y), ancre };
     }
-    window.MHCatalogueMemoire = { filtres, garder, garderVue, garderPlace, reprendrePlace, vue: () => lire().view };
+    window.MHCatalogueMemoire = { filtres, garder, garderVue, garderPlace, reprendrePlace, montres, garderMontres, vue: () => lire().view };
 })();
