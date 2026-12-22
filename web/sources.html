@@ -34,17 +34,22 @@
   <div class="sources-wrap">
     <div class="sources-head">
       <h1 class="titre-page">Sources</h1>
-      <p>Chaque source ajoute un site de <strong>mangas</strong> ou de <strong>romans</strong>. Active celle que tu veux parcourir : les autres pages s’y adaptent.</p>
       <div class="sources-actions" data-actions>
-        <button class="btn btn-primary btn-sm" id="btnCheckExt" >Chercher des mises à jour d’extensions</button>
-        <button class="btn btn-primary btn-sm" id="btnUpdateAll" style="display:none">Mettre à jour les extensions</button>
+        <span id="extStatus" class="sources-etat" role="status"></span>
+        <button class="btn btn-primary btn-sm" id="btnUpdateAll" hidden>Mettre à jour les extensions</button>
         <button class="btn btn-secondary btn-sm" id="btnTesterTout" data-second data-ico="reseau" hidden>Tester toutes les sources</button>
+        <button class="btn btn-secondary btn-sm" id="btnCheckExt" data-second data-ico="refresh">Chercher des mises à jour</button>
         <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Sources" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
-        <span id="extStatus" style="font-size:var(--t-s);color:var(--text3)"></span>
       </div>
-      <div id="extUpdates"></div>
-      <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
     </div>
+
+    <!-- UXD-62 : la source qu'on parcourt, en grand, avec ce qu'elle propose. -->
+    <section class="source-actuelle" id="sourceActuelle" aria-labelledby="sourceActuelleNom">
+      <div class="source-actuelle-texte" aria-hidden="true"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-titre"></div></div>
+    </section>
+
+    <div id="extUpdates"></div>
+    <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
 
     <!-- SRC-03 : chercher et trier les extensions -->
     <form class="boutique-filtres" id="boutiqueFiltres" role="search" aria-label="Filtrer les extensions">
@@ -98,12 +103,12 @@
       </section>
     </div>
 
-    <div class="sources-warning">
+    <p class="sources-warning">
       <strong>Usage personnel uniquement.</strong> Inko ne fournit aucune source par défaut.
       Les extensions tierces accèdent à des sites qui peuvent héberger du contenu sous
       copyright — tu en es seul·e responsable. Vérifie la légalité dans ton pays
       avant d'installer une extension.
-    </div>
+    </p>
 
   </div>
 
@@ -119,6 +124,7 @@
   <script src="assets/js/global.js"></script>
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/actions-page.js"></script>
+  <script src="assets/js/source-actuelle.js"></script>
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
   <script src="assets/js/sources-serveurs.js"></script>

@@ -23,16 +23,15 @@
         // toute l'instance : réservé aux admins (audit §7.3, route /extensions/update).
         const isAdmin = API.user?.role === 'admin';
         if (!isAdmin) {
-            btn.style.display = 'none';
-            allBtn.style.display = 'none';
-            if (status) status.textContent = 'La gestion des extensions est réservée aux administrateurs.';
+            btn.hidden = true;
+            allBtn.hidden = true;
             return;
         }
 
         async function check() {
             btn.disabled = true;
             status.innerHTML = '<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span> Recherche de mises à jour…';
-            box.innerHTML = ''; allBtn.style.display = 'none';
+            box.innerHTML = ''; allBtn.hidden = true;
             try {
                 const data = await API.sources.checkUpdates();
                 const ups = (data.installed || []).filter(x => x.hasUpdate);
@@ -40,17 +39,17 @@
                 // SRC-02 : un dépôt muet ou dont la clé a changé se signale.
                 window.MHDepots?.erreurs(data.depotsEnErreur || []);
                 if (!ups.length && !news.length) {
-                    status.textContent = `Toutes les extensions sont à jour ✓ (source : ${data.source === 'github' ? 'dépôt' : 'local'})`;
+                    status.textContent = 'Toutes les extensions sont à jour';
                     return;
                 }
                 status.textContent = `${ups.length} mise(s) à jour · ${news.length} nouvelle(s) source(s)`;
-                allBtn.style.display = '';
+                allBtn.hidden = false;
                 box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.name || n.id, isNew: true }))].map(u => `
-                    <div class="source-card" style="padding:12px 16px">
+                    <div class="source-card">
                         <div class="source-meta">
-                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#15803d">NOUVEAU</span>' : ''}</div>
+                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-nouvelle">Nouvelle</span>' : ''}</div>
                             ${MH.html`${origineDepot(u.depot)}`}
-                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--accent-text, var(--orange))">v${u.latest}</strong>`}</div>
+                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong>v${u.latest}</strong>`}</div>
                             ${notesVersion(u.notes)}
                             ${empreinteLigne(u.empreinte, u.depot)}
                         </div>
@@ -103,6 +102,12 @@
 
         // Les extensions ne s'installent plus par URL : elles sont publiées
         // uniquement via les nouvelles versions de l'app (logique release-only).
+    }
+
+    /** Beaucoup d'extensions répètent leur nom en tête de leur description, juste sous leur nom. */
+    function descriptionDe(s) {
+        const d = String(s.description || ''), debut = `${s.name} — `;
+        return d.startsWith(debut) ? d.charAt(debut.length).toUpperCase() + d.slice(debut.length + 1) : d;
     }
 
     // SRC-02 : d'où vient une extension tierce.
@@ -158,25 +163,22 @@
         const disabled = !MH.isSourceEnabled(s.id);
         const h = santeParId.get(s.id);
         return `
-        <div class="source-card ${s.id === active ? 'active' : ''}" data-id="${MH.esc(s.id)}" style="${disabled ? 'opacity:.55' : ''}"
+        <div class="source-card ${s.id === active ? 'active' : ''} ${disabled ? 'eteinte' : ''}" data-id="${MH.esc(s.id)}"
              data-langue="${MH.esc(String(s.lang || '').toLowerCase())}" data-type="${(s.type === 'novel' || s.type === 'book') ? 'texte' : 'manga'}"
              data-contenu="${MH.esc(contenuDe(s))}" data-sante="${etatSante(h)}"
              data-texte="${MH.esc([s.name, s.id, s.description, s.lang].join(' ').toLowerCase())}">
-            <div class="source-icon">${MH.esc((s.name || '?')[0])}</div>
+            <div class="source-icon" aria-hidden="true">${MH.esc((s.name || '?')[0])}</div>
             <div class="source-meta">
-                <div class="source-name">
-                    ${MH.esc(s.name)}
-                    ${s.serveur ? '' : `<span class="source-version">v${MH.esc(s.version)}</span>`}
-                    <span class="source-lang">${MH.esc(s.lang || '—')}</span>
-                    ${(s.type === 'novel' || s.type === 'book') ? '<span class="source-type-badge">TEXTE</span>' : ''}
-                    ${MH.html`${badgeContenu(contenuDe(s))}`}
-                </div>
-                <div class="source-desc">${MH.esc(s.description || '')}</div>
-                ${MH.html`${origineDepot(s.depot)}`}
+                <div class="source-name">${MH.esc(s.name)} ${MH.html`${badgeContenu(contenuDe(s))}`}</div>
+                <div class="source-lang">${MH.esc(window.MHSourceActuelle.langue(s.lang))}</div>
                 ${pastilleSante(h)}
+                <p class="source-test-result" data-test-result="${MH.esc(s.id)}" role="status"></p>
+                <div class="source-desc">${MH.esc(descriptionDe(s))}</div>
+                ${MH.html`${origineDepot(s.depot)}`}
                 ${MH.html`${demenagementPropose(s, h, isAdmin) || verificationDemandee(s, h)}`}
                 <details class="source-details">
                     <summary>${MH.esc(resumeDetails(s))}</summary>
+                    ${s.serveur ? '' : `<div class="source-version">Version ${MH.esc(s.version)}${pastilleSante(h) ? '' : ' · pas encore interrogée depuis le démarrage'}</div>`}
                     ${s.isolee ? MH.html`<div class="source-isolee">Tourne à part, sans accès au serveur. Sites permis : ${(s.hotes || []).join(', ') || 'aucun'}</div>` : ''}
                     ${hotesHTML(s)}
                     ${h && (h.oks || h.fails) ? mesuresSante(h) : ''}
@@ -189,25 +191,24 @@
             </div>
             <div class="source-actions">
                 ${disabled
-                    ? `<span class="source-active-badge" style="background:var(--bg4);color:var(--text3)">Désactivée</span>`
+                    ? '<span class="source-eteinte">Désactivée</span>'
                     : (s.id === active
-                        ? '<span class="source-active-badge">✓ Active</span>'
-                        : `<button class="btn btn-primary btn-sm" data-activate="${MH.esc(s.id)}">Activer</button>`)}
-                <button class="btn btn-secondary btn-sm" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
-                ${isAdmin ? `<button class="btn btn-secondary btn-sm" data-reglages="${MH.esc(s.id)}" title="Langues, qualité, rythme de vérification…">Réglages</button>` : ''}
+                        ? '<span class="source-active-badge">Choisie</span>'
+                        : `<button class="btn btn-secondary btn-sm" data-activate="${MH.esc(s.id)}" aria-label="Choisir ${MH.esc(s.name)}">Choisir</button>`)}
                 <details class="source-plus">
-                    <summary class="btn btn-ghost btn-sm" aria-label="Autres actions pour ${MH.esc(s.name)}" title="Autres actions">⋯</summary>
+                    <summary class="btn btn-ghost btn-sm" aria-label="Autres actions pour ${MH.esc(s.name)}" title="Autres actions">${MH.icon('points', 18)}</summary>
                     <div class="source-plus-menu">
+                        <button class="source-plus-ligne" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
+                        ${isAdmin ? `<button class="source-plus-ligne" data-reglages="${MH.esc(s.id)}" title="Langues, qualité, rythme de vérification…">Réglages</button>` : ''}
                         <button class="source-plus-ligne" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
                         ${s.baseUrl ? `<button class="source-plus-ligne" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
                         <button class="source-plus-ligne" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
                         ${s.serveur ? '' : `<button class="source-plus-ligne" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>`}
                         <button class="source-plus-ligne" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference">Remonter dans ma liste</button>
                         <button class="source-plus-ligne" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
-                        ${isAdmin && !s.serveur ? `<button class="source-plus-ligne" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
+                        ${isAdmin && !s.serveur ? `<button class="source-plus-ligne source-plus-danger" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension">Désinstaller</button>` : ''}
                     </div>
                 </details>
-                <span class="source-test-result" data-test-result="${MH.esc(s.id)}" style="font-size:var(--t-xs);margin-left:6px"></span>
             </div>
         </div>`;
         };
@@ -222,11 +223,10 @@
         const isText = s => s.type === 'novel' || s.type === 'book';
         const mangas = sources.filter(s => !isText(s));
         const novels = sources.filter(isText);
-        const group = (title, sub, list) => list.length ? `
+        const group = (title, list) => list.length ? `
             <div class="sources-group">
                 <div class="sources-group-head">
                     <h2 class="sources-group-title">${title}</h2>
-                    <span class="sources-group-sub">${sub}</span>
                     <span class="sources-group-count">${list.length}</span>
                 </div>
                 ${list.map(card).join('')}
@@ -242,25 +242,26 @@
             <div class="sources-group">
                 <div class="sources-group-head">
                     <h2 class="sources-group-title">Désinstallées</h2>
-                    <span class="sources-group-sub">Extensions que tu as retirées — tu peux les réinstaller</span>
                     <span class="sources-group-count">${uninstalled.length}</span>
                 </div>
                 ${uninstalled.map(id => `
-                    <div class="source-card" style="opacity:.6">
-                        <div class="source-icon">${MH.esc(id[0].toUpperCase())}</div>
-                        <div class="source-meta"><div class="source-name">${MH.esc(id)}</div>
-                            <div class="source-desc">Extension désinstallée.</div></div>
+                    <div class="source-card eteinte">
+                        <div class="source-icon" aria-hidden="true">${MH.esc(id[0].toUpperCase())}</div>
+                        <div class="source-meta"><div class="source-name">${MH.esc(id)}</div></div>
                         <div class="source-actions">
-                            <button class="btn btn-primary btn-sm" data-reinstall-src="${MH.esc(id)}">Réinstaller</button>
+                            <button class="btn btn-secondary btn-sm" data-reinstall-src="${MH.esc(id)}">Réinstaller</button>
                         </div>
                     </div>`).join('')}
             </div>` : '';
 
         el.innerHTML =
-            group('Mangas', 'Lecture en images', mangas) +
-            group('Romans', 'Light novels & web novels — lecture en texte', novels) +
+            group('Mangas', mangas) +
+            group('Romans et livres', novels) +
             reinstallSection;
 
+        window.MHSourceActuelle.peindre(sources.find((s) => s.id === active), {
+            etat: pastilleSante(santeParId.get(active)), reglages: isAdmin ? reglagesSource : null,
+        });
         catalogueLocal(document.getElementById('catalogueLocal'), isAdmin);
         armerFiltres(sources);
 
@@ -298,7 +299,7 @@
         el.querySelectorAll('[data-activate]').forEach(btn => {
             btn.addEventListener('click', () => {
                 API.sources.current = btn.dataset.activate;
-                MH.toast('Source activée : ' + btn.dataset.activate);
+                MH.toast(`Tu parcours maintenant ${sources.find((s) => s.id === btn.dataset.activate)?.name || 'cette source'}.`);
                 render();
             });
         });
@@ -351,16 +352,13 @@
                 const id = btn.dataset.test;
                 const out = el.querySelector(`[data-test-result="${CSS.escape(id)}"]`);
                 btn.disabled = true; const prev = btn.textContent; btn.textContent = '…';
-                if (out) { out.style.color = 'var(--text3)'; out.textContent = 'test en cours…'; }
+                const dire = (t, genre = '') => { if (out) { out.textContent = t; out.dataset.genre = genre; } };
+                dire('Test en cours…');
                 try {
                     const r = await API.sources.test(id);
-                    if (out) {
-                        out.style.color = r.ok ? '#22c55e' : '#ef4444';
-                        out.textContent = r.ok ? `✓ répond${Number.isFinite(r.ms) ? ` en ${formaterMs(r.ms)}` : ''} (${r.count} résultat${r.count > 1 ? 's' : ''})` : `✗ ${r.error || 'échec'}`;
-                    }
-                } catch (e) {
-                    if (out) { out.style.color = '#ef4444'; out.textContent = '✗ ' + (e.message || 'échec'); }
-                } finally { btn.disabled = false; btn.textContent = prev; }
+                    dire(r.ok ? `✓ répond${Number.isFinite(r.ms) ? ` en ${formaterMs(r.ms)}` : ''} (${r.count} résultat${r.count > 1 ? 's' : ''})` : `✗ ${r.error || 'échec'}`, r.ok ? 'bon' : 'ko');
+                } catch (e) { dire('✗ ' + (e.message || 'échec'), 'ko'); }
+                finally { btn.disabled = false; btn.textContent = prev; }
             });
         });
 
@@ -404,18 +402,18 @@
                 if (q === null) return;            // annulé
                 const out = el.querySelector(`[data-test-result="${CSS.escape(id)}"]`);
                 btn.disabled = true; const prev = btn.textContent; btn.textContent = '…';
-                if (out) { out.style.color = 'var(--text3)'; out.textContent = 'essai en cours…'; }
+                if (out) { out.dataset.genre = ''; out.textContent = 'Essai en cours…'; }
                 try {
                     const r = await API.sources.bacASable(id, q);
                     if (!r.ok) throw new Error(r.error || 'essai impossible');
-                    if (out) { out.style.color = 'var(--text3)'; out.textContent = ''; }
+                    if (out) out.textContent = '';
                     // En TEXTE, pas en HTML : ce rapport contient des
                     // titres et des messages d'erreur venus d'un site
                     // tiers. Les rendre en HTML ouvrirait une injection
                     // dans la page des reglages, pour un gras.
                     MH.alert(rapportBac(r), { title: 'Essai de « ' + id + ' »' });
                 } catch (e) {
-                    if (out) { out.style.color = 'var(--red-text)'; out.textContent = '✗ ' + (e.message || 'échec'); }
+                    if (out) { out.dataset.genre = 'ko'; out.textContent = '✗ ' + (e.message || 'échec'); }
                 } finally { btn.disabled = false; btn.textContent = prev; }
             });
         });
@@ -431,7 +429,7 @@
                 try {
                     const j = await API.sources.log(id, 20);
                     if (!j.entries.length) {
-                        MH.alert('Aucun appel enregistre pour cette source depuis le dernier demarrage du serveur.',
+                        MH.alert('Aucun appel enregistré pour cette source depuis le dernier démarrage du serveur.',
                             { title: 'Journal — ' + id });
                         return;
                     }
@@ -440,11 +438,11 @@
                         const op = e.op ? ` ${e.op}` : '';
                         return e.ok
                             ? `${h}${op} — ok en ${e.ms} ms`
-                            : `${h}${op} — ECHEC (${e.status || '?'}) ${e.error || ''}`;
+                            : `${h}${op} — ÉCHEC (${e.status || '?'}) ${e.error || ''}`;
                     }).join(String.fromCharCode(10));
                     MH.alert(
-                        `${j.okRate}% de reussite sur les ${j.entries.length} derniers appels`
-                        + (j.medianMs != null ? `, ${j.medianMs} ms en mediane` : '')
+                        `${j.okRate}% de réussite sur les ${j.entries.length} derniers appels`
+                        + (j.medianMs != null ? `, ${j.medianMs} ms en médiane` : '')
                         + String.fromCharCode(10, 10)
                         + lignes,
                         { title: 'Journal — ' + id });
@@ -469,10 +467,10 @@
                 // deplacement portait a cote.
                 const affiche = [...el.querySelectorAll('.source-card[data-id]')].map(c => c.dataset.id);
                 const i = affiche.indexOf(id);
-                if (i <= 0) { MH.toast('Deja en tete'); return; }
+                if (i <= 0) { MH.toast('Déjà en tête'); return; }
                 affiche.splice(i - 1, 0, affiche.splice(i, 1)[0]);
                 API.sources.order = affiche;
-                MH.toast('Ordre de preference mis a jour');
+                MH.toast('Ordre de préférence mis à jour');
                 render();
             });
         });
@@ -480,7 +478,7 @@
 
     function ilYA(ts) {
         const s = Math.floor((Date.now() - ts) / 1000);
-        if (s < 60) return "a l'instant";
+        if (s < 60) return 'à l’instant';
         if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
         if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
         return MH.date(ts);
@@ -564,9 +562,7 @@
     }
 
     function pastilleSante(h) {
-        if (!h || (!h.oks && !h.fails)) {
-            return `<div class="src-sante" style="color:var(--text3)">Pas encore interrogée depuis le démarrage</div>`;
-        }
+        if (!h || (!h.oks && !h.fails)) return '';   // jamais appelée : dit dans les détails
         // `streak` = echecs CONSECUTIFS : c'est lui qui dit si la source est
         // cassee MAINTENANT, la ou un total d'echecs melerait des incidents
         // vieux de plusieurs heures.
@@ -579,26 +575,23 @@
         // est restée verte ici pendant que le job hebdomadaire la déclarait
         // morte depuis quatre semaines.
         const muette = !casse && !fragile && h.vides > 0 && !h.oks;
-        const couleur = casse ? 'var(--red-text,#ef4444)'
-            : (fragile || muette) ? '#f59e0b' : 'var(--green-text,#22c55e)';
+        const genre = casse ? 'ko' : (fragile || muette) ? 'moyen' : 'bon';
         const etat = casse ? 'Ne répond plus'
-            : muette ? 'Repond, mais ne renvoie rien'
-                : fragile ? 'Instable' : 'Operationnelle';
+            : muette ? 'Répond, mais ne renvoie rien'
+                : fragile ? 'Instable' : 'Répond bien';
         // EXT-12 : en pause (EXT-11), elle n'est plus appelée pendant un
         // moment ; on dit quand elle sera réessayée, et que « Tester » force.
         const pause = h.pauseMs > 0
-            ? ` — mise en pause, nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s (« Tester » réessaie tout de suite)` : '';
+            ? ` · nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s` : '';
         const detail = pause || (casse && h.error ? ` — ${h.error.slice(0, 90)}`
             : muette ? ' — le site a probablement changé' : '');
-        const quand = h.okAt ? ` · dernier succès ${ilYA(h.okAt)}` : '';
-        return `<div class="src-sante" style="color:${couleur}">
-            <span class="src-sante-point" style="background:${couleur}"></span>${MH.esc(etat)}${MH.esc(detail)}
-            <span style="color:var(--text3)">${MH.esc(quand)}</span></div>`;
+        const quand = h.okAt && genre !== 'bon' ? ` · dernier succès ${ilYA(h.okAt)}` : '';
+        return `<div class="src-sante src-sante-${genre}"><span class="src-sante-point"></span>${MH.esc(etat)}${MH.esc(detail)}<span class="src-sante-quand">${MH.esc(quand)}</span></div>`;
     }
 
     // « ⋯ » : un seul menu ouvert, fermé par un choix, un clic ailleurs ou Échap.
     const fermerMenus = (sauf) => document.querySelectorAll('.source-plus[open]').forEach(d => { if (d !== sauf) d.open = false; });
-    document.addEventListener('click', (e) => fermerMenus(e.target.closest('.source-plus-ligne') ? null : e.target.closest('.source-plus')));
+    document.addEventListener('click', (e) => fermerMenus(e.target.closest('.source-plus-ligne') || e.target.matches('.source-plus') ? null : e.target.closest('.source-plus')));
     document.addEventListener('keydown', (e) => {
         const d = e.key === 'Escape' && document.querySelector('.source-plus[open]');
         if (d) { d.open = false; d.querySelector('summary').focus(); }
@@ -659,7 +652,7 @@
         if (!s.baseUrl || !demandeVerification(h)) return '';
         return MH.html`<div class="src-verif" role="note">
             <span>Le site demande une vérification. Ouvrez-le et passez-la vous-même, puis appuyez sur « Tester ».</span>
-            <button class="btn btn-primary btn-sm" data-site="${s.id}">Ouvrir le site</button>
+            <button class="btn btn-secondary btn-sm" data-site="${s.id}">Ouvrir le site</button>
         </div>`;
     }
 
@@ -678,7 +671,7 @@
         if (!touche) return '';
         return MH.html`<div class="src-verif" role="note">
             <span>${s.adresse ? 'La nouvelle adresse ne répond pas non plus.' : 'Le site ne répond plus à son adresse : il a peut-être déménagé.'}${isAdmin ? '' : ' Un administrateur peut indiquer sa nouvelle adresse.'}</span>
-            ${isAdmin ? MH.html`<button class="btn btn-primary btn-sm" data-adresse="${s.id}">Indiquer la nouvelle adresse</button>` : ''}
+            ${isAdmin ? MH.html`<button class="btn btn-secondary btn-sm" data-adresse="${s.id}">Indiquer la nouvelle adresse</button>` : ''}
         </div>`;
     }
 
@@ -804,7 +797,7 @@
         const langues = [...new Set(sources.map(s => String(s.lang || '').toLowerCase()).filter(Boolean))].sort();
         const sel = document.getElementById('bfLangue');
         const choisie = sel.value;
-        sel.innerHTML = MH.html`<option value="">Toutes les langues</option>${langues.map(l => MH.html`<option value="${l}">${l.toUpperCase()}</option>`)}`;
+        sel.innerHTML = MH.html`<option value="">Toutes les langues</option>${langues.map(l => MH.html`<option value="${l}">${window.MHSourceActuelle.langue(l)}</option>`)}`;
         if (langues.includes(choisie)) sel.value = choisie;
         const appliquer = () => {
             const f = { texte: form.bfTexte.value, langue: form.bfLangue.value, type: form.bfType.value, contenu: form.bfContenu.value, sante: form.bfSante.value };
