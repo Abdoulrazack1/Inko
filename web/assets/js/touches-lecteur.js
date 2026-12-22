@@ -75,13 +75,16 @@
             if (!el) return;
             const t2 = de(id).toUpperCase(), rep = el.querySelector('kbd');
             if (rep && rep.textContent !== t2) { rep.textContent = t2; rep.hidden = !t2; }
+            // Pendant un survol, infobulle.js a mis le titre de côté.
+            if (!el.title) return;
             if (/ \([^()]\)$/.test(el.title) || el.dataset.touche !== undefined) {
                 const nu = el.title.replace(/ \([^()]\)$/, ''), titre = t2 ? `${nu} (${t2})` : nu;
                 el.dataset.touche = t2;
                 if (el.title !== titre) el.title = titre;
             }
         });
-        for (const type of ['pointerover', 'focusin', 'click']) document.addEventListener(type, dire, true);
+        // Sur `window`, donc avant infobulle.js, qui lit le titre au même moment.
+        for (const type of ['pointerover', 'focusin', 'click']) window.addEventListener(type, dire, true);
     }
 
     window.MHTouches = { canonique, choisir, liste, reserver, reinitialiser: () => garder({}) };

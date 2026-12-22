@@ -771,6 +771,13 @@
         (document.body || document.documentElement).appendChild(s);
     })();
 
+    // UXD-11 : les infobulles d'Inko, là où une souris existe.
+    if (window.matchMedia?.('(any-hover: hover)').matches && !document.getElementById('inko-bulle-js')) {
+        const s = document.createElement('script');
+        s.id = 'inko-bulle-js'; s.src = '/assets/js/infobulle.js'; s.async = false;
+        (document.body || document.documentElement).appendChild(s);
+    }
+
     /* ── Toast ───────────────────────────────────────────── */
     window.MH.toast = function (msg, duration = 2500) {
         let file = document.getElementById('mh-toasts');
