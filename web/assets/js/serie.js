@@ -124,7 +124,7 @@
         const el = document.getElementById('serieHero');
         avance = MH.passage?.(id) || null;
         if (el && avance) {
-            el.innerHTML = MH.html`<div class="serie-hero-inner">
+            el.innerHTML = MH.html`<span class="decor" aria-hidden="true"><img src="${avance.src}" alt=""></span><div class="serie-hero-inner">
                 <div class="serie-cover-wrap"><div class="serie-cover"><img class="img-arrivee" src="${avance.src}" alt=""></div></div>
                 <div class="serie-info mh-sq-fiche">
                     <h1 class="serie-title">${avance.titre}</h1>
@@ -175,6 +175,7 @@
     function showError(err) {
         const el = document.getElementById('serieHero');
         if (!el) return;
+        el.classList.remove('serie-hero--affiche');   // un message d'erreur se lit sur le fond de la page
         // `params` est local au gestionnaire DOMContentLoaded : on relit la
         // source depuis l'URL plutot que de la capturer.
         const src = new URLSearchParams(location.search).get('source') || undefined;
@@ -358,7 +359,9 @@
 
         const fiche = vue();
         const arrivee = el.querySelector('.img-arrivee');
+        el.classList.add('serie-hero--affiche');
         el.innerHTML = `
+        <span class="decor" aria-hidden="true">${fiche.cover || fiche.coverLarge ? `<img src="${MH.cover(fiche.cover || fiche.coverLarge, MH.placeholderCover(manga.id))}" alt="" data-repli="cacher">` : ''}</span>
         <div class="serie-hero-inner">
             <div class="serie-cover-wrap">
                 <!-- Le statut était dit DEUX FOIS dans ce hero : une pastille

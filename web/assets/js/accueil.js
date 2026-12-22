@@ -172,7 +172,7 @@
         zone.innerHTML = MH.html`
             <div class="reprise">
                 <article class="rep-une">
-                    ${une.cover ? MH.html`<span class="rep-fond" aria-hidden="true"><img src="${MH.cover(une.cover, MH.placeholderCover(une.mangaId))}" alt="" data-repli="cacher"></span>` : ''}
+                    ${une.cover ? MH.html`<span class="decor" aria-hidden="true"><img src="${MH.cover(une.cover, MH.placeholderCover(une.mangaId))}" alt="" data-repli="cacher"></span>` : ''}
                     <a class="rep-ouvrir" href="${lien(une)}" tabindex="-1" aria-hidden="true">${couv(une, true)}</a>
                     <div class="rep-texte">
                         <h2 class="rep-titre">${une.title}</h2>

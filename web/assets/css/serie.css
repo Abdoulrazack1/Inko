@@ -11,22 +11,6 @@
    bande partait : sur le fond de la page, la couverture devient le
    seul objet éclairé de l’écran — c’est tout ce qu’il faut. */
 .serie-hero { position: relative; }
-/* UXD-09 : la teinte de la couverture, en sourdine, du haut de la page aux
-   onglets. serie-couleur.js ne donne qu'un angle et une saturation ; la clarté
-   est ici, à un pas du fond de chaque thème : le texte garde son contraste
-   sous n'importe quelle couverture. Ni en contraste élevé, ni sur encre
-   électronique, où un fond teinté ne fait que salir. */
-.serie-hero::before {
-  content: ""; position: absolute; inset: -60px 0 0; z-index: -1; pointer-events: none;
-  opacity: 0; transition: opacity var(--transition3);
-}
-@supports (color: oklch(50% 0.1 40)) {
-  html:not([data-theme="contrast"], [data-encre]) .serie-hero.teintee::before {
-    opacity: 1;
-    background: linear-gradient(oklch(var(--teinte-l, .88) calc(var(--teinte-c) * .5) var(--teinte-h)), transparent);
-  }
-  html:is([data-theme="dark"], [data-theme="amoled"]) .serie-hero { --teinte-l: .29; }
-}
 .serie-hero-inner {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -35,6 +19,35 @@
   max-width: 1200px;
   margin: 0 auto;
   align-items: start;
+}
+/* UXD-81 : le haut de la fiche est une affiche. La couverture, floutée, en
+   fait le décor (`.decor`, coquille.css) ; la même, nette, est posée dessus.
+   Au-dessus des onglets collants : les menus du bloc s'ouvrent par-dessus. */
+.serie-hero--affiche { z-index: 51; width: calc(100% - 2 * var(--sp-5)); max-width: calc(1200px - 2 * var(--sp-5)); margin: var(--sp-4) auto var(--sp-2); border-radius: var(--r-feuille); background: #1b1b20; --decor-texte: 80%; --decor-bout: .2; }
+.serie-hero--affiche .serie-hero-inner { padding: var(--sp-6); min-height: 300px; align-items: center; }
+.serie-hero--affiche .serie-info { max-width: 640px; }   /* le voile du décor couvre le texte jusque-là */
+@media (max-width: 1000px) { .serie-hero--affiche { --decor-bout: .74; } }
+.serie-hero--affiche .serie-cover { box-shadow: 0 24px 48px -16px rgba(0,0,0,.7); }
+/* Les jetons du sombre, sur les textes et les boutons du bloc seulement : les
+   menus qui s'y ouvrent gardent ceux du thème. */
+.serie-hero--affiche .serie-title-tags, .serie-hero--affiche .serie-title, .serie-hero--affiche .serie-title-jp,
+.serie-hero--affiche .serie-meta-row, .serie-hero--affiche .serie-desc-short, .serie-hero--affiche .serie-cover-rating,
+.serie-hero--affiche .btn-lib, .serie-hero--affiche .serie-more > .btn {
+  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78);
+  --bg4: rgba(255,255,255,.15); --border: transparent; --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
+  --accent-text: #ffa26b; --green: #7ee2a0; --amber: #ffc766;
+}
+.serie-hero--affiche .serie-title { color: var(--text); }
+.serie-hero--affiche .tag { background: var(--bg4); border-color: transparent; color: var(--text); }
+.serie-hero--affiche .tag:hover { background: var(--voile2); opacity: 1; }
+.serie-hero--affiche .mh-sq-fiche .skeleton, .serie-hero--affiche .serie-cover.skeleton { background: rgba(255,255,255,.12); }
+.serie-hero--affiche .mh-attente { color: var(--sur-aplat-fixe); }
+html[data-theme="contrast"] .serie-hero--affiche { background: #000; }
+html[data-encre] .serie-hero--affiche { background: #fff; border: 1px solid #000; }
+html[data-encre] .serie-hero--affiche .serie-title-tags, html[data-encre] .serie-hero--affiche .serie-title, html[data-encre] .serie-hero--affiche .serie-title-jp,
+html[data-encre] .serie-hero--affiche .serie-meta-row, html[data-encre] .serie-hero--affiche .serie-desc-short, html[data-encre] .serie-hero--affiche .serie-cover-rating,
+html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--affiche .serie-more > .btn {
+  --text: #000; --text2: #111; --text3: #222; --bg4: #eee; --voile: #eee; --voile2: #ddd; --accent-text: #000 !important; --green: #000; --amber: #000;
 }
 
 /* Couverture */
@@ -729,7 +742,7 @@
 /* Troisième menu avec le même défaut — trouvé par le test, pas à l’œil. */
 .serie-pop-item:hover, .serie-pop-item:focus-visible { background: var(--bg3); }
 .serie-pop-val { color: var(--text3); font-size: var(--t-s); }
-.serie-pop-danger { color: var(--red, #c0392b); }
+.serie-pop-danger { color: var(--red-text); }
 .serie-status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-1); padding: 0 var(--sp-1) var(--sp-1); }
 .serie-status-opt {
   padding: var(--sp-2) 6px; border-radius:  var(--r-controle); border: 1px solid var(--border);
@@ -975,7 +988,8 @@
    dessous, sur toute la largeur, l'action puis le résumé. Ils tenaient dans
    la colonne de droite, sous une couverture suivie de vide. */
 @media (max-width: 640px) {
-  .serie-hero-inner { padding: var(--sp-4); gap: 0 var(--sp-4); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; }
+  .serie-hero--affiche { width: auto; margin: 0; border-radius: 0 0 var(--r-feuille) var(--r-feuille); }
+  .serie-hero-inner, .serie-hero--affiche .serie-hero-inner { min-height: 0; align-items: start; padding: var(--sp-4) var(--sp-4) var(--sp-5); gap: 0 var(--sp-4); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; }
   .serie-info:not(.mh-sq-fiche) { display: contents; }
   .serie-cover-wrap { grid-area: 1 / 1 / 6 / 2; }
   .serie-title { grid-area: 1 / 2; font-size: var(--t-xl); line-height: 1.15; margin-bottom: var(--sp-2); }

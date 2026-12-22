@@ -62,9 +62,11 @@ test('la couverture de la reprise est l\'objet, pas le contenu d\'une carte', ()
     assert.match(CSS, /\.rep-lien \.rep-couv \{[^}]*aspect-ratio: var\(--carte-ratio\)/, 'une couverture entière, pas une tranche');
     // Le décor est la même image, floutée ; un voile garde le texte lisible, et
     // les thèmes qui l'exigent (contraste élevé, liseuse) le retirent.
-    assert.match(CSS, /\.rep-fond img \{[^}]*blur\(/);
-    assert.match(CSS, /html\[data-theme="contrast"\] \.rep-fond/);
-    assert.match(CSS, /html\[data-encre\] \.rep-fond/);
+    const COQUILLE = lire('web', 'assets', 'css', 'coquille.css');
+    assert.match(JS, /<span class="decor" aria-hidden="true">/);
+    assert.match(COQUILLE, /\.decor img \{[^}]*blur\(/);
+    assert.match(COQUILLE, /html\[data-theme="contrast"\] \.decor > img/);
+    assert.match(COQUILLE, /html\[data-encre\] \.decor > img/);
 });
 
 test('la jauge porte la vraie progression', () => {

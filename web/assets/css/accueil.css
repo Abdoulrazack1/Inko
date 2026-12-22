@@ -42,18 +42,16 @@
 .rep-une {
   --text: #fff; --text2: rgba(255,255,255,.84); --border2: rgba(255,255,255,.26);
   --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
+  --decor-texte: 62%;
   position: relative; z-index: 0; overflow: hidden; border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: var(--sp-6);
   height: var(--rep-haut); padding: var(--sp-6);
 }
-.rep-fond, .rep-une::after { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; }
-.rep-fond img { width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.25); transform: scale(1.16); }
-.rep-une::after { content: ""; background: linear-gradient(90deg, rgba(14,14,17,.88), rgba(14,14,17,.72) 52%, rgba(14,14,17,.12)); }
 .rep-ouvrir { grid-column: 2; grid-row: 1 / -1; aspect-ratio: var(--carte-ratio); height: calc(var(--rep-haut) - 2 * var(--sp-6)); }
 .rep-couv { position: relative; display: block; height: 100%; overflow: hidden; }
 .rep-couv img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .rep-ouvrir .rep-couv { border-radius: var(--carte-rayon); box-shadow: 0 24px 48px -16px rgba(0,0,0,.7); }
-.rep-texte { min-width: 0; align-self: end; }
+.rep-texte { min-width: 0; max-width: 640px; align-self: end; }   /* le voile du décor couvre le texte jusque-là */
 .rep-titre { margin: 0; font-family: var(--font-head); font-size: clamp(30px, 3.6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rep-ou { margin: var(--sp-3) 0 0; color: var(--text); font-size: var(--t-m); font-variant-numeric: tabular-nums; }
@@ -82,18 +80,13 @@
   .rep-ligne .df-plus { opacity: 0; transition: opacity var(--transition); }
   .rep-ligne:hover .df-plus, .rep-ligne .df-plus:focus-visible, .rep-ligne .df-plus[aria-expanded="true"] { opacity: 1; }
 }
-/* UXD-09 : le voile prend la teinte de la couverture, à une clarté fixe :
-   le contraste du texte ne dépend pas d'elle. */
-@supports (color: oklch(50% 0.1 40)) {
-  .rep-une.teintee { --rep-voile: .19 calc(var(--teinte-c) * .45) var(--teinte-h); }
-  .rep-une.teintee::after { background: linear-gradient(90deg, oklch(var(--rep-voile) / .9), oklch(var(--rep-voile) / .74) 52%, oklch(var(--rep-voile) / .1)); }
-}
+@media (max-width: 1000px) { .rep-une { --decor-texte: 74%; } }
 /* Au téléphone : une affiche. La couverture remplit le bloc et le texte se
    pose en bas ; le voile suit la hauteur du texte, pas celle de l'image. */
 @media (max-width: 640px) {
   .home-continue { --rep-haut: min(440px, 112vw); }
   .rep-une { padding: 0; grid-template-columns: minmax(0, 1fr); }
-  .rep-une::after, .rep-fond { display: none; }
+  .rep-une > .decor { display: none; }
   .rep-ouvrir { grid-area: auto; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; }
   .rep-ouvrir .rep-couv { border-radius: 0; box-shadow: none; }
   .rep-ouvrir img { object-position: 50% 22%; }
@@ -112,12 +105,10 @@
 }
 /* Contraste élevé : plus d'image sous le texte. Mode liseuse : noir sur blanc. */
 html[data-theme="contrast"] .rep-une { --text2: #fff; background: #000; }
-html[data-theme="contrast"] .rep-fond, html[data-theme="contrast"] .rep-une::after { display: none; }
 html[data-theme="contrast"] .rep-une .rep-texte, html[data-theme="contrast"] .rep-gestes { padding-top: var(--sp-4); background: #000; }
 html[data-theme="contrast"] .rep-une .rep-jauge > span { background: #fff; }
 html[data-encre] .rep-jauge { background: #ccc; }
 html[data-encre] .rep-une { --text: #000; --text2: #111; --border2: #000; --voile: #eee; background: #fff; border: 1px solid #000; }
-html[data-encre] .rep-fond, html[data-encre] .rep-une::after { display: none; }
 html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top: var(--sp-4); background: #fff; }
 /* Sans couverture : des vagues seigaiha, le papier de l'édition Washi. */
 .rep-couv { background-color: var(--bg3);
