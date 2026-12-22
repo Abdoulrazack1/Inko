@@ -38,7 +38,7 @@ test('filtrer par texte, type, contenu et état ; voir les versions', async ({ p
     await page.locator('#bfTexte').fill('romans traduits');
     await expect.poll(() => nom(cartes)).toEqual(['chireads']);
 
-    await page.locator('.source-card').filter({ has: page.locator('[data-versions="chireads"]') }).getByText('⋯').click();
+    await page.locator('.source-card').filter({ has: page.locator('[data-versions="chireads"]') }).getByLabel('Autres actions pour Chireads').click();
     await page.locator('[data-versions="chireads"]').click();
     const feuille = page.locator('.mh-feuille');
     await expect(feuille).toContainText('Versions de Chireads');

@@ -28,11 +28,13 @@ test('la page Sources montre ses sources avant l’entretien', async ({ page }) 
     await page.goto('/sources.html');
     await expect(page.locator('.source-card').first()).toBeVisible();
     const haut = (s) => page.locator(s).evaluate((e) => e.getBoundingClientRect().top);
-    expect(await haut('#sourcesGrid')).toBeLessThan(450);
+    // UXD-62 : la source en cours d'abord, puis la liste, avant l'entretien.
+    expect(await haut('#sourceActuelle')).toBeLessThan(200);
+    expect(await haut('#sourcesGrid')).toBeLessThan(560);
     expect(await haut('#depots')).toBeGreaterThan(await haut('#sourcesGrid'));
     // Les actions rares sont derrière « ⋯ », que referme Échap.
     const carte = page.locator('.source-card').first();
-    await expect(carte.locator('.source-actions > .btn:visible')).toHaveCount(2);
+    await expect(carte.locator('.source-actions > .btn:visible')).toHaveCount(0);   // la source en cours n'a rien à choisir
     await carte.locator('.source-plus summary').click();
     await expect(carte.getByRole('button', { name: 'Journal' })).toBeVisible();
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });

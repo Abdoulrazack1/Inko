@@ -1,0 +1,59 @@
+// source-actuelle.js — la source qu'on parcourt, en tête de la page Sources (UXD-62)
+//
+// Une seule source alimente le catalogue à la fois. La page le montre d'abord,
+// avec les couvertures qu'elle met en avant : on voit où l'on est avant de lire
+// une liste de noms de sites.
+(function () {
+    'use strict';
+    const VUES = 6;
+
+    /** « en » → « Anglais », dans la langue de l'interface. */
+    function langue(code) {
+        const c = String(code || '').toLowerCase();
+        if (!c || c === 'multi' || c === 'all') return 'Plusieurs langues';
+        try {
+            const nom = new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'language' }).of(c);
+            return nom.charAt(0).toUpperCase() + nom.slice(1);
+        } catch (e) { return c.toUpperCase(); }
+    }
+
+    let demande = 0;
+    function peindre(s, { etat, reglages }) {
+        const el = document.getElementById('sourceActuelle');
+        if (!el || !s) { if (el) el.hidden = true; return; }
+        const tour = ++demande;
+        const memes = el.dataset.id === s.id && el.querySelector('.source-actuelle-vues');
+        const genre = s.type === 'novel' || s.type === 'book' ? 'Romans et livres' : 'Mangas';
+        el.hidden = false;
+        el.dataset.id = s.id;
+        el.innerHTML = MH.html`
+            <div class="source-actuelle-texte">
+                <p class="source-actuelle-rang">Tu parcours</p>
+                <h2 class="source-actuelle-nom" id="sourceActuelleNom">${s.name}</h2>
+                <p class="source-actuelle-genre"><span>${genre}</span> · <span>${langue(s.lang)}</span></p>
+                ${MH.brut(etat)}
+                <div class="source-actuelle-actions">
+                    <a class="btn btn-primary" href="catalogue.html">Ouvrir le catalogue</a>
+                    ${reglages ? MH.html`<button type="button" class="btn btn-secondary" data-actuelle-reglages>Réglages</button>` : ''}
+                </div>
+            </div>`;
+        el.querySelector('[data-actuelle-reglages]')?.addEventListener('click', () => reglages(s));
+        // Un nouveau rendu (réglage changé, source testée) garde les couvertures déjà là.
+        if (memes) { el.append(memes); return; }
+        const vues = document.createElement('div');
+        vues.className = 'source-actuelle-vues';
+        vues.innerHTML = MH.html`${Array.from({ length: VUES }, () => MH.html`<span class="skeleton"></span>`)}`;
+        el.append(vues);
+        API.mangas.popular({ limit: VUES }).then((r) => {
+            if (tour !== demande && el.dataset.id !== s.id) return;
+            const oeuvres = (r.results || []).filter((m) => m.cover).slice(0, VUES);
+            if (!oeuvres.length) throw new Error('rien à montrer');
+            vues.innerHTML = MH.html`${oeuvres.map((m) => MH.html`<a href="${`serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(s.id)}`}" aria-label="${m.title}" title="${m.title}"><img src="${MH.brut(MH.cover(m.coverThumb, m.cover))}" alt="" loading="lazy" decoding="async"></a>`)}`;
+        }).catch(() => {
+            vues.classList.add('vide');
+            vues.textContent = 'Ses couvertures ne se chargent pas pour l’instant.';
+        });
+    }
+
+    window.MHSourceActuelle = { peindre, langue };
+})();
