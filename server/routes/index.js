@@ -573,6 +573,11 @@ const Suivi = require('../controllers/suivi.controller');
 router.get   ('/me/suivi',                            auth.authRequired, Suivi.liste);
 router.get   ('/me/suivi/liens',                      auth.authRequired, Suivi.liens);
 router.post  ('/me/suivi/retour',                     auth.authRequired, authLimiter, schema({ etat: T.texte(255), code: T.texte(4096) }), Suivi.retour);
+router.get   ('/me/suivi/envois',                     auth.authRequired, Suivi.envois);     // SUI-06
+router.post  ('/me/suivi/envois/rejouer',             auth.authRequired, writeLimiter, schema({ id: T.entier(1), service: T.texte(32) }), Suivi.rejouer);
+router.delete('/me/suivi/envois/:id',                 auth.authRequired, Suivi.retirerEnvoi);
+router.post  ('/me/suivi/:service/envoyer',           auth.authRequired, writeLimiter, schema({ series: T.liste(T.objet(), 1000) }), Suivi.envoyer);
+router.put   ('/me/suivi/:service/auto',              auth.authRequired, schema({ auto: T.booleen() }), Suivi.regler);
 router.post  ('/me/suivi/:service/connecter',         auth.authRequired, authLimiter, schema({ identifiant: T.texte(255), motDePasse: T.texte(1024), jeton: T.texte(8192) }), Suivi.connecter);
 router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, schema({ redirection: T.texte(2048) }), Suivi.autoriser);
 router.delete('/me/suivi/:service',                   auth.authRequired, Suivi.deconnecter);

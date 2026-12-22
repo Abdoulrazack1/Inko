@@ -83,15 +83,17 @@ async function enregistrer(uid, id, s) {
 }
 
 async function services(uid) {
-    const [lignes] = await pool.query('SELECT service, compte_nom, etat FROM suivi_comptes WHERE user_id = ?', [uid]);
+    const [lignes] = await pool.query('SELECT service, compte_nom, etat, auto FROM suivi_comptes WHERE user_id = ?', [uid]);
     const par = Object.fromEntries(lignes.map(l => [l.service, l]));
     const [liens] = await pool.query('SELECT service, COUNT(*) AS n FROM suivi_liens WHERE user_id = ? GROUP BY service', [uid]);
     const nb = Object.fromEntries(liens.map(l => [l.service, Number(l.n)]));
+    const [rates] = await pool.query("SELECT service, COUNT(*) AS n FROM suivi_envois WHERE user_id = ? AND etat = 'echec' GROUP BY service", [uid]);
+    const echecs = Object.fromEntries(rates.map(l => [l.service, Number(l.n)]));
     return ADAPTATEURS.map(a => ({
         id: a.id, nom: a.nom, site: a.site, connexion: a.connexion, capacites: a.capacites, aideJeton: a.aideJeton || null,
         pret: a.connexion !== 'oauth' || !!client(a.id),
-        compte: par[a.id] ? { nom: par[a.id].compte_nom, etat: par[a.id].etat } : null,
-        liens: nb[a.id] || 0,
+        compte: par[a.id] ? { nom: par[a.id].compte_nom, etat: par[a.id].etat, auto: !!par[a.id].auto } : null,
+        liens: nb[a.id] || 0, echecs: echecs[a.id] || 0,
     }));
 }
 
@@ -136,6 +138,7 @@ async function retour(uid, etat, code) {
 
 async function deconnecter(uid, id) {
     service(id);
+    await pool.query('DELETE FROM suivi_envois WHERE user_id = ? AND service = ?', [uid, id]);
     await pool.query('DELETE FROM suivi_comptes WHERE user_id = ? AND service = ?', [uid, id]);
 }
 
@@ -178,6 +181,9 @@ async function liens(uid, mangaId, source) {
 async function lier(uid, id, mangaId, source, distantId, distantTitre) {
     service(id);
     if (!mangaId) throw new C.ErreurSuivi('ENTREE', 'Série manquante.');
+    // Autre fiche, ou plus de fiche : ce qui attendait de partir ne vaut plus.
+    await pool.query('DELETE FROM suivi_envois WHERE user_id = ? AND service = ? AND manga_id = ? AND source = ? AND distant_id <> ?',
+        [uid, id, String(mangaId), source || '', String(distantId || '')]);
     if (!distantId) {
         await pool.query('DELETE FROM suivi_liens WHERE user_id = ? AND service = ? AND manga_id = ? AND source = ?', [uid, id, mangaId, source || '']);
         return;

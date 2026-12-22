@@ -15,6 +15,7 @@
     const estAdmin = () => window.API?.user?.role === 'admin';
 
     function etat(s) {
+        if (s.compte && s.compte.etat === 'ok' && s.echecs) return `Connecté : ${s.compte.nom} · ${s.echecs} envoi${s.echecs > 1 ? 's' : ''} à revoir`;
         if (s.compte && s.compte.etat === 'ok') return `Connecté : ${s.compte.nom}` + (s.liens ? ` · ${s.liens} série${s.liens > 1 ? 's' : ''} associée${s.liens > 1 ? 's' : ''}` : '');
         if (s.compte) return 'La connexion a expiré : reconnecte le compte.';
         if (!s.pret) return estAdmin() ? 'Pas encore configuré sur ce hub.' : 'L’administrateur du hub doit d’abord le configurer.';
@@ -44,6 +45,7 @@
                 b.addEventListener('click', () => fn(b));
                 actions.append(b);
             };
+            if (s.echecs) bouton('Voir', () => location.assign(`suivi.html?service=${encodeURIComponent(s.id)}#envois`));
             if (s.compte && s.compte.etat === 'ok') bouton('Déconnecter', () => deconnecter(s), 'btn-ghost');
             else if (s.pret) bouton(s.compte ? 'Reconnecter' : 'Connecter', () => connecter(s));
             if (s.connexion === 'oauth' && estAdmin()) bouton(s.pret ? 'Application' : 'Configurer', () => configurer(s), 'btn-ghost');

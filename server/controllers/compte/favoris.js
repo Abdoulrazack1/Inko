@@ -8,6 +8,7 @@ const etiquettes = require('../../lib/etiquettes');
 const fichePerso = require('../../lib/fiche-perso');
 const frequences = require('../../lib/frequences-categories');
 const sourcesLiees = require('../../lib/sources-liees');
+const { signaler } = require('../../lib/suivi/envois');
 const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection, pagination, pageSql, repondrePage } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -317,6 +318,7 @@ async function setLibraryStatus(req, res, next) {
         );
         await pushEvent(req.user.id, 'status_change',
             { mangaId: req.params.mangaId, metadata: { status, rating } }, req);
+        signaler(req.user.id, req.params.mangaId, 'statut');   // SUI-06
         res.json({ ok: true });
     } catch (e) { next(e); }
 }

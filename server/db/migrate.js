@@ -1067,6 +1067,32 @@ const MIGRATIONS = [
     { version: 58, name: 'reading_notes.couleur — la couleur d’un passage surligné (ROM-01)', apply: async () => {
         if (!(await columnExists('reading_notes', 'couleur'))) await run('ALTER TABLE reading_notes ADD COLUMN couleur VARCHAR(8) DEFAULT NULL');
     } },
+    // SUI-06 : une ligne par série et par service. `champs` dit quoi relire au
+    // moment d'envoyer ; `marque` change à chaque demande, pour ne pas classer
+    // « fait » un envoi dépassé par un chapitre lu entre-temps.
+    { version: 59, name: 'suivi_envois — file d’envoi vers les services de suivi (SUI-06)', apply: async () => {
+        if (!(await columnExists('suivi_comptes', 'auto'))) await run('ALTER TABLE suivi_comptes ADD COLUMN auto TINYINT(1) NOT NULL DEFAULT 1');
+        await run(`CREATE TABLE IF NOT EXISTS suivi_envois (
+            id          INT AUTO_INCREMENT PRIMARY KEY,
+            user_id     INT NOT NULL,
+            service     VARCHAR(32) NOT NULL,
+            manga_id    VARCHAR(191) NOT NULL,
+            source      VARCHAR(64) NOT NULL DEFAULT '',
+            distant_id  VARCHAR(64) NOT NULL,
+            champs      SET('statut', 'chapitre', 'note') NOT NULL DEFAULT '',
+            force_envoi TINYINT(1) NOT NULL DEFAULT 0,
+            etat        VARCHAR(8) NOT NULL DEFAULT 'attente',
+            essais      INT NOT NULL DEFAULT 0,
+            marque      INT NOT NULL DEFAULT 0,
+            erreur      VARCHAR(255) DEFAULT NULL,
+            envoye      TEXT DEFAULT NULL,
+            prochain    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            modifie_le  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE KEY uq_suivi_envois (user_id, service, manga_id, source),
+            KEY idx_suivi_envois_du (etat, prochain),
+            CONSTRAINT fk_suivi_envois_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
