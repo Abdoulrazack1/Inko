@@ -1144,7 +1144,7 @@ html[data-densite="dense"] {
 }
 html[data-densite="spacieux"] {
   --densite: 1.4;
-  --grille-carte:     190px;
+  --grille-carte:     210px;
   --grille-gouttiere: var(--sp-5);
   --carte-titre:      14px;
   --carte-ecart:      10px;
@@ -1171,29 +1171,38 @@ html[data-densite="spacieux"] {
    le bouton « Lire » ne menait nulle part où le clic ne menait déjà.
    Il voilait la couverture pour proposer ce qu’on avait déjà. L’ajout
    à une liste survit dans la légende, avec le cœur. */
-/* Une colonne qui finit par une rangée — voir « La légende d'une carte »
-   plus bas, où le pied et les actions sont définis. Déclarée ICI et une
-   seule fois : elle l'était deux fois, à 400 lignes d'écart. */
-.manga-card-info { padding: 10px 0 var(--sp-3); display: flex; flex-direction: column; }
+/* ── La légende d'une carte : deux rangées (UXD-83) ─────────
+   Le titre et le cœur, puis une ligne de faits et le « + ». Elle en avait
+   trois, dont une presque vide. Rien ne se recouvre : les actions ont leur
+   colonne. Chaque rangée a la hauteur d'une action, qu'elle en porte ou
+   non : le squelette tombe juste, et une rangée de cartes reste alignée. */
+.manga-card-info {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start;
+  column-gap: var(--sp-1); padding: var(--sp-2) 0 var(--sp-2);
+}
 .manga-card-title {
-  font-size: var(--carte-titre); font-weight: var(--carte-graisse); color: var(--text);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  margin-bottom: var(--sp-1);
-}
-/* Une ligne, jamais deux. Mesuré sur le catalogue : « KANESHIRO Munayuki,
-   NOMURA Yuusuke » repliait sur deux lignes quand « ODA Eiichiro » tenait
-   sur une — la ligne de méta de la carte voisine se retrouvait 17 px plus
-   haut, et la grille portait DEUX hauteurs de carte (337 et 353 px) dans
-   la même rangée. Un nom d'auteur coupé se devine ; une grille qui danse,
-   non. */
-.manga-card-author {
-  font-size: var(--t-xs); color: var(--text2); margin-bottom: var(--sp-1);
+  font-size: var(--carte-titre); font-weight: var(--carte-graisse); line-height: var(--carte-action); color: var(--text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* Une ligne, jamais deux. Seul le nom de l'auteur se coupe : un statut ou une
+   année coupés ne diraient plus rien. */
 .manga-card-meta {
-  display: flex; align-items: center; justify-content: space-between;
-  font-size: var(--t-xs); color: var(--text3);
+  grid-column: 1; min-height: var(--carte-action); display: flex; overflow: hidden;
+  font-size: var(--t-xs); line-height: var(--carte-action); color: var(--text2); white-space: nowrap;
 }
+.manga-card-meta > * { flex: none; }
+.manga-card-meta > .mc-qui { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.manga-card-meta > * + *::before { content: '\00B7'; margin: 0 var(--sp-1); }
+/* Le statut ne s'écrit que s'il change ce qu'on fait : terminé, en pause, annulé.
+   Son point de couleur tient lieu de séparateur. */
+.manga-card-meta .mc-status { font-weight: 600; }
+.manga-card-meta .mc-status::before,
+.manga-card-meta > * + .mc-status::before {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 var(--sp-1) 2px 0;
+  border-radius: 50%; background: currentColor;
+}
+.manga-card-meta > * + .mc-status::before { margin-left: 6px; }
+.card-list-btn, .manga-card .card-fav-btn { width: var(--carte-action); height: var(--carte-action); }
 
 /* Progress bar */
 /* ── La jauge de progression ────────────────────────
@@ -1390,7 +1399,7 @@ html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0
   /* UXD-13 : l'air dans les listes et les cartes, en un seul nombre que
      multiplient leurs marges. Serré à la souris, ample au doigt. */
   --densite: .75;
-  --grille-carte:           150px;
+  --grille-carte:           165px;
   --grille-carte-dense:     96px;
   --grille-gouttiere:       16px;
   --grille-gouttiere-dense: 10px;
@@ -1595,147 +1604,18 @@ img.img-echec { background: var(--bg3); animation: none; }
     margin-top: var(--carte-ecart); padding-right: 6px; }
 .shelf-nom .shelf-name { flex: 1 1 auto; min-width: 0; margin-top: 0; }
 .shelf-meta { padding-right: 6px; }
-/* ── La légende d'une carte : une colonne, pas un empilement ──
-   Les deux actions — le cœur et le « + » — étaient posées en ABSOLU sur
-   le coin bas-droit de la légende, là où se trouve déjà la ligne de méta.
-   Mesuré sur le catalogue, à 1280 px : les 24 cartes sur 24 avaient une
-   collision. Le cœur recouvrait la fin du statut — « En co♥ » — et le
-   « + » mordait 48 px dessus. Ce n'était pas une question de goût : deux
-   objets occupaient les mêmes pixels.
-
-   La page des rayons avait pourtant déjà résolu ça : `.shelf-nom` est une
-   RANGÉE, le titre prend la place, le cœur se range au bout. La carte de
-   grille, elle, n'avait jamais reçu la correction — elle avait reçu un
-   `position: absolute`.
-
-   Donc une vraie colonne, qui finit par une vraie rangée : la méta à
-   gauche, les actions à droite, et personne par-dessus personne.
-
-   `margin-top: auto` colle le pied en bas : les légendes d'une même
-   rangée alignent alors leur dernière ligne, quelle que soit la longueur
-   du titre ou de l'auteur. */
-.manga-card-pied {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-1);
-  /* Le pied fait au moins la hauteur d'une action, qu'il en porte ou
-     non : c'est ce qui rend le squelette exact. Le rembourrage est
-     compté dedans — `box-sizing` est en `border-box`, donc une
-     hauteur minimale nue laissait encore 4 px d'écart. */
-  min-height: calc(var(--carte-action) + var(--sp-1));
-}
-/* La méta cède la place si elle est trop longue ; les actions, jamais :
-   une cible qui rétrécit n'est plus une cible.
-
-   Et elle ne REPLIE plus. Elle le faisait, et le pied passait alors à
-   deux lignes avec le cœur posé à côté de la seconde — ce qui rendait la
-   rangée bancale d'une carte à l'autre. Ce qui dépasse est coupé, d'où
-   l'ordre choisi dans `cardInfoHTML` : le statut d'abord, la démographie
-   au bout. */
-.manga-card-pied .manga-card-meta {
-  min-width: 0; flex: 1 1 auto; margin-top: 0;
-  flex-wrap: nowrap; overflow: hidden;
-  /* Les faits restent GROUPÉS. La règle de base de `.manga-card-meta`
-     les écarte (`space-between`), ce qui ne se voyait pas dans une carte
-     de 144 px — mais en vue liste, la légende fait 824 px et le statut
-     se retrouvait à un bout, l'année à l'autre. C'est le pied qui sépare
-     la méta des actions ; la méta, elle, ne sépare rien. */
-  justify-content: flex-start;
-}
-.manga-card-pied .manga-card-meta > * { flex: 0 0 auto; }
-.manga-card-actions { display: flex; align-items: center; gap: var(--sp-0); flex: 0 0 auto; }
-/* Le DESSIN rapetisse, pas la cible : les règles de cibles tactiles
-   étendent déjà la zone sensible à 44 px au doigt et 24 px à la souris,
-   par un pseudo-élément centré. Quatre pixels de glyphe rendus à la
-   ligne de méta ne coûtent donc rien à l'atteignabilité. */
-.manga-card-actions .card-fav-btn,
-.manga-card-actions .card-list-btn { width: var(--carte-action); height: var(--carte-action); }
-
-/* ── Sur une carte étroite, il faut choisir ────────────────
-   Mesuré à 375 px, où la grille fait trois colonnes : la carte tombe à
-   109 px, le pied à 93, les deux actions en prennent 46 — il reste 39 px
-   de méta pour 83 demandés. Tout ne rentre pas, et serrer davantage ne
-   ferait que couper plus bas.
-
-   On garde donc ce qui sert le plus : le statut, et le cœur — le seul
-   des deux boutons qui PORTE un état, donc le seul qui dit quelque chose
-   sans être pressé.
-
-   Le « + » est seulement MASQUÉ, jamais retiré du balisage : le menu
-   d'appui long propose « Ajouter à une liste » en cliquant ce
-   bouton-là. L'enlever casserait le geste tactile, qui est justement
-   celui qui sert ici. Et l'année reste lisible sur la fiche de l'œuvre,
-   à un toucher de distance. */
+/* Une carte étroite (téléphone, densité « compact ») montre moins, jamais plus
+   petit. Le « + » est masqué, pas retiré : le menu d'appui long s'en sert.
+   En compact, il ne reste que le titre et le cœur : une pastille de couleur
+   sans son mot serait une énigme. */
 @media (max-width: 640px) {
-  .manga-card-actions .card-list-btn { display: none; }
-  .manga-card-pied .mc-year { display: none; }
+  .manga-card-info .card-list-btn, .manga-card-meta .mc-year { display: none; }
+  .manga-card-meta { grid-column: 1 / -1; }
 }
-/* Et la densité « compact » fait le même choix, pour la même raison :
-   elle ramène la carte à 104 px sur un écran de 1400. Mesuré — sans
-   cette règle, la méta était coupée sur les 72 cartes. La contrainte est
-   la largeur de la CARTE, pas celle de la fenêtre ; une requête de
-   conteneur le dirait mieux, mais le WebView d'Android 8 ne la connaît
-   pas, et le portillon de l'APK refuse ce qui n'a pas de repli. */
-html[data-densite="compact"] .manga-card-actions .card-list-btn,
-html[data-densite="dense"] .manga-card-actions .card-list-btn,
-html[data-densite="compact"] .manga-card-pied .mc-year,
-html[data-densite="dense"] .manga-card-pied .mc-year { display: none; }
-
-/* Et même sans l'année, « En cours » demande 53 px quand il en reste 50.
-
-   Première tentative : garder la pastille de couleur du statut et
-   masquer le mot. C'était une erreur, et elle se voit tout de suite —
-   une rondelle verte ne dit RIEN à qui la regarde. Personne ne devine
-   que vert vaut « en cours » et bleu « terminé » sans légende, et il n'y
-   a pas de légende sur une grille de couvertures. Une information qu'on
-   ne peut pas lire n'est pas une information : c'est une énigme.
-
-   Donc en compact le statut part, entier. Il reste là où il y a la
-   place de l'ÉCRIRE : les deux autres densités, la fiche de l'œuvre, et
-   la bibliothèque. Mieux vaut ne rien montrer que montrer une marque
-   indéchiffrable. */
-html[data-densite="compact"] .manga-card-pied .mc-status,
-html[data-densite="dense"] .manga-card-pied .mc-status { display: none; }
-
-/* ── En compact, le pied REJOINT la ligne du titre ─────────
-   Première version : le pied restait une rangée à lui, et n'y portait
-   plus qu'une pastille de 5 px. Mesuré : 80 px de large pour 5 px
-   d'information, 53 px de vide jusqu'au cœur — et le cœur lui-même est
-   invisible au repos quand l'œuvre n'est pas en favori. La rangée se
-   lisait donc comme un chargement qui a échoué.
-
-   La page des rayons tenait déjà la bonne forme : `.shelf-nom` est une
-   ligne où le titre prend la place et l'action se range au bout. On la
-   reprend — le titre, puis la pastille et le cœur serrés à la fin de la
-   MÊME ligne. Plus de rangée presque vide, et rien de perdu.
-
-   Une grille à deux colonnes plutôt que `display: contents`, qui est du
-   Chrome 65 : le WebView d'Android 8 ne le connaît pas, et le portillon
-   de l'APK refuse ce qui n'a pas de repli. */
-html[data-densite="compact"] .manga-card-info,
-html[data-densite="dense"] .manga-card-info {
-  display: grid; grid-template-columns: 1fr auto;
-  align-items: center; column-gap: var(--sp-1);
-}
-html[data-densite="compact"] .manga-card-title,
-html[data-densite="dense"] .manga-card-title {
-  grid-column: 1; grid-row: 1; min-width: 0; margin-bottom: 0;
-}
-/* L'auteur ne tient pas sur une carte de 104 px sans tout écraser. */
-html[data-densite="compact"] .manga-card-author,
-html[data-densite="dense"] .manga-card-author { display: none; }
-html[data-densite="compact"] .manga-card-pied,
-html[data-densite="dense"] .manga-card-pied {
-  grid-column: 2; grid-row: 1;
-  margin-top: 0; padding-top: 0; min-height: 0; gap: var(--sp-1);
-}
-/* Serrés ensemble au bout de la ligne : la pastille n'a plus à traverser
-   la carte pour rejoindre le cœur. */
-html[data-densite="compact"] .manga-card-pied .manga-card-meta,
-html[data-densite="dense"] .manga-card-pied .manga-card-meta { flex: 0 0 auto; }
-/* Et le cœur reste visible : au bout d'une ligne de titre il fait partie
-   de la ligne, là où dans une rangée à lui il avait l'air d'un oubli. */
-html[data-densite="compact"] .manga-card-actions .card-fav-btn,
-html[data-densite="dense"] .manga-card-actions .card-fav-btn { opacity: 1; }
+html[data-densite="compact"] .manga-card-info > .card-list-btn,
+html[data-densite="dense"] .manga-card-info > .card-list-btn,
+html[data-densite="compact"] .manga-card-meta,
+html[data-densite="dense"] .manga-card-meta { display: none; }
 
 /* ── Le bandeau « il manque quelque chose » ───────────────
    Il était dessiné en attributs `style`, sur huit écrans. Sa place est
@@ -1808,22 +1688,6 @@ a[data-nsfw] .manga-card-cover::after,
   border-radius: inherit; pointer-events: none;
 }
 
-/* ── Méta des cartes (statut / année / démographie) ──────── */
-.manga-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
-.manga-card-meta .mc-year { font-size: var(--t-xs); color: var(--text3); font-variant-numeric: tabular-nums; }
-/* Le genre et le statut étaient deux pastilles de formes DIFFÉRENTES sur
-   la même ligne : rayon 4 pour l’une, rayon 20 pour l’autre. Le statut
-   garde sa couleur, qui est sa donnée, et prend la forme qu’il a déjà
-   dans la bibliothèque — un point de 5 px et un mot. Le genre n’est
-   pas une donnée colorée : c’est du texte. */
-.manga-card-meta .mc-demo {
-  font-size: var(--t-xs); color: var(--text3); text-transform: capitalize;
-}
-.manga-card-meta .mc-status {
-  font-size: var(--t-xs); font-weight: 600;
-  display: inline-flex; align-items: center; gap: var(--sp-1);
-}
-.manga-card-meta .mc-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .mc-status.mc-ongoing   { color: var(--green-text); }   /* audit A11Y-02 : 3.58:1 avant */
 /* audit A11Y-02 : ces trois-là restaient sous le seuil en édition sombre —
    du bleu/rouge/ambre calibrés pour du texte sur fond clair, posés en 10px
@@ -2083,7 +1947,6 @@ a[data-nsfw] .manga-card-cover::after,
    cœur. Il le suit dans la légende : même bouton, même correction,
    même raison — rien ne se pose sur l’œuvre. */
 .card-list-btn {
-  width: 26px; height: 26px;
   border: 0; background: none;
   color: var(--text3); font-size: var(--t-l); line-height: 1; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -2092,7 +1955,7 @@ a[data-nsfw] .manga-card-cover::after,
 .card-list-btn:hover { color: var(--text); }
 .manga-card .card-list-btn { z-index: 3; }
 @media (hover: hover) {
-  .manga-card-actions .card-list-btn { opacity: 0; }
+  .card-list-btn { opacity: 0; }
   .manga-card:hover .card-list-btn,
   .card-list-btn:focus-visible { opacity: 1; }
 }
@@ -2366,23 +2229,13 @@ a[data-nsfw] .manga-card-cover::after,
   pointer-events: none;
 }
 .mh-sq:hover { transform: none; box-shadow: none; border-color: var(--border); }
-/* Les barres ne portent PLUS de hauteur à elles. Chacune contient un
-   `&nbsp;` et prend la ligne de sa rangée réelle — titre, auteur, méta —
-   donc exactement la hauteur que la vraie carte aura. Les hauteurs
-   écrites ici (11 px, 16 px) ne correspondaient plus depuis que la
-   légende a trois rangées : le squelette réservait 300 px pour une carte
-   de 344, et la grille sautait de 44 px au remplacement.
-
-   Mesuré après : 344 contre 344. */
+/* Chaque barre contient un `&nbsp;` et vit dans sa vraie rangée : aucune
+   hauteur recopiée, donc aucun saut à l'arrivée des cartes. */
 .mh-sq .manga-card-title span,
-.mh-sq .manga-card-author span,
-.mh-sq .manga-card-meta span {
-  display: block; border-radius: var(--r-trait);
-}
+.mh-sq .manga-card-meta span { display: inline-block; line-height: 1.1; vertical-align: middle; border-radius: var(--r-trait); }
 /* Des largeurs inégales, parce qu'un vrai titre n'est jamais justifié. */
 .mh-sq .manga-card-title span { width: 82%; }
-.mh-sq .manga-card-author span { width: 58%; }
-.mh-sq .manga-card-meta span { width: 68%; }
+.mh-sq .manga-card-meta span { width: 60%; }
 /* Le squelette d’un rayon : les lignes sont des blocs, pour que le titre
    occupe ses deux lignes comme la vraie carte. */
 .shelf-card--skel .shelf-name span { display: block; }
@@ -2444,14 +2297,11 @@ a[data-nsfw] .manga-card-cover::after,
     -webkit-line-clamp: var(--carte-lignes);
     overflow: hidden;
     font-size: var(--carte-titre); line-height: 1.25;
-    min-height: 2.5em;
-    margin-bottom: var(--sp-0);
   }
-  /* L'auteur ne tient pas sur 109 px et repousse le numéro de chapitre hors
-     de la carte. Il reste sur la fiche série, où on va le chercher. */
-  .manga-card-author { display: none; }
-  .manga-card-info { padding: 6px 0 var(--sp-2); }
-  .manga-card-meta { font-size: var(--t-xs); gap: var(--sp-1); }
+  /* La place de deux lignes de titre est gardée SOUS la légende : un titre
+     court n'a plus de blanc entre lui et sa ligne de faits. */
+  .manga-card-info { padding: 6px 0 var(--sp-1); min-height: calc(var(--carte-titre) * 2.5 + var(--t-xs) * 1.5 + 10px); }
+  .manga-card-meta { min-height: 1.5em; line-height: 1.5; }
 
   /* `:hover` est COLLANT au doigt : sur plusieurs WebView, un appui laisse la
      carte soulevée jusqu'au prochain appui ailleurs. Une carte qui reste en
