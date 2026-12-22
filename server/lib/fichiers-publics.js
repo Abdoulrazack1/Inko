@@ -6,7 +6,7 @@
 // code des tests, les scripts, `Dockerfile`, `package.json`, les documents
 // d'audit de sécurité, et tout dossier ajouté demain.
 //
-// On inverse : seuls sortent les pages de la racine, `assets/`, le manifeste,
+// On inverse : seuls sortent les pages du front, `assets/`, le manifeste,
 // le service worker et l'icône. Le reste n'est pas un fichier « interdit », il
 // n'est tout simplement pas servi.
 // ============================================================
@@ -17,7 +17,7 @@ const path = require('path');
 
 const FIXES = new Set(['/', '/manifest.webmanifest', '/service-worker.js', '/favicon.ico']);
 
-/** Les noms de pages présents à la racine (`bibliotheque` pour `bibliotheque.html`). */
+/** Les noms de pages présents dans le front (`bibliotheque` pour `bibliotheque.html`). */
 function pagesDe(dossier) {
     try { return new Set(fs.readdirSync(dossier).filter(f => f.toLowerCase().endsWith('.html')).map(f => f.slice(0, -5))); }
     catch (e) { return new Set(); }

@@ -115,7 +115,7 @@ router.get('/app/version-precedente', auth.authRequired, adminRequired, relayLim
 router.post('/app/avant-fermeture', authLimiter, require('../lib/fermeture').avantFermeture);
 
 // ── Reference de l'API (audit AMEL-119) ──────────
-// Generee depuis CE fichier par scripts-ci/gen-openapi.js, et verifiee en CI :
+// Generee depuis CE fichier par scripts/build/gen-openapi.js, et verifiee en CI :
 // une reference ecrite a la main diverge du code au premier ajout de route —
 // c'est deja ce qui etait arrive ici (96 routes, une poignee documentees).
 // DOC-09 : la même référence, lisible par un humain.

@@ -1,7 +1,7 @@
 // DOC-05 : les licences des composants se lisent dans l'application.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
-const { generer } = require('../../scripts-ci/gen-licences');
+const { generer } = require('../../scripts/build/gen-licences');
 
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => { await passerPremierLancement(page, { consentement: true }); });

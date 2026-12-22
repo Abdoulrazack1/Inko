@@ -32,7 +32,7 @@ Ces tests ont une vraie utilité — ils **figent une décision** (« on a retir
 
 ### TST-04 🟡 Aucun test de régression visuelle · effort M
 
-Le défaut du §3.3 (décalage de 208 px) et les CLS de 0,4–0,8 sont **invisibles** à tous les tests actuels. **Ajouter** : `expect(page).toHaveScreenshot()` sur 6 pages × 3 viewports (bureau, tablette, mobile) × 2 thèmes ; les scènes existent déjà dans `scripts-ci/captures-readme.js`. Et **un budget de CLS** : échec si > 0,1 sur les pages clés (la sonde `pages` le mesure).
+Le défaut du §3.3 (décalage de 208 px) et les CLS de 0,4–0,8 sont **invisibles** à tous les tests actuels. **Ajouter** : `expect(page).toHaveScreenshot()` sur 6 pages × 3 viewports (bureau, tablette, mobile) × 2 thèmes ; les scènes existent déjà dans `scripts-ci/build/captures-readme.js`. Et **un budget de CLS** : échec si > 0,1 sur les pages clés (la sonde `pages` le mesure).
 
 ### TST-05 🟡 L'exploration des boutons doit devenir un test de fumée · effort M
 
@@ -96,7 +96,7 @@ Les dépendances Android (Gradle) et l'image de base du conteneur sont donc **ho
 
 #### CI-07 🟡 Les sondes ne tournent pas en continu · effort S
 
-**Brancher `scripts-ci/sondes/strategie.js --sans-dynamiques` en CI nocturne** : publie `ANNEXE-SONDES.md` en artefact et **échoue si le nombre de trouvailles de gravité ≥ haute augmente** par rapport à `docs/audit/baseline.json`. Un audit qui n'est pas rejoué se périme en un mois.
+**Brancher `scripts-ci/qualite/sondes/strategie.js --sans-dynamiques` en CI nocturne** : publie `ANNEXE-SONDES.md` en artefact et **échoue si le nombre de trouvailles de gravité ≥ haute augmente** par rapport à `docs/audit/baseline.json`. Un audit qui n'est pas rejoué se périme en un mois.
 
 #### CI-08 🔵 Pas de SBOM ni d'attestation de provenance · effort S
 

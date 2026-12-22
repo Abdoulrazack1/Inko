@@ -77,7 +77,7 @@ function telephone() {
         localStorage: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) },
     };
     bac.window = bac;
-    require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'moi-local.js'), 'utf8'), bac);
+    require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'moi-local.js'), 'utf8'), bac);
     return bac.INKO_MOI_LOCAL;
 }
 

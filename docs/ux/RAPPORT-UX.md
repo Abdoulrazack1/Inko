@@ -1,6 +1,6 @@
 # Expérience d'Inko — rapport
 
-Produit par `scripts-ci/sondes/strategie-ux.js`. Relevés d'expérience : 2026-11-25 23:18 ; campagne générale : 2026-11-25 22:34 (UTC).
+Produit par `scripts-ci/qualite/sondes/strategie-ux.js`. Relevés d'expérience : 2026-11-25 23:18 ; campagne générale : 2026-11-25 22:34 (UTC).
 
 ## Note d'ensemble : 45 / 100
 

@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="assets/img/icon.svg" width="96" alt="Inko">
+<img src="web/assets/img/icon.svg" width="96" alt="Inko">
 
 # Inko
 
 **Mangas, light novels et livres dans une seule application — locale, sans compte, sans publicité.**
 
-**Français** · [English](README.en.md)
+**Français** · [English](docs/README.en.md)
 
 Inko est un lecteur personnel dans l'esprit de Mihon / Tachiyomi, pensé pour
 l'ordinateur **et** le téléphone. Tu l'installes, tu lis : ta bibliothèque, ta
@@ -73,16 +73,16 @@ statistiques — est intégré.
 
 ## Aperçu
 
-<img src="assets/screenshots/home.png" width="100%" alt="Accueil : l'étagère « Reprendre » et les nouveaux chapitres">
+<img src="docs/images/home.png" width="100%" alt="Accueil : l'étagère « Reprendre » et les nouveaux chapitres">
 
 <table>
 <tr>
-<td width="50%"><img src="assets/screenshots/reader.png" alt="Lecteur de manga"></td>
-<td width="50%"><img src="assets/screenshots/music.png" alt="Lecteur de musique d'ambiance"></td>
+<td width="50%"><img src="docs/images/reader.png" alt="Lecteur de manga"></td>
+<td width="50%"><img src="docs/images/music.png" alt="Lecteur de musique d'ambiance"></td>
 </tr>
 <tr>
-<td width="50%"><img src="assets/screenshots/catalogue.png" alt="Catalogue avec aperçu au survol"></td>
-<td width="50%"><img src="assets/screenshots/serie.png" alt="Fiche d'une série"></td>
+<td width="50%"><img src="docs/images/catalogue.png" alt="Catalogue avec aperçu au survol"></td>
+<td width="50%"><img src="docs/images/serie.png" alt="Fiche d'une série"></td>
 </tr>
 </table>
 
@@ -447,7 +447,7 @@ module.exports = {
 - Lis le **code HTTP**, pas seulement le corps : une page « 429 » de 1 700 octets
   passe tous les seuils de taille. Ne mets jamais en cache une réponse en erreur.
 - Guide : [`extensions-community/README.md`](extensions-community/README.md) et
-  [`CONTRIBUTING.md`](CONTRIBUTING.md#écrire-une-extension-de-source).
+  [`CONTRIBUTING.md`](.github/CONTRIBUTING.md#écrire-une-extension-de-source).
 
 > ⚠️ **Sécurité des extensions** : une extension est du JavaScript exécuté avec les
 > pleins droits du serveur (disque, réseau) — le modèle « façon Mihon » n'est pas
@@ -532,7 +532,7 @@ paquet est allégé de tout module qu'aucune page ne réclame.
 > **publication signée** existe ([`android-release.yml`](.github/workflows/android-release.yml)) :
 > sur un tag, elle vérifie que l'APK est signé et complet, publie
 > `SHA256SUMS-android.txt` et rattache le tout à la release. Elle attend une clé —
-> voir [docs/android-signature.md](docs/android-signature.md). Générer cette clé
+> voir [docs/guides/android-signature.md](docs/guides/android-signature.md). Générer cette clé
 > engage : Android identifie une app par sa signature, et la perdre interdit toute
 > mise à jour des installations existantes.
 
@@ -633,7 +633,7 @@ La veille est le repli automatique : le téléphone interroge lui-même ton hub 
 `WorkManager`. Aucun service tiers, aucune clé — pour un lecteur auto-hébergé dont le
 hub est le PC du salon, passer par les serveurs de Google pour apprendre qu'un
 chapitre est arrivé à trois mètres est une dépendance qu'on peut refuser. Voir
-[docs/notifications-push.md](docs/notifications-push.md).
+[docs/guides/notifications-push.md](docs/guides/notifications-push.md).
 
 ### Pourquoi le téléphone ne scrape pas
 
@@ -872,7 +872,7 @@ Les modificateurs sont respectés : `Ctrl+P` n'imprime pas en changeant de chapi
 
 Le schéma d'ensemble, les parcours critiques (lire un chapitre, vérifier les
 nouveautés, appairer un téléphone, mettre à jour) et les décisions qui
-expliquent la forme du projet : [`docs/architecture.md`](docs/architecture.md).
+expliquent la forme du projet : [`docs/conception/architecture.md`](docs/conception/architecture.md).
 
 ### Une base de code, trois coques
 
@@ -910,12 +910,10 @@ règles pensées pour le doigt restent enfermées dans `hover: none`.
 
 ```
 Inko/
-├── *.html                  # 26 pages — vanilla JS, aucun framework
-├── assets/
-│   ├── css/                # global.css (design system) + 1 feuille par page
-│   ├── js/                 # api.js, global.js, un module par page, gestes tactiles…
-│   ├── i18n/               # traductions FR / EN
-│   └── vendor/             # bibliothèques tierces locales
+├── web/                    # le front, servi tel quel — vanilla JS, aucun framework
+│   ├── *.html              # une page par écran
+│   ├── service-worker.js   # hors-ligne (précache généré)
+│   └── assets/             # css/ · js/ · i18n/ · font/ · img/ · vendor/
 ├── server/                 # Express + MySQL (embarqué dans l'app de bureau)
 │   ├── controllers/        # manga, user, notes, devices, extensions, images…
 │   ├── extensions/         # copie d'exécution des sources (chargées à chaud)
@@ -927,9 +925,9 @@ Inko/
 ├── extensions-community/   # SOURCE DE VÉRITÉ des extensions + hashes.json + changelog
 ├── android/                # coque Capacitor + greffons Java
 ├── desktop-tauri/          # application Windows (Tauri 2)
-├── scripts-ci/             # build mobile, vérificateurs, générateurs, mesures
+├── scripts/                # outils par rôle : build, mobile, release, extensions, qualite
 ├── test/{unit,e2e}/        # tests du front et parcours Playwright
-└── docs/                   # audits, signature Android, notifications push
+└── docs/                   # guides, conception, audits, UX (index : docs/README.md)
 ```
 
 ### Données
@@ -940,7 +938,7 @@ lecture, listes, notifications et abonnements push, appareils appairés, imports
 locaux, migrations de source. Le schéma de base est dans `server/db/schema.sql` ;
 **27 migrations** additives et rejouables le font évoluer, appliquées **dans l'ordre
 de leurs numéros**. La mise à jour depuis une base de deux versions en arrière est
-vérifiée sur une base jetable (`node scripts-ci/essai-migrations.js`).
+vérifiée sur une base jetable (`node scripts/build/essai-migrations.js`).
 
 ### API REST
 
@@ -1030,7 +1028,7 @@ npm run test:e2e                  # parcours Playwright
 npm run test:a11y                 # accessibilité (axe-core)
 
 npm run gen-precache -- --check   # et les autres générateurs, en --check
-node scripts-ci/mesure-demarrage.js   # où part le temps de démarrage du serveur
+node scripts/mobile/mesure-demarrage.js   # où part le temps de démarrage du serveur
 ```
 
 ### Principes d'ingénierie
@@ -1076,7 +1074,7 @@ télémétrie, aucune publicité, aucune revente de données.
 
 **N'ouvre pas d'issue publique.** Utilise
 [Security → Report a vulnerability](https://github.com/Abdoulrazack1/Inko/security/advisories/new).
-Réponse sous 7 jours. Politique complète : [`SECURITY.md`](SECURITY.md).
+Réponse sous 7 jours. Politique complète : [`SECURITY.md`](.github/SECURITY.md).
 
 ---
 
@@ -1120,7 +1118,7 @@ Le hub ne demande **aucun changement de code** : c'est le même `docker-compose.
 
 Les questions les plus courantes (source qui ne répond plus, changer de
 source, sauvegarder et restaurer, connecter le téléphone, installeur bloqué)
-ont leur réponse pas à pas dans [`docs/aide.md`](docs/aide.md).
+ont leur réponse pas à pas dans [`docs/guides/aide.md`](docs/guides/aide.md).
 
 <details>
 <summary><b>Ma bibliothèque est vide</b></summary>
@@ -1205,7 +1203,7 @@ pare-feu Windows peut bloquer le port `8088` : autorise-le pour les réseaux pri
 
 Paramètres → **Diagnostic** produit un rapport copiable qui inclut le **temps au
 premier contenu utile** des dernières pages visitées. Côté serveur,
-`node scripts-ci/mesure-demarrage.js --modules` détaille où part le démarrage.
+`node scripts/mobile/mesure-demarrage.js --modules` détaille où part le démarrage.
 </details>
 
 <details>
@@ -1246,7 +1244,7 @@ les découvrir :
 Les pull requests sont bienvenues — en particulier **de nouvelles extensions** et
 des réparations de sources, qui sont ce qui vieillit le plus vite.
 
-1. Lis [`CONTRIBUTING.md`](CONTRIBUTING.md) (structure, attentes sur le code,
+1. Lis [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) (structure, attentes sur le code,
    écriture d'une extension) et
    [`extensions-community/README.md`](extensions-community/README.md).
 2. Branche, change, puis lance `npm test`, `cd server && npm test` et les contrôles
@@ -1256,8 +1254,8 @@ des réparations de sources, qui sont ce qui vieillit le plus vite.
    empreintes (`npm run gen-ext-hashes`), mets à jour `changelog.json`.
 4. Ouvre la PR avec la mesure qui a motivé le changement.
 
-Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](CODE_OF_CONDUCT.md) · Politique de sécurité :
-[`SECURITY.md`](SECURITY.md) · Audit en cours : [`docs/AUDIT-2026-11-24.md`](docs/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
+Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](.github/CODE_OF_CONDUCT.md) · Politique de sécurité :
+[`SECURITY.md`](.github/SECURITY.md) · Audit en cours : [`docs/audit/AUDIT-2026-11-24.md`](docs/audit/AUDIT-2026-11-24.md) · audits précédents : [`docs/audit/archives/`](docs/audit/archives/).
 
 ---
 
@@ -1266,7 +1264,7 @@ Historique des versions : [`CHANGELOG.md`](CHANGELOG.md) · [Code de conduite](C
 Inko **n'héberge aucun contenu** : les extensions lisent des sources publiques
 tierces, et les fichiers importés restent sur **ta** machine. Les notes du journal
 sont privées. Respecte les conditions d'utilisation des sites que tu consultes et les
-droits des auteurs. Voir [`confidentialite.html`](confidentialite.html).
+droits des auteurs. Voir [`confidentialite.html`](web/confidentialite.html).
 
 ---
 

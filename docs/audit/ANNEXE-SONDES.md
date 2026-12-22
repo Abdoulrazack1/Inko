@@ -1,6 +1,6 @@
 # Annexe — résultats bruts des sondes
 
-> Généré le 2026-11-25 par `scripts-ci/sondes/`. 930 trouvailles. Document régénérable : ne pas éditer à la main.
+> Généré le 2026-11-25 par `scripts-ci/qualite/sondes/`. 930 trouvailles. Document régénérable : ne pas éditer à la main.
 
 ## Tableau de bord
 
@@ -2008,7 +2008,7 @@ pages du chapitre: MangaDex ne sert plus les pages de ce chapitre (il est refere
 - server/lib/migration-sources.js : fonction trop ramifiée (1) — `server/lib/migration-sources.js:75`
 - server/lib/reparation-couvertures.js : fonction trop ramifiée (1) — `server/lib/reparation-couvertures.js:89`
 - server/lib/updates.js : fonction trop ramifiée (1) — `server/lib/updates.js:283`
-- scripts-ci/verifier-apk.js : fonction trop ramifiée (1) — `scripts-ci/verifier-apk.js:51`
+- scripts-ci/mobile/verifier-apk.js : fonction trop ramifiée (1) — `scripts-ci/mobile/verifier-apk.js:51`
 - extensions-community/sushiscan/index.js : fonction trop ramifiée (1) — `extensions-community/sushiscan/index.js:697`
 
 #### `ANA-MAX-LINES` — 6 occurrences
@@ -3103,7 +3103,7 @@ extensions-community/gutenberg-fr/index.js:218
 
 #### `AUT-WWW-PERIME` mobile/www du dépôt n'est plus celui que produirait la construction
 
-sonde **autonome** · catégorie téléphone autonome · effort S · `scripts-ci/build-mobile-www.js`
+sonde **autonome** · catégorie téléphone autonome · effort S · `scripts-ci/mobile/build-mobile-www.js`
 
 ```
 Dernière écriture : 2026-11-09. Un APK construit sans relancer le script embarquerait une interface ancienne.
@@ -3830,7 +3830,7 @@ assets/js/userdata.js:53 — '_ignore' is assigned a value but never used.
 server/controllers/migration.controller.js:78 — 'reference' is assigned a value but never used.
 server/extensions/weebcentral/index.js:22 — 'COVER_FB' is assigned a value but never used.
 server/lib/embedded-db.js:157 — 'waitForDb' is defined but never used.
-scripts-ci/build-mobile-www.js:340 — 'nbExt' is assigned a value but never used.
+scripts-ci/mobile/build-mobile-www.js:340 — 'nbExt' is assigned a value but never used.
 extensions-community/weebcentral/index.js:22 — 'COVER_FB' is assigned a value but never used.
 ```
 

@@ -60,11 +60,11 @@ const inko = {
 // SEC-11 : règle maison — un innerHTML nourri d'une interpolation non
 // échappée. En avertissement : le cliquet de test/unit/sec11-cliquet.test.js
 // empêche leur nombre de remonter, et chaque passage à MH.html le fait baisser.
-const inkoRegles = { rules: { 'innerhtml-echappe': require('./eslint-regles/innerhtml-echappe') } };
+const inkoRegles = { rules: { 'innerhtml-echappe': require('./scripts/qualite/regles-eslint/innerhtml-echappe') } };
 
 module.exports = [
     {
-        files: ['assets/js/**/*.js'],
+        files: ['web/assets/js/**/*.js'],
         plugins: { inko: inkoRegles },
         languageOptions: {
             ecmaVersion: 2022,
@@ -102,7 +102,7 @@ module.exports = [
     },
     {
         // Le service worker a ses propres globales (ni window ni document).
-        files: ['service-worker.js'],
+        files: ['web/service-worker.js'],
         languageOptions: {
             ecmaVersion: 2022,
             sourceType: 'script',
@@ -122,7 +122,7 @@ module.exports = [
         // extensions n'étaient jamais lintés. On commence en AVERTISSEMENTS
         // (`npm run lint:serveur`, non bloquant), pour mesurer avant de durcir
         // répertoire par répertoire — comme le front l'a été (QUAL-04).
-        files: ['server/**/*.js', 'scripts-ci/**/*.js', 'extensions-community/**/*.js'],
+        files: ['server/**/*.js', 'scripts/**/*.js', 'extensions-community/**/*.js'],
         ignores: ['server/node_modules/**', 'server/extensions/*/**'],
         languageOptions: {
             ecmaVersion: 2023,
@@ -157,7 +157,7 @@ module.exports = [
         // `page.evaluate` : ce code s'exécute DANS la page. Globales du
         // navigateur et de l'app, pour ces fichiers seulement — le serveur ne
         // doit pas pouvoir écrire `document` sans avertissement.
-        files: ['scripts-ci/**/*.js'],
+        files: ['scripts/**/*.js'],
         languageOptions: {
             globals: {
                 ...browser, ...inko, scrollY: 'readonly', DOMException: 'readonly',

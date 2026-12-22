@@ -133,7 +133,7 @@ test('le compte des reprises remonte jusqu’au résultat', () => {
     // UPD-07 : un scan arrêté ne compte pas les séries laissées comme vérifiées.
     assert.match(SRC, /return \{ updates, failures, scanned: targets\.length - annulees, skipped, repris, \.\.\.\(annulees \? \{ annulees \} : \{\}\) \};/);
     const lib = fs.readFileSync(
-        path.join(__dirname, '..', '..', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+        path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
     assert.match(lib, /data\.repris \? ` · \$\{data\.repris\} reprise\(s\) du scan interrompu`/,
         'et la bibliothèque doit le dire');
 });

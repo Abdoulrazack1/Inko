@@ -28,8 +28,8 @@ test('les autres hôtes gardent l’UA de navigateur', () => {
 
 test('le contrôle CI des couvertures est branché dans sources-health.yml', () => {
     const wf = fs.readFileSync(path.join(__dirname, '..', '..', '.github', 'workflows', 'sources-health.yml'), 'utf8');
-    assert.match(wf, /node scripts-ci\/check-couvertures\.js/);
+    assert.match(wf, /node scripts\/qualite\/check-couvertures\.js/);
     assert.match(wf, /grep -v '\^\\\['/, 'le filtre des journaux d’extension doit rester une expression valide');
-    const script = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts-ci', 'check-couvertures.js'), 'utf8');
+    const script = fs.readFileSync(path.join(__dirname, '..', '..', 'scripts', 'qualite', 'check-couvertures.js'), 'utf8');
     assert.match(script, /COUV_SEUIL_PCT \|\| 5\)/, 'seuil d’alerte à 5 %');
 });

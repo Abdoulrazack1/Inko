@@ -1,7 +1,7 @@
 name: Retour arrière
 
 # Retirer une version de bureau défectueuse, en un clic depuis l'onglet
-# Actions (y compris sur téléphone). Procédure complète : docs/exploitation.md.
+# Actions (y compris sur téléphone). Procédure complète : docs/guides/exploitation.md.
 #
 # CE QUE ÇA FAIT
 #   1. La version défectueuse devient une « pré-version » : elle n'est plus la
@@ -68,7 +68,7 @@ jobs:
           echo "saine       : $SAINE"
           echo "défectueuse : $DEFECTUEUSE"
           [ "$SAINE" != "$DEFECTUEUSE" ] || { echo "::error::Les deux versions sont identiques."; exit 1; }
-          case "$SAINE$DEFECTUEUSE" in *mobile*) echo "::error::Ce workflow ne traite que le bureau (tags v*). Mobile : voir docs/exploitation.md."; exit 1;; esac
+          case "$SAINE$DEFECTUEUSE" in *mobile*) echo "::error::Ce workflow ne traite que le bureau (tags v*). Mobile : voir docs/guides/exploitation.md."; exit 1;; esac
 
           # La version saine doit pouvoir servir de mise à jour : installeur au
           # nom stable ET empreintes, sans quoi l'app refuserait de l'installer.

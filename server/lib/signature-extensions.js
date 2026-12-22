@@ -56,7 +56,7 @@ function verifier(texte, signature, cle = clePublique()) {
     } catch (e) { return false; }
 }
 
-/** Signature base64 de `texte` (côté mainteneur : scripts-ci/signer-extensions.js). */
+/** Signature base64 de `texte` (côté mainteneur : scripts/extensions/signer-extensions.js). */
 function signer(texte, clePrivee) {
     return crypto.sign(null, Buffer.from(texte, 'utf8'), clePrivee).toString('base64');
 }

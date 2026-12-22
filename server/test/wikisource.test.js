@@ -39,7 +39,7 @@ function source({ statuts = [] } = {}) {
     };
     const f = path.join(__dirname, '..', '..', 'extensions-community', 'wikisource', 'index.js');
     delete require.cache[require.resolve(f)];
-    const ext = require('../../scripts-ci/contrats-extensions/harnais').charger('wikisource');
+    const ext = require('../../scripts/extensions/contrats/harnais').charger('wikisource');
     return { ext, demandes, simultanees: () => simultanees, fin: () => { axios.defaults.adapter = avant; } };
 }
 

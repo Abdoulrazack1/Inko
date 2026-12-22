@@ -10742,8 +10742,8 @@
    "effort": "L",
    "id": "ANA-COMPLEXITY",
    "categorie": "analyse du code",
-   "titre": "scripts-ci/verifier-apk.js : fonction trop ramifiée (1)",
-   "fichier": "scripts-ci/verifier-apk.js",
+   "titre": "scripts-ci/mobile/verifier-apk.js : fonction trop ramifiée (1)",
+   "fichier": "scripts-ci/mobile/verifier-apk.js",
    "ligne": 51,
    "detail": "ligne 51 — Function 'verifierAssets' has a complexity of 34. Maximum allowed is 30."
   },
@@ -14108,7 +14108,7 @@
    "titre": "mobile/www du dépôt n'est plus celui que produirait la construction",
    "detail": "Dernière écriture : 2026-11-09. Un APK construit sans relancer le script embarquerait une interface ancienne.",
    "correctif": "Construire mobile/www juste avant chaque APK, dans le même script.",
-   "fichier": "scripts-ci/build-mobile-www.js"
+   "fichier": "scripts-ci/mobile/build-mobile-www.js"
   },
   {
    "sonde": "autonome",

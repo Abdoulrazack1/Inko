@@ -5,14 +5,14 @@
 //
 // Réenregistrer une source (après un changement volontaire de l'extension),
 // depuis une connexion domestique :
-//     node scripts-ci/contrats-extensions/enregistrer.js <id>
+//     node scripts/extensions/contrats/enregistrer.js <id>
 'use strict';
 process.env.NODE_ENV = 'test';
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
-const H = require('../../scripts-ci/contrats-extensions/harnais');
+const H = require('../../scripts/extensions/contrats/harnais');
 
 // Une source sans fixture doit dire pourquoi. Une source NOUVELLE sans
 // fixture ni raison fait échouer ce test : elle doit naître avec son filet.
@@ -31,7 +31,7 @@ const avecFixture = extensions.filter(id => fs.existsSync(H.cheminFixture(id)));
 test('chaque source a sa fixture, ou une raison écrite de ne pas en avoir', () => {
     for (const id of extensions) {
         assert.ok(fs.existsSync(H.cheminFixture(id)) || SANS_FIXTURE[id],
-            `${id} : aucune fixture — node scripts-ci/contrats-extensions/enregistrer.js ${id}`);
+            `${id} : aucune fixture — node scripts/extensions/contrats/enregistrer.js ${id}`);
     }
     assert.ok(avecFixture.length >= 5, 'au moins les cinq sources enregistrées le 4 décembre');
 });

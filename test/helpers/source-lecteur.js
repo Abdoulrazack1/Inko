@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const JS = path.join(__dirname, '..', '..', 'assets', 'js');
+const JS = path.join(__dirname, '..', '..', 'web', 'assets', 'js');
 
 /** Les modules, dans l'ordre où chapitre.html les charge, puis chapitre.js. */
 function fichiersLecteur() {

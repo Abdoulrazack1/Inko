@@ -20,7 +20,7 @@ const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
 
 const BUDGET = 0.1;
-const COUVERTURE = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'assets', 'img', 'icon-192.png'));
+const COUVERTURE = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'web', 'assets', 'img', 'icon-192.png'));
 const BUREAU = ['accueil', 'catalogue', 'bibliotheque', 'sources', 'stats', 'recherche', 'notifications',
     'profil', 'parametres', 'downloads', 'collections', 'notes', 'import', 'connexion', 'confidentialite', 'reference-api'];
 const TELEPHONE = ['catalogue', 'bibliotheque', 'stats', 'recherche', 'notes', 'profil', 'connexion'];

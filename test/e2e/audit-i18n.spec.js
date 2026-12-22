@@ -138,7 +138,7 @@ test.describe('Audit i18n — ce qui reste en français quand l’interface est 
         test.setTimeout(15 * 60 * 1000);
         if (!fs.existsSync(PAQUET)) test.skip(true, 'paquet mobile absent');
 
-        const dico = JSON.parse(fs.readFileSync(path.join(RACINE, 'assets', 'i18n', 'en.json'), 'utf8'));
+        const dico = JSON.parse(fs.readFileSync(path.join(RACINE, 'web', 'assets', 'i18n', 'en.json'), 'utf8'));
         // Le dictionnaire mêle des clés `data-i18n` et la table « FR exact →
         // EN ». On aplatit tout : seules les VALEURS nous intéressent, ce sont
         // elles qu'on doit retrouver à l'écran une fois traduit.
@@ -257,9 +257,9 @@ function ecrire(resultats, nbValeurs, nbCles) {
         for (const s of r.oubliees) L.push(`- ${s.replace(/\|/g, '\\|')}`);
     }
 
-    const dest = path.join(RACINE, 'docs', 'audit-i18n.md');
+    const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-i18n.md');
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, L.join('\n') + '\n');
 
-    console.log(`\n→ rapport écrit : docs/audit-i18n.md — ${total.size} chaîne(s) distinctes`);
+    console.log(`\n→ rapport écrit : docs/audit/rapports/audit-i18n.md — ${total.size} chaîne(s) distinctes`);
 }

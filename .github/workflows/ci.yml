@@ -112,7 +112,7 @@ jobs:
       # Un fichier qu'aucun test ne charge compte à 0 %, et le taux ne peut pas
       # baisser de plus de 0,5 point sous docs/audit/couverture.json.
       - name: Cliquet de couverture
-        run: node ../scripts-ci/couverture.js lcov.info --cliquet
+        run: node ../scripts/qualite/couverture.js lcov.info --cliquet
 
   # Audit SEC-07 : extensions-community/hashes.json avait été généré AVANT la
   # dernière modification des extensions et jamais régénéré — 4 empreintes sur 9
@@ -132,41 +132,41 @@ jobs:
       # bibliotheque.js et bibliotheque.css alors que bibliotheque.html y était :
       # la page s'ouvrait hors-ligne en coquille vide.
       - name: Vérifier la liste de précache du service worker
-        run: node scripts-ci/gen-precache.js --check
+        run: node scripts/build/gen-precache.js --check
 
       # Audit I18N-03 : la traduction se fait par correspondance EXACTE du texte
       # source français. Reformuler un libellé casse sa traduction en silence —
       # rien ne le signalait, ni au build ni à l'exécution.
       - name: Vérifier la couverture i18n
-        run: node scripts-ci/check-i18n.js --check
+        run: node scripts/qualite/check-i18n.js --check
 
       # Audit AMEL-119 : la reference d'API est DERIVEE du routeur. Une
       # documentation ecrite a la main diverge au premier ajout de route.
       - name: Vérifier la référence d'API
-        run: node scripts-ci/gen-openapi.js --check
+        run: node scripts/build/gen-openapi.js --check
 
       # `aspect-ratio` est une propriété de Chrome 88, IGNORÉE par le WebView
       # d'Android 8. Une couverture qui ne tient sa hauteur que d'elle fait
       # alors 0 px — mesuré : 223 px → 0. Le repli est dérivé du CSS, et ce
       # contrôle échoue dès qu'une déclaration est ajoutée sans lui.
       - name: Vérifier le repli aspect-ratio (WebView Android 8)
-        run: node scripts-ci/gen-repli-aspect-ratio.js --check
+        run: node scripts/build/gen-repli-aspect-ratio.js --check
 
       # Le code Java des greffons maison n'était compilé que par le job Android,
       # qui a besoin du SDK. Ce contrôle-ci compile contre des stubs et attrape
       # en quelques secondes les erreurs de signature — celles qu'on commet en
       # écrivant du Java sans le compiler. Le runner GitHub fournit une JDK.
       - name: Vérifier le code Android (compilation sur stubs)
-        run: node scripts-ci/verifier-java-android.js
+        run: node scripts/mobile/verifier-java-android.js
 
       - name: Chaque version d'extension a ses notes (changelog)
-        run: node scripts-ci/verifier-changelog-extensions.js
+        run: node scripts/extensions/verifier-changelog-extensions.js
       # DOC-02 : toute variable lue par le serveur est documentée.
       - name: Variables d'environnement documentées
-        run: node scripts-ci/verifier-variables.js
+        run: node scripts/qualite/verifier-variables.js
 
       - name: Regénérer les empreintes
-        run: node scripts-ci/gen-ext-hashes.js
+        run: node scripts/extensions/gen-ext-hashes.js
       - name: Échouer si hashes.json n'est pas à jour
         run: |
           if ! git diff --quiet -- extensions-community/hashes.json; then
@@ -179,7 +179,7 @@ jobs:
       # EXT-15 : dès qu'une clé publique est livrée, les empreintes doivent
       # être signées — sinon les applications installées refusent toute mise à jour.
       - name: Empreintes signées (si une clé publique est livrée)
-        run: node scripts-ci/signer-extensions.js --check
+        run: node scripts/extensions/signer-extensions.js --check
 
   frontend-lint:
     runs-on: ubuntu-latest
@@ -291,47 +291,47 @@ jobs:
       # `playwright.config.js` démarre le serveur lui-même (webServer) et
       # attend /api/health : pas de `sleep` arbitraire.
       - name: Parcours utilisateur (e2e)
-        run: npx playwright test test/e2e/parcours.spec.js
+        run: npx playwright test -c test/e2e test/e2e/parcours.spec.js
 
       # Sources simulées (page.route) : ce test ne dépend d'aucun site tiers.
       - name: Lecteur en défilement — la page annoncée est celle qu'on lit
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/defilement-page.spec.js
+        run: npx playwright test -c test/e2e test/e2e/defilement-page.spec.js
 
       - name: Accessibilité (axe-core, WCAG 2.1 AA)
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/a11y.spec.js
+        run: npx playwright test -c test/e2e test/e2e/a11y.spec.js
 
       # TST-04 : budget de décalage de mise en page (CLS < 0,1). Les décalages
       # de 0,4 à 0,8 relevés par l'audit étaient invisibles à toute la suite.
       - name: Décalages de mise en page (budget CLS)
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/decalages.spec.js
+        run: npx playwright test -c test/e2e test/e2e/decalages.spec.js
 
       # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
       # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
       # aucune source tierce (liste blanche des routes de l'application).
       - name: Fumée des contrôles
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/fumee-controles.spec.js
+        run: npx playwright test -c test/e2e test/e2e/fumee-controles.spec.js
 
       # ARC-06 : des commandes sans effet, faute du module qu'elles appellent.
       - name: Modules chargés à la demande
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js
+        run: npx playwright test -c test/e2e test/e2e/modules-a-la-demande.spec.js test/e2e/licences.spec.js test/e2e/retirer-note.spec.js test/e2e/liste-chapitres.spec.js test/e2e/listes-outils.spec.js test/e2e/bibliotheque-vues.spec.js test/e2e/fiche-perso.spec.js test/e2e/telechargements-auto.spec.js test/e2e/heures-calmes.spec.js test/e2e/nouveautes.spec.js test/e2e/lecteur-planche.spec.js test/e2e/petits-ecrans.spec.js
 
       # Les textes illisibles : accueil, bibliothèque, fiche et lecteur, dans
       # les quatre thèmes.
       - name: Contraste des textes
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/contraste.spec.js
+        run: npx playwright test -c test/e2e test/e2e/contraste.spec.js
 
       # TST-04 : 36 images comparées à leur référence. Une image absente est
       # rendue, et l'étape échoue : la récupérer dans l'artefact ci-dessous.
       - name: Captures de référence
         id: captures
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/captures-reference.spec.js --retries=0
+        run: npx playwright test -c test/e2e test/e2e/captures-reference.spec.js --retries=0
 
       - name: Conserver les captures rendues
         if: ${{ !cancelled() && steps.captures.outcome == 'failure' }}
@@ -368,11 +368,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           npm run build:web
-          FRONTEND_DIR="$PWD/dist/web" npx playwright test test/e2e/csp.spec.js
+          FRONTEND_DIR="$PWD/dist/web" npx playwright test -c test/e2e test/e2e/csp.spec.js
 
       - name: On teste bien l'arbre de travail, pas un serveur déjà en place
         if: ${{ !cancelled() }}
-        run: npx playwright test test/e2e/serveur-sous-test.spec.js
+        run: npx playwright test -c test/e2e test/e2e/serveur-sous-test.spec.js
 
       - name: Conserver les traces des échecs
         if: failure()
@@ -404,7 +404,7 @@ jobs:
       - name: L'image sert le front minifié
         run: |
           n=$(docker run --rm --entrypoint sh inko:ci -c 'cat /app/frontend/assets/js/*.js | wc -c')
-          m=$(cat assets/js/*.js | wc -c)
+          m=$(cat web/assets/js/*.js | wc -c)
           echo "JS : $m octets de sources, $n dans l'image"
           test "$n" -gt 0 && test "$n" -lt $((m * 6 / 10))
 

@@ -20,13 +20,13 @@ Ce n'est pas une liste de reproches : l'application est, sur beaucoup de points,
 | **Preuve** | fichier:ligne ou mesure — toujours vérifiable |
 | **Correctif** | ce qu'il faut faire, concrètement |
 | **Critère d'acceptation** | comment savoir que c'est fini (souvent : « la sonde X ne le signale plus ») |
-| **Auto** | 🤖 si un correcteur de `scripts-ci/sondes/correcteurs/` sait le faire seul |
+| **Auto** | 🤖 si un correcteur de `scripts-ci/qualite/sondes/correcteurs/` sait le faire seul |
 
 **Les sections** sont ordonnées de ce qui peut faire perdre des données ou ouvrir une porte, à ce qui améliore le confort. La **feuille de route** du §16 les remet en séquence de travail avec les dépendances.
 
 ### Ce que « sonde » veut dire ici
 
-Une sonde est un script reproductible (`scripts-ci/sondes/*.js`) qui **mesure** au lieu de supposer. Les sondes sont conçues pour ne lire que le dépôt et votre vraie base ; les parcours d'écriture tournent sur des bases créées puis détruites, sur des serveurs lancés sur d'autres ports. **Une fois, cette règle n'a pas tenu** : voir §1.7.6 (une table vide ajoutée à votre base, sans perte de données). Un garde-fou la fait désormais respecter.
+Une sonde est un script reproductible (`scripts-ci/qualite/sondes/*.js`) qui **mesure** au lieu de supposer. Les sondes sont conçues pour ne lire que le dépôt et votre vraie base ; les parcours d'écriture tournent sur des bases créées puis détruites, sur des serveurs lancés sur d'autres ports. **Une fois, cette règle n'a pas tenu** : voir §1.7.6 (une table vide ajoutée à votre base, sans perte de données). Un garde-fou la fait désormais respecter.
 
 {{tableau-sondes}}
 

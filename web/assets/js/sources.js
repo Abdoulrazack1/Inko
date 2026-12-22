@@ -1,0 +1,559 @@
+// sources.js — Liste / activation des extensions
+(function () {
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        MH.initPage('sources');
+        // La santé des sources et les boutons d'admin demandent la session,
+        // qui peut s'ouvrir juste après le chargement (connexion automatique).
+        if (!API.isLoggedIn()) { try { await API.ready; } catch (e) { /* sans compte */ } }
+        await render();
+        wireUpdates();
+    });
+
+    // ── Mises à jour des extensions (modèle Mihon) ──
+    function wireUpdates() {
+        const btn = document.getElementById('btnCheckExt');
+        const allBtn = document.getElementById('btnUpdateAll');
+        const status = document.getElementById('extStatus');
+        const box = document.getElementById('extUpdates');
+        if (!btn) return;
+
+        // Installer/mettre à jour une extension écrit un .js exécuté côté serveur pour
+        // toute l'instance : réservé aux admins (audit §7.3, route /extensions/update).
+        const isAdmin = API.user?.role === 'admin';
+        if (!isAdmin) {
+            btn.style.display = 'none';
+            allBtn.style.display = 'none';
+            if (status) status.textContent = 'La gestion des extensions est réservée aux administrateurs.';
+            return;
+        }
+
+        async function check() {
+            btn.disabled = true;
+            status.innerHTML = '<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span> Recherche de mises à jour…';
+            box.innerHTML = ''; allBtn.style.display = 'none';
+            try {
+                const data = await API.sources.checkUpdates();
+                const ups = (data.installed || []).filter(x => x.hasUpdate);
+                const news = data.available || [];
+                if (!ups.length && !news.length) {
+                    status.textContent = `Toutes les extensions sont à jour ✓ (source : ${data.source === 'github' ? 'dépôt' : 'local'})`;
+                    return;
+                }
+                status.textContent = `${ups.length} mise(s) à jour · ${news.length} nouvelle(s) source(s)`;
+                allBtn.style.display = '';
+                box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.id, isNew: true }))].map(u => `
+                    <div class="source-card" style="padding:12px 16px">
+                        <div class="source-meta">
+                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-type-badge" style="background:#15803d">NOUVEAU</span>' : ''}</div>
+                            <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong style="color:var(--accent-text, var(--orange))">v${u.latest}</strong>`}</div>
+                            ${notesVersion(u.notes)}
+                            ${empreinteLigne(u.empreinte)}
+                        </div>
+                        <div class="source-actions">
+                            <button class="btn btn-secondary btn-sm" data-upd="${MH.esc(u.id)}" ${u.empreinte ? '' : 'disabled title="Aucune empreinte publiée : l’installation serait refusée"'}>${u.isNew ? 'Installer' : 'Mettre à jour'}</button>
+                        </div>
+                    </div>`).join('');
+                box.querySelectorAll('[data-upd]').forEach(b => b.addEventListener('click', () => doUpdate([b.dataset.upd], b)));
+            } catch (e) {
+                status.textContent = 'Erreur : ' + e.message;
+            } finally { btn.disabled = false; }
+        }
+
+        // Ce qui change, AVANT d'installer : les notes de chaque version à venir.
+        function notesVersion(notes) {
+            if (!notes || !notes.length) return '<div class="maj-notes maj-notes-vide">Pas de notes publiées pour cette version.</div>';
+            return `<details class="maj-notes"><summary>Ce qui change</summary>${notes.map(n => `
+                <div class="maj-version"><strong>v${MH.esc(n.version)}</strong>${n.date ? ` · ${MH.esc(MH.date(n.date))}` : ''}
+                <ul>${n.notes.map(x => `<li>${MH.esc(x)}</li>`).join('')}</ul></div>`).join('')}</details>`;
+        }
+        // Et ce qui sera vérifié : le code téléchargé doit avoir exactement
+        // cette empreinte, sinon il est rejeté (SEC-07).
+        function empreinteLigne(h) {
+            return h
+                ? `<div class="maj-empreinte" title="SHA-256 complet : ${MH.esc(h)}">Empreinte vérifiée à l’installation : <code>${MH.esc(h.slice(0, 12))}…</code></div>`
+                : '<div class="maj-empreinte maj-empreinte-absente">Aucune empreinte publiée : installation impossible tant qu’elle manque.</div>';
+        }
+
+        async function doUpdate(ids, btnEl) {
+            if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour installer des mises à jour'); return; }
+            if (btnEl) { btnEl.disabled = true; btnEl.textContent = '…'; }
+            else { allBtn.disabled = true; allBtn.textContent = 'Installation…'; }
+            try {
+                const r = await API.sources.update(ids);
+                const n = (r.updated || []).length;
+                const verifiees = Object.values(r.verifiees || {}).filter(Boolean).length;
+                MH.toast?.(`${n} extension(s) mise(s) à jour` + (n ? ` — empreinte vérifiée pour ${verifiees}` : '')
+                    + ((r.failed || []).length ? ` · ${(r.failed || []).length} refusée(s) : ${(r.failed || [])[0].error}` : ''), 5000);
+                await render();      // recharge la liste (nouvelles versions)
+                await check();       // rafraîchit l'état des MAJ
+            } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Mettre à jour les extensions'; } }
+        }
+
+        btn.addEventListener('click', check);
+        allBtn.addEventListener('click', () => doUpdate(null, null));
+        check();   // recherche automatique des mises à jour au chargement
+
+        // Les extensions ne s'installent plus par URL : elles sont publiées
+        // uniquement via les nouvelles versions de l'app (logique release-only).
+    }
+
+    async function render() {
+        const el = document.getElementById('sourcesGrid');
+        if (!el) return;
+
+        let sources, sante = [];
+        try { sources = await API.sources.list(); }
+        catch (e) {
+            // Taxonomie P1.6. Cette page est celle qu'on ouvre JUSTEMENT quand
+            // quelque chose ne répond plus : y afficher un code technique sans
+            // action était le pire endroit pour le faire.
+            MH.poserEtatErreur(el, e, { onRetry: () => render() });
+            return;
+        }
+
+        if (!sources.length) {
+            el.innerHTML = `
+            <div class="empty-state">
+                <div style="font-size:36px;margin-bottom:8px"></div>
+                <div style="font-size:15px;color:var(--text);font-weight:500;margin-bottom:6px">Aucune extension installée</div>
+                <div style="font-size:12.5px">Place une source dans <code>server/extensions/&lt;id&gt;/index.js</code> et redémarre le backend.</div>
+            </div>`;
+            return;
+        }
+
+        // Audit AMEL-65 : la sante etait derriere un endpoint reserve a
+        // l'admin, alors qu'elle repond a une question d'utilisateur —
+        // « pourquoi cette source ne renvoie rien ? ». Chargee ici sans
+        // bloquer : un echec laisse simplement les pastilles absentes.
+        try { sante = await API.sources.health(); } catch (e) { sante = []; }
+        const santeParId = new Map((sante || []).map(h => [h.id, h]));
+
+        // Audit AMEL-66 : l'ordre de preference remplace le classement code en
+        // dur (weebcentral puis sushiscan). Les sources non classees suivent,
+        // dans leur ordre d'origine.
+        sources = API.sources.sortByPreference(sources);
+        const active = API.sources.current || sources[0].id;
+        // Audit S9/CAT5 : désinstaller/réinstaller impactent toute l'instance —
+        // le serveur exige désormais un rôle admin, l'UI s'aligne (les boutons
+        // n'apparaissent plus pour un simple compte d'un hub multi-utilisateurs).
+        const isAdmin = API.user?.role === 'admin';
+
+        const card = (s) => {
+        const disabled = !MH.isSourceEnabled(s.id);
+        return `
+        <div class="source-card ${s.id === active ? 'active' : ''}" data-id="${MH.esc(s.id)}" style="${disabled ? 'opacity:.55' : ''}">
+            <div class="source-icon">${MH.esc((s.name || '?')[0])}</div>
+            <div class="source-meta">
+                <div class="source-name">
+                    ${MH.esc(s.name)}
+                    <span class="source-version">v${MH.esc(s.version)}</span>
+                    <span class="source-lang">${MH.esc(s.lang || '—')}</span>
+                    ${(s.type === 'novel' || s.type === 'book') ? '<span class="source-type-badge">TEXTE</span>' : ''}
+                    ${s.nsfw ? '<span class="source-nsfw">NSFW</span>' : ''}
+                </div>
+                <div class="source-desc">${MH.esc(s.description || '')}</div>
+                <div class="source-caps">
+                    ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
+                </div>
+                ${hotesHTML(s)}
+                ${pastilleSante(santeParId.get(s.id))}
+                ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
+            </div>
+            <div class="source-actions">
+                ${disabled
+                    ? `<span class="source-active-badge" style="background:var(--bg4);color:var(--text3)">DÉSACTIVÉE</span>`
+                    : (s.id === active
+                        ? '<span class="source-active-badge">✓ ACTIVE</span>'
+                        : `<button class="btn btn-primary btn-sm" data-activate="${MH.esc(s.id)}">Activer</button>`)}
+                <button class="btn btn-secondary btn-sm" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
+                <button class="btn btn-secondary btn-sm" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
+                <button class="btn btn-secondary btn-sm" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
+                <button class="btn btn-ghost btn-sm" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference" aria-label="Remonter ${MH.esc(s.name)}">▲</button>
+                <button class="btn btn-secondary btn-sm" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
+                ${isAdmin ? `<button class="btn btn-ghost btn-sm" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
+                <span class="source-test-result" data-test-result="${MH.esc(s.id)}" style="font-size:11px;margin-left:6px"></span>
+            </div>
+        </div>`;
+        };
+
+        // Séparation claire : mangas d'un côté, textes de l'autre.
+        // Audit BUG-05 : le tri ne connaissait que 'novel' alors que l'API expose
+        // TROIS types — 'manga', 'novel' et 'book' (Gutenberg). Les 2 sources
+        // Gutenberg, du texte pur, étaient donc affichées sous « Mangas —
+        // Lecture en images ». On réutilise MH.isNovelSource, le point de vérité
+        // déjà utilisé par le routage du lecteur (global.js), qui traite
+        // correctement 'novel' ET 'book'.
+        const isText = s => s.type === 'novel' || s.type === 'book';
+        const mangas = sources.filter(s => !isText(s));
+        const novels = sources.filter(isText);
+        const group = (title, sub, list) => list.length ? `
+            <div class="sources-group">
+                <div class="sources-group-head">
+                    <h2 class="sources-group-title">${title}</h2>
+                    <span class="sources-group-sub">${sub}</span>
+                    <span class="sources-group-count">${list.length}</span>
+                </div>
+                ${list.map(card).join('')}
+            </div>` : '';
+
+        // Extensions désinstallées (issue #2) : section pour réinstaller
+        // (admins uniquement — audit S9 : la réinstallation impacte l'instance)
+        let uninstalled = [];
+        if (isAdmin) {
+            try { uninstalled = await API.sources.uninstalled(); } catch (e) { window.MH?.err?.('sources.js', e); }
+        }
+        const reinstallSection = uninstalled.length ? `
+            <div class="sources-group">
+                <div class="sources-group-head">
+                    <h2 class="sources-group-title">Désinstallées</h2>
+                    <span class="sources-group-sub">Extensions que tu as retirées — tu peux les réinstaller</span>
+                    <span class="sources-group-count">${uninstalled.length}</span>
+                </div>
+                ${uninstalled.map(id => `
+                    <div class="source-card" style="opacity:.6">
+                        <div class="source-icon">${MH.esc(id[0].toUpperCase())}</div>
+                        <div class="source-meta"><div class="source-name">${MH.esc(id)}</div>
+                            <div class="source-desc">Extension désinstallée.</div></div>
+                        <div class="source-actions">
+                            <button class="btn btn-primary btn-sm" data-reinstall-src="${MH.esc(id)}">Réinstaller</button>
+                        </div>
+                    </div>`).join('')}
+            </div>` : '';
+
+        el.innerHTML =
+            group('Mangas', 'Lecture en images', mangas) +
+            group('Romans', 'Light novels & web novels — lecture en texte', novels) +
+            reinstallSection;
+
+        catalogueLocal(document.getElementById('catalogueLocal'), isAdmin);
+
+        // Désinstaller (retire l'extension, persiste, recharge le serveur)
+        el.querySelectorAll('[data-uninstall-src]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.uninstallSrc;
+                if (!await MH.confirm(`Désinstaller l'extension « ${id} » ?`, { message: 'Elle sera retirée de tes sources. Tu pourras la réinstaller ici à tout moment.', danger: true, okText: 'Désinstaller' })) return;
+                try {
+                    await API.sources.uninstall(id);
+                    if (API.sources.current === id) {
+                        const fb = sources.find(s => s.id !== id && MH.isSourceEnabled(s.id));
+                        if (fb) API.sources.current = fb.id;
+                    }
+                    MH.toast('Extension désinstallée');
+                    render();
+                } catch (e) { MH.toastErreur(e); }
+            });
+        });
+        el.querySelectorAll('[data-reinstall-src]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                try { await API.sources.reinstall(btn.dataset.reinstallSrc); MH.toast('Extension réinstallée ✓'); render(); }
+                catch (e) { MH.toastErreur(e); }
+            });
+        });
+
+        el.querySelectorAll('[data-activate]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                API.sources.current = btn.dataset.activate;
+                MH.toast('Source activée : ' + btn.dataset.activate);
+                render();
+            });
+        });
+
+        // Activer / Désactiver une source (audit §9) : une source désactivée est
+        // exclue de la recherche multi-sources et ne peut pas devenir la source active.
+        el.querySelectorAll('[data-toggle-src]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.toggleSrc;
+                const nowDisabled = MH.setSourceDisabled(id, MH.isSourceEnabled(id));
+                if (nowDisabled && API.sources.current === id) {
+                    // On bascule la source active vers une autre source encore active.
+                    const fallback = sources.find(s => s.id !== id && MH.isSourceEnabled(s.id));
+                    if (fallback) API.sources.current = fallback.id;
+                }
+                MH.toast(nowDisabled ? 'Source désactivée' : 'Source réactivée');
+                render();
+            });
+        });
+
+        // Tester la connexion d'une source (audit §7.3 rec 2) : appel léger, on
+        // affiche succès ✓ ou l'erreur brute à côté du bouton.
+        el.querySelectorAll('[data-test]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.test;
+                const out = el.querySelector(`[data-test-result="${CSS.escape(id)}"]`);
+                btn.disabled = true; const prev = btn.textContent; btn.textContent = '…';
+                if (out) { out.style.color = 'var(--text3)'; out.textContent = 'test en cours…'; }
+                try {
+                    const r = await API.sources.test(id);
+                    if (out) {
+                        out.style.color = r.ok ? '#22c55e' : '#ef4444';
+                        out.textContent = r.ok ? `✓ répond${Number.isFinite(r.ms) ? ` en ${formaterMs(r.ms)}` : ''} (${r.count} résultat${r.count > 1 ? 's' : ''})` : `✗ ${r.error || 'échec'}`;
+                    }
+                } catch (e) {
+                    if (out) { out.style.color = '#ef4444'; out.textContent = '✗ ' + (e.message || 'échec'); }
+                } finally { btn.disabled = false; btn.textContent = prev; }
+            });
+        });
+
+        // PAGE-14 : toutes d'un coup, et le bilan en une vue. Une à une : ce sont
+        // de vrais sites, et un bilan n'a pas besoin d'être instantané.
+        const tout = document.getElementById('btnTesterTout');
+        const aTester = sources.filter(s => MH.isSourceEnabled(s.id));
+        if (tout) {
+            tout.hidden = aTester.length < 2;
+            tout.onclick = async () => {
+                const zone = document.getElementById('bilanSources'), texte = tout.textContent, bilan = [];
+                tout.disabled = true;
+                zone.hidden = false;
+                for (const [i, s] of aTester.entries()) {
+                    tout.textContent = `${i + 1} / ${aTester.length}`;
+                    let r;
+                    try { r = await API.sources.test(s.id); } catch (e) { r = { ok: false, error: e.message }; }
+                    bilan.push({ nom: s.name || s.id, ...r });
+                    const bons = bilan.filter(b => b.ok).length;
+                    zone.innerHTML = MH.html`<strong>${bons} source(s) sur ${bilan.length} répondent</strong>
+                        <ul>${[...bilan].sort((a, b) => Number(a.ok) - Number(b.ok)).map(b => MH.html`<li class="${b.ok ? 'bon' : 'ko'}"><span>${b.ok ? '✓' : '✗'} ${b.nom}</span><span>${b.ok ? (Number.isFinite(b.ms) ? formaterMs(b.ms) : 'répond') : (b.error || 'échec')}</span></li>`)}</ul>`;
+                }
+                tout.disabled = false;
+                tout.textContent = texte;
+            };
+        }
+
+        // ── Le bac a sable : essayer AVANT d'activer ────────────
+        //
+        // « Tester » ne repond qu'a « la source repond-elle ? ». Une
+        // source peut repondre a une recherche et ne jamais rendre de
+        // chapitres : on le decouvrait en l'activant. Ici on deroule la
+        // chaine entiere sur une serie, et chaque etape se lit
+        // separement — une source casse presque toujours a UNE etape.
+        el.querySelectorAll('[data-bac]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.bac;
+                const q = await MH.prompt(
+                    'Essayer « ' + id + ' » sur quelle série ?',
+                    { placeholder: 'laisse vide pour prendre ce que la source met en avant' });
+                if (q === null) return;            // annulé
+                const out = el.querySelector(`[data-test-result="${CSS.escape(id)}"]`);
+                btn.disabled = true; const prev = btn.textContent; btn.textContent = '…';
+                if (out) { out.style.color = 'var(--text3)'; out.textContent = 'essai en cours…'; }
+                try {
+                    const r = await API.sources.bacASable(id, q);
+                    if (!r.ok) throw new Error(r.error || 'essai impossible');
+                    if (out) { out.style.color = 'var(--text3)'; out.textContent = ''; }
+                    // En TEXTE, pas en HTML : ce rapport contient des
+                    // titres et des messages d'erreur venus d'un site
+                    // tiers. Les rendre en HTML ouvrirait une injection
+                    // dans la page des reglages, pour un gras.
+                    MH.alert(rapportBac(r), { title: 'Essai de « ' + id + ' »' });
+                } catch (e) {
+                    if (out) { out.style.color = 'var(--red-text)'; out.textContent = '✗ ' + (e.message || 'échec'); }
+                } finally { btn.disabled = false; btn.textContent = prev; }
+            });
+        });
+
+        // Audit AMEL-68 : le journal des derniers appels. Quand une source
+        // casse, l'utilisateur voyait « Erreur » et rien d'autre — impossible
+        // de distinguer un site tombe, un site qui nous limite, et une source
+        // simplement lente.
+        el.querySelectorAll('[data-log]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.dataset.log;
+                btn.disabled = true;
+                try {
+                    const j = await API.sources.log(id, 20);
+                    if (!j.entries.length) {
+                        MH.alert('Aucun appel enregistre pour cette source depuis le dernier demarrage du serveur.',
+                            { title: 'Journal — ' + id });
+                        return;
+                    }
+                    const lignes = j.entries.map(e => {
+                        const h = new Date(e.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
+                        const op = e.op ? ` ${e.op}` : '';
+                        return e.ok
+                            ? `${h}${op} — ok en ${e.ms} ms`
+                            : `${h}${op} — ECHEC (${e.status || '?'}) ${e.error || ''}`;
+                    }).join(String.fromCharCode(10));
+                    MH.alert(
+                        `${j.okRate}% de reussite sur les ${j.entries.length} derniers appels`
+                        + (j.medianMs != null ? `, ${j.medianMs} ms en mediane` : '')
+                        + String.fromCharCode(10, 10)
+                        + lignes,
+                        { title: 'Journal — ' + id });
+                } catch (e) { MH.toastErreur(e); }
+                finally { btn.disabled = false; }
+            });
+        });
+
+        // Audit AMEL-66 : remonter une source dans son ordre de preference.
+        // Une seule direction suffit : remonter la derniere revient a
+        // descendre celles du dessus, et deux boutons par carte encombreraient
+        // une ligne d'actions deja chargee.
+        el.querySelectorAll('[data-up]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.dataset.up;
+                // On repart de l'ordre AFFICHE, pas de la preference stockee :
+                // elle peut etre vide ou incomplete, et l'utilisateur classe
+                // ce qu'il voit.
+                // `.source-card` sert AUSSI aux encarts de mise a jour et aux
+                // extensions desinstallees, qui n'ont pas de data-id : sans le
+                // filtre, la liste commencait par des `undefined` et le
+                // deplacement portait a cote.
+                const affiche = [...el.querySelectorAll('.source-card[data-id]')].map(c => c.dataset.id);
+                const i = affiche.indexOf(id);
+                if (i <= 0) { MH.toast('Deja en tete'); return; }
+                affiche.splice(i - 1, 0, affiche.splice(i, 1)[0]);
+                API.sources.order = affiche;
+                MH.toast('Ordre de preference mis a jour');
+                render();
+            });
+        });
+    }
+
+    function ilYA(ts) {
+        const s = Math.floor((Date.now() - ts) / 1000);
+        if (s < 60) return "a l'instant";
+        if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
+        if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
+        return MH.date(ts);
+    }
+
+    // Audit AMEL-65 : etat de la source, en clair. `source-health.js`
+    // collectait deja ces compteurs ; seul l'admin pouvait les voir.
+    /**
+     * Les hôtes qu'une source va contacter — AVANT de l'activer.
+     *
+     * La page n'affichait que `baseUrl`, le site lui-même. Or beaucoup de
+     * sources servent leurs planches depuis des CDN distincts, et elles
+     * les DÉCLARENT : `imageHosts`. WeebCentral en annonce quatre
+     * (planeptune.us, lastation.us, lowee.us, compsci88.com), SushiScan
+     * deux. Aucun n'apparaissait nulle part.
+     *
+     * Ce n'est pas de la curiosité : ces hôtes élargissent la liste
+     * blanche du proxy d'images. `image.controller.js` le dit —
+     * « ajouter une source n'ouvre que ce que cette source annonce », et
+     * sans le proxy le lecteur charge en direct, « exposant l'IP de
+     * l'utilisateur au site source à chaque page tournée ». Activer une
+     * source, c'est donc décider quels serveurs verront passer sa
+     * lecture. On ne décide pas d'une chose qu'on ne voit pas.
+     *
+     * La ligne d'explication ne sort que s'il Y A des hôtes en plus :
+     * sur une source qui se sert elle-même, elle n'apprendrait rien.
+     */
+    function hote(u) {
+        try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return String(u || '').trim(); }
+    }
+// ── Les titres de Gutenberg, sur le hub (FEA-10) ────────
+    //
+    // Chercher sans réseau, et sans attendre Gutendex. Le téléchargement est
+    // un geste explicite : rien ne part tant que personne n'a appuyé.
+    async function catalogueLocal(el, isAdmin) {
+        if (!el) return;
+        let etat;
+        try { etat = await API.sources.catalogue(); }
+        catch (e) { return; }                        // sans hub : rien à proposer
+        if (!etat.present && !isAdmin) return;
+        el.innerHTML = etat.present
+            ? `<span>${MH.esc(etat.titres.toLocaleString(document.documentElement.lang || 'fr'))} titres cherchables hors ligne, relevés le ${MH.esc(MH.date(etat.date))}.</span>
+               ${isAdmin ? '<button class="btn btn-secondary btn-sm" data-cat="prendre">Mettre à jour</button><button class="btn btn-ghost btn-sm" data-cat="effacer">Supprimer</button>' : ''}`
+            : `<span>Garder la liste des titres ici : recherche immédiate, même sans réseau.</span>
+               <button class="btn btn-secondary btn-sm" data-cat="prendre">Télécharger la liste (6 Mo)</button>`;
+        el.hidden = false;
+        const agir = (quoi, fn, fait) => el.querySelector(`[data-cat="${quoi}"]`)?.addEventListener('click', async (ev) => {
+            const b = ev.currentTarget;
+            b.disabled = true; b.textContent = 'En cours…';
+            try { await fn(); MH.toast(fait); } catch (e) { MH.toastErreur(e); }
+            catalogueLocal(el, isAdmin);
+        });
+        agir('prendre', () => API.sources.telechargerCatalogue(), 'Liste des titres à jour');
+        agir('effacer', () => API.sources.supprimerCatalogue(), 'Liste des titres supprimée');
+    }
+
+    function hotesHTML(s) {
+        const site = hote(s.baseUrl);
+        const images = (s.imageHosts || []).map(h => String(h || '').trim().toLowerCase())
+            .filter(h => h && h !== site);
+        const puce = (h, titre) => `<span class="source-hote" title="${MH.esc(titre)}">${MH.esc(h)}</span>`;
+        return `<div class="source-hotes">
+            ${site ? puce(site, 'Le site de la source') : ''}
+            ${images.map(h => puce(h, 'Sert les images de cette source')).join('')}
+            ${images.length ? `<span class="source-hotes-note">${images.length === 1
+        ? 'Les images viennent d’un autre serveur. L’activer l’autorise lui aussi.'
+        : `Les images viennent de ${images.length} autres serveurs. Les activer les autorise aussi.`}</span>` : ''}
+        </div>`;
+    }
+
+    function pastilleSante(h) {
+        if (!h || (!h.oks && !h.fails)) {
+            return `<div class="src-sante" style="color:var(--text3)">Pas encore interrogée depuis le démarrage</div>`;
+        }
+        // `streak` = echecs CONSECUTIFS : c'est lui qui dit si la source est
+        // cassee MAINTENANT, la ou un total d'echecs melerait des incidents
+        // vieux de plusieurs heures.
+        const casse = h.streak >= 3;
+        const fragile = !casse && h.streak > 0;
+        // SRC-02 : la panne qui répond 200. Une source dont le site a changé de
+        // balisage ne lève aucune erreur — elle analyse une page qu'elle ne
+        // comprend plus et rend une liste vide. `streak` reste donc à zéro et
+        // la pastille affichait « Operationnelle ». C'est ainsi que novelbin
+        // est restée verte ici pendant que le job hebdomadaire la déclarait
+        // morte depuis quatre semaines.
+        const muette = !casse && !fragile && h.vides > 0 && !h.oks;
+        const couleur = casse ? 'var(--red-text,#ef4444)'
+            : (fragile || muette) ? '#f59e0b' : 'var(--green-text,#22c55e)';
+        const etat = casse ? 'Ne repond plus'
+            : muette ? 'Repond, mais ne renvoie rien'
+                : fragile ? 'Instable' : 'Operationnelle';
+        // EXT-12 : en pause (EXT-11), elle n'est plus appelée pendant un
+        // moment ; on dit quand elle sera réessayée, et que « Tester » force.
+        const pause = h.pauseMs > 0
+            ? ` — mise en pause, nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s (« Tester » réessaie tout de suite)` : '';
+        const detail = pause || (casse && h.error ? ` — ${h.error.slice(0, 90)}`
+            : muette ? ' — le site a probablement change' : '');
+        const quand = h.okAt ? ` · dernier succes ${ilYA(h.okAt)}` : '';
+        return `<div class="src-sante" style="color:${couleur}">
+            <span class="src-sante-point" style="background:${couleur}"></span>${MH.esc(etat)}${MH.esc(detail)}
+            <span style="color:var(--text3)">${MH.esc(quand)}</span>${mesuresSante(h)}</div>`;
+    }
+
+    // Ce que l'état ne dit pas : la vitesse, et la part de requêtes perdues.
+    // Mesuré sur les dernières requêtes réelles (au plus 40) ; en dessous de
+    // trois, une moyenne ne voudrait rien dire.
+    // Le rapport du bac a sable, en TEXTE. Une etape par ligne, avec son
+    // temps : c'est la forme qui se colle dans un ticket.
+    //
+    // Pas de HTML, et ce n'est pas un detail : ces lignes contiennent des
+    // titres d'oeuvres et des messages d'erreur venus d'un SITE TIERS.
+    // Les rendre en HTML ouvrirait une injection dans la page des
+    // reglages, en echange d'un gras.
+    function rapportBac(r) {
+        const L = [];
+        if (r.titre) L.push('Série essayée : ' + r.titre);
+        L.push('');
+        for (const e of r.etapes || []) {
+            const marque = e.ok ? '✓' : '✗';
+            const quoi = e.ok ? (e.detail || '') : (e.erreur || e.detail || 'échec');
+            L.push(`${marque}  ${e.etape} — ${formaterMs(e.ms)}`);
+            // Un tiret, pas des espaces : la modale rend le texte en
+            // `pre-line`, qui COLLAPSE les espaces de debut de ligne.
+            // Verifie dans la page — l'indentation disparaissait.
+            if (quoi) L.push('— ' + quoi);
+        }
+        L.push('');
+        L.push(r.verdict || '');
+        L.push('');
+        L.push('Aucune source n’a été activée, et rien n’a été enregistré.');
+        return L.join('\n');
+    }
+
+    function formaterMs(ms) { return ms >= 1000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${ms} ms`; }
+    function mesuresSante(h) {
+        if (!h || !(h.requetes >= 3)) return '';
+        const lente = h.latenceMs >= 3000, perdue = h.tauxEchec >= 20;
+        const parts = [];
+        if (h.latenceMs != null) parts.push(`<span${lente ? ' class="src-mesure-alerte"' : ''}>${MH.esc(formaterMs(h.latenceMs))}</span>`);
+        parts.push(`<span${perdue ? ' class="src-mesure-alerte"' : ''}>${h.tauxEchec} % d’échecs</span>`);
+        return `<div class="src-mesures" title="Médiane des temps de réponse et part des requêtes échouées, sur les ${h.requetes} dernières">${parts.join(' · ')} <span class="src-mesures-base">sur ${h.requetes} requêtes</span></div>`;
+    }
+})();

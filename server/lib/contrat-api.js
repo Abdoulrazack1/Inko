@@ -11,7 +11,7 @@
 //   api     la version du contrat que ce hub sert ;
 //   apiMin  la plus ancienne version de contrat qu'il sert encore.
 //
-// L'app connaît la version qu'elle parle (`API_CLIENT` dans assets/js/hub.js)
+// L'app connaît la version qu'elle parle (`API_CLIENT` dans web/assets/js/hub.js)
 // et celle dont elle a besoin au minimum. Un écart se dit en clair : « mets
 // l'app à jour » ou « mets Inko à jour sur le PC ».
 //

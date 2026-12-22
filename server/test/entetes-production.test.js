@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const { juger } = require('../../scripts-ci/verifier-entetes');
+const { juger } = require('../../scripts/qualite/verifier-entetes');
 
 /** Les en-têtes posés par `securityHeaders` sous un environnement donné. */
 function entetesSous(env) {
@@ -86,8 +86,8 @@ test('SEC-03 : style-src-elem sans unsafe-inline, empreintes des pages à jour, 
     const elem = csp.split(';').map(d => d.trim()).find(d => d.startsWith('style-src-elem '));
     assert.doesNotMatch(elem, /unsafe-inline/);
     const voulues = [];
-    for (const p of fs.readdirSync(racine).filter(f => f.endsWith('.html'))) {
-        const html = fs.readFileSync(path.join(racine, p), 'utf8').replace(/\r\n/g, '\n');
+    for (const p of fs.readdirSync(path.join(racine, 'web')).filter(f => f.endsWith('.html'))) {
+        const html = fs.readFileSync(path.join(racine, 'web', p), 'utf8').replace(/\r\n/g, '\n');
         for (const m of html.matchAll(/<style>([\s\S]*?)<\/style>/g)) {
             const e = "'sha256-" + crypto.createHash('sha256').update(m[1]).digest('base64') + "'";
             voulues.push(e);
@@ -95,7 +95,7 @@ test('SEC-03 : style-src-elem sans unsafe-inline, empreintes des pages à jour, 
         }
     }
     assert.equal((elem.match(/sha256-/g) || []).length, voulues.length, 'aucune empreinte périmée');
-    const js = path.join(racine, 'assets', 'js');
+    const js = path.join(racine, 'web', 'assets', 'js');
     const fautifs = fs.readdirSync(js).filter(f => f.endsWith('.js') && f !== 'theme.js' && /createElement\(['"]style['"]\)/.test(fs.readFileSync(path.join(js, f), 'utf8')));
     assert.deepStrictEqual(fautifs, [], 'passer par MH.poserStyle');
 });
