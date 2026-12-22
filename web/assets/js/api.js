@@ -840,6 +840,7 @@
         couperHote: (hote, coupe) => put('/instance/sorties/' + encodeURIComponent(hote), { coupe: !!coupe }),
         // CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
         ficheEdition: (titre) => get('/fiche/edition?titre=' + encodeURIComponent(titre || '')),   // FIC-11
+        ficheCouvertures: ({ source, id, titre }) => get(`/fiche/couvertures?source=${encodeURIComponent(source || '')}&id=${encodeURIComponent(id || '')}&titre=${encodeURIComponent(titre || '')}`),   // FIC-12
         reseau: () => get('/instance/reseau'),
         enregistrerReseau: (r) => put('/instance/reseau', r),
 
