@@ -33,9 +33,10 @@ async function preparer(page) {
         const mot = u.searchParams.get('q').toLowerCase().split(' ')[0];
         return r.fulfill({ json: { results: (CATALOGUE[source] || []).filter((m) => m.title.toLowerCase().includes(mot)) } });
     });
+    // La vérification périodique des séries suivies peut partir pendant l'essai.
     await page.route(/\/api\/(me|ratings)\//, (r) => {
         const q = r.request(), chemin = new URL(q.url()).pathname.replace('/api', '');
-        if (q.method() === 'GET' || /settings|journal-serveur/.test(chemin)) return q.method() === 'GET' ? r.continue() : r.fulfill({ json: { ok: true } });
+        if (q.method() === 'GET' || /settings|journal-serveur|updates\/scan/.test(chemin)) return q.method() === 'GET' ? r.continue() : r.fulfill({ json: { ok: true } });
         envois.push([q.method() + ' ' + chemin, q.postDataJSON()]);
         return r.fulfill({ json: { ok: true } });
     });
