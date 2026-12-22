@@ -101,3 +101,24 @@
   .dl-gtitle { flex: 1 1 100%; }
   .dl-gcover + .dl-gtitle { flex-basis: calc(100% - 70px); }
 }
+/* ── La file d'attente (DL-04) ── rangées de hauteur égale : le glisser
+   n'a qu'à compter. */
+.df-rangees { list-style: none; margin: 0; padding: 0; }
+.df-rangee { display: flex; align-items: center; gap: var(--sp-3); height: 64px; box-sizing: border-box; padding: 0 var(--sp-2) 0 0; border-top: 1px solid var(--border); background: var(--bg2); font-size: var(--t-s); }
+.df-rangee:first-child { border-top: 0; }
+.df-poignee, .df-plus { flex: none; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-controle); background: none; color: var(--text3); cursor: pointer; }
+.df-poignee { margin-right: calc(-1 * var(--sp-3)); cursor: grab; touch-action: none; }
+.df-poignee:hover, .df-plus:hover { color: var(--text); }
+.df-poignee:focus-visible, .df-plus:focus-visible { outline-offset: -2px; }
+.df-couv { flex: none; width: 32px; height: 46px; object-fit: cover; background: var(--bg4); }
+.df-texte { flex: 1; min-width: 0; }
+.df-texte > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.df-titre { font-weight: 600; }
+.df-etat { margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-xs); }
+.df-rangee.rate .df-etat { color: var(--text); }
+.df-rangee.rate .df-etat::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: var(--sp-1); border-radius: 50%; background: var(--red, #ef4444); vertical-align: middle; }
+.df-jauge { height: 3px; margin-top: var(--sp-1); background: var(--bg4); }
+.df-jauge i { display: block; height: 100%; background: var(--accent); transition: width var(--transition2); }
+.df-glisse .df-rangee { transition: transform var(--transition); }
+.df-glisse .df-rangee.tenue { position: relative; z-index: 2; transition: none; background: var(--bg3); box-shadow: var(--shadow-2); }
+.df-glisse, .df-glisse .df-poignee { cursor: grabbing; user-select: none; -webkit-user-select: none; }

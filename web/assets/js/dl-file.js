@@ -252,6 +252,22 @@
             return true;
         },
 
+        /** DL-04 : pose une entrée à un rang précis (glisser, « En premier »). */
+        placer(chapterId, rang) {
+            const i = lire().items.findIndex(it => it.chapterId === chapterId);
+            const j = Math.max(0, Math.min(lire().items.length - 1, rang));
+            return i >= 0 && i !== j && DlFile.deplacer(chapterId, j - i);
+        },
+
+        /** Remet en jeu tout ce qui a échoué. Rend le nombre d'entrées relancées. */
+        relancerTout() {
+            const etat = lire();
+            const rates = etat.items.filter(it => it.bloque || it.erreur);
+            rates.forEach(it => { it.echecs = 0; it.bloque = false; delete it.erreur; });
+            if (rates.length) { ecrire(etat); tourner(); }
+            return rates.length;
+        },
+
         /** Remet une entrée bloquée en jeu, avec son compteur à zéro. */
         relancer(chapterId) {
             const etat = lire();
