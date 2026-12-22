@@ -5,3 +5,11 @@ document.getElementById('offRetry')?.addEventListener('click', () => location.re
 
 // Recharge automatiquement dès que la connexion revient
 window.addEventListener('online', () => location.reload());
+
+// Le thème choisi, lu à la main : theme.js et global.css ne sont pas chargés ici.
+(function () {
+    var t = '';
+    try { t = JSON.parse(localStorage.getItem('mh_prefs') || '{}').theme || ''; } catch (e) { /* réglage illisible : sombre */ }
+    var clair = t === 'light' || t === 'contrast' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if (clair) document.documentElement.setAttribute('data-clair', '');
+})();

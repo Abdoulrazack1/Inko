@@ -1,9 +1,21 @@
-/* 404.html — HUB-04 */
+/* Les pages d'un seul message : introuvable (HUB-04), hors ligne, retour d'un
+   service relié (UXD-58). */
 .intro-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
 .intro-boite { width: 100%; max-width: 460px; padding: var(--sp-5) var(--sp-4); text-align: center; }
 .intro-logo { width: 64px; height: 64px; margin: 0 auto var(--sp-4); display: block; }
-.intro-boite h1 { margin: 0 0 var(--sp-2); font-size: var(--t-l); }
+.intro-boite h1 { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: var(--t-xl); }
 .intro-boite p { margin: 0 0 var(--sp-5); color: var(--text2); line-height: 1.6; }
 .intro-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
 .intro-recherche input { flex: 1; min-width: 0; }
 .intro-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.intro-boite .btn { min-height: 44px; }
+.intro-marque { position: relative; width: 64px; margin: 0 auto var(--sp-5); }
+.intro-marque .intro-logo { margin: 0; }
+/* Où on en est, en pastille sur le logo : ça tourne, c'est fait, ça a raté. */
+.intro-etat { position: absolute; right: -10px; bottom: -10px; display: none; width: 28px; height: 28px; box-sizing: border-box; border: 3px solid var(--bg); border-radius: 50%; background: var(--bg4); }
+[data-etat] .intro-etat { display: block; }
+[data-etat="attente"] .intro-etat::before { content: ""; position: absolute; inset: 3px; border: 2px solid var(--text3); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+[data-etat="ok"] .intro-etat { background: #15803d; }
+[data-etat="ok"] .intro-etat::before { content: ""; position: absolute; left: 8px; top: 4px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+[data-etat="refus"] .intro-etat { background: var(--text2); }
+[data-etat="refus"] .intro-etat::before { content: ""; position: absolute; left: 10px; top: 5px; width: 2px; height: 7px; background: var(--bg); box-shadow: 0 9px 0 var(--bg); }

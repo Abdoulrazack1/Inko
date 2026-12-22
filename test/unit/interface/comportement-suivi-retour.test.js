@@ -30,3 +30,11 @@ test('un refus sur la page du service est dit simplement', async (t) => {
     await p.attendre(() => p.$('#srTitre').textContent === 'Connexion annulée', 'le message');
     assert.ok(!p.appels.some((a) => a.chemin === '/me/suivi/retour'));
 });
+
+test('ouverte sans réponse d’un service, elle n’appelle rien et n’annonce pas d’échec', async (t) => {
+    const p = await ouvrirPage('suivi-retour.html', { local: { mh_session: { user: { id: 1, username: 'Lina' } } }, routes: base });
+    t.after(p.fermer);
+    await p.attendre(() => p.$('#srTitre').textContent === 'Relier un compte', 'le message');
+    assert.ok(!p.appels.some((a) => a.chemin === '/me/suivi/retour'));
+    assert.equal(p.$('#srRetour').getAttribute('href'), 'parametres.html#cardComptes');
+});

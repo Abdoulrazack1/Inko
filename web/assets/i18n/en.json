@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Relier un compte": "Link an account",
+    "Cette page reçoit la réponse du service après une autorisation. La connexion se lance depuis les paramètres.": "This page receives the service's answer after an authorisation. Start the connection from the settings.",
+    "Impossible de joindre Inko pour l’instant. Ce que tu as déjà téléchargé reste lisible.": "Inko can't be reached right now. What you already downloaded can still be read.",
+    "Inko se recharge tout seul au retour du réseau.": "Inko reloads by itself when the network is back.",
+    "Réessayer maintenant": "Try again now",
+    "Ce qui reste accessible": "What you can still open",
+    "Suite": "Next",
     "Par saga": "By saga",
     "Hors saga": "Not in a saga",
     "En faire une saga": "Make it a saga",

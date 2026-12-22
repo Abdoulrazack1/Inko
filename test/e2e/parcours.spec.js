@@ -213,8 +213,7 @@ test.describe('Sources (BUG-05)', () => {
         await expect(corps).toContainText('Romans');
         // Chaque famille doit contenir au moins une extension : un compteur à
         // zéro d'un côté signalerait un classement à nouveau cassé.
-        const texte = await corps.innerText();
-        expect(texte).toMatch(/Gutenberg/i);
+        await expect(corps).toContainText(/Gutenberg/i, { timeout: 15_000 });
     });
 });
 

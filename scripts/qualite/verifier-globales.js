@@ -32,7 +32,7 @@ const FACULTATIFS = {
     'MH.isIncognito': { pages: ['localreader.html'], raison: 'un fichier importé n’a pas d’historique de série' },
     'MH.isSourceEnabled': { pages: ['localreader.html'], raison: 'un fichier importé n’a pas de source' },
     'MH.menuClavier': { pages: ['localreader.html'], raison: 'UXD-27 : le lecteur de fichiers partage les barres, mais n’a pas de menu « ⋯ »' },
-    'MH.piegerFocus': { pages: ['404.html', 'localreader.html'], raison: 'CPT-09 : l’écran du verrou garde le clavier là où global.js est chargé, et s’en passe ailleurs' },
+    'MH.piegerFocus': { pages: ['404.html', 'anilist.html', 'localreader.html'], raison: 'CPT-09 : l’écran du verrou garde le clavier là où global.js est chargé, et s’en passe ailleurs' },
     'UserData.getGoal': { raison: 'MH.objectifHebdo n’est appelé que par profil et stats, qui chargent userdata.js' },
     'UserData.setGoal': { raison: 'MH.definirObjectifHebdo : idem' },
     'MH.importerDepuisBureau': { raison: 'PLT-06 : posé par import.js ; ailleurs, ouvrir-bureau.js mène à import.html' },
