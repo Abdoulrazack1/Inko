@@ -3389,7 +3389,7 @@
             // Hors des couvertures, un rectangle coloré serait un mensonge :
             // on ne remplace que ce qui EST une couverture d'œuvre.
             const dansUneCarte = img.closest('[data-id], .manga-card, .lib2-card,'
-                + ' .latte, .sim-card, .note-card, .nt-item, .history-entry');
+                + ' .reprise, .sim-card, .note-card, .nt-item, .history-entry');
             if (!dansUneCarte && !/\/api\/img|covers?/.test(img.src || '')) return;
             img.dataset.secoursPose = '1';
             // La page qui sait réparer (la bibliothèque) est prévenue : le

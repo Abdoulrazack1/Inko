@@ -115,7 +115,7 @@
             entrees = Object.entries(prog).map(([id, p]) => ({ mangaId: id, ...p }))
                 .filter(e => e.chapterId && !cachee.has(String(e.mangaId)))
                 .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
-                .slice(0, 7);
+                .slice(0, 5);
         } catch (e) {
             zone.innerHTML = '';
             MH.poserEtatErreur?.(zone, e, { onRetry: chargerReprise });
@@ -156,114 +156,73 @@
             : `${unite(e)} ${MH.chapNum(e.chapter)}${e.totalPages ? ` · page ${e.page} / ${e.totalPages}` : e.page ? ` · page ${e.page}` : ''}`;
         const lien = (e) => MH.readerHref(e.mangaId, e.chapterId, e.source);
         const fiche = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
-        const couv = (e) => MH.cover(e.cover, MH.placeholderCover(e.mangaId));
+        const couv = (e, premiere) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.cover(e.cover, MH.placeholderCover(e.mangaId))}" alt="" loading="${premiere ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}</span>`;
+        // Sans nombre de pages, pas de jauge : vide, elle dirait « rien de lu ».
+        const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="width:${pct(e)}%"></span></span>` : '');
+        const plus = (e) => MH.html`<button class="df-plus" type="button" data-plus="${e.mangaId}" aria-haspopup="menu" aria-label="Autres actions pour « ${e.title} »">${MH.brut(MH.icon('points', 20))}</button>`;
 
-        zone.innerHTML = `
-            <div class="etagere${visibles.length === 1 ? ' etagere--seule' : ''}" role="list">
-                ${visibles.map((e, i) => `
-                <a class="latte${i === 0 ? ' latte--ouverte' : ''}" role="listitem"
-                   href="${lien(e)}" data-id="${MH.esc(e.mangaId)}"
-                   data-titre="${MH.esc(e.title)}" data-fiche="${MH.esc(fiche(e))}"
-                   aria-label="Reprendre ${MH.esc(e.title)}, ${MH.esc(ou(e))}">
-                    ${e.cover ? `<img class="latte-couv" src="${couv(e)}" alt="" loading="${i === 0 ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}
-                    <span class="latte-dos">
-                        <span class="latte-titre">${MH.esc(e.title)}</span>
-                        <span class="latte-ou">${i === 0 ? `Tu t\u2019es arr\u00eat\u00e9 ${MH.esc(MH.relTime(e.updatedAt))} \u00b7 ` : ''}${MH.esc(ou(e))}</span>
-                    </span>
-                    <span class="latte-jauge" aria-hidden="true"><span style="width:${pct(e)}%"></span></span>
-                </a>`).join('')}
-            </div>
-            <div class="etagere-pied">
-                <a class="btn btn-primary etagere-cta" href="${lien(une)}">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                    <span class="etagere-cta-texte">Reprendre ${MH.esc(une.title)}</span></a>
-                <a class="btn btn-ghost etagere-fiche" href="${fiche(une)}">Voir la fiche</a>
-                <button class="etagere-retirer" type="button" data-terminer="${MH.esc(une.mangaId)}" ${parId.has(String(une.mangaId)) ? '' : 'hidden'}
-                    title="Classer la série comme terminée">Terminée</button>
-                <button class="etagere-retirer" type="button" data-retirer="${MH.esc(une.mangaId)}"
-                    title="Retirer de \u00ab\u00a0Reprendre\u00a0\u00bb" aria-label="Retirer \u00ab\u00a0${MH.esc(une.title)}\u00a0\u00bb de \u00ab\u00a0Reprendre\u00a0\u00bb">Retirer</button>
-            </div>`;
-        // UXD-09 : sur PC, chaque bandeau reprend la teinte de sa couverture.
-        zone.querySelectorAll('.latte').forEach((l) => window.MHCouleur?.teinter(l, l.querySelector('.latte-couv')));
+        // La lecture en cours en grand, les suivantes en rangées à côté. Chaque
+        // rangée ouvre SA lecture et porte SES gestes : plus de bouton commun
+        // qui changeait de série selon l'endroit où passait la souris.
+        const suite = visibles.slice(1);
+        zone.innerHTML = MH.html`
+            <div class="reprise${suite.length ? '' : ' reprise--seule'}">
+                <article class="rep-une">
+                    <a class="rep-ouvrir" href="${lien(une)}" tabindex="-1" aria-hidden="true">${couv(une, true)}</a>
+                    <div class="rep-texte">
+                        <h2 class="rep-titre">${une.title}</h2>
+                        <p class="rep-ou">${ou(une)}</p>
+                        <p class="rep-quand">Tu t’es arrêté ${MH.relTime(une.updatedAt)}</p>
+                        ${jauge(une)}
+                    </div>
+                    <div class="rep-gestes">
+                        <a class="btn btn-primary rep-lire" href="${lien(une)}" aria-label="Reprendre ${une.title}, ${ou(une)}">${MH.brut(MH.icon('play', 16))}<span>Reprendre</span></a>
+                        <a class="btn btn-ghost rep-fiche" href="${fiche(une)}">Voir la fiche</a>
+                        ${plus(une)}
+                    </div>
+                </article>
+                ${suite.length ? MH.html`<ul class="rep-suite">${suite.map((e) => MH.html`<li class="rep-ligne">
+                    <a class="rep-lien" href="${lien(e)}" aria-label="Reprendre ${e.title}, ${ou(e)}">${couv(e)}
+                        <span class="rep-texte"><span class="rep-titre">${e.title}</span><span class="rep-ou">${ou(e)}</span>${jauge(e)}</span></a>${plus(e)}</li>`)}</ul>` : ''}
+            </div>`.toString();
+        // UXD-09 : la grande reprise prend la teinte de sa couverture.
+        const grande = zone.querySelector('.rep-une');
+        window.MHCouleur?.teinter(grande, grande.querySelector('img'));
         accueilPret();
 
-        /* \u2500\u2500 Le pied suit la latte qu'on regarde \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
-         * Les trois contr\u00f4les pointaient la PREMI\u00c8RE latte, quelle que
-         * soit celle qu'on survolait. Or survoler une latte l'ouvre
-         * d\u00e9j\u00e0 \u2014 elle s'\u00e9largit, son titre et sa position apparaissent.
-         * L'\u00e9tag\u00e8re disait donc \u00ab voici One Piece \u00bb pendant que le
-         * bouton en dessous proposait de reprendre Blue Lock.
-         *
-         * `pointerenter` filtr\u00e9 sur la souris : au doigt, cet \u00e9v\u00e9nement
-         * part au premier contact, et le pied changerait sous le pouce
-         * pendant le tap. Sans survol, il garde l'\u0153uvre en cours \u2014 ce
-         * qui est le bon d\u00e9faut quand on ne d\u00e9signe rien.
-         *
-         * `focusin` aussi, et c'est le m\u00eame geste au clavier : la latte
-         * qu'on atteint par Tab est celle qu'on regarde. On ne remet le
-         * d\u00e9faut que si le focus quitte l'\u00e9tag\u00e8re ENTI\u00c8RE, sinon passer
-         * d'une latte \u00e0 l'autre le ferait clignoter.
-         */
-        const etagere = zone.querySelector('.etagere');
-        const pied = {
-            cta:     zone.querySelector('.etagere-cta'),
-            texte:   zone.querySelector('.etagere-cta-texte'),
-            fiche:   zone.querySelector('.etagere-fiche'),
-            retirer: zone.querySelector('[data-retirer]'),
-            terminer: zone.querySelector('[data-terminer]'),
-        };
-        let vise = null;
-        function viser(latte) {
-            if (!latte || !pied.cta || vise === latte) return;
-            vise = latte;
-            const titre = latte.dataset.titre || '';
-            pied.cta.href = latte.getAttribute('href') || pied.cta.href;
-            pied.texte.textContent = `Reprendre ${titre}`;
-            pied.fiche.href = latte.dataset.fiche || pied.fiche.href;
-            pied.retirer.dataset.retirer = latte.dataset.id || '';
-            // PAGE-02 : un statut se pose sur une série de la bibliothèque.
-            pied.terminer.dataset.terminer = latte.dataset.id || '';
-            pied.terminer.hidden = !parId.has(latte.dataset.id || '');
-            pied.retirer.setAttribute('aria-label',
-                `Retirer \u00ab\u00a0${titre}\u00a0\u00bb de \u00ab\u00a0Reprendre\u00a0\u00bb`);
-        }
-        const defaut = () => viser(etagere?.querySelector('.latte--ouverte') || etagere?.querySelector('.latte'));
-
-        etagere?.querySelectorAll('.latte').forEach((latte) => {
-            latte.addEventListener('pointerenter', (ev) => {
-                if (ev.pointerType === 'mouse') viser(latte);
-            });
-            latte.addEventListener('focusin', () => viser(latte));
-        });
-        etagere?.addEventListener('pointerleave', (ev) => {
-            if (ev.pointerType === 'mouse') defaut();
-        });
-        etagere?.addEventListener('focusout', (ev) => {
-            if (!etagere.contains(ev.relatedTarget)) defaut();
-        });
-
-        pied.terminer.addEventListener('click', async () => {
-            const id = pied.terminer.dataset.terminer;
-            try {
-                await API.me.setLibrary(id, 'completed');
-                await API.me.removeProgress(id);
-                MH.toast('Série classée comme terminée');
-                chargerReprise();
-            } catch (e) { MH.toastErreur(e); }
-        });
-
-        zone.querySelectorAll('[data-retirer]').forEach(b => b.addEventListener('click', async (ev) => {
-            ev.preventDefault();
-            try {
-                await API.me.removeProgress(b.dataset.retirer);
-                // L’étagère est une composition : retirer une latte change la
-                // largeur de toutes les autres. On la redessine au lieu d’ôter
-                // un nœud dans un rang qui ne s’en remettrait pas.
-                MH.toast('Retiré de « Reprendre »');
-                chargerReprise();
-                return;
-            } catch (e) { MH.toastErreur(e); }
+        const parReprise = new Map(visibles.map((e) => [String(e.mangaId), e]));
+        zone.querySelectorAll('[data-plus]').forEach((b) => b.addEventListener('click', () => {
+            const e = parReprise.get(b.dataset.plus);
+            gestesReprise(b, e, fiche(e), parId.has(String(e.mangaId)));
         }));
+    }
+
+    // Les gestes rares d'une reprise, derrière « ⋯ ».
+    async function gestesReprise(btn, e, fiche, suivie) {
+        try { if (!MH.menuContexte) await MH.charger('assets/js/menu-contexte.js'); } catch (er) { MH.toastErreur(er); return; }
+        const r = btn.getBoundingClientRect();
+        MH.menuContexte({ x: r.right, y: r.bottom, declencheur: btn, titre: e.title, entrees: [
+            { ico: 'book', libelle: 'Voir la fiche', act: () => { location.href = fiche; } },
+            // PAGE-02 : un statut se pose sur une série de la bibliothèque.
+            ...(suivie ? [{ ico: 'check', libelle: 'Classer comme terminée', act: () => sortir(e, true) }] : []),
+            null,
+            { ico: 'corbeille', libelle: 'Retirer de « Reprendre »', act: () => sortir(e, false) },
+        ] });
+    }
+    // Retirer efface la position : le geste se reprend, à sa date d'origine.
+    async function sortir(e, terminee) {
+        try {
+            if (terminee) await API.me.setLibrary(e.mangaId, 'completed');
+            await API.me.removeProgress(e.mangaId);
+        } catch (er) { MH.toastErreur(er); return; }
+        chargerReprise();
+        if (terminee) { MH.toast('Série classée comme terminée'); return; }
+        MH.annuler('Retiré de « Reprendre »', { surAnnulation: async () => {
+            try {
+                await API.me.setProgress(e.mangaId, { source: e.source, chapterId: e.chapterId, chapter: e.chapter, page: e.page, totalPages: e.totalPages, clientAt: e.updatedAt });
+                chargerReprise();
+            } catch (er) { MH.toastErreur(er); }
+        } });
     }
 
     // Premier lancement, rien de lu : on dit par où commencer.
@@ -314,7 +273,7 @@
             const total = avec.reduce((n, f) => n + f.unreadCount, 0);
             sub.textContent = avec.length
                 ? `${avec.length} série${avec.length > 1 ? 's' : ''} · ${total.toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'))} chapitre${total > 1 ? 's' : ''} à lire`
-                : jamais ? 'Pas encore vérifié — lance une vérification pour voir ce qui est sorti' : 'Tout est lu. Rien de nouveau pour l’instant.';
+                : jamais ? 'Lance une vérification pour voir ce qui est sorti.' : 'Tout est lu. Rien de nouveau pour l’instant.';
         }
         section.classList.toggle('shelf--rien', !avec.length);
         if (!avec.length) { track.innerHTML = ''; track.hidden = true; return; }
@@ -334,15 +293,18 @@
         const b = document.getElementById('homeCheck');
         if (!b || b.dataset.ok) return;
         b.dataset.ok = '1';
+        b.insertAdjacentHTML('afterbegin', MH.icon('refresh', 16));
         b.addEventListener('click', async () => {
             b.disabled = true;
-            b.textContent = 'Vérification…';
-            const suivi = (ev) => { const d = ev.detail || {}; if (d.total) b.textContent = `Vérification… ${d.faits} / ${d.total}`; };
+            const texte = document.getElementById('homeCheckTexte');
+            b.classList.add('en-cours');
+            texte.textContent = 'Vérification…';
+            const suivi = (ev) => { const d = ev.detail || {}; if (d.total) texte.textContent = `Vérification… ${d.faits} / ${d.total}`; };
             window.addEventListener('updates:progress', suivi);
             try { await MH.checkUpdates({ force: true }); }
             finally {
                 window.removeEventListener('updates:progress', suivi);
-                b.disabled = false; b.textContent = 'Vérifier maintenant';
+                b.disabled = false; b.classList.remove('en-cours'); texte.textContent = 'Vérifier maintenant';
             }
         });
     }
@@ -633,7 +595,7 @@
     // et sa levée automatique, qu'une copie locale n'avait pas.
     function squelette(id) { MH.squelette(id, { n: 8, type: 'rayon' }); }
 
-    // Le contenu utile de l'accueil, c'est l'étagère de reprise — pas la
+    // Le contenu utile de l'accueil, c'est la lecture en cours — pas la
     // ligne de chiffres du salut, qui arrive avant et ne fait pas la page.
     // `largest-contentful-paint` aurait désigné une couverture ; ce n'est
     // pas la même question.

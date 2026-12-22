@@ -125,7 +125,7 @@ test('un stockage refusé ne fait pas tomber la page', () => {
 
 test('chaque page qui compte declare son contenu', () => {
     const ATTENDU = {
-        'accueil.js': 2,        // l’etagere ET l’etat vide
+        'accueil.js': 2,        // la reprise ET l’etat vide
         'bibliotheque.js': 1,
         'catalogue.js': 1,
         'recherche.js': 1,

@@ -89,7 +89,7 @@
                 z.className = 'shelf';
                 z.id = r.id;
                 z.hidden = true;   // accueil.js le montre s'il a du contenu
-                z.innerHTML = window.MH.html`<div class="shelf-head"><div><h2 class="shelf-title"></h2><p class="shelf-sub"></p></div></div>
+                z.innerHTML = window.MH.html`<div class="shelf-head"><h2 class="shelf-title"></h2><p class="shelf-sub"></p></div>
                     <div class="shelf-track"></div>`.toString();
                 page.appendChild(z);
             }
