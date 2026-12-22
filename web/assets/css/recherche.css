@@ -97,12 +97,22 @@
 
 /* ── Sources en échec (audit AMEL-11) ── */
 .se-fail {
-  display: flex; gap: var(--sp-2); align-items: flex-start; flex-wrap: wrap;
-  margin: 10px 0 14px; padding: 10px var(--sp-3);
-  border: 1px solid rgba(181,118,27,.32); border-radius:  var(--r-carte);
-  background: rgba(181,118,27,.08);
-  font-size: var(--t-s); color: var(--amber-text); line-height: 1.45;
+  display: flex; gap: var(--sp-3); align-items: flex-start; justify-content: space-between;
+  margin: 10px 0 14px; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-3);
+  border-radius: var(--r-carte); background: var(--bg2);
+  font-size: var(--t-s); color: var(--text2); line-height: 1.45;
 }
+.se-fail-detail { flex: 1; min-width: 0; }
+.se-fail summary { min-height: 32px; display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-2); cursor: pointer; list-style: none; }
+.se-fail summary::-webkit-details-marker { display: none; }
+.se-fail summary::before { content: "›"; width: 1ch; font-size: var(--t-m); transition: rotate var(--transition); }
+.se-fail [open] summary::before { rotate: 90deg; }
+.se-fail strong { color: var(--text); font-weight: 600; }
+.se-fail ul { list-style: none; margin: var(--sp-1) 0 var(--sp-3); padding: 0; }
+.se-fail li { padding: 6px 0; border-top: 1px solid var(--border); }
+.se-fail li > span { display: flex; justify-content: space-between; gap: var(--sp-3); }
+.se-fail-boutons { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-bottom: var(--sp-1); }
+.se-fail-tout { flex-shrink: 0; }
 /* Relancer UNE source tombee. Refaire toute la recherche pour une
    source sur quatre ferait reattendre les trois qui avaient repondu. */
 .se-fail-retry {
