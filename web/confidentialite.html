@@ -75,6 +75,9 @@
         <em>le serveur</em> envoie le titre de l'œuvre à <code>api.mangaupdates.com</code>. MangaUpdates voit l'adresse du serveur, jamais la tienne.</li>
       <li><strong>Couvertures des tomes</strong> : pour une série qui ne vient pas de MangaDex, « Les chercher » fait envoyer
         <em>par le serveur</em> le titre de l'œuvre à <code>api.mangadex.org</code>. MangaDex voit l'adresse du serveur, jamais la tienne.</li>
+      <li><strong>« Trouver la fiche » d'un livre importé</strong> : <em>le serveur</em> envoie le titre cherché, jamais le fichier,
+        à <code>graphql.anilist.co</code>, <code>api.mangaupdates.com</code> et <code>openlibrary.org</code>, et va chercher la couverture choisie
+        (<code>s4.anilist.co</code>, <code>cdn.mangaupdates.com</code>, <code>covers.openlibrary.org</code>). Ces services voient l'adresse du serveur, jamais la tienne.</li>
       <li><strong>AniList sans compte lié</strong> : la note moyenne d'une série, ses séries proches et leurs couvertures
         sont demandées <em>par le serveur</em> (<code>graphql.anilist.co</code>, <code>s4.anilist.co</code>) : AniList voit
         l'adresse du serveur et le titre de l'œuvre, jamais la tienne. Si tu relies ton compte AniList, la synchronisation

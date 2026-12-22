@@ -2141,6 +2141,60 @@
         }
       }
     },
+    "/fiche/propositions": {
+      "get": {
+        "summary": "GET /fiche/propositions",
+        "tags": [
+          "fiche"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/fiche/propositions/detail": {
+      "get": {
+        "summary": "GET /fiche/propositions/detail",
+        "tags": [
+          "fiche"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/anilist/public/{nom}": {
       "get": {
         "summary": "GET /anilist/public/:nom",

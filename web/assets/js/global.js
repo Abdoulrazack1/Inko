@@ -1078,7 +1078,7 @@
      *
      * Retourne la fonction qui libère — à appeler quand le dialogue part.
      */
-    window.MH.piegerFocus = function (dialogue, { surEchap, origine } = {}) {
+    window.MH.piegerFocus = function piegerFocus(dialogue, { surEchap, origine } = {}) {
         if (!dialogue) return () => {};
         const venaitDe = origine || document.activeElement;
         if (!dialogue.hasAttribute('tabindex')) dialogue.tabIndex = -1;
@@ -1095,7 +1095,13 @@
         // la frappe dans un autre champ.
         if (!dialogue.contains(document.activeElement)) (focusables()[0] || dialogue).focus({ preventScroll: true });
 
+        // Une fenêtre ouverte depuis une autre : Échap ne ferme que celle du dessus.
+        const pile = piegerFocus.pile = (piegerFocus.pile || []).filter((d) => d.isConnected && d !== dialogue);
+        pile.push(dialogue);
+        const dessus = () => piegerFocus.pile.filter((d) => d.isConnected).pop() === dialogue;
+
         function surTouche(e) {
+            if (!dessus()) return;
             if (e.key === 'Escape' && surEchap) { e.preventDefault(); surEchap(); return; }
             if (e.key !== 'Tab') return;
             const l = focusables();
@@ -1109,6 +1115,7 @@
 
         return function liberer() {
             document.removeEventListener('keydown', surTouche);
+            piegerFocus.pile = piegerFocus.pile.filter((d) => d !== dialogue);
             // Le focus revient d'où l'on venait, au lieu de tomber sur <body>.
             // La fermeture peut passer par le bouton retour d'Android : quand
             // elle arrive, le focus est parfois déjà retombé sur <body>.

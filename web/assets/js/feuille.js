@@ -54,6 +54,9 @@
             padding-bottom:0;
             padding-bottom:env(safe-area-inset-bottom, 0)}
         .mh-feuille.ouverte{transform:translateY(0)}
+        /* Une feuille ouverte depuis une autre : son voile couvre la première. */
+        .mh-feuille ~ .mh-feuille-fond{z-index:2147481002}
+        .mh-feuille ~ .mh-feuille-fond ~ .mh-feuille{z-index:2147481003}
         .mh-feuille.glisse,.mh-feuille-fond.glisse{transition:none}
         .mh-feuille-poignee{flex:0 0 auto;padding:10px 0 4px;display:flex;justify-content:center;
             cursor:grab;touch-action:none}
