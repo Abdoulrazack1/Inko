@@ -258,7 +258,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "authLocaleLimiter",
         "x-local-only": true,
         "parameters": [],
         "responses": {
