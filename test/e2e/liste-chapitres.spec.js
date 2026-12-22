@@ -15,8 +15,10 @@ test('choisir des chapitres au téléphone, les marquer lus, et les retrouver ap
     await page.locator('.chapter-row').nth(4).click({ modifiers: ['Shift'] });
     await page.locator('#chapSelect').scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const enregistre = page.waitForResponse(/read-chapters\/bulk/);
     await page.locator('[data-sel="lus"]').click();
     await expect(page.locator('.chapter-row--read')).toHaveCount(4);
+    await enregistre;   // l'écran n'attend pas le serveur, le rechargement si
     await page.reload(); await page.locator('[data-tab="chapitres"]').click();
     await expect(page.locator('.chapter-row--read')).toHaveCount(4);
 });

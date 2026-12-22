@@ -1221,9 +1221,12 @@
 
             readChapters:     ()           => get('/me/read-chapters'),
             markChapter:      (payload)    => request('POST', '/me/read-chapters', payload, { keepalive: true }),
-            markChaptersBulk: (mangaId, chapters) => post('/me/read-chapters/bulk', { mangaId, chapters }),
+            // UXD-28 : l'écran a déjà changé quand la demande part ; quitter la
+            // page ne doit pas l'annuler. Au-delà de 64 Ko, le navigateur refuse
+            // `keepalive` : les très grands lots partent normalement.
+            markChaptersBulk: (mangaId, chapters) => request('POST', '/me/read-chapters/bulk', { mangaId, chapters }, { keepalive: chapters.length < 300 }),
             // Audit AMEL-40 : annulation d'un marquage en masse.
-            unmarkChaptersBulk: (mangaId, chapterIds) => post('/me/read-chapters/unmark-bulk', { mangaId, chapterIds }),
+            unmarkChaptersBulk: (mangaId, chapterIds) => request('POST', '/me/read-chapters/unmark-bulk', { mangaId, chapterIds }, { keepalive: chapterIds.length < 300 }),
 
             // ── Journal de lecture (notes personnelles) ──
             notes:            (opts = {})  => {
