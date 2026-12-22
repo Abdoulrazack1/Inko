@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_nom__",
+  "description": "__MSG_description__",
+  "version": "1.0.0",
+  "default_locale": "fr",
+  "icons": { "32": "icone-32.png", "192": "icone-192.png" },
+  "action": { "default_title": "__MSG_ouvrir__", "default_icon": { "32": "icone-32.png", "192": "icone-192.png" } },
+  "permissions": ["activeTab", "scripting", "contextMenus", "storage"],
+  "background": { "service_worker": "fond.js", "scripts": ["fond.js"] },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+Shift+I" } }
+  },
+  "browser_specific_settings": {
+    "gecko": { "id": "ajouter-a-inko@abdoulrazack1.github.io", "strict_min_version": "121.0", "data_collection_permissions": { "required": ["none"] } }
+  }
+}

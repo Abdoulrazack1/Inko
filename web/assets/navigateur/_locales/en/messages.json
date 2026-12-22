@@ -1,0 +1,14 @@
+{
+  "nom": { "message": "Open in Inko" },
+  "description": { "message": "On a series page, opens the same series in your Inko, or searches for it by title." },
+  "ouvrir": { "message": "Open in Inko" },
+  "lien": { "message": "Open this link in Inko" },
+  "selection": { "message": "Search Inko for “%s”" },
+  "reglages": { "message": "Where is your Inko?" },
+  "adresse": { "message": "Address" },
+  "adresseAide": { "message": "The one you usually open in the browser, for example http://192.168.1.20:8088" },
+  "application": { "message": "Use the desktop app installed on this PC" },
+  "enregistrer": { "message": "Save" },
+  "enregistre": { "message": "Saved. Open a series page and click the Inko button." },
+  "adresseFausse": { "message": "This address is incomplete. It starts with http:// or https://" }
+}

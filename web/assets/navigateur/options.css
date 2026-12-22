@@ -1,0 +1,14 @@
+:root { color-scheme: light dark; --fond: #eeece6; --encre: #1a1a18; --gris: #5c594f; --trait: #c9c5b8; --accent: #c4541a; }
+@media (prefers-color-scheme: dark) { :root { --fond: #111113; --encre: #ececec; --gris: #a5a5ab; --trait: #3a3a40; } }
+body { margin: 0; background: var(--fond); color: var(--encre); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 440px; margin: 0 auto; padding: 64px 24px; }
+h1 { margin: 0 0 32px; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.02em; }
+label { display: block; font-weight: 600; }
+input[type="url"] { box-sizing: border-box; width: 100%; height: 44px; margin-top: 8px; padding: 0 12px; border: 1px solid var(--trait); border-radius: 8px; background: transparent; color: inherit; font: inherit; }
+input[type="url"]:disabled { opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#aide { margin: 8px 0 24px; color: var(--gris); font-size: .875rem; }
+.case { display: flex; gap: 12px; align-items: center; min-height: 44px; margin-bottom: 24px; font-weight: 400; }
+.case input { width: 20px; height: 20px; accent-color: var(--accent); }
+button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+#etat { min-height: 1.5em; margin: 16px 0 0; }

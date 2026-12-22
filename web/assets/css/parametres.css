@@ -70,6 +70,15 @@
 .set-card summary::before { content: ""; order: 2; flex: none; width: 7px; height: 7px; margin: 0 var(--sp-1); border: solid var(--text3); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .set-card details[open] > summary::before { transform: rotate(-135deg); }
 .raccourcis-pli, #jsDetails { border-top: 1px solid var(--border); }
+.nav-pas { border-top: 1px solid var(--border); }
+.nav-pas :is(ol, p) { max-width: 64ch; margin: 0 0 var(--sp-3); color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+.nav-pas ol { padding-left: var(--sp-5); list-style: decimal; }
+/* Il se glisse, il ne se touche pas : un contour en pointillés plutôt qu'un bouton plein. */
+.nav-favori { display: inline-flex; align-items: center; min-height: 34px; padding: 0 var(--sp-4); border: 1px dashed var(--text3); border-radius: var(--r-pastille); color: var(--text); font-size: var(--t-s); font-weight: 600; text-decoration: none; cursor: grab; }
+.nav-favori:hover { border-color: var(--text); }
+.nav-tel { padding-top: var(--sp-3); border-top: 1px solid var(--border); color: var(--text2); font-size: var(--t-s); }
+@media (hover: hover) { .nav-tel { display: none; } }
+@media (hover: none) { .nav-pc { display: none; } }
 .set-card h3 { font: 600 var(--t-s)/1.4 var(--font-body); color: var(--text2); }
 .set-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
 .set-row-label { display: block; font-size: var(--t-m); font-weight: 500; line-height: 1.35; }

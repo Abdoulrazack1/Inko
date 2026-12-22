@@ -1,0 +1,14 @@
+{
+  "nom": { "message": "Ouvrir dans Inko" },
+  "description": { "message": "Sur la page d'une série, ouvre la même série dans ton Inko, ou la cherche par son titre." },
+  "ouvrir": { "message": "Ouvrir dans Inko" },
+  "lien": { "message": "Ouvrir ce lien dans Inko" },
+  "selection": { "message": "Chercher « %s » dans Inko" },
+  "reglages": { "message": "Où est ton Inko ?" },
+  "adresse": { "message": "Adresse" },
+  "adresseAide": { "message": "Celle que tu ouvres d'habitude dans le navigateur, par exemple http://192.168.1.20:8088" },
+  "application": { "message": "Utiliser l'application de bureau installée sur ce PC" },
+  "enregistrer": { "message": "Enregistrer" },
+  "enregistre": { "message": "Enregistré. Ouvre la page d'une série et touche le bouton Inko." },
+  "adresseFausse": { "message": "Cette adresse n'est pas complète. Elle commence par http:// ou https://" }
+}
