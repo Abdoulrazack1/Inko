@@ -1,21 +1,32 @@
 /* Les pages d'un seul message : introuvable (HUB-04), hors ligne, retour d'un
-   service relié (UXD-58). */
-.intro-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-.intro-boite { width: 100%; max-width: 460px; padding: var(--sp-5) var(--sp-4); text-align: center; }
-.intro-logo { width: 64px; height: 64px; margin: 0 auto var(--sp-4); display: block; }
-.intro-boite h1 { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: var(--t-xl); }
-.intro-boite p { margin: 0 0 var(--sp-5); color: var(--text2); line-height: 1.6; }
-.intro-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-4); }
-.intro-recherche input { flex: 1; min-width: 0; }
-.intro-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
-.intro-boite .btn { min-height: 44px; }
-.intro-marque { position: relative; width: 64px; margin: 0 auto var(--sp-5); }
-.intro-marque .intro-logo { margin: 0; }
-/* Où on en est, en pastille sur le logo : ça tourne, c'est fait, ça a raté. */
-.intro-etat { position: absolute; right: -10px; bottom: -10px; display: none; width: 28px; height: 28px; box-sizing: border-box; border: 3px solid var(--bg); border-radius: 50%; background: var(--bg4); }
+   service relié (UXD-58, UXD-94). La marque, puis une grande tuile : le signe
+   et la teinte viennent de .signe-genre (coquille.css). */
+.intro-page { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-4); box-sizing: border-box; min-height: 100vh; padding: var(--sp-5) var(--page-cote); }
+.intro-marque { display: inline-flex; align-items: center; gap: var(--sp-2); width: 100%; max-width: 860px; min-height: 44px; color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; text-decoration: none; }
+.intro-logo { width: 38px; height: 38px; }
+.intro-boite { --signe-taille: 400px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: 100%; max-width: 860px; min-height: 460px; padding: var(--sp-6) 40% var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); }
+.intro-boite h1 { margin: 0; font-family: var(--font-head); font-size: clamp(34px, 4.4vw, 56px); letter-spacing: -.02em; line-height: 1.02; text-wrap: balance; }
+.intro-boite p { margin: var(--sp-3) 0 var(--sp-5); font-size: var(--t-l); line-height: 1.5; }
+.intro-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.intro-recherche .champ { --champ-fond: var(--bg); --champ-bordure: transparent; flex: 1; min-width: 0; height: 50px; font-size: var(--t-l); }
+.intro-recherche .btn { min-height: 50px; }
+.intro-liens { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.intro-boite .btn { min-height: 46px; padding-inline: 20px; }
+/* Où on en est : ça tourne, c'est fait, ça a raté. */
+.intro-etat { position: relative; display: none; width: 44px; height: 44px; margin-bottom: var(--sp-4); border-radius: 50%; background: var(--bg); }
 [data-etat] .intro-etat { display: block; }
-[data-etat="attente"] .intro-etat::before { content: ""; position: absolute; inset: 3px; border: 2px solid var(--text3); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+[data-etat="attente"] .intro-etat::before { content: ""; position: absolute; inset: 11px; border: 3px solid var(--bg4); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 [data-etat="ok"] .intro-etat { background: #15803d; }
-[data-etat="ok"] .intro-etat::before { content: ""; position: absolute; left: 8px; top: 4px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-[data-etat="refus"] .intro-etat { background: var(--text2); }
-[data-etat="refus"] .intro-etat::before { content: ""; position: absolute; left: 10px; top: 5px; width: 2px; height: 7px; background: var(--bg); box-shadow: 0 9px 0 var(--bg); }
+[data-etat="ok"] .intro-etat::before { content: ""; position: absolute; left: 17px; top: 10px; width: 8px; height: 16px; border: solid var(--sur-couleur); border-width: 0 3px 3px 0; transform: rotate(45deg); }
+[data-etat="refus"] .intro-etat { background: var(--text); }
+[data-etat="refus"] .intro-etat::before, [data-etat="refus"] .intro-etat::after { content: ""; position: absolute; left: 20px; top: 11px; width: 4px; height: 13px; border-radius: var(--r-trait); background: var(--bg); }
+[data-etat="refus"] .intro-etat::after { top: 28px; height: 4px; }
+
+html[data-theme="contrast"] .intro-recherche .champ, html[data-encre] .intro-recherche .champ { --champ-bordure: var(--text); }
+
+@media (max-width: 640px) {
+  .intro-page { justify-content: flex-start; padding: var(--sp-3) var(--page-cote) var(--sp-4); }
+  .intro-boite { --signe-taille: 280px; flex: 1; justify-content: flex-start; min-height: 0; padding: var(--sp-5) var(--sp-5) 230px; }
+  .intro-boite p { font-size: var(--t-m); }
+  .intro-liens .btn { flex: 1 1 40%; justify-content: center; }
+}

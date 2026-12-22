@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Reprends où tu en étais.": "Pick up where you left off.",
+    "Ta bibliothèque et tes lectures, les mêmes sur tous tes appareils.": "Your library and your reading, the same on all your devices.",
+    "Avec le compte que tu as sur ce hub.": "With the account you have on this hub.",
+    "Changer de profil": "Switch profile",
+    "Afficher le mot de passe": "Show password",
+    "Ta session est ouverte sur cet appareil.": "You are signed in on this device.",
+    "Sur l’ordinateur qui héberge Inko, la connexion est automatique. Au téléphone, l’application se relie aussi avec un code à scanner, dans les Paramètres de l’ordinateur.": "On the computer that hosts Inko, sign-in is automatic. On a phone, the app can also be linked with a code to scan, in the Settings of the computer.",
     "Alerte active": "Alert on",
     "Alerte retirée": "Alert removed",
     "Tu recevras une notification quand une nouvelle œuvre arrivera dans tes sources": "You will get a notification when a new work reaches your sources",
@@ -2312,7 +2319,6 @@
     "✓ Tout lu": "✓ All read",
     "＋ Ajouter à ma bibliothèque": "＋ Add to my library",
     "Connexion": "Sign in",
-    "Sur l’ordinateur qui héberge Inko, la connexion est automatique. Depuis un autre appareil, connecte-toi avec ton compte, ou appaire l’application mobile depuis les Paramètres de l’ordinateur.": "On the computer that hosts Inko, you are signed in automatically. From another device, sign in with your account, or pair the mobile app from the computer’s Settings.",
     "Créer un compte": "Create an account",
     "Mot de passe oublié ?": "Forgot your password?",
     "Au moins 8 caractères, et pas un mot de passe courant.": "At least 8 characters, and not a common password.",
@@ -2329,7 +2335,6 @@
     "Nom d’utilisateur trop court (2 caractères au moins).": "Username too short (at least 2 characters).",
     "Si un compte existe avec cette adresse, un lien vient d’être envoyé.": "If an account exists with this address, a link has just been sent.",
     "Mot de passe changé. Tu peux te connecter.": "Password changed. You can sign in.",
-    "Tu es connecté": "You are signed in",
     "Recevoir un lien": "Get a link",
     "Adresse e-mail": "E-mail address",
     "Nom d’utilisateur": "Username",
@@ -3144,6 +3149,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Bonjour, (.+)$", "Hello, $1"],
       ["^10 auteurs suivis au plus : retires-en un d’abord\\.$", "10 followed authors at most: remove one first."],
       ["^(.*) · (\\d+) dans ta bibliothèque$", "$1 · $2 in your library"],
       ["^(\\d+) dans ta bibliothèque$", "$1 in your library"],

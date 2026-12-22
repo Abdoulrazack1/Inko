@@ -73,7 +73,7 @@ const cspDirectives = {
     // ces deux lignes et garde styleSrc. Test : entetes-production.test.js.
     styleSrcElem: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style',
         "'sha256-UiVfx//DnITFOM/26dyDBPEHhqLDFbGbm14U2j4qUu4='",    // index.html
-        "'sha256-cEUFCCoJcgEE1m+zhCPe3Kb+1mxstanQbxMZ9bFjAJo='"],   // offline.html
+        "'sha256-dRkz2w9yPpFm2k9GbCZxOCoXykl49sO/xKDOPURK9dE='"],   // offline.html
     styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google

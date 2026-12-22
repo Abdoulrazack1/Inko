@@ -67,7 +67,7 @@ test('mot de passe oublié : la réponse ne dit pas si le compte existe', async 
 test('lien reçu par e-mail : nouveau mot de passe, puis retour à la connexion', async (t) => {
     const p = await ouvrir(t, { 'POST /auth/reset': { ok: true } }, '?reset=CODE42&email=a%40exemple.test');
     await p.attendre(() => !p.$('#cxReinit').hidden, 'le formulaire');
-    assert.equal(p.$('#cxCodeLigne').hidden, true, 'le code déjà connu n’est pas redemandé');
+    assert.equal(p.$('#cxJetonLigne').hidden, true, 'le code déjà connu n’est pas redemandé');
     p.remplir('cxReinit', { newPassword: PHRASE });
     await p.attendre(() => !p.$('#cxConnexion').hidden, 'la connexion');
     assert.deepEqual(p.envois('/auth/reset')[0].corps, { email: 'a@exemple.test', token: 'CODE42', newPassword: PHRASE });
