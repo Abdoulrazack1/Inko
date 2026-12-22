@@ -356,6 +356,7 @@
    d'Android et d'iOS (en dessous, iOS zoome aussi dans un champ). */
 @media (max-width: 640px) {
   :root { --t-xs: .75rem; --t-s: .875rem; --t-m: 1rem; }   /* 12, 14, 16 px */
+  :root { --page-cote: var(--sp-4); }
 }
 
 /* Le vrai verre, là où le navigateur sait le rendre.
