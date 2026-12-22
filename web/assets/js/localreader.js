@@ -17,6 +17,26 @@
         setTimeout(() => el.remove(), duree);
     });
 
+    window.MH.toastErreur = window.MH.toastErreur || ((e) => window.MH.toast(e?.message || 'Action impossible'));
+    /** « Annuler » après coup : le même bandeau que global.js, sans son raccourci. */
+    window.MH.annuler = window.MH.annuler || ((message, { surAnnulation }) => {
+        document.querySelector('.undo-bar')?.remove();
+        const bar = document.createElement('div');
+        bar.className = 'undo-bar';
+        bar.setAttribute('role', 'status');
+        const texte = document.createElement('span');
+        texte.className = 'undo-bar-texte';
+        texte.textContent = message;
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'undo-bar-action';
+        action.textContent = 'Annuler';
+        action.addEventListener('click', () => { bar.remove(); Promise.resolve(surAnnulation()).catch(window.MH.toastErreur); });
+        bar.append(texte, action);
+        document.body.appendChild(bar);
+        setTimeout(() => bar.remove(), 8000);
+    });
+
     /** Un script à la demande : la police importée, pdf.js. */
     window.MH.charger = window.MH.charger || ((src) => new Promise((ok, ko) => {
         const s = document.createElement('script');
@@ -505,6 +525,18 @@
         btnReglages.addEventListener('click', reglages.basculer);
         document.getElementById('lrTTS').hidden = !ttsSupported;
 
+        // ROM-01 : surligner et annoter un livre importé, comme un roman en ligne.
+        // Le chapitre est repéré par son fichier dans l'EPUB, son rang peut bouger.
+        const passages = window.MHSurlignages.creer({
+            zone: () => document.getElementById('lrText'),
+            contexte: () => ({ mangaId: 'fichier:' + id, source: 'fichier', mangaTitle: titre, chapterId: spine[current].href, chapterNum: current + 1, page: pctLu() }),
+            nomDe: (n) => { const i = spine.findIndex((x) => x.href === n.chapterId); return i < 0 ? 'Ailleurs dans le livre' : nomDe(i); },
+            ouvrir: (n) => { const i = spine.findIndex((x) => x.href === n.chapterId); if (i >= 0) showChapter(i, n.page || 0).then(() => passages.montrer(n.id)); },
+        });
+        const btnPassages = document.getElementById('lrPassages');
+        btnPassages.hidden = false;
+        btnPassages.addEventListener('click', () => passages.ouvrirListe());
+
         let current = 0, attente;
         const html = document.documentElement;
         const pctLu = () => { const max = html.scrollHeight - html.clientHeight; return max > 0 ? Math.min(100, Math.round((html.scrollTop / max) * 100)) : 100; };
@@ -528,6 +560,7 @@
             const zone = document.getElementById('lrText');
             zone.replaceChildren(sanitizeChapter(texte, path, imgMap));
             window.MHNotesBulle?.armer(zone);   // ROM-13
+            passages.dessiner();
             const avant = i > 0 && (() => showChapter(i - 1)), apres = i < spine.length - 1 && (() => showChapter(i + 1));
             const [btnAvant, btnApres] = ['btnPrevChap', 'btnNextChap'].map((x) => /** @type {HTMLButtonElement} */ (document.getElementById(x)));
             btnAvant.disabled = !avant; btnAvant.onclick = avant || null;
@@ -612,8 +645,9 @@
         document.getElementById('lrTTS')?.addEventListener('click', TTS.toggle);
 
         const saved = progLoad();
-        if (saved && saved.mode === 'epub') showChapter(saved.chapter, saved.pct || 0);
-        else showChapter(0);
+        if (saved && saved.mode === 'epub') await showChapter(saved.chapter, saved.pct || 0);
+        else await showChapter(0);
+        (API.ready || Promise.resolve()).then(() => passages.charger()).then(() => { if (params.get('passage')) passages.montrer(params.get('passage')); });
     }
 
     /**

@@ -24,6 +24,7 @@ test('renommer un personnage : depuis la sélection, puis dans les réglages', a
             const r = document.createRange(); r.setStart(t, 0); r.setEnd(t, 8);
             const s = getSelection(); s.removeAllRanges(); s.addRange(r);
         });
+        await page.getByRole('button', { name: 'Autres actions' }).click();
         await page.locator('#novelSelBar [data-sel="remplacer"]').click();
         await page.locator('.mh-modal input').fill('Lin Feng');
         await page.locator('.mh-modal [data-act="ok"]').click();

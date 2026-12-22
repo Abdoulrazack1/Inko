@@ -433,9 +433,13 @@
         peindreSelection();
     }
 
+    /** La fiche de l'œuvre, ou le livre lui-même quand c'est un fichier importé (ROM-01). */
+    const lienOeuvre = (n) => (n.source === 'fichier' ? MH.readerHref(n.mangaId, '', n.source)
+        : `serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}`);
+
     function renderGroup(g) {
         const m = g.manga;
-        const serieHref = `serie.html?id=${encodeURIComponent(m.mangaId)}&source=${encodeURIComponent(m.source || '')}`;
+        const serieHref = lienOeuvre(m);
         return `
         <section class="jr-group">
             <div class="jr-group-head">
@@ -458,15 +462,15 @@
         // La note porte sa page depuis toujours ; le lien l'oubliait, et
         // rouvrait le chapitre au début.
         const read = (n.chapterId)
-            ? (MH.readerHref ? MH.readerHref(n.mangaId, n.chapterId, n.source, n.page) : '#')
-            : `serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}`;
+            ? MH.readerHref(n.mangaId, n.chapterId, n.source, n.page) + (n.kind === 'citation' ? '&passage=' + encodeURIComponent(n.id) : '')
+            : lienOeuvre(n);
         const when = MH.fullDate ? MH.fullDate(n.createdAt) : new Date(n.createdAt).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
         return `
         <article class="jr-note${n.pinned ? ' is-pinned' : ''}${selection && selection.has(String(n.id)) ? ' is-choisie' : ''}" data-id="${n.id}">
             <div class="jr-note-head">
                 ${selection ? `<input type="checkbox" class="jr-note-coche" data-coche="${n.id}" aria-label="Choisir cette note"${selection.has(String(n.id)) ? ' checked' : ''}>` : ''}
                 ${n.kind && n.kind !== 'note' ? `<span class="jr-note-kind jr-kind-${n.kind}">${KINDS[n.kind] || ''}</span>` : ''}
-                ${vue === 'carnet' || n.pinned ? `<a class="jr-note-serie" href="serie.html?id=${encodeURIComponent(n.mangaId)}&source=${encodeURIComponent(n.source || '')}">${MH.esc(n.mangaTitle || '')}</a>` : ''}
+                ${vue === 'carnet' || n.pinned ? `<a class="jr-note-serie" href="${lienOeuvre(n)}">${MH.esc(n.mangaTitle || '')}</a>` : ''}
                 ${n.mood ? `<span class="jr-note-mood" style="color:${MOOD_COLOR[n.mood] || 'var(--accent)'}">${MOOD_LABEL[n.mood] || ''}</span>` : ''}
                 ${loc ? `<a class="jr-note-loc" href="${read}">${MH.esc(loc)}</a>` : ''}
                 <span class="jr-note-date">${MH.esc(when)}</span>
@@ -477,7 +481,7 @@
                 </span>
             </div>
             ${window.MHNotesImage?.figure(n, read) || ''}
-            <div class="jr-note-body${n.kind === 'citation' ? ' jr-citation' : ''}" data-body="${n.id}">${corpsAvecTags(n.body)}</div>
+            <div class="jr-note-body${n.kind === 'citation' ? ' jr-citation' : ''}" data-body="${n.id}"${n.couleur ? ` data-couleur="${n.couleur}"` : ''}>${corpsAvecTags(n.body)}</div>
         </article>`;
     }
 

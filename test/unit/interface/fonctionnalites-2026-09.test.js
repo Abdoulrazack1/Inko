@@ -42,7 +42,8 @@ test('le lecteur de romans expose la recherche, au bouton ET au clavier', () => 
 });
 
 test('la recherche ignore la casse ET les accents, à longueur constante', () => {
-    const src = lire('lecture.js');
+    assert.match(lire('lecture.js'), /const plier = \(t\) => window\.MHSurlignages\.plier\(t\)/);
+    const src = lire('surlignages.js');   // partagé avec les passages surlignés
     // Le pliage doit être fait CARACTÈRE PAR CARACTÈRE. Une normalisation NFD
     // change la longueur de la chaîne, et les positions trouvées ne
     // correspondraient plus au texte d'origine : on surlignerait à côté.
