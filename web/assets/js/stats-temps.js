@@ -27,7 +27,7 @@
      */
     function regrouper(series, vue, { tags = {}, auteurs = {}, nomSource = (s) => s } = {}) {
         if (vue === 'serie') {
-            return series.map((s) => ({ nom: s.titre || s.mangaId, secondes: s.secondes, series: 1,
+            return series.map((s) => ({ nom: s.titre || s.mangaId, secondes: s.secondes, series: 1, id: s.mangaId,
                 lien: `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}` }));
         }
         const groupes = new Map();
@@ -53,7 +53,7 @@
 
     const duree = (s) => window.MHStatsVitesse?.duree?.(s) || `${Math.round(s / 60)} min`;
 
-    function tableau(lignes, vue, total) {
+    function tableau(lignes, vue, total, vignette) {
         const montrees = lignes.slice(0, MAX_LIGNES);
         const reste = lignes.length - montrees.length;
         const part = (s) => (total ? `${Math.round((s / total) * 100)} %` : '—');
@@ -61,7 +61,7 @@
             <caption>Temps de lecture par ${VUES[vue].toLowerCase()}${reste > 0 ? `, ${MAX_LIGNES} premiers sur ${lignes.length}` : ''}</caption>
             <thead><tr><th scope="col">${VUES[vue]}</th><th scope="col">Temps</th>${vue === 'serie' ? '' : MH.html`<th scope="col">Séries</th>`}${vue === 'genre' ? '' : MH.html`<th scope="col">Part</th>`}</tr></thead>
             <tbody>${montrees.map((l) => MH.html`<tr>
-                <th scope="row">${l.lien ? MH.html`<a href="${l.lien}">${l.nom}</a>` : l.nom}</th>
+                <th scope="row">${l.id ? vignette(l.id) : ''}${l.lien ? MH.html`<a href="${l.lien}">${l.nom}</a>` : l.nom}</th>
                 <td><span class="stt-barre" style="--stt-part:${total ? Math.max(2, Math.round((l.secondes / (montrees[0]?.secondes || 1)) * 100)) : 0}%" aria-hidden="true"></span>${duree(l.secondes)}</td>
                 ${vue === 'serie' ? '' : MH.html`<td>${l.series}</td>`}
                 ${vue === 'genre' ? '' : MH.html`<td>${part(l.secondes)}</td>`}
@@ -69,7 +69,7 @@
         </table>`;
     }
 
-    async function monter(el) {
+    async function monter(el, vignette = () => '') {
         if (!el) return;
         let r;
         try { r = await window.API.me.tempsSeries(); } catch (e) { el.hidden = true; return; }
@@ -81,10 +81,10 @@
         const peindre = () => {
             const lignes = regrouper(series, vue, { tags: connus('inko_tags_series'), auteurs: connus('inko_auteurs_series'), nomSource: (s) => MH.sourceName?.(s) || s });
             el.innerHTML = String(MH.html`<h2 id="sttTitre">Temps par série, source, genre et auteur</h2>
-                <div class="seg stt-vues" role="group" aria-labelledby="sttTitre">
-                    ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="${k === vue ? 'active' : ''}">${v}</button>`)}
+                <div class="sp-choix" role="group" aria-labelledby="sttTitre">
+                    ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="btn btn-secondary btn-sm">${v}</button>`)}
                 </div>
-                ${tableau(lignes, vue, r.total)}
+                ${tableau(lignes, vue, r.total, vignette)}
                 ${vue === 'auteur' ? MH.html`<p class="stt-note">Les auteurs viennent des fiches ouvertes sur cet appareil, ou de tes corrections.</p>` : ''}
                 ${vue === 'genre' ? MH.html`<p class="stt-note">Une série de plusieurs genres compte dans chacun. Les genres viennent des fiches ouvertes sur cet appareil.</p>` : ''}`);
             el.querySelectorAll('[data-vue]').forEach((b) => b.addEventListener('click', () => {

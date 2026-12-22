@@ -1,13 +1,14 @@
 // UXD-38 : les statistiques montrent les chiffres d'abord ; un objectif se lit, et s'ouvre pour se régler.
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
+const { pireContraste } = require('../helpers/fond-reel');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
-test('au téléphone : les six chiffres, puis des mois lisibles jusqu’à aujourd’hui', async ({ page }) => {
+test('au téléphone : les chiffres, puis des mois lisibles jusqu’à aujourd’hui', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await figer(page, 'light');
     await page.goto('/stats.html', { waitUntil: 'load' });
-    await expect(page.locator('.st-card')).toHaveCount(6);
+    await expect(page.locator('.st-card')).toHaveCount(5);
     const bas = await page.locator('.st-card').last().evaluate((e) => e.getBoundingClientRect().bottom);
     expect(bas).toBeLessThan(400);
     // Rien à faire défiler, et des cases qu'on distingue (UXD-55).
@@ -66,8 +67,50 @@ for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone',
     await page.goto('/stats.html', { waitUntil: 'load' });
     await expect(page.locator('.st-card .v').first()).toHaveText(/^1\s284$/);
     const hauts = await page.locator('.st-card').evaluateAll((es) => new Set(es.map((e) => Math.round(e.getBoundingClientRect().top))).size);
-    expect(hauts).toBe(l > 1000 ? 1 : 2);
+    // UXD-88 : le total en grand, les quatre autres sur une ligne ; le record sous la série en cours.
+    expect(hauts).toBe(2);
+    await expect(page.locator('.st-card.accent')).toHaveText(/6\s*Jours d’affilée\s*Record : 23/);
     for (const s of await page.locator('.st-panel').evaluateAll((es) => es.filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderLeftWidth, c.borderTopWidth].join(); }))) expect(s).toBe('rgba(0, 0, 0, 0),0px,1px');
+    await expect(page.locator('#retroPanel dd').nth(2)).toHaveText('4 chapitres 6 janvier 2026');
     await expect(page.locator('#retroPanel dt')).toHaveText(['Chapitres lus', 'Jours de lecture', 'Meilleure journée', 'Mois le plus dense', 'Plus longue série']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+// UXD-88
+const BLANCHE = '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#fff"/></svg>';
+test('l’affiche se lit sur une couverture toute blanche, et la semaine finit aujourd’hui', async ({ page }) => {
+    await figer(page, 'light');
+    await page.route(/\/api\/img\?|\.invalid\//, (r) => r.fulfill({ contentType: 'image/svg+xml', body: BLANCHE }));
+    for (const [width, height] of /** @type {[number, number][]} */ ([[1280, 900], [768, 1024], [390, 844]])) {
+        await page.setViewportSize({ width, height });
+        await page.goto('/stats.html', { waitUntil: 'load' });
+        await expect(page.locator('.st-une .decor img')).toHaveCount(1);
+        await page.waitForTimeout(300);
+        for (const sel of ['.st-card:first-child .v', '.st-card.accent .v', '.st-card:last-child .l', '.st-sem h2', '.st-sem .st-compte', '.st-sem-barres span:last-child small', '.st-sem-barres span:last-child b'])
+            expect(await pireContraste(page, sel), `${sel} en ${width} px`).toBeGreaterThanOrEqual(4.5);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`).toBe(true);
+    }
+    // Le 1er décembre 2026 est un mardi : trois chapitres, la barre la plus haute.
+    await expect(page.locator('.st-sem-barres')).toHaveAttribute('aria-label', /^mercredi : 0, .*, lundi : 2, mardi : 3$/);
+    const h = await page.locator('.st-sem-barres i').evaluateAll((es) => es.map((e) => e.getBoundingClientRect().height));
+    expect(Math.max(...h)).toBe(h[6]);
+});
+
+test('le podium de l’année : trois séries, la première au milieu, et le texte copié les nomme', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await figer(page, 'dark');
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (/** @type {string} */ t) => { /** @type {any} */ (window).copie = t; } } }); });
+    const jours = Object.fromEntries([...Array(20)].map((_, i) => [new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), 2]));
+    await page.route(/\/api\/me\/stats(\?|$)/, (r) => r.fulfill({ json: { totals: { chapters_read: 40 }, heatmap: jours, streak: { current: 0, longest: 20 } } }));
+    const lus = (/** @type {number} */ n, /** @type {number} */ an) => Array.from({ length: n }, (_, i) => ({ chapterId: 'x' + i, chapter: String(i), readAt: `${an}-10-02T10:00:00Z` }));
+    await page.route(/\/api\/me\/read-chapters/, (r) => r.fulfill({ json: { 'ref-0': lus(4, 2026), 'ref-1': lus(9, 2026), 'ref-2': lus(6, 2026), 'ref-3': lus(90, 2025), 'ref-4': lus(1, 2026) } }));
+    await page.goto('/stats.html', { waitUntil: 'load' });
+    const marches = page.locator('.sr-top li');
+    await expect(marches).toHaveText([/1\s*Kaze no Uta\s*9 chapitres/, /2\s*Les Encres du Nord\s*6 chapitres/, /3\s*Le Passeur de lune\s*4 chapitres/]);
+    const x = await marches.evaluateAll((es) => es.map((e) => e.getBoundingClientRect().left));
+    expect(x[1]).toBeLessThan(x[0]);
+    expect(x[0]).toBeLessThan(x[2]);
+    await expect(marches.first().getByRole('link')).toHaveAttribute('href', 'serie.html?id=ref-1&source=weebcentral');
+    await page.getByRole('button', { name: 'Copier ma rétrospective' }).click();
+    await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).copie)).toContain('Top séries : Kaze no Uta (9), Les Encres du Nord (6), Le Passeur de lune (4)');
 });

@@ -20,6 +20,22 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Sept derniers jours": "Last seven days",
+    "Mes autres objectifs": "My other goals",
+    "Ajouter un objectif": "Add a goal",
+    "d’affilée": "in a row",
+    "Vitesse de lecture": "Reading speed",
+    "Tu es à jour sur toutes tes séries en cours.": "You are up to date on every series you are reading.",
+    "Pas encore assez de lectures mesurées pour connaître ton rythme. Il faut au moins 3 jours de lecture dans Inko sur les trois derniers mois.": "Not enough measured reading to know your pace yet. It takes at least 3 days of reading in Inko over the last three months.",
+    "Temps par série, source, genre et auteur": "Time by series, source, genre and author",
+    "Temps de lecture par série": "Reading time by series",
+    "Temps de lecture par source": "Reading time by source",
+    "Temps de lecture par genre": "Reading time by genre",
+    "Temps de lecture par auteur": "Reading time by author",
+    "Temps": "Time",
+    "Part": "Share",
+    "Chapitres, heures ou séries terminées, par semaine, par mois ou par an : ajoute ce que tu veux suivre.": "Chapters, hours or finished series, per week, month or year: add whatever you want to track.",
+    "Une série de plusieurs genres compte dans chacun. Les genres viennent des fiches ouvertes sur cet appareil.": "A series with several genres counts in each of them. Genres come from the series pages opened on this device.",
     "Aucune source installée": "No source installed",
     "Réinstalle ici celles que tu veux parcourir.": "Reinstall here the ones you want to browse.",
     "Demande à la personne qui gère ce hub d’en installer une.": "Ask the person who runs this hub to install one.",
@@ -3092,6 +3108,29 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Record : (\\d+)$", "Best: $1"],
+      ["^(\\d+) jours? de lecture$", "$1 day(s) of reading"],
+      ["^(\\d+) jours$", "$1 days"],
+      ["^sur (\\d+)$", "of $1"],
+      ["^(\\d+) / (\\d+) chapitre\\(s\\) — objectif atteint$", "$1 / $2 chapter(s) — goal reached"],
+      ["^(\\d+) / (\\d+) chapitre\\(s\\)$", "$1 / $2 chapter(s)"],
+      ["^(\\d+) / (\\d+) chapitre\\(s\\) cette année — défi relevé$", "$1 / $2 chapter(s) this year — challenge met"],
+      ["^(\\d+) / (\\d+) chapitre\\(s\\) cette année$", "$1 / $2 chapter(s) this year"],
+      ["^En moyenne, (.+) par chapitre, mesuré sur (\\d+) jours? de lecture \\((\\d+) chapitres\\)\\.$", "On average, $1 per chapter, measured over $2 day(s) of reading ($3 chapters)."],
+      ["^Pour tout rattraper : environ (.+) \\((\\d+) chapitres? non lus? dans (\\d+) séries?\\)\\.$", "To catch up on everything: about $1 ($2 unread chapter(s) in $3 series)."],
+      ["^(\\d+) chapitres? non lus? dans (\\d+) séries?\\.$", "$1 unread chapter(s) in $2 series."],
+      ["^Il te reste (.+)$", "$1 left"],
+      ["^(\\d+) non lus?$", "$1 unread"],
+      ["^Encore (\\d+) jours? d’affilée$", "$1 more day(s) in a row"],
+      ["^Encore (\\d+) sources?$", "$1 more source(s)"],
+      ["^Encore ([\\d\\s.,k]+) séries?$", "$1 more series"],
+      ["^Encore ([\\d\\s.,k]+) chapitres?$", "$1 more chapter(s)"],
+      ["^Encore (\\d+) romans?$", "$1 more novel(s)"],
+      ["^Format : (\\d+) % de scans, (\\d+) % de romans$", "Format: $1% scans, $2% novels"],
+      ["^Chapitre (\\S+) lu$", "Chapter $1 read"],
+      ["^Ton rythme : (\\d+) chapitre\\(s\\)/semaine sur les (\\d+) dernières semaines\\.$", "Your pace: $1 chapter(s)/week over the last $2 weeks."],
+      ["^Viser (\\d+)/semaine$", "Aim for $1/week"],
+      ["^Temps de lecture par (série|source|genre|auteur), 15 premiers sur (\\d+)$", "Reading time, first 15 of $2"],
       ["^Niveau (\\d+)$", "Level $1"],
       ["^Profil de (.+)$", "$1’s profile"],
       ["^Aucun utilisateur nommé « (.+) »\\.$", "No user named “$1”."],
@@ -3812,14 +3851,6 @@
     [
       "^Défi de lecture (\\d{4})$",
       "Reading challenge $1"
-    ],
-    [
-      "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)% — objectif atteint$",
-      "$1 / $2 chapter(s) · $3% — goal reached"
-    ],
-    [
-      "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)%$",
-      "$1 / $2 chapter(s) · $3%"
     ],
     [
       "^(\\d+)/(\\d+) · plus que (\\d+)$",
