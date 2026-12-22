@@ -55,7 +55,7 @@ test('le blanc du verre ne vaut plus pour les deux éditions', () => {
     // Même défaut pour l'arête spéculaire intérieure.
     assert.match(CSS, /--glass-inner:\s*inset 0 -1px 0 rgba\(28,27,25,\.09\)/,
         'en clair, un filet bas discret');
-    assert.match(CSS, /html\[data-theme="dark"\], html\[data-theme="amoled"\] \{\n\s*--glass-inner: inset 0 1px 0 rgba\(255,255,255,\.32\)/,
+    assert.match(CSS, /html\[data-theme="dark"\], html\[data-theme="amoled"\] \{[^}]*?--glass-inner: inset 0 1px 0 rgba\(255,255,255,\.32\)/,
         'le liseré blanc reste au sombre');
 });
 

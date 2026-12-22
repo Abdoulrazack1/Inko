@@ -9,6 +9,7 @@
    sombre devient invisible sur ce fond noir (régression écran tout noir). */
 .page-body {
   background: #08080a;
+  color-scheme: dark;   /* curseurs, listes ouvertes : comme le reste */
   --bg: #08080a; --bg2: #111113; --bg3: #1a1a1f; --bg4: #24242b;
   /* #e9e7e0 était une encre crème — l’inspecteur la lit comme une
      identité d’assistant, pas comme la nôtre. Le lecteur redéfinit
@@ -589,7 +590,7 @@
 .rs-seg button { flex: 1; min-width: 52px; padding: var(--sp-2) 6px; border: none; background: transparent; color: var(--text2, #a8a8b3); border-radius:  var(--r-controle); font-size: var(--t-s); cursor: pointer; font-weight: 500; transition: var(--transition-etat); }
 .rs-seg button:hover { color: var(--text, #fff); }
 .rs-seg button.on { background: var(--orange, #ff6b1a); color: var(--sur-couleur); font-weight: 600; }
-.rs-range { width: 100%; accent-color: var(--orange, #ff6b1a); margin-top: var(--sp-0); }
+.rs-range { width: 100%; margin-top: var(--sp-0); }
 .rs-foot { margin-top: var(--sp-4); border-top: 1px solid var(--border, rgba(255,255,255,.08)); padding-top: var(--sp-3); }
 .rs-shortcuts { font-size: var(--t-xs); color: var(--text3, #6b6b78); line-height: 1.6; margin-top: 10px; }
 /* ══════════════════════════════════════════════════════════
@@ -645,7 +646,6 @@
 /* Scrubber de pages */
 .reader-scrub {
   width: 100%; max-width: 380px; margin: var(--sp-2) auto var(--sp-1);
-  accent-color: var(--orange);
   cursor: pointer; display: block;
 }
 
