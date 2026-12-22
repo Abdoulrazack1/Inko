@@ -350,7 +350,9 @@
             }
             window.removeEventListener('api:retry', surReessai);
             manga    = m;
-            chapters = chapsData.results || [];
+            // Une entrée par chapitre, dans l'exemplaire ouvert : sans quoi une
+            // version choisie sur la fiche n'avait ni numéro ni suite (FIC-04).
+            chapters = MH.equipes.pourLecture(chapsData.results || [], chapterId, MH.equipes.lire(API.sources.current, mangaId), MH.equipes.langues());
             currentChap = chapters.find(c => c.id === chapterId);
             if (!currentChap) {
                 // Fallback : objet minimal

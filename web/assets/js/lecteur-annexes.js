@@ -32,7 +32,7 @@ window.MHLecteur.annexes = function (L) {
         let fiche = null, liste = null, numero = null;
         try { fiche = await API.mangas.get(mangaId); } catch (e) { /* source muette */ }
         try { liste = (await API.mangas.chapters(mangaId, { lang: window.Storage?.getPref('readingLang') || 'fr,en' })).results || null; } catch (e) { /* idem */ }
-        numero = liste?.find(c => c.id === chapterId)?.chapter ?? null;
+        numero = liste?.find(c => MH.equipes.contient(c, chapterId))?.chapter ?? null;
         if (numero == null && API.isLoggedIn()) {
             try { const p = (await API.me.progress())[mangaId]; if (p?.chapterId === chapterId) numero = p.chapter; } catch (e) { /* hors ligne */ }
         }

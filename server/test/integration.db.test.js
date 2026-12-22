@@ -457,7 +457,8 @@ test('scanUserUpdates : « Lire maintenant » vise le premier NON LU, pas le der
     const vrai = loader.get;
     loader.get = (id) => (id === 'faux' ? {
         getChapters: async () => ({ results: [
-            { id: 'c13', chapter: 13 }, { id: 'c12', chapter: 12 },
+            // Le 13 par deux équipes : un seul chapitre à lire (FIC-04).
+            { id: 'c13', chapter: 13, scanlator: 'A' }, { id: 'c13b', chapter: 13, scanlator: 'B' }, { id: 'c12', chapter: 12 },
             { id: 'c11', chapter: 11 }, { id: 'c10', chapter: 10 },
         ] }),
     } : vrai(id));

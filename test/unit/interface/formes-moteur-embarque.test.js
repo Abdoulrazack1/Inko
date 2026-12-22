@@ -39,9 +39,9 @@ function charger(reponse) {
 const chapitreMD = (id, n) => ({ id, attributes: { chapter: String(n), translatedLanguage: 'fr', pages: 20 } });
 
 test('les appelants lisent bien `.results` sur les chapitres (le contrat à tenir)', () => {
-    assert.match(lire('serie.js'), /(chapters|chapitresBruts) = data\.results \|\| \[\]/);
-    assert.match(lire('chapitre.js'), /chapters = chapsData\.results \|\| \[\]/);
-    assert.match(lire('lecture.js'), /chapters = chapsData\.results \|\| \[\]/);
+    assert.match(lire('serie.js'), /(chapters|chapitresBruts) = (window\.MH\.equipes\.regrouper\()?data\.results \|\| \[\]/);
+    assert.match(lire('chapitre.js'), /chapters = MH\.equipes\.pourLecture\(chapsData\.results \|\| \[\]/);
+    assert.match(lire('lecture.js'), /chapters = MH\.equipes\.pourLecture\(chapsData\.results \|\| \[\]/);
 });
 
 test('MangaDex embarqué rend ses chapitres sous `results`', async () => {

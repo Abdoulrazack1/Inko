@@ -262,7 +262,9 @@
   gap: var(--sp-2);
 }
 .chap-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
-.chap-filters select { margin-left: auto; cursor: pointer; }
+.chap-filters select { cursor: pointer; }
+#chapLang { margin-left: auto; }
+#chapEquipeChoix { max-width: 200px; text-overflow: ellipsis; }
 .chap-plus { position: relative; }
 .chapters-controls .chap-plus-btn { display: grid; place-items: center; width: 34px; padding: 0; }
 .chap-search-input { --champ-taille: var(--t-s); --champ-rembourrage: 0 12px; --champ-fond: var(--bg4); height: 32px; flex: 1 1 0; width: 0; min-width: 0; max-width: 260px; transition: border-color var(--transition); }
@@ -796,10 +798,11 @@
 /* ── Sélection de chapitres (FIC-01) et numéros absents (FIC-04) ── */
 .chap-manquants { margin: 0 0 var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 /* FIC-03 — équipe de traduction préférée */
-.chap-equipe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: 0 0 var(--sp-3); font-size: var(--t-s); color: var(--text2); }
-.chap-equipe > label:first-child { font-weight: 600; color: var(--text); }
-.chap-equipe-seule { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 36px; cursor: pointer; }
+.chap-equipe-seule { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 36px; color: var(--text2); font-size: var(--t-s); cursor: pointer; }
 .chapter-equipe { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* FIC-04 — les autres exemplaires du même chapitre */
+.chapter-versions { display: inline-flex; align-items: center; gap: var(--sp-1); padding: var(--sp-0) var(--sp-2); border: 1px solid var(--border2); border-radius: var(--r-pastille); background: none; color: var(--text2); font: inherit; font-size: var(--t-xs); white-space: nowrap; cursor: pointer; }
+.chapter-versions:hover { border-color: var(--text3); color: var(--text); }
 .chap-selection {
   position: sticky; top: var(--header-h, 56px); z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;

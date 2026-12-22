@@ -127,7 +127,7 @@
                 MH.toast?.('Lecture hors-ligne');
             }
             manga    = m;
-            chapters = chapsData.results || [];
+            chapters = MH.equipes.pourLecture(chapsData.results || [], chapterId, MH.equipes.lire(API.sources.current, mangaId), MH.equipes.langues());
             currentText = textData;
             currentChap = chapters.find(c => c.id === chapterId)
                 || { id: chapterId, chapter: '?', title: textData.title || '' };

@@ -7,9 +7,15 @@
     // FIC-03 : la liste telle que la source la rend ; `chapters` est la
     // même, l'équipe préférée appliquée.
     let chapitresBruts = [];
-    const appliquerEquipe = () => (window.MH.equipes
-        ? window.MH.equipes.appliquer(chapitresBruts, window.MH.equipes.lire(API.sources.current, manga.id))
-        : chapitresBruts);
+    const appliquerEquipe = () => {
+        const E = window.MH.equipes;
+        // FIC-04 : lu dans une version, c'est lu dans toutes.
+        for (const c of chapitresBruts) if (c.versions) { const ids = E.idsDe(c); if (ids.some((x) => readChapsSet.has(x))) ids.forEach((x) => readChapsSet.add(x)); }
+        return E.appliquer(chapitresBruts, E.lire(API.sources.current, manga.id), E.langues());
+    };
+    /** Le chapitre qui porte cet identifiant, quelle que soit sa version. */
+    const chapitreParId = (id) => (chapters || []).find((c) => window.MH.equipes.contient(c, id));
+    const marquerLu = (c, oui) => window.MH.equipes.idsDe(c).forEach((x) => (oui ? readChapsSet.add(x) : readChapsSet.delete(x)));
     let readChapsSet= new Set();
     let progress    = null;
     let activeTab   = 'apercu';
@@ -212,7 +218,7 @@
         try {
             // Pas de limite : la liste complète, même pour les très longues séries
             const data = await API.mangas.chapters(manga.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
-            chapitresBruts = data.results || [];
+            chapitresBruts = window.MH.equipes.regrouper(data.results || []);
             chapters = appliquerEquipe();
             chapitresRecus = true;
             // Combien de chapitres la source REFERENCE sans les heberger.
@@ -1394,7 +1400,7 @@
     // Étiquette d'un commentaire ancré : on rattache l'id au chapitre chargé
     // pour afficher un numéro plutôt qu'un slug d'URL.
     function chapLabelParId(id) {
-        const c = (chapters || []).find(x => x.id === id);
+        const c = chapitreParId(id);
         return c ? chapLabel(c) : id;
     }
 
@@ -1407,7 +1413,7 @@
     function chapitreEnAvance(c) {
         if (!c.chapterId || readChapsSet.has(c.chapterId) || progress?.chapterId === c.chapterId) return false;
         if (!chapitresRecus) return true;   // la liste arrive : replié en attendant, redessiné ensuite
-        const ch = (chapters || []).find(x => x.id === c.chapterId);
+        const ch = chapitreParId(c.chapterId);
         if (!ch) return false;   // chapitre inconnu ici : rien pour juger, on montre
         const n = parseFloat(ch.chapter);
         let lu = parseFloat(progress?.chapter);
@@ -1811,24 +1817,21 @@
     // Montré seulement quand la source nomme au moins deux équipes : avec une
     // seule, il n'y a rien à choisir.
     function blocEquipe() {
-        const liste = window.MH.equipes ? window.MH.equipes.lister(chapitresBruts) : [];
+        const liste = window.MH.equipes.lister(chapitresBruts);
         if (liste.length < 2) return '';
         const pref = window.MH.equipes.lire(API.sources.current, manga.id) || { equipe: '', masquer: false };
-        return MH.html`<div class="chap-equipe" id="chapEquipe">
-            <label for="chapEquipeChoix">Équipe de traduction</label>
-            <select id="chapEquipeChoix" class="chap-sort-btn">
-                <option value="">Toutes (version habituelle)</option>
+        return MH.html`<select id="chapEquipeChoix" class="chap-sort-btn" title="Équipe de traduction préférée" aria-label="Équipe de traduction préférée">
+                <option value="">Toutes les équipes</option>
                 ${liste.map((e) => MH.html`<option value="${e.nom}" ${pref.equipe === e.nom && 'selected'}>${e.nom} · ${e.chapitres}</option>`)}
             </select>
-            <label class="chap-equipe-seule"><input type="checkbox" id="chapEquipeSeule" ${pref.masquer && 'checked'} ${!pref.equipe && 'disabled'}> Masquer les autres équipes</label>
-        </div>`;
+            ${pref.equipe ? MH.html`<label class="chap-equipe-seule"><input type="checkbox" id="chapEquipeSeule" ${pref.masquer && 'checked'}> Masquer les autres</label>` : ''}`;
     }
     function brancherEquipe(el) {
         const choix = el.querySelector('#chapEquipeChoix');
         const seule = el.querySelector('#chapEquipeSeule');
-        if (!choix || !seule) return;
+        if (!choix) return;
         const changer = () => {
-            window.MH.equipes.ecrire(API.sources.current, manga.id, { equipe: choix.value, masquer: !!choix.value && seule.checked });
+            window.MH.equipes.ecrire(API.sources.current, manga.id, { equipe: choix.value, masquer: !!choix.value && !!seule?.checked });
             chapters = appliquerEquipe();
             renderTab('chapitres');
             renderSidebar();
@@ -1836,7 +1839,7 @@
         };
         // La liste est redessinée : le focus revient sur le contrôle touché.
         choix.addEventListener('change', () => { changer(); document.getElementById('chapEquipeChoix')?.focus(); });
-        seule.addEventListener('change', () => { changer(); document.getElementById('chapEquipeSeule')?.focus(); });
+        seule?.addEventListener('change', () => { changer(); document.getElementById('chapEquipeSeule')?.focus(); });
     }
 
     // UXD-28 : l'écran change au clic, l'écriture part derrière. Une par une et
@@ -1862,6 +1865,7 @@
                 <span class="chapter-time">${c.pages ? c.pages + ' p.' : ''}</span>
                 <span class="chapter-time">${(c.lang || '').toUpperCase()}</span>
                 ${c.scanlator ? `<span class="chapter-time chapter-equipe" title="Équipe de traduction">${MH.esc(c.scanlator)}</span>` : ''}
+                ${window.MH.equipes.versionsDe(c).length > 1 ? `<button type="button" class="chapter-versions" data-versions="${MH.esc(c.id)}" aria-haspopup="menu" aria-label="${window.MH.equipes.versionsDe(c).length} versions" title="Choisir une autre version de ce chapitre">${MH.icon('copy', 12)}${window.MH.equipes.versionsDe(c).length}</button>` : ''}
                 <button class="chapter-bm${isBm ? ' on' : ''}" title="${isBm ? 'Retirer le signet' : 'Ajouter un signet'}"
                     data-bm="${MH.esc(c.id)}" data-bmnum="${MH.esc(c.chapter)}" data-bmtitle="${MH.esc(c.title || '')}">${MH.icon('bookmark', 14)}</button>
                 <button class="chapter-read-dot ${isRead ? 'is-read' : ''}" title="${isRead ? 'Lu — clic pour marquer non lu' : 'Non lu — clic pour marquer lu'}"
@@ -1896,6 +1900,27 @@
         });
     }
 
+    // FIC-04 : les autres exemplaires du chapitre, à un clic de la rangée.
+    let _versionsBound = false;
+    function bindVersions() {
+        if (_versionsBound) return; _versionsBound = true;
+        document.addEventListener('click', async (e) => {
+            const b = e.target.closest('.chapter-versions'), c = b && !b.closest('.en-selection') && chapitreParId(b.dataset.versions);
+            if (!c) return;
+            e.preventDefault(); e.stopPropagation();
+            const r = b.getBoundingClientRect();
+            try { await MH.charger('assets/js/menu-contexte.js'); } catch (err) { MH.err('serie.js', err); return; }
+            MH.menuContexte({
+                titre: `Chapitre ${c.chapter}`, x: r.left, y: r.bottom + 4, declencheur: b,
+                entrees: window.MH.equipes.versionsDe(c).map((v) => ({
+                    ico: v.id === c.id ? 'check' : 'book',
+                    libelle: [(v.lang || '').toUpperCase(), v.scanlator || (v.title && v.title !== c.title ? v.title : ''), v.publishedAt ? MH.relTime(v.publishedAt) : ''].filter(Boolean).join(' · ') || 'Autre version',
+                    act: () => { window.location.href = MH.readerHref(manga.id, v.id, API.sources.current); },
+                })),
+            });
+        });
+    }
+
     // Handler délégué : marquer un chapitre lu / non lu en un clic
     let _readBound = false;
     function bindReadToggle() {
@@ -1908,16 +1933,18 @@
             const chapterId = btn.dataset.read;
             const willRead = !readChapsSet.has(chapterId);
             // MAJ optimiste de l'UI
-            if (willRead) readChapsSet.add(chapterId); else readChapsSet.delete(chapterId);
+            const chap = chapitreParId(chapterId) || { id: chapterId };
+            marquerLu(chap, willRead);
             btn.classList.toggle('is-read', willRead);
             btn.title = willRead ? 'Lu — clic pour marquer non lu' : 'Non lu — clic pour marquer lu';
             btn.closest('.chapter-row')?.classList.toggle('chapter-row--read', willRead);
             renderSidebar();
             try {
-                await API.me.markChapter({ mangaId: manga.id, chapterId, chapter: btn.dataset.readnum, read: willRead });
+                if (!willRead && chap.versions) await API.me.unmarkChaptersBulk(manga.id, window.MH.equipes.idsDe(chap));
+                else await API.me.markChapter({ mangaId: manga.id, chapterId, chapter: btn.dataset.readnum, read: willRead });
             } catch (err) {
                 // rollback
-                if (willRead) readChapsSet.delete(chapterId); else readChapsSet.add(chapterId);
+                marquerLu(chap, !willRead);
                 btn.classList.toggle('is-read', !willRead);
                 renderSidebar();
                 MH.toast?.('Erreur : ' + err.message);
@@ -1929,6 +1956,7 @@
     function renderChapitres(el) {
         bindBookmarkHandler();
         bindReadToggle();
+        bindVersions();
         if (!chapters.length) {
             el.innerHTML = `
             <div class="chapters-block">
@@ -1980,8 +2008,8 @@
                     ${[['fr,en','Toutes les langues'],['fr','Français'],['en','Anglais'],['fr,en,ja','+ 日本語']].map(([v,l]) =>
                         `<option value="${v}" ${(window.Storage?.getPref('readingLang')||'fr,en')===v?'selected':''}>${l}</option>`).join('')}
                 </select>
+                ${MH.html`${blocEquipe()}`}
             </div>
-            ${MH.html`${blocEquipe()}`}
             <p class="chap-manquants" id="chapManquants" hidden></p>
             <div class="chapters-list" id="chapsList"></div>
             ${noteAilleurs()}
@@ -2113,7 +2141,7 @@
             if (!change.length) { MH.toast?.(lu ? 'Ces chapitres étaient déjà lus' : 'Ces chapitres étaient déjà non lus'); return; }
             const poser = async (oui) => {
                 const peindre = (v) => {
-                    change.forEach(c => (v ? readChapsSet.add(c.id) : readChapsSet.delete(c.id)));
+                    change.forEach(c => marquerLu(c, v));
                     renderSidebar();
                     // Revenu sur l'onglet entre-temps : la liste d'ici n'est plus à l'écran.
                     if (activeTab === 'chapitres') { if (el.contains(list)) render(); else renderTab('chapitres'); }
@@ -2121,7 +2149,7 @@
                 peindre(oui);
                 await ecrire(() => (oui
                     ? API.me.markChaptersBulk(manga.id, change.map(c => ({ chapterId: c.id, chapter: c.chapter })))
-                    : API.me.unmarkChaptersBulk(manga.id, change.map(c => c.id))), () => { MH.fermerAnnulation(); peindre(!oui); });
+                    : API.me.unmarkChaptersBulk(manga.id, change.flatMap(c => window.MH.equipes.idsDe(c)))), () => { MH.fermerAnnulation(); peindre(!oui); });
             };
             const s = change.length > 1 ? 's' : '';
             MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: () => poser(!lu) });
@@ -2174,7 +2202,7 @@
             if (readFilter === 'unread') filtered = filtered.filter(c => !readChapsSet.has(c.id));
             else if (readFilter === 'read') filtered = filtered.filter(c => readChapsSet.has(c.id));
             else if (readFilter === 'signets') filtered = filtered.filter(c => window.UserData?.hasBookmark?.(manga.id, c.id));
-            else if (readFilter === 'telecharges') filtered = filtered.filter(c => telecharges.has(c.id));
+            else if (readFilter === 'telecharges') filtered = filtered.filter(c => window.MH.equipes.idsDe(c).some(x => telecharges.has(x)));
             if (chapSortAsc) filtered = [...filtered].reverse();
             if (countEl) countEl.textContent = filtered.length;
             // Une recherche rend une liste à plat : on veut le chapitre, pas son tome.
@@ -2280,7 +2308,7 @@
         if (!el) return;
         // La note et l'avis en cours de frappe survivent à un chapitre marqué lu.
         const noteAvant = el.querySelector('#ratingBody:has(.rate-stars)');
-        const chapRead = readChapsSet.size;
+        const chapRead = chapters.length ? chapters.filter(c => readChapsSet.has(c.id)).length : readChapsSet.size;
         // Zéro chapitre connu : on ne sait pas ce qu'il reste. L'écran annonçait
         // « 0 / 1, 1 restant, 4 min » pour une série sans chapitre.
         const total = chapters.length || parseInt(manga.lastChapter) || 0;
