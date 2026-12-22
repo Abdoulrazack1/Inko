@@ -29,7 +29,7 @@
 }
 .serie-hero-inner {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   gap: var(--sp-6);
   padding: 36px var(--sp-5) 30px;
   max-width: 1200px;
@@ -99,6 +99,8 @@
   align-items: center;
   gap: var(--sp-1);
 }
+.serie-auteur { color: var(--text); font-weight: 500; }
+.serie-auteur:hover { text-decoration: underline; }
 .serie-meta-icon { color: var(--accent-text, var(--orange)); }
 .serie-meta-icon:empty { display: none; }
 .serie-desc-short {
@@ -116,43 +118,6 @@
 }
 .serie-actions .btn.is-fav { color: var(--red); border-color: var(--red); }
 
-/* Six lignes de faits n’ont pas besoin d’un cadre : un filet vertical
-   les rassemble aussi bien, et laisse la couverture seule à porter la
-   lumière. Une petite capitale espacée, en plus, est le signe le plus
-   sûr d’un gabarit. */
-.serie-fiche {
-  min-width: 212px;
-  padding-left: var(--sp-4);
-  border-left: 1px solid var(--border);
-}
-.serie-fiche-title {
-  font-family: var(--font-head);
-  font-size: var(--t-s);
-  font-weight: var(--pastille-graisse);
-  color: var(--text2);
-  margin-bottom: var(--sp-3);
-}
-.fiche-row {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--sp-1) 0;
-  font-size: var(--t-s);
-  border-bottom: 1px solid var(--border);
-  gap: var(--sp-2);
-}
-.fiche-row:last-of-type { border-bottom: none; }
-.fiche-key { color: var(--text2); flex-shrink: 0; }
-.fiche-val {
-  color: var(--text);
-  font-weight: 500;
-  text-align: right;
-}
-.fiche-langs {
-  display: flex;
-  gap: var(--sp-1);
-  margin-top: 10px;
-  flex-wrap: wrap;
-}
 .lang-badge {
   font-size: var(--pastille-taille);
   font-weight: var(--pastille-graisse);
@@ -457,14 +422,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
-  position: sticky;
-  top: calc(var(--header-h) + 58px);
   align-self: start;
-  max-height: calc(100vh - 140px);
-  overflow-y: auto;
-  scrollbar-width: none;
 }
-.serie-sidebar::-webkit-scrollbar { display: none; }
 
 /* Un panneau se détache par UNE chose : un pas de clarté ou un filet
    discret — pas les deux, sinon l’écran devient une grille de boîtes.
@@ -474,23 +433,8 @@
   border-radius: var(--radius);
   padding: var(--sp-4);
 }
-.sidebar-progress-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-.sidebar-progress-title {
-  font-family: var(--font-head);
-  font-size: var(--t-s);
-  font-weight: var(--pastille-graisse);
-}
-.sidebar-resume-btn {
-  width: 100%;
-  justify-content: center;
-  margin-top: var(--sp-3);
-  display: flex !important;
-}
+.sidebar-progress-header { display: flex; justify-content: space-between; align-items: center; }
+.progress-reste { margin: var(--sp-2) 0 0; font-size: var(--t-s); color: var(--text2); }
 .positions { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 .positions summary { cursor: pointer; padding: var(--sp-1) 0; }
 .positions ol { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; }
@@ -498,9 +442,8 @@
 .positions li a { padding: 6px 0; color: var(--text); }
 .positions li span { padding: 6px 0; color: var(--text3); }
 
-.sidebar-stats,
-.sidebar-tags,
-.sidebar-reviews {
+.sidebar-rating,
+.sidebar-note {
   background: var(--bg2);
   border-radius: var(--radius);
   padding: var(--sp-4);
@@ -521,18 +464,6 @@
   color: var(--text2);
 }
 
-.progress-stat {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 0;
-  font-size: var(--t-s);
-  border-bottom: 1px solid var(--border);
-}
-.progress-stat:last-of-type {
-  border-bottom: none;
-  margin-bottom: 10px;
-}
-.progress-label { color: var(--text2); }
 .progress-val   { font-weight: 600; }
 
 .progress-bar-big {
@@ -579,18 +510,16 @@
 /* ══════════════════════════════════════════════════════════
    RESPONSIVE
 ══════════════════════════════════════════════════════════ */
-@media (max-width: 1024px) {
-  .serie-hero-inner {
-    grid-template-columns: auto 1fr;
-  }
-  .serie-fiche { display: none; }
-}
 
 @media (max-width: 768px) {
   .serie-body {
     grid-template-columns: 1fr;
   }
+  /* Au téléphone, la note, l'avis et la note privée ouvrent le carnet : cachés
+     à toutes les pages, ils y étaient introuvables. */
   .serie-sidebar { display: none; }
+  .serie-body[data-onglet="carnet"] .serie-sidebar { display: flex; order: -1; }
+  .serie-body .rate-star { font-size: 44px; }
   .serie-title { font-size: clamp(24px, 6vw, 30px); }
   /* `.chap-search-input` etait fixe ici a 110px, puis a 140px dans le SECOND
      bloc `@media (max-width: 768px)` de ce fichier (ligne ~812). Le second
@@ -607,7 +536,6 @@
   .serie-body {
     grid-template-columns: 1fr;
   }
-  .serie-fiche { display: none; }
 }
 
 @media (max-width: 768px) {

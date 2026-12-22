@@ -68,11 +68,8 @@ test('le statut n’est plus dit deux fois dans le hero', () => {
         'le statut reste, dans la ligne de méta');
 });
 
-test('« En bref » n’a pas besoin d’un cadre', () => {
-    const f = regle('.serie-fiche');
-    assert.ok(f && !/background/.test(f), 'six lignes de faits, pas un panneau');
-    assert.ok(!/border: 1px solid/.test(f));
-    assert.match(f, /border-left: 1px solid var\(--border\)/, 'un filet vertical les rassemble');
+test('la fiche ne dit rien deux fois (UXD-54)', () => {
+    for (const parti of ['En bref', 'sidebarResumeBtn', 'sidebar-tags']) assert.ok(!JS.includes(parti), parti);
 });
 
 test('mille cent quatre-vingt-quatorze rangées, une seule liste', () => {
@@ -85,7 +82,7 @@ test('mille cent quatre-vingt-quatorze rangées, une seule liste', () => {
 
 test('un panneau est un fond OU un filet, pas les deux', () => {
     for (const sel of ['.chapters-block', '.sidebar-progress',
-        '.sidebar-stats,\n.sidebar-tags,\n.sidebar-reviews']) {
+        '.sidebar-rating,\n.sidebar-note']) {
         const r = regle(sel);
         assert.ok(r, sel);
         assert.ok(!/border: 1px solid/.test(r), `${sel} portait les deux`);

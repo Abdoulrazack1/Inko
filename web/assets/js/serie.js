@@ -247,22 +247,15 @@
         return `<span class="btn-lib-check" aria-hidden="true">✓</span> ${STATUT_LIB[libStatus] || 'Dans ma bibliothèque'}${caret}`;
     }
 
-    // « En bref » : seulement ce que la source renseigne vraiment. Une grille
-    // de tirets donnait l'impression d'une fiche cassée.
     let sourcesConnues = [];
-    function ficheRows() {
-        const STATUTS = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
+    /** Ce que la source renseigne vraiment, à la suite de l'auteur. Un panneau
+     *  Un panneau à droite répétait le statut, l'année et le nombre de chapitres. */
+    function faits() {
         const src = sourcesConnues.find(x => x.id === API.sources.current);
-        const rows = [
-            ['Statut', STATUTS[manga.status] || ''],
-            ['Source', src?.name || API.sources.current || ''],
-            ['Chapitres', chapters.length ? String(chapters.length) : '…', 'ficheChapitres'],
-            ['Année', manga.year ? String(manga.year) : ''],
-            ['Démographie', manga.demographic ? manga.demographic.charAt(0).toUpperCase() + manga.demographic.slice(1) : ''],
-            ['Artiste', manga.artist && manga.artist !== manga.author ? manga.artist : ''],
-            ['Note', manga.rating?.bayesian ? manga.rating.bayesian.toFixed(2) + ' / 10' : ''],
-        ];
-        return rows.filter(([, v]) => v);
+        const artiste = manga.artist && manga.artist !== manga.author ? `Dessin : ${manga.artist}` : '';
+        const demo = manga.demographic ? manga.demographic.charAt(0).toUpperCase() + manga.demographic.slice(1) : '';
+        return [artiste, demo, src?.name || API.sources.current || ''].filter(Boolean)
+            .map((f) => MH.html`<span class="serie-meta-item">${f}</span>`).join('');
     }
 
     // Menus déroulants de la fiche : un seul ouvert à la fois, fermés par un
@@ -351,7 +344,7 @@
                 <h1 class="serie-title">${MH.esc(fiche.title)}</h1>
                 ${fiche.titleAlt ? `<div class="serie-title-jp">${MH.esc(fiche.titleAlt)}</div>` : ''}
                 <div class="serie-meta-row">
-                    ${fiche.author ? `<span class="serie-meta-item"><span class="serie-meta-icon"></span> ${MH.esc(fiche.author)}</span>` : ''}
+                    ${fiche.author ? `<a class="serie-meta-item serie-auteur" href="auteur.html?nom=${encodeURIComponent(manga.author || fiche.author)}">${MH.esc(fiche.author)}</a>` : ''}
                     <span class="serie-meta-item" id="chapCountMeta"><span class="serie-meta-icon"></span> <span class="spinner-inline" style="width:10px;height:10px;border-width:1px"></span> chapitres</span>
                     <!-- La date de la DERNIERE parution répond à la seule
                          question qu'on se pose devant une fiche inconnue :
@@ -365,6 +358,8 @@
                         <span class="serie-meta-icon"></span>
                         <span class="status-badge status-${MH.esc(manga.status)}">${statusLabel}</span>
                     </span>
+                    ${faits()}
+                    ${(manga.langs || []).length ? `<span class="serie-meta-item">${manga.langs.slice(0, 6).map(l => `<span class="lang-badge">${MH.esc(String(l).toUpperCase())}</span>`).join('')}</span>` : ''}
                 </div>
                 <p class="serie-desc-short">${MH.esc((fiche.description || '').slice(0, 400))}${fiche.description?.length > 400 ? '…' : ''}</p>
                 <div class="serie-actions">
@@ -403,6 +398,7 @@
                             <button class="serie-pop-item" id="btnCategory" role="menuitem">
                                 <span>Catégorie</span><span class="serie-pop-val">${libCategory ? MH.esc(libCategory) : 'Aucune'}</span></button>
                             <button class="serie-pop-item" id="btnAddList" role="menuitem"><span>Ajouter à une liste…</span></button>
+                            ${API.isLoggedIn() ? '<button class="serie-pop-item" id="btnNoter" role="menuitem"><span>Noter et donner mon avis…</span></button>' : ''}
                             ${favorited ? `<button class="serie-pop-item" id="btnNotify" role="menuitem" 
                                 title="Immédiates, groupées dans le résumé du jour, ou en sourdine">
                                 <span>Alertes nouveaux chapitres</span><span class="serie-pop-val">${libelleAlertes()}</span></button>` : ''}
@@ -435,17 +431,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="serie-fiche" id="serieFiche">
-                <div class="serie-fiche-title">En bref</div>
-                ${ficheRows().map(([k, v, id]) => `
-                    <div class="fiche-row"${id ? ` id="${id}"` : ''}>
-                        <span class="fiche-key">${k}</span>
-                        <span class="fiche-val">${MH.esc(v)}</span>
-                    </div>`).join('')}
-                ${(manga.langs || []).length ? `<div class="fiche-langs">
-                    ${manga.langs.slice(0, 6).map(l => `<span class="lang-badge">${MH.esc(String(l).toUpperCase())}</span>`).join('')}
-                </div>` : ''}
             </div>
         </div>`;
 
@@ -538,6 +523,12 @@
             } catch (err) { window.MH?.err?.('serie.js', err); }
         });
 
+        document.getElementById('btnNoter')?.addEventListener('click', () => {
+            const carte = document.getElementById('ratingCard');
+            if (carte && !carte.offsetParent) document.querySelector('.serie-tab[data-tab="carnet"]')?.click();
+            carte?.scrollIntoView({ block: 'center' });
+            carte?.querySelector('.rate-hit-full')?.focus({ preventScroll: true });
+        });
         document.getElementById('btnUnfav')?.addEventListener('click', async () => {
             const ok = await MH.confirm(`Retirer « ${manga.title} » de ta bibliothèque ? Ta progression et tes chapitres lus sont conservés.`,
                 { okText: 'Retirer', title: 'Retirer de la bibliothèque' });
@@ -939,13 +930,13 @@
             b.textContent = `Chapitres (${chapters.length})`;
         });
         majCouverture();
-        const fc = document.querySelector('#ficheChapitres .fiche-val');
-        if (fc) fc.textContent = chapters.length ? String(chapters.length) : '0';
     }
 
     function renderTab(tab) {
         const main = document.getElementById('serieMain');
         if (!main) return;
+        // Au téléphone, la note et l'avis se montrent avec le carnet.
+        main.parentElement.dataset.onglet = tab;
         if (tab === 'chapitres') return renderChapitres(main);
         if (tab === 'carnet' && window.MHCarnetSerie) {
             return window.MHCarnetSerie.rendre(main, { mangaId: manga.id, source: API.sources.current }).then((n) => {
@@ -1274,19 +1265,14 @@
         return [...(art?.cover ? [{ nom: 'AniList', url: art.cover }] : []), ...(autres || []).filter(a => a.cover).map(a => ({ nom: a.nom, url: a.cover }))];
     }
 
-    // ── Explorer : auteur et genres (audit AMEL-101) ──────────
+    // ── Explorer : les genres que l'en-tête ne montre pas (AMEL-101) ──
+    // Il porte déjà l'auteur et les quatre premiers genres, tous cliquables.
     function rendreLiees() {
         const block = document.getElementById('lieesBlock');
         const row   = document.getElementById('lieesRow');
         if (!block || !row) return;
         const liens = [];
-        if (manga.author) {
-            liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
-                href="auteur.html?nom=${encodeURIComponent(manga.author)}">Du même auteur · ${MH.esc(manga.author)}</a>`);
-        }
-        // Tous les genres, pas seulement les 4 du titre : c'est ici qu'on
-        // explore, la place ne manque pas.
-        (manga.tags || []).slice(0, 12).forEach(t => {
+        (manga.tags || []).slice(4, 16).forEach(t => {
             liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
                 href="genre.html?nom=${encodeURIComponent(t)}">${MH.esc(t)}</a>`);
         });
@@ -2148,6 +2134,13 @@
     }
 
     // ── SIDEBAR ──
+    /** « 12 à lire, environ 48 min » : quatre minutes par chapitre, quinze pour un roman. */
+    function resteALire(n) {
+        if (!n) return 'À jour ✓';
+        const mins = n * (MH.isNovelSource(API.sources.current) ? 15 : 4), h = Math.floor(mins / 60), m = mins % 60;
+        return `${n} à lire, environ ${h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`}`;
+    }
+
     function renderSidebar() {
         const el = document.getElementById('serieSidebar');
         if (!el) return;
@@ -2159,64 +2152,28 @@
         const total = chapters.length || parseInt(manga.lastChapter) || 0;
         const compteLus = total ? chapRead + ' / ' + total : String(chapRead);
         const pct = total ? Math.min(100, Math.round((chapRead / total) * 100)) : 0;
-        const resumeChap = progress?.chapterId || chapters[chapters.length - 1]?.id;
 
         el.innerHTML = `
         <div class="sidebar-progress">
-            <div class="sidebar-progress-header"><div class="sidebar-progress-title">Ma progression</div></div>
-            <div class="progress-stat">
-                <span class="progress-label">Chapitres lus</span>
-                <span class="progress-val">${compteLus}</span>
-            </div>
-            ${total ? `<div class="progress-stat">
-                <span class="progress-label">Restant à lire</span>
-                <span class="progress-val">${Math.max(0, total - chapRead)}${total - chapRead <= 0 ? ' · à jour ✓' : ''}</span>
-            </div>` : ''}
-            ${(() => {
-                const remain = Math.max(0, total - chapRead);
-                if (!remain) return '';
-                const perChap = MH.isNovelSource(API.sources.current) ? 15 : 4; // minutes / chapitre
-                const mins = remain * perChap;
-                const h = Math.floor(mins / 60), m = mins % 60;
-                const txt = h ? `${h} h${m ? ' ' + m + ' min' : ''}` : `${m} min`;
-                return `<div class="progress-stat">
-                    <span class="progress-label">Temps estimé</span>
-                    <span class="progress-val">≈ ${txt}</span>
-                </div>`;
-            })()}
+            <div class="sidebar-progress-header"><h2 class="sidebar-block-title">Ma progression</h2><span class="progress-val">${compteLus}</span></div>
             <div class="progress-bar-big"><div class="progress-fill" style="width:${pct}%"></div></div>
-            ${resumeChap ? `<button class="btn btn-primary sidebar-resume-btn ic-btn" id="sidebarResumeBtn">
-                ${MH.icon('play', 15)}${chapRead > 0 ? 'Reprendre' : 'Commencer'}
-            </button>` : ''}
+            ${total ? `<p class="progress-reste">${resteALire(Math.max(0, total - chapRead))}</p>` : ''}
             <details class="positions" id="positions" hidden><summary>Positions précédentes</summary><ol id="positionsListe"></ol></details>
         </div>
 
         <!-- Notes -->
-        <div class="sidebar-rating card" id="ratingCard" style="padding:14px">
+        <div class="sidebar-rating card" id="ratingCard">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Note</h2></div>
             <div id="ratingBody" style="margin-top:8px;color:var(--text3);font-size:var(--t-s)">Chargement…</div>
         </div>
 
-        <div class="sidebar-tags card" style="padding:14px">
-            <div class="sidebar-block-header"><h2 class="sidebar-block-title">Tags</h2></div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">
-                ${(vue().tags || []).map(t =>
-                    `<a href="genre.html?nom=${encodeURIComponent(t)}" class="tag tag-link">${MH.esc(t)}</a>`
-                ).join('')}
-            </div>
-        </div>
-
         <!-- Notes personnelles (privées, synchronisées) -->
-        <div class="sidebar-note card" id="noteCard" style="padding:14px">
+        <div class="sidebar-note card" id="noteCard">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Ma note perso</h2>
                 <span id="noteStatus" style="font-size:var(--t-xs);color:var(--text3)"></span></div>
             <textarea id="noteArea" class="champ" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"
                 style="width:100%;margin-top:8px;min-height:78px;resize:vertical;font-family:inherit;line-height:1.5"></textarea>
         </div>`;
-
-        document.getElementById('sidebarResumeBtn')?.addEventListener('click', () => {
-            if (resumeChap) window.location.href = MH.readerHref(manga.id, resumeChap, API.sources.current);
-        });
 
         if (noteAvant) el.querySelector('#ratingBody').replaceWith(noteAvant); else renderRating();
         renderNote();
@@ -2291,7 +2248,7 @@
                     <button type="button" class="rate-hit rate-hit-full" data-v="${n * 2}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"></button>
                 </span>`).join('')}
             </div>
-            <div style="font-size:var(--t-xs);color:var(--text3);margin-top:6px" id="rateHint">${API.isLoggedIn() ? (maNote10 ? `Ta note : ${(maNote10 / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer` : 'Clique une étoile (ou sa moitié gauche) pour noter') : 'Connecte-toi pour noter'}</div>
+            <div style="font-size:var(--t-xs);color:var(--text3);margin-top:6px" id="rateHint">${API.isLoggedIn() ? (maNote10 ? `Ta note : ${(maNote10 / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer` : 'Choisis une étoile (sa moitié gauche : une demie)') : 'Connecte-toi pour noter'}</div>
             ${API.isLoggedIn() ? `
             <div class="my-review" style="margin-top:14px">
                 <label style="display:block;font-size:var(--t-s);font-weight:600;color:var(--text2);margin-bottom:6px">Mon avis</label>

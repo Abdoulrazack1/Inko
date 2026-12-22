@@ -74,14 +74,13 @@ test('retirer : la question cite le titre sans le déformer, puis le retrait par
 test('progression : lus, restants et temps sont justes', async (t) => {
     const p = await ouvrir(t, { n: 5, sup: { 'GET /me/read-chapters': { m1: [{ chapterId: 'c1', chapter: 1 }, { chapterId: 'c2', chapter: 2 }] } } });
     await p.attendre(() => /2 \/ 5/.test(chapitresLus(p)), 'deux lus sur cinq');
-    assert.match(chapitresLus(p), /Restant à lire 3 /);
-    assert.match(chapitresLus(p), /≈ 12 min/);
+    assert.match(chapitresLus(p), /3 à lire, environ 12 min/);
 });
 
 test('aucun chapitre connu : on n’invente pas un chapitre restant', async (t) => {
     const p = await ouvrir(t, { n: 0 });
     await p.attendre(() => p.envois('GET', '/sources/mangadex/mangas/m1/chapters').length && p.$('.sidebar-progress'), 'la colonne de côté');
-    assert.doesNotMatch(chapitresLus(p), /Restant|\/ 1|min/);
+    assert.doesNotMatch(chapitresLus(p), /à lire|\/ 1|min/);
 });
 
 test('série introuvable : une explication et une sortie, pas de code technique', async (t) => {
@@ -108,7 +107,7 @@ test('retirer sa note : elle part avec l’avis, et « Annuler » rend les deux'
     b.click();
     await p.attendre(() => p.$('.undo-bar'), 'la barre d’annulation');
     assert.equal(s.etat.mine, null);
-    assert.match(p.texte('#rateHint'), /Clique une étoile/);
+    assert.match(p.texte('#rateHint'), /Choisis une étoile/);
     assert.equal(p.$('#reviewText').value, '');
     assert.equal(p.$('#btnRetirerNote').hidden, true, 'plus rien à retirer');
     p.$('.undo-bar button').click();
