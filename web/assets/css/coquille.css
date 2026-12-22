@@ -65,6 +65,12 @@
   #inko-titlebar .tb-brand { display: none; }
   .tauri-app .site-header { padding-right: 150px; }
 
+  /* Chaque page garde la largeur qui convient à son contenu, mais toutes
+     commencent au même endroit : sous le fil d'Ariane. Centrées chacune sur
+     sa largeur, leur titre changeait de place d'une page à l'autre. */
+  body.page-body :is(.st-wrap, .jr-wrap, .dl-wrap, .nt-wrap, .im-wrap, .set-wrap, .sources-wrap, .pl-wrap, .up-wrap,
+    .hi-page, .ve-page, .sv, .sy, .pp, .ra, .dm) { margin-left: max(0px, calc((100% - 1200px) / 2)); margin-right: auto; }
+
   /* Ce qui s'ancre au bord gauche de la fenêtre s'écarte de la barre. */
   body.page-body #inko-music { left: var(--rail-l); }
   body.page-body .itr-astuce { left: calc(var(--rail-l) + var(--sp-4)); }

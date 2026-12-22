@@ -21,7 +21,7 @@
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.txt,.md,.markdown,.docx" multiple hidden>
             </div>
             <div class="im-dossier">
-                <button type="button" class="btn btn-sm" id="imChoisirDossier">Importer un dossier entier</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="imChoisirDossier">Importer un dossier entier</button>
                 <span class="hint">Les fichiers déjà importés sont passés : relancer le même dossier reprend là où l’import s’était arrêté.</span>
                 <input type="file" id="imDossier" webkitdirectory multiple hidden>
             </div>
@@ -443,8 +443,8 @@
                     <div class="im-sub"><span class="tag">${MH.esc(it.type)}</span> · ${fmtSize(it.size)} · ${it.dossier ? 'dossier surveillé' : 'importé le ' + MH.date(it.createdAt)}</div>
                 </div>
                 <a class="btn btn-primary btn-sm" href="localreader.html?id=${it.id}&type=${MH.esc(it.type)}">Lire</a>
-                <button class="btn btn-sm" data-fiche="${it.id}" aria-label="Fiche de ${MH.esc(it.title)}">Fiche</button>
-                ${it.dossier ? '' : `<button class="btn btn-sm" data-del="${it.id}" style="color:var(--red-text)">Supprimer</button>`}
+                <button class="btn btn-ghost btn-sm" data-fiche="${it.id}" aria-label="Fiche de ${MH.esc(it.title)}">Fiche</button>
+                ${it.dossier ? '' : `<button class="btn btn-ghost btn-sm" data-del="${it.id}" style="color:var(--red-text)">Supprimer</button>`}
             </div>`;
     }
 
@@ -476,7 +476,7 @@
             // première question devant un import — et le bouton ramène à la
             // zone de dépôt plutôt que de demander de la chercher.
             MH.poserEtatVide(list, {
-                icone: '\u{1F4E5}',
+                icone: 'upload',
                 titre: 'Aucun fichier importé',
                 texte: 'Inko lit les EPUB (romans), les CBZ (mangas) et les PDF. '
                     + 'Les fichiers restent sur cet appareil : rien n\'est envoyé.',
@@ -533,7 +533,7 @@
             <div class="im-fiche-haut">
                 <div class="im-fiche-couv" id="imFicheCouv"></div>
                 <div class="im-fiche-couv-actions">
-                    <button type="button" class="btn btn-sm" data-couv="choisir">Changer la couverture</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-couv="choisir">Changer la couverture</button>
                     <button type="button" class="btn btn-sm btn-ghost" data-couv="retirer">Retirer</button>
                     <input type="file" accept="image/*" hidden id="imFicheImage">
                 </div>

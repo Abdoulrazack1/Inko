@@ -100,7 +100,7 @@ test('le titre d’un état vide est un vrai titre', () => {
     for (const f of ['lecture.js', 'chapitre.js']) {
         const src = f === 'chapitre.js' ? require('../../helpers/source-lecteur').sourceLecteur() : lire('web', 'assets', 'js', f);
         assert.match(src, /m\.niveau = 1;/, `${f} — branche « Error »`);
-        assert.match(src, /niveau: 1,\n\s+icone: '\\u\{1F517\}'/, `${f} — branche littérale`);
+        assert.match(src, /niveau: 1,\n\s+icone: 'lien'/, `${f} — branche littérale`);
     }
 });
 

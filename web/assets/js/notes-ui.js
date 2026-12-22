@@ -115,7 +115,7 @@
                 // Sans global.js, on n'a pas la taxonomie — mais on peut au
                 // moins ne pas laisser l'utilisateur sans rien à faire.
                 el.innerHTML = '<div class="notes-empty">Impossible de charger tes notes. '
-                    + '<button type="button" class="btn btn-sm" data-notes-retry>Réessayer</button></div>';
+                    + '<button type="button" class="btn btn-ghost btn-sm" data-notes-retry>Réessayer</button></div>';
                 el.querySelector('[data-notes-retry]')?.addEventListener('click', () => loadList());
             }
             return;

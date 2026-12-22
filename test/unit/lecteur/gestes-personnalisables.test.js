@@ -64,7 +64,7 @@ test('les deux balayages sont décrits, pas écrits en dur', () => {
 
 test('l’icône du fond dit ce que CE balayage fera', () => {
     // Elle annonçait ce que le geste faisait quand elle a été écrite.
-    assert.match(GESTES, /f\.firstChild\.textContent = actionGeste\(droite \? 'balayageDroite' : 'balayageGauche'\)\.ico/);
+    assert.match(GESTES, /const ico = actionGeste\(droite \? 'balayageDroite' : 'balayageGauche'\)\.ico/);
     assert.match(GESTES, /const a = actionGeste\(dx > 0 \? 'balayageDroite' : 'balayageGauche'\)/);
 });
 

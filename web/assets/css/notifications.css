@@ -50,8 +50,10 @@
 
 /* ── MOB-01 / MOB-02 : les notifications au doigt ────────── */
 @media (max-width: 640px) {
-  .nt-actions { width: 100%; }
-  .nt-actions .btn { flex: 1 1 auto; min-height: 44px; }
+  /* Deux par ligne, de même largeur ; l'heure de mise à jour au-dessus. */
+  .nt-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .nt-actions > span { grid-column: 1 / -1; }
+  .nt-actions .btn { min-height: 44px; justify-content: center; }
   .nt-item { gap: var(--sp-3); }
   .nt-geste { min-height: 44px; }
 }

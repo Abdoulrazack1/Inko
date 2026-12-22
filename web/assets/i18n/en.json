@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Les nouveaux chapitres de tes séries s’annonceront ici.": "New chapters of your series will show up here.",
+    "Détails de la période": "Period details",
+    "Anglais": "English",
+    "Écouter": "Listen",
+    "Ce profil est privé.": "This profile is private.",
+    "Modifier l'objectif": "Change goal",
+    "échec": "failed",
     "Rubriques des paramètres": "Settings sections",
     "Compte et sécurité": "Account and security",
     "Lecture et apparence": "Reading and appearance",
@@ -1619,7 +1626,7 @@
     "— appairage annulé par précaution": "— pairing cancelled as a precaution",
     "— corrige l’adresse si ce n’est pas le bon.": "— correct the address if this is not the right one.",
     "— c’est bien ton hub.": "— this is indeed your hub.",
-    "— défi relevé 🏆": "— challenge met 🏆",
+    "— défi relevé": "— challenge met",
     "— l’adresse a changé de main": "— the address has changed hands",
     "— relevé daté": "— dated reading",
     "— tu es dans la moyenne": "— you're right on average",
@@ -1633,22 +1640,14 @@
     "↕ Plus récent en premier": "↕ Newest first",
     "↗ Partager": "↗ Share",
     "↩ Retour": "↩ Back",
-    "↻ Actualiser": "↻ Refresh",
-    "↻ Reprendre la lecture": "↻ Resume reading",
-    "↻ Synchroniser ma bibliothèque vers AniList": "↻ Sync my library to AniList",
-    "↻ Vérifier les chapitres": "↻ Check chapters",
     "≡ Listes de lecture": "≡ Reading lists",
-    "⏱ Détails de la période": "⏱ Period details",
     "▶ Reprendre": "▶ Resume",
     "▶ Écouter": "▶ Listen",
     "★ Mes avis": "★ My reviews",
     "✓ Dans ma biblio": "✓ In my library",
     "✓ Tout lu": "✓ All read",
-    "⬇ Télécharger": "⬇ Download",
     "＋ Ajouter à ma bibliothèque": "＋ Add to my library",
     "＋ Nouvelle entrée": "＋ New entry",
-    "🇫🇷 Français": "🇫🇷 French",
-    "🔔 Activer le push": "🔔 Enable push",
     "Connexion": "Sign in",
     "Sur l’ordinateur qui héberge Inko, la connexion est automatique. Depuis un autre appareil, connecte-toi avec ton compte, ou appaire l’application mobile depuis les Paramètres de l’ordinateur.": "On the computer that hosts Inko, you are signed in automatically. From another device, sign in with your account, or pair the mobile app from the computer’s Settings.",
     "Créer un compte": "Create an account",
@@ -2843,8 +2842,8 @@
       "Still $1 missing page(s)"
     ],
     [
-      "^⚠ (\\d+) page\\(s\\) manquante\\(s\\)$",
-      "⚠ $1 missing page(s)"
+      "^(\\d+) page\\(s\\) manquante\\(s\\)$",
+      "$1 missing page(s)"
     ],
     [
       "^(\\d+) chapitre\\(s\\) disponibles hors-ligne\\.$",
@@ -3031,8 +3030,8 @@
       "Reading challenge $1"
     ],
     [
-      "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)% — objectif atteint 🎉$",
-      "$1 / $2 chapter(s) · $3% — goal reached 🎉"
+      "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)% — objectif atteint$",
+      "$1 / $2 chapter(s) · $3% — goal reached"
     ],
     [
       "^(\\d+) / (\\d+) chapitre\\(s\\) · (\\d+)%$",

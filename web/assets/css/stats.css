@@ -8,8 +8,14 @@
    les tests de composition.
    ============================================================ */
 .st-wrap { max-width: 1080px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
+/* Le titre et sa phrase à gauche, le réglage de la page à droite. */
+.st-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--sp-4); margin-bottom: var(--sp-5); }
+.st-head > * { grid-column: 1; }
+.st-head > .btn { grid-column: 2; grid-row: 1 / span 2; }
+.st-badge-ico { display: flex; color: var(--text3); }
+.st-badge.on .st-badge-ico { color: var(--accent-text, var(--accent)); }
 .st-head h1 { font-family: var(--font-head); font-size: 27px; font-weight: 700; margin-bottom: var(--sp-1); }
-.st-head p { color: var(--text2); font-size: var(--t-s); margin-bottom: var(--sp-5); }
+.st-head p { color: var(--text2); font-size: var(--t-s); margin: 0; }
 .st-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
 .st-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-4); }
 .st-card .v { font-size: var(--t-2xl); font-weight: 800; font-family: var(--font-head); line-height: 1; }

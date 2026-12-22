@@ -101,7 +101,7 @@
             <div class="appr-code">${esc(d.code)}</div>
             <div class="appr-exp" id="apprExp"></div>
             ${sansReseau
-        ? `<div class="appr-vide">⚠ Aucune adresse réseau détectée sur cet ordinateur.
+        ? `<div class="appr-vide">Aucune adresse réseau détectée sur cet ordinateur.
                  Le téléphone ne pourra pas joindre ce hub tant qu'il n'est pas sur un
                  réseau — vérifie le Wi-Fi ou le câble.</div>`
         : `<div class="appr-adr">${d.adresses.map(a => esc(a)).join('<br>')}</div>`}
@@ -161,12 +161,12 @@
                 boite.querySelector('[data-act="close"]').addEventListener('click', fermer);
                 return;
             }
-            const ico = { android: '🤖', ios: '', desktop: '🖥', web: '🌐' };
+            const ico = { desktop: 'ecran', web: 'globe' };
             boite.innerHTML = `
                 <div class="mh-modal-title">Appareils connectés</div>
                 ${liste.length ? `<div class="appr-liste">${liste.map(d => `
                   <div class="appr-item ${d.revoked_at ? 'revoque' : ''}">
-                    <span style="font-size:20px">${ico[d.plateforme] || '📱'}</span>
+                    <span aria-hidden="true">${window.MH.icon(ico[d.plateforme] || 'telephone', 20)}</span>
                     <span class="appr-item-txt">
                       <span class="appr-item-nom">${esc(d.nom)}</span>
                       <span class="appr-item-meta">${esc(d.plateforme)}${d.app_version ? ' · v' + esc(d.app_version) : ''}

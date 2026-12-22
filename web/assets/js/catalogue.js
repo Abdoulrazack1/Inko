@@ -352,7 +352,7 @@
             // la recherche mais l'état des sources. On propose donc les deux
             // sorties réelles — rejouer, ou aller voir qui répond.
             MH.poserEtatVide(grid, {
-                icone: '\u{1F50D}',
+                icone: 'search',
                 titre: 'Aucun résultat sur tes sources actives',
                 texte: okCount < srcs.length
                     ? `${srcs.length - okCount} source(s) sur ${srcs.length} n'ont pas répondu — le résultat est peut-être incomplet.`
@@ -375,7 +375,7 @@
         const pag = document.getElementById('pagination');
         if (!pag) return;
         if (!anyMore) { pag.innerHTML = ''; return; }
-        pag.innerHTML = `<button class="btn" id="aggMore" style="display:block;margin:16px auto">Charger plus</button>`;
+        pag.innerHTML = `<button class="btn btn-ghost" id="aggMore" style="display:block;margin:16px auto">Charger plus</button>`;
         pag.querySelector('#aggMore').addEventListener('click', async () => {
             const b = pag.querySelector('#aggMore');
             b.disabled = true; b.textContent = 'Chargement…';
@@ -626,7 +626,7 @@
                     // latérale — c'est-à-dire pas là où l'on est quand on
                     // constate le vide.
                     MH.poserEtatVide(grid, {
-                        icone: '\u{1F50E}',
+                        icone: 'search',
                         titre: 'Aucune série ne correspond',
                         texte: `${noms.length} filtre(s) actif(s) : ${noms.slice(0, 6).join(', ')}`
                             + (noms.length > 6 ? '…' : '') + '.',

@@ -319,25 +319,25 @@ Laisse vide pour retirer la catégorie.`
         const dansLaBiblio = ctx.carte.matches('.lib2-card');
 
         const entrees = [
-            ctx.href && { ico: '📖', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
-            !TACTILE && ctx.href && { ico: '↗', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
-            window.MH.apercuRapide && ctx.id && { ico: '👁', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
-            dansLaBiblio && { ico: '🗂', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
+            ctx.href && { ico: 'book', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
+            !TACTILE && ctx.href && { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
+            window.MH.apercuRapide && ctx.id && { ico: 'oeil', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
+            dansLaBiblio && { ico: 'folder', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
             // BIB-20 : archiver plutôt que retirer, quand la page sait le faire.
             dansLaBiblio && window.MH.archivage && ctx.id && {
-                ico: '🗄', libelle: window.MH.archivage.estArchivee(ctx.id) ? 'Rendre à la bibliothèque' : 'Archiver',
+                ico: 'archive', libelle: window.MH.archivage.estArchivee(ctx.id) ? 'Rendre à la bibliothèque' : 'Archiver',
                 act: () => window.MH.archivage.basculer(ctx.id),
             },
             coeur && {
-                ico: estFav ? '💔' : '❤️',
+                ico: 'heart',
                 libelle: estFav ? 'Retirer des favoris' : 'Ajouter aux favoris',
                 danger: estFav,
                 act: () => coeur.click(),
             },
-            listes && { ico: '➕', libelle: 'Ajouter à une liste', act: () => listes.click() },
-            { ico: '⤓', libelle: 'Télécharger le prochain chapitre', act: () => telechargerProchain(ctx) },
-            !dansLaBiblio && window.MH.masquage && ctx.id && { ico: '⊘', libelle: 'Pas intéressé', act: () => pasInteresse(ctx) },
-            { ico: '✓', libelle: 'Marquer la série comme lue', act: () => marquerSerieLue(ctx) },
+            listes && { ico: 'plus', libelle: 'Ajouter à une liste', act: () => listes.click() },
+            { ico: 'download', libelle: 'Télécharger le prochain chapitre', act: () => telechargerProchain(ctx) },
+            !dansLaBiblio && window.MH.masquage && ctx.id && { ico: 'interdit', libelle: 'Pas intéressé', act: () => pasInteresse(ctx) },
+            { ico: 'check', libelle: 'Marquer la série comme lue', act: () => marquerSerieLue(ctx) },
         ].filter(Boolean);
 
         const f = MH.feuille({
@@ -353,7 +353,7 @@ Laisse vide pour retirer la catégorie.`
             if (e.danger) b.className = 'mh-menu-danger';
             const i = document.createElement('span');
             i.className = 'mh-menu-ico';
-            i.textContent = e.ico;
+            i.innerHTML = window.MH.icon(e.ico, 18);
             const t = document.createElement('span');
             t.textContent = e.libelle;
             b.appendChild(i); b.appendChild(t);
@@ -486,7 +486,8 @@ Laisse vide pour retirer la catégorie.`
         f.classList.toggle('gauche', !droite);
         // L'icône du fond dit ce que CE balayage fera, pas ce qu'il
         // faisait quand elle a été écrite en dur.
-        f.firstChild.textContent = actionGeste(droite ? 'balayageDroite' : 'balayageGauche').ico;
+        const ico = actionGeste(droite ? 'balayageDroite' : 'balayageGauche').ico;
+        if (f.dataset.ico !== ico) { f.dataset.ico = ico; f.firstChild.innerHTML = window.MH.icon(ico, 28); }
 
         // Un geste réglé sur « Rien » ne s'arme pas : sans ça, la carte
         // se colorerait et vibrerait pour n'aboutir à rien du tout.

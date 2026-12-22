@@ -65,7 +65,7 @@
             // quand tout est masque qu'on a besoin de savoir pourquoi et
             // comment revenir.
             body.innerHTML = top + bandeauApercu(p)
-                + `<div class="up-panel"><div class="up-msg" style="padding:30px 20px">🔒 Ce profil est privé.</div></div>`;
+                + `<div class="up-panel"><div class="up-msg" style="padding:30px 20px">${MH.icon('lock', 16)} Ce profil est privé.</div></div>`;
             return;
         }
 
@@ -106,7 +106,7 @@
             <div style="flex:1;min-width:220px;font-size:13px;color:var(--text2)">
                 <strong style="color:var(--text)">Aperçu public</strong> — voici exactement ce que voit une personne qui n'est pas connectée.
             </div>
-            <a class="btn btn-sm" href="u.html?u=${encodeURIComponent(p.username)}">Revenir à ma vue</a>
+            <a class="btn btn-ghost btn-sm" href="u.html?u=${encodeURIComponent(p.username)}">Revenir à ma vue</a>
         </div>`;
     }
 

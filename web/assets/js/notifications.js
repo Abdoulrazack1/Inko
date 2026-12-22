@@ -191,7 +191,7 @@
 
     async function load() {
         const btn = document.getElementById('ntRefresh');
-        if (btn) { btn.disabled = true; btn.textContent = '↻ …'; }
+        if (btn) { btn.disabled = true; btn.textContent = '…'; }
         try {
             const data = await API.notifications.list(PAGE_SIZE);
             items = data.items || [];
@@ -201,7 +201,7 @@
         } catch (e) {
             loadError = true;   // on garde les items déjà affichés le cas échéant
         }
-        if (btn) { btn.disabled = false; btn.textContent = '↻ Actualiser'; }
+        if (btn) { btn.disabled = false; btn.textContent = 'Actualiser'; }
         renderFreshness();
         render();
         window.MH.refreshNotifBadge?.();
@@ -276,9 +276,12 @@
         }
         if (serie) shown = shown.filter(n => serieDe(n) === serie);
         if (!shown.length) {
+            const toutVide = filter === 'all' && !serie;
             MH.poserEtatVide(list, {
+                icone: 'bell',
                 titre: filter === 'archives' ? 'Aucune notification archivée' : filter !== 'all' || serie ? 'Aucune notification dans ce filtre' : 'Aucune notification',
-                densite: 'compact',
+                texte: toutVide ? 'Les nouveaux chapitres de tes séries s’annonceront ici.' : '',
+                densite: toutVide ? undefined : 'compact',
             });
             return;
         }

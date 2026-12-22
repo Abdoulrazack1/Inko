@@ -589,7 +589,7 @@
     function showError(el, titre, onRetry) {
         if (!el) return;
         MH.poserEtatVide?.(el, {
-            icone: '⚠',
+            icone: 'alerte',
             titre,
             texte: 'Réessaie dans un instant, ou change de source depuis le catalogue. Ta bibliothèque, elle, reste disponible.',
             actions: [
