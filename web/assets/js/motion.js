@@ -10,8 +10,8 @@
 // Durées et courbe : celles du système (`--transition2`, `--ease-out`).
 (function () {
     'use strict';
-    const GRILLES = '#resultsGrid, #libraryGrid, #latestRow, #favsGrid, .manga-grid, .card-grid, .results-grid, .up-cards, .ad-cards, .st-cards';
-    const CARTES = '.manga-card, .lib2-card, .up-card, .ad-card, .st-card';
+    const GRILLES = '#resultsGrid, #libraryGrid, #latestRow, #favsGrid, .manga-grid, .card-grid, .results-grid, .up-couvs, .ad-cards, .st-cards';
+    const CARTES = '.manga-card, .lib2-card, .up-couvs > li, .ad-card, .st-card';
     const PAR_VAGUE = 24;      // au-delà, on est hors de l'écran
     const ECART = 22;          // ms entre deux cartes
     const ETAPES = [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }];

@@ -1,28 +1,49 @@
 /* ============================================================
-   u.css — les styles propres à u.html
+   u.css — le profil public, sous son affiche (UXD-84)
    ------------------------------------------------------------
-   Ils vivaient dans un bloc <style> du gabarit. Tout ce qui
-   balaie assets/css/*.css y était donc AVEUGLE : le générateur
-   du repli aspect-ratio pour Android 8, le test qui interdit
-   une virgule traînante dans une liste de sélecteurs, et tous
-   les tests de composition.
+   Des couvertures d'abord : ce que la personne a choisi de
+   montrer. Plus de cadres empilés autour de vignettes de 92 px.
    ============================================================ */
-.up-wrap { max-width: 820px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
-.up-top { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-5); flex-wrap: wrap; }
-.up-avatar { width: 86px; height: 86px; border-radius: var(--r-feuille); background: linear-gradient(135deg, var(--orange), #ff8c42); display: flex; align-items: center; justify-content: center; font-size: var(--t-3xl); font-weight: 800; color: var(--sur-couleur); overflow: hidden; flex-shrink: 0; }
-.up-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.up-name { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; }
-.up-since { color: var(--text3); font-size: var(--t-s); margin-top: var(--sp-1); }
-.up-bio { color: var(--text2); font-size: var(--t-s); margin-top: var(--sp-2); max-width: 560px; line-height: 1.5; }
-.up-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-5); }
-.up-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-4); text-align: center; }
-.up-card .v { font-size: var(--t-2xl); font-weight: 800; font-family: var(--font-head); }
-.up-card .l { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-2); }
-.up-card.accent .v { color: var(--accent-text, var(--orange)); }
-.up-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-5); }
-.up-panel h2 { font-size: var(--t-m); font-weight: 600; margin-bottom: var(--sp-4); }
-.up-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--sp-3); }
-.up-badge { display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); padding: var(--sp-3) var(--sp-2); border-radius: var(--r-carte); background: var(--bg3); border: 1px solid var(--border2); text-align: center; }
-.up-badge span.ic { font-size: var(--t-2xl); line-height: 1; }
-.up-badge span.nm { font-size: var(--t-xs); font-weight: 600; }
-.up-msg { text-align: center; padding: var(--page-bas) var(--page-cote); color: var(--text3); }
+.up-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--page-cote) var(--page-bas); }
+.up-part { margin-top: var(--sp-6); }
+.up-part > h2 { margin: 0 0 var(--sp-4); font-size: var(--t-l); font-weight: 700; }
+.up-n { color: var(--text3); font-weight: 400; }
+.up-couvs, .up-listes, .up-succes { list-style: none; margin: 0; padding: 0; }
+
+.up-couvs { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--grille-carte), 1fr)); gap: var(--sp-5) var(--grille-gouttiere); }
+.up-serie { display: block; color: inherit; text-decoration: none; }
+.up-couv { display: block; margin-bottom: var(--sp-2); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg4); box-shadow: var(--e-couverture); aspect-ratio: var(--carte-ratio); }
+.up-couv img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition3); }
+.up-titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: var(--t-s); font-weight: 600; line-height: 1.35; }
+.up-statut { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-xs); }
+
+/* Une liste : trois couvertures en éventail, son nom, ce qu'elle contient. */
+.up-listes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--sp-3); }
+.up-liste { display: flex; align-items: center; gap: var(--sp-4); height: 100%; padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3); border-radius: var(--r-carte); background: var(--bg2); color: inherit; text-decoration: none; transition: background var(--transition); }
+.up-pile { display: flex; flex: none; min-width: 52px; height: 78px; }
+.up-pile > span { flex: none; width: 52px; height: 78px; border-radius: var(--r-controle); overflow: hidden; background: var(--bg4); box-shadow: 0 0 0 2px var(--bg2); }
+.up-pile > span + span { margin-left: -30px; }
+.up-pile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.up-liste-texte { min-width: 0; overflow-wrap: anywhere; }
+.up-liste-mot { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--text2); font-size: var(--t-s); }
+
+.up-succes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.up-succes li { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-4) var(--sp-1) var(--sp-1); border-radius: var(--r-pastille); background: var(--bg2); font-size: var(--t-s); font-weight: 600; }
+.up-succes span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--sur-couleur); }
+
+.up-apercu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); }
+.up-apercu p { flex: 1; min-width: 220px; margin: 0; font-size: var(--t-s); }
+.up-masque { margin: var(--sp-6) 0 0; color: var(--text2); font-size: var(--t-s); }
+.up-masque a { color: var(--accent-text, var(--accent)); }
+.up-msg { padding: var(--page-bas) var(--page-cote); text-align: center; color: var(--text2); }
+.up-msg h2 { margin: 0 0 var(--sp-2); font-size: var(--t-l); color: var(--text); }
+.up-msg p { margin: 0 0 var(--sp-4); }
+
+@media (hover: hover) {
+  .up-serie:hover img { transform: scale(1.05); }
+  .up-serie:hover .up-titre { text-decoration: underline; }
+  .up-liste:hover { background: var(--bg3); }
+}
+@media (max-width: 640px) {
+  .up-couvs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--grille-gouttiere-dense); }
+}

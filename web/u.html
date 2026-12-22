@@ -24,6 +24,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/profil-affiche.css">
   <link rel="stylesheet" href="assets/css/u.css">
 </head>
 <body class="page-body">
@@ -32,8 +33,8 @@
     <!-- A11Y-01 : le pseudo s'affiche dans l'en-tete du profil, qui n'est pas
          un titre de niveau 1. u.js remplace ce texte par le pseudo charge. -->
     <h1 class="a11y-invisible" id="profilTitreA11y">Profil public</h1>
-  <div class="up-wrap">
-    <div id="upBody"><p class="mh-attente mh-attente-muette" role="status">Chargement du profil…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-bloc" style="--h:130px"></div><div class="mh-sq-tuiles"><div class="skeleton mh-sq-bloc" style="--h:88px"></div><div class="skeleton mh-sq-bloc" style="--h:88px"></div><div class="skeleton mh-sq-bloc" style="--h:88px"></div><div class="skeleton mh-sq-bloc" style="--h:88px"></div></div><div class="skeleton mh-sq-bloc" style="--h:180px"></div></div></div>
+  <div id="upBody"><p class="mh-attente mh-attente-muette" role="status">Chargement du profil…</p>
+    <div class="profil-hero" aria-hidden="true"><div class="profil-hero-inner"><div class="profil-avatar-wrap"><div class="profil-avatar skeleton"></div></div><div class="profil-info mh-sq-lignes"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-t1"></div></div></div></div>
   </div>
   </main>
   <div id="footer-slot"></div>
@@ -45,6 +46,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
   <script src="assets/js/u.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

@@ -2,96 +2,6 @@
    profil.css — Page Profil MangaHub
    ============================================================ */
 
-/* ── Hero ───────────────────────────────────────────────────── */
-/* C'était l'élément le plus décoré de l'application, et rien de cette
-   décoration ne portait de donnée : un dégradé diagonal à trois arrêts
-   codé en dur (brun → noir → bleu nuit), DEUX ellipses de lueur
-   par-dessus (une orange, une bleue), un avatar en dégradé avec un halo
-   et une ombre portée, un second anneau qui pulsait SANS FIN, une
-   pastille de niveau en aplat d'accent avec son ombre colorée, et deux
-   boutons en verre dépoli.
-
-   La bande partie, la page suit le thème : le bloc qui forçait l'encre
-   claire « quel que soit le thème » n'a plus lieu d'être, et avec lui
-   toute une classe de bogues de thème. */
-.profil-hero {
-  position: relative;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
-}
-.profil-hero-inner {
-  position: relative;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px var(--sp-5) var(--sp-6);
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  flex-wrap: wrap;
-}
-.profil-avatar-wrap {
-  position: relative;
-  flex-shrink: 0;
-}
-/* L’avatar garde la couleur de la marque — c’est le seul endroit de
-   l’application où elle désigne la personne. À plat. */
-.profil-avatar {
-  width: 96px; height: 96px;
-  border-radius: 50%;
-  background: var(--accent);
-  display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-head);
-  font-size: var(--t-3xl); font-weight: 800;
-  color: var(--sur-couleur);
-  position: relative; z-index: 1;
-}
-.profil-info { flex: 1; min-width: 200px; }
-.profil-name-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
-.profil-name {
-  font-family: var(--font-head);
-  font-size: var(--t-2xl); font-weight: 800;
-  color: var(--text); line-height: 1.1;
-}
-/* Le niveau est une donnée : il garde la couleur, en encre. */
-.profil-level {
-  color: var(--accent-text, var(--accent));
-  font-size: var(--t-s); font-weight: 700;
-}
-.profil-meta {
-  display: flex; align-items: center; gap: var(--sp-2);
-  margin-top: 6px;
-  font-size: var(--t-s); color: var(--text2);
-  flex-wrap: wrap;
-}
-.profil-dot { color: var(--text3); }
-.profil-handle { color: var(--text2); font-weight: 500; }
-/* Trois chiffres dans un boîtier bordé et arrondi, avec un survol
-   orange sur une zone qui n’est pas cliquable. Ce sont les seules
-   données de cette bande : qu’elles la portent. */
-.profil-stats {
-  display: flex; gap: 0;
-  flex-shrink: 0;
-}
-.profil-stat {
-  padding: 0 var(--sp-5);
-  border-right: 1px solid var(--border);
-  cursor: default;
-}
-.profil-stat:first-child { padding-left: 0; }
-.profil-stat:last-child { border-right: none; padding-right: 0; }
-.profil-stat-num {
-  font-family: var(--font-head);
-  font-size: var(--t-3xl); font-weight: 800;
-  letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text); line-height: 1;
-}
-.profil-stat-label {
-  font-size: var(--t-s); color: var(--text3);
-  margin-top: var(--sp-1);
-}
-.profil-actions { display: flex; gap: var(--sp-2); flex-shrink: 0; }
-
 /* ── Layout ─────────────────────────────────────────────────── */
 .profil-layout { max-width: 1200px; margin: 0 auto; padding: 0 var(--page-cote) var(--sp-5); }
 
@@ -146,7 +56,7 @@
 /* ── Overview: top row ──────────────────────────────────────── */
 .overview-top-row { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: var(--sp-7); }
 .last-read-body { display: flex; align-items: center; gap: var(--sp-5); }
-.last-read-cover img { display: block; width: 120px; height: 180px; object-fit: cover; background: var(--bg3); }
+.last-read-cover img { display: block; width: 120px; height: 180px; object-fit: cover; background: var(--bg3); border-radius: var(--carte-rayon); box-shadow: var(--e-couverture); }
 .last-read-info { flex: 1; }
 .last-read-title { font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
 .last-read-chap { font-size: var(--t-s); color: var(--text2); margin: var(--sp-1) 0; }
@@ -408,9 +318,6 @@
 
 /* ── Mobile landscape (≤ 768px) ─────────────────────────── */
 @media (max-width: 768px) {
-  .profil-hero-inner { padding: var(--sp-5) var(--sp-4) 20px; gap: var(--sp-4); }
-  .profil-avatar { width: 72px; height: 72px; font-size: var(--t-xl); }
-  .profil-name { font-size: var(--t-xl); }
   /* Les couvertures défilent d'un doigt, et la suivante dépasse. */
   .favs-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 108px; gap: var(--sp-3); overflow-x: auto; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); scrollbar-width: none; }
   .favs-grid::-webkit-scrollbar { display: none; }
@@ -421,14 +328,6 @@
 
 /* ── Mobile portrait (≤ 480px) ──────────────────────────── */
 @media (max-width: 480px) {
-  /* L'avatar à côté du nom, les trois chiffres sur toute la largeur. */
-  .profil-hero-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--sp-4) var(--page-cote) var(--sp-4); gap: var(--sp-4) var(--sp-3); }
-  .profil-info { min-width: 0; }
-  .profil-stats, .profil-actions { grid-column: 1 / -1; }
-  .profil-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .profil-stat, .profil-stat:first-child, .profil-stat:last-child { padding: 0 var(--sp-1); text-align: center; }
-  .profil-stat-num { font-size: var(--t-2xl); }
-  .profil-stat-label { font-size: var(--t-xs); }
   .profil-sidebar { margin-bottom: var(--sp-4); }
   /* L'anneau à gauche, ce qu'il dit à droite. */
   .goal-card { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-4); align-items: center; }
@@ -438,14 +337,6 @@
   .goal-card :is(.goal-label, .goal-sub) { text-align: left !important; }
   .goal-card .goal-label { align-self: end; }
   .goal-card .goal-sub { align-self: start; }
-  .profil-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
-  .profil-avatar { width: 64px; height: 64px; font-size: var(--t-xl); }
-  .profil-name { font-size: var(--t-l); }
-  .profil-name-row { flex-wrap: wrap; gap: var(--sp-2); }
-  /* Une ligne quoi qu'il arrive : la police de repli, plus large, en prenait
-     deux et tout ce qui suit sautait. */
-  .profil-meta { font-size: var(--t-s); flex-wrap: nowrap; white-space: nowrap; }
-  .profil-since { overflow: hidden; text-overflow: ellipsis; }
   .overview-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-4); }
   .badges-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-1); }
   .badge-item { font-size: var(--t-xs); }
@@ -499,8 +390,6 @@
 .profil-pas-charge { color: var(--text3); font-size: var(--t-s); grid-column: 1 / -1; }
 
 /* CPT-14 : photo de profil importée. */
-.profil-avatar.a-photo { background: var(--bg3); overflow: hidden; }
-.profil-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ep-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .ep-photo-titre { font-size: var(--t-xs); color: var(--text2); flex-basis: 100%; }
 

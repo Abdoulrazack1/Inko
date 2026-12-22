@@ -53,7 +53,7 @@ test('la règle ESLint repère l’oubli et accepte les formes sûres', () => {
 
 // Le cliquet : ce nombre ne peut que BAISSER. Quand un passage à MH.html le
 // fait descendre, on abaisse le plafond ; jamais l'inverse.
-const PLAFOND = 199;
+const PLAFOND = 166;
 
 test(`cliquet : au plus ${PLAFOND} interpolations non manifestement sûres dans du HTML`, async () => {
     const { ESLint } = require('eslint');
@@ -64,4 +64,17 @@ test(`cliquet : au plus ${PLAFOND} interpolations non manifestement sûres dans 
     assert.ok(sites.length <= PLAFOND,
         `${sites.length} > ${PLAFOND} : une interpolation non échappée a été ajoutée. Passer par MH.html\`…\` ou MH.esc(…).\n`
         + sites.slice(-15).join('\n'));
+});
+
+// MH.cover échappe déjà : dans un gabarit MH.html, une adresse contenant « & » ou
+// « ' » l'était deux fois, et la couverture ne se chargeait pas (UXD-84).
+test('une couverture n’est pas échappée deux fois', () => {
+    const fautes = [];
+    const dossier = path.join(RACINE, 'web', 'assets', 'js');
+    for (const f of fs.readdirSync(dossier).filter((n) => n.endsWith('.js'))) {
+        fs.readFileSync(path.join(dossier, f), 'utf8').split('\n').forEach((l, i) => {
+            if (/MH\.html`[^`]*\$\{MH\.cover\(/.test(l)) fautes.push(`${f}:${i + 1}`);
+        });
+    }
+    assert.deepEqual(fautes, [], 'écrire ${MH.brut(MH.cover(…))}');
 });

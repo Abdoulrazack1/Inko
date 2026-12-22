@@ -105,10 +105,15 @@ async function publicProfile(req, res, next) {
         // L'utilisateur pouvait marquer une liste publique sans que rien ne la
         // rende publique. Elles apparaissent désormais sur le profil.
         const [lists] = await pool.query(
-            `SELECT l.id, l.name, l.description, l.created_at,
-                    (SELECT COUNT(*) FROM list_items li WHERE li.list_id = l.id) AS items
+            `SELECT l.id, l.name, l.description, l.created_at, l.rules
              FROM lists l WHERE l.user_id = ? AND l.is_public = 1
              ORDER BY l.created_at DESC LIMIT 50`, [u.id]);
+        // UXD-84 : ce que la liste contient vraiment. Une liste intelligente n'a
+        // pas de lignes : elle s'annonçait « 0 série » tout en en montrant vingt.
+        if (sections.lists) {
+            const { contenuDeListe, lireRegles } = require('./compte/listes');
+            for (const l of lists) l.contenu = await contenuDeListe(l.id, u.id, lireRegles(l.rules));
+        }
 
         // Audit AMEL-63 : `userdata.pins` existait dans les reglages et restait
         // vide — aucune surface ne le lisait ni ne l'ecrivait. Les epingles sont
@@ -169,7 +174,8 @@ async function publicProfile(req, res, next) {
             badges: sections.stats ? computeBadges(t, streak) : [],
             lists:  sections.lists ? lists.map(l => ({
                 id: l.id, name: l.name, description: l.description,
-                items: l.items, createdAt: l.created_at,
+                items: l.contenu.length, createdAt: l.created_at,
+                covers: l.contenu.map(m => m.cover).filter(Boolean).slice(0, 3),
             })) : [],
             pins,
             library,

@@ -159,7 +159,7 @@
             : `${unite(e)} ${MH.chapNum(e.chapter)}${e.totalPages ? ` · page ${e.page} / ${e.totalPages}` : e.page ? ` · page ${e.page}` : ''}`;
         const lien = (e) => MH.readerHref(e.mangaId, e.chapterId, e.source);
         const fiche = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
-        const couv = (e, premiere) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.cover(e.cover, MH.placeholderCover(e.mangaId))}" alt="" loading="${premiere ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}</span>`;
+        const couv = (e, premiere) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.brut(MH.cover(e.cover, MH.placeholderCover(e.mangaId)))}" alt="" loading="${premiere ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}</span>`;
         // Sans nombre de pages, pas de jauge : vide, elle dirait « rien de lu ».
         const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="width:${pct(e)}%"></span></span>` : '');
         const plus = (e) => MH.html`<button class="df-plus" type="button" data-plus="${e.mangaId}" aria-haspopup="menu" aria-label="Autres actions pour « ${e.title} »">${MH.brut(MH.icon('points', 20))}</button>`;
@@ -172,7 +172,7 @@
         zone.innerHTML = MH.html`
             <div class="reprise">
                 <article class="rep-une">
-                    ${une.cover ? MH.html`<span class="decor" aria-hidden="true"><img src="${MH.cover(une.cover, MH.placeholderCover(une.mangaId))}" alt="" data-repli="cacher"></span>` : ''}
+                    ${une.cover ? MH.html`<span class="decor" aria-hidden="true"><img src="${MH.brut(MH.cover(une.cover, MH.placeholderCover(une.mangaId)))}" alt="" data-repli="cacher"></span>` : ''}
                     <a class="rep-ouvrir" href="${lien(une)}" tabindex="-1" aria-hidden="true">${couv(une, true)}</a>
                     <div class="rep-texte">
                         <h2 class="rep-titre">${une.title}</h2>
