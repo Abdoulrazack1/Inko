@@ -29,13 +29,28 @@ test('couverture visible d’emblée, tri et sélection rangés, retour à la ba
     await panneau.getByRole('button', { name: 'Vue liste' }).click();
     await expect(page.locator('#libGrid')).toHaveClass(/lib2-list/);
     await panneau.getByRole('button', { name: 'Vue grille' }).click();
-    await page.keyboard.press('Escape');
-    await expect(panneau).toBeHidden();
+    await panneau.getByRole('button', { name: 'Voir les séries' }).click();
+    await expect(panneau).toHaveCount(0);
+    await expect(filtrer).toHaveAttribute('aria-expanded', 'false');
 
+    // « ⋯ » s'ouvre aussi en feuille, que le bouton retour ferme.
+    const actions = page.getByRole('dialog', { name: 'Actions' });
     await page.locator('#btnLibMore').click();
-    await expect(page.locator('#libMoreMenu #btnLibRefresh')).toBeVisible();
+    await expect(actions.getByRole('menuitem', { name: 'Gérer les catégories…' })).toBeVisible();
+    await page.goBack();
+    await expect(actions).toHaveCount(0);
+    // Une action referme la feuille, puis ouvre la sienne.
+    await page.locator('#btnLibMore').click();
+    await actions.getByRole('menuitem', { name: 'Gérer les catégories…' }).click();
+    await expect(actions).toHaveCount(0);
+    await expect(page.locator('#catAddInput')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#catAddInput')).toHaveCount(0);
+
+    await expect(page.locator('.lib-etat #btnLibRefresh')).toBeVisible();   // à portée, sans menu
+    await page.locator('#btnLibMore').click();
     await page.locator('#libMoreMenu #btnLibSelect').click();
-    await expect(page.locator('#libMoreMenu')).toBeHidden();
+    await expect(actions).toHaveCount(0);
     await expect(page.locator('#libBulkBar')).toBeVisible();
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-3.png') });
     await page.locator('#bulkTelecharger').scrollIntoViewIfNeeded();
@@ -45,8 +60,8 @@ test('couverture visible d’emblée, tri et sélection rangés, retour à la ba
     // Écran élargi : chaque outil reprend sa place, dans l'ordre, avec sa valeur.
     await page.setViewportSize({ width: 1000, height: 740 });
     await expect(page.locator('#libFilterPanel #libSort')).toHaveCount(0);
-    expect(await barre.evaluate((b) => [...b.querySelectorAll('#libSearch,#btnLibFilters,#libSort,#libGroup,#libViewToggle,#btnLibSelect,#btnLibMore,#btnLibRefresh')].map((x) => x.id)))
-        .toEqual(['libSearch', 'btnLibFilters', 'libSort', 'libGroup', 'libViewToggle', 'btnLibSelect', 'btnLibMore', 'btnLibRefresh']);
+    expect(await barre.evaluate((b) => [...b.querySelectorAll('#libSearch,#btnLibFilters,#libSort,#libGroup,#libViewToggle,#btnLibSelect,#btnLibMore')].map((x) => x.id)))
+        .toEqual(['libSearch', 'btnLibFilters', 'libSort', 'libGroup', 'libViewToggle', 'btnLibSelect', 'btnLibMore']);
     await expect(page.locator('#libSort')).toHaveValue('title');
     await expect(page.getByRole('button', { name: 'Filtres' })).toBeVisible();
 });

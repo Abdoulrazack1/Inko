@@ -2513,10 +2513,10 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    système, sans aplat posé sur le texte. Les !important sont voulus : les
    feuilles de page, chargées après, redonneraient sinon leurs couleurs. */
 @media (forced-colors: active) {
-  .lib2-tab, .decouvrir-onglet, .serie-tab, .lib-cat {
+  .lib2-tab, .decouvrir-onglet, .serie-tab {
     forced-color-adjust: none; color: CanvasText !important; background: Canvas !important; border-bottom-color: Canvas !important;
   }
-  .lib2-kind, .lib2-chip, .view-btn, .page-btn, .tag, .rs-seg button {
+  .lib2-kind, .lib2-chip, .lib-cat, .view-btn, .page-btn, .tag, .rs-seg button {
     forced-color-adjust: none; color: ButtonText !important; background: ButtonFace !important; box-shadow: none !important;
   }
   .lib2-tab.active, .decouvrir-onglet.on, .serie-tab.on, .serie-tab.active, .lib-cat.on,
@@ -2527,7 +2527,6 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
     outline: 2px solid Highlight; outline-offset: -2px;
   }
   .lib2-tab.active, .decouvrir-onglet.on, .serie-tab.on, .serie-tab.active { border-bottom-color: Highlight !important; }
-  .lib-cat.on::after { background: Highlight; }
   .lib-cat .cnt, .lib2-chip .cnt, .lib2-kind .cnt, .lib2-tab .tab-count { color: inherit; background: transparent; }
   /* UXD-10 : ce que le mode contraste élevé efface sans prévenir. Le focus
      dessiné par une ombre (box-shadow) disparaît : il passe en contour,

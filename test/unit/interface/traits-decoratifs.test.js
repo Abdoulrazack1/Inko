@@ -9,11 +9,6 @@ const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web'
 const regle = (css, sel) => { const i = css.indexOf(sel + ' {'); assert.ok(i >= 0, sel); return css.slice(i, css.indexOf('}', i)); };
 const REMISE = ['top: auto', 'transform: none', 'min-width: 0', 'min-height: 0', 'pointer-events: none'];
 
-test('l’onglet actif de la bibliothèque garde un trait de 2 px', () => {
-    const r = regle(lire('bibliotheque.css'), '.lib-cat.on::after');
-    for (const x of REMISE) assert.ok(r.includes(x), x);
-});
-
 test('la barre d’avancement du scan reste une barre', () => {
     const r = regle(lire('global.css'), '#btnRefresh.spinning::after');
     for (const x of REMISE) assert.ok(r.includes(x), x);

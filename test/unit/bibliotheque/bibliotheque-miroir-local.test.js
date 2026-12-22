@@ -95,7 +95,7 @@ test('le style du miroir vit dans la feuille, pas dans une chaine', () => {
     assert.match(m, /banner\.className = 'lib2-miroir';/);
     const css = lire('web', 'assets', 'css', 'bibliotheque.css');
     assert.match(css, /\.lib2-miroir \{/);
-    assert.match(css, /border-left: 3px solid var\(--orange\)/);
+    assert.match(css, /\.lib2-miroir \{[^}]*border-width: 1px 0;/, 'une ligne entre deux filets, pas un encadré');
     assert.ok(!/#[0-9a-f]{3,6}/i.test(css.slice(css.indexOf('.lib2-miroir'), css.indexOf('.lib2-miroir') + 400)),
         'aucune couleur litterale : le miroir suit le theme comme le reste');
 });

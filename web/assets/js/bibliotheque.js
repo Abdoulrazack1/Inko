@@ -2142,17 +2142,12 @@
         const base = favsOfKind();
         const n = (pred) => base.filter(pred).length;
         const sansCat = n(f => !f.category);
-        // Pas de catégorie du tout : les onglets n'ont rien à ranger, on
-        // propose d'en créer une plutôt qu'afficher un « Tout » solitaire.
+        // Pas de catégorie du tout : les onglets n'ont rien à ranger.
         // « tablist » seulement quand il y a des onglets : un bouton seul dans
         // une liste d'onglets est une faute d'accessibilité (aria-required-children).
         if (cats.length) el.setAttribute('role', 'tablist'); else el.removeAttribute('role');
         if (!cats.length) {
-            // Cette invitation prenait une RANGÉE entière au-dessus de la
-            // barre d’outils, sur une page qui en comptait déjà trois avant
-            // la première couverture. Elle se dit en trois mots.
-            el.innerHTML = `<button type="button" class="lib-cat-add" id="libCatAddFirst">＋ Créer une catégorie</button>`;
-            el.querySelector('#libCatAddFirst').addEventListener('click', ouvrirGestionCategories);
+            el.textContent = '';   // « Gérer les catégories… » est dans le menu « Actions »
             return;
         }
         const cachee = (val) => MH.cachees?.estCachee(val) ? `<span class="lib-cat-cachee" title="Catégorie cachée" aria-label="(cachée)">${MH.icon?.('lock', 12) || ''}</span>` : '';
@@ -2320,7 +2315,8 @@
     function wirePopovers() {
         const paires = [['btnLibFilters', 'libFilterPanel'], ['btnLibMore', 'libMoreMenu']];
         const fermerReel = () => paires.forEach(([b, p]) => {
-            const pop = document.getElementById(p); if (pop) pop.hidden = true;
+            const pop = document.getElementById(p); if (!pop || pop.closest('.mh-feuille')) return;
+            pop.hidden = true;
             document.getElementById(b)?.setAttribute('aria-expanded', 'false');
         });
         // Un seul des deux est ouvert a la fois, donc une seule entree
@@ -2335,7 +2331,7 @@
                 e.stopPropagation();
                 const ouvrir = pop.hidden;
                 fermer();
-                if (ouvrir) {
+                if (ouvrir && !window.MHBiblioMobile?.ouvrir(pop, btn)) {
                     pop.hidden = false;
                     btn.setAttribute('aria-expanded', 'true');
                     rendre = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
