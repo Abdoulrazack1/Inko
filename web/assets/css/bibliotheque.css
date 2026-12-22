@@ -98,7 +98,18 @@
 /* Épingélée, l’œuvre le dit en permanence — par l’encre, pas par un aplat. */
 .lib2-pin.on { opacity:1; color:var(--accent-text, var(--accent)); }
 .lib2-del:hover { color:var(--red, #ef4444); }
-@media (hover: none) { .lib2-pin, .lib2-del { opacity:1; } }
+/* Au doigt : deux boutons de 24 px côte à côte se ratent. Un seul « ⋯ » de
+   44 px ouvre le menu de la carte, qui porte les deux gestes et les autres. */
+.lib2-plus { display:none; flex:0 0 auto; width:44px; height:44px; margin:0 calc(-1 * var(--sp-2)) 0 0; border:0; background:none; color:var(--text3); align-items:center; justify-content:center; }
+@media (hover: none) {
+  .lib2-ligne .lib2-pin, .lib2-del { display:none; }
+  .lib2-ligne .lib2-pin.on { display:flex; pointer-events:none; margin-top:var(--sp-2); }
+  .lib2-plus { display:flex; }
+  /* En liste, il se centre sur la rangée au lieu d'écarter ses deux lignes. */
+  .lib2-list .lib2-info { position:relative; padding-right:44px; }
+  .lib2-list .lib2-plus { position:absolute; right:0; top:calc(50% - 22px); }
+  .selectable .lib2-plus { display:none; }
+}
 .ic-btn { display:inline-flex; align-items:center; gap:6px; }
 .ic-btn svg { flex-shrink:0; }
 .lib2-progress { position:absolute; left:0; right:0; bottom:0; height:var(--jauge-normale); background:rgba(255,255,255,.18); }
@@ -184,6 +195,7 @@
 /* La vue en liste : une rangée, pas une vignette — le titre y a de la
    place et se lit en premier. */
 .lib2-list { --carte-titre: 14px; --carte-lignes: 1; --carte-ecart: 0px; }
+.lib2-list .lib2-title { min-height:0; margin-top:0; }
 .lib2-list .lib2-sub, .lib2-list .lib2-cat { display:block; }
 
 /* Mode sélection multiple + barre d'actions groupées (audit §10.3) */
@@ -472,6 +484,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .lib2-miroir > span,
 .lib2-source-morte > span { flex: 1 1 200px; min-width: 0; }
 /* FEA-08 : plusieurs sources muettes, plusieurs bandeaux : pas collés. */
+.lib2-source-morte { margin-top: var(--sp-4); }
 .lib2-source-morte + .lib2-source-morte { margin-top: calc(-1 * var(--sp-2)); }
 
 /* PER-13 : au-delà de 300 cartes, la suite vient au défilement ou par ce bouton. */

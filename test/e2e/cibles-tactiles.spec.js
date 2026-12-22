@@ -109,6 +109,7 @@ test('recensement des cibles sous le plancher WCAG 2.2', async ({ page }) => {
 // astuce) — c'est une question de défilement, pas de taille.
 const PAGES_DOIGT = ['accueil', 'catalogue', 'recherche', 'bibliotheque', 'parametres', 'sources',
     'notifications', 'stats', 'profil', 'collections', 'historique', 'downloads'];
+const { figer } = require('../helpers/donnees-figees');
 test.describe('au doigt', () => {
     test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     for (const nom of PAGES_DOIGT) {
@@ -119,42 +120,71 @@ test.describe('au doigt', () => {
             await page.goto(`/${nom}.html`, { waitUntil: 'domcontentloaded' });
             await toutesRubriques(page);
             await page.waitForTimeout(2500);
-            const rates = await page.evaluate(() => {
-                const SEL = 'a[href], button, input:not([type=hidden]), select, textarea, [role="button"], summary, [role="tab"], [role="switch"]';
-                const vw = innerWidth, vh = innerHeight;
-                const out = [];
-                for (const el of document.querySelectorAll(SEL)) {
-                    const cs = getComputedStyle(el);
-                    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || el.closest('[inert],[aria-hidden="true"]')) continue;
-                    if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p')) continue;   // lien dans une phrase
-                    const b = el.getBoundingClientRect();
-                    if (!b.width || !b.height || b.top < 0 || b.bottom > vh || b.left < 0 || b.right > vw) continue;
-                    if (b.width >= 44 && b.height >= 44) continue;
-                    const lab = el.labels && el.labels[0];
-                    const sien = (h) => h && (h === el || el.contains(h) || (lab && (h === lab || lab.contains(h))));
-                    const surBarre = (h) => {
-                        for (let n = h; n && n !== document.body; n = n.parentElement) {
-                            const p = getComputedStyle(n).position;
-                            if (p === 'fixed' || p === 'sticky') return !n.contains(el);
-                        }
-                        return false;
-                    };
-                    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-                    if (!sien(document.elementFromPoint(cx, cy))) continue;   // masqué ou recouvert
-                    const dx = Math.max(b.width / 2, 22) - 2, dy = Math.max(b.height / 2, 22) - 2;
-                    const manques = [[cx - dx, cy, 'gauche'], [cx + dx, cy, 'droite'], [cx, cy - dy, 'haut'], [cx, cy + dy, 'bas']]
-                        .filter(([x, y]) => x >= 0 && y >= 0 && x < vw && y < vh)
-                        .map(([x, y, cote]) => [document.elementFromPoint(x, y), cote])
-                        .filter(([h]) => h && !sien(h) && !surBarre(h))
-                        .map(([h, cote]) => `${cote} → ${h.tagName.toLowerCase()}.${String(h.className || '').split(' ')[0]}`);
-                    if (manques.length) {
-                        const libelle = (el.getAttribute('aria-label') || el.textContent || el.title || el.name || '').trim().replace(/\s+/g, ' ').slice(0, 30);
-                        out.push(`${el.tagName.toLowerCase()}.${String(el.className || '').split(' ')[0]} « ${libelle} » ${Math.round(b.width)}×${Math.round(b.height)} : ${manques.join(', ')}`);
-                    }
-                }
-                return out;
-            });
+            const rates = await ratesAuDoigt(page);
             expect(rates, `contrôles qui se ratent au doigt sur ${nom}.html :\n  ${rates.join('\n  ')}`).toEqual([]);
         });
     }
+
+    // La bibliothèque vide n'a pas de carte : on la remplit.
+    for (const vue of ['grid', 'list', 'table', 'dos']) {
+        test(`bibliothèque remplie, vue ${vue} : chaque contrôle se vise sur 44 px`, async ({ page }) => {
+            await figer(page, 'dark');
+            await page.goto('/bibliotheque.html');
+            await page.evaluate((v) => window.Storage.setPref('libView', v), vue);
+            await page.reload();
+            await expect(page.locator({ grid: '.lib2-grid', list: '.lib2-list', table: '.lib2-table', dos: '.lib2-etagere' }[vue])).toBeVisible();
+            await expect(page.locator('#libGrid [data-manga-id]')).toHaveCount(6);
+            await page.waitForTimeout(600);
+            expect(await ratesAuDoigt(page)).toEqual([]);
+        });
+    }
+
+    test('« ⋯ » sur une carte ouvre ses actions : épingler, puis retirer', async ({ page }) => {
+        await figer(page, 'dark');
+        await page.goto('/bibliotheque.html');
+        const carte = page.locator('.lib2-card').nth(2);
+        await carte.getByRole('button', { name: 'Actions' }).tap();
+        const menu = page.getByRole('menu');
+        await expect(menu.getByRole('menuitem', { name: 'Retirer de ma bibliothèque' })).toBeVisible();
+        await menu.getByRole('menuitem', { name: 'Épingler en haut' }).tap();
+        await expect(page.locator('.lib2-card').first().locator('.lib2-pin.on')).toBeVisible();
+    });
 });
+
+async function ratesAuDoigt(page) {
+    return page.evaluate(() => {
+        const SEL = 'a[href], button, input:not([type=hidden]), select, textarea, [role="button"], summary, [role="tab"], [role="switch"]';
+        const vw = innerWidth, vh = innerHeight;
+        const out = [];
+        for (const el of document.querySelectorAll(SEL)) {
+            const cs = getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || el.closest('[inert],[aria-hidden="true"]')) continue;
+            if (el.tagName === 'A' && cs.display === 'inline' && el.closest('p')) continue;   // lien dans une phrase
+            const b = el.getBoundingClientRect();
+            if (!b.width || !b.height || b.top < 0 || b.bottom > vh || b.left < 0 || b.right > vw) continue;
+            if (b.width >= 44 && b.height >= 44) continue;
+            const lab = el.labels && el.labels[0];
+            const sien = (h) => h && (h === el || el.contains(h) || (lab && (h === lab || lab.contains(h))));
+            const surBarre = (h) => {
+                for (let n = h; n && n !== document.body; n = n.parentElement) {
+                    const p = getComputedStyle(n).position;
+                    if (p === 'fixed' || p === 'sticky') return !n.contains(el);
+                }
+                return false;
+            };
+            const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+            if (!sien(document.elementFromPoint(cx, cy))) continue;   // masqué ou recouvert
+            const dx = Math.max(b.width / 2, 22) - 2, dy = Math.max(b.height / 2, 22) - 2;
+            const manques = [[cx - dx, cy, 'gauche'], [cx + dx, cy, 'droite'], [cx, cy - dy, 'haut'], [cx, cy + dy, 'bas']]
+                .filter(([x, y]) => x >= 0 && y >= 0 && x < vw && y < vh)
+                .map(([x, y, cote]) => [document.elementFromPoint(x, y), cote])
+                .filter(([h]) => h && !sien(h) && !surBarre(h))
+                .map(([h, cote]) => `${cote} → ${h.tagName.toLowerCase()}.${String(h.className || '').split(' ')[0]}`);
+            if (manques.length) {
+                const libelle = (el.getAttribute('aria-label') || el.textContent || el.title || el.name || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+                out.push(`${el.tagName.toLowerCase()}.${String(el.className || '').split(' ')[0]} « ${libelle} » ${Math.round(b.width)}×${Math.round(b.height)} : ${manques.join(', ')}`);
+            }
+        }
+        return out;
+    });
+}

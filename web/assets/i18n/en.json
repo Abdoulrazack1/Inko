@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Actions": "Actions",
     "Peu importe": "Any",
     "Étiquette": "Tag",
     "Note minimale": "Minimum rating",
