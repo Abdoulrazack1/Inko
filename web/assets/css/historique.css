@@ -1,33 +1,52 @@
-/* historique.css — tout ce qu'on a lu (STA-04) */
+/* historique.css — tout ce qu'on a lu (STA-04, UXD-72). Le jour est dans la
+   marge (jour-marge.css) ; à côté, les couvertures de ce qu'on a lu. */
 .hi-page { max-width: 1200px; padding-block: var(--sp-5); }
-.hi-page h1 { font-family: var(--font-head); margin: 0; }
-.hi-sous { color: var(--text3); margin: var(--sp-1) 0 var(--sp-4); }
-.hi-outils { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.hi-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-5); }
+.hi-tete h1 { margin: 0; }
+.hi-outils { display: flex; align-items: center; gap: var(--sp-2); }
 .hi-outils[hidden] { display: none; }
-.hi-outils label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
-.hi-outils label:first-child { flex: 1 1 240px; }
-.hi-outils input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font: inherit; width: 100%; }
+.hi-search { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); width: 260px; height: 40px; }
+/* Le champ de date natif, invisible, recouvre son bouton : un appui n'importe
+   où l'ouvre, et le téléphone montre son propre calendrier. */
+.hi-date { position: relative; display: inline-flex; align-items: center; gap: var(--sp-2); height: 40px; padding: 0 var(--sp-4); border-radius: var(--r-pastille); background: var(--bg3); font-size: var(--t-s); white-space: nowrap; cursor: pointer; }
+.hi-date:hover { background: var(--bg4); }
+.hi-date svg { flex: none; color: var(--text2); }
+.hi-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.hi-date input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.hi-date:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hi-resultat { display: flex; align-items: center; gap: var(--sp-3); margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); color: var(--text2); font-size: var(--t-s); }
+.hi-resultat[hidden] { display: none; }
+.hi-resultat button { min-height: 44px; color: var(--accent-text); font-weight: 600; }
+
 /* DS-06 : des mois d'historique déroulés — une journée hors écran n'est ni
    mise en page ni peinte. Elle garde sa dernière hauteur (auto). */
 .hi-jour { content-visibility: auto; contain-intrinsic-size: auto 320px; }
-.hi-jour h2 { font-size: var(--t-m); margin: var(--sp-5) 0 var(--sp-2); }
-.hi-series, .hi-chapitres { list-style: none; margin: 0; padding: 0; }
-.hi-serie { display: flex; min-width: 0; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
-.hi-couv { width: 48px; height: 68px; object-fit: cover; border-radius: var(--r-controle); background: var(--bg3); flex: none; }
-.hi-corps { flex: 1; min-width: 0; }
-.hi-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.hi-titre { min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: var(--text); text-decoration: none; }
-.hi-titre:hover { text-decoration: underline; }
-.hi-chapitres { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
-.hi-chapitres a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-controle); background: var(--bg2); color: var(--text2); text-decoration: none; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
-.hi-chapitres a:hover { background: var(--bg3); color: var(--text); }
-.hi-plus { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)) calc(-1 * var(--sp-3)) 0; border: 0; border-radius: var(--r-controle); background: none; color: var(--text3); cursor: pointer; }
-.hi-plus:hover { background: var(--bg3); color: var(--text); }
+#hiListe > .jour:first-child { border-top: 0; padding-top: 0; }
+.hi-series { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--sp-5); margin: 0; padding: 0; list-style: none; }
+.hi-serie { display: flex; min-width: 0; gap: var(--sp-4); }
+.hi-couv { flex: none; }
+.hi-couv img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.hi-corps { flex: 1; min-width: 0; padding-top: var(--sp-1); }
+.hi-titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }
+.hi-titre:hover { color: var(--accent-text); }
+.hi-lus { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.hi-lus a { color: inherit; line-height: 28px; text-decoration: none; }
+.hi-lus a:hover { color: var(--text); text-decoration: underline; }
+.hi-lus span { line-height: 28px; }
+.hi-nb { margin: 0; color: var(--text3); font-size: var(--t-s); }
+.hi-serie .df-plus { margin: calc(-1 * var(--sp-2)) 0 0; }
 .hi-gerer { list-style: none; margin: 0; padding: 0; }
 .hi-gerer li { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; border-bottom: 1px solid var(--border); }
+.hi-gerer a { color: var(--text); line-height: 44px; text-decoration: none; }
+.hi-gerer a:hover { text-decoration: underline; }
 .hi-gerer small { flex: 1; color: var(--text3); font-size: var(--t-s); }
-/* Une journée chargée tient en deux colonnes quand la place est là. */
-@media (min-width: 1100px) { .hi-series { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); } }
-@media (pointer: coarse) { .hi-chapitres a { min-height: 44px; } }
-@media (max-width: 640px) { .hi-outils { flex-wrap: nowrap; } .hi-outils label:first-child { flex: 1 1 0; min-width: 0; } .hi-outils label:last-child { flex: 0 0 150px; } }
 .hi-suite { text-align: center; margin: var(--sp-5) 0; }
+@media (pointer: coarse) { .hi-lus a, .hi-lus span { line-height: 44px; } .hi-lus { margin-top: 0; } }
+@media (max-width: 640px) {
+  .hi-tete { margin-bottom: var(--sp-4); }
+  .hi-outils { width: 100%; }
+  .hi-search { flex: 1; width: 0; height: 44px; }
+  .hi-date { height: 44px; padding: 0 var(--sp-3); }
+  .hi-series { gap: var(--sp-4); }
+  .hi-couv img { width: 72px; }
+}

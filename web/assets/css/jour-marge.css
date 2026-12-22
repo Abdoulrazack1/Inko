@@ -1,0 +1,12 @@
+/* jour-marge.css — une journée : sa date dans la marge, son contenu à côté.
+   Le journal et l'historique. Au téléphone, la date passe au-dessus. */
+.jour { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 var(--sp-5); padding: var(--sp-5) 0; border-top: 1px solid var(--border); }
+.jour-titre { margin: 0; color: var(--text2); font-family: inherit; font-size: var(--t-s); font-weight: 400; line-height: 1.4; }
+.jour-titre b { display: block; color: var(--text); font-family: var(--font-head); font-size: var(--t-3xl); font-variant-numeric: tabular-nums; line-height: 1; }
+.jour-titre span { color: var(--text); font-weight: 600; }
+.jour-titre small { display: block; font-size: inherit; }
+@media (max-width: 640px) {
+  .jour { grid-template-columns: minmax(0, 1fr); padding: var(--sp-4) 0; }
+  .jour-titre { display: flex; align-items: baseline; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+  .jour-titre b { font-size: var(--t-2xl); }
+}

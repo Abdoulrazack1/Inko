@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Aller à une date": "Go to a date",
+    "Voir les chapitres lus": "See the chapters read",
+    "Retirer de l’historique": "Remove from history",
     "Reprendre une liste d’ailleurs": "Bring a list from elsewhere",
     "Mangas : export de MyAnimeList ou d’AniList, sauvegarde Mihon. Livres : export CSV de Goodreads, Hardcover, Open Library ou StoryGraph.": "Manga: MyAnimeList or AniList export, Mihon backup. Books: CSV export from Goodreads, Hardcover, Open Library or StoryGraph.",
     "Liste à reprendre": "List to bring in",
@@ -2409,9 +2412,6 @@
     "Tous les blocs sont masqués. Le bouton « Personnaliser l’accueil » les fait revenir.": "Every block is hidden. Use “Customize the home page” to bring them back.",
     "Rétablir": "Reset",
     "Historique complet →": "Full history →",
-    "Tous les chapitres que tu as lus, du plus récent au plus ancien.": "Every chapter you have read, most recent first.",
-    "Rechercher une série…": "Search a series…",
-    "Remonter jusqu’au": "Go back to",
     "Remonter plus loin": "Go further back",
     "Retirer la série": "Remove series",
     "Aucune lecture ne correspond": "No matching reading",
@@ -2973,6 +2973,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Actions : (.+)$", "Actions: $1"],
+      ["^« (.+) », jusqu’au (.+)$", "“$1”, up to $2"],
+      ["^Jusqu’au (.+)$", "Up to $1"],
+      ["^Chap\\. ([\\d.,]+) à ([\\d.,]+)$", "Ch. $1 to $2"],
       ["^1 livre dans l’export (.+)$", "1 book in the $1 export"],
       ["^([\\d\\s]+) livres dans l’export (.+)$", "$1 books in the $2 export"],
       ["^1 livre et ([\\d\\s]+) séries? en tomes dans l’export (.+)$", "1 book and $1 series in volumes in the $2 export"],

@@ -18,8 +18,11 @@ test('historique : remonter, chercher, retirer, relire', async ({ page }) => {
     });
     await page.route(/\/api\/me\/history\/[^?]+/, (r) => { retires.push(r.request().method() + ' ' + r.request().url().split('/history/')[1]); return r.fulfill({ json: { ok: true } }); });
     await page.goto('/historique.html');
-    await expect(page.locator('.hi-jour h2')).toHaveText(['Aujourd’hui', 'Hier']);
-    await expect(page.locator('.hi-jour').first().locator('.hi-chapitres a')).toHaveText(['Chap. 2', 'Chap. 1']);
+    await expect(page.locator('.hi-jour h2 small')).toHaveText(['Aujourd’hui', 'Hier']);
+    // Deux chapitres d'affilée font une suite ; la toucher rouvre le dernier lu.
+    const suite = page.getByRole('link', { name: 'Chap. 1 à 2' });
+    await expect(suite).toHaveAttribute('href', /chapter=a2/);
+    await expect(page.locator('.hi-jour').first()).toContainText('2 chapitres');
     await expect(page.getByRole('link', { name: 'Chap. 5' })).toHaveAttribute('href', /manga=B&chapter=b1&source=mangadex/);
     await page.getByRole('button', { name: 'Remonter plus loin' }).click();
     await expect(page.locator('.hi-jour')).toHaveCount(3);
@@ -27,14 +30,19 @@ test('historique : remonter, chercher, retirer, relire', async ({ page }) => {
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    await page.getByRole('button', { name: 'Retirer de l’historique : Série A' }).click();
+    await page.getByRole('button', { name: 'Actions : Série A' }).click();
+    await page.getByRole('menuitem', { name: 'Voir les chapitres lus' }).click();
     await page.getByRole('button', { name: 'Retirer Chap. 1' }).click();
     await page.getByRole('button', { name: 'Retirer', exact: true }).click();
-    await expect(page.getByRole('link', { name: 'Chap. 1', exact: true })).toHaveCount(0);
+    await expect(suite).toHaveCount(0);
+    await expect(page.locator('.mh-feuille')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Chap. 2', exact: true })).toBeVisible();
     expect(retires).toEqual(['DELETE A?chapterId=a1']);
 
     await page.locator('#hiDate').fill('2026-05-02');
     await expect.poll(() => demandes.at(-1)).toBe('avant=' + await page.evaluate(() => new Date(2026, 4, 3).getTime() / 1000));
+    await expect(page.locator('.hi-date')).toContainText('2 mai 2026');
+    await expect(page.locator('#hiResultat')).toContainText('Jusqu’au 2 mai 2026');
     await page.locator('#hiRecherche').fill('rien');
     await page.getByRole('button', { name: 'Tout afficher' }).click();
     await expect(page.locator('.hi-jour')).toHaveCount(2);

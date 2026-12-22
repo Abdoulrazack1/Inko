@@ -21,38 +21,50 @@
         for (const j of jours) for (const s of j.series) s.chapitres.sort((a, b) => (b.chapitre ?? -1) - (a.chapitre ?? -1));
         return jours;
     }
-    function nomJour(d) {
-        const hier = new Date(); hier.setDate(hier.getDate() - 1);
-        if (d.toDateString() === new Date().toDateString()) return 'Aujourd’hui';
-        return d.toDateString() === hier.toDateString() ? 'Hier' : MH.date(d, 'longue');
-    }
+    const numero = (c) => (c.chapitre == null ? null : Number(c.chapitre));
     const nomChapitre = (c, unite) => (c.chapitre == null ? 'Sans numéro' : `${unite} ${MH.chapNum(c.chapitre)}`);
+    /** Du plus récent au plus ancien → des suites : 7, 6, 5, 2 → [7 à 5], [2]. */
+    function suites(chapitres) {
+        const l = [];
+        for (const c of chapitres) {
+            const s = l[l.length - 1], n = numero(c);
+            if (s && n != null && numero(s.debut) != null && numero(s.debut) - n > 0 && numero(s.debut) - n <= 1) s.debut = c;
+            else l.push({ fin: c, debut: c });
+        }
+        return l;
+    }
     function rendreSerie(s) {
         const info = infos.get(s.mangaId) || {}, titre = s.titre || info.titre || s.mangaId;
         const repli = MH.placeholderCover(s.mangaId), unite = MH.unitLabel(s.source, { short: true });
+        const fiche = `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}`;
+        const nom = ({ fin, debut }) => (fin === debut ? nomChapitre(fin, unite) : `${unite} ${MH.chapNum(debut.chapitre)} à ${MH.chapNum(fin.chapitre)}`);
+        const l = suites(s.chapitres), n = s.chapitres.length;
         return MH.html`<li class="hi-serie">
-            <img class="hi-couv" src="${MH.brut(MH.cover(s.cover || info.cover, repli))}" data-repli="${MH.brut(repli)}" alt="" loading="lazy">
+            <a class="hi-couv" href="${fiche}" tabindex="-1" aria-hidden="true"><img src="${MH.brut(MH.cover(s.cover || info.cover, repli))}" data-repli="${MH.brut(repli)}" alt="" loading="lazy"></a>
             <div class="hi-corps">
-                <div class="hi-tete"><a class="hi-titre" href="serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}">${titre}</a>
-                    <button type="button" class="hi-plus" data-gerer="${s.mangaId}" aria-haspopup="dialog" aria-label="Retirer de l’historique : ${titre}">${MH.brut(MH.icon('points', 18))}</button></div>
-                <ul class="hi-chapitres">${s.chapitres.map((c) => {
-                    return MH.html`<li><a href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" title="Relire">${nomChapitre(c, unite)}</a></li>`;
-                })}</ul>
-            </div></li>`;
+                <a class="hi-titre" href="${fiche}">${titre}</a>
+                <p class="hi-lus">${l.slice(0, 4).map((x) => MH.html`<a href="${MH.readerHref(x.fin.mangaId, x.fin.chapterId, x.fin.source)}" title="Relire">${nom(x)}</a>`)}${l.length > 4 ? MH.html`<span>+${l.length - 4}</span>` : ''}</p>
+                ${n > 1 ? MH.html`<p class="hi-nb">${n} chapitres</p>` : ''}
+            </div>
+            <button type="button" class="df-plus" data-gerer="${s.mangaId}" aria-haspopup="menu" aria-label="Actions : ${titre}">${MH.brut(MH.icon('points', 20))}</button></li>`;
     }
     function peindre() {
-        const el = zone();
-        const filtre = recherche || depart;
-        // Rien à filtrer : les deux champs n'ont rien à y faire.
-        document.querySelector('.hi-outils').hidden = !lectures.length && !filtre;
+        const el = zone(), filtre = recherche || depart;
+        // Rien à filtrer : la barre d'outils n'a rien à y faire.
+        document.getElementById('hiOutils').hidden = !lectures.length && !filtre;
+        const date = depart && MH.date(new Date((depart - 1) * 1000), 'longue');
+        document.getElementById('hiDateTexte').textContent = date || 'Aller à une date';
+        const res = document.getElementById('hiResultat');
+        res.hidden = !filtre || !lectures.length;
+        if (!res.hidden) res.innerHTML = MH.html`<span>${recherche && date ? `« ${recherche} », jusqu’au ${date}` : recherche ? `« ${recherche} »` : `Jusqu’au ${date}`}</span> <button type="button" id="hiRaz">Tout afficher</button>`.toString();
         if (!lectures.length) {
             MH.poserEtatVide(el, filtre
                 ? { titre: 'Aucune lecture ne correspond', densite: 'compact', actions: [{ libelle: 'Tout afficher', onClick: toutAfficher }] }
                 : { icone: 'horloge', titre: 'Rien dans ton historique', texte: 'Lis un chapitre : il apparaîtra ici.', actions: [{ libelle: 'Explorer le catalogue', href: 'catalogue.html' }] });
             return;
         }
-        el.innerHTML = MH.html`${ranger(lectures).map((j) => MH.html`<section class="hi-jour"><h2>${nomJour(j.date)}</h2><ul class="hi-series">${j.series.map(rendreSerie)}</ul></section>`)}
-            ${suite ? MH.html`<p class="hi-suite"><button type="button" class="btn btn-secondary" id="hiSuite">Remonter plus loin</button></p>` : ''}`;
+        el.innerHTML = MH.html`${ranger(lectures).map((j) => MH.html`<section class="jour hi-jour"><h2 class="jour-titre">${MH.titreJour(j.date)}</h2><ul class="hi-series">${j.series.map(rendreSerie)}</ul></section>`)}
+            ${suite ? MH.html`<p class="hi-suite"><button type="button" class="btn btn-secondary" id="hiSuite">Remonter plus loin</button></p>` : ''}`.toString();
     }
     function toutAfficher() {
         recherche = ''; depart = null;
@@ -73,12 +85,12 @@
             return;
         }
         if (mon !== tour) return;
-        const rang = plus ? el.querySelectorAll('.hi-chapitres a').length : 0;
+        const rang = plus ? el.querySelectorAll('.hi-titre').length : 0;
         lectures = plus ? [...lectures, ...r.lectures] : r.lectures;
         suite = r.suite;
         peindre();
         // Le bouton a disparu sous le doigt : le clavier reprend à la suite.
-        if (plus) el.querySelectorAll('.hi-chapitres a')[rang]?.focus({ preventScroll: true });
+        if (plus) el.querySelectorAll('.hi-titre')[rang]?.focus({ preventScroll: true });
         completer();
     }
     // Séries hors bibliothèque : leur source les nomme, dix au plus par page.
@@ -96,17 +108,25 @@
         if (!zone().contains(document.activeElement)) peindre();
     }
 
-    // Retirer est rare : une croix par chapitre et un bouton par série
-    // encombraient chaque ligne. Tout est dans une feuille, derrière « ⋯ ».
-    function gerer(id) {
-        const vus = lectures.filter((l) => l.mangaId === id);
-        const titre = vus[0].titre || infos.get(id)?.titre || id, unite = MH.unitLabel(vus[0].source, { short: true });
+    // Les gestes rares derrière « ⋯ » : relire, choisir un chapitre, retirer.
+    async function menu(btn) {
+        const id = btn.dataset.gerer, vus = lectures.filter((l) => l.mangaId === id);
+        if (!vus.length) return;
+        try { if (!MH.menuContexte) await MH.charger('assets/js/menu-contexte.js'); } catch (e) { MH.toastErreur(e); return; }
+        const r = btn.getBoundingClientRect(), titre = vus[0].titre || infos.get(id)?.titre || id;
+        MH.menuContexte({ x: r.right, y: r.bottom, declencheur: btn, titre, entrees: [
+            { ico: 'book', libelle: 'Voir les chapitres lus', act: () => gerer(id, titre) },
+            null,
+            { ico: 'corbeille', libelle: 'Retirer de l’historique', danger: true, act: () => retirer({ dataset: { serie: id, titre } }) },
+        ] });
+    }
+    function gerer(id, titre) {
+        const vus = lectures.filter((l) => l.mangaId === id), unite = MH.unitLabel(vus[0].source, { short: true });
         const liste = document.createElement('ul');
         liste.className = 'hi-gerer';
-        liste.innerHTML = MH.html`${vus.map((c) => MH.html`<li><span>${nomChapitre(c, unite)}</span><small>${MH.date(new Date(c.luLe), 'courte')}</small>
-            <button type="button" class="btn btn-ghost btn-sm" data-manga="${id}" data-chapitre="${c.chapterId}" aria-label="Retirer ${nomChapitre(c, unite)}">Retirer</button></li>`)}`;
-        const f = MH.feuille({ titre, hauteur: 'filtres', contenu: liste,
-            actions: [{ libelle: 'Retirer toute la série', onClick: (x) => { x.fermer(); retirer({ dataset: { serie: id, titre } }); } }] });
+        liste.innerHTML = MH.html`${vus.map((c) => MH.html`<li><a href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}">${nomChapitre(c, unite)}</a><small>${MH.date(new Date(c.luLe), 'courte')}</small>
+            <button type="button" class="btn btn-ghost btn-sm" data-manga="${id}" data-chapitre="${c.chapterId}" aria-label="Retirer ${nomChapitre(c, unite)}">Retirer</button></li>`)}`.toString();
+        const f = MH.feuille({ titre, hauteur: 'filtres', contenu: liste });
         liste.addEventListener('click', (e) => {
             const b = e.target.closest('[data-chapitre]');
             if (b) { f.fermer(); retirer(b); }
@@ -140,15 +160,18 @@
             depart = date.value ? Math.floor(new Date(a, m - 1, j + 1).getTime() / 1000) : null;
             charger();
         });
+        // Le champ natif recouvre le bouton : le calendrier s'ouvre au premier appui, au clavier aussi.
+        date.addEventListener('click', () => { try { date.showPicker?.(); } catch (e) { /* le navigateur l'ouvre seul */ } });
+        document.getElementById('hiResultat').addEventListener('click', (e) => { if (e.target.id === 'hiRaz') { toutAfficher(); champ.focus({ preventScroll: true }); } });
         zone().addEventListener('click', (e) => {
             if (e.target.id === 'hiSuite') { e.target.disabled = true; charger(true); return; }
             const b = e.target.closest('[data-gerer]');
-            if (b) gerer(b.dataset.gerer);
+            if (b) menu(b);
         });
         await (window.API?.ready || Promise.resolve());
         if (!window.API.isLoggedIn()) { zone().innerHTML = MH.guestNotice(); return; }
         await MH.loadSourceTypes?.();
         charger();
     });
-    window.MHHistorique = { ranger };
+    window.MHHistorique = { ranger, suites };
 })();
