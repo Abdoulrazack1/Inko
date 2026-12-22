@@ -51,6 +51,7 @@ function charger(prefs = {}) {
             setPref: (k, v) => { sac[k] = v; },
         },
         matchMedia: () => ({ matches: false, addEventListener() {}, addListener() {} }),
+        addEventListener() {},
         requestAnimationFrame: (f) => f(),
         getComputedStyle: () => ({ getPropertyValue: () => '' }),
         MH: { err() {} },
