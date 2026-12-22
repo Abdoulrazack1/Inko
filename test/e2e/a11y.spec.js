@@ -103,6 +103,7 @@ const PAGES = [
     '/suivi.html',     // SUI-04, SUI-05
     '/tomes.html',     // BIB-17
     '/calendrier.html', // DEC-01
+    '/tendances.html', // DEC-10
 ];
 
 for (const p of PAGES) {

@@ -2141,6 +2141,60 @@
         }
       }
     },
+    "/tendances": {
+      "get": {
+        "summary": "GET /tendances",
+        "tags": [
+          "tendances"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/tendances/saison": {
+      "get": {
+        "summary": "GET /tendances/saison",
+        "tags": [
+          "tendances"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/fiche/propositions": {
       "get": {
         "summary": "GET /fiche/propositions",

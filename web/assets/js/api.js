@@ -840,6 +840,9 @@
         couperHote: (hote, coupe) => put('/instance/sorties/' + encodeURIComponent(hote), { coupe: !!coupe }),
         // CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
         ficheEdition: (titre) => get('/fiche/edition?titre=' + encodeURIComponent(titre || '')),   // FIC-11
+        /** Ce qui monte et ce qui commence, et les œuvres adaptées d'une saison (DEC-10). */
+        tendances: (genre) => get('/tendances' + (genre ? '?genre=' + encodeURIComponent(genre) : '')),
+        tendancesSaison: (saison, annee) => get(`/tendances/saison?saison=${encodeURIComponent(saison)}&annee=${encodeURIComponent(annee)}`),
         /** Des fiches possibles pour un livre importé (FMT-09) : { propositions, muets }. */
         ficheProposees: (titre, livre) => get(`/fiche/propositions?titre=${encodeURIComponent(titre || '')}${livre ? '&livre=1' : ''}`),
         ficheProposeeDetail: (service, id) => get(`/fiche/propositions/detail?service=${encodeURIComponent(service)}&id=${encodeURIComponent(id)}`),
