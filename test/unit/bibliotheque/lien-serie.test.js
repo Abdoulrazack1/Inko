@@ -29,6 +29,7 @@ test('les liens des sources connues donnent la série', () => {
         ['https://novelfull.com/the-legendary-mechanic/chapter-1.html', 'novelfull', 'the-legendary-mechanic'],
         ['https://chireads.com/category/translatedtales/martial-peak/', 'chireads', 'martial-peak'],
         ['https://www.gutenberg.org/ebooks/17489', 'gutenberg', '17489'],
+        ['https://gallica.bnf.fr/ark:/12148/bpt6k5738219s/f12.item', 'gallica', 'bpt6k5738219s'],
     ];
     for (const [url, source, id] of cas) {
         const r = lienSerie(url);

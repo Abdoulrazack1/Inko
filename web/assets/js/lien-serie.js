@@ -23,6 +23,7 @@
         ['novelbin',    /(^|\.)novel-?bin\.[a-z]+$/, /^\/(?:novel-bin|b)\/([^/?#]+)/i],
         ['novelfull',   /(^|\.)novelfull\.com$/,    /^\/([a-z0-9-]+)(?:\.html$|\/)/i],
         ['chireads',    /(^|\.)chireads\.com$/,     /^\/category\/translatedtales\/([^/?#]+)/],
+        ['gallica',     /(^|\.)gallica\.bnf\.fr$/,  /^\/ark:\/12148\/(b(?:pt|tv|d)[0-9a-z]+)(?:[/.]|$)/],
         ['gutenberg',   /(^|\.)gutenberg\.org$/,    /^\/(?:ebooks|cache\/epub|files)\/(\d+)(?:[/.]|$)/, ['gutenberg-fr']],
     ];
     // Des pages de novelfull qui ont la forme d'une série sans en être une.
