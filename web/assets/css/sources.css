@@ -82,7 +82,7 @@
    « Ouvrir le site » et « Réglages » (SRC-07, SRC-04), elles ne tenaient
    plus sur une rangée, et `flex-shrink: 0` poussait la page en largeur à
    150 % (A11-03). Elles gardent au plus la moitié de la carte. */
-.source-actions { flex: 0 1 auto; max-width: 50%; display: flex; gap: var(--sp-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.source-actions { flex: 0 0 auto; max-width: 50%; display: flex; gap: var(--sp-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 
 /* ── MOB-01 / MOB-02 : la page au doigt ──────────────────
    Six boutons en ligne — Activer, Tester, Journal, ▲, Désactiver,
@@ -105,6 +105,17 @@
   .sources-group-head { flex-wrap: wrap; row-gap: var(--sp-0); }
   .sources-group-sub { flex: 1 1 100%; }
 }
+/* Dix boutons par carte noyaient les deux qui servent : le reste est dans « ⋯ ». */
+.source-plus { position: relative; }
+.source-plus > summary { list-style: none; min-width: 40px; justify-content: center; }
+.source-plus > summary::-webkit-details-marker { display: none; }
+.source-plus-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 230px; padding: 6px; display: grid;
+  background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); box-shadow: var(--e-flottant); }
+.source-plus-ligne { min-height: 38px; padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; font-size: var(--t-s); text-align: left; cursor: pointer; }
+.source-plus-ligne:hover, .source-plus-ligne:focus-visible { background: var(--bg3); }
+@media (pointer: coarse) { .source-plus-ligne { min-height: 48px; } }
+@media (max-width: 640px) { .source-plus-menu { right: auto; left: 0; } }
+.source-card { align-items: flex-start; }
 .source-active-badge { font-size: var(--t-xs); color: var(--accent-text); font-weight: 600; }
 .empty-state { text-align: center; padding: var(--sp-7) var(--sp-5); color: var(--text3); }
 
@@ -190,6 +201,12 @@
 /* SRC-03 : la boutique — filtres, contenu, versions */
 .boutique-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0; }
 .boutique-filtres input[type="search"] { flex: 1 1 220px; min-width: 0; }
+.sources-entretien { margin-top: var(--sp-7); }
+@media (max-width: 640px) {
+  /* Deux listes par rangée, la recherche sur la sienne. */
+  .boutique-filtres input[type="search"] { flex-basis: 100%; }
+  .boutique-filtres select { flex: 1 1 calc(50% - var(--sp-2)); }
+}
 .boutique-compte, .boutique-vide { color: var(--text3); font-size: var(--t-s); }
 .source-contenu-mixte { font-size: var(--t-xs); color: var(--amber-text); background: color-mix(in srgb, var(--amber) 12%, transparent); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); }
 .versions-journal { display: grid; gap: var(--sp-3); }
@@ -207,3 +224,7 @@
 .controle-liste { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); font-size: var(--t-s); }
 .controle-liste li { padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); }
 .controle-liste strong { margin-right: var(--sp-2); }
+
+/* Tant que la liste charge, elle tient la place d'un écran : ce qui la suit
+   attend dessous au lieu d'apparaître puis d'être repoussé. */
+.sources-grid:has(> .empty-state .spinner-inline) { min-height: 100vh; }

@@ -38,6 +38,16 @@
                 <p class="doublons-intro">Annulables sept jours : la série revient comme elle était sur l’ancienne source.</p>${sources}</div>` : '');
     }
 
+    /** La fenêtre rend son cran d'historique en se fermant (`history.back()`) :
+     *  un rechargement lancé au même instant est annulé par ce retour, et les
+     *  séries revenues n'apparaissaient pas. On recharge une fois le retour fait. */
+    function recharger() {
+        let fait = false;
+        const aller = () => { if (!fait) { fait = true; location.reload(); } };
+        window.addEventListener('popstate', () => setTimeout(aller, 0), { once: true });
+        setTimeout(aller, 300);
+    }
+
     /** @param {{ mangaId: string, title?: string }[]} favoris */
     async function ouvrir(favoris) {
         const { API } = window;
@@ -47,7 +57,7 @@
             <div class="mh-modal-title" id="rattrTitre">Retraits et changements récents</div>
             <div data-corps aria-live="polite"><div class="spinner-inline"></div></div>
             <div class="mh-modal-actions"><button type="button" class="btn btn-ghost" data-fermer>Fermer</button></div>
-        </div>`, { surFermeture: () => { if (change) location.reload(); } });
+        </div>`, { surFermeture: () => { if (change) recharger(); } });
         // DS-04 : focus, Échap, fond et retour tenus par la fenêtre commune.
         veil.querySelector('[data-fermer]').addEventListener('click', () => fermer());
 

@@ -30,10 +30,7 @@
   <div class="sources-wrap">
     <div class="sources-head">
       <h1>Sources</h1>
-      <p>Inko fonctionne avec des extensions de sources, réparties en deux familles :
-         les <strong>mangas</strong> (lecture en images) et les <strong>romans</strong>
-         (light/web novels, lecture en texte). Active la source que tu souhaites utiliser ;
-         les autres pages s'adaptent automatiquement à son type.</p>
+      <p>Chaque source ajoute un site de <strong>mangas</strong> ou de <strong>romans</strong>. Active celle que tu veux parcourir : les autres pages s’y adaptent.</p>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
         <button class="btn btn-primary btn-sm" id="btnCheckExt" >Chercher des mises à jour d’extensions</button>
         <button class="btn btn-primary btn-sm" id="btnUpdateAll" style="display:none">Mettre à jour les extensions</button>
@@ -41,6 +38,31 @@
         <span id="extStatus" style="font-size:12.5px;color:var(--text3)"></span>
       </div>
       <div id="extUpdates" style="margin-top:12px"></div>
+      <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
+    </div>
+
+    <!-- SRC-03 : chercher et trier les extensions -->
+    <form class="boutique-filtres" id="boutiqueFiltres" role="search" aria-label="Filtrer les extensions">
+      <input type="search" class="champ" id="bfTexte" placeholder="Chercher une extension" aria-label="Chercher une extension" autocomplete="off">
+      <select class="champ" id="bfLangue" aria-label="Langue"><option value="">Toutes les langues</option></select>
+      <select class="champ" id="bfType" aria-label="Type">
+        <option value="">Mangas et romans</option><option value="manga">Mangas</option><option value="texte">Romans et livres</option>
+      </select>
+      <select class="champ" id="bfContenu" aria-label="Contenu">
+        <option value="">Tout contenu</option><option value="sur">Tout public</option><option value="mixte">Mixte (+18 à part)</option><option value="adulte">18+</option>
+      </select>
+      <select class="champ" id="bfSante" aria-label="État">
+        <option value="">Tous les états</option><option value="ok">Répond bien</option><option value="ko">En difficulté</option>
+      </select>
+      <span class="boutique-compte" id="bfCompte" role="status"></span>
+    </form>
+
+    <div class="sources-grid" id="sourcesGrid">
+      <div class="empty-state"><div class="spinner-inline"></div><div style="margin-top:10px">Chargement…</div></div>
+    </div>
+
+    <!-- L’entretien vient après la liste : on ouvre cette page pour ses sources. -->
+    <div class="sources-entretien">
       <section class="depots" id="depots" aria-labelledby="depotsTitre" hidden>
         <div class="depots-tete">
           <h2 id="depotsTitre">Dépôts d’extensions</h2>
@@ -50,7 +72,6 @@
         <ul class="depots-liste" id="depotsListe"></ul>
         <div id="depotsEtat"></div>
       </section>
-      <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
       <section class="controle-sources" id="controle" aria-labelledby="controleTitre" hidden>
         <div class="depots-tete">
           <h2 id="controleTitre">Contrôle quotidien</h2>
@@ -66,26 +87,6 @@
       Les extensions tierces accèdent à des sites qui peuvent héberger du contenu sous
       copyright — tu en es seul·e responsable. Vérifie la légalité dans ton pays
       avant d'installer une extension.
-    </div>
-
-    <!-- SRC-03 : chercher et trier les extensions -->
-    <form class="boutique-filtres" id="boutiqueFiltres" role="search" aria-label="Filtrer les extensions" hidden>
-      <input type="search" id="bfTexte" placeholder="Chercher une extension" aria-label="Chercher une extension" autocomplete="off">
-      <select id="bfLangue" aria-label="Langue"><option value="">Toutes les langues</option></select>
-      <select id="bfType" aria-label="Type">
-        <option value="">Mangas et romans</option><option value="manga">Mangas</option><option value="texte">Romans et livres</option>
-      </select>
-      <select id="bfContenu" aria-label="Contenu">
-        <option value="">Tout contenu</option><option value="sur">Tout public</option><option value="mixte">Mixte (+18 à part)</option><option value="adulte">18+</option>
-      </select>
-      <select id="bfSante" aria-label="État">
-        <option value="">Tous les états</option><option value="ok">Répond bien</option><option value="ko">En difficulté</option>
-      </select>
-      <span class="boutique-compte" id="bfCompte" role="status"></span>
-    </form>
-
-    <div class="sources-grid" id="sourcesGrid">
-      <div class="empty-state"><div class="spinner-inline"></div><div style="margin-top:10px">Chargement…</div></div>
     </div>
 
   </div>

@@ -41,7 +41,8 @@ test('dans l’app de bureau, le site s’ouvre dans une fenêtre Inko, sans ong
     await page.goto('/sources.html');
     let onglets = 0;
     context.on('page', () => { onglets++; });
-    await page.locator('.source-card[data-id="mangadex"] [data-site]').first().click();
+    await page.locator('.source-card[data-id="mangadex"] .source-plus summary').click();
+    await page.locator('.source-card[data-id="mangadex"] .source-plus [data-site]').click();
     await expect.poll(() => page.evaluate(() => window.__appels.filter(a => a[0] === 'ouvrir_site'))).toEqual([
         ['ouvrir_site', { adresse: expect.stringMatching(/^https:\/\/([a-z0-9-]+\.)*mangadex\.org\//) }],
     ]);
@@ -52,6 +53,6 @@ test('une panne ordinaire ne parle pas de vérification', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await simulerSante(page, { oks: 0, fails: 4, streak: 4, error: 'getaddrinfo ENOTFOUND api.mangadex.org' });
     await page.goto('/sources.html');
-    await expect(page.locator('.source-card[data-id="mangadex"] .src-sante')).toContainText('Ne repond plus');
+    await expect(page.locator('.source-card[data-id="mangadex"] .src-sante')).toContainText('Ne répond plus');
     await expect(page.locator('.src-verif', { hasText: 'vérification' })).toHaveCount(0);
 });

@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Autres actions": "More actions",
+    "Remonter dans ma liste": "Move up in my list",
+    "Active": "Active",
+    "Désactivée": "Disabled",
+    "Chaque source ajoute un site de": "Each source adds a site of",
+    "ou de": "or",
+    "Active celle que tu veux parcourir : les autres pages s’y adaptent.": "Turn on the one you want to browse: the other pages follow.",
     "Dans les deux lecteurs": "In both readers",
     "Lecteur de mangas": "Manga reader",
     "Lecteur de romans": "Novel reader",
