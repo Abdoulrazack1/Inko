@@ -345,6 +345,8 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         // Audit AMEL-55 : « Lire maintenant » doit ouvrir le PREMIER non lu,
         // pas le dernier paru. Sur trois chapitres en retard, envoyer au plus
         // récent fait sauter les deux du milieu.
+        // FIC-04 : le même chapitre par deux équipes n'est à lire qu'une fois.
+        const aLire = new Set(unread.map(c => String(c.chapter))).size;
         const premierNonLu = unread.length
             ? unread.reduce((a, b) => (Number(a.chapter) <= Number(b.chapter) ? a : b))
             : null;
@@ -356,7 +358,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
             `UPDATE favorites SET last_chapter = COALESCE(?, last_chapter), unread_count = ?,
                 latest_at = COALESCE(?, latest_at), checked_at = NOW()
              WHERE user_id = ? AND manga_id = ?`,
-            [latest?.chapter ?? null, unread.length,
+            [latest?.chapter ?? null, aLire,
              parution && !Number.isNaN(parution.getTime()) ? parution : null, uid, f.manga_id]
         ).catch(() => { /* colonne absente (migration 22 pas encore passée) : sans gravité */ });
         // Rythme de parution, à part : une base sans la migration 27 ne doit
@@ -384,7 +386,7 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
             cover:      f.cover || null,
             latest:     latest ? { id: latest.id, chapter: latest.chapter, title: latest.title, publishedAt: latest.publishedAt } : null,
             resume:     premierNonLu ? { id: premierNonLu.id, chapter: premierNonLu.chapter } : null,
-            unreadCount: unread.length,
+            unreadCount: aLire,
             hasNew:     latest && f.last_chapter != null && latest.chapter > f.last_chapter,
         };
     }

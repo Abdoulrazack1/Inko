@@ -41,8 +41,9 @@ window.MHLecteur.tiroirEntrees = function (chapitres, options) {
         numero: c.chapter == null ? '' : String(c.chapter),
         titre: c.title || '',
         volume: c.volume == null || c.volume === '' ? '' : String(c.volume),
-        lu: lus.has(String(c.id)),
-        dl: dl.has(String(c.id)),
+        // Lu ou téléchargé dans une autre version compte aussi (FIC-04).
+        lu: [c, ...(c.versions || [])].some(v => lus.has(String(v.id))),
+        dl: [c, ...(c.versions || [])].some(v => dl.has(String(v.id))),
         courant: String(c.id) === String(o.courant),
     }));
 };

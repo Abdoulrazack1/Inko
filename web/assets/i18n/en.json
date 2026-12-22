@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Toutes les équipes": "All teams",
+    "Équipe de traduction préférée": "Preferred translation team",
+    "Masquer les autres": "Hide the others",
+    "Équipe de traduction": "Translation team",
+    "Choisir une autre version de ce chapitre": "Choose another version of this chapter",
+    "Autre version": "Other version",
     "Couverture précédente": "Previous cover",
     "Couverture suivante": "Next cover",
     "Couvertures des tomes": "Volume covers",
@@ -2614,9 +2620,6 @@
     ": tout passe alors par le hub, ou ne se fait pas.": ": everything then goes through the hub, or doesn’t happen.",
     "Mode strict : tout passe par le hub": "Strict mode: everything goes through the hub",
     "Mode normal": "Normal mode",
-    "Équipe de traduction": "Translation group",
-    "Toutes (version habituelle)": "All (usual version)",
-    "Masquer les autres équipes": "Hide other groups",
     "Plus de filtres": "More filters",
     "un appui garde, deux appuis écartent": "tap once to keep, twice to exclude",
     "Années": "Years",
@@ -2831,6 +2834,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^(\\d+) versions$", "$1 versions"],
     ["^(\\d+) non lues?$", "$1 unread"],
     ["^« (.+) » ne t’enverra plus de notification$", "“$1” will no longer notify you"],
     ["^(\\d+) nouveaux chapitres · reprends au (.+)$", "$1 new chapters · pick up at $2"],
