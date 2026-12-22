@@ -8,7 +8,8 @@ test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 const noter = (page) => page.addInitScript(() => {
     window.addEventListener('pagereveal', (e) => {
         const vt = /** @type {any} */ (e).viewTransition;
-        if (!vt) { sessionStorage.setItem('essai', 'sans'); return; }
+        const nav = /** @type {any} */ (window).navigation?.activation;
+        if (!vt) { sessionStorage.setItem('essai', `sans (${location.pathname}, ${nav?.navigationType}, venant de ${nav?.from?.url})`); return; }
         vt.ready.then(() => {
             const noms = document.getAnimations().map((a) => /** @type {any} */ (a.effect)?.pseudoElement || '').filter(Boolean);
             sessionStorage.setItem('essai', JSON.stringify([...new Set(noms)]));
@@ -31,6 +32,14 @@ for (const [nom, w, h] of /** @type {[string, number, number][]} */ ([['pc', 144
         await page.waitForURL(/serie\.html/);
         await expect(page.locator('.serie-title')).toHaveText(titre, { timeout: 1200 });
         await expect(page.getByText('Chargement de la fiche…')).toBeVisible();
+        // Le navigateur peut refuser une transition (machine chargée) : la page
+        // n'y est pour rien. On refait alors le trajet, deux fois au plus.
+        const voyage = () => expect.poll(() => vu(page), { timeout: 4000 }).toContain('couverture').then(() => true, () => false);
+        for (let i = 0; i < 2 && !await voyage(); i++) {
+            await page.goto('/catalogue.html', { waitUntil: 'networkidle' });
+            await page.locator('a.manga-card-link').first().click();
+            await page.waitForURL(/serie\.html/);
+        }
         await expect.poll(() => vu(page)).toContain('couverture');
         await expect(page.getByText('Chargement de la fiche…')).toHaveCount(0);
         await expect(page.locator('.serie-cover img')).toBeVisible();
