@@ -12,8 +12,6 @@
 .st-head { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--sp-4); margin-bottom: var(--sp-5); }
 .st-head > * { grid-column: 1; }
 .st-head > .btn { grid-column: 2; grid-row: 1 / span 2; }
-.st-badge-ico { display: flex; color: var(--text3); }
-.st-badge.on .st-badge-ico { color: var(--accent-text, var(--accent)); }
 .st-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; margin-bottom: var(--sp-1); }
 .st-head p { color: var(--text2); font-size: var(--t-s); margin: 0; }
 .st-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
@@ -22,19 +20,50 @@
 .st-card .l { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-2); }
 .st-card.accent .v { color: var(--accent-text, var(--orange)); }
 .st-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-feuille); padding: var(--sp-5); margin-bottom: var(--sp-5); }
+/* Deux colonnes sur grand écran. Un bloc vide ou masqué ne laisse pas de trou. */
+.st-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+.st-grille > * { min-width: 0; }
+.st-grille > :empty { display: none; }
+.st-grille .st-panel, .st-grille .st-cards { margin: 0; }
+.st-grille > div > .st-panel { height: 100%; box-sizing: border-box; }
+@media (min-width: 1000px) {
+  .st-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .st-cards, .st-large { grid-column: 1 / -1; }
+  .st-act { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-6); }
+  .st-act li:nth-child(2) { border-top: 0; padding-top: 0; }
+}
+.st-export { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.st-export > div { flex: 1 1 260px; }
+.st-panel.st-export h2 { margin-bottom: var(--sp-1); }
+.st-export-aide { margin: 0; font-size: var(--t-s); color: var(--text2); }
+.st-titre { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.st-panel .st-titre h2 { margin: 0; }
+.st-compte { font-size: var(--t-s); font-weight: 400; color: var(--text3); }
+.st-note { margin: 0; font-size: var(--t-xs); color: var(--text3); }
+.st-succes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+.st-succes li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--sp-3); align-items: center; font-size: var(--t-s); }
+.st-succes-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-pastille); background: var(--bg4); color: var(--text2); }
+.st-succes p { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; }
+.st-succes .so-barre { margin: var(--sp-1) 0; }
+.sp-table small { display: block; font-size: var(--t-xs); font-weight: 400; color: var(--text3); }
 .st-panel h2 { font-size: var(--t-m); font-weight: 600; margin-bottom: var(--sp-4); }
 /* Heatmap */
-.hm { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: var(--sp-1); overflow-x: auto; padding-bottom: var(--sp-2); }
-.hm i { width: 12px; height: 12px; border-radius: var(--r-trait); background: var(--hm0); }
+/* Une colonne par semaine, sur toute la largeur : aucun défilement. */
+.hm { display: grid; grid-template-columns: repeat(53, minmax(0, 1fr)); column-gap: var(--sp-1); grid-template-rows: repeat(7, auto); grid-auto-flow: column; row-gap: var(--sp-1); }
+.hm i { aspect-ratio: 1; border-radius: var(--r-trait); background: var(--hm0); }
+.hm-mois { position: relative; height: 1.4em; overflow: hidden; margin-top: var(--sp-2); font-size: var(--t-xs); color: var(--text3); }
+.hm-mois span { position: absolute; left: calc(var(--c) * 100% / 53); white-space: nowrap; }
 .hm i.l1 { background: var(--hm1); } .hm i.l2 { background: var(--hm2); }
 .hm i.l3 { background: var(--hm3); } .hm i.l4 { background: var(--hm4); }
 .hm-legend { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-3); justify-content: flex-end; }
 .hm-legend i { width: 12px; height: 12px; border-radius: var(--r-trait); display: inline-block; }
-/* Activity */
-.act { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); font-size: var(--t-s); }
-.act:first-child { border-top: none; }
-.act .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
-.act .when { margin-left: auto; font-size: var(--t-xs); color: var(--text3); }
+/* Activité récente : la série, ce qui s'est passé, quand. */
+.st-act { list-style: none; margin: 0; padding: 0; }
+.st-act li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--border); font-size: var(--t-s); }
+.st-act li:first-child { border-top: 0; padding-top: 0; }
+.st-act a, .st-act b { color: var(--text); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-act span { grid-column: 1; color: var(--text2); }
+.st-act time { grid-column: 2; grid-row: 1; font-size: var(--t-xs); color: var(--text3); }
 .st-empty { text-align: center; padding: var(--sp-7) var(--sp-5); color: var(--text3); }
 
 /* ── Les chiffres derrière la couleur ─────────────────────────
@@ -87,6 +116,7 @@
 .sp-dates fieldset { border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-2); min-width: 0; }
 .sp-dates label { display: grid; gap: var(--sp-0); font-size: var(--t-s); color: var(--text2); flex: 1 1 120px; }
 .sp-dates input { min-height: 40px; width: 100%; background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: 0 var(--sp-2); font: inherit; }
+.sp-choix [aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .sp-table { width: 100%; border-collapse: collapse; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
 .sp-table th, .sp-table td { padding: var(--sp-2) var(--sp-1); text-align: right; border-top: 1px solid var(--border); }
 .sp-table th:first-child { text-align: left; font-weight: 500; color: var(--text2); }
@@ -157,4 +187,10 @@
   .st-card .v { font-size: var(--t-xl); }
   .st-card .l { font-size: var(--t-xs); }
   .st-panel { padding: var(--sp-4); }
+  .st-grille { gap: var(--sp-4); }
+  /* Cinq mois lisibles plutôt qu'une année en points de 2 px. */
+  .hm { grid-template-columns: repeat(22, minmax(0, 1fr)); }
+  .hm-passe { display: none; }
+  .hm-mois span { left: calc((var(--c) - 31) * 100% / 22); }
+  .hm i:nth-child(-n + 217) { display: none; }
 }

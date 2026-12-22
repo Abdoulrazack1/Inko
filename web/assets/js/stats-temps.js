@@ -74,19 +74,19 @@
         let r;
         try { r = await window.API.me.tempsSeries(); } catch (e) { el.hidden = true; return; }
         const series = (r && r.series) || [];
+        // Sans mesure, « Vitesse de lecture » le dit déjà, juste à côté.
+        if (!series.length) { el.hidden = true; return; }
         let vue = window.Storage?.getPref?.('statsTempsVue');
         if (!VUES[vue]) vue = 'serie';
         const peindre = () => {
             const lignes = regrouper(series, vue, { tags: connus('inko_tags_series'), auteurs: connus('inko_auteurs_series'), nomSource: (s) => MH.sourceName?.(s) || s });
             el.innerHTML = String(MH.html`<h2 id="sttTitre">Temps par série, source, genre et auteur</h2>
-                ${series.length ? MH.html`
                 <div class="seg stt-vues" role="group" aria-labelledby="sttTitre">
                     ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="${k === vue ? 'active' : ''}">${v}</button>`)}
                 </div>
                 ${tableau(lignes, vue, r.total)}
                 ${vue === 'auteur' ? MH.html`<p class="stt-note">Les auteurs viennent des fiches ouvertes sur cet appareil, ou de tes corrections.</p>` : ''}
-                ${vue === 'genre' ? MH.html`<p class="stt-note">Une série de plusieurs genres compte dans chacun. Les genres viennent des fiches ouvertes sur cet appareil.</p>` : ''}`
-                : MH.html`<p class="stt-note">Pas encore de temps mesuré par série. Il se compte quand tu lis dans Inko.</p>`}`);
+                ${vue === 'genre' ? MH.html`<p class="stt-note">Une série de plusieurs genres compte dans chacun. Les genres viennent des fiches ouvertes sur cet appareil.</p>` : ''}`);
             el.querySelectorAll('[data-vue]').forEach((b) => b.addEventListener('click', () => {
                 vue = b.dataset.vue;
                 window.Storage?.setPref?.('statsTempsVue', vue);

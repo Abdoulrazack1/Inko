@@ -607,30 +607,14 @@
         if (!el) return;
         try {
             const stats = await fetchStats();
-            const t = stats.totals || {};
-            const heat = stats.heatmap || {};
-            const activeDays = Object.keys(heat).length;
-            const chapters = t.chapters_read || 0;
-            const streak = stats.streak?.current || 0;
-            const BADGES = [
-                { ico: 'book', name: 'Premier pas',      desc: 'Lire son premier chapitre',     ok: chapters >= 1 },
-                { ico: 'flame', name: 'Lancé',            desc: '10 chapitres lus',              ok: chapters >= 10 },
-                { ico: 'target', name: 'Centurion',        desc: '100 chapitres lus',             ok: chapters >= 100 },
-                { ico: 'trophy', name: 'Dévoreur',         desc: '1 000 chapitres lus',           ok: chapters >= 1000 },
-                { ico: 'heart', name: 'Coup de cœur',     desc: 'Ajouter un favori',             ok: (t.favorites || 0) >= 1 },
-                { ico: 'layers', name: 'Collectionneur',   desc: '10 séries dans la bibliothèque', ok: (t.library || 0) >= 10 },
-                { ico: 'star', name: 'Critique',         desc: 'Donner un avis',                ok: (t.ratings || 0) >= 1 },
-                { ico: 'calendar', name: 'Régulier',         desc: '7 jours de lecture actifs',     ok: activeDays >= 7 },
-                { ico: 'zap', name: 'En feu',           desc: '3 jours d\'affilée',            ok: streak >= 3 },
-                { ico: 'moon', name: 'Marathonien',      desc: '30 jours de lecture actifs',    ok: activeDays >= 30 },
-            ];
-            el.innerHTML = BADGES.map(b => `
-                <div class="card" style="padding:14px;text-align:center;${b.ok ? '' : 'opacity:.38;filter:grayscale(.7)'}">
-                    <div style="margin-bottom:6px;color:${b.ok ? 'var(--accent)' : 'var(--text3)'}">${MH.icon(b.ico, 28)}</div>
-                    <div style="font-weight:700;font-size:var(--t-s)">${b.name}</div>
-                    <div style="font-size:var(--t-xs);color:var(--text3);margin-top:3px">${b.desc}</div>
-                    <div style="font-size:var(--t-xs);font-weight:700;margin-top:8px;color:${b.ok ? 'var(--green)' : 'var(--text3)'}">${b.ok ? 'DÉBLOQUÉ' : 'VERROUILLÉ'}</div>
-                </div>`).join('');
+            const BADGES = window.MHSucces.liste(stats, await API.me.favorites().catch(() => []));
+            el.innerHTML = String(MH.html`${BADGES.map(b => MH.html`<div class="succes${b.ok ? ' succes-eu' : ''}">
+                    <span class="succes-ico" aria-hidden="true">${MH.brut(MH.icon(b.ico, 24))}</span>
+                    <div><strong>${b.name}</strong><p>${b.desc}</p>
+                        ${b.ok ? MH.html`<p class="succes-etat">Débloqué</p>` : MH.html`<div class="succes-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div><p>${MH.fmt(b.val)} / ${MH.fmt(b.but)}</p>`}</div>
+                </div>`)}`);
+            const compte = document.getElementById('badgesCompte');
+            if (compte) compte.textContent = `${BADGES.filter(b => b.ok).length} sur ${BADGES.length} débloqués`;
 
             // Mini-aperçu (vue d'ensemble) : les 4 derniers badges débloqués
             const mini = document.getElementById('badgesMini');
