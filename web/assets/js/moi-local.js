@@ -189,7 +189,7 @@
             mangaIds: (l.items || []).map(idItem),
         }),
         note: (n) => ({
-            kind: 'note', mood: null, page: null, chapterId: null, source: null, cover: null, mangaTitle: null,
+            kind: 'note', mood: null, couleur: null, page: null, chapterId: null, source: null, cover: null, mangaTitle: null,
             ...n,
             pinned: !!n.pinned, image: !!n.image, chapterNum: numero(n.chapterNum), updatedAt: n.updatedAt || n.createdAt,
         }),

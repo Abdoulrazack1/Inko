@@ -279,6 +279,7 @@
                     <button class="reader-pop-item" id="btnNovelFind" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span>Rechercher dans le chapitre</span><kbd>F</kbd></button>
                     <!-- Audit AMEL-20 : sommaire des sections détectées dans le texte -->
                     <button class="reader-pop-item" id="btnNovelToc" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Sommaire du chapitre</span></button>
+                    <button class="reader-pop-item" id="btnNovelPassages" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="m9 11-5 5v4h4l5-5"/><path d="m9 11 7-7 5 5-7 7z"/></svg><span>Mes passages surlignés</span></button>
                     <button class="reader-pop-item" id="btnMarkRead" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg><span>Marquer lu jusqu'ici</span></button>
                     <button class="reader-pop-item" id="btnNovelDl" role="menuitem"></button>
                 </div>
@@ -290,6 +291,7 @@
         el.querySelector('#btnNovelSettings').addEventListener('click', toggleSettings);
         window.MHBarre.menu(el.querySelector('#btnNovelPlus'), el.querySelector('#novelPlusMenu'));
         el.querySelector('#btnMarkRead').addEventListener('click', markUpToHere);
+        el.querySelector('#btnNovelPassages').addEventListener('click', () => passages.ouvrirListe());
         el.querySelector('#btnNovelTTS').addEventListener('click', TTS.toggle);
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
         el.querySelector('#btnNotes')?.addEventListener('click', openNotes);
@@ -333,24 +335,8 @@
     // tomber parce qu'on cherche un mot.
     //
     // La comparaison ignore la casse ET les accents, sans quoi « evenement » ne
-    // trouverait pas « événement » — ce qui est le cas le plus fréquent sur des
-    // traductions de fans. Le pliage est fait CARACTÈRE PAR CARACTÈRE, à
-    // longueur constante : une normalisation NFD décalerait les positions et
-    // surlignerait à côté.
-    const ACCENTS_PLIES = {
-        'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a', 'ã': 'a', 'å': 'a',
-        'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
-        'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
-        'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o', 'õ': 'o',
-        'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u',
-        'ç': 'c', 'ñ': 'n', 'ý': 'y', 'ÿ': 'y',
-        '’': "'", '‘': "'", '“': '"', '”': '"',
-    };
-    function plier(s) {
-        let out = '';
-        for (const c of String(s).toLowerCase()) out += ACCENTS_PLIES[c] || c;
-        return out;
-    }
+    // trouverait pas « événement » (`plier`, partagé avec surlignages.js).
+    const plier = (t) => window.MHSurlignages.plier(t);
 
     let rechercheOuverte = false;
     let rechercheHits = [];
@@ -369,7 +355,7 @@
         zone.normalize();
         rechercheHits = [];
         rechercheIdx = -1;
-        dessinerCitations();   // FEA-14 : les nœuds ont changé
+        redessiner();   // FEA-14 : les nœuds ont changé
     }
 
     function surligner(terme) {
@@ -419,7 +405,7 @@
             if (curseur < brut.length) frag.appendChild(document.createTextNode(brut.slice(curseur)));
             noeud.parentNode.replaceChild(frag, noeud);
         }
-        dessinerCitations();   // FEA-14 : les nœuds ont changé
+        redessiner();   // FEA-14 : les nœuds ont changé
 
         if (rechercheHits.length) allerAuHit(0);
         majCompteurRecherche();
@@ -514,44 +500,38 @@
     }
     function openNotes() { window.NotesUI?.open(notesContext()); }
 
-    // ── Citer un passage (audit AMEL-44) ─────────────────────
-    // Prendre une note sur un roman demandait de retaper le passage, ou de
-    // décrire de mémoire ce qu'on venait de lire. Le champ `page` existait
-    // pourtant déjà pour l'ancrage — il n'était simplement jamais rempli
-    // depuis le texte.
-    //
-    // Un bouton flottant apparaît sur toute sélection d'une longueur
-    // significative, à l'endroit de la sélection. Il disparaît dès qu'on
-    // désélectionne : une action contextuelle qui reste à l'écran devient un
-    // encombrement.
-    const CITATION_MIN = 12;
-    const CITATION_MAX = 600;
-
-    // ROM-02 : la citation est devenue une barre d'actions sur la sélection —
-    // surligner, annoter, citer, définir, traduire, partager, masquer.
+    // ── Surligner, annoter, retrouver (AMEL-44, ROM-01, ROM-02) ──
+    // La barre, le dessin et la liste sont dans surlignages.js, partagé avec
+    // les EPUB importés ; ici, ce que seul ce lecteur sait faire d'un passage.
     const MOT_MAX = 40;               // « Définir » : un mot ou une courte expression
     const langueTexte = () => (document.getElementById('novelContent')?.lang || 'fr').slice(0, 2).toLowerCase();
+    const passages = window.MHSurlignages.creer({
+        zone: () => (currentChap && currentText ? document.getElementById('novelContent') : null),
+        contexte: notesContext,
+        nomDe: (n) => chapters.find((c) => String(c.id) === String(n.chapterId))?.title || ('Chapitre ' + (n.chapterNum ?? '?')),
+        ouvrir: (n) => { location.href = MH.readerHref(manga.id, n.chapterId, n.source, n.page) + '&passage=' + encodeURIComponent(n.id); },
+        defiler: (plage) => {
+            const r = plage.getBoundingClientRect(), c = estPagine() && conteneurPagine();
+            if (c) c.scrollLeft += Math.floor((r.left - c.getBoundingClientRect().left) / c.clientWidth) * c.clientWidth;
+            else window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.3, behavior: 'instant' });
+        },
+        actions: (texte) => [
+            texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
+            ['traduire', 'Traduire', () => traduireSelection(texte)],
+            // ROM-11 : un nom de un à quatre mots se renomme depuis la sélection.
+            window.MH.remplacements && texte.length <= 80 && texte.split(' ').length <= 4 && ['remplacer', 'Remplacer…', () => remplacerSelection(texte)],
+            window.MH.nettoyage && texte.length >= 3 && texte.length <= 200 && ['masquer', 'Masquer ce passage', () => {
+                if (!window.MH.nettoyage.ajouter(API.sources.current, manga.id, texte, 'serie')) return;
+                window.getSelection()?.removeAllRanges();
+                renettoyer();
+                MH.toast?.('Passage masqué dans toute la série. Réglages de lecture › Nettoyage pour revenir en arrière.');
+            }],
+        ],
+    });
+    const highlightDispo = () => !!(window.CSS && CSS.highlights && typeof window.Highlight === 'function');
+    // Mêmes nœuds de texte, mêmes raisons de redessiner (ROM-14).
+    function redessiner() { dessinerBionique(); passages.dessiner(); }
 
-    function extraitDe(texte) {
-        return texte.length > CITATION_MAX ? texte.slice(0, CITATION_MAX) + '…' : texte;
-    }
-    function referenceCitation() {
-        const ch = currentChap.title || ('Chapitre ' + currentChap.chapter);
-        return `${manga.title}, ${ch}`;
-    }
-
-    async function surlignerSelection(texte) {
-        try {
-            const r = await API.me.addNote(Object.assign(notesContext(), { page: scrollPct(), body: `« ${extraitDe(texte)} »`, kind: 'citation' }));
-            MH.toast?.(r && r.enAttente ? 'Surlignage gardé : il partira au retour du réseau' : 'Passage surligné (dans ton journal)');
-            window.dispatchEvent(new CustomEvent('notes:change'));
-        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.(e.message); }
-    }
-    async function citerSelection(texte) {
-        const t = `« ${extraitDe(texte)} »\n— ${referenceCitation()}`;
-        try { await navigator.clipboard.writeText(t); MH.toast?.('Citation copiée'); }
-        catch (e) { MH.toast?.('Copie refusée par le navigateur : Ctrl+C sur la sélection'); }
-    }
     function ouvrirWiktionnaire(mot) {
         const l = ['fr', 'en', 'es', 'de', 'it', 'pt'].includes(langueTexte()) ? langueTexte() : 'fr';
         window.open(`https://${l}.wiktionary.org/wiki/${encodeURIComponent(mot.toLowerCase())}`, '_blank', 'noopener,noreferrer');
@@ -600,180 +580,6 @@
         } catch (e) { /* on passe au site */ }
         window.open(`https://www.deepl.com/translator#${encodeURIComponent(de || 'auto')}/${encodeURIComponent(vers)}/${encodeURIComponent(texte.slice(0, 2000))}`, '_blank', 'noopener,noreferrer');
     }
-    async function partagerSelection(texte) {
-        const t = `« ${extraitDe(texte)} »\n— ${referenceCitation()}`;
-        if (navigator.share) {
-            try { await navigator.share({ text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-        }
-        citerSelection(texte);
-    }
-
-    function armerCitation() {
-        const zone = document.getElementById('novelContent');
-        if (!zone || zone.dataset.citeArme === '1') return;
-        zone.dataset.citeArme = '1';
-
-        const retirer = () => document.getElementById('novelSelBar')?.remove();
-
-        const proposer = () => {
-            const sel = window.getSelection();
-            const texte = String(sel || '').replace(/\s+/g, ' ').trim();
-            if (!texte || texte.length < 2 || !sel.rangeCount) { retirer(); return; }
-            // La sélection doit être DANS le texte du chapitre : sélectionner le
-            // titre de la page ou un bouton n'a rien d'une citation.
-            if (!zone.contains(sel.anchorNode)) { retirer(); return; }
-
-            retirer();
-            const r = sel.getRangeAt(0).getBoundingClientRect();
-            const long = texte.length >= CITATION_MIN;
-            const actions = [
-                long && ['surligner', 'Surligner', () => surlignerSelection(texte)],
-                long && ['annoter', 'Annoter', () => window.NotesUI?.open(Object.assign(notesContext(), { page: scrollPct(), prefill: `« ${extraitDe(texte)} »\n\n` }))],
-                long && ['citer', 'Citer', () => citerSelection(texte)],
-                texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
-                ['traduire', 'Traduire', () => traduireSelection(texte)],
-                long && ['partager', 'Partager', () => partagerSelection(texte)],
-                // ROM-11 : un nom de un à quatre mots se renomme depuis la sélection.
-                window.MH.remplacements && texte.length <= 80 && texte.split(' ').length <= 4 && ['remplacer', 'Remplacer…', () => remplacerSelection(texte)],
-                window.MH.nettoyage && texte.length >= 3 && texte.length <= 200 && ['masquer', 'Masquer ce passage', () => {
-                    if (!window.MH.nettoyage.ajouter(API.sources.current, manga.id, texte, 'serie')) return;
-                    window.getSelection()?.removeAllRanges();
-                    renettoyer();
-                    MH.toast?.('Passage masqué dans toute la série. Réglages de lecture › Nettoyage pour revenir en arrière.');
-                }],
-            ].filter(Boolean);
-            const barre = document.createElement('div');
-            barre.id = 'novelSelBar';
-            barre.className = 'novel-sel-bar';
-            barre.setAttribute('role', 'toolbar');
-            barre.setAttribute('aria-label', 'Actions sur le passage sélectionné');
-            barre.innerHTML = MH.html`${actions.map(([k, libelle]) => MH.html`<button type="button" data-sel="${k}">${libelle}</button>`)}`;
-            document.body.appendChild(barre);
-            const largeur = barre.offsetWidth || 320;
-            barre.style.top = Math.max(8, r.top - 46) + 'px';
-            barre.style.left = Math.min(window.innerWidth - largeur - 8, Math.max(8, r.left)) + 'px';
-            // `mousedown` empêché : un clic sur la barre ne doit pas défaire la sélection avant l'action.
-            barre.addEventListener('mousedown', (e) => e.preventDefault());
-            barre.addEventListener('click', (e) => {
-                const b = e.target.closest('[data-sel]');
-                const a = b && actions.find(([k]) => k === b.dataset.sel);
-                if (!a) return;
-                retirer();
-                a[2]();
-            });
-        };
-
-        // `selectionchange` plutôt que `mouseup` : couvre aussi la sélection au
-        // clavier (Maj+flèches) et au toucher, où `mouseup` n'existe pas.
-        document.addEventListener('selectionchange', () => {
-            clearTimeout(armerCitation._t);
-            armerCitation._t = setTimeout(proposer, 180);
-        });
-        window.addEventListener('scroll', retirer, { passive: true });
-    }
-
-    // ── FEA-14 : les passages cités restent visibles ─────────
-    // « Citer dans le journal » (AMEL-44) range un passage dans une note
-    // (« « extrait » » en tête du texte). En rouvrant le chapitre, rien ne
-    // disait plus où il était. On le retrouve dans le texte et on le surligne.
-    //
-    // Par la Custom Highlight API, pas en enveloppant le texte dans des
-    // balises : le DOM du chapitre ne bouge pas, donc la recherche (F), la
-    // synthèse vocale et les ancres du sommaire continuent de s'y repérer.
-    // Un navigateur sans cette API (vieille WebView Android) n'affiche
-    // rien de plus — et rien de moins non plus.
-    //
-    // La citation a été prise espaces écrasés (`\s+` → un espace) et au plus
-    // CITATION_MAX caractères (puis « … ») ; on compare de la même façon, sans
-    // casse ni accents (`plier`, à longueur constante). Un passage à cheval
-    // sur plusieurs paragraphes est suivi d'un paragraphe au suivant.
-    const ATTACHE_CITATION = 60;      // on cherche le début, pas tout le passage
-
-    /** Les passages cités dans les notes de CE chapitre. */
-    function citationsDe(notes, chapterId) {
-        const out = [];
-        for (const n of notes || []) {
-            if (n.chapterId !== chapterId) continue;
-            const m = /^«\s*([\s\S]+?)\s*»/.exec(String(n.body || '').trim());
-            if (!m) continue;
-            const t = m[1].replace(/…$/, '').replace(/\s+/g, ' ').trim();
-            if (t.length >= CITATION_MIN) out.push(t);
-        }
-        return out;
-    }
-
-    /** Texte d'un bloc, espaces écrasés, et pour chaque caractère son nœud et sa position. */
-    function texteAplati(bloc) {
-        const carte = [];
-        let texte = '';
-        const it = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
-        let n;
-        while ((n = it.nextNode())) {
-            const v = n.nodeValue || '';
-            for (let k = 0; k < v.length; k++) {
-                const blanc = /\s/.test(v[k]);
-                if (blanc && (!texte.length || texte[texte.length - 1] === ' ')) continue;
-                texte += blanc ? ' ' : v[k];
-                carte.push([n, k]);
-            }
-        }
-        if (texte.endsWith(' ')) { texte = texte.slice(0, -1); carte.pop(); }   // retour à la ligne final
-        return { texte: plier(texte), carte };
-    }
-
-    /** Les plages (Range) à surligner pour ces citations, dans `zone`. */
-    function plagesCitees(zone, citations) {
-        const blocs = [...zone.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre')]
-            .filter(b => !b.querySelector('p, li'));
-        const aplatis = blocs.map(texteAplati).filter(a => a.texte.length);
-        // Les blocs mis bout à bout, séparés d'un espace — exactement comme la
-        // sélection les avait aplatis. On cherche là-dedans, puis on découpe.
-        const debuts = [];
-        let tout = '';
-        for (const a of aplatis) { if (tout) tout += ' '; debuts.push(tout.length); tout += a.texte; }
-        const plages = [];
-        for (const c of citations) {
-            const cible = plier(c);
-            const at = tout.indexOf(cible.slice(0, ATTACHE_CITATION));
-            if (at < 0) continue;                  // le texte a changé à la source
-            const fin = Math.min(tout.length, at + cible.length);
-            aplatis.forEach((a, k) => {
-                const i = Math.max(at, debuts[k]) - debuts[k];
-                const j = Math.min(fin, debuts[k] + a.texte.length) - debuts[k];
-                if (j <= i) return;
-                const r = document.createRange();
-                r.setStart(a.carte[i][0], a.carte[i][1]);
-                r.setEnd(a.carte[j - 1][0], a.carte[j - 1][1] + 1);
-                plages.push(r);
-            });
-        }
-        return plages;
-    }
-
-    // Les citations du chapitre, gardées : la recherche (F) découpe et recolle
-    // les nœuds de texte, ce qui vide les plages — on les redessine alors
-    // sans redemander les notes au serveur.
-    let citationsCourantes = [];
-    const highlightDispo = () => !!(window.CSS && CSS.highlights && typeof window.Highlight === 'function');
-    function dessinerCitations() {
-        if (!highlightDispo()) return;
-        dessinerBionique();   // ROM-14 : mêmes nœuds de texte, mêmes raisons de redessiner
-        const zone = document.getElementById('novelContent');
-        const plages = zone && citationsCourantes.length ? plagesCitees(zone, citationsCourantes) : [];
-        if (plages.length) CSS.highlights.set('inko-cite', new window.Highlight(...plages));
-        else CSS.highlights.delete('inko-cite');
-    }
-    async function surlignerCitations() {
-        if (!highlightDispo()) return;
-        if (!currentChap || !window.API?.isLoggedIn?.()) return;
-        let notes = [];
-        try { notes = (await API.me.notes({ manga: manga.id })).notes || []; } catch (e) { return; }
-        citationsCourantes = citationsDe(notes, currentChap.id);
-        dessinerCitations();
-    }
-    // Une note ajoutée, modifiée ou retirée depuis le panneau : on redessine.
-    window.addEventListener('notes:change', () => { surlignerCitations(); });
-
     // ── Synthèse vocale (Text-to-Speech, Web Speech API) ──
     //
     // FEA-11 : ce qu'un livre audio fait et que la synthèse ne faisait pas.
@@ -1027,6 +833,7 @@
     })();
 
     // ── Contenu ──
+    let passageMontre = false;   // ROM-01 : `?passage=` n'y ramène qu'une fois
     let dernierNettoyage = [];
     let derniersRemplacements = 0;
     /** ROM-08 : redessine le chapitre après un changement de règles, à la même hauteur. */
@@ -1107,9 +914,9 @@
         indexerSections(el);
         window.MHNotesBulle?.armer(el);   // ROM-13 : les appels de note s'ouvrent en bulle
         majTempsRestant();
-        armerCitation();   // audit AMEL-44
-        surlignerCitations();   // FEA-14
-        dessinerBionique();     // ROM-14
+        redessiner();
+        const voulu = new URLSearchParams(location.search).get('passage');
+        passages.charger().then(() => { if (voulu && !passageMontre) { passageMontre = true; passages.montrer(voulu); } });
     }
 
     // ── Sommaire du texte (audit AMEL-20) ────────────────────

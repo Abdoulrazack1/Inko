@@ -16,7 +16,7 @@ const MOODS = ['love', 'wow', 'laugh', 'cry', 'angry', 'think', 'fear', 'meh'];
 // STA-08 : l'image ne voyage jamais avec la liste (500 notes, 500 images) ;
 // la note dit seulement qu'elle existe.
 const COLONNES = `id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood,
-    created_at, updated_at, kind, pinned, image IS NOT NULL AS avec_image`;
+    created_at, updated_at, kind, pinned, couleur, image IS NOT NULL AS avec_image`;
 const relire = async (id) => mapNote((await pool.query(`SELECT ${COLONNES} FROM reading_notes WHERE id = ?`, [id]))[0][0]);
 
 function mapNote(r) {
@@ -36,12 +36,15 @@ function mapNote(r) {
         kind: r.kind || 'note',
         pinned: !!r.pinned,
         image: !!r.avec_image,
+        couleur: r.couleur || null,
     };
 }
 
 // Types d'entrée du journal (migration 23). « note » reste le défaut : les
 // notes prises dans le lecteur n'ont rien à préciser.
 const KINDS = ['note', 'citation', 'reflexion'];
+// ROM-01 : la couleur d'un passage surligné dans un roman.
+const COULEURS = ['jaune', 'vert', 'bleu', 'rose'];
 
 // GET /api/me/notes?manga=&q=&limit=  — journal (tout) ou notes d'une série
 async function listNotes(req, res, next) {
@@ -104,11 +107,12 @@ async function createNote(req, res, next) {
         const createdAt = quand && !Number.isNaN(quand.getTime()) && quand.getTime() <= Date.now() ? quand : new Date();
         const [r] = await pool.query(
             `INSERT INTO reading_notes
-                (user_id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood, kind, created_at, image)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                (user_id, manga_id, source, manga_title, cover, chapter_id, chapter_num, page, body, mood, kind, created_at, image, couleur)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [req.user.id, b.mangaId, b.source || null, b.mangaTitle || null, couverture.brute(b.cover),
              b.chapterId || null, b.chapterNum != null && b.chapterNum !== '' ? b.chapterNum : null,
-             b.page != null ? parseInt(b.page, 10) : null, body, mood, kind, createdAt, image]
+             b.page != null ? parseInt(b.page, 10) : null, body, mood, kind, createdAt, image,
+             COULEURS.includes(b.couleur) ? b.couleur : null]
         );
         res.json({ ok: true, note: await relire(r.insertId) });
     } catch (e) { next(e); }
@@ -118,10 +122,13 @@ async function createNote(req, res, next) {
 async function updateNote(req, res, next) {
     try {
         const b = req.body || {};
-        // Épingler/désépingler seul : pas besoin de renvoyer le texte.
-        if (b.body === undefined && typeof b.pinned === 'boolean') {
-            const [r0] = await pool.query('UPDATE reading_notes SET pinned = ? WHERE id = ? AND user_id = ?',
-                [b.pinned ? 1 : 0, req.params.id, req.user.id]);
+        // Épingler ou changer la couleur seuls : pas besoin de renvoyer le texte.
+        const seul = b.body !== undefined ? null
+            : typeof b.pinned === 'boolean' ? ['pinned', b.pinned ? 1 : 0]
+                : COULEURS.includes(b.couleur) ? ['couleur', b.couleur] : null;
+        if (seul) {
+            const [r0] = await pool.query(`UPDATE reading_notes SET ${seul[0]} = ? WHERE id = ? AND user_id = ?`,
+                [seul[1], req.params.id, req.user.id]);
             if (!r0.affectedRows) return res.status(404).json({ error: 'Note introuvable' });
             return res.json({ ok: true, note: await relire(req.params.id) });
         }
@@ -142,6 +149,7 @@ async function updateNote(req, res, next) {
         const sets = ['body = ?'];
         const vals = [body];
         if (KINDS.includes(b.kind)) { sets.push('kind = ?'); vals.push(b.kind); }
+        if (COULEURS.includes(b.couleur)) { sets.push('couleur = ?'); vals.push(b.couleur); }
         if (typeof b.pinned === 'boolean') { sets.push('pinned = ?'); vals.push(b.pinned ? 1 : 0); }
         if (MOODS.includes(b.mood)) { sets.push('mood = ?'); vals.push(b.mood); }
         else if (b.mood === null)   { sets.push('mood = NULL'); }

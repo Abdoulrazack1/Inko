@@ -86,7 +86,7 @@ const GESTES = [
     ['PUT', '/me/progress/m1', { chapterId: 'c1', chapter: '1', page: 3, totalPages: 10, source: 'mangadex' }],
     ['POST', '/me/read-chapters', { mangaId: 'm1', chapterId: 'c1', chapter: '1', source: 'mangadex' }],
     ['PUT', '/me/library/m1', { status: 'reading' }],
-    ['POST', '/me/notes', { mangaId: 'm1', chapterId: 'c1', chapterNum: '1', page: 1, body: 'note', mood: 'wow' }],
+    ['POST', '/me/notes', { mangaId: 'm1', chapterId: 'c1', chapterNum: '1', page: 1, body: 'note', mood: 'wow', couleur: 'vert' }],
     ['POST', '/me/lists', { name: 'L' }],
     ['PUT', '/me/settings', { theme: 'dark' }],
     ['POST', '/me/temps-lecture', { secondes: 60 }],

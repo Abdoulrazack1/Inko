@@ -46,6 +46,22 @@ test('vignette : une image matricielle légère, jamais une adresse ni du SVG', 
     for (const v of ['https://exemple.test/a.png', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:image/png;base64,<b>', 'data:image/png;base64,' + 'A'.repeat(vignette.MAX), null, 3]) assert.equal(vignette.valider(v), null);
 });
 
+test('un passage surligné garde sa couleur, et en change sans renvoyer son texte (ROM-01)', async (t) => {
+    if (!disponible) return t.skip('base indisponible');
+    const corps = { mangaId: 'rom', chapterId: 'c1', body: '« Le vent se leva sur la plaine »', kind: 'citation' };
+    const { note } = (await appel('createNote', { corps: { ...corps, couleur: 'vert' } })).body;
+    const autre = (await appel('createNote', { corps: { ...corps, couleur: 'url(x)' } })).body.note;
+    try {
+        assert.equal(note.couleur, 'vert');
+        assert.equal(autre.couleur, null, 'une couleur inconnue ne s’enregistre pas');
+        const rose = (await appel('updateNote', { id: note.id, corps: { couleur: 'rose' } })).body.note;
+        assert.deepEqual([rose.couleur, rose.body], ['rose', corps.body]);
+        const annotee = (await appel('updateNote', { id: note.id, corps: { body: corps.body + '\n\nÀ relire', couleur: 'bleu' } })).body.note;
+        assert.deepEqual([annotee.couleur, annotee.body], ['bleu', corps.body + '\n\nÀ relire']);
+        assert.equal((await appel('updateNote', { id: note.id, corps: { couleur: 'noir' } })).statusCode, 400);
+    } finally { for (const n of [note, autre]) await appel('deleteNote', { id: n.id }); }
+});
+
 test('une note porte une image, la rend à son auteur seulement, et la perd sur demande', async (t) => {
     if (!disponible) return t.skip('base indisponible');
     const note = { mangaId: 'm1', chapterId: 'c1', page: 4 };

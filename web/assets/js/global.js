@@ -572,7 +572,7 @@
 
     window.MH.isNovelSource = function (id) {
         const t = window.MH._sourceTypes && window.MH._sourceTypes[id];
-        return t === 'novel' || t === 'book';   // les deux ouvrent le lecteur de texte
+        return t === 'novel' || t === 'book' || id === 'fichier';   // tous ouvrent un lecteur de texte (ROM-01)
     };
     window.MH.isTextSource = window.MH.isNovelSource;   // alias sémantique (audit §15)
 
@@ -736,6 +736,8 @@
     // l'appelant connaît la position (l'historique la stocke), il la passe.
     window.MH.readerHref = function (mangaId, chapterId, source, page) {
         const src = source || window.API?.sources?.current || '';
+        // ROM-01 : un EPUB importé (« fichier:12 ») s'ouvre dans le lecteur de fichiers.
+        if (src === 'fichier') return `localreader.html?id=${encodeURIComponent(String(mangaId).replace(/^fichier:/, ''))}&type=epub`;
         const fichier = window.MH.isNovelSource(src) ? 'lecture.html' : 'chapitre.html';
         const pos = Number(page) > 1 ? `&page=${Math.floor(Number(page))}` : '';
         return `${fichier}?manga=${encodeURIComponent(mangaId)}&chapter=${encodeURIComponent(chapterId)}&source=${encodeURIComponent(src)}${pos}`;
@@ -1692,7 +1694,7 @@
         const r = await window.API.me.addNote({
             mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
             chapterId: n.chapterId, chapterNum: n.chapterNum, page: n.page,
-            body: n.body, mood: n.mood, kind: n.kind, createdAt: n.createdAt, image: n.donneesImage,
+            body: n.body, mood: n.mood, kind: n.kind, couleur: n.couleur, createdAt: n.createdAt, image: n.donneesImage,
         });
         const nouvelle = r && r.note;
         if (nouvelle && n.pinned) {

@@ -29,6 +29,7 @@ test('les publicités connues partent, une règle à soi masque le reste', async
         const r = document.createRange(); r.selectNodeContents(p);
         const s = getSelection(); s.removeAllRanges(); s.addRange(r);
     });
+    await page.getByRole('button', { name: 'Autres actions' }).click();
     await page.locator('#novelSelBar [data-sel="masquer"]').click();
     await expect(texte).not.toContainText('Rejoignez notre groupe');
     await expect(texte).toContainText('Elle reprit sa route');

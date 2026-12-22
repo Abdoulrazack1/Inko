@@ -1064,6 +1064,9 @@ const MIGRATIONS = [
     { version: 57, name: 'favorites.liees — la même série sur plusieurs sources (BIB-09)', apply: async () => {
         if (!(await columnExists('favorites', 'liees'))) await run('ALTER TABLE favorites ADD COLUMN liees TEXT DEFAULT NULL');
     } },
+    { version: 58, name: 'reading_notes.couleur — la couleur d’un passage surligné (ROM-01)', apply: async () => {
+        if (!(await columnExists('reading_notes', 'couleur'))) await run('ALTER TABLE reading_notes ADD COLUMN couleur VARCHAR(8) DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

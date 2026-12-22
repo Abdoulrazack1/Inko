@@ -216,6 +216,11 @@
     min-width: 0; overflow-wrap: anywhere; }   /* UX-11 */
 .jr-note-serie:hover { text-decoration: underline; }
 .jr-citation { font-family: var(--font-read, Georgia, serif); font-style: italic; border-left: 3px solid var(--accent); padding-left: var(--sp-3); }
+.jr-citation[data-couleur] { border-left-color: var(--passage); }
+.jr-citation[data-couleur="jaune"] { --passage: #e8b52f; }
+.jr-citation[data-couleur="vert"] { --passage: #58b777; }
+.jr-citation[data-couleur="bleu"] { --passage: #5b9fe6; }
+.jr-citation[data-couleur="rose"] { --passage: #e57ba6; }
 .jr-note.is-pinned { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .jr-note-tool.on { color: var(--accent-text, var(--accent)); }
 .jr-pinned { margin-bottom: 18px; }

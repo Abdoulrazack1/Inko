@@ -29,15 +29,20 @@ test('un passage : surligner, citer ; un mot : définir', async ({ page, context
     try {
         await selectionner(page, PHRASE);
         await expect(page.locator('#novelSelBar')).toBeVisible();
-        await expect.poll(() => actions(page)).toEqual(['surligner', 'annoter', 'citer', 'traduire', 'partager', 'masquer']);
+        await expect.poll(() => actions(page)).toEqual(['annoter', 'citer', 'traduire', 'partager', 'masquer']);
+        await expect(page.locator('#novelSelBar [data-couleur]')).toHaveCount(4);
+        // Les gestes rares se déplient.
+        await expect(page.locator('[data-sel="masquer"]')).toBeHidden();
+        await page.getByRole('button', { name: 'Autres actions' }).click();
+        await expect(page.locator('[data-sel="masquer"]')).toBeVisible();
 
         await page.locator('#novelSelBar [data-sel="citer"]').click();
         expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`« ${PHRASE} »\n— Roman de test, Chapitre 1`);
 
         await selectionner(page, PHRASE);
-        await page.locator('#novelSelBar [data-sel="surligner"]').click();
+        await page.getByRole('button', { name: 'Surligner en vert' }).click();
         await expect.poll(() => page.evaluate(async (id) => ((await window.API.me.notes({ manga: id })).notes || []).map((n) => n.body), ID)).toEqual([`« ${PHRASE} »`]);
-        await expect.poll(() => page.evaluate(() => (CSS.highlights.get('inko-cite') || { size: 0 }).size)).toBeGreaterThan(0);
+        await expect.poll(() => page.evaluate(() => (CSS.highlights.get('inko-cite-vert') || { size: 0 }).size)).toBeGreaterThan(0);
 
         // Un mot seul : « Définir » ouvre le Wiktionnaire dans la langue du texte.
         await context.route(/wiktionary\.org/, (r) => r.fulfill({ body: '<html><body>définition</body></html>', contentType: 'text/html' }));
