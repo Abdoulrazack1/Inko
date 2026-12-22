@@ -5,6 +5,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inko — Connexion d’un service de suivi</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="assets/css/global.css">
@@ -21,5 +24,6 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/suivi-retour.js"></script>
+  <span id="page-prete" hidden></span>
 </body>
 </html>

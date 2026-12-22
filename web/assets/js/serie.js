@@ -39,12 +39,12 @@
         if (src && API.sources.current !== src) API.sources.current = src; // contexte multi-sources
         if (!id) { showError('ID manquant.'); return; }
 
+        showSkeleton(id);
         await MH.loadSourceTypes();   // pour router les liens de lecture (manga/novel)
         // §13 : accent fonctionnel selon le type de contenu (Kakishibu manga / Ai roman)
         document.body.dataset.content = MH.isNovelSource(API.sources.current) ? 'novel' : 'manga';
         bindBookmarkHandler();        // handlers délégués actifs dès le départ
         bindReadToggle();
-        showSkeleton();
 
         try {
             manga = await API.mangas.get(id);
@@ -101,8 +101,20 @@
         }
     });
 
-    function showSkeleton() {
+    let avance = null;   // couverture et titre transmis par la carte touchée (UXD-08)
+    function showSkeleton(id) {
         const el = document.getElementById('serieHero');
+        avance = MH.passage?.(id) || null;
+        if (el && avance) {
+            el.innerHTML = MH.html`<div class="serie-hero-inner">
+                <div class="serie-cover-wrap"><div class="serie-cover"><img class="img-arrivee" src="${avance.src}" alt=""></div></div>
+                <div class="serie-info">
+                    <h1 class="serie-title">${avance.titre}</h1>
+                    <p class="mh-attente" role="status"><span class="spinner-inline" aria-hidden="true"></span> Chargement de la fiche…</p>
+                </div>
+            </div>`;
+            return;
+        }
         if (el) el.innerHTML = `<div style="padding:60px;text-align:center;color:var(--text3)">
             <div class="spinner-inline"></div>
             <div style="margin-top:12px;font-size:13px">Chargement de la fiche…</div>
@@ -435,7 +447,18 @@
             </div>
         </div>`;
 
-        window.MHCouleur?.teinter(el, el.querySelector('.serie-cover img'));   // UXD-09
+        // La grande couverture remplace celle de la carte une fois chargée :
+        // sans ça, l'image disparaissait le temps de la télécharger.
+        const couv = el.querySelector('.serie-cover img');
+        if (avance && couv && couv.getAttribute('src') !== avance.src) {
+            const grande = couv.src;
+            couv.src = avance.src;
+            const img = new Image();
+            img.onload = img.onerror = () => { couv.src = grande; };
+            img.src = grande;
+        }
+        avance = null;
+        window.MHCouleur?.teinter(el, couv);   // UXD-09
 
         // Bouton "Lire depuis le début" — attendre le chargement des chapitres
         document.getElementById('btnReadStart')?.addEventListener('click', async () => {

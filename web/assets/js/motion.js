@@ -88,16 +88,7 @@
         gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.5, ease: 'power3.out', overwrite: 'auto' });
     }
 
-    // ── Fondu d'entrée de page + header qui descend ──
-    function pageIntro() {
-        const header = document.querySelector('.site-header');
-        if (header) gsap.fromTo(header, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power2.out' });
-        const main = header && header.nextElementSibling;
-        if (main) gsap.fromTo(main, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: 'power1.out' });
-    }
-
     function boot() {
-        pageIntro();
         bindTilt();
         // Première passe + surveille les grilles remplies dynamiquement
         GRID_SELECTORS.forEach(sel => {

@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inko — Page introuvable</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
   <!-- meta:auto -->
     <meta name="description" content="Cette adresse ne mène nulle part dans Inko.">
     <meta property="og:type" content="website">
@@ -40,5 +43,6 @@
   <script src="/assets/js/theme.js"></script>
   <script src="/assets/js/i18n.js"></script>
   <script src="/assets/js/introuvable.js"></script>
+  <span id="page-prete" hidden></span>
 </body>
 </html>

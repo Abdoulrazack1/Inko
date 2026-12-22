@@ -5,6 +5,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inko — Lecture</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
   <!-- meta:auto -->
     <meta name="description" content="Lecteur pour tes fichiers importés (EPUB, PDF, CBZ).">
     <meta property="og:type" content="website">
@@ -43,5 +46,6 @@
   <script src="assets/js/notes-bulle.js"></script>
   <script src="assets/js/localreader.js"></script>
   <script src="assets/js/barre-fenetre.js"></script>
+  <span id="page-prete" hidden></span>
 </body>
 </html>

@@ -89,3 +89,22 @@
 /* La pastille musicale et « remonter » flottent dans le coin bas droit : le
    pied de page leur laisse la place, ses boutons de langue restent dessous. */
 @media screen and (min-width: 1025px) { .footer-bottom { padding-right: 96px; } }
+
+/* ══ D'une page à l'autre (UXD-08) ═══════════════════════════════════════
+   La nouvelle page se fond dans l'ancienne, sans écran vide entre les deux ;
+   ce qui ne change pas ne bouge pas. Les lecteurs ne chargent pas cette
+   feuille : ouvrir un chapitre reste immédiat. transitions.js fait voyager la
+   couverture, et coupe tout si les animations sont réduites. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+.site-header { view-transition-name: entete; }   /* la barre latérale en fait partie */
+.mobile-nav { view-transition-name: onglets; }
+.serie-cover { view-transition-name: couverture; }
+::view-transition-group(*) { animation-duration: 180ms; }
+::view-transition-group(couverture) { animation-duration: 280ms; animation-timing-function: var(--ease-out); }
+/* L'en-tête est au-dessus : la couverture passe dessous en voyageant. */
+::view-transition-group(entete), ::view-transition-group(onglets) { z-index: 1; }
+::view-transition-old(couverture), ::view-transition-new(couverture) { height: 100%; object-fit: cover; }
+/* L'app Android avait déjà une entrée de page : une seule des deux suffit. */
+@supports selector(:active-view-transition) { html.inko-app main { animation: none; } }

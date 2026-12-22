@@ -5,6 +5,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inko — Confidentialité</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
   <!-- meta:auto -->
     <meta name="description" content="Ce qu'Inko stocke, pourquoi, et ce qu'il ne fait pas : aucune télémétrie, aucune publicité.">
     <meta property="og:type" content="website">
@@ -160,11 +163,13 @@
   <script src="assets/js/api.js"></script>
   <script src="assets/js/storage.js"></script>
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/confidentialite.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
+  <span id="page-prete" hidden></span>
 </body>
 </html>
