@@ -243,6 +243,18 @@ function listerSauvegardes() {
     } catch (e) { return []; }
 }
 
+// SAU-05 : « aucune sauvegarde depuis N jours ». Rend le nombre de jours quand
+// il faut prévenir (null : aucune copie n'existe), sinon `false`. La passe
+// automatique part 5 min après le démarrage : un ordinateur rallumé après les
+// vacances n'est pas en retard, il n'a pas encore eu le temps.
+function retardSauvegarde({ liste = listerSauvegardes(), depuis = process.uptime(), maintenant = Date.now(), seuil = 7 } = {}) {
+    if (process.env.DISABLE_BACKUPS !== '1' && depuis < 15 * 60) return false;
+    const derniere = liste.find(b => !b.avant);
+    if (!derniere) return { jours: null };
+    const jours = Math.floor((maintenant - new Date(derniere.at).getTime()) / 86400_000);
+    return jours >= seuil ? { jours } : false;
+}
+
 // Le nom vient du client : on ne le concatene JAMAIS au chemin sans l'avoir
 // retrouve dans la liste reelle. Un `../../etc/passwd` ne correspond a aucune
 // entree, donc ne mene nulle part.
@@ -273,7 +285,7 @@ function lireSauvegarde(nom, passphrase) {
 }
 
 module.exports = {
-    runBackup, scheduleBackups, encrypt, decrypt, isEncrypted,
+    runBackup, retardSauvegarde, scheduleBackups, encrypt, decrypt, isEncrypted,
     listerSauvegardes, lireSauvegarde, BACKUP_DIR,
     chiffrementActif: () => !!PASSPHRASE,
     derniereCopie: () => derniereCopie,

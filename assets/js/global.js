@@ -666,7 +666,7 @@
     // Sauté si l'utilisateur préfère les mouvements réduits.
     (function loadMotion() {
         if (document.getElementById('inko-motion-js')) return;
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        if (window.MH?.mouvementReduit?.()) return;
 
         // IX.14 : GSAP et ScrollTrigger — 114 Ko et du temps de calcul — pour
         // des animations d'apparition au défilement. Sur un téléphone, ce

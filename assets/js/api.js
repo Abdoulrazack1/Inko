@@ -1159,6 +1159,7 @@
             // compte (audit AMEL-73). Le script CLI existait deja mais suppose
             // un acces shell au serveur.
             backups:          ()          => get('/me/backups'),
+            backupCreer:      ()          => request('POST', '/me/backups', {}, { timeout: 120000, sansFile: true }),
             backupPreview:    (file, passphrase) =>
                 post('/me/backups/' + encodeURIComponent(file) + '/preview', { passphrase }),
             backupRestore:    (file, passphrase) =>

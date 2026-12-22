@@ -38,8 +38,26 @@
         chargerReprise();
         chargerDecouverte();
         if (connecte) favorisPret.then(() => { rendreNouveautes(); rendreStats(); });
+        verifierSauvegarde();
         window.addEventListener('updates:checked', () => rechargerFavorisPuisNouveautes());
     });
+
+    // ── SAU-05 : aucune copie récente ──
+    // Seul l'administrateur peut y remédier : les autres ne voient rien.
+    async function verifierSauvegarde() {
+        const el = document.getElementById('homeSauvegarde');
+        if (!el || API.user?.role !== 'admin') return;
+        let r;
+        try { r = (await API.me.backups())?.retard; } catch (e) { return; }   // téléphone, hors ligne : rien à dire ici
+        if (!r) return;
+        el.innerHTML = MH.html`<span>${r.jours === null ? 'Ta bibliothèque n’a encore aucune sauvegarde.' : `Dernière sauvegarde il y a ${r.jours} jours.`}</span>
+            <button type="button" class="btn btn-secondary btn-sm">Sauvegarder maintenant</button>`;
+        el.hidden = false;
+        el.querySelector('button').addEventListener('click', async (e) => {
+            e.currentTarget.disabled = true;
+            try { await API.me.backupCreer(); el.hidden = true; MH.toast?.('Sauvegarde faite'); } catch (err) { e.target.disabled = false; MH.toastErreur(err); }
+        });
+    }
 
     // ── En-tête ────────────────────────────────────────────
     function saluer() {

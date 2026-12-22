@@ -271,7 +271,16 @@ async function listBackups(req, res, next) {
             // Il reste réglé par BACKUP_DIR (audit AMEL-75).
             directory: sauvegardes.BACKUP_DIR,
             items: sauvegardes.listerSauvegardes(),
+            retard: sauvegardes.retardSauvegarde(),
         });
+    } catch (e) { next(e); }
+}
+
+// Toute l'instance est copiée : réservé à l'administrateur (SAU-05).
+async function creerBackup(req, res, next) {
+    try {
+        const r = await sauvegardes.runBackup();
+        res.json({ ok: true, accounts: r.accounts, encrypted: r.encrypted });
     } catch (e) { next(e); }
 }
 
@@ -447,6 +456,7 @@ module.exports = {
     deleteHistoryEntry,
     exportHistory,
     listBackups,
+    creerBackup,
     previewBackup,
     restoreBackup,
 };

@@ -4507,6 +4507,35 @@
             "description": "Non authentifié"
           }
         }
+      },
+      "post": {
+        "summary": "POST /me/backups",
+        "operationId": "User_creerBackup",
+        "tags": [
+          "me"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
       }
     },
     "/me/backups/{file}/preview": {
