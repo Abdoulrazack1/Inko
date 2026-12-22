@@ -26,163 +26,6 @@
 }
 
 /* ══════════════════════════════════════════════════════════
-   TOOLBAR
-══════════════════════════════════════════════════════════ */
-/* ── IX.8 : « au repos, rien » ────────────────────────────────
-   La barre reste affichée en permanence et mange 50 px sur un écran de 812.
-   Elle se retire seule après 3 s d'inactivité (voir `lecteur-gestes.js`), et
-   revient au tap central. La transition évite qu'elle « saute » : un élément
-   qui disparaît d'un coup se lit comme un bug d'affichage.
-   Uniquement au doigt — à la souris, une barre qui s'efface oblige à bouger
-   pour la retrouver. */
-.reader-toolbar.chrome-cache {
-    transform: translateY(-110%);
-    opacity: 0;
-    pointer-events: none;
-}
-.reader-toolbar {
-    transition: transform var(--transition2), opacity var(--transition2);
-
-    /* blur(24px) saturate(1.9) : la plus lourde feuille de verre de
-       l’application, et elle passait au-dessus d’une PLANCHE. Saturer
-       à 1,9 étale la couleur du dessin dans la barre à chaque page ;
-       le flou, lui, salit l’œuvre au lieu de la voiler. Un aplat
-       opaque laisse la planche intacte et la barre lisible. */
-    background: var(--bg2);
-    border-bottom: 1px solid var(--border);
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    height: 50px;
-    position: sticky;
-    top: var(--header-h, 56px);
-    z-index: 90;
-}
-
-.toolbar-left {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-}
-
-/* Le retour à la série était une pilule orange bordée, dans une barre
-   posée sur une planche. C’est un lien : il s’écrit comme un lien. */
-.toolbar-back {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-1);
-    font-size: var(--t-s);
-    font-weight: 600;
-    color: var(--text2);
-    white-space: nowrap;
-    flex-shrink: 0;
-    letter-spacing: 0.01em;
-    transition: opacity var(--transition);
-    padding: var(--sp-1) var(--sp-2) var(--sp-1) 0;
-}
-.toolbar-back:hover { color: var(--text); }
-
-.toolbar-sep {
-    color: rgba(255,255,255,0.12);
-    font-size: var(--t-s);
-    flex-shrink: 0;
-}
-
-.toolbar-chap {
-    font-size: var(--t-s);
-    color: var(--text2);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-weight: 500;
-}
-
-/* La source du chapitre. Deux sources peuvent porter la meme serie avec
-   des traductions differentes : sans ce reperage, on ne sait pas laquelle
-   on est en train de lire. Pastille sobre, a cote du numero de chapitre,
-   et non une icone de plus dans la barre de droite. */
-.toolbar-source {
-    font-size: var(--t-xs);
-    color: var(--text3);
-    border: 1px solid var(--border);
-    border-radius:  var(--r-pastille);
-    padding: 1px var(--sp-2);
-    white-space: nowrap;
-    flex-shrink: 0;
-}
-
-.toolbar-center {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.reader-chap-select { --champ-bordure: var(--border); height: 32px; max-width: 200px; cursor: pointer; }
-.reader-chap-select:focus { outline: none; border-color: var(--orange); }
-
-.toolbar-right {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.reader-zoom-label {
-    font-size: var(--t-s);
-    color: var(--text2);
-    min-width: 38px;
-    text-align: center;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-}
-
-.reader-icon-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius2);
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--t-m);
-    color: var(--text2);
-    transition: var(--transition-etat);
-    cursor: pointer;
-    flex-shrink: 0;
-}
-/* Dix boutons dans cette barre : au survol, dix aplats d’accent. */
-.reader-icon-btn:hover:not([disabled]) {
-    background: var(--bg4);
-    border-color: var(--border2);
-    color: var(--text);
-}
-.reader-icon-btn[disabled] {
-    opacity: 0.25;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-/* Signet posé, mode immersif, défilement auto : trois états d’un
-   bouton. Ils se disaient par un aplat d’accent à texte blanc ; ils se
-   disent par l’encre, comme l’épingle de la bibliothèque. */
-.reader-icon-btn.on {
-    background: var(--bg4);
-    border-color: var(--border2);
-    color: var(--accent-text, var(--accent));
-}
-.reader-icon-btn.on:hover:not([disabled]) {
-    background: var(--bg4);
-    color: var(--accent-text, var(--accent));
-}
-@keyframes autoPulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
-.reader-icon-btn.on svg { animation: autoPulse 1.4s ease-in-out infinite; }
-
-/* ══════════════════════════════════════════════════════════
    BARRE DE MODE
 ══════════════════════════════════════════════════════════ */
 /* Seconde feuille de verre, juste sous la première. */
@@ -671,7 +514,6 @@
     }
     .reader-panel { display: none; }
     .reader-details { grid-template-columns: 1fr; }
-    .reader-toolbar { padding: 0 var(--sp-3); gap: var(--sp-2); }
 }
 
 @media (max-width: 600px) {
@@ -683,22 +525,6 @@
 
 /* ── Additional responsive fixes ─────────────────────────── */
 @media (max-width: 480px) {
-  .reader-toolbar { padding: 0 var(--sp-2); gap: 6px; height: 46px; }
-  /* Tout doit tenir à 320 px. Dix contrôles sur une ligne débordaient : le
-     menu « ⋯ » était hors de l'écran sur tous les téléphones, les réglages
-     aussi sous 400 px. Le plein écran passe dans « ⋯ », le chapitre voisin
-     se choisit dans la liste (ou en bas de page), et le retour garde sa
-     flèche — son titre reste lu par les lecteurs d'écran. */
-  .reader-toolbar .toolbar-left { flex: none; }
-  .reader-toolbar .toolbar-back { justify-content: center; min-width: 32px; height: 32px; padding: 0; font-size: var(--t-m); }
-  .toolbar-back-titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .reader-toolbar .toolbar-center { flex: 1; min-width: 0; }
-  .reader-toolbar .toolbar-right { gap: var(--sp-1); }
-  #btnPrevChap, #btnNextChap, #btnFullscreen { display: none; }
-  .toolbar-sep { display: none; }
-  .toolbar-chap { display: none; }
-  .toolbar-source { display: none; }
-  .reader-chap-select { max-width: none; width: 100%; min-width: 0; --champ-taille: 11px; }
   .reader-zoom-label { display: none; }
   .reader-modebar { height: 34px; padding: 0 var(--sp-3); }
   .modebar-info { display: none; }
@@ -1075,8 +901,6 @@ body.reader-immersive .reader-pages-area.paged {
      barres (et de la barre de titre de l'app de bureau), pas un 120 px
      arbitraire.
 ══════════════════════════════════════════════════════════ */
-.page-body #header-slot, body.page-body > .site-header, body.page-body > .mobile-nav { display: none; }
-.page-body .reader-toolbar { top: var(--reader-tb, 0px); }
 .page-body { --reader-chrome: 88px; }            /* barre 50 + barre de mode 38 */
 .reader-viewer-wrap { grid-template-columns: 1fr; max-width: none; padding: 0 0 40px; gap: 0; }
 .reader-panel:empty { display: none; }
@@ -1100,33 +924,6 @@ body.reader-immersive .reader-pages-area.paged {
     max-width: 1100px; margin-left: auto; margin-right: auto; padding-left: var(--sp-4); padding-right: var(--sp-4);
 }
 .reader-thumbnails { margin-top: var(--sp-3); }
-/* L'en-tête masqué ne réserve plus sa hauteur (global.css la pose sur tout
-   `.page-body`, et ce fichier n'est chargé que par le lecteur). */
-body.page-body { padding-top: 0; padding-bottom: 0; }
-/* `--titlebar-h` est défini partout (34 px) ; seule l'app de bureau a vraiment
-   une barre de titre à contourner. */
-.tauri-app { --reader-tb: var(--titlebar-h); }
-.tauri-app body.page-body { padding-top: var(--reader-tb); }
-
-/* Menu « ⋯ » du lecteur */
-.reader-more { position: relative; }
-.reader-pop {
-    position: absolute; right: 0; top: calc(100% + 8px); z-index: 120; min-width: 250px; padding: 6px;
-    background: rgba(18,18,22,.96); border: 1px solid rgba(255,255,255,.1); border-radius: var(--r-carte);
-    box-shadow: var(--e-flottant);
-}
-.reader-pop-item {
-    display: flex; align-items: center; gap: 10px; width: 100%; padding: var(--sp-2) 10px;
-    border: 0; border-radius:  var(--r-controle); background: none; color: var(--text); font-size: var(--t-s); text-align: left; cursor: pointer;
-}
-/* Même défaut que le menu de la bibliothèque. */
-.reader-pop-item:hover, .reader-pop-item:focus-visible { background: rgba(255,255,255,.07); }
-.reader-pop-item span { flex: 1; }
-.reader-pop-item.on { color: var(--accent-text, var(--accent)); }
-.reader-pop-item kbd { font: 600 10.5px/1 var(--font-body, inherit); padding: var(--sp-1) 6px; border-radius:  var(--r-controle); border: 1px solid rgba(255,255,255,.14); color: var(--text3); }
-.reader-pop-zoom { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 10px 6px; margin-top: var(--sp-1); border-top: 1px solid rgba(255,255,255,.08); font-size: var(--t-s); color: var(--text2); }
-.reader-pop-zoom > span:first-child { flex: 1; }
-
 /* Chapitre lu sur une source de secours : on le dit, une ligne. */
 .bandeau-secours {
   position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 120;

@@ -20,9 +20,9 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const CSS = fs.readFileSync(
-    path.join(__dirname, '..', '..', '..', 'web', 'assets', 'css', 'chapitre.css'), 'utf8'
-).replace(/\r\n/g, '\n');
+const CSS = ['chapitre.css', 'barre-lecteur.css'].map((f) => fs.readFileSync(
+    path.join(__dirname, '..', '..', '..', 'web', 'assets', 'css', f), 'utf8'
+)).join('\n').replace(/\r\n/g, '\n');
 // Les commentaires de ce fichier citent ce qu'ils ont remplacé : on mesure
 // les déclarations, pas la prose.
 const SANS_COMMENTAIRES = CSS.replace(/\/\*[\s\S]*?\*\//g, '');

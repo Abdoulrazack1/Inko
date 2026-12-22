@@ -47,17 +47,55 @@ test('un retour sur une modale vaut ANNULATION, jamais confirmation', () => {
         'La fenêtre modale doit fermer par la pile de retour.');
 });
 
+// La vraie pile, devant un historique qui répond EN DIFFÉRÉ, comme un navigateur.
+function pileReelle() {
+    const src = lire('web/assets/js/global.js');
+    const bloc = src.slice(src.indexOf('        const pile = [];\n'), src.indexOf('window.MH.surcouche = function'));
+    const ecouteurs = [], attente = [], h = { entrees: ['page'], quittee: false };
+    const window = { MH: {}, addEventListener: (_, f) => ecouteurs.push(f) };
+    const fin = src.slice(src.indexOf("        window.addEventListener('popstate'", src.indexOf('window.MH.surcouche = function')));
+    const popstate = fin.slice(0, fin.indexOf('    })();'));
+    const reculer = (n) => attente.push(() => {
+        if (h.entrees.length <= n) { h.quittee = true; return; }
+        h.entrees.length -= n; ecouteurs.forEach((f) => f());
+    });
+    const history = { pushState: () => h.entrees.push('surcouche'), go: (n) => reculer(-n), back: () => reculer(1) };
+    // eslint-disable-next-line no-new-func
+    new Function('window', 'history', bloc.slice(0, bloc.lastIndexOf('/**')) + popstate)(window, history);
+    return { ouvrir: window.MH.retour.pousser, taille: window.MH.retour.taille, h, retour: () => history.back(),
+        attendre: () => { while (attente.length) attente.shift()(); } };
+}
+
 test('la pile rend son entrée quand l’interface ferme la surcouche', () => {
-    const global = lire('web/assets/js/global.js');
-    const bloc = /function retirer\(entree\)\{?[\s\S]*?\n        \}/.exec(global);
-    assert.ok(bloc, 'la fonction `retirer` de la pile de retour a disparu');
-    assert.match(bloc[0], /pile\.splice\(i, 1\)/, 'l’entrée doit sortir de la pile');
-    assert.match(bloc[0], /history\.back\(\)/,
-        'sans `history.back()`, chaque ouverture laisse une entrée : après trois '
-        + 'panneaux ouverts et refermés, il faut trois appuis sur « retour » pour '
-        + 'quitter une page où plus rien n’est ouvert.');
-    assert.match(bloc[0], /ignorerPop = true/,
-        'ce retour ne doit pas refermer une seconde surcouche au passage');
+    const p = pileReelle();
+    for (let i = 0; i < 3; i++) { p.ouvrir(() => {})(); p.attendre(); }
+    assert.deepEqual(p.h.entrees, ['page'], 'trois panneaux ouverts et refermés ne laissent rien derrière eux');
+});
+
+test('fermer un menu et ouvrir une feuille aussitôt : le retour ferme la feuille', () => {
+    const p = pileReelle();
+    let menu = true, feuille = true;
+    const fermerMenu = p.ouvrir(() => { menu = false; });
+    fermerMenu();
+    const fermer = p.ouvrir(() => { feuille = false; });
+    p.attendre();
+    assert.equal(menu, false);
+    assert.equal(feuille, true, 'le retour rendu par le menu ne ferme pas la feuille');
+    assert.equal(p.h.entrees.length, 2, 'la feuille a bien son entrée');
+    p.retour(); p.attendre();
+    assert.equal(feuille, false);
+    assert.equal(p.h.quittee, false, 'la page est toujours là');
+    fermer(); p.attendre();
+    assert.deepEqual(p.h.entrees, ['page']);
+});
+
+test('deux surcouches fermées d’un coup rendent leurs deux entrées', () => {
+    const p = pileReelle();
+    const a = p.ouvrir(() => {}), b = p.ouvrir(() => {});
+    b(); a(); p.attendre();
+    assert.deepEqual(p.h.entrees, ['page']);
+    assert.equal(p.h.quittee, false);
+    assert.equal(p.taille(), 0);
 });
 
 test('la fermeture est idempotente', () => {
