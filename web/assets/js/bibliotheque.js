@@ -1801,30 +1801,51 @@
     }
 
     // ── Sélection multiple + actions groupées (audit §10.3) ──
+    // `barre` : dans la barre ; « large » : seulement quand elle a la place.
+    // Tout ce qui n'y est pas visible se retrouve derrière « Plus ».
+    const ACTIONS_LOT = [
+        { id: 'lu', ico: 'coches', libelle: 'Marquer lu', barre: true, act: () => bulkLu() },                          // BIB-06
+        { id: 'telecharger', ico: 'download', libelle: 'Télécharger', barre: true, act: () => bulkTelecharger() },
+        { id: 'liste', ico: 'bookmark', libelle: 'Ajouter à une liste', mot: 'Liste', barre: true, act: () => ajouterAUneListe(seriesChoisies()) },   // UXD-76
+        { id: 'categorie', ico: 'folder', libelle: 'Ranger dans une catégorie', mot: 'Catégorie', barre: 'large', act: () => bulkCategory() },      // AMEL-33
+        { id: 'statut', ico: 'book', libelle: 'Changer le statut', act: (el) => bulkStatus(el) },
+        { id: 'etiquettes', ico: 'pin', libelle: 'Étiquettes', act: () => bulkEtiquettes() },                          // FEA-21
+        { id: 'exporter', ico: 'upload', libelle: 'Exporter en tableau', act: () => bulkExporter() },
+        // Une source qui meurt emporte des dizaines de séries.
+        { id: 'migrer', ico: 'refresh', libelle: 'Changer de source', act: () => bulkMigrer() },
+        { id: 'retirer', ico: 'corbeille', libelle: 'Retirer', danger: true, barre: true, act: () => bulkDelete() },
+    ];
+    async function agirSurLot(id, el) {
+        if (!selected.size) { MH.toast('Choisis d’abord des séries'); return; }
+        if (id !== 'plus') return ACTIONS_LOT.find((a) => a.id === id)?.act(el);
+        const cachees = ACTIONS_LOT.filter((a) => !document.querySelector(`#bulkActions [data-lot="${a.id}"]`)?.offsetParent);
+        menuPres(el, `${selected.size} série${selected.size > 1 ? 's' : ''}`, cachees.map((a) => ({ ico: a.ico, libelle: a.libelle, danger: a.danger, act: () => a.act(el) })));
+    }
+    /** Un menu posé au-dessus ou au-dessous de son bouton. */
+    async function menuPres(el, titre, entrees) {
+        try { if (!MH.menuContexte) await MH.charger('assets/js/menu-contexte.js'); } catch (e) { MH.toastErreur(e); return; }
+        const r = el.getBoundingClientRect();
+        MH.menuContexte({ x: r.left, y: r.bottom + 6, declencheur: el, titre, entrees });
+    }
+    function bulkMigrer() {
+        if (!MH.migrerEnMasse) { MH.toast?.('Migration indisponible sur cette page'); return; }
+        MH.migrerEnMasse(seriesChoisies().map(f => ({ source: f.source, mangaId: f.mangaId, titre: f.title || '' })));
+    }
     function wireSelect() {
         const btn = document.getElementById('btnLibSelect');
-        document.getElementById('bulkCancel')?.addEventListener('click', () => setSelectMode(false));
-        document.getElementById('bulkDelete')?.addEventListener('click', bulkDelete);
-        document.getElementById('bulkStatus')?.addEventListener('click', bulkStatus);
-        document.getElementById('bulkCategory')?.addEventListener('click', bulkCategory);   // audit AMEL-33
-        document.getElementById('bulkEtiquettes')?.addEventListener('click', bulkEtiquettes);   // FEA-21
-        document.getElementById('bulkListe')?.addEventListener('click', () => ajouterAUneListe(seriesChoisies()));   // UXD-76
-        document.getElementById('bulkLu')?.addEventListener('click', bulkLu);                   // BIB-06
-        document.getElementById('bulkTelecharger')?.addEventListener('click', bulkTelecharger);
-        document.getElementById('bulkExporter')?.addEventListener('click', bulkExporter);
+        const quitter = document.getElementById('bulkCancel');
+        if (!quitter) return;
+        quitter.innerHTML = MH.icon('fermer', 20);
+        quitter.addEventListener('click', () => setSelectMode(false));
+        const barre = document.getElementById('bulkActions');
+        barre.innerHTML = [...ACTIONS_LOT.filter((a) => a.barre), { id: 'plus', ico: 'points', mot: 'Plus' }].map((a) => MH.html`<button type="button" class="bulk-act${a.barre === 'large' ? ' bulk-large' : ''}${a.danger ? ' bulk-danger' : ''}" data-lot="${a.id}"${a.id === 'plus' ? MH.brut(' aria-haspopup="menu"') : ''}>${MH.brut(MH.icon(a.ico, 20))}<span>${a.mot || a.libelle}</span></button>`.toString()).join('');
+        barre.addEventListener('click', (e) => { const b = e.target.closest('[data-lot]'); if (b) agirSurLot(b.dataset.lot, b); });
         document.getElementById('bulkAll')?.addEventListener('click', () => {
             // Tout ce qui est affiché (filtres + onglet), pas toute la bibliothèque.
             const tous = renderList.map(f => f.mangaId);
             const dejaTout = tous.length && tous.every(id => selected.has(id));
             if (dejaTout) tous.forEach(id => selected.delete(id)); else tous.forEach(id => selected.add(id));
             render(); renderBulkBar();
-        });
-        document.getElementById('bulkMigrate')?.addEventListener('click', () => {
-            if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
-            if (!MH.migrerEnMasse) { MH.toast?.('Migration indisponible sur cette page'); return; }
-            const series = [...selected].map(id => favs.find(f => f.mangaId === id)).filter(Boolean)
-                .map(f => ({ source: f.source, mangaId: f.mangaId, titre: f.title || '' }));
-            MH.migrerEnMasse(series);
         });
         btn?.addEventListener('click', () => setSelectMode(!selectMode));
     }
@@ -1855,16 +1876,20 @@
         choisir: (ids, carte) => changerSelection(() => ids.forEach((id) => selected.add(id)), carte),
         tous: () => changerSelection(() => renderList.forEach((f) => selected.add(f.mangaId))),
         quitter: () => setSelectMode(false),
+        faire: (id, el) => agirSurLot(id, el),
         lister: (ids) => ajouterAUneListe(ids.map((id) => favs.find((f) => f.mangaId === id)).filter(Boolean)),
     };
     function renderBulkBar() {
         const bar = document.getElementById('libBulkBar');
         if (!bar) return;
         bar.classList.toggle('hidden', !selectMode);
-        const c = document.getElementById('bulkCount');
-        if (c) c.textContent = `${selected.size} sélectionné(s)`;
+        // La barre du bas s'efface derrière elle, et la page garde de quoi défiler.
+        document.body.classList.toggle('choix-en-cours', selectMode);
+        const n = selected.size, c = document.getElementById('bulkCount');
+        if (c) c.textContent = n ? `${n} série${n > 1 ? 's' : ''}` : 'Choisis des séries';
+        document.querySelectorAll('#bulkActions [data-lot]').forEach((b) => b.setAttribute('aria-disabled', String(!n)));
         const all = document.getElementById('bulkAll');
-        if (all) all.textContent = renderList.length && renderList.every(f => selected.has(f.mangaId)) ? 'Tout désélectionner' : `Tout sélectionner (${renderList.length})`;
+        if (all) all.textContent = renderList.length && renderList.every(f => selected.has(f.mangaId)) ? 'Aucune' : `Tout (${renderList.length})`;
     }
     // Progression des actions groupées (audit N50) — réutilise le compteur de la barre
     function bulkProgress(done, total) {
@@ -1921,30 +1946,27 @@
             });
         } else MH.toast?.(message);
     }
-    async function bulkStatus() {
-        if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
-        const choices = Object.keys(STATUS).map((s, i) => `${i + 1}. ${STATUS[s][0]}`).join('\n');
-        const keys = Object.keys(STATUS);
-        const ans = await MH.prompt(`Nouveau statut pour ${selected.size} série(s)`, { message: choices, placeholder: `Numéro 1-${keys.length}`, okText: 'Appliquer' });
-        const idx = parseInt(ans, 10) - 1;
-        if (isNaN(idx) || idx < 0 || idx >= keys.length) return;
-        const status = keys[idx];
-        // Confirmation avant application en masse (audit N50 : bulkDelete
-        // confirmait, bulkStatus s'appliquait instantanément sans retour arrière)
-        if (!await MH.confirm(`Passer ${selected.size} série(s) en « ${STATUS[status][0]} » ?`, { okText: 'Appliquer' })) return;
-        const ids = [...selected];
-        let done = 0;
-        for (const id of ids) {
-            bulkProgress(++done, ids.length);   // retour visuel (audit N50)
-            try {
-                await API.me.setLibrary(id, status);
-                const f = favs.find(x => x.mangaId === id);
-                if (f) f.status = status;
-            } catch (e) { /* on continue */ }
-        }
-        MH.toast?.(`Statut mis à jour (${STATUS[status][0]})`);
+    function bulkStatus(el) {
+        menuPres(el, `Statut de ${selected.size} série${selected.size > 1 ? 's' : ''}`, Object.keys(STATUS).map((s) => ({ ico: ICONES_STATUT[s], libelle: STATUS[s][0], act: () => poserStatut(s) })));
+    }
+    const ICONES_STATUT = { reading: 'book', completed: 'check', planned: 'bookmark', paused: 'pause', dropped: 'interdit' };
+    // Audit N50 : un retour arrière, plutôt qu'une question à chaque fois.
+    async function poserStatut(statut) {
+        const avant = seriesChoisies().filter((f) => f.status !== statut).map((f) => [f, f.status || 'planned']);
+        const poser = async (paires) => {
+            let faits = 0;
+            for (const [f, s] of paires) {
+                bulkProgress(++faits, paires.length);   // retour visuel (audit N50)
+                try { await API.me.setLibrary(f.mangaId, s); f.status = s; } catch (e) { /* on continue */ }
+            }
+            renderCatTabs(); renderFilters(); render();
+        };
+        await poser(avant.map(([f]) => [f, statut]));
         setSelectMode(false);
-        renderCatTabs(); renderFilters(); render();
+        const changees = avant.filter(([f]) => f.status === statut);
+        if (!avant.length) { MH.toast('Ces séries ont déjà ce statut'); return; }
+        MH.annuler(changees.length < avant.length ? `${changees.length} séries sur ${avant.length} ont changé de statut` : `${changees.length} série${changees.length > 1 ? 's' : ''} : ${STATUS[statut][0]}`,
+            { surAnnulation: () => poser(changees) });
     }
 
     // ── Marquer lu, télécharger, exporter (BIB-06) ─────────────

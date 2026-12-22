@@ -34,7 +34,7 @@ for (const [nom, largeur, hauteur] of [['bureau', 1280, 800], ['téléphone', 39
     await page.route(/\/api\/me\/lists(\?|$)/, (r) => (r.request().method() === 'GET'
         ? r.fulfill({ json: [liste(1, 'En partie', [a]), liste(2, 'Automatique', [], { smart: true }), liste(3, 'De Sam', [], { role: 'lire' })] }) : r.fallback()));
     await page.evaluate((ids) => window.MHSelection.choisir(ids), [a, b]);
-    await page.locator('#bulkListe').click();
+    await page.locator('#bulkActions [data-lot="liste"]').click();
     const feuille = page.getByRole('dialog', { name: 'Ajouter à une liste' }), rangee = feuille.locator('[data-liste="1"]');
     await expect(feuille.locator('[data-liste]')).toHaveCount(1);
     await expect(rangee).toHaveAttribute('aria-pressed', 'mixed');

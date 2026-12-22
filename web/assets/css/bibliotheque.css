@@ -237,12 +237,19 @@
    non. Le flou ramassait la grille de couvertures en une bouillie
    colorée sous les boutons ; un aplat opaque les laisse lisibles. */
 .lib2-bulkbar { position:fixed; left:calc(50% + var(--rail-l, 0px) / 2); transform:translateX(-50%); bottom:18px;
-    z-index:50; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--sp-2);
-    width:max-content; max-width:calc(100vw - var(--rail-l, 0px) - 2 * var(--sp-4));
-    background:var(--bg3); box-shadow:var(--shadow-3);
-    border-radius:var(--radius2); padding:10px 14px; }
-.lib2-bulkbar .btn { padding-inline: var(--sp-2); }
-.lib2-bulkbar .count { font-weight:700; font-size:var(--t-s); }
+    z-index:50; display:flex; align-items:center; width:max-content; max-width:calc(100vw - var(--rail-l, 0px) - 2 * var(--sp-4));
+    padding:var(--sp-1); background:var(--bg2); box-shadow:var(--shadow-3), 0 0 0 1px var(--border); border-radius:var(--r-feuille); }
+.bulk-tete { display:flex; align-items:center; margin-right:var(--sp-1); padding-right:var(--sp-1); border-right:1px solid var(--border); white-space:nowrap; }
+#bulkCount { min-width:8ch; font-weight:700; font-size:var(--t-s); font-variant-numeric:tabular-nums; }
+.bulk-tout, .bulk-act { display:flex; align-items:center; gap:var(--sp-2); height:44px; padding:0 var(--sp-3); border:0; border-radius:var(--r-controle);
+    background:none; color:var(--text); font:600 var(--t-s)/1.2 var(--font-body); white-space:nowrap; cursor:pointer; }
+.bulk-tout { color:var(--text2); }
+.bulk-tout:hover, .bulk-act:hover { background:var(--bg4); }
+.bulk-act svg { flex:none; color:var(--text2); }
+.bulk-actions { display:flex; }
+/* Rien de choisi : les actions attendent, on les lit déjà. */
+.bulk-act[aria-disabled="true"] { opacity:.45; }
+.bulk-danger, .bulk-danger svg { color:var(--red-text); }
 .lib2-bulkbar.hidden { display:none; }
 
 /* ── Les trois autres onglets ──────────────────────────────
@@ -555,10 +562,14 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   .lib-pop .lib2-filters { margin-top: var(--sp-4); }
   .lib-pop .lib-filter-group + .lib-filter-group { margin-top: var(--sp-4); }
   .lib-menu-item, .lib-menu #btnLibSelect { justify-content: flex-start; min-height: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--text); font-size: var(--t-m); font-weight: 400; gap: var(--sp-3); }
-  /* La barre du bas recouvrait les actions groupées : elles se posent
-     au-dessus, défilent au doigt, et « Annuler » reste toujours en vue. */
-  .lib2-bulkbar { left: 8px; right: 8px; transform: none; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px) + 8px);
-    overflow-x: auto; scrollbar-width: none; }
-  .lib2-bulkbar > * { flex: 0 0 auto; }
-  #bulkCancel { position: sticky; right: -14px; min-height: 44px; background: var(--bg3); box-shadow: -8px 0 8px var(--bg3); border-radius: 0; }
+  /* UXD-77 : elle prend la place de la barre du bas, en deux lignes : ce qu'on
+     a choisi, puis cinq actions sous le pouce. */
+  .lib2-bulkbar { left: 0; right: 0; bottom: 0; z-index: 96; display: block; width: auto; max-width: none; transform: none; padding: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0); border-radius: 0; box-shadow: none; border-top: 1px solid var(--border2); }
+  .bulk-tete { margin: 0; padding: 0 var(--sp-1); border: 0; border-bottom: 1px solid var(--border); }
+  #bulkCount { flex: 1; font-size: var(--t-m); }
+  .bulk-actions { display: flex; }
+  .bulk-act { flex: 1; flex-direction: column; justify-content: center; gap: var(--sp-1); min-width: 0; height: 60px; padding: 0; border-radius: 0; font-size: .6875rem; }
+  .bulk-large { display: none; }
+  body.page-body.choix-en-cours { padding-bottom: 130px; padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
 }

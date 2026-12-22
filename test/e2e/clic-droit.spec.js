@@ -30,7 +30,7 @@ test('Ctrl+clic, Maj+clic, Ctrl+A et Échap', async ({ page }) => {
     const total = await cartes(page).count();
     const avant = await cartes(page).nth(0).boundingBox();
     await cartes(page).nth(0).click({ modifiers: ['Control'] });
-    await expect(page.locator('#bulkCount')).toHaveText('1 sélectionné');
+    await expect(page.locator('#bulkCount')).toHaveText('1 série');
     const apres = await cartes(page).nth(0).boundingBox();
     if (await page.evaluate(() => scrollY > 0)) expect(Math.abs(apres.y - avant.y)).toBeLessThan(3);
     await cartes(page).nth(2).click({ modifiers: ['Shift'] });

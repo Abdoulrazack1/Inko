@@ -46,10 +46,28 @@
     function aller(carte) {
         attendue = visible(carte) ? null : carte;
         if (attendue) return;
-        carte.scrollIntoView({ behavior: 'auto', block: 'start' });
+        tenir(carte);
         // Le clavier repart de la carte, pas de la liste.
         carte.tabIndex = -1;
         carte.focus({ preventScroll: true });
+    }
+
+    // Les cartes du dessus se remplissent après coup et la repoussaient hors de
+    // l'écran : elle garde sa place, tant qu'on n'a touché à rien.
+    let lacher = () => {};
+    const GESTES = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    function tenir(carte) {
+        lacher();
+        const caler = () => carte.scrollIntoView({ behavior: 'auto', block: 'start' });
+        const veilleur = new ResizeObserver(caler);
+        const fin = setTimeout(() => lacher(), 5000);
+        lacher = () => {
+            veilleur.disconnect(); clearTimeout(fin);
+            GESTES.forEach((g) => window.removeEventListener(g, lacher));
+        };
+        GESTES.forEach((g) => window.addEventListener(g, lacher, { passive: true }));
+        caler();
+        veilleur.observe(cadre);
     }
 
     function ouvrir() {
@@ -61,6 +79,7 @@
         titrer();
         attendue = null;
         peindre();
+        lacher();
         if (carte) aller(carte);
         else if (change) window.scrollTo(0, 0);
     }

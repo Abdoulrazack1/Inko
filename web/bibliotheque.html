@@ -165,27 +165,17 @@
     </div>
   </div>
 
-  <!-- Barre d'actions groupées (mode sélection, audit §10.3) -->
-  <div class="lib2-bulkbar hidden" id="libBulkBar">
-    <span class="count" id="bulkCount">0 sélectionné(s)</span>
-    <!-- Sélectionne tout ce que les filtres et l'onglet affichent : filtrer
-         « source : SushiScan » puis « Tout » donne la source entière. -->
-    <button class="btn btn-secondary btn-sm" id="bulkAll">Tout sélectionner</button>
-    <button class="btn btn-secondary btn-sm" id="bulkStatus">Statut…</button>
-    <!-- Audit AMEL-33 : la categorie ne pouvait etre posee que serie par serie
-         depuis la fiche ; ranger 358 series a la main n'est pas une option. -->
-    <button class="btn btn-secondary btn-sm" id="bulkCategory">Catégorie…</button>
-    <!-- FEA-21 : des étiquettes qui se cumulent, à côté de la catégorie. -->
-    <button class="btn btn-secondary btn-sm" id="bulkEtiquettes">Étiquettes…</button>
-    <button class="btn btn-secondary btn-sm" id="bulkListe">Liste…</button>
-    <!-- BIB-06 : marquer lu, télécharger et exporter la sélection. -->
-    <button class="btn btn-secondary btn-sm" id="bulkLu">Marquer lu</button>
-    <button class="btn btn-secondary btn-sm" id="bulkTelecharger">Télécharger…</button>
-    <button class="btn btn-secondary btn-sm" id="bulkExporter">Exporter</button>
-    <!-- Migration en masse (une source qui meurt emporte des dizaines de séries). -->
-    <button class="btn btn-secondary btn-sm" id="bulkMigrate">Migrer…</button>
-    <button class="btn btn-danger btn-sm" id="bulkDelete">Retirer</button>
-    <button class="btn btn-ghost btn-sm" id="bulkCancel">Annuler</button>
+  <!-- Barre des séries choisies (UXD-77) : au téléphone elle prend la place de
+       la barre du bas. Le reste des actions est derrière « Plus ». -->
+  <div class="lib2-bulkbar hidden" id="libBulkBar" role="toolbar" aria-label="Séries choisies">
+    <div class="bulk-tete">
+      <button type="button" class="df-plus" id="bulkCancel" aria-label="Quitter la sélection"></button>
+      <span id="bulkCount" role="status"></span>
+      <!-- Tout ce que les filtres et l'onglet affichent : filtrer une source
+           puis « Tout » donne la source entière. -->
+      <button type="button" class="bulk-tout" id="bulkAll">Tout</button>
+    </div>
+    <div class="bulk-actions" id="bulkActions"></div>
   </div>
 
   </main>

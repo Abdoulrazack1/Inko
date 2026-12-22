@@ -53,8 +53,18 @@ test('couverture visible d’emblée, tri et sélection rangés, retour à la ba
     await expect(actions).toHaveCount(0);
     await expect(page.locator('#libBulkBar')).toBeVisible();
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE.replace('.png', '-3.png') });
-    await page.locator('#bulkTelecharger').scrollIntoViewIfNeeded();
-    await page.locator('#bulkCancel').click();   // elle était cachée par la barre du bas
+    // UXD-77 : elle prend la place de la barre du bas, cinq actions sans défiler.
+    const cinq = page.locator('#bulkActions button').filter({ visible: true });
+    await expect(cinq).toHaveText(['Marquer lu', 'Télécharger', 'Liste', 'Retirer', 'Plus']);
+    expect(await cinq.evaluateAll((l) => l.every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }))).toBe(true);
+    await expect(cinq.first()).toHaveAttribute('aria-disabled', 'true');
+    await page.locator('#bulkAll').click();
+    await expect(cinq.first()).toHaveAttribute('aria-disabled', 'false');
+    // Ce qui n'a pas la place dans la barre est derrière « Plus ».
+    await cinq.last().click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Ranger dans une catégorie', 'Changer le statut', 'Étiquettes', 'Exporter en tableau', 'Changer de source']);
+    await page.keyboard.press('Escape');
+    await page.locator('#bulkCancel').click();
     await expect(page.locator('#libBulkBar')).toBeHidden();
 
     // Écran élargi : chaque outil reprend sa place, dans l'ordre, avec sa valeur.

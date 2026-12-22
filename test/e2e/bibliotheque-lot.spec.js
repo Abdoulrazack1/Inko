@@ -49,12 +49,12 @@ test('sélection : marquer lu (et annuler), télécharger, exporter', async ({ p
         await page.locator('#btnLibSelect').click();
         await page.locator('[data-manga-id="lotA"]').click();
         await page.locator('[data-manga-id="lotB"]').click();
-        await expect(page.locator('#bulkCount')).toHaveText('2 sélectionnés');
+        await expect(page.locator('#bulkCount')).toHaveText('2 séries');
     };
 
     // Marquer lu : seul l'écart est envoyé, et « Annuler » le retire.
     await choisirTout();
-    await page.locator('#bulkLu').click();
+    await page.locator('[data-lot="lu"]').click();
     await page.locator('.mh-modal [data-act="ok"]').click();
     await expect(page.locator('#mh-bandeau')).toContainText('4 chapitres marqués lus dans 2 séries');
     expect(marques.map(m => [m.mangaId, m.chapters.map(c => c.chapterId)])).toEqual([['lotA', ['a2', 'a3']], ['lotB', ['b1', 'b2']]]);
@@ -68,18 +68,49 @@ test('sélection : marquer lu (et annuler), télécharger, exporter', async ({ p
         window.DlFile.ajouter = (items) => { window.__file.push(...items); return items.length; };
     });
     await choisirTout();
-    await page.locator('#bulkTelecharger').click();
-    await page.getByRole('button', { name: 'Télécharger', exact: true }).click();
+    await page.locator('[data-lot="telecharger"]').click();
+    await page.getByRole('dialog', { name: 'Télécharger la sélection' }).getByRole('button', { name: 'Télécharger', exact: true }).click();
     await expect(page.locator('#mh-bandeau')).toContainText('4 chapitres en file d\u2019attente'.replace('\u2019', "'"));
     expect(await page.evaluate(() => window.__file.map(c => c.chapterId))).toEqual(['a2', 'a3', 'b1', 'b2']);
 
     // Exporter : un CSV que le tableur ouvre, formules neutralisées.
     await choisirTout();
-    const [telechargement] = await Promise.all([page.waitForEvent('download'), page.locator('#bulkExporter').click()]);
+    await page.locator('[data-lot="plus"]').click();
+    const [telechargement] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Exporter en tableau' }).click()]);
     expect(telechargement.suggestedFilename()).toMatch(/^inko-selection-\d{4}-\d{2}-\d{2}\.csv$/);
     const texte = fs.readFileSync(await telechargement.path(), 'utf8');
     const lignes = texte.replace(/^\ufeff/, '').trim().split('\r\n');
     expect(lignes[0]).toBe('Titre;Source;Identifiant;Statut;Chapitres lus;Catégorie;Étiquettes;Ajoutée le');
     expect(lignes[1]).toBe("Alpha;mangadex;lotA;En cours;1;Action;'=danger;");
     expect(lignes[2]).toBe('"Bêta; ""deux""";mangadex;lotB;À lire;0;;;');
+});
+
+test('sélection : le statut se choisit dans un menu et s’annule', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await passerPremierLancement(page, { consentement: true });
+    const poses = [];
+    await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [
+        { mangaId: 'lotA', title: 'Alpha', source: 'mangadex', status: 'reading', cover: '' },
+        { mangaId: 'lotB', title: 'Bêta', source: 'mangadex', status: 'paused', cover: '' },
+    ] }));
+    await page.route(/\/me\/library\/lot[AB]$/, (r) => {
+        poses.push([r.request().url().slice(-4), r.request().postDataJSON().status]);
+        r.fulfill({ json: { ok: true } });
+    });
+    await page.goto('/bibliotheque.html');
+    await expect(page.locator('[data-manga-id="lotA"]')).toBeVisible();
+    await page.locator('#btnLibSelect').click();
+    await expect(page.locator('#bulkCount')).toHaveText('Choisis des séries');
+    await page.locator('#bulkAll').click();
+    await page.locator('[data-lot="plus"]').click();
+    await page.getByRole('menuitem', { name: 'Changer le statut' }).click();
+    await page.getByRole('menuitem', { name: 'En pause' }).click();
+    // Bêta l'avait déjà : elle n'est pas renvoyée.
+    const annonce = page.getByRole('status').filter({ hasText: '1 série : En pause' });
+    await expect(annonce).toBeVisible();
+    expect(poses).toEqual([['lotA', 'paused']]);
+    await expect(page.locator('#libBulkBar')).toBeHidden();
+    await annonce.getByRole('button', { name: 'Annuler' }).click();
+    await expect.poll(() => poses.length).toBe(2);
+    expect(poses[1]).toEqual(['lotA', 'reading']);
 });

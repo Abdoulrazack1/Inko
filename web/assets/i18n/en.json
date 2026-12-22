@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Choisis des séries": "Pick some series",
+    "Séries choisies": "Selected series",
+    "Quitter la sélection": "Leave selection",
+    "Changer le statut": "Change the status",
+    "Ranger dans une catégorie": "Put in a category",
+    "Exporter en tableau": "Export as a spreadsheet",
+    "Choisis d’abord des séries": "Pick some series first",
+    "Ces séries ont déjà ce statut": "These series already have this status",
     "Chercher une liste…": "Search for a list…",
     "Chercher une liste": "Search for a list",
     "Aucune liste ne porte ce nom.": "No list has this name.",
@@ -766,7 +774,6 @@
     ", jamais commercial.": ", never commercial.",
     ", uniquement quand tu utilises la source correspondante :": ", only when you use the matching source:",
     ". C'est le point le plus important de cette page si tu utilises l'app Android sans hub.": ". This is the most important point on this page if you use the Android app without a hub.",
-    "0 sélectionné(s)": "0 selected",
     "1 an": "1 year",
     "1. Données traitées": "1. Data processed",
     "10 séries dans la bibliothèque": "10 series in the library",
@@ -1486,7 +1493,6 @@
     "Migration indisponible sur cette page": "Migration unavailable on this page",
     "Migrer": "Migrate",
     "Migrer vers une autre source": "Migrate to another source",
-    "Migrer…": "Migrate…",
     "Minuterie de sommeil": "Sleep timer",
     "Minuterie désactivée": "Timer off",
     "Minuteur de lecture": "Reading timer",
@@ -3070,6 +3076,14 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Tout \\((\\d+)\\)$", "All ($1)"],
+      ["^Statut de (\\d+) séries?$", "Status of $1 series"],
+      ["^(\\d+) séries sur (\\d+) ont changé de statut$", "$1 of $2 series changed status"],
+      ["^(\\d+) séries? : En cours$", "$1 series: Ongoing"],
+      ["^(\\d+) séries? : Terminé$", "$1 series: Completed"],
+      ["^(\\d+) séries? : À lire$", "$1 series: To read"],
+      ["^(\\d+) séries? : En pause$", "$1 series: On hold"],
+      ["^(\\d+) séries? : Abandonné$", "$1 series: Dropped"],
       ["^Retiré de « (.+) »$", "Removed from “$1”"],
       ["^(\\d+) séries choisies$", "$1 series selected"],
       ["^(\\d+) sur (\\d+) déjà dedans$", "$1 of $2 already in it"],
@@ -3378,10 +3392,6 @@
     [
       "^Actualisé il y a (\\d+) h$",
       "Updated $1 h ago"
-    ],
-    [
-      "^(\\d+) sélectionné\\(s\\)$",
-      "$1 selected"
     ],
     [
       "^(\\d+) série\\(s\\) retirée\\(s\\)$",
