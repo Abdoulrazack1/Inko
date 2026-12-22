@@ -105,10 +105,14 @@ async function envoyerImport(req, res, next) {
         const ligne = await require('../controllers/local.controller').cheminLocal(req.user.id, req.params.id);
         if (!ligne || !ligne.abs) return res.status(404).json({ error: 'Fichier introuvable' });
         if (ligne.type === 'cbz') throw erreur('Une archive d’images doit être convertie avant l’envoi.');
-        let taille;
-        try { taille = fs.statSync(ligne.abs).size; } catch (e) { return res.status(404).json({ error: 'Fichier manquant sur le disque' }); }
-        if (taille > pieceMax()) throw erreur(`Ce fichier dépasse ${pieceMax() / MO} Mo, la limite d’un courriel.`, 413, 'PIECE_TROP_LOURDE');
-        await poster(await compteDe(req), { adresse: req.body.adresse, titre: ligne.title || path.parse(ligne.abs).name, type: ligne.type, donnees: await fs.promises.readFile(ligne.abs) });
+        // Un seul fichier ouvert, mesuré puis lu : il ne peut pas changer entre les deux.
+        let f, donnees;
+        try { f = await fs.promises.open(ligne.abs, 'r'); } catch (e) { return res.status(404).json({ error: 'Fichier manquant sur le disque' }); }
+        try {
+            if ((await f.stat()).size > pieceMax()) throw erreur(`Ce fichier dépasse ${pieceMax() / MO} Mo, la limite d’un courriel.`, 413, 'PIECE_TROP_LOURDE');
+            donnees = await f.readFile();
+        } finally { await f.close(); }
+        await poster(await compteDe(req), { adresse: req.body.adresse, titre: ligne.title || path.parse(ligne.abs).name, type: ligne.type, donnees });
         res.json({ ok: true });
     } catch (e) { repondre(e, res, next); }
 }
