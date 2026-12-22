@@ -160,15 +160,27 @@
     // ── Contraste : calculé, pas supposé ────────────────────
     const canal = (c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     const sonde = document.createElement('span');
-    function lum(couleur) {
+    /** [r, g, b, opacité] d'une couleur, telle que le navigateur la calcule ; null s'il la refuse. */
+    function composantes(couleur) {
         sonde.style.color = '';
         sonde.style.color = couleur;
         if (!sonde.style.color) return null;          // valeur que le navigateur refuse
         document.body.appendChild(sonde);
-        const rgb = getComputedStyle(sonde).color.match(/[\d.]+/g);
+        const calculee = getComputedStyle(sonde).color;
         sonde.remove();
-        if (!rgb) return null;
-        const [r, g, b] = rgb.slice(0, 3).map(v => canal(v / 255));
+        const v = calculee.match(/-?[\d.]+(?:e-?\d+)?/g);
+        if (!v) return null;
+        // `color-mix` rend « color(srgb 0.5 …) » : des fractions, pas des octets.
+        const echelle = /^color\(srgb/.test(calculee) ? 255 : 1;
+        return [...v.slice(0, 3).map(x => Number(x) * echelle), v[3] === undefined ? 1 : Number(v[3])];
+    }
+    function lum(couleur) {
+        const c = composantes(couleur);
+        if (!c) return null;
+        // Un filet à 13 % d'encre se voit à travers : c'est le mélange avec le
+        // fond de la page qui a un contraste, pas l'encre seule.
+        const fond = c[3] < 1 ? composantes(val('--bg')) : null;
+        const [r, g, b] = c.slice(0, 3).map((x, i) => canal((fond ? x * c[3] + fond[i] * (1 - c[3]) : x) / 255));
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     }
     function rapport(a, b) {
@@ -205,13 +217,11 @@
         } else if (estCouleur(valeur)) {
             const surFond = rapport(valeur, val('--bg'));
             const dessus = rapport(val('--text'), valeur);
-            // L'encre posée SUR l'aplat. Si le jeton prévu pour ça n'existe
-            // pas, on ne se rabat pas sur un blanc écrit en dur — la page
-            // n'a pas le droit de porter une valeur. On prend celui des deux
-            // jetons de texte qui ressort le mieux sur cette couleur-là.
-            const encre = val('--sur-couleur')
-                || ((rapport(val('--text'), valeur) || 0) >= (rapport(val('--bg'), valeur) || 0)
-                    ? val('--text') : val('--bg'));
+            // L'encre posée SUR l'aplat : jamais une couleur écrite en dur, mais
+            // le jeton qui ressort le mieux sur cette couleur-là. Le blanc
+            // prévu pour l'accent était illisible sur un fond de papier.
+            const encre = ['--sur-couleur', '--text', '--bg'].map(val).filter(Boolean)
+                .reduce((x, y) => ((rapport(y, valeur) || 0) > (rapport(x, valeur) || 0) ? y : x));
             apercu = `<div class="sy-ap sy-aplat" style="background:${echapper(valeur)}"><span style="color:${echapper(encre)}">Aa</span></div>`;
             // Le seuil n'est pas le même selon le travail que fait la couleur :
             // 4,5:1 pour du texte (WCAG 1.4.3), 3:1 pour un objet graphique

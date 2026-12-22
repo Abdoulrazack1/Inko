@@ -16,12 +16,8 @@
 'use strict';
 
 const { test, expect } = require('@playwright/test');
-const fs = require('fs');
-const path = require('path');
 
-const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-
-
+const { analyser } = require('../helpers/axe');
 const { passerPremierLancement, toutesRubriques } = require('../helpers/e2e');
 
 async function ouvrir(page, chemin) {
@@ -32,38 +28,6 @@ async function ouvrir(page, chemin) {
     // mesurerait que la coquille statique, là où sont justement les rares
     // défauts déjà corrigés.
     await page.waitForTimeout(3500);
-}
-
-async function analyser(page, opts = {}) {
-    // Les transitions CSS faussent la mesure de contraste : un élément saisi
-    // en plein fondu a une couleur composée avec son fond, et axe la juge
-    // insuffisante. C'est ainsi que le recensement a rapporté 25 violations
-    // que le même parcours, rejoué, ne retrouvait pas — un chiffre fantôme est
-    // pire qu'aucun chiffre. On fige donc l'animation avant d'analyser.
-    await page.addStyleTag({ content: `*, *::before, *::after {
-        transition: none !important; animation: none !important;
-    }` });
-    await page.waitForTimeout(250);
-    await page.addScriptTag({ content: AXE });
-    await page.evaluate((aaa) => { window.__aaa = aaa; }, !!opts.aaa);
-    return page.evaluate(async () => {
-        const res = await window.axe.run(document, {
-            // WCAG 2.1 niveau AA : la cible que l'audit a retenue.
-            // Le theme « contraste » vise AAA : on ajoute alors la regle
-            // color-contrast-enhanced (7:1), sinon on ne verifierait de lui
-            // que ce qu'on verifie deja partout ailleurs.
-            runOnly: window.__aaa
-                ? { type: 'rule', values: ['color-contrast-enhanced'] }
-                : { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-        });
-        return res.violations.map(v => ({
-            id: v.id,
-            impact: v.impact,
-            aide: v.help,
-            nb: v.nodes.length,
-            exemples: v.nodes.slice(0, 3).map(n => n.html.slice(0, 120)),
-        }));
-    });
 }
 
 // Audit AMEL-83 : le theme « contraste » promet AAA (7:1). Une promesse de

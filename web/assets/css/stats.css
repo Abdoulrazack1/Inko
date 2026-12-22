@@ -94,7 +94,8 @@
 /* La boite porte la bascule : hors de l'ecran, elle reprend
    `.a11y-invisible` sans que deux regles se disputent la largeur du
    tableau. Visible, elle defile seule si les sources sont nombreuses. */
-.st-chiffres { margin-top: var(--sp-2); overflow-x: auto; }
+.st-chiffres { margin-top: var(--sp-2); }
+.st-chiffres:not(.a11y-invisible) { overflow-x: auto; }
 .st-chiffres-table {
     width: 100%; border-collapse: collapse;
     font-size: var(--t-xs);
