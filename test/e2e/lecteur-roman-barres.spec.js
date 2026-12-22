@@ -100,9 +100,9 @@ test('un seul papier : celui d’Inko, ou celui qu’on choisit, pour le texte c
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
     // Rien de choisi : le papier de l'interface, et il change avec elle.
     await page.evaluate(() => window.Theme.apply('light'));
-    await uni('rgb(238, 236, 230)');
+    await uni('rgb(253, 252, 250)');
     await page.evaluate(() => window.Theme.apply('dark'));
-    await uni('rgb(17, 17, 19)');
+    await uni('rgb(21, 21, 24)');
     // Un papier choisi vaut pour toute la page, sans changer le thème d'Inko.
     const avant = await page.evaluate(() => window.Storage.getPref('theme'));
     await page.locator('#btnNovelSettings').click();

@@ -24,7 +24,7 @@
 .source-actuelle-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
 .source-actuelle-vues { flex: 1 1 0; container-type: inline-size; display: flex; justify-content: flex-end; gap: var(--sp-3); min-width: 0; height: calc(var(--vue) * 1.5); overflow: hidden; }
 .source-actuelle-vues > * { flex: none; width: var(--vue); height: 100%; overflow: hidden; background: var(--bg3); }
-.source-actuelle-vues img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.source-actuelle-vues img { display: block; width: 100%; height: 100%; border-radius: var(--carte-rayon); object-fit: cover; }
 .source-actuelle-vues a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 /* Seulement des couvertures entières. */
 @container (max-width: 803px) { .source-actuelle-vues > :nth-child(6) { display: none; } }

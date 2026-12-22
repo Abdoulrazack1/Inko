@@ -71,7 +71,7 @@
 .im-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--grille-carte), 1fr)); gap: var(--sp-5) var(--grille-gouttiere); margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
 .im-rien { margin: var(--sp-6) 0; color: var(--text2); text-align: center; }
 .im-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-width: 0; }
-.im-cover { position: relative; grid-column: 1 / -1; display: block; aspect-ratio: var(--carte-ratio); background: var(--bg3); color: inherit; text-decoration: none; }
+.im-cover { position: relative; grid-column: 1 / -1; display: block; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); background: var(--bg3); color: inherit; text-decoration: none; }
 .im-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .im-nue { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-4); overflow: hidden; border-left: 5px solid var(--border2); }
 .im-nue b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; line-height: 1.15; }
@@ -108,7 +108,7 @@
 .im-fiche { display: grid; gap: var(--sp-4); }
 .im-fiche-haut { display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center; }
 .im-fiche-couvs { display: flex; gap: var(--sp-3); flex: none; }
-.im-fiche-couv { width: 112px; aspect-ratio: var(--carte-ratio); background: var(--bg3); display: grid; place-items: center; overflow: hidden; color: var(--text3); }
+.im-fiche-couv { width: 112px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); background: var(--bg3); display: grid; place-items: center; overflow: hidden; color: var(--text3); }
 .im-fiche-couv img { width: 100%; height: 100%; object-fit: cover; }
 .im-fiche-choix { display: grid; gap: var(--sp-2); justify-items: center; padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
 .im-fiche-choix .im-fiche-couv { width: 88px; }
@@ -138,7 +138,7 @@
 .fp-recherche .champ { flex: 1; min-width: 0; }
 .fp-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: var(--sp-4) var(--sp-3); }
 .fp-carte { display: block; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.fp-couv { display: grid; place-items: center; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg3); transition: opacity var(--transition); }
+.fp-couv { display: grid; place-items: center; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg3); transition: opacity var(--transition); }
 .fp-couv img { width: 100%; height: 100%; object-fit: cover; }
 .fp-couv b { padding: var(--sp-2); font-size: var(--t-s); text-align: center; overflow-wrap: anywhere; }
 .fp-carte:hover .fp-couv { opacity: .85; }

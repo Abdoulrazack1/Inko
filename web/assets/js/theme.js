@@ -116,9 +116,9 @@
         // Met aussi à jour la meta theme-color pour la PWA
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.content = papier ? papier.fond : t === 'light' ? '#eeece6'
+            meta.content = papier ? papier.fond : t === 'light' ? '#edeae3'
                 : t === 'amoled' ? '#000000'
-                    : t === 'contrast' ? '#ffffff' : '#111113';
+                    : t === 'contrast' ? '#f2f2f2' : '#0b0b0d';
         }
         if (restore) restore();
         booted = true;

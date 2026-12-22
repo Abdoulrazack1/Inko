@@ -118,9 +118,9 @@
 .th-moitie > .th-apercu + .th-apercu { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 /* Les fonds et l'encre de chaque édition (global.css) : l'aperçu montre un
    thème qui n'est pas celui de la page, il ne peut pas les lire sur elle. */
-.th-sombre { --th-fond: #111113; --th-carte: #26262c; --th-encre: #e9e9ec; }
+.th-sombre { --th-fond: #151518; --th-carte: #2f2f36; --th-encre: #e9e9ec; }
 .th-amoled { --th-fond: #000; --th-carte: #17171b; --th-encre: #e9e7e0; }
-.th-clair { --th-fond: #eeece6; --th-carte: #d1ccbe; --th-encre: #1c1b19; }
+.th-clair { --th-fond: #fdfcfa; --th-carte: #e0dcd2; --th-encre: #1c1b19; }
 .th-contraste { --th-fond: #fff; --th-carte: #d2d2d2; --th-encre: #000; }
 .th-fond { fill: var(--th-fond); }
 .th-carte { fill: var(--th-carte); }

@@ -51,8 +51,8 @@ test('l’œuvre est la page', () => {
         'la bande grise partie, la couverture est le seul objet éclairé de l’écran');
     assert.ok(!/border-bottom/.test(hero));
     const cov = regle('.serie-cover');
-    assert.ok(!/border-radius/.test(cov), 'une couverture est une image imprimée');
-    assert.ok(!/box-shadow/.test(cov), 'sans ombre portée de 32 px');
+    assert.match(cov, /border-radius: var\(--carte-rayon\)/, 'l’arrondi de toutes les couvertures (UXD-78)');
+    assert.ok(!/box-shadow/.test(cov), 'l’ombre commune vient de global.css');
     assert.match(cov, /width: clamp\(170px, 16vw, 230px\)/, 'et elle grandit : 230 px au lieu de 160');
     assert.match(regle('.serie-title'), /font-size: clamp\(30px, 3\.4vw, 46px\)/,
         'le titre suit');

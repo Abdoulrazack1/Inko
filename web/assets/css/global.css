@@ -21,17 +21,20 @@
 /* ── Variables — Refonte §13 (édition « Washi », claire, comme référence) ──── */
 :root {
   /* Palette nommée §13 */
-  --washi:       #eeece6;   /* fond de référence (édition claire) */
-  --sumi:        #111113;   /* fond de la seconde édition (sombre) */
+  --washi:       #fdfcfa;   /* fond de référence (édition claire) */
+  --sumi:        #151518;   /* fond de la seconde édition (sombre) */
   --kakishibu:   #c1531b;   /* code couleur MANGA */
   --ai:          #3d5170;   /* code couleur ROMAN */
   --hanko:       #a83232;   /* signal fort (non-lu, action destructive, nouveau chapitre) */
 
-  /* Surfaces — édition claire (Washi) */
-  --bg:          #eeece6;
-  --bg2:         #e7e4da;
-  --bg3:         #ddd9cd;
-  --bg4:         #d1ccbe;
+  /* Surfaces — édition claire (Washi). UXD-78 : la page est une feuille
+     claire posée sur un cadre teinté. Quatre beiges de clarté voisine
+     faisaient un écran terne, où les couvertures ne ressortaient pas. */
+  --cadre:       #edeae3;   /* en-tête et barre latérale, autour de la page */
+  --bg:          #fdfcfa;
+  --bg2:         #f5f3ee;
+  --bg3:         #ece9e2;
+  --bg4:         #e0dcd2;
 
   /* Couleurs des graphiques (repartition par source, barre par statut,
      barres de genre). Elles etaient ecrites en dur dans stats.js et
@@ -77,12 +80,12 @@
      (r = ((L_sommet+0,05)/(L_fond+0,05))^(1/4)), soit 1,6 a 1,7 partout.
      Le palier 0 reste --bg4 : « rien lu » garde le fond des surfaces. */
   --hm0:         var(--bg4);
-  --hm1:         #d49469;
-  --hm2:         #be672d;
-  --hm3:         #934a1a;
+  --hm1:         #d9a07a;
+  --hm2:         #c66b2f;
+  --hm3:         #984c1b;
   --hm4:         #6b2f08;
-  --border:      rgba(28,27,25,0.13);
-  --border2:     rgba(28,27,25,0.22);
+  --border:      rgba(28,27,25,0.11);
+  --border2:     rgba(28,27,25,0.19);
   --text:        #1c1b19;   /* Encre sur Washi */
   --text2:       #4c4940;
   /* Audit A11Y-02 : #6d685b sur --bg2 donnait 4.37:1 — juste sous le seuil AA
@@ -186,9 +189,9 @@
      leur imposer le rayon d'un bouton en ferait des losanges. Le cinquieme
      pas porte ce cas, et c'est la mesure qui l'a impose. */
   --r-trait:     3px;     /* barres, squelettes : quelques pixels de haut */
-  --r-controle:  8px;     /* boutons, champs, puces */
-  --r-carte:     12px;    /* cartes, panneaux */
-  --r-feuille:   20px;    /* modales, grandes surfaces */
+  --r-controle:  10px;     /* boutons, champs, puces */
+  --r-carte:     16px;    /* cartes, panneaux */
+  --r-feuille:   22px;    /* modales, grandes surfaces */
   --r-pastille:  999px;   /* gelules */
 
   --radius:      var(--r-carte);
@@ -314,6 +317,9 @@
      --shadow-1/2/3 restent, en alias : 16 usages n'ont pas a etre
      reecrits, et deux definitions de la meme ombre divergeraient. */
   --e-pose:      0 1px 2px rgba(28,27,25,.05), 0 1px 3px rgba(28,27,25,.05);
+  /* Sous une couverture : une arête nette et une ombre tenue dessous, comme
+     un livre posé sur la feuille (UXD-78). */
+  --e-couverture: 0 1px 2px rgba(28,27,25,.14), 0 12px 20px -14px rgba(28,27,25,.42);
   --e-detache:   0 2px 8px rgba(28,27,25,.22);
   --e-souleve:   0 4px 14px rgba(28,27,25,.08), 0 2px 6px rgba(28,27,25,.05);
   --e-flottant:  0 16px 40px rgba(28,27,25,.12), 0 6px 16px rgba(28,27,25,.07);
@@ -365,7 +371,7 @@
    de thème. Sur tout navigateur qui lit color-mix — c’est-à-dire tous
    les navigateurs modernes — l’arête du verre valait donc 30 % de
    BLANC dans les deux éditions. Mesuré : color(srgb 1 1 1 / 0.3) en
-   clair comme en sombre. Sur le Washi crème (#eeece6), c’est un trait
+   clair comme en sombre. Sur le Washi crème (#fdfcfa), c’est un trait
    blanc sur du blanc cassé : l’en-tête fixe et la barre de navigation
    n’avaient AUCUNE arête visible en édition claire, et le contenu
    passait dessous sans rien pour les séparer. Même défaut pour
@@ -390,6 +396,7 @@ html[data-theme="dark"], html[data-theme="amoled"] {
   color-scheme: dark;
   --glass-inner: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.07);
   --e-pose:     0 1px 2px rgba(0,0,0,.4);
+  --e-couverture: 0 0 0 1px rgba(255,255,255,.05), 0 14px 22px -14px #000;
   --e-detache:  0 2px 8px rgba(0,0,0,.4);
   --e-souleve:  0 6px 18px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
   --e-flottant: 0 20px 48px rgba(0,0,0,.6), 0 8px 20px rgba(0,0,0,.4);
@@ -405,10 +412,11 @@ html[data-theme="dark"], html[data-theme="amoled"] {
 
 /* ── Seconde édition « Sumi » (sombre), déclinée à partir de la claire ────── */
 html[data-theme="dark"] {
-  --bg:          #111113;
-  --bg2:         #17171b;
-  --bg3:         #1e1e23;
-  --bg4:         #26262c;
+  --cadre:       #0b0b0d;
+  --bg:          #151518;
+  --bg2:         #1c1c20;
+  --bg3:         #25252a;
+  --bg4:         #2f2f36;
   /* Graphiques — valeurs d'origine, le plus faible a 4,52 sur --bg2. */
   --graph-1:     #ff8c42;
   --graph-2:     #3b82f6;
@@ -418,11 +426,11 @@ html[data-theme="dark"] {
   --graph-6:     #ef4444;
   --graph-7:     #14b8a6;
   --graph-8:     #ec4899;
-  /* Heatmap — pas constant 1,64 (voir :root). Sur fond sombre on eclaircit. */
+  /* Heatmap — pas constant 1,59 (voir :root). Sur fond sombre on eclaircit. */
   --hm0:         var(--bg4);
-  --hm1:         #6d3b1a;
-  --hm2:         #a1521c;
-  --hm3:         #dd691b;
+  --hm1:         #753f1c;
+  --hm2:         #a8551d;
+  --hm3:         #e06b1b;
   --hm4:         #ff9a4d;
   --border:      rgba(233,231,224,0.09);
   --border2:     rgba(233,231,224,0.17);
@@ -451,6 +459,7 @@ html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
 
 /* ── AMOLED (noir pur, économie OLED) — variante de l'édition sombre ──────── */
 html[data-theme="amoled"] {
+  --cadre:   #000000;
   --bg:      #000000;
   --bg2:     #070708;
   --bg3:     #0e0e11;
@@ -499,6 +508,7 @@ html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #c7c2b4; }
    confondent avec le fond et la mise en page disparait — un contraste de
    texte parfait sur une structure invisible ne rend pas la page lisible. */
 html[data-theme="contrast"] {
+  --cadre:       #f2f2f2;
   --bg:          #ffffff;
   --bg2:         #f2f2f2;
   --bg3:         #e4e4e4;
@@ -750,7 +760,7 @@ h1, h2, h3, .section-title, .lib2-head h1 { font-family: var(--font-head); lette
 .site-header {
   position: fixed; top: 0; left: 0; right: 0;
   height: var(--header-h);
-  background: var(--bg2);
+  background: var(--cadre);
   border-bottom: 1px solid var(--border);
   z-index: 1000;
   display: flex; align-items: center;
@@ -798,18 +808,19 @@ h1, h2, h3, .section-title, .lib2-head h1 { font-family: var(--font-head); lette
 }
 .header-search input {
   width: 100%; height: 34px;
-  background: var(--bg3); border: 1px solid var(--border);
+  background: var(--bg); border: 1px solid var(--border);
   border-radius: var(--radius2); color: var(--text);
-  padding: 0 14px 0 36px; font-size: var(--t-s);
+  padding: 0 14px 0 38px; font-size: var(--t-s);
   transition: border-color var(--transition);
 }
+html:is([data-theme="dark"], [data-theme="amoled"]) .header-search input { background: var(--bg2); }
 .header-search input:focus { outline: none; border-color: var(--orange); }
 .header-search input::placeholder { color: var(--text3); }
 /* Une invite trop longue finit par « … », pas au milieu d'une lettre. */
 input::placeholder { text-overflow: ellipsis; }
 input:placeholder-shown { text-overflow: ellipsis; }
 .header-search-icon {
-  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
   color: var(--text3); font-size: var(--t-s); pointer-events: none;
 }
 .search-dropdown {
@@ -909,11 +920,10 @@ body.incognito-on::before {
 .header-user {
   display: flex; align-items: center; gap: var(--sp-2);
   padding: var(--sp-1) 10px var(--sp-1) 6px;
-  background: var(--bg3);
   border-radius: var(--radius3); font-size: var(--t-s); font-weight: 500;
   transition: background var(--transition);
 }
-.header-user:hover { background: var(--bg4); }
+.header-user:hover { background: var(--bg3); }
 .header-avatar {
   width: 24px; height: 24px; border-radius: 50%;
   background: var(--orange); display: flex; align-items: center;
@@ -1073,7 +1083,8 @@ body.incognito-on::before {
    en veut des grandes. Le reste est partagé. */
 :root {
   --carte-ratio:   2 / 3;
-  --carte-rayon:   0px;     /* une couverture est une image imprimée */
+  --carte-rayon:   var(--r-controle);
+  --carte-rayon-mini: 6px;   /* une vignette de moins de 70 px */
   --carte-titre:   var(--t-s);
   --carte-graisse: 600;
   --carte-lignes:  2;
@@ -1135,6 +1146,9 @@ html[data-densite="spacieux"] {
   aspect-ratio: var(--carte-ratio);
   border-radius: var(--carte-rayon);
 }
+/* Toutes les couvertures qu'on parcourt ont la même ombre. */
+.manga-card-cover, .lib2-cover, .shelf-cover, .se-cover, .td-couv, .la-couv, .im-cover, .fav-couv, .cp-couv,
+.cd-serie-card-cover, .saga-couv, .serie-cover { box-shadow: var(--e-couverture); }
 .manga-card-cover img {
   width: 100%; height: 100%;
   object-fit: cover;
@@ -1831,7 +1845,7 @@ a[data-nsfw] .manga-card-cover::after,
   .mobile-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 95;
     display: flex;
-    background: var(--bg2);
+    background: var(--cadre);
     border-top: 1px solid var(--border);
     /* Doublée : env() est du Chrome 69, et le WebView d'Android 8 jette la
        déclaration entière plutôt que de retomber sur la valeur par défaut. */

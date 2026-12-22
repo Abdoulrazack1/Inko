@@ -42,9 +42,9 @@
   position: relative;
   flex-shrink: 0;
 }
-/* Une couverture est une image imprimée : ni coins arrondis, ni ombre
-   portée de 32 px. Elle grandit à la place : 230 px au lieu de 160. */
+/* 230 px au lieu de 160 : c'est elle qu'on vient voir. */
 .serie-cover {
+  border-radius: var(--carte-rayon);
   width: clamp(170px, 16vw, 230px);
   overflow: hidden;
 }
@@ -999,7 +999,7 @@
 .sec-attente { margin-top: var(--sp-4); }
 /* La fiche manque : la couverture et le titre gardés par la bibliothèque. */
 .sec-hero { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--sp-6); max-width: 1200px; margin: 0 auto; padding: var(--sp-6) var(--page-cote) var(--sp-7); }
-.sec-hero .sec-couv { grid-row: 1 / 4; position: relative; aspect-ratio: var(--carte-ratio); overflow: hidden; align-self: start; background: var(--bg3); }
+.sec-hero .sec-couv { grid-row: 1 / 4; position: relative; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; align-self: start; background: var(--bg3); }
 .sec-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sec-hero .serie-title { margin: 0 0 var(--sp-3); }
 .sec-hero .mh-etat-vide { align-items: flex-start; min-height: 0; margin: 0; padding: 0; text-align: left; }

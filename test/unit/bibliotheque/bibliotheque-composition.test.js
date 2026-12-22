@@ -44,10 +44,10 @@ test('rien ne se pose sur la couverture', () => {
         'le compte reste une donnée, donc coloré — mais sous la couverture');
     assert.match(JS, /lib2-nonlus">\$\{u\} à lire<\/b>/,
         'et il porte la vraie valeur');
-    // La couverture est l'objet : ni rayon, ni ombre.
+    // UXD-78 : l'arrondi et l'ombre sont ceux de toutes les couvertures.
     const couv = regle('.lib2-cover');
-    assert.ok(!/border-radius/.test(couv), 'cinq cents cartes arrondies font cinq cents objets');
-    assert.ok(!/box-shadow/.test(couv), 'ni ombre');
+    assert.match(couv, /border-radius: var\(--carte-rayon\)/);
+    assert.ok(!/box-shadow/.test(couv), 'l’ombre commune vient de global.css');
 });
 
 test('la couleur ne va pas sur le mobilier', () => {

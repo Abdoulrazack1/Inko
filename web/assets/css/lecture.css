@@ -155,7 +155,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 .ns-seg[data-key="theme"] button { flex: none; width: 36px; min-width: 0; height: 36px; min-height: 0; padding: 0; border: 1px solid var(--border2); border-radius: 50%; background: var(--fond); color: var(--encre); font-family: var(--font-read, Georgia, serif); font-size: var(--t-s); }
 .ns-seg[data-key="theme"] button.on { outline: 2px solid var(--text); outline-offset: 2px; }   /* un contour : l'e-ink retire les ombres */
 /* « Comme Inko » : moitié clair, moitié sombre. */
-.ns-seg[data-key="theme"] [data-val="auto"] { background: linear-gradient(90deg, #eeece6 50%, #111113 50%); color: transparent; }
+.ns-seg[data-key="theme"] [data-val="auto"] { background: linear-gradient(90deg, #fdfcfa 50%, #151518 50%); color: transparent; }
 .ns-polices { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
 .ns-polices button, .ns-net { min-height: 36px; padding: 0; border: 0; background: none; color: var(--text2); font-size: var(--t-s); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border2); text-underline-offset: 3px; }
 .ns-polices button:hover, .ns-net:hover { color: var(--text); text-decoration-color: currentColor; }

@@ -52,7 +52,7 @@
 .dl-group { border-top: 1px solid var(--border); }
 .dl-group:last-child { border-bottom: 1px solid var(--border); }
 .dl-ghead { display: flex; align-items: center; gap: var(--sp-4); padding: calc(var(--sp-3) * var(--densite)) 0; }
-.dl-gcover { flex: none; width: 56px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg4); }
+.dl-gcover { flex: none; width: 56px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); object-fit: cover; background: var(--bg4); }
 .dl-gtitle { flex: 1; min-width: 0; margin: 0; font: inherit; }
 .dl-gtitle button { display: grid; gap: var(--sp-0); width: 100%; min-height: 56px; align-content: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .dl-gnom { font-size: var(--t-m); font-weight: 600; overflow-wrap: anywhere; }

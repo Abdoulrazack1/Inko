@@ -75,10 +75,9 @@ test('chaque reprise porte ses propres gestes', () => {
 });
 
 test('les rayons parlent la même langue que la reprise', () => {
-    // Un rayon de 10 px autour de quarante couvertures, c'est quarante
-    // cartes — et c'est ce dont la page venait de se défaire au-dessus.
+    // UXD-78 : le même arrondi pour toutes les couvertures, pris au jeton.
     const couv = regle(CSS, '.shelf-cover');
-    assert.ok(!/border-radius/.test(couv), 'la couverture est l’objet, pas son cadre');
+    assert.match(couv, /border-radius: var\(--carte-rayon\)/);
     assert.ok(!/box-shadow/.test(regle(CSS, '.shelf-badge') || ''),
         'le compte de non-lus est une donnée posée à plat, pas un bijou flottant');
     const fleche = regle(CSS, '.shelf-arrow');

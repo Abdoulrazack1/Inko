@@ -70,7 +70,7 @@ test('plus de verre au-dessus de toute l’application', () => {
         assert.ok(!/backdrop-filter/.test(r), `${sel} : c’est la feuille retirée du lecteur`);
         assert.ok(!/glass/.test(r), `${sel} : ni les jetons de verre`);
         assert.ok(!/rgba\(255,255,255,\.14\)/.test(r), `${sel} : ni le liseré blanc codé en dur`);
-        assert.match(r, /background: var\(--bg2\)/, `${sel} : un aplat opaque`);
+        assert.match(r, /background: var\(--cadre\)/, `${sel} : un aplat opaque, celui du cadre (UXD-78)`);
         assert.match(r, /border-(bottom|top): 1px solid var\(--border\)/, `${sel} : et un cheveu`);
     }
 });
@@ -94,8 +94,8 @@ test('le lien actif de l’en-tête n’est pas une tuile d’accent', () => {
 test('le mobilier de l’en-tête suit la même grammaire', () => {
     // Un panneau (ou un bouton) se détache par UNE chose.
     const u = regle('.header-user');
-    assert.ok(u && !/border: 1px solid/.test(u), 'fond relevé OU filet');
-    assert.match(u, /background: var\(--bg3\)/);
+    assert.ok(u && !/border: 1px solid/.test(u) && !/background:/.test(u), 'ni fond ni filet au repos');
+    assert.match(regle('.header-user:hover'), /background: var\(--bg3\)/);
     // Le champ de recherche était la seule saisie en pilule de 20 px.
     assert.match(CSS, /\.header-search input \{[\s\S]*?border-radius: var\(--radius2\)/);
     // Rien sous 11 px.

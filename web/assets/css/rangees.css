@@ -34,7 +34,7 @@
 .saga-rail { position: relative; display: flex; gap: var(--sp-3); margin: 0; padding: var(--sp-1); overflow-x: auto; list-style: none; scrollbar-width: thin; }
 .saga-rail li { flex: 0 0 116px; min-width: 0; }
 .saga-rail a { display: block; color: inherit; text-decoration: none; }
-.saga-couv { display: block; position: relative; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg4); }
+.saga-couv { display: block; position: relative; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg4); }
 .saga-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .saga-rail [aria-current] .saga-couv { outline: 2px solid var(--accent); outline-offset: 2px; }
 .saga-nom { display: -webkit-box; margin-top: var(--sp-2); overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--t-s); line-height: 1.3; }

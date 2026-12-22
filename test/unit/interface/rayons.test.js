@@ -36,7 +36,8 @@ const lire = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const CSS_DIR = path.join(RACINE, 'web', 'assets', 'css');
 const GLOBAL = lire(path.join(CSS_DIR, 'global.css'));
 
-const PAS = { 'r-trait': 3, 'r-controle': 8, 'r-carte': 12, 'r-feuille': 20, 'r-pastille': 999 };
+// UXD-78 : contrôles, cartes et feuilles ont chacun pris deux à quatre pixels.
+const PAS = { 'r-trait': 3, 'r-controle': 10, 'r-carte': 16, 'r-feuille': 22, 'r-pastille': 999 };
 
 test('les cinq pas existent et montent', () => {
     let precedent = 0;

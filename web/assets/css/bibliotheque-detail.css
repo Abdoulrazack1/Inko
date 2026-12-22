@@ -21,7 +21,7 @@
 
 .lib2-card--ouverte .lib2-cover { outline: 2px solid var(--accent); outline-offset: 3px; }
 .bd-fermer { position: absolute; top: var(--sp-3); right: var(--sp-3); font-size: var(--t-l); }
-.bd-couv { display: block; width: 148px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg3); }
+.bd-couv { display: block; width: 148px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); object-fit: cover; background: var(--bg3); }
 .bd-titre { margin: var(--sp-4) 0 var(--sp-1); font-size: var(--t-xl); line-height: 1.15; text-wrap: balance; }
 .bd-meta { margin: 0; font-size: var(--t-s); color: var(--text2); }
 .bd-avance { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text2); font-variant-numeric: tabular-nums; }

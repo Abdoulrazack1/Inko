@@ -1,4 +1,4 @@
-:root { color-scheme: light dark; --fond: #eeece6; --encre: #1a1a18; --gris: #5c594f; --trait: #c9c5b8; --accent: #c4541a; }
+:root { color-scheme: light dark; --fond: #fdfcfa; --encre: #1a1a18; --gris: #5c594f; --trait: #c9c5b8; --accent: #c4541a; }
 @media (prefers-color-scheme: dark) { :root { --fond: #111113; --encre: #ececec; --gris: #a5a5ab; --trait: #3a3a40; } }
 body { margin: 0; background: var(--fond); color: var(--encre); font: 1rem/1.5 system-ui, sans-serif; }
 main { max-width: 440px; margin: 0 auto; padding: 64px 24px; }

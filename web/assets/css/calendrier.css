@@ -22,7 +22,7 @@
 .cal-num { display: flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; font-variant-numeric: tabular-nums; }
 .auj .cal-num, .auj h2 b { border-radius: var(--r-pastille); background: var(--text); color: var(--bg); font-weight: 700; }
 .cal-piles { display: flex; align-items: flex-end; gap: var(--sp-1); width: 100%; }
-.cal-mini { flex: 0 1 38px; display: block; position: relative; box-sizing: border-box; min-width: 0; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg4); }
+.cal-mini { flex: 0 1 38px; display: block; position: relative; box-sizing: border-box; min-width: 0; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); overflow: hidden; background: var(--bg4); }
 .cal-mini img, .cal-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .cal-mini[data-type="estime"], .cal-mini[data-type="attendu"] { padding: var(--sp-0); outline: 1px dashed var(--text2); outline-offset: -1px; background: none; }
 .cal-mini[data-type="estime"] img, .cal-mini[data-type="attendu"] img { opacity: .55; }
@@ -35,7 +35,7 @@
 #calJour p, .cal-colonne p { margin: 0; color: var(--text2); font-size: var(--t-s); }
 .cal-ligne { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: var(--sp-2) 0; border-top: 1px solid var(--border); color: var(--text); font-size: var(--t-s); text-decoration: none; }
 li:first-child > .cal-ligne { border-top: 0; padding-top: 0; }
-.cal-couv { flex: none; display: block; position: relative; width: 44px; aspect-ratio: var(--carte-ratio); overflow: hidden; background: var(--bg4); }
+.cal-couv { flex: none; display: block; position: relative; width: 44px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); overflow: hidden; background: var(--bg4); }
 .cal-ligne[data-type="estime"] .cal-couv, .cal-ligne[data-type="attendu"] .cal-couv { outline: 1px dashed var(--text2); outline-offset: 2px; }
 .cal-texte { min-width: 0; }
 .cal-texte b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-weight: 600; line-height: 1.3; }

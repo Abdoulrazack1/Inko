@@ -1,7 +1,7 @@
 /* ══ Coquille d'application sur grand écran (UXD-21) ═════════════════════
    Dès 840 px, la navigation de l'en-tête devient une barre latérale.
-   L'en-tête et la barre forment un seul cadre, de la même teinte ; la page
-   se lit à l'intérieur. En dessous, et sur un téléphone couché (moins de
+   L'en-tête et la barre forment un seul cadre teinté ; la page est une
+   feuille plus claire posée dessus, au coin arrondi (UXD-78). En dessous, et sur un téléphone couché (moins de
    481 px de haut), la barre d'onglets du bas prend le relais.
 
    Trois largeurs de fenêtre, un seul balisage :
@@ -16,17 +16,24 @@
   :root[data-rail="replie"] { --rail-l: 64px; }
 
   body.page-body { padding-left: var(--rail-l); }
-  .site-header { padding-left: 0; gap: var(--sp-5); }
+  .site-header { padding-left: 0; gap: var(--sp-5); border-bottom: 0; }
+  /* Le coin de la feuille, et l'ombre du cadre qui le découpe. Sous l'en-tête
+     et la barre, au-dessus de ce qui défile ; il ne prend aucun clic. */
+  body.page-body::after {
+    content: ""; position: fixed; z-index: 990; top: var(--header-h); right: 0; bottom: 0; left: var(--rail-l);
+    border: solid var(--border); border-width: 1px 0 0 1px; border-top-left-radius: var(--r-carte);
+    box-shadow: 0 0 0 24px var(--cadre); pointer-events: none;
+  }
   .header-logo { box-sizing: border-box; width: var(--rail-l); padding-left: 18px; gap: 10px; }
   .header-search { max-width: 460px; }
-  .header-search input { height: 38px; }
+  .header-search input { height: 40px; border-radius: var(--r-pastille); }
 
   .header-nav {
     display: flex; position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--rail-l);
     flex-direction: column; align-items: stretch; gap: var(--sp-0);
-    padding: var(--sp-3) var(--sp-2); box-sizing: border-box;
+    padding: var(--sp-2) 10px; box-sizing: border-box;
     padding-bottom: calc(var(--sp-3) + var(--mh-dock-h, 0px));
-    background: var(--bg2); border-right: 1px solid var(--border);
+    background: var(--cadre);
   }
   .header-nav a, .header-nav button {
     position: relative; flex-shrink: 0;
@@ -38,8 +45,11 @@
   }
   .header-nav button:hover { color: var(--text); background: var(--bg3); }
   .header-nav .mh-icon { flex-shrink: 0; }
-  /* La page ouverte : un pas de clarté et une encre pleine ; l'icône seule
-     prend la couleur d'accent. */
+  /* La page ouverte est de la couleur de la feuille ; l'icône seule prend la
+     couleur d'accent. */
+  .header-nav a.active { background: var(--bg); box-shadow: var(--e-pose); }
+  html:is([data-theme="dark"], [data-theme="amoled"]) .header-nav a.active { background: var(--bg3); }
+  html[data-theme="contrast"] .header-nav a.active { box-shadow: inset 0 0 0 2px var(--text); }
   .header-nav a.active .mh-icon, .header-nav button.on { color: var(--accent-text, var(--accent)); }
   .header-nav .nav-badge { position: static; margin-left: auto; }
 
@@ -132,7 +142,7 @@
 .mh-sq-tuiles-larges { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-4); }
 .mh-sq-titre { width: 120px; height: 18px; margin-bottom: var(--sp-3); }
 .mh-sq-rang { display: flex; align-items: center; height: 43px; padding-inline: var(--sp-2); border-bottom: 1px solid var(--border); }
-.mh-sq-couv { aspect-ratio: var(--carte-ratio); border-radius: 0; }
+.mh-sq-couv { aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); }
 .mh-sq-fiche { display: grid; gap: var(--sp-3); align-content: start; width: 100%; max-width: 560px; }
 .mh-sq-grand { width: 70%; height: 38px; }
 .mh-sq-etiquette { width: 90px; height: 22px; border-radius: var(--r-pastille); }
