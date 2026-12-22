@@ -102,7 +102,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .ns-head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: var(--t-s); margin-bottom: 10px; }
 .ns-close { background: none; border: none; color: var(--text2); cursor: pointer; font-size: var(--t-m); }
 .ns-label { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--text2); margin: var(--sp-3) 0 6px; }
-.ns-range { width: 100%; accent-color: var(--accent); }
+.ns-range { width: 100%; }
 .ns-seg { display: flex; gap: 6px; flex-wrap: wrap; }
 .ns-seg button {
   flex: 1; min-width: 60px; padding: 6px var(--sp-2); font-size: var(--t-s);

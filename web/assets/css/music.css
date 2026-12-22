@@ -63,7 +63,7 @@
 #inko-music .im-ico.pp:hover{background:#fff;transform:scale(1.05)}
 #inko-music .im-ico.pp svg{width:20px;height:20px}
 #inko-music .im-vol{display:flex;align-items:center;gap:6px;color:#9a9aa6}
-#inko-music .im-vol input{width:74px;accent-color:var(--orange,#ff6b1a)}
+#inko-music .im-vol input{width:74px}
 #inko-music .im-x{color:#9a9aa6}
 #inko-music.open .im-chev svg{transform:rotate(180deg)}
 #inko-music .im-chev svg{transition:transform var(--transition2)}

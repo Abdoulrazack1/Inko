@@ -35,6 +35,9 @@ for (const p of ['bibliotheque', 'accueil', 'catalogue', 'notifications']) {
 
 test('l’interrupteur se vise au doigt, s’atteint au clavier et dit son état', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
+    // Une source qui ne répond pas : les blocs attendent, pas les interrupteurs.
+    await page.route(/\/sources\/[^/]+\/mangas\//, () => {});
+    await page.route(/\/me\/progress(\?|$)/, (r) => r.request().method() === 'GET' ? r.fulfill({ json: { 'lente-1': { chapterId: 'c1', chapter: 1, page: 1, source: 'weebcentral' } } }) : r.fallback());
     await page.goto('/profil.html');
     // Les réglages arrivent du serveur après le premier affichage.
     await page.waitForTimeout(2500);

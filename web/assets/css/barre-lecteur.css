@@ -241,7 +241,7 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .lecteur-pied button:disabled { opacity: .3; }
   .lecteur-pied.sans-chapitres { padding-left: var(--sp-4); padding-right: var(--sp-4); }
   .lecteur-pied.sans-chapitres button { display: none; }
-  .lecteur-pied input { flex: 1; min-width: 0; height: 44px; accent-color: var(--accent); }
+  .lecteur-pied input { flex: 1; min-width: 0; height: 44px; }
   .lecteur-pied-etat { flex: 0 0 auto; min-width: 6ch; display: grid; text-align: center; font-size: var(--t-s); line-height: 1.25; color: var(--text); font-variant-numeric: tabular-nums; }
   .lecteur-pied-etat small { font-size: var(--t-xs); color: var(--text2); }
 }

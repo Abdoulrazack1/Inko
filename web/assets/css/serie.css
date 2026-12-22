@@ -431,7 +431,6 @@
    réponse que dans la bibliothèque et le catalogue. */
 .chap-filter.on { background: var(--bg4); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
 
-.chapters-list { }
 .chapters-empty {
   text-align: center;
   padding: var(--sp-5);
@@ -682,7 +681,7 @@
   border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-xs);
   font-family: inherit; cursor: pointer; max-width: 220px;
 }
-.comment-opt-check input { accent-color: var(--accent); cursor: pointer; }
+.comment-opt-check input { cursor: pointer; }
 
 /* Étiquette de chapitre : un lien, parce qu'on veut y aller. */
 .comment-chap {

@@ -21,9 +21,13 @@
         // un 504 sur un panneau, la frise affichée, et les quatre pastilles
         // inertes. Câblés d'abord.
         initHistoryFilters();
+        // Tout le reste aussi : interrupteurs, déconnexion, exports et partage
+        // restaient sans effet tant que la source la plus lente n'avait pas répondu.
+        initToggles();
+        initPrefBtns();
+        bindDangerActions();
+        wireExtraButtons();
         // Lance tout en parallèle, chaque section gère ses propres erreurs.
-        // `allSettled` et non `all` : une section qui rejette ne doit pas
-        // emporter le câblage qui suit.
         await Promise.allSettled([
             renderHeroAndStats(),
             renderFavs(),
@@ -39,10 +43,6 @@
             renderConnections(),
             renderMiniCards(),
         ]);
-        initToggles();
-        initPrefBtns();
-        bindDangerActions();
-        wireExtraButtons();
     });
 
     // ── Une section qui n'a pas pu se charger (DS-01) ────────
@@ -1326,22 +1326,10 @@
     // Les toggles avec data-privacy sont persistés dans settings.privacy
     // (audit B10) ; les autres restent purement visuels.
     async function initToggles() {
-        // Charge l'état réel des toggles de confidentialité
-        let privacy = {};
-        try { privacy = (await API.me.settings())?.privacy || {}; } catch (e) { window.MH?.err?.('profil.js', e); }
-        document.querySelectorAll('.toggle[data-privacy]').forEach(t => {
-            const key = t.dataset.privacy;
-            // Audit AMEL-61 : deux défauts différents. `privateProfile` et
-            // `showLibrary` sont des ADDITIONS d'exposition — défaut NON, sans
-            // quoi une mise à jour publierait rétroactivement des données que
-            // personne n'a accepté de montrer. Les autres reprennent ce qui
-            // était déjà public : défaut OUI.
-            const defautNon = key === 'privateProfile' || key === 'showLibrary';
-            const on = defautNon ? privacy[key] === true : privacy[key] !== false;
-            t.classList.toggle('on', on);
-        });
+        const touches = new Set();
         document.querySelectorAll('.toggle').forEach(t => {
             t.addEventListener('click', async () => {
+                touches.add(t);
                 t.classList.toggle('on');
                 const isOn = t.classList.contains('on');
                 const key = t.dataset.privacy;
@@ -1356,6 +1344,22 @@
                     MH.toast(isOn ? 'Activé ✓' : 'Désactivé');
                 }
             });
+        });
+
+        // Charge l'état réel des toggles de confidentialité
+        let privacy = {};
+        try { privacy = (await API.me.settings())?.privacy || {}; } catch (e) { window.MH?.err?.('profil.js', e); }
+        document.querySelectorAll('.toggle[data-privacy]').forEach(t => {
+            if (touches.has(t)) return;   // réglé pendant le chargement : c'est ce choix qui vaut
+            const key = t.dataset.privacy;
+            // Audit AMEL-61 : deux défauts différents. `privateProfile` et
+            // `showLibrary` sont des ADDITIONS d'exposition — défaut NON, sans
+            // quoi une mise à jour publierait rétroactivement des données que
+            // personne n'a accepté de montrer. Les autres reprennent ce qui
+            // était déjà public : défaut OUI.
+            const defautNon = key === 'privateProfile' || key === 'showLibrary';
+            const on = defautNon ? privacy[key] === true : privacy[key] !== false;
+            t.classList.toggle('on', on);
         });
 
         // Audit AMEL-62 : l'aperçu passe par la vraie page publique avec le

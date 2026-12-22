@@ -79,7 +79,7 @@
 .dl-lot[hidden] { display: none; }
 .dl-lot > span { flex: 1 1 160px; color: var(--text2); }
 .dl-danger { color: var(--red-text); }
-.dl-coche { display: none; width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+.dl-coche { display: none; width: 24px; height: 24px; flex: none; }
 .dl-en-lot .dl-coche { display: block; }
 
 /* DL-09 : valise de voyage */
