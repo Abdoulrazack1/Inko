@@ -22,7 +22,8 @@ test('partager une liste : QR, lien, et QR depuis la page publique', async ({ pa
     });
     try {
         await page.goto('/collection-detail.html?id=' + id);
-        await page.locator('#cdShare').click();
+        await page.locator('#cdPlus').click();
+        await page.getByRole('menuitem', { name: 'Partager' }).click();
         const feuille = page.locator('.pqr');
         await expect(feuille).toBeVisible();
         await expect(feuille.locator('.pqr-texte')).toHaveText('À montrer');

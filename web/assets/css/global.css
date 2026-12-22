@@ -663,10 +663,9 @@ ul, ol { list-style: none; }
    meme poids qu'un resultat. Pose par `MH.classeChiffre` / `MH.chiffre`,
    jamais a la main, pour que la decision reste a un seul endroit.
 
-   La classe est DOUBLEE pour peser 0,2,0. Mesure : deux feuilles de page
-   colorent deja leur chiffre — `.cd-stat-num` (meme poids, mais chargee
-   apres global.css, donc elle gagnait a l'ordre) et `.jr-stat b` (0,1,1,
-   elle gagnait a la specificite). Sans le doublement la classe etait
+   La classe est DOUBLEE pour peser 0,2,0. Mesure : des feuilles de page
+   colorent deja leur chiffre — par l'ordre de chargement (meme poids, mais
+   apres global.css) ou, comme `.jr-stat b` (0,1,1), par la specificite. Sans le doublement la classe etait
    posee et sans effet : verifie dans le navigateur, le « 0 note » du
    journal restait en orange de marque. L'autre issue — une regle de
    rattrapage dans chaque feuille — est exactement le defaut qu'on
@@ -2686,7 +2685,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   36 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   35 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
@@ -2709,8 +2708,8 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .reader-grille-case > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .cd-serie-card-cover { height: 0; padding-top: 150%; }
     .cd-serie-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-    .list-card-cover { height: 0; padding-top: 62.5%; }
-    .list-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .list-card-pile { height: 0; padding-top: 60%; }
+    .list-card-pile > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .la-couv { height: 0; padding-top: 150%; }
     .la-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .mh-sq-couv { height: 0; padding-top: 150%; }
@@ -2725,8 +2724,6 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .im-fiche-couv { height: 168px; }
     .fp-couv { height: 0; padding-top: 150%; }
     .fp-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-    .pl-card-cover { height: 0; padding-top: 150%; }
-    .pl-card-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .jr-group-cover img { height: 132px; }
     .jr-lu-item img { height: 60px; }
     .heatmap-cell { height: 0; padding-top: 100%; }

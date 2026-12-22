@@ -11,6 +11,7 @@
         wireModal();
         outils = window.MHListes.brancher({ listes: () => lists, peindre: renderGrid, recharger: load });
         document.getElementById('btnNewList')?.addEventListener('click', () => openModal());
+        document.getElementById('listsGrid')?.addEventListener('click', (e) => { const b = e.target.closest('.df-plus'); if (b) menuListe(b); });
         load();
         window.addEventListener('auth:change', load);
     });
@@ -25,7 +26,7 @@
             grid.innerHTML = '';
             MH.poserEtatVide(state, {
                 icone: 'folder', titre: 'Connecte-toi pour créer tes listes',
-                texte: 'Garde tes séries organisées en collections personnalisées, synchronisées sur tous tes appareils.',
+                texte: 'Range tes séries comme tu veux, et retrouve-les sur tous tes appareils.',
                 actions: [{ libelle: 'Se connecter', href: 'connexion.html' }],
             });
             return;
@@ -47,14 +48,18 @@
         if (!lists.length) {
             MH.poserEtatVide(state, {
                 icone: 'folder', titre: "Aucune liste pour l'instant",
-                texte: 'Crée ta première collection pour ranger tes séries comme tu veux.',
-                actions: [{ libelle: '+ Créer une liste', onClick: () => openModal() }],
+                texte: 'Une liste réunit les séries que tu veux : à lire cet été, à prêter, à relire.',
+                actions: [{ libelle: 'Créer une liste', onClick: () => openModal() }],
             });
             return;
         }
 
         state.innerHTML = '';
         renderGrid();
+        // Depuis la page d'une liste intelligente : ses critères se règlent ici.
+        const voulue = new URLSearchParams(location.search).get('regler');
+        const aRegler = voulue && lists.find((l) => String(l.id) === voulue);
+        if (aRegler) { history.replaceState(history.state, '', 'collections.html'); openModal(aRegler); }
     }
 
     // ── Listes suivies (PAGE-18) ─────────────────────────────
@@ -64,17 +69,19 @@
         let suivies;
         try { suivies = await API.listes.suivies(); } catch (e) { zone.hidden = true; return; }
         zone.hidden = !suivies.length;
-        ul.innerHTML = suivies.map((l) => MH.html`<li class="ls-suivie" data-liste="${String(l.id)}">
-            <a href="liste.html?id=${encodeURIComponent(l.id)}"><b>${l.name}</b>
-                <span>par ${l.owner} · ${l.items} série${l.items > 1 ? 's' : ''}</span></a>
-            <button type="button" class="btn btn-ghost btn-sm" data-ne-plus-suivre aria-label="Ne plus suivre : ${l.name}">Ne plus suivre</button></li>`).join('');
+        const { carte, compte } = window.MHListes;
+        ul.innerHTML = MH.html`${suivies.map((l) => carte({
+            id: l.id, href: `liste.html?id=${encodeURIComponent(l.id)}`, nom: l.name, texte: l.description,
+            faits: [compte(l.items), `par ${l.owner}`], oeuvres: l.couvertures || [],
+            bouton: MH.html`<button type="button" class="btn btn-ghost btn-sm" data-ne-plus-suivre aria-label="Ne plus suivre : ${l.name}">Ne plus suivre</button>`,
+        }))}`.toString();
         ul.onclick = async (e) => {
             const b = e.target.closest('[data-ne-plus-suivre]');
             if (!b) return;
-            const li = b.closest('[data-liste]');
+            const li = b.closest('[data-list-id]');
             b.disabled = true;
             try {
-                await API.listes.nePlusSuivre(li.dataset.liste);
+                await API.listes.nePlusSuivre(li.dataset.listId);
                 li.remove();
                 zone.hidden = !ul.children.length;
                 MH.toast?.('Tu ne suis plus cette liste');
@@ -82,55 +89,40 @@
         };
     }
 
+    // Une liste intelligente se dit : on n'y ajoute rien à la main, son contenu
+    // change tout seul (AMEL-38).
+    const faits = (l) => [window.MHListes.compte((l.items || []).length), l.isPublic ? 'Publique' : 'Privée', ...(l.smart ? ['Intelligente'] : [])];
+
     function renderGrid() {
         const grid = document.getElementById('listsGrid');
         if (!grid) return;
         const visibles = outils.visibles();
         if (!visibles.length) { MH.poserEtatVide(grid, { titre: 'Aucune liste ne correspond', densite: 'compact' }); return; }
-        grid.innerHTML = visibles.map(l => {
-            const items = l.items || [];
-            const covers = items.filter(it => it.cover).slice(0, 4);
-            const mosaic = covers.length
-                ? covers.map(it => `<img src="${MH.cover(it.cover)}" alt="" loading="lazy" data-repli="cacher">`).join('')
-                : `<div class="list-cover-empty">Liste vide</div>`;
-            return `
-            <div class="list-card">
-                <a href="collection-detail.html?id=${l.id}" class="list-card-cover ${covers.length ? 'has-' + covers.length : 'is-empty'}" aria-label="Ouvrir la collection ${MH.esc(l.name)} — ${items.length} œuvre(s)">
-                    ${mosaic}
-                    <span class="list-card-count">${items.length}</span>
-                </a>
-                <div class="list-card-body">
-                    <a href="collection-detail.html?id=${l.id}" class="list-card-title">${MH.esc(l.name)}</a>
-                    ${l.description ? `<div class="list-card-desc">${MH.esc(l.description)}</div>` : ''}
-                    <div class="list-card-footer">
-                        <span class="list-card-vis">${l.isPublic ? 'Publique' : 'Privée'}${
-    /* Audit AMEL-38 : une liste intelligente doit se distinguer d'une liste
-       ordinaire — on n'y ajoute pas de titre à la main, son contenu change
-       tout seul. Sans marqueur, on croirait à une liste qui se vide. */
-    l.smart ? ' · <span class="list-card-smart">Intelligente</span>' : ''}</span>
-                        <div class="list-card-actions">
-                            <button class="list-icon-btn" data-edit="${l.id}" title="Modifier">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                            </button>
-                            <button class="list-icon-btn" data-copie="${l.id}" title="Dupliquer">${MH.icon('copy', 15)}</button>
-                            <button class="list-icon-btn" data-del="${l.id}" title="Supprimer">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>`;
-        }).join('');
+        grid.innerHTML = MH.html`${visibles.map((l) => window.MHListes.carte({
+            id: l.id, href: `collection-detail.html?id=${encodeURIComponent(l.id)}`, nom: l.name, texte: l.description,
+            faits: faits(l), oeuvres: l.items || [],
+            bouton: MH.html`<button type="button" class="df-plus" aria-haspopup="menu" aria-label="Actions sur « ${l.name} »">${MH.brut(MH.icon('points', 20))}</button>`,
+        }))}`.toString();
+    }
 
-        grid.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => {
-            const l = lists.find(x => String(x.id) === b.dataset.edit);
-            if (l) openModal(l);
-        }));
-        grid.querySelectorAll('[data-copie]').forEach(b => b.addEventListener('click', async () => {
-            b.disabled = true;
-            try { await window.MHListes.dupliquer(lists.find(x => String(x.id) === b.dataset.copie)); load(); } catch (e) { b.disabled = false; MH.toastErreur(e); }
-        }));
-        grid.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => deleteList(b.dataset.del)));
+    // ── Les gestes rares, derrière « ⋯ » ─────────────────────
+    async function ouvrirMenu(btn, titre, entrees) {
+        try { if (!MH.menuContexte) await MH.charger('assets/js/menu-contexte.js'); } catch (e) { MH.toastErreur(e); return; }
+        const r = btn.getBoundingClientRect();
+        MH.menuContexte({ x: r.right, y: r.bottom, declencheur: btn, titre, entrees });
+    }
+    function menuListe(btn) {
+        const l = lists.find((x) => String(x.id) === btn.closest('[data-list-id]')?.dataset.listId);
+        if (!l) return;
+        ouvrirMenu(btn, l.name, [
+            { ico: 'crayon', libelle: 'Modifier', act: () => openModal(l) },
+            { ico: 'copy', libelle: 'Dupliquer', act: async () => { try { await window.MHListes.dupliquer(l); load(); } catch (e) { MH.toastErreur(e); } } },
+            { ico: 'envoi', libelle: 'Partager', act: async () => {
+                try { if (!window.MHListe) await MH.charger('assets/js/liste-outils.js'); await window.MHListe.partager(l, renderGrid); } catch (e) { MH.toastErreur(e); }
+            } },
+            null,
+            { ico: 'corbeille', libelle: 'Supprimer', danger: true, act: () => deleteList(l.id) },
+        ]);
     }
 
     async function deleteList(id) {

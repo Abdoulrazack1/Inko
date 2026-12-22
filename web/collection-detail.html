@@ -4,27 +4,23 @@
   <meta charset="UTF-8">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="pageTitle">Inko — Collection</title>
+  <title id="pageTitle">Inko — Liste</title>
   <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
        précédait chaque page sombre. La page d'avant reste affichée. -->
   <link rel="expect" href="#page-prete" blocking="render">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/listes.css">
+  <link rel="stylesheet" href="assets/css/rangees.css">
   <link rel="stylesheet" href="assets/css/collection-detail.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
-  <div class="cd-layout">
+  <div class="container cd-page">
     <!-- ROB-03 : message d'attente remplacé au premier rendu. -->
-    <div class="cd-hero" id="cdHero"><div class="container"><h1 class="a11y-invisible">Liste</h1><p class="mh-attente mh-attente-muette" role="status">Chargement de la liste…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-t2 mh-sq-titre"></div><div class="skeleton mh-sq-t2"></div></div></div></div>
-    <div class="container cd-body">
-      <div class="cd-main">
-        <div class="cd-tabs" id="cdTabs"></div>
-        <div class="cd-content" id="cdContent"></div>
-      </div>
-      <aside class="cd-sidebar" id="cdSidebar" aria-label="Détails de la collection"></aside>
-    </div>
+    <div id="cdTete"><h1 class="a11y-invisible">Liste</h1><p class="mh-attente mh-attente-muette" role="status">Chargement de la liste…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-t2 mh-sq-titre"></div><div class="skeleton mh-sq-t2"></div></div></div>
+    <div id="cdContent"></div>
   </div>
   </main>
   <div id="footer-slot"></div>

@@ -153,23 +153,38 @@ de la catégorie et des étiquettes :
 - **Exporter** enregistre un tableau (CSV) des séries choisies, à ouvrir dans
   un tableur.
 
+## Créer une liste et la ranger
+<!-- thème : Bibliothèque et listes -->
+
+**Mes listes › Nouvelle liste**, puis **Ajouter une série** depuis sa page.
+**Continuer** ouvre la première série déjà commencée, et la ligne sous le titre
+compte celles que tu as terminées.
+
+**Organiser** montre une rangée par série : glisse la poignée pour la changer
+de place (au clavier, flèche haut ou bas), la corbeille la retire. **Mon
+ordre** garde ce rangement ; les autres tris ne le touchent pas.
+
+Une **liste intelligente** se remplit toute seule avec les séries de ta
+bibliothèque qui suivent tes critères. Ses critères se règlent derrière **⋯ ›
+Régler les critères**.
+
 ## Suivre ou signaler la liste de quelqu'un
 <!-- thème : Bibliothèque et listes -->
 
-Sur la page publique d'une liste, **Suivre** la range dans **Collections ›
+Sur la page publique d'une liste, **Suivre** la range dans **Mes listes ›
 Listes suivies** : c'est l'original, qui se met à jour quand son auteur y
-ajoute des séries (pour en faire votre version, utilisez **Copier chez moi**).
-**Ne plus suivre** la retire. **Signaler** envoie la liste aux administrateurs
-du hub, avec la raison que vous donnez ; ils peuvent la rendre privée.
+ajoute des séries (pour en faire ta version, **Copier chez moi**). **Ne plus
+suivre** la retire. **⋯ › Signaler** envoie la liste aux administrateurs du
+hub, avec la raison que tu donnes ; ils peuvent la rendre privée.
 
 ## Montrer une liste à quelqu'un à côté de moi
 <!-- thème : Bibliothèque et listes -->
 
-Ouvrez la liste, rendez-la publique, puis touchez **Partager**. Un QR
-apparaît : la personne le scanne avec l'appareil photo de son téléphone et la
-liste s'ouvre, sans compte. Le lien est aussi affiché dessous, avec **Copier
-le lien** et **Envoyer…**. Sur la page publique d'une liste, **Montrer le QR**
-fait la même chose.
+Ouvre la liste, puis **⋯ › Partager**. Si elle est privée, Inko te propose de
+la rendre publique. Un QR apparaît : la personne le scanne avec l'appareil
+photo de son téléphone et la liste s'ouvre, sans compte. Le lien est aussi
+affiché dessous, avec **Copier le lien** et **Envoyer…**. **⋯ › Rendre privée**
+la referme : le lien ne s'ouvre plus.
 
 ## Me rappeler de reprendre une série
 <!-- thème : Bibliothèque et listes -->

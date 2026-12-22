@@ -331,7 +331,7 @@ test.describe('Listes (BUG-09)', () => {
         await ouvrir(page, '/collections.html');
         // Une instance neuve n'a aucune liste : on ne peut alors rien affirmer
         // sur l'affichage de leur visibilite.
-        const listes = await page.locator('.col-card, .collection-card, [data-list-id]').count();
+        const listes = await page.locator('#listsGrid [data-list-id]').count();
         test.skip(!listes, 'aucune liste sur cette instance');
         await expect(page.locator('body')).toContainText(/PRIVÉE|PUBLIQUE/i, { timeout: 15_000 });
     });

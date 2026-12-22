@@ -15,6 +15,13 @@ const CHAPITRES = Array.from({ length: 12 }, (_, i) => ({ id: 'c' + (12 - i), ch
 
 const SOURCES = [['weebcentral', 'Weeb Central', 'en', 'manga'], ['mangadex', 'MangaDex', 'multi', 'manga'], ['gutenberg', 'Project Gutenberg', 'en', 'novel']]
     .map(([id, name, lang, type]) => ({ id, name, lang, type, unit: 'chapter', version: '1.0.0', nsfw: false, baseUrl: `https://${id}.invalid`, description: '' }));
+const dans = (...n) => n.map((i) => ({ id: SERIES[i].id, source: 'weebcentral', title: SERIES[i].title, cover: SERIES[i].cover, addedAt: '2026-11-0' + (i + 1) + 'T10:00:00Z' }));
+const LISTES = [
+    { id: 1, name: 'Pour les soirs de pluie', description: 'Des histoires calmes, à lire d’une traite.', isPublic: false, items: dans(0, 1, 2, 3, 4, 5, 6) },
+    { id: 2, name: 'À finir avant janvier', description: '', isPublic: true, items: dans(4, 5) },
+    { id: 3, name: 'En pause', description: '', isPublic: false, smart: true, rules: { status: ['paused'] }, items: dans(6, 1, 3) },
+    { id: 4, name: 'Idées cadeaux', description: '', isPublic: false, items: [] },
+].map((l) => ({ smart: false, rules: null, createdAt: '2026-10-02T10:00:00Z', mangaIds: l.items.map((i) => i.id), ...l }));
 const STATS = { totals: { favorites: 6, library: 0, chapters_read: 42, chapters_this_month: 7, series_read: 5, ratings: 0 }, heatmap: { '2026-11-30': 2, '2026-12-01': 3 }, streak: { current: 2, best: 9 } };
 
 async function figer(page, theme) {
@@ -39,6 +46,9 @@ async function figer(page, theme) {
     // Ce qu'un essai précédent a laissé dans la base ne doit pas entrer dans l'image.
     await json(/\/api\/me\/progress\/[^/]+\/(appareils|history)/, []);
     await json(/\/api\/sources(\?|$)/, SOURCES);
+    await json(/\/api\/me\/lists(\?|$)/, LISTES);
+    await json(/\/api\/me\/listes-suivies(\?|$)/, [{ id: 9, name: 'Les classiques', description: null, owner: 'Alex', items: 12, couvertures: dans(7, 3, 1, 0, 6) }]);
+    await json(/\/api\/lists\/9(\?|$)/, { ...LISTES[0], id: 9, name: 'Les classiques', isPublic: true, owner: 'Alex', abonnes: 3, suivie: false, aMoi: false });
     // Une source en panne dans un autre essai ferait paraître son avertissement ici.
     await json(/\/api\/extensions\/health/, []);
     await json(/\/api\/me\/stats(\?|$)/, STATS);

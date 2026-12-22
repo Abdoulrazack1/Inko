@@ -1,8 +1,11 @@
-// listes-outils.js — PAGE-06 : chercher, trier, dupliquer et fusionner ses listes.
+// listes-outils.js — PAGE-06 : chercher, trier, dupliquer et fusionner ses listes ;
+// UXD-75 : ce qui dessine une liste par ses couvertures.
 (function () {
     'use strict';
 
     const CLE = 'inko_listes_tri';
+    // En dessous, tout tient à l'écran : un champ de recherche n'aiderait pas.
+    const ASSEZ = 6;
     const plier = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const TRIS = {
         recentes: (a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')),
@@ -29,7 +32,8 @@
         fusion.addEventListener('click', () => fusionner(o));
         return {
             visibles: () => {
-                barre.hidden = o.listes().length < 2;
+                fusion.hidden = o.listes().length < 2;
+                barre.hidden = o.listes().length < ASSEZ;
                 return choisir(o.listes(), { texte: barre.hidden ? '' : champ.value, tri: tri.value });
             },
         };
@@ -68,5 +72,29 @@
         });
     }
 
-    window.MHListes = { brancher, choisir, dupliquer };
+    /** Les premières couvertures, entières, l'une derrière l'autre. */
+    function pile(oeuvres) {
+        const MH = window.MH, cinq = (oeuvres || []).slice(0, 5);
+        if (!cinq.length) return MH.html`<span class="ls-couv ls-couv--vide" style="--i:0">${MH.brut(MH.icon('plus', 22))}</span>`;
+        return MH.html`${cinq.map((o, i) => MH.html`<span class="ls-couv" style="--i:${i}"><img src="${MH.brut(MH.cover(o.cover, MH.placeholderCover(o.id)))}" alt="" loading="lazy" data-repli="${MH.brut(MH.placeholderCover(o.id))}"></span>`)}`;
+    }
+
+    /** « 9 séries », « 1 série », « Vide ». */
+    const compte = (n) => (n > 1 ? `${n} séries` : n ? '1 série' : 'Vide');
+
+    /**
+     * Une liste : ses couvertures, son nom, une ligne de faits, une action.
+     * @param {{ id: any, href: string, nom: string, texte?: string, faits: string[], oeuvres: any[], bouton: any }} l
+     */
+    function carte(l) {
+        const MH = window.MH;
+        return MH.html`<li class="list-card" data-list-id="${String(l.id)}">
+            <a class="list-card-pile" href="${l.href}" tabindex="-1" aria-hidden="true" data-n="${Math.min(5, l.oeuvres.length)}">${pile(l.oeuvres)}</a>
+            <div class="list-card-texte"><a class="list-card-title" href="${l.href}">${l.nom}</a>
+                ${l.texte ? MH.html`<p class="list-card-desc">${l.texte}</p>` : ''}
+                <p class="list-card-faits">${l.faits.map((f, i) => MH.html`${i ? ' · ' : ''}<span>${f}</span>`)}</p></div>
+            ${l.bouton}</li>`;
+    }
+
+    window.MHListes = { brancher, choisir, dupliquer, carte, compte };
 })();
