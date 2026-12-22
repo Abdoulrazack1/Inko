@@ -19,7 +19,7 @@ test('archiver, retrouver dans les archives, rendre', async ({ page }) => {
         await expect(page.locator('#btnLibArchives')).toBeHidden();
 
         await carte.click({ button: 'right' });
-        await page.locator('.mh-menu-carte').getByRole('menuitem', { name: 'Archiver' }).click();
+        await page.locator('.mh-contexte').getByRole('menuitem', { name: 'Archiver' }).click();
         await expect(carte).toHaveCount(0);
         await expect(page.locator('[data-manga-id="arch-e2e-2"]')).toBeVisible();
         const fav = await page.evaluate(async () => (await window.API.me.favorites()).find(f => f.mangaId === 'arch-e2e-1'));
@@ -35,7 +35,7 @@ test('archiver, retrouver dans les archives, rendre', async ({ page }) => {
 
         // La rendre : elle quitte les archives, et revient dans la bibliothèque.
         await carte.click({ button: 'right' });
-        await page.locator('.mh-menu-carte').getByRole('menuitem', { name: 'Rendre à la bibliothèque' }).click();
+        await page.locator('.mh-contexte').getByRole('menuitem', { name: 'Rendre à la bibliothèque' }).click();
         await expect(carte).toHaveCount(0);
         await page.locator('#btnLibMore').click();
         await page.locator('#btnLibArchives').click();

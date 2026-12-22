@@ -1811,6 +1811,26 @@
         render();
         renderBulkBar();
     }
+    // UXD-23 : ce que la souris et le menu du clic droit savent de la sélection.
+    // Entrer en sélection masque la rangée du haut : la série touchée doit
+    // rester sous la souris, on rattrape donc le décalage.
+    function changerSelection(changer, carte) {
+        const id = carte?.dataset.mangaId, avant = carte?.getBoundingClientRect().top;
+        changer();
+        if (!selected.size) setSelectMode(false);
+        else if (!selectMode) setSelectMode(true);
+        else { render(); renderBulkBar(); }
+        const apres = id && document.querySelector(`#libGrid [data-manga-id="${CSS.escape(id)}"]`)?.getBoundingClientRect().top;
+        if (apres != null && apres !== '') window.scrollBy({ top: apres - avant, behavior: 'instant' });
+    }
+    window.MHSelection = {
+        actif: () => selectMode,
+        choisis: () => [...selected],
+        basculer: (id, carte) => changerSelection(() => { if (!selected.delete(id)) selected.add(id); }, carte),
+        choisir: (ids, carte) => changerSelection(() => ids.forEach((id) => selected.add(id)), carte),
+        tous: () => changerSelection(() => renderList.forEach((f) => selected.add(f.mangaId))),
+        quitter: () => setSelectMode(false),
+    };
     function renderBulkBar() {
         const bar = document.getElementById('libBulkBar');
         if (!bar) return;

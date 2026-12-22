@@ -21,7 +21,7 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
     }
     if (width > 1000) {
         await page.locator('[data-manga-id="v10"]').click({ button: 'right' });
-        await expect(page.locator('.mh-menu-carte')).toBeVisible();
+        await expect(page.locator('.mh-contexte')).toBeVisible();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.evaluate(() => window.API.me.saveSettings({ lib_vues: '[]' }));

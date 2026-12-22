@@ -307,6 +307,7 @@
         archive:   '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9"/><path d="M10 13h4"/>',
         plus:      '<path d="M12 5v14M5 12h14"/>',
         check:     '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        corbeille: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
         interdit:  '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
         externe:   '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
         lien:      '<path d="M10 13.5a5 5 0 0 0 7.1.4l3-3a5 5 0 0 0-7-7l-1.6 1.6"/><path d="M14 10.5a5 5 0 0 0-7.1-.4l-3 3a5 5 0 0 0 7 7l1.6-1.6"/>',

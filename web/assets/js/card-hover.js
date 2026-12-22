@@ -112,6 +112,8 @@
         clearTimeout(hideTimer);
         clearTimeout(showTimer);
         showTimer = setTimeout(async () => {
+            // Pendant un choix (sélection, rectangle, menu du clic droit), l'aperçu cacherait ce qu'on vise.
+            if (window.MHSelection?.actif() || document.querySelector('.mh-contexte, .mh-trace')) return;
             currentId = id;
             renderLoading(card);
             position(card);
@@ -144,6 +146,7 @@
         const card = e.target.closest(CARD_SEL);
         if (card && card.dataset.mangaId !== currentId) onEnter(card);
     });
+    document.addEventListener('pointerdown', hide, true);
     document.addEventListener('mouseout', e => {
         const card = e.target.closest('.manga-card, .lib2-card, .trending-card, .top-manga-item');
         const to = e.relatedTarget;
