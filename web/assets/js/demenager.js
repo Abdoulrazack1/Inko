@@ -226,7 +226,8 @@
         montrer('dmVerif');
     }
 
-    function init() {
+    async function init() {
+        await (window.API?.ready || Promise.resolve());   // arrivée directe : la session s'ouvre à peine
         if (typeof API === 'undefined' || !API.isLoggedIn()) {
             erreur('Connecte-toi d’abord : le déménagement emporte les données de ton compte.');
             $('dmChoix').hidden = true;

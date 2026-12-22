@@ -14,6 +14,9 @@
         const wrap = q('plWrap');
         const id = new URLSearchParams(location.search).get('id');
         if (!id) return etat(wrap, 'Lien incomplet — il manque l’identifiant de la liste.');
+        // Arrivée par un lien : la session s'ouvre à peine. Sans l'attendre, le
+        // serveur répond comme à un inconnu, sans « Suivre » ni « Copier chez moi ».
+        await (API.ready || Promise.resolve());
         try {
             // PAGE-18 : par l'API, pour que la session dise si on la suit déjà.
             liste = await API.listes.lire(id);
