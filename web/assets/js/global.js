@@ -1011,32 +1011,43 @@
     })();
 
     /* ── Modales premium (remplacent alert/confirm/prompt natifs) ────
-       Aucune fenêtre système : overlay glass, animé, clavier (Entrée/Échap),
+       Aucune fenêtre système : clavier (Entrée/Échap),
        promesses. MH.confirm → bool, MH.prompt → string|null, MH.alert → void. */
     window.MH.poserStyle('mhModalStyles', `
-        @keyframes mhVeilIn{from{opacity:0}to{opacity:1}}
-        @keyframes mhModalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
         /* Affichage instantané et garanti (aucune animation d'entrée dont
-           dépend la visibilité). Fondu de sortie via .closing uniquement. */
-        .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;
-          background:color-mix(in srgb, var(--bg,#111) 55%, transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
-          opacity:1}
+           dépend la visibilité). Fondu de sortie via .closing uniquement.
+           Le voile assombrit la page : teinté du fond, il blanchissait tout
+           dans l'édition claire. */
+        .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
+          background:rgba(8,8,10,.6);opacity:1}
         .mh-modal-veil.closing{opacity:0;transition:opacity var(--transition)}
-        .mh-modal{width:min(420px,94vw);background:var(--bg2,#1a1a1e);border:1px solid var(--border,#333);border-radius:18px;
-          padding:24px 24px 20px;box-shadow:0 24px 70px -18px rgba(0,0,0,.55)}
+        /* Jamais plus haute que l'écran : elle défile, ses boutons restent en bas. */
+        .mh-modal{--mh-bord:24px;box-sizing:border-box;width:min(420px,94vw);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
+          background:var(--bg2,#1a1a1e);border:1px solid var(--border,#333);border-radius:var(--r-feuille,18px);
+          padding:var(--mh-bord) var(--mh-bord) 0;box-shadow:0 24px 70px -18px rgba(0,0,0,.55)}
+        .mh-modal::after{content:"";display:block;height:20px}
+        .mh-modal:has(>.mh-modal-actions:last-child)::after{display:none}
         .mh-modal-title{font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;color:var(--text,#eee);margin-bottom:8px}
         .mh-modal-msg{font-size:var(--t-s);line-height:1.55;color:var(--text2,#bbb);white-space:pre-line}
         .mh-modal-input{width:100%;margin-top:14px;background:var(--bg3,#222);border:1px solid var(--border2,#3a3a3a);color:var(--text,#eee);
           border-radius:10px;padding:11px 13px;font-size:var(--t-m);outline:none;transition:border-color var(--transition)}
         .mh-modal-input:focus{border-color:var(--accent,#c1531b)}
         .mh-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
-        .mh-modal-btn{border:none;cursor:pointer;border-radius:10px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:filter var(--transition),background var(--transition)}
+        .mh-modal>.mh-modal-actions:last-child{position:sticky;bottom:0;margin:8px calc(-1*var(--mh-bord)) 0;padding:12px var(--mh-bord) 20px;background:inherit}
+        .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-feuille,18px);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:filter var(--transition),background var(--transition)}
         .mh-modal-btn.ghost{background:var(--bg3,#222);color:var(--text2,#bbb)}
         .mh-modal-btn.ghost:hover{color:var(--text,#eee)}
         .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff}
         .mh-modal-btn.primary:hover{filter:brightness(1.08)}
         .mh-modal-btn.danger{background:var(--hanko,#a83232);color:#fff}
-        .mh-modal-btn.danger:hover{filter:brightness(1.1)}`);
+        .mh-modal-btn.danger:hover{filter:brightness(1.1)}
+        /* Téléphone : la fenêtre monte du bas, ses boutons sous le pouce. */
+        @media (max-width:640px){
+          .mh-modal-veil{align-items:flex-end;padding:40px 0 0}
+          .mh-modal-veil>.mh-modal.mh-modal{--mh-bord:20px;width:100%;max-width:none;max-height:100%;border-width:1px 0 0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+          .mh-modal>.mh-modal-actions:last-child{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+          .mh-modal-actions>*{flex:1 1 0;min-height:48px}
+        }`);
     /**
      * Garde le clavier dans un dialogue, et le rend d'où il venait.
      *

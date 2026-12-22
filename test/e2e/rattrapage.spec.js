@@ -4,6 +4,9 @@
 const { test, expect } = require('@playwright/test');
 const { ouvrir } = require('../helpers/e2e');
 
+// Le service worker répondrait avant les réponses simulées.
+test.use({ serviceWorkers: 'block' });
+
 const IDS = ['rattrapage-1', 'rattrapage-2'];
 
 test('des séries retirées reviennent depuis le menu de la bibliothèque', async ({ page }) => {
@@ -36,3 +39,23 @@ test('des séries retirées reviennent depuis le menu de la bibliothèque', asyn
     expect(exceptions).toEqual([]);
     await page.evaluate((ids) => window.API.me.removeFavorites(ids), IDS);
 });
+
+for (const [ou, taille] of /** @type {const} */ ([['PC', { width: 1280, height: 700 }], ['téléphone', { width: 390, height: 700 }]])) {
+    test(`une longue liste défile dans la fenêtre, le bouton Fermer reste visible — ${ou}`, async ({ page }) => {
+        await page.setViewportSize(taille);
+        await page.route('**/corbeille**', (r) => r.fulfill({ json: { dureeJours: 30, lots: Array.from({ length: 30 }, (_, i) => (
+            { lot: 'l' + i, nombre: 1, apercu: ['Série ' + i], supprimeLe: '2026-12-20T10:00:00Z' })) } }));
+        await ouvrir(page, '/bibliotheque.html');
+        await page.click('#btnLibMore');
+        await page.click('#btnLibRattrapage');
+        const boite = page.getByRole('dialog', { name: 'Retraits et changements récents' });
+        await expect(boite.locator('[data-lot]')).toHaveCount(30);
+        const b = /** @type {any} */ (await boite.boundingBox());
+        expect(b.y).toBeGreaterThanOrEqual(0);
+        expect(b.y + b.height).toBeLessThanOrEqual(taille.height);
+        await expect(boite.getByText('Retraits et changements récents')).toBeInViewport();
+        await expect(boite.locator('[data-fermer]')).toBeInViewport({ ratio: 1 });
+        await boite.locator('[data-lot]').last().scrollIntoViewIfNeeded();
+        await expect(boite.locator('[data-fermer]')).toBeInViewport({ ratio: 1 });
+    });
+}

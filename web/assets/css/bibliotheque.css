@@ -445,7 +445,15 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 
 /* Doublons : la même œuvre suivie sur deux sources. */
 .lib2-doublons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.rattr-titre { color: var(--text); font-weight: 500; }
+/* Retraits récents : une ligne par retrait, le geste toujours au bout. */
+.mh-modal.doublons-modal { width: min(560px, 94vw); }
+.doublons-titre { margin-top: var(--sp-4); font-weight: 600; }
+.doublons-intro { margin: var(--sp-1) 0 var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+.doublons-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) 0; font-size: var(--t-s); color: var(--text2); }
+.doublons-ligne + .doublons-ligne { border-top: 1px solid var(--border); }
+.doublons-ligne > span { min-width: 0; overflow-wrap: anywhere; }
+.doublons-ligne > .btn { flex: 0 0 auto; }
+.rattr-titre { color: var(--text); font-size: var(--t-m); font-weight: 500; }
 
 /* Note d’un signet : la phrase qu’on a voulu retenir. */
 .bm-note { display: block; margin-top: var(--sp-1); font-size: var(--t-s); font-style: italic; color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
