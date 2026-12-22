@@ -25,7 +25,6 @@
         // Tout le reste aussi : interrupteurs, déconnexion, exports et partage
         // restaient sans effet tant que la source la plus lente n'avait pas répondu.
         initToggles();
-        initPrefBtns();
         bindDangerActions();
         wireExtraButtons();
         // Lance tout en parallèle, chaque section gère ses propres erreurs.
@@ -35,14 +34,11 @@
             renderHistoryMini(),
             renderHistoryTimeline(),
             renderHeatmap(),
-            renderListsPanel(),
             renderHistorySummary(),
             renderMyReviews(),
             renderBadges(),
             renderGenres(),
             renderLastReview(),
-            renderConnections(),
-            renderMiniCards(),
         ]);
     });
 
@@ -71,27 +67,6 @@
             for (const [, v] of relances) if (v) v[0].innerHTML = v[1];
             await Promise.allSettled(relances.map(([f]) => f()));
         } });
-    }
-
-    // ── Cartes de bas de profil : valeurs réelles ──
-    async function renderMiniCards() {
-        // Audit QUAL-04 : `dl` était utilisé sans jamais être déclaré — la
-        // fonction levait donc une ReferenceError dès sa première ligne, et la
-        // carte « Téléchargements » du profil restait sur son tiret. Même
-        // classe de bug que le `reads7`/`reads7ev` déjà relevé : invisible en
-        // lecture, avalée à l'exécution. C'est exactement ce que la règle
-        // no-undef, réactivée, attrape.
-        const dl = document.getElementById('miniDownloads');
-        if (dl) {
-            try {
-                if (window.Downloads) {
-                    const groups = await window.Downloads.byManga();
-                    const st = await window.Downloads.storage();
-                    const n = groups.reduce((a, g) => a + g.chapters.length, 0);
-                    dl.textContent = n ? `${n} chap. · ${(st.usage / 1048576).toFixed(0)} Mo` : 'Aucun';
-                } else { dl.textContent = 'Indisponible'; }
-            } catch (e) { dl.textContent = 'Aucun'; }
-        }
     }
 
     function redirectGuest() {
@@ -223,9 +198,14 @@
         const tabs  = document.querySelectorAll('.tab-content');
         function activate(id) {
             tabs.forEach(t => t.classList.remove('active'));
-            items.forEach(i => i.classList.remove('active'));
             document.getElementById('tab-' + id)?.classList.add('active');
-            document.querySelector(`.sidebar-nav-item[data-tab="${id}"]`)?.classList.add('active');
+            items.forEach(i => {
+                const oui = i.dataset.tab === id;
+                i.classList.toggle('active', oui);
+                if (oui) i.setAttribute('aria-current', 'page'); else i.removeAttribute('aria-current');
+                // Rangée plus large que l'écran : l'onglet ouvert reste en vue.
+                if (oui && i.parentElement.scrollWidth > i.parentElement.clientWidth) i.parentElement.scrollTo({ left: i.offsetLeft - 16 });
+            });
         }
         // UX-06 : les onglets portaient `href="#"`, un lien sans destination.
         // Ils mènent maintenant à leur panneau (`#tab-…`) : l'adresse se partage, se met en
@@ -321,7 +301,7 @@
                         + ' et seulement quand l’onglet est visible.';
                 }).catch(() => { /* mesure indisponible : l'estimation reste */ });
             }
-            if (statCards[2]) MH.chiffre(statCards[2].querySelector('.stat-mini-num'), t.favorites || 0);
+            if (statCards[2]) MH.chiffre(statCards[2].querySelector('.stat-mini-num'), stats.streak?.current || 0);
             if (statCards[3]) MH.chiffre(statCards[3].querySelector('.stat-mini-num'), Object.keys(heat).length);
 
             // Tendance réelle : ce mois vs mois précédent (heatmap)
@@ -593,14 +573,13 @@
             }));
             const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
             if (!top.length) return;
-            const colors = ['var(--orange)', 'var(--graph-6)', 'var(--graph-3)', 'var(--graph-2)'];
             const max = top[0][1];
-            el.innerHTML = top.map(([name, n], i) => {
+            el.innerHTML = top.map(([name, n]) => {
                 const pct = Math.round((n / max) * 100);
                 return `
                 <div class="genre-bar-item">
                     <div class="genre-bar-label"><span>${MH.esc(name)}</span><span>${pct}%</span></div>
-                    <div class="genre-bar-track"><div class="genre-bar-fill" style="width:${pct}%;background:${colors[i]}"></div></div>
+                    <div class="genre-bar-track"><div class="genre-bar-fill" style="width:${pct}%"></div></div>
                 </div>`;
             }).join('');
         } catch (e) { panne(renderGenres, e, el); }
@@ -620,12 +599,6 @@
                 <div style="color:var(--amber-text);font-size:var(--t-s);margin:4px 0">${etoilesSurDix(r.rating)}</div>
                 ${r.review ? `<div class="review-preview-text">«&nbsp;${MH.esc(r.review)}&nbsp;»</div>` : ''}`;
         } catch (e) { panne(renderLastReview, e, el); }
-    }
-
-    // ── Comptes connectés (composant unifié, actions réelles) ──
-    async function renderConnections() {
-        const el = document.getElementById('profilConnections');
-        if (el && MH.renderConnections) await MH.renderConnections(el);
     }
 
     // ── Badges (succès calculés sur les vraies stats) ──
@@ -684,7 +657,9 @@
             const colors = ['var(--hm0)', 'var(--hm1)', 'var(--hm2)', 'var(--hm3)', 'var(--hm4)'];
             const today = new Date();
             let html = '';
-            for (let i = 52 * 7 - 1; i >= 0; i--) {
+            // 52 semaines entières ; la dernière s'arrête à aujourd'hui.
+            const lundi = (today.getDay() + 6) % 7;
+            for (let i = 51 * 7 + lundi; i >= 0; i--) {
                 const d = new Date(today); d.setDate(d.getDate() - i);
                 const key = d.toISOString().slice(0, 10);
                 const c = buckets[key] || 0;
@@ -692,9 +667,6 @@
                 html += `<div class="heatmap-cell" style="background:${colors[lvl]}" title="${key} · ${c} chap."></div>`;
             }
             el.innerHTML = html;
-            const total = Object.values(buckets).reduce((s, v) => s + v, 0);
-            const countEl = document.querySelector('.activity-count');
-            if (countEl) countEl.textContent = `${total} chapitres récents`;
         } catch (e) { panne(renderHeatmap, e, el); }
 
         // History mini heatmap
@@ -1194,141 +1166,12 @@
         } catch (e) { panne(renderHistorySummary, e); }
     }
 
-    let _lists = [];              // listes personnalisées (cache)
-    let _activeList = 'favoris';  // 'favoris' ou id numérique
-
-    async function renderListsPanel() {
-        const panel = document.querySelector('.lists-panel');
-        if (!panel) return;
-        try {
-            _lists = await API.me.lists();
-            const customLabel = panel.querySelectorAll('.lists-section-label')[1];
-            if (customLabel) {
-                // Retire les anciennes entrées personnalisées puis réinjecte
-                let next = customLabel.nextElementSibling;
-                while (next) {
-                    const el = next; next = next.nextElementSibling;
-                    if (el.classList.contains('list-nav-item') || el.dataset.emptyLists) el.remove();
-                }
-                const html = _lists.length ? _lists.map(l => `
-                    <div class="list-nav-item" data-list="${l.id}">
-                        <span class="list-nav-icon"></span>
-                        <div>
-                            <div class="list-nav-name">${MH.esc(l.name)}</div>
-                            <div class="list-nav-count">${l.mangaIds.length} titre${l.mangaIds.length > 1 ? 's' : ''}</div>
-                        </div>
-                    </div>`).join('') : `<div data-empty-lists="1" style="color:var(--text3);font-size:var(--t-xs);padding:8px 4px">Aucune liste. Clique sur « + » pour en créer une.</div>`;
-                customLabel.insertAdjacentHTML('afterend', html);
-            }
-
-            // Compteur Favoris (système) réel
-            const favCount = (await API.me.favorites()).length;
-            const favItem = panel.querySelector('.list-nav-item[data-list="favoris"] .list-nav-count');
-            if (favItem) favItem.textContent = `${favCount} titre${favCount > 1 ? 's' : ''}`;
-
-            // Bouton créer
-            const addBtn = panel.querySelector('.lists-panel-header button');
-            if (addBtn && !addBtn.dataset.bound) {
-                addBtn.dataset.bound = '1';
-                addBtn.addEventListener('click', async () => {
-                    const name = await MH.prompt('Nouvelle liste', { placeholder: 'Nom de la liste', okText: 'Créer' });
-                    if (name && name.trim()) {
-                        try {
-                            const l = await API.me.createList({ name: name.trim() });
-                            MH.toast(`Liste « ${name.trim()} » créée`);
-                            await renderListsPanel();
-                            selectList(l.id);
-                        } catch(e) { MH.toastErreur(e); }
-                    }
-                });
-            }
-
-            // Sélection d'une liste (délégation : re-bind à chaque rendu)
-            panel.querySelectorAll('.list-nav-item').forEach(item => {
-                item.addEventListener('click', () => selectList(item.dataset.list));
-            });
-
-            // Bouton supprimer (une seule fois)
-            const delBtn = document.getElementById('listDeleteBtn');
-            if (delBtn && !delBtn.dataset.bound) {
-                delBtn.dataset.bound = '1';
-                delBtn.addEventListener('click', async () => {
-                    if (_activeList === 'favoris') return;
-                    const l = _lists.find(x => String(x.id) === String(_activeList));
-                    if (!l) return;
-                    if (!await MH.confirm(`Supprimer la liste « ${l.name} » ?`, { danger: true, okText: 'Supprimer' })) return;
-                    try {
-                        await API.me.deleteList(_activeList);
-                        MH.toast('Liste supprimée');
-                        await renderListsPanel();
-                        selectList('favoris');
-                    } catch(e) { MH.toastErreur(e); }
-                });
-            }
-        } catch (e) { panne(renderListsPanel, e); }
-
-        // Restaure la sélection courante (ou favoris par défaut)
-        selectList(_activeList);
-    }
-
-    const rejouerListe = () => selectList(_activeList);
-    function selectList(which) {
-        _activeList = which || 'favoris';
-        const panel = document.querySelector('.lists-panel');
-        panel?.querySelectorAll('.list-nav-item').forEach(el =>
-            el.classList.toggle('active', String(el.dataset.list) === String(_activeList)));
-        const isFav = _activeList === 'favoris';
-        const list = isFav ? null : _lists.find(l => String(l.id) === String(_activeList));
-        const nameEl = document.getElementById('listDetailName');
-        const countEl = document.getElementById('listDetailCount');
-        const delBtn = document.getElementById('listDeleteBtn');
-        if (nameEl)  nameEl.textContent = isFav ? 'Favoris' : (list?.name || 'Liste');
-        if (delBtn)  delBtn.style.display = isFav ? 'none' : '';
-        renderListDetail(isFav ? null : list, countEl);
-    }
-
-    async function renderListDetail(list, countEl) {
-        const grid = document.getElementById('listMangaGrid');
-        if (!grid) return;
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text3)"><span class="spinner-inline"></span></div>`;
-        try {
-            // Favoris → toute la bibliothèque ; liste → ses mangaIds
-            const ids = list
-                ? (list.mangaIds || [])
-                : (await API.me.favorites()).map(f => f.mangaId);
-            if (countEl) countEl.textContent = `${ids.length} titre${ids.length > 1 ? 's' : ''}`;
-            if (!ids.length) {
-                    MH.poserEtatVide(grid, {
-                        titre: list ? 'Cette liste est vide' : 'Aucun favori',
-                        densite: 'compact', grille: true,
-                        texte: list ? 'Ajoute des œuvres depuis leur fiche (« + Liste »).'
-                            : 'Mets une œuvre en favori depuis sa fiche.',
-                    });
-                return;
-            }
-            const mangas = await loadMangas(ids.slice(0, 60));
-            const progress = await API.me.progress();
-            grid.innerHTML = mangas.map(m => {
-                const p = progress[m.id];
-                const chapRead = p?.chapter || 0;
-                return `
-                <div class="list-manga-item">
-                    <a href="serie.html?id=${encodeURIComponent(m.id)}">
-                        <div class="list-manga-cover"><img src="${MH.cover(m.cover, m.coverThumb)}" alt="${MH.esc(m.title)}" loading="lazy"></div>
-                        <div class="list-manga-name">${MH.esc(m.title)}</div>
-                        <div class="list-manga-meta">${chapRead ? 'Ch. ' + MH.chapNum(chapRead) : '—'}</div>
-                    </a>
-                </div>`;
-            }).join('');
-        } catch (e) { panne(rejouerListe, e, grid); }
-    }
-
     // ── Toggles + prefs ──
     // Les toggles avec data-privacy sont persistés dans settings.privacy
-    // (audit B10) ; les autres restent purement visuels.
+    // (audit B10).
     async function initToggles() {
         const touches = new Set();
-        document.querySelectorAll('.toggle').forEach(t => {
+        document.querySelectorAll('.toggle[data-privacy]').forEach(t => {
             t.addEventListener('click', async () => {
                 touches.add(t);
                 t.classList.toggle('on');
@@ -1341,8 +1184,6 @@
                         await API.me.saveSettings({ privacy: p });
                         MH.toast(isOn ? 'Activé ✓' : 'Désactivé');
                     } catch (e) { MH.toastErreur(e); t.classList.toggle('on'); }
-                } else {
-                    MH.toast(isOn ? 'Activé ✓' : 'Désactivé');
                 }
             });
         });
@@ -1373,69 +1214,18 @@
             else apercu.setAttribute('aria-disabled', 'true');   // l’apparence vient du système
         }
     }
-    function initPrefBtns() {
-        // Mappe chaque groupe de préférences vers une vraie clé de réglage
-        const prefMap = [
-            { label: 'Sens de lecture', key: 'readingDir', vals: { 'Droite → Gauche': 'rtl', 'Gauche → Droite': 'ltr' } },
-            { label: 'Thème du lecteur', key: 'theme',      vals: { 'Sombre': 'dark', 'Clair': 'light' } },
-            { label: 'Mode de défilement', key: 'readMode', vals: { 'Vertical': 'scroll', 'Horizontal': 'page' } },
-        ];
-        document.querySelectorAll('.pref-item').forEach(item => {
-            const label = item.querySelector('.pref-label')?.textContent?.trim();
-            const cfg = prefMap.find(p => label && label.includes(p.label.split(' ')[0]));
-            item.querySelectorAll('.pref-btn').forEach(btn => {
-                btn.addEventListener('click', async () => {
-                    item.querySelectorAll('.pref-btn').forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-                    if (cfg) {
-                        const val = cfg.vals[btn.textContent.trim()];
-                        if (val) {
-                            window.Storage?.setPref(cfg.key, val);
-                            if (cfg.key === 'theme') window.Theme?.apply(val);
-                            if (API.isLoggedIn()) { try { await API.me.saveSettings({ [cfg.key]: val }); } catch (e) { window.MH?.err?.('profil.js', e); } }
-                            MH.toast('Préférence enregistrée ✓', 1200);
-                        }
-                    }
-                });
-            });
-        });
-    }
-
     // ── Wire tous les boutons restants (edit/share/social/connect) ──
     function wireExtraButtons() {
         // Hero : Partager. (Audit B5 : le bouton « Éditer » est câblé UNIQUEMENT
         // par renderHeroAndStats → openEditProfile — un second handler ici
         // ouvrait un MH.prompt concurrent par-dessus la modale au même clic.)
-        const actions = document.querySelectorAll('.profil-actions .btn-ghost');
-        actions.forEach(btn => {
-            const txt = btn.textContent;
-            if (/Partager/.test(txt)) {
-                btn.addEventListener('click', async () => {
-                    const url = location.origin + '/profil.html';
-                    try { await navigator.clipboard.writeText(url); MH.toast('Lien du profil copié ✓'); }
-                    catch(e) { MH.toast(url); }
-                });
-            }
+        // L'adresse partagée est celle du profil public : `profil.html` montrait
+        // à chacun son propre profil.
+        document.getElementById('btnPartagerProfil')?.addEventListener('click', async () => {
+            const url = `${location.origin}/u.html?u=${encodeURIComponent(API.user?.username || '')}`;
+            try { await navigator.clipboard.writeText(url); MH.toast('Lien du profil copié ✓'); }
+            catch (e) { MH.toast(url); }
         });
-
-        // Boutons sociaux : enregistrer une URL
-        document.querySelectorAll('.profil-social-btn').forEach(a => {
-            a.addEventListener('click', async (e) => {
-                e.preventDefault();
-                const key = 'social_' + (a.title || 'link');
-                const cur = window.Storage?.getPref(key) || '';
-                const url = await MH.prompt(`Lien ${a.title || ''}`, { value: cur, placeholder: 'https://…', okText: 'Enregistrer' });
-                if (url === null) return;
-                if (url) { window.Storage?.setPref(key, url); window.open(url, '_blank'); }
-            });
-        });
-
-        // (Audit P5) Bloc « comptes connectés Discord/Crunchyroll » supprimé :
-        // ce pattern UI (.connected-item) n'existe plus — les comptes connectés
-        // passent uniquement par MH.renderConnections() (AniList).
-
-        // "Ouvrir le lecteur" dans les préférences → lecteur de chapitre démo déjà un lien
-        // Boutons "Voir tout", "Gérer", etc. avec data-goto déjà gérés par initTabs.
 
         // Le fourre-tout « Fonctionnalité à venir » a été retiré.
         //

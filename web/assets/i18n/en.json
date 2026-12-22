@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ce que les autres voient quand tu partages ton profil.": "What others see when you share your profile.",
+    "Exporter ou effacer": "Export or erase",
+    "Toutes mes statistiques": "All my statistics",
+    "Jours d’affilée": "Days in a row",
     "Nom, verrou, sessions, comptes liés": "Name, lock, sessions, linked accounts",
     "Thème, sens de lecture, raccourcis, gestes": "Theme, reading direction, shortcuts, gestures",
     "Contenu adulte, œuvres et genres masqués": "Adult content, hidden works and genres",
