@@ -168,6 +168,18 @@
             if (data.file.length !== avant) scheduleSync();
         },
 
+        // ── DEC-13 : le parcours suivi, et les œuvres lues ailleurs ──
+        getParcours() {
+            const p = data.parcours || {};
+            return { suivi: String(p.suivi || ''), lues: Array.isArray(p.lues) ? p.lues : [] };
+        },
+        suivreParcours(id) { data.parcours = { ...this.getParcours(), suivi: id }; scheduleSync(); },
+        marquerLue(cle, oui) {
+            const p = this.getParcours();
+            data.parcours = { ...p, lues: [...p.lues.filter((x) => x !== cle), ...(oui ? [cle] : [])].slice(-500) };
+            scheduleSync();
+        },
+
         // ── Historique de recherche ──
         getSearchHistory() { return data.searchHistory || []; },
         pushSearch(q) {

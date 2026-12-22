@@ -35,6 +35,7 @@ const DESCRIPTIONS = {
     'profil.html':            'Ton profil : statistiques de lecture, historique, listes, avis et badges.',
     'u.html':                 'Profil public de lecture : séries lues, statistiques et badges.',
     'stats.html':             'Tes statistiques de lecture : rythme, objectifs, séries et accomplissements.',
+    'parcours.html':          'Des classiques à lire dans l’ordre, un genre à la fois, avec ta progression.',
     'tendances.html':         'Les mangas et romans adaptés en anime cette saison, ceux qui montent et ceux qui commencent.',
     'calendrier.html':        'Les sorties de tes séries, semaine par semaine : ce qui est paru et ce qui est attendu.',
     'tomes.html':             'Tes tomes papier : ce que tu as, ce qui manque et ce que tu as prêté.',

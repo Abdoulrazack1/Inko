@@ -42,8 +42,8 @@ test('accueil : masquer et déplacer un bloc, retrouvé sur un autre appareil', 
     await page.waitForFunction(() => window.API?.isLoggedIn?.());
     await page.locator('[data-accueil-blocs]').click();
     const monter = page.getByRole('button', { name: 'Monter : Découvrir' });
-    // Autant de fois qu’il y a de blocs avant lui (quatre depuis « Dans le foyer »).
-    for (let i = 0; i < 4; i++) await monter.click();
+    // Autant de fois qu’il y a de blocs avant lui.
+    for (let i = (await ordre()).indexOf('shelfDecouvrir'); i > 0; i--) await monter.click();
     // L'écriture qui porte le bloc masqué, pas une des précédentes.
     const garde = page.waitForResponse((r) => {
         if (!r.url().includes('/me/settings') || r.request().method() !== 'PUT') return false;

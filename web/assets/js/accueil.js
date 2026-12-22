@@ -38,9 +38,23 @@
         chargerReprise();
         chargerDecouverte();
         if (connecte) favorisPret.then(() => { rendreNouveautes(); rendreStats(); rendreRayons(); });
+        if (connecte) chargerParcours();
         verifierSauvegarde();
         window.addEventListener('updates:checked', () => rechargerFavorisPuisNouveautes());
     });
+
+    // ── DEC-13 : la prochaine étape du parcours suivi ──
+    // Sa place est tenue dès maintenant : on sait sur l'appareil s'il y en a un.
+    async function chargerParcours() {
+        const zone = document.getElementById('shelfParcours'), suivi = () => window.UserData?.getParcours?.().suivi;
+        if (!zone) return;
+        zone.hidden = !suivi();
+        await Promise.all([favorisPret, window.UserData?.ready?.()]);
+        const id = suivi();
+        zone.hidden = !id;
+        if (!id) return;
+        try { await MH.charger('assets/js/accueil-parcours.js'); await window.MHAccueilParcours.poser(zone, id, favoris); } catch (e) { zone.hidden = true; }
+    }
 
     // ── SAU-05 : aucune copie récente ──
     // Seul l'administrateur peut y remédier : les autres ne voient rien.

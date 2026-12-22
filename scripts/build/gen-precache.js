@@ -37,6 +37,7 @@ const ALWAYS = [
     '/assets/i18n/en.json',
     '/assets/versions.json',   // demandé par versions.js (HUB-03)
     '/assets/aide.json',       // demandé par aide.js (HUB-02)
+    '/assets/parcours.json',   // demandé par parcours-suivi.js, seul sur un téléphone (DEC-13)
     '/assets/img/icon.svg',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',

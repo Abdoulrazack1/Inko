@@ -15,7 +15,7 @@ test.use({ serviceWorkers: 'block', locale: 'fr-FR', timezoneId: 'Europe/Paris',
 
 const PAGES = ['accueil', 'bibliotheque', 'calendrier', 'catalogue', 'collections', 'collection-detail.html?id=1', 'demenager', 'doublons',
     'downloads', 'historique', 'import', 'notes', 'notifications', 'parametres', 'profil', 'serie.html?id=ref-0&source=weebcentral',
-    'sources', 'stats', 'suivi', 'tendances', 'tomes', 'u.html?u=Lecteur'];
+    'sources', 'stats', 'suivi', 'tendances', 'parcours', 'tomes', 'u.html?u=Lecteur'];
 const REFUS = /Connecte-toi|Connexion requise|Session expirée|Ce profil est privé/i;
 
 const adresse = (p) => `/${p.includes('.html') ? p : `${p}.html`}`;

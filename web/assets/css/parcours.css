@@ -1,0 +1,113 @@
+/* parcours.css — des classiques à lire dans l'ordre (DEC-13).
+   Le signe et sa teinte (.signe-genre) viennent de coquille.css, le décor
+   d'une couverture de blocs.css. */
+.pc-page { max-width: 1200px; padding-block: var(--sp-5) var(--sp-7); }
+.pc-page h1 { margin: 0 0 var(--sp-1); }
+.pc-chapo { max-width: 60ch; margin: 0 0 var(--sp-5); color: var(--text2); font-size: var(--t-m); }
+.pc-attente { height: 340px; border-radius: var(--r-feuille); }
+
+/* Un segment par œuvre, plein quand elle est lue. */
+.pc-ou { display: flex; align-items: center; gap: var(--sp-3); margin: 0; }
+.pc-ou small { flex: none; font-size: var(--t-s); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pc-segments { display: flex; flex: 1; gap: var(--sp-1); max-width: 260px; }
+.pc-segments i { flex: 1; height: 6px; border-radius: var(--r-pastille); background: color-mix(in srgb, currentColor 20%, transparent); }
+.pc-segments .fait { background: currentColor; }
+
+/* ── Tous les parcours ── */
+.pc-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.pc-tuiles li { min-width: 0; }
+.pc-tuile { --signe-taille: 164px; display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 236px; padding: var(--sp-5); border-radius: var(--r-feuille); text-decoration: none; }
+.pc-tuile strong { max-width: 13.5ch; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+.pc-tuile .pc-noms { max-width: min(26ch, 62%); margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-s); line-height: 1.45; }
+.pc-tuile .pc-ou { margin-top: auto; }
+.pc-tuile .pc-segments { max-width: 104px; }
+.pc-sur { margin: 0 0 var(--sp-1); font-size: var(--t-s); font-weight: 600; }
+.pc-tuile::before { transition: transform var(--transition); }
+@media (hover: hover) { .pc-tuile:hover::before { transform: translate(-8px, -10px) rotate(-4deg); } }
+
+/* ── Un parcours : la tuile, en grand ── */
+.pc-affiche { --signe-taille: 380px; display: flex; flex-direction: column; align-items: flex-start; min-height: 340px; padding: var(--sp-5) var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); box-sizing: border-box; }
+.pc-retour { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: auto; color: var(--text); font-size: var(--t-s); font-weight: 600; text-underline-offset: 3px; }
+.pc-page .pc-affiche h1 { max-width: 14ch; margin: var(--sp-4) 0 0; font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
+.pc-sous { max-width: 44ch; margin: var(--sp-3) 0 var(--sp-4); font-size: var(--t-l); line-height: 1.45; }
+.pc-affiche .pc-ou { width: 100%; }
+.pc-affiche .btn { height: 44px; margin-top: var(--sp-5); padding-inline: var(--sp-5); }
+
+/* ── Le chemin ── */
+.pc-etapes { margin: var(--sp-6) 0 0; padding: 0; list-style: none; }
+.pc-etape { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); padding-bottom: var(--sp-4); }
+.pc-etape:not(:last-child)::before { content: ""; position: absolute; top: 0; bottom: 0; left: 19px; width: 2px; background: var(--border2); }
+.pc-etape:first-child::before { top: 40px; }
+.pc-numero { position: relative; display: grid; width: 40px; height: 40px; margin-top: 40px; border-radius: 50%; background: var(--bg3); color: var(--text2); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; place-items: center; box-shadow: 0 0 0 6px var(--bg); }
+.est-lue > .pc-numero { background: var(--text); color: var(--bg); }
+.est-la > .pc-numero { background: var(--accent); color: var(--sur-couleur); }
+.pc-etape > article { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; align-items: center; gap: var(--sp-5); min-width: 0; padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3); border-radius: var(--r-carte); }
+.pc-couv { display: block; overflow: hidden; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); background: var(--bg3); box-shadow: var(--e-couverture); }
+.pc-couv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pc-dit > * { margin: 0; }
+.pc-dit h2 { font-size: var(--t-xl); line-height: 1.15; overflow-wrap: anywhere; }
+.pc-dit h2 a { color: inherit; text-decoration: none; }
+.pc-dit h2 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pc-dit .pc-de { margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-s); }
+.pc-dit .pc-raison { max-width: 56ch; margin-top: var(--sp-2); font-size: var(--t-m); line-height: 1.5; }
+.pc-dit .pc-chez { margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-s); }
+.pc-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.pc-lue svg { opacity: .35; }
+.pc-lue[aria-pressed="true"] svg { opacity: 1; }
+.est-lue .pc-couv { opacity: .55; }
+.est-lue .pc-dit h2 { color: var(--text2); }
+
+/* L'étape en cours, dans le décor de sa couverture. */
+.pc-etape > .affiche { --decor-texte: 60%; grid-template-columns: 168px minmax(0, 1fr); gap: var(--sp-2) var(--sp-6); padding: var(--sp-6); }
+.pc-etape > .affiche .pc-couv { grid-row: 1 / 3; box-shadow: 0 24px 48px -16px rgba(0,0,0,.7); }
+.pc-etape > .affiche .pc-dit { align-self: end; }
+.pc-etape > .affiche h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.04; letter-spacing: -.02em; }
+.pc-etape > .affiche .pc-raison { font-size: var(--t-l); }
+.pc-etape > .affiche .pc-chez a { color: inherit; }
+.pc-etape > .affiche .pc-gestes { align-self: start; margin-top: var(--sp-4); }
+.est-la > .pc-numero { margin-top: var(--sp-7); }
+
+/* ── Sur l'accueil ── */
+#shelfParcours [data-corps] { min-height: 268px; }
+.pc-prochaine { --signe-taille: 300px; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-height: 268px; padding: var(--sp-5) var(--sp-6); border-radius: var(--r-feuille); }
+.pc-prochaine h3 { max-width: 18ch; margin: 0; font-family: var(--font-head); font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+.pc-prochaine .pc-raison { max-width: 46ch; margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-m); line-height: 1.5; }
+.pc-prochaine .pc-ou { width: 100%; margin-top: auto; }
+.pc-prochaine .pc-gestes { margin-top: var(--sp-4); }
+
+html[data-encre] .pc-segments i { border: 1px solid var(--text); background: none; }
+html[data-encre] .pc-segments .fait { background: var(--text); }
+html[data-encre] .est-lue .pc-couv { opacity: 1; }
+
+@media (max-width: 768px) {
+  .pc-page { padding-block: var(--sp-4) var(--sp-6); }
+  .pc-tuiles { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+  .pc-tuile { --signe-taille: 150px; min-height: 184px; padding: var(--sp-4); }
+  .pc-tuile strong { max-width: 14ch; font-size: var(--t-2xl); }
+  .pc-affiche { --signe-taille: 220px; min-height: 0; padding: var(--sp-2) var(--sp-4) 132px; }
+  .pc-page .pc-affiche h1 { font-size: 2.5rem; }
+  .pc-sous { font-size: var(--t-m); }
+  .pc-affiche .btn { width: 100%; justify-content: center; }
+  .pc-affiche .pc-segments { max-width: none; }
+  .pc-etapes { margin-top: var(--sp-5); }
+  .pc-etape { grid-template-columns: 36px minmax(0, 1fr); padding-bottom: var(--sp-5); }
+  .pc-etape:not(:last-child)::before { left: 13px; }
+  .pc-etape:first-child::before { top: 0; }
+  .pc-numero, .est-la > .pc-numero { width: 28px; height: 28px; margin-top: 0; font-size: var(--t-s); }
+  .pc-etape > article { grid-template-columns: 72px minmax(0, 1fr); align-items: start; gap: var(--sp-2) var(--sp-3); padding: 0; }
+  .pc-etape > article .pc-gestes { grid-column: 2; }
+  .pc-lue { min-height: 44px; }
+  .pc-dit h2 { font-size: var(--t-l); }
+  .pc-dit .pc-raison { font-size: var(--t-s); }
+  .pc-etape > .affiche { grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4); }
+  .pc-etape > .affiche .pc-couv { grid-row: auto; }
+  .pc-etape > .affiche h2 { font-size: var(--t-2xl); }
+  .pc-etape > .affiche .pc-raison { font-size: var(--t-m); }
+  .pc-etape > .affiche .pc-gestes { grid-column: 1 / -1; margin-top: 0; }
+  .pc-etape > .affiche .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  #shelfParcours [data-corps] { min-height: 316px; }
+  .pc-prochaine { --signe-taille: 150px; min-height: 316px; padding: var(--sp-4) var(--sp-4) 104px; }
+  .pc-prochaine .pc-gestes { width: 100%; }
+  .pc-prochaine .pc-segments { max-width: none; }
+  .pc-prochaine .btn { flex: 1 1 auto; justify-content: center; min-height: 44px; padding-inline: var(--sp-3); }
+}
