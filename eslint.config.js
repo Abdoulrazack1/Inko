@@ -153,6 +153,11 @@ module.exports = [
         },
     },
     {
+        // Petit paquet local, au format des modules qu'il complète.
+        files: ['server/compat/**/*.js'],
+        languageOptions: { sourceType: 'module' },
+    },
+    {
         // Les sondes et la capture du README passent des fonctions à
         // `page.evaluate` : ce code s'exécute DANS la page. Globales du
         // navigateur et de l'app, pour ces fichiers seulement — le serveur ne
