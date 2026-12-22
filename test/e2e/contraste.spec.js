@@ -92,7 +92,7 @@ const SCANNER = function (hors = false) {
         // remontée des parents ne voit pas.
         if (el.closest('.latte-ou, .latte-titre')) return;
         if (hors && el.closest('[aria-hidden="true"]')) return;   // décor
-        if (el.disabled) return;                       // WCAG 1.4.3 exempte les contrôles inactifs
+        if (el.closest(':disabled')) return;                      // WCAG 1.4.3 exempte les contrôles inactifs
         const cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || cs.display === 'none') return;
         const r = el.getBoundingClientRect();
