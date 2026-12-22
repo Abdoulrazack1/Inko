@@ -75,6 +75,9 @@ for (const attendu of [
     'resources/server/extensions/loader.js',
     'resources/frontend/accueil.html',
     'resources/mariadb/bin/mariadbd.exe',
+    // DOC-05 : sans le texte de la GPL, on n'a pas le droit de livrer MariaDB.
+    'resources/mariadb/COPYING',
+    'resources/frontend/assets/licences.txt',
 ]) {
     const present = fichiers.includes(attendu);
     dire(present, attendu);

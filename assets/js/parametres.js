@@ -878,6 +878,7 @@
         // Bouton "Ouvrir le lecteur" de musique
         document.getElementById('btnReplayTour')?.addEventListener('click', () => MH.startTour());
         document.getElementById('btnDiagVoir')?.addEventListener('click', afficherDiagnostic);
+        document.getElementById('btnLicences')?.addEventListener('click', afficherLicences);
         document.getElementById('btnJournalVoir')?.addEventListener('click', afficherJournal);
         document.getElementById('btnDiagCopier')?.addEventListener('click', copierDiagnostic);
 
@@ -1228,6 +1229,24 @@
         zone.innerHTML = lignes.length
             ? lignes.map(l => `<li class="${l.type === 'unfavorite' && l.n >= 10 ? 'journal-alerte' : ''}"><time datetime="${MH.esc(l.at)}">${MH.esc(MH.date(l.at))} ${MH.esc(new Date(l.at).toLocaleTimeString(MH.locale ? MH.locale() : 'fr-FR', { hour: '2-digit', minute: '2-digit' }))}</time> — <span>${MH.esc(l.quoi)}</span>${l.ou ? `<span class="journal-ou">${MH.esc(l.ou)}</span>` : ''}</li>`).join('')
             : '<li>Aucun changement récent dans la bibliothèque.</li>';
+        zone.hidden = false;
+        dire(true);
+    }
+
+    // Le texte est écrit à la construction (scripts-ci/gen-licences.js) : lancé
+    // depuis les sources, le fichier n'existe pas, et NOTICE.md fait foi.
+    async function afficherLicences() {
+        const zone = document.getElementById('licencesSortie');
+        const bouton = document.getElementById('btnLicences');
+        const dire = (ouvert) => { bouton.setAttribute('aria-expanded', String(ouvert)); bouton.textContent = ouvert ? 'Masquer' : 'Afficher'; };
+        if (!zone.hidden) { zone.hidden = true; dire(false); return; }
+        if (!zone.textContent) {
+            try {
+                const r = await fetch('assets/licences.txt');
+                if (!r.ok) throw new Error(String(r.status));
+                zone.textContent = await r.text();
+            } catch (e) { toast('La liste accompagne les versions installées. Depuis les sources, voir NOTICE.md.'); return; }
+        }
         zone.hidden = false;
         dire(true);
     }

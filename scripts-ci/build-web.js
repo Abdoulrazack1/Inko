@@ -84,6 +84,8 @@ function copier(sortie) {
     fs.cpSync(path.join(racine, 'assets'), path.join(cible, 'assets'), {
         recursive: true, filter: (p) => path.relative(racine, p) !== path.join('assets', 'screenshots'),
     });
+    // DOC-05 : les licences accompagnent ce qu'on redistribue.
+    fs.writeFileSync(path.join(cible, 'assets', 'licences.txt'), require('./gen-licences').generer('web'));
 }
 
 function dire(b) {
