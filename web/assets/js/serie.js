@@ -519,6 +519,7 @@
             const btn = e.currentTarget;
             if (favorited) { menus.ouvrir(btn, document.getElementById('libMenu')); return; }
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour suivre une série'); return; }
+            MH.vibrer?.('succes');
             const neuve = !libStatus;
             favorited = true;
             if (neuve) libStatus = 'reading';
@@ -2042,6 +2043,7 @@
             };
             const s = change.length > 1 ? 's' : '';
             MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: () => poser(!lu) });
+            MH.vibrer?.('succes');
             return poser(lu);
         }
 

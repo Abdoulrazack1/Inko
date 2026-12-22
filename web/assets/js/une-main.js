@@ -114,7 +114,7 @@
         // Toute action utile rend l'écran : on a atteint ce qu'on visait.
         document.addEventListener('click', surAction, true);
         reporter();
-        try { window.INKO_NATIF?.vibrer?.('leger'); } catch (e) { /* sans importance */ }
+        window.MH?.vibrer?.('leger');
     }
 
     function desactiver() {

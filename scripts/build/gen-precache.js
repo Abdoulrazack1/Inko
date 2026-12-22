@@ -59,6 +59,7 @@ const ALWAYS = [
     // disponibilité hors ligne : un téléphone en a besoin, et il ne doit
     // pas dépendre du réseau pour l'obtenir.
     '/assets/js/une-main.js',
+    '/assets/js/vibrations.js',
     '/assets/js/tirer-rafraichir.js',
     // PERF-03 : la feuille était précachée et son script non — une asymétrie
     // qui ne produit pas « pas de musique » mais un état INTERMÉDIAIRE : les

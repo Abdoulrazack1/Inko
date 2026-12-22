@@ -140,7 +140,7 @@
                 } else {
                     // Retour physique : on ne regarde pas le téléphone quand on
                     // s'en sert comme télécommande, on regarde l'autre écran.
-                    window.INKO_NATIF?.vibrer?.('leger');
+                    window.MH?.vibrer?.('leger');
                 }
             } catch (err) {
                 etat.textContent = 'Commande non transmise : ' + err.message;
