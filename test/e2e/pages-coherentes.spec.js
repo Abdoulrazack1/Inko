@@ -45,3 +45,21 @@ test('profil au téléphone : le nom à côté de l’avatar, trois chiffres sur
     // La dernière lecture se voit sans défiler.
     expect((await boite('.last-read-card'))[0].y).toBeLessThan(420);
 });
+
+test('au téléphone, toutes les pages ont la même marge de 16 px', async ({ page }) => {
+    test.setTimeout(90_000);
+    await figer(page, 'light');
+    await page.setViewportSize({ width: 390, height: 844 });
+    const bords = {};
+    for (const [p, s] of Object.entries({
+        accueil: 'main h1', catalogue: '.results-count', bibliotheque: '.lib2-toolbar', recherche: '.se-sub', stats: '.st-panel',
+        parametres: '.set-chercher', collections: '.lists-subtitle', historique: '.hi-sous', notes: '.jr-sub', downloads: '.dl-reglages',
+        sources: '.sources-wrap .btn', profil: '.profil-layout .card', import: '.im-drop', versions: '.ve-sous', connexion: 'main h1',
+    })) {
+        await page.goto(`/${p}.html`, { waitUntil: 'load' });
+        const el = page.locator(s).filter({ visible: true }).first();
+        await expect(el, p).toBeVisible();
+        bords[p] = await el.evaluate((e) => Math.round(e.getBoundingClientRect().left));
+    }
+    expect(Object.entries(bords).filter(([, x]) => x !== 16)).toEqual([]);
+});
