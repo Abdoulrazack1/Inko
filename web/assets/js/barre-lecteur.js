@@ -110,10 +110,17 @@
             /** @param {number} pct @param {string} [texte] à la place du pourcentage */
             avancer(pct, texte) {
                 if (document.activeElement !== curseur) curseur.value = String(pct);
+                jauge(curseur);
                 lu.textContent = texte || pct + ' %';
             },
         };
     }
 
-    window.MHBarre = { menu, effacer, pied };
+    // Le curseur du navigateur blanchit sa piste sur fond sombre : à la première
+    // page, il avait l'air plein. On dessine la nôtre, remplie jusqu'à `--p`.
+    /** @param {HTMLInputElement} r */
+    function jauge(r) { r.style.setProperty('--p', ((+r.value - +r.min) / ((+r.max - +r.min) || 1)) * 100 + '%'); }
+    document.addEventListener('input', (e) => { const r = /** @type {HTMLInputElement} */ (e.target); if (r.type === 'range') jauge(r); }, true);
+
+    window.MHBarre = { menu, effacer, pied, jauge };
 })();

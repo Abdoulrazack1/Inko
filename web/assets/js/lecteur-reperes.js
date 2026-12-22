@@ -181,6 +181,7 @@ window.MHLecteur.reperes = function (L) {
         el.querySelector('#btnGrillePlanches')?.addEventListener('click', ouvrirGrille);
         const scrub = el.querySelector('#pageScrub');
         if (scrub) {
+            window.MHBarre.jauge(scrub);
             scrub.addEventListener('input', () => window.goToPage(+scrub.value));
             // IX.8 : le curseur déplaçait bien, mais À L'AVEUGLE. Sur un
             // chapitre de 40 planches, chercher la page où la scène change

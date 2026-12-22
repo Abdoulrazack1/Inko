@@ -212,7 +212,6 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .toolbar-sep { display: none; }
   .toolbar-chap { display: none; }
   .toolbar-source { display: none; }
-  .reader-chap-select { max-width: none; width: 100%; min-width: 0; --champ-taille: 11px; }
 }
 
 /* ── En lisant un texte, les barres s'effacent ───────────────
@@ -261,4 +260,46 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
     background: var(--bg2); border-bottom: 1px solid var(--border);
   }
   @keyframes feuilleLecteur { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+/* ── Les curseurs : une piste discrète, remplie jusqu'au point ── */
+.reader-scrub, .rs-range, .ns-range, .lecteur-pied input[type="range"] {
+  -webkit-appearance: none; appearance: none; height: 28px; background: none; --sens: to right;
+}
+.reader-scrub[style*="rtl"] { --sens: to left; }
+.reader-scrub::-webkit-slider-runnable-track, .rs-range::-webkit-slider-runnable-track, .ns-range::-webkit-slider-runnable-track, .lecteur-pied input::-webkit-slider-runnable-track {
+  height: 4px; border-radius: var(--r-pastille); background: linear-gradient(var(--sens), var(--accent) var(--p, 0%), var(--border2) var(--p, 0%));
+}
+.reader-scrub::-moz-range-track, .rs-range::-moz-range-track, .ns-range::-moz-range-track, .lecteur-pied input::-moz-range-track { height: 4px; border-radius: var(--r-pastille); background: var(--border2); }
+.reader-scrub::-moz-range-progress, .rs-range::-moz-range-progress, .ns-range::-moz-range-progress, .lecteur-pied input::-moz-range-progress { height: 4px; border-radius: var(--r-pastille); background: var(--accent); }
+.reader-scrub::-webkit-slider-thumb, .rs-range::-webkit-slider-thumb, .ns-range::-webkit-slider-thumb, .lecteur-pied input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--accent);
+}
+.reader-scrub::-moz-range-thumb, .rs-range::-moz-range-thumb, .ns-range::-moz-range-thumb, .lecteur-pied input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); }
+
+/* ── « À suivre » : une seule carte, pas une carte dans une carte ── */
+.reader-next-chapter .reader-next-chapter { flex: 1 1 260px; margin: 0; padding: 0; border: 0; background: none; }
+.reader-next-chapter .reader-next-chapter::before { display: none; }
+
+/* ── Le lecteur de mangas au téléphone (UXD-36) ───────────────
+   Trois commandes : où l'on est (et la liste des chapitres), le signet, les
+   réglages ; le reste dans « ⋯ ». Les modes sont dans les réglages : on les
+   change une fois par série, ils prenaient une rangée à chaque page. */
+.toolbar-ici { display: none; }
+@media (min-width: 481px) { .rs-telephone { display: none; } }
+@media (max-width: 480px) {
+  #readerToolbar { height: 48px; }
+  #readerToolbar .reader-chap-select, #readerToolbar #btnNotes, #readerToolbar #btnDownload { display: none; }
+  #readerToolbar .toolbar-right .reader-icon-btn, #readerToolbar .toolbar-back { width: 44px; height: 44px; border-color: transparent; background: none; }
+  #readerToolbar .toolbar-right .reader-icon-btn[aria-expanded="true"] { background: var(--bg3); }
+  #btnChapTiroir { width: 100%; height: 44px; justify-content: flex-start; padding: 0; border-color: transparent; background: none; }
+  #btnChapTiroir > svg { display: none; }
+  .toolbar-ici { display: grid; min-width: 0; text-align: left; line-height: 1.25; }
+  .toolbar-ici > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toolbar-ici strong { font-size: var(--t-s); font-weight: 600; }
+  .toolbar-ici small { font-size: var(--t-xs); color: var(--text2); }
+  /* La barre de modes ne revient que pour dire l'état du réseau. */
+  .page-body .reader-modebar { display: none; }
+  .page-body .reader-modebar:has(.modebar-reseau:not([hidden])) { display: flex; }
+  .reader-modebar .modebar-btn, .reader-pop-item kbd { display: none; }
 }

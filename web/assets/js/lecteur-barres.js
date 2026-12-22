@@ -90,14 +90,14 @@ window.MHLecteur.barres = function (L) {
                  l'URL, pas parce que le lien etait juste. -->
             <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">←</span> <span class="toolbar-back-titre">${MH.esc(L.manga.title)}</span></a>
             <span class="toolbar-sep" aria-hidden="true">/</span>
-            <span class="toolbar-chap">${MH.unitLabel(API.sources.current, { short: true })} ${MH.esc(L.currentChap.chapter)}</span>
+            <span class="toolbar-chap">${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(L.currentChap.chapter)}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
         </div>
         <div class="toolbar-center">
             <button class="reader-icon-btn" ${!prevChap ? 'disabled' : ''} id="btnPrevChap" title="Chapitre précédent (←)" aria-label="Chapitre précédent">‹</button>
             <select class="reader-chap-select" id="chapSelect">
                 ${asc.slice().reverse().map(c =>
-                    `<option value="${MH.esc(c.id)}" ${c.id === L.currentChap.id ? 'selected' : ''}>${MH.unitLabel(API.sources.current, { short: true })} ${MH.esc(c.chapter)}${c.title ? ' — ' + MH.esc(c.title) : ''}${dateCourte(c)}</option>`
+                    `<option value="${MH.esc(c.id)}" ${c.id === L.currentChap.id ? 'selected' : ''}>${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(c.chapter)}${c.title ? ' — ' + MH.esc(c.title) : ''}${dateCourte(c)}</option>`
                 ).join('')}
             </select>
             <button class="reader-icon-btn" ${!nextChap ? 'disabled' : ''} id="btnNextChap" title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
@@ -105,6 +105,8 @@ window.MHLecteur.barres = function (L) {
                  et téléchargé, filtrables par numéro ou par titre. -->
             <button class="reader-icon-btn" id="btnChapTiroir" title="Liste des chapitres (C)" aria-label="Liste des chapitres" aria-expanded="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+                <!-- Au téléphone, il remplace la liste : la série, puis où l'on en est. -->
+                <span class="toolbar-ici"><strong>${MH.esc(L.manga.title)}</strong><small>${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(L.currentChap.chapter)}${L.currentChap.title ? ' — ' + MH.esc(L.currentChap.title) : ''}</small></span>
             </button>
         </div>
         <div class="toolbar-right">
@@ -127,6 +129,8 @@ window.MHLecteur.barres = function (L) {
             <div class="reader-more" data-pop-wrap>
                 <button class="reader-icon-btn" id="btnReaderMore" title="Plus d'actions" aria-label="Plus d'actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
                 <div class="reader-pop" id="readerMoreMenu" role="menu" hidden>
+                    <button class="reader-pop-item reader-pop-telephone" data-presse="btnNotes" role="menuitem">${MH.icon('crayon', 16)}<span>Mes notes de lecture</span></button>
+                    <button class="reader-pop-item reader-pop-telephone" data-presse="btnDownload" role="menuitem">${MH.icon('download', 16)}<span>Télécharger ce chapitre</span></button>
                     <button class="reader-pop-item" id="btnMarkRead" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Marquer lu jusqu'ici</span></button>
                     <button class="reader-pop-item" id="btnAutoScroll" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg><span>Défilement automatique</span><kbd>A</kbd></button>
                     <button class="reader-pop-item" id="btnImmersive" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg><span>Mode immersif</span><kbd>I</kbd></button>
@@ -142,6 +146,8 @@ window.MHLecteur.barres = function (L) {
             </div>
         </div>`;
 
+        // Au téléphone, ces boutons-là sont dans « ⋯ » : on presse les vrais.
+        el.querySelectorAll('[data-presse]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.presse)?.click()));
         document.getElementById('btnZoomOut')?.addEventListener('click', () => window.changeZoom(-10));
         document.getElementById('btnZoomIn')?.addEventListener('click', () => window.changeZoom(10));
         document.getElementById('btnFullscreen')?.addEventListener('click', () => window.toggleFullscreen());
