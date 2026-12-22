@@ -53,7 +53,7 @@ test('profil au téléphone : le nom à côté de l’avatar, trois chiffres sur
     await figer(page, 'light');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/profil.html', { waitUntil: 'load' });
-    await expect(page.locator('.sidebar-nav-icon svg')).toHaveCount(await page.locator('.sidebar-nav-item').count());
+    await expect(page.locator('.sidebar-nav-item .sidebar-nav-icon svg')).toHaveCount(await page.locator('.sidebar-nav-item').count());
     const boite = (s) => page.locator(s).evaluateAll((es) => es.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, b: r.bottom }; }));
     const [avatar] = await boite('.profil-avatar'), [nom] = await boite('.profil-name'), chiffres = await boite('.profil-stat-num');
     expect(nom.y).toBeLessThan(avatar.b);
