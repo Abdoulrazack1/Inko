@@ -686,61 +686,27 @@
         const tags = (m.tags || []).filter(Boolean).slice(0, 3);
         const statusLabel = STATUS_LABELS[m.status] || '';
         const sub = m.author || (tags.length ? tags.join(' · ') : (isNovel ? 'Roman' : ''));
-        // Trois pastilles en capitales étaient posées sur la couverture :
-        // ROMAN, TERMINÉ, PAUSE. Les deux dernières répétaient MOT POUR MOT
-        // le .mc-status de la ligne juste en dessous — la même donnée deux
-        // fois sur la même carte, dont une par-dessus l’œuvre. La première
-        // descend ici, comme dans la bibliothèque.
-        // MESURÉ avant de couper. Le pied d'une carte fait 144 px ; les
-        // deux actions en prennent 54, et la ligne de méta en demandait
-        // 135 pour se poser. Il en manquait 53 : l'année s'affichait
-        // « 201… ». Rapetisser les boutons n'en rendait que 14.
-        //
-        // Donc on enlève, et on enlève ce qui dit le moins. Toujours sur
-        // cette page : la démographie annonce « Shounen » sur 19 cartes
-        // des 24, et la colonne de gauche la filtre déjà — c'est le seul
-        // des trois faits qui ne distingue presque rien. Le statut reste,
-        // parce qu'il est le seul qui change ce qu'on FAIT : une série
-        // terminée se commence sans risque, une série en pause attend.
-        // L'année reste, parce qu'elle situe l'œuvre.
-        //
-        // « Roman » reste aussi : lui ne se répète pas, il dit qu'on va
-        // lire du texte et non des planches. La fiche série, elle, montre
-        // toujours la démographie — là, il y a la place.
-        const metaBits = [];
-        // L'année vient du site scrapé : échappée comme le reste. Le statut,
-        // lui, n'est écrit que s'il fait partie des statuts connus (statusLabel).
-        if (statusLabel) metaBits.push(`<span class="mc-status mc-${m.status}">${statusLabel}</span>`);
-        if (m.year) metaBits.push(`<span class="mc-year">${MH.esc(m.year)}</span>`);
-        if (isNovel) metaBits.push('<span class="mc-demo">Roman</span>');
-        if (m._sourceName && allSources) metaBits.push(`<span class="mc-demo">${MH.esc(m._sourceName)}</span>`);
-        // La légende REND AUSSI ses deux actions, et c'est une correction
-        // de fond : `enrichSparseCards` remplace le contenu de
-        // `.manga-card-info` par le retour de cette fonction. Tant qu'elle
-        // ne rendait que du texte, l'enrichissement d'arrière-plan
-        // SUPPRIMAIT le cœur et le « + » de la carte — vérifié dans la
-        // page. Les œuvres concernées sont précisément celles dont la
-        // source ne donne ni auteur ni statut (SushiScan, Chireads) : les
-        // cartes les plus pauvres perdaient aussi leurs boutons.
+        // UXD-83 : une seule ligne de faits, coupée par la fin si la place manque.
+        // L'ordre dit ce qui compte : qui, puis le statut quand il change ce qu'on
+        // fait (terminé, en pause, annulé), puis l'année. « En cours » est le cas
+        // courant : il reste dit aux lecteurs d'écran, pas écrit vingt-quatre fois.
+        const faits = [];
+        if (sub) faits.push(`<span class="mc-qui">${MH.esc(sub)}</span>`);
+        if (statusLabel && m.status !== 'ongoing') faits.push(`<span class="mc-status mc-${m.status}">${statusLabel}</span>`);
+        // L'année vient du site scrapé : échappée comme le reste.
+        if (m.year) faits.push(`<span class="mc-year">${MH.esc(m.year)}</span>`);
+        if (isNovel && sub !== 'Roman') faits.push('<span class="mc-demo">Roman</span>');
+        if (m._sourceName && allSources) faits.push(`<span class="mc-demo">${MH.esc(m._sourceName)}</span>`);
+        // La légende REND AUSSI ses deux actions : `enrichSparseCards` remplace le
+        // contenu de `.manga-card-info` par ce retour, et l'enrichissement
+        // supprimerait sinon le cœur et le « + » des cartes les plus pauvres.
         return `<div class="manga-card-title">${MH.esc(m.title)}</div>
-                ${sub ? `<div class="manga-card-author">${MH.esc(sub)}</div>` : ''}
-                <div class="manga-card-pied">
-                    ${metaBits.length ? `<div class="manga-card-meta">${metaBits.join('')}</div>` : '<span></span>'}
-                    ${cardActionsHTML(m, src)}
-                </div>`;
-    }
-
-    // Audit AMEL-39 : l'ajout à une liste n'était possible que depuis la
-    // fiche série — il fallait donc ouvrir chaque titre pour le ranger,
-    // alors qu'on constitue une liste EN parcourant le catalogue.
-    function cardActionsHTML(m, src) {
-        return `<div class="manga-card-actions">
-            <button class="card-list-btn" data-addlist="${MH.esc(m.id)}" data-src="${MH.esc(src)}"
-                    data-title="${MH.esc(m.title || '')}" data-cover="${MH.esc(m.cover || '')}"
-                    title="Ajouter à une liste" aria-label="Ajouter « ${MH.esc(m.title)} » à une liste">+</button>
-            <button class="card-fav-btn" data-fav="${MH.esc(m.id)}" title="Ajouter aux favoris" aria-pressed="false"
+                <button class="card-fav-btn" data-fav="${MH.esc(m.id)}" title="Ajouter aux favoris" aria-pressed="false"
                     aria-label="Ajouter « ${MH.esc(m.title)} » aux favoris">${MH.heartIcon(false)}</button>
-        </div>`;
+                <div class="manga-card-meta">${faits.join('')}${m.status === 'ongoing' ? '<b class="sr-only">En cours</b>' : ''}</div>
+                <button class="card-list-btn" data-addlist="${MH.esc(m.id)}" data-src="${MH.esc(src)}"
+                    data-title="${MH.esc(m.title || '')}" data-cover="${MH.esc(m.cover || '')}"
+                    title="Ajouter à une liste" aria-label="Ajouter « ${MH.esc(m.title)} » à une liste">${MH.icon('plus', 16)}</button>`;
     }
 
     // Une œuvre est "pauvre" si sa liste ne fournit ni auteur, ni statut, ni genres
@@ -1365,8 +1331,8 @@
 
         // Lecture aléatoire
         document.getElementById('btnRandom')?.addEventListener('click', async () => {
-            const btn = document.getElementById('btnRandom');
-            if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = 'Tirage…'; }
+            const btn = document.getElementById('btnRandom'), mot = btn.querySelector('span'), avant = mot.textContent;
+            btn.disabled = true; mot.textContent = 'Tirage…';
             try {
                 const data = await API.mangas.popular({ limit: 100 });
                 const list = data.results || [];
@@ -1374,9 +1340,9 @@
                 const m = list[Math.floor(Math.random() * list.length)];
                 window.location.href = `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current || '')}`;
             } catch (e) {
-                MH.toast?.('Erreur : ' + e.message);
+                MH.toastErreur?.(e);
             } finally {
-                if (btn) { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+                btn.disabled = false; mot.textContent = avant;
             }
         });
 

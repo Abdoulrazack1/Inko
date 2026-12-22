@@ -247,7 +247,7 @@
 /* Mes listes, en bas du catalogue (UXD-76) : trois couvertures et un nom. */
 .collections-mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); }
 .collection-mini-card { display: block; min-width: 0; color: inherit; text-decoration: none; }
-.collection-mini-cover { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); margin-bottom: var(--sp-2); }
+.collection-mini-cover { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-0); margin-bottom: var(--sp-2); border-radius: var(--carte-rayon); overflow: hidden; }
 .collection-mini-cover > span { position: relative; overflow: hidden; background: var(--bg4); }
 .collection-mini-cover > span::before { content: ''; display: block; padding-top: 150%; }
 .collection-mini-cover img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
