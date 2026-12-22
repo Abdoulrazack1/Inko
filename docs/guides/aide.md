@@ -203,6 +203,17 @@ photo de son téléphone et la liste s'ouvre, sans compte. Le lien est aussi
 affiché dessous, avec **Copier le lien** et **Envoyer…**. **⋯ › Rendre privée**
 la referme : le lien ne s'ouvre plus.
 
+## Me souvenir d'une série laissée de côté
+<!-- thème : Lire -->
+
+Sur la fiche d'une série que tu n'as pas ouverte depuis deux semaines, **Où en
+étais-tu ?** remontre les cinq dernières pages que tu as vues (ou, pour un
+roman, les dernières phrases lues) et ta dernière note.
+
+Rien n'y dépasse l'endroit où tu t'es arrêté : ni une page de plus, ni la note
+d'un chapitre suivant. Touche une page pour y revenir. La croix masque ce rappel
+jusqu'à la prochaine pause ; **⋯ › Où en étais-je ?** le montre quand tu veux.
+
 ## Me rappeler de reprendre une série
 <!-- thème : Bibliothèque et listes -->
 

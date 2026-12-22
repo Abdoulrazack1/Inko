@@ -887,6 +887,43 @@ html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--af
 .rappel-choix { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .rappel-actuel, .rappel-note { margin: 0; font-size: var(--t-s); color: var(--text2); }
 
+/* ── Où en étais-tu ? (FIC-16) ─────────────────────────────
+   Sous l'affiche, à sa largeur : les dernières planches vues, puis la
+   dernière note. La hauteur est tenue dès le squelette. */
+.ser-reprise { position: relative; width: calc(100% - 2 * var(--sp-5)); max-width: calc(1200px - 2 * var(--sp-5)); margin: var(--sp-3) auto var(--sp-2); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); scroll-margin-top: 90px; }
+.ser-reprise > .skeleton { height: 246px; border-radius: var(--r-carte); }
+.ser-reprise:not([aria-busy]) { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 var(--sp-6); }
+.ser-suite { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+.ser-titres, .ser-note { grid-column: 1; }
+.ser-titres h2 { margin: 0 0 var(--sp-1); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; }
+.ser-titres p { margin: 0; color: var(--text2); font-size: var(--t-m); }
+.ser-fermer { position: absolute; right: var(--sp-2); top: var(--sp-2); }
+.ser-legende { margin: 0 0 var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+.ser-legende a { color: var(--accent-text); font-weight: 600; }
+.ser-suite > .ser-legende { padding-right: 44px; }
+.ser-note { margin-top: var(--sp-5); }
+.ser-planches { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.ser-planches a { position: relative; display: block; aspect-ratio: var(--carte-ratio); overflow: hidden; border-radius: var(--carte-rayon); background: var(--bg4); box-shadow: var(--e-couverture); }
+.ser-planches img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform var(--transition2); }
+.ser-planches a:hover img { transform: scale(1.03); }
+.ser-planches span { position: absolute; left: var(--sp-2); bottom: var(--sp-2); min-width: 26px; padding: var(--sp-0) var(--sp-2); border-radius: var(--r-pastille); background: rgba(14,14,17,.78); color: var(--sur-aplat-fixe); font-size: var(--t-xs); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+/* La page où l'on s'est arrêté : la seule marquée. */
+.ser-planches li:last-child span { background: var(--accent); color: var(--sur-couleur); }
+.ser-extrait { margin: 0; padding: 0; max-width: 68ch; color: var(--text); font-size: var(--t-l); line-height: 1.6; white-space: pre-line; }
+.ser-note > p:last-child { margin: 0; max-width: 68ch; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 640px) {
+  .ser-reprise { width: calc(100% - 2 * var(--sp-4)); padding: var(--sp-4); }
+  .ser-reprise > .skeleton { height: 380px; }
+  .ser-reprise:not([aria-busy]) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .ser-suite, .ser-titres, .ser-note { grid-column: 1; grid-row: auto; margin-top: var(--sp-4); }
+  .ser-titres { margin-top: 0; padding-right: 44px; }
+  .ser-planches { grid-auto-columns: 124px; gap: var(--sp-2); margin: 0 calc(-1 * var(--sp-4)); padding: 0 var(--sp-4); overflow-x: auto; scrollbar-width: none; scroll-padding: 0 var(--sp-4); }
+  .ser-planches::-webkit-scrollbar { display: none; }
+  .ser-extrait { font-size: var(--t-m); }
+}
+html[data-theme="contrast"] .ser-reprise, html[data-encre] .ser-reprise { border: 1px solid var(--text); background: var(--bg); }
+html[data-encre] .ser-planches a { border: 1px solid #000; box-shadow: none; }
+
 /* FIC-15 : l'onglet Carnet — notes et signets de la série. */
 .carnet-entete { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .carnet-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
