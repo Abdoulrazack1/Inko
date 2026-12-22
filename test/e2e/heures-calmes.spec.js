@@ -10,7 +10,7 @@ test('régler le silence et le résumé, les retrouver, grouper une série', asy
     await page.route(/\/mangas\/prio-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
     await page.goto('/notifications.html');
     // Au téléphone, ces réglages sont dans une feuille, derrière « ⋯ ».
-    const reglages = async () => { await page.locator('[data-actions-plus]').click(); await page.getByRole('menuitem', { name: 'Réglages des notifications' }).click(); };
+    const reglages = async () => { await page.locator('[data-actions-plus]').click(); await page.getByRole('menuitem', { name: 'Quand me prévenir' }).click(); };
     await reglages();
     await expect(page.locator('#ntCalmeDe')).toBeDisabled();
     const enregistre = () => page.waitForResponse((r) => r.url().includes('/me/notif-prefs') && r.request().method() === 'PUT' && r.ok());

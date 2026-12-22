@@ -20,6 +20,20 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Quand me prévenir": "When to notify me",
+    "Où les recevoir": "Where to get them",
+    "Chercher des nouveautés": "Look for news",
+    "Me les annoncer": "Tell me",
+    "Heures calmes": "Quiet hours",
+    "Cet appareil": "This device",
+    "Même quand Inko est fermé": "Even when Inko is closed",
+    "Ajoute le courriel, Discord, Telegram, ntfy, Gotify ou un webhook.": "Add email, Discord, Telegram, ntfy, Gotify or a webhook.",
+    "Cet appareil ne recevra plus rien": "This device will no longer receive anything",
+    "Ne plus me prévenir pour cette série": "Stop notifying me about this series",
+    "Voir toutes les notifications": "See all notifications",
+    "Tout est lu": "All read",
+    "Non lue": "Unread",
+    "Plus d’actions": "More actions",
     "Recevoir ailleurs": "Get them elsewhere",
     "Par courriel, Discord, Telegram, ntfy, Gotify ou un webhook, même quand Inko est fermé.": "By email, Discord, Telegram, ntfy, Gotify or a webhook, even when Inko is closed.",
     "Ajouter un canal": "Add a channel",
@@ -2808,6 +2822,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^(\\d+) non lues?$", "$1 unread"],
+    ["^« (.+) » ne t’enverra plus de notification$", "“$1” will no longer notify you"],
+    ["^(\\d+) nouveaux chapitres · reprends au (.+)$", "$1 new chapters · pick up at $2"],
+    ["^De retour après (\\d+) mois · chap\\. (\\S+)(?: — tu l’avais mise de côté)?$", "Back after $1 months · ch. $2"],
     ["^Recevoir par (.+)$", "Receive by $1"],
     ["^Envoyer un essai par (.+)$", "Send a test by $1"],
     ["^Essai envoyé par (.+)$", "Test sent by $1"],

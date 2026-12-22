@@ -36,9 +36,8 @@
         <span class="nt-fraiche" id="ntFreshness"></span></div>
       <div class="nt-actions" data-actions>
         <button class="btn btn-ghost btn-sm" id="ntRefresh" data-second data-ico="refresh" title="Actualiser" aria-label="Actualiser les notifications">Actualiser</button>
-        <button class="btn btn-ghost btn-sm" id="ntEnablePush" data-second="Recevoir même Inko fermé" data-ico="bell" title="Recevoir les notifications même Inko fermé">Activer le push</button>
-        <button class="btn btn-ghost btn-sm" id="ntMarkAll">Tout marquer lu</button>
         <button class="btn btn-ghost btn-sm" id="ntEffacer" data-second data-ico="corbeille">Effacer les lues</button>
+        <button class="btn btn-secondary btn-sm" id="ntMarkAll">Tout marquer lu</button>
         <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Notifications" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
       </div>
     </div>
@@ -58,9 +57,9 @@
     <!-- Audit AMEL-54 : le réglage vit à côté de ce qu'il produit. UXD-48 : à
          côté, et non devant : il repoussait la première notification. -->
     <aside class="nt-cote" aria-label="Réglages des notifications">
-    <div class="nt-prefs" id="ntPrefs" data-panneau="Réglages des notifications" hidden>
-      <h2 class="nt-prefs-titre">Réglages</h2>
-      <label class="nt-prefs-champ"><span>Me prévenir</span>
+    <div class="nt-prefs" id="ntPrefs" data-panneau="Quand me prévenir" aria-labelledby="ntQuand" hidden>
+      <h2 class="nt-prefs-titre" id="ntQuand">Quand me prévenir</h2>
+      <label class="nt-prefs-champ"><span>Chercher des nouveautés</span>
         <select id="ntFreq" aria-label="Fréquence de vérification des nouveaux chapitres">
           <option value="4">toutes les 4 heures</option>
           <option value="12">deux fois par jour</option>
@@ -69,19 +68,24 @@
           <option value="0">jamais</option>
         </select>
       </label>
-      <label class="nt-prefs-champ"><span>Nouveaux chapitres</span>
+      <label class="nt-prefs-champ"><span>Me les annoncer</span>
         <select id="ntResume"><option value="">dès qu’ils sortent</option></select></label>
       <div class="nt-prefs-champ">
-        <label class="nt-prefs-case"><input type="checkbox" id="ntCalme"> <span>Heures calmes, de</span></label>
-        <span class="nt-prefs-case"><select id="ntCalmeDe" aria-label="Début des heures calmes"></select> <span>à</span> <select id="ntCalmeA" aria-label="Fin des heures calmes"></select></span>
+        <label class="nt-prefs-case"><span>Heures calmes</span> <input type="checkbox" class="bascule" id="ntCalme"></label>
+        <span class="nt-prefs-case" id="ntPlage"><span>de</span> <select id="ntCalmeDe" aria-label="Début des heures calmes"></select> <span>à</span> <select id="ntCalmeA" aria-label="Fin des heures calmes"></select></span>
         <span class="nt-prefs-note">Pendant les heures calmes, rien n’arrive : ni son, ni pastille. Tout est annoncé d’un coup à la fin.</span>
       </div>
       <span class="nt-prefs-note" id="ntWatched"></span>
     </div>
     <!-- MAJ-05 : les mêmes notifications, ailleurs que dans Inko. -->
-    <section class="nt-prefs" id="ntCanaux" data-panneau="Recevoir ailleurs" aria-labelledby="ntCanauxTitre" hidden>
-      <h2 class="nt-prefs-titre" id="ntCanauxTitre">Recevoir ailleurs</h2>
-      <p class="nt-prefs-note" id="ntCanauxAide">Par courriel, Discord, Telegram, ntfy, Gotify ou un webhook, même quand Inko est fermé.</p>
+    <section class="nt-prefs" id="ntCanaux" data-panneau="Où les recevoir" aria-labelledby="ntCanauxTitre" hidden>
+      <h2 class="nt-prefs-titre" id="ntCanauxTitre">Où les recevoir</h2>
+      <label class="nt-canal" id="ntAppareil" hidden>
+        <span class="nt-canal-ico" id="ntAppareilIco" aria-hidden="true"></span>
+        <span class="nt-canal-meta"><span class="nt-canal-nom">Cet appareil</span><span class="nt-canal-detail">Même quand Inko est fermé</span></span>
+        <input type="checkbox" class="bascule" id="ntEnablePush">
+      </label>
+      <p class="nt-prefs-note" id="ntCanauxAide">Ajoute le courriel, Discord, Telegram, ntfy, Gotify ou un webhook.</p>
       <ul class="nt-canaux" id="ntCanauxListe"></ul>
       <button type="button" class="btn btn-secondary btn-sm" id="ntCanalAjouter">Ajouter un canal</button>
     </section>

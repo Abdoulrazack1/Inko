@@ -30,7 +30,7 @@ test('« ⋯ » presse le vrai bouton, et le panneau y vient entier puis reprend
     await expect(page.locator('.mh-feuille')).toHaveCount(0);
 
     await page.locator('[data-actions-plus]').tap();
-    await page.getByRole('menuitem', { name: 'Réglages des notifications' }).tap();
+    await page.getByRole('menuitem', { name: 'Quand me prévenir' }).tap();
     await expect(page.locator('.mh-feuille #ntFreq')).toBeVisible();
     await page.goBack();
     await expect(page.locator('.mh-feuille')).toHaveCount(0);

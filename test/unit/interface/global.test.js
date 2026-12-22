@@ -283,6 +283,15 @@ test('notifItemHTML affiche une date valide à partir du champ « at » du serve
     assert.ok(!html.includes('Invalid Date'), 'le champ « at » doit être celui que lit le rendu');
 });
 
+test('UXD-63 : la série en titre, ce qui lui arrive dessous', () => {
+    const m = (title, body, type = 'new_chapter') => Object.values(MH._motsNotif({ type, title, body }));
+    assert.deepStrictEqual(m('Nouveau chapitre', 'Berserk · Chap. 375'), ['Berserk', 'Chap. 375']);
+    assert.deepStrictEqual(m('3 nouveaux chapitres', 'Re:Zero · Arc 4 · 3 chapitres à lire (reprends au 12.5)'), ['Re:Zero · Arc 4', '3 nouveaux chapitres · reprends au 12.5']);
+    assert.deepStrictEqual(m('De retour après 5 mois', 'Vagabond reprend : chap. 328 — tu l’avais mise de côté'), ['Vagabond', 'De retour après 5 mois · chap. 328 — tu l’avais mise de côté']);
+    assert.deepStrictEqual(m('Nouveau chapitre', 'Berserk'), ['Nouveau chapitre', 'Berserk']);
+    assert.deepStrictEqual(m('Rappel', 'Berserk · dix chapitres t’attendent', 'rappel_serie'), ['Rappel', 'Berserk · dix chapitres t’attendent']);
+});
+
 test('notifItemHTML distingue lue et non lue', () => {
     const nonLue = MH.notifItemHTML({ id: 1, type: 'chapter', title: 'T', read: false, at: new Date().toISOString() });
     const lue    = MH.notifItemHTML({ id: 1, type: 'chapter', title: 'T', read: true,  at: new Date().toISOString() });

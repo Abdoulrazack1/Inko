@@ -168,3 +168,30 @@
 .bascule:checked { background: rgba(34,197,94,.25); }
 .bascule:checked::before { transform: translateX(16px); background: var(--green); }
 @media (forced-colors: active) { .bascule { appearance: auto; -webkit-appearance: auto; width: 20px; } .bascule::before { content: none; } }
+
+/* ══ Une notification (UXD-63) : la même ligne dans la cloche et sur la page ══
+   La couverture, la série, ce qui lui arrive, et depuis quand. Le point dit
+   qu'elle n'a pas été lue ; aucun cadre, aucun fond. */
+.nt-item { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-0) var(--sp-3); color: inherit; text-decoration: none; }
+.nt-item.unread::before { content: ""; position: absolute; top: 50%; left: -11px; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--accent); }
+.nt-cover, .nt-ico { grid-row: 1 / 3; width: 44px; height: 66px; background: var(--bg3); }
+.nt-cover { object-fit: cover; }
+.nt-ico { display: grid; place-items: center; height: 44px; border-radius: 50%; color: var(--text2); }
+.nt-body { grid-row: 1 / 3; display: grid; gap: var(--sp-0); min-width: 0; }
+.nt-title { font-size: var(--t-s); font-weight: 500; line-height: 1.3; color: var(--text2); overflow-wrap: anywhere; }
+.nt-item.unread .nt-title { font-weight: 700; color: var(--text); }
+.nt-text { font-size: var(--t-s); line-height: 1.4; color: var(--text2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nt-when { grid-row: 1 / 3; font-size: var(--t-xs); color: var(--text3); white-space: nowrap; }
+.nt-count { display: inline-block; margin-left: var(--sp-2); padding: 0 var(--sp-2); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); font-size: var(--t-xs); font-weight: 700; line-height: 18px; vertical-align: middle; }
+.nt-geste { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); cursor: pointer; }
+.nt-geste:hover { background: var(--bg4); color: var(--text); }
+@media (pointer: coarse) { .nt-geste { width: 44px; height: 44px; } }
+.nt-cloche-tete { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); background: var(--bg2); border-bottom: 1px solid var(--border); }
+.nt-cloche-tete strong { flex: 1; font-family: var(--font-head); font-size: var(--t-m); }
+#notifDropdown > .nt-item { padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5); }
+#notifDropdown > .nt-item:hover { background: var(--bg3); }
+#notifDropdown > .nt-item + .nt-item { border-top: 1px solid var(--border); }
+#notifDropdown > .nt-item.unread::before { left: 9px; }
+.nt-cloche-attente { margin: 0; padding: var(--sp-5); text-align: center; color: var(--text2); font-size: var(--t-s); }
+.nt-cloche-tout { position: sticky; bottom: 0; z-index: 2; display: grid; place-items: center; min-height: 44px; background: var(--bg2); border-top: 1px solid var(--border); color: var(--text); font-size: var(--t-s); font-weight: 600; text-decoration: none; }
+.nt-cloche-tout:hover { background: var(--bg3); }

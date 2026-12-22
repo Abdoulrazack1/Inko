@@ -48,10 +48,8 @@
             const b = e.target.closest('[data-geste]'); if (!b) return;
             e.preventDefault();
             const id = b.closest('[data-ligne]')?.dataset.ligne;
-            if (b.dataset.geste === 'reporter') choisirReport(id);
-            else archiverNotif(id, b.dataset.geste === 'archiver');
+            faire(b.dataset.geste, id);
         });
-        document.getElementById('ntEnablePush')?.addEventListener('click', () => window.MH.enablePush?.());
         document.getElementById('ntMarkAll').addEventListener('click', async () => {
             try { await API.notifications.markAll(); items.forEach(n => { n.read = true; }); render(); MH.toast?.('Tout est lu ✓'); }
             catch (e) { MH.toast?.('Erreur : ' + e.message); }
@@ -127,14 +125,44 @@
             },
         });
     }
+    // UXD-63 : ce qu'on peut faire d'une notification. À la souris, trois icônes
+    // au survol ; au doigt, un seul « ⋯ » qui ouvre les mêmes en toutes lettres.
+    const GESTES = [['reporter', 'Me la rappeler plus tard', 'horloge'], ['taire', 'Ne plus me prévenir pour cette série', 'muet'], ['archiver', 'Archiver', 'archive']];
+    const gestesDe = (n) => GESTES.filter(([quoi]) => quoi !== 'taire' || (n.type === 'new_chapter' && serieDe(n)));
+    const trouver = (id) => items.find((n) => String(n.id) === String(id));
+    function faire(quoi, id) {
+        if (quoi === 'plus') return menuDe(id);
+        if (quoi === 'reporter') return choisirReport(id);
+        if (quoi === 'taire') return taire(id);
+        return archiverNotif(id, quoi === 'archiver');
+    }
+    async function menuDe(id) {
+        try { await MH.charger('assets/js/feuille.js'); } catch (e) { MH.toastErreur?.(e); return; }
+        const n = trouver(id); if (!n) return;
+        const boite = document.createElement('div');
+        boite.className = 'actions-menu';
+        boite.setAttribute('role', 'menu');
+        boite.innerHTML = MH.html`${gestesDe(n).map(([quoi, nom, icone]) => MH.html`<button type="button" role="menuitem" data-quoi="${quoi}">${MH.brut(MH.icon(icone, 20))}<span>${nom}</span></button>`)}`;
+        const f = MH.feuille({ titre: MH._motsNotif(n).titre, hauteur: 'rapide', contenu: boite });
+        boite.addEventListener('click', (e) => { const b = e.target.closest('[data-quoi]'); if (b) { f.fermer(); setTimeout(() => faire(b.dataset.quoi, id), 240); } });
+        MH.menuClavier?.(boite, null, () => f.fermer());
+    }
+    /** La série reste suivie ; elle n'annonce plus rien. */
+    async function taire(id) {
+        const n = trouver(id); if (!n) return;
+        const serieId = serieDe(n), nom = MH._motsNotif(n).titre;
+        try { await API.notifications.watch(serieId, false); } catch (e) { MH.toastErreur?.(e); return; }
+        MH.bandeau?.(`« ${nom} » ne t’enverra plus de notification`, {
+            action: 'Annuler', duree: 6000,
+            onAction: () => API.notifications.watch(serieId, true).catch((e) => MH.toastErreur?.(e)),
+        });
+    }
     function ligne(n) {
-        // UXD-48 : deux icônes dans la carte. Deux gros boutons par ligne
-        // pesaient plus que la notification.
-        const geste = (quoi, nom, icone) => MH.html`<button type="button" class="nt-geste" data-geste="${quoi}" title="${nom}" aria-label="${nom}">${MH.brut(MH.icon(icone, 18))}</button>`;
+        const geste = ([quoi, nom, icone]) => MH.html`<button type="button" class="${'nt-geste' + (quoi === 'plus' ? ' nt-plus' : '')}" data-geste="${quoi}" title="${nom}" aria-label="${nom}">${MH.brut(MH.icon(icone, 18))}</button>`;
         const gestes = filter === 'archives'
             ? MH.html`<button type="button" class="btn btn-secondary btn-sm" data-geste="desarchiver">Remettre</button>`
-            : MH.html`${geste('reporter', 'Me la rappeler plus tard', 'horloge')}${geste('archiver', 'Archiver', 'archive')}`;
-        return MH.html`<div class="${'nt-ligne' + (n.read ? '' : ' unread')}" data-ligne="${n.id}">${MH.brut(MH.notifItemHTML(n, { variant: 'page', timeAgo }))}<div class="nt-gestes">${gestes}</div></div>`;
+            : MH.html`${[...gestesDe(n), ['plus', 'Plus d’actions', 'points']].map(geste)}`;
+        return MH.html`<div class="${'nt-ligne' + (n.read ? '' : ' unread')}" data-ligne="${n.id}">${MH.brut(MH.notifItemHTML(n, { timeAgo }))}<div class="${'nt-gestes' + (filter === 'archives' ? ' fixes' : '')}">${gestes}</div></div>`;
     }
     /** Le jour d'une notification, tel qu'on le dirait. */
     function jourDe(at) {
@@ -220,7 +248,6 @@
             loadError = true;   // on garde les items déjà affichés le cas échéant
         }
         if (btn) { btn.disabled = false; btn.textContent = 'Actualiser'; }
-        renderFreshness();
         render();
         window.MH.refreshNotifBadge?.();
     }
@@ -239,7 +266,9 @@
     function renderFreshness() {
         const el = document.getElementById('ntFreshness');
         if (!el) return;
-        el.textContent = loadError ? '' : (loadedAt ? `Actualisé ${timeAgo(loadedAt)}` : '');
+        const n = items.filter((x) => !x.read).length;
+        el.textContent = loadError || !loadedAt ? '' : n ? `${n} non lue${n > 1 ? 's' : ''}` : 'Tout est lu';
+        document.getElementById('ntMarkAll').disabled = !n;
     }
 
     function timeAgo(d) {
@@ -264,11 +293,12 @@
 
     function render() {
         peindreSeries();
+        renderFreshness();
         const list = document.getElementById('ntList');
         // Erreur réseau ≠ « aucune notification » (audit G.3)
         if (loadError && !items.length) {
             list.innerHTML = `<div class="nt-empty">
-                <div style="font-size:var(--t-m);color:var(--text);font-weight:600;margin-bottom:8px">Impossible de charger les notifications</div>
+                <div class="nt-panne">Impossible de charger les notifications</div>
                 <button class="btn btn-primary btn-sm" id="ntRetry">Réessayer</button></div>`;
             list.querySelector('#ntRetry')?.addEventListener('click', () => load());
             return;
@@ -308,8 +338,7 @@
         // Pagination (audit N3) : bouton « charger plus » tant que le serveur
         // a plus de notifications que ce qui est chargé, avec compteur honnête.
         if (filter === 'all' && !serie && items.length < total) {
-            list.innerHTML += `<div style="text-align:center;padding:14px">
-                <div style="font-size:var(--t-xs);color:var(--text3);margin-bottom:8px">${items.length} sur ${total}</div>
+            list.innerHTML += `<div class="nt-suite"><span>${items.length} sur ${total}</span>
                 <button class="btn btn-secondary btn-sm" id="ntMore">Charger plus</button></div>`;
             list.querySelector('#ntMore')?.addEventListener('click', loadMore);
         }
