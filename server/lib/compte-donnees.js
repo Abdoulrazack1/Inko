@@ -31,6 +31,7 @@ const EXCLUES = new Set([
     'dossiers_surveilles', // FMT-02 : des chemins de CE hub
     'connexions_journal',  // CPT-16 : adresses et appareils vus par CE hub
     'listes_suivies',      // PAGE-18 : des listes d'autres comptes de CE hub
+    'liste_membres',       // SOC-05 : des listes d'autres comptes de CE hub
 ]);
 // Les fichiers importés vivent sur le disque du hub (server/uploads) : ils ne
 // tiennent pas dans un fichier JSON. Leur liste est jointe pour qu'on sache ce
@@ -70,7 +71,9 @@ async function exporter(uid) {
     }
     if (s.tables.list_items && tables.lists) {
         const ids = tables.lists.map(l => l.id);
-        tables.list_items = ids.length ? (await pool.query('SELECT * FROM list_items WHERE list_id IN (?)', [ids]))[0] : [];
+        const [items] = ids.length ? await pool.query('SELECT * FROM list_items WHERE list_id IN (?)', [ids]) : [[]];
+        // SOC-05 : « ajouté par » nomme un compte de CE hub ; ailleurs, ce serait un autre.
+        tables.list_items = items.map(({ ajoute_par, ...reste }) => reste);
     }
     let fichiers = [];
     // FMT-02 : les fichiers d'un dossier surveillé restent à leur place : rien à copier.
@@ -185,7 +188,7 @@ async function importer(uid, photo, cx = pool) {
     // Les éléments de liste, rattachés aux nouvelles listes
     if (s.tables.list_items && Array.isArray(photo.tables && photo.tables.list_items)) {
         const def = s.tables.list_items;
-        const cols = def.colonnes.filter(c => c !== 'list_id' && !def.generees.has(c));
+        const cols = def.colonnes.filter(c => c !== 'list_id' && c !== 'ajoute_par' && !def.generees.has(c));
         let n = 0;
         for (const [index, l] of photo.tables.list_items.entries()) {
             const liste = listes.get(l && l.list_id);

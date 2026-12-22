@@ -91,7 +91,11 @@
 
     // Une liste intelligente se dit : on n'y ajoute rien à la main, son contenu
     // change tout seul (AMEL-38).
-    const faits = (l) => [window.MHListes.compte((l.items || []).length), l.isPublic ? 'Publique' : 'Privée', ...(l.smart ? ['Intelligente'] : [])];
+    const aMoi = (l) => !l.role || l.role === 'proprietaire';
+    const faits = (l) => [window.MHListes.compte((l.items || []).length),
+        // SOC-05 : la liste d'un autre dit de qui elle vient ; la sienne, avec qui.
+        ...(aMoi(l) ? [l.isPublic ? 'Publique' : 'Privée', ...(l.membres?.length ? [`avec ${MH.enumerer(l.membres.map((m) => m.nom))}`] : [])] : [`par ${l.proprietaire?.nom}`]),
+        ...(l.smart ? ['Intelligente'] : [])];
 
     function renderGrid() {
         const grid = document.getElementById('listsGrid');
@@ -114,9 +118,17 @@
     function menuListe(btn) {
         const l = lists.find((x) => String(x.id) === btn.closest('[data-list-id]')?.dataset.listId);
         if (!l) return;
+        const dupliquer = { ico: 'copy', libelle: 'Dupliquer', act: async () => { try { await window.MHListes.dupliquer(l); load(); } catch (e) { MH.toastErreur(e); } } };
+        if (!aMoi(l)) return ouvrirMenu(btn, l.name, [dupliquer, null, { ico: 'corbeille', libelle: 'Quitter la liste', danger: true, act: async () => {
+            if (!await MH.confirm(`Tu ne verras plus « ${l.name} ». ${l.proprietaire?.nom || 'Son auteur'} pourra t’inviter à nouveau.`, { title: 'Quitter cette liste ?', okText: 'Quitter', danger: true })) return;
+            try { await API.me.quitterListe(l.id); load(); } catch (e) { MH.toastErreur(e); }
+        } }]);
         ouvrirMenu(btn, l.name, [
             { ico: 'crayon', libelle: 'Modifier', act: () => openModal(l) },
-            { ico: 'copy', libelle: 'Dupliquer', act: async () => { try { await window.MHListes.dupliquer(l); load(); } catch (e) { MH.toastErreur(e); } } },
+            dupliquer,
+            { ico: 'plus', libelle: 'Inviter quelqu’un', act: async () => {
+                try { if (!window.MHListeMembres) await MH.charger('assets/js/liste-membres.js'); await window.MHListeMembres.ouvrir(l, renderGrid); } catch (e) { MH.toastErreur(e); }
+            } },
             { ico: 'envoi', libelle: 'Partager', act: async () => {
                 try { if (!window.MHListe) await MH.charger('assets/js/liste-outils.js'); await window.MHListe.partager(l, renderGrid); } catch (e) { MH.toastErreur(e); }
             } },

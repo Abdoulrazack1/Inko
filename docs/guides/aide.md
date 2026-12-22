@@ -168,6 +168,18 @@ Une **liste intelligente** se remplit toute seule avec les séries de ta
 bibliothèque qui suivent tes critères. Ses critères se règlent derrière **⋯ ›
 Régler les critères**.
 
+## Remplir une liste à plusieurs
+<!-- thème : Bibliothèque et listes -->
+
+Depuis une liste, **⋯ › Inviter quelqu'un** montre les comptes de ton hub.
+**Peut modifier** : ajouter, retirer et ranger des séries. **Peut lire** : la
+voir, à jour, sans y toucher. La personne est prévenue par la cloche, et la
+liste apparaît dans ses **Mes listes** avec ton nom.
+
+Sous chaque série, on voit qui l'a ajoutée. Le nom de la liste, les invités et
+la suppression restent à son auteur ; un invité peut la quitter quand il veut
+(**⋯ › Quitter la liste**).
+
 ## Suivre ou signaler la liste de quelqu'un
 <!-- thème : Bibliothèque et listes -->
 

@@ -7,7 +7,12 @@
     let favs = new Map();      // ce qu'on sait de chaque série dans sa bibliothèque
     let organise = false;      // on range et on retire, une rangée par série
     let tri = 'manuel';
+    let lue = 0;               // quand on l'a chargée pour la dernière fois
     const q = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
+    // SOC-05 : ce que ce compte peut faire ici. Sans rôle (hub plus ancien), la liste est à soi.
+    const aMoi = () => !list.role || list.role === 'proprietaire';
+    const ecrire = () => !list.smart && list.role !== 'lire';
+    const aPlusieurs = () => !aMoi() || !!list.membres?.length;
 
     document.addEventListener('DOMContentLoaded', () => {
         MH.initPage('collections');
@@ -15,9 +20,14 @@
         if (window.MHListe.TRIS[voulu]) tri = voulu;
         q('cdContent').addEventListener('click', clic);
         load();
+        // À plusieurs, elle a pu changer pendant qu'on était ailleurs.
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && list && aPlusieurs() && !organise && Date.now() - lue > 15000) load();
+        });
     });
 
     async function load() {
+        await (API.ready || Promise.resolve());   // arrivée directe : la session s'ouvre à peine
         if (!API.isLoggedIn()) return renderGuard('Connecte-toi pour voir cette liste.');
         if (!listId)          return renderGuard('Liste introuvable.');
         let lists = [];
@@ -30,6 +40,7 @@
         }
         list = lists.find(l => String(l.id) === String(listId));
         if (!list) return renderGuard('Liste introuvable ou supprimée.');
+        lue = Date.now();
         titrer();
         render();
         // Où l'on en est dans chaque série : utile, jamais attendu.
@@ -52,6 +63,28 @@
         if (f.status !== 'completed' && f.unreadCount > 0) return `${f.unreadCount} à lire`;
         return STATUTS[f.status] || '';
     }
+    /** Dans une liste à plusieurs, qui l'a ajoutée, quand ce n'est pas soi. */
+    const par = (m) => (m.par && m.par !== API.user?.username ? `par ${m.par}` : '');
+    const legende = (m) => { const l = [etat(m), par(m)].filter(Boolean); return l.length ? l.map((x, i) => MH.html`${i ? ' · ' : ''}<span>${x}</span>`) : ''; };
+
+    // SOC-05 : avec qui on la remplit. Son auteur y touche pour inviter.
+    function gens() {
+        if (!aPlusieurs()) return '';
+        const moi = API.user?.username;
+        const noms = [...(aMoi() ? [] : [list.proprietaire?.nom]), ...(list.membres || []).map((m) => m.nom)].filter((n) => n && n !== moi);
+        const dedans = MH.html`<span class="cd-inis" aria-hidden="true">${noms.slice(0, 4).map((n) => MH.html`<span class="cd-ini">${[...n][0].toUpperCase()}</span>`)}</span><span>${MH.enumerer(noms)}</span>`;
+        return aMoi() ? MH.html`<button type="button" class="cd-gens" id="cdGens" aria-label="Invités : ${MH.enumerer(noms)}">${dedans}</button>` : MH.html`<p class="cd-gens">${dedans}</p>`;
+    }
+    async function inviter() {
+        try { if (!window.MHListeMembres) await MH.charger('assets/js/liste-membres.js'); await window.MHListeMembres.ouvrir(list, render); } catch (e) { MH.toastErreur(e); }
+    }
+    async function quitter() {
+        if (!await MH.confirm(`Tu ne verras plus « ${list.name} ». ${list.proprietaire?.nom || 'Son auteur'} pourra t’inviter à nouveau.`, { title: 'Quitter cette liste ?', okText: 'Quitter', danger: true })) return;
+        try { await API.me.quitterListe(list.id); location.href = 'collections.html'; } catch (e) { MH.toastErreur(e); }
+    }
+    async function dupliquer() {
+        try { const r = await API.me.copierListes([list.id], list.name); location.href = `collection-detail.html?id=${encodeURIComponent(r.id)}`; } catch (e) { MH.toastErreur(e); }
+    }
 
     function render() { renderTete(); renderContent(); }
 
@@ -61,27 +94,29 @@
         const suite = items.find((m) => statut(m) === 'reading') || items.find((m) => statut(m) !== 'completed') || items[0];
         const mot = !suite ? '' : statut(suite) === 'reading' ? 'Continuer' : statut(suite) === 'completed' ? 'Relire' : 'Commencer';
         const faits = [window.MHListe.compte(items.length), ...(finies ? [`${finies} terminée${finies > 1 ? 's' : ''}`] : []),
-            ...(list.smart ? ['Intelligente'] : []), list.isPublic ? 'Publique' : 'Privée',
+            ...(list.smart ? ['Intelligente'] : []), ...(aMoi() ? [list.isPublic ? 'Publique' : 'Privée'] : [`par ${list.proprietaire?.nom}`, ...(ecrire() ? [] : ['lecture seule'])]),
             ...(list.createdAt ? [`créée le ${MH.date(list.createdAt, 'longue')}`] : [])];
         q('cdTete').innerHTML = MH.html`
             <a class="cd-retour" href="collections.html">${MH.brut(MH.icon('chevron', 16))}Mes listes</a>
             <h1 class="cd-title titre-page">${list.name}</h1>
             ${list.description ? MH.html`<p class="cd-desc">${list.description}</p>` : ''}
             <p class="cd-faits">${faits.map((f, i) => MH.html`${i ? ' · ' : ''}<span>${f}</span>`)}</p>
+            ${gens()}
             ${finies ? MH.html`<div class="cd-avance" aria-hidden="true"><i style="width:${Math.round((finies / items.length) * 100)}%"></i></div>` : ''}
             <div class="cd-actions">
                 ${organise ? MH.html`<button type="button" class="btn btn-primary" id="cdFini">Terminé</button>` : MH.html`
                 ${suite ? MH.html`<a class="btn btn-primary" id="cdLire" href="serie.html?id=${encodeURIComponent(suite.id)}&source=${encodeURIComponent(srcOf(suite))}" aria-label="${mot} : ${suite.title || suite.id}" title="${suite.title || ''}">${mot}</a>` : ''}
-                ${list.smart ? '' : MH.html`<button type="button" class="btn ${items.length ? 'btn-secondary' : 'btn-primary'}" id="cdAjouter">Ajouter une série</button>`}
+                ${!ecrire() ? '' : MH.html`<button type="button" class="btn ${items.length ? 'btn-secondary' : 'btn-primary'}" id="cdAjouter">Ajouter une série</button>`}
                 <button type="button" class="df-plus" id="cdPlus" aria-haspopup="menu" aria-label="Actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>
                 ${items.length > 1 ? MH.html`<div class="cd-outils">
                     <select class="champ cd-tri" id="cdTri" aria-label="Trier la liste">${Object.entries(window.MHListe.TRIS).map(([v, l]) => MH.html`<option value="${v}"${v === tri ? MH.brut(' selected') : ''}>${l}</option>`)}</select>
-                    ${list.smart ? '' : MH.html`<button type="button" class="btn btn-ghost" id="cdOrganiser">Organiser</button>`}</div>` : ''}`}
+                    ${!ecrire() ? '' : MH.html`<button type="button" class="btn btn-ghost" id="cdOrganiser">Organiser</button>`}</div>` : ''}`}
             </div>`.toString();
         q('cdFini')?.addEventListener('click', () => { organise = false; render(); q('cdOrganiser')?.focus(); });
         q('cdOrganiser')?.addEventListener('click', organiser);
         q('cdAjouter')?.addEventListener('click', ajouterSerie);
         q('cdPlus')?.addEventListener('click', menuDeLaListe);
+        q('cdGens')?.addEventListener('click', inviter);
         q('cdTri')?.addEventListener('change', (e) => {
             tri = /** @type {HTMLSelectElement} */ (e.target).value;
             window.Storage?.setPref?.('listeTri', tri);
@@ -96,7 +131,13 @@
         MH.menuContexte({ x: r.right, y: r.bottom, declencheur: btn, titre, entrees });
     }
     function menuDeLaListe() {
+        if (!aMoi()) return ouvrirMenu(q('cdPlus'), list.name, [
+            { ico: 'copy', libelle: 'Copier dans mes listes', act: dupliquer },
+            null,
+            { ico: 'corbeille', libelle: 'Quitter la liste', danger: true, act: quitter },
+        ]);
         ouvrirMenu(q('cdPlus'), list.name, [
+            { ico: 'plus', libelle: 'Inviter quelqu’un', act: inviter },
             { ico: 'crayon', libelle: 'Modifier', act: () => window.MHListe.modifier(list, (x) => { Object.assign(list, x); titrer(); renderTete(); }) },
             ...(list.smart ? [{ ico: 'target', libelle: 'Régler les critères', act: () => { location.href = `collections.html?regler=${encodeURIComponent(list.id)}`; } }] : []),
             { ico: 'envoi', libelle: 'Partager', act: () => window.MHListe.partager(list, renderTete).catch(MH.toastErreur) },
@@ -118,6 +159,7 @@
     }
     function ajouterSerie() {
         window.MHListe.ajouter(list, (it) => {
+            if (aPlusieurs()) it.par = API.user?.username;
             list.items = [...(list.items || []).filter(x => String(x.id) !== String(it.id)), it];
             render();
         });
@@ -127,14 +169,14 @@
         const el = q('cdContent'), items = list.items || [];
         if (!items.length) {
             MH.poserEtatVide(el, { icone: 'book', titre: 'Cette liste est vide',
-                texte: list.smart ? 'Aucune série de ta bibliothèque ne suit ses critères pour l’instant.'
+                texte: !ecrire() ? (aMoi() ? 'Aucune série de ta bibliothèque ne suit ses critères pour l’instant.' : 'Rien pour l’instant.')
                     : 'Ajoute une série ici, ou depuis sa page.' });
             return;
         }
         if (organise) return renderRangees(el, items);
         // Glisser n'a de sens que dans l'ordre qu'on range soi-même.
-        const glisse = tri === 'manuel' && !list.smart && items.length > 1;
-        el.innerHTML = MH.html`<ul class="cd-series-grid">${window.MHListe.trier(items, tri).map((m) => window.MHListe.carte(m, { etat: etat(m), plus: !list.smart, glisse }))}</ul>`.toString();
+        const glisse = tri === 'manuel' && ecrire() && items.length > 1;
+        el.innerHTML = MH.html`<ul class="cd-series-grid">${window.MHListe.trier(items, tri).map((m) => window.MHListe.carte(m, { etat: legende(m), plus: ecrire(), glisse }))}</ul>`.toString();
         if (glisse) armerReordonnancement(el.querySelector('.cd-series-grid'));
     }
 
@@ -159,7 +201,7 @@
                 <button type="button" class="df-poignee" aria-label="Déplacer « ${m.title || m.id} »" aria-describedby="cdAide">${MH.brut(MH.glisserRangees.POIGNEE)}</button>
                 <span class="cd-rang">${i + 1}</span>
                 <img class="df-couv" src="${MH.brut(MH.cover(m.cover, MH.placeholderCover(m.id)))}" alt="" loading="lazy" data-repli="${MH.brut(MH.placeholderCover(m.id))}">
-                <div class="df-texte"><span class="df-titre">${m.title || 'Sans titre'}</span>${etat(m) ? MH.html`<span class="df-etat">${etat(m)}</span>` : ''}</div>
+                <div class="df-texte"><span class="df-titre">${m.title || 'Sans titre'}</span>${legende(m) ? MH.html`<span class="df-etat">${legende(m)}</span>` : ''}</div>
                 <button type="button" class="df-plus" data-remove="${m.id}" aria-label="Retirer « ${m.title || m.id} »">${MH.brut(MH.icon('corbeille', 17))}</button></li>`)}</ol></div>`.toString();
         if (foyer) /** @type {HTMLElement} */ (el.querySelector(`[data-id="${CSS.escape(foyer)}"] .df-poignee`))?.focus({ preventScroll: true });
     }
