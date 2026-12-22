@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mes fichiers": "My files",
+    "Aller à une page": "Go to a page",
     "Plus d'actions": "More actions",
     "Avancement dans le chapitre": "Position in the chapter",
     "Supprimer le téléchargement": "Remove the download",

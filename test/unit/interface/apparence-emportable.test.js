@@ -183,7 +183,7 @@ test('FEA-12 : la police aérée et les thèmes contraste / e-ink s’emportent 
 });
 
 test('FEA-12 : le lecteur propose ces réglages et sait les appliquer', () => {
-    const L = lire('web', 'assets', 'js', 'lecture.js');
+    const L = lire('web', 'assets', 'js', 'reglages-texte.js');
     assert.match(L, /\{v:'aere',l:'Aérée'\}/);
     assert.match(L, /\{v:'contraste',l:'Contraste'\},\{v:'eink',l:'E-ink'\}/);
     assert.match(L, /aere: +"'Atkinson Hyperlegible'.*Verdana/, 'aucune police téléchargée : celles du système');
