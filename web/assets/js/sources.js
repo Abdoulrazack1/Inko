@@ -173,14 +173,18 @@
                 </div>
                 <div class="source-desc">${MH.esc(s.description || '')}</div>
                 ${MH.html`${origineDepot(s.depot)}`}
-                ${s.isolee ? MH.html`<div class="source-isolee">Tourne à part, sans accès au serveur. Sites permis : ${(s.hotes || []).join(', ') || 'aucun'}</div>` : ''}
-                <div class="source-caps">
-                    ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
-                </div>
-                ${hotesHTML(s)}
-                ${pastilleSante(santeParId.get(s.id))}
-                ${MH.html`${historiqueSante(santeParId.get(s.id))}`}
-                ${MH.html`${demenagementPropose(s, santeParId.get(s.id), isAdmin) || verificationDemandee(s, santeParId.get(s.id))}`}
+                ${pastilleSante(h)}
+                ${MH.html`${demenagementPropose(s, h, isAdmin) || verificationDemandee(s, h)}`}
+                <details class="source-details">
+                    <summary>${MH.esc(resumeDetails(s))}</summary>
+                    ${s.isolee ? MH.html`<div class="source-isolee">Tourne à part, sans accès au serveur. Sites permis : ${(s.hotes || []).join(', ') || 'aucun'}</div>` : ''}
+                    ${hotesHTML(s)}
+                    ${h && (h.oks || h.fails) ? mesuresSante(h) : ''}
+                    ${MH.html`${historiqueSante(h)}`}
+                    <div class="source-caps">
+                        ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
+                    </div>
+                </details>
                 ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
@@ -551,6 +555,14 @@
         </div>`;
     }
 
+    /** Le titre du repli. Les serveurs en plus s'y disent : c'est ce qu'on doit
+     *  savoir AVANT d'activer, sans avoir à déplier. */
+    function resumeDetails(s) {
+        const site = s.adresse ? hote(s.adresse) : hote(s.baseUrl);
+        const n = (s.imageHosts || []).map((h) => String(h || '').trim().toLowerCase()).filter((h) => h && h !== site).length;
+        return !n ? 'Détails' : n === 1 ? 'Détails · images sur un autre serveur' : `Détails · images sur ${n} autres serveurs`;
+    }
+
     function pastilleSante(h) {
         if (!h || (!h.oks && !h.fails)) {
             return `<div class="src-sante" style="color:var(--text3)">Pas encore interrogée depuis le démarrage</div>`;
@@ -581,7 +593,7 @@
         const quand = h.okAt ? ` · dernier succès ${ilYA(h.okAt)}` : '';
         return `<div class="src-sante" style="color:${couleur}">
             <span class="src-sante-point" style="background:${couleur}"></span>${MH.esc(etat)}${MH.esc(detail)}
-            <span style="color:var(--text3)">${MH.esc(quand)}</span>${mesuresSante(h)}</div>`;
+            <span style="color:var(--text3)">${MH.esc(quand)}</span></div>`;
     }
 
     // « ⋯ » : un seul menu ouvert, fermé par un choix, un clic ailleurs ou Échap.

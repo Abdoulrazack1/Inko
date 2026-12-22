@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Détails · images sur un autre serveur": "Details · images on another server",
     "À propos d’Inko": "About Inko",
     "Retirer toute la série": "Remove the whole series",
     "Fixer": "Set",
@@ -2572,6 +2573,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    [
+      "^Détails · images sur (\\d+) autres serveurs$",
+      "Details · images on $1 other servers"
+    ],
     [
       "^(\\d+) sources n’ont pas répondu$",
       "$1 sources did not reply"
