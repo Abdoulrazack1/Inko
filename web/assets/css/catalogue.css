@@ -346,7 +346,7 @@
 /* Recherche dans le catalogue affiché */
 .cat-search { position: relative; max-width: 560px; margin: var(--sp-1) 0 14px; }
 .cat-search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
-.cat-search input { width: 100%; height: 42px; padding: 0 14px 0 38px; border-radius:  var(--r-carte); border: 1px solid var(--border2);
+.cat-search input { width: 100%; height: 42px; padding: 0 14px 0 38px; border-radius: var(--r-controle); border: 1px solid var(--border2);
   background: var(--bg2); color: var(--text); font-size: var(--t-m); }
 .cat-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 

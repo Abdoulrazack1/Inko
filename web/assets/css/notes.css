@@ -109,7 +109,7 @@
   .jr-toolbar .jr-search { order: -2; flex: 1 1 calc(100% - 60px); min-width: 0; }
   .jr-toolbar .actions-plus { order: -1; }
 }
-.jr-search { --champ-rembourrage: 10px 14px; flex: 1; min-width: 160px; }
+.jr-search { flex: 1; min-width: 160px; }
 .jr-group { margin-bottom: 26px; }
 .jr-group-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .jr-group-cover { width: 42px; height: 56px; border-radius:  var(--r-controle); overflow: hidden; flex-shrink: 0; background: var(--bg4); box-shadow: var(--shadow-1); }

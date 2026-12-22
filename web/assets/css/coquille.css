@@ -159,4 +159,6 @@
 @media (max-width: 640px) {
   .actions-plus { display: inline-flex; justify-content: center; min-width: 44px; min-height: 44px; }
   [data-actions] [data-second], main [data-panneau] { display: none; }
+  /* Un champ se vise au pouce, comme un bouton. */
+  main :is(select, .champ, .set-input, .lib2-search, .jr-search, .chap-search-input):not(textarea, .champ--compact) { min-height: 44px; }
 }
