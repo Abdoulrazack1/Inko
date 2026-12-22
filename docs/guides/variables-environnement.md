@@ -144,8 +144,9 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 
 | Variable | Rôle |
 |---|---|
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | serveur d'envoi (réinitialisation du mot de passe) |
-| `MAIL_FROM` | expéditeur |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | serveur d'envoi (réinitialisation du mot de passe, notifications, envoi vers une liseuse) |
+| `MAIL_FROM` | expéditeur (à approuver chez Amazon pour écrire à un Kindle) |
+| `LISEUSE_PIECE_MO` | poids maximal d'un fichier envoyé à une liseuse, de 1 à 48 Mo (`18`) ; une série plus lourde part en plusieurs courriels |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | clés des notifications web (générées si absentes) |
 | `VAPID_SUBJECT` | contact déclaré aux services de notification (`mailto:admin@inko.app`) |
 | `FCM_SERVICE_ACCOUNT` | chemin du compte de service Firebase (notifications Android) |

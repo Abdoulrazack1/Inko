@@ -96,13 +96,6 @@
     }
     const sansAccent = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
-    // ── Lire le fichier, où qu'il soit ───────────────────────
-    async function contenu(it) {
-        if (window.INKO_AUTONOME && window.INKO_FICHIERS_LOCAUX) return new Blob([await window.INKO_FICHIERS_LOCAUX.contenu(it.id)]);
-        const r = await fetch(API.local.fileUrl(it.id), { credentials: 'include', headers: API.token ? { Authorization: 'Bearer ' + API.token } : {} });
-        if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `Le serveur a répondu ${r.status}.`);
-        return r.blob();
-    }
     function telecharger(nom, blob) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -125,7 +118,7 @@
             surAvance?.(i + 1, lignes.length);
             const nom = `${l.nom}.${EXTENSIONS[l.it.type] || 'cbz'}`;
             try {
-                const blob = await contenu(l.it);
+                const blob = await API.local.contenu(l.it.id);
                 if (dossier) await ecrireDans(dossier, nom, blob); else telecharger(nom, blob);
                 faits++;
             } catch (e) { rates.push(l.it.title); window.MH?.err?.('import-lot.js', e); }

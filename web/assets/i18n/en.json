@@ -20,6 +20,20 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Envoyer à ma liseuse": "Send to my e-reader",
+    "Adresse de ta liseuse": "Your e-reader's address",
+    "Elle se trouve dans les réglages de la liseuse : @kindle.com ou @pbsync.com.": "You'll find it in the e-reader's settings: @kindle.com or @pbsync.com.",
+    "Kindle n’ouvre que les courriels approuvés. Ajoute": "Kindle only opens approved emails. Add",
+    "dans ton compte Amazon, une seule fois.": "to your Amazon account, just once.",
+    "Ce hub ne sait pas encore envoyer de courriels. Enregistre le fichier, puis copie-le sur ta liseuse avec un câble.": "This hub can't send emails yet. Save the file, then copy it to your e-reader with a cable.",
+    "Se lit de droite à gauche": "Reads right to left",
+    "En gris, plus léger": "In grey, lighter",
+    "Enregistrer le fichier": "Save the file",
+    "Écris d’abord l’adresse de ta liseuse.": "Enter your e-reader's address first.",
+    "Préparation…": "Preparing…",
+    "Fichier enregistré": "File saved",
+    "Envoyé. Le livre arrive sur ta liseuse dans quelques minutes.": "Sent. The book will reach your e-reader in a few minutes.",
+    "Aucune planche lisible à envoyer": "No readable page to send",
     "Papier": "Paper",
     "Comme Inko": "Same as Inko",
     "Noir": "Black",
@@ -2876,6 +2890,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^Conversion : (\\d+) sur (\\d+)$", "Converting: $1 of $2"],
+    ["^Envoi : (\\d+) sur (\\d+)$", "Sending: $1 of $2"],
+    ["^Archive : (\\d+) %$", "Archive: $1%"],
+    ["^Autres actions pour (.+)$", "More actions for $1"],
+    ["^(\\d+) fichiers enregistrés$", "$1 files saved"],
     ["^(.+) et (\\d+) autres?$", "$1 and $2 more"],
     ["^(.+) ne répond pas : chapitres de (.+) en attendant\\.$", "$1 is not responding: showing chapters from $2 meanwhile."],
     ["^(\\d+) chapitres?, jusqu’au (\\S+)$", "$1 chapters, up to $2"],

@@ -1465,6 +1465,18 @@
         },
 
         // ── Notifications in-app + Web Push ──
+        // INT-06 : envoyer un livre à sa liseuse par courriel.
+        liseuse: {
+            etat:   ()             => get('/me/liseuse'),
+            import: (id, adresse)  => post('/me/liseuse/import/' + encodeURIComponent(id), { adresse }),
+            async envoyer(fichier, { adresse, titre }) {
+                const fd = new FormData();
+                fd.append('adresse', adresse); fd.append('titre', titre); fd.append('fichier', fichier, 'livre.epub');
+                const r = await fetch(API_BASE + '/me/liseuse', { method: 'POST', credentials: 'include', headers: _token ? { Authorization: 'Bearer ' + _token } : {}, body: fd });
+                if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new Error(d.error || 'Envoi impossible.'), { status: r.status, code: d.code, data: d }); }
+                return r.json();
+            },
+        },
         notifications: {
             list:      (limit = 30, offset = 0) => get('/me/notifications?limit=' + limit + (offset ? '&offset=' + offset : '')),
             unread:    ()           => get('/me/notifications/unread'),
@@ -1497,6 +1509,13 @@
             remove:  (id) => del('/library/local/' + id),
             modifier: (id, fiche) => put('/library/local/' + encodeURIComponent(id), fiche),   // FMT-05
             fileUrl: (id) => API_BASE + '/library/local/' + encodeURIComponent(id) + '/file',
+            /** Le fichier entier, d'où qu'il vienne : de cet appareil (mode autonome) ou du hub. */
+            async contenu(id) {
+                if (window.INKO_AUTONOME && window.INKO_FICHIERS_LOCAUX) return new Blob([await window.INKO_FICHIERS_LOCAUX.contenu(id)]);
+                const r = await fetch(this.fileUrl(id), { credentials: 'include', headers: _token ? { Authorization: 'Bearer ' + _token } : {} });
+                if (!r.ok) throw Object.assign(new Error('Fichier introuvable sur le hub'), { status: r.status });
+                return r.blob();
+            },
             /** La dernière position venue de KOReader, convertie (INT-02). */
             koreader: (id) => get('/library/local/' + encodeURIComponent(id) + '/koreader'),
             // `meta` accepte une chaîne (titre seul, forme historique) ou un

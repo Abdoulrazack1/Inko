@@ -221,5 +221,5 @@ ${fichiers.map((c) => `<item id="${c.id}" href="${c.nom}" media-type="applicatio
     }
 
     window.MH = window.MH || {};
-    window.MH.versEpub = { aConvertir, nomEpub, versEpub, decoder, blocsMarkdown, blocsTexte, blocsDocx, chapitres };
+    window.MH.versEpub = { aConvertir, nomEpub, versEpub, monter, decoder, blocsMarkdown, blocsTexte, blocsDocx, chapitres };
 })();

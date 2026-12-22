@@ -484,6 +484,11 @@ router.post  ('/me/notif-canaux',           auth.authRequired, relayLimiter, sch
 router.post  ('/me/notif-canaux/:id/essai', auth.authRequired, relayLimiter, schema({}), Canaux.essayer);
 router.put   ('/me/notif-canaux/:id',       auth.authRequired, schema({ actif: T.booleen().requis() }), Canaux.regler);
 router.delete('/me/notif-canaux/:id',       auth.authRequired, Canaux.retirer);
+// INT-06 : envoyer un EPUB ou un PDF à sa liseuse, par courriel.
+const Liseuse = require('../lib/liseuse');
+router.get   ('/me/liseuse',                auth.authRequired, Liseuse.etat);
+router.post  ('/me/liseuse',                auth.authRequired, relayLimiter, Liseuse.envoyerFichier);
+router.post  ('/me/liseuse/import/:id',     auth.authRequired, relayLimiter, schema({ adresse: T.texte(256).requis() }), Liseuse.envoyerImport);
 router.put   ('/me/notifications/:id/archive',  auth.authRequired, schema({ archive: T.booleen().requis() }), Notif.archiver);   // MAJ-07
 // Réglages de notification (audit AMEL-54)
 router.get   ('/me/notif-prefs',              auth.authRequired, Notif.getPrefs);
