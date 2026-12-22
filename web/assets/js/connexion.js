@@ -25,9 +25,28 @@
         document.querySelector('.cx-onglets').hidden = !onglets;
         $('cxOngletConnexion').setAttribute('aria-selected', String(id === 'cxConnexion'));
         $('cxOngletInscription').setAttribute('aria-selected', String(id === 'cxInscription'));
+        // Au téléphone, la barre du haut dit déjà « Connexion » : le titre ne s'y répète que s'il dit autre chose.
+        $('cxTitre').classList.toggle('titre-page', onglets);
         $('cxTitre').textContent = titre || (id === 'cxInscription' ? 'Créer un compte' : 'Connexion');
         const premier = $(id).querySelector('input:not([type=hidden]):not([readonly])');
         if (premier) setTimeout(() => premier.focus(), 0);
+    }
+
+    // Voir ce qu'on tape : au téléphone, un mot de passe se tape à l'aveugle.
+    function oeil(champ) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cx-oeil';
+        const peindre = (vu) => { champ.type = vu ? 'text' : 'password'; b.setAttribute('aria-pressed', String(vu)); };
+        if (window.MH?.icon) b.innerHTML = MH.icon('oeil', 20);
+        b.setAttribute('aria-label', 'Afficher le mot de passe'); b.title = 'Afficher le mot de passe';
+        b.addEventListener('click', () => { peindre(champ.type === 'password'); champ.focus(); });
+        // Envoyé en clair, le gestionnaire de mots de passe ne le proposerait pas à l'enregistrement.
+        champ.form.addEventListener('submit', () => peindre(false), true);
+        // À côté du libellé, pas dedans : son nom ne s'ajoute pas à celui du champ.
+        const boite = document.createElement('div'), libelle = champ.closest('label');
+        boite.className = 'cx-secret';
+        libelle.replaceWith(boite); boite.append(libelle, b);
+        peindre(false);
     }
 
     function erreur(form, message) {
@@ -52,6 +71,7 @@
     const entrer = () => { location.replace(destination()); };
 
     function brancher() {
+        document.querySelectorAll('.cx input[type=password]').forEach(oeil);
         $('cxOngletConnexion').addEventListener('click', () => montrer('cxConnexion'));
         $('cxOngletInscription').addEventListener('click', () => montrer('cxInscription'));
         $('cxVersOubli').addEventListener('click', () => montrer('cxOubli', 'Mot de passe oublié'));
@@ -146,7 +166,7 @@
         f.querySelector('input[name=email]').value = email || '';
         f.querySelector('input[name=token]').value = jeton || '';
         // Code déjà connu (lien reçu, ou réponse locale) : inutile de l'afficher.
-        $('cxCodeLigne').hidden = !!jeton;
+        $('cxJetonLigne').hidden = !!jeton;
         montrer('cxReinit', 'Nouveau mot de passe');
     }
 
@@ -159,6 +179,7 @@
         // CPT-08 : on ajoute un profil à cet appareil ; les autres restent ouverts.
         if (param('ajout')) {
             $('cxTitre').textContent = 'Ajouter un profil';
+            $('cxTitre').classList.remove('titre-page');
             $('cxChapeau').textContent = 'Connecte-toi avec le compte à ajouter. Les autres profils restent ouverts sur cet appareil.';
             const r = document.createElement('a');
             r.className = 'cx-lien'; r.href = 'profils.html?retour=' + encodeURIComponent(param('retour') || 'accueil.html');
@@ -173,8 +194,11 @@
             for (const f of FORMULAIRES) $(f).hidden = true;
             document.querySelector('.cx-onglets').hidden = true;
             $('cxChapeau').hidden = true;
-            $('cxTitre').textContent = 'Tu es connecté';
-            $('cxConnecteTexte').textContent = `Compte : ${u.username}.`;
+            $('cxTitre').textContent = `Bonjour, ${u.username}`;
+            $('cxTitre').classList.remove('titre-page');
+            $('cxAvatar').textContent = u.avatar || u.username[0].toUpperCase();
+            $('cxConnecteTexte').textContent = 'Ta session est ouverte sur cet appareil.';
+            $('cxLocal').hidden = true;
             $('cxContinuer').href = destination();
             $('cxConnecte').hidden = false;
             // ROB-03 : le compte affiché vient de la mémoire du navigateur.

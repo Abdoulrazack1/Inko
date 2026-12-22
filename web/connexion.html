@@ -20,8 +20,13 @@
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
     <div class="cx">
-      <h1 id="cxTitre">Connexion</h1>
-      <p class="cx-chapeau" id="cxChapeau">Sur l’ordinateur qui héberge Inko, la connexion est automatique. Depuis un autre appareil, connecte-toi avec ton compte, ou appaire l’application mobile depuis les Paramètres de l’ordinateur.</p>
+      <div class="cx-cote" data-signe="愛">
+        <p class="cx-slogan">Reprends où tu en étais.</p>
+        <p>Ta bibliothèque et tes lectures, les mêmes sur tous tes appareils.</p>
+      </div>
+      <div class="cx-corps">
+      <h1 id="cxTitre" class="titre-page">Connexion</h1>
+      <p class="cx-chapeau" id="cxChapeau">Avec le compte que tu as sur ce hub.</p>
 
       <div class="cx-onglets" role="tablist" aria-label="Connexion ou création de compte">
         <button type="button" role="tab" id="cxOngletConnexion" aria-selected="true" aria-controls="cxConnexion">Se connecter</button>
@@ -29,10 +34,10 @@
       </div>
 
       <form class="cx-form" id="cxConnexion" role="tabpanel" aria-labelledby="cxOngletConnexion" novalidate>
-        <label>Adresse e-mail<input type="email" name="email" autocomplete="username" required></label>
-        <label>Mot de passe<input type="password" name="password" autocomplete="current-password" required></label>
+        <label>Adresse e-mail<input class="champ" type="email" name="email" autocomplete="username" required></label>
+        <label>Mot de passe<input class="champ" type="password" name="password" autocomplete="current-password" required></label>
         <!-- CPT-12 : n'apparaît que si le compte a la double authentification. -->
-        <label id="cxCodeLigne" hidden>Code de double authentification<input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" spellcheck="false" aria-describedby="cxCodeAide"></label>
+        <label id="cxCodeLigne" hidden>Code de double authentification<input class="champ" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" spellcheck="false" aria-describedby="cxCodeAide"></label>
         <p class="cx-aide" id="cxCodeAide" hidden>Le code à six chiffres de ton application d’authentification, ou un code de secours.</p>
         <p class="cx-erreur" role="alert" hidden></p>
         <p class="cx-ok" role="status" hidden></p>
@@ -41,11 +46,11 @@
       </form>
 
       <form class="cx-form" id="cxInscription" role="tabpanel" aria-labelledby="cxOngletInscription" novalidate hidden>
-        <label>Nom d’utilisateur<input type="text" name="username" autocomplete="nickname" maxlength="32" required></label>
-        <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
-        <label>Mot de passe<input type="password" name="password" autocomplete="new-password" required aria-describedby="cxForce"></label>
+        <label>Nom d’utilisateur<input class="champ" type="text" name="username" autocomplete="nickname" maxlength="32" required></label>
+        <label>Adresse e-mail<input class="champ" type="email" name="email" autocomplete="email" required></label>
+        <label>Mot de passe<input class="champ" type="password" name="password" autocomplete="new-password" required aria-describedby="cxForce"></label>
         <p class="cx-aide" id="cxForce">Au moins 8 caractères, et pas un mot de passe courant.</p>
-        <label id="cxInvitationLigne" hidden>Code d’invitation<input type="text" name="invitation" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="cxInvitationAide"></label>
+        <label id="cxInvitationLigne" hidden>Code d’invitation<input class="champ" type="text" name="invitation" autocomplete="off" spellcheck="false" maxlength="64" aria-describedby="cxInvitationAide"></label>
         <p class="cx-aide" id="cxInvitationAide" hidden>Ce hub crée des comptes sur invitation. Le lien reçu remplit ce code tout seul.</p>
         <p class="cx-erreur" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary">Créer mon compte</button>
@@ -53,7 +58,7 @@
 
       <form class="cx-form" id="cxOubli" novalidate hidden>
         <p class="cx-aide">Indique l’adresse de ton compte. Si le hub sait envoyer des e-mails, tu recevras un lien ; sinon, demande à la personne qui l’administre.</p>
-        <label>Adresse e-mail<input type="email" name="email" autocomplete="email" required></label>
+        <label>Adresse e-mail<input class="champ" type="email" name="email" autocomplete="email" required></label>
         <p class="cx-erreur" role="alert" hidden></p>
         <p class="cx-ok" role="status" hidden></p>
         <button type="submit" class="btn btn-primary">Recevoir un lien</button>
@@ -61,17 +66,21 @@
       </form>
 
       <form class="cx-form" id="cxReinit" novalidate hidden>
-        <label>Adresse e-mail<input type="email" name="email" autocomplete="username" required></label>
-        <label id="cxCodeLigne">Code reçu<input type="text" name="token" autocomplete="one-time-code" required></label>
-        <label>Nouveau mot de passe<input type="password" name="newPassword" autocomplete="new-password" required></label>
+        <label>Adresse e-mail<input class="champ" type="email" name="email" autocomplete="username" required></label>
+        <label id="cxJetonLigne">Code reçu<input class="champ" type="text" name="token" autocomplete="one-time-code" required></label>
+        <label>Nouveau mot de passe<input class="champ" type="password" name="newPassword" autocomplete="new-password" required></label>
         <p class="cx-erreur" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
         <button type="button" class="cx-lien" data-retour>Retour à la connexion</button>
       </form>
 
       <div class="cx-connecte" id="cxConnecte" hidden>
+        <span class="cx-avatar" id="cxAvatar" aria-hidden="true"></span>
         <p id="cxConnecteTexte"></p>
         <a class="btn btn-primary" id="cxContinuer" href="accueil.html">Continuer</a>
+        <a class="btn btn-ghost" href="profils.html">Changer de profil</a>
+      </div>
+      <p class="cx-aide cx-local" id="cxLocal">Sur l’ordinateur qui héberge Inko, la connexion est automatique. Au téléphone, l’application se relie aussi avec un code à scanner, dans les Paramètres de l’ordinateur.</p>
       </div>
     </div>
   </main>

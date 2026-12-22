@@ -11,18 +11,21 @@
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="/assets/css/global.css">
+  <link rel="stylesheet" href="/assets/css/coquille.css">
   <link rel="stylesheet" href="/assets/css/introuvable.css">
 </head>
 <body class="intro-page">
-  <main id="main" class="intro-boite" tabindex="-1" data-etat="attente">
-    <div class="intro-marque"><img src="/assets/img/icon.svg" alt="" class="intro-logo"><span class="intro-etat" aria-hidden="true"></span></div>
+  <a class="intro-marque" href="/accueil.html"><img src="/assets/img/icon.svg" alt="" class="intro-logo">Inko</a>
+  <main id="main" class="intro-boite signe-genre" tabindex="-1" data-signe="結" style="--genre-h:160" data-etat="attente">
+    <span class="intro-etat" aria-hidden="true"></span>
     <h1 id="srTitre">Connexion en cours…</h1>
     <p id="srMessage" role="status">Inko termine la connexion avec le service.</p>
-    <nav class="intro-liens" aria-label="Retour"><a class="btn btn-secondary" id="srRetour" href="parametres.html#cardComptes">Retour aux paramètres</a></nav>
+    <nav class="intro-liens" aria-label="Retour"><a class="btn btn-ghost" id="srRetour" href="parametres.html#cardComptes">Retour aux paramètres</a></nav>
   </main>
   <script src="assets/js/api.js"></script>
   <script src="assets/js/storage.js"></script>
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/suivi-retour.js"></script>

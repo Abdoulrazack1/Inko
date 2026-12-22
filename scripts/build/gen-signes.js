@@ -3,8 +3,9 @@
 // gen-signes.js — la police des signes au pinceau (UXD-85, UXD-92)
 // ------------------------------------------------------------
 // Yuji Boku entière pèse 3,5 Mo ; Inko n'en trace qu'une soixantaine de
-// caractères : ceux des genres (web/assets/js/genres.js) et ceux des pages
-// encore vides (`signe: ['蔵', 205]`, partout dans web/assets/js).
+// caractères : ceux des genres (web/assets/js/genres.js), ceux des pages
+// encore vides (`signe: ['蔵', 205]`, partout dans web/assets/js) et ceux
+// écrits dans une page (`data-signe="愛"`, web/*.html).
 //
 // À relancer après avoir ajouté un signe. Il faut Python avec fonttools et
 // brotli, et la police d'origine (paquet npm @fontsource/yuji-boku, OFL-1.1) :
@@ -26,7 +27,10 @@ function signes() {
     new Function('window', fs.readFileSync(path.join(js, 'genres.js'), 'utf8'))(fenetre);
     const vides = fs.readdirSync(js).filter((f) => f.endsWith('.js'))
         .flatMap((f) => [...fs.readFileSync(path.join(js, f), 'utf8').matchAll(/signe: [^\n]*?\[[^\n]*?\]/g)].join('').match(/\p{Script=Han}/gu) || []);
-    return [...new Set([...fenetre.MHGenres.SIGNES, ...vides])].join('');
+    const web = path.join(RACINE, 'web');
+    const pages = fs.readdirSync(web).filter((f) => f.endsWith('.html'))
+        .flatMap((f) => [...fs.readFileSync(path.join(web, f), 'utf8').matchAll(/data-signe="([^"]+)"/g)].flatMap((m) => [...m[1]]));
+    return [...new Set([...fenetre.MHGenres.SIGNES, ...vides, ...pages])].join('');
 }
 
 if (require.main === module) {
