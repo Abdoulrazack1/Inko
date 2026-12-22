@@ -492,7 +492,10 @@
             if (avant.some((x) => x.textContent.trim() || x.localName === 'image')) chap.push({ titre: titreDe(b), niveau: 0, html: page(avant, 1) });
             for (const s of enfants(b, 'section')) descendre(s, 0);
         }
-        const plein = chap.filter((c) => c.html.join('').replace(/<(?!img)[^>]*>/g, '').trim());
+        const plein = chap.filter((c) => {
+            const { body } = new DOMParser().parseFromString(c.html.join(''), 'text/html');
+            return body.textContent.trim() || body.querySelector('img');
+        });
         if (!plein.length) throw new Error('Ce livre n’a pas de texte');
 
         const info = chemin(racine, 'description', 'title-info'), publie = chemin(racine, 'description', 'publish-info'), dire = (n) => propre(n?.textContent);

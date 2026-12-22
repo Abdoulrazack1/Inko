@@ -216,7 +216,7 @@
         const my = reqSeq;
         document.getElementById('seSub').textContent = '';
         // Ce qu'on a sur place d'abord ; chaque bloc arrive ensuite à son rythme.
-        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2></div><div class="se-genres-attente skeleton"></div></section>
+        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2></div><ul class="se-genres" aria-hidden="true">${Array.from({ length: 18 }, () => MH.html`<li></li>`)}</ul></section>
             <section class="se-group" aria-label="Populaires" id="sePopulaires"><div class="se-ghead"><h2 class="se-gname">Populaires</h2><a class="se-suite" href="tendances.html">Tendances</a></div><div></div></section>`.toString();
         // Les recherches enregistrées arrivent avec les données du compte.
         Promise.resolve(window.UserData?.ready?.()).then(() => {

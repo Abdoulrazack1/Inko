@@ -60,9 +60,11 @@
 .se-hist-clear { padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
 /* Les genres, écrits en grand : on les parcourt comme un sommaire. */
 /* L'espace entre deux genres appartient aux liens : rien ne se rate au doigt. */
-.se-genres { display: flex; flex-wrap: wrap; margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; }
-.se-genres a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--sp-3); color: var(--text); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.2; text-decoration: none; }
-.se-genres-attente { height: 126px; }
+/* Des colonnes, pas des mots à la suite : une police qui arrive ne fait plus
+   passer un genre à la ligne, et la suite de la page ne saute pas. */
+.se-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; }
+.se-genres li { min-width: 0; min-height: 44px; }
+.se-genres a { display: block; overflow: hidden; line-height: 44px; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--sp-3); color: var(--text); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; text-decoration: none; }
 .se-genres a:hover { color: var(--accent-text); }
 
 /* ── §11 : carte fusionnée par titre (dédup multi-sources) ── */
@@ -173,7 +175,6 @@
   .se-outils { gap: var(--sp-2); }
   .se-enreg { width: 44px; min-height: 36px; justify-content: flex-end; }
   .se-enreg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .se-genres { margin: 0 calc(-1 * var(--sp-2)); }
+  .se-genres { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin: 0 calc(-1 * var(--sp-2)); }
   .se-genres a { padding: 0 var(--sp-2); font-size: var(--t-xl); }
-  .se-genres-attente { height: 180px; }
 }
