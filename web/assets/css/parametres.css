@@ -57,7 +57,8 @@
    côté : agrandi à 150 %, il écrasait le texte et poussait « ↺ » hors de la page. */
 .set-row:has(> .seg) { flex-wrap: wrap; }
 .set-row:has(> .seg) > :first-child { flex: 1 1 200px; }
-@media (min-width: 641px) { .set-row > :is(.set-gestes, .sante-gestes, .opds-actions) { flex: none; } }
+/* Au-delà de 60 %, les boutons passent à la ligne : à 150 %, ils élargissaient la page. */
+@media (min-width: 641px) { .set-row > :is(.set-gestes, .sante-gestes, .opds-actions) { flex: none; max-width: 60%; } }
 /* Oui ou non : toute la ligne de texte bascule l'interrupteur. */
 .set-row--bascule > label { flex: 1 1 auto; min-width: 0; cursor: pointer; }
 /* Un choix qui se regarde prend toute la largeur, sous son titre. */
