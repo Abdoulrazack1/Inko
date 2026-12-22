@@ -20,9 +20,9 @@ test('497 séries perdues : on les nomme, on compte le reste', () => {
     const f = phraseRetour();
     const apercu = ['Berserk', 'Vagabond', 'Monster', 'Akira', 'Pluto', 'Gantz'];
     assert.strictEqual(f({ retour: { favorites: 497, readChapters: 0, apercu } }),
-        '497 série(s) reviendraient : « Berserk », « Vagabond », « Monster », « Akira », « Pluto », « Gantz » et 491 autre(s).');
+        '497 série(s) de retour : « Berserk », « Vagabond », « Monster », « Akira », « Pluto », « Gantz » et 491 autre(s).');
     assert.strictEqual(f({ retour: { favorites: 1, readChapters: 12, apercu: ['B'] } }),
-        '1 série(s) reviendraient : « B » ; 12 chapitre(s) seraient de nouveau marqués lus.');
+        '1 série(s) de retour : « B » ; 12 chapitre(s) de nouveau marqué(s) lu(s).');
 });
 
 test('rien ne manque : chaîne vide (l’interface le dit sans proposer de restaurer) ; vieux serveur : null', () => {

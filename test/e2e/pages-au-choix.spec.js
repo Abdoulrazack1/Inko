@@ -58,7 +58,7 @@ test('téléchargements : supprimer plusieurs séries, le filtre limite « Tout 
     await page.locator('#dlChoisir').click();
     await page.locator('#dlCherche').fill('alp');
     await page.locator('#dlLotTout').click();
-    await expect(page.locator('#dlLotCompte')).toHaveText('2 série(s) choisie(s) · 2.0 Mo');
+    await expect(page.locator('#dlLotCompte')).toHaveText('2 séries choisies · 2.0 Mo');
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
     await page.locator('#dlLotSuppr').click();
     await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
@@ -84,7 +84,7 @@ test('comparer : adopter la source de droite, puis annuler', async ({ page }) =>
     await page.goto('/comparer.html?manga=a1&chapter=c1&source=a');
     await page.locator('#cmpAdopter').click();
     await page.getByRole('button', { name: 'Adopter', exact: true }).click();
-    await expect(page.locator('#mh-bandeau')).toContainText('1 chapitre(s) lu(s) n’y existent pas');
+    await expect(page.locator('#mh-bandeau')).toContainText('1 chapitre lu introuvable là-bas');
     expect(envois[0][1]).toMatchObject({ de: { source: 'a', mangaId: 'a1' }, vers: { source: 'b', mangaId: 'b1', titre: 'Ma série' } });
     await expect(page.locator('#cmpAdopter')).toBeHidden();
     await page.locator('.mh-bandeau-action').click();

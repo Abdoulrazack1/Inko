@@ -18,7 +18,7 @@ test('tout marquer lu, annuler, tout télécharger, régler une catégorie', asy
 
     await page.locator('[data-nouv="lu"]').first().click();
     await page.getByRole('button', { name: 'Tout marquer lu' }).last().click();
-    await expect(page.locator('.undo-bar-texte')).toContainText('4 chapitre(s)');
+    await expect(page.locator('.undo-bar-texte')).toContainText('4 chapitres');
     expect(await lus()).toEqual([3, 3]);
     await page.locator('.undo-bar-action').click();
     await expect.poll(lus).toEqual([1, 1]);   // celui lu AVANT le reste

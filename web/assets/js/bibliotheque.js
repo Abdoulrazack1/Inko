@@ -1918,7 +1918,7 @@
         setSelectMode(false);
         render();
         const message = bilan.chapitres
-            ? `${bilan.chapitres} chapitre(s) marqué(s) lus dans ${bilan.series} série(s)` + (bilan.echecs ? ` — ${bilan.echecs} en échec` : '')
+            ? `${bilan.chapitres} chapitre(s) marqué(s) lu(s) dans ${bilan.series} série(s)` + (bilan.echecs ? ` — ${bilan.echecs} en échec` : '')
             : (bilan.echecs ? `Aucun chapitre marqué — ${bilan.echecs} série(s) en échec` : 'Ces séries étaient déjà entièrement lues');
         if (!bilan.chapitres) { MH.toast?.(message); return; }
         MH.bandeau(message, {
@@ -2219,7 +2219,7 @@
                 } else if (act === 'delete') {
                     const nb = favs.filter(f => f.category === c).length;
                     const ok = await MH.confirm(nb
-                        ? `Supprimer « ${MH.esc(c)} » ? Ses ${nb} série(s) restent dans ta bibliothèque, simplement sans catégorie.`
+                        ? `Supprimer « ${MH.esc(c)} » ? Rien ne quitte ta bibliothèque : ${nb} série(s) simplement sans catégorie.`
                         : `Supprimer la catégorie vide « ${MH.esc(c)} » ?`, { okText: 'Supprimer', title: 'Supprimer la catégorie' });
                     if (!ok) return;
                     try {

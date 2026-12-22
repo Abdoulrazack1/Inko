@@ -23,7 +23,7 @@ test('dossier avec sous-dossier : les fichiers lisibles entrent, une seconde foi
         await page.locator('#imDossier').setInputFiles(dossier);
         await expect(file.locator('.im-q-item.ok')).toHaveCount(2, { timeout: 30000 });
         await expect(file).not.toContainText('lisez-moi');
-        await expect(page.locator('.toast').filter({ hasText: '2 importé(s)' }).first()).toContainText('1 ignoré(s), format non lu');
+        await expect(page.locator('.toast').filter({ hasText: '2 importés' }).first()).toContainText('1 ignoré, format non lu');
         expect((await ids()).length).toBe(2);
 
         // L'import s'était arrêté ? On relance le même dossier : rien ne se double.

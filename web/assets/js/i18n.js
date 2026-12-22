@@ -121,12 +121,92 @@
     }
     MH.trText = trText;
 
+    /* ── L'accord en nombre ────────────────────────────────
+       L'app écrit « ${n} chapitre(s) » dans des centaines de phrases. À
+       l'écran, « (s) » n'est ni un singulier ni un pluriel : c'est le code qui
+       se montre. Le nombre est dans la phrase, juste avant ; on accorde donc
+       ici, une fois, plutôt qu'à chaque endroit qui compte quelque chose.
+       Sans nombre avant (« Source(s) »), le texte reste tel quel. */
+    const MARQUE = /\((?:s|x)\)/;
+    const NOMBRE = /\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g;
+    function accorder(texte, avant = '', langue = 'fr') {
+        if (!texte || !MARQUE.test(texte)) return texte;
+        return texte.replace(/([a-zà-ÿœ])\((s|x)\)/gi, (tout, lettre, fin, place) => {
+            const nombres = (avant + ' ' + texte.slice(0, place)).match(NOMBRE);
+            if (!nombres) return tout;
+            const n = parseFloat(nombres[nombres.length - 1].replace(/[ \u00a0\u202f]/g, '').replace(',', '.'));
+            // En français zéro est singulier, et le pluriel commence à deux.
+            const pluriel = langue === 'en' ? n !== 1 : n >= 2;
+            return lettre + (pluriel ? fin : '');
+        });
+    }
+    MH.accorder = accorder;
+
+    // Le nombre est parfois dans la balise d'à côté : <b>3</b> chapitre(s).
+    function avantNoeud(node) {
+        let t = '';
+        for (let p = node.previousSibling; p; p = p.previousSibling) t = p.textContent + ' ' + t;
+        return t;
+    }
+    const HORS_ACCORD = 'script, style, textarea, code, [data-no-i18n], .lr-text, .novel-content, .comment-text';
+    function accorderNoeud(node) {
+        const v = node.nodeValue;
+        if (!MARQUE.test(v) || node.parentElement?.closest(HORS_ACCORD)) return;
+        const t = accorder(v, avantNoeud(node));
+        if (t !== v) { accordes.set(node, { brut: v, rendu: t }); node.nodeValue = t; }
+    }
+    // Un compteur mis à jour seul dans sa balise change aussi le mot qui suit.
+    const accordes = new WeakMap();
+    function raccorderApres(el) {
+        for (let s = el && el.nextSibling; s; s = s.nextSibling) {
+            const a = accordes.get(s);
+            if (!a || s.nodeValue !== a.rendu) continue;
+            a.rendu = accorder(a.brut, avantNoeud(s));
+            if (s.nodeValue !== a.rendu) s.nodeValue = a.rendu;
+        }
+    }
+    function accorderAttributs(el) {
+        for (const a of ATTRS) {
+            const v = el.getAttribute(a);
+            if (v && MARQUE.test(v)) {
+                const t = accorder(v);
+                if (t !== v) el.setAttribute(a, t);
+            }
+        }
+    }
+    function accorderArbre(root) {
+        if (root.nodeType === 3) { accorderNoeud(root); return; }
+        if (root.nodeType !== 1) return;
+        accorderAttributs(root);
+        root.querySelectorAll(ATTRS.map((a) => `[${a}*="(s)"]`).join()).forEach(accorderAttributs);
+        // `includes` d'abord : presque aucun ajout n'en contient, et le
+        // parcours d'arbre ne coûte alors rien.
+        if (!root.textContent.includes('(s)') && !root.textContent.includes('(x)')) return;
+        const walker = (root.ownerDocument || document).createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+        const todo = [];
+        let n; while ((n = walker.nextNode())) todo.push(n);
+        todo.forEach(accorderNoeud);
+    }
+    // En microtâche, donc avant l'affichage : « (s) » n'est jamais peint.
+    // Quand une traduction est active, c'est elle qui accorde sa phrase.
+    function observerAccords() {
+        accorderArbre(document.body);
+        new MutationObserver((muts) => {
+            if (active) return;
+            for (const m of muts) {
+                if (m.type === 'childList') { m.addedNodes.forEach(accorderArbre); raccorderApres(m.target); }
+                else if (m.type === 'characterData') { accorderNoeud(m.target); raccorderApres(m.target.parentElement); }
+                else accorderAttributs(m.target);
+            }
+        }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    }
+
     const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
     function trAttrs(el) {
         for (const a of ATTRS) {
             const v = el.getAttribute(a);
             if (v) {
-                const t = trText(v);
+                const t = accorder(trText(v), '', 'en');
                 if (t !== v) {
                     // Mémorise la valeur française avant de l'écraser (I18N-05)
                     const saved = originalAttr.get(el) || {};
@@ -138,7 +218,7 @@
     }
     // Applique une traduction à un nœud texte en gardant l'original (I18N-05)
     function applyText(node) {
-        const t = trText(node.nodeValue);
+        const t = accorder(trText(node.nodeValue), '', 'en');
         if (t === node.nodeValue) return;
         if (!original.has(node)) original.set(node, node.nodeValue);
         node.nodeValue = t;
@@ -219,7 +299,7 @@
                 } else if (m.type === 'characterData') {
                     // trText est idempotent (une chaîne déjà anglaise ne matche plus) :
                     // pas de boucle possible.
-                    const t = trText(m.target.nodeValue);
+                    const t = accorder(trText(m.target.nodeValue), '', 'en');
                     if (t !== m.target.nodeValue) m.target.nodeValue = t;
                 } else if (m.type === 'attributes' && m.target.nodeType === 1) {
                     trAttrs(m.target);
@@ -273,6 +353,10 @@
         }
     };
 
+    // Un texte déjà accordé doit se traduire comme sa phrase d'origine :
+    // « 3 chapitre(s) », « 3 chapitres » et « 1 chapitre » sont le même motif.
+    const sansMarque = (motif) => motif.replace(/\\\((s|x)\\\)/g, '(?:\\($1\\)|$1)?');
+
     MH.loadI18n = async (lang) => {
         lang = lang || MH.lang || 'fr';
         active = lang !== 'fr';
@@ -298,7 +382,7 @@
                     const n = normaliser(fr);
                     if (normMap[n] === undefined) normMap[n] = en;
                 }
-                patterns = (data.patterns || []).map(p => { try { return [new RegExp(p[0]), p[1]]; } catch (e) { return null; } }).filter(Boolean);
+                patterns = (data.patterns || []).map(p => { try { return [new RegExp(sansMarque(p[0])), p[1]]; } catch (e) { return null; } }).filter(Boolean);
             } catch (e) { dict = {}; strMap = {}; patterns = []; normMap = {}; active = false; }
         } else {
             dict = {}; strMap = {}; patterns = []; normMap = {};
@@ -337,7 +421,7 @@
 
     // Amorçage autonome : traduit dès que le DOM initial est prêt, même sur les
     // pages qui n'appellent pas MH.initPage (localreader.html).
-    const boot = () => { if (MH.lang && MH.lang !== 'fr') MH.loadI18n(); };
+    const boot = () => { if (window.MutationObserver) observerAccords(); if (MH.lang && MH.lang !== 'fr') MH.loadI18n(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
 })();

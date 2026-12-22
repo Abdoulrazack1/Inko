@@ -593,7 +593,7 @@
                 `${title ? ` title="${MH.esc(title)}"` : ''}` +
                 ` aria-pressed="${typeFilter === val}">${label}${count != null ? ` · ${count}` : ''}</button>`;
             const note = nBoth
-                ? `${nBoth} œuvre(s) sont disponibles à la fois en manga et en roman, et comptent donc dans les deux catégories`
+                ? `${nBoth} œuvre(s) à la fois en manga et en roman, comptée(s) dans les deux catégories`
                 : '';
             chips = `<div class="se-types">${c('all', 'Tout', lastMerged.length)}` +
                     `${c('manga', 'Mangas', nManga, note)}${c('novel', 'Romans', nNovel, note)}</div>` +

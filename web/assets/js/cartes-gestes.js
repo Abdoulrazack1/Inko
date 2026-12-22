@@ -158,7 +158,7 @@
             await API.me.markChaptersBulk(ctx.id, nouveaux.map(c => ({ chapterId: c.id, chapter: c.chapter })));
             majPastille(ctx.carte, 0);
 
-            MH.bandeau(`${nouveaux.length} chapitre(s) marqué(s) lus`, {
+            MH.bandeau(`${nouveaux.length} chapitre(s) marqué(s) lu(s)`, {
                 action: 'Annuler',
                 duree: 5000,      // IX.6 : cinq secondes, le temps de réaliser
                 onAction: async () => {

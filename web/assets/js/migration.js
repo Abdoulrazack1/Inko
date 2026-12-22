@@ -215,8 +215,8 @@
                 (${esc(absents.slice(0, 8).join(', '))}${absents.length > 8 ? '…' : ''}).
                 Ils n'ont pas été reportés — les rapprocher d'un chapitre voisin
                 aurait faussé ta progression.</div>` : ''}
-            ${r.signetsPerdus ? `<div class="migr-avert">${r.signetsPerdus} signet(s) portaient sur un
-                chapitre absent de la nouvelle source et n'ont pas suivi.</div>` : ''}
+            ${r.signetsPerdus ? `<div class="migr-avert">${r.signetsPerdus} signet(s) laissé(s) de côté :
+                leur chapitre est absent de la nouvelle source.</div>` : ''}
             <div class="mh-modal-actions">
                 <button class="mh-modal-btn ghost" data-act="annuler">Annuler la migration</button>
                 <button class="mh-modal-btn primary" data-act="close">Terminé</button>

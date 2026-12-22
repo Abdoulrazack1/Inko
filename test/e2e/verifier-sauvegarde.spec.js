@@ -29,6 +29,6 @@ test('l’état de vérification de chaque sauvegarde, et une vérification à l
     const admin = await page.evaluate(() => window.API?.user?.role === 'admin');
     test.skip(!admin, 'le compte de test n’est pas administrateur');
     await lignes.nth(0).getByRole('button', { name: 'Vérifier' }).click();
-    await expect(page.locator('.toast').filter({ hasText: 'Problème' }).first()).toContainText('Lectrice : table favorites, 11 ligne(s) revenue(s) sur 12');
+    await expect(page.locator('.toast').filter({ hasText: 'Problème' }).first()).toContainText('Lectrice : table favorites, 11 lignes revenues sur 12');
     await expect(carte.locator('[data-bk]').nth(0)).toContainText('ne se restaure pas entièrement');
 });

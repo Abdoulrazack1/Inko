@@ -1516,7 +1516,7 @@
     "cette semaine": "this week",
     "cette station": "this station",
     "cette série": "this series",
-    "chapitre(s) téléchargé(s) restent lisibles.": "downloaded chapter(s) still readable.",
+    "chapitre(s) téléchargé(s) toujours lisible(s).": "downloaded chapter(s) still readable.",
     "chapitres lus": "chapters read",
     "chiffrés au repos": "encrypted at rest",
     "deux fois par jour": "twice a day",
@@ -2846,7 +2846,7 @@
       "$1 missing page(s)"
     ],
     [
-      "^(\\d+) chapitre\\(s\\) disponibles hors-ligne\\.$",
+      "^(\\d+) chapitre\\(s\\) disponible\\(s\\) hors-ligne\\.$",
       "$1 chapter(s) available offline."
     ],
     [

@@ -19,11 +19,11 @@ test('le plantage d’une page se retrouve dans le diagnostic, puis s’efface',
     await page.goto('/parametres.html');
     await page.locator('#btnDiagVoir').click();
     const sortie = page.locator('#diagSortie');
-    await expect(sortie).toContainText('plantage(s) gardé(s) sur cet appareil');
+    await expect(sortie).toContainText(/\d plantages? gardés? sur cet appareil/);
     await expect(sortie).toContainText('accueil.html · erreur : plantage de démonstration');
 
     await page.locator('#btnPlantagesEffacer').click();
-    await expect(sortie).toContainText('0 plantage(s) gardé(s) sur cet appareil');
+    await expect(sortie).toContainText('0 plantage gardé sur cet appareil');
     expect(await page.evaluate(() => localStorage.getItem('inko_plantages'))).toBeNull();
     // L'administrateur efface aussi ceux du hub ; un autre compte, non.
     const admin = await page.evaluate(() => window.API?.user?.role === 'admin');
