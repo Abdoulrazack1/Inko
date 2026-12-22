@@ -46,8 +46,9 @@
         // Une fois l'assistant terminé, le rouvrir le reprend au début.
         let i = etat.fini ? 0 : Math.min(Math.max(etat.etape, 0), ETAPES.length - 1);
 
-        liste.innerHTML = ETAPES.map((e, n) => `<li data-n="${n}"><button type="button" class="bv-pastille" data-aller="${n}">`
-            + `<span class="bv-num" aria-hidden="true">${n + 1}</span><span class="bv-nom">${window.MH.esc(e.titre)}</span></button></li>`).join('');
+        // La fin n'est pas une étape : le fil n'en montre que six.
+        liste.innerHTML = window.MH.html`${ETAPES.slice(0, -1).map((e, n) => window.MH.html`<li><button type="button" data-aller="${n}"><span class="as-nom">${e.titre}</span></button></li>`)}`.toString();
+        carte.querySelectorAll('[data-icone]').forEach((s) => { s.innerHTML = window.MH.icon(/** @type {HTMLElement} */ (s).dataset.icone, 22); });
 
         function montrer(n, { focus = true } = {}) {
             i = Math.min(Math.max(n, 0), ETAPES.length - 1);
@@ -55,7 +56,7 @@
             liste.querySelectorAll('li').forEach((li, k) => {
                 const b = li.querySelector('button');
                 if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-                li.classList.toggle('vue', etat.vues.includes(ETAPES[k].id));
+                li.classList.toggle('fait', k < i || etat.vues.includes(ETAPES[k].id));
             });
             const fin = ETAPES[i].id === 'fin';
             prec.hidden = i === 0;
@@ -66,7 +67,9 @@
             if (fin) etat.fini = true;
             ecrireEtat(etat);
             if (ETAPES[i].id === 'sources') chargerSources();
-            if (focus) sections[i].querySelector('h2')?.focus();
+            if (!focus) return;
+            scrollTo({ top: 0, behavior: 'instant' });
+            sections[i].querySelector('h2')?.focus({ preventScroll: true });
         }
         function avancer(vue) {
             if (vue && !etat.vues.includes(ETAPES[i].id)) etat.vues.push(ETAPES[i].id);
@@ -139,9 +142,9 @@
         }
         const texte = (s) => s.type === 'novel' || s.type === 'book';
         zone.innerHTML = '<ul class="bv-liste-sources">' + sources.map((s) => `<li><label>`
-            + `<input type="checkbox" data-source="${esc(s.id)}" ${window.MH.isSourceEnabled(s.id) ? 'checked' : ''}>`
-            + `<span class="bv-src-nom">${esc(s.name || s.id)}</span>`
-            + `<span class="bv-src-meta">${texte(s) ? 'Romans' : 'Mangas'}${s.lang ? ' · ' + esc(String(s.lang).toUpperCase()) : ''}</span>`
+            + `<span class="source-icon" style="--source-h:${window.MHSourceActuelle.teinte(s.name || s.id)}" aria-hidden="true">${esc((s.name || s.id)[0].toUpperCase())}</span>`
+            + `<span class="bv-src-nom">${esc(s.name || s.id)}<small>${texte(s) ? 'Romans' : 'Mangas'}${s.lang ? ' · ' + esc(window.MHSourceActuelle.langue(s.lang)) : ''}</small></span>`
+            + `<input type="checkbox" class="bascule" data-source="${esc(s.id)}" ${window.MH.isSourceEnabled(s.id) ? 'checked' : ''}>`
             + `</label></li>`).join('') + '</ul>';
         zone.querySelectorAll('input[data-source]').forEach((c) => c.addEventListener('change', () => {
             const box = /** @type {HTMLInputElement} */ (c);

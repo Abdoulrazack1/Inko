@@ -59,3 +59,30 @@ html[data-theme="contrast"] .decor { background: #000; }
 html[data-encre] .decor { background: #fff; }
 html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
 html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
+
+/* Une porte vers une autre page : une icône, un nom, ce qu’on y trouve. */
+.chemin { display: flex; align-items: center; gap: var(--sp-3); min-height: 84px; height: 100%; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); color: var(--text); text-decoration: none; transition: background var(--transition); }
+.chemin:hover { background: var(--bg3); }
+.chemin-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-controle); background: var(--bg4); color: var(--text); }
+.chemin-texte { min-width: 0; }
+.chemin b { display: block; font-size: var(--t-m); font-weight: 600; }
+.chemin small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
+@media (max-width: 640px) { .chemin { min-height: 72px; } }
+html[data-theme="contrast"] .chemin, html[data-encre] .chemin { border: 1px solid var(--text); background: var(--bg); }
+
+/* L’aperçu d’un thème, dans les paramètres et à la première ouverture. */
+.th-dessin { position: absolute; }
+.th-apercu { display: block; overflow: hidden; border-radius: var(--r-carte); }
+.th-moitie { position: relative; display: block; }
+.th-moitie > .th-apercu { width: 100%; }
+.th-moitie > .th-apercu + .th-apercu { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+/* Les fonds et l'encre de chaque édition (global.css) : l'aperçu montre un
+   thème qui n'est pas celui de la page, il ne peut pas les lire sur elle. */
+.th-sombre { --th-fond: #151518; --th-carte: #2f2f36; --th-encre: #e9e9ec; }
+.th-amoled { --th-fond: #000; --th-carte: #17171b; --th-encre: #e9e7e0; }
+.th-clair { --th-fond: #fdfcfa; --th-carte: #e0dcd2; --th-encre: #1c1b19; }
+.th-contraste { --th-fond: #fff; --th-carte: #d2d2d2; --th-encre: #000; }
+.th-fond { fill: var(--th-fond); }
+.th-carte { fill: var(--th-carte); }
+.th-encre { fill: var(--th-encre); }
+.th-accent { fill: var(--accent); }

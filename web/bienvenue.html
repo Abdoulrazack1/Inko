@@ -25,105 +25,133 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/blocs.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/assistant.css">
   <link rel="stylesheet" href="assets/css/bienvenue.css">
   <link rel="stylesheet" href="assets/css/import-listes.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
-  <div class="container bv-page">
-    <h1 id="bvTitre">Bienvenue sur Inko</h1>
-    <p class="bv-sous">Six réglages, deux minutes. Chaque étape peut être passée et refaite plus tard dans les paramètres.</p>
-    <ol class="bv-etapes" id="bvEtapes" aria-label="Étapes"></ol>
-    <form class="bv-carte" id="bvCarte" novalidate>
-      <section class="bv-etape" data-etape="langue" aria-labelledby="bvT-langue">
-        <h2 id="bvT-langue" tabindex="-1">Langue</h2>
-        <p class="bv-aide">La langue de l’interface. Les chapitres gardent la langue de leur source.</p>
-        <div class="bv-choix" role="radiogroup" aria-labelledby="bvT-langue">
-          <label><input type="radio" name="bvLangue" value="fr"> Français</label>
-          <label><input type="radio" name="bvLangue" value="en"> English</label>
-        </div>
-      </section>
-      <section class="bv-etape" data-etape="theme" aria-labelledby="bvT-theme" hidden>
-        <h2 id="bvT-theme" tabindex="-1">Thème</h2>
-        <p class="bv-aide">Le changement s’applique tout de suite.</p>
-        <div class="bv-choix" role="radiogroup" aria-labelledby="bvT-theme">
-          <label><input type="radio" name="bvTheme" value="auto"> Comme l’appareil</label>
-          <label><input type="radio" name="bvTheme" value="light"> Clair</label>
-          <label><input type="radio" name="bvTheme" value="dark"> Sombre</label>
-          <label><input type="radio" name="bvTheme" value="amoled"> Noir pur (écran OLED)</label>
-          <label><input type="radio" name="bvTheme" value="contrast"> Contraste renforcé</label>
-        </div>
-      </section>
-      <section class="bv-etape" data-etape="sources" aria-labelledby="bvT-sources" hidden>
-        <h2 id="bvT-sources" tabindex="-1">Sources</h2>
-        <p class="bv-aide">Les sites où Inko cherche et lit. Décoche ceux qui ne t’intéressent pas : ils n’apparaîtront plus dans la recherche.</p>
-        <div class="bv-sources" id="bvSources" aria-busy="true">Chargement des sources…</div>
-        <p class="bv-aide"><a href="sources.html">Gérer les extensions</a></p>
-      </section>
-      <section class="bv-etape" data-etape="import" aria-labelledby="bvT-import" hidden>
-        <h2 id="bvT-import" tabindex="-1">Importer</h2>
-        <p class="bv-aide">Tu suivais déjà des séries ailleurs ? Reprends-les ici.</p>
-        <div class="bv-ligne">
-          <div>
-            <div class="bv-ligne-titre">Une liste d’ailleurs</div>
-            <div class="bv-aide">Mangas : MyAnimeList, AniList ou Mihon. Livres : Goodreads, Hardcover, Open Library ou StoryGraph.</div>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnImportListe">Choisir le fichier</button>
-          <input type="file" id="importListeFichier" aria-label="Fichier d’export à importer" accept=".csv,.xml,.gz,.json,.tachibk,.proto,text/csv,application/xml,application/json,application/gzip,application/octet-stream" hidden>
-        </div>
-        <div class="bv-ligne import-liste-zone" id="importListeZone" hidden></div>
-        <div class="bv-ligne">
-          <div>
-            <div class="bv-ligne-titre">Tes propres fichiers</div>
-            <div class="bv-aide">EPUB, PDF ou CBZ, lus dans Inko.</div>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="import.html">Importer des fichiers</a>
-        </div>
-      </section>
-      <section class="bv-etape" data-etape="sauvegarde" aria-labelledby="bvT-sauvegarde" hidden>
-        <h2 id="bvT-sauvegarde" tabindex="-1">Sauvegarde</h2>
-        <p class="bv-aide">Ta bibliothèque, ta progression et ton journal restent chez toi. Garde-en une copie : un fichier chiffré, protégé par une phrase de passe qui ne quitte pas ton appareil.</p>
-        <div class="bv-ligne">
-          <div>
-            <div class="bv-ligne-titre">Sauvegarde chiffrée</div>
-            <div class="bv-aide">À garder sur une clé USB ou dans ton nuage. Une phrase perdue ne se récupère pas.</div>
-          </div>
-          <button type="button" class="btn btn-secondary btn-sm" id="bvSauvegarder">Créer la sauvegarde</button>
-        </div>
-        <p class="bv-aide"><a href="parametres.html#backupCard">Voir les sauvegardes automatiques</a></p>
-      </section>
-      <section class="bv-etape" data-etape="appareil" aria-labelledby="bvT-appareil" hidden>
-        <h2 id="bvT-appareil" tabindex="-1">Téléphone</h2>
-        <div id="bvSurPc">
-          <p class="bv-aide">Lis ta bibliothèque sur ton téléphone : installe l’application Inko, puis scanne le code affiché ici.</p>
-          <div class="bv-ligne">
-            <div>
-              <div class="bv-ligne-titre">Connecter un téléphone</div>
-              <div class="bv-aide">Le code est valable 2 minutes et ne sert qu’une fois.</div>
-            </div>
-            <button type="button" class="btn btn-secondary btn-sm" data-appairer>Afficher le code</button>
-          </div>
-        </div>
-        <div id="bvSurTel" hidden>
-          <p class="bv-aide">Retrouve ta bibliothèque de l’ordinateur : sur le PC, ouvre Paramètres › Appareils › Afficher le code, puis scanne-le ici.</p>
-          <div class="bv-ligne">
-            <div class="bv-ligne-titre">Connecter un PC</div>
-            <button type="button" class="btn btn-secondary btn-sm" id="bvLierPc">Scanner le code</button>
+  <div class="container as-page">
+    <header class="as-tete">
+      <h1 class="titre-page" id="bvTitre">Bienvenue sur Inko</h1>
+      <p>Chaque étape peut être passée, puis refaite dans les paramètres.</p>
+    </header>
+    <ol class="as-fil" id="bvEtapes" aria-label="Étapes"></ol>
+    <form class="as-carte" id="bvCarte" novalidate>
+      <section class="as-etape bv-etape" data-etape="langue" aria-labelledby="bvT-langue">
+        <header class="as-affiche signe-genre" data-signe="話">
+          <span class="as-rang">1 sur 6</span><h2 id="bvT-langue" tabindex="-1">Quelle langue ?</h2>
+          <p>Celle des menus. Les chapitres gardent la langue de leur source.</p>
+        </header>
+        <div class="as-corps">
+          <div class="bv-langues" role="radiogroup" aria-labelledby="bvT-langue">
+            <label><span lang="fr" data-no-i18n><b>Bonjour</b><span>Français</span></span><input type="radio" name="bvLangue" value="fr" aria-label="Français"></label>
+            <label><span lang="en" data-no-i18n><b>Hello</b><span>English</span></span><input type="radio" name="bvLangue" value="en" aria-label="English"></label>
           </div>
         </div>
       </section>
-      <section class="bv-etape" data-etape="fin" aria-labelledby="bvT-fin" hidden>
-        <h2 id="bvT-fin" tabindex="-1">C’est prêt</h2>
-        <p class="bv-aide">Tout se retrouve dans les paramètres, et cet assistant aussi.</p>
-        <div class="bv-fin">
-          <a class="btn btn-primary" href="catalogue.html">Parcourir le catalogue</a>
-          <a class="btn btn-secondary" href="bibliotheque.html">Ma bibliothèque</a>
+      <section class="as-etape bv-etape" data-etape="theme" aria-labelledby="bvT-theme" hidden>
+        <header class="as-affiche signe-genre" data-signe="墨">
+          <span class="as-rang">2 sur 6</span><h2 id="bvT-theme" tabindex="-1">Clair ou sombre ?</h2>
+          <p>Le changement s’applique tout de suite.</p>
+        </header>
+        <div class="as-corps">
+          <div class="bv-themes" role="radiogroup" aria-labelledby="bvT-theme">
+            <label><input type="radio" name="bvTheme" value="auto"><span class="th-moitie"><svg class="th-apercu th-clair" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg><svg class="th-apercu th-sombre" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg></span>Comme l’appareil</label>
+            <label><input type="radio" name="bvTheme" value="light"><svg class="th-apercu th-clair" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Clair</label>
+            <label><input type="radio" name="bvTheme" value="dark"><svg class="th-apercu th-sombre" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Sombre</label>
+            <label><input type="radio" name="bvTheme" value="amoled"><svg class="th-apercu th-amoled" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Noir pur</label>
+            <label><input type="radio" name="bvTheme" value="contrast"><svg class="th-apercu th-contraste" viewBox="0 0 96 60" aria-hidden="true"><use href="#thApercu"/></svg>Contraste renforcé</label>
+          </div>
+          <svg width="0" height="0" class="th-dessin" aria-hidden="true"><symbol id="thApercu" viewBox="0 0 96 60">
+            <path class="th-fond" d="M0 0h96v60H0z"/><path class="th-encre" d="M8 9h30v5H8z"/><path class="th-accent" d="M76 9h12v5H76z"/>
+            <path class="th-carte" d="M8 22h23v38H8zM36.5 22h23v38h-23zM65 22h23v38H65z"/>
+          </symbol></svg>
         </div>
       </section>
-      <div class="bv-nav" id="bvNav">
-        <button type="button" class="btn btn-ghost" id="bvPrec">Précédent</button>
-        <button type="button" class="btn btn-ghost" id="bvPasser">Passer cette étape</button>
+      <section class="as-etape bv-etape" data-etape="sources" aria-labelledby="bvT-sources" hidden>
+        <header class="as-affiche signe-genre" data-signe="泉">
+          <span class="as-rang">3 sur 6</span><h2 id="bvT-sources" tabindex="-1">Où lire ?</h2>
+          <p>Les sites où Inko cherche. Éteins ceux qui ne t’intéressent pas.</p>
+        </header>
+        <div class="as-corps">
+          <div class="bv-sources" id="bvSources" aria-busy="true">Chargement des sources…</div>
+          <p class="as-aide"><a href="sources.html">Gérer les extensions</a></p>
+        </div>
+      </section>
+      <section class="as-etape bv-etape" data-etape="import" aria-labelledby="bvT-import" hidden>
+        <header class="as-affiche signe-genre" data-signe="移">
+          <span class="as-rang">4 sur 6</span><h2 id="bvT-import" tabindex="-1">Tu lisais déjà ailleurs ?</h2>
+          <p>Reprends tes séries là où tu en étais.</p>
+        </header>
+        <div class="as-corps">
+          <div class="as-ligne">
+            <span class="chemin-ico" data-icone="folder" aria-hidden="true"></span>
+            <div><b>Une liste d’ailleurs</b><small>MyAnimeList, AniList, Mihon, Goodreads, Hardcover, Open Library ou StoryGraph.</small></div>
+            <button type="button" class="btn btn-secondary" id="btnImportListe">Choisir le fichier</button>
+            <input type="file" id="importListeFichier" aria-label="Fichier d’export à importer" accept=".csv,.xml,.gz,.json,.tachibk,.proto,text/csv,application/xml,application/json,application/gzip,application/octet-stream" hidden>
+          </div>
+          <div class="as-ligne import-liste-zone" id="importListeZone" hidden></div>
+          <div class="as-ligne">
+            <span class="chemin-ico" data-icone="upload" aria-hidden="true"></span>
+            <div><b>Tes propres fichiers</b><small>EPUB, PDF ou CBZ, lus dans Inko.</small></div>
+            <a class="btn btn-secondary" href="import.html">Importer des fichiers</a>
+          </div>
+        </div>
+      </section>
+      <section class="as-etape bv-etape" data-etape="sauvegarde" aria-labelledby="bvT-sauvegarde" hidden>
+        <header class="as-affiche signe-genre" data-signe="守">
+          <span class="as-rang">5 sur 6</span><h2 id="bvT-sauvegarde" tabindex="-1">Garde une copie</h2>
+          <p>Ta bibliothèque et ton journal restent chez toi. Un fichier chiffré les met à l’abri.</p>
+        </header>
+        <div class="as-corps">
+          <div class="as-ligne">
+            <span class="chemin-ico" data-icone="cle" aria-hidden="true"></span>
+            <div><b>Sauvegarde chiffrée</b><small>À garder sur une clé USB ou dans ton nuage. La phrase de passe ne quitte pas cet appareil, et une phrase perdue ne se récupère pas.</small></div>
+            <button type="button" class="btn btn-secondary" id="bvSauvegarder">Créer la sauvegarde</button>
+          </div>
+          <div class="as-ligne">
+            <span class="chemin-ico" data-icone="horloge" aria-hidden="true"></span>
+            <div><b>Sauvegardes automatiques</b><small>Inko en garde aussi tout seul, sur l’ordinateur qui l’héberge.</small></div>
+            <a class="btn btn-secondary" href="parametres.html#backupCard">Les voir</a>
+          </div>
+        </div>
+      </section>
+      <section class="as-etape bv-etape" data-etape="appareil" aria-labelledby="bvT-appareil" hidden>
+        <header class="as-affiche signe-genre" data-signe="携">
+          <span class="as-rang">6 sur 6</span><h2 id="bvT-appareil" tabindex="-1">Et sur ton autre appareil ?</h2>
+          <p>La même bibliothèque, la même page, partout.</p>
+        </header>
+        <div class="as-corps">
+          <div class="as-ligne" id="bvSurPc">
+            <span class="chemin-ico" data-icone="telephone" aria-hidden="true"></span>
+            <div><b>Connecter un téléphone</b><small>Installe l’application Inko dessus, puis scanne le code affiché ici. Il est valable 2 minutes et ne sert qu’une fois.</small></div>
+            <button type="button" class="btn btn-secondary" data-appairer>Afficher le code</button>
+          </div>
+          <div class="as-ligne" id="bvSurTel" hidden>
+            <span class="chemin-ico" data-icone="ecran" aria-hidden="true"></span>
+            <div><b>Connecter un PC</b><small>Sur le PC, ouvre Paramètres › Appareils › Afficher le code, puis scanne-le ici.</small></div>
+            <button type="button" class="btn btn-secondary" id="bvLierPc">Scanner le code</button>
+          </div>
+        </div>
+      </section>
+      <section class="as-etape bv-etape" data-etape="fin" aria-labelledby="bvT-fin" hidden>
+        <header class="as-affiche signe-genre" data-signe="始">
+          <h2 id="bvT-fin" tabindex="-1">C’est prêt</h2>
+          <p>Tout se retrouve dans les paramètres, et cet assistant aussi.</p>
+        </header>
+        <div class="as-corps">
+          <ul class="bv-fin">
+            <li><a class="chemin" href="catalogue.html"><span class="chemin-ico" data-icone="catalogue" aria-hidden="true"></span><span class="chemin-texte"><b>Parcourir le catalogue</b><small>Tout ce que proposent tes sources</small></span></a></li>
+            <li><a class="chemin" href="recherche.html"><span class="chemin-ico" data-icone="search" aria-hidden="true"></span><span class="chemin-texte"><b>Chercher une série</b><small>Un titre ou un auteur que tu connais</small></span></a></li>
+            <li><a class="chemin" href="bibliotheque.html"><span class="chemin-ico" data-icone="book" aria-hidden="true"></span><span class="chemin-texte"><b>Ma bibliothèque</b><small>Ce que tu lis et ce que tu gardes</small></span></a></li>
+          </ul>
+        </div>
+      </section>
+      <div class="as-nav" id="bvNav">
+        <button type="button" class="btn btn-ghost" id="bvPrec" data-prec>Précédent</button>
+        <button type="button" class="btn btn-ghost" id="bvPasser">Passer</button>
         <button type="submit" class="btn btn-primary" id="bvSuiv">Suivant</button>
       </div>
     </form>
@@ -140,6 +168,7 @@
   <script src="assets/js/import-listes.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/appairage.js"></script>
+  <script src="assets/js/source-actuelle.js"></script>
   <script src="assets/js/bienvenue.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
