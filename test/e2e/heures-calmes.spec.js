@@ -9,12 +9,16 @@ test('régler le silence et le résumé, les retrouver, grouper une série', asy
     await page.route(/\/sources\/mangadex\/mangas\/prio-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'prio-e2e', title: 'Série groupée', tags: [], status: 'ongoing', cover: '' } }));
     await page.route(/\/mangas\/prio-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
     await page.goto('/notifications.html');
+    // Au téléphone, ces réglages sont dans une feuille, derrière « ⋯ ».
+    const reglages = async () => { await page.locator('[data-actions-plus]').click(); await page.getByRole('menuitem', { name: 'Réglages des notifications' }).click(); };
+    await reglages();
     await expect(page.locator('#ntCalmeDe')).toBeDisabled();
     const enregistre = () => page.waitForResponse((r) => r.url().includes('/me/notif-prefs') && r.request().method() === 'PUT' && r.ok());
     await Promise.all([enregistre(), page.locator('#ntCalme').check()]);
     await Promise.all([enregistre(), page.locator('#ntCalmeA').selectOption('8')]);
     await Promise.all([enregistre(), page.locator('#ntResume').selectOption('19')]);
     await page.reload();
+    await reglages();
     await expect(page.locator('#ntCalme')).toBeChecked();
     await expect(page.locator('#ntCalmeA')).toHaveValue('8');
     await expect(page.locator('#ntResume')).toHaveValue('19');

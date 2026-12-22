@@ -35,19 +35,21 @@
     <div class="sources-head">
       <h1 class="titre-page">Sources</h1>
       <p>Chaque source ajoute un site de <strong>mangas</strong> ou de <strong>romans</strong>. Active celle que tu veux parcourir : les autres pages s’y adaptent.</p>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px">
+      <div class="sources-actions" data-actions>
         <button class="btn btn-primary btn-sm" id="btnCheckExt" >Chercher des mises à jour d’extensions</button>
         <button class="btn btn-primary btn-sm" id="btnUpdateAll" style="display:none">Mettre à jour les extensions</button>
-        <button class="btn btn-secondary btn-sm" id="btnTesterTout" hidden>Tester toutes les sources</button>
+        <button class="btn btn-secondary btn-sm" id="btnTesterTout" data-second data-ico="reseau" hidden>Tester toutes les sources</button>
+        <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Sources" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
         <span id="extStatus" style="font-size:var(--t-s);color:var(--text3)"></span>
       </div>
-      <div id="extUpdates" style="margin-top:12px"></div>
+      <div id="extUpdates"></div>
       <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
     </div>
 
     <!-- SRC-03 : chercher et trier les extensions -->
     <form class="boutique-filtres" id="boutiqueFiltres" role="search" aria-label="Filtrer les extensions">
       <input type="search" class="champ" id="bfTexte" placeholder="Chercher une extension" aria-label="Chercher une extension" autocomplete="off">
+      <div class="boutique-listes">
       <select class="champ" id="bfLangue" aria-label="Langue"><option value="">Toutes les langues</option></select>
       <select class="champ" id="bfType" aria-label="Type">
         <option value="">Mangas et romans</option><option value="manga">Mangas</option><option value="texte">Romans et livres</option>
@@ -58,6 +60,7 @@
       <select class="champ" id="bfSante" aria-label="État">
         <option value="">Tous les états</option><option value="ok">Répond bien</option><option value="ko">En difficulté</option>
       </select>
+      </div>
       <span class="boutique-compte" id="bfCompte" role="status"></span>
     </form>
 
@@ -106,6 +109,7 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/feuille.js"></script>
+  <script src="assets/js/actions-page.js"></script>
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
   <script src="assets/js/controle-sources.js"></script>
