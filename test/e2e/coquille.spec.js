@@ -45,10 +45,17 @@ test('repliée d’un clic, elle le reste à la page suivante', async ({ page })
     expect(await largeur(page)).toBe(216);
 });
 
-test('fenêtre moyenne : icônes seules ; tablette : pas de barre latérale', async ({ page }) => {
-    await ouvrir(page, 1100);
-    expect(await largeur(page)).toBe(64);
-    await page.setViewportSize({ width: 1000, height: 800 });
+test('fenêtre moyenne : icônes seules ; sous 840 px ou téléphone couché : la barre du bas', async ({ page }) => {
+    for (const l of [1100, 900, 840]) {
+        await ouvrir(page, l);
+        expect(await largeur(page), String(l)).toBe(64);
+        await expect(page.locator('#inkoMobileNav')).toBeHidden();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(l)).toBe(true);
+    }
+    await page.setViewportSize({ width: 915, height: 412 });
+    await expect(nav(page)).toBeHidden();
+    await expect(page.locator('#inkoMobileNav')).toBeVisible();
+    await page.setViewportSize({ width: 839, height: 1100 });
     await expect(nav(page)).toBeHidden();
     await expect(page.locator('#inkoMobileNav')).toBeVisible();
     expect(await page.evaluate(() => getComputedStyle(document.body).paddingLeft)).toBe('0px');
@@ -77,4 +84,24 @@ test('application Windows : les boutons de fenêtre dans l’en-tête, sans band
     expect(profil.x + profil.width).toBeLessThanOrEqual(boutons.x);
     await page.getByRole('button', { name: 'Réduire', exact: true }).click();
     expect(await page.evaluate(() => window.__reduit)).toBe(true);
+});
+
+test.describe('tablette', () => {
+    test.use({ hasTouch: true, isMobile: true });
+    for (const [l, h] of [[1180, 820], [900, 1200]]) {
+        test(`au doigt, le mot se lit sous l’icône et tout reste atteignable (${l} × ${h})`, async ({ page }) => {
+            await ouvrir(page, l, h);
+            expect(await largeur(page)).toBe(96);
+            const liens = nav(page).locator('a:visible');
+            for (const lien of await liens.all()) {
+                const [icone, mot, boite] = await Promise.all([lien.locator('.mh-icon').boundingBox(), lien.locator('.rail-mot').boundingBox(), lien.boundingBox()]);
+                expect(mot.y).toBeGreaterThanOrEqual(icone.y + icone.height);
+                expect(mot.width).toBeLessThanOrEqual(boite.width);
+                expect(boite.height).toBeGreaterThanOrEqual(44);
+            }
+            const p = nav(page).getByRole('link', { name: 'Paramètres' });
+            await p.scrollIntoViewIfNeeded();
+            await expect(p).toBeInViewport();
+        });
+    }
 });

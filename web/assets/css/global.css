@@ -2293,7 +2293,7 @@ a[data-nsfw] .manga-card-cover::after,
   .lib2-view > button { min-width: 44px; min-height: 44px; }
   /* La rangée de sources du catalogue : voir catalogue.css. */
   html :is(.hi-chapitres a, .hi-chapitres button, .hi-titre, .home-chiffres a) {
-    display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+    display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 44px; min-width: 44px;
   }
 }
 

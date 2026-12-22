@@ -132,9 +132,9 @@
 /* Contraste : la teinte du statut (calibrée pour porter du blanc) ne
    tenait pas en TEXTE sur le fond sombre (2,8:1). Elle reste sur la
    pastille ; le mot prend l'encre secondaire. */
-.lib2-statut { display:inline-flex; align-items:center; gap:var(--sp-1); color:var(--text2); }
-.lib2-statut::before { content:""; width:6px; height:6px; border-radius:50%;
-    background:var(--statut, currentColor); flex:0 0 auto; }
+.lib2-statut { color:var(--text2); }
+.lib2-statut::before { content:""; display:inline-block; width:6px; height:6px; margin-right:var(--sp-1); border-radius:50%;
+    background:var(--statut, currentColor); vertical-align:middle; }
 /* Rien sous 11 px : une donnée qu’on n’arrive pas à lire ne sert personne. */
 .lib2-cat { font-size: var(--t-xs); color:var(--text3); margin-top:1px; }
 /* FEA-21 : étiquettes personnelles ; un clic filtre la bibliothèque */

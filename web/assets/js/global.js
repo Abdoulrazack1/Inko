@@ -2259,8 +2259,8 @@
         window.addEventListener('resize', mesurer, { passive: true });
     }
 
-    /* ── Navigation mobile (bottom bar, ≤1024px) ─────────────
-       Le header masque sa nav sous 1024px : cette barre app-like
+    /* ── Navigation mobile (barre du bas, sous 840 px) ─────────────
+       Le header masque sa nav sous 840 px : cette barre app-like
        prend le relais. Masquée pendant la lecture (immersion). */
     function renderMobileNav(activePage) {
         if (activePage === 'chapitre') return;            // lecture : plein écran
@@ -2578,7 +2578,7 @@
     }
 
     /* ── Navigation principale (UXD-21) ───────────────────────
-       Au-delà de 1024 px, coquille.css en fait une barre latérale : chaque
+       Dès 840 px, coquille.css en fait une barre latérale : chaque
        page y a son icône et son mot. Les commandes (reprendre, vérifier…) y
        descendent aussi, ce qui laisse trois icônes en haut. Les lecteurs
        gardent la rangée de mots et leurs commandes dans l'en-tête. */
