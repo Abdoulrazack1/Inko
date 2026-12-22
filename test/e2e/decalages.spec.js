@@ -100,3 +100,13 @@ test('catalogue : des puces plus larges ne déplacent ni la recherche ni la gril
     await page.addStyleTag({ content: '#sourceBar button { letter-spacing: .3em }' });
     expect(await releve()).toEqual(avant);
 });
+
+test('bibliothèque : des lettres plus larges ne descendent pas la grille', async ({ page }) => {
+    await passerPremierLancement(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/bibliotheque.html', { waitUntil: 'load' });
+    const hauteur = () => page.locator('#tabLibrary > .lib2-toolbar').evaluate((e) => Math.round(e.getBoundingClientRect().height));
+    const avant = await hauteur();
+    await page.addStyleTag({ content: '.lib2-toolbar * { letter-spacing: .06em }' });
+    expect(await hauteur()).toBe(avant);
+});
