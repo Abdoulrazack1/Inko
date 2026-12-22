@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Grille de toutes les planches": "Grid of all pages",
     "Toujours bloqué ?": "Still stuck?",
     "Tous les sujets": "All topics",
     "Autres sujets": "Other topics",
@@ -3026,6 +3027,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Page (\\d+) sur (\\d+)$", "Page $1 of $2"],
       ["^(\\d+) sujets? pour « (.+) »$", "$1 topics for “$2”"],
       ["^Rien sur « (.+) » dans l’aide$", "Nothing about “$1” in the help"],
       ["^Garder (.+)$", "Keep $1"],

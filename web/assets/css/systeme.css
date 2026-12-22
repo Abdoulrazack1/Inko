@@ -30,7 +30,7 @@
           color: var(--text3); overflow-wrap: anywhere; margin-top: var(--sp-0); }
 .sy-note { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-1); line-height: 1.45; }
 
-.sy-aplat { font-weight: 700; font-size: var(--t-m); }
+.sy-aplat { font-weight: 700; font-size: var(--t-xl); }
 .sy-specimen { color: var(--text); padding: 0 var(--sp-3); text-align: center; overflow-wrap: anywhere; }
 .sy-carte { width: 64px; height: 38px; border-radius: var(--r-carte); background: var(--bg2); }
 .sy-boite { width: 70px; height: 46px; background: var(--accent); }

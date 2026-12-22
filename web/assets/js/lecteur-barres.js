@@ -95,7 +95,7 @@ window.MHLecteur.barres = function (L) {
         </div>
         <div class="toolbar-center">
             <button class="reader-icon-btn" ${!prevChap ? 'disabled' : ''} id="btnPrevChap" title="Chapitre précédent (←)" aria-label="Chapitre précédent">‹</button>
-            <select class="reader-chap-select" id="chapSelect">
+            <select class="reader-chap-select" id="chapSelect" aria-label="Aller à un chapitre">
                 ${asc.slice().reverse().map(c =>
                     `<option value="${MH.esc(c.id)}" ${c.id === L.currentChap.id ? 'selected' : ''}>${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(c.chapter)}${c.title ? ' — ' + MH.esc(c.title) : ''}${dateCourte(c)}</option>`
                 ).join('')}
@@ -103,7 +103,7 @@ window.MHLecteur.barres = function (L) {
             <button class="reader-icon-btn" ${!nextChap ? 'disabled' : ''} id="btnNextChap" title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
             <!-- LEC-04 : tous les chapitres sur le côté, avec ce qui est lu
                  et téléchargé, filtrables par numéro ou par titre. -->
-            <button class="reader-icon-btn" id="btnChapTiroir" title="Liste des chapitres (C)" aria-label="Liste des chapitres" aria-expanded="false">
+            <button class="reader-icon-btn" id="btnChapTiroir" title="Liste des chapitres (C)" aria-expanded="false"><span class="sr-only">Liste des chapitres</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
                 <!-- Au téléphone, il remplace la liste : la série, puis où l'on en est. -->
                 <span class="toolbar-ici"><strong>${MH.esc(L.manga.title)}</strong><small>${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(L.currentChap.chapter)}${L.currentChap.title ? ' — ' + MH.esc(L.currentChap.title) : ''}</small></span>
