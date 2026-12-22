@@ -16,7 +16,13 @@ for (const [nom, options] of [
             await page.locator('[data-tab="chapitres"]').click();
             const outils = page.locator('.chapters-controls > *:visible');
             await expect(outils).toHaveCount(4);
-            const boites = await Promise.all((await outils.all()).map((o) => o.boundingBox()));
+            // UXD-59 : au téléphone, la recherche a sa rangée et son invite s'y lit en entier.
+            const recherche = page.locator('#chapSearch');
+            if (nom === 'téléphone') {
+                expect(await recherche.evaluate((el) => { const c = document.createElement('canvas').getContext('2d'); c.font = getComputedStyle(el).font; return c.measureText(el.placeholder).width < el.clientWidth - 24; })).toBe(true);
+            }
+            const rang = nom === 'téléphone' ? page.locator('.chapters-block-title, .chapters-controls > *:visible:not(#chapSearch)') : outils;
+            const boites = await Promise.all((await rang.all()).map((o) => o.boundingBox()));
             const milieux = boites.map((b) => Math.round(b.y + b.height / 2));
             expect(Math.max(...milieux) - Math.min(...milieux)).toBeLessThanOrEqual(1);
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
