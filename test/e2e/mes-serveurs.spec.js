@@ -1,0 +1,84 @@
+// SRC-12 : connecter son propre serveur, du formulaire au lecteur.
+const { test, expect } = require('@playwright/test');
+const http = require('http');
+const { passerPremierLancement } = require('../helpers/e2e');
+test.use({ serviceWorkers: 'block' });
+test.describe.configure({ mode: 'serial' });
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4nGP4z8DwHx9mGBoK/uPHAL6SP8FB8yNgAAAAAElFTkSuQmCC', 'base64');
+let srv, url, images = 0;
+test.beforeAll(async () => {
+    const serie = { id: 'S1', name: 'x', booksCount: 1, metadata: { title: 'Série de la maison', status: 'ENDED', genres: [], tags: [], summary: 'Depuis mon serveur.' }, booksMetadata: { authors: [] } };
+    srv = http.createServer((q, r) => {
+        const { pathname: p } = new URL(q.url, 'http://x');
+        const json = (d) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
+        let corps = ''; q.on('data', (d) => { corps += d; });
+        q.on('end', () => {
+            if (p === '/api/graphql') return json({ data: { sources: { nodes: [{ id: '11', displayName: 'Un site français', lang: 'fr' }, { id: '12', displayName: 'Ein Verlag', lang: 'de' }] } } });
+            if (q.headers['x-api-key'] !== 'bonne-cle') { r.writeHead(401); return r.end(); }
+            if (/thumbnail$|pages\/\d$/.test(p)) { images++; r.writeHead(200, { 'content-type': 'image/png' }); return r.end(PNG); }
+            if (p === '/api/v1/series/S1') return json(serie);
+            if (p === '/api/v1/series/S1/books') return json({ last: true, content: [{ id: 'L1', number: 1, metadata: { title: 'Tome 1', numberSort: 1 }, media: { pagesCount: 2, mediaProfile: 'DIVINA' } }] });
+            if (p === '/api/v1/books/L1/pages') return json([{ number: 1, mediaType: 'image/png' }, { number: 2, mediaType: 'image/png' }]);
+            json({ totalElements: 1, content: [serie] });
+        });
+    });
+    await new Promise((f) => srv.listen(0, '127.0.0.1', f));
+    url = `http://127.0.0.1:${srv.address().port}`;
+});
+test.afterAll(() => new Promise((f) => srv.close(f)));
+// Les serveurs valent pour toute l'instance : ne rien laisser aux autres essais.
+test.afterEach(({ page }) => page.evaluate(async () => { for (const s of await API.sources.serveurs()) await API.sources.serveurRetirer(s.id); }));
+const capture = async (page, nom) => { if (process.env.INKO_CAPTURE) await page.screenshot({ path: `${process.env.INKO_CAPTURE}${nom}.png` }); };
+
+test('Komga : une mauvaise clé se corrige sur place, puis la série se lit', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/sources.html');
+    const zone = page.locator('#serveurs');
+    await zone.getByRole('button', { name: 'Connecter un serveur' }).click();
+    const feuille = page.getByRole('dialog', { name: 'Connecter un serveur' });
+    await feuille.getByLabel('Adresse').fill(url);
+    await feuille.getByLabel('Clé d’API').fill('mauvaise');
+    await feuille.getByLabel('Nom affiché').fill('Salon');
+    await feuille.getByRole('button', { name: 'Connecter' }).click();
+    await expect(feuille.getByRole('alert')).toHaveText('Salon refuse la clé ou le mot de passe.');
+    await capture(page, 'feuille');
+    await feuille.getByLabel('Clé d’API').fill('bonne-cle');
+    await page.keyboard.press('Enter');
+    await expect(feuille).toBeHidden();
+    await expect(zone.locator('.serveur-nom')).toHaveText('Salon');
+    const carte = page.locator('#sourcesGrid .source-card', { hasText: 'Ton serveur Komga.' });
+    await expect(carte.locator('[data-uninstall-src]')).toHaveCount(0);
+    await zone.scrollIntoViewIfNeeded();
+    await capture(page, 'liste');
+
+    const id = await carte.getAttribute('data-id');
+    await page.goto(`/serie.html?id=${id}-S1&source=${id}`);
+    await expect(page.getByRole('heading', { name: 'Série de la maison' }).first()).toBeVisible();
+    await page.goto(`/chapitre.html?manga=${id}-S1&chapter=L1&source=${id}`);
+    await expect.poll(() => page.evaluate(() => [...document.images].some((i) => /pages%2F1/.test(i.src) && i.naturalWidth === 8))).toBe(true);
+    expect(images).toBeGreaterThan(0);
+});
+
+test('Suwayomi : ses sources se choisissent, puis le serveur se retire', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/sources.html');
+    const zone = page.locator('#serveurs');
+    await zone.getByRole('button', { name: 'Connecter un serveur' }).click();
+    await page.getByRole('radio', { name: 'Suwayomi' }).check();
+    await page.getByLabel('Adresse').fill(url);
+    await capture(page, 'telephone');
+    await page.getByRole('button', { name: 'Connecter', exact: true }).click();
+    const choix = page.getByRole('dialog', { name: 'Sources de ton serveur' });
+    await expect(choix.getByRole('checkbox', { name: /français/ })).toBeChecked();
+    await expect(choix.getByRole('checkbox', { name: /Verlag/ })).not.toBeChecked();
+    await expect(choix.getByRole('status')).toHaveText('1 source choisie');
+    await capture(page, 'choix');
+    await choix.getByRole('button', { name: 'Terminer' }).click();
+    await expect(page.locator('#sourcesGrid .source-card', { hasText: 'Un site français' })).toHaveCount(1);
+    await zone.getByRole('button', { name: 'Retirer Suwayomi' }).click();
+    await page.locator('[role="dialog"], [role="alertdialog"]').getByRole('button', { name: 'Retirer', exact: true }).click();
+    await expect(zone.locator('.serveur')).toHaveCount(0);
+    await expect(page.locator('#sourcesGrid')).not.toContainText('Un site français');
+});

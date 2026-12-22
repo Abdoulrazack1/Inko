@@ -223,6 +223,14 @@ router.put ('/instance/sorties/:hote', auth.authRequired, adminRequired, schema(
 // CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
 router.get ('/instance/reseau',     auth.authRequired, adminRequired, require('../lib/reseau-sortant').servirLecture);
 router.put ('/instance/reseau',     auth.authRequired, adminRequired, schema({ proxy: T.texte(2048), adresses: T.objet() }), require('../lib/reseau-sortant').servirEcriture);
+// SRC-12 : Komga, Kavita et Suwayomi comme sources. Valable pour toute
+// l'instance, et le hub y parle avec une clé : administrateur seulement.
+const MesServeurs = require('../lib/mes-serveurs');
+const formeServeur = { id: T.texte(16), type: T.texte(16), nom: T.texte(60), url: T.texte(2048), utilisateur: T.texte(255), secret: T.texte(1024), sources: T.liste(T.texte(32), 1000) };
+router.get   ('/instance/serveurs',       auth.authRequired, adminRequired, MesServeurs.lister);
+router.post  ('/instance/serveurs/essai', auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.essayer);
+router.post  ('/instance/serveurs',       auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.enregistrer);
+router.delete('/instance/serveurs/:id',   auth.authRequired, adminRequired, MesServeurs.oublier);
 // HUB-06 : vérifier et réparer ce qui peut l'être sans rien effacer.
 router.post('/instance/reparer',    auth.authRequired, adminRequired, relayLimiter, schema({}), require('../lib/reparation-instance').servir);
 router.get ('/extensions/:id/log',  auth.authRequired, Ext.sourceLog);

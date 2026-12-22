@@ -83,6 +83,7 @@ const crypto = require('crypto');
 // et la faire attendre un jeton serait punir le cas rapide.
 const { creerJetons } = require('../lib/jetons');
 const { typeImage, apercu } = require('../lib/type-image');
+const serveurs = require('../lib/mes-serveurs');
 const AMONT = creerJetons(process.env.IMG_UPSTREAM_MAX || 4);
 
 const DISQUE_MAX_MO = parseInt(process.env.IMG_DISK_CACHE_MB || '512', 10);
@@ -395,7 +396,7 @@ async function telecharger(url, pinnedIp) {
 }
 
 
-function fetchImage(url, pinnedIp) {
+function fetchImage(url, prendre) {
     if (inflight.has(url)) return inflight.get(url);
     // Le jeton est pris AVANT de lancer curl, et rendu quoi qu'il arrive.
     // `inflight` dedoublonne deja les URL identiques en amont : ce qui attend
@@ -403,7 +404,7 @@ function fetchImage(url, pinnedIp) {
     let rendreJeton = null;
     const p = AMONT.prendre().then(async (rendre) => {
         rendreJeton = rendre;
-        const stdout = await telecharger(url, pinnedIp);
+        const stdout = await prendre();
         if (!stdout || stdout.length < 64) throw new Error('image vide');
         // `curl -s` sans `-f` rend 0 sur un 404 : c'est le CORPS qui dit si
         // la source a livre une image ou une excuse.
@@ -532,7 +533,11 @@ async function proxy(req, res) {
     try { host = new URL(url).hostname; } catch (e) { return res.status(400).end(); }
     // Audit S6 : domaine hors des sources connues → refus (log une fois par
     // hôte pour permettre d'étendre IMG_PROXY_ALLOW si un CDN légitime manque).
-    if (!hostAllowed(host)) {
+    // SRC-12 : une image d'un serveur de la maison (Komga…). La signature
+    // remplace la liste blanche : seul le hub a pu écrire cette adresse.
+    const duServeur = serveurs.estImage(url);
+    if (duServeur && !serveurs.lireImage(url)) return res.status(403).set('X-Inko-Proxy', 'signature').end();
+    if (!duServeur && !hostAllowed(host)) {
         if (!proxy._warned) proxy._warned = new Set();
         if (!proxy._warned.has(host)) {
             proxy._warned.add(host);
@@ -566,11 +571,16 @@ async function proxy(req, res) {
             .end();
     }
 
-    const safe = await resolveSafeHost(host);
-    if (!safe.ok) return res.status(403).end();
+    let prendre;
+    if (duServeur) prendre = () => serveurs.telechargerImage(url);
+    else {
+        const safe = await resolveSafeHost(host);
+        if (!safe.ok) return res.status(403).end();
+        prendre = () => telecharger(url, safe.ip);
+    }
 
     try {
-        const img = await fetchImage(url, safe.ip);
+        const img = await fetchImage(url, prendre);
         // Le disque d'abord : si l'insertion mémoire évince cette image
         // aussitôt (grosse planche, cache plein), elle reste au moins ici.
         poserSurDisque(url, img.buf, img.type).then(evincer).catch(() => {});
@@ -639,14 +649,19 @@ async function verifierImage(url) {
     if (!url || !/^https?:\/\//i.test(url)) return false;
     let host;
     try { host = new URL(url).hostname; } catch (e) { return false; }
-    if (!hostAllowed(host)) return false;
+    const duServeur = serveurs.estImage(url);
+    if (duServeur ? !serveurs.lireImage(url) : !hostAllowed(host)) return false;
     if (await surDisque(url)) return true;
     if (cache.has(url)) return true;
     if (hoteEnPause(host)) return false;
-    const safe = await resolveSafeHost(host);
-    if (!safe.ok) return false;
+    let prendre = () => serveurs.telechargerImage(url);
+    if (!duServeur) {
+        const safe = await resolveSafeHost(host);
+        if (!safe.ok) return false;
+        prendre = () => telecharger(url, safe.ip);
+    }
     try {
-        const img = await fetchImage(url, safe.ip);
+        const img = await fetchImage(url, prendre);
         poserSurDisque(url, img.buf, img.type).then(evincer).catch(() => {});
         noterSuccesHote(host);
         mortes.delete(url);
