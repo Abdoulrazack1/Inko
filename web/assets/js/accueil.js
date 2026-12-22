@@ -75,6 +75,8 @@
             const st = await API.me.stats();
             const t = st.totals || {};
             const serie = st.streak?.current || 0;
+            // Rien de lu : des zéros en tête de page n'apprennent rien.
+            if (!t.chapters_read) { el.innerHTML = ''; return; }
             // Une phrase, pas trois tuiles encadrées : on ne vient jamais sur
             // l’accueil pour ces chiffres, et ils pesaient autant que la série
             // qu’on est en train de lire.
@@ -129,7 +131,7 @@
         // exactement pour les comptes neufs, les plus interessants a
         // mesurer. Verifie dans le navigateur : sans reprise, l'accueil
         // ne relevait rien du tout.
-        if (!entrees.length) { rendreAccueilVide(zone); accueilPret(); return; }
+        if (!entrees.length) { await rendreAccueilVide(zone); accueilPret(); return; }
 
         // Titre et couverture : d'abord ceux de la bibliothèque (aucun appel
         // réseau), la source seulement pour ce qui manque.
@@ -147,7 +149,7 @@
             }
         }));
         const visibles = entrees.filter(e => e.title);
-        if (!visibles.length) { rendreAccueilVide(zone); return; }
+        if (!visibles.length) { await rendreAccueilVide(zone); return; }
 
         const [une] = visibles;
         const pct = (e) => MH.isNovelSource(e.source)
@@ -230,21 +232,15 @@
         } });
     }
 
-    // Premier lancement, rien de lu : on dit par où commencer.
-    function rendreAccueilVide(zone) {
-        zone.innerHTML = `
-            <div class="cont-empty">
-                <div class="cont-empty-kanji" aria-hidden="true">愛</div>
-                <div>
-                    <h2>Par où commencer ?</h2>
-                    <p>Cherche une série que tu connais, parcours le catalogue de tes sources, ou ouvre tes propres fichiers EPUB, CBZ ou PDF.</p>
-                    <div class="cont-empty-actions">
-                        <a class="btn btn-primary" href="catalogue.html">Parcourir le catalogue</a>
-                        <a class="btn btn-ghost" href="recherche.html">Rechercher</a>
-                        <a class="btn btn-ghost" href="import.html">Importer un fichier</a>
-                    </div>
-                </div>
-            </div>`;
+    // Rien de commencé : l'écran complet a son module (accueil-debut.js), que
+    // quelqu'un qui lit déjà ne télécharge pas.
+    async function rendreAccueilVide(zone) {
+        try {
+            if (!window.MHAccueilDebut) await MH.charger('assets/js/accueil-debut.js');
+            await window.MHAccueilDebut.poser(zone, { favoris: favoris.filter((f) => MH.cachees?.visible(f) ?? true), populaires, source: MH.sourceName?.(API.sources.current) || '' });
+        } catch (e) {
+            MH.poserEtatVide(zone, { icone: 'book', titre: 'Rien en cours de lecture', actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }] });
+        }
     }
 
     // ── 2. Nouveaux chapitres des séries suivies ───────────
@@ -402,6 +398,8 @@
     ONGLETS.forEach(([id]) => document.getElementById(id)?.addEventListener('click', () => choisirOnglet(id)));
 
     // ── 4 & 5. Découverte : populaire, dernières sorties, recommandation ──
+    let populairesArrivees;
+    const populaires = new Promise((ok) => { populairesArrivees = ok; });   // pour l'accueil d'un compte neuf
     async function chargerDecouverte() {
         const nomSrc = MH.sourceName?.(API.sources.current) || API.sources.current || '';
         // Les trois entrées partagent un titre : c’est l’onglet actif qui dit
@@ -427,9 +425,10 @@
             MH.markFavorites?.(track);
             return items;
         };
-        const populaires = rendre('shelfPopularTrack', pop, m => [m.year, STATUTS[m.status]].filter(Boolean).join(' · '));
+        const suivies = rendre('shelfPopularTrack', pop, m => [m.year, STATUTS[m.status]].filter(Boolean).join(' · '));
         rendre('shelfLatestTrack', lat, m => m.updatedAt ? MH.relTime(m.updatedAt) : (STATUTS[m.status] || ''));
-        rendreReco(populaires);
+        populairesArrivees(suivies);
+        rendreReco(suivies);
     }
 
     // Recommandation par tags croisés (reco-tags.js) : un profil tiré de TOUT

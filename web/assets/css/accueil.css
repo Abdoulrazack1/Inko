@@ -89,19 +89,6 @@ html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top
    qui vaut pour tout le rang ne marque rien. */
 #shelfNew .card-fav-btn { display: none; }
 
-/* Quand il n’y a rien à montrer, il n’y a surtout aucune raison de
-   dessiner une boîte vide. C’est le seul écran de l’application où les
-   couvertures manquent : le sceau de la marque y devient la seule image,
-   et il est grand, comme un cachet sur une page blanche. */
-.cont-empty { display: flex; gap: var(--sp-6); align-items: center;
-    min-height: clamp(280px, 30vw, 360px); }
-.cont-empty-kanji { font-size: clamp(92px, 13vw, 168px); line-height: .85; color: var(--accent-text, var(--accent));
-    font-weight: 700; flex: 0 0 auto; }
-.cont-empty h2 { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: clamp(24px, 3vw, 34px);
-    letter-spacing: -.02em; line-height: 1.1; }
-.cont-empty p { margin: 0 0 18px; color: var(--text2); font-size: var(--t-m); max-width: 46ch; }
-.cont-empty-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
-
 /* ── Rayons ──────────────────────────────────────────────── */
 /* ── Trois poids, et non cinq rangées identiques ──────────────
    Ce que tu suis vient en grand ; ce que tu as mis de côté est une pile,
@@ -208,7 +195,6 @@ html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top
   .home { --page-marge: var(--sp-4); padding-top: var(--sp-4); }
   /* Le rang court jusqu'au bord de l'écran : la couverture coupée dit qu'il continue. */
   .shelf-track { --rail: 124px; gap: 10px; margin: 0 calc(-1 * var(--page-marge)); padding-inline: var(--page-marge); scroll-padding-inline: var(--page-marge); }
-  .cont-empty { flex-direction: column; align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cont-skel, .shelf-card--skel .shelf-cover { animation: none; }

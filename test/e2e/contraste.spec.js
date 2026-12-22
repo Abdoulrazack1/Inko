@@ -40,8 +40,18 @@ const TOUR_KEY = 'inko_tour_done';
 
 /** Calcule le contraste de chaque texte réellement rendu. Exécuté DANS la page. */
 const SCANNER = function (hors = false) {
+    // `oklch(.915 .05 28)` porte une clarté, une vivacité et un angle : lus comme
+    // des composantes, ils donnaient un fond presque noir. Le navigateur traduit.
+    const toile = document.createElement('canvas'); toile.width = toile.height = 1;
+    const encre = toile.getContext('2d', { willReadFrequently: true });
+    const traduire = (c) => {
+        encre.clearRect(0, 0, 1, 1); encre.fillStyle = c; encre.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = encre.getImageData(0, 0, 1, 1).data;
+        return [r, g, b, a / 255];
+    };
     const lire = (c) => {
         if (!c) return null;
+        if (/^(ok)?l(ab|ch)\(/.test(c)) return traduire(c);
         const m = c.match(/[\d.]+/g);
         if (!m || m.length < 3) return null;
         // `color(srgb r g b / a)` porte des composantes 0-1, `rgb()` du 0-255.

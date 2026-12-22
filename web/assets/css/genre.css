@@ -1,7 +1,7 @@
 /* ── Page d'un genre (DEC-04) ── */
 .ge-page { padding-top: var(--sp-4); padding-bottom: var(--sp-6); }
 /* UXD-85 : la tuile de la recherche, en grand. Le signe et la teinte viennent
-   de .signe-genre (recherche.css). */
+   de .signe-genre (genres.css). */
 .ge-affiche { --signe-taille: 300px; margin-bottom: var(--sp-5); padding: var(--sp-6); }
 .ge-sur { margin: 0; color: var(--text2); font-size: var(--t-s); font-weight: 600; }
 .ge-page h1 { margin: 0; font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem); line-height: 1.02; overflow-wrap: anywhere; }
