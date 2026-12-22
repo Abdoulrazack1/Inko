@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Noter et donner mon avis…": "Rate and review…",
+    "Choisis une étoile (sa moitié gauche : une demie)": "Pick a star (its left half: a half star)",
+    "À jour ✓": "Up to date ✓",
     "Ce que les autres voient quand tu partages ton profil.": "What others see when you share your profile.",
     "Exporter ou effacer": "Export or erase",
     "Toutes mes statistiques": "All my statistics",
@@ -642,7 +645,6 @@
     "Effacer tout l'historique": "Clear all history",
     "Empreinte vérifiée à l’installation :": "Fingerprint checked on install:",
     "En bibliothèque": "In library",
-    "En bref": "At a glance",
     "En ce moment : rien (de jour)": "Right now: nothing (daytime)",
     "En cours": "Ongoing",
     "En pause": "On hold",
@@ -2585,6 +2587,14 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    [
+      "^(\\d+) à lire, environ (.+)$",
+      "$1 to read, about $2"
+    ],
+    [
+      "^Dessin : (.+)$",
+      "Art: $1"
+    ],
     [
       "^Détails · images sur (\\d+) autres serveurs$",
       "Details · images on $1 other servers"

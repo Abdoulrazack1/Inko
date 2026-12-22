@@ -1,6 +1,7 @@
 // Retirer sa note depuis la fiche, avec le vrai serveur et la vraie base.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
+const { figer } = require('../helpers/donnees-figees');
 
 test.use({ serviceWorkers: 'block' });
 
@@ -25,4 +26,17 @@ test('noter, retirer, annuler : le serveur suit, et le bouton se montre au bon m
     await expect(page.locator('#rateHint')).toContainText('4,0/5');
     expect(await maNote()).toBe(8);
     await page.evaluate(() => window.API.ratings.remove('note-e2e'));
+});
+
+test('au téléphone, on note depuis le menu de la bibliothèque', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await figer(page, 'light');
+    await page.goto('/serie.html?id=ref-0&source=weebcentral');
+    await expect(page.locator('#ratingCard')).toBeHidden();
+    await page.locator('#btnFavorite').click();
+    await page.getByRole('menuitem', { name: 'Noter et donner mon avis…' }).click();
+    await expect(page.locator('.rate-stars')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#noteArea')).toBeVisible();
+    await page.getByRole('button', { name: 'Aperçu' }).click();
+    await expect(page.locator('#ratingCard')).toBeHidden();
 });
