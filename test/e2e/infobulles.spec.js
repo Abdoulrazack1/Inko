@@ -27,6 +27,13 @@ test('au survol : la phrase et sa touche, puis tout redevient comme avant', asyn
 test('au clavier elle s’ouvre, Échap la ferme', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/catalogue.html', { waitUntil: 'networkidle' });
+    // Les suggestions ouvertes ne retiennent pas la tabulation : Tab mène à la
+    // commande suivante, et la liste se ferme.
+    await page.locator('#headerSearch').focus();
+    await expect(page.locator('#searchDropdown a').first()).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#btnMusic')).toBeFocused();
+    await expect(page.locator('#searchDropdown')).toBeHidden();
     // L'en-tête se redessine quand le compte arrive : le focus posé avant s'y perdrait.
     await expect(async () => {
         await page.locator('#headerSearch').focus();
