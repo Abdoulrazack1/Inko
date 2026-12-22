@@ -32,7 +32,7 @@ test('poser un rappel à date, le remplacer par un seuil de chapitres, puis le r
     await expect(feuille.locator('.mh-feuille-titre')).toHaveText('Me rappeler « Série à reprendre »');
     await feuille.getByRole('button', { name: 'Dans deux semaines' }).click();
     await expect(feuille).toHaveCount(0);
-    expect(envois.at(-1)).toEqual(['PUT', { jours: 14 }]);
+    await expect.poll(() => envois.at(-1)).toEqual(['PUT', { jours: 14 }]);
     await expect(page.locator('#btnRappel .serie-pop-val')).toHaveText(/^Le /);
 
     // Un second choix remplace le premier.
@@ -42,13 +42,13 @@ test('poser un rappel à date, le remplacer par un seuil de chapitres, puis le r
     await page.locator('#btnRappel').click();
     await expect(page.locator('.mh-feuille .rappel-actuel')).toContainText('Rappel prévu');
     await page.locator('.mh-feuille').getByRole('button', { name: 'Quand 10 chapitres attendent' }).click();
-    expect(envois.at(-1)).toEqual(['PUT', { chapitres: 10 }]);
+    await expect.poll(() => envois.at(-1)).toEqual(['PUT', { chapitres: 10 }]);
     await expect(page.locator('#btnRappel .serie-pop-val')).toHaveText('À 10 chapitres non lus');
 
     await page.reload();
     await ouvrirMenu();
     await page.locator('#btnRappel').click();
     await page.locator('.mh-feuille').getByRole('button', { name: 'Retirer le rappel' }).click();
-    expect(envois.at(-1)).toEqual(['DELETE', null]);
+    await expect.poll(() => envois.at(-1)).toEqual(['DELETE', null]);
     await expect(page.locator('#btnRappel .serie-pop-val')).toHaveText('Aucun');
 });

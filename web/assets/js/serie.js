@@ -518,20 +518,21 @@
             const btn = e.currentTarget;
             if (favorited) { menus.ouvrir(btn, document.getElementById('libMenu')); return; }
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour suivre une série'); return; }
-            btn.disabled = true;
+            const neuve = !libStatus;
+            favorited = true;
+            if (neuve) libStatus = 'reading';
+            renderHero();   // fait apparaître alertes, épingle, changement de source
+            const b2 = document.getElementById('btnFavorite');
+            const m2 = document.getElementById('libMenu');
+            if (b2 && m2) menus.ouvrir(b2, m2);   // UX-10 : même chemin, donc fermable par Retour
             try {
-                await API.me.addFavorite(manga.id, { title: manga.title, cover: manga.cover || manga.coverThumb });
-                favorited = true;
-                if (!libStatus) {
-                    try { await API.me.setLibrary(manga.id, 'reading'); libStatus = 'reading'; } catch (er) { window.MH?.err?.('serie.js', er); }
-                }
+                await ecrire(async () => {
+                    await API.me.addFavorite(manga.id, { title: manga.title, cover: manga.cover || manga.coverThumb });
+                    if (neuve) await API.me.setLibrary(manga.id, 'reading').catch((er) => window.MH?.err?.('serie.js', er));
+                }, () => { favorited = false; if (neuve) libStatus = null; renderHero(); });
                 // FEA-22 : déjà suivie sur une autre source ? On le dit tout de suite.
                 if (!MH.signalerDoublonAjout(manga.title, API.sources.current, manga.id)) MH.toast('Ajoutée à ta bibliothèque');
-                renderHero();   // fait apparaître alertes, épingle, changement de source
-                const b2 = document.getElementById('btnFavorite');
-                const m2 = document.getElementById('libMenu');
-                if (b2 && m2) menus.ouvrir(b2, m2);   // UX-10 : même chemin, donc fermable par Retour
-            } catch (err) { MH.toastErreur(err); btn.disabled = false; }
+            } catch (err) { window.MH?.err?.('serie.js', err); }
         });
 
         document.getElementById('btnUnfav')?.addEventListener('click', async () => {
@@ -572,19 +573,24 @@
 
         document.getElementById('serieStatus')?.addEventListener('change', async (e) => {
             if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour suivre ta lecture'); e.target.value = libStatus || ''; return; }
-            const status = e.target.value;
+            const status = e.target.value, libelle = e.target.options[e.target.selectedIndex].text;
+            const avant = { favorited, libStatus };
+            if (status) favorited = true;
+            libStatus = status || null;
+            updateFavBtn();
             try {
-                if (status && !favorited) {
-                    await API.me.addFavorite(manga.id, { title: manga.title, cover: manga.cover || manga.coverThumb });
-                    favorited = true; updateFavBtn();
-                }
-                await API.me.setLibrary(manga.id, status || null);
-                libStatus = status || null;
-                updateFavBtn();
+                await ecrire(async () => {
+                    if (status && !avant.favorited) await API.me.addFavorite(manga.id, { title: manga.title, cover: manga.cover || manga.coverThumb });
+                    await API.me.setLibrary(manga.id, status || null);
+                }, () => {
+                    ({ favorited, libStatus } = avant);
+                    e.target.value = libStatus || '';
+                    updateFavBtn();
+                });
                 if (status) { try { window.AniList?.syncByTitle(manga.title, { status }); } catch (e) { window.MH?.err?.('serie.js', e); } }
-                MH.toast(status ? 'Statut : ' + e.target.options[e.target.selectedIndex].text : 'Statut retiré');
+                MH.toast(status ? 'Statut : ' + libelle : 'Statut retiré');
                 if (status === 'completed') proposerNotation();
-            } catch (err) { MH.toastErreur(err); }
+            } catch (err) { window.MH?.err?.('serie.js', err); }
         });
 
         // Audit AMEL-54 : bascule de surveillance. On ne recharge pas la fiche
@@ -1094,30 +1100,6 @@
         } catch (e) { MH.toastErreur(e); }
     }
 
-
-    // ── Annulation d'un marquage en masse (audit AMEL-40) ────
-    // « Tout lu » touche des centaines de chapitres d'un coup et n'avait aucun
-    // retour arrière. La frontière entre lu et non lu est pourtant la donnée la
-    // plus longue à reconstituer à la main.
-    //
-    // Une barre visible et persistante, pas un simple message : un toast de
-    // trois secondes ne laisse pas le temps de réaliser qu'on s'est trompé.
-    // Elle reste jusqu'à ce qu'on l'utilise ou qu'on la ferme.
-    // La barre est désormais `MH.annuler` : elle était construite ici, à la
-    // main, alors que `.undo-bar` est déclarée dans `global.css` depuis
-    // l'audit AMEL-40. Trois autres gestes qui défont du travail n'en
-    // avaient aucune, faute d'un endroit où la prendre.
-    function proposerAnnulation(nouveaux) {
-        if (!nouveaux.length) { MH.toast?.('Tous les chapitres étaient déjà lus'); return; }
-        MH.annuler(`${nouveaux.length} chapitre(s) marqué(s) comme lus.`, {
-            surAnnulation: async () => {
-                await API.me.unmarkChaptersBulk(manga.id, nouveaux);
-                nouveaux.forEach(id => readChapsSet.delete(id));
-                renderTab('chapitres'); renderSidebar();
-                MH.toast?.(`${nouveaux.length} chapitre(s) remis en non-lus`);
-            },
-        });
-    }
 
     // ── Téléchargement d'une plage (audit AMEL-99) ───────────
     // Le bouton n'existait que dans le lecteur, chapitre par chapitre :
@@ -1786,6 +1768,16 @@
         seule.addEventListener('change', () => { changer(); document.getElementById('chapEquipeSeule')?.focus(); });
     }
 
+    // UXD-28 : l'écran change au clic, l'écriture part derrière. Une par une et
+    // dans l'ordre des clics : « Suivre » puis « Terminée » ne se croisent pas,
+    // et un échec rend l'écran à son état d'avant.
+    let ecritures = Promise.resolve();
+    function ecrire(envoi, defaire) {
+        const suite = ecritures.then(envoi);
+        ecritures = suite.then(() => {}, () => {});
+        return suite.catch((err) => { defaire(); MH.toastErreur(err); throw err; });
+    }
+
     let chapSautId = null;   // FIC-06 : chapitre où mène le dernier numéro tapé
     function renderChapterRow(c) {
         const isRead = readChapsSet.has(c.id);
@@ -1998,24 +1990,7 @@
             window.location.href = MH.readerHref(manga.id, c.id, API.sources.current);
         });
 
-        if (markAll) markAll.addEventListener('click', async () => {
-            if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
-            const items = chapters.map(c => ({ chapterId: c.id, chapter: c.chapter }));
-            if (!items.length) return;
-            markAll.disabled = true; const lbl = markAll.textContent; markAll.textContent = '…';
-            try {
-                // Audit AMEL-40 : on retient ce qui n'était PAS lu avant, et
-                // seulement cela. Annuler en démarquant tout effacerait aussi
-                // les chapitres lus de longue date — l'annulation ferait alors
-                // plus de dégâts que l'action qu'elle répare.
-                const nouveaux = chapters.filter(c => !readChapsSet.has(c.id)).map(c => c.id);
-                await API.me.markChaptersBulk(manga.id, items);
-                chapters.forEach(c => readChapsSet.add(c.id));
-                render(); renderSidebar();
-                proposerAnnulation(nouveaux);
-            } catch (e) { MH.toast?.('Erreur : ' + e.message); }
-            finally { markAll.disabled = false; markAll.textContent = lbl; }
-        });
+        if (markAll) markAll.addEventListener('click', () => marquerLot(chapters, true).catch(() => {}));
 
         const VIDES = { unread: 'Tout est lu ✓', read: 'Aucun chapitre lu', signets: 'Aucun signet dans cette série', telecharges: 'Aucun chapitre téléchargé sur cet appareil' };
         // L'appareil répond après le premier affichage : la liste n'attend pas.
@@ -2048,23 +2023,31 @@
             chapitres: () => chapters,
             affiches: () => affiches.map(c => String(c.id)),
             telecharger: window.DlFile && !MH.isNovelSource(API.sources.current) ? mettreEnFile : null,
-            marquer: async (lot, lu) => {
-                if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
-                // Seuls les chapitres qui changent vraiment : c'est eux qu'« Annuler » rendra.
-                const change = lot.filter(c => readChapsSet.has(c.id) !== lu);
-                if (!change.length) { MH.toast?.(lu ? 'Ces chapitres étaient déjà lus' : 'Ces chapitres étaient déjà non lus'); return; }
-                const poser = async (oui) => {
-                    if (oui) await API.me.markChaptersBulk(manga.id, change.map(c => ({ chapterId: c.id, chapter: c.chapter })));
-                    else await API.me.unmarkChaptersBulk(manga.id, change.map(c => c.id));
-                    change.forEach(c => (oui ? readChapsSet.add(c.id) : readChapsSet.delete(c.id)));
-                    renderSidebar();
-                };
-                await poser(lu);
-                render();
-                const s = change.length > 1 ? 's' : '';
-                MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: async () => { await poser(!lu); renderTab('chapitres'); } });
-            },
+            marquer: marquerLot,
         });
+
+        // Marquer lu ou non lu, d'un chapitre à toute la série (AMEL-40, UXD-28).
+        async function marquerLot(lot, lu) {
+            if (!API.isLoggedIn()) { MH.toast?.('Connecte-toi pour suivre ta lecture'); return; }
+            // Seuls les chapitres qui changent vraiment : c'est eux qu'« Annuler » rendra.
+            const change = lot.filter(c => readChapsSet.has(c.id) !== lu);
+            if (!change.length) { MH.toast?.(lu ? 'Ces chapitres étaient déjà lus' : 'Ces chapitres étaient déjà non lus'); return; }
+            const poser = async (oui) => {
+                const peindre = (v) => {
+                    change.forEach(c => (v ? readChapsSet.add(c.id) : readChapsSet.delete(c.id)));
+                    renderSidebar();
+                    // Revenu sur l'onglet entre-temps : la liste d'ici n'est plus à l'écran.
+                    if (activeTab === 'chapitres') { if (el.contains(list)) render(); else renderTab('chapitres'); }
+                };
+                peindre(oui);
+                await ecrire(() => (oui
+                    ? API.me.markChaptersBulk(manga.id, change.map(c => ({ chapterId: c.id, chapter: c.chapter })))
+                    : API.me.unmarkChaptersBulk(manga.id, change.map(c => c.id))), () => { MH.fermerAnnulation(); peindre(!oui); });
+            };
+            const s = change.length > 1 ? 's' : '';
+            MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: () => poser(!lu) });
+            return poser(lu);
+        }
 
         function render() {
             const q = chapFilter.toLowerCase();
@@ -2159,6 +2142,8 @@
     function renderSidebar() {
         const el = document.getElementById('serieSidebar');
         if (!el) return;
+        // La note et l'avis en cours de frappe survivent à un chapitre marqué lu.
+        const noteAvant = el.querySelector('#ratingBody:has(.rate-stars)');
         const chapRead = readChapsSet.size;
         // Zéro chapitre connu : on ne sait pas ce qu'il reste. L'écran annonçait
         // « 0 / 1, 1 restant, 4 min » pour une série sans chapitre.
@@ -2224,7 +2209,7 @@
             if (resumeChap) window.location.href = MH.readerHref(manga.id, resumeChap, API.sources.current);
         });
 
-        renderRating();
+        if (noteAvant) el.querySelector('#ratingBody').replaceWith(noteAvant); else renderRating();
         renderNote();
         renderPositions();
     }
@@ -2271,6 +2256,7 @@
         if (!body) return;
         let data = { average: null, count: 0, mine: null };
         try { data = await API.ratings.get(manga.id); } catch (e) { window.MH?.err?.('serie.js', e); }
+        if (!body.isConnected) return;   // la colonne a été refaite pendant l'attente
 
         // Audit AMEL-47 : la note est stockée sur 10 et affichée en 5 étoiles
         // avec demis — deux fois plus de granularité sans changer le repère
@@ -2331,22 +2317,26 @@
             h.addEventListener('mouseenter', () => peindre(+h.dataset.v));
             h.addEventListener('focus', () => peindre(+h.dataset.v));
             h.addEventListener('click', async () => {
-                const v = +h.dataset.v;
+                const v = +h.dataset.v, avant = note10;
+                const noter = (n) => {
+                    note10 = n; peindre(n);
+                    document.getElementById('btnRetirerNote').hidden = !n;
+                    const hint = document.getElementById('rateHint');
+                    if (hint) hint.textContent = n ? `Ta note : ${(n / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer`
+                        : 'Clique une étoile (ou sa moitié gauche) pour noter';
+                };
+                noter(v);
                 try {
                     // On garde l'avis deja saisi pour ne pas l'ecraser en notant.
                     const review = document.getElementById('reviewText')?.value.trim() || null;
-                    await API.ratings.set(manga.id, { rating: v, review });
-                    note10 = v; peindre(v);
+                    await ecrire(() => API.ratings.set(manga.id, { rating: v, review }), () => { if (note10 === v) noter(avant); });
                     avisEnregistre = review;
-                    document.getElementById('btnRetirerNote').hidden = false;
-                    const hint = document.getElementById('rateHint');
-                    if (hint) hint.textContent = `Ta note : ${(v / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer`;
                     // La comparaison au public n'a de sens qu'avec la note
                     // COURANTE : rendue une seule fois, elle serait restée
                     // muette pour quiconque note depuis un panneau vierge.
                     afficherScoreAniList(v);
                     MH.toast(`Note ${(v / 2).toFixed(1).replace('.', ',')}/5`);
-                } catch (e) { MH.toastErreur(e); }
+                } catch (e) { window.MH?.err?.('serie.js', e); }
             });
         });
         body.querySelector('.rate-stars')?.addEventListener('mouseleave', () => peindre(note10));

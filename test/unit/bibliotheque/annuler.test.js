@@ -80,7 +80,7 @@ test('le texte est posé comme du texte, jamais comme du balisage', () => {
 
 test('les quatre gestes destructeurs l’utilisent', () => {
     const attendus = [
-        ['serie.js', /MH\.annuler\(`\$\{nouveaux\.length\} chapitre/],
+        ['serie.js', /MH\.annuler\(`\$\{change\.length\} chapitre/],
         ['collection-detail.js', /MH\.annuler\(`« \$\{retiree\.title/],
         ['bibliotheque.js', /MH\.annuler\(`\$\{r\.total\} chapitre/],
         ['nouveautes.js', /MH\.annuler\(`\$\{r\.total\} chapitre/],

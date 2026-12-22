@@ -55,8 +55,10 @@ test('réseau coupé : le geste est gardé pour plus tard', async (t) => {
     const p = await ouvrir(t, { sup: { 'POST /me/favorites': () => { throw new TypeError('Failed to fetch'); } } });
     (await p.attendre(() => p.$('#btnFavorite'), 'le bouton')).click();
     await p.attendre(() => !/Ajouter à ma/.test(p.texte('#btnFavorite')), 'la série suivie à l’écran');
-    const file = JSON.parse(p.w.localStorage.getItem('inko_offline_queue_v1') || '[]');
-    assert.ok(file.some((e) => e.method === 'POST' && e.path === '/me/favorites' && e.body.mangaId === 'm1'), JSON.stringify(file));
+    // L'écran change au clic (UXD-28) ; l'envoi, lui, a échoué puis s'est rangé.
+    await p.attendre(() => JSON.parse(p.w.localStorage.getItem('inko_offline_queue_v1') || '[]')
+        .some((e) => e.method === 'POST' && e.path === '/me/favorites' && e.body.mangaId === 'm1'), 'le geste dans la file');
+    assert.doesNotMatch(p.texte('#btnFavorite'), /Ajouter à ma/);
 });
 
 test('retirer : la question cite le titre sans le déformer, puis le retrait part', async (t) => {
