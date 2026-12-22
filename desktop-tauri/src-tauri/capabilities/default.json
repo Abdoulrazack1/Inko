@@ -7,6 +7,12 @@
     "urls": ["http://127.0.0.1:8088/*"]
   },
   "permissions": [
+    "allow-autostart-actif",
+    "allow-definir-autostart",
+    "allow-jeton-lancement",
+    "allow-ouvrir-site",
+    "allow-ouvertures-en-attente",
+    "allow-lire-fichier",
     "core:default",
     "core:window:allow-minimize",
     "core:window:allow-maximize",
