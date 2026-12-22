@@ -82,8 +82,8 @@
    (rayon 30, bordé, actif en orange pâle), le statut (rayon 20, bordé,
    actif en aplat orange), la langue (idem) et les filtres rapides
    (idem). Quarante-trois pilules bordées dans la colonne de gauche.
-   Un seul objet, et l’actif marqué comme partout ailleurs désormais :
-   un pas de clarté, l’encre pleine, un filet d’accent à gauche. */
+   Un seul objet, et l’actif marqué comme partout ailleurs : l’encre
+   pleine (UXD-49). */
 .filter-tag, .filter-status-btn, .quick-filter-btn {
   padding: var(--puce-rembourrage); background: var(--bg3); border: 0;
   border-radius: var(--puce-rayon); font-size: var(--puce-taille); color: var(--text2);
@@ -92,8 +92,7 @@
 }
 .filter-tag:hover, .filter-status-btn:hover, .quick-filter-btn:hover { background: var(--bg4); color: var(--text); }
 .filter-tag.active, .filter-status-btn.active, .quick-filter-btn.active {
-  background: var(--bg4); color: var(--text); font-weight: var(--puce-graisse-on);
-  box-shadow: inset 2px 0 0 var(--accent);
+  background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on);
 }
 /* Audit AMEL-05 : troisième état, « exclu ». Il ne doit pas ressembler à
    « inclus » : couleur de rejet, texte barré et préfixe « − » posé dans le
@@ -222,6 +221,7 @@
 }
 .view-btn:first-child { border-radius: var(--radius2) 0 0 var(--radius2); }
 .view-btn:last-child { border-radius: 0 var(--radius2) var(--radius2) 0; border-left: none; }
+@media (max-width: 640px), (pointer: coarse) { .view-btn { width: 40px; height: 44px; } }
 .view-btn.active { background: var(--bg4); color: var(--text); border-color: var(--border2); }
 .sort-select { --champ-bordure: var(--border); height: 32px; }
 .sort-select:focus { outline: none; border-color: var(--orange); }
@@ -311,7 +311,6 @@
   .catalogue-title { font-size: var(--t-xl); }
   .catalogue-desc { font-size: var(--t-s); }
   .filter-tags { gap: var(--sp-1); }
-  .filter-tag, .filter-status-btn, .quick-filter-btn { font-size: var(--puce-taille); padding: var(--puce-rembourrage); }
 }
 
 /* ══ Échelle de colonnes TACTILE (audit IX.5) ═══════════

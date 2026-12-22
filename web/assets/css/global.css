@@ -1335,11 +1335,15 @@ html[data-densite="spacieux"] {
   --pastille-rayon:       999px;
   --pastille-graisse:     700;
 
-  --puce-taille:      12px;
-  --puce-rembourrage: 4px 10px;
+  --puce-taille:      var(--t-s);
+  --puce-rembourrage: 5px 12px;
   --puce-rayon:       999px;
   --puce-graisse:     500;
   --puce-graisse-on:  600;   /* la puce allumée */
+  /* UXD-49 : sept dessins de puce allumée. L'encre pleine se voit partout, et
+     laisse l'accent aux boutons qui font avancer. */
+  --puce-on-fond:     var(--text);
+  --puce-on-encre:    var(--bg);
 }
 
 /* ── La grille de cartes ───────────────────────────
@@ -1367,7 +1371,7 @@ html[data-densite="spacieux"] {
   --grille-gouttiere-dense: 10px;
 }
 
-@media (pointer: coarse) { :root { --densite: 1; } }
+@media (pointer: coarse) { :root { --densite: 1; --puce-rembourrage: 8px 14px; } }
 
 /* Tag / genre pill */
 .tag {
