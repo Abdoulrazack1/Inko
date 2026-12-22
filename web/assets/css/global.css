@@ -1459,9 +1459,9 @@ html[data-densite="spacieux"] {
 :root {
   --champ-fond:        var(--bg3);
   --champ-bordure:     var(--border2);
-  --champ-rembourrage: 9px 13px;
-  --champ-rayon:       var(--radius2);
-  --champ-taille:      13px;
+  --champ-rembourrage: var(--sp-2) var(--sp-3);
+  --champ-rayon:       var(--r-controle);
+  --champ-taille:      var(--t-s);
 }
 /* Case à cocher et son libellé : réglages du lecteur (AMEL-17) et Paramètres. */
 .rs-check {
@@ -1478,11 +1478,12 @@ html[data-densite="spacieux"] {
    12,5px. Le même contrôle, deux dessins, selon le lecteur où on se
    trouvait. */
 .sort-select,
-.reader-chap-select { --champ-rembourrage: 0 10px; --champ-taille: 12px; }
+.reader-chap-select { --champ-rembourrage: 0 10px; --champ-taille: var(--t-s); }
 
 /* Les familles déjà en place : elles ont perdu leurs cinq
    déclarations et prennent celles-ci. */
 .champ,
+.set-input,
 .se-input,
 .lib2-search,
 .jr-search,
@@ -2010,7 +2011,7 @@ a[data-nsfw] .manga-card-cover::after,
 .list-modal-close { background: none; border: none; color: var(--text3); font-size: var(--t-l); cursor: pointer; line-height: 1; }
 .list-modal-close:hover { color: var(--text); }
 .list-modal-label { display: block; font-size: var(--t-s); color: var(--text2); margin: var(--sp-3) 0 6px; }
-.list-modal-input { --champ-bordure: var(--border); --champ-taille: 14px; --champ-rembourrage: 10px 12px; width: 100%; font-family: inherit; outline: none; resize: vertical; }
+.list-modal-input { --champ-bordure: var(--border); --champ-rembourrage: var(--sp-3); width: 100%; font-family: inherit; outline: none; resize: vertical; }
 .list-modal-input:focus { border-color: var(--orange); }
 .list-modal-check { display: flex; align-items: center; gap: var(--sp-2); margin-top: 14px; font-size: var(--t-s); color: var(--text2); cursor: pointer; }
 .list-modal-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }

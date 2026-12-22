@@ -308,7 +308,7 @@
 .chap-filters select { margin-left: auto; cursor: pointer; }
 .chap-plus { position: relative; }
 .chapters-controls .chap-plus-btn { display: grid; place-items: center; width: 34px; padding: 0; }
-.chap-search-input { --champ-taille: var(--t-s); --champ-rembourrage: 0 12px; --champ-fond: var(--bg4); --champ-rayon: 20px; height: 32px; flex: 1 1 0; width: 0; min-width: 0; max-width: 260px; transition: border-color var(--transition); }
+.chap-search-input { --champ-taille: var(--t-s); --champ-rembourrage: 0 12px; --champ-fond: var(--bg4); height: 32px; flex: 1 1 0; width: 0; min-width: 0; max-width: 260px; transition: border-color var(--transition); }
 .chap-search-input:focus {
   outline: none;
   border-color: var(--orange);
@@ -678,7 +678,7 @@
 }
 .comment-opt select {
   background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
-  border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-xs);
+  border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-s);
   font-family: inherit; cursor: pointer; max-width: 220px;
 }
 .comment-opt-check input { cursor: pointer; }

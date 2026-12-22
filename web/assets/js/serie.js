@@ -1375,7 +1375,7 @@
                         <div class="comment-compose-opts">
                             <label class="comment-opt" title="Qui pourra lire ce commentaire">
                                 <span>Visible par</span>
-                                <select id="commentVis">
+                                <select id="commentVis" class="champ">
                                     <option value="private"  ${portee === 'private'  ? 'selected' : ''}>Moi seul</option>
                                     <option value="instance" ${portee === 'instance' ? 'selected' : ''}>Les membres</option>
                                     <option value="public"   ${portee === 'public'   ? 'selected' : ''}>Tout le monde</option>
@@ -2210,8 +2210,8 @@
         <div class="sidebar-note card" id="noteCard" style="padding:14px">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Ma note perso</h2>
                 <span id="noteStatus" style="font-size:var(--t-xs);color:var(--text3)"></span></div>
-            <textarea id="noteArea" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"
-                style="width:100%;margin-top:8px;min-height:78px;resize:vertical;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-size:var(--t-s);padding:9px 11px;font-family:inherit;line-height:1.5"></textarea>
+            <textarea id="noteArea" class="champ" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"
+                style="width:100%;margin-top:8px;min-height:78px;resize:vertical;font-family:inherit;line-height:1.5"></textarea>
         </div>`;
 
         document.getElementById('sidebarResumeBtn')?.addEventListener('click', () => {

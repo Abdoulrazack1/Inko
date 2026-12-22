@@ -22,7 +22,7 @@
     font-variant-numeric:tabular-nums; }
 .lib2-tab.active .tab-count { color:var(--text2); }
 .lib2-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
-.lib2-search { --champ-rayon: 9px; flex:1; min-width:200px; }
+.lib2-search { flex:1; min-width:200px; }
 /* Une seule rangée : la recherche cède la place. Avec la police de repli, plus
    large, « Vérifier les chapitres » passait dessous puis remontait, et toute la
    grille sautait. */
