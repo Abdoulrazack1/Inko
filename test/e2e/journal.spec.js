@@ -24,6 +24,23 @@ async function ouvrir(page, notes, theme = 'light') {
     await page.goto('/notes.html');
 }
 
+test('des lectures sans note : jamais « Ton journal est vide » en passant', async ({ page }) => {
+    await ouvrir(page, []);
+    // Les lectures répondent après les notes : c'est là que la page se vidait.
+    await page.route(/\/me\/journal\/activite/, async (r) => {
+        await new Promise((k) => setTimeout(k, 900));
+        await r.fulfill({ json: { jours: [{ jour: '2026-12-01', series: [{ mangaId: 'ref-0', source: 'mangadex', titre: 'Kaze no Uta', chapitres: [12], n: 1 }] }] } });
+    });
+    await page.addInitScript(() => {
+        window.vuVide = false;
+        new MutationObserver(() => { if (document.getElementById('jrOutils')?.hidden) window.vuVide = true; }).observe(document, { childList: true, subtree: true, attributes: true });
+    });
+    await page.goto('/notes.html');
+    await expect(page.locator('.jr-astuce')).toBeVisible();
+    expect(await page.evaluate(() => window.vuVide)).toBe(false);
+    await expect(page.locator('#jrOutils')).toBeVisible();
+});
+
 test.describe('au téléphone', () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
