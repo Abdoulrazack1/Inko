@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Aucune source installée": "No source installed",
+    "Réinstalle ici celles que tu veux parcourir.": "Reinstall here the ones you want to browse.",
+    "Demande à la personne qui gère ce hub d’en installer une.": "Ask the person who runs this hub to install one.",
     "Moins de genres": "Fewer genres",
     "Listes publiques": "Public lists",
     "Ce profil est privé": "This profile is private",
@@ -935,7 +938,6 @@
     "Aucune autre source activée ne propose cette série.": "No other enabled source has this series.",
     "Aucune correspondance": "No match found",
     "Aucune empreinte publiée : installation impossible tant qu’elle manque.": "No fingerprint published: installation impossible until it is.",
-    "Aucune extension installée": "No extensions installed",
     "Aucune image trouvée dans cette archive.": "No image found in this archive.",
     "Aucune lecture cette semaine": "No reading this week",
     "Aucune lecture en cours": "Nothing currently reading",
@@ -1632,7 +1634,6 @@
     "Piste ou station précédente": "Previous track or station",
     "Piste ou station suivante": "Next track or station",
     "Pivoter les planches paysage sur un écran en portrait": "Rotate landscape pages on a portrait screen",
-    "Place une source dans": "Put a source in",
     "Plafond de stockage": "Storage limit",
     "Plafond enregistré": "Limit saved",
     "Plafond enregistré — il s’appliquera au prochain téléchargement en ligne": "Limit saved — it will apply on the next online download",

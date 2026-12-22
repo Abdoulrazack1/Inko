@@ -132,16 +132,6 @@
             return;
         }
 
-        if (!sources.length) {
-            el.innerHTML = `
-            <div class="empty-state">
-                <div style="font-size:var(--t-3xl);margin-bottom:8px"></div>
-                <div style="font-size:var(--t-m);color:var(--text);font-weight:500;margin-bottom:6px">Aucune extension installée</div>
-                <div style="font-size:var(--t-s)">Place une source dans <code>server/extensions/&lt;id&gt;/index.js</code> et redémarre le backend.</div>
-            </div>`;
-            return;
-        }
-
         // Audit AMEL-65 : la sante etait derriere un endpoint reserve a
         // l'admin, alors qu'elle repond a une question d'utilisateur —
         // « pourquoi cette source ne renvoie rien ? ». Chargee ici sans
@@ -153,12 +143,14 @@
         // dur (weebcentral puis sushiscan). Les sources non classees suivent,
         // dans leur ordre d'origine.
         sources = API.sources.sortByPreference(sources);
-        const active = API.sources.current || sources[0].id;
+        const active = API.sources.current || sources[0]?.id;
         // Audit S9/CAT5 : désinstaller/réinstaller impactent toute l'instance —
         // le serveur exige désormais un rôle admin, l'UI s'aligne (les boutons
         // n'apparaissent plus pour un simple compte d'un hub multi-utilisateurs).
         const isAdmin = API.user?.role === 'admin';
 
+        // UXD-86 : la lettre et la teinte de la source, prises de son nom.
+        const lettre = (nom) => MH.html`<div class="source-icon" style="${`--source-h:${window.MHSourceActuelle.teinte(nom)}`}" aria-hidden="true">${(nom || '?')[0].toUpperCase()}</div>`;
         const card = (s) => {
         const disabled = !MH.isSourceEnabled(s.id);
         const h = santeParId.get(s.id);
@@ -167,7 +159,7 @@
              data-langue="${MH.esc(String(s.lang || '').toLowerCase())}" data-type="${(s.type === 'novel' || s.type === 'book') ? 'texte' : 'manga'}"
              data-contenu="${MH.esc(contenuDe(s))}" data-sante="${etatSante(h)}"
              data-texte="${MH.esc([s.name, s.id, s.description, s.lang].join(' ').toLowerCase())}">
-            <div class="source-icon" aria-hidden="true">${MH.esc((s.name || '?')[0])}</div>
+            ${lettre(s.name)}
             <div class="source-meta">
                 <div class="source-name">${MH.esc(s.name)} ${MH.html`${badgeContenu(contenuDe(s))}`}</div>
                 <div class="source-lang">${MH.esc(window.MHSourceActuelle.langue(s.lang))}</div>
@@ -176,6 +168,7 @@
                 <div class="source-desc">${MH.esc(descriptionDe(s))}</div>
                 ${MH.html`${origineDepot(s.depot)}`}
                 ${MH.html`${demenagementPropose(s, h, isAdmin) || verificationDemandee(s, h)}`}
+                ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
                 <details class="source-details">
                     <summary>${MH.esc(resumeDetails(s))}</summary>
                     ${s.serveur ? '' : `<div class="source-version">Version ${MH.esc(s.version)}${pastilleSante(h) ? '' : ' · pas encore interrogée depuis le démarrage'}</div>`}
@@ -187,7 +180,6 @@
                         ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
                     </div>
                 </details>
-                ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
             </div>
             <div class="source-actions">
                 ${disabled
@@ -229,7 +221,7 @@
                     <h2 class="sources-group-title">${title}</h2>
                     <span class="sources-group-count">${list.length}</span>
                 </div>
-                ${list.map(card).join('')}
+                <div class="sources-cartes">${list.map(card).join('')}</div>
             </div>` : '';
 
         // Extensions désinstallées (issue #2) : section pour réinstaller
@@ -244,20 +236,26 @@
                     <h2 class="sources-group-title">Désinstallées</h2>
                     <span class="sources-group-count">${uninstalled.length}</span>
                 </div>
-                ${uninstalled.map(id => `
+                <div class="sources-cartes">${uninstalled.map(id => `
                     <div class="source-card eteinte">
-                        <div class="source-icon" aria-hidden="true">${MH.esc(id[0].toUpperCase())}</div>
+                        ${lettre(id)}
                         <div class="source-meta"><div class="source-name">${MH.esc(id)}</div></div>
                         <div class="source-actions">
                             <button class="btn btn-secondary btn-sm" data-reinstall-src="${MH.esc(id)}">Réinstaller</button>
                         </div>
-                    </div>`).join('')}
+                    </div>`).join('')}</div>
             </div>` : '';
 
         el.innerHTML =
             group('Mangas', mangas) +
             group('Romans et livres', novels) +
             reinstallSection;
+        if (!sources.length) {
+            // La page s'arrêtait ici : tout désinstaller ne laissait plus aucun moyen de revenir.
+            const vide = document.createElement('div');
+            el.prepend(vide);
+            MH.poserEtatVide(vide, { titre: 'Aucune source installée', texte: uninstalled.length ? 'Réinstalle ici celles que tu veux parcourir.' : 'Demande à la personne qui gère ce hub d’en installer une.' });
+        }
 
         window.MHSourceActuelle.peindre(sources.find((s) => s.id === active), {
             etat: pastilleSante(santeParId.get(active)), reglages: isAdmin ? reglagesSource : null,
