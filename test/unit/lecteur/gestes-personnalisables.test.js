@@ -92,7 +92,7 @@ test('la préférence ne garde que les écarts au défaut', () => {
 });
 
 test('le réglage existe et se range avec les raccourcis', () => {
-    assert.match(PARAM_HTML, /<div class="set-card" id="gesturesCard">/);
+    assert.match(PARAM_HTML, /<div class="set-card"[^>]* id="gesturesCard">/);
     assert.match(PARAM_HTML, /<div id="gesturesList"/);
     assert.match(PARAM_JS, /function renderGestes\(\)/);
     assert.match(PARAM_JS, /renderGestes\(\);/);

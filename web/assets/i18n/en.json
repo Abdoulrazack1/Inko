@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Rubriques des paramètres": "Settings sections",
+    "Compte et sécurité": "Account and security",
+    "Lecture et apparence": "Reading and appearance",
+    "Contenu": "Content",
+    "Appareils et application": "Devices and app",
+    "Hub": "Hub",
     "Panneau de détail": "Detail panel",
     "Série choisie": "Selected series",
     "Fermer le panneau": "Close the panel",
