@@ -109,7 +109,5 @@ test('les graphiques portent leur nom ou se taisent', () => {
         'le tableau vient après la légende, pas entre le graphe et elle');
     assert.match(SRC, /margin:14px 0 4px" aria-hidden="true">\$\{colonnes\}/);
     assert.match(fn('statusPanel'), /aria-hidden="true">\$\{bar\}/);
-    for (const id of ['goalFill', 'yearFill']) {
-        assert.match(SRC, new RegExp(`aria-hidden="true">\\s*<div id="${id}"`), id);
-    }
+    assert.match(fn('objectifFixe'), /aria-hidden="true"><span id="\$\{id\}Fill"/);
 });
