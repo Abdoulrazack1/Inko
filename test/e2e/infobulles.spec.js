@@ -29,9 +29,10 @@ test('au clavier elle s’ouvre, Échap la ferme', async ({ page }) => {
     await page.goto('/catalogue.html', { waitUntil: 'networkidle' });
     await page.locator('#headerSearch').focus();
     await page.keyboard.press('Tab');
-    const nom = await page.evaluate(() => document.activeElement?.getAttribute('title'));
-    expect(nom).toBeTruthy();
+    // La bulle est lue avant l'attribut : selon la vitesse, il est déjà retiré.
     await expect(bulle(page)).toBeVisible();
+    const nom = await page.evaluate(() => document.activeElement?.getAttribute('title') || document.activeElement?.getAttribute('aria-label'));
+    expect(nom).toBeTruthy();
     await page.keyboard.press('Escape');
     await expect(bulle(page)).toHaveCount(0);
     expect(await page.evaluate(() => document.activeElement?.getAttribute('title'))).toBe(nom);
