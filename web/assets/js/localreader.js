@@ -17,6 +17,34 @@
         setTimeout(() => el.remove(), duree);
     });
 
+    /** Un script à la demande : la police importée, pdf.js. */
+    window.MH.charger = window.MH.charger || ((src) => new Promise((ok, ko) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => ok(true);
+        s.onerror = () => ko(new Error(src));
+        document.head.appendChild(s);
+    }));
+    // Le « retour » d'Android referme les réglages au lieu de quitter le livre
+    // (`MH.retour` dans global.js ; ici il n'y a jamais qu'un panneau ouvert).
+    let retourEnCours = false;
+    window.MH.surcouche = window.MH.surcouche || ((fermerReel) => {
+        let ouvert = true;
+        const finir = () => { if (!ouvert) return; ouvert = false; window.removeEventListener('popstate', finir); fermerReel(); };
+        const poser = () => { if (!ouvert) return; history.pushState({ mhSurcouche: 1 }, ''); window.addEventListener('popstate', finir); };
+        // Refermé puis rouvert aussitôt : on attend que le retour ait abouti.
+        if (retourEnCours) window.addEventListener('popstate', () => setTimeout(poser), { once: true });
+        else poser();
+        return () => {
+            if (!ouvert) return;
+            finir();
+            retourEnCours = true;
+            window.addEventListener('popstate', () => { retourEnCours = false; }, { once: true });
+            history.back();
+        };
+    });
+
     // Même raison : trois dessins de global.js, pas toute la feuille.
     const ICONES_VIDE = {
         alerte: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
@@ -112,9 +140,11 @@
             for (const e of entries) {
                 if (!e.isIntersecting) continue;
                 const idx = +e.target.dataset.idx || 0;
+                const total = cont.querySelectorAll(selector).length;
+                avancement(total > 1 ? Math.round((idx / (total - 1)) * 100) : 100, `${idx + 1} / ${total}`);
                 clearTimeout(timer);
                 // `total` : KOReader compare des pourcentages (INT-02).
-                timer = setTimeout(() => progSave({ mode: 'page', page: idx, total: cont.querySelectorAll(selector).length }), 400);
+                timer = setTimeout(() => progSave({ mode: 'page', page: idx, total }), 400);
             }
         }, { rootMargin: '0px 0px -80% 0px' });   // « courante » = proche du haut
         cont.querySelectorAll(selector).forEach(el => io.observe(el));
@@ -143,6 +173,32 @@
         window.addEventListener('touchmove', onUser, { once: true, passive: true });
         window.addEventListener('keydown', onUser, { once: true });
         scroll();
+    }
+
+    // ── Les barres communes (UXD-27) ─────────────────────────
+    let pied = null;
+    /** Où on en est : barre fine, texte sur PC, curseur au téléphone. */
+    function avancement(pct, texte) {
+        document.getElementById('novelProgressFill').style.width = pct + '%';
+        document.getElementById('lrOu').textContent = texte;
+        pied?.avancer(pct, texte);
+    }
+    /** Lecteur de planches (CBZ, PDF) : le curseur va d'une page à l'autre. */
+    function barresDePages(cont, total) {
+        pied = window.MHBarre.pied({
+            quoi: 'Aller à une page',
+            deplacer: (pct) => cont.children[Math.round((pct / 100) * (total - 1))]?.scrollIntoView({ block: 'start' }),
+        });
+        document.getElementById('lecteurPied').classList.add('sans-chapitres');
+        avancement(0, `1 / ${total}`);
+        window.MHBarre.effacer({ zone: body });
+    }
+    /** Le titre donné à l'import, sinon celui du fichier. */
+    async function titreImporte() {
+        try {
+            const l = await window.API.local.list();
+            return (l.items || l).find((x) => String(x.id) === String(id))?.title || '';
+        } catch (e) { return ''; }
     }
 
     document.addEventListener('DOMContentLoaded', init);
@@ -209,14 +265,7 @@
     // (pdf.worker.min.js, 1 Mo, n'était déjà tiré qu'à l'exécution par pdf.js.)
     function loadPdfJs() {
         if (window.pdfjsLib) return Promise.resolve(true);
-        return new Promise((resolve) => {
-            const s = document.createElement('script');
-            s.src = 'assets/vendor/pdf.min.js';
-            s.async = true;
-            s.onload  = () => resolve(!!window.pdfjsLib);
-            s.onerror = () => resolve(false);
-            document.head.appendChild(s);
-        });
+        return window.MH.charger('assets/vendor/pdf.min.js').then(() => !!window.pdfjsLib, () => false);
     }
 
     // ── PDF : rendu page par page sur canvas (pdf.js) ──
@@ -243,7 +292,8 @@
         let doc;
         try { doc = await pdfjs.getDocument({ data: buf }).promise; }
         catch (e) { return fail('PDF illisible ou protégé.'); }
-        titleEl.textContent = `${doc.numPages} page(s)`;
+        titleEl.textContent = await titreImporte() || 'PDF';
+        titrerPourLecteurs(titleEl.textContent);
         body.innerHTML = `<div class="lr-images" id="lrPdf"></div>`;
         const cont = document.getElementById('lrPdf');
         const width = Math.min(900, (cont.clientWidth || 900));
@@ -270,6 +320,7 @@
                 if (targetPage && n - 1 === targetPage) canvas.scrollIntoView({ block: 'start' });
             } catch (e) { /* page ratée : on continue */ }
         }
+        barresDePages(cont, cont.children.length);
         trackPages(cont, 'canvas');
     }
 
@@ -306,7 +357,8 @@
             .filter(n => !zip.files[n].dir && IMG_RE.test(n) && !/(^|\/)(__MACOSX\/|\._|\.)/.test(n))
             .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
         if (!names.length) return fail('Aucune image trouvée dans cette archive.');
-        titleEl.textContent = `${names.length} page(s)`;
+        titleEl.textContent = await titreImporte() || 'CBZ';
+        titrerPourLecteurs(titleEl.textContent);
         body.innerHTML = `<div class="lr-images" id="lrImages"></div>`;
         const cont = document.getElementById('lrImages');
 
@@ -384,6 +436,7 @@
             imgs.forEach((_, i) => enqueue(i));
         }
 
+        barresDePages(cont, imgs.length);
         trackPages(cont, 'img');
 
         const saved = progLoad();
@@ -410,13 +463,15 @@
         const doc = new DOMParser().parseFromString(opf, 'application/xml');
         const manifest = {};
         doc.querySelectorAll('manifest > item').forEach(it => {
-            manifest[it.getAttribute('id')] = { href: it.getAttribute('href'), type: it.getAttribute('media-type') };
+            manifest[it.getAttribute('id')] = { href: it.getAttribute('href'), type: it.getAttribute('media-type'), role: it.getAttribute('properties') || '' };
         });
         const spine = [...doc.querySelectorAll('spine > itemref')]
             .map(ir => manifest[ir.getAttribute('idref')]).filter(m => m && m.href);
         const titleMeta = (opf.match(/<dc:title[^>]*>([^<]+)</) || [])[1];
-        titleEl.textContent = titleMeta || 'EPUB';
-        if (titleMeta) titrerPourLecteurs(titleMeta);
+        // Relu par le DOM : « &amp; » s'affichait tel quel dans la barre.
+        const titre = (titleMeta && doc.getElementsByTagNameNS('*', 'title')[0]?.textContent.trim()) || await titreImporte() || 'EPUB';
+        titleEl.textContent = titre;
+        titrerPourLecteurs(titre);
 
         if (!spine.length) throw new Error('EPUB sans contenu lisible (spine vide).');
 
@@ -431,35 +486,61 @@
         }
 
         // 4. Sélecteur de chapitres
-        const sel = document.getElementById('lrChapters');
-        sel.style.display = '';
-        sel.innerHTML = spine.map((m, i) => `<option value="${i}">Chapitre ${i + 1}</option>`).join('');
+        const sel = /** @type {HTMLSelectElement} */ (document.getElementById('lrChapters'));
+        const noms = await nomsDesChapitres(zip, Object.values(manifest), opfDir);
+        const nomDe = (i) => noms.get(normalize(opfDir + spine[i].href)) || `Chapitre ${i + 1}`;
+        document.getElementById('lrCentre').hidden = false;
+        sel.replaceChildren(...spine.map((_, i) => new window.Option(nomDe(i), String(i))));
         sel.addEventListener('change', () => showChapter(+sel.value));
 
         const ttsSupported = 'speechSynthesis' in window;
-        body.innerHTML = `<div class="lr-text" id="lrText"></div>
-            <div class="lr-nav">
-                <button class="btn btn-ghost" id="lrPrev">← Précédent</button>
-                ${ttsSupported ? '<button class="btn btn-ghost" id="lrTTS" title="Lecture audio (synthèse vocale)">▶ Écouter</button>' : ''}
-                <button class="btn btn-ghost" id="lrNext">Suivant →</button>
-            </div>`;
+        body.innerHTML = `<div class="novel-wrap" id="novelWrap">
+            <div class="novel-content lr-text" id="lrText"></div>
+            <div class="lr-suite"><button type="button" class="btn btn-primary" id="lrSuite"></button></div>
+        </div>`;
+        const reglages = window.MHReglagesTexte({ zone: () => document.getElementById('novelWrap') });
+        reglages.demarrer();
+        const btnReglages = document.getElementById('lrReglages');
+        btnReglages.hidden = false;
+        btnReglages.addEventListener('click', reglages.basculer);
+        document.getElementById('lrTTS').hidden = !ttsSupported;
 
-        let current = 0;
-        const showChapter = async (i) => {
+        let current = 0, attente;
+        const html = document.documentElement;
+        const pctLu = () => { const max = html.scrollHeight - html.clientHeight; return max > 0 ? Math.min(100, Math.round((html.scrollTop / max) * 100)) : 100; };
+        const allerA = (pct) => window.scrollTo({ top: (pct / 100) * (html.scrollHeight - html.clientHeight), behavior: 'instant' });
+        window.MHBarre.effacer({ zone: document.getElementById('novelWrap'), occupe: () => !!document.getElementById('novelSettings') });
+        window.addEventListener('scroll', () => {
+            const pct = pctLu();
+            avancement(pct, pct + ' %');
+            clearTimeout(attente);
+            attente = setTimeout(() => progSave({ mode: 'epub', chapter: current, total: spine.length, pct }), 500);
+        }, { passive: true });
+
+        const showChapter = async (i, pct = 0) => {
             i = Math.max(0, Math.min(spine.length - 1, i));
             current = i;
-            sel.value = i;
+            clearTimeout(attente);   // la place d'avant ne vaut plus pour ce chapitre
+            sel.value = String(i);
             const path = normalize(opfDir + spine[i].href);
-            let html = '';
-            try { html = await readText(zip, path); } catch (e) { html = '<p>Chapitre illisible.</p>'; }
-            document.getElementById('lrText').replaceChildren(sanitizeChapter(html, path, imgMap));
-            window.MHNotesBulle?.armer(document.getElementById('lrText'));   // ROM-13
-            window.scrollTo(0, 0);
-            document.getElementById('lrPrev').disabled = i === 0;
-            document.getElementById('lrNext').disabled = i === spine.length - 1;
-            document.getElementById('lrPrev').onclick = () => showChapter(i - 1);
-            document.getElementById('lrNext').onclick = () => showChapter(i + 1);
-            progSave({ mode: 'epub', chapter: i, total: spine.length });
+            let texte = '';
+            try { texte = await readText(zip, path); } catch (e) { texte = '<p>Chapitre illisible.</p>'; }
+            const zone = document.getElementById('lrText');
+            zone.replaceChildren(sanitizeChapter(texte, path, imgMap));
+            window.MHNotesBulle?.armer(zone);   // ROM-13
+            const avant = i > 0 && (() => showChapter(i - 1)), apres = i < spine.length - 1 && (() => showChapter(i + 1));
+            const [btnAvant, btnApres] = ['btnPrevChap', 'btnNextChap'].map((x) => /** @type {HTMLButtonElement} */ (document.getElementById(x)));
+            btnAvant.disabled = !avant; btnAvant.onclick = avant || null;
+            btnApres.disabled = !apres; btnApres.onclick = apres || null;
+            const suite = document.getElementById('lrSuite');
+            suite.hidden = !apres;
+            suite.onclick = apres || null;
+            if (apres) suite.textContent = `${nomDe(i + 1)} →`;
+            pied = window.MHBarre.pied({ quoi: 'Avancement dans le chapitre', prec: avant, suiv: apres, deplacer: allerA });
+            document.body.classList.remove('lecteur-nu');
+            allerA(pct);
+            avancement(pct, pct + ' %');
+            progSave({ mode: 'epub', chapter: i, total: spine.length, pct });
             TTS.stop();   // change de chapitre = on coupe la lecture audio en cours
         };
 
@@ -472,6 +553,8 @@
             if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
             if (e.key === 'ArrowRight') { e.preventDefault(); showChapter(current + 1); }
             else if (e.key === 'ArrowLeft') { e.preventDefault(); showChapter(current - 1); }
+            else if (e.key === 's' || e.key === 'S') reglages.basculer();
+            else if (e.key === 'Escape') reglages.fermer();
         });
 
         // ── TTS EPUB (synthèse vocale, même approche que lecture.js) ──
@@ -504,7 +587,7 @@
             }
             function paint() {
                 const b = document.getElementById('lrTTS');
-                if (b) b.textContent = playing ? 'Pause' : 'Écouter';
+                if (b) { b.classList.toggle('active', playing); b.setAttribute('aria-pressed', String(playing)); }
             }
             function start(at) {
                 paras = [...document.querySelectorAll('#lrText p, #lrText h1, #lrText h2, #lrText h3')]
@@ -529,7 +612,34 @@
         document.getElementById('lrTTS')?.addEventListener('click', TTS.toggle);
 
         const saved = progLoad();
-        showChapter(saved && saved.mode === 'epub' ? saved.chapter : 0);
+        if (saved && saved.mode === 'epub') showChapter(saved.chapter, saved.pct || 0);
+        else showChapter(0);
+    }
+
+    /**
+     * Les vrais noms des chapitres, lus dans la table du livre : `nav` pour un
+     * EPUB 3, `toc.ncx` avant. « Chapitre 14 » ne dit pas où on va.
+     * @returns {Promise<Map<string, string>>} chemin du fichier → nom
+     */
+    async function nomsDesChapitres(zip, articles, opfDir) {
+        const noms = new Map();
+        const nav = articles.find((a) => /(^|\s)nav(\s|$)/.test(a.role)), ncx = articles.find((a) => /dtbncx/.test(a.type || ''));
+        const table = nav || ncx;
+        if (!table) return noms;
+        try {
+            const chemin = normalize(opfDir + table.href), dossier = chemin.slice(0, chemin.lastIndexOf('/') + 1);
+            const doc = new DOMParser().parseFromString(await readText(zip, chemin), 'application/xml');
+            const poser = (cible, nom) => {
+                const cle = normalize(dossier + decodeURIComponent(String(cible || '').split('#')[0]));
+                const propre = String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 90);
+                // Le premier nom d'un fichier est son titre, les suivants des sous-parties.
+                if (propre && !noms.has(cle)) noms.set(cle, propre);
+            };
+            if (nav) [...doc.getElementsByTagNameNS('*', 'a')].forEach((a) => poser(a.getAttribute('href'), a.textContent));
+            else [...doc.getElementsByTagNameNS('*', 'navPoint')].forEach((p) => poser(
+                p.getElementsByTagNameNS('*', 'content')[0]?.getAttribute('src'), p.getElementsByTagNameNS('*', 'text')[0]?.textContent));
+        } catch (e) { window.MH?.err?.('localreader.js', e); }
+        return noms;
     }
 
     // Nettoie le XHTML d'un chapitre : garde le body, retire scripts, recâble les images

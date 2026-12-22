@@ -56,7 +56,7 @@ test('les deux lecteurs de texte chargent et arment la bulle', () => {
     for (const page of ['lecture.html', 'localreader.html']) assert.match(fs.readFileSync(path.join(racine, page), 'utf8'), /assets\/js\/notes-bulle\.js/, page);
     assert.match(fs.readFileSync(path.join(racine, 'assets', 'js', 'lecture.js'), 'utf8'), /MHNotesBulle\?\.armer\(el\)/);
     const local = fs.readFileSync(path.join(racine, 'assets', 'js', 'localreader.js'), 'utf8');
-    assert.match(local, /MHNotesBulle\?\.armer\(document\.getElementById\('lrText'\)\)/);
+    assert.match(local, /MHNotesBulle\?\.armer\(zone\)/);
     // L'EPUB marque ses appels (epub:type="noteref") : la recopie le garde.
     assert.match(local, /noteref[\s\S]{0,120}data-noteref/);
 });

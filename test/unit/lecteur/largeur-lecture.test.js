@@ -36,7 +36,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'lecture.js'), 'utf8')
+    path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'reglages-texte.js'), 'utf8')
     .replace(/\r\n/g, '\n');
 
 test('la colonne est posée en ch, plus en px', () => {

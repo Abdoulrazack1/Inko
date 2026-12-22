@@ -82,5 +82,38 @@
         window.addEventListener('pagehide', () => { if (auDoigt) window.INKO_NATIF?.immersion?.(false); });
     }
 
-    window.MHBarre = { menu, effacer };
+    const chevron = (trace) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="${trace}"/></svg>`;
+
+    /**
+     * La barre du bas, au téléphone : avant, après, et un curseur pour se
+     * déplacer — tout ce que le pouce atteint sans changer de prise.
+     * @param {{quoi: string, prec?: (() => void)|null|false, suiv?: (() => void)|null|false, deplacer: (pct: number) => void}} o
+     */
+    function pied({ quoi, prec, suiv, deplacer }) {
+        document.getElementById('lecteurPied')?.remove();
+        const el = document.createElement('div');
+        el.id = 'lecteurPied';
+        el.className = 'lecteur-pied';
+        el.innerHTML = `<button type="button" id="piedPrec" aria-label="Chapitre précédent">${chevron('m15 18-6-6 6-6')}</button>
+            <input type="range" id="piedCurseur" min="0" max="100" value="0">
+            <span class="lecteur-pied-etat"><output id="piedPct" for="piedCurseur">0 %</output><small id="piedTemps"></small></span>
+            <button type="button" id="piedSuiv" aria-label="Chapitre suivant">${chevron('m9 18 6-6-6-6')}</button>`;
+        const [av, ap] = /** @type {HTMLButtonElement[]} */ ([...el.querySelectorAll('button')]);
+        const curseur = el.querySelector('input'), lu = el.querySelector('output');
+        curseur.setAttribute('aria-label', quoi);
+        av.disabled = !prec; ap.disabled = !suiv;
+        av.addEventListener('click', () => prec && prec());
+        ap.addEventListener('click', () => suiv && suiv());
+        curseur.addEventListener('input', () => deplacer(+curseur.value));
+        document.body.appendChild(el);
+        return {
+            /** @param {number} pct @param {string} [texte] à la place du pourcentage */
+            avancer(pct, texte) {
+                if (document.activeElement !== curseur) curseur.value = String(pct);
+                lu.textContent = texte || pct + ' %';
+            },
+        };
+    }
+
+    window.MHBarre = { menu, effacer, pied };
 })();
