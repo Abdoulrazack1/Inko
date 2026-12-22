@@ -831,6 +831,23 @@
 .chap-verif { margin: calc(-1 * var(--sp-1)) 0 var(--sp-2); font-size: var(--t-xs); color: var(--text3); }
 .chap-verif.ko { color: var(--red-text); }
 
+/* BIB-16 : l'en-tête d'un tome, de la hauteur d'une rangée (la liste
+   virtualisée compte des rangées égales). */
+.chap-tome { border-bottom: 1px solid var(--border); font-size: var(--t-s); font-weight: 400; }
+.mh-lv > .chap-tome { height: var(--lv-h, 43px); box-sizing: border-box; overflow: hidden; }
+.chap-tome button { display: flex; align-items: center; gap: var(--sp-2); width: 100%; height: 100%; min-height: 40px; padding: 0 var(--sp-2); border: 0; background: var(--bg3); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.chap-tome button:hover { background: var(--bg4); }
+.chap-tome button:focus-visible { outline-offset: -2px; }
+.chap-tome svg { flex: none; color: var(--text3); transition: transform var(--transition); }
+.chap-tome [aria-expanded="false"] svg { transform: rotate(-90deg); }
+.chap-tome b { font-family: var(--font-head); white-space: nowrap; }
+.chap-tome-ch, .chap-tome-lus { color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chap-tome-ch { overflow: hidden; text-overflow: ellipsis; }
+.chap-tome-lus { margin-left: auto; }
+.chap-tome-papier { padding: 0 var(--sp-2); border: 1px solid var(--border2); border-radius: var(--pastille-rayon); color: var(--text2); font-size: var(--t-xs); white-space: nowrap; }
+.chap-tome.lu b { color: var(--text2); font-weight: 500; }
+@media (pointer: coarse) { .chap-tome button { min-height: 44px; } }
+
 /* FIC-06 : la rangée où mène un numéro tapé. */
 .chapter-row--saut { outline: 2px solid var(--accent); outline-offset: -2px; }
 #chapSautInfo:empty { display: none; }
