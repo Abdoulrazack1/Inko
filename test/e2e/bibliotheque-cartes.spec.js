@@ -13,6 +13,8 @@ const SERIES = [
 async function ouvrir(page, largeur, hauteur) {
     await page.setViewportSize({ width: largeur, height: hauteur });
     await figer(page, 'light');
+    // La vérification silencieuse redessine la grille quand elle répond : ce n'est pas ce qu'on regarde ici.
+    await page.addInitScript(() => localStorage.setItem('inko_lib_lastcheck', String(Date.now())));
     await page.route(/\/api\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: SERIES }));
     await page.route(/\/api\/me\/progress(\?|$)/, (r) => r.fulfill({ json: Object.fromEntries(['c1', 'c2', 'c3'].map((id, i) => [id, { chapterId: 'x' + i, chapter: String(1042 + i), page: 5, totalPages: 20, source: 'weebcentral', updatedAt: `2026-11-2${i}T10:00:00Z` }])) }));
     await page.goto('/bibliotheque.html');
