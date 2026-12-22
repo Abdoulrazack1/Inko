@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // ============================================================
-// gen-signes.js — la police des signes de genre (UXD-85)
+// gen-signes.js — la police des signes au pinceau (UXD-85, UXD-92)
 // ------------------------------------------------------------
 // Yuji Boku entière pèse 3,5 Mo ; Inko n'en trace qu'une soixantaine de
-// caractères. On n'embarque que ceux de web/assets/js/genres.js.
+// caractères : ceux des genres (web/assets/js/genres.js) et ceux des pages
+// encore vides (`signe: ['蔵', 205]`, partout dans web/assets/js).
 //
 // À relancer après avoir ajouté un signe. Il faut Python avec fonttools et
 // brotli, et la police d'origine (paquet npm @fontsource/yuji-boku, OFL-1.1) :
@@ -18,11 +19,14 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..');
 const SORTIE = path.join(RACINE, 'web', 'assets', 'font', 'yuji-boku-400-genres.woff2');
 
-/** Les caractères dont l'interface a besoin, lus dans genres.js lui-même. */
+/** Les caractères dont l'interface a besoin, lus dans le code qui les pose. */
 function signes() {
+    const js = path.join(RACINE, 'web', 'assets', 'js');
     const fenetre = {};
-    new Function('window', fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'genres.js'), 'utf8'))(fenetre);
-    return fenetre.MHGenres.SIGNES;
+    new Function('window', fs.readFileSync(path.join(js, 'genres.js'), 'utf8'))(fenetre);
+    const vides = fs.readdirSync(js).filter((f) => f.endsWith('.js'))
+        .flatMap((f) => [...fs.readFileSync(path.join(js, f), 'utf8').matchAll(/signe: [^\n]*?\[[^\n]*?\]/g)].join('').match(/\p{Script=Han}/gu) || []);
+    return [...new Set([...fenetre.MHGenres.SIGNES, ...vides])].join('');
 }
 
 if (require.main === module) {

@@ -52,7 +52,7 @@
     // La page porte son titre même quand elle n'a rien à montrer.
     function renderGuard(msg) {
         q('cdTete').innerHTML = '';
-        MH.poserEtatVide('cdContent', { icone: 'folder', titre: msg, niveau: 1, actions: [{ libelle: 'Mes listes', href: 'collections.html' }] });
+        MH.poserEtatVide('cdContent', { signe: ['迷', 285], titre: msg, niveau: 1, actions: [{ libelle: 'Mes listes', href: 'collections.html' }] });
     }
 
     const statut = (m) => favs.get(String(m.id))?.status;
@@ -168,7 +168,7 @@
     function renderContent() {
         const el = q('cdContent'), items = list.items || [];
         if (!items.length) {
-            MH.poserEtatVide(el, { icone: 'book', titre: 'Cette liste est vide',
+            MH.poserEtatVide(el, { signe: ['束', 170], titre: 'Cette liste est vide',
                 texte: !ecrire() ? (aMoi() ? 'Aucune série de ta bibliothèque ne suit ses critères pour l’instant.' : 'Rien pour l’instant.')
                     : 'Ajoute une série ici, ou depuis sa page.' });
             return;

@@ -695,7 +695,7 @@
                 + (opts.enCours || opts.arretee ? '' : `<div class="se-empty"></div>${htmlCorr}`) + (muettes ? bandeauEchec : '');
             // DS-07 : la sortie, à côté de la phrase qui l'explique.
             MH.poserEtatVide(out.querySelector('.se-empty'), {
-                icone: muettes ? 'reseau' : 'search',
+                signe: muettes ? ['黙', 285] : ['探', 252],
                 titre: muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
                 texte: muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
                     : filtresPoses ? 'Rien ne correspond avec ces filtres.' : 'Essaie un autre titre, le titre original, ou une autre source.',

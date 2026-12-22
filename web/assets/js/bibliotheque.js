@@ -717,7 +717,7 @@
         const items = window.UserData?.getBookmarks?.() || [];
         if (!items.length) {
             MH.poserEtatVide(el, {
-                icone: 'bookmark', titre: 'Aucun signet',
+                signe: ['栞', 18], titre: 'Aucun signet',
                 texte: 'Sur une fiche série, clique sur l’icône signet d’un chapitre pour le retrouver ici.',
             });
             return;
@@ -764,7 +764,7 @@
             : '';
         if (!groups.length) {
             MH.poserEtatVide(listEl, {
-                icone: 'download', titre: 'Aucun chapitre téléchargé',
+                signe: ['蔵', 205], titre: 'Aucun chapitre téléchargé',
                 texte: 'Ouvre un chapitre et appuie sur l’icône de téléchargement pour le lire hors-ligne.',
             });
             return;
@@ -829,13 +829,15 @@
         // L'onglet « Mises à jour » a pu s'ouvrir avant l'arrivée des séries.
         if (document.querySelector('.lib2-tab[data-tab="updates"].active')) { renderAVenir(); renderChronologie(); window.MHNouveautes.categories(favsVisibles()); }
 
+        // Rien à chercher, à trier ni à filtrer : la barre d'outils attend la première série.
+        document.getElementById('tabLibrary').classList.toggle('sans-serie', !favs.length);
+        document.getElementById('btnLibRefresh').hidden = !favs.length;
         if (!favs.length) {
-            grid.innerHTML = `<div class="lib2-empty" style="grid-column:1/-1">
-                <div class="ico"></div>
-                <div style="font-size:var(--t-m);color:var(--text);font-weight:500;margin-bottom:6px">Ta bibliothèque est vide</div>
-                <div style="margin-bottom:16px">Ajoute des mangas en favoris (♡) depuis le catalogue.</div>
-                <a href="catalogue.html" class="btn btn-primary btn-sm">Explorer le catalogue →</a>
-            </div>`;
+            MH.poserEtatVide(grid, {
+                signe: ['書', 65], grille: true, titre: 'Ta bibliothèque est vide',
+                texte: 'Ajoute une série depuis le catalogue : elle t’attendra ici, avec ses nouveaux chapitres.',
+                actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }, { libelle: 'Reprendre une liste d’ailleurs', href: 'parametres.html#btnImportListe' }],
+            });
             return;
         }
 
@@ -1408,16 +1410,16 @@
             // confusion SRC-02 appliquée aux filtres.
             const actifs = filtresActifs();
             MH.poserEtatVide(grid, unreadOnly && actifs.length === 1
-                ? { icone: '\u2713', titre: 'Tout est à jour',
+                ? { signe: ['済', 150], titre: 'Tout est à jour',
                     texte: 'Aucune série suivie n\'a de chapitre non lu.',
                     actions: [{ libelle: 'Voir toute la bibliothèque', onClick: () => {
                         unreadOnly = false; render();
                     } }] }
                 : actifs.length
-                    ? { icone: 'search', titre: 'Aucune série ne correspond',
+                    ? { signe: ['探', 252], titre: 'Aucune série ne correspond',
                         texte: `Ta bibliothèque n'est pas vide : ${actifs.length} filtre(s) la réduisent à rien — ${actifs.map(f => f.l).join(', ')}.`,
                         actions: [{ libelle: 'Effacer les filtres', onClick: effacerFiltres }] }
-                    : { icone: 'book', titre: 'Aucune série ici',
+                    : { signe: ['書', 65], titre: 'Aucune série ici',
                         texte: 'Ajoute une série depuis le catalogue pour la retrouver dans ta bibliothèque.',
                         actions: [{ libelle: 'Découvrir le catalogue', href: 'catalogue.html' }] });
             if (grid.firstChild) grid.firstChild.style.gridColumn = '1/-1';
@@ -2401,7 +2403,7 @@
 
                 if (!ups.length && !fails.length) {
                     MH.poserEtatVide(listEl, {
-                        icone: '\u2b50',
+                        signe: ['待', 45],
                         titre: 'Aucune série suivie',
                         texte: 'Les mises à jour se calculent à partir de tes favoris — ajoutes-en un pour voir apparaître ses nouveaux chapitres ici.',
                         actions: [{ libelle: 'Découvrir le catalogue', href: 'catalogue.html' }],

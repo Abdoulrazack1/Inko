@@ -304,7 +304,7 @@
         if (!services.length) {
             $('svAucun').hidden = false;
             MH.poserEtatVide('svAucun', {
-                icone: 'lien', titre: 'Aucun service connecté',
+                signe: ['縁', 356], titre: 'Aucun service connecté',
                 texte: 'Relie un compte de suivi, et ta progression s’y met à jour toute seule pendant que tu lis.',
                 actions: [{ libelle: 'Connecter un service', href: 'parametres.html#cardComptes' }],
             });

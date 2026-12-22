@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ajoute une série depuis le catalogue : elle t’attendra ici, avec ses nouveaux chapitres.": "Add a series from the catalogue: it will wait for you here, with its new chapters.",
     "Où en étais-tu ?": "Where were you?",
     "Où en étais-je ?": "Where was I?",
     "Masquer ce rappel": "Hide this reminder",
@@ -895,7 +896,6 @@
     "Aide": "Help",
     "Ailleurs dans la série": "Elsewhere in the series",
     "Ajoute des favoris pour voir tes genres.": "Add favorites to see your genres.",
-    "Ajoute des mangas en favoris (♡) depuis le catalogue.": "Add manga to favorites (♡) from the catalog.",
     "Ajoute la série en favori pour la suivre": "Add the series to favorites to follow it",
     "Ajoute tes propres fichiers": "Add your own files",
     "Ajoute une série depuis le catalogue pour la retrouver dans ta bibliothèque.": "Add a series from the catalog to find it in your library.",

@@ -161,7 +161,7 @@
             try { [favoris] = await Promise.all([window.API.me.favorites(), MH.loadSourceTypes?.()]); } catch (e) { MH.poserEtatErreur(zone, e, { onRetry: charger }); return; }
             evts = evenements(favoris);
             if (!evts.size) {
-                MH.poserEtatVide(zone, { icone: 'calendar', titre: 'Aucune sortie à placer', texte: 'Le calendrier se remplit quand Inko a vérifié tes séries au moins une fois.',
+                MH.poserEtatVide(zone, { signe: ['暦', 150], titre: 'Aucune sortie à placer', texte: 'Le calendrier se remplit quand Inko a vérifié tes séries au moins une fois.',
                     actions: [{ libelle: 'Vérifier mes séries', href: 'bibliotheque.html#updates' }] });
                 return;
             }

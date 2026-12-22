@@ -26,7 +26,7 @@
         chiffres();
         const zone = $('cpListe');
         if (!series.length) {
-            MH.poserEtatVide(zone, { icone: 'layers', titre: 'Aucun tome dans ta collection', texte: 'Ajoute les volumes que tu as chez toi : tu verras ceux qui manquent et ceux que tu as prêtés.',
+            MH.poserEtatVide(zone, { signe: ['棚', 40], titre: 'Aucun tome dans ta collection', texte: 'Ajoute les volumes que tu as chez toi : tu verras ceux qui manquent et ceux que tu as prêtés.',
                 actions: [{ libelle: 'Ajouter un tome', onClick: () => ajouter() }] });
             return;
         }

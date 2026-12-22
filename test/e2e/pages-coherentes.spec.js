@@ -2,6 +2,7 @@
 // place des emojis (qui changent de dessin et de couleur selon l'appareil).
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
+const { bloquantes } = require('../helpers/axe');
 
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
@@ -81,18 +82,32 @@ test('au téléphone, toutes les pages ont la même marge de 16 px', async ({ pa
     expect(Object.entries(bords).filter(([, x]) => x !== 16)).toEqual([]);
 });
 
-// UXD-50 : une page vide a une icône, une phrase et un seul geste.
-test('listes et historique vides : le même dessin, un seul geste', async ({ page }) => {
-    await figer(page, 'dark');
-    await page.route(/\/api\/me\/lists(\?|$)/, (r) => r.fulfill({ json: [] }));
+// UXD-50, UXD-92 : une page vide a son signe, une phrase et de quoi continuer.
+const VIDES = { collections: '#listsState', historique: '#hiListe', downloads: '#dlBody', calendrier: 'main', tomes: '#cpListe', suivi: '#svAucun', doublons: 'main', bibliotheque: '#libGrid', notifications: 'main' };
+for (const [largeur, theme] of /** @type {[number, 'light' | 'dark'][]} */ ([[1280, 'light'], [360, 'dark']])) test(`les pages vides ont le même dessin, chacune son signe — ${largeur} px`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: largeur, height: 800 });
+    await figer(page, theme);
+    for (const m of [/\/api\/me\/lists(\?|$)/, /\/api\/me\/listes-suivies/, /\/api\/me\/favorites(\?|$)/, /\/api\/me\/notifications/, /\/api\/me\/tomes/]) await page.route(m, (r) => r.fulfill({ json: [] }));
     await page.route(/\/api\/me\/(historique|history|lectures)/, (r) => r.fulfill({ json: { lectures: [], suite: null } }));
-    for (const [nom, zone, gestes] of /** @type {[string, string, number][]} */ ([['collections', '#listsState', 1], ['historique', '#hiListe', 1]])) {
+    const signes = new Set();
+    for (const [nom, zone] of Object.entries(VIDES)) {
         await page.goto(`/${nom}.html`);
-        const vide = page.locator(`${zone} .mh-etat-vide`);
+        const vide = page.locator(`${zone} .mh-etat-vide--signe`);
         await expect(vide, nom).toBeVisible();
-        await expect(vide.locator('.mh-vide-ico svg'), nom).toBeVisible();
-        await expect(vide.locator('.btn'), nom).toHaveCount(gestes);
+        signes.add(await vide.getAttribute('data-signe'));
+        // Le signe est dessous et dans l'angle : ni le texte ni les boutons ne passent dessus.
+        const { libre, taille } = await vide.evaluate((e) => {
+            const bas = Math.max(...[...e.children].map((c) => c.getBoundingClientRect().bottom)), droite = Math.max(...[...e.children].map((c) => c.getBoundingClientRect().right));
+            const b = e.getBoundingClientRect();
+            return { libre: Math.max(b.right - droite, b.bottom - bas), taille: parseFloat(getComputedStyle(e, '::before').fontSize) };
+        });
+        expect(libre, nom).toBeGreaterThan(taille * 0.7);
+        const { nombre, rapport } = await bloquantes(page);
+        expect(nombre, `${nom} ${rapport}`).toBe(0);
         if (nom === 'collections') await expect(page.locator('#btnNewList')).toBeHidden();
         if (nom === 'historique') await expect(page.locator('.hi-outils')).toBeHidden();
+        if (nom === 'bibliotheque') await expect(page.locator('#tabLibrary > .lib2-toolbar')).toBeHidden();
     }
+    expect(signes.size).toBe(Object.keys(VIDES).length);
 });

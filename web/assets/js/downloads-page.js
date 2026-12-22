@@ -417,8 +417,9 @@
             // Une file au-dessus : des chapitres arrivent, la page n'est pas vide.
             if (!window.DlFile?.liste().length) {
                 MH.poserEtatVide(body, {
-                    icone: 'download', titre: 'Rien n’est encore téléchargé',
+                    signe: ['蔵', 205], titre: 'Rien n’est encore téléchargé',
                     texte: 'Sur la fiche d’une série ou dans un chapitre, touche l’icône de téléchargement.',
+                    actions: [{ libelle: 'Ouvrir ma bibliothèque', href: 'bibliotheque.html' }],
                 });
             }
             return;

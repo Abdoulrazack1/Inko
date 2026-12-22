@@ -373,10 +373,10 @@
             // mauvais endroit.
             const f = filtreActifs();
             MH.poserEtatVide(body, filtreActif ? {
-                icone: 'search', titre: q ? `Rien pour « ${q} »` : 'Aucune note avec ces filtres', texte: q && f ? 'Des filtres sont aussi actifs.' : '',
+                signe: ['探', 252], titre: q ? `Rien pour « ${q} »` : 'Aucune note avec ces filtres', texte: q && f ? 'Des filtres sont aussi actifs.' : '',
                 actions: [{ libelle: 'Tout afficher', onClick: toutAfficher }],
             } : {
-                icone: 'crayon', titre: 'Ton journal est vide', texte: 'Garde une impression, une réplique, une théorie. Ici, ou pendant ta lecture avec le bouton Notes.',
+                signe: ['記', 298], titre: 'Ton journal est vide', texte: 'Garde une impression, une réplique, une théorie. Ici, ou pendant ta lecture avec le bouton Notes.',
                 actions: [{ libelle: 'Écrire une entrée', onClick: () => ouvrirEditeur() }],
             });
             return;
