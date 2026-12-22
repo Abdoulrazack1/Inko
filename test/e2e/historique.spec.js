@@ -27,7 +27,8 @@ test('historique : remonter, chercher, retirer, relire', async ({ page }) => {
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
-    await page.getByRole('button', { name: 'Retirer de l’historique : Série A, Chap. 1' }).click();
+    await page.getByRole('button', { name: 'Retirer de l’historique : Série A' }).click();
+    await page.getByRole('button', { name: 'Retirer Chap. 1' }).click();
     await page.getByRole('button', { name: 'Retirer', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Chap. 1', exact: true })).toHaveCount(0);
     expect(retires).toEqual(['DELETE A?chapterId=a1']);

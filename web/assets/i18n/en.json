@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Retirer toute la série": "Remove the whole series",
     "Fixer": "Set",
     "Aucun objectif pour l’instant.": "No goal yet.",
     "Combien de chapitres veux-tu lire cette année ?": "How many chapters do you want to read this year?",
@@ -3091,6 +3092,10 @@
     [
       "^Chapitres en (\\d{4})$",
       "Chapters in $1"
+    ],
+    [
+      "^Retirer (Chap\\. .+)$",
+      "Remove $1"
     ],
     [
       "^Tout voir \\((\\d+)\\)$",
