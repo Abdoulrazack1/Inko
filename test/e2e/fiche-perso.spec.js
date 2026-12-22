@@ -10,6 +10,7 @@ test('corriger la fiche, importer une couverture, la retrouver, revenir à la so
     await page.route(/\/mangas\/perso-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
     await page.route(/\/artwork\?/, (r) => r.fulfill({ json: { banner: null, cover: null, title: null } }));
     await page.goto('/bibliotheque.html');
+    await page.evaluate(() => window.API.ready);   // la session s'ouvre toute seule, il faut l'attendre
     await page.evaluate(() => window.API.me.addFavorite('perso-e2e', { source: 'mangadex', title: 'Titre source' }));
     await page.goto('/serie.html?id=perso-e2e&source=mangadex');
 
