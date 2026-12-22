@@ -183,7 +183,7 @@
             // les pages deja prises, donc la pause s'applique au suivant. Sans
             // cette phrase, une barre qui continue de monter apres « pause »
             // passe pour un bouton casse.
-            MH.toast?.(enPause ? 'En pause apres le chapitre en cours' : 'File reprise');
+            MH.toast?.(enPause ? 'En pause après le chapitre en cours' : 'File reprise');
         });
         document.getElementById('dlqForcer')?.addEventListener('click', () => { window.MHDl.passerOutre(); window.DlFile.reessayer(); });
         document.getElementById('dlqVider').addEventListener('click', async () => {
@@ -236,7 +236,7 @@
             if (!el) return;
             const part = total ? Math.round((t.bytes / total) * 100) : 0;
             el.textContent = ` · ${fmtSize(t.bytes)}${t.estimated ? ' (estime)' : ''}`
-                + (part >= 10 ? ` · ${part}% de tes telechargements` : '');
+                + (part >= 10 ? ` · ${part}% de tes téléchargements` : '');
         });
         // La plus lourde d'abord : c'est celle qu'on veut voir quand on cherche
         // de la place. Sans ce tri, la liste reste chronologique et la serie a

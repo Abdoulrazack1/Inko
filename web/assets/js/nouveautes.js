@@ -75,7 +75,7 @@
                 }
                 const r = await marquer(series, avance), ids = r.faits.map((f) => f.mangaId);
                 change(ids, true);
-                MH.annuler(`${r.total} chapitre(s) marqué(s) comme lus${suite(r.echecs)}.`, { surAnnulation: async () => { await r.annuler(); change(ids, false); } });
+                MH.annuler(`${r.total} chapitre(s) marqué(s) comme lu(s)${suite(r.echecs)}.`, { surAnnulation: async () => { await r.annuler(); change(ids, false); } });
             } catch (e) { MH.toastErreur(e); } finally { b.disabled = false; b.textContent = texte; }
         }));
     }

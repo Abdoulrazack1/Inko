@@ -38,60 +38,67 @@
       <button class="btn btn-ghost btn-sm" id="dlClearAll" style="display:none;color:#ef4444">Tout supprimer</button>
     </div>
     <div class="dl-sub" id="dlStorage">Chapitres disponibles hors-ligne (stockés sur cet appareil).</div>
-    <label class="dl-prechauffe"><input type="checkbox" id="dlPrechauffe">
-      <span>Préparer les prochains chapitres sur secteur et en Wi-Fi
-        <span class="dl-prechauffe-note">Les chapitres qui suivent ta position, pour tes cinq séries en cours ; ceux que tu as dépassés sont retirés. Jamais sur le réseau mobile.</span></span>
-    </label>
-    <label class="dl-budget">Chapitres préparés par série
-      <select id="dlPrechauffeN">
-        <option value="2">2</option>
-        <option value="5">5</option>
-        <option value="10">10</option>
-      </select>
-    </label>
-    <label class="dl-budget">Plafond de stockage
-      <select id="dlBudget" aria-describedby="dlBudgetNote">
-        <option value="0">Aucun</option>
-        <option value="524288000">500 Mo</option>
-        <option value="1073741824">1 Go</option>
-        <option value="2147483648">2 Go</option>
-        <option value="5368709120">5 Go</option>
-      </select>
-      <span class="dl-budget-note" id="dlBudgetNote">Au-delà, les plus anciens chapitres déjà lus partent d’eux-mêmes. Jamais ce qui reste à lire.</span>
-    </label>
-    <details class="dl-regles" id="dlRegles">
-      <summary>Téléchargement automatique et conditions</summary>
-      <p class="dl-budget-note">Ces réglages ne valent que pour cet appareil, et agissent quand Inko est ouvert. Un chapitre automatique ne passe jamais par le réseau mobile.</p>
-      <label class="dl-budget">Chapitres d’avance pour les séries suivies automatiquement
-        <select id="dlAutoN"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select>
-        <span class="dl-budget-note" id="dlAutoNote"></span>
-      </label>
-      <div class="dl-categories" id="dlCategories" role="group" aria-label="Catégories téléchargées automatiquement"></div>
-      <label class="dl-budget">Supprimer après lecture
-        <select id="dlApresLecture"><option value="">Jamais</option><option value="0">Dès qu’un chapitre est lu</option><option value="3">3 chapitres plus loin</option><option value="5">5 chapitres plus loin</option><option value="10">10 chapitres plus loin</option></select>
-        <span class="dl-budget-note">Un chapitre avec un signet est toujours gardé.</span>
-      </label>
-      <label class="dl-prechauffe"><input type="checkbox" id="dlWifi"> <span>Jamais sur le réseau mobile</span></label>
-      <label class="dl-prechauffe"><input type="checkbox" id="dlSecteur"> <span>Seulement quand l’appareil est en charge</span></label>
-      <div class="dl-budget"><label class="dl-prechauffe"><input type="checkbox" id="dlPlageOn"> <span>Seulement entre</span></label>
-        <select id="dlPlageDe" aria-label="Heure de début"></select> <span>et</span> <select id="dlPlageA" aria-label="Heure de fin"></select></div>
-    </details>
     <div class="dl-bar" id="dlBar" style="display:none"><div></div></div>
-    <div id="dlQueue"></div>
-    <div class="dl-outils" id="dlOutils" hidden>
-      <input type="search" id="dlCherche" class="list-modal-input" placeholder="Chercher une série" aria-label="Chercher dans les téléchargements">
-      <select id="dlTri" aria-label="Trier les téléchargements"><option value="poids">Les plus lourds</option><option value="titre">Par titre</option><option value="recent">Les plus récents</option><option value="ancien">Les plus anciens</option></select>
-      <button type="button" class="btn btn-secondary btn-sm" id="dlChoisir" aria-pressed="false">Sélectionner</button>
-      <span class="dl-budget-note" id="dlTrouve" role="status"></span>
+    <div class="dl-colonnes">
+      <div class="dl-principal">
+      <div id="dlQueue"></div>
+      <div class="dl-outils" id="dlOutils" hidden>
+        <input type="search" id="dlCherche" class="list-modal-input" placeholder="Chercher une série" aria-label="Chercher dans les téléchargements">
+        <select id="dlTri" aria-label="Trier les téléchargements"><option value="poids">Les plus lourds</option><option value="titre">Par titre</option><option value="recent">Les plus récents</option><option value="ancien">Les plus anciens</option></select>
+        <button type="button" class="btn btn-secondary btn-sm" id="dlChoisir" aria-pressed="false">Sélectionner</button>
+        <span class="dl-budget-note" id="dlTrouve" role="status"></span>
+      </div>
+      <div class="dl-lot" id="dlLot" hidden>
+        <span id="dlLotCompte" role="status"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="dlLotTout">Tout choisir</button>
+        <!-- DL-08 : un CBZ par série, réunis dans une archive. -->
+        <button type="button" class="btn btn-secondary btn-sm" id="dlLotCbz" disabled>Exporter en CBZ</button>
+        <button type="button" class="btn btn-sm dl-danger" id="dlLotSuppr" disabled>Supprimer</button>
+      </div>
+      <div id="dlBody"><div class="dl-empty"><div class="spinner-inline"></div></div></div>
+      </div>
+      <aside class="dl-reglages" aria-labelledby="dlReglagesTitre">
+        <h2 id="dlReglagesTitre">Sur cet appareil</h2>
+        <label class="dl-prechauffe"><input type="checkbox" id="dlPrechauffe">
+          <span>Préparer les prochains chapitres sur secteur et en Wi-Fi
+            <span class="dl-prechauffe-note">Les chapitres qui suivent ta position, pour tes cinq séries en cours ; ceux que tu as dépassés sont retirés. Jamais sur le réseau mobile.</span></span>
+        </label>
+        <label class="dl-budget"><span>Chapitres préparés par série</span>
+          <select id="dlPrechauffeN">
+            <option value="2">2</option>
+            <option value="5">5</option>
+            <option value="10">10</option>
+          </select>
+        </label>
+        <label class="dl-budget"><span>Plafond de stockage</span>
+          <select id="dlBudget" aria-describedby="dlBudgetNote">
+            <option value="0">Aucun</option>
+            <option value="524288000">500 Mo</option>
+            <option value="1073741824">1 Go</option>
+            <option value="2147483648">2 Go</option>
+            <option value="5368709120">5 Go</option>
+          </select>
+          <span class="dl-budget-note" id="dlBudgetNote">Au-delà, les plus anciens chapitres déjà lus partent d’eux-mêmes. Jamais ce qui reste à lire.</span>
+        </label>
+        <details class="dl-regles" id="dlRegles">
+          <summary>Téléchargement automatique et conditions</summary>
+          <p class="dl-budget-note">Ces réglages ne valent que pour cet appareil, et agissent quand Inko est ouvert. Un chapitre automatique ne passe jamais par le réseau mobile.</p>
+          <label class="dl-budget"><span>Chapitres d’avance pour les séries suivies automatiquement</span>
+            <select id="dlAutoN"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select>
+            <span class="dl-budget-note" id="dlAutoNote"></span>
+          </label>
+          <div class="dl-categories" id="dlCategories" role="group" aria-label="Catégories téléchargées automatiquement"></div>
+          <label class="dl-budget"><span>Supprimer après lecture</span>
+            <select id="dlApresLecture"><option value="">Jamais</option><option value="0">Dès qu’un chapitre est lu</option><option value="3">3 chapitres plus loin</option><option value="5">5 chapitres plus loin</option><option value="10">10 chapitres plus loin</option></select>
+            <span class="dl-budget-note">Un chapitre avec un signet est toujours gardé.</span>
+          </label>
+          <label class="dl-prechauffe"><input type="checkbox" id="dlWifi"> <span>Jamais sur le réseau mobile</span></label>
+          <label class="dl-prechauffe"><input type="checkbox" id="dlSecteur"> <span>Seulement quand l’appareil est en charge</span></label>
+          <div class="dl-budget dl-plage"><label class="dl-prechauffe"><input type="checkbox" id="dlPlageOn"> <span>Seulement entre</span></label>
+            <select id="dlPlageDe" aria-label="Heure de début"></select> <span>et</span> <select id="dlPlageA" aria-label="Heure de fin"></select></div>
+        </details>
+      </aside>
     </div>
-    <div class="dl-lot" id="dlLot" hidden>
-      <span id="dlLotCompte" role="status"></span>
-      <button type="button" class="btn btn-secondary btn-sm" id="dlLotTout">Tout choisir</button>
-      <!-- DL-08 : un CBZ par série, réunis dans une archive. -->
-      <button type="button" class="btn btn-secondary btn-sm" id="dlLotCbz" disabled>Exporter en CBZ</button>
-      <button type="button" class="btn btn-sm dl-danger" id="dlLotSuppr" disabled>Supprimer</button>
-    </div>
-    <div id="dlBody"><div class="dl-empty"><div class="spinner-inline"></div></div></div>
   </div>
   </main>
   <div id="footer-slot"></div>
