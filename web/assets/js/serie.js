@@ -93,6 +93,8 @@
             renderHero();
             renderTabs();
             renderTab('apercu');
+            // La série vient d'être transportée ici : le dire, avec de quoi revenir.
+            if (sessionStorage.getItem('inko_bascule')) MH.charger('assets/js/serie-secours.js').then(() => window.MHSecours.confirmer(manga.id)).catch(() => {});
             renderSidebar();
 
             // Chargement des chapitres async (pour ne pas bloquer l'affichage du hero)
@@ -151,6 +153,12 @@
         actions.appendChild(a);
     }
 
+    // FIC-08 : la source est muette, ou n'a plus la série : dire où continuer.
+    // Le hub injoignable n'est pas ce cas : rien d'autre ne répondrait.
+    function secourir(hote, o) {
+        MH.charger('assets/js/serie-secours.js').then(() => window.MHSecours.proposer(hote, o)).catch((e) => window.MH?.err?.('serie.js', e));
+    }
+
     function showError(err) {
         const el = document.getElementById('serieHero');
         if (!el) return;
@@ -158,7 +166,13 @@
         // source depuis l'URL plutot que de la capturer.
         const src = new URLSearchParams(location.search).get('source') || undefined;
         const ctx = { onRetry: () => location.reload(), source: src };
-        if (err instanceof Error) { MH.poserEtatErreur(el, err, ctx); proposerAilleurs(el); return; }
+        const id = new URLSearchParams(location.search).get('id');
+        if (err instanceof Error) {
+            MH.poserEtatErreur(el, err, ctx);
+            proposerAilleurs(el);
+            if (id && src && !(/** @type {any} */ (err).network) && ![401, 403, 429].includes(/** @type {any} */ (err).status)) secourir(el, { id, source: src });
+            return;
+        }
         // Cas sans erreur technique : un lien incomplet, par exemple.
         MH.poserEtatVide(el, {
             icone: 'search',
@@ -169,6 +183,7 @@
                 { libelle: 'Ma bibliothèque', href: 'bibliotheque.html' },
             ],
         });
+        if (id && src) secourir(el, { id, source: src });
     }
 
     // Chapitres references par la source mais publies ailleurs (lecteur
@@ -1763,7 +1778,8 @@
     // DS-07 : la source ne sert aucun chapitre. Le dire, et mener ailleurs :
     // la même série est souvent sur une autre source.
     function videChapitres() {
-        return MH.etatVide({
+        const boite = document.createElement('div');
+        boite.append(MH.etatVide({
             titre: 'Aucun chapitre sur cette source',
             texte: chapitresAilleurs ? '' : 'Elle ne répond peut-être plus, ou ne publie pas cette série dans ta langue de lecture.',
             densite: 'compact', niveau: 3,
@@ -1771,7 +1787,9 @@
                 { libelle: 'Chercher ce titre ailleurs', href: 'recherche.html?q=' + encodeURIComponent(manga?.title || '') },
                 { libelle: 'Réessayer', onClick: () => loadChapters() },
             ],
-        });
+        }));
+        if (!chapitresAilleurs) secourir(boite, { id: manga.id, source: API.sources.current, titre: manga.title });
+        return boite;
     }
 
     // ── Équipe de traduction (FIC-03) ──

@@ -919,3 +919,33 @@
   .serie-actions .btn-reprise { align-items: center; text-align: center; }
   .serie-desc-short { grid-area: 7 / 1 / 8 / 3; margin: var(--sp-4) 0 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 }
+
+/* FIC-08 : la source est muette, la série continue ailleurs. */
+.sec { max-width: 680px; margin: 0 auto; padding: var(--sp-5) var(--page-cote) var(--sp-7); text-align: left; }
+.sec h2 { margin: 0; font-size: var(--t-l); }
+.sec p { margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); }
+.sec ul { list-style: none; margin: var(--sp-4) 0 0; padding: 0; border-bottom: 1px solid var(--border); }
+.sec-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.sec-texte { flex: 1 1 220px; min-width: 0; }
+.sec-texte b { display: block; font-size: var(--t-m); }
+.sec-texte > span { color: var(--text2); font-size: var(--t-s); }
+.sec-bon { color: var(--green-text); font-weight: 600; }
+.sec-gestes { display: flex; gap: var(--sp-2); }
+.sec-attente { margin-top: var(--sp-4); }
+/* La fiche manque : la couverture et le titre gardés par la bibliothèque. */
+.sec-hero { display: grid; grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--sp-6); max-width: 1200px; margin: 0 auto; padding: var(--sp-6) var(--page-cote) var(--sp-7); }
+.sec-hero .sec-couv { grid-row: 1 / 4; position: relative; aspect-ratio: var(--carte-ratio); overflow: hidden; align-self: start; background: var(--bg3); }
+.sec-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sec-hero .serie-title { margin: 0 0 var(--sp-3); }
+.sec-hero .mh-etat-vide { align-items: flex-start; min-height: 0; margin: 0; padding: 0; text-align: left; }
+.sec-hero .mh-vide-ico { display: none; }
+.sec-hero .mh-vide-actions { justify-content: flex-start; }
+.sec-hero .sec { max-width: none; margin: var(--sp-6) 0 0; padding: 0; }
+@media (max-width: 640px) {
+  .sec-hero { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: var(--sp-4); padding-top: var(--sp-4); }
+  .sec-hero .sec-couv { grid-row: 1 / 3; }
+  .sec-hero .sec { grid-column: 1 / -1; }
+  .sec-gestes { width: 100%; }
+}
+#serieMain .sec { max-width: none; padding-inline: 0; }
+@media (pointer: coarse) { .sec-gestes .btn { min-height: 44px; } }
