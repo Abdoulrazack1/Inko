@@ -10,6 +10,9 @@
 
         // ?preview=1 : voir son propre profil comme un inconnu (audit AMEL-62)
         const apercu = new URLSearchParams(location.search).get('preview') === '1';
+        // Arrivée par un lien : sans la session, son propre profil privé
+        // répondait « Ce profil est privé » à celui à qui il appartient.
+        await (API.ready || Promise.resolve());
         let p;
         try {
             p = await API.users.profile(username, { preview: apercu });
