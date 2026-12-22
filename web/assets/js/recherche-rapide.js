@@ -45,7 +45,7 @@
                   </a>`).join('');
             }
             if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:12.5px;font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
+                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" id="searchOptAll" aria-selected="false" style="justify-content:center;color:var(--accent-text, var(--orange));font-size:var(--t-s);font-weight:500;border-top:1px solid var(--border);padding:10px">Voir tous les résultats →</a>`;
             }
             openDropdown();
         }
@@ -80,7 +80,7 @@
                 }
                 if (q === lastQ) render(results, q);
             } catch(e) {
-                dropdown.innerHTML = `<div style="padding:14px;text-align:center;color:#ef4444;font-size:12.5px">Erreur de recherche</div>`;
+                dropdown.innerHTML = `<div style="padding:14px;text-align:center;color:#ef4444;font-size:var(--t-s)">Erreur de recherche</div>`;
                 openDropdown();
             }
         }

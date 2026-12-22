@@ -34,8 +34,8 @@
         o.innerHTML = `
         <div style="max-width:520px;width:100%;background:#141417;border:1px solid rgba(255,255,255,.1);
                     border-radius:14px;padding:28px 30px;color:#f0f0f2;box-shadow:0 24px 80px rgba(0,0,0,.6)">
-            <div style="font-size:19px;font-weight:700;margin-bottom:10px">Conditions non acceptees</div>
-            <div style="font-size:13.5px;line-height:1.65;color:#a8a8b3">
+            <div style="font-size:var(--t-l);font-weight:700;margin-bottom:10px">Conditions non acceptees</div>
+            <div style="font-size:var(--t-s);line-height:1.65;color:#a8a8b3">
                 Tu as refuse les conditions d'utilisation. Inko ne s'ouvrira pas tant que ce choix
                 n'aura pas change — c'est ce que « refuser » veut dire.
                 <br><br>
@@ -45,10 +45,10 @@
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap">
                 <a href="https://github.com/Abdoulrazack1/Inko#readme" target="_blank" rel="noopener noreferrer"
                    style="background:transparent;border:1px solid rgba(255,255,255,.15);color:#a8a8b3;
-                          padding:9px 16px;border-radius:8px;font-size:13px;text-decoration:none">Lire les conditions</a>
+                          padding:9px 16px;border-radius:8px;font-size:var(--t-s);text-decoration:none">Lire les conditions</a>
                 <button id="mh-eula-revenir"
                         style="background:#ff6b1a;border:none;color:#fff;padding:12px 18px;border-radius:8px;min-height:44px;
-                               font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">
+                               font-size:var(--t-s);font-weight:600;cursor:pointer;font-family:inherit">
                     Revenir sur ma decision
                 </button>
             </div>
@@ -110,18 +110,18 @@
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
                 <div style="width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#ff8c42,#ff6b1a);
                             display:flex;align-items:center;justify-content:center;
-                            font-size:20px;line-height:1;color:#fff;font-weight:700;flex:0 0 auto">愛</div>
-                <h2 style="font-size:18px;font-weight:700;margin:0">Bienvenue dans Inko</h2>
+                            font-size:var(--t-xl);line-height:1;color:#fff;font-weight:700;flex:0 0 auto">愛</div>
+                <h2 style="font-size:var(--t-l);font-weight:700;margin:0">Bienvenue dans Inko</h2>
             </div>
 
-            <p style="font-size:13.5px;line-height:1.55;color:#a8a8b3;margin-bottom:14px">
+            <p style="font-size:var(--t-s);line-height:1.55;color:#a8a8b3;margin-bottom:14px">
                 <strong style="color:#ff6b1a">Inko est un framework de lecture neutre.</strong>
                 Le projet n’héberge <strong>aucune œuvre</strong> : ni planche, ni chapitre. Les extensions
                 que tu choisis d'installer accèdent à des sites tiers et sont
                 <em>entièrement sous ta responsabilité</em>.
             </p>
 
-            <ul style="font-size:12.5px;line-height:1.7;color:#a8a8b3;margin:0 0 12px 18px;padding:0">
+            <ul style="font-size:var(--t-s);line-height:1.7;color:#a8a8b3;margin:0 0 12px 18px;padding:0">
                 <li>Usage <strong>strictement personnel</strong>, jamais commercial.</li>
                 <li>Tu dois <strong>vérifier la légalité dans ton pays</strong> avant d'installer une source.</li>
                 <li>Tu dois respecter les <strong>CGU des sites tiers</strong> accédés par les extensions.</li>
@@ -132,14 +132,14 @@
             </ul>
 
             <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);
-                        border-radius:8px;padding:10px 12px;font-size:11.5px;color:#a8a8b3;line-height:1.5;margin-bottom:14px">
+                        border-radius:8px;padding:10px 12px;font-size:var(--t-xs);color:#a8a8b3;line-height:1.5;margin-bottom:14px">
                 <strong style="color:#ef4444">Avertissement</strong> — Certaines extensions communautaires accèdent
                 à des sites qui peuvent héberger du contenu protégé par le droit d'auteur sans
                 autorisation. L'utilisation de telles extensions peut violer la loi de ton pays.
                 <strong>Tu seras tenu·e seul·e responsable.</strong>
             </div>
 
-            <label style="display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:#a8a8b3;
+            <label style="display:flex;align-items:flex-start;gap:9px;font-size:var(--t-s);color:#a8a8b3;
                           padding:10px 12px;background:rgba(255,255,255,.03);border-radius:8px;
                           border:1px solid rgba(255,255,255,.08);cursor:pointer;user-select:none">
                 <input type="checkbox" id="mh-eula-check" style="margin-top:2px;flex-shrink:0">
@@ -151,12 +151,12 @@
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
                 <button id="mh-eula-no"
                         style="background:transparent;border:1px solid rgba(255,255,255,.15);color:#a8a8b3;
-                               padding:9px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit">
+                               padding:9px 16px;border-radius:8px;font-size:var(--t-s);cursor:pointer;font-family:inherit">
                     Refuser
                 </button>
                 <button id="mh-eula-yes" disabled
                         style="background:#ff6b1a;border:none;color:#fff;padding:12px 18px;border-radius:8px;min-height:44px;
-                               font-size:13px;font-weight:600;cursor:pointer;opacity:.4;font-family:inherit;
+                               font-size:var(--t-s);font-weight:600;cursor:pointer;opacity:.4;font-family:inherit;
                                transition:opacity var(--transition)">
                     Continuer
                 </button>

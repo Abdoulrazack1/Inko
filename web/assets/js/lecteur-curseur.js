@@ -59,7 +59,7 @@
         .mh-vignette img{display:block;width:100%;height:${Math.round(LARGEUR * 1.4)}px;
             object-fit:contain;background:#000;border-radius:6px}
         .mh-vignette .mh-vignette-num{
-            text-align:center;font-size:11.5px;font-weight:700;
+            text-align:center;font-size:var(--t-xs);font-weight:700;
             color:var(--text,#eee);padding-top:4px;
             font-variant-numeric:tabular-nums}
         /* Pendant le chargement, la boîte garde sa taille : sans ça la bulle

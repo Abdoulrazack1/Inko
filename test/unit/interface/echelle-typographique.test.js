@@ -42,27 +42,25 @@ const GLOBAL = lire(path.join(RACINE, 'web', 'assets', 'css', 'global.css'));
 
 const PAS = ['xs', 's', 'm', 'l', 'xl', '2xl', '3xl'];
 
-test('l’échelle existe, et ses pas montent', () => {
-    const valeurs = PAS.map((n) => {
-        const m = new RegExp('--t-' + n.replace('2', '2').replace('3', '3') + ':\\s*(\\d+)px;').exec(GLOBAL);
-        assert.ok(m, 'le pas --t-' + n + ' doit être défini');
-        return Number(m[1]);
-    });
-    for (let i = 1; i < valeurs.length; i++) {
-        assert.ok(valeurs[i] > valeurs[i - 1],
-            'les pas doivent monter : --t-' + PAS[i] + ' (' + valeurs[i] + ') après --t-'
-            + PAS[i - 1] + ' (' + valeurs[i - 1] + ')');
+// UXD-06 : en `rem`, les titres entre deux bornes, le texte courant à 16 px
+// au téléphone.
+test('l’échelle suit la taille de texte choisie, et reste dans l’ordre à toute largeur', () => {
+    const lire = (bloc) => Object.fromEntries([...bloc.matchAll(/--t-(xs|s|m|l|xl|2xl|3xl):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+    const base = lire(GLOBAL.slice(GLOBAL.indexOf('--t-xs:   .6875rem'), GLOBAL.indexOf('--r-trait:')));
+    const tel = { ...base, ...lire(GLOBAL.match(/@media \(max-width: 640px\) \{\s*:root \{([^}]+)\}/)[1]) };
+    const px = (v, l) => {
+        const nb = (x) => x.trim().split(' + ').reduce((n, t) => n + (t.endsWith('rem') ? parseFloat(t) * 16 : parseFloat(t) * l / 100), 0);
+        const c = v.match(/^clamp\((.+), (.+), (.+)\)$/);
+        assert.match(v, /rem/, 'en rem, pas en px');
+        return c ? Math.min(Math.max(nb(c[1]), nb(c[2])), nb(c[3])) : nb(v);
+    };
+    for (const largeur of [320, 390, 640, 641, 840, 1100, 1440, 2560]) {
+        const e = largeur <= 640 ? tel : base;
+        const t = PAS.map((k) => px(e[k], largeur));
+        for (let i = 1; i < t.length; i++) assert.ok(t[i] > t[i - 1], `${largeur} px : ${t}`);
+        assert.ok(t[0] >= 11, 'sous 11 px, un texte d’interface ne se lit plus');
+        assert.strictEqual(t[2], largeur <= 640 ? 16 : 15);
     }
-    assert.deepEqual(valeurs, [11, 13, 15, 18, 22, 28, 38]);
-});
-
-test('aucun pas ne passe sous le plancher de lisibilité', () => {
-    // Huit, huit et demi, neuf : ces tailles existaient. Le thème « contraste
-    // renforcé » les relevait déjà de force, ce qui était l'aveu que la
-    // feuille principale les posait trop bas.
-    const m = /--t-xs:\s*(\d+)px;/.exec(GLOBAL);
-    assert.ok(Number(m[1]) >= 11,
-        'sous 11 px, un texte d’interface ne se lit plus');
 });
 
 test('la feuille partagée ne porte plus aucune taille littérale', () => {
@@ -74,48 +72,27 @@ test('la feuille partagée ne porte plus aucune taille littérale', () => {
     assert.ok(/font-size:\s*var\(--t-s\)/.test(GLOBAL), 'et s’en servir vraiment');
 });
 
-// ── Le cliquet ──
-//
-// Le reste du dépôt n'est pas migré : 548 déclarations dans les autres
-// feuilles, 359 dans les pages et les styles en ligne. Ce test ne les
-// interdit pas — il les PLAFONNE à ce qu'elles sont aujourd'hui, pour que
-// la dette ne puisse que descendre. Chaque passe suivante baisse le chiffre.
-const PLAFOND_FEUILLES = 548;
-const PLAFOND_PAGES = 359;
+// ── Plus rien en dur ──
+// Le cliquet partait de 907 tailles en pixels ; il est arrivé en bas.
+const WEB = path.join(RACINE, 'web');
+// Ces pages s'affichent sans global.css, donc sans les jetons.
+const SANS_JETONS = new Set(['anilist.html', 'index.html', 'offline.html', 'barre-fenetre.js']);
 
-// `systeme.html` AFFICHE l’échelle : y écrire « 11px » est du CONTENU, pas
-// de la dette. On l’exclut du décompte plutôt que de relever le plafond —
-// un cliquet qu’on relâche n’en est plus un.
-const VITRINE = ['systeme.html'];
+function fichiers(d) {
+    return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+        if (e.isDirectory()) return e.name === 'vendor' ? [] : fichiers(path.join(d, e.name));
+        return /\.(css|js|html)$/.test(e.name) && !SANS_JETONS.has(e.name) ? [path.join(d, e.name)] : [];
+    });
+}
 
-const compter = (fichiers) => fichiers
-    .map((f) => (lire(f).match(/font-size:\s*[0-9.]+px/g) || []).length)
-    .reduce((a, b) => a + b, 0);
-
-const sous = (dir, filtre) => fs.readdirSync(path.join(RACINE, 'web', dir))
-    .filter((f) => !VITRINE.includes(f))
-    .filter(filtre)
-    .map((f) => path.join(RACINE, 'web', dir, f));
-
-test('la dette des feuilles ne remonte pas', () => {
-    const n = compter(sous(path.join('assets', 'css'), (f) => f.endsWith('.css')));
-    assert.ok(n <= PLAFOND_FEUILLES,
-        n + ' déclarations littérales dans les feuilles, plafond ' + PLAFOND_FEUILLES
-        + '. Une nouvelle taille en dur doit passer par un pas de l’échelle.');
-});
-
-test('la dette des pages et des styles en ligne ne remonte pas', () => {
-    const pages = sous('.', (f) => f.endsWith('.html'));
-    const scripts = sous(path.join('assets', 'js'), (f) => f.endsWith('.js'));
-    const n = compter([...pages, ...scripts]);
-    assert.ok(n <= PLAFOND_PAGES,
-        n + ' déclarations littérales dans les pages et les scripts, plafond ' + PLAFOND_PAGES);
-});
-
-test('le plafond descend, il ne se contente pas d’exister', () => {
-    // Un cliquet qu'on n'abaisse jamais est une permission deguisée. Les deux
-    // plafonds sont ceux du jour où l'échelle a été posée : ils documentent
-    // l'état de départ, et chaque passe suivante les rabaisse.
-    assert.equal(PLAFOND_FEUILLES + PLAFOND_PAGES, 907,
-        'le total de départ est 907 ; le changer sans migrer serait se mentir');
+test('aucune taille de texte en pixels hors de l’échelle (les grands dessins exceptés)', () => {
+    const fautes = [];
+    for (const f of fichiers(WEB)) {
+        const s = fs.readFileSync(f, 'utf8');
+        for (const m of s.matchAll(/font-size: ?([0-9.]+)px/g)) {
+            // 40 px et plus : un kanji ou un pictogramme d'écran vide, pas du texte.
+            if (Number(m[1]) < 40) fautes.push(`${path.relative(WEB, f)}:${s.slice(0, m.index).split('\n').length} ${m[0]}`);
+        }
+    }
+    assert.deepStrictEqual(fautes, [], 'emploie var(--t-xs) à var(--t-3xl)');
 });

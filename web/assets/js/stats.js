@@ -81,10 +81,10 @@
             <div class="st-panel" id="goalPanel" data-bloc="objectifs" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
                 <div style="flex:1;min-width:220px">
                     <h2 style="margin-bottom:6px">Objectif de la semaine</h2>
-                    <div style="font-size:12.5px;color:var(--text3)" id="goalLabel">${goal > 0
+                    <div style="font-size:var(--t-s);color:var(--text3)" id="goalLabel">${goal > 0
                         ? `${readThisWeek} / ${goal} chapitre(s) · ${pct}%${pct >= 100 ? ' — objectif atteint' : ''}`
                         : 'Aucun objectif défini. Fixe-toi un défi de lecture hebdomadaire.'}</div>
-                    ${suggestion ? `<div style="font-size:11.5px;color:var(--text3);margin-top:5px">
+                    ${suggestion ? `<div style="font-size:var(--t-xs);color:var(--text3);margin-top:5px">
                         Ton rythme : ${suggestion.mediane} chapitre(s)/semaine sur les ${suggestion.semaines} dernières semaines.
                         ${goal === suggestion.propose ? 'Ton objectif y correspond.'
         : `<button type="button" id="goalSuggest" data-v="${suggestion.propose}"
@@ -95,16 +95,16 @@
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px">
-                    <label style="font-size:12.5px;color:var(--text2)">Objectif / semaine</label>
+                    <label style="font-size:var(--t-s);color:var(--text2)">Objectif / semaine</label>
                     <input type="number" id="goalInput" min="0" max="500" value="${goal || ''}" placeholder="ex: 10"
-                        style="width:78px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:13px">
+                        style="width:78px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:var(--t-s)">
                     <button class="btn btn-primary btn-sm" id="goalSave">Définir</button>
                 </div>
             </div>
             <div class="st-panel" id="yearPanel" data-bloc="objectifs" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
                 <div style="flex:1;min-width:220px">
                     <h2 style="margin-bottom:6px">Défi de lecture ${curYear}</h2>
-                    <div style="font-size:12.5px;color:var(--text3)" id="yearLabel">${yGoal > 0
+                    <div style="font-size:var(--t-s);color:var(--text3)" id="yearLabel">${yGoal > 0
                         ? `${readThisYear} / ${yGoal} chapitre(s) cette année · ${yPct}%${yPct >= 100 ? ' — défi relevé' : ''}`
                         : 'Lance-toi un défi annuel (façon Goodreads) : combien de chapitres veux-tu lire cette année ?'}</div>
                     <div style="height:9px;border-radius:6px;background:var(--bg4);overflow:hidden;margin-top:10px" aria-hidden="true">
@@ -112,9 +112,9 @@
                     </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px">
-                    <label style="font-size:12.5px;color:var(--text2)">Objectif ${curYear}</label>
+                    <label style="font-size:var(--t-s);color:var(--text2)">Objectif ${curYear}</label>
                     <input type="number" id="yearInput" min="0" max="100000" value="${yGoal || ''}" placeholder="ex: 365"
-                        style="width:90px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:13px">
+                        style="width:90px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:7px 9px;font-size:var(--t-s)">
                     <button class="btn btn-primary btn-sm" id="yearSave">Définir</button>
                 </div>
             </div>
@@ -304,26 +304,26 @@
             return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0">
                 <div title="${MH.esc(m + '\n' + (detail || 'aucune lecture'))}"
                      style="width:100%;max-width:34px;height:${Math.max(3, (totalMois / maxMois) * 110)}px;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;background:var(--bg4)">${segments}</div>
-                <span style="font-size:9px;color:var(--text3);white-space:nowrap">${MH.esc(m.slice(5))}</span>
+                <span style="font-size:var(--t-xs);color:var(--text3);white-space:nowrap">${MH.esc(m.slice(5))}</span>
             </div>`;
         }).join('');
 
         const legende = sources.map(s =>
-            `<span style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text2);margin-right:14px">
+            `<span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);color:var(--text2);margin-right:14px">
                 <i style="width:10px;height:10px;border-radius:3px;background:${couleur[s]};display:inline-block"></i>${MH.esc(s)} · ${somme(d.bySource[s])}</span>`).join('');
 
         hote.innerHTML = `<div class="st-panel">
-            <h2>Répartition sur 12 mois <span style="font-size:12px;color:var(--text3);font-weight:400">${MH.fmt(d.total)} chapitres</span></h2>
+            <h2>Répartition sur 12 mois <span style="font-size:var(--t-s);color:var(--text3);font-weight:400">${MH.fmt(d.total)} chapitres</span></h2>
             <div style="display:flex;align-items:flex-end;gap:4px;height:132px;margin:14px 0 4px" aria-hidden="true">${colonnes}</div>
             <div style="display:flex;flex-wrap:wrap;gap:4px 0;margin-top:8px">${legende}</div>
             <button type="button" class="st-chiffres-bouton" aria-expanded="false"
                 aria-controls="st-repartition-chiffres">Voir les chiffres</button>
             ${tableauRepartition(d, sources, 'st-repartition-chiffres')}
-            ${totalFormat ? `<div style="margin-top:14px;font-size:12px;color:var(--text2)">
+            ${totalFormat ? `<div style="margin-top:14px;font-size:var(--t-s);color:var(--text2)">
                 Format : ${Math.round((parFormat.Scans / totalFormat) * 100)} % de scans, ${Math.round((parFormat.Romans / totalFormat) * 100)} % de romans</div>` : ''}
             <!-- Le genre n'est pas affiché parce qu'il n'est calculable :
                  aucune table ne stocke les tags des œuvres. -->
-            <div style="margin-top:6px;font-size:11px;color:var(--text3)">
+            <div style="margin-top:6px;font-size:var(--t-xs);color:var(--text3)">
                 Pas de répartition par genre : les tags des œuvres ne sont pas conservés en base.</div>
         </div>`;
         brancherChiffres(hote);
@@ -458,13 +458,13 @@
             <h2>Rétrospective ${annee}</h2>
             <div class="retro-cases" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px">
                 ${lignes.map(([l, v]) => `<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px">
-                    <div style="font-size:11px;color:var(--text3)">${MH.esc(l)}</div>
-                    <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${MH.esc(String(v))}</div>
+                    <div style="font-size:var(--t-xs);color:var(--text3)">${MH.esc(l)}</div>
+                    <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-top:2px">${MH.esc(String(v))}</div>
                 </div>`).join('')}
             </div>
             ${top.length ? `<div style="margin-top:14px">
-                <div style="font-size:12px;color:var(--text3);margin-bottom:6px">Tes séries de l’année</div>
-                <ol style="margin:0;padding-left:20px;font-size:13px;color:var(--text2);line-height:1.7">
+                <div style="font-size:var(--t-s);color:var(--text3);margin-bottom:6px">Tes séries de l’année</div>
+                <ol style="margin:0;padding-left:20px;font-size:var(--t-s);color:var(--text2);line-height:1.7">
                     ${top.map(([id, n]) => `<li data-retroid="${MH.esc(id)}"><span class="retro-titre">${MH.esc(titreDe(id))}</span> <span style="color:var(--text3)">· ${n} chapitre${n > 1 ? 's' : ''}</span></li>`).join('')}
                 </ol></div>` : ''}
             <button class="btn btn-ghost btn-sm" id="retroShare" style="margin-top:14px"
@@ -533,8 +533,8 @@
         const carte = document.createElement('div');
         carte.style.cssText = 'background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:10px 12px';
         carte.title = 'Mesuré dans les lecteurs, quand l’onglet est visible.';
-        carte.innerHTML = `<div style="font-size:11px;color:var(--text3)">Heures de lecture</div>
-            <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${MH.esc(duree)}</div>`;
+        carte.innerHTML = `<div style="font-size:var(--t-xs);color:var(--text3)">Heures de lecture</div>
+            <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-top:2px">${MH.esc(duree)}</div>`;
         grille.appendChild(carte);
         derniereRetro.cases[1] = ['Heures de lecture', duree];
         const btn = document.getElementById('retroShare');
@@ -608,19 +608,19 @@
             return `<div class="st-badge ${d.ok ? 'on' : ''}" title="${MH.esc(d.desc)}${d.ok ? ' ✓' : ` · plus que ${manque}`}"
             style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border-radius:12px;background:var(--bg3);border:1px solid ${!d.ok && d === prochain ? 'var(--orange)' : 'var(--border2)'};text-align:center">
             <span class="st-badge-ico">${MH.icon(d.ico, 26)}</span>
-            <span style="font-size:11.5px;font-weight:600;color:var(--text)">${MH.esc(d.name)}</span>
-            <span style="font-size:10px;color:var(--text3)">${MH.esc(d.desc)}</span>
+            <span style="font-size:var(--t-xs);font-weight:600;color:var(--text)">${MH.esc(d.name)}</span>
+            <span style="font-size:var(--t-xs);color:var(--text3)">${MH.esc(d.desc)}</span>
             ${d.ok
-        ? '<span style="font-size:9.5px;color:var(--green-text,#22c55e);font-weight:700">DÉBLOQUÉ</span>'
+        ? '<span style="font-size:var(--t-xs);color:var(--green-text,#22c55e);font-weight:700">DÉBLOQUÉ</span>'
         : `<div style="width:100%;height:4px;border-radius:2px;background:var(--bg4);overflow:hidden;margin-top:2px">
                        <div style="height:100%;width:${part * 100}%;background:var(--orange)"></div>
                    </div>
-                   <span style="font-size:9.5px;color:var(--text3)">${Math.min(d.val, d.goal)}/${d.goal} · plus que ${manque}</span>`}
+                   <span style="font-size:var(--t-xs);color:var(--text3)">${Math.min(d.val, d.goal)}/${d.goal} · plus que ${manque}</span>`}
         </div>`;
         };
         return `<div class="st-panel">
-            <h2>Accomplissements <span style="font-size:12px;color:var(--text3);font-weight:400">${earned}/${defs.length}</span></h2>
-            ${prochain ? `<div style="font-size:12.5px;color:var(--text2);margin-top:8px">
+            <h2>Accomplissements <span style="font-size:var(--t-s);color:var(--text3);font-weight:400">${earned}/${defs.length}</span></h2>
+            ${prochain ? `<div style="font-size:var(--t-s);color:var(--text2);margin-top:8px">
                 Prochain palier : <strong style="color:var(--text)">${MH.esc(prochain.name)}</strong> — plus que ${MH.fmt(prochain.manque)} ${uniteDe(prochain)}.</div>` : ''}
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px">${defs.map(card).join('')}</div>
         </div>`;
@@ -648,7 +648,7 @@
         if (!keys.length) return '';
         const total = keys.reduce((n, k) => n + counts[k], 0);
         const bar = keys.map(k => `<div title="${ST_LABELS[k][0]} : ${counts[k]}" style="width:${(counts[k] / total) * 100}%;background:${ST_LABELS[k][1]}"></div>`).join('');
-        const legend = keys.map(k => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);margin-right:14px"><i style="width:10px;height:10px;border-radius:3px;background:${ST_LABELS[k][1]};display:inline-block"></i>${ST_LABELS[k][0]} · ${counts[k]}</span>`).join('');
+        const legend = keys.map(k => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--text2);margin-right:14px"><i style="width:10px;height:10px;border-radius:3px;background:${ST_LABELS[k][1]};display:inline-block"></i>${ST_LABELS[k][0]} · ${counts[k]}</span>`).join('');
         return `<div class="st-panel">
             <h2>Ma bibliothèque par statut</h2>
             <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0" aria-hidden="true">${bar}</div>

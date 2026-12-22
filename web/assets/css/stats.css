@@ -14,7 +14,7 @@
 .st-head > .btn { grid-column: 2; grid-row: 1 / span 2; }
 .st-badge-ico { display: flex; color: var(--text3); }
 .st-badge.on .st-badge-ico { color: var(--accent-text, var(--accent)); }
-.st-head h1 { font-family: var(--font-head); font-size: 27px; font-weight: 700; margin-bottom: var(--sp-1); }
+.st-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; margin-bottom: var(--sp-1); }
 .st-head p { color: var(--text2); font-size: var(--t-s); margin: 0; }
 .st-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-6); }
 .st-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); padding: var(--sp-4); }
@@ -132,3 +132,8 @@
 .stt-table td { color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stt-barre { display: inline-block; width: calc(var(--stt-part, 0%) * 0.6); max-width: 60%; height: 6px; margin-right: var(--sp-2); border-radius: var(--r-controle); background: var(--accent); vertical-align: middle; }
 .stt-note { margin: var(--sp-2) 0 0; color: var(--text3); font-size: var(--t-s); }
+
+@media (max-width: 360px) {
+  .sp-table { font-size: var(--t-xs); }
+  .sp-table th { overflow-wrap: anywhere; }
+}

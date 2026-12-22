@@ -250,7 +250,7 @@
         // Erreur réseau ≠ « aucune notification » (audit G.3)
         if (loadError && !items.length) {
             list.innerHTML = `<div class="nt-empty">
-                <div style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:8px">Impossible de charger les notifications</div>
+                <div style="font-size:var(--t-m);color:var(--text);font-weight:600;margin-bottom:8px">Impossible de charger les notifications</div>
                 <button class="btn btn-primary btn-sm" id="ntRetry">Réessayer</button></div>`;
             list.querySelector('#ntRetry')?.addEventListener('click', () => load());
             return;
@@ -291,7 +291,7 @@
         // a plus de notifications que ce qui est chargé, avec compteur honnête.
         if (filter === 'all' && !serie && items.length < total) {
             list.innerHTML += `<div style="text-align:center;padding:14px">
-                <div style="font-size:11.5px;color:var(--text3);margin-bottom:8px">${items.length} sur ${total}</div>
+                <div style="font-size:var(--t-xs);color:var(--text3);margin-bottom:8px">${items.length} sur ${total}</div>
                 <button class="btn btn-secondary btn-sm" id="ntMore">Charger plus</button></div>`;
             list.querySelector('#ntMore')?.addEventListener('click', loadMore);
         }

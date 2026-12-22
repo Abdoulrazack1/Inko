@@ -153,13 +153,13 @@
     function styles() {
         window.MH.poserStyle('mh-tc-css', `
         .mh-tc{display:flex;flex-direction:column;gap:12px}
-        .mh-tc-etat{font-size:13px;color:var(--text2,#aaa);text-align:center;min-height:19px}
+        .mh-tc-etat{font-size:var(--t-s);color:var(--text2,#aaa);text-align:center;min-height:19px}
         .mh-tc-etat.mh-tc-vide{color:var(--hanko,#a83232)}
         /* Les deux flèches occupent la LARGEUR et la hauteur d'un pouce : c'est
            la commande qu'on utilise cent fois par chapitre, et on la vise sans
            regarder l'écran. */
         .mh-tc-pave{display:flex;gap:10px}
-        .mh-tc-pave .btn{flex:1;min-height:76px;font-size:30px;line-height:1}
+        .mh-tc-pave .btn{flex:1;min-height:76px;font-size:var(--t-2xl);line-height:1}
         .mh-tc-rangee{display:flex;gap:10px}
         .mh-tc-rangee .btn{flex:1;min-height:48px}`);
     }

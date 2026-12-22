@@ -7,14 +7,14 @@
   font-size: var(--puce-taille); color: var(--text2); transition: var(--transition-etat);
 }
 .hero-tag:hover { background: rgba(255,107,26,.12); border-color: rgba(255,107,26,.3); color: var(--accent-text, var(--orange)); }
-.hero-stat-num { font-family: var(--font-head); font-size: 22px; font-weight: 800; color: var(--accent-text, var(--orange)); }
-.hero-stat-label { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: var(--text3); text-transform: uppercase; }
+.hero-stat-num { font-family: var(--font-head); font-size: var(--t-xl); font-weight: 800; color: var(--accent-text, var(--orange)); }
+.hero-stat-label { font-size: var(--t-xs); font-weight: 700; letter-spacing: .06em; color: var(--text3); text-transform: uppercase; }
 
 /* ── Filters row ──────────────────────────────────────────── */
 .sort-dropdown-mini {
   padding: var(--sp-1) var(--sp-3); border-radius:  var(--r-feuille);
   border: 1px solid var(--border); background: var(--bg3);
-  font-size: 12px; color: var(--text2);
+  font-size: var(--t-s); color: var(--text2);
 }
 /* Audit A11Y-10 : cette règle retirait le contour SANS rien mettre à la place —
    seule des 8 `outline:none` du projet à ne pas compenser (les autres changent
@@ -34,7 +34,7 @@
 
 /* ── Mobile portrait (≤ 480px) ──────────────────────────── */
 @media (max-width: 480px) {
-  .hero-stat-num { font-size: 18px; }
+  .hero-stat-num { font-size: var(--t-l); }
 }
 /* ══════════════════════════════════════════════════════════
    MES LISTES (réécriture — vraies listes via API)
@@ -47,8 +47,8 @@
   margin-bottom: var(--sp-5);
   flex-wrap: wrap;
 }
-.lists-title { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
-.lists-subtitle { font-size: 13.5px; color: var(--text2); margin-top: 6px; max-width: 540px; }
+.lists-title { font-size: var(--t-2xl); font-weight: 800; letter-spacing: -0.02em; }
+.lists-subtitle { font-size: var(--t-s); color: var(--text2); margin-top: 6px; max-width: 540px; }
 
 .lists-empty {
   text-align: center;
@@ -57,8 +57,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.lists-empty-title { font-size: 17px; font-weight: 700; margin-bottom: var(--sp-2); }
-.lists-empty-desc { font-size: 13.5px; color: var(--text2); max-width: 420px; margin: 0 auto; line-height: 1.6; }
+.lists-empty-title { font-size: var(--t-l); font-weight: 700; margin-bottom: var(--sp-2); }
+.lists-empty-desc { font-size: var(--t-s); color: var(--text2); max-width: 420px; margin: 0 auto; line-height: 1.6; }
 
 .lists-grid {
   display: grid;
@@ -88,34 +88,34 @@
 .list-card-cover.has-2 { grid-template-rows: 1fr; }
 .list-card-cover.has-3 img:first-child { grid-row: span 2; }
 .list-card-cover.is-empty { display: flex; align-items: center; justify-content: center; }
-.list-cover-empty { color: var(--text3); font-size: 12px; }
+.list-cover-empty { color: var(--text3); font-size: var(--t-s); }
 .list-card-count {
   position: absolute;
   bottom: 8px; right: 8px;
   background: rgba(0,0,0,.72);
   color: var(--sur-couleur);
-  font-size: 11.5px; font-weight: 700;
+  font-size: var(--t-xs); font-weight: 700;
   padding: var(--sp-0) var(--sp-2);
   border-radius:  var(--r-pastille);
 }
 .list-card-body { padding: var(--sp-3) 14px 14px; }
 .list-card-title {
   display: block;
-  font-size: 15px; font-weight: 700;
+  font-size: var(--t-m); font-weight: 700;
   color: var(--text);
   text-decoration: none;
   margin-bottom: var(--sp-1);
 }
 .list-card-title:hover { color: var(--accent-text, var(--orange)); }
 .list-card-desc {
-  font-size: 12.5px; color: var(--text2);
+  font-size: var(--t-s); color: var(--text2);
   line-height: 1.45;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
   overflow: hidden;
   margin-bottom: var(--sp-2);
 }
 .list-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: var(--sp-2); }
-.list-card-vis { font-size: 11.5px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; }
+.list-card-vis { font-size: var(--t-xs); color: var(--text3); text-transform: uppercase; letter-spacing: .04em; }
 .list-card-actions { display: flex; gap: 6px; }
 .list-icon-btn {
   width: 30px; height: 30px;
@@ -130,7 +130,7 @@
 .list-icon-btn:hover { background: rgba(255,107,26,.12); border-color: rgba(255,107,26,.3); color: var(--accent-text, var(--orange)); }
 
 @media (max-width: 600px) {
-  .lists-title { font-size: 23px; }
+  .lists-title { font-size: var(--t-xl); }
   .lists-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
 }
 
@@ -139,12 +139,12 @@
 .list-rule-row { display: flex; flex-wrap: wrap; gap: 10px var(--sp-4); margin-bottom: var(--sp-3); }
 .list-rule-row label {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: 12.5px; color: var(--text2); cursor: pointer;
+  font-size: var(--t-s); color: var(--text2); cursor: pointer;
 }
 /* La restriction sur les genres est dite dans l'interface, pas seulement dans
    le code : sinon on la cherche, on ne la trouve pas, et on croit à un oubli. */
 .list-rule-note {
-  font-size: 11.5px; color: var(--text3); line-height: 1.45;
+  font-size: var(--t-xs); color: var(--text3); line-height: 1.45;
   border-left: 2px solid var(--border2); padding-left: var(--sp-2); margin: var(--sp-1) 0 6px;
 }
 /* PAGE-06 : chercher, trier, fusionner. */

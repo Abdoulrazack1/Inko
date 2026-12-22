@@ -16,7 +16,7 @@
         body.innerHTML = `
             <div class="im-drop" id="imDrop">
                 <div class="ic" style="color:var(--accent-text, var(--accent))">${MH.icon('upload', 34)}</div>
-                <div style="font-size:15px;color:var(--text);font-weight:600">Glisse un fichier ici, ou clique pour choisir</div>
+                <div style="font-size:var(--t-m);color:var(--text);font-weight:600">Glisse un fichier ici, ou clique pour choisir</div>
                 <div class="hint">EPUB · PDF · CBZ · CBR · CB7 · CBT · TXT · Markdown · DOCX — jusqu'à 300 Mo</div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.txt,.md,.markdown,.docx" multiple hidden>
             </div>

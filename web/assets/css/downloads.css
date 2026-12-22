@@ -49,7 +49,7 @@
 .dl-gtitle { flex: 1 1 160px; }
 .dl-wrap { max-width: 1200px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .dl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-2); flex-wrap: wrap; }
-.dl-head h1 { font-family: var(--font-head); font-size: 27px; font-weight: 700; }
+.dl-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; }
 .dl-sub { color: var(--text2); font-size: var(--t-s); margin-bottom: var(--sp-5); }
 .dl-bar { height: 8px; border-radius: var(--r-controle); background: var(--bg4); overflow: hidden; margin: var(--sp-2) 0 var(--sp-5); }
 .dl-bar > div { height: 100%; background: linear-gradient(90deg,#ff8c42,var(--orange)); }
@@ -84,7 +84,7 @@
 
 /* DL-09 : valise de voyage */
 .dl-head #dlValise { margin-left: auto; }
-.valise-intro, .valise-note { color: var(--text2); font-size: 14px; margin: 0 0 var(--sp-3); }
+.valise-intro, .valise-note { color: var(--text2); font-size: var(--t-m); margin: 0 0 var(--sp-3); }
 .valise-tailles { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-bottom: var(--sp-3); }
 .valise-taille { padding: var(--sp-2) 14px; border-radius: var(--r-pastille); border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit; cursor: pointer; min-height: 40px; }
 .valise-taille[aria-pressed="true"] { border-color: var(--accent); background: var(--bg3); font-weight: 600; }

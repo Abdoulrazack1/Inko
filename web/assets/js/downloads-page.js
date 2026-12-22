@@ -165,9 +165,9 @@
                 <div class="dl-chap">
                     <span class="tag">${actif ? '↓' : i + 1}</span>
                     <span class="grow">${MH.esc(titre)}${
-                        actif ? `<span style="color:var(--accent-text, var(--accent));font-size:11px;margin-left:6px">${
+                        actif ? `<span style="color:var(--accent-text, var(--accent));font-size:var(--t-xs);margin-left:6px">${
                             enCours.total ? `${pct}% · ${enCours.fait}/${enCours.total} pages` : 'démarrage…'}</span>` : ''}${
-                        it.bloque ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" title="${
+                        it.bloque ? `<span style="color:#f59e0b;font-size:var(--t-xs);margin-left:6px" title="${
                             MH.esc(it.erreur || '')}">${MH.esc(it.erreur || 'échec')}</span>` : ''}</span>
                     ${it.bloque ? `<button class="btn btn-ghost btn-sm" data-dlqretry="${MH.esc(it.chapterId)}" style="color:var(--accent-text, var(--accent))">Relancer</button>` : ''}
                     <button class="btn btn-ghost btn-sm" data-dlqup="${MH.esc(it.chapterId)}" aria-label="Monter dans la file" title="Monter"${i === 0 ? ' disabled' : ''}>↑</button>
@@ -346,7 +346,7 @@
         const d = new Date(c.savedAt);
         if (Number.isNaN(d.getTime())) return '';
         const iso = d.toISOString();
-        return `<span class="dl-date" style="font-size:11px;color:var(--text3);white-space:nowrap"`
+        return `<span class="dl-date" style="font-size:var(--t-xs);color:var(--text3);white-space:nowrap"`
             + ` title="Téléchargé le ${MH.fullDate(iso)}">${MH.relTime(iso)}</span>`;
     }
 
@@ -431,7 +431,7 @@
                         <a class="grow" href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" style="text-decoration:none;color:inherit">
                             ${MH.esc(c.chapterTitle || ('Chapitre ' + c.chapterNum))}
                             ${c.auto ? '<span class="dl-auto" title="Préparé d’avance ; retiré une fois dépassé">d’avance</span>' : ''}
-                            ${incomplete ? `<span style="color:#f59e0b;font-size:11px;margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">${c.failed} page(s) manquante(s)</span>` : ''}
+                            ${incomplete ? `<span style="color:#f59e0b;font-size:var(--t-xs);margin-left:6px" data-dlprog="${MH.esc(c.chapterId)}">${c.failed} page(s) manquante(s)</span>` : ''}
                         </a>
                         <!-- Depuis quand cette copie dort ici.
                              « savedAt » était enregistré à chaque téléchargement

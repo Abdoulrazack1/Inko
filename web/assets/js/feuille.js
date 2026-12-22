@@ -63,7 +63,7 @@
             background:var(--text3,#888);opacity:.6}
         .mh-feuille-tete{flex:0 0 auto;display:flex;align-items:center;gap:12px;
             padding:4px 18px 12px;border-bottom:1px solid var(--border,#333)}
-        .mh-feuille-titre{flex:1 1 auto;font-family:var(--font-head,inherit);font-size:17px;font-weight:700;
+        .mh-feuille-titre{flex:1 1 auto;font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;
             color:var(--text,#eee)}
         .mh-feuille-corps{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
             -webkit-overflow-scrolling:touch;padding:14px 18px}

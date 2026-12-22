@@ -437,7 +437,7 @@
         if (!el) return;
         el.innerHTML = items.length
             ? items.map(g => tagButtonHTML(g)).join('')
-            : (emptyMsg ? `<div style="font-size:12px;color:var(--text3);padding:8px">${emptyMsg}</div>` : '');
+            : (emptyMsg ? `<div style="font-size:var(--t-s);color:var(--text3);padding:8px">${emptyMsg}</div>` : '');
     }
 
     // Audit AMEL-05 : trois états à rendre lisibles SANS s'appuyer seulement sur
@@ -553,7 +553,7 @@
         surEtatRecherche('enCours');
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)">
             <div class="spinner-inline"></div>
-            <div style="margin-top:8px;font-size:12.5px">Recherche…</div>
+            <div style="margin-top:8px;font-size:var(--t-s)">Recherche…</div>
         </div>`;
         // P1.6 : un tourniquet centré n'occupe pas la hauteur du résultat —
         // tout saute à l'arrivée des données. Le squelette tient la place

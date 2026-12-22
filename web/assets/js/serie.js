@@ -987,7 +987,7 @@
             <div class="chapters-block-header">
                 <div>
                     <h2 class="chapters-block-title">Tu aimeras aussi</h2>
-                    <div id="similarSub" style="font-size:12px;color:var(--text3);margin-top:2px"></div>
+                    <div id="similarSub" style="font-size:var(--t-s);color:var(--text3);margin-top:2px"></div>
                 </div>
             </div>
             <div id="similarRow" class="sim-grid"></div>
@@ -999,7 +999,7 @@
             <div class="chapters-block-header">
                 <div>
                     <h2 class="chapters-block-title">Aussi disponible sur</h2>
-                    <div style="font-size:12px;color:var(--text3);margin-top:2px">Mêmes chapitres, autre source — utile si celle-ci est indisponible</div>
+                    <div style="font-size:var(--t-s);color:var(--text3);margin-top:2px">Mêmes chapitres, autre source — utile si celle-ci est indisponible</div>
                 </div>
             </div>
             <div id="autresSourcesRow" style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px 8px"></div>
@@ -1260,7 +1260,7 @@
         const row   = document.getElementById('autresSourcesRow');
         if (!block || !row) return;
         row.innerHTML = trouves.map(a => `
-            <a class="tag tag-link" style="padding:7px 13px;font-size:12.5px"
+            <a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
                href="serie.html?id=${encodeURIComponent(a.id)}&source=${encodeURIComponent(a.source)}">
                 ${MH.esc(a.nom)}
             </a>`).join('');
@@ -1280,13 +1280,13 @@
         if (!block || !row) return;
         const liens = [];
         if (manga.author) {
-            liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:12.5px"
+            liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
                 href="auteur.html?nom=${encodeURIComponent(manga.author)}">Du même auteur · ${MH.esc(manga.author)}</a>`);
         }
         // Tous les genres, pas seulement les 4 du titre : c'est ici qu'on
         // explore, la place ne manque pas.
         (manga.tags || []).slice(0, 12).forEach(t => {
-            liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:12.5px"
+            liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
                 href="genre.html?nom=${encodeURIComponent(t)}">${MH.esc(t)}</a>`);
         });
         if (!liens.length) return;
@@ -1491,7 +1491,7 @@
 
         const one = (c, isReply, enAvance = false) => {
             const canDel = loggedIn && (c.user === myName || isAdmin);
-            const flagged = isAdmin && c.reports > 0 ? `<span title="${c.reports} signalement(s)" style="color:#ef4444;font-size:11px">⚑ ${c.reports}</span>` : '';
+            const flagged = isAdmin && c.reports > 0 ? `<span title="${c.reports} signalement(s)" style="color:#ef4444;font-size:var(--t-xs)">⚑ ${c.reports}</span>` : '';
             // Audit AMEL-50 : la portée n'est affichée que quand elle s'écarte
             // du défaut — signaler « membres » sur chaque commentaire serait du
             // bruit, signaler « privé » ou « public » est une information.
@@ -1522,7 +1522,7 @@
                         ${badgeChap}${badgePortee}${flagged}
                     </div>
                     ${texte}
-                    <div class="comment-actions" style="display:flex;gap:14px;margin-top:5px;font-size:11.5px;color:var(--text3)">
+                    <div class="comment-actions" style="display:flex;gap:14px;margin-top:5px;font-size:var(--t-xs);color:var(--text3)">
                         ${loggedIn ? `<button type="button" data-reply="${c.id}" data-replyuser="${MH.esc(c.user || '')}" class="comment-act" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0">Répondre</button>` : ''}
                         ${loggedIn && c.user !== myName ? `<button type="button" data-report="${c.id}" class="comment-act" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0">Signaler</button>` : ''}
                         ${canDel ? `<button type="button" data-del="${c.id}" class="comment-act" style="background:none;border:none;color:#ef4444;cursor:pointer;padding:0">Supprimer</button>` : ''}
@@ -2183,7 +2183,7 @@
         <!-- Notes -->
         <div class="sidebar-rating card" id="ratingCard" style="padding:14px">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Note</h2></div>
-            <div id="ratingBody" style="margin-top:8px;color:var(--text3);font-size:12.5px">Chargement…</div>
+            <div id="ratingBody" style="margin-top:8px;color:var(--text3);font-size:var(--t-s)">Chargement…</div>
         </div>
 
         <div class="sidebar-tags card" style="padding:14px">
@@ -2198,9 +2198,9 @@
         <!-- Notes personnelles (privées, synchronisées) -->
         <div class="sidebar-note card" id="noteCard" style="padding:14px">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Ma note perso</h2>
-                <span id="noteStatus" style="font-size:11px;color:var(--text3)"></span></div>
+                <span id="noteStatus" style="font-size:var(--t-xs);color:var(--text3)"></span></div>
             <textarea id="noteArea" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"
-                style="width:100%;margin-top:8px;min-height:78px;resize:vertical;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-size:12.5px;padding:9px 11px;font-family:inherit;line-height:1.5"></textarea>
+                style="width:100%;margin-top:8px;min-height:78px;resize:vertical;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-size:var(--t-s);padding:9px 11px;font-family:inherit;line-height:1.5"></textarea>
         </div>`;
 
         document.getElementById('sidebarResumeBtn')?.addEventListener('click', () => {
@@ -2261,7 +2261,7 @@
         // visuel auquel les gens sont habitués.
         const maNote10 = data.mine?.rating || 0;      // 0-10
         const avgTxt = data.average != null
-            ? `<strong style="color:var(--text);font-size:15px">${(data.average / 2).toFixed(1)}</strong>/5 · ${MH.fmt(data.count)} note${data.count > 1 ? 's' : ''}`
+            ? `<strong style="color:var(--text);font-size:var(--t-m)">${(data.average / 2).toFixed(1)}</strong>/5 · ${MH.fmt(data.count)} note${data.count > 1 ? 's' : ''}`
             : 'Aucune note pour l\'instant';
 
         const myReview = data.mine?.review || '';
@@ -2270,7 +2270,7 @@
             <!-- Audit AMEL-49 : sans point de comparaison, une note personnelle
                  ne dit rien — « 4/5 » ne prend son sens qu'à côté de la
                  moyenne du public. -->
-            <div id="anilistScore" style="font-size:12px;color:var(--text3);margin:-4px 0 10px" hidden></div>
+            <div id="anilistScore" style="font-size:var(--t-s);color:var(--text3);margin:-4px 0 10px" hidden></div>
             <div class="rate-stars" role="group" aria-label="Noter cette oeuvre">
                 ${[1,2,3,4,5].map(n => `
                 <span class="rate-star" data-n="${n}">
@@ -2280,12 +2280,12 @@
                     <button type="button" class="rate-hit rate-hit-full" data-v="${n * 2}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"></button>
                 </span>`).join('')}
             </div>
-            <div style="font-size:11px;color:var(--text3);margin-top:6px" id="rateHint">${API.isLoggedIn() ? (maNote10 ? `Ta note : ${(maNote10 / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer` : 'Clique une étoile (ou sa moitié gauche) pour noter') : 'Connecte-toi pour noter'}</div>
+            <div style="font-size:var(--t-xs);color:var(--text3);margin-top:6px" id="rateHint">${API.isLoggedIn() ? (maNote10 ? `Ta note : ${(maNote10 / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer` : 'Clique une étoile (ou sa moitié gauche) pour noter') : 'Connecte-toi pour noter'}</div>
             ${API.isLoggedIn() ? `
             <div class="my-review" style="margin-top:14px">
-                <label style="display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px">Mon avis</label>
+                <label style="display:block;font-size:var(--t-s);font-weight:600;color:var(--text2);margin-bottom:6px">Mon avis</label>
                 <textarea id="reviewText" rows="4" maxlength="4000" aria-label="Ton avis sur cette œuvre" placeholder="Qu'as-tu pensé de cette œuvre ? (ton avis reste privé pour l'instant)"
-                    style="width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius2);padding:10px 12px;font-size:13px;line-height:1.5;resize:vertical;font-family:var(--font-read)">${MH.esc(myReview)}</textarea>
+                    style="width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius2);padding:10px 12px;font-size:var(--t-s);line-height:1.5;resize:vertical;font-family:var(--font-read)">${MH.esc(myReview)}</textarea>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px">
                     <button class="btn btn-ghost btn-sm" id="btnRetirerNote" ${maNote10 ? '' : 'hidden'}>Retirer ma note</button>
                     <button class="btn btn-primary btn-sm" id="btnSaveReview">Enregistrer mon avis</button>

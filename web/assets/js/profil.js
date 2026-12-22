@@ -426,18 +426,18 @@
         ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center';
         ov.innerHTML = `
             <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;width:min(380px,calc(100% - 40px))">
-                <div style="font-weight:700;font-size:15px;margin-bottom:16px">Éditer le profil</div>
-                <label style="font-size:11.5px;color:var(--text2)">Nom d'utilisateur</label>
+                <div style="font-weight:700;font-size:var(--t-m);margin-bottom:16px">Éditer le profil</div>
+                <label style="font-size:var(--t-xs);color:var(--text2)">Nom d'utilisateur</label>
                 <input id="epName" class="list-modal-input" style="width:100%;margin:6px 0 14px" value="${MH.esc(u.username || '')}" maxlength="50">
                 <div class="ep-photo">
                     <span class="ep-photo-titre">Photo</span>
                     <label class="btn btn-secondary btn-sm"><span>${u.photo ? 'Changer la photo…' : 'Importer une photo…'}</span><input type="file" id="epPhoto" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
                     ${u.photo ? '<button type="button" class="btn btn-ghost btn-sm" id="epPhotoRetirer">Retirer la photo</button>' : ''}
                 </div>
-                <label style="font-size:11.5px;color:var(--text2)">Avatar (lettre ou emoji${u.photo ? ', montré si la photo est retirée' : ''})</label>
+                <label style="font-size:var(--t-xs);color:var(--text2)">Avatar (lettre ou emoji${u.photo ? ', montré si la photo est retirée' : ''})</label>
                 <input id="epAvatar" class="list-modal-input" style="width:100%;margin:6px 0 10px" value="${MH.esc(u.avatar || (u.username || '?')[0].toUpperCase())}" maxlength="8">
                 <div id="epEmojis" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
-                    ${['📚','🦊','🐉','🌸','⚔️','👹','🔥','🌙','⭐','🎴','🐈','🍥','💀','👑','🎧'].map(e => `<button type="button" class="ep-emoji" data-e="${e}" style="font-size:18px;width:34px;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer">${e}</button>`).join('')}
+                    ${['📚','🦊','🐉','🌸','⚔️','👹','🔥','🌙','⭐','🎴','🐈','🍥','💀','👑','🎧'].map(e => `<button type="button" class="ep-emoji" data-e="${e}" style="font-size:var(--t-l);width:34px;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer">${e}</button>`).join('')}
                 </div>
                 <div style="display:flex;gap:8px;justify-content:flex-end">
                     <button class="btn btn-ghost btn-sm" id="epCancel">Annuler</button>
@@ -552,10 +552,10 @@
                              style="width:44px;height:62px;object-fit:cover;border-radius:6px;background:var(--bg4)">
                     </a>
                     <div style="min-width:0">
-                        <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" style="font-weight:600;font-size:13.5px;color:var(--text);text-decoration:none">${MH.esc(m?.title || r.mangaId)}</a>
-                        <div style="color:var(--amber-text);font-size:13px;margin:2px 0">${stars}</div>
-                        ${r.review ? `<div style="font-size:12.5px;color:var(--text2);font-style:italic">« ${MH.esc(r.review)} »</div>` : ''}
-                        <div style="font-size:11px;color:var(--text3);margin-top:3px">${r.updatedAt ? MH.date(r.updatedAt) : ''}</div>
+                        <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" style="font-weight:600;font-size:var(--t-s);color:var(--text);text-decoration:none">${MH.esc(m?.title || r.mangaId)}</a>
+                        <div style="color:var(--amber-text);font-size:var(--t-s);margin:2px 0">${stars}</div>
+                        ${r.review ? `<div style="font-size:var(--t-s);color:var(--text2);font-style:italic">« ${MH.esc(r.review)} »</div>` : ''}
+                        <div style="font-size:var(--t-xs);color:var(--text3);margin-top:3px">${r.updatedAt ? MH.date(r.updatedAt) : ''}</div>
                     </div>
                 </div>`;
             }).join('');
@@ -616,7 +616,7 @@
             const m = await loadManga(r.mangaId);
             el.innerHTML = `
                 <div class="review-preview-manga">${MH.esc(m?.title || r.mangaId)}</div>
-                <div style="color:var(--amber-text);font-size:13px;margin:4px 0">${etoilesSurDix(r.rating)}</div>
+                <div style="color:var(--amber-text);font-size:var(--t-s);margin:4px 0">${etoilesSurDix(r.rating)}</div>
                 ${r.review ? `<div class="review-preview-text">«&nbsp;${MH.esc(r.review)}&nbsp;»</div>` : ''}`;
         } catch (e) { panne(renderLastReview, e, el); }
     }
@@ -653,9 +653,9 @@
             el.innerHTML = BADGES.map(b => `
                 <div class="card" style="padding:14px;text-align:center;${b.ok ? '' : 'opacity:.38;filter:grayscale(.7)'}">
                     <div style="margin-bottom:6px;color:${b.ok ? 'var(--accent)' : 'var(--text3)'}">${MH.icon(b.ico, 28)}</div>
-                    <div style="font-weight:700;font-size:13px">${b.name}</div>
-                    <div style="font-size:11px;color:var(--text3);margin-top:3px">${b.desc}</div>
-                    <div style="font-size:10px;font-weight:700;margin-top:8px;color:${b.ok ? 'var(--green)' : 'var(--text3)'}">${b.ok ? 'DÉBLOQUÉ' : 'VERROUILLÉ'}</div>
+                    <div style="font-weight:700;font-size:var(--t-s)">${b.name}</div>
+                    <div style="font-size:var(--t-xs);color:var(--text3);margin-top:3px">${b.desc}</div>
+                    <div style="font-size:var(--t-xs);font-weight:700;margin-top:8px;color:${b.ok ? 'var(--green)' : 'var(--text3)'}">${b.ok ? 'DÉBLOQUÉ' : 'VERROUILLÉ'}</div>
                 </div>`).join('');
 
             // Mini-aperçu (vue d'ensemble) : les 4 derniers badges débloqués
@@ -664,7 +664,7 @@
                 const unlocked = BADGES.filter(b => b.ok);
                 mini.innerHTML = unlocked.length
                     ? unlocked.slice(-4).map(b => `<div class="badge-item" title="${b.name} — ${b.desc}" style="color:var(--accent-text, var(--accent))">${MH.icon(b.ico, 24)}</div>`).join('')
-                    : '<div style="color:var(--text3);font-size:12px;padding:6px 0">Lis ton premier chapitre pour débloquer un badge !</div>';
+                    : '<div style="color:var(--text3);font-size:var(--t-s);padding:6px 0">Lis ton premier chapitre pour débloquer un badge !</div>';
             }
         } catch (e) {
             panne(renderBadges, e, el);
@@ -1098,7 +1098,7 @@
                     </div>`;
                 }).join('');
                 return `<div class="timeline-group-label">${label}</div>${itemsHTML}`;
-            }).join('') || `<div style="color:var(--text3);font-size:13px;padding:20px;text-align:center">Aucune activité récente.</div>`;
+            }).join('') || `<div style="color:var(--text3);font-size:var(--t-s);padding:20px;text-align:center">Aucune activité récente.</div>`;
 
             // Audit AMEL-112 : delegation, le contenu etant re-rendu a chaque
             // filtre ou pagination — rattacher N ecouteurs a chaque rendu les
@@ -1216,7 +1216,7 @@
                             <div class="list-nav-name">${MH.esc(l.name)}</div>
                             <div class="list-nav-count">${l.mangaIds.length} titre${l.mangaIds.length > 1 ? 's' : ''}</div>
                         </div>
-                    </div>`).join('') : `<div data-empty-lists="1" style="color:var(--text3);font-size:11.5px;padding:8px 4px">Aucune liste. Clique sur « + » pour en créer une.</div>`;
+                    </div>`).join('') : `<div data-empty-lists="1" style="color:var(--text3);font-size:var(--t-xs);padding:8px 4px">Aucune liste. Clique sur « + » pour en créer une.</div>`;
                 customLabel.insertAdjacentHTML('afterend', html);
             }
 

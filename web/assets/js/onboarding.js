@@ -81,12 +81,12 @@
     .itr-card::after{content:'';position:absolute;top:0;right:0;width:34px;height:34px;
       background:linear-gradient(225deg, var(--bg,#111) 50%, transparent 50.5%);opacity:.9}
     .itr-skip{position:absolute;top:14px;left:16px;background:none;border:none;color:var(--text3,#888);
-      font-size:12px;cursor:pointer;padding:6px 8px;border-radius:8px}
+      font-size:var(--t-s);cursor:pointer;padding:6px 8px;border-radius:8px}
     .itr-skip:hover{color:var(--text,#eee);background:var(--bg3,#222)}
     /* « Plus tard » a droite, en face de « Passer » : deux sorties de sens
        different, elles ne doivent pas se confondre (audit AMEL-109). */
     .itr-later{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--text3,#888);
-      font-size:12px;cursor:pointer;padding:6px 8px;border-radius:8px}
+      font-size:var(--t-s);cursor:pointer;padding:6px 8px;border-radius:8px}
     .itr-later:hover{color:var(--text,#eee);background:var(--bg3,#222)}
     .itr-later:focus-visible,.itr-skip:focus-visible{outline:2px solid var(--accent,#c1531b);outline-offset:2px}
     /* Astuce contextuelle (audit AMEL-111). En bas a gauche : le bandeau de
@@ -95,11 +95,11 @@
       display:flex;align-items:flex-start;gap:10px;padding:12px 14px;
       background:var(--bg2,#141417);border:1px solid var(--border,#2a2a30);border-left:3px solid var(--accent,#c1531b);
       border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45);
-      font-size:12.5px;line-height:1.5;color:var(--text2,#bbb);
+      font-size:var(--t-s);line-height:1.5;color:var(--text2,#bbb);
       opacity:0;transform:translateY(8px);transition:opacity var(--transition2),transform var(--transition2)}
     .itr-astuce.on{opacity:1;transform:none}
     .itr-astuce{translate:0 calc(-1 * var(--mh-dock-h, 0px))}
-    .itr-astuce-x{background:none;border:none;color:var(--text3,#888);font-size:17px;line-height:1;
+    .itr-astuce-x{background:none;border:none;color:var(--text3,#888);font-size:var(--t-l);line-height:1;
       cursor:pointer;padding:0 2px;flex:0 0 auto}
     .itr-astuce-x:hover{color:var(--text,#eee)}
     .itr-astuce-x:focus-visible{outline:2px solid var(--accent,#c1531b);outline-offset:2px}
@@ -108,9 +108,9 @@
     .itr-art{width:96px;height:96px;margin:6px auto 20px;border-radius:28px;display:flex;align-items:center;justify-content:center;
       background:color-mix(in srgb, currentColor 12%, transparent);transition:color var(--transition2)}
     .itr-kanji{font-size:52px;line-height:1;font-weight:700}
-    .itr-step{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--text3,#888);margin-bottom:8px}
-    .itr-title{font-family:var(--font-head,inherit);font-size:24px;font-weight:700;margin-bottom:12px;color:var(--text,#eee)}
-    .itr-text{font-size:14px;line-height:1.65;color:var(--text2,#bbb);min-height:92px}
+    .itr-step{font-size:var(--t-xs);font-weight:700;letter-spacing:.14em;color:var(--text3,#888);margin-bottom:8px}
+    .itr-title{font-family:var(--font-head,inherit);font-size:var(--t-xl);font-weight:700;margin-bottom:12px;color:var(--text,#eee)}
+    .itr-text{font-size:var(--t-m);line-height:1.65;color:var(--text2,#bbb);min-height:92px}
     .itr-text strong{color:var(--text,#eee);font-weight:600}
     /* Les pastilles mesuraient 7x7 px pour une zone de clic de 22x7 : sous le
        seuil AA de WCAG 2.2 (24x24), et difficiles a viser au doigt sur un
@@ -126,7 +126,7 @@
              border-radius:99px;background-color:var(--bg4,#333);border:none;cursor:pointer;transition:background-color var(--transition2),width var(--transition2)}
     .itr-dot.on{width:22px;background-color:var(--accent,#c1531b)}
     .itr-nav{display:flex;gap:10px;justify-content:center;align-items:center}
-    .itr-btn{border:none;cursor:pointer;border-radius:12px;padding:12px 26px;font-size:13.5px;font-weight:600;transition:var(--transition-etat)}
+    .itr-btn{border:none;cursor:pointer;border-radius:12px;padding:12px 26px;font-size:var(--t-s);font-weight:600;transition:var(--transition-etat)}
     .itr-next{background:var(--accent,#c1531b);color:#fff;min-width:150px}
     .itr-next:hover{filter:brightness(1.08);transform:translateY(-1px)}
     .itr-prev{background:var(--bg3,#222);color:var(--text2,#bbb)}
@@ -135,7 +135,7 @@
     .itr-nav{flex-wrap:wrap}
     .itr-anim{animation:itrIn .32s ease both}
     @keyframes itrIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-    @media (max-width:480px){.itr-card{padding:38px 22px 24px}.itr-title{font-size:20px}.itr-text{font-size:13px}}
+    @media (max-width:480px){.itr-card{padding:38px 22px 24px}.itr-title{font-size:var(--t-xl)}.itr-text{font-size:var(--t-s)}}
     `;
 
     let idx = 0, veil = null;

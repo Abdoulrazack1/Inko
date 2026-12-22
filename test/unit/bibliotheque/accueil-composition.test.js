@@ -40,10 +40,8 @@ const regle = (src, sel) => {
 
 test('le titre est celui d\'un écran, pas d\'une page d\'accroche', () => {
     const h = regle(CSS, '.home-hello');
-    const m = /font-size:\s*clamp\(\s*([\d.]+)px[^)]*?([\d.]+)px\s*\)/.exec(h);
-    assert.ok(m, 'la taille est fluide');
-    assert.ok(Number(m[2]) <= 32,
-        `un écran d'application titre entre 18 et 32 px — trouvé ${m[2]}px`);
+    // UXD-06 : --t-xl va de 20 à 24 px selon la largeur (echelle-typographique).
+    assert.match(h, /font-size:\s*var\(--t-xl\)/, 'un écran d’application titre entre 18 et 32 px');
 });
 
 test('les chiffres sont une phrase, plus des tuiles encadrées', () => {

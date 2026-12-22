@@ -51,8 +51,8 @@
         const title = card.querySelector('.manga-card-title, .lib2-title, .trending-title, .top-title')?.textContent?.trim() || '';
         t.innerHTML = `
             <div style="padding:16px">
-                <div style="font-weight:600;font-size:14px;margin-bottom:8px">${esc(title)}</div>
-                <div style="display:flex;align-items:center;gap:8px;color:var(--text3,#6b6b78);font-size:12px">
+                <div style="font-weight:600;font-size:var(--t-m);margin-bottom:8px">${esc(title)}</div>
+                <div style="display:flex;align-items:center;gap:8px;color:var(--text3,#6b6b78);font-size:var(--t-s)">
                     <span class="spinner-inline" style="width:13px;height:13px;border-width:1px"></span> Chargement…
                 </div>
             </div>`;
@@ -68,19 +68,19 @@
                      style="width:96px;height:140px;object-fit:cover;flex-shrink:0;background:var(--bg4,#1f1f26)"
                      data-repli="cacher">
                 <div style="padding:12px 14px;min-width:0">
-                    <div style="font-weight:700;font-size:14.5px;line-height:1.25;margin-bottom:5px">${esc(m.title)}</div>
-                    ${m.author ? `<div style="font-size:11.5px;color:var(--text2,#a8a8b3);margin-bottom:6px">${esc(m.author)}</div>` : ''}
-                    <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--text3,#6b6b78);margin-bottom:7px">
+                    <div style="font-weight:700;font-size:var(--t-m);line-height:1.25;margin-bottom:5px">${esc(m.title)}</div>
+                    ${m.author ? `<div style="font-size:var(--t-xs);color:var(--text2,#a8a8b3);margin-bottom:6px">${esc(m.author)}</div>` : ''}
+                    <div style="display:flex;gap:8px;align-items:center;font-size:var(--t-xs);color:var(--text3,#6b6b78);margin-bottom:7px">
                         <span style="color:${col};font-weight:600">● ${esc(label)}</span>
                         ${m.year ? `<span>${esc(m.year)}</span>` : ''}
                         ${m.lastChapter ? `<span>Ch. ${esc(m.lastChapter)}</span>` : ''}
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:4px">
-                        ${(m.tags || []).slice(0, 4).map(g => `<span style="font-size:9.5px;padding:1px 6px;background:var(--bg4,#1f1f26);border-radius:4px;color:var(--text2,#a8a8b3)">${esc(g)}</span>`).join('')}
+                        ${(m.tags || []).slice(0, 4).map(g => `<span style="font-size:var(--t-xs);padding:1px 6px;background:var(--bg4,#1f1f26);border-radius:4px;color:var(--text2,#a8a8b3)">${esc(g)}</span>`).join('')}
                     </div>
                 </div>
             </div>
-            ${desc ? `<div style="padding:0 14px 14px;font-size:12px;line-height:1.5;color:var(--text2,#a8a8b3)">${esc(desc)}${m.description.length > 260 ? '…' : ''}</div>` : ''}
+            ${desc ? `<div style="padding:0 14px 14px;font-size:var(--t-s);line-height:1.5;color:var(--text2,#a8a8b3)">${esc(desc)}${m.description.length > 260 ? '…' : ''}</div>` : ''}
         `;
     }
 

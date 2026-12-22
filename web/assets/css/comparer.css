@@ -1,8 +1,8 @@
 /* comparer.html — le même chapitre chez deux sources, côte à côte. */
 .cmp { display: flex; flex-direction: column; height: calc(100vh - var(--header-h, 58px)); }
 .cmp-bar { display: flex; flex-wrap: wrap; gap: 10px var(--sp-4); align-items: center; justify-content: space-between; padding: 10px var(--sp-4); border-bottom: 1px solid var(--border); }
-.cmp-titre { font-size: 15px; font-weight: 700; margin: 0; }
-.cmp-reglages { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 13px; color: var(--text2); }
+.cmp-titre { font-size: var(--t-m); font-weight: 700; margin: 0; }
+.cmp-reglages { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: var(--t-s); color: var(--text2); }
 .cmp-choix select { margin-left: 6px; background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .cmp-sync { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .cmp-colonnes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-0); background: var(--border); }
@@ -11,8 +11,8 @@
    second panneau gris et muet à côté de lui. */
 .cmp-colonnes--seule { grid-template-columns: 1fr; }
 .cmp-col { overflow-y: auto; background: var(--bg); min-width: 0; }
-.cmp-tete { position: sticky; top: 0; z-index: 1; padding: var(--sp-2) var(--sp-3); font-size: 12.5px; background: var(--bg2); border-bottom: 1px solid var(--border); color: var(--text2); }
+.cmp-tete { position: sticky; top: 0; z-index: 1; padding: var(--sp-2) var(--sp-3); font-size: var(--t-s); background: var(--bg2); border-bottom: 1px solid var(--border); color: var(--text2); }
 .cmp-tete strong { color: var(--text); }
 .cmp-page { display: block; width: 100%; height: auto; min-height: 120px; background: var(--bg3); }
 .cmp-page + .cmp-page { margin-top: var(--sp-1); }
-.cmp-vide { padding: var(--sp-6) var(--sp-4); text-align: center; color: var(--text2); font-size: 13.5px; }
+.cmp-vide { padding: var(--sp-6) var(--sp-4); text-align: center; color: var(--text2); font-size: var(--t-s); }

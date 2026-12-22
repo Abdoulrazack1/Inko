@@ -255,7 +255,7 @@ window.MHLecteur.annexes = function (L) {
         if (!btn) return;
         if (!window.Downloads) { btn.style.display = 'none'; return; }
         setDlIcon(await window.Downloads.has(L.currentChap.id));
-        const showPct = (d, n) => { btn.innerHTML = `<span style="font-size:10px;font-weight:700">${Math.round(d / n * 100)}%</span>`; };
+        const showPct = (d, n) => { btn.innerHTML = `<span style="font-size:var(--t-xs);font-weight:700">${Math.round(d / n * 100)}%</span>`; };
         btn.onclick = async () => {
             // Téléchargement en cours : le clic bascule pause ↔ reprise ;
             // maintenir (contextmenu / appui long non géré ici) annule.

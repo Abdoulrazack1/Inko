@@ -143,8 +143,8 @@
         if (!items.length) {
             el.innerHTML = `
                 <div class="card" style="padding:40px;text-align:center;color:var(--text2)">
-                    <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:6px">Cette liste est vide</div>
-                    <div style="font-size:13px">Cherche une série ici, ou ajoute-la depuis sa page avec « Ajouter à une liste ».</div>
+                    <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-bottom:6px">Cette liste est vide</div>
+                    <div style="font-size:var(--t-s)">Cherche une série ici, ou ajoute-la depuis sa page avec « Ajouter à une liste ».</div>
                     ${list.smart ? '' : '<button type="button" class="btn btn-primary btn-sm cd-vide-ajout">Ajouter une série</button>'}
                 </div>`;
             el.querySelector('.cd-vide-ajout')?.addEventListener('click', ajouterSerie);
@@ -272,10 +272,10 @@
         el.innerHTML = `
         <div class="cd-sidebar-block">
             <div class="cd-sidebar-title">À propos</div>
-            <div style="font-size:13px;color:var(--text2);line-height:1.6">
+            <div style="font-size:var(--t-s);color:var(--text2);line-height:1.6">
                 ${list.description ? MH.esc(list.description) : 'Aucune description.'}
             </div>
-            <div style="margin-top:12px;font-size:12px;color:var(--text3)">
+            <div style="margin-top:12px;font-size:var(--t-s);color:var(--text3)">
                 ${list.isPublic ? 'Visible par tous' : 'Visible par toi seulement'}
                 ${list.createdAt ? ` · créée le ${MH.date(list.createdAt)}` : ''}
             </div>

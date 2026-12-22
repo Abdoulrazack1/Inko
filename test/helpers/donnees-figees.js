@@ -36,6 +36,8 @@ async function figer(page, theme) {
     await json(/\/api\/.*chapters\/[^/]+\/pages/, { pages: [1, 2, 3, 4].map((n) => ({ url: `https://planches.invalid/${n}.jpg` })) });
     await json(/\/api\/me\/favorites(\?|$)/, SERIES.slice(0, 6).map((s, i) => ({ ...s, mangaId: s.id, status: i % 2 ? 'reading' : 'planned', addedAt: '2026-11-0' + (i + 1) + 'T10:00:00Z' })));
     await json(/\/api\/me\/progress(\?|$)/, { 'ref-1': { chapterId: 'c3', chapter: '3', page: 2, total: 4, source: 'weebcentral', title: SERIES[1].title, cover: SERIES[1].cover, updatedAt: '2026-11-20T10:00:00Z' } });
+    // Ce qu'un essai précédent a laissé dans la base ne doit pas entrer dans l'image.
+    await json(/\/api\/me\/progress\/[^/]+\/(appareils|history)/, []);
     await json(/\/api\/sources(\?|$)/, SOURCES);
     await json(/\/api\/me\/stats(\?|$)/, STATS);
     await json(/\/api\/.*(updates|nouveautes|recommendations|suggestions)/, { results: [], items: [] });

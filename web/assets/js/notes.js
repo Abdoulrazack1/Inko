@@ -84,7 +84,7 @@
             document.getElementById('jrStats').innerHTML = `
                 <div class="jr-stat"><b class="${MH.classeChiffre(s.total)}">${s.total}</b><span>note${s.total > 1 ? 's' : ''}</span></div>
                 <div class="jr-stat"><b class="${MH.classeChiffre(s.series)}">${s.series}</b><span>série${s.series > 1 ? 's' : ''} annotée${s.series > 1 ? 's' : ''}</span></div>
-                ${topMood ? `<div class="jr-stat"><b style="color:${MOOD_COLOR[topMood[0]] || 'var(--accent)'};font-size:14px">${MOOD_LABEL[topMood[0]] || ''}</b><span>humeur dominante</span></div>` : ''}`;
+                ${topMood ? `<div class="jr-stat"><b style="color:${MOOD_COLOR[topMood[0]] || 'var(--accent)'};font-size:var(--t-m)">${MOOD_LABEL[topMood[0]] || ''}</b><span>humeur dominante</span></div>` : ''}`;
         } catch (e) { window.MH?.err?.('notes.js', e); }
     }
 
@@ -380,7 +380,7 @@
                         <button type="button" id="jrVideRaz" class="link-orange"
                             style="background:none;border:none;padding:0;font:inherit;cursor:pointer;text-decoration:underline">Tout afficher</button></div>`
                 : `<div class="jr-empty">
-                    <div style="font-size:15px;color:var(--text);font-weight:600;margin-bottom:6px">Ton journal est vide</div>
+                    <div style="font-size:var(--t-m);color:var(--text);font-weight:600;margin-bottom:6px">Ton journal est vide</div>
                     <div style="margin-bottom:16px">Écris une entrée ici, ou pendant ta lecture avec le bouton Notes (touche J).</div>
                     <button type="button" class="btn btn-primary btn-sm" id="jrVideNew">＋ Nouvelle entrée</button></div>`;
             document.getElementById('jrVideNew')?.addEventListener('click', () => ouvrirEditeur());
@@ -414,7 +414,7 @@
         // En recherche (J3), rappelle que seules les notes chargées sont filtrées.
         if (allNotes.length < notesTotal) {
             body.innerHTML += `<div style="text-align:center;padding:16px">
-                <div style="font-size:11.5px;color:var(--text3);margin-bottom:8px">
+                <div style="font-size:var(--t-xs);color:var(--text3);margin-bottom:8px">
                     ${allNotes.length} note${allNotes.length > 1 ? 's' : ''} chargée${allNotes.length > 1 ? 's' : ''} sur ${notesTotal}${q ? ' — la recherche ne porte que sur les notes chargées' : ''}
                 </div>
                 <button class="btn btn-secondary btn-sm" id="jrMore">Charger plus</button></div>`;

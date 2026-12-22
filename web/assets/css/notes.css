@@ -30,15 +30,15 @@
   display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3);
   padding: 18px 20px var(--sp-3); border-bottom: 1px solid var(--border);
 }
-.notes-title { font-family: var(--font-head); font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
-.notes-ctx { font-size: 12px; color: var(--text3); margin-top: var(--sp-1); }
-.notes-x { width: 30px; height: 30px; border-radius:  var(--r-controle); color: var(--text2); font-size: 15px;
+.notes-title { font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; letter-spacing: -.01em; }
+.notes-ctx { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-1); }
+.notes-x { width: 30px; height: 30px; border-radius:  var(--r-controle); color: var(--text2); font-size: var(--t-m);
   display: flex; align-items: center; justify-content: center; transition: background var(--transition), color var(--transition); }
 .notes-x:hover { background: var(--bg3); color: var(--text); }
 
 .notes-list { flex: 1; overflow-y: auto; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; }
-.notes-empty { text-align: center; color: var(--text3); font-size: 13px; padding: 40px 10px; line-height: 1.6; }
-.notes-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text3);
+.notes-empty { text-align: center; color: var(--text3); font-size: var(--t-s); padding: 40px 10px; line-height: 1.6; }
+.notes-sec { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text3);
   margin: 6px 0 var(--sp-0); }
 
 .note-item {
@@ -49,18 +49,18 @@
 }
 .note-item:hover { box-shadow: var(--shadow-1); }
 .note-item-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
-.note-mood { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.note-loc { font-size: 11px; font-weight: 600; color: var(--accent-text, var(--accent)); }
-.note-when { font-size: 11px; color: var(--text3); }
+.note-mood { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.note-loc { font-size: var(--t-xs); font-weight: 600; color: var(--accent-text, var(--accent)); }
+.note-when { font-size: var(--t-xs); color: var(--text3); }
 .note-tools { margin-left: auto; display: flex; gap: var(--sp-0); opacity: 0; transition: opacity var(--transition); }
 .note-item:hover .note-tools { opacity: 1; }
-.note-tool { width: 24px; height: 24px; border-radius:  var(--r-controle); color: var(--text3); font-size: 12px;
+.note-tool { width: 24px; height: 24px; border-radius:  var(--r-controle); color: var(--text3); font-size: var(--t-s);
   display: flex; align-items: center; justify-content: center; }
 .note-tool:hover { background: var(--bg3); color: var(--text); }
-.note-body { font-size: 13.5px; line-height: 1.55; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.note-body { font-size: var(--t-s); line-height: 1.55; color: var(--text); white-space: pre-wrap; word-break: break-word; }
 
 /* STA-08 : l'image d'une note. La hauteur est réservée : rien ne saute quand elle arrive. */
-.note-image { display: block; height: 180px; margin-bottom: var(--sp-2); font-size: 12px; color: var(--text3); }
+.note-image { display: block; height: 180px; margin-bottom: var(--sp-2); font-size: var(--t-s); color: var(--text3); }
 .note-image img { height: 100%; max-width: 100%; object-fit: contain; border-radius: var(--r-controle); }
 .note-joindre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-top: var(--sp-2); }
 .note-joindre[aria-busy="true"] { opacity: .6; }
@@ -70,23 +70,23 @@
 
 .notes-composer { border-top: 1px solid var(--border); padding: var(--sp-3) 20px var(--sp-4); background: var(--bg2); }
 .notes-moods { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-.notes-mood { padding: var(--sp-1) var(--sp-3); border-radius:  var(--r-feuille); font-size: 11.5px; font-weight: 600; line-height: 1;
+.notes-mood { padding: var(--sp-1) var(--sp-3); border-radius:  var(--r-feuille); font-size: var(--t-xs); font-weight: 600; line-height: 1;
   border: 1px solid var(--border2); color: var(--text2); background: var(--bg);
   transition: transform var(--transition), color var(--transition), background var(--transition), border-color var(--transition); }
 .notes-mood:hover { color: var(--mc, var(--text)); border-color: var(--mc, var(--border2)); transform: translateY(-1px); }
 .notes-mood.on { color: var(--sur-couleur); background: var(--mc, var(--accent)); border-color: var(--mc, var(--accent)); }
 .notes-text {
   width: 100%; background: var(--bg); border: 1px solid var(--border2); color: var(--text);
-  border-radius: var(--radius2); padding: var(--sp-3) var(--sp-3); font-size: 14px; line-height: 1.5; resize: vertical;
+  border-radius: var(--radius2); padding: var(--sp-3) var(--sp-3); font-size: var(--t-m); line-height: 1.5; resize: vertical;
   font-family: var(--font-read);
 }
 .notes-actions { display: flex; align-items: center; gap: var(--sp-2); margin-top: 10px; }
-.notes-count { font-size: 11px; color: var(--text3); margin-right: auto; }
+.notes-count { font-size: var(--t-xs); color: var(--text3); margin-right: auto; }
 
 /* Pastille compteur sur le bouton Notes du lecteur */
 .notes-dot {
   position: absolute; top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 var(--sp-1);
-  background: var(--hanko); color: var(--sur-couleur); font-size: 9px; font-weight: 700; border-radius:  var(--r-controle);
+  background: var(--hanko); color: var(--sur-couleur); font-size: var(--t-xs); font-weight: 700; border-radius:  var(--r-controle);
   display: flex; align-items: center; justify-content: center; line-height: 1;
 }
 #btnNotes { position: relative; }
@@ -94,36 +94,37 @@
 /* ── Page Journal de lecture ── */
 .jr-wrap { max-width: 900px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .jr-head { margin-bottom: 20px; }
-.jr-head h1 { font-family: var(--font-head); font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
-.jr-sub { font-size: 13px; color: var(--text3); margin-top: var(--sp-1); }
-.jr-stats { display: flex; gap: 18px; margin-top: 14px; flex-wrap: wrap; }
+.jr-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.02em; }
+.jr-sub { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-1); }
+/* La hauteur du compte est réservée : il arrive après coup et poussait la barre. */
+.jr-stats { display: flex; gap: 18px; margin-top: 14px; min-height: calc(var(--t-xl) * 1.5); flex-wrap: wrap; }
 .jr-stat { display: flex; align-items: baseline; gap: 6px; }
-.jr-stat b { font-family: var(--font-head); font-size: 22px; color: var(--accent-text, var(--accent)); }
-.jr-stat span { font-size: 12px; color: var(--text3); }
+.jr-stat b { font-family: var(--font-head); font-size: var(--t-xl); color: var(--accent-text, var(--accent)); }
+.jr-stat span { font-size: var(--t-s); color: var(--text3); }
 .jr-toolbar { display: flex; gap: 10px; margin: 18px 0; flex-wrap: wrap; align-items: center; }
 .jr-search { --champ-rembourrage: 10px 14px; flex: 1; min-width: 160px; }
 .jr-group { margin-bottom: 26px; }
 .jr-group-head { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .jr-group-cover { width: 42px; height: 56px; border-radius:  var(--r-controle); overflow: hidden; flex-shrink: 0; background: var(--bg4); box-shadow: var(--shadow-1); }
 .jr-group-cover img { width: 100%; height: 100%; object-fit: cover; }
-.jr-group-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; margin: 0; }
+.jr-group-title { font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; margin: 0; }
 .jr-group-title a { color: inherit; }
-.jr-group-meta { font-size: 12px; color: var(--text3); }
+.jr-group-meta { font-size: var(--t-s); color: var(--text3); }
 .jr-timeline { display: flex; flex-direction: column; gap: var(--sp-3); padding-left: var(--sp-2); border-left: 2px solid var(--border); margin-left: 20px; }
 .jr-note { position: relative; padding: var(--sp-3) 14px; background: var(--bg2); border: 1px solid var(--border);
   border-radius: var(--radius2); }
 .jr-note::before { content: ''; position: absolute; left: -17px; top: 16px; width: 9px; height: 9px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
 .jr-note-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; min-width: 0; }
-.jr-note-mood { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.jr-note-loc { font-size: 11.5px; font-weight: 600; color: var(--accent-text, var(--accent)); }
+.jr-note-mood { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.jr-note-loc { font-size: var(--t-xs); font-weight: 600; color: var(--accent-text, var(--accent)); }
 .jr-note-tool svg, .note-tool svg { display: block; }
-.jr-note-date { font-size: 11px; color: var(--text3); }
+.jr-note-date { font-size: var(--t-xs); color: var(--text3); }
 .jr-note-tools { margin-left: auto; display: flex; gap: var(--sp-0); }
-.jr-note-tool { width: 26px; height: 26px; border-radius:  var(--r-controle); color: var(--text3); font-size: 13px;
+.jr-note-tool { width: 26px; height: 26px; border-radius:  var(--r-controle); color: var(--text3); font-size: var(--t-s);
   display: flex; align-items: center; justify-content: center; }
 .jr-note-tool:hover { background: var(--bg3); color: var(--text); }
-.jr-note-body { font-size: 14px; line-height: 1.6; color: var(--text); white-space: pre-wrap; word-break: break-word;
+.jr-note-body { font-size: var(--t-m); line-height: 1.6; color: var(--text); white-space: pre-wrap; word-break: break-word;
   font-family: var(--font-read); }
 .jr-empty { text-align: center; color: var(--text3); padding: 70px 20px; line-height: 1.7; }
 .jr-empty .ico { font-size: 44px; margin-bottom: var(--sp-3); }
@@ -133,7 +134,7 @@
    dominante : toute l'évolution était perdue. */
 .jr-moods { margin-top: var(--sp-4); }
 .jr-moods-title {
-  font-size: 11.5px; font-weight: 700; letter-spacing: .05em;
+  font-size: var(--t-xs); font-weight: 700; letter-spacing: .05em;
   text-transform: uppercase; color: var(--text3); /* promu en <h2> : marge posee en entier */ margin: 0 0 var(--sp-2);
 }
 .jr-moods-row { display: flex; align-items: flex-end; gap: 6px; }
@@ -144,7 +145,7 @@
 }
 .jr-mood-bar > span { display: block; width: 100%; }
 .jr-mood-label {
-  font-size: 10px; color: var(--text3); margin-top: var(--sp-1);
+  font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-1);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
@@ -162,7 +163,7 @@
   display: inline-flex; align-items: center; gap: 6px;
   padding: var(--sp-1) 10px;
   background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-pastille);
-  color: var(--text2); font: inherit; font-size: 12.5px; cursor: pointer;
+  color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer;
   transition: border-color var(--transition), color var(--transition);
 }
 .jr-humeur:hover { border-color: var(--h, var(--accent)); color: var(--text); }
@@ -173,13 +174,13 @@
   color: var(--h, var(--accent));
   background: color-mix(in srgb, var(--h, var(--accent)) 12%, transparent);
 }
-.jr-humeur-n { font-size: 11px; opacity: .7; font-variant-numeric: tabular-nums; }
+.jr-humeur-n { font-size: var(--t-xs); opacity: .7; font-variant-numeric: tabular-nums; }
 
 .jr-filtre-serie select {
   max-width: 240px;
   padding: 6px 10px;
   background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-controle);
-  color: var(--text); font: inherit; font-size: 12.5px; cursor: pointer;
+  color: var(--text); font: inherit; font-size: var(--t-s); cursor: pointer;
 }
 
 @media (pointer: coarse) {
@@ -190,7 +191,7 @@
 
 /* ── Journal : vues, types, tags, carnet, éditeur ─────────────────── */
 .jr-vues { display: inline-flex; border: 1px solid var(--border2); border-radius:  var(--r-controle); overflow: hidden; }
-.jr-vue { border: 0; background: none; color: var(--text2); padding: 6px var(--sp-3); font-size: 13px; cursor: pointer; }
+.jr-vue { border: 0; background: none; color: var(--text2); padding: 6px var(--sp-3); font-size: var(--t-s); cursor: pointer; }
 .jr-vue[aria-pressed="true"] { background: var(--bg3); color: var(--text); font-weight: 600; }
 .jr-types, .jr-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .jr-chip { border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); border-radius: var(--puce-rayon); padding: var(--puce-rembourrage); font-size: var(--puce-taille); cursor: pointer; }
@@ -199,10 +200,10 @@
 .jr-chip-tag { font-family: var(--font-mono); }
 .jr-tag { color: var(--accent-text, var(--accent)); text-decoration: none; font-weight: 600; }
 .jr-tag:hover { text-decoration: underline; }
-.jr-note-kind { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: var(--sp-0) var(--sp-2); border-radius:  var(--r-controle); background: var(--bg3); color: var(--text2); }
+.jr-note-kind { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: var(--sp-0) var(--sp-2); border-radius:  var(--r-controle); background: var(--bg3); color: var(--text2); }
 .jr-kind-citation { background: color-mix(in srgb, var(--ai, #3d5170) 25%, var(--bg3)); color: var(--text); }
 .jr-kind-reflexion { background: color-mix(in srgb, #3f7d4e 25%, var(--bg3)); color: var(--text); }
-.jr-note-serie { font-weight: 600; font-size: 12.5px; color: var(--text); text-decoration: none;
+.jr-note-serie { font-weight: 600; font-size: var(--t-s); color: var(--text); text-decoration: none;
     min-width: 0; overflow-wrap: anywhere; }   /* UX-11 */
 .jr-note-serie:hover { text-decoration: underline; }
 .jr-citation { font-family: var(--font-read, Georgia, serif); font-style: italic; border-left: 3px solid var(--accent); padding-left: var(--sp-3); }
@@ -210,30 +211,30 @@
 .jr-note-tool.on { color: var(--accent-text, var(--accent)); }
 .jr-pinned { margin-bottom: 18px; }
 .jr-day { margin-bottom: 22px; }
-.jr-day-title { font-family: var(--font-head); font-size: 15px; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--text); }
+.jr-day-title { font-family: var(--font-head); font-size: var(--t-m); margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); color: var(--text); }
 .jr-lu { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: 10px; }
-.jr-lu-item { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 10px var(--sp-1) var(--sp-1); border-radius:  var(--r-carte); background: var(--bg2); border: 1px solid var(--border); color: var(--text2); font-size: 12px; text-decoration: none; max-width: 320px; }
+.jr-lu-item { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 10px var(--sp-1) var(--sp-1); border-radius:  var(--r-carte); background: var(--bg2); border: 1px solid var(--border); color: var(--text2); font-size: var(--t-s); text-decoration: none; max-width: 320px; }
 .jr-lu-item:hover { border-color: var(--border2); }
 .jr-lu-item img { width: 26px; height: 36px; object-fit: cover; border-radius:  var(--r-trait); flex: 0 0 auto; }
 .jr-lu-item span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .jr-lu-item b { color: var(--text); font-weight: 600; margin-right: 6px; }
-.jr-lu-plus { align-self: center; color: var(--text3); font-size: 12px; }
+.jr-lu-plus { align-self: center; color: var(--text3); font-size: var(--t-s); }
 .jr-editeur { display: flex; flex-direction: column; gap: 14px; }
-.jr-ed-l { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); }
-.jr-ed-l input, .jr-ed-l textarea { font: inherit; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 14px; color: var(--text);
+.jr-ed-l { display: flex; flex-direction: column; gap: 6px; font-size: var(--t-s); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text3); }
+.jr-ed-l input, .jr-ed-l textarea { font: inherit; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: var(--t-m); color: var(--text);
   background: var(--bg3); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-2) var(--sp-3); }
 .jr-ed-l textarea { resize: vertical; min-height: 140px; line-height: 1.55; }
 .jr-ed-court input { max-width: 160px; }
-.jr-ed-serie-fixe { font-weight: 700; font-size: 15px; }
+.jr-ed-serie-fixe { font-weight: 700; font-size: var(--t-m); }
 .jr-ed-seg, .jr-ed-moods { display: flex; flex-wrap: wrap; gap: 6px; text-transform: none; letter-spacing: 0; font-weight: 500; }
-.jr-ed-seg label, .jr-ed-moods label { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 6px var(--sp-3); border: 1px solid var(--border2); border-radius:  var(--r-feuille); color: var(--text2); font-size: 13px; cursor: pointer; }
+.jr-ed-seg label, .jr-ed-moods label { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 6px var(--sp-3); border: 1px solid var(--border2); border-radius:  var(--r-feuille); color: var(--text2); font-size: var(--t-s); cursor: pointer; }
 .jr-ed-seg input, .jr-ed-moods input { position: absolute; opacity: 0; pointer-events: none; }
 .jr-ed-seg label:has(input:checked) { border-color: var(--accent); color: var(--text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .jr-ed-moods label:has(input:checked) { border-color: var(--h, var(--accent)); color: var(--text); background: color-mix(in srgb, var(--h, var(--accent)) 18%, transparent); }
 .jr-ed-seg label:focus-within, .jr-ed-moods label:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .jr-filtre-serie .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.jr-astuce { color: var(--text3); font-size: 13px; margin: var(--sp-1) 0 var(--sp-4); }
+.jr-astuce { color: var(--text3); font-size: var(--t-s); margin: var(--sp-1) 0 var(--sp-4); }
 
 /* ── Sélection multiple (PAGE-09) ──────────────────────────
    Une barre qui ne paraît qu'en mode sélection, collée en haut quand on

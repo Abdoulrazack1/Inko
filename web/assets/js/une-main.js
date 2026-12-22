@@ -85,9 +85,9 @@
             display:flex;align-items:flex-end;justify-content:center;
             padding-bottom:10px;
             background:linear-gradient(to bottom,var(--bg,#111),transparent);
-            color:var(--text3,#888);font-size:12.5px;
+            color:var(--text3,#888);font-size:var(--t-s);
             font-family:system-ui,-apple-system,sans-serif}
-        .mh-une-main-bande::before{content:'▲';margin-right:7px;font-size:10px}`);
+        .mh-une-main-bande::before{content:'▲';margin-right:7px;font-size:var(--t-xs)}`);
     }
 
     let bande = null;
