@@ -6,8 +6,9 @@
 .se-input:focus { outline: none; border-color: var(--orange); }
 /* Meme raison que dans music.css : « :focus » retire le contour au clavier
    aussi, et une bordure coloree ne se distingue pas d'un survol. */
-.se-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.se-go { background: var(--orange); color: var(--sur-couleur); border: none; padding: 0 22px; border-radius: var(--r-carte); font-weight: 600; font-size: var(--t-m); cursor: pointer; }
+.se-input:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.se-go { position: relative; overflow: hidden; height: auto; padding: 0 var(--sp-5); border-radius: var(--r-carte); font-size: var(--t-m); }
+@media (max-width: 640px) { .se-go { width: 52px; padding: 0; } .se-go span { position: absolute; clip-path: inset(50%); } }
 .se-sub { font-size: var(--t-s); color: var(--text3); margin-bottom: 22px; }
 .se-group { margin-bottom: 30px; }
 .se-ghead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
@@ -51,22 +52,22 @@
 .se-hist-clear { font-size: var(--t-xs); color:var(--text3); cursor:pointer; background:none; border:none; text-decoration:underline; }
 
 /* ── §11 : carte fusionnée par titre (dédup multi-sources) ── */
-.se-status { position:absolute; top:8px; left:8px; font-size: var(--t-xs); font-weight:700; padding:var(--sp-0) var(--sp-2); border-radius:var(--r-controle); text-transform:uppercase; letter-spacing:.03em; color:var(--sur-couleur); }
 .se-lib-badge { position:absolute; top:8px; right:8px; background:#22c55e; color:var(--sur-couleur); font-size: var(--pastille-taille); font-weight: var(--pastille-graisse); padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon); box-shadow:var(--e-detache); display:inline-flex; align-items:center; gap:var(--sp-1); }
-.se-multi { position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,.6); color:var(--sur-couleur); font-size: var(--t-xs); font-weight:700; padding:var(--sp-0) var(--sp-2); border-radius:var(--r-feuille); backdrop-filter:blur(2px); }
 .se-meta { font-size: var(--t-xs); color:var(--text3); margin-top:var(--sp-0); }
 .se-sources { display:flex; flex-wrap:wrap; gap:var(--sp-1); margin-top:var(--sp-1); }
 .se-src-chip { font-size: var(--pastille-taille); padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon); background:var(--bg3); border:1px solid var(--border2); color:var(--text2); cursor:pointer; text-decoration:none; }
 .se-src-chip:hover { border-color:var(--orange); color:var(--text); background:color-mix(in srgb, var(--orange) 8%, transparent); }
 .se-src-chip.novel { border-color:var(--ai); }
-.se-types { display:flex; gap:var(--sp-2); margin-bottom:var(--sp-4); flex-wrap:wrap; }
+.se-types { display:flex; gap:var(--sp-2); flex-wrap:wrap; }
 /* ── Filtres avancés (DEC-02) ── */
-.se-filtres { margin-bottom: var(--sp-4); border: 1px solid var(--border2); border-radius: var(--r-carte); background: var(--bg2); }
-.se-filtres > summary { cursor: pointer; padding: var(--sp-2) var(--sp-3); min-height: 44px; display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; color: var(--text2); }
-.se-filtres[open] > summary { border-bottom: 1px solid var(--border2); }
+.se-filtres > summary { cursor: pointer; padding: var(--puce-rembourrage); display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--puce-taille); color: var(--text2); border: 1px solid var(--border2); border-radius: var(--puce-rayon); background: var(--bg3); }
+/* Pas ::after : global.css s'en sert pour agrandir la zone tactile. */
+.se-filtres > summary::before { content: '▾'; order: 2; line-height: 1; }
+.se-filtres[open] { flex: 1 1 100%; order: 1; border: 1px solid var(--border2); border-radius: var(--r-carte); background: var(--bg2); }
+.se-filtres[open] > summary { margin: var(--sp-3) 0 0 var(--sp-3); color: var(--text); }
 .se-filtres-n { background: var(--accent); color: var(--sur-couleur); border-radius: var(--r-pastille); font-size: var(--t-xs); padding: 0 var(--sp-2); }
 .se-filtres > .btn { margin: 0 var(--sp-3) var(--sp-3); }
-.se-filtre { border: 0; margin: 0; padding: var(--sp-3) var(--sp-3) 0; min-width: 0; }
+.se-filtre { border: 0; margin: var(--sp-3) var(--sp-3) 0; padding: 0; min-width: 0; }
 .se-filtre legend { font-size: var(--t-s); font-weight: 600; color: var(--text); padding: 0; margin-bottom: var(--sp-2); }
 .se-filtre .se-types { margin-bottom: var(--sp-3); }
 .se-filtre-aide { font-weight: 400; color: var(--text3); font-size: var(--t-xs); margin-left: var(--sp-1); }
@@ -132,8 +133,11 @@
 
 /* ── Recherche encore en cours (audit AMEL-10) ── */
 .se-partiel { margin-top: var(--sp-4); font-size: var(--t-s); color: var(--text3); }
-/* Deuxième rangée de puces (statut) : légèrement en retrait de la première. */
-.se-statuts { margin-top: 6px; }
+/* UXD-47 : types, statuts, filtres et « Enregistrer » sur la même rangée. */
+.se-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-4); }
+.se-outils .se-note { flex: 1 1 100%; margin: 0; }
+/* Le champ de l'en-tête doublait celui de la page. Sa place reste. */
+.header-search { visibility: hidden; }
 
 /* A11Y-14 : les résultats étaient des <div> à écouteur de clic — impossibles à
    ouvrir au clavier, dans un nouvel onglet, ou à annoncer comme liens. Le
@@ -144,21 +148,19 @@
 .se-card:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius2); }
 .se-sources { position: relative; z-index: 1; }
 
-/* LARGEUR-DEBORDE : à 320-360 px, le bouton « Rechercher » poussait la page de côté. */
-@media (max-width: 360px) { .se-go { padding: 0 var(--sp-3); } }
-
 /* Sources interrogées (PAGE-05). */
-.se-choix { margin: 0 0 var(--sp-4); font-size: var(--t-s); color: var(--text2); }
+.se-choix { margin: 0 0 0 auto; font-size: var(--t-s); color: var(--text2); }
 .se-choix > summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 32px; }
 /* Pas ::after : global.css s'en sert pour agrandir la zone tactile. */
 .se-choix > summary::before { content: '▾'; order: 2; margin-left: var(--sp-1); }
+.se-choix[open] { flex: 1 1 100%; }
 .se-choix-liste { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); padding-top: var(--sp-2); }
 .se-source { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 36px; cursor: pointer; }
-.se-etat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 36px; margin-bottom: var(--sp-2); }
+.se-etat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 36px; margin-bottom: var(--sp-3); }
 .se-etat .se-sub { margin: 0; }
 
 /* DEC-08 : recherches enregistrées et alertes. */
-.se-enreg { display: flex; justify-content: flex-end; margin: var(--sp-2) 0; }
+.se-enreg { margin-left: auto; }
 .se-enreg-feuille { display: grid; gap: var(--sp-2); }
 .se-enreg-etiquette { font-weight: 600; font-size: var(--t-s); }
 .se-enreg-alerte { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--t-m); margin-top: var(--sp-2); }
