@@ -734,9 +734,9 @@
         if (r.favorites) {
             const noms = (r.apercu || []).map(t => `« ${t} »`).join(', ');
             const reste = r.favorites - (r.apercu || []).length;
-            morceaux.push(`${r.favorites} série(s) reviendraient${noms ? ' : ' + noms : ''}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
+            morceaux.push(`${r.favorites} série(s) de retour${noms ? ' : ' + noms : ''}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
         }
-        if (r.readChapters) morceaux.push(`${r.readChapters} chapitre(s) seraient de nouveau marqués lus`);
+        if (r.readChapters) morceaux.push(`${r.readChapters} chapitre(s) de nouveau marqué(s) lu(s)`);
         return morceaux.join(' ; ') + '.';
     }
     // SAU-08 : revenir à un jour précis enlève aussi : on nomme ce qui part.
@@ -744,9 +744,9 @@
         const morceaux = [];
         if (d.favorites) {
             const reste = d.favorites - (d.apercu || []).length;
-            morceaux.push(`${d.favorites} série(s) ajoutée(s) depuis partiront : ${(d.apercu || []).map(t => `« ${t} »`).join(', ')}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
+            morceaux.push(`${d.favorites} série(s) ajoutée(s) depuis, retirée(s) : ${(d.apercu || []).map(t => `« ${t} »`).join(', ')}${reste > 0 ? ` et ${reste} autre(s)` : ''}`);
         }
-        if (d.modifiees) morceaux.push(`${d.modifiees} série(s) retrouveront leur statut et leur catégorie d’alors`);
+        if (d.modifiees) morceaux.push(`${d.modifiees} série(s) avec leur statut et leur catégorie d’alors`);
         return morceaux.length ? morceaux.join(' ; ') + '.' : '';
     }
     window.MH._phraseDepart = phraseDepart;

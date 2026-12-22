@@ -50,7 +50,7 @@ test('toutes les sources testées, celles en panne d’abord', async ({ page }) 
     await page.goto('/sources.html');
     await page.locator('#btnTesterTout').click();
     const bilan = page.locator('#bilanSources');
-    await expect(bilan.locator('strong')).toHaveText('2 source(s) sur 3 répondent');
+    await expect(bilan.locator('strong')).toHaveText('2 sources sur 3 répondent');
     await expect(bilan.locator('li').first()).toContainText('Source 3');
     await expect(bilan.locator('li').first()).toContainText('délai dépassé');
     expect(await largeurOk(page)).toBe(true);

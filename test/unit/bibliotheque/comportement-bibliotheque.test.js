@@ -91,7 +91,7 @@ test('ancien serveur sans retrait groupé : une série en échec reste affichée
     await p.repondre('ok');
     await p.attendre(() => p.cartes().length === 2, 'une seule série partie');
     assert.deepEqual(p.cartes().sort(), ['m2', 'm3']);
-    assert.match(p.texte('body'), /1 série\(s\) retirée\(s\) — 1 en échec/);
+    assert.match(p.texte('body'), /1 série retirée — 1 en échec/);
 });
 
 test('retrait refusé par le serveur : rien ne disparaît', async (t) => {

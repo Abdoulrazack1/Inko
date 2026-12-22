@@ -26,7 +26,7 @@ test('ses œuvres seulement, une carte par œuvre, la plus récente d’abord', 
     });
     await page.goto('/auteur.html?nom=Mori%20Aki');
     await expect(page.locator('h1')).toHaveText('Mori Aki');
-    await expect(page.locator('#auEtat')).toHaveText('2 œuvre(s) sur 2 source(s).');
+    await expect(page.locator('#auEtat')).toHaveText('2 œuvres sur 2 sources.');
     await expect(page.locator('.au-carte .se-title')).toHaveText(['Ciel de cendres', 'Lame du Nord']);
     await expect(page.locator('.au-carte').nth(1).locator('.se-src-chip')).toHaveText(['Alpha', 'Beta']);
     expect(demandes.sort()).toEqual(['alpha:Mori Aki', 'beta:Mori Aki']);

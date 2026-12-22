@@ -62,7 +62,7 @@
                 if (enCours) {
                     const ok = await (window.MH?.confirm
                         ? window.MH.confirm(
-                            enCours + ' téléchargement(s) sont en cours. Quitter maintenant '
+                            enCours + ' téléchargement(s) en cours. Quitter maintenant '
                             + 'les interrompra — ils reprendront à la prochaine ouverture, '
                             + 'mais rien ne se téléchargera d’ici là.',
                             { okText: 'Quitter quand même', cancelText: 'Rester', danger: true })

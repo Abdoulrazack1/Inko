@@ -110,7 +110,7 @@
         } catch (e) { bouton.disabled = false; MH.toastErreur(e, { onRetry: adopter }); return; }
         bouton.hidden = true;
         const absents = (r.chapitresAbsents || []).length;
-        MH.bandeau(`La série est suivie sur ${c.nom}.${absents ? ` ${absents} chapitre(s) lu(s) n’y existent pas.` : ''}`, { action: 'Annuler', duree: 15000, onAction: async () => {
+        MH.bandeau(`La série est suivie sur ${c.nom}.${absents ? ` ${absents} chapitre(s) lu(s) introuvable(s) là-bas.` : ''}`, { action: 'Annuler', duree: 15000, onAction: async () => {
             try { await API.migrate.annuler(r.id); MH.toast('Migration annulée — tout est revenu à sa place'); bouton.hidden = false; bouton.disabled = false; }
             catch (e) { MH.toastErreur(e); }
         } });

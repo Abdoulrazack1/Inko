@@ -189,7 +189,7 @@
         document.getElementById('dlqVider').addEventListener('click', async () => {
             if (!await MH.confirm('Vider la file d\'attente ?', {
                 danger: true, okText: 'Vider',
-                message: `${items.length} chapitre(s) ne seront pas telecharges. Les chapitres deja telecharges ne sont pas touches.` })) return;
+                message: `${items.length} chapitre(s) en attente retiré(s) de la file. Ce qui est déjà téléchargé ne bouge pas.` })) return;
             window.DlFile.vider();
             MH.toast?.('File videe');
         });
@@ -329,7 +329,7 @@
             let rates = 0;
             for (const id of ids) { try { await window.Downloads.removeManga(id); } catch (e) { rates++; MH.err?.('downloads-page.js', e); } }
             modeLot(false);
-            MH.toast(rates ? `${rates} série(s) n’ont pas pu être supprimées` : 'Téléchargements supprimés');
+            MH.toast(rates ? `${rates} série(s) impossible(s) à supprimer` : 'Téléchargements supprimés');
             render();
         });
     }
@@ -377,7 +377,7 @@
                 document.getElementById('dlStorage').textContent =
                     `${total} chapitre(s) · ${fmtSize(st.usage)} utilisés sur ${fmtSize(st.quota)} disponibles. ${garantie}`;
             } else {
-                document.getElementById('dlStorage').textContent = `${total} chapitre(s) disponibles hors-ligne.`;
+                document.getElementById('dlStorage').textContent = `${total} chapitre(s) disponible(s) hors-ligne.`;
             }
             // Proposer la persistance quand elle manque ET qu'il y a quelque
             // chose à protéger. Un bouton qui apparaît sans raison est du bruit.

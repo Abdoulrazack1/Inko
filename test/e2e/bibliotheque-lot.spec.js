@@ -49,14 +49,14 @@ test('sélection : marquer lu (et annuler), télécharger, exporter', async ({ p
         await page.locator('#btnLibSelect').click();
         await page.locator('[data-manga-id="lotA"]').click();
         await page.locator('[data-manga-id="lotB"]').click();
-        await expect(page.locator('#bulkCount')).toHaveText('2 sélectionné(s)');
+        await expect(page.locator('#bulkCount')).toHaveText('2 sélectionnés');
     };
 
     // Marquer lu : seul l'écart est envoyé, et « Annuler » le retire.
     await choisirTout();
     await page.locator('#bulkLu').click();
     await page.locator('.mh-modal [data-act="ok"]').click();
-    await expect(page.locator('#mh-bandeau')).toContainText('4 chapitre(s) marqué(s) lus dans 2 série(s)');
+    await expect(page.locator('#mh-bandeau')).toContainText('4 chapitres marqués lus dans 2 séries');
     expect(marques.map(m => [m.mangaId, m.chapters.map(c => c.chapterId)])).toEqual([['lotA', ['a2', 'a3']], ['lotB', ['b1', 'b2']]]);
     await page.locator('#mh-bandeau').getByRole('button', { name: 'Annuler' }).click();
     await expect.poll(() => retires.length).toBe(2);
@@ -70,7 +70,7 @@ test('sélection : marquer lu (et annuler), télécharger, exporter', async ({ p
     await choisirTout();
     await page.locator('#bulkTelecharger').click();
     await page.getByRole('button', { name: 'Télécharger', exact: true }).click();
-    await expect(page.locator('#mh-bandeau')).toContainText('4 chapitre(s) en file d\u2019attente'.replace('\u2019', "'"));
+    await expect(page.locator('#mh-bandeau')).toContainText('4 chapitres en file d\u2019attente'.replace('\u2019', "'"));
     expect(await page.evaluate(() => window.__file.map(c => c.chapterId))).toEqual(['a2', 'a3', 'b1', 'b2']);
 
     // Exporter : un CSV que le tableur ouvre, formules neutralisées.

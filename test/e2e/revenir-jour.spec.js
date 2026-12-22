@@ -19,9 +19,9 @@ test('revenir à la bibliothèque d’un jour précis', async ({ page }) => {
     const bouton = page.locator('#backupList [data-bk-revenir]');
     await bouton.click();
     const boite = page.getByRole('dialog').last();
-    await expect(boite).toContainText('1 série(s) reviendraient : « Bêta »');
-    await expect(boite).toContainText('1 série(s) ajoutée(s) depuis partiront : « Gamma »');
-    await expect(boite).toContainText('2 série(s) retrouveront leur statut');
+    await expect(boite).toContainText('1 série de retour : « Bêta »');
+    await expect(boite).toContainText('1 série ajoutée depuis, retirée : « Gamma »');
+    await expect(boite).toContainText('2 séries avec leur statut');
     if (process.env.INKO_CAPTURE) { await page.waitForTimeout(400); await page.screenshot({ path: process.env.INKO_CAPTURE }); }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await boite.getByRole('button', { name: 'Annuler' }).click();

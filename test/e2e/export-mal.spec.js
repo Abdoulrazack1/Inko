@@ -31,8 +31,8 @@ test('emporter sa liste : le fichier, et ce qui est laissé de côté', async ({
     expect(xml).toContain('<my_read_chapters>12</my_read_chapters>');
     expect(xml).not.toContain('Titre inconnu');
     const zone = page.locator('#exportMalZone');
-    await expect(zone).toContainText('1 série(s) dans le fichier');
-    await expect(zone).toContainText('1 série(s) laissée(s) de côté');
+    await expect(zone).toContainText('1 série dans le fichier');
+    await expect(zone).toContainText('1 série laissée de côté');
     await zone.scrollIntoViewIfNeeded();
     if (process.env.CAPTURE) await page.screenshot({ path: process.env.CAPTURE });
 });

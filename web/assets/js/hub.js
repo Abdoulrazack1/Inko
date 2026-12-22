@@ -735,7 +735,7 @@
             + 'font-family:system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)';
         el.innerHTML = '<span style="flex:1 1 200px;min-width:0">'
             + '<b>Hors ligne</b> — le serveur ne répond pas (' + esc(raison) + ').<br>'
-            + esc(String(nb)) + ' chapitre(s) téléchargé(s) restent lisibles.'
+            + esc(String(nb)) + ' chapitre(s) téléchargé(s) toujours lisible(s).'
             + '</span>'
             + '<a href="downloads.html" style="min-height:44px;display:inline-flex;align-items:center;'
             + 'padding:0 14px;border-radius:9px;background:#ff8c42;color:#111;font-weight:700;'
