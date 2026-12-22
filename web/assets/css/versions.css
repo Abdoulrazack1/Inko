@@ -1,20 +1,46 @@
-/* versions.css — « Quoi de neuf » (HUB-03) */
-.ve-page { max-width: 760px; padding-block: var(--sp-5); }
+/* versions.css — « Quoi de neuf » (HUB-03, UXD-89)
+   Le numéro en grand reste à côté du texte pendant qu'on le lit ; à droite,
+   chaque nouveauté a son titre, et son détail dessous. */
+.ve-page { padding-block: var(--page-haut) var(--page-bas); }
 .ve-page h1 { font-family: var(--font-head); margin: 0; }
-.ve-sous { color: var(--text3); margin: var(--sp-1) 0 var(--sp-5); }
-.ve-version { padding-block: var(--sp-5); border-top: 1px solid var(--border); line-height: 1.6; color: var(--text2); overflow-wrap: anywhere; }
+.ve-sous { color: var(--text2); margin: var(--sp-1) 0 var(--sp-6); }
+.ve-version { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: var(--sp-7); padding-block: var(--sp-7); border-top: 1px solid var(--border); line-height: 1.6; color: var(--text2); overflow-wrap: anywhere; }
 .ve-version:focus { outline: none; }
-.ve-version h2 { font-size: var(--t-l); margin: 0; color: var(--text); }
-.ve-version h3 { font-size: var(--t-m); margin: var(--sp-4) 0 var(--sp-2); color: var(--text); }
-.ve-titre { font-weight: 600; color: var(--text); margin: var(--sp-1) 0 var(--sp-3); }
-.ve-version strong { color: var(--text); }
-.ve-version p, .ve-version li { margin-block: var(--sp-2); }
-.ve-version ul { margin: 0; padding-left: var(--sp-5); }
-.ve-version code, .ve-version pre { font-family: var(--font-mono); font-size: var(--t-s); background: var(--bg3); border-radius: var(--r-trait); }
-.ve-version code { padding: 1px var(--sp-1); }
-.ve-version pre { padding: var(--sp-3); overflow-x: auto; }
-.ve-ici { font-size: var(--t-xs); font-weight: 600; color: var(--green-text); margin-left: var(--sp-2); }
+.ve-cote { position: sticky; top: calc(var(--header-h) + var(--sp-5)); align-self: start; }
+.ve-cote h2 { margin: 0; font-family: var(--font-head); font-size: 6rem; font-weight: 800; letter-spacing: -.05em; line-height: .84; color: var(--text); }
+.ve-cote small { font-size: .42em; letter-spacing: -.02em; color: var(--text3); }
+.ve-ici { display: inline-block; margin-top: var(--sp-4); padding: var(--pastille-rembourrage); border-radius: var(--r-pastille); background: var(--text); color: var(--bg); font-size: var(--t-xs); font-weight: 600; }
+.ve-titre { max-width: 26ch; margin: 0 0 var(--sp-5); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.12; letter-spacing: -.01em; color: var(--text); }
+.ve-corps h3 { margin: var(--sp-6) 0 var(--sp-3); font-size: var(--t-l); color: var(--text); }
+.ve-corps strong { color: var(--text); }
+.ve-corps p { max-width: 72ch; margin-block: var(--sp-3); }
+.ve-corps ul { max-width: 72ch; margin: 0; padding-left: var(--sp-5); list-style: disc; }
+.ve-corps li { margin-block: var(--sp-2); }
+/* L'idée d'abord : c'est la seule encre pleine, elle se parcourt seule. */
+.ve-partie b, .ve-points b { display: block; color: var(--text); font-weight: 600; }
+.ve-partie { margin-top: var(--sp-6); }
+.ve-partie b { margin-bottom: var(--sp-1); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
+.ve-corps .ve-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-6); max-width: none; margin-block: var(--sp-5); padding: 0; list-style: none; }
+.ve-points li { margin: 0; padding-top: var(--sp-3); border-top: 1px solid var(--border); font-size: var(--t-s); line-height: 1.55; }
+.ve-points .ve-montre { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-6); }
+.ve-montre .ve-capture { margin: var(--sp-2) 0 var(--sp-3); }
+.ve-points b { margin-bottom: var(--sp-1); font-size: var(--t-m); line-height: 1.35; }
+.ve-corps code, .ve-corps pre { font-family: var(--font-mono); font-size: var(--t-s); background: var(--bg3); border-radius: var(--r-trait); }
+.ve-corps code { padding: 1px var(--sp-1); }
+.ve-corps pre { padding: var(--sp-3); overflow-x: auto; }
 /* HUB-03 : captures des nouveautés */
-.ve-capture { margin: var(--sp-3) 0 var(--sp-4); }
-.ve-capture img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); }
-.ve-capture figcaption { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-2); }
+.ve-capture { margin: var(--sp-5) 0; }
+.ve-capture img { display: block; width: auto; max-width: 100%; height: auto; max-height: 520px; border-radius: var(--r-carte); background: var(--bg2); box-shadow: var(--e-couverture); }
+.ve-capture figcaption { margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text3); }
+html[data-encre] .ve-capture img { border: 1px solid var(--text); }
+
+@media (max-width: 900px) {
+  .ve-version { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-4); padding-block: var(--sp-6); }
+  .ve-cote { position: static; display: flex; align-items: flex-end; gap: var(--sp-4); }
+  .ve-cote h2 { font-size: 4.5rem; }
+  .ve-ici { margin: 0 0 var(--sp-1); }
+}
+@media (max-width: 640px) {
+  .ve-corps .ve-points, .ve-points .ve-montre { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); }
+  .ve-titre { font-size: var(--t-xl); margin-bottom: var(--sp-4); }
+}

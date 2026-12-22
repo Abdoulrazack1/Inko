@@ -24,7 +24,19 @@ test('le texte est échappé avant d’être enrichi', () => {
     const win = loadScripts(['versions.js']);
     win.MH.esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const { corps } = win.MHVersions;
-    assert.equal(corps([['li', '**a** <img src=x>'], ['p', '`b<c`']]), '<ul><li><strong>a</strong> &lt;img src=x&gt;</li></ul><p><code>b&lt;c</code></p>');
+    assert.equal(corps([['li', '**a** <img src=x>'], ['p', '`b<c`']]), '<ul class="ve-points"><li><b>a</b>&lt;img src=x&gt;</li></ul><p><code>b&lt;c</code></p>');
+    assert.equal(corps([['li', '**<i>** d']]), '<ul class="ve-points"><li><b>&lt;i&gt;</b>D</li></ul>');
+});
+
+test('UXD-89 : l’idée en titre, le détail dessous, et une liste simple reste simple', () => {
+    const win = loadScripts(['versions.js']);
+    win.MH.esc = (t) => String(t);
+    const { corps } = win.MHVersions;
+    assert.equal(corps([['p', '**Nouveautés.**'], ['li', '**Mode invité** : prêter son appareil.'], ['li', '**En fond**, avec sa progression.'], ['li', 'un point']]),
+        '<p class="ve-partie"><b>Nouveautés</b></p><ul class="ve-points"><li><b>Mode invité</b>Prêter son appareil.</li><li><b>En fond</b>Avec sa progression.</li><li>un point</li></ul>');
+    // Une capture reste avec le point qu'elle montre, sans couper la liste.
+    assert.match(corps([['li', '**A** a'], ['img', 'x.jpg', 'X', 1, 2], ['li', '**B** b']]), /^<ul class="ve-points"><li class="ve-montre"><div><b>A<\/b>A<\/div><figure class="ve-capture">.*<\/figure><\/li><li><b>B<\/b>B<\/li><\/ul>$/);
+    assert.equal(corps([['li', 'un **gras** au milieu'], ['li', 'deux'], ['h', 'Suite']]), '<ul><li>un <strong>gras</strong> au milieu</li><li>deux</li></ul><h3>Suite</h3>');
 });
 
 // HUB-03 : des captures, légères, légendées, avec leurs dimensions.
