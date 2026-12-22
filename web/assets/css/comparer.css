@@ -3,7 +3,7 @@
 .cmp-bar { display: flex; flex-wrap: wrap; gap: 10px var(--sp-4); align-items: center; justify-content: space-between; padding: 10px var(--sp-4); border-bottom: 1px solid var(--border); }
 .cmp-titre { font-size: var(--t-m); font-weight: 700; margin: 0; }
 .cmp-reglages { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: var(--t-s); color: var(--text2); }
-.cmp-choix select { margin-left: 6px; background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); }
+.cmp-choix select { margin-left: 6px; background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .cmp-sync { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .cmp-colonnes { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-0); background: var(--border); }
 /* Quand la PAGE n'a pas pu démarrer, il n'y a rien à comparer : le

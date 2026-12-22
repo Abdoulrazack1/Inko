@@ -402,10 +402,12 @@
                          conservés : leurs gestionnaires n'ont pas changé. -->
                     ${resumeChap
                         ? `<button class="btn btn-primary btn-reprise" id="btnResume">
+                               <span class="reprise-rond" aria-hidden="true">${MH.icon('play', 16)}</span>
                                <span class="reprise-label">${resumeLabel.replace(/^↻s*/, '')}</span>
                                <span class="reprise-sub">Reprendre où tu t'es arrêté·e</span>
                            </button>`
                         : `<button class="btn btn-primary btn-reprise" id="btnReadStart">
+                               <span class="reprise-rond" aria-hidden="true">${MH.icon('play', 16)}</span>
                                <span class="reprise-label">Commencer la lecture</span>
                                <span class="reprise-sub">Premier chapitre disponible</span>
                            </button>`}

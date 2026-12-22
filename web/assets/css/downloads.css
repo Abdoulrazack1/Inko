@@ -31,7 +31,7 @@
 .dl-prechauffe, .dl-budget { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); min-height: 44px; padding: var(--sp-2) 0; color: var(--text); }
 .dl-reglages > label + .dl-budget, .dl-regles > * + :is(.dl-budget, .dl-prechauffe), .dl-regles { border-top: 1px solid var(--border); }
 .dl-budget > span:first-child { flex: 1 1 0; min-width: 130px; }
-.dl-budget select { flex: 0 1 auto; max-width: 100%; background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
+.dl-budget select { flex: 0 1 auto; max-width: 100%; background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); }
 .dl-budget .dl-budget-note, .dl-budget-note { flex: 1 0 100%; margin: 0; color: var(--text2); font-size: var(--t-xs); line-height: 1.45; }
 .dl-outils .dl-budget-note { flex: 0 1 auto; }
 .dl-budget-note:empty { display: none; }
@@ -93,7 +93,7 @@
 .dl-outils[hidden], .dl-group[hidden] { display: none; }
 .dl-outils input { flex: 1 1 200px; min-width: 0; margin: 0; }
 .dl-outils :is(input, select) { min-height: 40px; }
-.dl-outils select { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); font-size: var(--champ-taille, var(--t-s)); }
+.dl-outils select { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); font-size: var(--champ-taille, var(--t-s)); }
 .dl-lot { position: sticky; top: var(--header-h); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; background: var(--bg); font-size: var(--t-s); }
 .dl-lot[hidden] { display: none; }
 .dl-lot > span { flex: 1 1 160px; color: var(--text2); }

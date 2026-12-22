@@ -321,6 +321,12 @@
      un livre posé sur la feuille (UXD-78). */
   --e-couverture: 0 1px 2px rgba(28,27,25,.14), 0 12px 20px -14px rgba(28,27,25,.42);
   --e-detache:   0 2px 8px rgba(28,27,25,.22);
+  /* Boutons (UXD-79) : la face d'un bouton neutre, le voile d'un bouton
+     discret (au repos, puis survolé), et l'arête claire du bouton plein. */
+  --bouton:      #fff;
+  --voile:       rgba(28,27,25,.055);
+  --voile2:      rgba(28,27,25,.11);
+  --bouton-arete: inset 0 1px 0 rgba(255,255,255,.22);
   --e-souleve:   0 4px 14px rgba(28,27,25,.08), 0 2px 6px rgba(28,27,25,.05);
   --e-flottant:  0 16px 40px rgba(28,27,25,.12), 0 6px 16px rgba(28,27,25,.07);
   --e-modal:     0 28px 72px rgba(28,27,25,.18), 0 10px 28px rgba(28,27,25,.10);
@@ -396,6 +402,10 @@ html[data-theme="dark"], html[data-theme="amoled"] {
   color-scheme: dark;
   --glass-inner: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(0,0,0,.07);
   --e-pose:     0 1px 2px rgba(0,0,0,.4);
+  --bouton:       var(--bg4);
+  --voile:        rgba(233,231,224,.075);
+  --voile2:       rgba(233,231,224,.14);
+  --bouton-arete: inset 0 1px 0 rgba(255,255,255,.14);
   --e-couverture: 0 0 0 1px rgba(255,255,255,.05), 0 14px 22px -14px #000;
   --e-detache:  0 2px 8px rgba(0,0,0,.4);
   --e-souleve:  0 6px 18px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
@@ -1245,25 +1255,31 @@ html[data-densite="spacieux"] {
      défaut ne vient pas d'une règle écrite mais d'une règle ABSENTE. */
   color: var(--text);
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  padding: 0 var(--sp-4); height: 38px;
-  border-radius: var(--radius3); font-size: var(--t-s); font-weight: 600;
-  letter-spacing: .005em; white-space: nowrap;
+  padding: 0 18px; height: 40px;
+  border: 0; border-radius: var(--r-controle); font-size: var(--t-s); font-weight: 600;
+  white-space: nowrap;
   transition: background var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition), color var(--transition);
 }
-.btn:active { transform: translateY(1px) scale(.99); }
-/* Plat : un seul aplat, sans ombre ni lueur. Le relief sur un bouton est
-   le premier signe d’un gabarit. */
-.btn-primary { background: var(--accent); color: var(--sur-couleur); }
-.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); box-shadow: var(--shadow-2); transform: translateY(-1px); }
-.btn-primary:active { box-shadow: var(--shadow-1); }
-.btn-secondary {
-  background: var(--bg2); color: var(--text);
-  border: 1px solid var(--border2);
-}
-.btn-secondary:hover { background: var(--bg3); border-color: var(--text3); transform: translateY(-1px); }
-.btn-ghost { color: var(--text2); border: 1px solid var(--border); }
-.btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--bg2); }
-.btn-sm { height: 32px; padding: 0 var(--sp-3); font-size: var(--t-s); border-radius: var(--r-feuille); }
+.btn > .mh-icon, .btn > svg { flex: none; }
+.btn:active { transform: scale(.97); }
+/* UXD-79 : quatre degrés, du plus fort au plus discret, et un seul plein par
+   écran. Une pilule bordée pour tout, c'était un écran de boutons égaux ; les
+   pilules restent aux filtres, qui s'allument et s'éteignent.
+     · plein   : ce qu'on est venu faire ;
+     · neutre  : une face claire posée sur la page, pour le reste ;
+     · discret : un voile, qui prend la teinte de ce qui est dessous ;
+     · danger  : le même voile, en rouge. */
+.btn-primary { background: var(--accent); color: var(--sur-couleur); box-shadow: var(--bouton-arete), 0 1px 2px rgba(0,0,0,.22); }
+.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); box-shadow: var(--bouton-arete), 0 6px 16px -6px var(--accent); }
+.btn-primary:active { box-shadow: var(--bouton-arete); }
+.btn-secondary { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); box-shadow: var(--e-pose); }
+.btn-secondary:hover { background: var(--bg2); box-shadow: var(--e-souleve); }
+html:is([data-theme="dark"], [data-theme="amoled"]) .btn-secondary { border-color: var(--border); }
+html:is([data-theme="dark"], [data-theme="amoled"]) .btn-secondary:hover { background: var(--bg4); border-color: var(--text3); }
+.btn-ghost { background: var(--voile); color: var(--text); }
+.btn-ghost:hover { background: var(--voile2); }
+html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0 0 1px currentColor; }
+.btn-sm { height: 34px; padding: 0 14px; }
 
 /* ── Danger, icône, et l'état qui manquait ────────────
    `btn-danger` était utilisé trois fois — effacer l'historique, fermer les
@@ -1286,15 +1302,14 @@ html[data-densite="spacieux"] {
 .btn-danger {
   background: color-mix(in srgb, var(--red) 14%, transparent);
   color: var(--red-text);
-  border: 1px solid color-mix(in srgb, var(--red) 34%, transparent);
 }
-.btn-danger:hover { background: color-mix(in srgb, var(--red) 24%, transparent); border-color: var(--red); transform: translateY(-1px); }
+.btn-danger:hover { background: color-mix(in srgb, var(--red) 24%, transparent); }
 
 /* Carré, pour un bouton qui ne porte qu'un signe. La seule définition
    existante était enfermée sous `.serie-more` : ailleurs, `btn-icon` ne
    valait rien. */
-.btn-icon { width: 38px; padding: 0; }
-.btn-sm.btn-icon { width: 32px; }
+.btn-icon { width: 40px; padding: 0; }
+.btn-sm.btn-icon { width: 34px; }
 
 /* L'état désactivé, pour toutes les variantes à la fois. `pointer-events`
    suffit à éteindre les survols de chaque variante : sans lui, un bouton
@@ -1312,9 +1327,9 @@ html[data-densite="spacieux"] {
    survols un par un. */
 .btn[aria-disabled="true"]:hover { transform: none; box-shadow: none; }
 .btn-primary[aria-disabled="true"]:hover { background: var(--accent); }
-.btn-secondary[aria-disabled="true"]:hover { background: var(--bg2); border-color: var(--border2); }
-.btn-ghost[aria-disabled="true"]:hover { background: none; color: var(--text2); border-color: var(--border); }
-.btn-danger[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--red) 14%, transparent); border-color: color-mix(in srgb, var(--red) 34%, transparent); }
+.btn-secondary[aria-disabled="true"]:hover { background: var(--bouton); }
+.btn-ghost[aria-disabled="true"]:hover { background: var(--voile); }
+.btn-danger[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--red) 14%, transparent); }
 
 /* ── Pastilles et puces : deux familles, pas trente-quatre dessins ──
    Releve dans les feuilles : 34 regles de marque ou de puce, et entre
@@ -1423,7 +1438,7 @@ html[data-densite="spacieux"] {
    quatre themes comme la chrome d'un lecteur video, et `.nf-champ` est
    une recherche posee a meme une barre d'outils, sans fond ni bordure. */
 :root {
-  --champ-fond:        var(--bg3);
+  --champ-fond:        var(--bg2);
   --champ-bordure:     var(--border2);
   --champ-rembourrage: var(--sp-2) var(--sp-3);
   --champ-rayon:       var(--r-controle);
@@ -1445,6 +1460,10 @@ html[data-densite="spacieux"] {
    trouvait. */
 .sort-select,
 .reader-chap-select { --champ-rembourrage: 0 10px; --champ-taille: var(--t-s); }
+
+/* Une liste déroulante se presse, elle ne se remplit pas : même face qu'un
+   bouton neutre (UXD-79). */
+select { --champ-fond: var(--bouton); }
 
 /* Les familles déjà en place : elles ont perdu leurs cinq
    déclarations et prennent celles-ci. */

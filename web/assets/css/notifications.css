@@ -52,7 +52,7 @@
 .nt-prefs-case { display: inline-flex; align-items: center; gap: var(--sp-2); }
 label.nt-prefs-case { flex: 1 0 100%; justify-content: space-between; min-height: 36px; cursor: pointer; }
 #ntPlage:has(select:disabled) { display: none; }
-.nt-prefs select { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); max-width: 100%;
+.nt-prefs select { background: var(--bouton); border: 1px solid var(--border2); color: var(--text); max-width: 100%;
   border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-s); font-family: inherit; cursor: pointer; }
 .nt-prefs-note { margin: 0; color: var(--text2); font-size: var(--t-xs); line-height: 1.45; }
 .nt-prefs > .nt-prefs-note { padding-top: var(--sp-3); }

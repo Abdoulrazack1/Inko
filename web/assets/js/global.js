@@ -1051,13 +1051,14 @@
         .mh-modal-input:focus{border-color:var(--accent,#c1531b)}
         .mh-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
         .mh-modal>.mh-modal-actions:last-child{position:sticky;bottom:0;margin:8px calc(-1*var(--mh-bord)) 0;padding:12px var(--mh-bord) 20px;background:inherit}
-        .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-feuille,18px);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:filter var(--transition),background var(--transition)}
-        .mh-modal-btn.ghost{background:var(--bg3,#222);color:var(--text2,#bbb)}
-        .mh-modal-btn.ghost:hover{color:var(--text,#eee)}
-        .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff}
-        .mh-modal-btn.primary:hover{filter:brightness(1.08)}
+        .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-controle,10px);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:background var(--transition),transform var(--transition)}
+        .mh-modal-btn:active{transform:scale(.97)}
+        .mh-modal-btn.ghost{background:var(--voile,#222);color:var(--text,#eee)}
+        .mh-modal-btn.ghost:hover{background:var(--voile2,#333)}
+        .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff;box-shadow:var(--bouton-arete)}
+        .mh-modal-btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
         .mh-modal-btn.danger{background:var(--hanko,#a83232);color:#fff}
-        .mh-modal-btn.danger:hover{filter:brightness(1.1)}
+        .mh-modal-btn.danger:hover{background:color-mix(in srgb,var(--hanko) 86%,#000)}
         /* Téléphone : la fenêtre monte du bas, ses boutons sous le pouce. */
         @media (max-width:640px){
           .mh-modal-veil{align-items:flex-end;padding:40px 0 0}

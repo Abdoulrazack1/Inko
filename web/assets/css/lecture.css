@@ -16,6 +16,9 @@ html[data-papier] { --bg: var(--papier); --text: var(--encre-papier); }
     --bg2: color-mix(in srgb, var(--encre-papier) 4%, var(--papier));
     --bg3: color-mix(in srgb, var(--encre-papier) 8%, var(--papier));
     --bg4: color-mix(in srgb, var(--encre-papier) 13%, var(--papier));
+    --bouton: var(--bg3);
+    --voile: color-mix(in srgb, var(--encre-papier) 8%, transparent);
+    --voile2: color-mix(in srgb, var(--encre-papier) 14%, transparent);
     --border: color-mix(in srgb, var(--encre-papier) 13%, transparent);
     --border2: color-mix(in srgb, var(--encre-papier) 24%, transparent);
     --text2: color-mix(in srgb, var(--encre-papier) 86%, var(--papier));
