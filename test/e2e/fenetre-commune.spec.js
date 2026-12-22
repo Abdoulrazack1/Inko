@@ -18,8 +18,10 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
         await passerPremierLancement(page, { consentement: true });
         await page.route(/\/me\/lists(\?|$)/, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: [] }) : r.continue()));
         await page.goto('/collections.html');
-        // Sans aucune liste, le téléphone n'a que l'invitation du milieu.
-        const bouton = page.locator('#btnNewList:visible, #listsState [data-vide-act]').first();
+        // Sans aucune liste, il n'y a que l'invitation du milieu ; le bouton du haut
+        // se cache quand la réponse arrive, et le focus ne pourrait pas lui revenir.
+        const bouton = page.locator('#listsState [data-vide-act]');
+        await expect(page.locator('#btnNewList')).toBeHidden();
         await bouton.focus();
         await page.keyboard.press('Enter');
         const dialogue = page.getByRole('dialog', { name: 'Nouvelle liste' });
