@@ -1036,6 +1036,11 @@
             depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
             depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
             depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
+            // SRC-12 : Komga, Kavita, Suwayomi (administrateur)
+            serveurs:         ()  => get('/instance/serveurs').then((r) => r.serveurs || []),
+            serveurEssayer:   (s) => post('/instance/serveurs/essai', s),
+            serveurAjouter:   (s) => post('/instance/serveurs', s),
+            serveurRetirer:   (id) => del('/instance/serveurs/' + encodeURIComponent(id)),
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine

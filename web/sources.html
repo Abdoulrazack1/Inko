@@ -70,6 +70,15 @@
 
     <!-- L’entretien vient après la liste : on ouvre cette page pour ses sources. -->
     <div class="sources-entretien">
+      <section class="serveurs" id="serveurs" aria-labelledby="serveursTitre" hidden>
+        <div class="depots-tete">
+          <h2 id="serveursTitre">Mes serveurs</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnServeur">Connecter un serveur</button>
+        </div>
+        <p class="depots-aide" id="serveursAide">Tu as déjà un serveur Komga, Kavita ou Suwayomi ? Ses séries peuvent rejoindre le catalogue, avec le suivi et les téléchargements d’Inko. Toutes les personnes de ce hub les verront.</p>
+        <ul class="serveurs-liste" id="serveursListe"></ul>
+        <div id="serveursEtat"></div>
+      </section>
       <section class="depots" id="depots" aria-labelledby="depotsTitre" hidden>
         <div class="depots-tete">
           <h2 id="depotsTitre">Dépôts d’extensions</h2>
@@ -112,6 +121,7 @@
   <script src="assets/js/actions-page.js"></script>
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
+  <script src="assets/js/sources-serveurs.js"></script>
   <script src="assets/js/controle-sources.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

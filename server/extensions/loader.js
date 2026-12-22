@@ -190,6 +190,12 @@ function loadAll() {
             }
         });
 
+    // SRC-12 : les serveurs de la maison (Komga, Kavita, Suwayomi).
+    for (const s of require('../lib/mes-serveurs').sources()) {
+        registry.set(s.id, s);
+        require('../lib/reglages-sources').appliquer(s);
+    }
+
     return registry;
 }
 
@@ -236,6 +242,8 @@ function manifest() {
         // SRC-02 : le dépôt tiers d'où vient l'extension ; null pour une officielle.
         depot:        OFFICIAL_IDS.has(s.id) ? null : depotDe(s.id),
         // SRC-01 : tourne dans son propre processus, avec ces seuls sites.
+        // SRC-12 : vient d'un serveur de la maison, { id, type, nom }. null sinon.
+        serveur:      (/** @type {any} */ (s)).serveur || null,
         isolee:       !!(/** @type {any} */ (s)).isolee,
         hotes:        (/** @type {any} */ (s)).isolee ? ((/** @type {any} */ (s)).hotesDeclares || []) : null,
         nsfw:         !!s.nsfw,

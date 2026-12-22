@@ -245,3 +245,30 @@
 /* Tant que la liste charge, elle tient la place d'un écran : ce qui la suit
    attend dessous au lieu d'apparaître puis d'être repoussé. */
 .sources-grid:has(> .mh-sq) { min-height: 100vh; }
+
+/* SRC-12 : Komga, Kavita, Suwayomi. */
+.serveurs { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.serveurs[hidden], .serveur-form [hidden] { display: none; }
+.serveurs-liste, .serveur-sources { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
+.serveur { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; }
+.serveur + .serveur { border-top: 1px solid var(--border); }
+.serveur-lettre { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-controle); background: var(--text); color: var(--bg); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
+.serveur-meta { flex: 1; min-width: 0; }
+.serveur-nom { font-weight: 600; }
+.serveur-detail { font-size: var(--t-s); color: var(--text2); overflow-wrap: anywhere; }
+.serveur-form { display: grid; gap: var(--sp-4); padding: var(--sp-2) 0; }
+.serveur-form > label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.serveur-aide, .serveur-compte { margin: 0; font-size: var(--t-s); color: var(--text2); line-height: 1.5; }
+.serveur-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; padding: 0; border: 0; }
+.serveur-types legend { margin-bottom: var(--sp-2); padding: 0; font-size: var(--t-s); color: var(--text2); }
+.serveur-types label { position: relative; }
+.serveur-types input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.serveur-types span { display: grid; place-items: center; min-height: 48px; border: 1px solid var(--border2); border-radius: var(--r-controle); font-weight: 600; }
+.serveur-types input:checked + span { background: var(--text); border-color: var(--text); color: var(--bg); }
+.serveur-types input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.serveur-sources { margin: 0; }
+.serveur-sources li + li { border-top: 1px solid var(--border); }
+.serveur-sources label { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; cursor: pointer; }
+.serveur-sources input { flex: none; width: 20px; height: 20px; accent-color: var(--text); }
+.serveur-sources span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.serveur-sources small { color: var(--text3); font-size: var(--t-s); }

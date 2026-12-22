@@ -166,7 +166,7 @@
             <div class="source-meta">
                 <div class="source-name">
                     ${MH.esc(s.name)}
-                    <span class="source-version">v${MH.esc(s.version)}</span>
+                    ${s.serveur ? '' : `<span class="source-version">v${MH.esc(s.version)}</span>`}
                     <span class="source-lang">${MH.esc(s.lang || '—')}</span>
                     ${(s.type === 'novel' || s.type === 'book') ? '<span class="source-type-badge">TEXTE</span>' : ''}
                     ${MH.html`${badgeContenu(contenuDe(s))}`}
@@ -201,10 +201,10 @@
                         <button class="source-plus-ligne" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
                         ${s.baseUrl ? `<button class="source-plus-ligne" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
                         <button class="source-plus-ligne" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
-                        <button class="source-plus-ligne" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>
+                        ${s.serveur ? '' : `<button class="source-plus-ligne" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>`}
                         <button class="source-plus-ligne" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference">Remonter dans ma liste</button>
                         <button class="source-plus-ligne" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
-                        ${isAdmin ? `<button class="source-plus-ligne" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
+                        ${isAdmin && !s.serveur ? `<button class="source-plus-ligne" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension" style="color:var(--red-text,#a83232)">Désinstaller</button>` : ''}
                     </div>
                 </details>
                 <span class="source-test-result" data-test-result="${MH.esc(s.id)}" style="font-size:var(--t-xs);margin-left:6px"></span>
@@ -793,6 +793,7 @@
                 && mots.every(m => texte.includes(m));
         });
     }
+    window.MHSources = { rendre: () => render() };
     window.MH._boutique = { contenuDe, etatSante, filtrer };   // exposé pour les tests
 
     function armerFiltres(sources) {
