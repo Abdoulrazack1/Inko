@@ -1124,6 +1124,28 @@ const MIGRATIONS = [
             CONSTRAINT fk_reactions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // La casse et les accents distinguent deux mots : la comparaison est exacte.
+    { version: 62, name: 'mots_rencontres — mots gardés en lisant, à revoir (STA-10)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS mots_rencontres (
+            user_id        INT NOT NULL,
+            langue         VARCHAR(8) NOT NULL DEFAULT 'fr',
+            mot            VARCHAR(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+            definition     TEXT DEFAULT NULL,
+            phrase         VARCHAR(400) DEFAULT NULL,
+            source         VARCHAR(64)  DEFAULT NULL,
+            manga_id       VARCHAR(191) DEFAULT NULL,
+            titre          VARCHAR(255) DEFAULT NULL,
+            chapter_id     VARCHAR(191) DEFAULT NULL,
+            chapter_number DECIMAL(10,2) DEFAULT NULL,
+            etape          TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            du             DATE NOT NULL,
+            vus            INT NOT NULL DEFAULT 0,
+            cree_le        TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, langue, mot),
+            KEY idx_mots_du (user_id, du),
+            CONSTRAINT fk_mots_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

@@ -61,6 +61,7 @@
             tempsSeries: {},      // 'source|mangaId' → { s, dernier }  (STA-03)
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
             tomes: {},            // mangaId → { source, title, cover, total, tomes[] }  (BIB-17)
+            mots: [],             // [{ langue, mot, definition, phrase, etape, du, … }]  (STA-10)
         };
     }
 
@@ -214,6 +215,15 @@
             actor: null, image: n.image || null, read: !!n.lu, at: n.at, count: n.count || 1, archivedAt: n.archive || null,
         }),
     };
+
+    // STA-10 : jours d'attente après 1, 2, 3… bonnes réponses (server/lib/mots.js).
+    const PALIERS_MOTS = [1, 3, 7, 16, 35, 90, 180];
+    function apresMot(etape, reponse) {
+        if (reponse === 'encore') return { etape: 0, jours: 0 };
+        const n = Math.min(PALIERS_MOTS.length, etape + (reponse === 'facile' ? 2 : 1));
+        return { etape: n, jours: PALIERS_MOTS[n - 1] };
+    }
+    const joursApres = (cle, n) => { const d = new Date(cle + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
     function statistiques(s) {
         const lus = [].concat(...Object.values(s.readChapters));
@@ -614,6 +624,45 @@
             return ABSENT;
         }
 
+        // ── Mots gardés en lisant (STA-10) ─────────────────
+        // Mêmes règles que `server/lib/mots.js` ; la langue et le mot font la clé.
+        case 'mots': {
+            const parties = seg.slice(2).map(decodeURIComponent), propre = (v, max) => String(v ?? '').normalize('NFC').replace(/\s+/g, ' ').trim().slice(0, max);
+            const aujourdhui = jourDe(Date.now());
+            const forme = (m) => ({ ...m, attente: { su: apresMot(m.etape, 'su').jours, facile: apresMot(m.etape, 'facile').jours } });
+            if (method === 'GET') return { mots: s.mots.map(forme).sort((a, b) => a.du.localeCompare(b.du) || String(a.creeLe).localeCompare(String(b.creeLe)) || a.mot.localeCompare(b.mot)) };
+            const c = corps || {}, langue = propre(parties[0] || c.langue || 'fr', 3).toLowerCase(), mot = propre(parties[1] ?? c.mot, 80);
+            const m = s.mots.find((x) => x.langue === langue && x.mot === mot);
+            if (method === 'POST' && !parties.length) {
+                if (!/[\p{L}\p{N}]/u.test(mot)) throw new Error('Ce mot est vide.');
+                const n = m || { langue, mot, definition: '', phrase: '', source: c.source || null, mangaId: c.mangaId || null, titre: propre(c.titre, 255) || null,
+                    chapterId: c.chapterId ?? null, chapitre: c.chapitre != null && Number.isFinite(Number(c.chapitre)) ? Number(c.chapitre) : null,
+                    etape: Math.min(PALIERS_MOTS.length, Math.max(0, c.etape || 0)), du: c.du || joursApres(aujourdhui, 1), vus: 0, creeLe: maintenant() };
+                n.definition = n.definition || String(c.definition ?? '').trim().slice(0, 2000);
+                n.phrase = n.phrase || propre(c.phrase, 400);
+                if (!m) s.mots.push(n);
+                ecrire();
+                return { ok: true, deja: !!m, mot: forme(n) };
+            }
+            if (method === 'DELETE') {
+                s.mots = s.mots.filter((x) => x !== m);
+                ecrire();
+                return { ok: !!m };
+            }
+            if (!m) throw new Error('Ce mot n’est pas dans ta liste.');
+            if (method === 'PUT') m.definition = String(c.definition ?? '').trim().slice(0, 2000);
+            else if (parties[2] === 'revoir') {
+                m.vus += 1;
+                // Revu avant son jour, un mot su ne prend pas d'avance.
+                if (m.du <= aujourdhui || c.reponse === 'encore') {
+                    const r = apresMot(m.etape, c.reponse);
+                    m.etape = r.etape; m.du = joursApres(aujourdhui, r.jours);
+                }
+            } else return ABSENT;
+            ecrire();
+            return { ok: true, mot: forme(m) };
+        }
+
         // ── Listes / collections ───────────────────────────
         case 'lists': {
             if (method === 'GET') return s.lists.map(formes.liste);
@@ -942,10 +991,11 @@
             const d = (corps || {}).donnees || corps || {};
             // On FUSIONNE plutôt que d'écraser : importer une sauvegarde ne
             // doit pas effacer ce qui a été lu depuis.
-            for (const cle of ['favorites', 'notes', 'lists', 'bookmarks']) {
+            const cleDe = (x) => String(x.id ?? (x.mot ? x.langue + ':' + x.mot : x.mangaId));
+            for (const cle of ['favorites', 'notes', 'lists', 'bookmarks', 'mots']) {
                 if (Array.isArray(d[cle])) {
-                    const vus = new Set(s[cle].map((x) => String(x.id ?? x.mangaId)));
-                    for (const x of d[cle]) if (!vus.has(String(x.id ?? x.mangaId))) s[cle].push(x);
+                    const vus = new Set(s[cle].map(cleDe));
+                    for (const x of d[cle]) if (!vus.has(cleDe(x))) s[cle].push(x);
                 }
             }
             for (const cle of ['progress', 'readChapters', 'library', 'settings', 'anilistLinks']) {

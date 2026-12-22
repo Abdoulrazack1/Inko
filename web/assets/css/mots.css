@@ -1,0 +1,77 @@
+/* ============================================================
+   mots.css — les mots gardés en lisant (STA-10), vue du Journal
+   L'affiche dit ce qu'il y a à revoir, la liste où en est chaque mot,
+   la révision prend tout l'écran.
+   ============================================================ */
+.mt-affiche { --signe-taille: 330px; display: flex; flex-direction: column; align-items: flex-start; min-height: 236px; margin: var(--sp-5) 0 var(--sp-4); padding: var(--sp-6); border-radius: var(--r-feuille); }
+.mt-affiche h2, .mt-fin h2 { margin: 0; font-family: var(--font-head); font-size: clamp(32px, 4vw, 48px); letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
+.mt-affiche p { margin: var(--sp-2) 0 var(--sp-5); font-size: var(--t-l); }
+.mt-affiche .btn, .mt-fin .btn { min-height: 46px; margin-top: auto; padding-inline: var(--sp-5); }
+
+.mt-liste { margin: 0; padding: 0; list-style: none; }
+.mt-mot { display: grid; grid-template-columns: minmax(160px, 232px) minmax(0, 1fr) 148px 36px; align-items: center; gap: var(--sp-2) var(--sp-5); padding: var(--sp-4) 0; }
+.mt-mot + .mt-mot { border-top: 1px solid var(--border); }
+.mt-mot h3, .mt-titre { margin: 0; font-family: var(--font-read); font-size: var(--t-xl); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.mt-sens p { max-width: 62ch; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.mt-phrase { color: var(--text2); font-family: var(--font-read); }
+.mt-sens .mt-phrase { margin-top: var(--sp-1); font-size: var(--t-s); }
+.mt-phrase b { color: var(--text); font-weight: 600; }
+.mt-ou { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); color: var(--text2); font-size: var(--t-s); }
+.mt-ecrire { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.mt-ecrire:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mt-quand { display: grid; gap: var(--sp-2); color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.mt-etapes { display: flex; gap: var(--sp-0); }
+.mt-etapes i { flex: 1; height: 4px; border-radius: var(--r-trait); background: var(--bg4); }
+.mt-etapes .fait { background: var(--text); }
+.mt-ed-ou { grid-template-columns: minmax(0, 1fr) 152px; }
+.jr-editeur .mt-phrase { margin: 0; }
+
+/* ── La révision ── */
+.mt-revise { overflow: hidden; }
+.mt-revision { position: fixed; z-index: 9000; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; background: var(--bg); overflow-y: auto; }
+.mt-rv-tete { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); padding-top: calc(var(--sp-4) + env(safe-area-inset-top, 0px)); }
+.mt-rv-tete[hidden] { display: none; }
+.mt-rv-tete progress { flex: 1; height: 4px; border: 0; border-radius: var(--r-trait); background: var(--bg4); overflow: hidden; appearance: none; -webkit-appearance: none; }
+.mt-rv-tete progress::-webkit-progress-bar { background: var(--bg4); }
+.mt-rv-tete progress::-webkit-progress-value { background: var(--accent); transition: width var(--transition2); }
+.mt-rv-tete progress::-moz-progress-bar { background: var(--accent); }
+.mt-rv-ou { min-width: 72px; color: var(--text2); font-size: var(--t-s); text-align: right; font-variant-numeric: tabular-nums; }
+.mt-rv-scene { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-5); width: 100%; max-width: 720px; margin: 0 auto; padding: var(--sp-4) var(--page-cote) var(--page-bas); box-sizing: border-box; }
+.mt-carte { display: grid; align-content: center; justify-items: center; gap: var(--sp-4); min-height: 400px; padding: var(--sp-6); box-sizing: border-box; border-radius: var(--r-feuille); background: var(--bg2); text-align: center; }
+.mt-carte:not(.retournee) { cursor: pointer; }
+.mt-carte h2 { margin: 0; font-family: var(--font-read); font-size: clamp(40px, 7vw, 64px); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; overflow-wrap: anywhere; }
+.mt-carte p { max-width: 46ch; margin: 0; font-size: var(--t-l); line-height: 1.55; text-wrap: pretty; overflow-wrap: anywhere; }
+.mt-reponse { display: grid; justify-items: center; gap: var(--sp-3); }
+.mt-reponse::before { content: ""; width: 44px; height: 3px; margin-bottom: var(--sp-2); border-radius: var(--r-trait); background: var(--accent); }
+.mt-reponse > p:first-of-type { white-space: pre-line; }
+.mt-carte .mt-sans { color: var(--text2); font-size: var(--t-m); }
+.mt-gestes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.mt-choix { display: flex; gap: var(--sp-3); }
+.mt-choix button { flex: 1; display: grid; place-content: center; justify-items: center; min-height: 64px; padding: var(--sp-2); border: 0; border-radius: var(--r-carte); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; transition: background var(--transition); }
+.mt-choix button:hover { background: var(--bg4); }
+.mt-choix .principal { background: var(--accent); color: var(--sur-couleur); }
+.mt-choix .principal:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.mt-choix b { font-size: var(--t-m); font-weight: 600; }
+.mt-choix small { font-size: var(--t-s); }
+.mt-fin { --signe-taille: 360px; display: flex; flex-direction: column; align-items: flex-start; min-height: 400px; padding: var(--sp-6); border-radius: var(--r-feuille); }
+.mt-fin p { margin: var(--sp-2) 0 0; font-size: var(--t-l); }
+.mt-carte h2, .mt-reponse, .mt-fin { animation: mt-entre var(--transition2) backwards; }
+.mt-carte.retournee h2 { animation: none; }
+@keyframes mt-entre { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .mt-carte h2, .mt-reponse, .mt-fin { animation: none; } }
+html[data-theme="contrast"] :is(.mt-carte, .mt-choix button), html[data-encre] :is(.mt-carte, .mt-choix button) { border: 1px solid var(--text); }
+
+@media (max-width: 760px) {
+  .mt-affiche { --signe-taille: 188px; min-height: 212px; margin-top: var(--sp-4); padding: var(--sp-5); }
+  .mt-affiche p { max-width: 24ch; font-size: var(--t-m); }
+  .mt-mot { grid-template-columns: minmax(0, 1fr) 44px; gap: var(--sp-1) var(--sp-2); }
+  .mt-mot .df-plus { grid-area: 1 / 2; margin-right: calc(-1 * var(--sp-3)); }
+  .mt-sens { grid-column: 1 / -1; }
+  .mt-quand { grid-column: 1 / -1; grid-template-columns: 112px auto; align-items: center; justify-content: start; gap: var(--sp-3); margin-top: var(--sp-1); }
+  .mt-rv-tete { gap: var(--sp-3); padding-inline: var(--sp-4); }
+  .mt-rv-scene { justify-content: stretch; gap: var(--sp-3); padding: 0 var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); }
+  .mt-carte { flex: 1; min-height: 280px; padding: var(--sp-5); }
+  .mt-choix { gap: var(--sp-2); }
+  .mt-fin { --signe-taille: 260px; flex: 1; margin-top: var(--sp-4); }
+}
+@media (pointer: coarse) { .mt-ecrire { min-height: 44px; } }

@@ -33,12 +33,12 @@ test('des lectures sans note : jamais « Ton journal est vide » en passant', as
     });
     await page.addInitScript(() => {
         window.vuVide = false;
-        new MutationObserver(() => { if (document.getElementById('jrOutils')?.hidden) window.vuVide = true; }).observe(document, { childList: true, subtree: true, attributes: true });
+        new MutationObserver(() => { if (document.getElementById('jrSearch')?.hidden) window.vuVide = true; }).observe(document, { childList: true, subtree: true, attributes: true });
     });
     await page.goto('/notes.html');
     await expect(page.locator('.jr-astuce')).toBeVisible();
     expect(await page.evaluate(() => window.vuVide)).toBe(false);
-    await expect(page.locator('#jrOutils')).toBeVisible();
+    await expect(page.locator('#jrSearch')).toBeVisible();
 });
 
 test.describe('au téléphone', () => {
@@ -104,7 +104,9 @@ test('sur PC : le jour en marge, les filtres à droite, les gestes d’une note 
 test('un journal vide ne montre qu’un geste : écrire', async ({ page }) => {
     await ouvrir(page, []);
     await expect(page.getByRole('heading', { name: 'Ton journal est vide' })).toBeVisible();
-    await expect(page.locator('#jrOutils')).toBeHidden();
+    // Il ne reste que les onglets : les mots gardés ont leur propre vue.
+    await expect(page.locator('#jrSearch')).toBeHidden();
+    await expect(page.locator('#jrOutils > button:visible')).toHaveCount(0);
     await expect(page.locator('main .btn-primary:visible')).toHaveCount(1);
     await page.getByRole('button', { name: 'Écrire une entrée' }).click();
     await expect(page.locator('#jrEdSerie')).toBeFocused();

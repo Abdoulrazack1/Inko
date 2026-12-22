@@ -116,6 +116,31 @@
         });
     }
 
+    // STA-10 : un mot, ou une courte expression, se garde pour le revoir plus tard.
+    const MOT_MAX = 40;
+    const motDe = (texte) => (texte.length <= MOT_MAX && texte.split(' ').length <= 3 ? texte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') : '');
+    /**
+     * La phrase où se trouve la sélection : celle qui rappellera le mot.
+     * @param {Range} plage
+     */
+    function phraseAutour(plage) {
+        const noeud = plage.startContainer;
+        const bloc = (noeud instanceof Element ? noeud : noeud.parentElement)?.closest('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, div');
+        if (!bloc) return '';
+        const avant = document.createRange();
+        avant.selectNodeContents(bloc);
+        avant.setEnd(plage.startContainer, plage.startOffset);
+        const place = avant.toString().length, texte = bloc.textContent || '';
+        // Une phrase finit par un point suivi d'un blanc, guillemet ou tiret fermant compris.
+        let debut = 0;
+        for (const m of texte.matchAll(/[.!?…。！？]+[»”"’)\]]*(?=\s|$)|[。！？]/g)) {
+            const fin = m.index + m[0].length;
+            if (fin > place) return texte.slice(debut, fin).replace(/\s+/g, ' ').trim().slice(0, 400);
+            debut = fin;
+        }
+        return texte.slice(debut).replace(/\s+/g, ' ').trim().slice(0, 400);
+    }
+
     /** Dans l'ordre du livre : par chapitre, puis par place dans le chapitre. */
     function ranger(notes) {
         const num = (n) => (n.chapterNum == null ? Infinity : Number(n.chapterNum));
@@ -154,6 +179,7 @@
      *   ouvrir: (note: any) => void,
      *   actions?: (texte: string) => (false|null|undefined|[string, string, () => void])[],
      *   defiler?: (plage: Range) => void,
+     *   sens?: (mot: string) => Promise<string>,
      * }} o
      */
     function creer(o) {
@@ -271,6 +297,19 @@
             `<button type="button" data-couleur="${k}" title="${nom}" aria-label="Surligner en ${nom.toLowerCase()}"${choisie ? ` aria-pressed="${k === choisie}"` : ''}></button>`).join('')}</span>`;
         const boutonsActions = (l) => l.map(([k, libelle]) => `<button type="button" data-sel="${k}">${esc(libelle)}</button>`).join('');
 
+        /** La barre devient un petit formulaire ; `plages` reste montré dans le texte. Rend son champ. */
+        function ecrireDans(b, plages) {
+            annotant = true;
+            cibler(plages);
+            b.addEventListener('click', (e) => { if (e.target.closest('[data-annuler]')) fermerBarre(); });
+            b.addEventListener('keydown', (e) => {
+                e.stopPropagation();   // « s », « c », les flèches : du texte, pas des raccourcis
+                if (e.key === 'Escape') fermerBarre();
+                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) b.querySelector('form').requestSubmit();
+            });
+            return b.querySelector('textarea');
+        }
+
         /** Le champ d'annotation, à la place des boutons. `valider(annotation, couleur)`. */
         function annoter(rect, plages, extrait, avant, couleur, valider) {
             const b = poserBarre(rect, `<form class="sel-note">
@@ -278,23 +317,47 @@
                 <textarea class="champ" rows="3" maxlength="4000" aria-label="Annotation" placeholder="Ce que ce passage t’inspire…"></textarea>
                 <span class="sel-note-bas">${boutonsCouleur(couleur)}<button type="button" data-annuler>Annuler</button><button type="submit">Enregistrer</button></span>
             </form>`, 'Annoter le passage');
-            annotant = true;
-            cibler(plages);
-            const champ = b.querySelector('textarea');
+            const champ = ecrireDans(b, plages);
             champ.value = avant;
             b.addEventListener('click', (e) => {
                 const c = e.target.closest('[data-couleur]');
                 if (c) { couleur = c.dataset.couleur; b.querySelectorAll('[data-couleur]').forEach((x) => x.setAttribute('aria-pressed', String(x === c))); }
-                if (e.target.closest('[data-annuler]')) fermerBarre();
-            });
-            b.addEventListener('keydown', (e) => {
-                e.stopPropagation();   // « s », « c », les flèches : du texte, pas des raccourcis
-                if (e.key === 'Escape') fermerBarre();
-                if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) b.querySelector('form').requestSubmit();
             });
             b.querySelector('form').addEventListener('submit', async (e) => {
                 e.preventDefault();
                 if (await valider(champ.value.trim(), couleur)) fermerBarre();
+            });
+            placer(rect);
+            champ.focus({ preventScroll: true });
+        }
+
+        /** STA-10 : garder un mot avec sa phrase ; le sens s'écrit tout de suite ou plus tard. */
+        async function enregistrerMot(mot, phrase, definition) {
+            const c = o.contexte();
+            // En tête de phrase, la majuscule n'appartient pas au mot (sauf en allemand).
+            const langue = (o.zone()?.closest('[lang]:not([lang=""])')?.lang || 'fr').slice(0, 2).toLowerCase();
+            const nom = langue !== 'de' && phrase.replace(/^[^\p{L}\p{N}]+/u, '').startsWith(mot) && mot.slice(1) === mot.slice(1).toLowerCase() ? mot[0].toLowerCase() + mot.slice(1) : mot;
+            try {
+                const r = await API.me.garderMot({ mot: nom, langue, phrase, definition, mangaId: c.mangaId, source: c.source, titre: c.mangaTitle, chapterId: c.chapterId, chapitre: c.chapterNum });
+                window.getSelection()?.removeAllRanges();
+                dire(r?.deja ? `« ${nom} » était déjà gardé` : `« ${nom} » gardé. Il reviendra demain dans Journal › Mots.`);
+                return true;
+            } catch (e) { erreur(e); return false; }
+        }
+        function garderMot(rect, plage, mot) {
+            const phrase = phraseAutour(plage);
+            const b = poserBarre(rect, `<form class="sel-note">
+                <p class="sel-mot">${esc(mot)}</p>
+                ${phrase && phrase !== mot ? `<p class="sel-extrait">${esc(phrase)}</p>` : ''}
+                <textarea class="champ" rows="2" maxlength="2000" aria-label="Son sens" placeholder="Son sens, si tu veux"></textarea>
+                <span class="sel-note-bas"><button type="button" data-annuler>Annuler</button><button type="submit">Garder</button></span>
+            </form>`, 'Garder ce mot');
+            const champ = ecrireDans(b, [plage]);
+            // Un dictionnaire de l'appareil propose un sens, jamais par-dessus ce qu'on tape.
+            o.sens?.(mot).then((s) => { if (s && !champ.value && champ.isConnected) champ.value = s.slice(0, 2000); }).catch(() => {});
+            b.querySelector('form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (await enregistrerMot(mot, phrase, champ.value.trim())) fermerBarre();
             });
             placer(rect);
             champ.focus({ preventScroll: true });
@@ -314,8 +377,9 @@
             const plage = sel.getRangeAt(0).cloneRange(), rect = plage.getBoundingClientRect();
             if (rect.bottom < 0 || rect.top > window.innerHeight) return;   // la sélection est hors de l'écran
             const long = texte.length >= CITATION_MIN && connecte();
-            const suppl = (o.actions?.(texte) || []).filter(Boolean);
+            const suppl = (o.actions?.(texte) || []).filter(Boolean), mot = connecte() && motDe(texte);
             const devant = [
+                mot && ['garder', 'Garder ce mot', () => garderMot(rect, plage, mot)],
                 long && ['annoter', 'Annoter', () => annoter(rect, [plage], couper(texte), '', derniere(), (note, c) => surligner(texte, c, note))],
                 texte.length >= CITATION_MIN && ['citer', 'Copier', () => citer(couper(texte))],
                 ...suppl.filter(([k]) => k === 'definir' || k === 'traduire'),
@@ -462,8 +526,9 @@
 
         // Une note ajoutée, modifiée ou retirée ailleurs (panneau de notes) : on relit.
         window.addEventListener('notes:change', (e) => { if (!(/** @type {CustomEvent} */ (e).detail?.surlignages)) charger(); });
-        return { dessiner, charger, montrer, ouvrirListe };
+        const garder = (mot, plage, sens) => enregistrerMot(mot, plage ? phraseAutour(plage) : '', sens);
+        return { dessiner, charger, montrer, ouvrirListe, garder };
     }
 
-    window.MHSurlignages = { creer, plier, lire, citationsDe, plagesCitees, enMarkdown, CITATION_MIN };
+    window.MHSurlignages = { creer, plier, lire, citationsDe, plagesCitees, enMarkdown, phraseAutour, motDe, CITATION_MIN };
 })();
