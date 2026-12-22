@@ -352,8 +352,9 @@ for (const chemin of ENTREES_AUTH) {
     test(`authLimiter protège ${chemin}`, () => {
         const ligne = ligneRoute('post', chemin);
         assert.ok(ligne, `la route POST ${chemin} doit rester lisible dans le routeur`);
-        assert.match(ligne, /authLimiter/,
-            `POST ${chemin} délivre ou vérifie une identité : il lui faut authLimiter`);
+        // La connexion locale n'a pas de secret à deviner : son plafond est à elle.
+        const attendu = chemin === '/auth/local' ? /localOnly, authLocaleLimiter/ : /authLimiter/;
+        assert.match(ligne, attendu, `POST ${chemin} délivre ou vérifie une identité : il lui faut une limite`);
     });
 }
 
