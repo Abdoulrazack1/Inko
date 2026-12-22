@@ -42,27 +42,8 @@
         <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Notifications" aria-haspopup="menu" aria-label="Plus d’actions">⋯</button>
       </div>
     </div>
-    <!-- Audit AMEL-54 : le scan était global et non paramétrable. Le réglage
-         vit ici, à côté de ce qu'il produit, plutôt que noyé dans les
-         préférences générales. -->
-    <div class="nt-prefs" id="ntPrefs" data-panneau="Réglages des notifications" hidden>
-      <label style="display:inline-flex;align-items:center;gap:8px">
-        <span>Me prévenir</span>
-        <select id="ntFreq" aria-label="Fréquence de vérification des nouveaux chapitres">
-          <option value="4">toutes les 4 heures</option>
-          <option value="12">deux fois par jour</option>
-          <option value="24">une fois par jour</option>
-          <option value="72">tous les 3 jours</option>
-          <option value="0">jamais</option>
-        </select>
-      </label>
-      <label class="nt-prefs-champ"><span>Nouveaux chapitres</span>
-        <select id="ntResume"><option value="">dès qu’ils sortent</option></select></label>
-      <label class="nt-prefs-champ"><input type="checkbox" id="ntCalme"> <span>Heures calmes, de</span></label>
-      <span class="nt-prefs-champ"><select id="ntCalmeDe" aria-label="Début des heures calmes"></select> <span>à</span> <select id="ntCalmeA" aria-label="Fin des heures calmes"></select></span>
-      <span class="nt-prefs-note">Pendant les heures calmes, rien n’arrive : ni son, ni pastille. Tout est annoncé d’un coup à la fin.</span>
-      <span class="nt-prefs-note" id="ntWatched"></span>
-    </div>
+    <div class="nt-colonnes">
+    <div class="nt-principal">
     <div class="nt-filters" id="ntFilters">
       <button class="nt-pill active" aria-pressed="true" data-f="all">Toutes</button>
       <button class="nt-pill" aria-pressed="false" data-f="unread">Non lues</button>
@@ -73,6 +54,30 @@
       <select class="nt-serie" id="ntSerie" aria-label="Filtrer par série" hidden></select>
     </div>
     <div id="ntList"><p class="mh-attente mh-attente-muette" role="status">Chargement des notifications…</p><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div><div class="mh-sq mh-sq-ligne" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t2"></div></div></div></div>
+    </div>
+    <!-- Audit AMEL-54 : le réglage vit à côté de ce qu'il produit. UXD-48 : à
+         côté, et non devant : il repoussait la première notification. -->
+    <div class="nt-prefs" id="ntPrefs" data-panneau="Réglages des notifications" hidden>
+      <h2 class="nt-prefs-titre">Réglages</h2>
+      <label class="nt-prefs-champ"><span>Me prévenir</span>
+        <select id="ntFreq" aria-label="Fréquence de vérification des nouveaux chapitres">
+          <option value="4">toutes les 4 heures</option>
+          <option value="12">deux fois par jour</option>
+          <option value="24">une fois par jour</option>
+          <option value="72">tous les 3 jours</option>
+          <option value="0">jamais</option>
+        </select>
+      </label>
+      <label class="nt-prefs-champ"><span>Nouveaux chapitres</span>
+        <select id="ntResume"><option value="">dès qu’ils sortent</option></select></label>
+      <div class="nt-prefs-champ">
+        <label class="nt-prefs-case"><input type="checkbox" id="ntCalme"> <span>Heures calmes, de</span></label>
+        <span class="nt-prefs-case"><select id="ntCalmeDe" aria-label="Début des heures calmes"></select> <span>à</span> <select id="ntCalmeA" aria-label="Fin des heures calmes"></select></span>
+        <span class="nt-prefs-note">Pendant les heures calmes, rien n’arrive : ni son, ni pastille. Tout est annoncé d’un coup à la fin.</span>
+      </div>
+      <span class="nt-prefs-note" id="ntWatched"></span>
+    </div>
+    </div>
   </div>
   </main>
   <div id="footer-slot"></div>

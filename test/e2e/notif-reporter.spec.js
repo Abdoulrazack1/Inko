@@ -48,3 +48,25 @@ test('reporter, archiver, puis remettre une notification', async ({ page }) => {
     await expect(lignes).toHaveCount(1);
     expect(demandes.slice(1)).toEqual([['archive', 2, { archive: true }], ['archive', 2, { archive: false }]]);
 });
+
+// UXD-48 : par jour, les gestes dans la carte, les réglages à côté au PC.
+test('la liste se lit par jour et passe avant les réglages', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await passerPremierLancement(page, { consentement: true });
+    const midi = new Date(); midi.setHours(0, 0, 1, 0);
+    const n = (id, jours, read) => ({ id, type: 'new_chapter', title: 'Nouveau chapitre', body: 'Série ' + id, link: '/serie.html?id=x', read, at: new Date(midi.getTime() - jours * 864e5).toISOString(), count: 1, archivedAt: null });
+    const items = [n(1, 0, false), n(2, 0, true), n(3, 1, true), n(4, 6, true)];
+    await page.route(/\/me\/notifications(\?|$)/, (r) => r.fulfill({ json: { items, total: 4, unread: 1 } }));
+    await page.goto('/notifications.html');
+    await expect(page.locator('.nt-jour')).toHaveText(['Aujourd’hui', 'Hier', 'Plus tôt']);
+    await expect(page.locator('.nt-ligne.unread')).toHaveCount(1);
+    await expect(page.locator('#ntPrefs')).toBeVisible();
+    const b = (s) => page.locator(s).first().boundingBox();
+    const [carte, geste, prefs] = [await b('.nt-ligne'), await b('.nt-geste'), await b('#ntPrefs')];
+    expect(geste.x).toBeGreaterThan(carte.x);
+    expect(geste.y + geste.height).toBeLessThanOrEqual(carte.y + carte.height);
+    expect(prefs.x).toBeGreaterThan(carte.x + carte.width);
+    // Écran plus étroit : dessous, jamais devant.
+    await page.setViewportSize({ width: 900, height: 900 });
+    expect((await b('#ntPrefs')).y).toBeGreaterThan((await page.locator('.nt-ligne').last().boundingBox()).y);
+});

@@ -7,7 +7,7 @@
    une virgule traînante dans une liste de sélecteurs, et tous
    les tests de composition.
    ============================================================ */
-.nt-wrap { max-width: 720px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
+.nt-wrap { max-width: 1200px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 .nt-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-5); flex-wrap: wrap; }
 /* MOB-01 : cette barre portait un style EN LIGNE (`display:flex` sans
    classe). Une media query ne peut pas l'atteindre — d'où la classe.
@@ -22,13 +22,20 @@
 .nt-pill.active { background: var(--orange); border-color: var(--orange); color: var(--sur-couleur); font-weight: 600; }
 .nt-item { display: flex; gap: var(--sp-3); padding: calc(var(--sp-4) * var(--densite)) var(--sp-4); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); margin-bottom: var(--sp-2); text-decoration: none; color: inherit; }
 /* MAJ-07 : la ligne porte ses gestes à côté du lien (un bouton ne peut pas vivre dans un lien). */
-.nt-ligne { display: flex; gap: var(--sp-2); align-items: stretch; margin-bottom: var(--sp-2); }
-.nt-ligne > .nt-item { flex: 1; min-width: 0; margin-bottom: 0; }
-.nt-gestes { display: flex; flex-direction: column; gap: var(--sp-1); justify-content: center; }
-.nt-geste { white-space: nowrap; }
+.nt-ligne { display: flex; align-items: center; margin-bottom: var(--sp-2); background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte); transition: border-color var(--transition); }
+.nt-ligne:hover { border-color: var(--border2); }
+.nt-ligne > .nt-item { flex: 1; min-width: 0; margin: 0; border: 0; background: none; }
+.nt-gestes { display: flex; gap: var(--sp-0); padding-right: var(--sp-2); }
+.nt-geste { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: var(--r-controle); background: none; color: var(--text3); cursor: pointer; }
+.nt-geste:hover { background: var(--bg4); color: var(--text); }
+@media (pointer: coarse) { .nt-geste { width: 44px; height: 44px; } }
+/* UXD-48 : la liste se lit par jour. */
+.nt-jour { margin: var(--sp-5) 0 var(--sp-2); font-size: var(--t-s); font-weight: 600; color: var(--text2); }
+.nt-jour:first-child { margin-top: 0; }
 .nt-reports { display: grid; gap: var(--sp-2); }
 .nt-report { justify-content: flex-start; min-height: 44px; }
-.nt-item.unread { background: rgba(255,140,66,.06); border-color: rgba(255,140,66,.25); }
+.nt-ligne.unread { background: rgba(255,140,66,.06); border-color: rgba(255,140,66,.25); }
+.nt-ligne:not(.unread) .nt-title { font-weight: 500; color: var(--text2); }
 .nt-ico { font-size: var(--t-xl); flex: 0 0 auto; }
 .nt-body { min-width: 0; flex: 1; }
 .nt-title { font-size: var(--t-s); font-weight: 600; line-height: 1.35; }
@@ -41,14 +48,23 @@
 .nt-count { display: inline-block; margin-left: var(--sp-2); padding: 0 var(--sp-2); border-radius: var(--r-pastille);
   background: var(--orange); color: var(--sur-couleur); font-size: var(--t-xs); font-weight: 700; line-height: 16px;
   vertical-align: middle; }
-/* Réglages (audit AMEL-54) */
-.nt-prefs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4);
-  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r-carte);
-  padding: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-4); font-size: var(--t-s); color: var(--text2); }
-.nt-prefs select { background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
+/* Réglages (audit AMEL-54). UXD-48 : à côté de la liste au PC, dessous sinon,
+   comme sur la page Téléchargements. */
+.nt-colonnes { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
+.nt-principal { min-width: 0; }
+.nt-prefs { align-self: start; display: grid; background: var(--bg2); border-radius: var(--r-carte); padding: var(--sp-4); font-size: var(--t-s); }
+.nt-prefs[hidden] { display: none; }
+.nt-prefs-titre { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; }
+.nt-prefs-champ { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-1) var(--sp-3); min-height: 44px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
+.nt-prefs-case { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.nt-prefs select { background: var(--bg3); border: 1px solid var(--border2); color: var(--text); max-width: 100%;
   border-radius: var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-s); font-family: inherit; cursor: pointer; }
-.nt-prefs-champ { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.nt-prefs-note { color: var(--text3); font-size: var(--t-xs); }
+.nt-prefs-note { color: var(--text2); font-size: var(--t-xs); line-height: 1.45; }
+.nt-prefs > .nt-prefs-note { padding-top: var(--sp-3); }
+@media (min-width: 1100px) {
+  .nt-colonnes { grid-template-columns: minmax(0, 1fr) 340px; }
+  .nt-prefs { position: sticky; top: calc(var(--header-h) + var(--sp-5)); }
+}
 
 /* ── MOB-01 / MOB-02 : les notifications au doigt ────────── */
 @media (max-width: 640px) {
@@ -60,9 +76,9 @@
   .nt-filters::-webkit-scrollbar { display: none; }
   .nt-pill { flex: none; }
   /* Dans sa feuille, le panneau n'est plus une carte. */
-  .mh-feuille .nt-prefs { border: 0; background: none; padding: 0; margin: 0; }
+  .mh-feuille .nt-prefs { background: none; padding: 0; }
+  .mh-feuille .nt-prefs-titre { display: none; }
   .nt-item { gap: var(--sp-3); }
-  .nt-geste { min-height: 44px; }
 }
 .nt-serie { max-width: 100%; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-pastille); font: inherit; font-size: var(--t-s);
   background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); }
