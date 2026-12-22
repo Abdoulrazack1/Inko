@@ -1,0 +1,65 @@
+/* lecteur-fin.css — la fin d'un chapitre (UXD-95) : la carte de la suite, le
+   voile en pages, la série en dessous. `.affiche` et `.decor` : blocs.css. */
+.reader-fin, .reader-details, .reader-reactions { box-sizing: border-box; width: 100%; max-width: 860px; margin: var(--sp-6) auto 0; padding: 0 var(--sp-4); }
+
+.fin-carte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-5); padding: var(--sp-5); --decor-texte: 60%; --decor-bout: .4; }
+.fin-couv { display: block; width: 124px; height: 176px; border-radius: var(--r-carte); background: var(--bg3); box-shadow: var(--e-flottant); object-fit: cover; transition: transform var(--transition); }
+.fin-texte { min-width: 0; }
+.fin-texte p { margin: 0; }
+.fin-quand { color: var(--text2); font-size: var(--t-s); font-weight: 600; }
+.fin-texte .fin-titre { margin: var(--sp-1) 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.08; text-wrap: balance; }
+.fin-sous { display: -webkit-box; overflow: hidden; font-size: var(--t-m); font-weight: 500; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.fin-texte .fin-note { margin-top: var(--sp-3); color: var(--text2); font-size: var(--t-s); }
+.fin-lire { position: static; gap: var(--sp-2); min-height: 52px; padding: 0 var(--sp-5); font-size: var(--t-m); white-space: nowrap; }
+/* Toute la carte mène au chapitre : le pouce n'a pas à viser. Pas d'effet
+   d'enfoncement : un `transform` ramènerait la surface au bouton entre l'appui
+   et le relâché, et le clic se perdrait. */
+.fin-lire:active { transform: none; }
+.fin-carte:has(.fin-lire:active) .fin-couv { transform: scale(.97); }
+.fin-lire::after { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; min-width: 0; min-height: 0; border-radius: var(--r-feuille); transform: none; content: ""; }
+/* La série s'arrête là : un signe au pinceau, au bord. */
+.fin-carte--signe { overflow: hidden; }
+.fin-carte--signe > .decor { z-index: -2; }
+.fin-carte--signe::before { position: absolute; z-index: -1; right: 150px; bottom: -.18em; color: rgba(255,255,255,.17); font: 400 230px/1 'Yuji Boku', serif; pointer-events: none; content: attr(data-signe); content: attr(data-signe) / ""; }
+html[data-encre] .fin-carte--signe::before { color: #ccc; }
+
+.fin-choix-liste { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); margin-top: var(--sp-3); }
+.fin-choix-liste .fin-choix { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 44px; color: var(--text2); font-size: var(--t-s); cursor: pointer; }
+.fin-choix:hover { color: var(--text); }
+
+/* ── Par-dessus, en pages ── */
+.fin-voile { position: fixed; z-index: 120; top: 0; right: 0; bottom: 0; left: 0; display: grid; overflow-y: auto; padding: var(--sp-4); background: rgba(8,8,10,.8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); place-items: center; animation: fin-voile var(--transition); }
+@keyframes fin-voile { from { opacity: 0; } }
+.fin-boite { box-sizing: border-box; width: 100%; max-width: 720px; }
+.fin-reagir { margin-top: var(--sp-5); }
+.fin-bas { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; margin-top: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
+.fin-bas kbd { display: inline-grid; min-width: 24px; height: 24px; margin: 0 var(--sp-1); border: 1px solid var(--border2); border-radius: var(--r-trait); background: var(--bg3); color: var(--text); font: inherit; place-items: center; }
+@media (hover: none) { .fin-aide { visibility: hidden; } }
+
+/* ── « Chapitre 3 dans 4 s » : toujours à l'écran, avec de quoi l'empêcher ── */
+.fin-delai { position: fixed; z-index: 130; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); left: 50%; display: flex; overflow: hidden; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); box-shadow: var(--e-flottant); font-size: var(--t-s); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); }
+.fin-delai b { min-width: 2.5ch; font-size: var(--t-m); }
+.fin-delai::before { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent); transform-origin: left; content: ""; animation: fin-delai var(--fin-delai, 5s) linear forwards; }
+@keyframes fin-delai { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .fin-delai::before { animation: none; } }
+
+/* ── La série, en dessous ── */
+.reader-details { margin-bottom: var(--sp-7); padding-top: var(--sp-6); }
+.fin-titre-serie { margin: 0 0 var(--sp-3); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
+.fin-titre-serie a { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--text); text-decoration: none; }
+.fin-titre-serie a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fin-titre-serie svg { flex: none; width: 20px; height: 20px; color: var(--text3); transform: rotate(-90deg); }
+.detail-tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.detail-summary { max-width: 68ch; margin: var(--sp-4) 0 0; color: var(--text2); line-height: 1.65; white-space: pre-line; }
+
+@media (max-width: 640px) {
+  .reader-fin, .reader-details, .reader-reactions { padding: 0 var(--sp-3); }
+  .fin-carte { grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4); --decor-texte: 100%; }
+  .fin-couv { width: 92px; height: 132px; }
+  .fin-texte .fin-titre { font-size: var(--t-2xl); }
+  .fin-actions { grid-column: 1 / -1; }
+  .fin-lire { width: 100%; justify-content: center; }
+  .fin-carte--signe::before { right: -.08em; bottom: auto; top: -.12em; font-size: 170px; }
+  .fin-choix-liste { flex-direction: column; }
+  .fin-choix-liste .fin-choix { justify-content: space-between; flex-direction: row-reverse; }
+}

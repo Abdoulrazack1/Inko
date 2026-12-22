@@ -147,6 +147,7 @@ window.MHLecteur.planche = function (L) {
             await MH.charger('assets/js/lecteur-reactions.js');
             reactions = reactions || window.MHLecteur.reactions(L);
             await reactions.charger(auBout);
+            return reactions;
         } catch (e) { MH.err?.('lecteur-planche.js', e); }
     }
 

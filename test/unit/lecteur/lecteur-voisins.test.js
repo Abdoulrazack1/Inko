@@ -88,9 +88,9 @@ test('le bloc « À suivre », la barre d\'outils et l\'enchaînement passent pa
 });
 
 test('au dernier chapitre, le lecteur dit pourquoi il n\'y a pas de suite', () => {
-    const fin = fonction('finDeSerie');
-    for (const statut of ['completed', 'cancelled', 'hiatus']) assert.ok(fin.includes(`'${statut}'`), statut);
-    assert.match(fonction('renderNextChapter'), /el\.innerHTML = finDeSerie\(\)/);
+    const i = SRC.indexOf('    const FINS = {'), fins = SRC.slice(i, SRC.indexOf('\n    };\n', i));
+    for (const statut of ['completed', 'cancelled', 'hiatus', 'autre']) assert.match(fins, new RegExp(`${statut}: \\{ signe:`), statut);
+    assert.match(fonction('renderNextChapter'), /el\.innerHTML = finDeSerie\(/);
 });
 
 test('un chapitre vide atteint en tournant les chapitres enchaîne dans le même sens', () => {

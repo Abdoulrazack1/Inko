@@ -70,8 +70,8 @@ test('au dernier chapitre, le lecteur nomme la suite de la saga', async ({ page 
     const fav = (mangaId, title, sagaRang) => ({ mangaId, title, source: 'weebcentral', status: 'reading', cover: '', saga: 'Lune', sagaRang });
     await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [fav('ref-0', 'Le Passeur de lune', 1), fav('ref-1', 'Kaze no Uta', 2)] }));
     await page.goto('/chapitre.html?manga=ref-0&chapter=c12&source=weebcentral&page=1');
-    const fin = page.locator('.reader-fin-serie');
-    await expect(fin.locator('.next-chapter-label')).toHaveText('Ensuite dans Lune');
-    await expect(fin.locator('.next-chapter-title')).toHaveText('Kaze no Uta');
+    const fin = page.locator('#readerNextChapter .fin-carte');
+    await expect(fin.locator('.fin-quand')).toHaveText('Ensuite dans Lune');
+    await expect(fin.locator('.fin-titre')).toHaveText('Kaze no Uta');
     await expect(fin.locator('a')).toHaveAttribute('href', 'serie.html?id=ref-1&source=weebcentral');
 });

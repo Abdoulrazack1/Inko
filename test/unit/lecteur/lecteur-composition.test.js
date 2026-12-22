@@ -88,11 +88,9 @@ test('la couleur de marque ne va pas sur le mobilier du lecteur', () => {
     for (const m of SANS_COMMENTAIRES.matchAll(/([^\n{}]*)\{([^}]*)\}/g)) {
         if (/background:\s*(var\(--orange\)|rgba\(255,107,26)/.test(m[2])) orange.push(m[1].trim());
     }
-    // Deux survivants, et ils portent tous deux une donnée : le remplissage
-    // de la barre de progression (où l'on en est dans le chapitre) et le
-    // filet de 3 px qui désigne le bloc « chapitre suivant » — même
-    // grammaire que le filet d'accent des filtres actifs.
-    assert.deepEqual(orange, ['.reader-next-chapter::before', '.reader-progressbar-fill'],
+    // Un seul survivant, et il porte une donnée : le remplissage de la barre
+    // de progression (où l'on en est dans le chapitre).
+    assert.deepEqual(orange, ['.reader-progressbar-fill'],
         `aplats d’accent restants :\n  ${orange.join('\n  ')}`);
     assert.match(regle('.modebar-btn.active'), /background: var\(--bg4\)/,
         'sixième écran où le choix actif était un aplat d’accent');
@@ -105,10 +103,10 @@ test('la couleur de marque ne va pas sur le mobilier du lecteur', () => {
 
 test('dix-sept vignettes, pas dix-sept cadres', () => {
     const t = regle('.reader-thumb');
-    assert.ok(t && !/border-radius/.test(t));
-    assert.ok(!/border: 2px solid/.test(t), 'plus de cadre de 2 px tout autour');
-    assert.match(t, /border-bottom: 2px solid transparent/, 'un soulignement suffit');
+    assert.ok(t && !/border:|outline/.test(t), 'aucun cadre au repos');
     assert.ok(!/\.reader-thumb:hover \{ border-color: rgba\(255,107,26/.test(CSS));
+    // Un seul trait, autour de celle qu'on lit (UXD-95), à l'encre et sans lueur.
+    assert.match(CSS, /\.reader-thumb\.active \{ outline: 2px solid var\(--text\);/);
     assert.ok(!/\.reader-thumb\.active \{[^}]*box-shadow/.test(CSS), 'ni la lueur');
     // La vignette en cours le disait déjà par sa lumière.
     assert.match(CSS, /\.reader-thumb img \{[^}]*opacity: 0\.5/);

@@ -1,4 +1,4 @@
-// lecteur-reperes.js — se repérer dans le chapitre : barre de progression, miniatures, page précédente et suivante, chapitre suivant
+// lecteur-reperes.js — se repérer dans le chapitre : barre de progression, miniatures, page précédente et suivante
 //
 // Sorti de chapitre.js (ARC-02). `L` est l'état du lecteur, en LECTURE SEULE :
 // ces fonctions le consultent, seul chapitre.js le modifie.
@@ -155,32 +155,33 @@ window.MHLecteur.reperes = function (L) {
     }
 
     // ── Navigation ──
+    let vueNav = null;
     function renderNavigation() {
         const el = document.getElementById('readerNavigation');
         if (!el) return;
         const trait = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
         const bouton = (page, dehors, classe, titre, contenu) => `<button class="reader-nav-btn ${classe}" data-act="page" data-arg="${page}" ${dehors ? 'disabled' : ''} title="${titre}" aria-label="${titre}">${contenu}</button>`;
         const debut = L.currentPage <= 1, fin = L.currentPage >= L.totalPages;
-        // Au téléphone tout tient sur une rangée (chapitre.css) : les mots
-        // s'effacent, les icônes et le curseur restent.
         el.innerHTML = `
         ${bouton(1, debut, 'reader-nav-edge', 'Première page (Début)', trait('M17 18l-6-6 6-6M7 6v12'))}
-        ${bouton(L.currentPage - 1, debut, '', 'Page précédente', trait('M15 18l-6-6 6-6') + '<span class="reader-nav-mot">Précédente</span>')}
+        ${bouton(L.currentPage - 1, debut, '', 'Page précédente', trait('M15 18l-6-6 6-6'))}
         <div class="reader-nav-center">
-            <div class="reader-nav-page"><span class="reader-nav-mot">Page </span><strong>${L.currentPage}</strong> / ${L.totalPages}</div>
+            <div class="reader-nav-page"><strong>${L.currentPage}</strong> / ${L.totalPages}</div>
             <input type="range" class="reader-scrub" id="pageScrub" min="1" max="${L.totalPages}" value="${L.currentPage}"
                    style="${L.rs.direction === 'rtl' && L.readMode !== 'scroll' ? 'direction:rtl' : ''}"
                    title="Aller à la page…" aria-label="Aller à la page">
-            <button type="button" class="reader-grille-btn" id="btnGrillePlanches" title="Toutes les planches (G)" aria-label="Grille de toutes les planches">${trait('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')}<span class="reader-nav-mot">Grille</span></button>
-            <div class="reader-shortcuts">
-                <span class="shortcut-key">← →</span> pages &nbsp;
-                <span class="shortcut-key">B</span> signet &nbsp;
-                <span class="shortcut-key">I</span> immersif &nbsp;
-                <span class="shortcut-key">F</span> plein écran
-            </div>
+            <button type="button" class="reader-grille-btn" id="btnGrillePlanches" title="Toutes les planches (G)" aria-label="Grille de toutes les planches">${trait('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')}</button>
         </div>
-        ${bouton(L.currentPage + 1, fin, '', 'Page suivante', '<span class="reader-nav-mot">Suivante</span>' + trait('M9 18l6-6-6-6'))}
-        ${bouton(L.totalPages, fin, 'reader-nav-edge', 'Dernière page (Fin)', trait('M7 18l6-6-6-6M17 6v12'))}`;
+        ${bouton(L.currentPage + 1, fin, '', 'Page suivante', trait('M9 18l6-6-6-6'))}
+        ${bouton(L.totalPages, fin, 'reader-nav-edge', 'Dernière page (Fin)', trait('M7 18l6-6-6-6M17 6v12'))}
+        <div class="reader-shortcuts"><span><kbd>←</kbd> <kbd>→</kbd> pages</span><span><kbd>B</kbd> signet</span><span><kbd>I</kbd> immersif</span><span><kbd>F</kbd> plein écran</span></div>`;
+        // La pastille « Page 3 / 24 » se tait quand la barre, qui le dit déjà,
+        // est à l'écran : elle s'écrivait par-dessus la suite.
+        if (!vueNav && window.IntersectionObserver) {
+            // La marge du haut : dépassée, elle compte encore comme vue.
+            vueNav = new IntersectionObserver(([e]) => document.body.classList.toggle('reader-nav-vue', e.isIntersecting), { rootMargin: '100000px 0px 0px 0px' });
+            vueNav.observe(el);
+        }
         el.querySelector('#btnGrillePlanches')?.addEventListener('click', ouvrirGrille);
         const scrub = el.querySelector('#pageScrub');
         if (scrub) {
@@ -195,88 +196,5 @@ window.MHLecteur.reperes = function (L) {
         }
     }
 
-    // ── Next chapter ──
-    function renderNextChapter() {
-        const el = document.getElementById('readerNextChapter');
-        if (!el) return;
-        // Même voisin que les touches N et la transition de fin : ce bloc
-        // triait par `a.chapter - b.chapter`, qui rend NaN sur « Extra » ou
-        // « Bonus 1 » — il pouvait annoncer un autre chapitre que celui où
-        // menait la flèche.
-        const next = L.neighborChapter(1);
-        if (!next) { el.innerHTML = finDeSerie(); ensuiteDansLaSaga(el); return; }
-        el.innerHTML = `
-        <div class="reader-next-chapter">
-            <div class="next-chapter-cover">
-                <img src="${MH.cover(L.manga.coverThumb, L.manga.cover)}" alt="" loading="lazy">
-            </div>
-            <div class="next-chapter-info">
-                <div class="next-chapter-label">À suivre</div>
-                <div class="next-chapter-title">Chapitre ${MH.esc(next.chapter)}${next.title ? ' — ' + MH.esc(next.title) : ''}</div>
-            </div>
-            <a href="chapitre.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(next.id)}" class="btn btn-primary" id="btnNextChapterCTA">Lire →</a>
-        </div>
-        <label class="next-chapter-auto">
-            <input type="checkbox" id="autoNextChap" ${L.autoNextActif() ? 'checked' : ''}>
-            <span>Enchaîner automatiquement</span>
-        </label>
-        <label class="next-chapter-auto">
-            <input type="checkbox" id="sauterLus" ${window.Storage?.getPref('reader_sauter_lus') === '1' ? 'checked' : ''}>
-            <span>Sauter les chapitres déjà lus</span>
-        </label>`;
-        document.getElementById('sauterLus')?.addEventListener('change', (e) => {
-            window.Storage?.setPref('reader_sauter_lus', e.target.checked ? '1' : '0');
-            L.chargerLus();
-        });
-        document.getElementById('autoNextChap')?.addEventListener('change', (e) => {
-            window.Storage?.setPref('reader_autonext', e.target.checked ? '1' : '0');
-            if (e.target.checked) L.armerEnchainement(next);
-            else L.annulerEnchainement();
-        });
-        if (L.autoNextActif()) L.armerEnchainement(next);
-    }
-
-    // Au dernier chapitre, le bloc « À suivre » disparaissait et la flèche
-    // suivante restait grisée sans un mot : on ne savait pas si la série
-    // était finie, en pause, ou si le suivant manquait.
-    function finDeSerie() {
-        const statut = L.manga?.status;
-        const titre = statut === 'completed' ? 'Série terminée'
-            : statut === 'cancelled' ? 'Série arrêtée'
-            : statut === 'hiatus' ? 'Série en pause'
-            : 'Tu es à jour';
-        const texte = statut === 'completed' ? `Tu as lu le dernier chapitre de ${MH.esc(L.manga.title)}.`
-            : statut === 'cancelled' ? "La publication a été arrêtée : il n'y aura pas de suite."
-            : `C'est le dernier chapitre paru pour l'instant.`;
-        return `
-        <div class="reader-next-chapter reader-fin-serie" role="status">
-            <div class="next-chapter-cover">
-                <img src="${MH.cover(L.manga.coverThumb, L.manga.cover)}" alt="" loading="lazy">
-            </div>
-            <div class="next-chapter-info">
-                <div class="next-chapter-label">${titre}</div>
-                <div class="next-chapter-title">${texte}</div>
-            </div>
-            <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="btn btn-ghost">Voir la fiche</a>
-        </div>`;
-    }
-
-    // BIB-15 : une série finie n'est pas toujours la fin de l'histoire.
-    async function ensuiteDansLaSaga(el) {
-        if (!API.isLoggedIn()) return;
-        try {
-            const favs = await API.me.favorites();
-            if (!favs.find(f => String(f.mangaId) === String(L.manga.id))?.saga) return;
-            await MH.charger('assets/js/sagas.js');
-            const f = MH.sagas.suivante(favs, L.manga.id), bloc = el.querySelector('.reader-fin-serie');
-            if (!f || !bloc) return;
-            bloc.querySelector('.next-chapter-cover img').src = MH.cover(f.cover, MH.placeholderCover(f.mangaId));
-            bloc.querySelector('.next-chapter-label').textContent = `Ensuite dans ${f.saga}`;
-            bloc.querySelector('.next-chapter-title').textContent = MH.sagas.titreDe(f);
-            const a = bloc.querySelector('a.btn');
-            a.href = MH.sagas.lien(f); a.textContent = 'Ouvrir'; a.className = 'btn btn-primary';
-        } catch (e) { window.MH?.err?.('lecteur-reperes.js', e); }
-    }
-
-    return { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderNextChapter, renderThumbnails };
+    return { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderThumbnails };
 };

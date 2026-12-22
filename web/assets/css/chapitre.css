@@ -21,6 +21,7 @@
      valeur du thème clair. Le sélecteur de chapitre s'écrivait blanc sur
      crème. */
   --champ-fond: var(--bg3); --champ-bordure: var(--border2);
+  --puce-on-fond: var(--text); --puce-on-encre: var(--bg);
   --bouton: var(--bg4); --voile: rgba(233,231,224,.075); --voile2: rgba(233,231,224,.14);
   --glass-bg: var(--bg2); --glass-border: var(--border2);
   --accent-text: #f08a4b; --green-text: #7ee2a0; --blue-text: #93bdff;
@@ -244,15 +245,12 @@
     flex: 0 0 52px;
     height: 72px;
     overflow: hidden;
-    border: 0;
-    border-bottom: 2px solid transparent;
+    border-radius: var(--r-controle);
     cursor: pointer;
-    transition: border-color var(--transition);
     background: var(--bg3);
     position: relative;
 }
-.reader-thumb:hover { border-bottom-color: var(--text3); }
-.reader-thumb.active { border-bottom-color: var(--text); }
+.reader-thumb.active { outline: 2px solid var(--text); outline-offset: 1px; }
 .reader-thumb img {
     width: 100%; height: 100%;
     object-fit: cover;
@@ -273,160 +271,18 @@
 }
 .reader-thumb.active .reader-thumb-num { color: var(--text); }
 
-/* ══════════════════════════════════════════════════════════
-   NAVIGATION
-══════════════════════════════════════════════════════════ */
-.reader-navigation {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-    gap: var(--sp-3);
-}
-
-.reader-nav-btn {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-2);
-    padding: var(--sp-2) 20px;
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius:  var(--r-feuille);
-    font-size: var(--t-s);
-    font-weight: 600;
-    color: var(--text2);
-    transition: var(--transition-etat);
-    cursor: pointer;
-    flex-shrink: 0;
-}
-.reader-nav-btn:hover:not([disabled]) {
-    background: var(--bg4);
-    border-color: var(--border2);
-    color: var(--text);
-}
-.reader-nav-btn[disabled] {
-    opacity: 0.25;
-    cursor: not-allowed;
-    pointer-events: none;
-}
-
-.reader-nav-center { text-align: center; flex: 1; }
-.reader-nav-page {
-    font-size: var(--t-s);
-    color: var(--text2);
-    font-variant-numeric: tabular-nums;
-    font-weight: 500;
-}
+/* Une seule rangée, au pouce comme à la souris :
+   ← · 3 / 24 · curseur · grille · → (UXD-36, UXD-95). */
+.reader-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+.reader-nav-btn, .reader-grille-btn { display: grid; flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text); cursor: pointer; place-items: center; transition: background var(--transition); }
+.reader-nav-btn:not(.reader-nav-edge) { background: var(--bg4); }
+.reader-nav-btn:hover:not([disabled]), .reader-grille-btn:hover { background: var(--border2); }
+.reader-nav-btn[disabled] { opacity: .3; cursor: not-allowed; pointer-events: none; }
+.reader-nav-center { display: flex; flex: 1 1 0; align-items: center; gap: var(--sp-3); min-width: 0; padding: 0 var(--sp-2); }
+.reader-nav-page { flex: 0 0 auto; min-width: 5ch; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; font-weight: 500; }
 .reader-nav-page strong { color: var(--text); font-size: var(--t-m); font-weight: 800; }
-
-.reader-shortcuts {
-    font-size: var(--t-xs);
-    color: var(--text3);
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    margin-top: var(--sp-1);
-}
-.shortcut-key {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--sp-1);
-    padding: 1px 6px;
-    background: var(--bg4);
-    color: var(--text2);
-    border: 1px solid var(--border);
-    border-radius: var(--r-trait);
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-}
-
-/* ══════════════════════════════════════════════════════════
-   PROCHAIN CHAPITRE
-══════════════════════════════════════════════════════════ */
-.reader-next-chapter {
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: var(--sp-4);
-    display: flex;
-    align-items: center;
-    gap: var(--sp-4);
-    margin-bottom: 20px;
-    position: relative;
-    overflow: hidden;
-    transition: border-color var(--transition);
-}
-.reader-next-chapter::before {
-    content: '';
-    position: absolute;
-    left: 0; top: 0; bottom: 0;
-    width: 3px;
-    background: var(--orange);
-}
-.reader-next-chapter:hover { border-color: var(--border2); }
-
-.next-chapter-cover {
-    width: 52px; height: 72px;
-    border-radius:  var(--r-controle);
-    overflow: hidden;
-    flex-shrink: 0;
-    box-shadow: var(--e-souleve);
-}
-.next-chapter-cover img { width: 100%; height: 100%; object-fit: cover; }
-.next-chapter-info { flex: 1; min-width: 0; }
-.next-chapter-label {
-    font-size: var(--t-s);
-    font-weight: 700;
-    color: var(--text3);
-    margin-bottom: var(--sp-1);
-}
-.next-chapter-title {
-    font-family: var(--font-head);
-    font-size: var(--t-m);
-    font-weight: 700;
-    margin-bottom: var(--sp-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-.next-chapter-meta { font-size: var(--t-xs); color: var(--text3); }
-
-/* ══════════════════════════════════════════════════════════
-   DÉTAILS + COMMENTAIRES
-══════════════════════════════════════════════════════════ */
-.reader-details {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--sp-4);
-    margin-bottom: var(--sp-5);
-}
-
-.reader-details-block {
-    background: var(--bg3);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: var(--sp-4);
-}
-
-.reader-block-title {
-    font-family: var(--font-head);
-    font-size: var(--t-s);
-    font-weight: 700;
-    /* promu en <h2> : marge posee en entier */
-    margin: 0 0 var(--sp-3);
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.detail-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-2) 0; }
-.detail-summary {
-    font-size: var(--t-s);
-    color: var(--text2);
-    line-height: 1.65;
-    margin-top: 10px;
-}
+.reader-shortcuts { display: flex; flex: 1 0 100%; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-5); color: var(--text3); font-size: var(--t-xs); }
+.reader-shortcuts kbd { display: inline-grid; box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 var(--sp-1); border-radius: var(--r-trait); background: var(--bg3); color: var(--text2); font: inherit; place-items: center; }
 
 .comment-input-area {
     width: 100%;
@@ -531,14 +387,12 @@
   .reader-modebar { height: 34px; padding: 0 var(--sp-3); }
   .modebar-info { display: none; }
   .modebar-reseau { margin-left: auto; }
-  .reader-nav-btn { height: 44px; padding: 0 14px; font-size: var(--t-s); }   /* cible tactile ≥44px (a11y, audit A13) */
   /* `.reader-page-wrapper` est parti d'ici : il ne s'appliquait plus.
      Une règle inconditionnelle de MÊME spécificité, écrite 340 lignes
      plus bas, le réécrit en `padding: var(--sp-2) 0; min-height: 0`.
      Mesuré à 454 px : le rembourrage valait bien `8px 0` et la hauteur
      minimale `0` — pas les `8px` / `400px` déclarés ici. Une marge
      mobile pensée puis tuée en silence par une édition ultérieure. */
-  .reader-next-chapter { flex-wrap: wrap; gap: 10px; }
   .page-zone-arrow { width: 32px; height: 32px; font-size: var(--t-m); }
 }
 
@@ -646,31 +500,8 @@
 
 /* Scrubber de pages */
 .reader-scrub {
-  width: 100%; max-width: 380px; margin: var(--sp-2) auto var(--sp-1);
-  cursor: pointer; display: block;
+  display: block; flex: 1 1 0; width: auto; min-width: 0; margin: 0; cursor: pointer;
 }
-
-/* Transition de fin/début de chapitre */
-.chap-transition {
-  position: fixed; inset: 0; z-index: 120;
-  background: rgba(0,0,0,.66); backdrop-filter: blur(3px);
-  display: flex; align-items: center; justify-content: center;
-  animation: ct-fade .18s ease;
-}
-@keyframes ct-fade { from { opacity: 0 } to { opacity: 1 } }
-.chap-transition-card {
-  background: var(--bg2); border: 1px solid var(--border);
-  border-radius: var(--radius); padding: 28px var(--sp-6);
-  text-align: center; max-width: 420px; width: calc(100% - 40px);
-  box-shadow: var(--e-modal);
-}
-.chap-transition-label {
-  font-family: var(--font-head); font-size: var(--t-l); font-weight: 800;
-  margin-bottom: var(--sp-2);
-}
-.chap-transition-next { font-size: var(--t-s); color: var(--text2); margin-bottom: 18px; }
-.chap-transition-actions { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
-.chap-transition-hint { margin-top: 14px; font-size: var(--t-xs); color: var(--text3); }
 
 /* ══════════════════════════════════════════════════════════
    LECTEUR V3 — signets, mode immersif, sauts Début/Fin
@@ -679,16 +510,6 @@
 /* (L’état actif de ces boutons est défini une seule fois désormais,
    avec le bouton lui-même — il l’était ici une seconde fois, à
    780 lignes d’écart, avec le même aplat.) */
-
-/* Boutons de saut Début / Fin (carrés, compacts) */
-.reader-nav-edge {
-  padding: 0 !important;
-  width: 38px;
-  min-width: 38px;
-  justify-content: center;
-  font-size: var(--t-l);
-  font-weight: 700;
-}
 
 /* Planche double COLLÉE (côte à côte, sans espace, comme un vrai livre) */
 .reader-spread {
@@ -721,7 +542,8 @@ body.reader-immersive .reader-toolbar,
 body.reader-immersive .reader-modebar,
 body.reader-immersive .reader-navigation,
 body.reader-immersive .reader-thumbnails,
-body.reader-immersive .reader-next-chapter,
+body.reader-immersive .reader-fin,
+body.reader-immersive .reader-reactions,
 body.reader-immersive .reader-details,
 body.reader-immersive .reader-panel,
 body.reader-immersive #translatorNote,
@@ -731,7 +553,8 @@ body.reader-fullscreen .reader-toolbar,
 body.reader-fullscreen .reader-modebar,
 body.reader-fullscreen .reader-navigation,
 body.reader-fullscreen .reader-thumbnails,
-body.reader-fullscreen .reader-next-chapter,
+body.reader-fullscreen .reader-fin,
+body.reader-fullscreen .reader-reactions,
 body.reader-fullscreen .reader-details,
 body.reader-fullscreen .reader-panel,
 body.reader-fullscreen #translatorNote {
@@ -825,30 +648,9 @@ body.reader-immersive .reader-pages-area.paged {
 }
 /* La pastille de pagination reste visible en bas de la fenêtre */
 .reader-pages-area.paged .page-counter-badge { position: fixed; bottom: 14px; }
-/* Au téléphone, la barre de navigation donne déjà « Page 1 / 4 », et la
-   pastille fixe s'écrivait par-dessus le titre du chapitre suivant. Elle ne
-   reste qu'en immersif, où la barre disparaît. */
-@media (max-width: 600px) {
-  body:not(.reader-immersive) .reader-pages-area.paged .page-counter-badge { display: none; }
-}
-
-/* ── Enchaînement automatique de chapitre (audit AMEL-15) ── */
-.next-chapter-auto {
-  display: flex; align-items: center; gap: var(--sp-2);
-  margin-top: 10px; font-size: var(--t-s); color: var(--text2); cursor: pointer;
-}
-.next-chapter-auto input { cursor: pointer; }
-.next-chapter-countdown {
-  margin-top: var(--sp-2); font-size: var(--t-s); color: var(--text2);
-  display: flex; align-items: center; gap: var(--sp-2);
-}
-/* Le bouton d'annulation doit se voir : c'est le seul moyen d'empêcher une
-   navigation qu'on n'a pas déclenchée soi-même. */
-.next-chapter-cancel {
-  background: var(--bg4); border: 1px solid var(--border2); color: var(--text);
-  border-radius:  var(--r-carte); padding: var(--sp-1) var(--sp-3); font-size: var(--t-s); font-weight: 600;
-}
-.next-chapter-cancel:hover { border-color: var(--accent); color: var(--accent-text); }
+/* La barre de navigation donne déjà « 1 / 4 » : quand elle est à l'écran, la
+   pastille se tait. Elle reste en immersif et en plein écran, sans barre. */
+body.reader-nav-vue .page-counter-badge { display: none; }
 
 /* Plan des zones tactiles : en petit dans les réglages, en grand une seule fois. */
 .rs-zones { position: relative; width: 104px; height: 150px; margin: 0 auto var(--sp-2); background: var(--bg3); border-radius: var(--r-controle); overflow: hidden; }
@@ -921,8 +723,8 @@ body.reader-immersive .reader-pages-area.paged {
 }
 /* Le reste de la page (vignettes, navigation, chapitre suivant, détails)
    reste lisible sous la planche, dans une colonne de lecture normale. */
-.reader-thumbnails, .reader-navigation, .reader-next-chapter, .reader-details {
-    max-width: 1100px; margin-left: auto; margin-right: auto; padding-left: var(--sp-4); padding-right: var(--sp-4);
+.reader-thumbnails, .reader-navigation {
+    max-width: 860px; margin-left: auto; margin-right: auto; padding-left: var(--sp-4); padding-right: var(--sp-4);
 }
 .reader-thumbnails { margin-top: var(--sp-3); }
 /* Chapitre lu sur une source de secours : on le dit, une ligne. */
@@ -981,17 +783,6 @@ body.reader-immersive .reader-pages-area.paged {
 }
 
 /* ── Grille de toutes les planches (LEC-05) ── */
-/* Le bouton ne doit pas élargir la barre au téléphone : la colonne centrale
-   peut rétrécir sous la largeur de son contenu. */
-.reader-nav-center { min-width: 0; }
-.reader-grille-btn {
-  display: inline-flex; align-items: center; gap: var(--sp-2);
-  margin: var(--sp-1) auto 0; padding: var(--sp-1) var(--sp-3);
-  background: none; border: 1px solid var(--border2); border-radius: var(--r-controle);
-  color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer;
-  max-width: 100%; white-space: nowrap;
-}
-.reader-grille-btn:hover { color: var(--text); border-color: var(--accent); }
 .reader-grille {
   display: grid; gap: var(--sp-2);
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -1051,15 +842,11 @@ body.reader-immersive .reader-pages-area.paged {
 .reader-tiroir-vide { padding: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
 @media (pointer: coarse) { .reader-tiroir-item { min-height: 44px; } }
 
-/* Au téléphone, une seule rangée : ← · 3 / 24 · curseur · grille · →
-   Cinq boutons à mots écrasaient le curseur à 36 px, et « Grille » sortait
-   de son cadre. Le curseur mène déjà à la première et à la dernière page. */
+@media (max-width: 640px), (hover: none) {
+  .reader-navigation .reader-nav-edge, .reader-navigation .reader-shortcuts { display: none; }
+}
 @media (max-width: 640px) {
   .reader-navigation { gap: var(--sp-1); }
-  .reader-navigation .reader-nav-edge, .reader-navigation .reader-nav-mot, .reader-navigation .reader-shortcuts { display: none; }
-  .reader-navigation .reader-nav-btn { width: 44px; padding: 0; justify-content: center; }
-  .reader-nav-center { display: flex; align-items: center; gap: var(--sp-2); }
-  .reader-nav-page { flex: 0 0 auto; min-width: 4ch; }
-  .reader-nav-center .reader-scrub { flex: 1 1 0; width: auto; min-width: 0; margin: 0; }
-  .reader-grille-btn { flex: 0 0 auto; width: 44px; height: 44px; margin: 0; padding: 0; justify-content: center; border-color: transparent; }
+  .reader-nav-center { gap: var(--sp-2); padding: 0; }
+  .reader-nav-page { min-width: 4ch; }
 }

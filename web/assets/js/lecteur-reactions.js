@@ -20,7 +20,7 @@ window.MHLecteur.reactions = function (L) {
         feu:      { signe: ['燃', 45],  nom: 'Intense' },
     };
     const vide = () => ({ foyer: false, visibles: true, miennes: {}, autres: [] });
-    let etat = vide(), chapitre = null, fini = false;
+    let etat = vide(), chapitre = null, fini = false, enCours = null;
 
     const cible = () => ({ manga: L.manga.id, source: window.API.sources.current, chapitre: L.currentChap.id });
     const possible = () => window.API.isLoggedIn() && L.manga && L.currentChap && !MH.isIncognito(L.manga.id);
@@ -34,8 +34,13 @@ window.MHLecteur.reactions = function (L) {
     async function charger(auBout = false) {
         const id = L.currentChap?.id;
         if (id !== chapitre) { chapitre = id; etat = vide(); fini = false; peindre(); }
-        if (!possible() || (auBout && fini)) return;
+        if (!possible()) return;
+        if (auBout && fini) return enCours;   // déjà demandées : on attend la même réponse
         if (auBout) fini = true;
+        enCours = demander(id, auBout);
+        return enCours;
+    }
+    async function demander(id, auBout) {
         try {
             const r = await window.API.me.reactions({ ...cible(), page: L.currentPage, ...(auBout ? { fin: 1 } : {}) });
             if (chapitre !== id) return;
@@ -78,7 +83,38 @@ window.MHLecteur.reactions = function (L) {
         return [...par.values()].sort((a, b) => a.page - b.page);
     }
 
+    /** Les six tuiles du chapitre entier, avec ce qu'en dit le foyer. */
+    function tuiles() {
+        const autres = (r) => etat.autres.find((a) => !a.page && a.reaction === r)?.membres || [];
+        return MH.html`${Object.entries(SIGNES).map(([r, s]) => MH.html`
+            <button type="button" class="re-tuile" data-reaction="${r}" aria-pressed="${String(etat.miennes[0] === r)}">
+                <span class="re-signe" aria-hidden="true"></span><span class="re-nom">${s.nom}</span>
+                ${autres(r).length ? MH.html`<span class="re-qui">${noms(autres(r))}</span>` : ''}
+            </button>`)}`;
+    }
+    /** Les mêmes tuiles, à poser ailleurs (la fin d'un chapitre lu en pages). */
+    function choix() {
+        if (!fini || !etat.foyer) return null;
+        const el = document.createElement('div');
+        el.className = 're-choix re-choix--ici';
+        el.setAttribute('role', 'group');
+        el.setAttribute('aria-label', 'Ce chapitre t’a fait quoi ?');
+        el.innerHTML = tuiles().toString();
+        teinter(el);
+        el.addEventListener('click', (e) => { const t = e.target.closest('.re-tuile'); if (t) reagir(0, t.dataset.reaction); });
+        return el;
+    }
+
+    /** Repeint sans perdre le focus : on choisit aussi au clavier. */
+    function remplacer(el, html) {
+        const actif = el.contains(document.activeElement) && document.activeElement.closest('.re-tuile')?.dataset.reaction;
+        el.innerHTML = html.toString();
+        teinter(el);
+        if (actif) el.querySelector(`.re-tuile[data-reaction="${actif}"]`)?.focus({ preventScroll: true });
+    }
+
     function peindre() {
+        document.querySelectorAll('.re-choix--ici').forEach((el) => remplacer(el, tuiles()));
         let bloc = document.getElementById('readerReactions');
         if (!fini || !etat.foyer) { bloc?.remove(); return; }
         if (!bloc) {
@@ -93,18 +129,12 @@ window.MHLecteur.reactions = function (L) {
                 else if (m) window.goToPage?.(+m.dataset.moment);
             });
         }
-        const actif = document.activeElement?.closest?.('#readerReactions .re-tuile')?.dataset.reaction;
-        const autres = (r) => etat.autres.find((a) => !a.page && a.reaction === r)?.membres || [];
         const l = moments();
-        bloc.innerHTML = MH.html`<h2 class="re-titre" id="reTitre">Ce chapitre t’a fait quoi ?</h2>
+        remplacer(bloc, MH.html`<h2 class="re-titre" id="reTitre">Ce chapitre t’a fait quoi ?</h2>
             <p class="re-aide">${etat.visibles
                 ? 'Le foyer le voit une fois le chapitre lu. Pour une seule planche, garde le doigt dessus ou fais un clic droit.'
                 : MH.html`Tu ne partages pas ton activité : le foyer ne voit pas tes réactions. <a href="parametres.html#segActiviteFoyer">Changer</a>`}</p>
-            <div class="re-choix" role="group" aria-labelledby="reTitre">${Object.entries(SIGNES).map(([r, s]) => MH.html`
-                <button type="button" class="re-tuile" data-reaction="${r}" aria-pressed="${String(etat.miennes[0] === r)}">
-                    <span class="re-signe" aria-hidden="true"></span><span class="re-nom">${s.nom}</span>
-                    ${autres(r).length ? MH.html`<span class="re-qui">${noms(autres(r))}</span>` : ''}
-                </button>`)}</div>
+            <div class="re-choix" role="group" aria-labelledby="reTitre">${tuiles()}</div>
             ${l.length ? MH.html`<h3 class="re-sous-titre">Les moments du chapitre</h3>
             <div class="re-moments">${l.map((m) => MH.html`
                 <button type="button" class="re-moment" data-moment="${m.page}">
@@ -112,9 +142,7 @@ window.MHLecteur.reactions = function (L) {
                         <span class="re-pile">${m.reactions.slice(0, 3).map((r) => MH.html`<span class="re-sceau" data-reaction="${r}"></span>`)}</span></span>
                     <b>Page ${m.page}</b>${m.reactions.map((r) => MH.html`<span class="a11y-invisible">${SIGNES[r].nom}</span>`)}
                     <span class="re-qui">${noms(m.membres)}</span>
-                </button>`)}</div>` : ''}`.toString();
-        teinter(bloc);
-        if (actif) bloc.querySelector(`.re-tuile[data-reaction="${actif}"]`)?.focus({ preventScroll: true });
+                </button>`)}</div>` : ''}`);
     }
 
     // ── Dans le menu d'une planche ──────────────────────────
@@ -138,5 +166,5 @@ window.MHLecteur.reactions = function (L) {
         return el;
     }
 
-    return { charger, rangee };
+    return { charger, choix, rangee };
 };

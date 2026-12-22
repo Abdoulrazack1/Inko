@@ -6,44 +6,6 @@ window.MHLecteur = window.MHLecteur || {};
 window.MHLecteur.clavier = function (L) {
     'use strict';
 
-    // ── Transition de fin/début de chapitre (façon Mihon) ──
-    function showChapterTransition(delta) {
-        const target = neighborChapter(delta);
-        const ex = document.getElementById('chapTransition');
-        if (ex) { // déjà affichée → confirme
-            if (target) goChapter(delta);
-            return;
-        }
-        if (delta > 0 && L.rs.seuilLu !== 'manuel' && API.isLoggedIn()) L.markChapterRead();
-        const ov = document.createElement('div');
-        ov.id = 'chapTransition';
-        ov.className = 'chap-transition';
-        ov.innerHTML = `
-            <div class="chap-transition-card">
-                <div class="chap-transition-label">${delta > 0 ? 'Fin du chapitre' : 'Début du chapitre'} ${MH.esc(String(L.currentChap.chapter))}</div>
-                ${target ? `
-                    <div class="chap-transition-next">${delta > 0 ? 'À suivre' : 'Précédent'} : <strong>Chapitre ${MH.esc(String(target.chapter))}</strong>${target.title ? ' — ' + MH.esc(target.title) : ''}</div>
-                    <div class="chap-transition-actions">
-                        <button class="btn btn-primary" id="ctGo">${delta > 0 ? 'Chapitre suivant →' : '← Chapitre précédent'}</button>
-                        <button class="btn btn-ghost btn-sm" id="ctStay">Rester ici</button>
-                    </div>
-                    <div class="chap-transition-hint">Appuie encore sur ${delta > 0 ? '→' : '←'} pour continuer</div>
-                ` : `
-                    <div class="chap-transition-next">${delta > 0 ? "C'est le dernier chapitre disponible. Reviens plus tard !" : "C'est le premier chapitre."}</div>
-                    <div class="chap-transition-actions">
-                        <a class="btn btn-primary" href="serie.html?id=${encodeURIComponent(L.manga.id)}">Retour à la série</a>
-                        <button class="btn btn-ghost btn-sm" id="ctStay">Rester ici</button>
-                    </div>
-                `}
-            </div>`;
-        document.body.appendChild(ov);
-        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
-        ov.querySelector('#ctStay')?.addEventListener('click', () => ov.remove());
-        ov.querySelector('#ctGo')?.addEventListener('click', () => goChapter(delta));
-        // Fermeture auto si on ne confirme pas
-        setTimeout(() => { document.getElementById('chapTransition')?.remove(); }, 8000);
-    }
-
     // Boutons « + / − » du panneau, touches + et −, Ctrl + molette.
     // Tout le travail est dans `appliquerZoom` : ici il ne reste que le pas.
     window.changeZoom = function (delta) { L.appliquerZoom(L.zoom + delta); };
@@ -197,8 +159,8 @@ window.MHLecteur.clavier = function (L) {
                 case ']': L.bumpAutoSpeed(0.2); return;
                 case 'Escape':
                     if (L.zoomCaseActif()) { L.quitterZoomCase(); return; }
+                    if (document.getElementById('chapTransition')) return;   // lecteur-fin.js la ferme
                     if (document.body.classList.contains('reader-immersive')) { L.toggleImmersive(); return; }
-                    if (document.getElementById('chapTransition')) { document.getElementById('chapTransition').remove(); return; }
                     if (L.autoTimer) { L.stopAutoScroll(); return; }
                     if (document.getElementById('readerSettings')) L.toggleReaderSettings(); return;
             }
@@ -239,6 +201,8 @@ window.MHLecteur.clavier = function (L) {
             reglages: () => L.toggleReaderSettings(),
             retour: () => {
                 if (L.zoomCaseActif()) { L.quitterZoomCase(); return; }
+                const rester = document.getElementById('ctStay');
+                if (rester) { rester.click(); return; }
                 if (document.body.classList.contains('reader-immersive')) { L.toggleImmersive(); return; }
                 if (document.getElementById('readerSettings')) L.toggleReaderSettings();
             },
@@ -250,5 +214,5 @@ window.MHLecteur.clavier = function (L) {
         });
     }
 
-    return { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, showChapterTransition, urlChapitre };
+    return { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre };
 };

@@ -1,7 +1,7 @@
 /* lecteur-reactions.css — réagir à une planche ou au chapitre (SOC-07).
    Chaque réaction a sa teinte (--re-h, posée par lecteur-reactions.js) : le
    signe la porte au repos, la tuile entière quand elle est choisie. */
-.reader-reactions { max-width: 760px; margin: var(--sp-7) auto; padding: 0 var(--sp-3); }
+.reader-reactions { margin-top: var(--sp-7); }   /* largeur et bords : lecteur-fin.css */
 .re-titre { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; text-align: center; }
 .re-aide { max-width: 56ch; margin: var(--sp-2) auto var(--sp-5); color: var(--text2); font-size: var(--t-s); text-align: center; }
 .re-aide a { color: var(--text); font-weight: 600; }
@@ -11,6 +11,7 @@
 [data-reaction] { --re-fond: oklch(.26 .05 var(--re-h)); --re-encre: oklch(.79 .13 var(--re-h)); --re-dessus: oklch(.2 .04 var(--re-h)); }
 html[data-theme="contrast"] [data-reaction], html[data-encre] [data-reaction] { --re-fond: var(--bg); --re-encre: var(--text); --re-dessus: var(--bg); }
 
+.re-choix--ici .re-tuile { min-height: 112px; }
 .re-tuile { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 124px; padding: var(--sp-3) var(--sp-1); border: 0; border-radius: var(--r-carte); background: var(--re-fond); color: var(--text); font: inherit; cursor: pointer; transition: background var(--transition), transform var(--transition); }
 .re-signe::before { display: block; color: var(--re-encre); font: 400 48px/1.1 'Yuji Boku', serif; transition: transform var(--transition); content: attr(data-signe); content: attr(data-signe) / ""; }
 .re-nom { margin-top: var(--sp-1); font-size: var(--t-s); font-weight: 600; }
@@ -40,7 +41,7 @@ html[data-theme="contrast"] .re-tuile, html[data-encre] .re-tuile { border: 1px 
 .re-petit .re-signe::before { font: 400 27px/44px 'Yuji Boku', serif; }
 
 @media (max-width: 640px) {
-  .reader-reactions { margin: var(--sp-5) auto; padding: 0 var(--sp-1); }
+  .reader-reactions { margin-top: var(--sp-6); }
   .re-titre { font-size: var(--t-xl); }
   .re-choix { grid-template-columns: repeat(3, 1fr); }
   .re-tuile { min-height: 112px; }
