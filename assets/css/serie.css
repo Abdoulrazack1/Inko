@@ -166,7 +166,8 @@
   position: sticky;
   top: var(--header-h);
   z-index: 50;
-  background: rgba(13,13,15,.96);
+  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
@@ -734,7 +735,7 @@
   height: auto; padding: var(--sp-2) 20px; line-height: 1.25;
 }
 .reprise-label { font-size: var(--t-m); font-weight: 700; }
-.reprise-sub { font-size: var(--t-xs); font-weight: 500; opacity: .82; }
+.reprise-sub { font-size: var(--t-xs); font-weight: 500; }
 
 /* ── Notation en demi-étoiles (audit AMEL-47) ──
    `TINYINT` 1-5 est trop grossier pour classer des centaines de séries :

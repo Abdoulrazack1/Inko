@@ -339,7 +339,6 @@
 .lib-filter-label { font-size: var(--t-s); font-weight: 700; color: var(--text2); margin-bottom: 6px; }
 .lib-filter-chips, .lib-pop .lib2-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .lib-filter-reset { margin-top: 14px; border: 0; background: none; color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 600; cursor: pointer; padding: 0; }
-.lib-filter-count[hidden] { display: none; }
 .lib-filter-count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 var(--sp-1);
     margin-left: 6px; border-radius:  var(--r-controle); background: var(--accent); color: var(--sur-couleur); font-size: var(--t-xs); font-weight: 700; }
 #btnLibFilters.is-active { border-color: var(--accent); }

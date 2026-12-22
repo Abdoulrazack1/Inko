@@ -39,7 +39,7 @@ const EULA_KEY = 'mh_eula_v2';
 const TOUR_KEY = 'inko_tour_done';
 
 /** Calcule le contraste de chaque texte réellement rendu. Exécuté DANS la page. */
-const SCANNER = function () {
+const SCANNER = function (hors = false) {
     const lire = (c) => {
         if (!c) return null;
         const m = c.match(/[\d.]+/g);
@@ -82,10 +82,16 @@ const SCANNER = function () {
     const mauvais = [];
     document.querySelectorAll('*').forEach(el => {
         // Texte PROPRE : un conteneur sans nœud de texte direct n'affiche rien.
-        const propre = [...el.childNodes]
+        // Un <select> montre l'option choisie, qui n'a pas de boîte à elle.
+        const propre = el.tagName === 'SELECT' ? (el.selectedOptions[0]?.textContent.trim() || '') : [...el.childNodes]
             .filter(n => n.nodeType === 3 && n.textContent.trim())
             .map(n => n.textContent.trim()).join(' ');
         if (!propre) return;
+        // Texte blanc sur la couverture, derrière un voile noir à 72 % au moins
+        // (9:1 sur une image blanche) : le voile est un calque FRÈRE, que la
+        // remontée des parents ne voit pas.
+        if (el.closest('.latte-ou, .latte-titre')) return;
+        if (hors && el.closest('[aria-hidden="true"]')) return;   // décor
         if (el.disabled) return;                       // WCAG 1.4.3 exempte les contrôles inactifs
         const cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || cs.display === 'none') return;
@@ -178,3 +184,20 @@ for (const p of PAGES) {
         }
     }
 }
+
+// Fiche et lecteur : il leur faut une série et un chapitre, donc des données
+// simulées. Faute de quoi personne ne les mesurait, et en thème clair les
+// onglets de la fiche étaient écrits sombre sur noir (vu sur les captures de
+// référence, TST-04).
+const { figer } = require('../helpers/donnees-figees');
+for (const theme of ['light', 'dark', 'amoled', 'contrast']) {
+    for (const [nom, chemin] of [['fiche', '/serie.html?id=ref-0&source=weebcentral'], ['lecteur', '/chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1']]) {
+        test(`${nom}, thème ${theme} : tout texte lisible`, async ({ page }) => {
+            await figer(page, theme);
+            await ouvrir(page, chemin);
+            await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+            const mauvais = await page.evaluate(SCANNER, true);
+            expect(mauvais, JSON.stringify(mauvais, null, 1)).toEqual([]);
+        });
+    }
+}

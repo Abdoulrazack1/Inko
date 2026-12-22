@@ -52,7 +52,10 @@
             }
             document.getElementById('pageTitle').textContent = 'Inko — ' + manga.title;
 
-            // Données user (si connecté)
+            // Données user (si connecté). Sur l'ordinateur qui héberge Inko, la
+            // session s'ouvre APRÈS le chargement : sans attendre, la fiche
+            // s'affichait parfois comme hors favoris, sans progression.
+            if (!API.isLoggedIn()) { try { await API.ready; } catch (e) { /* sans compte */ } }
             if (API.isLoggedIn()) {
                 const [favs, allRead, allProg] = await Promise.all([
                     API.me.favorites(),
@@ -1899,8 +1902,8 @@
             <div class="rate-stars" role="group" aria-label="Noter cette oeuvre">
                 ${[1,2,3,4,5].map(n => `
                 <span class="rate-star" data-n="${n}">
-                    <span class="rate-star-bg">★</span>
-                    <span class="rate-star-fill" data-fill="${n}" style="width:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
+                    <span class="rate-star-bg" aria-hidden="true">★</span>
+                    <span class="rate-star-fill" aria-hidden="true" data-fill="${n}" style="width:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
                     <button type="button" class="rate-hit rate-hit-half" data-v="${n * 2 - 1}" aria-label="${String(n - 0.5).replace('.', ',')} étoile sur 5"></button>
                     <button type="button" class="rate-hit rate-hit-full" data-v="${n * 2}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"></button>
                 </span>`).join('')}
