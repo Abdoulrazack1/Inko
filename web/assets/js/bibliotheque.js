@@ -831,10 +831,12 @@
 
         // Rien à chercher, à trier ni à filtrer : la barre d'outils attend la première série.
         document.getElementById('tabLibrary').classList.toggle('sans-serie', !favs.length);
-        document.getElementById('btnLibRefresh').hidden = !favs.length;
+        for (const id of ['btnLibRefresh', 'libSummary']) document.getElementById(id).hidden = !favs.length;
+        document.getElementById('btnLibRetraits').hidden = !!favs.length;   // le menu « ⋯ » est caché avec la barre
         if (!favs.length) {
-            MH.poserEtatVide(grid, {
-                signe: ['書', 65], grille: true, titre: 'Ta bibliothèque est vide',
+            // Dans son propre bloc : la grille qui remonterait compterait comme un sursaut.
+            MH.poserEtatVide(document.getElementById('libVide'), {
+                signe: ['書', 65], titre: 'Ta bibliothèque est vide',
                 texte: 'Ajoute une série depuis le catalogue : elle t’attendra ici, avec ses nouveaux chapitres.',
                 actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }, { libelle: 'Reprendre une liste d’ailleurs', href: 'parametres.html#btnImportListe' }],
             });
@@ -2347,7 +2349,7 @@
             pop.addEventListener('click', (e) => e.stopPropagation());
         });
         window.MHVues.brancher();
-        document.getElementById('btnLibRattrapage')?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
+        for (const id of ['btnLibRattrapage', 'btnLibRetraits']) document.getElementById(id)?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
         // Une action du menu « ⋯ » le referme.
         document.getElementById('libMoreMenu')?.addEventListener('click', (e) => { if (e.target.closest('.lib-menu-item')) fermer(); });
         document.addEventListener('click', fermer);
