@@ -731,6 +731,8 @@
                 if (t === 'bookmarks') renderBookmarks();
             });
         });
+        // Un lien vers un onglet (bibliotheque.html#updates) l'ouvre.
+        if (panels[location.hash.slice(1)]) document.querySelector(`.lib2-tab[data-tab="${location.hash.slice(1)}"]`)?.click();
     }
 
     // ── SIGNETS (UserData) ──
@@ -850,6 +852,8 @@
             if (grid.firstChild) grid.firstChild.style.gridColumn = '1/-1';
             return;
         }
+        // L'onglet « Mises à jour » a pu s'ouvrir avant l'arrivée des séries.
+        if (document.querySelector('.lib2-tab[data-tab="updates"].active')) { renderAVenir(); renderChronologie(); window.MHNouveautes.categories(favsVisibles()); }
 
         if (!favs.length) {
             grid.innerHTML = `<div class="lib2-empty" style="grid-column:1/-1">
@@ -1064,7 +1068,7 @@
         const groupes = grouperAVenir(favsOfKind());
         if (!groupes.length) { el.hidden = true; el.innerHTML = ''; return; }
         el.hidden = false;
-        el.innerHTML = `<h2 class="upd-chrono-titre" id="updAVenirTitre">À venir</h2>
+        el.innerHTML = `<div class="upd-chrono-tete"><h2 class="upd-chrono-titre" id="updAVenirTitre">À venir</h2><a class="btn btn-ghost btn-sm" href="calendrier.html">Voir le calendrier</a></div>
             <p class="upd-avenir-note">Estimé d’après le rythme des dernières sorties, à un jour ou deux près.</p>`
             + groupes.map(g => `<div class="upd-chrono-groupe">
                 <h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>

@@ -16,6 +16,7 @@
             { label: 'Ma bibliothèque', icon: I('book'), go: 'bibliotheque.html' },
             { label: 'Journal de lecture', icon: I('bookmark'), go: 'notes.html' },
             { label: 'Recherche globale', icon: I('search'), go: 'recherche.html' },
+            { label: 'Calendrier des sorties', icon: I('calendar'), go: 'calendrier.html' },
             { label: 'Collection papier', icon: I('layers'), go: 'tomes.html' },
             { label: 'Historique de lecture', icon: I('book'), go: 'historique.html' },
             { label: 'Statistiques', icon: I('chart'), go: 'stats.html' },
