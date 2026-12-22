@@ -13,7 +13,7 @@ test('profil : une rangée d’onglets, une semaine par colonne, le lien partag�
     const nav = page.getByRole('navigation', { name: 'Sections du profil' });
     await expect(nav.getByRole('link')).toHaveCount(5);
     const case_ = page.locator('.heatmap-cell').filter({ visible: true });
-    expect(await case_.count()).toBeGreaterThan(120);
+    await expect.poll(() => case_.count()).toBeGreaterThan(120);
     expect((await case_.first().boundingBox())?.width).toBeGreaterThan(8);
     await nav.getByRole('link', { name: 'Confidentialité' }).click();
     await expect(page.getByRole('switch', { name: 'Profil privé' })).toBeVisible();
