@@ -20,6 +20,15 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "La même série suivie sur plusieurs sources. Choisis la source à garder : ta lecture, tes notes et tes signets y sont reportés. L’autre reste liée, pour les chapitres qui manquent ou en cas de panne. Annulable pendant sept jours.": "The same series followed on several sources. Choose which source to keep: your reading, notes and bookmarks are carried over. The other stays linked, for missing chapters or if the first one goes down. Can be undone for seven days.",
+    "Sources de la série": "Sources for this series",
+    "Sources de la série…": "Sources for this series…",
+    "Source de la série": "Series source",
+    "Liée": "Linked",
+    "Aussi disponible": "Also available",
+    "Chercher sur mes autres sources": "Search my other sources",
+    "Inko suit la première. Les autres ajoutent les chapitres qui lui manquent, et prennent le relais si elle ne répond plus.": "Inko follows the first one. The others add the chapters it lacks, and take over if it stops responding.",
+    "Lu sur une autre source de la série": "Read from another source for this series",
     "Toutes les équipes": "All teams",
     "Équipe de traduction préférée": "Preferred translation team",
     "Masquer les autres": "Hide the others",
@@ -2834,6 +2843,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^(.+) et (\\d+) autres?$", "$1 and $2 more"],
+    ["^(.+) ne répond pas : chapitres de (.+) en attendant\\.$", "$1 is not responding: showing chapters from $2 meanwhile."],
+    ["^(\\d+) chapitres?, jusqu’au (\\S+)$", "$1 chapters, up to $2"],
+    ["^Lier (.+)$", "Link $1"],
+    ["^Délier (.+)$", "Unlink $1"],
     ["^(\\d+) versions$", "$1 versions"],
     ["^(\\d+) non lues?$", "$1 unread"],
     ["^« (.+) » ne t’enverra plus de notification$", "“$1” will no longer notify you"],

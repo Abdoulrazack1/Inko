@@ -1061,6 +1061,9 @@ const MIGRATIONS = [
             CONSTRAINT notif_canaux_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 57, name: 'favorites.liees — la même série sur plusieurs sources (BIB-09)', apply: async () => {
+        if (!(await columnExists('favorites', 'liees'))) await run('ALTER TABLE favorites ADD COLUMN liees TEXT DEFAULT NULL');
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

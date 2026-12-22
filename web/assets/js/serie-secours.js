@@ -127,5 +127,5 @@
         });
     }
 
-    window.MHSecours = { correspondance, ranger, proposer, confirmer, MEMO };
+    window.MHSecours = { chercher, correspondance, ranger, proposer, confirmer, MEMO };
 })();

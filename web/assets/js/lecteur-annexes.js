@@ -37,7 +37,9 @@ window.MHLecteur.annexes = function (L) {
             try { const p = (await API.me.progress())[mangaId]; if (p?.chapterId === chapterId) numero = p.chapter; } catch (e) { /* hors ligne */ }
         }
         const titre = fiche?.title || window.Storage?.getCachedLibrary?.()?.favs?.find(f => f.mangaId === mangaId)?.title || null;
-        const trouve = await SS.chercher({ titre, numero, enPanne: source, API, MH });
+        // La source qui vient d'échouer : celle du chapitre, s'il venait d'ailleurs (BIB-09).
+        const liens = MH.sourcesLiees, ici = liens.decoder(chapterId);
+        const trouve = await SS.chercher({ titre, numero, enPanne: ici ? ici[0] : source, API, MH, liees: [...(ici ? [{ source, id: mangaId }] : []), ...liens.de(source, mangaId)] });
         if (!trouve) return null;
         // Le bandeau est posé APRÈS le rendu (il survit au remplacement du contenu).
         setTimeout(() => annoncerSecours(source, trouve.nomSource, motif), 0);

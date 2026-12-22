@@ -786,6 +786,19 @@
    une alerte : ce n'est pas une panne, c'est l'editeur qui publie
    ailleurs. Sans cette phrase, « 1 chapitre » sur One Piece se lit comme
    une application cassee. */
+/* BIB-09 — une série, plusieurs sources */
+.chap-relais { margin: 0 0 var(--sp-3); padding: 0 0 0 var(--sp-3); border-left: 2px solid var(--accent); color: var(--text2); font-size: var(--t-s); }
+.sl-dit { margin: 0 0 var(--sp-4); color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+.sl-liste { margin: 0; padding: 0; list-style: none; }
+.sl-liste li { display: flex; align-items: center; gap: var(--sp-3); min-height: 60px; border-top: 1px solid var(--border); }
+.sl-liste li:first-child { border-top: 0; }
+.sl-nom { flex: 1; min-width: 0; }
+.sl-nom > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sl-nom span { color: var(--text2); font-size: var(--t-s); }
+.sl-autres { margin-top: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.sl-autres h3 { margin: 0; font-size: var(--t-m); }
+.sl-autres p { margin: 0; color: var(--text2); font-size: var(--t-s); }
+@media (pointer: coarse) { .sl-liste .btn, .sl-autres > .btn { min-height: 44px; } }
 .chap-ailleurs {
   margin-top: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);

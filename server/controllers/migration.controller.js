@@ -149,11 +149,12 @@ async function candidats(req, res, next) {
 /**
  * POST /api/me/migrate
  * { de: {source, mangaId}, vers: {source, mangaId, titre?, cover?},
- *   conserver: ["favori","progression","chapitres_lus","notes","notation","signets"] }
+ *   conserver: ["favori","progression","chapitres_lus","notes","notation","signets"],
+ *   lier: true }   garder la source quittée comme source liée (BIB-09)
  */
 async function migrer(req, res, next) {
     try {
-        const { de, vers, conserver } = req.body || {};
+        const { de, vers, conserver, lier } = req.body || {};
         if (!de?.mangaId || !vers?.source || !vers?.mangaId) {
             return res.status(400).json({ error: 'de.mangaId, vers.source et vers.mangaId sont requis' });
         }
@@ -177,7 +178,7 @@ async function migrer(req, res, next) {
             });
         }
 
-        const r = await migrations.migrer(req.user.id, de, vers, conserver, chapitresCible);
+        const r = await migrations.migrer(req.user.id, de, vers, conserver, chapitresCible, { lier: lier === true });
         res.json(r);
     } catch (e) {
         if (e.status) return res.status(e.status).json({ error: e.message });

@@ -71,3 +71,10 @@ test('le lecteur garde la série d\'origine et le dit', () => {
     const annexes = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'lecteur-annexes.js'), 'utf8');
     assert.match(annexes, /Ta progression reste sur la série d’origine/);
 });
+
+test('BIB-09 : les sources liées à la série passent d’abord, sans chercher le titre', async () => {
+    const API = apiFactice({ parSource: { liee: { chapitres: [{ id: 'l-12', chapter: 12 }], pages: [{ url: 'u' }] }, b: {} } });
+    const r = await chercher({ titre: null, numero: 12, enPanne: 'x', API, MH: {}, liees: [{ source: 'x', id: '0' }, { source: 'liee', id: 'l1' }] });
+    assert.deepStrictEqual([r.source, r.mangaId, r.chapitre.id], ['liee', 'l1', 'l-12']);
+    assert.ok(!API.appels.some(x => x.startsWith('search:')));
+});

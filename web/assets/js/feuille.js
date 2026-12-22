@@ -85,6 +85,7 @@
                 max-height:86vh;opacity:0}
             .mh-feuille.ouverte{transform:translate(-50%,-50%) scale(1);opacity:1}
             .mh-feuille-poignee{display:none}
+            .mh-feuille-tete{padding-top:16px}
         }`);
     }
 
