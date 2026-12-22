@@ -33,7 +33,7 @@
         return t.secondes != null ? `Pour tout rattraper : environ ${duree(t.secondes)} (${chap}).` : `${chap[0].toUpperCase()}${chap.slice(1)}.`;
     }
 
-    async function monter(el) {
+    async function monter(el, vignette = () => '') {
         if (!el) return;
         let r;
         try { r = await window.API.me.vitesse(); } catch (e) { el.hidden = true; return; }
@@ -42,7 +42,7 @@
         el.innerHTML = String(MH.html`<h2>Vitesse de lecture</h2>
             <p class="sv-phrase" id="svVitesse">${phraseVitesse(r)}</p>
             <p class="sv-phrase" id="svRattrapage">${phraseRattrapage(r)}</p>
-            ${series.length ? MH.html`<ul class="sv-liste">${series.map((s) => MH.html`<li>
+            ${series.length ? MH.html`<ul class="sv-liste">${series.map((s) => MH.html`<li>${vignette(s.mangaId)}
                 <a href="${lien(s)}">${s.titre || s.mangaId}</a>
                 <span>${s.secondes != null ? `Il te reste ${duree(s.secondes)}` : `${s.nonLus} non lu${s.nonLus > 1 ? 's' : ''}`}</span></li>`)}</ul>` : ''}`);
         el.hidden = false;

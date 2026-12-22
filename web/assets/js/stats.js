@@ -45,15 +45,15 @@
         const streak = stats.streak || { current: 0, longest: 0 };
         const cards = [
             ['', t.chapters_read || 0, 'Chapitres lus'],
+            ['', t.chapters_this_month || 0, 'Ce mois-ci'],
+            ['accent', streak.current || 0, 'Jours d’affilée', streak.longest > (streak.current || 0) ? `Record : ${streak.longest}` : ''],
             // Audit BUG-16 : « Séries lues » (au moins un chapitre lu) et les
             // « SÉRIES SUIVIES » du profil (statut de suivi) sont deux mesures
             // différentes qui portaient le même mot — 13 ici, 5 là-bas.
             ['', t.series_read || 0, 'Séries commencées'],
-            ['', t.chapters_this_month || 0, 'Ce mois-ci'],
-            ['accent', streak.current || 0, 'Jours d\'affilée'],
-            ['', streak.longest || 0, 'Record de série'],
             ['', t.favorites || 0, 'Favoris'],
         ];
+        vignette = vignettes(favs, prog);
         // Objectif de lecture hebdomadaire (UserData)
         const goal = MH.objectifHebdo();
         void events;
@@ -78,11 +78,15 @@
         const yPct = yGoal > 0 ? Math.min(100, Math.round((readThisYear / yGoal) * 100)) : 0;
 
         body.innerHTML = `<div class="st-grille">
-            <div class="st-cards" data-bloc="totaux">
-                ${cards.map(([c, v, l]) => `<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${MH.nombre(v)}</div><div class="l">${l}</div></div>`).join('')}
-            </div>
+            <section class="st-une st-large affiche" data-bloc="totaux" aria-label="Totaux">
+                <div class="decor" aria-hidden="true"></div>
+                <div class="st-cards">
+                    ${cards.map(([c, v, l, p]) => MH.html`<div class="st-card ${v === 0 ? '' : c}"><div class="v ${MH.classeChiffre(v)}">${MH.nombre(v)}</div><div class="l">${l}</div>${p ? MH.html`<div class="p">${p}</div>` : ''}</div>`).join('')}
+                </div>
+                ${semaine(stats.heatmap || {})}
+            </section>
             <div class="st-panel st-large" data-bloc="calendrier">
-                <h2>Activité sur l'année</h2>
+                <h2>Activité sur l'année <span class="st-compte">${joursLus(stats.heatmap || {})}</span></h2>
                 ${heatmap(stats.heatmap || {})}
                 <div class="hm-legend" aria-hidden="true">Moins <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> Plus</div>
             </div>
@@ -90,22 +94,22 @@
                 <h2>Objectifs</h2>
                 <div class="so-grille">
                     ${objectifFixe({ id: 'goal', titre: 'Objectif de la semaine', pct, champ: 'Chapitres par semaine', valeur: goal, max: 500, exemple: 10,
-        etat: goal > 0 ? `${readThisWeek} / ${goal} chapitre(s) · ${pct}%${pct >= 100 ? ' — objectif atteint' : ''}` : 'Aucun objectif pour l’instant.',
+        etat: goal > 0 ? `${readThisWeek} / ${goal} chapitre(s)${pct >= 100 ? ' — objectif atteint' : ''}` : 'Aucun objectif pour l’instant.',
         rythme: suggestion })}
                     ${objectifFixe({ id: 'year', titre: `Défi de lecture ${curYear}`, pct: yPct, champ: `Chapitres en ${curYear}`, valeur: yGoal, max: 100000, exemple: 365,
-        etat: yGoal > 0 ? `${readThisYear} / ${yGoal} chapitre(s) cette année · ${yPct}%${yPct >= 100 ? ' — défi relevé' : ''}` : 'Combien de chapitres veux-tu lire cette année ?' })}
+        etat: yGoal > 0 ? `${readThisYear} / ${yGoal} chapitre(s) cette année${yPct >= 100 ? ' — défi relevé' : ''}` : 'Combien de chapitres veux-tu lire cette année ?' })}
                 </div>
                 <div id="stObjectifs"></div>
             </section>
             <div class="st-panel" id="stPeriode" data-bloc="periodes"></div>
+            <div class="st-large" data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
             <div class="st-panel" id="stVitesse" data-bloc="vitesse" hidden></div>
             <div class="st-panel" id="stTemps" data-bloc="temps" hidden></div>
             <div data-bloc="statuts">${statusPanel(favs)}</div>
+            <div data-bloc="succes">${succesPanel(stats, favs)}</div>
             <!-- Audit AMEL-57 : rempli après coup, en arrière-plan. La page ne
                  doit pas attendre une requête de plus pour s'afficher. -->
             <div id="stDistrib" data-bloc="sources"></div>
-            <div class="st-large" data-bloc="retro">${retrospectivePanel(stats, favs, lus, prog)}</div>
-            <div data-bloc="succes">${succesPanel(stats, favs)}</div>
             <div class="st-panel st-large" data-bloc="recent">
                 <div class="st-titre"><h2>Activité récente</h2><a class="btn btn-ghost btn-sm" href="historique.html">Tout l’historique</a></div>
                 <div id="stAct"></div>
@@ -121,6 +125,7 @@
             MH.toast?.('Statistiques enregistrées');
         }));
         renderActivity(document.getElementById('stAct'), events);
+        poserDecor(body.querySelector('.st-une'), favs, lus, prog);
 
         // « Modifier » ouvre le champ sous l'objectif ; Entrée enregistre.
         body.querySelectorAll('[data-regler]').forEach((b) => b.addEventListener('click', () => {
@@ -170,8 +175,8 @@
         window.MHStatsBlocs.appliquer();
         window.MHStatsPeriode.monter(document.getElementById('stPeriode'));
         window.MHStatsObjectifs?.monter(document.getElementById('stObjectifs'));
-        window.MHStatsVitesse?.monter(document.getElementById('stVitesse'));   // STA-06
-        window.MHStatsTemps?.monter(document.getElementById('stTemps'));   // STA-03
+        window.MHStatsVitesse?.monter(document.getElementById('stVitesse'), vignette);   // STA-06
+        window.MHStatsTemps?.monter(document.getElementById('stTemps'), vignette);   // STA-03
         chargerRepartition();
         resoudreTitresRetro(prog);
         completerRetroHeures();
@@ -182,16 +187,61 @@
     // champ ne se montre que si on veut le changer.
     function objectifFixe({ id, titre, etat, pct, champ, valeur, max, exemple, rythme }) {
         return MH.html`<div class="so-fixe">
+            ${anneau(id, valeur ? pct : null)}
             <div class="so-ligne"><h3>${titre}</h3>
                 <button type="button" class="btn btn-ghost btn-sm" data-regler="${id}Form" aria-expanded="false" aria-controls="${id}Form" aria-label="${(valeur ? 'Modifier : ' : 'Fixer : ') + titre}">${valeur ? 'Modifier' : 'Fixer'}</button></div>
             <p class="so-etat" id="${id}Label">${etat}</p>
-            <div class="so-barre" aria-hidden="true"><span id="${id}Fill" style="width:${pct}%"></span></div>
             ${rythme ? MH.html`<p class="so-aide">Ton rythme : ${rythme.mediane} chapitre(s)/semaine sur les ${rythme.semaines} dernières semaines.
                 ${valeur === rythme.propose ? 'Ton objectif y correspond.' : MH.html`<button type="button" class="so-lien" id="goalSuggest" data-v="${rythme.propose}">Viser ${rythme.propose}/semaine</button>`}</p>` : ''}
             <form class="so-regler" id="${id}Form" hidden>
                 <label>${champ}<input type="number" id="${id}Input" class="champ" min="0" max="${max}" value="${valeur || ''}" placeholder="${'ex. ' + exemple}" inputmode="numeric"></label>
                 <button class="btn btn-primary btn-sm">Enregistrer</button>
             </form></div>`;
+    }
+
+    // L'avancée fait le tour : on la lit sans lire les chiffres. Vide tant
+    // que rien n'est fixé, cochée quand c'est atteint.
+    function anneau(id, pct) {
+        return MH.html`<span class="so-anneau${pct >= 100 ? ' so-plein' : ''}" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/>${pct ? MH.html`<circle id="${id}Fill" class="so-fait" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${pct} 100"/>` : ''}</svg><b>${pct == null ? MH.brut(MH.icon('target', 26)) : pct >= 100 ? MH.brut(MH.icon('check', 28)) : `${pct} %`}</b></span>`;
+    }
+
+    // ── L'affiche (UXD-88) ──────────────────────────────────
+    let vignette = () => '';
+    /** La couverture d'une série, si on la connaît ; le papier seiga sinon. */
+    function vignettes(favs, prog) {
+        const c = {};
+        Object.entries(prog || {}).forEach(([id, p]) => { if (p?.cover) c[id] = [p.coverThumb || p.cover, p.cover]; });
+        (favs || []).forEach((f) => { if (f.cover) c[f.mangaId] = [f.coverThumb || f.cover, f.cover]; });
+        const image = (id) => (c[id] ? MH.html`<img src="${MH.brut(MH.cover(c[id][0], c[id][1]))}" alt="" loading="lazy" decoding="async" data-repli="cacher">` : '');
+        const f = (id) => MH.html`<i class="st-vig rep-couv" aria-hidden="true">${image(id)}</i>`;
+        f.image = image;
+        return f;
+    }
+    /** En fond, la série la plus lue de l'année ; à défaut, la dernière ouverte. */
+    function poserDecor(bloc, favs, lus, prog) {
+        const n = parAnnee(lus, new Date().getFullYear());
+        const ids = Object.keys(n).sort((a, b) => n[b] - n[a])
+            .concat(Object.entries(prog || {}).sort((a, b) => String(b[1]?.updatedAt || '').localeCompare(String(a[1]?.updatedAt || ''))).map(([id]) => id));
+        const image = ids.map((id) => vignette.image(id)).find(Boolean);
+        const decor = bloc?.querySelector('.decor');
+        if (!decor || !image) return;
+        decor.innerHTML = image.toString();
+        window.MHCouleur?.teinter(bloc, decor.firstChild);
+    }
+    const cleJour = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    function joursLus(map) {
+        const n = Object.values(map).filter((v) => v > 0).length;
+        return n ? `${n} jour${n > 1 ? 's' : ''} de lecture` : '';
+    }
+    /** Les sept derniers jours, aujourd'hui à droite et en couleur. */
+    function semaine(map) {
+        const jours = Array.from({ length: 7 }, (_, i) => {
+            const d = new Date(); d.setDate(d.getDate() - 6 + i);
+            return { nom: MH.date(d, 'jourSeul'), n: map[cleJour(d)] || 0 };
+        });
+        const max = Math.max(1, ...jours.map((j) => j.n)), total = somme(jours.map((j) => j.n));
+        return MH.html`<div class="st-sem"><h2>Sept derniers jours <span class="st-compte">${MH.nombre(total)} chapitre${total > 1 ? 's' : ''}</span></h2>
+            <div class="st-sem-barres" role="img" aria-label="${jours.map((j) => `${j.nom} : ${j.n}`).join(', ')}">${jours.map((j) => MH.html`<span style="--part:${(j.n / max).toFixed(3)}"><b>${j.n || ''}</b><i></i><small>${j.nom.slice(0, 3)}</small></span>`)}</div></div>`;
     }
 
     // Médiane hebdomadaire des 8 dernières semaines COMPLÈTES, calculée sur la
@@ -294,29 +344,24 @@
         const colonnes = d.months.map((m, i) => {
             const totalMois = sources.reduce((n, s) => n + d.bySource[s][i], 0);
             const segments = sources.filter(s => d.bySource[s][i]).map(s =>
-                `<div style="height:${(d.bySource[s][i] / totalMois) * 100}%;background:${couleur[s]}"></div>`).join('');
+                `<i style="flex:${d.bySource[s][i]};background:${couleur[s]}"></i>`).join('');
             const detail = sources.filter(s => d.bySource[s][i])
                 .map(s => `${nomSource(s)} : ${d.bySource[s][i]}`).join('\n');
-            return `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0">
-                <div title="${MH.esc(m + '\n' + (detail || 'aucune lecture'))}"
-                     style="width:100%;max-width:34px;height:${Math.max(3, (totalMois / maxMois) * 110)}px;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;background:var(--bg4)">${segments}</div>
-                <span style="font-size:var(--t-xs);color:var(--text3);white-space:nowrap">${MH.esc(m.slice(5))}</span>
-            </div>`;
+            return MH.html`<span class="sd-mois" title="${((MH.date(m + '-01T12:00:00', 'moisCourt') || m) + '\n' + (detail || 'aucune lecture'))}">
+                ${totalMois === maxMois ? MH.html`<b>${totalMois}</b>` : ''}<span class="sd-pile" style="--part:${(totalMois / maxMois).toFixed(3)}">${MH.brut(segments)}</span>
+                <small>${MH.date(m + '-01T12:00:00', 'moisSeul')}</small></span>`;
         }).join('');
 
-        const legende = sources.map(s =>
-            `<span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);color:var(--text2);margin-right:14px">
-                <i style="width:10px;height:10px;border-radius:3px;background:${couleur[s]};display:inline-block"></i>${MH.esc(nomSource(s))} · ${somme(d.bySource[s])}</span>`).join('');
+        const legende = sources.map(s => `<li><i style="background:${couleur[s]}"></i>${MH.esc(nomSource(s))} <b>${MH.nombre(somme(d.bySource[s]))}</b></li>`).join('');
 
         hote.innerHTML = `<div class="st-panel">
             <h2>Lectures par source <span class="st-compte">${MH.nombre(d.total)} chapitres en 12 mois</span></h2>
-            <div style="display:flex;align-items:flex-end;gap:4px;height:132px;margin:14px 0 4px" aria-hidden="true">${colonnes}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 0;margin-top:8px">${legende}</div>
+            <div class="sd-barres" aria-hidden="true">${colonnes}</div>
+            <ul class="st-legende">${legende}</ul>
+            ${parFormat.Romans && parFormat.Scans ? `<p class="st-note">Format : ${Math.round((parFormat.Scans / totalFormat) * 100)} % de scans, ${Math.round((parFormat.Romans / totalFormat) * 100)} % de romans</p>` : ''}
             <button type="button" class="st-chiffres-bouton" aria-expanded="false"
                 aria-controls="st-repartition-chiffres">Voir les chiffres</button>
             ${tableauRepartition(d, sources, 'st-repartition-chiffres')}
-            ${parFormat.Romans && parFormat.Scans ? `<div style="margin-top:14px;font-size:var(--t-s);color:var(--text2)">
-                Format : ${Math.round((parFormat.Scans / totalFormat) * 100)} % de scans, ${Math.round((parFormat.Romans / totalFormat) * 100)} % de romans</div>` : ''}
         </div>`;
         brancherChiffres(hote);
     }
@@ -395,6 +440,15 @@
     // presse-papiers. Publier une page depuis Inko exigerait un hébergement,
     // une URL publique et une décision sur ce qui devient visible — trois
     // choses que l'utilisateur n'a pas demandées en cliquant « partager ».
+    /** Combien de chapitres lus cette année-là, série par série. */
+    function parAnnee(lus, annee) {
+        const n = {};
+        Object.entries(lus || {}).forEach(([id, chaps]) => {
+            const k = chaps.filter((c) => new Date(c.readAt).getFullYear() === annee).length;
+            if (k) n[id] = k;
+        });
+        return n;
+    }
     function retrospectivePanel(stats, favs, lus, prog) {
         const annee = new Date().getFullYear();
         const hm = stats.heatmap || {};
@@ -406,19 +460,12 @@
         const parMois = {};
         jours.forEach(k => { parMois[k.slice(0, 7)] = (parMois[k.slice(0, 7)] || 0) + hm[k]; });
         const moisFort = Object.keys(parMois).reduce((a, k) => (parMois[k] > parMois[a] ? k : a));
-        // I18N-03 : le nom du mois suit la langue de l'interface.
-        const nomMois = MH.lang === 'en'
-            ? new Date(Date.UTC(2000, parseInt(moisFort.slice(5), 10) - 1, 1)).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' })
-            : NOMS_MOIS[parseInt(moisFort.slice(5), 10) - 1];
+        const nomMois = MH.date(moisFort + '-01T12:00:00', 'moisPlein');   // suit la langue (I18N-03)
 
         // Séries les plus lues cette année. Comptées sur read_chapters et non
         // sur les événements : ces derniers sont plafonnés à 120, ce qui ne
         // remontait qu'UNE série là où il y en avait plusieurs.
-        const parSerie = {};
-        Object.entries(lus || {}).forEach(([id, chaps]) => {
-            const n = chaps.filter(c => String(new Date(c.readAt).getFullYear()) === String(annee)).length;
-            if (n) parSerie[id] = n;
-        });
+        const parSerie = parAnnee(lus, annee);
         // Une série lue sans être suivie n'a pas de titre en base : on n'a que
         // son identifiant. Un slug se rend lisible tout de suite ; un
         // identifiant opaque (ULID, UUID) demande d'interroger la source, ce
@@ -447,12 +494,23 @@
             top.length ? 'Top séries : ' + top.map(([id, n]) => `${titreDe(id)} (${n})`).join(', ') : '',
         ].filter(Boolean).join('\n');
 
-        return `<div class="st-panel" id="retroPanel">
-            <h2>Rétrospective ${annee}</h2>
-            <dl class="sr-cases">${lignes.map(([l, v]) => `<div><dt>${MH.esc(l)}</dt><dd>${MH.esc(String(v))}</dd></div>`).join('')}</dl>
-            ${top.length ? `<div class="sr-top">Tes séries de l’année<ol>${top.map(([id, n]) => `<li data-retroid="${MH.esc(id)}"><span class="retro-titre">${MH.esc(titreDe(id))}</span> <span>· ${n} chapitre${n > 1 ? 's' : ''}</span></li>`).join('')}</ol></div>` : ''}
+        // À l'écran, le chiffre d'abord, sa précision dessous.
+        const pluriel = (n, mot) => `${MH.nombre(n)} ${mot}${n > 1 ? 's' : ''}`;
+        const faits = [
+            ['Chapitres lus', MH.nombre(chapitres)],
+            ['Jours de lecture', MH.nombre(jours.length), `sur ${jourDeLAnnee()}`],
+            ['Meilleure journée', pluriel(hm[meilleur], 'chapitre'), dateLisible(meilleur)],
+            ['Mois le plus dense', pluriel(parMois[moisFort], 'chapitre'), nomMois],
+            ['Plus longue série', pluriel(stats.streak?.longest || 0, 'jour'), 'd’affilée'],
+        ];
+        const source = (id) => (favs || []).find((f) => f.mangaId === id)?.source || (prog || {})[id]?.source || '';
+        return `<div class="st-panel sr-bloc" id="retroPanel">
+            <div><h2>Rétrospective ${annee}</h2>
+            <dl class="sr-cases">${faits.map(([l, v, p]) => MH.html`<div><dt>${l}</dt><dd>${v}${p ? MH.html` <small>${p}</small>` : ''}</dd></div>`).join('')}</dl>
             <div class="sr-actions"><button class="btn btn-secondary btn-sm" id="retroShare" data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
-            <button class="btn btn-secondary btn-sm" id="retroImage" title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button></div>
+            <button class="btn btn-secondary btn-sm" id="retroImage" title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button></div></div>
+            ${top.length ? MH.html`<div class="sr-top"><h3>Tes séries de l’année</h3><ol>${top.map(([id, n], i) => MH.html`<li data-retroid="${id}" data-n="${n}"><a href="serie.html?id=${encodeURIComponent(id)}&source=${encodeURIComponent(source(id))}">
+                <span class="sr-couv">${vignette(id)}<b class="sr-rang">${i + 1}</b></span><span class="retro-titre">${titreDe(id)}</span></a> <small>${pluriel(n, 'chapitre')}</small></li>`)}</ol></div>` : ''}
         </div>`;
     }
     // Un slug d'URL se lit presque : « fullmetal-alchemist-perfect-edition »
@@ -491,7 +549,7 @@
         if (!btn) return;
         const noms = [...document.querySelectorAll('[data-retroid]')].map(li => {
             const t = li.querySelector('.retro-titre')?.textContent || li.dataset.retroid;
-            const n = (li.textContent.match(/·\s*(\d+)\s*chapitre/) || [])[1];
+            const n = li.dataset.n;
             return n ? `${t} (${n})` : t;
         });
         if (!noms.length) return;
@@ -540,12 +598,7 @@
     }
 
     // « 2026-08-06 » ne se lit pas dans une retrospective : on ecrit la date.
-    function dateLisible(k) {
-        const [a, m, j] = k.split('-').map(Number);
-        return `${j} ${NOMS_MOIS[m - 1]} ${a}`;
-    }
-    const NOMS_MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
-        'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const dateLisible = (k) => MH.date(k + 'T12:00:00', 'longue');
     function jourDeLAnnee() {
         const n = new Date();
         return Math.ceil((n - new Date(n.getFullYear(), 0, 0)) / 86400000);
@@ -576,12 +629,10 @@
         const keys = Object.keys(ST_LABELS).filter(k => counts[k]);
         if (!keys.length) return '';
         const total = keys.reduce((n, k) => n + counts[k], 0);
-        const bar = keys.map(k => `<div title="${ST_LABELS[k][0]} : ${counts[k]}" style="width:${(counts[k] / total) * 100}%;background:${ST_LABELS[k][1]}"></div>`).join('');
-        const legend = keys.map(k => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--text2);margin-right:14px"><i style="width:10px;height:10px;border-radius:3px;background:${ST_LABELS[k][1]};display:inline-block"></i>${ST_LABELS[k][0]} · ${counts[k]}</span>`).join('');
-        return `<div class="st-panel">
-            <h2>Ma bibliothèque par statut</h2>
-            <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:12px 0" aria-hidden="true">${bar}</div>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 0">${legend}</div>
+        return MH.html`<div class="st-panel">
+            <h2>Ma bibliothèque par statut <span class="st-compte">${MH.nombre(total)} série${total > 1 ? 's' : ''}</span></h2>
+            <div class="st-part" aria-hidden="true">${keys.map((k) => MH.html`<i title="${ST_LABELS[k][0]} : ${counts[k]}" style="flex:${counts[k]};background:${ST_LABELS[k][1]}"></i>`)}</div>
+            <ul class="st-legende">${keys.map((k) => MH.html`<li><i style="background:${ST_LABELS[k][1]}"></i>${ST_LABELS[k][0]} <b>${counts[k]}</b></li>`)}</ul>
         </div>`;
     }
 
@@ -597,9 +648,8 @@
         const max = Math.max(1, ...Object.values(map));
         // Clé en date LOCALE (audit N55) : toISOString basculait la case en UTC —
         // avant 1h/2h du matin heure de Paris, la grille pointait sur la veille.
-        const localKey = (dt) => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
         while (d <= today) {
-            const key = localKey(d);
+            const key = cleJour(d);
             const c = map[key] || 0;
             // Le nom du mois se pose sur la semaine où il commence.
             if (d.getDate() === 1) mois.push([Math.floor(cells.length / 7) + 1, MH.date(new Date(d), 'moisSeul')]);
@@ -641,7 +691,7 @@
             else lignes.push({ e, n: 1 });
         }
         const lien = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
-        el.innerHTML = String(MH.html`<ul class="st-act">${lignes.map(({ e, n }) => MH.html`<li>
+        el.innerHTML = String(MH.html`<ul class="st-act">${lignes.map(({ e, n }) => MH.html`<li>${vignette(e.mangaId)}
                 ${e.title && e.mangaId ? MH.html`<a href="${lien(e)}">${e.title}</a>` : MH.html`<b>${embellirId(e.mangaId) || 'Série retirée'}</b>`}
                 <span>${quoi(e, n)}</span><time datetime="${e.at}">${rel(e.at)}</time></li>`)}</ul>`);
     }

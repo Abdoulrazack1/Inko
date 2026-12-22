@@ -14,11 +14,30 @@
 .st-head > .btn { grid-column: 2; grid-row: 1 / span 2; }
 .st-head h1 { font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; margin-bottom: var(--sp-1); }
 .st-head p { color: var(--text2); font-size: var(--t-s); margin: 0; }
-/* UXD-60 : six chiffres sur une ligne, sans boîte autour. */
-.st-cards { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: var(--sp-5) var(--sp-4); }
-.st-card .v { font-size: var(--t-3xl); font-variant-numeric: tabular-nums; font-weight: 800; font-family: var(--font-head); line-height: 1; }
-.st-card .l { font-size: var(--t-s); color: var(--text3); margin-top: var(--sp-2); }
+/* UXD-88 : ce qu'on vient voir, en affiche. Le total en très grand, quatre
+   chiffres dessous, la semaine à droite. Un seul orange : ce qui est en cours. */
+.st-une { min-height: 334px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: end; gap: var(--sp-6) var(--sp-7); padding: var(--sp-6); --decor-texte: 60%; --decor-bout: .62; }
+.st-cards { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: var(--sp-6) var(--sp-4); }
+.st-card:first-child { grid-column: 1 / -1; }
+.st-card .v { font-size: var(--t-3xl); font-weight: 800; font-family: var(--font-head); line-height: 1; }
+.st-card:first-child .v { font-size: clamp(5rem, 3rem + 6vw, 8.5rem); line-height: .84; letter-spacing: -.04em; }
+.st-card .l { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-2); }
+.st-card:first-child .l { margin-top: var(--sp-3); font-size: var(--t-l); color: var(--text); }
+.st-card .p { font-size: var(--t-xs); color: var(--text3); }
 .st-card.accent .v { color: var(--accent-text, var(--orange)); }
+.st-sem { min-width: 0; }
+.st-sem h2 { margin: 0 0 var(--sp-3); font-size: var(--t-m); font-weight: 600; }
+.st-sem-barres { --plot: 132px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; min-height: calc(var(--plot) + 44px); border-top: 1px solid var(--border); }
+.st-sem-barres span { display: grid; justify-items: center; font-size: var(--t-xs); }
+.st-sem-barres b { font-size: var(--t-s); font-weight: 600; }
+.st-sem-barres i { width: 24px; height: max(3px, calc(var(--plot) * var(--part))); margin-top: var(--sp-1); border-radius: var(--r-trait) var(--r-trait) 0 0; background: rgba(255,255,255,.62); }
+.st-sem-barres small { margin-top: var(--sp-2); font-size: var(--t-xs); color: var(--text2); }
+.st-sem-barres span:last-child i { background: var(--accent-text); }
+.st-sem-barres span:last-child small { color: var(--text); font-weight: 600; }
+html[data-encre] .st-sem-barres span:not(:last-child) i { background: #777; }
+html[data-encre] .st-grille { --hm1: #bbb; --hm2: #888; --hm3: #555; --hm4: #000; }
+/* La couverture d'une série, petite, en tête de sa ligne. */
+.st-vig { flex: none; width: 36px; height: auto; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); }
 /* Une section se sépare par un filet et du vide, pas par un cadre. */
 .st-panel { padding-top: var(--sp-5); border-top: 1px solid var(--border); }
 /* Deux colonnes sur grand écran. Un bloc vide ou masqué ne laisse pas de trou. */
@@ -27,7 +46,9 @@
 .st-grille > :empty { display: none; }
 @media (min-width: 1000px) {
   .st-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
-  .st-cards, .st-large { grid-column: 1 / -1; }
+  .st-large { grid-column: 1 / -1; }
+  /* Vitesse et statuts sont courts : ils se rangent l'un sous l'autre, à côté du temps. */
+  #stTemps { grid-row: span 2; }
   .st-act { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-7); }
   .st-act li:nth-child(2) { border-top: 0; padding-top: 0; }
 }
@@ -37,9 +58,9 @@
 .st-export-aide { margin: 0; font-size: var(--t-s); color: var(--text2); }
 .st-titre { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .st-panel .st-titre h2 { margin: 0; }
-.st-compte { font-size: var(--t-s); font-weight: 400; color: var(--text3); }
+.st-compte { margin-left: var(--sp-2); font-family: var(--font-body); font-size: var(--t-s); font-weight: 400; color: var(--text3); }
 .st-note { margin: 0; font-size: var(--t-xs); color: var(--text3); }
-.st-succes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
+.st-succes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-5); }
 .st-succes li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--sp-3); align-items: center; font-size: var(--t-s); }
 .st-succes-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-pastille); background: var(--bg4); color: var(--text2); }
 .st-succes p { display: flex; justify-content: space-between; margin: 0; font-variant-numeric: tabular-nums; }
@@ -58,10 +79,12 @@
 .hm-legend i { width: 12px; height: 12px; border-radius: var(--r-trait); display: inline-block; }
 /* Activité récente : la série, ce qui s'est passé, quand. */
 .st-act { list-style: none; margin: 0; padding: 0; }
-.st-act li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--sp-1); padding: var(--sp-2) 0; border-top: 1px solid var(--border); font-size: var(--t-s); }
+.st-act li { display: grid; grid-template-columns: 36px auto minmax(0, 1fr); align-content: center; gap: 0 var(--sp-1); padding: var(--sp-2) 0; border-top: 1px solid var(--border); font-size: var(--t-s); }
 .st-act li:first-child { border-top: 0; padding-top: 0; }
-.st-act a, .st-act b { grid-column: 1 / -1; color: var(--text); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.st-act span, .st-act time { color: var(--text2); }
+.st-act .st-vig { grid-row: 1 / 3; }
+.st-act a, .st-act b, .st-act li > span { padding-left: var(--sp-2); }
+.st-act a, .st-act b { grid-column: 2 / -1; color: var(--text); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-act li > span, .st-act time { color: var(--text2); }
 .st-act time::before { content: '· '; }
 .st-empty { text-align: center; padding: var(--sp-7) var(--sp-5); color: var(--text3); }
 
@@ -110,12 +133,39 @@
 .st-chiffres-table thead th { color: var(--text3); font-weight: 600; }
 .st-chiffres:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* La rétrospective de l'année : des chiffres, puis les séries. */
-.sr-cases { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-4); margin: 0 0 var(--sp-4); }
-.sr-cases dt, .sr-top, .sr-top li span + span { color: var(--text2); font-size: var(--t-s); }
-.sr-cases dd { margin: var(--sp-0) 0 0; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; overflow-wrap: anywhere; }
-.sr-top ol { list-style: decimal; margin: var(--sp-2) 0 var(--sp-4); padding-left: 20px; line-height: 1.7; }
-.sr-top .retro-titre { color: var(--text); }
+/* Un tout découpé en parts, et des colonnes empilées : deux pixels de fond
+   entre deux couleurs, une légende en encre. */
+.st-part { display: flex; gap: var(--sp-0); height: 12px; margin-bottom: var(--sp-3); overflow: hidden; border-radius: var(--r-pastille); }
+.st-legende { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; list-style: none; font-size: var(--t-s); color: var(--text2); }
+.st-legende i { display: inline-block; width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: var(--r-trait); }
+.st-legende b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.st-legende + .st-note { margin-top: var(--sp-3); }
+.sd-barres { --plot: 132px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; min-height: calc(var(--plot) + 44px); margin-bottom: var(--sp-4); }
+.sd-mois { display: grid; justify-items: center; }
+.sd-mois b { font-size: var(--t-s); font-weight: 600; }
+.sd-mois small { margin-top: var(--sp-2); font-size: var(--t-xs); color: var(--text3); white-space: nowrap; }
+.sd-pile { display: flex; flex-direction: column-reverse; gap: var(--sp-0); width: 24px; max-width: 72%; height: max(3px, calc(var(--plot) * var(--part))); margin-top: var(--sp-1); overflow: hidden; border-radius: var(--r-trait) var(--r-trait) 0 0; background: var(--bg); }
+.sd-pile:empty { background: var(--bg4); }
+
+/* La rétrospective de l'année : des chiffres, puis les séries sur un podium. */
+.sr-bloc { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-6) var(--sp-7); }
+.sr-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-4); margin: 0 0 var(--sp-5); }
+.sr-cases dt { color: var(--text2); font-size: var(--t-s); }
+.sr-cases dd { margin: var(--sp-1) 0 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; }
+.sr-cases small { display: block; margin-top: var(--sp-1); font-family: var(--font-body); font-size: var(--t-s); font-weight: 400; line-height: 1.4; color: var(--text3); }
+.sr-top h3 { margin: 0 0 var(--sp-3); font-size: var(--t-m); font-weight: 600; text-align: center; }
+.sr-top ol { --p1: 156px; --p2: 116px; display: grid; grid-template-columns: var(--p2) var(--p1) var(--p2); justify-content: center; gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
+.sr-top li { min-width: 0; text-align: center; font-size: var(--t-s); }
+/* La première au milieu, la deuxième à sa gauche : l'ordre lu reste 1, 2, 3. */
+.sr-top li:nth-child(1) { order: 2; } .sr-top li:nth-child(2) { order: 1; } .sr-top li:nth-child(3) { order: 3; }
+.sr-top li + li { padding-top: calc((var(--p1) - var(--p2)) * 1.5); }
+.sr-top a { display: block; color: var(--text); font-weight: 600; text-decoration: none; }
+.sr-top a:hover .retro-titre { text-decoration: underline; text-underline-offset: 3px; }
+.sr-couv { position: relative; display: block; margin-bottom: var(--sp-5); }
+.sr-couv .st-vig { display: block; width: 100%; border-radius: var(--carte-rayon); box-shadow: var(--e-couverture); }
+.sr-rang { position: absolute; left: 50%; bottom: -16px; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: var(--text); color: var(--bg); font-family: var(--font-head); font-size: var(--t-m); }
+.retro-titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.4; overflow-wrap: anywhere; }
+.sr-top small { color: var(--text2); font-size: var(--t-s); }
 .sr-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
 /* Comparer deux périodes (STA-02). */
@@ -153,6 +203,18 @@
 
 /* L'objectif de la semaine et le défi de l'année, côte à côte. */
 .so-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--sp-4) var(--sp-6); }
+/* UXD-88 : l'avancée fait le tour, le détail à côté. */
+.so-fixe { display: grid; grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--sp-4); align-content: start; }
+.so-fixe > * { grid-column: 2; }
+.so-anneau { grid-column: 1; grid-row: 1 / span 4; position: relative; display: grid; place-items: center; width: 88px; height: 88px; }
+.so-anneau svg { grid-area: 1 / 1; }
+.so-anneau > svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.so-anneau > svg circle { fill: none; stroke: var(--bg4); stroke-width: 4; }
+.so-anneau > svg .so-fait { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray var(--transition2); }
+.so-anneau b { grid-area: 1 / 1; display: grid; font-family: var(--font-head); font-size: var(--t-l); color: var(--text); }
+.so-anneau b svg { color: var(--text3); }
+.so-plein > svg .so-fait { stroke: var(--green-text, var(--green)); }
+.so-plein b svg { color: var(--green-text, var(--green)); }
 .so-fixe h3 { font-size: var(--t-s); font-weight: 600; color: var(--text); margin: 0; }
 .so-etat { margin: 0; font-size: var(--t-s); color: var(--text2); font-variant-numeric: tabular-nums; }
 .so-fixe .so-aide { margin-top: var(--sp-2); }
@@ -166,19 +228,19 @@
 /* STA-06 : vitesse de lecture et temps pour rattraper. */
 #stVitesse[hidden] { display: none; }
 .sv-phrase { margin: 0 0 var(--sp-2); color: var(--text2); font-size: var(--t-s); line-height: 1.55; }
-.sv-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
-.sv-liste li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); }
-.sv-liste a { color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.sv-liste li { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--t-s); }
+.sv-liste a { flex: 1; color: var(--text); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-liste span { flex-shrink: 0; color: var(--text3); }
 
 /* STA-03 : temps par série, source, genre et auteur — un vrai tableau. */
-.stt-vues { margin: 0 0 var(--sp-3); }
 .stt-table { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
 .stt-table caption { text-align: left; color: var(--text3); padding-bottom: var(--sp-2); }
 .stt-table th, .stt-table td { padding: var(--sp-2) var(--sp-2); border-bottom: 1px solid var(--border2); text-align: left; vertical-align: middle; }
 .stt-table thead th { color: var(--text3); font-weight: 600; }
 .stt-table tbody th { font-weight: 500; color: var(--text); max-width: 22ch; overflow-wrap: anywhere; }
 .stt-table tbody th a { color: inherit; }
+.stt-table .st-vig { display: inline-block; vertical-align: middle; margin-right: var(--sp-3); }
 .stt-table td { color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stt-barre { display: inline-block; width: calc(var(--stt-part, 0%) * 0.6); max-width: 60%; height: 6px; margin-right: var(--sp-2); border-radius: var(--r-controle); background: var(--accent); vertical-align: middle; }
 .stt-note { margin: var(--sp-2) 0 0; color: var(--text3); font-size: var(--t-s); }
@@ -188,11 +250,21 @@
   .sp-table th { overflow-wrap: anywhere; }
 }
 
-/* Au téléphone, les six chiffres tiennent en deux rangées. */
+@media (max-width: 1240px) { .sr-top ol { --p1: 128px; --p2: 96px; gap: var(--sp-3); } }
+@media (max-width: 820px) {
+  .st-une, .sr-bloc { grid-template-columns: minmax(0, 1fr); }
+  .sr-top { order: -1; }
+}
+/* Au téléphone, l'affiche tient dans le premier écran. */
 @media (max-width: 640px) {
-  .st-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); }
+  .st-une { min-height: 398px; gap: var(--sp-5); padding: var(--sp-5) var(--sp-4) var(--sp-4); --decor-texte: 100%; }
+  .st-cards { gap: var(--sp-4) var(--sp-2); }
   .st-card .v { font-size: var(--t-2xl); }
-  .st-card .l { font-size: var(--t-xs); margin-top: var(--sp-1); }
+  .st-card .l { font-size: var(--t-xs); line-height: 1.3; margin-top: var(--sp-1); max-width: 12ch; }
+  .st-card:first-child .l { max-width: none; margin-top: var(--sp-2); font-size: var(--t-m); }
+  .st-sem-barres { --plot: 88px; }
+  .sr-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sd-mois small { width: 1.2ch; overflow: hidden; text-transform: uppercase; }
   .st-panel { padding-top: var(--sp-4); }
   .st-grille { gap: var(--sp-5); }
   .st-export > div { flex-basis: 100%; }

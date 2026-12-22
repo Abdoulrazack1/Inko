@@ -107,7 +107,10 @@ test('les graphiques portent leur nom ou se taisent', () => {
     assert.match(panneau, /\$\{legende\}/, 'la légende reste accolée au graphe');
     assert.ok(panneau.indexOf('${legende}') < panneau.indexOf('tableauRepartition(d, sources,'),
         'le tableau vient après la légende, pas entre le graphe et elle');
-    assert.match(SRC, /margin:14px 0 4px" aria-hidden="true">\$\{colonnes\}/);
-    assert.match(fn('statusPanel'), /aria-hidden="true">\$\{bar\}/);
-    assert.match(fn('objectifFixe'), /aria-hidden="true"><span id="\$\{id\}Fill"/);
+    assert.match(SRC, /class="sd-barres" aria-hidden="true">\$\{colonnes\}/);
+    assert.match(fn('statusPanel'), /class="st-part" aria-hidden="true">/);
+    // UXD-88 : l'objectif est un anneau ; l'état (« 5 / 15 chapitres ») se lit à côté.
+    assert.match(fn('objectifFixe'), /\$\{anneau\(id, valeur \? pct : null\)\}/);
+    assert.match(fn('anneau'), /class="so-anneau.*?" aria-hidden="true"><svg/);
+    assert.match(fn('semaine'), /role="img" aria-label="\$\{jours\.map/);
 });
