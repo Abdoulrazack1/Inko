@@ -20,7 +20,7 @@ function ancre(titre) {
         .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-/** [{ id, titre, blocs: [['h'|'p'|'li'|'ol'|'code', texte]] }], dans l'ordre du fichier. */
+/** [{ id, titre, theme, blocs: [['h'|'p'|'li'|'ol'|'code', texte]] }], dans l'ordre du fichier. */
 function lire(md) {
     const sujets = [];
     let s = null, bloc = null, clos = null;
@@ -30,8 +30,10 @@ function lire(md) {
             continue;
         }
         const tete = /^## (.+)$/.exec(ligne);
-        if (tete) { s = { id: ancre(tete[1]), titre: tete[1].trim(), blocs: [] }; sujets.push(s); bloc = null; continue; }
+        if (tete) { s = { id: ancre(tete[1]), titre: tete[1].trim(), theme: '', blocs: [] }; sujets.push(s); bloc = null; continue; }
         if (!s) continue;
+        const theme = /^<!-- thème : (.+) -->$/.exec(ligne);
+        if (theme) { s.theme = theme[1].trim(); continue; }
         if (/^```/.test(ligne)) { clos = ''; bloc = ['code', '']; s.blocs.push(bloc); continue; }
         if (!ligne.trim()) { bloc = null; continue; }
         const h = /^###+ (.*)$/.exec(ligne), li = /^\s{0,3}[-*] (.*)$/.exec(ligne), ol = /^\s{0,3}\d+\. (.*)$/.exec(ligne);

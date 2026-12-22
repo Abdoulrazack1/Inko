@@ -3,35 +3,61 @@ const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
 test.use({ serviceWorkers: 'block', viewport: { width: 1280, height: 900 } });
 
-test('les sujets, la recherche sans accents, et rien trouvé', async ({ page }) => {
+test('les thèmes, la recherche sans accents, et rien trouvé', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/aide.html');
-    const sujets = page.locator('.ai-sujet');
-    await expect(sujets.first()).toBeVisible();
-    const total = await sujets.count();
-    expect(total).toBeGreaterThan(4);
-    await expect(page.locator('#aiSommaire li')).toHaveCount(total);
-    await expect(page.locator('.ai-sujet pre').first()).toBeAttached();
+    await expect(page.getByRole('heading', { name: 'Romans', level: 2 })).toBeVisible();
+    expect(await page.locator('.ai-theme a').count()).toBeGreaterThan(40);
 
-    await page.getByLabel('Chercher dans l’aide').fill('TELEPHONE rattrape');
-    await expect(page.locator('.ai-sujet:not([hidden])')).toHaveCount(1);
-    await expect(page.locator('.ai-sujet:not([hidden]) h2')).toHaveText('Connecter mon téléphone au PC');
-    await expect(page.locator('#aiCompte')).toHaveText(`1 sujet sur ${total}`);
+    const champ = page.getByLabel('Chercher dans l’aide');
+    await champ.fill('TELEPHONE rattrape');
+    const reponses = page.locator('.ai-reponses a');
+    await expect(reponses).toHaveCount(1);
+    await expect(reponses.locator('b')).toHaveText('Connecter mon téléphone au PC');
+    await expect(reponses.locator('mark').first()).toHaveText('téléphone');
+    await expect(page.locator('#aiCompte')).toHaveText('1 sujet pour « TELEPHONE rattrape »');
     await expect(page).toHaveURL(/q=TELEPHONE/);
 
-    await page.getByLabel('Chercher dans l’aide').fill('zzzintrouvable');
-    await expect(page.locator('.ai-sujet:not([hidden])')).toHaveCount(0);
-    await expect(page.locator('#aiVide')).toContainText('Rien sur « zzzintrouvable » dans l’aide');
-    await page.locator('#aiVide').getByRole('button', { name: 'Tout afficher' }).click();
-    await expect(page.locator('.ai-sujet:not([hidden])')).toHaveCount(total);
-    await expect(page.getByLabel('Chercher dans l’aide')).toBeFocused();
+    await champ.fill('zzzintrouvable');
+    await expect(reponses).toHaveCount(0);
+    await expect(page.locator('#aiVue')).toContainText('Rien sur « zzzintrouvable » dans l’aide');
+    await page.locator('#aiVue').getByRole('button', { name: 'Tout afficher' }).click();
+    await expect(page.getByRole('heading', { name: 'Romans', level: 2 })).toBeVisible();
+    await expect(champ).toBeFocused();
 });
 
-test('un lien vers un sujet, et une recherche dans l’adresse', async ({ page }) => {
+test('un sujet s’ouvre seul, en haut ; Retour ramène à la recherche', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
-    await page.goto('/aide.html?q=sauvegarde#sauvegarder-et-restaurer');
-    await expect(page.locator('#sauvegarder-et-restaurer')).toBeFocused();
+    await page.goto('/aide.html?q=sauvegarde');
+    const reponse = page.locator('.ai-reponses a', { hasText: 'Sauvegarder et restaurer' });
+    await reponse.click();
+    await expect(page.locator('.ai-sujet')).toHaveCount(1);
+    await expect(page.locator('.ai-sujet > h2')).toBeFocused();
+    await expect(page.locator('.ai-sujet > h2')).toBeInViewport();
+    await expect(page).toHaveTitle('Inko — Sauvegarder et restaurer');
+    await expect(page.locator('.ai-voisins [aria-current]')).toHaveText('Sauvegarder et restaurer');
+    await page.goBack();
+    await expect(reponse).toBeVisible();
     await expect(page.getByLabel('Chercher dans l’aide')).toHaveValue('sauvegarde');
+    await page.goForward();
+    await page.getByRole('link', { name: 'Tous les sujets' }).click();
+    await expect(page.locator('.ai-theme')).not.toHaveCount(0);
+    await expect(page).toHaveURL(/aide\.html$/);
+});
+
+test('un lien direct vers un sujet ; au téléphone, les thèmes se déplient', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/aide.html#sauvegarder-et-restaurer');
+    await expect(page.locator('.ai-sujet > h2')).toHaveText('Sauvegarder et restaurer');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/aide.html');
+    const lien = page.getByRole('link', { name: 'Changer la voix qui lit un roman' });
+    await expect(lien).toBeHidden();
+    await page.locator('summary', { hasText: 'Romans' }).click();
+    await expect(lien).toBeVisible();
+    expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await lien.click();
+    await expect(page.locator('.appbar-titre')).toHaveText('Changer la voix qui lit un roman');
 });
 
 test('copier mon diagnostic, ou le voir si la copie est refusée', async ({ page, context }) => {
