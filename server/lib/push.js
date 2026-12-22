@@ -70,6 +70,8 @@ async function sendPush(userId, payload) {
     envoyerAuxTelephones(userId, payload).catch(() => {});
     // FEA-30 : et vers le canal de l’instance (ntfy, Gotify, webhook), s’il est réglé.
     require('./notif-sortantes').relayer(pool, userId, payload).catch(() => {});
+    // MAJ-05 : et vers les canaux choisis par ce compte (courriel, Discord, Telegram…).
+    require('./canaux-notif').relayer(userId, payload).catch(() => {});
     if (!webpush() || !loadKeys()) return;
     let subs;
     try { [subs] = await pool.query('SELECT id, endpoint, p256dh, auth FROM push_subscriptions WHERE user_id = ?', [userId]); }

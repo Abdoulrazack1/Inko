@@ -60,7 +60,7 @@
       </div>
       <aside class="dl-reglages" aria-labelledby="dlReglagesTitre">
         <h2 id="dlReglagesTitre">Sur cet appareil</h2>
-        <label class="dl-prechauffe"><input type="checkbox" id="dlPrechauffe">
+        <label class="dl-prechauffe"><input type="checkbox" class="bascule" id="dlPrechauffe">
           <span>Préparer les prochains chapitres sur secteur et en Wi-Fi
             <span class="dl-prechauffe-note">Les chapitres qui suivent ta position, pour tes cinq séries en cours ; ceux que tu as dépassés sont retirés. Jamais sur le réseau mobile.</span></span>
         </label>
@@ -93,9 +93,9 @@
             <select id="dlApresLecture"><option value="">Jamais</option><option value="0">Dès qu’un chapitre est lu</option><option value="3">3 chapitres plus loin</option><option value="5">5 chapitres plus loin</option><option value="10">10 chapitres plus loin</option></select>
             <span class="dl-budget-note">Un chapitre avec un signet est toujours gardé.</span>
           </label>
-          <label class="dl-prechauffe"><input type="checkbox" id="dlWifi"> <span>Jamais sur le réseau mobile</span></label>
-          <label class="dl-prechauffe"><input type="checkbox" id="dlSecteur"> <span>Seulement quand l’appareil est en charge</span></label>
-          <div class="dl-budget dl-plage"><label class="dl-prechauffe"><input type="checkbox" id="dlPlageOn"> <span>Seulement entre</span></label>
+          <label class="dl-prechauffe"><input type="checkbox" class="bascule" id="dlWifi"> <span>Jamais sur le réseau mobile</span></label>
+          <label class="dl-prechauffe"><input type="checkbox" class="bascule" id="dlSecteur"> <span>Seulement quand l’appareil est en charge</span></label>
+          <div class="dl-budget dl-plage"><label class="dl-prechauffe"><input type="checkbox" class="bascule" id="dlPlageOn"> <span>Seulement entre</span></label>
             <select id="dlPlageDe" aria-label="Heure de début"></select> <span>et</span> <select id="dlPlageA" aria-label="Heure de fin"></select></div>
         </details>
       </aside>

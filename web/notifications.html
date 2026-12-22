@@ -57,6 +57,7 @@
     </div>
     <!-- Audit AMEL-54 : le réglage vit à côté de ce qu'il produit. UXD-48 : à
          côté, et non devant : il repoussait la première notification. -->
+    <aside class="nt-cote" aria-label="Réglages des notifications">
     <div class="nt-prefs" id="ntPrefs" data-panneau="Réglages des notifications" hidden>
       <h2 class="nt-prefs-titre">Réglages</h2>
       <label class="nt-prefs-champ"><span>Me prévenir</span>
@@ -77,6 +78,14 @@
       </div>
       <span class="nt-prefs-note" id="ntWatched"></span>
     </div>
+    <!-- MAJ-05 : les mêmes notifications, ailleurs que dans Inko. -->
+    <section class="nt-prefs" id="ntCanaux" data-panneau="Recevoir ailleurs" aria-labelledby="ntCanauxTitre" hidden>
+      <h2 class="nt-prefs-titre" id="ntCanauxTitre">Recevoir ailleurs</h2>
+      <p class="nt-prefs-note" id="ntCanauxAide">Par courriel, Discord, Telegram, ntfy, Gotify ou un webhook, même quand Inko est fermé.</p>
+      <ul class="nt-canaux" id="ntCanauxListe"></ul>
+      <button type="button" class="btn btn-secondary btn-sm" id="ntCanalAjouter">Ajouter un canal</button>
+    </section>
+    </aside>
     </div>
   </div>
   </main>
@@ -92,6 +101,7 @@
   <script src="assets/js/cloche.js"></script>
   <script src="assets/js/actions-page.js"></script>
   <script src="assets/js/notifications.js"></script>
+  <script src="assets/js/notif-canaux.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
   <span id="page-prete" hidden></span>

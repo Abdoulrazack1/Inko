@@ -94,7 +94,8 @@ test('ntfy : texte, titre en en-tête, pas de lien relatif', async (t) => {
     await S.relayer(pool, idAdmin, NOTIF);
     const r = recues[0];
     assert.strictEqual(r.corps, 'Berserk · Chap. 375');
-    assert.strictEqual(decodeURIComponent(r.headers.title), 'Nouveau chapitre');
+    // ntfy lit un titre encodé selon la RFC 2047 ; en %20, il s'affichait tel quel.
+    assert.strictEqual(r.headers.title, `=?UTF-8?B?${Buffer.from('Nouveau chapitre').toString('base64')}?=`);
     assert.strictEqual(r.headers.authorization, 'Bearer tk_ntfy');
     assert.strictEqual(r.headers.click, undefined, 'un chemin du hub ne s’ouvrirait nulle part');
 });

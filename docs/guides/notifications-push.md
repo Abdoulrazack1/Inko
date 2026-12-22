@@ -105,7 +105,23 @@ d'Android (sinon : « Contenu masqué »). Android fige un canal à sa création
 une installation antérieure garde l'ancien réglage, modifiable dans
 **Android › Applications › Inko › Notifications**.
 
-### Vers ntfy, Gotify ou un webhook
+### Vers courriel, Discord, Telegram, ntfy, Gotify ou un webhook, par compte
+
+Sur la page **Notifications**, « Recevoir ailleurs » : chacun relie ses canaux
+(huit au plus). Relier envoie un essai ; rien n'est gardé s'il n'arrive pas.
+Les canaux reçoivent ce que reçoit la cloche, au même moment : heures calmes,
+résumé du jour et séries en sourdine s'appliquent. Plusieurs nouveautés
+arrivées ensemble font un seul message.
+
+- **Courriel** : demande un serveur SMTP (`SMTP_HOST`…). Un compte écrit à sa
+  propre adresse ; la personne qui gère le hub peut en choisir une autre.
+- **Telegram** : créer un robot avec @BotFather, lui écrire un message, coller
+  son jeton. Inko trouve la conversation.
+- **ntfy, Gotify, webhook** : l'adresse est libre. Seule la personne qui gère
+  le hub peut viser son réseau local ; les autres comptes, Internet seulement.
+- Les liens dans les messages demandent `APP_URL`, l'adresse publique du hub.
+
+### Vers ntfy, Gotify ou un webhook, pour l'instance
 
 Un hub auto-hébergé a souvent déjà son canal de notification. Inko y relaie
 les siennes, en plus du Web Push et de FCM :
