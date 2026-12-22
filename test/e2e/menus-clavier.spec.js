@@ -31,7 +31,7 @@ test('menu contextuel d’une carte : Maj+F10, flèches, lettre, Échap', async 
     await expect(lien).toBeFocused();
     // La touche Menu ouvre le même, une seule fois.
     await page.keyboard.press('ContextMenu');
-    await expect(page.locator('.mh-menu-carte')).toHaveCount(1);
+    await expect(page.locator('.mh-contexte')).toHaveCount(1);
     await page.keyboard.press('Escape');
 });
 

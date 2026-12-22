@@ -198,15 +198,19 @@
     box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.92), 0 0 0 1px rgba(0,0,0,.35);
     z-index:2; display:flex; align-items:center; justify-content:center;
     color: var(--sur-couleur); font-size: var(--t-s); line-height:1; }
-.lib2-card.selected .lib2-cover { outline:2px solid var(--accent); outline-offset:-2px; }
+/* Au-dessus de l’image : agrandie au survol, elle recouvrait un simple contour. */
+.lib2-card:is(.selected, .pris) .lib2-cover::after { content:''; position:absolute; top:0; right:0; bottom:0; left:0;
+    border:2px solid var(--accent); pointer-events:none; }
 .lib2-card.selected .lib2-check { background:var(--accent); box-shadow:none; }
 /* Une barre flottante est un calque : l’ombre y est légitime, le verre
    non. Le flou ramassait la grille de couvertures en une bouillie
    colorée sous les boutons ; un aplat opaque les laisse lisibles. */
-.lib2-bulkbar { position:fixed; left:50%; transform:translateX(-50%); bottom:18px;
-    z-index:50; display:flex; align-items:center; gap:10px;
+.lib2-bulkbar { position:fixed; left:calc(50% + var(--rail-l, 0px) / 2); transform:translateX(-50%); bottom:18px;
+    z-index:50; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:var(--sp-2);
+    width:max-content; max-width:calc(100vw - var(--rail-l, 0px) - 2 * var(--sp-4));
     background:var(--bg3); box-shadow:var(--shadow-3);
     border-radius:var(--radius2); padding:10px 14px; }
+.lib2-bulkbar .btn { padding-inline: var(--sp-2); }
 .lib2-bulkbar .count { font-weight:700; font-size:var(--t-s); }
 .lib2-bulkbar.hidden { display:none; }
 
@@ -368,6 +372,13 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
    la barre à chaque pas. */
 .lib-maj { position: relative; display: inline-flex; }
 #btnLibRefresh { min-width: 15.5em; justify-content: center; font-variant-numeric: tabular-nums; }
+/* Sur une ligne avec le reste : le mot revient quand la vérification tourne
+   (elle y compte ses séries) et là où la place ne manque pas. */
+@media (min-width: 1101px) and (max-width: 1500px) {
+  .lib2-toolbar #btnLibRefresh { min-width: 0; }
+  .lib2-toolbar #btnLibRefresh:not(.en-cours) .lib-maj-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lib2-toolbar #btnLibRefresh:not(.en-cours) svg { margin-right: 0 !important; }
+}
 #btnLibRefresh.en-cours { cursor: progress; }
 #btnLibRefresh.en-cours svg { animation: lib-maj-tourne 0.9s linear infinite; }
 @keyframes lib-maj-tourne { to { transform: rotate(360deg); } }

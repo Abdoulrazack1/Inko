@@ -78,9 +78,10 @@
 
         // En capture : la rangée est un lien, et porte ses propres boutons.
         liste.addEventListener('click', (e) => {
-            if (!actif) return;
             const r = e.target.closest('.chapter-row[data-chap]');
-            if (!r) return;
+            // UXD-23 : Ctrl+clic commence la sélection, sans passer par le bouton.
+            if (!r || (!actif && !((e.ctrlKey || e.metaKey) && !e.target.closest('button')))) return;
+            actif = true;
             e.preventDefault(); e.stopPropagation();
             const id = r.dataset.chap, oui = !choisis.has(id);
             const toutes = affiches(), de = toutes.indexOf(ancre), a = toutes.indexOf(id);
@@ -89,6 +90,40 @@
             ancre = id;
             peindre();
         }, true);
+
+        const jusquIci = (c) => o.chapitres().filter((x) => parseFloat(x.chapter) <= parseFloat(c.chapter));
+        const marquer = (lot, lu) => o.marquer(lot, lu).then(() => { if (actif) basculer(false); }, (err) => window.MH?.toastErreur?.(err));
+
+        // UXD-23 : le clic droit sur un chapitre. Maj + clic droit rend le menu du navigateur.
+        liste.addEventListener('contextmenu', async (e) => {
+            const r = e.target.closest('.chapter-row[data-chap]');
+            const c = r && !e.shiftKey && window.matchMedia('(any-hover: hover)').matches
+                && o.chapitres().find((x) => String(x.id) === r.dataset.chap);
+            if (!c) return;
+            e.preventDefault();
+            const b = r.getBoundingClientRect(), x = e.clientX || b.left + 24, y = e.clientY || b.top + 24;
+            try { await window.MH.charger('assets/js/menu-contexte.js'); } catch (err) { window.MH?.err?.('serie-chapitres.js', err); return; }
+            const lot = actif && choisis.size > 1 && choisis.has(r.dataset.chap) ? choix() : null;
+            const lu = r.classList.contains('chapter-row--read'), signet = r.querySelector('.chapter-bm');
+            const tel = (l) => o.telecharger && { ico: 'download', libelle: 'Télécharger', act: () => o.telecharger(l) };
+            const entrees = lot ? [
+                { ico: 'check', libelle: 'Marquer lus', act: () => marquer(lot, true) },
+                { ico: 'oeil', libelle: 'Marquer non lus', act: () => marquer(lot, false) },
+                tel(lot), null,
+                { ico: 'interdit', libelle: 'Tout désélectionner', act: () => basculer(false) },
+            ] : [
+                { ico: 'book', libelle: 'Lire ce chapitre', act: () => r.click() },
+                { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => window.open(r.href, '_blank', 'noopener') },
+                null,
+                { ico: lu ? 'oeil' : 'check', libelle: lu ? 'Marquer non lu' : 'Marquer lu', act: () => marquer([c], !lu) },
+                Number.isFinite(parseFloat(c.chapter)) && { ico: 'check', libelle: 'Lu jusqu’ici', act: () => marquer(jusquIci(c), true) },
+                signet && { ico: 'bookmark', libelle: signet.classList.contains('on') ? 'Retirer le signet' : 'Ajouter un signet', act: () => signet.click() },
+                tel([c]), null,
+                { ico: 'plus', libelle: 'Sélectionner', act: () => { actif = true; ancre = r.dataset.chap; choisis.add(ancre); peindre(); } },
+            ];
+            window.MH.menuContexte({ titre: lot ? `${lot.length} chapitres` : r.querySelector('.chapter-num')?.textContent.trim(),
+                x, y, declencheur: r, entrees: entrees.filter((k) => k || k === null) });
+        });
 
         barre.addEventListener('click', async (e) => {
             const b = e.target.closest('[data-sel]');
@@ -103,9 +138,8 @@
             let lot = choix();
             if (k === 'telecharger') { o.telecharger(lot); return basculer(false); }
             if (k === 'jusqu-ici') {
-                const borne = parseFloat(lot[0]?.chapter);
-                if (!Number.isFinite(borne)) return;
-                lot = o.chapitres().filter((c) => parseFloat(c.chapter) <= borne);
+                if (!Number.isFinite(parseFloat(lot[0]?.chapter))) return;
+                lot = jusquIci(lot[0]);
             }
             b.disabled = true;
             try { await o.marquer(lot, k !== 'non-lus'); basculer(false); } catch (err) { window.MH?.toastErreur?.(err); peindre(); }

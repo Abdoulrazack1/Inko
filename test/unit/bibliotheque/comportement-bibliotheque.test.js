@@ -157,9 +157,10 @@ test('clic droit sur une carte : le menu ; Maj rend celui du navigateur', async 
     await p.attendre(() => p.cartes().length === 2, 'deux cartes');
     const droit = (shiftKey) => { const e = new p.w.MouseEvent('contextmenu', { bubbles: true, cancelable: true, shiftKey }); p.$('#libGrid .lib2-card').dispatchEvent(e); return e.defaultPrevented; };
     assert.equal(droit(true), false);
-    assert.equal(p.$('.mh-menu-carte'), null);
+    assert.equal(p.$('.mh-contexte'), null);
     assert.equal(droit(false), true);
-    assert.match(p.texte('.mh-menu-carte'), /Ouvrir la série.*nouvel onglet.*Ranger dans une catégorie/s);
+    await p.attendre(() => p.$('.mh-contexte'), 'le menu');
+    assert.match(p.texte('.mh-contexte'), /Ouvrir la série.*nouvel onglet.*Ranger dans une catégorie/s);
 });
 
 test('un simple rafraîchissement garde les cartes déjà posées ; un nouveau tri repart du début', async (t) => {

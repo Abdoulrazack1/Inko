@@ -299,8 +299,9 @@ Laisse vide pour retirer la catégorie.`
     }
 
     // ── Appui long : le menu ────────────────────────────────
-    function menu(ctx) {
-        if (!window.MH?.feuille) return;     // page sans feuille.js : les balayages restent
+    /** @param {{x: number, y: number}} [point] à la souris : un menu à cet endroit, pas une feuille. */
+    async function menu(ctx, point) {
+        if (!point && !window.MH?.feuille) return;     // page sans feuille.js : les balayages restent
         const boite = document.createElement('div');
         boite.className = 'mh-menu-carte';
         boite.setAttribute('role', 'menu');
@@ -318,10 +319,23 @@ Laisse vide pour retirer la catégorie.`
         // une œuvre du catalogue qu'on n'a pas encore ajoutée n'a rien à ranger.
         const dansLaBiblio = ctx.carte.matches('.lib2-card');
 
-        const entrees = [
-            ctx.href && { ico: 'book', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
-            !TACTILE && ctx.href && { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
+        // Clic droit sur une des séries choisies : le menu vaut pour toutes.
+        const S = window.MHSelection;
+        const lot = S?.actif() ? S.choisis() : [];
+        const clic = (id) => () => document.getElementById(id)?.click();
+        const entrees = point && lot.length > 1 && lot.includes(ctx.id) ? [
+            { ico: 'check', libelle: 'Marquer lu', act: clic('bulkLu') },
+            { ico: 'download', libelle: 'Télécharger…', act: clic('bulkTelecharger') },
+            { ico: 'folder', libelle: 'Catégorie…', act: clic('bulkCategory') },
+            { ico: 'plus', libelle: 'Étiquettes…', act: clic('bulkEtiquettes') },
+            null,
+            { ico: 'corbeille', libelle: 'Retirer', danger: true, act: clic('bulkDelete') },
+            { ico: 'interdit', libelle: 'Tout désélectionner', act: () => S.quitter() },
+        ] : [
+            !!ctx.href && { ico: 'book', libelle: 'Ouvrir la série', act: () => { window.location.href = ctx.href; } },
+            !TACTILE && !!ctx.href && { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
             window.MH.apercuRapide && ctx.id && { ico: 'oeil', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
+            null,
             dansLaBiblio && { ico: 'folder', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
             // BIB-20 : archiver plutôt que retirer, quand la page sait le faire.
             dansLaBiblio && window.MH.archivage && ctx.id && {
@@ -335,10 +349,20 @@ Laisse vide pour retirer la catégorie.`
                 act: () => coeur.click(),
             },
             listes && { ico: 'plus', libelle: 'Ajouter à une liste', act: () => listes.click() },
+            point && S && dansLaBiblio && { ico: 'plus', libelle: S.choisis().includes(ctx.id) ? 'Désélectionner' : 'Sélectionner', act: () => S.basculer(ctx.id, ctx.carte) },
+            null,
             { ico: 'download', libelle: 'Télécharger le prochain chapitre', act: () => telechargerProchain(ctx) },
             !dansLaBiblio && window.MH.masquage && ctx.id && { ico: 'interdit', libelle: 'Pas intéressé', act: () => pasInteresse(ctx) },
             { ico: 'check', libelle: 'Marquer la série comme lue', act: () => marquerSerieLue(ctx) },
-        ].filter(Boolean);
+        ].filter((e) => e || e === null);   // `null` : un trait, à la souris
+
+        if (point) {
+            try { await window.MH.charger('assets/js/menu-contexte.js'); }
+            catch (e) { window.MH.err?.('cartes-gestes.js', e); return; }
+            const n = lot.length;
+            return window.MH.menuContexte({ entrees, x: point.x, y: point.y, declencheur: ctx.carte,
+                titre: entrees[0].libelle === 'Marquer lu' ? `${n} séries` : ctx.titre || 'Série' });
+        }
 
         const f = MH.feuille({
             titre: ctx.titre || 'Série',
@@ -346,7 +370,7 @@ Laisse vide pour retirer la catégorie.`
             contenu: boite,
         });
 
-        for (const e of entrees) {
+        for (const e of entrees.filter(Boolean)) {
             const b = document.createElement('button');
             b.type = 'button';
             b.setAttribute('role', 'menuitem');
@@ -560,17 +584,18 @@ Laisse vide pour retirer la catégorie.`
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) return;
             const carte = /** @type {Element} */ (e.target).closest?.(CARTES);
-            if (!carte || !window.MH?.feuille) return;
+            if (!carte) return;
             e.preventDefault();
             ouvertAuClavier = Date.now();
-            menu(contexte(carte));
+            const r = carte.getBoundingClientRect();
+            menu(contexte(carte), { x: r.left + 24, y: Math.max(8, r.top + 24) });
         });
         document.addEventListener('contextmenu', (e) => {
             const carte = e.target.closest?.(CARTES);
-            if (!carte || e.shiftKey || !window.MH?.feuille) return;
+            if (!carte || e.shiftKey) return;
             e.preventDefault();
             if (Date.now() - ouvertAuClavier < 500) return;   // déjà ouvert par la touche
-            menu(contexte(carte));
+            menu(contexte(carte), { x: e.clientX, y: e.clientY });
         });
         return;
     }
