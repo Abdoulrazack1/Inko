@@ -107,8 +107,13 @@ test('push.js envoie à chaque abonnement et purge ceux que le service a oublié
     finally { transport.envoyer = vrai; }
     assert.strictEqual(envois.length, 2);
     assert.deepStrictEqual(JSON.parse(envois[0][1]), { title: 'T', body: 'B' });
-    await new Promise(r => setTimeout(r, 50));   // la purge ne bloque pas l'envoi
-    const [restants] = await pool.query('SELECT endpoint FROM push_subscriptions WHERE user_id = ?', [uid]);
+    // La purge ne bloque pas l'envoi : on l'attend, sans parier sur sa durée.
+    let restants = [];
+    for (let i = 0; i < 100; i++) {
+        [restants] = await pool.query('SELECT endpoint FROM push_subscriptions WHERE user_id = ?', [uid]);
+        if (restants.length < 2) break;
+        await new Promise(r => setTimeout(r, 50));
+    }
     assert.deepStrictEqual(restants.map(r => r.endpoint), [vivant.endpoint]);
 });
 
