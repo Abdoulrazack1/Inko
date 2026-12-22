@@ -26,6 +26,7 @@
         if (d.toDateString() === new Date().toDateString()) return 'Aujourd’hui';
         return d.toDateString() === hier.toDateString() ? 'Hier' : MH.date(d, 'longue');
     }
+    const nomChapitre = (c, unite) => (c.chapitre == null ? 'Sans numéro' : `${unite} ${MH.chapNum(c.chapitre)}`);
     function rendreSerie(s) {
         const info = infos.get(s.mangaId) || {}, titre = s.titre || info.titre || s.mangaId;
         const repli = MH.placeholderCover(s.mangaId), unite = MH.unitLabel(s.source, { short: true });
@@ -33,10 +34,9 @@
             <img class="hi-couv" src="${MH.brut(MH.cover(s.cover || info.cover, repli))}" data-repli="${MH.brut(repli)}" alt="" loading="lazy">
             <div class="hi-corps">
                 <div class="hi-tete"><a class="hi-titre" href="serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}">${titre}</a>
-                    <button type="button" class="btn btn-ghost btn-sm" data-serie="${s.mangaId}" data-titre="${titre}" aria-label="Retirer toute la série : ${titre}">Retirer la série</button></div>
+                    <button type="button" class="hi-plus" data-gerer="${s.mangaId}" aria-haspopup="dialog" aria-label="Retirer de l’historique : ${titre}">${MH.brut(MH.icon('points', 18))}</button></div>
                 <ul class="hi-chapitres">${s.chapitres.map((c) => {
-                    const nom = c.chapitre == null ? 'Sans numéro' : `${unite} ${MH.chapNum(c.chapitre)}`;
-                    return MH.html`<li><a href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" title="Relire">${nom}</a><button type="button" data-manga="${c.mangaId}" data-chapitre="${c.chapterId}" aria-label="Retirer de l’historique : ${titre}, ${nom}">×</button></li>`;
+                    return MH.html`<li><a href="${MH.readerHref(c.mangaId, c.chapterId, c.source)}" title="Relire">${nomChapitre(c, unite)}</a></li>`;
                 })}</ul>
             </div></li>`;
     }
@@ -94,6 +94,23 @@
         if (!zone().contains(document.activeElement)) peindre();
     }
 
+    // Retirer est rare : une croix par chapitre et un bouton par série
+    // encombraient chaque ligne. Tout est dans une feuille, derrière « ⋯ ».
+    function gerer(id) {
+        const vus = lectures.filter((l) => l.mangaId === id);
+        const titre = vus[0].titre || infos.get(id)?.titre || id, unite = MH.unitLabel(vus[0].source, { short: true });
+        const liste = document.createElement('ul');
+        liste.className = 'hi-gerer';
+        liste.innerHTML = MH.html`${vus.map((c) => MH.html`<li><span>${nomChapitre(c, unite)}</span><small>${MH.date(new Date(c.luLe), 'courte')}</small>
+            <button type="button" class="btn btn-ghost btn-sm" data-manga="${id}" data-chapitre="${c.chapterId}" aria-label="Retirer ${nomChapitre(c, unite)}">Retirer</button></li>`)}`;
+        const f = MH.feuille({ titre, hauteur: 'filtres', contenu: liste,
+            actions: [{ libelle: 'Retirer toute la série', onClick: (x) => { x.fermer(); retirer({ dataset: { serie: id, titre } }); } }] });
+        liste.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-chapitre]');
+            if (b) { f.fermer(); retirer(b); }
+        });
+    }
+
     async function retirer(b) {
         const serie = b.dataset.serie, id = serie || b.dataset.manga;
         const ok = await MH.confirm(serie ? `Retirer toute la série « ${b.dataset.titre} » de ton historique ?` : 'Retirer ce chapitre de ton historique ?', {
@@ -123,8 +140,8 @@
         });
         zone().addEventListener('click', (e) => {
             if (e.target.id === 'hiSuite') { e.target.disabled = true; charger(true); return; }
-            const b = e.target.closest('button[data-serie], button[data-chapitre]');
-            if (b) retirer(b);
+            const b = e.target.closest('[data-gerer]');
+            if (b) gerer(b.dataset.gerer);
         });
         await (window.API?.ready || Promise.resolve());
         if (!window.API.isLoggedIn()) { zone().innerHTML = MH.guestNotice(); return; }
