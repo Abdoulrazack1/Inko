@@ -91,14 +91,7 @@ test('la couleur de marque ne va pas sur le mobilier du profil', () => {
     // d'accent, comme les filtres de quatre autres pages.
     const nav = regle('.sidebar-nav-item.active');
     assert.ok(nav && !/rgba\(255,107,26/.test(nav));
-    assert.match(nav, /background: var\(--bg3\)/);
-    assert.match(nav, /inset 2px 0 0 var\(--accent\)/, 'un filet à gauche');
-    for (const sel of ['.pref-btn.active', '.lib-filter-btn.active']) {
-        assert.ok(!/rgba\(255,107,26/.test(regle(sel)), `${sel}`);
-    }
-    // Deux cartes se distinguaient par la COULEUR de leur filet.
-    assert.match(regle('.footer-mini-card.orange-border'), /inset 3px 0 0/);
-    assert.match(regle('.footer-mini-card.green-border'), /inset 3px 0 0/);
+    assert.match(nav, /inset 0 -2px 0 var\(--text\)/, 'un trait dessous, comme dans la bibliothèque');
 });
 
 test('un panneau est un fond OU un filet', () => {
@@ -130,4 +123,16 @@ test('rien ne descend sous onze pixels sur le profil', () => {
         if (Number(m[3]) < 11) fautes.push(`${m[1].trim()} — ${m[3]}px`);
     }
     assert.deepEqual(fautes, [], `sous le plancher :\n  ${fautes.join('\n  ')}`);
+});
+
+test('le profil ne répète ni les réglages ni le menu, et n’affiche aucun faux réglage (UXD-53)', () => {
+    const JS = lire('web', 'assets', 'js', 'profil.js');
+    for (const parti of ['prefs-card', 'profilConnections', 'miniDownloads', 'tab-lists', 'MES COLLECTIONS']) {
+        assert.ok(!HTML.includes(parti), `${parti} a sa place ailleurs`);
+    }
+    // « Sauvegarder automatiquement », « Synchroniser », « Garder plus
+    // longtemps » : trois commandes qui disaient « Activé ✓ » sans rien faire.
+    for (const m of HTML.matchAll(/<div class="toggle[^>]*>/g)) assert.match(m[0], /data-privacy="/, m[0]);
+    // Le lien partagé mène au profil public, pas à celui de qui l'ouvre.
+    assert.match(JS, /\/u\.html\?u=\$\{encodeURIComponent\(API\.user/);
 });

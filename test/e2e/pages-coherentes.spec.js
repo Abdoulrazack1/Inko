@@ -5,6 +5,23 @@ const { figer } = require('../helpers/donnees-figees');
 
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
+test('profil : une rangée d’onglets, une semaine par colonne, le lien partagé est public', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+    await page.setViewportSize({ width: 390, height: 844 });
+    await figer(page, 'light');
+    await page.goto('/profil.html');
+    const nav = page.getByRole('navigation', { name: 'Sections du profil' });
+    await expect(nav.getByRole('link')).toHaveCount(5);
+    const case_ = page.locator('.heatmap-cell').filter({ visible: true });
+    expect(await case_.count()).toBeGreaterThan(120);
+    expect((await case_.first().boundingBox())?.width).toBeGreaterThan(8);
+    await nav.getByRole('link', { name: 'Confidentialité' }).click();
+    await expect(page.getByRole('switch', { name: 'Profil privé' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Confidentialité' })).toBeInViewport({ ratio: 1 });
+    await page.locator('#btnPartagerProfil').click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/u\.html\?u=./);
+});
+
 for (const largeur of [1100, 1440, 1920]) {
     test(`toutes les pages commencent au même endroit, à ${largeur} px`, async ({ page }) => {
         test.setTimeout(90_000);

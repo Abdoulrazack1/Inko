@@ -180,13 +180,13 @@ test('le câblage ne dépend plus de la réussite des sections', () => {
     // le fichier, un `Promise.all` local est légitime — l'appelant a son
     // propre `catch` et ne tient aucun câblage derrière lui.
     const debut = src.indexOf("addEventListener('DOMContentLoaded'");
-    const fin = src.indexOf('renderMiniCards(),', debut);
+    const fin = src.indexOf('renderLastReview(),', debut);
     assert.ok(debut !== -1 && fin > debut, 'l’amorce doit rester repérable');
     const amorce = src.slice(debut, fin);
 
     assert.ok(amorce.indexOf('initHistoryFilters();') < amorce.indexOf('await Promise.'),
         'les filtres doivent être câblés AVANT l’attente des données');
-    for (const f of ['initToggles', 'initPrefBtns', 'bindDangerActions', 'wireExtraButtons']) {
+    for (const f of ['initToggles', 'bindDangerActions', 'wireExtraButtons']) {
         const i = amorce.indexOf(f + '();');
         assert.ok(i > -1 && i < amorce.indexOf('await Promise.'), f + ' aussi : une source lente ne rend pas les boutons morts');
     }

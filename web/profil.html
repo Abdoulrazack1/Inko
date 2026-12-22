@@ -68,7 +68,7 @@
       </div>
       <div class="profil-actions">
         <button class="btn btn-ghost btn-sm">Éditer</button>
-        <button class="btn btn-ghost btn-sm ic-btn"><span data-ico="externe"></span>Partager</button>
+        <button class="btn btn-ghost btn-sm ic-btn" id="btnPartagerProfil"><span data-ico="externe"></span>Partager</button>
       </div>
     </div>
   </div>
@@ -77,53 +77,15 @@
   <div class="profil-layout">
 
     <!-- Sidebar gauche -->
-    <aside class="profil-sidebar" aria-label="Sections du profil">
-      <div class="sidebar-section">
-        <div class="sidebar-section-label" id="sb-menu">Menu principal</div>
-        <nav class="sidebar-nav" aria-labelledby="sb-menu">
-          <a href="#tab-overview" class="sidebar-nav-item" data-tab="overview">
-            <span class="sidebar-nav-icon" data-ico="grid"></span> Vue d'ensemble
-          </a>
-          <!-- Audit N4/F.7 : l'onglet interne (compteurs factices, donuts jamais
-               mis à jour) est remplacé par un lien direct vers la page dédiée -->
-          <a href="bibliotheque.html" class="sidebar-nav-item">
-            <span class="sidebar-nav-icon" data-ico="book"></span> Ma bibliothèque
-          </a>
-          <a href="#tab-history" class="sidebar-nav-item" data-tab="history">
-            <span class="sidebar-nav-icon" data-ico="horloge"></span> Historique
-          </a>
-          <a href="#tab-lists" class="sidebar-nav-item" data-tab="lists">
-            <span class="sidebar-nav-icon" data-ico="folder"></span> Listes de lecture
-          </a>
-        </nav>
-      </div>
-      <div class="sidebar-section">
-        <div class="sidebar-section-label" id="sb-avis">Avis</div>
-        <nav class="sidebar-nav" aria-labelledby="sb-avis">
-          <a href="#tab-reviews" class="sidebar-nav-item" data-tab="reviews">
-            <span class="sidebar-nav-icon" data-ico="star"></span> Mes avis
-          </a>
-        </nav>
-      </div>
-      <div class="sidebar-section">
-        <div class="sidebar-section-label" id="sb-succes">Succès</div>
-        <nav class="sidebar-nav" aria-labelledby="sb-succes">
-          <a href="#tab-badges" class="sidebar-nav-item" data-tab="badges">
-            <span class="sidebar-nav-icon" data-ico="award"></span> Badges
-          </a>
-          <a href="stats.html" class="sidebar-nav-item">
-            <span class="sidebar-nav-icon" data-ico="chart"></span> Statistiques détaillées
-          </a>
-        </nav>
-      </div>
-      <div class="sidebar-section sidebar-bottom">
-        <nav class="sidebar-nav" aria-label="Réglages et compte">
-          <a href="parametres.html" class="sidebar-nav-item">
-            <span class="sidebar-nav-icon" data-ico="gear"></span> Paramètres
-          </a>
-        </nav>
-      </div>
-    </aside>
+    <!-- Les sections du profil, et elles seules : bibliothèque, listes,
+         statistiques et réglages sont déjà dans le menu de l'application. -->
+    <nav class="profil-sidebar" aria-label="Sections du profil">
+      <a href="#tab-overview" class="sidebar-nav-item" data-tab="overview"><span class="sidebar-nav-icon" data-ico="grid"></span> Vue d'ensemble</a>
+      <a href="#tab-history" class="sidebar-nav-item" data-tab="history"><span class="sidebar-nav-icon" data-ico="horloge"></span> Historique</a>
+      <a href="#tab-reviews" class="sidebar-nav-item" data-tab="reviews"><span class="sidebar-nav-icon" data-ico="star"></span> Mes avis</a>
+      <a href="#tab-badges" class="sidebar-nav-item" data-tab="badges"><span class="sidebar-nav-icon" data-ico="award"></span> Badges</a>
+      <a href="#tab-confidentialite" class="sidebar-nav-item" data-tab="confidentialite"><span class="sidebar-nav-icon" data-ico="lock"></span> Confidentialité</a>
+    </nav>
 
     <!-- Contenu principal -->
     <main class="profil-main">
@@ -203,10 +165,10 @@
           </div>
           <div class="card stat-mini-card">
             <div class="stat-mini-top">
-              <span class="stat-mini-icon" data-ico="layers"></span>
+              <span class="stat-mini-icon" data-ico="flame"></span>
             </div>
             <div class="stat-mini-num">—</div>
-            <div class="stat-mini-label">En bibliothèque</div>
+            <div class="stat-mini-label">Jours d’affilée</div>
           </div>
           <div class="card stat-mini-card">
             <div class="stat-mini-top">
@@ -221,7 +183,7 @@
         <div class="card activity-card">
           <div class="activity-header">
             <span class="activity-title">Activité de lecture</span>
-            <span class="activity-count"></span>
+            <a class="card-link" href="stats.html">Toutes mes statistiques</a>
           </div>
           <div class="heatmap" id="heatmap"></div>
           <div class="heatmap-legend">
@@ -285,129 +247,7 @@
           </div>
         </div>
 
-        <!-- Comptes connectés -->
-        <div class="overview-settings-row">
-          <div class="card connected-card">
-            <div class="card-title-row">
-              <span class="card-title">Comptes connectés</span>
-            </div>
-            <div id="profilConnections"></div>
-          </div>
-        </div>
-
-        <!-- Préférences + Confidentialité -->
-        <div class="overview-settings-row">
-          <div class="card prefs-card">
-            <div class="card-title-row">
-              <span class="card-title">Préférences de lecture</span>
-            </div>
-            <div class="prefs-grid">
-              <div class="pref-item">
-                <div class="pref-label">Sens de lecture</div>
-                <div class="pref-options">
-                  <button class="pref-btn active">Droite → Gauche</button>
-                  <button class="pref-btn">Gauche → Droite</button>
-                </div>
-              </div>
-              <div class="pref-item">
-                <div class="pref-label">Thème du lecteur</div>
-                <div class="pref-options">
-                  <button class="pref-btn active">Sombre</button>
-                  <button class="pref-btn">Clair</button>
-                </div>
-              </div>
-              <div class="pref-item">
-                <!-- Audit QUAL-05 : le libellé existait mais n'était relié à
-                     rien. Un curseur sans nom accessible est annoncé « curseur,
-                     100 » — sans dire de quoi. -->
-                <div class="pref-label" id="prefPageSizeLabel">Taille des pages</div>
-                <input type="range" class="pref-slider" min="50" max="150" value="100"
-                       aria-labelledby="prefPageSizeLabel">
-              </div>
-              <div class="pref-item">
-                <div class="pref-label">Mode de défilement</div>
-                <div class="pref-options">
-                  <button class="pref-btn active">Vertical</button>
-                  <button class="pref-btn">Horizontal</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Audit AMEL-61 : la confidentialité était tout ou rien, et deux
-               des trois interrupteurs (« Historique visible », « Partager les
-               avis ») n'étaient lus par AUCUN code — on les basculait sans
-               effet. Ils sont remplacés par les sections réellement publiées. -->
-          <div class="card privacy-card" id="confidentialite">
-            <div class="card-title">Confidentialité</div>
-            <div class="privacy-item">
-              <div class="privacy-info">
-                <div class="privacy-name">Profil privé</div>
-                <div class="privacy-desc">Masque tout ton profil public, y compris avatar et bio. Prime sur les réglages ci-dessous.</div>
-              </div>
-              <div class="toggle" data-privacy="privateProfile"></div>
-            </div>
-            <div class="privacy-item">
-              <div class="privacy-info">
-                <div class="privacy-name">Statistiques et badges</div>
-                <div class="privacy-desc">Chapitres lus, séries, jours d'affilée, badges obtenus.</div>
-              </div>
-              <div class="toggle on" data-privacy="showStats"></div>
-            </div>
-            <div class="privacy-item">
-              <div class="privacy-info">
-                <div class="privacy-name">Listes publiques</div>
-                <div class="privacy-desc">Les listes que tu as marquées « publique ».</div>
-              </div>
-              <div class="toggle on" data-privacy="showLists"></div>
-            </div>
-            <div class="privacy-item">
-              <div class="privacy-info">
-                <div class="privacy-name">Séries épinglées</div>
-                <div class="privacy-desc">La vitrine que tu choisis toi-même depuis une fiche série.</div>
-              </div>
-              <div class="toggle on" data-privacy="showPins"></div>
-            </div>
-            <div class="privacy-item">
-              <div class="privacy-info">
-                <div class="privacy-name">Bibliothèque</div>
-                <div class="privacy-desc">Les séries suivies avec leur statut. Désactivé par défaut.</div>
-              </div>
-              <div class="toggle" data-privacy="showLibrary"></div>
-            </div>
-            <div class="privacy-item" style="border-bottom:none">
-              <div class="privacy-info">
-                <div class="privacy-name">Ton profil vu par les autres</div>
-                <div class="privacy-desc">Voir ton profil exactement comme le voit une personne non connectée.</div>
-              </div>
-              <a class="btn btn-ghost btn-sm" id="btnApercuPublic" href="#">Aperçu public</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Footer cards (valeurs réelles) -->
-        <div class="overview-footer-cards">
-          <div class="card footer-mini-card green-border">
-            <div class="footer-mini-icon"></div>
-            <div class="footer-mini-label">Musique</div>
-          </div>
-          <div class="card footer-mini-card">
-            <div class="footer-mini-icon"></div>
-            <div class="footer-mini-label">Téléchargements</div>
-            <div class="footer-mini-val" id="miniDownloads">—</div>
-          </div>
-          <a class="card footer-mini-card orange-border" href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
-            <div class="footer-mini-icon"></div>
-            <div class="footer-mini-label">Inko</div>
-            <div class="footer-mini-val" id="miniPlan">Open-source · Gratuit</div>
-          </a>
-        </div>
-
       </div><!-- /tab-overview -->
-
-
-      <!-- Onglet « Ma bibliothèque » supprimé (audit N4/N5/N7/F.7) : compteurs
-           codés en dur, donuts SVG jamais mis à jour, boutons inertes — la page
-           dédiée bibliotheque.html fait référence, le lien de la sidebar y mène. -->
 
 
       <!-- ══════════════════════════════════════════════════
@@ -485,7 +325,7 @@
                 <div><div class="detail-label">Période</div><div class="detail-val">7 derniers jours</div></div>
                 <div><div class="detail-label">Chapitres / jour</div><div class="detail-val" id="hsPerDay">—</div></div>
                 <div><div class="detail-label">Chapitres (30 j)</div><div class="detail-val" id="hsChapters30">—</div></div>
-                <div><div class="detail-label">Streak actuelle</div><div class="detail-val" id="hsStreak">—</div></div>
+                <div><div class="detail-label">Jours d’affilée</div><div class="detail-val" id="hsStreak">—</div></div>
               </div>
             </div>
           </div>
@@ -493,32 +333,8 @@
 
         <!-- Options historique -->
         <div class="card history-options-card">
-          <div class="card-title">Options de l'historique</div>
+          <div class="card-title">Exporter ou effacer</div>
           <div class="history-options-row">
-            <div class="history-options-left">
-              <div class="history-option-item">
-                <div class="history-option-info">
-                  <div class="history-option-name">Sauvegarder automatiquement mon historique</div>
-                  <div class="history-option-desc">Permet de reprendre précisément là où tu t'es arrêté sur chaque série.</div>
-                </div>
-                <div class="toggle on"></div>
-              </div>
-              <div class="history-option-item">
-                <div class="history-option-info">
-                  <div class="history-option-name">Synchroniser entre appareils</div>
-                  <div class="history-option-desc">Retrouve ton historique sur mobile, tablette et web.</div>
-                </div>
-                <div class="toggle"></div>
-              </div>
-              <div class="history-option-item">
-                <div class="history-option-info">
-                  <div class="history-option-name">Garder l'historique plus longtemps</div>
-                  <div class="history-option-desc">Durée de conservation actuelle : <strong>12 mois</strong>.</div>
-                </div>
-                <button class="btn btn-ghost btn-xs">Modifier</button>
-              </div>
-            </div>
-            <div class="history-options-right">
               <div class="export-block">
                 <div class="export-title" style="color:var(--accent-text, var(--orange))">Exporter mon historique</div>
                 <div class="export-desc">Télécharge un fichier contenant toutes tes activités de lecture pour analyse personnelle ou sauvegarde.</div>
@@ -533,55 +349,10 @@
                 <button class="btn btn-ghost btn-sm" id="btnClearHist30" style="background:rgba(239,68,68,.15);color:#ef4444;width:100%;margin-top:8px">Effacer les 30 derniers jours</button>
                 <button class="btn btn-ghost btn-sm" id="btnClearHistAll" style="background:rgba(239,68,68,.2);color:#ef4444;width:100%;margin-top:6px">Effacer tout l'historique</button>
               </div>
-            </div>
           </div>
         </div>
       </div><!-- /tab-history -->
 
-
-      <!-- ══════════════════════════════════════════════════
-           TAB : LISTES DE LECTURE
-      ══════════════════════════════════════════════════ -->
-      <div class="tab-content" id="tab-lists">
-        <div class="tab-header-row">
-          <h2 class="tab-title">Listes de lecture</h2>
-        </div>
-
-        <div class="lists-layout">
-          <!-- Panel gauche : listes (rempli par profil.js — données réelles) -->
-          <div class="card lists-panel">
-            <div class="lists-panel-header">
-              <span class="lists-panel-title">MES COLLECTIONS</span>
-              <button class="btn btn-primary btn-xs" title="Créer une liste">+</button>
-            </div>
-            <div class="lists-section-label">SYSTÈME</div>
-            <div class="list-nav-item active" data-list="favoris">
-              <span class="list-nav-icon"></span>
-              <div>
-                <div class="list-nav-name">Favoris</div>
-                <div class="list-nav-count">…</div>
-              </div>
-            </div>
-            <div class="lists-section-label" style="margin-top:12px">PERSONNALISÉES</div>
-            <!-- listes personnalisées insérées ici par renderListsPanel() -->
-          </div>
-
-          <!-- Panel droit : détail de la liste sélectionnée -->
-          <div class="lists-detail">
-            <div class="card list-detail-header-card">
-              <div class="list-detail-icon"></div>
-              <div class="list-detail-info">
-                <div class="list-detail-name" id="listDetailName">Favoris</div>
-                <div class="list-detail-desc" id="listDetailCount" style="color:var(--text3);font-size:var(--t-s);margin-top:4px"></div>
-              </div>
-              <button class="btn btn-ghost btn-sm" id="listDeleteBtn" style="flex-shrink:0;align-self:flex-start;display:none">Supprimer</button>
-            </div>
-
-            <div class="list-manga-grid" id="listMangaGrid"></div>
-          </div>
-        </div>
-
-      </div><!-- /tab-lists -->
 
       <!-- ══════════════════════════════════════════════════
            TAB : MES AVIS
@@ -606,6 +377,64 @@
         <div id="badgesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px"></div>
       </div><!-- /tab-badges -->
 
+      <!-- ══════════════════════════════════════════════════
+           TAB : CONFIDENTIALITÉ
+      ══════════════════════════════════════════════════ -->
+      <div class="tab-content" id="tab-confidentialite">
+        <div class="tab-header-row">
+          <h2 class="tab-title">Confidentialité</h2>
+        </div>
+        <p class="tab-intro">Ce que les autres voient quand tu partages ton profil.</p>
+        <!-- Audit AMEL-61 : la confidentialité était tout ou rien, et deux
+             des trois interrupteurs (« Historique visible », « Partager les
+             avis ») n'étaient lus par AUCUN code — on les basculait sans
+             effet. Ils sont remplacés par les sections réellement publiées. -->
+        <div class="card privacy-card">
+          <div class="privacy-item">
+            <div class="privacy-info">
+              <div class="privacy-name">Profil privé</div>
+              <div class="privacy-desc">Masque tout ton profil public, y compris avatar et bio. Prime sur les réglages ci-dessous.</div>
+            </div>
+            <div class="toggle" data-privacy="privateProfile"></div>
+          </div>
+          <div class="privacy-item">
+            <div class="privacy-info">
+              <div class="privacy-name">Statistiques et badges</div>
+              <div class="privacy-desc">Chapitres lus, séries, jours d'affilée, badges obtenus.</div>
+            </div>
+            <div class="toggle on" data-privacy="showStats"></div>
+          </div>
+          <div class="privacy-item">
+            <div class="privacy-info">
+              <div class="privacy-name">Listes publiques</div>
+              <div class="privacy-desc">Les listes que tu as marquées « publique ».</div>
+            </div>
+            <div class="toggle on" data-privacy="showLists"></div>
+          </div>
+          <div class="privacy-item">
+            <div class="privacy-info">
+              <div class="privacy-name">Séries épinglées</div>
+              <div class="privacy-desc">La vitrine que tu choisis toi-même depuis une fiche série.</div>
+            </div>
+            <div class="toggle on" data-privacy="showPins"></div>
+          </div>
+          <div class="privacy-item">
+            <div class="privacy-info">
+              <div class="privacy-name">Bibliothèque</div>
+              <div class="privacy-desc">Les séries suivies avec leur statut. Désactivé par défaut.</div>
+            </div>
+            <div class="toggle" data-privacy="showLibrary"></div>
+          </div>
+          <div class="privacy-item" style="border-bottom:none">
+            <div class="privacy-info">
+              <div class="privacy-name">Ton profil vu par les autres</div>
+              <div class="privacy-desc">Voir ton profil exactement comme le voit une personne non connectée.</div>
+            </div>
+            <a class="btn btn-ghost btn-sm" id="btnApercuPublic" href="#">Aperçu public</a>
+          </div>
+        </div>
+      </div><!-- /tab-confidentialite -->
+
     </main>
   </div><!-- /profil-layout -->
 
@@ -619,9 +448,6 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
-  <script src="assets/js/downloads.js"></script>
-  <script src="assets/js/dl-regles.js"></script>
-  <script src="assets/js/dl-file.js"></script>
   <script src="assets/js/profil.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
