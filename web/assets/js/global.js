@@ -3591,9 +3591,13 @@
         // Doublon volontaire sur `bottom` : env() est du Chrome 69, et le
         // WebView d'Android 8 jette la declaration entiere au lieu de retomber
         // sur une valeur par defaut — meme raison qu'a la ligne ~478.
+        //
+        // Juste au-dessus de la barre d'onglets (95), sous les panneaux et les
+        // feuilles : il couvrait les reglages du lecteur, sans qu'on puisse les
+        // toucher avant de l'avoir ferme.
         bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;'
             + 'bottom:calc(12px + var(--mh-barre-onglets, 0px) + env(safe-area-inset-bottom, 0px));'
-            + 'z-index:9999;max-width:760px;margin:0 auto;background:var(--bg2);'
+            + 'z-index:96;max-width:760px;margin:0 auto;background:var(--bg2);'
             + 'border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);'
             + 'padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap';
         bar.innerHTML = `
