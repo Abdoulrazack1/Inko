@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/listes.css">
   <link rel="stylesheet" href="assets/css/bibliotheque.css">
+  <link rel="stylesheet" href="assets/css/bibliotheque-detail.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
@@ -87,6 +88,7 @@
           <button class="btn btn-secondary btn-sm lib-more-btn" id="btnLibMore" aria-haspopup="menu" aria-expanded="false" title="Plus d'actions" aria-label="Plus d'actions">⋯</button>
           <div class="lib-pop lib-pop--right lib-menu" id="libMoreMenu" role="menu" hidden>
             <button class="lib-menu-item" id="btnLibDensity" role="menuitem">Compact</button>
+            <button class="lib-menu-item bd-item" id="btnLibDetail" role="menuitemcheckbox" aria-checked="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16"/></svg>Panneau de détail</button>
             <button class="lib-menu-item" id="btnLibRandom" role="menuitem"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1.3" fill="currentColor" stroke="none"/></svg><span id="libRandomTxt">Ouvrir une série au hasard</span></button>
             <button class="lib-menu-item" id="btnLibVue" role="menuitem"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Enregistrer cette vue…</button>
             <button class="lib-menu-item" id="btnLibCats" role="menuitem"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Gérer les catégories…</button>
@@ -202,6 +204,7 @@
   <script src="assets/js/bibliotheque-lot.js"></script>
   <script src="assets/js/bibliotheque-groupes.js"></script>
   <script src="assets/js/bibliotheque.js"></script>
+  <script src="assets/js/bibliotheque-detail.js"></script>
   <script src="assets/js/bibliotheque-mobile.js"></script>
   <script src="assets/js/card-hover.js"></script>
   <script src="assets/js/migration.js"></script>

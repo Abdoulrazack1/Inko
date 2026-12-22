@@ -1602,7 +1602,7 @@
             // (Le commentaire reste ici : dans le gabarit, il partait 500 fois
             // dans le DOM.)
             return `
-            <a class="lib2-card ${selectMode ? 'selectable' : ''} ${isSel ? 'selected' : ''}" href="${MH.esc(href)}" data-manga-id="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}">
+            <a class="lib2-card ${selectMode ? 'selectable' : ''} ${isSel ? 'selected' : ''}${window.MHDetail?.ouverte() === f.mangaId ? ' lib2-card--ouverte' : ''}" href="${MH.esc(href)}" data-manga-id="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}">
                 <div class="lib2-cover">
                     <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
                     ${selectMode ? `<div class="lib2-check">${isSel ? '✓' : ''}</div>` : ''}
@@ -1628,6 +1628,20 @@
                     ${tri === 'rythme' ? `<div class="lib2-cat lib2-rythme">${MH.esc(libelleRythme(f) || 'Rythme pas encore connu')}</div>` : ''}
                 </div>
             </a>`;
+    }
+
+    /** UXD-22 : ce que le panneau de détail montre avant même d'interroger la source. */
+    function detailDe(f) {
+        const prog = progressByManga[f.mangaId];
+        const lus = (readByManga[f.mangaId] || []).length;
+        const fiche = `serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || prog?.source || '')}`;
+        return {
+            id: f.mangaId, source: f.source || prog?.source || '', titre: titreLisible(f), cover: f.cover,
+            statut: STATUS[f.status]?.[0], nomSource: MH.sourceName?.(f.source),
+            lus, total: Math.max(lus + unreadCount(f), Math.round(f.lastChapter || 0)), fiche,
+            lire: prog?.chapterId ? MH.readerHref(f.mangaId, prog.chapterId, f.source || prog.source) : '',
+            libelle: prog?.chapterId ? `Reprendre ${MH.unitLabel(f.source, { short: true })} ${MH.chapNum(prog.chapter)}` : '',
+        };
     }
 
     // ── Écouteurs délégués (audit PERF-05) ───────────────────
@@ -1688,7 +1702,21 @@
                 const chk = card.querySelector('.lib2-check');
                 if (chk) chk.textContent = selected.has(id) ? '✓' : '';
                 renderBulkBar();
+                return;
             }
+
+            // UXD-22 : clic simple, grand écran → le panneau. Tout autre clic
+            // (nouvel onglet, nouvelle fenêtre) reste celui d'un lien.
+            const choisie = e.target.closest('.lib2-card');
+            if (!choisie || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !window.MHDetail?.actif()) return;
+            const f = favs.find(x => String(x.mangaId) === choisie.dataset.mangaId);
+            if (!f) return;
+            e.preventDefault();
+            window.MHDetail.ouvrir(detailDe(f), choisie, { clavier: e.detail === 0 });
+        });
+        grid.addEventListener('dblclick', (e) => {
+            const carte = !selectMode && !e.target.closest('button') && e.target.closest('.lib2-card');
+            if (carte && window.MHDetail?.actif()) location.href = carte.href;
         });
     }
 

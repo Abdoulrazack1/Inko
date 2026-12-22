@@ -1,0 +1,40 @@
+/* UXD-22 : le panneau de détail de la bibliothèque, sur grand écran. */
+.bd-item { display: none; }
+@media (min-width: 1400px) {
+  .bd-item { display: flex; }
+  .bd-item::after { content: ""; margin-left: auto; width: 1ch; }
+  .bd-item[aria-checked="true"]::after { content: "✓"; color: var(--accent-text, var(--accent)); }
+}
+.bd-panneau { display: none; }
+.avec-detail .lib2-wrap { margin-right: 372px; max-width: none; }
+/* La barre latérale a déjà « Vérifier » : ici, la place va à la recherche. */
+.avec-detail .lib-maj { display: none; }
+.avec-detail .lib2-search { min-width: 140px; }
+.avec-detail .bd-panneau {
+  display: block; position: fixed; right: 0; bottom: var(--mh-dock-h, 0px); width: 372px; box-sizing: border-box;
+  top: calc(var(--header-h) + var(--titlebar-h, 0px)); z-index: 90;
+  padding: var(--sp-5); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg2); border-left: 1px solid var(--border);
+  animation: bd-entree var(--transition3) backwards;
+}
+:root:not(.tauri-app) .avec-detail .bd-panneau { top: var(--header-h); }
+@keyframes bd-entree { from { opacity: 0; transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { .avec-detail .bd-panneau { animation: none; } }
+
+.lib2-card--ouverte .lib2-cover { outline: 2px solid var(--accent); outline-offset: 3px; }
+.bd-fermer { position: absolute; top: var(--sp-3); right: var(--sp-3); font-size: var(--t-l); }
+.bd-couv { display: block; width: 148px; aspect-ratio: var(--carte-ratio); object-fit: cover; background: var(--bg3); }
+.bd-titre { margin: var(--sp-4) 0 var(--sp-1); font-size: var(--t-xl); line-height: 1.15; text-wrap: balance; }
+.bd-meta { margin: 0; font-size: var(--t-s); color: var(--text2); }
+.bd-avance { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text2); font-variant-numeric: tabular-nums; }
+.bd-avance .lib2-progress { position: static; flex: 1; }
+.bd-actions { display: flex; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-5); }
+.bd-actions .btn { flex: 1; justify-content: center; }
+.bd-genres { display: flex; flex-wrap: wrap; gap: 6px; }
+.bd-resume { margin: var(--sp-3) 0 0; font-size: var(--t-s); line-height: 1.6; color: var(--text2); }
+.bd-sous { margin: var(--sp-5) 0 var(--sp-1); font-size: var(--t-m); }
+.bd-chapitres { list-style: none; margin: 0; padding: 0; }
+.bd-chapitres a { display: flex; gap: var(--sp-3); min-height: 40px; align-items: center; border-bottom: 1px solid var(--border); font-size: var(--t-s); color: var(--text); }
+.bd-chapitres a:hover { color: var(--accent-text, var(--accent)); }
+.bd-chapitres a > :first-child { flex-shrink: 0; font-weight: 600; }
+.bd-chap-titre { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
