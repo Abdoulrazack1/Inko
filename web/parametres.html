@@ -688,6 +688,39 @@
       </div>
     </div>
 
+    <!-- INT-07 : ouvrir dans Inko la page qu'on regarde dans le navigateur -->
+    <div class="set-card" data-groupe="appareils" id="cardNavigateur">
+      <h2>Depuis le navigateur</h2>
+      <div class="sub">Sur la page d’une série, un geste ouvre la même série dans Inko. Si le site n’est pas une de tes sources, Inko la cherche par son titre.</div>
+      <div class="set-row nav-pc">
+        <div>
+          <div class="set-row-label">Le favori</div>
+          <div class="set-row-desc">Glisse-le dans la barre de favoris de ton navigateur, puis touche-le sur la page d’une série.</div>
+        </div>
+        <div class="set-gestes">
+          <a class="nav-favori" id="navFavori" draggable="true">Ouvrir dans Inko</a>
+          <button type="button" class="btn btn-ghost btn-sm" id="navCopier">Copier</button>
+        </div>
+      </div>
+      <div class="set-row nav-pc">
+        <div>
+          <div class="set-row-label">L’extension</div>
+          <div class="set-row-desc">Un bouton dans la barre du navigateur, le clic droit sur un lien et un raccourci. Elle connaît déjà l’adresse de ton Inko, et ne lit une page que lorsque tu touches son bouton.</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="navExtension">Télécharger</button>
+      </div>
+      <details class="nav-pas nav-pc" id="navPas">
+        <summary>Installer l’extension</summary>
+        <ol>
+          <li>Décompresse l’archive dans un dossier que tu gardes.</li>
+          <li>Dans Chrome, Edge, Brave ou Opera, ouvre la page des extensions et active le mode développeur.</li>
+          <li>Touche « Charger l’extension non empaquetée » et choisis le dossier.</li>
+        </ol>
+        <p>Firefox n’installe pour de bon que les extensions signées : là, préfère le favori.</p>
+      </details>
+      <p class="nav-tel">Au téléphone, installe Inko sur l’écran d’accueil : il apparaît alors dans le menu Partager du navigateur.</p>
+    </div>
+
     <!-- DONNÉES -->
     <div class="set-card" data-groupe="donnees" id="cardDonnees">
       <h2>Importer, exporter, effacer</h2>
@@ -1055,6 +1088,7 @@
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/parametres-sommaire.js"></script>
   <script src="assets/js/jetons-api.js"></script>
+  <script src="assets/js/depuis-navigateur.js"></script>
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/verrou.js"></script>
   <script src="assets/js/verrou-reglage.js"></script>

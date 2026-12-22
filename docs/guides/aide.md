@@ -400,6 +400,19 @@ lecteur. Glisser un ou plusieurs fichiers sur la fenêtre fait de même. Un lien
 cette page. Pour qu'Inko ouvre ces fichiers par défaut : clic droit sur un
 fichier, **Ouvrir avec › Choisir une autre application**, **Inko**, **Toujours**.
 
+## Ouvrir dans Inko une série vue sur un autre site
+
+**Paramètres › Depuis le navigateur** donne deux outils, déjà réglés sur ton
+Inko. **Le favori** se glisse dans la barre de favoris : touche-le sur la page
+d’une série. **L’extension** (Chrome, Edge, Brave, Opera) ajoute un bouton, le
+clic droit sur un lien ou un mot, et le raccourci **Alt + Maj + I**.
+
+Si le site est une de tes sources, la fiche de la série s’ouvre. Sinon, Inko
+cherche le titre lu sur la page. L’extension ne lit une page que lorsque tu
+touches son bouton. Pour changer l’adresse d’Inko : clic droit sur le bouton,
+**Options**. Au téléphone, le menu **Partager** du navigateur fait la même
+chose, une fois Inko installé sur l’écran d’accueil.
+
 ## Garder ma page avec KOReader
 
 Dans **Paramètres › Liseuses (OPDS)**, **Ouvrir l’accès** (ou **Nouveau jeton**

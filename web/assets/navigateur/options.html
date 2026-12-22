@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1 data-t="reglages">Où est ton Inko ?</h1>
+    <form id="reglage" novalidate>
+      <label for="hub" data-t="adresse">Adresse</label>
+      <input id="hub" type="url" inputmode="url" spellcheck="false" autocomplete="off" aria-describedby="aide">
+      <p id="aide" data-t="adresseAide">Celle que tu ouvres d'habitude dans le navigateur, par exemple http://192.168.1.20:8088</p>
+      <label class="case"><input id="application" type="checkbox"> <span data-t="application">Utiliser l'application de bureau installée sur ce PC</span></label>
+      <button type="submit" data-t="enregistrer">Enregistrer</button>
+      <p id="etat" role="status"></p>
+    </form>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>
