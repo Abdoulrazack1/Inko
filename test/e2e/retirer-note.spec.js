@@ -21,4 +21,5 @@ test('noter, retirer, annuler : le serveur suit, et le bouton se montre au bon m
     await page.locator('.undo-bar button').first().click();
     await expect(page.locator('#rateHint')).toContainText('4,0/5');
     expect(await maNote()).toBe(8);
+    await page.evaluate(() => window.API.ratings.remove('note-e2e'));
 });
