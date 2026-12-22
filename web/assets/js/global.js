@@ -1775,7 +1775,7 @@
         const e = err || {};
         const st = e.status;
         const src = ctx.source || '';
-        const nomSource = src ? src.charAt(0).toUpperCase() + src.slice(1) : 'La source';
+        const nomSource = src ? window.MH._sourceNoms?.[src] || src.charAt(0).toUpperCase() + src.slice(1) : 'La source';
         const brut = String(e.message || '').trim();
         // Règle 1 : jamais de code technique à l'écran. Il va au diagnostic.
         const duServeur = brut && !CODE_TECHNIQUE.test(brut) ? brut : '';

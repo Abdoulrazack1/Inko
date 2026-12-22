@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "La lire ailleurs": "Read it elsewhere",
+    "Continuer ici": "Continue here",
+    "Lire seulement": "Just read",
+    "Un instant…": "One moment…",
+    "« Continuer ici » y emmène la série avec ta progression, tes notes et tes signets.": "“Continue here” moves the series there with your progress, notes and bookmarks.",
+    "Aucune autre source activée ne propose exactement ce titre.": "No other enabled source has exactly this title.",
     "Calendrier des sorties": "Release calendar",
     "Les sorties de tes séries, semaine par semaine : ce qui est paru et ce qui est attendu.": "Your series’ releases, week by week: what is out and what is expected.",
     "Voir le calendrier": "See the calendar",
@@ -2725,6 +2731,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^Dernière réponse le (.+)\\.$", "Last answered on $1."],
+    ["^(\\S+) (\\S+) disponible$", "$1 $2 available"],
+    ["^(\\S+) (\\S+) absent, reprend au (\\S+)$", "$1 $2 missing, resumes at $3"],
+    ["^s’arrête au (\\S+), avant ton (\\S+) (\\S+)$", "stops at $1, before your $2 $3"],
+    ["^Série suivie sur (.+), avec ta progression$", "Series now followed on $1, with your progress"],
     ["^(\\d+) sorties estimées sur trois mois, pour tout agenda\\.$", "$1 estimated releases over three months, for any calendar app."],
     ["^(.+) : rien de prévu$", "$1: nothing planned"],
     ["^(.+) : 1 sortie$", "$1: 1 release"],
