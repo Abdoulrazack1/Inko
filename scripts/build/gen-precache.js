@@ -72,6 +72,7 @@ const ALWAYS = [
     '/assets/css/fonts.css',
     // LEC-19 : injectée par theme.js en mode liseuse seulement.
     '/assets/css/encre.css',
+    '/assets/css/listes.css',   // chargée par global.js (UXD-12)
 ];
 
 // ── PERF-03 : ce qui reste HORS précache, et pourquoi ───────

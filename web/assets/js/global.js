@@ -3785,6 +3785,20 @@
         .then(() => window.MH.aideRaccourcis(), () => MH.toast('Aide indisponible hors ligne'));
 
     /* ── Raccourcis clavier globaux ──────────────────────── */
+    // UXD-12 : la liste d'un <select> dessinée par la page envoie ses touches au
+    // document. Taper « n » pour trouver une ligne tournait le chapitre, et
+    // Échap fermait la feuille avec la liste : elles s'arrêtent ici.
+    window.addEventListener('keydown', (e) => {
+        if (e.target?.tagName === 'OPTION' && e.target.closest('select')) e.stopPropagation();
+    }, true);
+
+    // Une page dont les listes sont dans le HTML lie la feuille elle-même : la largeur ne change pas après coup.
+    if (window.CSS?.supports?.('appearance', 'base-select') && !document.querySelector('link[href$="listes.css"]')) {
+        const l = document.createElement('link');
+        l.rel = 'stylesheet'; l.href = 'assets/css/listes.css';
+        document.head.appendChild(l);
+    }
+
     let shortcutsBound = false;
     const touchesReservees = new Set();
     /** Une page déclare les touches qu'elle traite elle-même. */
