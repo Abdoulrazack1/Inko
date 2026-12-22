@@ -17,7 +17,7 @@ test('la croix tourne la page, la gâchette ouvre le chapitre suivant, la télé
         window.__appuyer = (i, oui) => { boutons[i] = { pressed: oui, value: oui ? 1 : 0 }; };
         navigator.getGamepads = () => [window.__manette];
     });
-    await page.goto('/chapitre.html?manga=m-mn&chapter=mn2&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    await page.goto('/chapitre.html?manga=m-mn&chapter=mn2&source=weebcentral&page=1', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => document.querySelector('[data-mode="page"]')?.click());
     await expect(page.locator('.page-counter-badge')).toBeAttached();
     // Sens de lecture de gauche à droite : « ▶ » est la page suivante.
