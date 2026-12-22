@@ -1333,6 +1333,8 @@
                 if (Array.isArray(l.covers)) l.covers = l.covers.map(proxyCover);
                 if (Array.isArray(l.items))  l.items.forEach(it => { if (it.cover) it.cover = proxyCover(it.cover); });
             }); return a; }),
+            /** Celles où l'on peut ranger une série : ni intelligente, ni en lecture seule (SOC-05). */
+            listesARemplir:   ()           => API.me.lists().then((l) => l.filter((x) => !x.smart && x.role !== 'lire')),
             createList:       (data)       => post('/me/lists', data),
             apercuListe:      (rules)      => post('/me/lists/apercu', { rules }).then((r) => (r?.items || [])
                 .filter((it) => !rules.sourceActive || !it.source || !window.MH?.isSourceEnabled || window.MH.isSourceEnabled(it.source))
@@ -1349,6 +1351,9 @@
             removeFromList:   (id, mangaId)=> del(`/me/lists/${id}/items/${encodeURIComponent(mangaId)}`),
             // Audit AMEL-37 : ordre persisté des éléments d'une liste.
             reorderList:      (id, mangaIds)=> put(`/me/lists/${id}/order`, { mangaIds }),
+            // SOC-05 : qui peut la voir, qui peut la remplir. `membres` : [{ id, ecrire }]
+            membresDeListe:   (id, membres) => put(`/me/lists/${id}/membres`, { membres }),
+            quitterListe:     (id)          => del(`/me/lists/${id}/membres/moi`),
 
             // Audit AMEL-41 : signets sortis du blob de reglages.
             bookmarks:        ()           => get('/me/bookmarks'),

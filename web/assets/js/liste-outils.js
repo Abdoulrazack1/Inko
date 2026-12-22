@@ -96,7 +96,7 @@
 
     /**
      * La carte d'une série dans une liste.
-     * @param {any} m  @param {{ etat?: string, plus?: boolean, glisse?: boolean }} [o]
+     * @param {any} m  @param {{ etat?: any, plus?: boolean, glisse?: boolean }} [o]
      */
     function carte(m, o = {}) {
         const href = `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(m.source || window.API.sources?.current || '')}`;

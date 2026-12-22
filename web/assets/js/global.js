@@ -480,6 +480,8 @@
     window.MH.locale = () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
     /** Un nombre en entier : « 1 284 ». `fmt` l'arrondit à « 1k », ce qui ne va qu'aux ordres de grandeur. */
     window.MH.nombre = (n) => Number(n || 0).toLocaleString(window.MH.locale());
+    /** « Alex », « Alex et Sam », « Alex, Lou et Sam ». */
+    window.MH.enumerer = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (window.MH.lang === 'en' ? ' and ' : ' et ') + l[l.length - 1]);
     /** Un poids de fichier : « 1,4 Mo ». */
     window.MH.octets = (n) => {
         const v = +n || 0, [d, u, f] = v < 1024 ? [1, 'o', 0] : v < 1048576 ? [1024, 'Ko', 0] : v < 1073741824 ? [1048576, 'Mo', 1] : [1073741824, 'Go', 2];
@@ -2456,7 +2458,7 @@
             // le bouton devient injoignable, sans qu'on sache pourquoi. Le scan
             // peut durer plusieurs dizaines de secondes (toutes les sources).
             b.setAttribute('aria-busy', String(on));
-            if (on) b.setAttribute('aria-label', 'Recherche de nouveaux chapitres en cours…');
+            if (on) b.setAttribute('aria-label', 'Vérifier : recherche de nouveaux chapitres en cours…');
             else majTitreRefresh();
         });
     }

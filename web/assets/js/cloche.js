@@ -25,6 +25,7 @@
         chapter: 'book', new_chapter: 'book', badge: 'award',
         recommandation: 'heart',   // SOC-04
         recherche_alerte: 'search',   // DEC-08
+        liste_partagee: 'folder', liste_ajout: 'folder',   // SOC-05
     }[t] || 'bell');
     /**
      * UXD-63 : la série d'abord, ce qui lui arrive dessous. Le hub écrit

@@ -1093,6 +1093,22 @@ const MIGRATIONS = [
             CONSTRAINT fk_suivi_envois_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    { version: 60, name: 'liste_membres et list_items.ajoute_par — listes à plusieurs mains (SOC-05)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS liste_membres (
+            list_id INT NOT NULL,
+            user_id INT NOT NULL,
+            ecrire  TINYINT(1) NOT NULL DEFAULT 0,
+            depuis  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (list_id, user_id),
+            KEY idx_liste_membres_user (user_id),
+            CONSTRAINT fk_liste_membres_liste FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE,
+            CONSTRAINT fk_liste_membres_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+        if (!(await columnExists('list_items', 'ajoute_par'))) {
+            await run('ALTER TABLE list_items ADD COLUMN ajoute_par INT DEFAULT NULL');
+            await run('ALTER TABLE list_items ADD CONSTRAINT fk_list_items_ajoute_par FOREIGN KEY (ajoute_par) REFERENCES users(id) ON DELETE SET NULL');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

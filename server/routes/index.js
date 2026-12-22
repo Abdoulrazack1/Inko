@@ -351,6 +351,9 @@ router.delete('/me/lists/:id/items/:mangaId',       auth.authRequired, User.remo
 // Audit AMEL-37 : `list_items.position` servait deja au tri mais n'etait
 // ecrite nulle part — l'ordre affiche etait donc l'ordre d'ajout.
 router.put   ('/me/lists/:id/order',                auth.authRequired, schema({ mangaIds: T.liste(T.id(), 10000) }), User.reorderList);
+// SOC-05 : une liste à plusieurs mains, entre comptes du hub.
+router.put   ('/me/lists/:id/membres',              auth.authRequired, writeLimiter, schema({ membres: T.liste(T.objet(), 50).requis() }), User.definirMembres);
+router.delete('/me/lists/:id/membres/moi',          auth.authRequired, User.quitterListe);
 
 // Audit AMEL-41 : les signets sortent du blob de reglages, qui etait recharge
 // a chaque page et reecrit en entier au moindre ajout.

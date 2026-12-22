@@ -4,6 +4,7 @@
 const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
 const etiquettes = require('../../lib/etiquettes');
+const partagees = require('../../lib/listes-partagees');
 const { idOeuvreValide } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -88,38 +89,86 @@ async function itemsDeRegles(userId, regles) {
     return rows.map(r => ({ id: r.manga_id, source: r.source, title: r.title, cover: r.cover }));
 }
 
+// Les miennes, puis celles où l'on m'a invité (SOC-05).
 async function getLists(req, res, next) {
     try {
+        const moi = req.user.id;
         const [lists] = await pool.query(
-            'SELECT id, name, description, is_public, rules, created_at FROM lists WHERE user_id = ? ORDER BY created_at DESC',
-            [req.user.id]
+            `SELECT l.id, l.user_id, l.name, l.description, l.is_public, l.rules, l.created_at, m.ecrire, u.username
+             FROM lists l JOIN users u ON u.id = l.user_id
+             LEFT JOIN liste_membres m ON m.list_id = l.id AND m.user_id = ?
+             WHERE l.user_id = ? OR m.user_id IS NOT NULL
+             ORDER BY l.user_id <> ?, l.created_at DESC, l.id DESC`,
+            [moi, moi, moi]
         );
         if (!lists.length) return res.json([]);
         const ids = lists.map(l => l.id);
+        const membres = await partagees.membresDe(pool, ids);
         const [items] = await pool.query(
-            'SELECT list_id, manga_id, source, title, cover, position, added_at FROM list_items WHERE list_id IN (?) ORDER BY position, added_at',
+            `SELECT i.list_id, i.manga_id, i.source, i.title, i.cover, i.position, i.added_at, u.username AS par
+             FROM list_items i LEFT JOIN users u ON u.id = i.ajoute_par
+             WHERE i.list_id IN (?) ORDER BY i.position, i.added_at`,
             [ids]
         );
         const byList = {};
         items.forEach(it => {
             byList[it.list_id] = byList[it.list_id] || [];
-            byList[it.list_id].push({ id: it.manga_id, source: it.source, title: it.title, cover: it.cover, addedAt: it.added_at });
+            byList[it.list_id].push({ id: it.manga_id, source: it.source, title: it.title, cover: it.cover, addedAt: it.added_at,
+                // Qui l'a ajoutée ne se dit que dans une liste à plusieurs.
+                ...(membres.has(it.list_id) && it.par ? { par: it.par } : {}) });
         });
 
         const sortie = [];
         for (const l of lists) {
-            const regles = lireRegles(l.rules);
-            const contenu = regles ? await itemsDeRegles(req.user.id, regles) : (byList[l.id] || []);
+            const regles = lireRegles(l.rules), aMoi = l.user_id === moi;
+            const contenu = regles ? await itemsDeRegles(l.user_id, regles) : (byList[l.id] || []);
             sortie.push({
                 id: l.id, name: l.name, description: l.description,
                 isPublic: !!l.is_public, createdAt: l.created_at,
-                rules: regles || null, smart: !!regles,
+                // Les critères décrivent la bibliothèque de leur auteur : à lui seul.
+                rules: (aMoi && regles) || null, smart: !!regles,
+                role: aMoi ? 'proprietaire' : l.ecrire && !regles ? 'ecrire' : 'lire',
+                proprietaire: { id: l.user_id, nom: l.username },
+                membres: membres.get(l.id) || [],
                 items: contenu,
                 mangaIds: contenu.map(it => it.id),
             });
         }
         res.json(sortie);
     } catch (e) { next(e); }
+}
+
+// PUT /me/lists/:id/membres — qui peut la voir, qui peut la remplir (SOC-05)
+async function definirMembres(req, res, next) {
+    try {
+        const r = await partagees.definir(pool, req.user, req.params.id, req.body?.membres);
+        if (r.erreur) return res.status(r.statut).json({ error: r.erreur });
+        res.json(r);
+    } catch (e) { next(e); }
+}
+
+// DELETE /me/lists/:id/membres/moi — quitter la liste de quelqu'un
+async function quitterListe(req, res, next) {
+    try {
+        const [r] = await pool.query('DELETE FROM liste_membres WHERE list_id = ? AND user_id = ?', [req.params.id, req.user.id]);
+        if (!r.affectedRows) return res.status(404).json({ error: 'Liste introuvable' });
+        res.json({ ok: true });
+    } catch (e) { next(e); }
+}
+
+/** Le droit d'écrire, ou la réponse qui le refuse. */
+async function ecriture(req, res) {
+    const d = await partagees.droit(pool, req.user.id, req.params.id);
+    if (!d) { res.status(404).json({ error: 'Liste introuvable' }); return null; }
+    if (d.role === 'lire') { res.status(403).json({ error: 'Tu peux lire cette liste, pas la modifier.' }); return null; }
+    return d;
+}
+/** Le nom, la visibilité, la suppression : à son auteur seul. */
+async function reserveeALAuteur(req, res) {
+    const d = await partagees.droit(pool, req.user.id, req.params.id);
+    if (!d || d.role === 'proprietaire') return false;   // inconnue : l'UPDATE ne touchera rien, comme avant
+    res.status(403).json({ error: 'Seule la personne qui a créé la liste peut faire ça.' });
+    return true;
 }
 
 // BIB-03 : ce que donneraient des règles pas encore enregistrées. Rien n'est écrit.
@@ -161,9 +210,11 @@ async function copierListes(req, res, next) {
         const [listes] = await pool.query(
             `SELECT l.id, l.user_id, l.rules, l.is_public, s.data FROM lists l
              LEFT JOIN user_settings s ON s.user_id = l.user_id WHERE l.id IN (?)`, [ids]);
+        const [invite] = await pool.query('SELECT list_id FROM liste_membres WHERE user_id = ? AND list_id IN (?)', [req.user.id, ids]);
+        const invites = new Set(invite.map(x => x.list_id));
         // Même règle que la page publique : le profil privé l'emporte sur la liste publique.
         const lisible = (l) => {
-            if (l.user_id === req.user.id) return true;
+            if (l.user_id === req.user.id || invites.has(l.id)) return true;
             const reglages = typeof l.data === 'string' ? JSON.parse(l.data) : l.data;
             return !!l.is_public && !reglages?.privacy?.privateProfile;
         };
@@ -210,6 +261,7 @@ async function updateList(req, res, next) {
             fields.push('rules = ?'); params.push(regles ? JSON.stringify(regles) : null);
         }
         if (!fields.length) return res.json({ ok: true });
+        if (await reserveeALAuteur(req, res)) return;
         params.push(req.params.id, req.user.id);
         await pool.query(`UPDATE lists SET ${fields.join(', ')} WHERE id = ? AND user_id = ?`, params);
         res.json({ ok: true });
@@ -218,6 +270,7 @@ async function updateList(req, res, next) {
 
 async function deleteList(req, res, next) {
     try {
+        if (await reserveeALAuteur(req, res)) return;
         await pool.query('DELETE FROM lists WHERE id = ? AND user_id = ?',
             [req.params.id, req.user.id]);
         res.json({ ok: true });
@@ -284,9 +337,7 @@ async function reorderList(req, res, next) {
         const ids = Array.isArray(req.body?.mangaIds) ? req.body.mangaIds : null;
         if (!ids || !ids.length) return res.status(400).json({ error: 'mangaIds requis' });
 
-        const [[list]] = await pool.query('SELECT id FROM lists WHERE id = ? AND user_id = ?',
-            [req.params.id, req.user.id]);
-        if (!list) return res.status(404).json({ error: 'Liste introuvable' });
+        if (!await ecriture(req, res)) return;
 
         // Un seul aller-retour plutôt qu'un UPDATE par ligne : une liste de
         // cent titres ferait sinon cent requêtes, et un réordonnancement à la
@@ -306,26 +357,24 @@ async function addToList(req, res, next) {
     try {
         const { mangaId, source, title, cover } = req.body;
         if (!idOeuvreValide(mangaId)) return res.status(400).json({ error: 'mangaId invalide' });
-        // Check ownership
-        const [[list]] = await pool.query('SELECT id FROM lists WHERE id = ? AND user_id = ?',
-            [req.params.id, req.user.id]);
-        if (!list) return res.status(404).json({ error: 'Liste introuvable' });
+        const d = await ecriture(req, res);
+        if (!d) return;
+        const [[deja]] = await pool.query('SELECT 1 AS x FROM list_items WHERE list_id = ? AND manga_id = ?', [d.id, mangaId]);
         await pool.query(
             // En queue : à position 0, l'ajout passait DEVANT une liste déjà rangée.
-            `INSERT INTO list_items (list_id, manga_id, source, title, cover, position)
-             SELECT ?, ?, ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM list_items WHERE list_id = ?
+            `INSERT INTO list_items (list_id, manga_id, source, title, cover, ajoute_par, position)
+             SELECT ?, ?, ?, ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM list_items WHERE list_id = ?
              ON DUPLICATE KEY UPDATE source=VALUES(source), title=VALUES(title), cover=VALUES(cover)`,
-            [req.params.id, mangaId, source || null, title || null, couverture.brute(cover), req.params.id]
+            [req.params.id, mangaId, source || null, title || null, couverture.brute(cover), req.user.id, req.params.id]
         );
+        if (!deja) await partagees.annoncerAjout(pool, req.user, d, title);
         res.json({ ok: true });
     } catch (e) { next(e); }
 }
 
 async function removeFromList(req, res, next) {
     try {
-        const [[list]] = await pool.query('SELECT id FROM lists WHERE id = ? AND user_id = ?',
-            [req.params.id, req.user.id]);
-        if (!list) return res.status(404).json({ error: 'Liste introuvable' });
+        if (!await ecriture(req, res)) return;
         await pool.query(
             'DELETE FROM list_items WHERE list_id = ? AND manga_id = ?',
             [req.params.id, req.params.mangaId]
@@ -346,6 +395,8 @@ module.exports = {
     addToList,
     removeFromList,
     reorderList,
+    definirMembres,
+    quitterListe,
     getBookmarks,
     addBookmark,
     removeBookmark,

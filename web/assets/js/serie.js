@@ -851,7 +851,7 @@
     async function openListPicker() {
         if (!API.isLoggedIn()) { MH.toast('Connecte-toi pour utiliser les listes'); return; }
         let lists = [];
-        try { lists = await API.me.lists(); } catch (e) { MH.toastErreur(e); return; }
+        try { lists = await API.me.listesARemplir(); } catch (e) { MH.toastErreur(e); return; }
         const meta = { title: manga.title, cover: manga.cover || manga.coverThumb, source: API.sources.current };
         const inSet = new Set(lists.filter(l => (l.mangaIds || []).map(String).includes(String(manga.id))).map(l => l.id));
         document.getElementById('listPicker')?.remove();

@@ -8,7 +8,7 @@
     /** `d` : les données du bouton (data-addlist, data-src, data-title, data-cover). */
     window.MH.ajouterAListe = async function (d) {
         let listes = [];
-        try { listes = await API.me.lists(); } catch (err) { MH.toast('Listes indisponibles'); return; }
+        try { listes = await API.me.listesARemplir(); } catch (err) { MH.toast('Listes indisponibles'); return; }
 
         const meta = {
             source: d.src || undefined,
