@@ -11,6 +11,7 @@
     let vue = 'carnet';
     try { vue = window.Storage?.getPref?.('journal_vue') === 'series' ? 'series' : 'carnet'; } catch (e) { /* défaut */ }
     let activiteJours = [];      // [{ jour, series: [...] }] — ce qu'on a lu, par jour
+    let activitePrete = false;   // sans cette réponse, on ne sait pas encore si le journal est vide
     let filtreType = '';
     let filtreTag = '';
     // PAGE-09 : '' (toutes), 'j7', 'j30' ou un mois 'AAAA-MM'.
@@ -47,7 +48,8 @@
         await loadStats();
         API.me.journalActivite(90).then(async r => {
             activiteJours = r.jours || [];
-            if (vue === 'carnet') render(requete());
+            activitePrete = true;
+            if (vue === 'carnet' || !allNotes.length) render(requete());
             // Séries lues mais absentes de la bibliothèque : titre et couverture
             // demandés à leur source, une fois (10 au plus).
             const manquantes = new Map();
@@ -62,7 +64,10 @@
                 if (m) { s.titre = m.title; s.cover = s.cover || m.coverThumb || m.cover; }
             }));
             if (vue === 'carnet') render(requete());
-        }).catch(e => window.MH?.err?.('notes.js', e));
+        }).catch(e => {
+            window.MH?.err?.('notes.js', e);
+            if (!activitePrete) { activitePrete = true; if (!allNotes.length) render(requete()); }
+        });
         await loadNotes();
     });
 
@@ -346,6 +351,9 @@
         // a VRAIMENT rien à raconter.
         const filtreActif = filtreActifs() || !!q;
         const vide = !allNotes.length && !activiteJours.length;
+        // Les notes arrivent souvent avant les lectures : « Ton journal est vide »
+        // s'affichait un instant, la barre d'outils disparaissait puis revenait.
+        if (vide && !activitePrete) return;
         for (const id of ['jrOutils', 'jrNew']) document.getElementById(id).hidden = vide;
         document.getElementById('jrFiltrer').hidden = document.getElementById('jrFiltres').hidden;
         const resultat = document.getElementById('jrResultat');
