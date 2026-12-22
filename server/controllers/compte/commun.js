@@ -83,19 +83,7 @@ async function pushEvent(userId, type, payload = {}, req = null) {
     );
 }
 
-/** Exécute `f(connexion)` dans une transaction ; tout ou rien. */
-async function enTransaction(f) {
-    const cx = await pool.getConnection();
-    try {
-        await cx.beginTransaction();
-        const r = await f(cx);
-        await cx.commit();
-        return r;
-    } catch (e) {
-        try { await cx.rollback(); } catch (x) { /* connexion déjà perdue */ }
-        throw e;
-    } finally { cx.release(); }
-}
+const { enTransaction } = require('../../lib/transaction');
 
 /** Un événement par œuvre, en une seule requête. */
 async function pushEvents(userId, type, mangaIds, metadata, req) {
