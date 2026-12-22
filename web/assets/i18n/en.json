@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Densité": "Density",
+    "Un nombre, pas une taille : les marges des listes et des cartes le multiplient. Serré à la souris, ample au doigt, et réglable dans Paramètres.": "A number, not a size: list and card margins multiply it. Tight with a mouse, roomy for a finger, and adjustable in Settings.",
     "Lire dans une autre fenêtre": "Read in another window",
     "Chaque chapitre s’ouvre à part, à côté d’Inko ou sur un second écran.": "Each chapter opens on its own, beside Inko or on a second screen.",
     "La fenêtre de lecture n’a pas pu s’ouvrir.": "The reading window could not be opened.",
@@ -1707,7 +1709,7 @@
     "Reprendre ma dernière lecture (clic droit : choisir)": "Resume my last read (right-click: choose)",
     "Choisis une source dans la barre du haut, ou « Toutes » pour chercher partout à la fois.": "Pick a source in the top bar, or “All” to search everywhere at once.",
     "Densité d'affichage": "Display density",
-    "La taille des couvertures et l'écart entre elles, sur toutes les grilles": "Cover size and spacing, on every grid",
+    "La taille des couvertures, et l’air dans les listes et les cartes": "Cover size, and the space in lists and cards",
     "Thème, accent, densité et typographie des romans, dans un fichier": "Theme, accent, density and novel typography, in one file",
     "Mode invité": "Guest mode",
     "Ne rien inscrire dans l'historique": "Don't record anything in history",

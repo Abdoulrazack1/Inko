@@ -58,7 +58,7 @@
 .dl-gcover { width: 38px; height: 52px; border-radius: var(--r-controle); object-fit: cover; background: var(--bg4); flex-shrink: 0; }
 .dl-gtitle { font-weight: 600; font-size: var(--t-m); flex: 1; min-width: 0; }
 .dl-gcount { font-size: var(--t-xs); color: var(--text3); }
-.dl-chap { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); }
+.dl-chap { display: flex; align-items: center; gap: var(--sp-3); padding: calc(var(--sp-3) * var(--densite)) var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); }
 .dl-chap:first-child { border-top: none; }
 .dl-chap .grow { flex: 1; min-width: 0; }
 /* FEA-13 : gardé d'avance par le lecteur, retiré une fois dépassé. */

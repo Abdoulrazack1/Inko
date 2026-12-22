@@ -1164,8 +1164,10 @@ html[data-densite="compact"],
 html[data-densite="dense"] {
   --grille-carte:     var(--grille-carte-dense);
   --grille-gouttiere: var(--grille-gouttiere-dense);
+  --densite: .4;
 }
 html[data-densite="spacieux"] {
+  --densite: 1.4;
   --grille-carte:     190px;
   --grille-gouttiere: var(--sp-5);
   --carte-titre:      14px;
@@ -1399,11 +1401,16 @@ html[data-densite="spacieux"] {
    pour une bibliotheque de 508 titres ou une rangee d'oeuvres proches,
    la normale ailleurs. */
 :root {
+  /* UXD-13 : l'air dans les listes et les cartes, en un seul nombre que
+     multiplient leurs marges. Serré à la souris, ample au doigt. */
+  --densite: .75;
   --grille-carte:           150px;
   --grille-carte-dense:     96px;
   --grille-gouttiere:       16px;
   --grille-gouttiere-dense: 10px;
 }
+
+@media (pointer: coarse) { :root { --densite: 1; } }
 
 /* Tag / genre pill */
 .tag {
