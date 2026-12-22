@@ -38,7 +38,7 @@
         const barre = document.getElementById('dbBarre');
         if (!groupes.length) {
             barre.hidden = true;
-            MH.poserEtatVide(zone(), { titre: 'Aucune série suivie en double', texte: 'Chaque série n’est suivie que sur une source.', densite: 'compact', actions: [{ libelle: 'Retour à la bibliothèque', href: 'bibliotheque.html' }] });
+            MH.poserEtatVide(zone(), { signe: ['双', 262], titre: 'Aucune série suivie en double', texte: 'Chaque série n’est suivie que sur une source.', actions: [{ libelle: 'Retour à la bibliothèque', href: 'bibliotheque.html' }] });
             return;
         }
         barre.hidden = false;

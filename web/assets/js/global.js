@@ -1538,7 +1538,7 @@
      * remplit la PAGE est son `h1`. Mettre `h1` partout créerait autant
      * de titres de page qu'il y a de sections vides.
      */
-    window.MH.etatVide = function ({ icone, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
+    window.MH.etatVide = function ({ icone, signe, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
         const h = `h${Math.min(6, Math.max(1, Number(niveau) || 2))}`;
         const boutons = actions.map((a, i) => a.href
             ? `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${esc(a.href)}">${esc(a.libelle)}</a>`
@@ -1548,9 +1548,12 @@
         const el = document.createElement('div');
         el.className = 'mh-etat-vide'
             + (densite === 'compact' ? ' mh-etat-vide--compact' : '')
-            + (grille ? ' mh-etat-vide--grille' : '');
+            + (grille ? ' mh-etat-vide--grille' : '')
+            + (signe ? ' signe-genre mh-etat-vide--signe' : '');
+        // UXD-92 : un signe au pinceau et sa teinte, à la place de l'icône (coquille.css).
+        if (signe) { el.dataset.signe = signe[0]; el.style.setProperty('--genre-h', String(signe[1])); }
         el.innerHTML = `
-            ${icone ? `<div class="mh-vide-ico" aria-hidden="true">`
+            ${icone && !signe ? `<div class="mh-vide-ico" aria-hidden="true">`
                 // Un NOM d'icone, pas du balisage : `esc` transformerait un SVG
                 // en son propre code source, visible a l'ecran. Deux etats vides
                 // de la bibliotheque portaient donc leur icone a la main.

@@ -25,7 +25,7 @@
         if (!API.isLoggedIn()) {
             grid.innerHTML = '';
             MH.poserEtatVide(state, {
-                icone: 'folder', titre: 'Connecte-toi pour créer tes listes',
+                signe: ['束', 170], titre: 'Connecte-toi pour créer tes listes',
                 texte: 'Range tes séries comme tu veux, et retrouve-les sur tous tes appareils.',
                 actions: [{ libelle: 'Se connecter', href: 'connexion.html' }],
             });
@@ -47,7 +47,7 @@
         document.querySelector('.lists-head')?.classList.toggle('sans-liste', !lists.length);
         if (!lists.length) {
             MH.poserEtatVide(state, {
-                icone: 'folder', titre: "Aucune liste pour l'instant",
+                signe: ['束', 170], titre: "Aucune liste pour l'instant",
                 texte: 'Une liste réunit les séries que tu veux : à lire cet été, à prêter, à relire.',
                 actions: [{ libelle: 'Créer une liste', onClick: () => openModal() }],
             });

@@ -290,3 +290,30 @@ html[data-encre] .rep-jauge { background: #ccc; }
   html[data-theme="dark"] .source-icon, html[data-theme="amoled"] .source-icon { background: oklch(.36 .08 var(--source-h, 60)); color: oklch(.9 .07 var(--source-h, 60)); }
 }
 html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { background: var(--bg); color: var(--text); border: 1px solid var(--text); }
+
+/* UXD-85, UXD-92 : un signe tracé au pinceau et une teinte. La même matière
+   sert aux tuiles de genres (genres.js), à la page d'un genre et aux pages
+   encore vides (MH.etatVide). Au thème clair, de l'encre sur un papier teinté ;
+   au sombre, l'inverse.
+   ::before, pas ::after : celui-ci agrandit la cible des liens (global.css). */
+.signe-genre { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: var(--r-carte); background: var(--bg3); color: var(--text); }
+.signe-genre::before { position: absolute; z-index: -1; right: -.06em; bottom: -.16em; color: var(--bg4); font: 400 var(--signe-taille, 88px)/1 'Yuji Boku', serif; pointer-events: none; content: attr(data-signe); content: attr(data-signe) / ""; }
+@supports (color: oklch(.5 .1 20)) {
+  .signe-genre[data-signe] { background: oklch(.915 .05 var(--genre-h)); }
+  .signe-genre[data-signe]::before { color: oklch(.62 .15 var(--genre-h)); }
+  html[data-theme="dark"] .signe-genre[data-signe], html[data-theme="amoled"] .signe-genre[data-signe] { background: oklch(.3 .065 var(--genre-h)); }
+  html[data-theme="dark"] .signe-genre[data-signe]::before, html[data-theme="amoled"] .signe-genre[data-signe]::before { color: oklch(.56 .14 var(--genre-h)); }
+}
+/* Contraste renforcé et encre électronique : un trait, pas de teinte. */
+html[data-theme="contrast"] .signe-genre[data-signe], html[data-encre] .signe-genre[data-signe] { background: var(--bg); border: 1px solid var(--text); }
+html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: #b8b8b8; }
+/* Une page encore vide : le signe en grand dans l'angle, de quoi commencer à gauche. */
+.mh-etat-vide--signe { --signe-taille: 320px; display: flex; align-items: flex-start; min-height: 360px; padding: var(--sp-6) 42% var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); text-align: left; }
+.mh-etat-vide--signe .mh-vide-titre { max-width: 20ch; font-size: var(--t-3xl); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.mh-etat-vide--signe .mh-vide-texte { margin-top: var(--sp-2); font-size: var(--t-l); line-height: 1.5; }
+.mh-etat-vide--signe .mh-vide-actions { justify-content: flex-start; margin-top: var(--sp-5); }
+.mh-etat-vide--signe .btn { height: 44px; padding-inline: 20px; }
+@media (max-width: 640px) {
+  .mh-etat-vide--signe { --signe-taille: 190px; justify-content: flex-start; min-height: 380px; padding: var(--sp-5) var(--sp-5) 150px; }
+  .mh-etat-vide--signe .mh-vide-texte { font-size: var(--t-m); }
+}

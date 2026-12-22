@@ -135,7 +135,7 @@
         $('cmpB').hidden = true;
         document.querySelector('.cmp-colonnes')?.classList.add('cmp-colonnes--seule');
         if (erreur) MH.poserEtatErreur('cmpA', erreur, { source: sourceA, onRetry: () => location.reload() });
-        else MH.poserEtatVide('cmpA', { icone: 'copy', titre: message, texte: 'Ouvre un chapitre, puis Réglages › Comparer avec une autre source.', actions: [{ libelle: 'Ouvrir ma bibliothèque', href: 'bibliotheque.html' }] });
+        else MH.poserEtatVide('cmpA', { signe: ['比', 278], titre: message, texte: 'Ouvre un chapitre, puis Réglages › Comparer avec une autre source.', actions: [{ libelle: 'Ouvrir ma bibliothèque', href: 'bibliotheque.html' }] });
     }
 
     // PAGE-17 : la série suivie passe à la source de droite, avec tout ce qui

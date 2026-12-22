@@ -51,7 +51,7 @@
                 ${autre ? MH.html`<button type="button" class="df-plus" id="plPlus" aria-haspopup="menu" aria-label="Autres actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>` : MH.html`<button type="button" class="btn btn-secondary" id="plQr">Partager</button>`}
             </div>
             ${items.length ? MH.html`<ul class="cd-series-grid">${items.map((m) => window.MHListe.carte(m))}</ul>` : MH.html`<div id="plVide"></div>`}`.toString();
-        if (!items.length) MH.poserEtatVide('plVide', { icone: 'book', titre: 'Cette liste est encore vide', densite: 'compact' });
+        if (!items.length) MH.poserEtatVide('plVide', { signe: ['束', 170], titre: 'Cette liste est encore vide' });
         q('plQr')?.addEventListener('click', partager);
         q('plSuivre')?.addEventListener('click', suivre);
         q('plCopier')?.addEventListener('click', copier);
@@ -111,6 +111,6 @@
     // Un état de cette page porte son titre : elle s'ouvre par un lien
     // partagé, souvent chez quelqu'un qui ne connaît pas Inko.
     function etat(wrap, message) {
-        MH.poserEtatVide(wrap, { icone: 'folder', titre: message, niveau: 1, actions: [{ libelle: 'Aller à l’accueil', href: 'accueil.html' }] });
+        MH.poserEtatVide(wrap, { signe: ['迷', 285], titre: message, niveau: 1, actions: [{ libelle: 'Aller à l’accueil', href: 'accueil.html' }] });
     }
 })();

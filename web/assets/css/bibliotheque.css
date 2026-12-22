@@ -22,12 +22,13 @@
     font-variant-numeric:tabular-nums; }
 .lib2-tab.active .tab-count { color:var(--text2); }
 .lib2-toolbar { display:flex; gap:var(--sp-2); align-items:center; flex-wrap:wrap; margin-bottom:var(--sp-4); }
+.sans-serie > :not(#libVide), #libVide:empty { display: none; }
 /* Ce que contient la bibliothèque, et de quoi la vérifier : une ligne sous le titre. */
 .lib-etat { display:flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-3); margin:var(--sp-1) 0 0; color:var(--text2); font-size:var(--t-s); }
 .lib-maj { display:inline-flex; flex-wrap:wrap; align-items:center; gap:0 var(--sp-2); font-variant-numeric:tabular-nums; }
-#btnLibRefresh { display:inline-flex; align-items:center; gap:var(--sp-1); padding:0; border:0; background:none; color:var(--accent-text, var(--accent)); font:inherit; font-weight:600; cursor:pointer; }
+#btnLibRefresh, #btnLibRetraits { display:inline-flex; align-items:center; gap:var(--sp-1); padding:0; border:0; background:none; color:var(--accent-text, var(--accent)); font:inherit; font-weight:600; cursor:pointer; }
 #libRefreshStatus:empty { display:none; }
-#btnLibRefresh:hover { text-decoration:underline; text-underline-offset:3px; }
+#btnLibRefresh:hover, #btnLibRetraits:hover { text-decoration:underline; text-underline-offset:3px; }
 .lib2-search { flex:1; min-width:200px; }
 /* Une seule rangée : la recherche prend ce qui reste, et cède la première.
    Les réglages sont des puces, comme les filtres du catalogue. */
@@ -140,7 +141,6 @@
 .lib2-grid .lib2-statut--tu { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .lib2-grid .lib2-statut--tu:first-child + *::before { content:none; }
 .lib2-empty { text-align:center; padding:70px 20px; color:var(--text3); }
-.lib2-empty .ico { font-size:48px; margin-bottom:10px; }
 
 /* Filtres (statuts / catégories) */
 .lib2-filters { display:flex; gap:var(--sp-2); flex-wrap:wrap; margin-bottom:var(--sp-4); align-items:center; width:100%; }
@@ -543,7 +543,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   .lib2-head { gap: var(--sp-2); }
   .lib2-head > div:first-child, .lib-etat { width: 100%; }
   .lib-etat { justify-content: space-between; margin: 0; }
-  #btnLibRefresh { min-height: 44px; }
+  #btnLibRefresh, #btnLibRetraits { min-height: 44px; }
   .lib2-wrap { padding-top: var(--sp-2); }
   .lib2-tabs { width: 100%; }
   #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }

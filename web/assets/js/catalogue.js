@@ -355,7 +355,7 @@
             // la recherche mais l'état des sources. On propose donc les deux
             // sorties réelles — rejouer, ou aller voir qui répond.
             MH.poserEtatVide(grid, {
-                icone: 'search',
+                signe: ['探', 252],
                 titre: 'Aucun résultat sur tes sources actives',
                 texte: okCount < srcs.length
                     ? `${srcs.length - okCount} source(s) sur ${srcs.length} n'ont pas répondu — le résultat est peut-être incomplet.`
@@ -633,7 +633,7 @@
                     // latérale — c'est-à-dire pas là où l'on est quand on
                     // constate le vide.
                     MH.poserEtatVide(grid, {
-                        icone: 'search',
+                        signe: ['探', 252],
                         titre: 'Aucune série ne correspond',
                         texte: `${noms.length} filtre(s) actif(s) : ${noms.slice(0, 6).join(', ')}`
                             + (noms.length > 6 ? '…' : '') + '.',

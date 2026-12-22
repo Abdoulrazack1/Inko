@@ -60,7 +60,7 @@
         if (!lectures.length) {
             MH.poserEtatVide(el, filtre
                 ? { titre: 'Aucune lecture ne correspond', densite: 'compact', actions: [{ libelle: 'Tout afficher', onClick: toutAfficher }] }
-                : { icone: 'horloge', titre: 'Rien dans ton historique', texte: 'Lis un chapitre : il apparaîtra ici.', actions: [{ libelle: 'Explorer le catalogue', href: 'catalogue.html' }] });
+                : { signe: ['跡', 232], titre: 'Rien dans ton historique', texte: 'Lis un chapitre : il apparaîtra ici.', actions: [{ libelle: 'Explorer le catalogue', href: 'catalogue.html' }] });
             return;
         }
         el.innerHTML = MH.html`${ranger(lectures).map((j) => MH.html`<section class="jour hi-jour"><h2 class="jour-titre">${MH.titreJour(j.date)}</h2><ul class="hi-series">${j.series.map(rendreSerie)}</ul></section>`)}

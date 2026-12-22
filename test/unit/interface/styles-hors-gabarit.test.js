@@ -159,6 +159,8 @@ test('une page porte son titre même quand elle n’a rien à montrer', async (t
         t.after(p.fermer);
         await p.attendre(() => attendu.test(p.texte('#main h1')), `le titre de ${page}${requete}`);
         assert.equal(p.w.document.querySelectorAll('#main h1').length, 1, `${page}${requete} : un seul titre`);
-        assert.equal(p.w.document.querySelectorAll('#main [style]').length, 0, `${page}${requete} : aucun style en ligne`);
+        // Une propriété `--x` n'est pas un style : c'est une valeur que la feuille emploie (la teinte d'un signe).
+        const enLigne = [...p.w.document.querySelectorAll('#main [style]')].filter((e) => !/^(\s*--[\w-]+\s*:[^;]+;?)+\s*$/.test(e.getAttribute('style')));
+        assert.equal(enLigne.length, 0, `${page}${requete} : aucun style en ligne`);
     }
 });

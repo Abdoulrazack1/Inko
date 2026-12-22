@@ -326,7 +326,7 @@
         if (!shown.length) {
             const toutVide = filter === 'all' && !serie;
             MH.poserEtatVide(list, {
-                icone: 'bell',
+                signe: toutVide ? ['鈴', 72] : undefined,
                 titre: filter === 'archives' ? 'Aucune notification archivée' : filter !== 'all' || serie ? 'Aucune notification dans ce filtre' : 'Aucune notification',
                 texte: toutVide ? 'Les nouveaux chapitres de tes séries s’annonceront ici.' : '',
                 densite: toutVide ? undefined : 'compact',

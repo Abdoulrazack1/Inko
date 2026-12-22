@@ -97,7 +97,7 @@
                 ? `${oeuvres.length} œuvre(s) sur ${sources.length - echecs.length} source(s)${echecs.length ? ` ; sans réponse : ${echecs.join(', ')}` : ''}.`
                 : `${oeuvres.length} œuvre(s) pour l’instant, d’autres sources répondent encore…`;
             if (oeuvres.length) zone.innerHTML = MH.html`<div class="se-grid">${oeuvres.map((w) => carte(w, fav))}</div>`;
-            else if (fini) zone.replaceChildren(MH.etatVide({ titre: 'Aucune œuvre trouvée', texte: 'Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.', actions: [{ libelle: 'Chercher ce nom dans les titres', href: 'recherche.html?q=' + encodeURIComponent(nom) }] }));
+            else if (fini) zone.replaceChildren(MH.etatVide({ signe: ['筆', 326], titre: 'Aucune œuvre trouvée', texte: 'Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.', actions: [{ libelle: 'Chercher ce nom dans les titres', href: 'recherche.html?q=' + encodeURIComponent(nom) }] }));
             if (fini) zone.removeAttribute('aria-busy');
         };
         await Promise.all(sources.map(async (s, i) => {

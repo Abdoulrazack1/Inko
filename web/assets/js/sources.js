@@ -254,7 +254,7 @@
             // La page s'arrêtait ici : tout désinstaller ne laissait plus aucun moyen de revenir.
             const vide = document.createElement('div');
             el.prepend(vide);
-            MH.poserEtatVide(vide, { titre: 'Aucune source installée', texte: uninstalled.length ? 'Réinstalle ici celles que tu veux parcourir.' : 'Demande à la personne qui gère ce hub d’en installer une.' });
+            MH.poserEtatVide(vide, { signe: ['源', 142], titre: 'Aucune source installée', texte: uninstalled.length ? 'Réinstalle ici celles que tu veux parcourir.' : 'Demande à la personne qui gère ce hub d’en installer une.' });
         }
 
         window.MHSourceActuelle.peindre(sources.find((s) => s.id === active), {

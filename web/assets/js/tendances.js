@@ -124,7 +124,7 @@
         const API = window.API;
         if (!API.isLoggedIn()) { $('tdVide').innerHTML = MH.guestNotice(); return; }
         if (window.INKO_AUTONOME && !window.INKO_HUB) {
-            MH.poserEtatVide($('tdVide'), { icone: 'flame', titre: 'Les tendances passent par ton hub', texte: 'Relie ce téléphone à Inko sur ton ordinateur pour les voir.' });
+            MH.poserEtatVide($('tdVide'), { signe: ['熱', 45], titre: 'Les tendances passent par ton hub', texte: 'Relie ce téléphone à Inko sur ton ordinateur pour les voir.' });
             return;
         }
         $('tdPage').hidden = false;
