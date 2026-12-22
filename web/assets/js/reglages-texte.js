@@ -188,6 +188,7 @@
                 b.style.setProperty('--encre', THEMES[b.dataset.val].fg);
             });
             document.body.appendChild(panel);
+            panel.querySelectorAll('input[type=\"range\"]').forEach((r) => window.MHBarre?.jauge(r));
             const retirer = () => panel.remove();
             // Le retour d'Android referme la feuille, il ne quitte pas le chapitre.
             fermerReglages = MH.surcouche ? MH.surcouche(retirer) : retirer;

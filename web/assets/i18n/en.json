@@ -20,6 +20,11 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mode de lecture": "Reading mode",
+    "Mes notes de lecture": "My reading notes",
+    "Télécharger ce chapitre": "Download this chapter",
+    "← Droite à gauche": "← Right to left",
+    "Gauche à droite →": "Left to right →",
     "Aucune source n’a répondu": "No source replied",
     "Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.": "There is no telling whether this title exists. Try again in a moment, or check your sources.",
     "Rien ne correspond avec ces filtres.": "Nothing matches these filters.",

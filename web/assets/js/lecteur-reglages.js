@@ -218,12 +218,14 @@ window.MHLecteur.reglages = function (L) {
         const q = window.Storage?.getPref('quality') || 'high';
         panel.innerHTML = `
             <div class="rs-head"><span>Réglages du lecteur</span><button class="rs-close" id="rsClose" aria-label="Fermer les réglages de lecture">✕</button></div>
+            <div class="rs-telephone"><label class="rs-label">Mode de lecture</label>
+            ${seg('mode', [{v:'page',l:'Page'},{v:'scroll',l:'Défilement'},{v:'double',l:'Double'}], L.readMode)}</div>
             <label class="rs-label">Fond</label>
             ${seg('bg', [{v:'dark',l:'Sombre'},{v:'black',l:'Noir'},{v:'gray',l:'Gris'},{v:'sepia',l:'Sépia'},{v:'light',l:'Clair'}], L.rs.bg)}
             <label class="rs-label">Ajustement</label>
             ${seg('fit', [{v:'original',l:'Original'},{v:'width',l:'Largeur'},{v:'height',l:'Hauteur'}], L.rs.fit)}
             <label class="rs-label">Sens de lecture</label>
-            ${seg('direction', [{v:'rtl',l:'← RTL'},{v:'ltr',l:'LTR →'}], L.rs.direction)}
+            ${seg('direction', [{v:'rtl',l:'← Droite à gauche'},{v:'ltr',l:'Gauche à droite →'}], L.rs.direction)}
             <label class="rs-label">Passage d'une page à l'autre</label>
             ${seg('transition', [{v:'aucune',l:'Direct'},{v:'glisser',l:'Glisser'},{v:'fondu',l:'Fondu'}], L.rs.transition)}
             ${L.reglagesZonesHtml(seg)}
@@ -282,6 +284,7 @@ window.MHLecteur.reglages = function (L) {
             </div>`;
         panel.querySelector('[data-key="quality"]').previousElementSibling.insertAdjacentHTML('beforebegin', L.reglagesHtml(seg));
         document.body.appendChild(panel);
+        panel.querySelectorAll('input[type=\"range\"]').forEach((r) => window.MHBarre?.jauge(r));
         applyReaderSettings();   // remplit la note de la nuit progressive
 
         panel.querySelectorAll('.rs-seg').forEach(sg => {
@@ -290,6 +293,7 @@ window.MHLecteur.reglages = function (L) {
                 sg.querySelectorAll('button').forEach(x => x.classList.remove('on'));
                 b.classList.add('on');
                 const val = b.dataset.val;
+                if (key === 'mode') { document.querySelector(`#readerModebar [data-mode="${val}"]`)?.click(); return; }
                 if (key === 'quality') { window.Storage?.setPref('quality', val); L.rerender(); L.renderThumbnails(); return; }
                 saveReaderSetting(key, val, ['gap', 'fit', 'direction'].includes(key));
             }));
