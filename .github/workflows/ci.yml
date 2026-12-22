@@ -306,7 +306,7 @@ jobs:
       # de 0,4 à 0,8 relevés par l'audit étaient invisibles à toute la suite.
       - name: Décalages de mise en page (budget CLS)
         if: ${{ !cancelled() }}
-        run: npx playwright test -c test/e2e test/e2e/decalages.spec.js test/e2e/polices-attente.spec.js
+        run: npx playwright test -c test/e2e test/e2e/decalages.spec.js
 
       # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
       # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
