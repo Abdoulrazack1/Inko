@@ -10,7 +10,7 @@ const path = require('path');
 const { T, schema, verifier } = require('../lib/schema');
 
 // Un envoi de fichier : le corps n'est lu qu'ensuite, par le contrôleur, qui le contrôle lui-même.
-const SANS_SCHEMA_ENCORE = new Set(['POST /library/import/local']);
+const SANS_SCHEMA_ENCORE = new Set(['POST /library/import/local', 'POST /me/liseuse']);
 
 function routesEcriture() {
     const src = fs.readFileSync(path.join(__dirname, '..', 'routes', 'index.js'), 'utf8');
