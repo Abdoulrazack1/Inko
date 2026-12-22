@@ -6,9 +6,10 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('parametres');
+        // Avant d'attendre le hub : un bouton touché dès l'affichage doit agir.
+        initSegments();
         await (window.API?.ready || Promise.resolve());
         renderAccount();
-        initSegments();
         initAccent();
         brancherApparence();
         brancherReglagesFichier();
@@ -358,6 +359,7 @@
     async function savePref(key, val) {
         TOUCHEES.add(key);
         window.Storage.setPref(key, val);
+        await (window.API?.ready || Promise.resolve());
         if (API.isLoggedIn()) {
             try { await API.me.saveSettings({ [key]: val }); } catch (e) { window.MH?.err?.('parametres.js', e); }
         }
@@ -1054,7 +1056,7 @@
                 b.onclick = async () => {
                     seg.querySelectorAll('button').forEach(x => x.classList.remove('active'));
                     b.classList.add('active');
-                    await savePref(key, b.dataset.val);
+                    const envoi = savePref(key, b.dataset.val);   // l'effet n'attend pas le hub
                     if (key === 'theme') window.Theme.apply(b.dataset.val);
                     // Appliquée tout de suite : on choisit une densité en
                     // la regardant, pas en imaginant ce qu'elle donnera.
@@ -1063,8 +1065,9 @@
                     if (key === 'animations') window.Theme.applyMouvement();
                     if (key === 'daltonisme') window.Theme.applyDaltonisme(b.dataset.val);
                     if (key === 'encre') window.Theme.applyEncre(b.dataset.val);
-                    toast('Enregistré ✓', 1200);
                     peindreRaz();
+                    await envoi;
+                    toast('Enregistré ✓', 1200);
                 };
             });
         });
