@@ -97,7 +97,7 @@ embarqué.
 | Bibliothèques Rust de la fenêtre (Tauri et ses dépendances) | installeur Windows | MIT, Apache-2.0 et voisines |
 | Paquets npm du serveur | installeur Windows, image Docker | MIT pour l'essentiel ; `web-push` est sous MPL-2.0 |
 | Capacitor, AndroidX, Conscrypt, Cordova, Firebase Messaging | APK | MIT ou Apache-2.0 |
-| Polices Archivo Narrow, Bitter, IBM Plex Sans | partout | OFL-1.1 |
+| Polices Archivo Narrow, Bitter, IBM Plex Sans, Yuji Boku (réduite aux signes des genres) | partout | OFL-1.1 |
 
 ### Bibliothèques tierces copiées dans le dépôt
 

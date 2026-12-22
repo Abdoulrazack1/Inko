@@ -31,10 +31,13 @@
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
   <div class="container ge-page" id="gePage">
-    <p class="ge-sur">Genre</p>
-    <h1 id="geNom">Genre</h1>
-    <p class="ge-source"><span id="geSource"></span> <a id="geCatalogue" href="catalogue.html">Affiner dans le catalogue</a>
-      <button type="button" class="btn btn-ghost ge-masquer" id="geMasquer" aria-pressed="false" hidden>Masquer ce genre ailleurs</button></p>
+    <div class="ge-affiche signe-genre" id="geAffiche">
+      <p class="ge-sur">Genre</p>
+      <h1 id="geNom">Genre</h1>
+      <p class="ge-source" id="geSource"></p>
+      <p class="ge-gestes"><a class="btn btn-ghost" id="geCatalogue" href="catalogue.html">Affiner dans le catalogue</a>
+        <button type="button" class="btn btn-ghost" id="geMasquer" aria-pressed="false" hidden>Masquer ce genre ailleurs</button></p>
+    </div>
     <div class="ge-vues" id="geVues" role="tablist" aria-label="Vues du genre"></div>
     <div id="geListe" role="tabpanel" aria-busy="true"></div>
   </div>
@@ -48,6 +51,7 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/masquage.js"></script>
+  <script src="assets/js/genres.js"></script>
   <script src="assets/js/genre.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

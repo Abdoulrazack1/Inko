@@ -216,7 +216,7 @@
         const my = reqSeq;
         document.getElementById('seSub').textContent = '';
         // Ce qu'on a sur place d'abord ; chaque bloc arrive ensuite à son rythme.
-        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2></div><ul class="se-genres" aria-hidden="true">${Array.from({ length: 18 }, () => MH.html`<li></li>`)}</ul></section>
+        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2><button type="button" class="se-suite" id="seTousGenres" aria-expanded="false" hidden>Tous les genres</button></div><ul class="se-genres" aria-hidden="true">${Array.from({ length: 18 }, () => MH.html`<li><span class="signe-genre"></span></li>`)}</ul></section>
             <section class="se-group" aria-label="Populaires" id="sePopulaires"><div class="se-ghead"><h2 class="se-gname">Populaires</h2><a class="se-suite" href="tendances.html">Tendances</a></div><div></div></section>`.toString();
         // Les recherches enregistrées arrivent avec les données du compte.
         Promise.resolve(window.UserData?.ready?.()).then(() => {
@@ -227,9 +227,22 @@
         API.mangas.tags().catch(() => []).then((tags) => {
             if (my !== reqSeq) return;      // une recherche est partie entre-temps
             const liste = (Array.isArray(tags) ? tags : []).filter((t) => t && t.name && (!t.group || t.group === 'genre')
-                && (MH.nsfwAllowed?.() || !/hentai|smut|ecchi|adult|mature|doujin/i.test(t.name))).slice(0, 18);
+                && (MH.nsfwAllowed?.() || !/hentai|smut|ecchi|adult|mature|doujin/i.test(t.name)));
             if (!liste.length) { genres.remove(); return; }
-            genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${liste.map((g) => MH.html`<li><a href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}</ul>`.toString();
+            // Les dix-huit plus courants d'abord : par ordre alphabétique, « Sport » et « Surnaturel » tombaient toujours.
+            const ecrire = (lot) => {
+                genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}</ul>`.toString();
+                genres.querySelectorAll('.signe-genre').forEach((a, i) => window.MHGenres.poser(a, lot[i].name));
+            };
+            ecrire(window.MHGenres.choisir(liste, 18));
+            const tous = document.getElementById('seTousGenres');
+            tous.hidden = liste.length <= 18;
+            tous.addEventListener('click', () => {
+                const ouvrir = tous.getAttribute('aria-expanded') !== 'true';
+                tous.setAttribute('aria-expanded', String(ouvrir));
+                tous.textContent = ouvrir ? 'Moins de genres' : 'Tous les genres';
+                ecrire(ouvrir ? liste : window.MHGenres.choisir(liste, 18));
+            });
         });
         API.mangas.popular({ limit: 18 }).then((d) => d.results || []).catch(() => []).then((liste) => {
             if (my !== reqSeq) return;

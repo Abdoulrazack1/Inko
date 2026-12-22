@@ -58,14 +58,28 @@
 .se-cloche[aria-pressed="true"] { color: var(--accent-text); }
 .se-cloche[aria-pressed="true"] svg { fill: currentColor; }
 .se-hist-clear { padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
-/* Les genres, écrits en grand : on les parcourt comme un sommaire. */
-/* L'espace entre deux genres appartient aux liens : rien ne se rate au doigt. */
-/* Des colonnes, pas des mots à la suite : une police qui arrive ne fait plus
-   passer un genre à la ligne, et la suite de la page ne saute pas. */
-.se-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; }
-.se-genres li { min-width: 0; min-height: 44px; }
-.se-genres a { display: block; overflow: hidden; line-height: 44px; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--sp-3); color: var(--text); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; text-decoration: none; }
-.se-genres a:hover { color: var(--accent-text); }
+/* UXD-85 : un genre, un signe tracé au pinceau et une teinte (genres.js). La
+   même matière sert à la tuile ici et à l'affiche de la page du genre.
+   Au thème clair, de l'encre sur un papier teinté ; au sombre, l'inverse.
+   ::before, pas ::after : celui-ci agrandit la cible des liens (global.css). */
+@font-face { font-family: 'Yuji Boku'; font-weight: 400; font-display: block; src: url('../font/yuji-boku-400-genres.woff2') format('woff2'); }
+.signe-genre { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: var(--r-carte); background: var(--bg3); color: var(--text); }
+.signe-genre::before { position: absolute; z-index: -1; right: -.06em; bottom: -.16em; color: var(--bg4); font: 400 var(--signe-taille, 88px)/1 'Yuji Boku', serif; pointer-events: none; content: attr(data-signe); content: attr(data-signe) / ""; }
+@supports (color: oklch(.5 .1 20)) {
+  .signe-genre[data-signe] { background: oklch(.915 .05 var(--genre-h)); }
+  .signe-genre[data-signe]::before { color: oklch(.62 .15 var(--genre-h)); }
+  html[data-theme="dark"] .signe-genre[data-signe], html[data-theme="amoled"] .signe-genre[data-signe] { background: oklch(.3 .065 var(--genre-h)); }
+  html[data-theme="dark"] .signe-genre[data-signe]::before, html[data-theme="amoled"] .signe-genre[data-signe]::before { color: oklch(.56 .14 var(--genre-h)); }
+}
+/* Contraste renforcé et encre électronique : un trait, pas de teinte. */
+html[data-theme="contrast"] .signe-genre[data-signe], html[data-encre] .signe-genre[data-signe] { background: var(--bg); border: 1px solid var(--text); }
+html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: #b8b8b8; }
+/* Hauteur fixée : la grille d'attente et la vraie occupent la même place. */
+.se-genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.se-genres li { min-width: 0; }
+.se-genres .signe-genre { height: 104px; padding: var(--sp-3) var(--sp-4); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.15; text-decoration: none; }
+.se-genres .signe-genre::before { transition: transform var(--transition); }
+@media (hover: hover) { .se-genres a.signe-genre:hover::before { transform: translate(-6px, -8px) rotate(-4deg); } }
 
 /* ── §11 : carte fusionnée par titre (dédup multi-sources) ── */
 .se-lib-badge { position:absolute; left:var(--sp-2); bottom:var(--sp-2); background:var(--bg); color:var(--text); font-size: var(--pastille-taille); font-weight: var(--pastille-graisse); padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon); }
@@ -175,6 +189,6 @@
   .se-outils { gap: var(--sp-2); }
   .se-enreg { width: 44px; min-height: 36px; justify-content: flex-end; }
   .se-enreg span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .se-genres { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin: 0 calc(-1 * var(--sp-2)); }
-  .se-genres a { padding: 0 var(--sp-2); font-size: var(--t-xl); }
+  .se-genres { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--sp-2); }
+  .se-genres .signe-genre { --signe-taille: 80px; height: 80px; padding: var(--sp-2) var(--sp-3); font-size: var(--t-l); }
 }
