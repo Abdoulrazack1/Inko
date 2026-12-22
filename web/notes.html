@@ -5,6 +5,9 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Inko — Journal de lecture</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
   <!-- meta:auto -->
     <meta name="description" content="Ton journal de lecture : tes impressions, chapitre après chapitre.">
     <meta property="og:type" content="website">
@@ -97,6 +100,7 @@
   <script src="assets/js/api.js"></script>
   <script src="assets/js/storage.js"></script>
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
@@ -112,5 +116,6 @@
   <script src="assets/js/notes.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>
+  <span id="page-prete" hidden></span>
 </body>
 </html>
