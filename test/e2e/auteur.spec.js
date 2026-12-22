@@ -41,7 +41,8 @@ test('la fiche série y mène, et un nom inconnu le dit', async ({ page }) => {
     await page.route(/\/sources\/[^/]+\/mangas\/au-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'au-e2e', title: 'Série', author: 'Nom Inconnu', description: '', genres: [], authors: ['Nom Inconnu'], cover: '' } }));
     await page.route(/\/mangas\/au-e2e\/chapters/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
     await page.goto('/serie.html?id=au-e2e&source=alpha');
-    const lien = page.getByRole('link', { name: /Du même auteur/ });
+    const lien = page.locator('a.serie-auteur');
+    await expect(lien).toBeVisible();
     await expect(lien).toHaveAttribute('href', 'auteur.html?nom=Nom%20Inconnu');
     await page.goto('/auteur.html?nom=Nom%20Inconnu');
     await expect(page.locator('.mh-vide-titre')).toHaveText('Aucune œuvre trouvée');
