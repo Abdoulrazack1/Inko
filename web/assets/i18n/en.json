@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Une fois pour garder un genre, deux fois pour l’écarter.": "Once to keep a genre, twice to leave it out.",
+    "Écarté :": "Left out:",
+    "Plus de": "More than",
     "Trouver la fiche": "Find the details",
     "Une autre fiche": "Another match",
     "Auteurs, résumé et couverture, chez AniList, MangaUpdates et Open Library.": "Authors, summary and cover, from AniList, MangaUpdates and Open Library.",
@@ -844,7 +847,6 @@
     "Clair": "Light",
     "Client AniList non configuré.": "AniList client not configured.",
     "Clique sur une touche pour la remplacer. Retour arrière la retire.": "Click a key to replace it. Backspace removes it.",
-    "Cliquer pour inclure": "Click to include",
     "Coche au moins un élément à conserver": "Tick at least one item to keep",
     "Code expiré — demande un nouveau code.": "Code expired — ask for a new one.",
     "Code source": "Source code",
@@ -1017,7 +1019,6 @@
     "Estimation : 8 minutes par chapitre lu.": "Estimate: 8 minutes per chapter read.",
     "Estimé à 6 min par chapitre, le temps que ton rythme soit mesuré": "Estimated at 6 min per chapter until your pace is measured",
     "Ex : À lire absolument": "E.g.: Must read",
-    "Exclu — cliquer pour ne plus filtrer": "Excluded — click to stop filtering",
     "Explore le catalogue pour commencer →": "Explore the catalog to get started →",
     "Explorer": "Explore",
     "Explorer le catalogue": "Explore the catalogue",
@@ -1122,7 +1123,6 @@
     "Impossible de relancer ce chapitre": "Cannot retry this chapter",
     "Impossible de savoir ce qui a été lu sans connexion : rien n’a été supprimé.": "Can't tell what was read without a connection: nothing was removed.",
     "Impossible de vider le cache": "Could not clear the cache",
-    "Inclus — cliquer pour exclure": "Included — click to exclude",
     "Informations sur la série": "Series information",
     "Inko est un framework de lecture neutre.": "Inko is a neutral reading framework.",
     "Inko est un lecteur de mangas et de romans. Cette page explique quelles données sont traitées, pourquoi, et quels sont tes droits. Inko ne fait": "Inko is a manga and novel reader. This page explains what data is processed, why, and what your rights are. Inko does",
@@ -2916,6 +2916,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+    ["^sans (.+)$", "without $1"],
     ["^Sans réponse pour l’instant : (.+)$", "No answer for now: $1"],
     ["^Remplir aussi les (\\d+) autres tomes$", "Fill in the $1 other volumes too"],
     ["^Fiche enregistrée pour (\\d+) tomes$", "Details saved for $1 volumes"],

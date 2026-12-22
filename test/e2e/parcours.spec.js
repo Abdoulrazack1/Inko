@@ -263,7 +263,7 @@ test.describe('Catalogue', () => {
             expect(annonce, 'un total annonce doit etre franchement superieur a ce qui est charge')
                 .toBeGreaterThan(charges + 24);
         } else {
-            expect(texte).toMatch(/d.autres sont disponibles/i);
+            expect(texte).toMatch(/^(Plus de )?[0-9  ]+k? séries?$/i);
         }
     });
 });

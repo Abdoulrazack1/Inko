@@ -33,72 +33,6 @@
 
   <div class="catalogue-layout container">
 
-    <!-- ══ SIDEBAR FILTRES ══════════════════════════════════ -->
-    <aside class="filters-sidebar" id="filtersSidebar" aria-label="Filtres du catalogue">
-      <div class="filters-header">
-        <span class="filters-title">Filtres</span>
-        <button class="filters-reset" id="filtersReset">Réinitialiser</button>
-      </div>
-
-      <!-- Resume des filtres actifs : sur une barre laterale longue, on
-           perdait de vue ce qui etait coche — et donc pourquoi le catalogue
-           semblait vide. -->
-      <div class="filter-section" id="filterSummary" hidden>
-        <div class="filter-label">Filtres actifs <span id="filterCount"></span></div>
-        <div class="filter-active-chips" id="filterActiveChips"></div>
-      </div>
-
-      <div class="filter-section" data-filter="tags">
-        <div class="filter-label">Genres</div>
-        <!-- Des dizaines de genres : sans recherche, trouver « Psychological »
-             demande de parcourir la liste entiere. -->
-        <input class="filter-search" id="filterGenreSearch" type="search"
-               placeholder="Chercher un genre…" aria-label="Chercher un genre">
-        <div class="filter-tags" id="filterGenres"></div>
-      </div>
-
-      <div class="filter-section" data-filter="tags">
-        <div class="filter-label">Thèmes</div>
-        <div class="filter-tags" id="filterThemes"></div>
-      </div>
-
-      <div class="filter-section" data-filter="tags">
-        <div class="filter-label">Format</div>
-        <div class="filter-tags" id="filterFormats"></div>
-      </div>
-
-      <div class="filter-section" data-filter="status">
-        <div class="filter-label">Statut</div>
-        <div class="filter-status" id="filterStatus"></div>
-      </div>
-
-      <div class="filter-section" data-filter="demographic">
-        <div class="filter-label">Démographie</div>
-        <div class="filter-checkboxes" id="filterDemo"></div>
-      </div>
-
-      <!-- Trois filtres que MangaDex acceptait DEJA sans qu'aucune interface
-           ne les propose : annee, classification et langue de traduction. -->
-      <div class="filter-section" data-filter="year">
-        <div class="filter-label">Année de publication</div>
-        <select class="filter-select" id="filterYear" aria-label="Année de publication">
-          <option value="">Toutes les années</option>
-        </select>
-      </div>
-
-      <div class="filter-section" data-filter="lang">
-        <div class="filter-label">Traduit en</div>
-        <div class="filter-tags" id="filterLang"></div>
-      </div>
-
-      <div class="filter-section" data-filter="contentRating">
-        <div class="filter-label">Classification</div>
-        <div class="filter-checkboxes" id="filterRating"></div>
-      </div>
-
-    </aside>
-
-    <!-- ══ CONTENU PRINCIPAL ════════════════════════════════ -->
     <div class="catalogue-main">
 
       <!-- Header catalogue -->
@@ -111,24 +45,82 @@
           <!-- Chercher DANS le catalogue affiché, avec les filtres en cours.
                Avant, seule la recherche du header existait : elle quittait
                la page et oubliait les filtres. -->
-          <!-- PER-03 : la barre des sources a sa place dès le premier rendu. -->
-          <div id="sourceBar" class="cat-sourcebar"></div>
           <div class="cat-search">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input type="search" id="catSearch" placeholder="Chercher dans le catalogue…" aria-label="Chercher un titre dans ce catalogue" autocomplete="off">
           </div>
-          <div class="catalogue-actions-bar">
-            <button class="btn btn-secondary btn-sm" id="btnRandom">
-              Lecture aléatoire
-            </button>
-            <span class="catalogue-active-filters" id="activeFiltersCount"></span>
-          </div>
+          <button type="button" class="btn btn-secondary" id="btnRandom">Lecture aléatoire</button>
+          <!-- PER-03 : la barre des sources a sa place dès le premier rendu. -->
+          <div id="sourceBar" class="cat-sourcebar"></div>
         </div>
 
       </div>
 
-
-      <!-- Results header -->
+      <div class="cat-outils">
+      <!-- UXD-68 : une rangée de filtres au-dessus des couvertures, chacun ouvrant
+           ses choix. Au téléphone, le même bloc passe dans une feuille. -->
+      <div class="cat-filtres" id="filtersSidebar" data-attente role="group" aria-label="Filtres du catalogue">
+      <div class="filter-section" data-filter="tags" data-groupe="genres">
+        <div class="filter-label">Genres</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-genres"><span>Genres</span><b></b></button>
+        <div class="filter-corps" id="corps-genres">
+          <input class="filter-search" id="filterGenreSearch" type="search"
+                 placeholder="Chercher un genre…" aria-label="Chercher un genre">
+          <p class="filter-aide">Une fois pour garder un genre, deux fois pour l’écarter.</p>
+          <div class="filter-tags" id="filterGenres"></div>
+        </div>
+      </div>
+      <div class="filter-section" data-filter="tags" data-groupe="themes">
+        <div class="filter-label">Thèmes</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-themes"><span>Thèmes</span><b></b></button>
+        <div class="filter-corps" id="corps-themes">
+          <div class="filter-tags" id="filterThemes"></div>
+        </div>
+      </div>
+      <div class="filter-section" data-filter="tags" data-groupe="formats">
+        <div class="filter-label">Format</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-formats"><span>Format</span><b></b></button>
+        <div class="filter-corps" id="corps-formats">
+          <div class="filter-tags" id="filterFormats"></div>
+        </div>
+      </div>
+      <div class="filter-section" data-filter="status" data-groupe="statut">
+        <div class="filter-label">Statut</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-statut"><span>Statut</span><b></b></button>
+        <div class="filter-corps" id="corps-statut">
+          <div class="filter-tags" id="filterStatus"></div>
+        </div>
+      </div>
+      <div class="filter-section" data-filter="demographic" data-groupe="public">
+        <div class="filter-label">Public</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-public"><span>Public</span><b></b></button>
+        <div class="filter-corps" id="corps-public">
+          <div class="filter-tags" id="filterDemo"></div>
+        </div>
+      </div>
+      <!-- Trois filtres que MangaDex acceptait DEJA sans qu'aucune interface
+           ne les propose : annee, classification et langue de traduction. -->
+      <div class="filter-section" data-filter="year" data-groupe="annee">
+        <div class="filter-label">Année</div>
+        <select class="filter-select" id="filterYear" aria-label="Année de publication">
+          <option value="">Toutes les années</option>
+        </select>
+      </div>
+      <div class="filter-section" data-filter="lang" data-groupe="langue">
+        <div class="filter-label">Langue</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-langue"><span>Langue</span><b></b></button>
+        <div class="filter-corps" id="corps-langue">
+          <div class="filter-tags" id="filterLang"></div>
+        </div>
+      </div>
+      <div class="filter-section" data-filter="contentRating" data-groupe="classification">
+        <div class="filter-label">Classification</div>
+        <button type="button" class="filtre-ouvre" aria-expanded="false" aria-controls="corps-classification"><span>Classification</span><b></b></button>
+        <div class="filter-corps" id="corps-classification">
+          <div class="filter-tags" id="filterRating"></div>
+        </div>
+      </div>
+      </div>
       <div class="results-header">
         <div class="results-count" id="resultsCount"></div>
         <div class="results-actions">
@@ -145,6 +137,13 @@
             <option value="alpha">A → Z</option>
           </select>
         </div>
+      </div>
+      </div>
+
+      <!-- Chaque filtre posé se voit et se retire d'un geste. -->
+      <div class="cat-actifs" id="filterSummary" hidden>
+        <div class="filter-active-chips" id="filterActiveChips"></div>
+        <button type="button" class="filters-reset" id="filtersReset">Tout effacer</button>
       </div>
 
       <!-- Results grid -->
@@ -186,6 +185,7 @@
   <script src="assets/js/cartes-gestes.js"></script>
   <script src="assets/js/apercu-rapide.js"></script>
   <script src="assets/js/catalogue-memoire.js"></script>
+  <script src="assets/js/catalogue-filtres.js"></script>
   <script src="assets/js/catalogue.js"></script>
   <script src="assets/js/card-hover.js"></script>
   <script src="assets/js/eula.js"></script>

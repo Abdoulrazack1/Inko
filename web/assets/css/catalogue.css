@@ -1,38 +1,41 @@
 /* catalogue.css */
 
-.catalogue-layout {
-  display: grid;
-  grid-template-columns: 220px 1fr;
-  gap: 28px;
-  padding-top: var(--sp-5);
-  align-items: start;
-}
+.catalogue-layout { padding-top: var(--sp-5); }
 
-/* ── Sidebar filtres ────────────────────────────────────────── */
-/* Un panneau se détache de son fond par UNE chose : un pas de clarté
-   ou un filet discret — pas les deux, sinon l’écran devient une grille
-   de boîtes. Ces quatre-là portaient les deux. */
-.filters-sidebar {
-  position: sticky; top: 70px;
-  background: var(--bg2); border-radius: var(--radius); padding: var(--sp-4);
-  max-height: calc(100vh - 90px); overflow-y: auto;
-  scrollbar-width: thin;
+/* ── La rangée de filtres (UXD-68) ──────────────────────────────
+   Une colonne de filtres à côté de la colonne de navigation laissait quatre
+   couvertures par rangée. Chaque filtre est un bouton qui ouvre ses choix ;
+   les couvertures ont toute la largeur. */
+.cat-filtres { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+/* Quels filtres la source sait tenir n'est pas encore connu : la rangée garde
+   sa hauteur, sans montrer des boutons qui disparaîtraient aussitôt. */
+.cat-filtres[data-attente] { visibility: hidden; flex: 0 1 0; min-width: 0; height: 36px; overflow: hidden; }
+@media (min-width: 901px) {
+  /* Les filtres à gauche, le compte, la vue et le tri à droite ; faute de place, dessous. */
+  .cat-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+  .cat-outils > .results-header { flex: 1 0 280px; margin: 0; }
 }
-.filters-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: var(--sp-4);
+.filter-section { position: relative; }
+.filtre-ouvre, .cat-filtres > .filter-section > .filter-select {
+  display: inline-flex; align-items: center; gap: var(--sp-2); height: 36px; padding: 0 var(--sp-3);
+  border: 1px solid var(--border2); border-radius: var(--r-pastille); background: none; color: var(--text);
+  font: inherit; font-size: var(--t-s); cursor: pointer; transition: background var(--transition), border-color var(--transition);
 }
-.filters-title { font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; }
-.filters-reset {
-  /* audit A11Y-02 : 3.65:1 avec l'accent de marque en 11.5px */
-  font-size: var(--t-xs); color: var(--accent-text); font-weight: 500;
-  transition: opacity var(--transition);
+.filtre-ouvre:hover, .filtre-ouvre[aria-expanded="true"] { background: var(--bg3); }
+.filtre-ouvre::before { content: ''; order: 9; width: 7px; height: 7px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .6; }
+.filtre-ouvre b { max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.filtre-ouvre b:empty { display: none; }
+.pose > .filtre-ouvre, .cat-filtres > .pose > .filter-select { border-color: var(--text); }
+@media (min-width: 901px) {
+  .cat-filtres .filter-label { display: none; }
+  .cat-filtres .filter-corps {
+    display: none; position: absolute; top: calc(100% + var(--sp-2)); left: 0; z-index: 40;
+    width: max-content; max-width: 420px; max-height: min(420px, 60vh); overflow-y: auto; padding: var(--sp-4);
+    background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); box-shadow: var(--e-flottant);
+  }
+  .cat-filtres .ouvert > .filter-corps { display: block; }
+  .cat-filtres [data-groupe="genres"] > .filter-corps { width: 420px; }
 }
-.filters-reset:hover { opacity: .75; }
-
-.filter-section { margin-bottom: 18px; }
-/* Une section masquee l'est parce que la source ne sait pas la traiter :
-   `hidden` ne suffit pas quand la regle d'affichage est portee ailleurs. */
 
 /* Recherche de genre : des dizaines de tags, sans quoi trouver
    « Psychological » demande de parcourir toute la liste. */
@@ -45,27 +48,22 @@
 .filter-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .filter-empty { font-size: var(--t-s); color: var(--text3); padding: var(--sp-1) var(--sp-0); }
 
-/* Annee : liste deroulante, alignee sur les autres champs de la barre. */
-.filter-select {
-  width: 100%; padding: var(--sp-2) 10px;
-  background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
-  border-radius:  var(--r-controle); font-size: var(--t-s); font-family: inherit; cursor: pointer;
-}
+.filter-aide { margin: 0 0 var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 
-/* Resume des filtres actifs : chaque entree se retire d'un clic. La croix est
-   dans le bouton, pas a cote — c'est toute la pastille qui est cliquable. */
-.filter-active-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Ce qui filtre, au-dessus des couvertures : chaque puce se retire d'un clic.
+   La croix est dans le bouton, c'est toute la puce qui est cliquable. */
+.cat-actifs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-4); }
+.cat-actifs[hidden] { display: none; }
+.filter-active-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); min-width: 0; }
 .filter-active-chip {
-  display: inline-flex; align-items: center; gap: var(--sp-1);
-  font-size: var(--puce-taille);
-  padding: var(--puce-rembourrage); border-radius: var(--puce-rayon); border: 0; cursor: pointer;
-  background: var(--bg4); color: var(--accent-text);
-  box-shadow: inset 2px 0 0 var(--accent);
-  font-size: var(--t-xs); font-family: inherit;
+  display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 32px;
+  padding: var(--puce-rembourrage); border: 0; border-radius: var(--puce-rayon); cursor: pointer;
+  background: var(--puce-on-fond); color: var(--puce-on-encre); font: inherit; font-size: var(--puce-taille); font-weight: var(--puce-graisse-on);
 }
-.filter-active-chip:hover { color: var(--text); }
-.filter-active-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.filter-active-chip span { font-size: var(--t-s); line-height: 1; }
+.filter-active-chip:hover { opacity: .85; }
+.filter-active-chip span { font-size: var(--t-m); line-height: 1; }
+.filters-reset { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.filters-reset:hover { color: var(--text); }
 /* Une petite capitale espacée est le signe le plus sûr d’un gabarit, et
    elle se lit moins bien que la même chose en bas de casse. */
 .filter-label {
@@ -98,24 +96,18 @@
    « inclus » : couleur de rejet, texte barré et préfixe « − » posé dans le
    libellé — trois signaux, dont deux ne dépendent pas de la couleur, pour
    rester lisible en vision des couleurs déficiente. */
-/* Le troisième état, « exclu », garde ses trois signaux (dont deux qui
-   ne dépendent pas de la couleur) — mais son filet passe à gauche,
-   comme celui de l’état actif, pour qu’on lise les deux au même endroit. */
 .filter-tag.excluded {
   background: var(--bg4); color: var(--red-text);
   text-decoration: line-through; text-decoration-thickness: 1px;
-  box-shadow: inset 2px 0 0 var(--red, #a83232);
 }
 .filter-tag.excluded:hover { color: var(--red-text); }
 
-.filter-status { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
-
-.filter-checkboxes { display: flex; flex-direction: column; gap: 6px; }
-.filter-checkbox {
-  display: flex; align-items: center; gap: var(--sp-2);
-  font-size: var(--t-s); cursor: pointer;
-}
-.filter-checkbox input { width: 14px; height: 14px; }
+/* Une case habillée en puce : la vraie case reste, pour le clavier et la voix. */
+.filter-case { position: relative; cursor: pointer; }
+.filter-case input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.filter-case .filter-tag { display: block; }
+.filter-case input:checked + .filter-tag { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
+.filter-case input:focus-visible + .filter-tag { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── Dernières sorties (sidebar) ─────────────────────────────── */
 .latest-mini { display: flex; flex-direction: column; gap: var(--sp-0); }
@@ -167,8 +159,6 @@
   margin-bottom: 6px;
 }
 .catalogue-desc { font-size: var(--t-s); color: var(--text2); max-width: 520px; line-height: 1.5; margin-bottom: var(--sp-3); }
-.catalogue-actions-bar { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
-.catalogue-active-filters { font-size: var(--t-xs); color: var(--accent-text, var(--orange)); font-weight: 500; }
 
 /* Focus du moment */
 .focus-label {
@@ -281,13 +271,6 @@
 
 /* ── Tablet (≤ 1024px) ──────────────────────────────────── */
 @media (max-width: 1024px) {
-  .catalogue-layout {
-    grid-template-columns: 1fr;
-  }
-  .filters-sidebar {
-    position: static;
-    max-height: none;
-  }
   /* Plus de palier : la grille se reporte d’elle-même. */
   .collections-mini-grid { grid-template-columns: repeat(2, 1fr); }
 }
@@ -297,9 +280,7 @@
   .results-grid { grid-template-columns: repeat(3, 1fr); gap: var(--grille-gouttiere-dense); }
   .collections-mini-grid { grid-template-columns: 1fr; }
   .results-header { gap: 10px; }
-  .catalogue-actions-bar { flex-wrap: wrap; }
   .catalogue-title { font-size: var(--t-xl); }
-  .filter-section { margin-bottom: var(--sp-3); }
 }
 
 /* ── Mobile portrait (≤ 480px) ──────────────────────────── */
@@ -416,11 +397,11 @@
 /* PER-03 : au téléphone, les filtres vivent dans une feuille (IX.6,
    catalogue.js `initFeuilleFiltres`). Le script masquait la barre latérale
    APRÈS le premier rendu : 500 px de filtres s'affichaient au-dessus des
-   résultats puis disparaissaient (CLS 0,45). Masquée d'emblée, même
-   frontière que le script (900 px). Le sélecteur ne vise la barre qu'à sa
+   résultats puis disparaissaient (CLS 0,45). Masqués d'emblée, même
+   frontière que le script (900 px). Le sélecteur ne vise la rangée qu'à sa
    place d'origine : déplacée dans la feuille, elle s'affiche. */
 @media (max-width: 900px) {
-  .catalogue-layout > .filters-sidebar { display: none; }
+  .cat-outils > .cat-filtres { display: none; }
 }
 
 /* PER-03 : « N résultats » arrive avec la première réponse. Vide, le
@@ -458,24 +439,33 @@
   .cat-filtres-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cat-btn-filtres .lib-filter-count { position: absolute; top: -4px; right: -4px; }
   .cat-sourcebar { grid-area: 2 / 1 / auto / span 2; margin: 0; }
-  .catalogue-actions-bar { grid-area: 3 / 1 / auto / span 2; margin: 0; }
-  .catalogue-actions-bar:has(#activeFiltersCount:empty) { display: none; }
 }
 
 /* 320 px : sans cela, la rangée « compte, vue, tri » élargissait la page. */
 .catalogue-main { min-width: 0; }
 @media (max-width: 360px) { .results-header { flex-wrap: wrap; } }
 
-/* UXD-41 : sur PC, le champ et « Lecture aléatoire » partagent une rangée. */
+/* Sur PC, le titre, le champ et « Lecture aléatoire » partagent une rangée ;
+   les sources viennent dessous. */
 @media (min-width: 769px) {
-  .catalogue-header-left { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-3); min-width: 0; }
-  .catalogue-header-left > * { flex: 0 0 100%; }
-  .catalogue-header-left > .cat-search { flex: 0 1 560px; }
-  .catalogue-header-left > .catalogue-actions-bar { flex: 0 0 auto; }
-  .cat-search { max-width: none; margin: var(--sp-1) 0 0; }
-  .catalogue-actions-bar { margin: var(--sp-1) 0 0; }
+  .catalogue-header { margin-bottom: var(--sp-4); }
+  .catalogue-header-left { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); min-width: 0; }
+  .catalogue-title { margin: 0; }
+  .catalogue-desc { flex: 1 1 8em; margin: 0; }
+  .cat-search { flex: 0 1 340px; margin: 0; }
+  .cat-sourcebar { flex: 0 0 100%; margin: 0; }
 }
 
-/* Dans sa feuille, le panneau n'a plus ni cadre ni titre : la feuille les a. */
-.mh-feuille .filters-sidebar { padding: 0; border-radius: 0; background: none; }
-.mh-feuille .filters-header { display: none; }
+/* Tablette : « Filtres » au bout de la rangée du titre, et non une ligne entière. */
+@media (min-width: 769px) and (max-width: 900px) {
+  .catalogue-header { gap: var(--sp-3); }
+  #btnRandom { display: none; }   /* dans « Plus », comme au téléphone */
+  .cat-btn-filtres { grid-area: 1 / 2; align-self: start; }
+  .catalogue-header-left { grid-area: 1 / 1; }
+}
+
+/* Dans la feuille du téléphone : tout est déplié, sous un titre. */
+.mh-feuille .cat-filtres { display: grid; gap: var(--sp-5); margin: 0; }
+.mh-feuille .filtre-ouvre { display: none; }
+.mh-feuille .cat-filtres > .filter-section > .filter-select { width: 100%; height: 44px; border-radius: var(--r-controle); }
+.mh-feuille .filter-tags { gap: var(--sp-2); }
