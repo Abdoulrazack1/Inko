@@ -212,3 +212,21 @@
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-left: var(--sp-2); background: currentColor; opacity: .6; cursor: pointer;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / 16px no-repeat; }
 input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
+
+/* UXD-80, UXD-81 : le décor d'un grand bloc. La couverture, agrandie et
+   floutée, sous un voile sombre qui prend sa teinte à une clarté fixe : le
+   texte blanc posé dessus se lit quelle que soit l'image. À mettre dans un
+   bloc en position relative, avec son propre z-index et ses coins ;
+   `--decor-texte` dit jusqu'où va le texte, `--decor-bout` ce qui reste du voile après. */
+.decor { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit; background: #1b1b20; }
+.decor img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.25); transform: scale(1.16); }
+.decor::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, rgba(14,14,17,.88), rgba(14,14,17,.72) var(--decor-texte, 52%), rgba(14,14,17,var(--decor-bout, .12))); }
+@supports (color: oklch(50% 0.1 40)) {
+  .teintee > .decor { --decor-voile: .19 calc(var(--teinte-c) * .45) var(--teinte-h); }
+  .teintee > .decor::after { background: linear-gradient(90deg, oklch(var(--decor-voile) / .9), oklch(var(--decor-voile) / .74) var(--decor-texte, 52%), oklch(var(--decor-voile) / var(--decor-bout, .1))); }
+}
+/* Contraste élevé et mode liseuse : plus d'image sous le texte. */
+html[data-theme="contrast"] .decor { background: #000; }
+html[data-encre] .decor { background: #fff; }
+html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
+html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }

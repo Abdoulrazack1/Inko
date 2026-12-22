@@ -53,6 +53,9 @@ test('l’œuvre est la page', () => {
     const cov = regle('.serie-cover');
     assert.match(cov, /border-radius: var\(--carte-rayon\)/, 'l’arrondi de toutes les couvertures (UXD-78)');
     assert.ok(!/box-shadow/.test(cov), 'l’ombre commune vient de global.css');
+    // UXD-81 : posée sur son propre décor, sous un voile ; une page d'erreur le quitte.
+    assert.match(JS, /<span class="decor" aria-hidden="true">/);
+    assert.match(JS, /classList\.remove\('serie-hero--affiche'\)/);
     assert.match(cov, /width: clamp\(170px, 16vw, 230px\)/, 'et elle grandit : 230 px au lieu de 160');
     assert.match(regle('.serie-title'), /font-size: clamp\(30px, 3\.4vw, 46px\)/,
         'le titre suit');

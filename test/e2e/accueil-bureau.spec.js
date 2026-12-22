@@ -2,6 +2,7 @@
 // sa couverture ; les suivantes en cartes dessous.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
+const { pireContraste } = require('../helpers/fond-reel');
 test.use({ serviceWorkers: 'block', viewport: { width: 1280, height: 800 } });
 const IMG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#2e5b60"/><circle cx="100" cy="80" r="40" fill="#fff"/></svg>')}`;
 
@@ -43,31 +44,14 @@ test('le texte se lit sur la couverture la plus claire', async ({ page }) => {
     // Une couverture toute blanche : le pire fond pour un texte blanc.
     const blanc = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#fff"/></svg>')}`;
     await reprises(page, ['Une couverture blanche']);
-    await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [{ mangaId: 'ab0', title: 'Une couverture blanche', source: 'mangadex', status: 'reading', cover: blanc }] }));
-    for (const [width, height] of [[1280, 800], [390, 844]]) {
+    await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [{ mangaId: 'ab0', title: 'Une couverture blanche et un titre assez long pour aller jusqu’au bord', source: 'mangadex', status: 'reading', cover: blanc }] }));
+    for (const [width, height] of [[1280, 800], [768, 1024], [390, 844]]) {
         await page.setViewportSize({ width, height });
         await page.goto('/accueil.html');
         await expect(page.locator('.rep-une .rep-titre')).toBeVisible();
         await page.waitForTimeout(300);
-        // Le fond réel sous chaque ligne : la capture, texte rendu transparent.
-        await page.addStyleTag({ content: '.rep-une .rep-texte > * { color: transparent !important; }' });
         for (const sel of ['.rep-titre', '.rep-ou', '.rep-quand']) {
-            const l = page.locator(`.rep-une ${sel}`);
-            const b64 = (await l.screenshot({ animations: 'disabled' })).toString('base64');
-            const pire = await page.evaluate(async (src) => {
-                const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode();
-                const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
-                const x = /** @type {any} */ (c.getContext('2d')); x.drawImage(i, 0, 0);
-                const px = x.getImageData(0, 0, c.width, c.height).data;
-                const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-                const lum = (r, v, b) => 0.2126 * lin(r) + 0.7152 * lin(v) + 0.0722 * lin(b);
-                let max = 0;
-                // Les lignes ne dépassent pas les deux premiers tiers du bloc : on lit là où est le texte.
-                for (let y = 0; y < c.height; y++) for (let k = 0; k < Math.min(c.width, 420); k += 3) { const o = (y * c.width + k) * 4; max = Math.max(max, lum(px[o], px[o + 1], px[o + 2])); }
-                // Le texte secondaire : blanc à 84 % posé sur ce fond.
-                const fond = max, encre = fond + (1 - fond) * 0.66;
-                return (encre + 0.05) / (fond + 0.05);
-            }, b64);
+            const pire = await pireContraste(page, `.rep-une ${sel}`);
             expect(pire, `${sel} en ${width} px`).toBeGreaterThanOrEqual(4.5);
         }
     }
