@@ -335,7 +335,7 @@ html[data-theme="contrast"] .nsfw-card h2 { color: #85114a; }
 .set-sommaire > ul { display: flex; gap: var(--sp-2); }
 .set-sommaire li ul { display: none; }
 .set-som-groupe {
-  display: flex; align-items: center; min-height: 40px; padding: 0 14px; white-space: nowrap;
+  display: flex; align-items: center; min-height: 44px; padding: 0 14px; white-space: nowrap;
   border-radius: var(--r-pastille); background: var(--bg2); color: var(--text2); font-size: var(--t-s); font-weight: 500;
 }
 .on > .set-som-groupe { background: var(--text); color: var(--bg); }
