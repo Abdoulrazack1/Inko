@@ -190,7 +190,7 @@ function loadAll() {
             }
         });
 
-    // SRC-12 : les serveurs de la maison (Komga, Kavita, Suwayomi).
+    // SRC-12 : les serveurs de la maison (Komga, Kavita, Suwayomi, OPDS).
     for (const s of require('../lib/mes-serveurs').sources()) {
         registry.set(s.id, s);
         require('../lib/reglages-sources').appliquer(s);

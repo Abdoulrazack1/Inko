@@ -1,5 +1,5 @@
 // ============================================================
-// mes-serveurs.js — Komga, Kavita et Suwayomi comme sources (SRC-12)
+// mes-serveurs.js — Komga, Kavita, Suwayomi et les catalogues OPDS comme sources (SRC-12)
 // ------------------------------------------------------------
 // Beaucoup de lecteurs ont déjà un serveur de mangas chez eux. L'administrateur
 // donne son adresse et sa clé ; ses séries deviennent des sources comme les
@@ -23,7 +23,7 @@ const crypto = require('crypto');
 const axios = require('axios');
 const coffre = require('./crypto');
 
-const TYPES = { komga: require('./serveurs/komga'), kavita: require('./serveurs/kavita'), suwayomi: require('./serveurs/suwayomi') };
+const TYPES = { komga: require('./serveurs/komga'), kavita: require('./serveurs/kavita'), suwayomi: require('./serveurs/suwayomi'), opds: require('./serveurs/opds') };
 const MAX_SERVEURS = 20;
 const DOMAINE = '.inko.invalid';   // « .invalid » n'existe pour personne (RFC 2606)
 const CLE_IMAGES = crypto.createHmac('sha256', String(require('./secret'))).update('images des serveurs').digest();
@@ -39,8 +39,8 @@ function hoteLocal(hote) {
     return !h.includes('.') || /\.(local|lan|home|internal|localhost|home\.arpa)$/.test(h);
 }
 
-/** L'adresse du serveur, sans « / » final, ou une erreur qui dit quoi corriger. */
-function normaliser(brut) {
+/** L'adresse du serveur, sans « / » final, ou une erreur qui dit quoi corriger. `entiere` : celle d'un flux, gardée telle quelle. */
+function normaliser(brut, entiere = false) {
     const texte = String(brut || '').trim();
     let u;
     try { u = new URL(/^[a-z]+:\/\//i.test(texte) ? texte : 'http://' + texte); } catch (e) { throw erreur('Adresse invalide. Exemple : http://192.168.1.20:25600'); }
@@ -49,7 +49,7 @@ function normaliser(brut) {
     // Les services internes des hébergeurs (169.254…) ne sont jamais un serveur de mangas.
     if (/^169\.254\./.test(u.hostname) || /^\[?fe80/i.test(u.hostname)) throw erreur('Cette adresse n’est pas celle d’un serveur.');
     if (u.protocol === 'http:' && !hoteLocal(u.hostname)) throw erreur('Adresse en https:// requise hors de ton réseau : ta clé voyagerait en clair.');
-    return u.origin + u.pathname.replace(/\/+$/, '');
+    return entiere ? u.origin + u.pathname + u.search : u.origin + u.pathname.replace(/\/+$/, '');
 }
 
 // ── Réglage gardé sur le disque ─────────────────────────────
@@ -74,14 +74,14 @@ function ecrire(liste) {
 }
 
 // ── Parler au serveur ───────────────────────────────────────
-function demander(s, chemin, { method = 'GET', params, data, headers, type = 'json', delai = 30_000 } = {}) {
+function demander(s, chemin, { method = 'GET', params, data, headers, type = 'json', delai = 30_000, max = 40 * 1024 * 1024 } = {}) {
     const local = hoteLocal(new URL(s.url).hostname);
     return axios.request({
-        method, url: s.url + chemin, params, data, responseType: type,
+        method, url: (TYPES[s.type].adresseEntiere ? new URL(s.url).origin : s.url) + chemin, params, data, responseType: type,
         headers: { 'User-Agent': 'Inko', ...TYPES[s.type].entetes(s), ...headers },
         // Un serveur de la maison ne passe ni par un proxy ni par un DNS public.
         ...(local ? { proxy: false, lookup: dns.lookup } : {}),
-        maxRedirects: 0, timeout: delai, maxContentLength: 40 * 1024 * 1024, validateStatus: () => true,
+        maxRedirects: 0, timeout: delai, maxContentLength: max, validateStatus: () => true,
     }).catch((e) => { throw erreur(`${s.nom} est injoignable (${e.code || 'réseau'}). Vérifie que le serveur est allumé.`, 502); });
 }
 function exiger(s, r) {
@@ -97,6 +97,7 @@ function client(s) {
     return {
         serveur: s, erreur,
         demander: (chemin, o) => demander(s, chemin, o),
+        exiger: (r) => exiger(s, r),
         async json(chemin, o) {
             const r = exiger(s, await demander(s, chemin, o));
             if (r.data === null || typeof r.data !== 'object') throw erreur(`Cette adresse n’est pas celle d’un serveur ${TYPES[s.type].nom}.`, 502);
@@ -141,6 +142,7 @@ async function telechargerImage(url) {
     const vu = lireImage(url);
     if (!vu) throw erreur('image non signée', 403);
     const { s, chemin } = vu;
+    if (TYPES[s.type].image) return TYPES[s.type].image(client(s), chemin);
     const reel = TYPES[s.type].cheminImage ? TYPES[s.type].cheminImage(s, chemin) : chemin;
     return Buffer.from(exiger(s, await demander(s, reel, { type: 'arraybuffer', headers: { Accept: 'image/*' }, delai: 90_000 })).data);
 }
@@ -168,7 +170,7 @@ function lireFormulaire(corps) {
     if (corps.id && !avant) throw erreur('Serveur inconnu.', 404);
     const type = avant ? avant.type : corps.type;
     if (!Object.prototype.hasOwnProperty.call(TYPES, type)) throw erreur('Choisis le type de serveur.');
-    const url = normaliser(corps.url);
+    const url = normaliser(corps.url, TYPES[type].adresseEntiere);
     const utilisateur = String(corps.utilisateur || '').trim();
     if (lire().some((s) => s.url === url && s !== avant)) throw erreur('Ce serveur est déjà connecté.', 409);
     // Champ laissé vide = inchangé, mais seulement vers le même serveur et le
@@ -189,13 +191,14 @@ const lister = garde(() => ({ serveurs: lire().map(publier) }));
 /** Essaie sans rien garder ; rend ce que le serveur propose. */
 const essayer = garde(async (req) => {
     const s = lireFormulaire(req.body || {});
-    const r = await TYPES[s.type].essayer(client(s));
+    const { garde: _, ...r } = await TYPES[s.type].essayer(client(s));
     const choisies = new Set((s.sources || []).map((x) => x.id));
     return { ok: true, ...r, ...(r.sources ? { sources: r.sources.map((x) => ({ ...x, choisie: choisies.has(x.id) })) } : {}) };
 });
 const enregistrer = garde(async (req) => {
     const s = lireFormulaire(req.body || {});
     const r = await TYPES[s.type].essayer(client(s));   // un serveur muet ne devient pas une source
+    Object.assign(s, r.garde);
     if (r.sources) {
         const voulues = new Set((req.body.sources || []).map(String));
         s.sources = r.sources.filter((x) => voulues.has(x.id)).slice(0, 100);
@@ -206,9 +209,11 @@ const enregistrer = garde(async (req) => {
     return { serveur: publier(s) };
 });
 const oublier = garde(async (req) => {
-    const reste = lire().filter((s) => s.id !== req.params.id);
+    const parti = lire().find((s) => s.id === req.params.id);
+    const reste = lire().filter((s) => s !== parti);
     if (reste.length === lire().length) throw erreur('Serveur inconnu.', 404);
     ecrire(reste);
+    if (TYPES[parti.type].oublier) TYPES[parti.type].oublier(parti);
     return { ok: true };
 });
 
