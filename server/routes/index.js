@@ -269,6 +269,7 @@ router.post  ('/me/read-chapters/unmark-bulk', auth.authRequired, User.unmarkCha
 
 router.get   ('/me/lists',                auth.authRequired, User.getLists);
 router.post  ('/me/lists',                auth.authRequired, User.createList);
+router.post  ('/me/lists/copier',         auth.authRequired, writeLimiter, User.copierListes);   // PAGE-06, PAGE-08
 router.put   ('/me/lists/:id',            auth.authRequired, User.updateList);
 router.delete('/me/lists/:id',            auth.authRequired, User.deleteList);
 router.post  ('/me/lists/:id/items',                auth.authRequired, User.addToList);
@@ -370,6 +371,7 @@ router.get   ('/lists/:id',               Profile.publicList);
 // ── Notifications in-app + Web Push ─────────────
 router.get   ('/me/notifications',            auth.authRequired, Notif.list);
 router.get   ('/me/notifications/unread',     auth.authRequired, Notif.unreadCount);
+router.delete('/me/notifications',            auth.authRequired, Notif.effacer);   // PAGE-10
 router.post  ('/me/notifications/read-all',   auth.authRequired, Notif.markAllRead);
 router.post  ('/me/notifications/:id/read',   auth.authRequired, Notif.markRead);
 // Réglages de notification (audit AMEL-54)

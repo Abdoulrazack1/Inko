@@ -33,6 +33,7 @@
         <button class="btn btn-sm" id="ntRefresh" title="Actualiser" aria-label="Actualiser les notifications">↻ Actualiser</button>
         <button class="btn btn-sm" id="ntEnablePush" title="Recevoir les notifications même Inko fermé">🔔 Activer le push</button>
         <button class="btn btn-sm" id="ntMarkAll">Tout marquer lu</button>
+        <button class="btn btn-sm" id="ntEffacer">Effacer les lues</button>
       </div>
     </div>
     <!-- Audit AMEL-54 : le scan était global et non paramétrable. Le réglage
@@ -57,6 +58,7 @@
       <button class="nt-pill" aria-pressed="false" data-f="reply">Réponses</button>
       <button class="nt-pill" aria-pressed="false" data-f="mention">Mentions</button>
       <button class="nt-pill" aria-pressed="false" data-f="chapter">Chapitres</button>
+      <select class="nt-serie" id="ntSerie" aria-label="Filtrer par série" hidden></select>
     </div>
     <div id="ntList"><div class="nt-empty"><div class="spinner-inline"></div></div></div>
   </div>

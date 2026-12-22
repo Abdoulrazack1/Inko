@@ -74,6 +74,17 @@ async function markAllRead(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// PAGE-10 : vider sa cloche. Le dernier chapitre connu vit dans les favoris :
+// effacer une annonce ne la fait pas revenir au scan suivant.
+async function effacer(req, res, next) {
+    try {
+        const portee = String(req.query.portee || '');
+        if (portee !== 'lues' && portee !== 'toutes') return res.status(400).json({ error: 'portee : lues ou toutes' });
+        const [r] = await pool.query(`DELETE FROM notifications WHERE user_id = ?${portee === 'lues' ? ' AND is_read = 1' : ''}`, [req.user.id]);
+        res.json({ ok: true, count: r.affectedRows || 0 });
+    } catch (e) { next(e); }
+}
+
 // Enregistre un abonnement Web Push (service worker)
 async function subscribe(req, res, next) {
     try {
@@ -141,4 +152,4 @@ async function setWatch(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { list, unreadCount, markRead, markAllRead, subscribe, vapid, getPrefs, setPrefs, setWatch };
+module.exports = { list, unreadCount, markRead, markAllRead, effacer, subscribe, vapid, getPrefs, setPrefs, setWatch };

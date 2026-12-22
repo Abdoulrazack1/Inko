@@ -1868,7 +1868,27 @@
     "Statistiques enregistrées": "Statistics saved",
     "Sauvegarder maintenant": "Back up now",
     "Sauvegarde faite": "Backup done",
-    "Ta bibliothèque n’a encore aucune sauvegarde.": "Your library has no backup yet."
+    "Ta bibliothèque n’a encore aucune sauvegarde.": "Your library has no backup yet.",
+    "Chercher une liste ou un titre": "Search a list or a title",
+    "Chercher dans mes listes": "Search my lists",
+    "Trier mes listes": "Sort my lists",
+    "Plus récentes": "Newest",
+    "Par nom": "By name",
+    "Plus remplies": "Largest",
+    "Fusionner…": "Merge…",
+    "Fusionner": "Merge",
+    "Fusionner des listes": "Merge lists",
+    "Une nouvelle liste réunit les titres, sans doublon. Tes listes d'origine ne changent pas.": "A new list gathers the titles, without duplicates. Your original lists stay the same.",
+    "Dupliquer": "Duplicate",
+    "Liste dupliquée": "List duplicated",
+    "Listes fusionnées": "Lists merged",
+    "Aucune liste ne correspond": "No matching list",
+    "Copier chez moi": "Copy to my lists",
+    "Copiée dans tes listes": "Copied to your lists",
+    "Effacer les lues": "Clear read ones",
+    "Aucune notification lue à effacer": "No read notifications to clear",
+    "Les notifications déjà lues seront effacées. Les non lues restent.": "Read notifications will be cleared. Unread ones stay.",
+    "Toutes les séries": "All series"
   },
   "patterns": [
     [
@@ -2716,6 +2736,10 @@
     [
       "^(\\d+) réglage\\(s\\) appliqué\\(s\\), (\\d+) refusé\\(s\\)$",
       "$1 setting(s) applied, $2 rejected"
+    ],
+    [
+      "^(\\d+) notification\\(s\\) effacée\\(s\\)$",
+      "$1 notification(s) cleared"
     ]
   ]
 }
