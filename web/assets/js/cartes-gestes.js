@@ -311,6 +311,7 @@ Laisse vide pour retirer la catégorie.`
         // La catégorie n'a de sens que pour une série DÉJÀ dans la bibliothèque :
         // une œuvre du catalogue qu'on n'a pas encore ajoutée n'a rien à ranger.
         const dansLaBiblio = ctx.carte.matches('.lib2-card');
+        const epingle = ctx.carte.querySelector('.lib2-pin'), retirer = ctx.carte.querySelector('.lib2-del');
 
         // Clic droit sur une des séries choisies : le menu vaut pour toutes.
         const S = window.MHSelection;
@@ -329,6 +330,7 @@ Laisse vide pour retirer la catégorie.`
             !TACTILE && !!ctx.href && !window.__TAURI__ && { ico: 'externe', libelle: 'Ouvrir dans un nouvel onglet', act: () => { window.open(ctx.href, '_blank', 'noopener'); } },
             window.MH.apercuRapide && ctx.id && { ico: 'oeil', libelle: 'Aperçu rapide', act: () => window.MH.apercuRapide.ouvrir(ctx) },
             null,
+            epingle && { ico: 'pin', libelle: epingle.classList.contains('on') ? 'Désépingler' : 'Épingler en haut', act: () => epingle.click() },
             dansLaBiblio && { ico: 'folder', libelle: 'Ranger dans une catégorie', act: () => ranger(ctx) },
             // BIB-20 : archiver plutôt que retirer, quand la page sait le faire.
             dansLaBiblio && window.MH.archivage && ctx.id && {
@@ -347,6 +349,8 @@ Laisse vide pour retirer la catégorie.`
             { ico: 'download', libelle: 'Télécharger le prochain chapitre', act: () => telechargerProchain(ctx) },
             !dansLaBiblio && window.MH.masquage && ctx.id && { ico: 'interdit', libelle: 'Pas intéressé', act: () => pasInteresse(ctx) },
             { ico: 'check', libelle: 'Marquer la série comme lue', act: () => marquerSerieLue(ctx) },
+            retirer && null,
+            retirer && { ico: 'corbeille', libelle: 'Retirer de ma bibliothèque', danger: true, act: () => retirer.click() },
         ].filter((e) => e || e === null);   // `null` : un trait, à la souris
 
         if (point) {

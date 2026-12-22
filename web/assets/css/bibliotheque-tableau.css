@@ -49,6 +49,7 @@
   .lib2-etagere { --lt-haut: 180px; --lt-pas: 216px; }
 }
 @media (hover: none) {
-  .lt-tri, .lt-colonnes { min-height: 44px; }
+  .lt-tri, .lt-colonnes { min-width: 44px; min-height: 44px; }
+  .lt-dos { min-width: 44px; }
   .lt-colonnes { min-width: 36px; }
 }

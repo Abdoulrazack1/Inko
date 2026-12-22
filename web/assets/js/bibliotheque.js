@@ -1621,6 +1621,7 @@
                         title="${isPin ? 'Désépingler' : 'Épingler en haut'}" aria-label="Épingler">${MH.icon('pin', 15)}</button>
                         <button class="lib2-del" data-del="${MH.esc(f.mangaId)}" data-title="${MH.esc(f.title || '')}"
                         title="Retirer de ma bibliothèque" aria-label="Retirer">×</button>
+                        <button type="button" class="lib2-plus" aria-haspopup="menu" aria-label="Actions">${MH.icon('points', 18)}</button>
                     </div>
                     <div class="lib2-sub">
                         ${st ? st + ' · ' : ''}
@@ -1688,6 +1689,14 @@
                 e.preventDefault(); e.stopPropagation();
                 const champ = document.getElementById('libSearch');
                 if (champ) { champ.value = '#' + tag.dataset.tag; render(); champ.focus(); }
+                return;
+            }
+            // Au doigt, un seul bouton par carte : le même menu que l'appui long.
+            const plus = e.target.closest('.lib2-plus');
+            if (plus) {
+                e.preventDefault(); e.stopPropagation();
+                const g = window.MH.cartesGestes;
+                if (g) g.menu(g.contexte(plus.closest('.lib2-card')));
                 return;
             }
             const pin = e.target.closest('.lib2-pin');

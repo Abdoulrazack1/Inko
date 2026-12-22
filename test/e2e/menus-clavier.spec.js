@@ -21,7 +21,7 @@ test('menu contextuel d’une carte : Maj+F10, flèches, lettre, Échap', async 
     await page.keyboard.press('ArrowDown');
     expect(await actif(page)).toContain('Ouvrir dans un nouvel onglet');
     await page.keyboard.press('End');
-    expect(await actif(page)).toContain('Marquer la série comme lue');
+    expect(await actif(page)).toContain('Retirer de ma bibliothèque');
     await page.keyboard.press('ArrowDown');
     expect(await actif(page)).toContain('Ouvrir la série');
     await page.keyboard.press('t');
