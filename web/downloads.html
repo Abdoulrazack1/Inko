@@ -34,17 +34,18 @@
   <div class="dl-wrap">
     <div class="dl-head">
       <h1 class="titre-page">Téléchargements</h1>
+      <div class="dl-gestes">
       <button type="button" class="btn btn-secondary btn-sm" id="dlValise" title="Remplir une taille choisie avec ce que tu liras probablement">Valise de voyage</button>
-      <button class="btn btn-secondary btn-sm" id="dlPurge" hidden title="Supprimer d'abord ce qui est déjà lu, jamais ce qui reste à lire">Libérer de la place</button>
-      <button class="btn btn-ghost btn-sm" id="dlClearAll" style="display:none;color:#ef4444">Tout supprimer</button>
+      <button type="button" class="df-plus" id="dlPlus" aria-haspopup="menu" aria-label="Autres actions" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      </div>
+      <p class="dl-sub" id="dlStorage"></p>
+      <div class="dl-alertes" id="dlAlertes"></div>
     </div>
-    <div class="dl-sub" id="dlStorage">Chapitres disponibles hors-ligne (stockés sur cet appareil).</div>
-    <div class="dl-bar" id="dlBar" style="display:none"><div></div></div>
     <div class="dl-colonnes">
       <div class="dl-principal">
       <div id="dlQueue"></div>
       <div class="dl-outils" id="dlOutils" hidden>
-        <input type="search" id="dlCherche" class="list-modal-input" placeholder="Chercher une série" aria-label="Chercher dans les téléchargements">
+        <input type="search" id="dlCherche" class="champ" placeholder="Chercher une série" aria-label="Chercher dans les téléchargements">
         <select id="dlTri" aria-label="Trier les téléchargements"><option value="poids">Les plus lourds</option><option value="titre">Par titre</option><option value="recent">Les plus récents</option><option value="ancien">Les plus anciens</option></select>
         <button type="button" class="btn btn-secondary btn-sm" id="dlChoisir" aria-pressed="false">Sélectionner</button>
         <span class="dl-budget-note" id="dlTrouve" role="status"></span>

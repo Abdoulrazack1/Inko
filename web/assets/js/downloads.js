@@ -386,7 +386,7 @@
             const all = await this.list();
             const groups = {};
             all.forEach(c => {
-                groups[c.mangaId] = groups[c.mangaId] || { mangaId: c.mangaId, title: c.mangaTitle, cover: c.cover, source: c.source, chapters: [] };
+                groups[c.mangaId] = groups[c.mangaId] || { mangaId: c.mangaId, title: c.mangaTitle, mangaTitle: c.mangaTitle, cover: c.cover, source: c.source, chapters: [] };
                 groups[c.mangaId].chapters.push(c);
             });
             return Object.values(groups);

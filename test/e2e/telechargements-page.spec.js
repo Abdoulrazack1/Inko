@@ -33,3 +33,47 @@ test('un réglage se change au clavier, comme une case', async ({ page }) => {
     await page.keyboard.press('Space');
     expect(await c.isChecked()).toBe(!avant);
 });
+
+// UXD-67 : une rangée par série, ses chapitres repliés, et le chapitre à lire à portée.
+// Les copies sont de vraies copies, gardées dans la base du navigateur de l'essai.
+test('chaque série dit son titre, son poids, et propose le chapitre suivant', async ({ page }) => {
+    await figer(page, 'dark');
+    await page.route(/\/api\/me\/progress(\?|$)/, (r) => r.fulfill({ json: { voyage: { chapter: '2', page: 20, total: 20 } } }));
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await page.evaluate(async () => {
+        const garder = (mangaId, mangaTitle, n, t) => window.Downloads.downloadText({ mangaId, mangaTitle, chapterId: `${mangaId}-${n}`, chapterNum: n, chapterTitle: t, source: 'gutenberg', cover: '' }, '<p>Texte.</p>');
+        for (const n of [3, 1, 2]) await garder('voyage', 'Le <i>grand</i> voyage', n, n === 3 ? 'La mer' : '');
+        await garder('ile', 'L’île', 7, '');
+    });
+    await page.reload();
+    const serie = page.locator('.dl-group', { hasText: 'voyage' });
+    await expect(page.locator('#dlStorage')).toContainText('4 chapitres · 2 séries');
+    // Le titre, pas l'identifiant interne ; et le texte tel quel.
+    await expect(serie.locator('.dl-gnom')).toHaveText('Le <i>grand</i> voyage');
+    await expect(serie.locator('.dl-gcount')).toHaveText('3 chapitres');
+    // Le chapitre 2 est fini : on propose le 3.
+    await expect(serie.getByRole('link', { name: /^Lire Le <i>grand<\/i> voyage, Chap\. 3$/ })).toHaveAttribute('href', /voyage-3/);
+    await expect(serie.locator('.dl-chap').first()).toBeHidden();
+    const deplier = serie.getByRole('button', { name: /3 chapitres/ });
+    await deplier.click();
+    await expect(deplier).toHaveAttribute('aria-expanded', 'true');
+    await expect(serie.locator('.dl-chap .grow')).toHaveText([/Chapitre 1/, /Chapitre 2/, /Chapitre 3\s*La mer/]);
+    // Supprimer un chapitre redessine la page sans refermer la série.
+    await serie.getByRole('button', { name: 'Supprimer le téléchargement de Chapitre 1' }).click();
+    await expect(serie.locator('.dl-chap')).toHaveCount(2);
+    await expect(serie.locator('.dl-chap').first()).toBeVisible();
+
+    await page.getByRole('button', { name: 'Autres actions' }).click();
+    await page.getByRole('menuitem', { name: 'Tout supprimer' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Tout supprimer' }).click();
+    await expect(page.getByText('Rien n’est encore téléchargé')).toBeVisible();
+});
+
+test('une file en cours : la page n’annonce pas « rien » en dessous', async ({ page }) => {
+    await figer(page, 'light');
+    await page.addInitScript(() => localStorage.setItem('inko_dl_file_v1', JSON.stringify({ pause: true, items: [{ chapterId: 'c1', mangaId: 'm1', chapterNum: 1, mangaTitle: 'Le Passeur de lune', source: 'mangadex', cover: '', echecs: 0 }] })));
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await expect(page.getByRole('heading', { name: 'File d’attente' })).toBeVisible();
+    await expect(page.locator('#dlBody .spinner-inline')).toHaveCount(0);
+    await expect(page.locator('.mh-etat-vide')).toHaveCount(0);
+});
