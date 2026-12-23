@@ -8981,7 +8981,7 @@
       "post": {
         "summary": "Transforme les trouvailles d’une recherche gardée en notification",
         "x-summary-en": "Turns a saved search’s finds into a notification",
-        "description": "DEC-08 : le navigateur relance les recherches enregistrées et signale ici leurs nouveautés, pour qu'elles deviennent une notification.",
+        "description": "DEC-08 : le hub relance les recherches enregistrées toutes les heures ; `relancer` le lui demande tout de suite. `alerte` sert au téléphone qui lit sans hub et relance lui-même : ses trouvailles arrivent ici ensuite.",
         "operationId": "Reco_alerteRecherche",
         "tags": [
           "Nouveautés"
@@ -9041,6 +9041,38 @@
           },
           "400": {
             "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/recherches/relancer": {
+      "post": {
+        "summary": "Relance tes recherches gardées sans attendre l’heure",
+        "x-summary-en": "Runs your saved searches again right away",
+        "operationId": "Reco_relancerRecherches",
+        "tags": [
+          "Nouveautés"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
           },
           "401": {
             "description": "Non authentifié"

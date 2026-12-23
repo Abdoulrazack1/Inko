@@ -9,12 +9,19 @@ test('enregistrer « terminé » sur une recherche, la rouvrir, couper l’alert
     await passerPremierLancement(page, { consentement: true });
     const recherches = [];
     const alertes = [];
+    const versHub = [];   // ce qui part vers le hub, dans l'ordre
     await page.route(/\/api\/sources(\?|$)/, (r) => r.fulfill({ json: [] }));
     await page.route(/\/search-all\?/, (r) => { recherches.push(new URL(r.request().url()).searchParams.get('q')); r.fulfill({ json: { query: 'vagabond', groups: [{ source: 'mangadex', sourceName: 'MangaDex', lang: 'fr', items: [
         { id: 'v1', title: 'Vagabond', status: 'completed', genres: ['Seinen'] },
         { id: 'v2', title: 'Vagabond Kids', status: 'ongoing', genres: ['Shōnen'] },
     ] }] } }); });
-    await page.route(/\/me\/settings$/, (r) => (r.request().method() === 'PUT' ? r.fulfill({ json: { ok: true } }) : r.continue()));
+    await page.route(/\/me\/settings$/, (r) => {
+        if (r.request().method() !== 'PUT') return r.continue();
+        versHub.push(`réglages:${r.request().postDataJSON().userdata?.recherches?.length ?? '?'}`);
+        return r.fulfill({ json: { ok: true } });
+    });
+    let relance = 202;
+    await page.route(/\/me\/recherches\/relancer$/, (r) => { versHub.push('relancer'); r.fulfill({ status: relance, json: relance === 202 ? { ok: true } : { error: 'Route inconnue' } }); });
     await page.route(/\/me\/recherches\/alerte$/, (r) => { alertes.push(r.request().postDataJSON()); r.fulfill({ status: 201, json: { ok: true } }); });
 
     await page.goto('/recherche.html?q=vagabond');
@@ -26,8 +33,16 @@ test('enregistrer « terminé » sur une recherche, la rouvrir, couper l’alert
     await feuille.locator('#seEnregNom').fill('Vagabond terminé');
     await feuille.getByRole('button', { name: 'Enregistrer' }).click();
     await expect(feuille).toHaveCount(0);
-    // L'enregistrement relance la recherche une fois, pour noter l'existant, sans alerte.
-    await expect.poll(() => recherches.length).toBeGreaterThan(1);
+    // Le hub la relance une première fois, pour noter l'existant. Il la lit
+    // dans les réglages : elle y est donc arrivée avant qu'on le lui demande.
+    await expect.poll(() => versHub.at(-1)).toBe('relancer');
+    expect(versHub.at(-2)).toBe('réglages:1');
+    expect(recherches, 'le navigateur ne refait pas ce que fait le hub').toHaveLength(1);
+
+    // Un hub d'avant ne sait pas le faire : le navigateur s'en charge, sans alerte.
+    relance = 404;
+    await page.evaluate(() => window.MHRecherches.relancer());
+    expect(recherches).toHaveLength(2);
     expect(alertes).toEqual([]);
 
     await page.goto('/recherche.html');

@@ -229,6 +229,7 @@ POST /me/updates/scan  Lance une vérification de toutes tes séries  | Starts c
 GET /me/updates/scan  Où en est la vérification des nouveaux chapitres  | How the new-chapter check is going
 DELETE /me/updates/scan  Arrête la vérification des nouveaux chapitres  | Stops the new-chapter check
 POST /me/recherches/alerte  Transforme les trouvailles d’une recherche gardée en notification  | Turns a saved search’s finds into a notification
+POST /me/recherches/relancer  Relance tes recherches gardées sans attendre l’heure  | Runs your saved searches again right away
 GET /me/notifications  Tes notifications  | Your notifications
 DELETE /me/notifications  Efface les notifications  | Clears notifications
 GET /me/notifications/unread  Combien de notifications ne sont pas lues  | How many notifications are unread

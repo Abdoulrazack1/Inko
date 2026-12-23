@@ -174,7 +174,7 @@
             <label class="se-enreg-etiquette" for="seEnregNom">Nom</label>
             <input class="champ" id="seEnregNom" maxlength="80" value="${res ? `${q} · ${res}` : q}">
             <label class="se-enreg-alerte"><input type="checkbox" id="seEnregAlerte" checked> Me prévenir des nouveautés</label>
-            <p class="se-enreg-note">Une fois par jour au plus, Inko relance la recherche et t’envoie une notification si de nouvelles œuvres y entrent.</p>`.toString();
+            <p class="se-enreg-note">Une fois par jour, Inko relance la recherche, même fermé, et t’envoie une notification si de nouvelles œuvres y entrent.</p>`.toString();
         MH.feuille({
             titre: 'Enregistrer la recherche', hauteur: 'rapide', contenu: corps,
             actions: [
@@ -184,7 +184,7 @@
                     if (r.erreur) { MH.toast(r.erreur); return; }
                     // Le premier passage note ce qui existe déjà : la première
                     // alerte ne portera que sur les vraies nouveautés.
-                    if (r.recherche.alerte) R.verifier().catch(() => {});
+                    if (r.recherche.alerte) R.relancer().catch(() => {});
                     MH.toast(r.recherche.alerte ? 'Recherche enregistrée : tu seras prévenu des nouveautés' : 'Recherche enregistrée');
                     f.fermer();
                 } },

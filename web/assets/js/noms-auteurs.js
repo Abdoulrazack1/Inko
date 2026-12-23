@@ -7,7 +7,12 @@
 // Partagé par la page d'un auteur et par l'alerte sur ses nouveautés
 // (recherches-enregistrees.js, DEC-14), qui le charge quand il en faut.
 // ============================================================
-(function () {
+(function (racine, fabrique) {
+    /* global module */
+    // Le hub reconnaît un auteur de la même façon (DEC-08).
+    if (typeof module === 'object' && module.exports) module.exports = fabrique(null);
+    else racine.MHAuteur = fabrique(racine);
+})(typeof window !== 'undefined' ? window : this, function (page) {
     'use strict';
 
     const mots = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -41,7 +46,7 @@
                 const w = parTitre.get(k);
                 if (!w.cover && (m.cover || m.coverThumb)) w.cover = m.cover || m.coverThumb;
                 if (!w.year && +m.year) w.year = +m.year;
-                if (window.MH?.isAdultManga?.(m, g.source)) w.adulte = true;
+                if (page?.MH?.isAdultManga?.(m, g.source)) w.adulte = true;
                 if (!w.sources.some((s) => s.source === g.source)) w.sources.push({ source: g.source, sourceName: g.sourceName || g.source, id: m.id });
             }
         }
@@ -55,5 +60,5 @@
         return a[0] === a[a.length - 1] ? String(a[0]) : `${a[0]} – ${a[a.length - 1]}`;
     }
 
-    window.MHAuteur = { memeAuteur, memeNom, regrouper, auteursDe, cleTitre, annees };
-})();
+    return { memeAuteur, memeNom, regrouper, auteursDe, cleTitre, annees };
+});

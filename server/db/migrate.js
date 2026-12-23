@@ -1256,6 +1256,20 @@ const MIGRATIONS = [
             CONSTRAINT fk_club_messages_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    { version: 69, name: 'recherches_relances — ce que le hub a déjà vu des recherches enregistrées (DEC-08)', apply: async () => {
+        // `vus` et `sources` : des listes JSON courtes, lues et réécrites
+        // d'un bloc à chaque relance. L'heure est celle du hub, en
+        // millisecondes : elle se compare à celle des réglages du lecteur.
+        await run(`CREATE TABLE IF NOT EXISTS recherches_relances (
+            user_id       INT NOT NULL,
+            recherche_id  VARCHAR(40) NOT NULL,
+            vus           MEDIUMTEXT NOT NULL,
+            sources       TEXT NOT NULL,
+            verifie_ms    BIGINT NOT NULL,
+            PRIMARY KEY (user_id, recherche_id),
+            CONSTRAINT recherches_relances_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

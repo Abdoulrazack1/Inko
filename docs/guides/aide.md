@@ -965,9 +965,11 @@ Ton image ne quitte pas l'appareil. Les planches lues avant cette version, ou en
 
 Après une recherche, règle les filtres (type, statut, genres, années), puis
 appuie sur **Enregistrer cette recherche**. Donne-lui un nom et laisse
-**Me prévenir des nouveautés** coché : une fois par jour au plus, à
-l'ouverture de l'accueil ou de la recherche, Inko la relance et t'envoie une
-notification si de nouvelles œuvres y entrent. Tes recherches enregistrées
+**Me prévenir des nouveautés** coché : une fois par jour, Inko la relance et
+t'envoie une notification si de nouvelles œuvres y entrent. Avec un hub, pas
+besoin d'ouvrir Inko : c'est lui qui cherche. Sur un téléphone sans hub, la
+relance se fait à l'ouverture de l'accueil ou de la recherche. Une source que
+tu viens d'installer n'annonce pas tout son catalogue. Tes recherches enregistrées
 s'affichent sur la page **Recherche** quand le champ est vide : tu peux y
 couper l'alerte ou les retirer. Dix au plus.
 

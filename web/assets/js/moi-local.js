@@ -934,6 +934,18 @@
             return ABSENT;
         }
 
+        // DEC-08 : sans PC, l'alerte d'une recherche enregistrée se range ici.
+        case 'recherches': {
+            if (method !== 'POST' || arg !== 'alerte' || (window.INKO_HUB && !window.INKO_HORS_LIGNE)) return ABSENT;
+            const m = window.MHCriteres?.message(corps || {});
+            if (!m) return ABSENT;
+            const { groupKey, ...n } = m;
+            // Une alerte non lue de la même recherche est remplacée, comme sur le hub.
+            s.notifications = s.notifications.filter((x) => x.lu || x.groupe !== groupKey);
+            deposerNotification({ ...n, groupe: groupKey, cle: groupKey + '|' + maintenant() });
+            return { ok: true };
+        }
+
         case 'notif-prefs': {
             if (method === 'GET') {
                 return {
@@ -1020,7 +1032,7 @@
      */
     function deposerNotification(n) {
         const s = lire();
-        const cle = String(n.mangaId || '') + '|' + String(n.chapter || n.title || '');
+        const cle = n.cle || String(n.mangaId || '') + '|' + String(n.chapter || n.title || '');
         // Le greffon peut redeposer la meme chose apres un redemarrage : un
         // doublon ferait croire a deux chapitres.
         if (s.notifications.some((x) => x._cle === cle)) return false;

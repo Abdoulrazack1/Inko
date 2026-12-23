@@ -186,6 +186,7 @@ app.use(errorHandler);
     // HUB-08 : prévenir les administrateurs avant que le disque soit plein.
     require('./lib/espace-disque').demarrer();
     require('./lib/rappels-series').demarrer();   // BIB-21
+    require('./lib/recherches-relances').demarrer();   // DEC-08
     require('./lib/journal-ailleurs').demarrer();   // STA-07
     require('./lib/controle-sources').demarrer();   // SRC-11
     require('./lib/suivi/envois').demarrer();   // SUI-06
