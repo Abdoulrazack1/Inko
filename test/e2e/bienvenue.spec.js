@@ -18,21 +18,21 @@ test.afterEach(async ({ page }) => {
 test('six étapes, une à la fois, chacune appliquée tout de suite', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/bienvenue.html');
-    await expect(page.locator('#bvEtapes li')).toHaveCount(7);
-    await expect(etapeVisible(page)).toHaveText('Langue');
+    await expect(page.locator('#bvEtapes li')).toHaveCount(6);
+    await expect(etapeVisible(page)).toHaveText('Quelle langue ?');
     await expect(page.locator('#bvEtapes [aria-current="step"]')).toContainText('Langue');
     await expect(page.locator('#bvPrec')).toBeHidden();
 
     await page.locator('#bvSuiv').click();
-    await expect(etapeVisible(page)).toHaveText('Thème');
+    await expect(etapeVisible(page)).toHaveText('Clair ou sombre ?');
     await expect(etapeVisible(page)).toBeFocused();
-    await page.getByLabel('Sombre').check();
+    await page.getByRole('radio', { name: 'Sombre' }).check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.getByLabel('Clair').check();
+    await page.getByRole('radio', { name: 'Clair', exact: true }).check();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 
     await page.locator('#bvSuiv').click();
-    await expect(etapeVisible(page)).toHaveText('Sources');
+    await expect(etapeVisible(page)).toHaveText('Où lire ?');
     const cases = page.locator('#bvSources input[data-source]');
     await expect(cases.first()).toBeVisible();
     const n = await cases.count();
@@ -46,38 +46,40 @@ test('six étapes, une à la fois, chacune appliquée tout de suite', async ({ p
 
     // Quitter et revenir reprend à la même étape.
     await page.reload();
-    await expect(etapeVisible(page)).toHaveText('Sources');
+    await expect(etapeVisible(page)).toHaveText('Où lire ?');
 
     await page.locator('#bvPasser').click();
-    await expect(etapeVisible(page)).toHaveText('Importer');
+    await expect(etapeVisible(page)).toHaveText('Tu lisais déjà ailleurs ?');
     await expect(page.getByRole('button', { name: 'Choisir le fichier' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Importer des fichiers' })).toHaveAttribute('href', 'import.html');
     await page.locator('#bvPasser').click();
-    await expect(etapeVisible(page)).toHaveText('Sauvegarde');
+    await expect(etapeVisible(page)).toHaveText('Garde une copie');
     await expect(page.getByRole('button', { name: 'Créer la sauvegarde' })).toBeVisible();
     await page.locator('#bvSuiv').click();
-    await expect(etapeVisible(page)).toHaveText('Téléphone');
+    await expect(etapeVisible(page)).toHaveText('Et sur ton autre appareil ?');
     await expect(page.locator('#bvSuiv')).toHaveText('Terminer');
     await expect(page.getByRole('button', { name: 'Afficher le code' })).toBeVisible();
     await page.locator('#bvSuiv').click();
     await expect(etapeVisible(page)).toHaveText('C’est prêt');
     await expect(page.locator('#bvSuiv')).toBeHidden();
     await expect(page.locator('#bvPasser')).toBeHidden();
+    await expect(page.locator('.bv-fin .chemin')).toHaveCount(3);
+    await expect(page.locator('#bvEtapes .fait')).toHaveCount(6);
     const etat = await page.evaluate(() => JSON.parse(localStorage.getItem('inko_bienvenue')));
     expect(etat.fini).toBe(true);
     expect(etat.vues).toEqual(expect.arrayContaining(['theme', 'sauvegarde', 'appareil']));
     expect(etat.vues).not.toContain('import');
 });
 
-test('les pastilles mènent à une étape, et l’assistant fini repart du début', async ({ page }) => {
+test('les traits du fil mènent à une étape, et l’assistant fini repart du début', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await page.addInitScript(() => localStorage.setItem('inko_bienvenue', JSON.stringify({ etape: 6, vues: [], fini: true })));
     await page.goto('/bienvenue.html');
-    await expect(etapeVisible(page)).toHaveText('Langue');
+    await expect(etapeVisible(page)).toHaveText('Quelle langue ?');
     await page.locator('#bvEtapes').getByRole('button', { name: /Sauvegarde/ }).click();
-    await expect(etapeVisible(page)).toHaveText('Sauvegarde');
+    await expect(etapeVisible(page)).toHaveText('Garde une copie');
     await page.locator('#bvPrec').click();
-    await expect(etapeVisible(page)).toHaveText('Importer');
+    await expect(etapeVisible(page)).toHaveText('Tu lisais déjà ailleurs ?');
 });
 
 test('les paramètres et la fin de la visite y mènent', async ({ page }) => {
@@ -94,4 +96,36 @@ test('la dernière diapositive de la visite propose l’assistant', async ({ pag
     await lien.click();
     await page.waitForURL(/bienvenue\.html/);
     expect(await page.evaluate(() => localStorage.getItem('inko_tour_done'))).toBe('1');
+});
+
+// UXD-98 : la feuille en deux volets sur PC, l'affiche au-dessus au téléphone.
+for (const largeur of [390, 768, 1280]) {
+    test(`chaque étape tient dans l’écran, sans défilement de côté (${largeur} px)`, async ({ page }) => {
+        await page.setViewportSize({ width: largeur, height: 844 });
+        await passerPremierLancement(page, { consentement: true });
+        await page.goto('/bienvenue.html');
+        for (let k = 0; k < 7; k++) {
+            const etape = page.locator('.bv-etape:not([hidden])');
+            await expect(etape.locator('.as-affiche')).toBeVisible();
+            if (k === 2) await expect(page.locator('#bvSources .bascule').first()).toBeVisible();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `étape ${k + 1}`).toBeLessThanOrEqual(0);
+            const boites = await etape.evaluate((e) => [e.querySelector('.as-affiche'), e.querySelector('.as-corps')].map((x) => { const r = x.getBoundingClientRect(); return { x: r.left, y: r.top, bas: r.bottom }; }));
+            if (largeur > 860) expect(boites[1].x).toBeGreaterThan(boites[0].x);
+            else expect(boites[1].y).toBeGreaterThanOrEqual(boites[0].bas - 1);
+            // Les gestes restent sous les yeux, au-dessus de la barre du bas.
+            if (k < 6) { await expect(page.locator('#bvSuiv')).toBeInViewport({ ratio: 1 }); await page.locator('#bvSuiv').click(); }
+        }
+    });
+}
+
+test('le thème se choisit sur son aperçu, au clic comme au clavier', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.addInitScript(() => localStorage.setItem('inko_bienvenue', JSON.stringify({ etape: 1, vues: [], fini: false })));
+    await page.goto('/bienvenue.html');
+    await page.locator('.bv-themes label', { hasText: 'Noir pur' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'amoled');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'contrast');
+    await page.locator('.bv-themes label', { hasText: 'Clair' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });

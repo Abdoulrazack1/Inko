@@ -1,0 +1,69 @@
+/* assistant.css — faire une chose en quelques étapes (UXD-98) : le fil en
+   haut, une grande feuille, l'affiche de l'étape d'un côté, ses choix de
+   l'autre. Le signe et sa teinte viennent de .signe-genre (coquille.css). */
+.as-page { max-width: 1120px; padding-block: var(--sp-5) var(--sp-7); }
+.as-tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-5); margin-bottom: var(--sp-4); }
+.as-tete h1 { margin: 0; }
+.as-tete p { margin: 0; color: var(--text2); font-size: var(--t-s); }
+
+/* Le fil : un trait par étape. Passé, il est à l'encre ; en cours, à l'accent. */
+.as-fil { display: flex; gap: var(--sp-2); margin: 0 0 var(--sp-5); padding: 0; list-style: none; }
+.as-fil li { flex: 1 1 0; min-width: 0; }
+.as-fil button, .as-fil li > span { display: block; width: 100%; padding: var(--sp-2) 0 0; border: 0; border-radius: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); text-align: left; }
+.as-fil button { cursor: pointer; }
+.as-fil button:hover { color: var(--text); }
+.as-fil button::before, .as-fil li > span::before { display: block; height: 4px; margin-bottom: var(--sp-2); border-radius: var(--r-trait); background: var(--bg4); content: ""; transition: background var(--transition); }
+.as-fil .fait > *::before { background: var(--text); }
+.as-fil [aria-current="step"] { color: var(--text); font-weight: 600; }
+.as-fil [aria-current="step"]::before { background: var(--accent); }
+
+.as-carte { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 580px; overflow: hidden; border-radius: var(--r-feuille); background: var(--bg2); }
+/* L'étape n'est pas une boîte : son affiche et ses choix se placent dans la feuille. */
+.as-etape:not([hidden]) { display: contents; }
+.as-affiche { --signe-taille: 380px; grid-column: 1; grid-row: 1 / 3; padding: var(--sp-6); border-radius: 0; }
+.as-affiche h2 { max-width: 12ch; margin: 0; font-family: var(--font-head); font-size: clamp(32px, 3.6vw, 48px); letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
+.as-affiche h2:focus { outline: none; }
+.as-affiche p { max-width: 30ch; margin: var(--sp-3) 0 0; font-size: var(--t-l); line-height: 1.5; text-wrap: pretty; }
+.as-rang { display: none; }
+.as-corps { grid-column: 2; display: grid; align-content: center; min-width: 0; padding: var(--sp-6) var(--sp-6) var(--sp-4); }
+.as-aide { margin: var(--sp-3) 0 0; color: var(--text2); line-height: 1.5; }
+.as-aide a { color: var(--accent-text); }
+.as-nav { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); padding: 0 var(--sp-6) var(--sp-6); }
+.as-nav .btn { min-width: 112px; min-height: 46px; justify-content: center; }
+.as-nav [hidden] { display: none; }
+.as-nav [data-prec] { margin-right: auto; }
+.as-affiche, .as-corps { animation: as-entre var(--transition2) backwards; }
+@keyframes as-entre { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .as-affiche, .as-corps { animation: none; } }
+
+/* Une ligne : une icône, ce que c'est, le geste. */
+.as-ligne { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2) var(--sp-4); padding: var(--sp-4) 0; }
+.as-ligne + .as-ligne { border-top: 1px solid var(--border); }
+.as-ligne:first-child { padding-top: 0; }
+.as-ligne b { display: block; font-size: var(--t-m); }
+.as-ligne small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+
+@media (max-width: 860px) {
+  .as-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h) - var(--mh-barre-onglets, 64px)); padding-block: var(--sp-4) 0; }
+  .as-tete { display: none; }
+  .as-fil { gap: var(--sp-1); margin-bottom: var(--sp-4); }
+  .as-fil button, .as-fil li > span { padding: 0; }
+  .as-fil button::before, .as-fil li > span::before { margin-bottom: 0; }
+  /* Le nom reste lu par les lecteurs d'écran : masqué à l'œil seulement. */
+  .as-nom { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .as-carte { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: visible; border-radius: 0; background: none; }
+  .as-affiche { --signe-taille: 164px; min-height: 196px; padding: var(--sp-4); border-radius: var(--r-feuille); }
+  .as-affiche h2 { max-width: none; font-size: var(--t-3xl); }
+  .as-affiche p { max-width: 62%; margin-top: var(--sp-2); font-size: var(--t-m); line-height: 1.4; }
+  .as-rang { display: block; margin-bottom: var(--sp-1); color: var(--text2); font-size: var(--t-s); font-weight: 600; }
+  .as-corps { display: block; padding: var(--sp-4) 0; }
+  .as-nav { position: sticky; z-index: 5; bottom: var(--mh-barre-onglets, 64px); margin-top: auto; padding: var(--sp-3) 0; background: var(--bg); }
+  .as-nav .btn { flex: 1 1 0; min-width: 0; min-height: 50px; }
+}
+@media (max-width: 640px) {
+  .as-ligne { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
+  .as-ligne > .btn { grid-column: 1 / -1; min-height: 46px; justify-content: center; }
+}
+html[data-theme="contrast"] .as-carte, html[data-encre] .as-carte { border: 1px solid var(--text); background: var(--bg); }
+@media (min-width: 861px) { html[data-theme="contrast"] .as-affiche.signe-genre[data-signe], html[data-encre] .as-affiche.signe-genre[data-signe] { border-width: 0 1px 0 0; } }
+@media (max-width: 860px) { html[data-theme="contrast"] .as-carte, html[data-encre] .as-carte { border: 0; } }

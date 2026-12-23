@@ -22,9 +22,9 @@
         document.head.appendChild(l);
     });
 
-    const chemin = (href, icone, titre, detail) => MH.html`<li><a class="db-chemin" href="${href}">
-        <span class="db-ico" aria-hidden="true">${MH.brut(MH.icon(icone, 22))}</span>
-        <span class="db-chemin-texte"><b>${titre}</b><small>${detail}</small></span></a></li>`;
+    const chemin = (href, icone, titre, detail) => MH.html`<li><a class="chemin" href="${href}">
+        <span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon(icone, 22))}</span>
+        <span class="chemin-texte"><b>${titre}</b><small>${detail}</small></span></a></li>`;
 
     /**
      * L'accueil d'un compte qui n'a rien commencé.

@@ -31,7 +31,7 @@ test('un compte neuf voit des couvertures, un champ et trois façons de commence
     await ouvrir(page);
     await expect(page.getByRole('heading', { name: 'Par où commencer ?' })).toBeVisible();
     await expect(page.locator('.ev-carte')).toHaveCount(5);
-    await expect(page.locator('.db-chemin')).toHaveCount(3);
+    await expect(page.locator('.chemin')).toHaveCount(3);
     await expect(page.locator('#homeStats')).toBeEmpty();
     await expect(page.locator('#dbGenres .signe-genre')).toHaveCount(12);
     // Le champ mène à la recherche, avec ce qu'on a tapé.
@@ -55,7 +55,7 @@ test('une bibliothèque déjà remplie invite à l’ouvrir, avec ses propres co
     await expect(page.getByRole('heading', { name: 'Ta bibliothèque t’attend' })).toBeVisible();
     await expect(page.locator('.db-texte')).toContainText('4 séries à ouvrir');
     await expect(page.locator('.ev-carte')).toHaveCount(3);
-    await expect(page.locator('.db-chemin')).toHaveCount(0);
+    await expect(page.locator('.chemin')).toHaveCount(0);
     await page.getByRole('link', { name: 'Ouvrir ma bibliothèque' }).click();
     await expect(page).toHaveURL(/bibliotheque\.html/);
 });

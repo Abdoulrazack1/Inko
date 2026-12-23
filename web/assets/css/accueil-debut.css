@@ -18,12 +18,6 @@
 
 /* Trois façons d'arriver avec quelque chose à lire. */
 .db-chemins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
-.db-chemin { display: flex; align-items: center; gap: var(--sp-3); min-height: 84px; height: 100%; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); color: var(--text); text-decoration: none; transition: background var(--transition); }
-.db-chemin:hover { background: var(--bg3); }
-.db-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-controle); background: var(--bg4); color: var(--text); }
-.db-chemin-texte { min-width: 0; }
-.db-chemin b { display: block; font-size: var(--t-m); font-weight: 600; }
-.db-chemin small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
 
 /* Douze genres : des rangées toujours pleines. */
 #dbGenres .se-genres { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -46,9 +40,7 @@
   .db-champ .btn { right: 5px; top: 5px; padding-inline: 16px; }
   .db-gestes .btn { flex: 1 1 auto; height: 48px; justify-content: center; }
   .db-chemins { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-  .db-chemin { min-height: 72px; }
   #dbGenres .se-genres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dbGenres li:nth-child(n + 9) { display: none; }
 }
-html[data-theme="contrast"] .db-chemin, html[data-encre] .db-chemin { border: 1px solid var(--text); background: var(--bg); }
 html[data-encre] .db-champ .champ { border: 1px solid #000; }

@@ -106,27 +106,12 @@
 .danger-zone h2 { color: var(--red-text); }
 
 /* ── Le thème, choisi sur un aperçu ── */
-.th-dessin { position: absolute; }
 .themes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); }
 .themes button { display: grid; gap: var(--sp-2); padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); text-align: center; cursor: pointer; }
 .themes button > :first-child { width: 100%; border-radius: var(--r-carte); box-shadow: 0 0 0 1px var(--border2); }
 .themes button:hover { color: var(--text); }
 .themes button.active { color: var(--text); font-weight: 700; }
 .themes button.active > :first-child { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
-.th-apercu { display: block; overflow: hidden; border-radius: var(--r-carte); }
-.th-moitie { position: relative; display: block; }
-.th-moitie > .th-apercu { width: 100%; }
-.th-moitie > .th-apercu + .th-apercu { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-/* Les fonds et l'encre de chaque édition (global.css) : l'aperçu montre un
-   thème qui n'est pas celui de la page, il ne peut pas les lire sur elle. */
-.th-sombre { --th-fond: #151518; --th-carte: #2f2f36; --th-encre: #e9e9ec; }
-.th-amoled { --th-fond: #000; --th-carte: #17171b; --th-encre: #e9e7e0; }
-.th-clair { --th-fond: #fdfcfa; --th-carte: #e0dcd2; --th-encre: #1c1b19; }
-.th-contraste { --th-fond: #fff; --th-carte: #d2d2d2; --th-encre: #000; }
-.th-fond { fill: var(--th-fond); }
-.th-carte { fill: var(--th-carte); }
-.th-encre { fill: var(--th-encre); }
-.th-accent { fill: var(--accent); }
 
 /* ── La couleur d'accent : des pastilles, un anneau pour celle qui sert ── */
 .accent-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-2); }
