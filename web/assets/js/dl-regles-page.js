@@ -1,7 +1,7 @@
 // dl-regles-page.js — les réglages de `dl-regles.js` sur la page Téléchargements.
 (function () {
     'use strict';
-    const ATTENTES = { wifi: 'En attente du Wi-Fi', secteur: 'En attente de la charge', plage: 'En attente de l’heure choisie', quota: 'Limite du jour atteinte. La suite part demain.' };
+    const ATTENTES = { wifi: 'En attente du Wi-Fi', secteur: 'En attente de la charge', plage: 'En attente de l’heure choisie', quota: 'Limite du jour atteinte. La suite part demain.', place: 'Plus assez de place sur ce téléphone' };
 
     function brancher(rafraichir) {
         const MH = window.MH, R = window.MHDl, el = (id) => document.getElementById(id);
@@ -17,6 +17,7 @@
             rafraichir();
         };
 
+        if (window.INKO_FOND) el('dlReglesNote').textContent = 'Ces réglages ne valent que pour ce téléphone, même application fermée. Un chapitre automatique ne passe jamais par le réseau mobile.';
         el('dlAutoN').value = String(R.avance());
         el('dlAutoN').addEventListener('change', (e) => { poser('dlAutoN', e.target.value); passage(); });
         const ap = R.apresLecture();

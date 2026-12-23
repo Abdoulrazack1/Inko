@@ -64,6 +64,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetPlugin.class);
         registerPlugin(BarresPlugin.class);
         registerPlugin(RetourPlugin.class);
+        registerPlugin(TelechargementPlugin.class);
         super.onCreate(savedInstanceState);
         annoncerTele();
         if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), getCacheDir()));

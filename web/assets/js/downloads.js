@@ -105,19 +105,35 @@
         return m ? '.' + m[1].toLowerCase() : '.img';
     }
 
+    // DL-07 : dans l'application Android, le téléphone télécharge de son côté.
+    // Ce qu'il a fini depuis la dernière visite est rangé avant qu'on regarde.
+    const fond = () => window.INKO_FOND || null;
+    const aJour = async () => { if (fond()) await fond().pret(); };
+
     const Downloads = {
         async has(chapterId) {
+            await aJour();
             try { return !!(await getMeta(chapterId)); } catch (e) { return false; }
         },
+        autoriser,
 
         // État des téléchargements en cours (audit B-4 + pause/reprise).
         // Machine à états par chapitre : 'running' | 'paused' | 'cancelled'.
         _active: new Map(),      // chapterId -> { state }
-        isDownloading(chapterId) { return this._active.has(chapterId); },
-        state(chapterId) { return this._active.get(chapterId)?.state || null; },
-        cancel(chapterId) { const t = this._active.get(chapterId); if (t) { t.state = 'cancelled'; return true; } return false; },
-        pause(chapterId)  { const t = this._active.get(chapterId); if (t && t.state === 'running') { t.state = 'paused'; return true; } return false; },
-        resume(chapterId) { const t = this._active.get(chapterId); if (t && t.state === 'paused') { t.state = 'running'; return true; } return false; },
+        isDownloading(chapterId) { return this._active.has(chapterId) || !!fond()?.tient(chapterId); },
+        state(chapterId) {
+            if (fond()?.tient(chapterId)) return window.DlFile?.enPause() ? 'paused' : 'running';
+            return this._active.get(chapterId)?.state || null;
+        },
+        // Pour le téléphone, la file entière se met en pause : il n'en a qu'une.
+        _file(chapterId, pause) {
+            if (!fond()?.tient(chapterId) || !window.DlFile) return false;
+            if (window.DlFile.enPause() !== pause) window.DlFile.basculerPause();
+            return true;
+        },
+        cancel(chapterId) { if (fond()?.tient(chapterId) && window.DlFile) { window.DlFile.retirer(chapterId); return true; } const t = this._active.get(chapterId); if (t) { t.state = 'cancelled'; return true; } return false; },
+        pause(chapterId)  { if (this._file(chapterId, true)) return true; const t = this._active.get(chapterId); if (t && t.state === 'running') { t.state = 'paused'; return true; } return false; },
+        resume(chapterId) { if (this._file(chapterId, false)) return true; const t = this._active.get(chapterId); if (t && t.state === 'paused') { t.state = 'running'; return true; } return false; },
 
         // info : { mangaId, chapterId, chapterNum, mangaTitle, cover, source }
         // pages : [{ url, urlSaver }]  (déjà résolues)
@@ -143,6 +159,7 @@
                 if (/presque plein/.test(e.message)) throw e;
                 window.MH?.err?.('downloads.js', e);   // estimate() indisponible : on continue
             }
+            if (fond()) return fond().prendre(info, pages.map(p => p.url).filter(Boolean), onProgress);
             // Demandée ICI, au premier téléchargement, et pas au chargement de
             // la page : une demande de persistance sans contexte est plus
             // volontiers refusée, et l'utilisateur n'a aucune raison de la voir
@@ -314,6 +331,29 @@
             }
         },
 
+        /**
+         * DL-07 : un chapitre que le téléphone a téléchargé. Ses images sont des
+         * fichiers de l'application, jamais évincés : rien à copier dans le cache.
+         */
+        async adopter(info, { urls, fichiers, octets, absentes, dossier }) {
+            const avant = await getMeta(info.chapterId).catch(() => null);
+            await putMeta({
+                chapterId: info.chapterId, mangaId: info.mangaId,
+                chapterNum: info.chapterNum ?? null, mangaTitle: info.mangaTitle || '',
+                cover: info.cover || '', source: info.source || '',
+                pages: urls, count: urls.length, savedAt: Date.now(),
+                incomplete: absentes > 0, failed: absentes,
+                ...(info.auto ? { auto: true } : {}),
+                fichiers, octets, dossier,
+            });
+            // Le même chapitre, gardé par une version d'avant : sa copie ne sert plus.
+            if (avant && !avant.dossier) {
+                if ('caches' in window) { const c = await caches.open(CACHE); await Promise.all((avant.pages || []).map(u => c.delete(u).catch(() => {}))); }
+                if (avant.fichiers) await window.INKO_NATIF?.supprimerDossier(dossierChapitre(info.chapterId));
+            }
+            this.appliquerBudget({ garder: info.chapterId }).catch(() => { /* sans contexte : rien n'est évincé */ });
+        },
+
         // Téléchargement d'un chapitre de ROMAN (texte) — stocké dans IndexedDB.
         // info : { mangaId, chapterId, chapterNum, chapterTitle, mangaTitle, cover, source }
         async downloadText(info, content) {
@@ -360,7 +400,7 @@
             // et rien pour le retrouver — les métadonnées qui portaient les
             // chemins viennent de disparaître.
             if (meta && meta.fichiers && window.INKO_NATIF) {
-                await window.INKO_NATIF.supprimerDossier(dossierChapitre(chapterId));
+                await window.INKO_NATIF.supprimerDossier(meta.dossier ? 'chapitres/' + meta.dossier : dossierChapitre(chapterId));
             }
             await delMeta(chapterId);
         },
@@ -397,8 +437,8 @@
             return { total: meta.pages.length, manquantes };
         },
 
-        async get(chapterId) { return getMeta(chapterId); },
-        async list() { return (await allMeta()).sort((a, b) => b.savedAt - a.savedAt); },
+        async get(chapterId) { await aJour(); return getMeta(chapterId); },
+        async list() { await aJour(); return (await allMeta()).sort((a, b) => b.savedAt - a.savedAt); },
 
         // Liste groupée par manga
         async byManga() {
@@ -420,6 +460,10 @@
             try {
                 if (navigator.storage?.estimate) {
                     const e = await navigator.storage.estimate();
+                    if (fond()) {   // les chapitres sont des fichiers, que le navigateur ne compte pas
+                        const usage = (e.usage || 0) + (await allMeta()).reduce((n, c) => n + (c.octets || 0), 0);
+                        return { usage, quota: usage + await fond().libre(), persistant: true };
+                    }
                     return {
                         usage: e.usage || 0,
                         quota: e.quota || 0,
@@ -459,7 +503,7 @@
             catch (e) { return false; }
         },
 
-        async count() { try { return (await allMeta()).length; } catch (e) { return 0; } },
+        async count() { await aJour(); try { return (await allMeta()).length; } catch (e) { return 0; } },
 
         // ── Poids reel par serie (audit AMEL-78) ─────────────
         // `navigator.storage.estimate()` ne donne qu'un TOTAL : on savait que
@@ -664,6 +708,7 @@
                 let octets = 0, mesures = 0;
                 const echantillon = g.chapters.slice(0, 24);
                 for (const c of echantillon) {
+                    if (c.octets) { octets += c.octets; mesures += (c.pages || []).length; continue; }
                     for (const url of (c.pages || [])) {
                         try {
                             const r = await cache.match(url);

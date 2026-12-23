@@ -59,7 +59,9 @@
         } catch (e) { /* inconnu */ }
         return { secteur, reseau, economie: !!navigator.connection?.saveData };
     }
-    let passer = false;   // « Télécharger quand même » : jusqu'à la fermeture de la page
+    // « Télécharger quand même » : jusqu'à la fermeture de la page. `null` : on
+    // n'a rien demandé ici — l'application Android garde alors ce qu'on lui a dit.
+    let passer = null;
     // Un chapitre mis en file TOUT SEUL ne passe jamais par le réseau mobile.
     const attente = async (item) => { const c = conditions(); c.wifi = c.wifi || !!item?.auto; return passer || !(c.wifi || c.secteur || c.plage) ? '' : obstacle(c, await etat(), new Date().getHours()); };
     const passerOutre = () => { passer = true; };
@@ -82,5 +84,5 @@
         });
     }
 
-    window.MHDl = { auto, serieAuto, basculerSerie, choisirCategories, autoActif, avance, seriesAuto, conditions, dansPlage, obstacle, etat, attente, passerOutre, reprendreRegles, apresLecture, lusARetirer };
+    window.MHDl = { auto, serieAuto, basculerSerie, choisirCategories, autoActif, avance, seriesAuto, conditions, dansPlage, obstacle, etat, attente, passerOutre, reprendreRegles, apresLecture, lusARetirer, force: () => passer };
 })();

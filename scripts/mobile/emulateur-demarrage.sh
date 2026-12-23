@@ -174,3 +174,7 @@ fi
 # ── Fluidité sur ce WebView (PER-12, MOB-06) ────────────────
 echo "── fluidite de la bibliotheque et du lecteur ──"
 node scripts/mobile/mesure-webview.js --port 9333 --budget
+
+# ── Téléchargement en tâche de fond (DL-07) ─────────────────
+echo "── le telechargement survit-il a l'application ? ──"
+node scripts/mobile/essai-fond.js /tmp

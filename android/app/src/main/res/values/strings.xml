@@ -31,4 +31,16 @@
     <string name="widget_reprendre">REPRENDRE</string>
     <string name="widget_vide_titre">Rien en cours</string>
     <string name="widget_vide_sous_titre">Ouvrir Inko pour commencer</string>
+    <!-- DL-07 : le téléchargement en tâche de fond. -->
+    <string name="fond_canal">Téléchargements</string>
+    <string name="fond_canal_aide">Où en sont les chapitres que tu gardes hors ligne.</string>
+    <string name="fond_titre">Téléchargement</string>
+    <string name="fond_pages">%1$d pages sur %2$d</string>
+    <string name="fond_apres">%1$d chapitre(s) ensuite</string>
+    <string name="fond_pause">Pause</string>
+    <string name="fond_termine">Lecture hors ligne prête</string>
+    <string name="fond_fini">%1$d chapitre(s) téléchargé(s)</string>
+    <string name="fond_fini_rates">%1$d chapitre(s) téléchargé(s), %2$d à revoir</string>
+    <string name="fond_arrete">Téléchargement arrêté</string>
+    <string name="fond_place">Plus assez de place sur ce téléphone</string>
 </resources>

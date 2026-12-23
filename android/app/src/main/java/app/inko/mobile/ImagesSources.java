@@ -29,8 +29,6 @@ import java.util.Map;
  */
 final class ImagesSources extends BridgeWebViewClient {
 
-    private static final String AGENT = "Inko-Android (+https://github.com/Abdoulrazack1/Inko)";
-    private static final String[] HOTES = { "mangadex.org", "mangadex.network" };
     private static final long CACHE_OCTETS = 100L * 1024 * 1024;
 
     ImagesSources(Bridge bridge, File dossierCache) {
@@ -76,17 +74,14 @@ final class ImagesSources extends BridgeWebViewClient {
         if (!"GET".equals(demande.getMethod()) || !"https".equals(url.getScheme()) || url.getHost() == null) return false;
         // L'API passe par un autre chemin ; une page entière n'est pas une image.
         if (demande.isForMainFrame() || url.getHost().startsWith("api.")) return false;
-        for (String h : HOTES) {
-            if (url.getHost().equals(h) || url.getHost().endsWith("." + h)) return true;
-        }
-        return false;
+        return Telechargeur.seNomme(url.getHost());
     }
 
     private static WebResourceResponse chercher(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
-        c.setRequestProperty("User-Agent", AGENT);
+        c.setRequestProperty("User-Agent", Telechargeur.AGENT);
         c.setRequestProperty("Accept", "image/*");
         int statut = c.getResponseCode();
         String type = c.getContentType();

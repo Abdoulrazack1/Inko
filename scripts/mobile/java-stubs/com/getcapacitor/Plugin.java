@@ -6,4 +6,7 @@ public class Plugin {
     public Bridge getBridge() { return null; }
     public void load() {}
     protected void handleOnPause() {}
+    protected void handleOnResume() {}
+    protected void handleOnDestroy() {}
+    protected void notifyListeners(String eventName, JSObject data) {}
 }
