@@ -41,7 +41,7 @@
                 <h2 id="dfTitre">File d’attente</h2>
                 <span class="df-compte">${`${items.length} chapitre${items.length > 1 ? 's' : ''}${rates ? ` · ${rates} en échec` : ''}${pause ? ' · en pause' : ''}`}</span>
                 <div class="df-gestes">
-                    ${attente && attente !== 'quota' ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
+                    ${attente && !['quota', 'place'].includes(attente) ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
                     ${rates ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqRates">Relancer les échecs</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm" id="dlqPause">${pause ? 'Reprendre' : 'Mettre en pause'}</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="dlqVider">Vider</button>
@@ -100,7 +100,8 @@
         if (b.id === 'dlqRates') F.relancerTout();
         // Le chapitre EN COURS va au bout : l'abandonner jetterait les pages
         // déjà prises. On le dit, sinon la jauge qui avance passe pour un bug.
-        if (b.id === 'dlqPause') MH.toast?.(F.basculerPause() ? 'En pause après le chapitre en cours' : 'File reprise');
+        // Dans l'application Android, la pause est immédiate.
+        if (b.id === 'dlqPause') MH.toast?.(!F.basculerPause() ? 'File reprise' : window.INKO_FOND ? 'File en pause' : 'En pause après le chapitre en cours');
         if (b.id === 'dlqVider') {
             const n = F.liste().length;
             if (await MH.confirm('Vider la file d’attente ?', { danger: true, okText: 'Vider',

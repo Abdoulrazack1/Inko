@@ -288,6 +288,20 @@
         },
 
         /**
+         * DL-07 : la notification de progression. Demandée au premier
+         * téléchargement lancé à la main — le moment où elle sert —, une seule
+         * fois : un refus est une réponse, et le téléchargement continue sans.
+         */
+        async demanderNotifTelechargement() {
+            const PN = P().PushNotifications;
+            if (!PN) return;
+            await sûr(async () => {
+                const p = await PN.checkPermissions();
+                if (p.receive === 'prompt') await PN.requestPermissions();
+            });
+        },
+
+        /**
          * Notifications SANS Firebase — le repli qui marche partout.
          *
          * FCM impose de créer un projet Google et de confier au serveur de
@@ -510,6 +524,7 @@
     // Combien de téléchargements tournent ? `downloads.js` n'est pas présent
     // sur toutes les pages : son absence vaut « aucun ».
     async function telechargementsEnCours() {
+        if (window.INKO_FOND) return 0;   // DL-07 : ils continuent application fermée
         try {
             const d = window.Downloads;
             if (!d || !d._active) return 0;

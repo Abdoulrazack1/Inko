@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Les mêmes noms que values/strings.xml, tous : une chaîne absente ici
+     s'afficherait en français au milieu de l'anglais. -->
+<resources>
+    <string name="app_name">Inko</string>
+    <string name="title_activity_main">Inko</string>
+    <string name="package_name">app.inko.mobile</string>
+    <string name="custom_url_scheme">app.inko.mobile</string>
+
+    <string name="raccourci_reprendre_court">Resume</string>
+    <string name="raccourci_reprendre_long">Resume reading</string>
+    <string name="raccourci_bibliotheque_court">Library</string>
+    <string name="raccourci_bibliotheque_long">My library</string>
+    <string name="raccourci_recherche_court">Search</string>
+    <string name="raccourci_recherche_long">Search for a series</string>
+    <string name="raccourci_telechargements_court">Offline</string>
+    <string name="raccourci_telechargements_long">My downloads</string>
+    <string name="raccourci_inviter_court">Lend</string>
+    <string name="raccourci_inviter_long">Lend (guest mode)</string>
+    <string name="tuile_reprendre">Resume Inko</string>
+    <string name="widget_nom">Inko - Resume</string>
+    <string name="widget_description">Your current read, one tap from the home screen.</string>
+    <string name="widget_reprendre">RESUME</string>
+    <string name="widget_vide_titre">Nothing in progress</string>
+    <string name="widget_vide_sous_titre">Open Inko to get started</string>
+
+    <string name="fond_canal">Downloads</string>
+    <string name="fond_canal_aide">Progress of the chapters you keep offline.</string>
+    <string name="fond_titre">Downloading</string>
+    <string name="fond_pages">%1$d of %2$d pages</string>
+    <string name="fond_apres">%1$d chapter(s) next</string>
+    <string name="fond_pause">Pause</string>
+    <string name="fond_termine">Ready to read offline</string>
+    <string name="fond_fini">%1$d chapter(s) downloaded</string>
+    <string name="fond_fini_rates">%1$d chapter(s) downloaded, %2$d to check</string>
+    <string name="fond_arrete">Download stopped</string>
+    <string name="fond_place">Not enough space on this phone</string>
+</resources>

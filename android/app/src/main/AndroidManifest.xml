@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- UXD-16 : le geste de retour montre où il mène (Android 14 et plus). -->
     <application
@@ -79,6 +80,14 @@
                 android:resource="@xml/widget_reprise_info" />
         </receiver>
 
+        <!-- DL-07 : le téléchargement continue application fermée. Le service est
+             celui de WorkManager ; Android 14 exige qu'on dise à quoi il sert. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+        <receiver android:name=".TelechargementPause" android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -117,4 +126,11 @@
          changement de Wi-Fi (maison → travail). -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- DL-07 : télécharger application fermée, avec une notification de
+         progression. Seule la dernière se demande, au premier téléchargement ;
+         refusée, le téléchargement continue sans se montrer. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 </manifest>

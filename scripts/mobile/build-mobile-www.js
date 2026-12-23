@@ -409,6 +409,8 @@ function injecterHub(dir) {
         '<script src="assets/js/compat.js"></script>',
         '<script src="assets/js/natif.js"></script>',
         '<script src="assets/js/hub.js"></script>',
+        // DL-07 : après hub.js, dont il lit l'adresse ; avant dl-file.js et downloads.js.
+        '<script src="assets/js/dl-fond.js"></script>',
         '<script src="assets/js/cheerio-navigateur.js"></script>',
         '<script src="assets/js/extensions-navigateur.js"></script>',
         '<script src="assets/js/sources-embarquees.js"></script>',

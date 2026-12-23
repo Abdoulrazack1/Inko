@@ -50,6 +50,9 @@
     let enCoursInfo = null;    // { chapterId, fait, total }
     let enAttente = '';        // DL-03 : 'wifi' | 'secteur' | 'plage' | 'quota' — la condition qui manque
     let reessai = null;
+    // DL-07 : dans l'application Android, la file reste ici mais c'est le
+    // téléphone qui télécharge, même application fermée (dl-fond.js).
+    const fond = () => window.INKO_FOND || null;
 
     // ── Lecture et écriture de l'état ───────────────────────
     // Tout passe par try/catch : en navigation privée, ou avec le stockage
@@ -122,11 +125,17 @@
         return items.find(it => !it.bloque) || null;
     }
 
+    /** À SA source : la page peut en montrer une autre. */
+    function demanderPages(item) {
+        const M = window.API.mangas;
+        return item.source && M.pagesFor && !String(item.chapterId).startsWith('@') ? M.pagesFor(item.source, item.chapterId) : M.pages(item.chapterId);
+    }
+
     async function traiter(item) {
         enCoursInfo = { chapterId: item.chapterId, fait: 0, total: 0 };
         prevenir();
         try {
-            const d = await window.API.mangas.pages(item.chapterId);
+            const d = await demanderPages(item);
             const pages = d.pages || [];
             if (!pages.length) throw new Error('aucune page renvoyée par la source');
             enCoursInfo.total = pages.length;
@@ -167,6 +176,7 @@
     }
 
     async function tourner() {
+        if (window.Downloads && fond()) return fond().tourner();
         if (enMarche) return;
         if (!window.Downloads || !window.API?.mangas?.pages) return;
         enMarche = true;
@@ -200,20 +210,31 @@
 
     // ── API publique ────────────────────────────────────────
 
-    function retirer(chapterId) {
+    function retirer(chapterId, { fini = false } = {}) {
         const etat = lire();
         const avant = etat.items.length;
         etat.items = etat.items.filter(it => it.chapterId !== chapterId);
         if (etat.items.length !== avant) ecrire(etat);
+        if (!fini) fond()?.abandonner([chapterId]);
     }
+
+    const entree = (it) => ({
+        chapterId: it.chapterId, mangaId: it.mangaId,
+        chapterNum: it.chapterNum ?? null, mangaTitle: it.mangaTitle || '',
+        cover: it.cover || '', source: it.source || '',
+        ...(it.auto ? { auto: true } : {}),       // FEA-13 : préparé d'avance
+        ajoute: Date.now(), echecs: 0,
+    });
 
     const DlFile = {
         liste() { return lire().items; },
         enPause() { return lire().pause; },
-        enCours() { return enCoursInfo; },
-        attente() { return enAttente; },
+        enCours() { return fond() ? fond().enCours() : enCoursInfo; },
+        attente() { return fond() ? fond().attente() : enAttente; },
+        demanderPages,
+        prevenir,
         /** Les conditions ont changé : on réessaie tout de suite. */
-        reessayer() { return tourner(); },
+        reessayer() { return fond() ? fond().reessayer() : tourner(); },
 
         /**
          * Ajoute des chapitres, en ignorant ceux déjà en file.
@@ -228,13 +249,7 @@
             (items || []).forEach(it => {
                 if (!it || !it.chapterId || connus.has(it.chapterId)) return;
                 connus.add(it.chapterId);
-                etat.items.push({
-                    chapterId: it.chapterId, mangaId: it.mangaId,
-                    chapterNum: it.chapterNum ?? null, mangaTitle: it.mangaTitle || '',
-                    cover: it.cover || '', source: it.source || '',
-                    ...(it.auto ? { auto: true } : {}),       // FEA-13 : préparé d'avance
-                    ajoute: Date.now(), echecs: 0,
-                });
+                etat.items.push(entree(it));
                 n++;
             });
             if (n) { ecrire(etat); tourner(); }
@@ -252,6 +267,7 @@
             const [it] = etat.items.splice(i, 1);
             etat.items.splice(j, 0, it);
             ecrire(etat);
+            fond()?.ranger();
             return true;
         },
 
@@ -267,7 +283,7 @@
             const etat = lire();
             const rates = etat.items.filter(it => it.bloque || it.erreur);
             rates.forEach(it => { it.echecs = 0; it.bloque = false; delete it.erreur; });
-            if (rates.length) { ecrire(etat); tourner(); }
+            if (rates.length) { ecrire(etat); if (fond()) fond().relancer(rates.map(it => it.chapterId)); else tourner(); }
             return rates.length;
         },
 
@@ -278,11 +294,34 @@
             if (!it) return false;
             it.echecs = 0; it.bloque = false; delete it.erreur;
             ecrire(etat);
-            tourner();
+            if (fond()) fond().relancer([chapterId]); else tourner();
             return true;
         },
 
-        vider() { ecrire({ items: [], pause: lire().pause }); },
+        vider() {
+            const ids = lire().items.map(it => it.chapterId);
+            ecrire({ items: [], pause: lire().pause });
+            if (ids.length) fond()?.abandonner(ids);
+        },
+
+        // ── DL-07 : ce que le téléphone a appris de son côté ──
+        /** Un travail en cours que cette file ne connaissait pas. */
+        reprendre(info, { premier = false } = {}) {
+            const etat = lire(), i = etat.items.findIndex(it => it.chapterId === info.chapterId);
+            if (i >= 0 && !premier) return;
+            const [it] = i >= 0 ? etat.items.splice(i, 1) : [entree(info)];
+            it.echecs = 0; it.bloque = false; delete it.erreur;
+            etat.items.splice(premier ? 0 : etat.items.length, 0, it);
+            ecrire(etat);
+        },
+        marquer(chapterId, champs) {
+            const etat = lire(), it = etat.items.find(x => x.chapterId === chapterId);
+            if (it) { Object.assign(it, champs); ecrire(etat); }
+        },
+        adopterPause(pause) {
+            const etat = lire();
+            if (etat.pause !== pause) ecrire({ ...etat, pause });
+        },
 
         basculerPause() {
             const etat = lire();
@@ -290,7 +329,9 @@
             ecrire(etat);
             // La pause ne coupe pas le chapitre EN COURS : l'abandonner
             // jetterait les pages déjà prises. Elle s'applique au suivant.
-            if (!etat.pause) tourner();
+            // Dans l'application Android, rien ne se jette : elle est immédiate.
+            if (fond()) fond().pause(etat.pause);
+            else if (!etat.pause) tourner();
             return etat.pause;
         },
 

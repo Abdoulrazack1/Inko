@@ -1,7 +1,7 @@
 // dl-regles-page.js — les réglages de `dl-regles.js` sur la page Téléchargements.
 (function () {
     'use strict';
-    const ATTENTES = { wifi: 'En attente du Wi-Fi', secteur: 'En attente de la charge', plage: 'En attente de l’heure choisie', quota: 'Limite du jour atteinte. La suite part demain.' };
+    const ATTENTES = { wifi: 'En attente du Wi-Fi', secteur: 'En attente de la charge', plage: 'En attente de l’heure choisie', quota: 'Limite du jour atteinte. La suite part demain.', place: 'Plus assez de place sur ce téléphone' };
 
     function brancher(rafraichir) {
         const MH = window.MH, R = window.MHDl, el = (id) => document.getElementById(id);

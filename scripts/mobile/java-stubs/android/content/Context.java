@@ -2,11 +2,14 @@ package android.content;
 public class Context {
     public static final String NSD_SERVICE = "servicediscovery";
     public static final String NOTIFICATION_SERVICE = "notification";
+    public static final String CONNECTIVITY_SERVICE = "connectivity";
     public static final String UI_MODE_SERVICE = "uimode";
     public static final int MODE_PRIVATE = 0;
     public Object getSystemService(String name) { return null; }
     public SharedPreferences getSharedPreferences(String name, int mode) { return null; }
     public java.io.File getCacheDir() { return null; }
+    public java.io.File getFilesDir() { return null; }
+    public final String getString(int resId, Object... args) { return null; }
     public String getPackageName() { return null; }
     public final String getString(int resId) { return null; }
 }
