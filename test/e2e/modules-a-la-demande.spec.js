@@ -17,9 +17,15 @@ test('la télécommande s’ouvre depuis une page sans feuille montante', async 
 });
 
 test('un fichier local affiche ses messages', async ({ page }) => {
-    await page.goto('/localreader.html');
+    await page.goto('/localreader.html?id=absent&type=cbz');
+    await expect(page.locator('.lr-panne')).toBeVisible();
     await page.evaluate(() => window.MH.toast('Rien à lire dans ce chapitre'));
     await expect(page.getByRole('alert')).toHaveText('Rien à lire dans ce chapitre');
+});
+
+test('le lecteur de fichiers ouvert sans fichier mène à « Mes fichiers »', async ({ page }) => {
+    await page.goto('/localreader.html');
+    await expect(page).toHaveURL(/\/import\.html$/);
 });
 
 test.describe('au doigt', () => {

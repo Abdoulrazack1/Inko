@@ -28,3 +28,19 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 .lr-msg { text-align: center; padding: var(--page-bas) var(--page-cote); color: var(--text3); }
 /* Paragraphe en cours de lecture audio (TTS EPUB) */
 .tts-reading { background: color-mix(in srgb, var(--orange) 18%, transparent); border-radius: var(--r-controle); box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange) 18%, transparent); }
+/* Un fichier qui ne s'ouvre pas : dit en grand, avec par où repartir. */
+.lr-panne { --lr-fond: var(--bg2); --lr-encre: var(--bg4); position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; box-sizing: border-box; width: auto; max-width: 960px; min-height: 420px; margin: var(--sp-6) auto; padding: var(--sp-6) 40% var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); background: var(--lr-fond); text-align: left; }
+.lr-panne::before { position: absolute; z-index: -1; right: -.04em; bottom: -.16em; color: var(--lr-encre); font: 400 340px/1 'Yuji Boku', serif; pointer-events: none; content: attr(data-signe); content: attr(data-signe) / ""; }
+.lr-panne .mh-vide-titre { font-size: var(--t-3xl); line-height: 1.08; text-wrap: balance; }
+.lr-panne .mh-vide-texte { margin-top: var(--sp-2); color: var(--text); font-size: var(--t-l); line-height: 1.5; }
+.lr-panne .mh-vide-actions { justify-content: flex-start; margin-top: var(--sp-5); }
+@supports (color: oklch(.5 .1 20)) {
+  .lr-panne { --lr-fond: oklch(.915 .05 262); --lr-encre: oklch(.62 .15 262); }
+  html[data-theme="dark"] .lr-panne, html[data-theme="amoled"] .lr-panne { --lr-fond: oklch(.3 .065 262); --lr-encre: oklch(.56 .14 262); }
+}
+html[data-theme="contrast"] .lr-panne, html[data-encre] .lr-panne { --lr-fond: var(--bg); --lr-encre: #b8b8b8; border: 1px solid var(--text); }
+@media (max-width: 720px) {
+  .lr-panne { justify-content: flex-start; min-height: 440px; margin: var(--sp-4) var(--page-cote); padding: var(--sp-5) var(--sp-5) 180px; }
+  .lr-panne::before { font-size: 200px; }
+  .lr-panne .mh-vide-texte { font-size: var(--t-m); }
+}

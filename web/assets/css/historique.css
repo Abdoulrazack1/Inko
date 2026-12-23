@@ -20,33 +20,39 @@
 
 /* DS-06 : des mois d'historique déroulés — une journée hors écran n'est ni
    mise en page ni peinte. Elle garde sa dernière hauteur (auto). */
-.hi-jour { content-visibility: auto; contain-intrinsic-size: auto 320px; }
-#hiListe > .jour:first-child { border-top: 0; padding-top: 0; }
-.hi-series { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--sp-5); margin: 0; padding: 0; list-style: none; }
-.hi-serie { display: flex; min-width: 0; gap: var(--sp-4); }
-.hi-couv { flex: none; }
-.hi-couv img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); object-fit: cover; background: var(--bg4); }
-.hi-corps { flex: 1; min-width: 0; padding-top: var(--sp-1); }
-.hi-titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--text); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }
-.hi-titre:hover { color: var(--accent-text); }
-.hi-lus { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
-.hi-lus a { color: inherit; line-height: 28px; text-decoration: none; }
-.hi-lus a:hover { color: var(--text); text-decoration: underline; }
-.hi-lus span { line-height: 28px; }
-.hi-nb { margin: 0; color: var(--text3); font-size: var(--t-s); }
-.hi-serie .df-plus { margin: calc(-1 * var(--sp-2)) 0 0; }
+.hi-jour { padding: var(--sp-3) 0; border-top: 0; content-visibility: auto; contain-intrinsic-size: auto 320px; }
+#hiListe > .jour:first-child { padding-top: 0; }
+.hi-jour .jour-titre { padding-top: var(--sp-3); }
+.hi-total { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-xs); }
+.hi-series { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+/* Une série par carte : la couverture va d'un bord à l'autre. */
+.hi-serie { position: relative; display: flex; min-width: 0; min-height: 132px; overflow: hidden; border-radius: var(--r-carte); background: var(--bg2); }
+html[data-theme="contrast"] .hi-serie, html[data-encre] .hi-serie { border: 1px solid var(--text); background: var(--bg); }
+.hi-couv { flex: none; position: relative; width: 92px; background: var(--bg4); }
+.hi-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hi-corps { display: flex; flex: 1; flex-direction: column; justify-content: space-between; gap: var(--sp-2); min-width: 0; padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4); }
+.hi-titre { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding-right: var(--sp-5); color: var(--text); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; text-decoration: none; }
+.hi-titre:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+/* Ce qu'on a lu, prêt à être rouvert. */
+.hi-lus { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0; font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.hi-lus a[href] { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); font-weight: 600; text-decoration: none; }
+.hi-lus a:hover { background: var(--puce-on-fond); color: var(--puce-on-encre); }
+.hi-lus span { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-1); color: var(--text2); }
+.hi-serie .df-plus { position: absolute; top: var(--sp-0); right: var(--sp-0); }
 .hi-gerer { list-style: none; margin: 0; padding: 0; }
 .hi-gerer li { display: flex; align-items: center; gap: var(--sp-3); min-height: 48px; border-bottom: 1px solid var(--border); }
 .hi-gerer a { color: var(--text); line-height: 44px; text-decoration: none; }
 .hi-gerer a:hover { text-decoration: underline; }
 .hi-gerer small { flex: 1; color: var(--text3); font-size: var(--t-s); }
 .hi-suite { text-align: center; margin: var(--sp-5) 0; }
-@media (pointer: coarse) { .hi-lus a, .hi-lus span { line-height: 44px; } .hi-lus { margin-top: 0; } }
+@media (pointer: coarse) { .hi-lus a, .hi-lus span { min-height: 44px; } }
 @media (max-width: 640px) {
   .hi-tete { margin-bottom: var(--sp-4); }
   .hi-outils { width: 100%; }
   .hi-search { flex: 1; width: 0; height: 44px; }
   .hi-date { height: 44px; padding: 0 var(--sp-3); }
-  .hi-series { gap: var(--sp-4); }
-  .hi-couv img { width: 72px; }
+  .hi-jour > div { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-2); }
+  .hi-jour .jour-titre { margin: 0; padding-top: 0; }
+  .hi-total { margin: 0; font-size: var(--t-s); }
+  .hi-couv { width: 84px; }
 }

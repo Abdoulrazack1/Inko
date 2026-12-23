@@ -65,13 +65,6 @@
         };
     });
 
-    // Même raison : trois dessins de global.js, pas toute la feuille.
-    const ICONES_VIDE = {
-        alerte: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4"/><path d="M12 17h.01"/>',
-        livre:  '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
-        page:   '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
-    };
-
     const params = new URLSearchParams(location.search);
     const id   = params.get('id');
     const type = (params.get('type') || '').toLowerCase();
@@ -234,19 +227,9 @@
             return;
         }
         if (!id) {
-            // Arriver ici sans identifiant n'est pas une erreur : c'est
-            // l'écran ouvert directement, sans fichier. On explique à quoi il
-            // sert plutôt que d'afficher un constat sec.
-            fail('Cette page lit un fichier que tu as importé — un EPUB, un CBZ ou un PDF. '
-                + 'Ouvre-le depuis tes fichiers importés, ou dépose-en un nouveau.',
-            {
-                titre: 'Aucun fichier ouvert',
-                icone: 'livre',
-                actions: [
-                    { libelle: 'Importer un fichier', href: 'import.html' },
-                    { libelle: 'Mes fichiers importés', href: 'bibliotheque.html#downloads' },
-                ],
-            });
+            // Ouverte sans fichier, cette page n'a rien à montrer : « Mes
+            // fichiers » les liste tous, et en reçoit de nouveaux.
+            location.replace('import.html');
             return;
         }
         const FORMATS = { pdf: 'PDF', epub: 'EPUB', cbz: 'CBZ', cbr: 'CBR' };
@@ -264,7 +247,11 @@
                 buf = await window.INKO_FICHIERS_LOCAUX.contenu(id);
             } else {
                 const res = await fetch(API.local.fileUrl(id), { headers: { Authorization: 'Bearer ' + API.token } });
-                if (!res.ok) throw new Error('Fichier introuvable (' + res.status + ')');
+                if (res.status >= 400 && res.status < 500) {
+                    fail('Il a peut-être été supprimé. Tes autres fichiers sont toujours là.', { titre: 'Fichier introuvable' });
+                    return;
+                }
+                if (!res.ok) throw new Error('Le serveur ne répond pas. Réessaie dans un instant.');
                 buf = await res.arrayBuffer();
             }
 
@@ -351,7 +338,7 @@
     // et rien d'autre. Elle n'était pas cassée, mais elle en avait l'air, et
     // n'offrait aucune issue. Un message d'erreur doit dire quoi faire.
     function fail(msg, options) {
-        titleEl.textContent = (options && options.titre) || 'Erreur';
+        titleEl.textContent = (options && options.titre) || 'Lecture impossible';
         const actions = (options && options.actions) || [
             { libelle: 'Mes fichiers importés', href: 'import.html' },
             { libelle: 'Ma bibliothèque', href: 'bibliotheque.html' },
@@ -361,12 +348,11 @@
         // mauvais échange. `global.css` l'est, en revanche — on écrit donc le
         // même balisage, qui hérite du même style.
         body.innerHTML = `
-            <div class="mh-etat-vide">
-                <div class="mh-vide-ico" aria-hidden="true"><svg class="mh-icon" viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES_VIDE[options?.icone] || ICONES_VIDE.alerte}</svg></div>
+            <div class="mh-etat-vide lr-panne" data-signe="迷">
                 <div class="mh-vide-titre">${escapeHtml((options && options.titre) || 'Lecture impossible')}</div>
                 <div class="mh-vide-texte">${escapeHtml(msg)}</div>
                 <div class="mh-vide-actions">${actions.map((a, i) =>
-        `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${escapeHtml(a.href)}">${escapeHtml(a.libelle)}</a>`
+        `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'}" href="${escapeHtml(a.href)}">${escapeHtml(a.libelle)}</a>`
     ).join('')}</div>
             </div>`;
     }

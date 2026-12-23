@@ -38,16 +38,16 @@
         const repli = MH.placeholderCover(s.mangaId), unite = MH.unitLabel(s.source, { short: true });
         const fiche = `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}`;
         const nom = ({ fin, debut }) => (fin === debut ? nomChapitre(fin, unite) : `${unite} ${MH.chapNum(debut.chapitre)} à ${MH.chapNum(fin.chapitre)}`);
-        const l = suites(s.chapitres), n = s.chapitres.length;
+        const l = suites(s.chapitres);
         return MH.html`<li class="hi-serie">
             <a class="hi-couv" href="${fiche}" tabindex="-1" aria-hidden="true"><img src="${MH.brut(MH.cover(s.cover || info.cover, repli))}" data-repli="${MH.brut(repli)}" alt="" loading="lazy"></a>
             <div class="hi-corps">
                 <a class="hi-titre" href="${fiche}">${titre}</a>
                 <p class="hi-lus">${l.slice(0, 4).map((x) => MH.html`<a href="${MH.readerHref(x.fin.mangaId, x.fin.chapterId, x.fin.source)}" title="Relire">${nom(x)}</a>`)}${l.length > 4 ? MH.html`<span>+${l.length - 4}</span>` : ''}</p>
-                ${n > 1 ? MH.html`<p class="hi-nb">${n} chapitres</p>` : ''}
             </div>
             <button type="button" class="df-plus" data-gerer="${s.mangaId}" aria-haspopup="menu" aria-label="Actions : ${titre}">${MH.brut(MH.icon('points', 20))}</button></li>`;
     }
+    const lus = (j) => j.series.reduce((n, s) => n + s.chapitres.length, 0);
     function peindre() {
         const el = zone(), filtre = recherche || depart;
         // Rien à filtrer : la barre d'outils n'a rien à y faire.
@@ -63,7 +63,7 @@
                 : { signe: ['跡', 232], titre: 'Rien dans ton historique', texte: 'Lis un chapitre : il apparaîtra ici.', actions: [{ libelle: 'Explorer le catalogue', href: 'catalogue.html' }] });
             return;
         }
-        el.innerHTML = MH.html`${ranger(lectures).map((j) => MH.html`<section class="jour hi-jour"><h2 class="jour-titre">${MH.titreJour(j.date)}</h2><ul class="hi-series">${j.series.map(rendreSerie)}</ul></section>`)}
+        el.innerHTML = MH.html`${ranger(lectures).map((j) => MH.html`<section class="jour hi-jour"><div><h2 class="jour-titre">${MH.titreJour(j.date)}</h2>${lus(j) > 1 ? MH.html`<p class="hi-total">${lus(j)} chapitres</p>` : ''}</div><ul class="hi-series">${j.series.map(rendreSerie)}</ul></section>`)}
             ${suite ? MH.html`<p class="hi-suite"><button type="button" class="btn btn-secondary" id="hiSuite">Remonter plus loin</button></p>` : ''}`.toString();
     }
     function toutAfficher() {
