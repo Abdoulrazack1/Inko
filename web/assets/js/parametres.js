@@ -1275,6 +1275,7 @@
         if ('caches' in window) {
             for (const c of cachesTraces(await caches.keys())) if (await caches.delete(c)) n++;
         }
+        window.indexedDB?.deleteDatabase('inko-images');   // DEC-12 : les vignettes des planches vues
         return n;
     }
     async function feuilleTraces() {

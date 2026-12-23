@@ -2550,7 +2550,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   45 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   46 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
@@ -2607,6 +2607,8 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .se-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .se-m-couv { height: 0; padding-top: 150%; }
     .se-m-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .se-i-couv { height: 0; padding-top: 150%; }
+    .se-i-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .sim-vignette { height: 0; padding-top: 133.3333%; }
     .sim-vignette > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .ser-planches a { height: 0; padding-top: 150%; }
