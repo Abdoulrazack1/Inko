@@ -188,7 +188,7 @@
     function choisirAcces(acces) {
         etat.acces = acces;
         $('raAcces').querySelectorAll('[data-acces]').forEach((b) => b.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (b).dataset.acces === acces)));
-        peindre();
+        if (tout.length) peindre();
     }
 
     /** `#bibliotheque` ouvre un sujet, `#get--me-favorites` une route. */
@@ -237,22 +237,8 @@
         const premier = `curl "${location.origin}/api/v1/me/favorites" \\\n  -H "Authorization: Bearer $JETON"`;
         $('raExemple').textContent = premier;
         $('raCopierExemple').addEventListener('click', () => copier(premier));
-        let doc;
-        try {
-            const r = await fetch('/api/openapi.json', { credentials: 'same-origin' });
-            if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
-            doc = await r.json();
-        } catch (e) {
-            compte.textContent = '';
-            window.MH?.poserEtatErreur?.(zone, e);
-            return;
-        }
-        langue = window.MH.lang === 'en' ? 'en' : 'fr';
-        tout = operations(doc, langue);
-        // L'adresse d'un sujet vient de son nom français : un lien partagé marche dans les deux langues.
-        sujets = (doc.tags || []).map((t) => ({ name: t.name, cle: cleDe(t.name), ...(langue === 'en' && t['x-en'] ? { titre: t['x-en'].name, propos: t['x-en'].description } : { titre: t.name, propos: t.description }) }));
-
-        $('raQ').addEventListener('input', (e) => { etat.q = /** @type {HTMLInputElement} */ (e.target).value; peindre(); });
+        // Branché avant de charger : ce qu'on tape pendant l'attente compte aussi.
+        $('raQ').addEventListener('input', (e) => { etat.q = /** @type {HTMLInputElement} */ (e.target).value; if (tout.length) peindre(); });
         $('raFiltres').addEventListener('submit', (e) => e.preventDefault());
         $('raAcces').addEventListener('click', (e) => {
             const b = /** @type {Element} */ (e.target).closest('[data-acces]');
@@ -271,6 +257,21 @@
             if (b.hasAttribute('data-copier')) copier(curl(o, location.origin));
             else essayer(o, d.querySelector('.ra-essai'), b);
         });
+        let doc;
+        try {
+            const r = await fetch('/api/openapi.json', { credentials: 'same-origin' });
+            if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
+            doc = await r.json();
+        } catch (e) {
+            compte.textContent = '';
+            window.MH?.poserEtatErreur?.(zone, e);
+            return;
+        }
+        langue = window.MH.lang === 'en' ? 'en' : 'fr';
+        tout = operations(doc, langue);
+        // L'adresse d'un sujet vient de son nom français : un lien partagé marche dans les deux langues.
+        sujets = (doc.tags || []).map((t) => ({ name: t.name, cle: cleDe(t.name), ...(langue === 'en' && t['x-en'] ? { titre: t['x-en'].name, propos: t['x-en'].description } : { titre: t.name, propos: t.description }) }));
+
         window.addEventListener('hashchange', () => suivreAdresse(true));
         suivreAdresse(false);
     }

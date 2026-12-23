@@ -24,6 +24,11 @@
         const m = e ? MH.suivi.texte(e) : '';
         p.textContent = m; p.hidden = !m;
     }
+    /** Rien n'a pu être chargé : la page le dit en grand, avec de quoi réessayer. */
+    function panne(e) {
+        $('svAucun').hidden = false;
+        MH.poserEtatErreur('svAucun', e, { onRetry: () => { $('svAucun').hidden = true; init(); } });
+    }
     const service = () => services.find((s) => s.id === svc);
     const pret = () => service()?.compte?.etat === 'ok';
     const lienSerie = (m, s) => `serie.html?id=${encodeURIComponent(m)}${s ? '&source=' + encodeURIComponent(s) : ''}`;
@@ -300,7 +305,7 @@
     async function init() {
         await (window.API?.ready || Promise.resolve());
         if (!API.isLoggedIn()) { erreur({ message: 'Connecte-toi pour relier ta bibliothèque à un service.' }); return; }
-        try { services = (await MH.suivi.services()).filter((s) => s.compte); } catch (e) { erreur(e); return; }
+        try { services = (await MH.suivi.services()).filter((s) => s.compte); } catch (e) { panne(e); return; }
         if (!services.length) {
             $('svAucun').hidden = false;
             MH.poserEtatVide('svAucun', {
@@ -310,7 +315,7 @@
             });
             return;
         }
-        try { await charger(); } catch (e) { erreur(e); return; }
+        try { await charger(); } catch (e) { panne(e); return; }
         const demande = new URLSearchParams(location.search).get('service');
         choisir(services.some((s) => s.id === demande) ? demande : services[0].id);
         $('svServices').addEventListener('click', (e) => {

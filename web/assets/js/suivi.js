@@ -16,7 +16,7 @@
     let cache = null;
 
     function services(forcer) {
-        if (!cache || forcer) cache = API.suivi.liste().then((r) => (r && r.services) || []).catch((e) => { cache = null; throw e; });
+        if (!cache || forcer) cache = API.suivi.liste().then((r) => r.services).catch((e) => { cache = null; throw e; });
         return cache;
     }
     const connectes = async () => (await services()).filter((s) => s.compte && s.compte.etat === 'ok');

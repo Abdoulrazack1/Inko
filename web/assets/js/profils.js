@@ -71,11 +71,17 @@
 
     async function charger({ garderErreur = false } = {}) {
         if (!garderErreur) erreur(null);
+        const panne = $('pfPanne');
+        panne.hidden = true;
         try {
             const r = await API.profils.liste();
             profils = r.profils || [];
             localMode = !!r.localMode;
-        } catch (e) { erreur(e); return; }
+        } catch (e) {
+            // Rien à choisir : l'écran le dit en grand, avec de quoi réessayer.
+            if (!profils.length) { panne.hidden = false; MH.poserEtatErreur(panne, e, { onRetry: () => charger() }); } else erreur(e);
+            return;
+        }
         if (!profils.length && !localMode) {
             location.replace('connexion.html?retour=' + encodeURIComponent(param('retour') || 'accueil.html'));
             return;

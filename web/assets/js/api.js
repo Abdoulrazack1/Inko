@@ -537,6 +537,19 @@
         }
     }
 
+    /**
+     * La réponse, si elle contient bien les listes attendues ; une erreur
+     * sinon. Un hub d'une autre version ou un relais peut répondre 200 avec
+     * autre chose : sans ce contrôle, la page plantait sur `.map` et restait
+     * sur ses squelettes. Une erreur, elle, s'affiche avec « Réessayer ».
+     * Sans clé, c'est la réponse elle-même qui doit être une liste.
+     */
+    async function avecListes(demande, ...cles) {
+        const r = await demande;
+        if (cles.length ? cles.every((c) => Array.isArray(r?.[c])) : Array.isArray(r)) return r;
+        throw Object.assign(new Error('Le hub a répondu autre chose que prévu. Mets-le à jour s’il est plus ancien que cette application.'), { forme: true });
+    }
+
     // ── Lectures partagées (audit PERF-02) ───────────────────
     // Mesuré sur l'accueil : 39 appels /api, dont /me/progress ×4,
     // /me/notifications/unread ×3, /me/favorites ×2, /health ×2. Personne ne
@@ -851,10 +864,10 @@
         // CNF-07 : proxy, réseau par source et DNS chiffré (administrateur).
         ficheEdition: (titre) => get('/fiche/edition?titre=' + encodeURIComponent(titre || '')),   // FIC-11
         /** Ce qui monte et ce qui commence, et les œuvres adaptées d'une saison (DEC-10). */
-        tendances: (genre) => get('/tendances' + (genre ? '?genre=' + encodeURIComponent(genre) : '')),
-        parcours: () => get('/parcours'),
+        tendances: (genre) => avecListes(get('/tendances' + (genre ? '?genre=' + encodeURIComponent(genre) : '')), 'montent', 'nouvelles'),
+        parcours: () => avecListes(get('/parcours'), 'parcours'),
         parcoursCouvertures: (id) => get(`/parcours/${encodeURIComponent(id)}/couvertures`),
-        tendancesSaison: (saison, annee) => get(`/tendances/saison?saison=${encodeURIComponent(saison)}&annee=${encodeURIComponent(annee)}`),
+        tendancesSaison: (saison, annee) => avecListes(get(`/tendances/saison?saison=${encodeURIComponent(saison)}&annee=${encodeURIComponent(annee)}`), 'oeuvres'),
         /** Des fiches possibles pour un livre importé (FMT-09) : { propositions, muets }. */
         ficheProposees: (titre, livre) => get(`/fiche/propositions?titre=${encodeURIComponent(titre || '')}${livre ? '&livre=1' : ''}`),
         ficheProposeeDetail: (service, id) => get(`/fiche/propositions/detail?service=${encodeURIComponent(service)}&id=${encodeURIComponent(id)}`),
@@ -978,7 +991,7 @@
         // Sans cookie (application, autre origine), les jetons garés vivent
         // ici, à côté du jeton actif, et voyagent dans le corps des requêtes.
         profils: {
-            async liste()      { return profilsAppel('/auth/profils'); },
+            async liste()      { return avecListes(profilsAppel('/auth/profils'), 'profils'); },
             async garder() {
                 const r = await profilsAppel('/auth/profils/garder');
                 _user = null; _token = null;
@@ -1107,7 +1120,7 @@
                 return [...list].sort((a, b) =>
                     (rang.has(a.id) ? rang.get(a.id) : 1e9) - (rang.has(b.id) ? rang.get(b.id) : 1e9));
             },
-            health:       ()      => get('/extensions/health'),
+            health:       ()      => avecListes(get('/extensions/health')),
             // SRC-11 : le contrôle quotidien, et le relancer (administrateur).
             controle:       ()    => get('/extensions/controle'),
             controleLancer: ()    => post('/extensions/controle', {}),
@@ -1495,7 +1508,7 @@
             clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}).then((r) => { oublierImagesVues(); return r; }),
             // Historique : ciblé plutôt que tout-ou-rien (audit AMEL-112/113).
             // `chapterId` omis => toute la série.
-            historique: (params = {}) => get('/me/history' + API.mangas._qs(params)),
+            historique: (params = {}) => avecListes(get('/me/history' + API.mangas._qs(params)), 'lectures'),
             deleteHistoryEntry: (mangaId, chapterId) =>
                 del('/me/history/' + encodeURIComponent(mangaId)
                     + (chapterId ? '?chapterId=' + encodeURIComponent(chapterId) : '')),
@@ -1529,9 +1542,9 @@
 
         // PAGE-18 : une liste publique, la suivre, la signaler.
         listes: {
-            lire:     (id)           => get('/lists/' + encodeURIComponent(id)),
+            lire:     (id)           => avecListes(get('/lists/' + encodeURIComponent(id)), 'items'),
             signaler: (id, raison)   => post('/lists/' + encodeURIComponent(id) + '/signaler', raison ? { raison } : {}),
-            suivies:  ()             => get('/me/listes-suivies'),
+            suivies:  ()             => avecListes(get('/me/listes-suivies')),
             suivre:   (id)           => put('/me/listes-suivies/' + encodeURIComponent(id), {}),
             nePlusSuivre: (id)       => del('/me/listes-suivies/' + encodeURIComponent(id)),
         },
@@ -1722,7 +1735,7 @@
         // ── AniList (config OAuth) ──
         // SUI-01 à SUI-05 : services de suivi. Les jetons restent sur le hub.
         suivi: {
-            liste:        ()                  => get('/me/suivi'),
+            liste:        ()                  => avecListes(get('/me/suivi'), 'services'),
             connecter:    (svc, champs)       => post('/me/suivi/' + encodeURIComponent(svc) + '/connecter', champs),
             autoriser:    (svc, redirection)  => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection }),
             retour:       (etat, code)        => post('/me/suivi/retour', { etat, code }),
