@@ -93,12 +93,14 @@ async function essai() {
         if (loin.lus.join() !== '1,2') throw new Error('chapitres marqués lus : ' + loin.lus.join());
         console.log('✔ écran éteint, les chapitres s’enchaînent et la page suit');
 
-        essayer('shell', 'input', 'keyevent', 'KEYCODE_MEDIA_PAUSE');
+        // `input keyevent` donne la touche à la fenêtre affichée, et il n'y en a
+        // plus. `media dispatch` passe par où passe un vrai casque.
+        essayer('shell', 'media', 'dispatch', 'pause');
         await jusqua(async () => (await c.evaluer(lire)).dernier.etat === 'pause', '« pause » depuis le casque', 15000);
         essayer('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
         await dormir(2000);
         capturer('voix-verrouille');
-        essayer('shell', 'input', 'keyevent', 'KEYCODE_MEDIA_PLAY');
+        essayer('shell', 'media', 'dispatch', 'play');
         await jusqua(async () => { const e = await c.evaluer(lire); return e.dernier.etat === 'joue' || !e.active; }, '« lecture » depuis le casque', 15000);
         console.log('✔ les boutons du casque arrivent, écran éteint compris');
 
