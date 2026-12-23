@@ -59,6 +59,11 @@ function arreter() { window.__voix.voix.stop(); return true; }
 const eteint = () => !/mWakefulness=Awake/.test(essayer('shell', 'dumpsys', 'power'));
 const service = () => /VoixService/.test(essayer('shell', 'dumpsys', 'activity', 'services', PAQUET));
 
+// `input keyevent` donne la touche à la fenêtre affichée, et écran éteint il
+// n'y en a plus. Ceci passe par où passe un vrai casque ; Android 15 n'a plus
+// la commande `media`, seulement le service qu'elle appelait.
+const casque = (touche) => essayer('shell', `media dispatch ${touche} 2>/dev/null || cmd media_session dispatch ${touche}`);
+
 async function essai() {
     const c = await ouvrir('/lecture.html', pret);
     try {
@@ -93,14 +98,12 @@ async function essai() {
         if (loin.lus.join() !== '1,2') throw new Error('chapitres marqués lus : ' + loin.lus.join());
         console.log('✔ écran éteint, les chapitres s’enchaînent et la page suit');
 
-        // `input keyevent` donne la touche à la fenêtre affichée, et il n'y en a
-        // plus. `media dispatch` passe par où passe un vrai casque.
-        essayer('shell', 'media', 'dispatch', 'pause');
+        casque('pause');
         await jusqua(async () => (await c.evaluer(lire)).dernier.etat === 'pause', '« pause » depuis le casque', 15000);
         essayer('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
         await dormir(2000);
         capturer('voix-verrouille');
-        essayer('shell', 'media', 'dispatch', 'play');
+        casque('play');
         await jusqua(async () => { const e = await c.evaluer(lire); return e.dernier.etat === 'joue' || !e.active; }, '« lecture » depuis le casque', 15000);
         console.log('✔ les boutons du casque arrivent, écran éteint compris');
 
