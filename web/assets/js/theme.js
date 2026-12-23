@@ -230,10 +230,25 @@
         const plafond = Math.floor((largeur / LARGEUR_MIN) * 100);
         return Math.max(100, Math.min(voulu, plafond));
     }
+    // ── PLT-11 : mode télévision ──
+    // Reconnue à son nom, ou choisie à la main (un ordinateur branché sur la
+    // télévision). Le choix reste à l'appareil : le téléphone du même compte
+    // n'est pas une télévision. L'application Android ajoute « InkoTele ».
+    const TELES = /InkoTele|Android TV|GoogleTV|SMART-TV|SmartTV|Tizen|Web0S|webOS|BRAVIA|HbbTV|CrKey|\bAFT[A-Z]/i;
+    const enTele = () => {
+        try { const c = localStorage.getItem('inko_tele'); if (c) return c === '1'; } catch (e) { /* stockage refusé */ }
+        return typeof navigator !== 'undefined' && TELES.test(navigator.userAgent || '') && !/Mobile/.test(navigator.userAgent || '');
+    };
+    // À trois mètres, une page faite pour 1280 px de large se lit bien.
+    const echelleTele = (largeur) => Math.max(100, Math.min(300, Math.round((largeur || 0) / 1280 * 20) * 5));
+
     function applyEchelle(v) {
         const choix = v ?? window.Storage?.getPref?.('echelle') ?? 100;
         const root = document.documentElement;
-        const eff = lecteur() ? 100 : echelleEffective(choix, typeof window !== 'undefined' && typeof window.innerWidth === 'number' ? window.innerWidth : 0);
+        const largeur = typeof window !== 'undefined' && typeof window.innerWidth === 'number' ? window.innerWidth : 0;
+        const tele = enTele();
+        root.toggleAttribute?.('data-tele', tele);
+        const eff = Math.max(tele ? echelleTele(largeur) : 0, lecteur() ? 100 : echelleEffective(choix, largeur));
         if (eff === 100) { root.removeAttribute('data-echelle'); root.style.removeProperty('zoom'); return 100; }
         root.setAttribute('data-echelle', String(eff));
         root.style.zoom = String(eff / 100);

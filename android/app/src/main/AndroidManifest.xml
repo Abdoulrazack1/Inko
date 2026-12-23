@@ -8,6 +8,7 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/banniere_tele"
         android:networkSecurityConfig="@xml/network_security_config"
         android:usesCleartextTraffic="true"
         android:label="@string/app_name"
@@ -26,6 +27,9 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <!-- PLT-11 : l'écran d'accueil d'Android TV ne montre que les
+                     applications qui portent cette catégorie et une bannière. -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
 
             <!-- P3.5 : cible de partage. Inko apparait dans le menu « Partager »
@@ -85,6 +89,11 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
     </application>
+
+    <!-- PLT-11 : une télévision n'a pas d'écran tactile. Sans ces deux lignes,
+         Android le suppose obligatoire et refuse d'y installer l'application. -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <!-- Permissions -->
 

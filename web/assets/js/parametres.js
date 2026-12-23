@@ -1080,6 +1080,16 @@
     ];
     function initSegments() {
         const map = SEGMENTS;
+        // PLT-11 : ce choix reste à l'appareil, pas au compte. La page repart :
+        // la taille et les flèches se posent avant la première peinture.
+        const tele = document.getElementById('segTele');
+        if (tele) {
+            tele.checked = document.documentElement.hasAttribute('data-tele');
+            tele.onchange = () => {
+                try { localStorage.setItem('inko_tele', tele.checked ? '1' : '0'); } catch (e) { toast('Le stockage de ce navigateur est bloqué.'); return; }
+                location.reload();
+            };
+        }
         map.forEach(({ id, key, def }) => {
             const seg = document.getElementById(id);
             if (!seg) return;

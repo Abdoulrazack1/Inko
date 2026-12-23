@@ -29,7 +29,7 @@
         9: 'reglages',
     };
     // Les actions qu’on peut tenir appuyées : elles se répètent.
-    const REPETABLES = new Set(['pagePrec', 'pageSuiv', 'haut', 'bas', 'zoomMoins', 'zoomPlus']);
+    const REPETABLES = new Set(['pagePrec', 'pageSuiv', 'haut', 'bas', 'gauche', 'droite', 'zoomMoins', 'zoomPlus']);
     const DELAI_REPETITION = 450, PAS_REPETITION = 160, ZONE_MORTE = 0.25;
 
     const TOUCHES = {
@@ -46,9 +46,9 @@
      * @param {{depuis:Object<number,number>, t:number}} tenus  début de l’appui par bouton (modifié)
      * @returns {string[]}
      */
-    function actions(avant, maintenant, tenus) {
+    function actions(avant, maintenant, tenus, disposition = BOUTONS) {
         const sortie = [];
-        for (const [i, action] of Object.entries(BOUTONS)) {
+        for (const [i, action] of Object.entries(disposition)) {
             const b = Number(i);
             if (!maintenant[b]) { delete tenus.depuis[b]; delete tenus.dernier?.[b]; continue; }
             if (!avant[b]) {
@@ -79,6 +79,7 @@
     /** L’action d’une touche de télécommande, ou null. */
     const touche = (cle) => TOUCHES[cle] || null;
 
+    let boutons = BOUTONS;
     let cibles = null, boucle = 0, precedent = [], tenus = { depuis: {}, dernier: {}, t: 0 }, annonce = false;
 
     function lire() {
@@ -86,11 +87,11 @@
         if (!cibles) return;
         const pads = (navigator.getGamepads ? [...navigator.getGamepads()] : []).filter(Boolean);
         if (!pads.length) { precedent = []; return; }
-        if (document.visibilityState === 'visible' && !document.querySelector('.mh-modal, .mh-feuille.ouverte')) {
+        if (document.visibilityState === 'visible' && (boutons !== BOUTONS || !document.querySelector('.mh-modal, .mh-feuille.ouverte'))) {
             const p = pads[0];
             const presses = p.buttons.map(b => !!(b && (b.pressed || b.value > 0.5)));
             tenus.t = performance.now();
-            for (const a of actions(precedent, presses, tenus)) executer(a);
+            for (const a of actions(precedent, presses, tenus, boutons)) executer(a);
             precedent = presses;
             const v = defilementStick(p.axes[1]);
             if (v) cibles.defiler?.(v);
@@ -110,13 +111,16 @@
      * Branche la manette sur un lecteur.
      * @param {Object<string,Function>} actionsLecteur  pagePrec, pageSuiv, haut, bas, chapPrec,
      *   chapSuiv, retour, zoomMoins, zoomPlus, reglages, defiler(px)
+     * @param {Object<number,string>} [disposition] une autre action par bouton (PLT-11 : se déplacer dans les pages)
      */
-    function brancher(actionsLecteur) {
+    function brancher(actionsLecteur, disposition) {
         cibles = actionsLecteur;
+        if (disposition) boutons = disposition;
         window.addEventListener('gamepadconnected', (e) => {
             demarrer();
             if (annonce) return;
             annonce = true;
+            if (disposition) return;   // le mode télévision a dit le sien
             window.MH?.toast?.(`Manette « ${String(e.gamepad?.id || '').split('(')[0].trim() || 'branchée'} » : croix pour les pages, gâchettes pour les chapitres.`, 4000);
         });
         // Une manette déjà branchée avant l’ouverture de la page n’envoie
@@ -125,7 +129,7 @@
         document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') demarrer(); });
         document.addEventListener('keydown', (e) => {
             const a = touche(e.key);
-            if (!a || window.MH?.toucheIgnoree?.(e)) return;
+            if (!a || !cibles[a] || disposition || window.MH?.toucheIgnoree?.(e)) return;
             e.preventDefault();
             executer(a);
         });

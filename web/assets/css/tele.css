@@ -1,0 +1,14 @@
+/* tele.css — Inko regardé à trois mètres (PLT-11). Chargée par mode-tele.js.
+   L'agrandissement lui-même est posé par theme.js, avant la première peinture. */
+
+/* Certaines télévisions coupent les bords de l'image : rien d'utile n'y touche. */
+html[data-tele] { --page-cote: 40px; --grille-carte: 200px; }
+
+/* Ce qu'on vise se voit du canapé, sur une image claire comme sur une sombre. */
+html[data-tele] .tele-vise:focus { outline: 4px solid var(--accent); outline-offset: 4px; }
+html[data-tele] .tele-dedans.tele-vise:focus { outline-offset: -4px; }
+html[data-tele] .manga-card.tele-vise:focus { transform: scale(1.05); }
+html[data-tele][data-mouvement="reduit"] .manga-card.tele-vise:focus { transform: none; }
+
+/* À la télécommande, il n'y a ni survol, ni raccourcis de clavier. */
+html[data-tele] :is(#railBascule, kbd) { display: none; }
