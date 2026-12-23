@@ -1,7 +1,7 @@
 /* comparer.html — le même chapitre chez deux sources, côte à côte. */
 body.cmp-corps { padding-bottom: 0; }
 /* Du bas du bandeau au bas de l'écran : la page ne défile pas, les colonnes si. */
-.cmp { display: flex; flex-direction: column; height: calc(100vh - var(--cmp-haut, var(--haut-h)) - var(--cmp-bas, 0px)); min-height: 420px; }
+.cmp { display: flex; flex-direction: column; height: calc(100vh - var(--cmp-haut, var(--haut-h)) - var(--cmp-bas, 0px)); height: calc(100svh - var(--cmp-haut, var(--haut-h)) - var(--cmp-bas, 0px)); min-height: 420px; }
 .cmp-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); padding: var(--sp-3) var(--page-cote) var(--sp-4); }
 .cmp-quoi { min-width: 0; }
 .cmp-titre { margin: 0; overflow: hidden; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.15; white-space: nowrap; text-overflow: ellipsis; }

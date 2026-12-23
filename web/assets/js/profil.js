@@ -1370,7 +1370,7 @@
             })) return;
             try {
                 const r = await API.me.clearHistory(30);
-                MH.toast(`${r.deleted?.readChapters || 0} chapitre(s) retiré(s) de l'historique`);
+                MH.toast(`${r.deleted?.readChapters || 0} chapitre(s) retiré(s) de l’historique`);
                 renderHistoryTimeline(); renderHistoryMini();
             } catch (e) { MH.toastErreur(e); }
         });

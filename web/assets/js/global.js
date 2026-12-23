@@ -1551,12 +1551,16 @@
     // SEC-03 : une carte cliquable qui n'est pas un lien (`data-href`) — le
     // `onclick="location.href=…"` en attribut est interdit par la CSP. Entrée
     // et Espace l'ouvrent aussi : au clavier, une carte était inatteignable.
+    // La page a pu s'en charger avant (une œuvre +18 demande confirmation) :
+    // un clic déjà traité ne navigue pas une seconde fois.
     const ouvrirCarte = (e) => {
+        if (e.defaultPrevented) return;
         const c = e.target.closest?.('[data-href]');
         if (!c || e.target.closest('a, button, input, select, textarea')) return;
         if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
-        location.href = c.dataset.href;
+        if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(c.dataset.href, '_blank', 'noopener');
+        else location.href = c.dataset.href;
     };
     document.addEventListener('click', ouvrirCarte);
     document.addEventListener('keydown', ouvrirCarte);
@@ -1957,7 +1961,7 @@
      * L'erreur en TOAST, sans code technique.
      *
      * La taxonomie P1.6 couvrait les états de page ; les toasts, eux, sont
-     * restés à `'Erreur : ' + e.message` — trente-neuf fois dans le dépôt.
+     * restés à « Erreur : » suivi du message technique — trente-neuf fois dans le dépôt.
      * C'est le même défaut, en plus court et en plus fréquent : « Erreur :
      * HTTP 504 » ou « Erreur : Failed to fetch » passent une seconde et demie
      * à l'écran et n'apprennent rien à personne.
@@ -2483,7 +2487,7 @@
             if (!silent) {
                 const echecs = (data.failures || []).length;
                 if (echecs && force) {
-                    setTimeout(() => MH.toast(`${echecs} série${echecs > 1 ? 's' : ''} n'ont pas pu être vérifiée${echecs > 1 ? 's' : ''} (source indisponible) — détail dans Bibliothèque › Mises à jour`), 2600);
+                    setTimeout(() => MH.toast(`${echecs} série${echecs > 1 ? 's' : ''} n’ont pas pu être vérifiée${echecs > 1 ? 's' : ''} (source indisponible) — détail dans Bibliothèque › Mises à jour`), 2600);
                 }
                 if (fresh.length) {
                     const names = fresh.slice(0, 2).map(u => u.title).filter(Boolean).join(', ');
@@ -2728,8 +2732,11 @@
         // Une page qui a sa propre entrée l'allume, même si elle appartient à
         // l'onglet d'une autre au téléphone (Téléchargements, sous Bibliothèque).
         if (DANS_LA_BARRE.includes(nomPage())) page = nomPage();
+        // Une page sans entrée (l'aide, l'historique) allume celle dont elle
+        // dépend, la plus proche dans son chemin.
+        else if (!ENTREES.includes(page)) page = ascendants(nomPage()).reverse().find((n) => n !== 'accueil' && ENTREES.includes(n)) || page;
         const lien = (id, mot, icone, { cle = '', actif = page === id, plus = '', attr = '' } = {}) =>
-            `<a href="${id}.html" class="${actif ? 'active' : ''}"${actif ? ' aria-current="page"' : ''}${attr}>${lecteur ? '' : window.MH.icon(icone, 18)}<span class="rail-mot"${cle ? ` data-i18n="nav.${cle}"` : ''}>${mot}</span>${plus}</a>`;
+            `<a href="${id}.html" class="${actif ? 'active' : ''}"${actif ? ` aria-current="${id === nomPage() ? 'page' : 'true'}"` : ''}${attr}>${lecteur ? '' : window.MH.icon(icone, 18)}<span class="rail-mot"${cle ? ` data-i18n="nav.${cle}"` : ''}>${mot}</span>${plus}</a>`;
         const hasard = lien('catalogue', 'Aléatoire', 'dice', { cle: 'random', actif: false, attr: ' id="navRandom" role="button"' });
         return lien('accueil', 'Accueil', 'home', { cle: 'home' })
             + lien('catalogue', 'Catalogue', 'catalogue', { cle: 'catalog', actif: ['catalogue', 'serie', 'chapitre'].includes(page) })
@@ -2902,6 +2909,7 @@
     const SANS_FIL = ['notes', 'sources', 'parametres', 'collection-detail', 'anilist', 'localreader'];
     // Les pages qui ont leur entrée dans la barre latérale du PC.
     const DANS_LA_BARRE = ['collections', 'downloads', 'stats'];
+    const ENTREES = ['accueil', 'catalogue', 'serie', 'chapitre', 'bibliotheque', 'notes', 'sources', 'parametres', ...DANS_LA_BARRE];
     const nomPage = () => decodeURIComponent(location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
     function ascendants(nom) {
         const out = [];

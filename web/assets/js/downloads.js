@@ -148,7 +148,7 @@
             try {
                 const st = await this.storage();
                 if (st.quota && st.usage / st.quota > 0.9) {
-                    window.MH?.toast?.(`Stockage presque plein (${Math.round(st.usage / 1048576)} Mo utilisés) — supprime d'anciens téléchargements.`);
+                    window.MH?.toast?.(`Stockage presque plein (${Math.round(st.usage / 1048576)} Mo utilisés) — supprime d’anciens téléchargements.`);
                     throw new Error('Stockage de l\'appareil presque plein');
                 }
                 // FEA-13 : un téléchargement d'avance ne parle pas — il n'a pas été demandé.

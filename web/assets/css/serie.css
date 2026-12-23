@@ -231,11 +231,6 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   font-size: var(--t-l);
   font-weight: var(--pastille-graisse);
 }
-.synopsis-spoiler-btn {
-  font-size: var(--t-xs);
-  color: var(--text2);
-  cursor: pointer;
-}
 .synopsis-text {
   font-size: var(--t-s);
   color: var(--text2);
@@ -549,9 +544,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 @media (max-width: 768px) {
   .serie-hero-inner { padding: 20px var(--sp-4); gap: 14px; }
   .serie-actions { flex-wrap: wrap; gap: var(--sp-2); }
-  .serie-stats-row { flex-wrap: wrap; gap: 10px; }
   .serie-desc { font-size: var(--t-s); }
-  .tab-btn { white-space: nowrap; flex-shrink: 0; }
 }
 
 @media (max-width: 480px) {
@@ -605,9 +598,10 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 }
 .comment-opt select {
   background: var(--bg3); border: 1px solid var(--border2); color: var(--text);
-  border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-s);
+  border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2);
   font-family: inherit; cursor: pointer; max-width: 220px;
 }
+.comment-opt-check { min-height: 44px; }
 .comment-opt-check input { cursor: pointer; }
 
 /* Étiquette de chapitre : un lien, parce qu'on veut y aller. */
@@ -653,7 +647,6 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   color: var(--text3);
   font-size: var(--t-s);
 }
-.comment-empty { color: var(--text3); font-size: var(--t-s); padding: var(--sp-2) var(--sp-0); }
 .comment-item { display: flex; gap: var(--sp-3); }
 .comment-reponse { margin-left: var(--sp-7); }
 .comment-actions { display: flex; gap: var(--sp-4); margin-top: var(--sp-1); }

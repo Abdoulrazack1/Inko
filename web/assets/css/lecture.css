@@ -273,6 +273,8 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
 .novel-paged .novel-content {
   /* 36 px au-dessus du texte, 28 en dessous, et la barre du bas quand elle est là. */
   height: calc(100vh - var(--reader-tb, 0px) - var(--lecteur-barre) - var(--mh-barre-onglets, 0px) - 64px);
+  /* svh : l'écran quand la barre d'adresse du téléphone est là, sinon elle couvre les dernières lignes. */
+  height: calc(100svh - var(--reader-tb, 0px) - var(--lecteur-barre) - var(--mh-barre-onglets, 0px) - 64px);
   column-width: var(--novel-width, 720px);
   column-gap: 56px;
   column-fill: auto;
@@ -291,7 +293,7 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
 @media (max-height: 500px) and (hover: none) {
   .novel-wrap { padding-top: calc(var(--lecteur-barre) + var(--sp-5)); }
   .novel-wrap.novel-paged { min-height: 100vh; padding-top: var(--sp-4); padding-bottom: 0; }
-  .novel-paged .novel-content { height: calc(100vh - var(--sp-6)); }
+  .novel-paged .novel-content { height: calc(100vh - var(--sp-6)); height: calc(100svh - var(--sp-6)); }
 }
 /* Comme dans un livre, un paragraphe peut passer à la page suivante, jamais
    pour une seule ligne. Le garder d'un bloc laissait un tiers de la page vide. */

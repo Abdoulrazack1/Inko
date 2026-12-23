@@ -159,7 +159,7 @@
             if (!f) return;
             let donnees;
             try { donnees = JSON.parse(await f.text()); }
-            catch (e) { MH.toast?.("Fichier illisible : ce n’est pas du JSON"); return; }
+            catch (e) { MH.toast?.("Ce fichier n’est pas un fichier de réglages d’Inko"); return; }
             const r = window.Theme.importerApparence(donnees);
             if (r.erreur) { MH.toast?.(r.erreur); return; }
             if (!r.appliques.length) { MH.toast?.('Aucun réglage reconnu dans ce fichier'); return; }
@@ -184,7 +184,7 @@
             champ.value = '';
             if (!f) return;
             let d;
-            try { d = JSON.parse(await f.text()); } catch (e) { MH.toast?.('Fichier illisible : ce n’est pas du JSON'); return; }
+            try { d = JSON.parse(await f.text()); } catch (e) { MH.toast?.('Ce fichier n’est pas un fichier de réglages d’Inko'); return; }
             const r = window.MHExports.appliquerReglages(d), cles = Object.keys(r.appliques);
             if (r.erreur) { MH.toast?.(r.erreur); return; }
             if (!cles.length) { MH.toast?.('Aucun réglage reconnu dans ce fichier'); return; }
@@ -1344,7 +1344,7 @@
         if (!btn) return;
         btn.addEventListener('click', async () => {
             const ok = await MH.confirm(
-                "L'app va se recharger à neuf. Ton compte, ta bibliothèque, ta progression et tes chapitres téléchargés hors-ligne sont conservés.",
+                "L’app va se recharger à neuf. Ton compte, ta bibliothèque, ta progression et tes chapitres téléchargés hors-ligne sont conservés.",
                 { title: 'Vider le cache ?', okText: 'Vider le cache' }
             );
             if (!ok) return;
@@ -1365,8 +1365,8 @@
                     const regs = await navigator.serviceWorker.getRegistrations();
                     await Promise.all(regs.map(r => r.update().catch(() => r.unregister())));
                 }
-                st.textContent = `${n} cache(s) vidé(s) — rechargement…`;
-                MH.toast('Cache vidé');
+                st.textContent = 'Rechargement…';
+                MH.toast('Copies de l’app effacées');
                 setTimeout(() => location.reload(true), 900);
             } catch (e) {
                 window.MH?.err?.('parametres.js', e);

@@ -42,7 +42,7 @@
 .dl-regles summary::-webkit-details-marker { display: none; }
 .dl-regles summary::before { content: ""; width: 7px; height: 7px; order: 1; margin: 0 var(--sp-1) 0 auto; border: solid var(--text2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform var(--transition); }
 .dl-regles[open] summary::before { transform: rotate(225deg); }
-.dl-plage > .dl-prechauffe { flex: 1 0 100%; padding: 0; min-height: 0; }
+.dl-plage > .dl-prechauffe { flex: 1 0 100%; padding: 0; align-items: center; }
 .dl-categories { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; color: var(--text2); }
 .dl-categories:empty { display: none; }
 .dl-attente { font-size: var(--t-s); color: var(--text2); }

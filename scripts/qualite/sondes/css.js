@@ -27,7 +27,7 @@ module.exports = {
             parFeuille.push([r, Math.round(t.length / 1024), imp, col]);
             for (const m of sansComm.matchAll(/z-index\s*:\s*(-?\d+)/g)) bilan.zindex.push(+m[1]);
             ctx.chercher(sansComm, /font-size\s*:\s*(\d+(?:\.\d+)?)px/, () => bilan.pxFont++);
-            ctx.chercher(sansComm, /(?<![-\w])(?:height|min-height)\s*:\s*100vh\b/, (m, l) => { bilan.vh100++; });
+            ctx.chercher(sansComm, /(?<![-\w])height\s*:[^;}]*\b100vh\b[^;}]*;(?!\s*height\s*:[^;}]*[sd]vh)/, () => { bilan.vh100++; });
             if (imp > 25) ctx.trouver({ gravite: 'moyenne', id: 'CSS-IMPORTANT', categorie: 'maintenabilité', titre: `${imp} !important dans ${r}`, fichier: r, correctif: 'Réduire la spécificité en amont ; chaque !important impose le suivant.', effort: 'M' });
             if (t.length > 60 * 1024) ctx.trouver({ gravite: 'moyenne', id: 'CSS-LOURDE', categorie: 'performance', titre: `${r} pèse ${Math.round(t.length / 1024)} Ko (feuille bloquante au rendu)`, fichier: r, correctif: 'Scinder : critique en tête, reste en chargement différé ; retirer les règles mortes.', effort: 'M' });
         }
@@ -40,7 +40,7 @@ module.exports = {
         if (bilan.pxFont > 120) ctx.trouver({ gravite: 'basse', id: 'CSS-FONT-PX', categorie: 'accessibilité', titre: `${bilan.pxFont} font-size en px : ignore le réglage de taille de texte du système`, correctif: 'rem/em ou l\'échelle typographique existante.', effort: 'M' });
 
         // variables définies et jamais utilisées / utilisées et jamais définies
-        const jamaisDefinies = [...utilisees].filter(v => !tokens.has(v) && !new RegExp(`${v}\\s*:`).test(tousCss) && !new RegExp(`['"\`]${v}['"\`]|setProperty\\(\\s*['"]${v}`).test(toutJs));
+        const jamaisDefinies = [...utilisees].filter(v => !tokens.has(v) && !new RegExp(`${v}\\s*:`).test(tousCss) && !new RegExp(`['"\`;\\s]${v}(['"\`]|\\s*:)|setProperty\\(\\s*['"]${v}`).test(toutJs));
         if (jamaisDefinies.length) ctx.trouver({ gravite: 'moyenne', id: 'CSS-VAR-INDEFINIE', categorie: 'bug', titre: `${jamaisDefinies.length} variable(s) CSS utilisée(s) mais jamais définie(s)`, detail: jamaisDefinies.slice(0, 30).join(', '), correctif: 'var(--x) sans définition retombe sur la valeur initiale : le style disparaît sans erreur.', effort: 'S' });
         const mortes = [...tokens].filter(v => !utilisees.has(v) && !toutJs.includes(v) && !toutHtml.includes(v));
         if (mortes.length > 8) ctx.trouver({ gravite: 'basse', id: 'CSS-VAR-MORTE', categorie: 'code mort', titre: `${mortes.length} variable(s) CSS définie(s) jamais utilisée(s)`, detail: mortes.slice(0, 40).join(', '), effort: 'S' });

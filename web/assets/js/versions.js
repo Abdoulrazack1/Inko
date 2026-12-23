@@ -72,10 +72,10 @@
                 // Seule la liste défile, jamais la page.
                 if (oui) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, top: a.offsetTop - nav.clientHeight / 2, behavior: 'instant' });
             }
-            el.innerHTML = MH.html`<article class="ve-version" id="v${v.v}" lang="fr" tabindex="-1">
-                <header class="ve-affiche signe-genre" data-signe="新" style="${'--genre-h:' + teinte(v)}">${numero(v.v)}<p class="ve-titre">${v.titre}</p>${v.v === ici ? MH.html`<span class="ve-ici">Ta version</span>` : ''}</header>
-                <div class="ve-corps">${MH.brut(corps(v.blocs))}</div>
-                ${avant ? MH.html`<a class="ve-avant" href="#v${avant.v}"><span><small>Version précédente</small><b>${avant.v}</b>${avant.titre}</span>${MH.brut(MH.icon('chevron', 20))}</a>` : ''}</article>`.toString();
+            el.innerHTML = MH.html`<article class="ve-version" id="v${v.v}" tabindex="-1">
+                <header class="ve-affiche signe-genre" data-signe="新" style="${'--genre-h:' + teinte(v)}">${numero(v.v)}<p class="ve-titre" lang="fr">${v.titre}</p>${v.v === ici ? MH.html`<span class="ve-ici">Ta version</span>` : ''}</header>
+                <div class="ve-corps" lang="fr">${MH.brut(corps(v.blocs))}</div>
+                ${avant ? MH.html`<a class="ve-avant" href="#v${avant.v}"><span><small>Version précédente</small><b>${avant.v}</b><span lang="fr">${avant.titre}</span></span>${MH.brut(MH.icon('chevron', 20))}</a>` : ''}</article>`.toString();
             if (!change) return;
             scrollTo({ top: 0, behavior: 'instant' });
             /** @type {HTMLElement} */ (el.firstElementChild).focus({ preventScroll: true });

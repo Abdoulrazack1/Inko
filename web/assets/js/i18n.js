@@ -282,7 +282,7 @@
         }
         if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
         if (root.nodeType === 1) {
-            if (root.closest && root.closest('[data-no-i18n]')) return;   // zone exclue (contenu de chapitre)
+            if (root.closest && root.closest('[data-no-i18n], body [lang="fr"]')) return;   // zone exclue (contenu de chapitre)
             trAttrs(root);
         }
         if (root.querySelectorAll) {
@@ -295,7 +295,8 @@
                 if (!p) return NodeFilter.FILTER_REJECT;
                 const tag = p.tagName;
                 if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'TEXTAREA' || tag === 'CODE') return NodeFilter.FILTER_REJECT;
-                if (p.closest('[data-no-i18n], .lr-text, .novel-content, .comment-text')) return NodeFilter.FILTER_REJECT;
+                // `lang="fr"` : un texte qui reste français (l'aide, le quoi de neuf) ne se traduit pas à moitié.
+                if (p.closest('[data-no-i18n], body [lang="fr"], .lr-text, .novel-content, .comment-text')) return NodeFilter.FILTER_REJECT;
                 return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
             },
         });

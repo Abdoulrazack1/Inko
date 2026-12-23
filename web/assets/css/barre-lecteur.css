@@ -306,8 +306,8 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
   #readerModebar .modebar-info { order: -1; margin: 0 var(--sp-3) 0 0; }
   #readerModebar .modebar-reseau { order: -2; margin: 0 var(--sp-2) 0 0; }
   /* « Page 2 / 4 » tient sous la planche : les vignettes commencent sous l'écran, elles ne dépassent plus à moitié. */
-  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); max-height: none; }
-  .fit-height #readerPagesArea:not(.reader-scrollmode) .reader-page-img { max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px) !important; }
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); height: calc(100svh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); max-height: none; }
+  .fit-height #readerPagesArea:not(.reader-scrollmode) .reader-page-img { max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px) !important; max-height: calc(100svh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px) !important; }
   .reader-thumb:first-child { margin-left: auto; }
   .reader-thumb:last-child { margin-right: auto; }
 }
