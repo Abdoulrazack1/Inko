@@ -26,6 +26,9 @@ const SOURCE = path.join(RACINE, 'server', 'routes', 'index.js');
 const SORTIE = path.join(RACINE, 'server', 'openapi.json');
 const CHECK = process.argv.includes('--check');
 
+const RESUMES = path.join(__dirname, 'openapi-resumes.txt');
+const { T } = require(path.join(RACINE, 'server', 'lib', 'schema.js'));
+
 const pkg = JSON.parse(fs.readFileSync(path.join(RACINE, 'package.json'), 'utf8'));
 
 // `router.get   ('/chemin', middleware..., Controleur.methode);`
@@ -49,6 +52,81 @@ function commentaireAvant(src, index) {
     return bloc.filter(l => !/^[─═\-= ]*$/.test(l) && !/^[─═]{2,}.*[─═]{2,}$/.test(l)).join(' ').trim() || null;
 }
 
+// Une phrase par route, rangée par sujet : openapi-resumes.txt. Les
+// commentaires du routeur disent POURQUOI une route est écrite ainsi ; à qui
+// lit la référence, il faut d'abord dire ce qu'elle fait.
+function lireResumes() {
+    const sujets = [], phrases = new Map();
+    for (const l of fs.readFileSync(RESUMES, 'utf8').split(/\r?\n/)) {
+        const sujet = /^== (.+?) : (.+?) {2}\| (.+?) : (.+)$/.exec(l);
+        if (sujet) { sujets.push({ name: sujet[1], description: sujet[2], 'x-en': { name: sujet[3], description: sujet[4] } }); continue; }
+        const route = /^(GET|POST|PUT|PATCH|DELETE) (\/\S*) {2}(.+?) {2}\| (.+)$/.exec(l);
+        if (route) phrases.set(`${route[1]} ${route[2]}`, { sujet: sujets[sujets.length - 1].name, phrase: route[3], anglais: route[4], rang: phrases.size });
+        else if (l && !l.startsWith('#')) throw new Error(`openapi-resumes.txt : ligne illisible « ${l} »`);
+    }
+    return { sujets, phrases };
+}
+
+/** Le texte entre une parenthèse ouvrante et la sienne. */
+function entreParentheses(s, debut) {
+    let n = 0;
+    for (let i = debut; i < s.length; i++) {
+        if (s[i] === '(') n++;
+        else if (s[i] === ')' && !--n) return s.slice(debut + 1, i);
+    }
+    return '';
+}
+
+// La forme du corps est déjà déclarée à côté de chaque route d'écriture
+// (`schema({ title: T.texte(2000) })`, ING-06) : la référence la reprend.
+// Lue dans le source entier : certaines tiennent sur plusieurs lignes, ou
+// reprennent une forme nommée (`{ ...NOTE, page: T.entier() }`).
+function forme(texte, src) {
+    const noms = [...new Set([...texte.matchAll(/(?:^|\.\.\.)\s*([A-Za-z_]\w*)/g)].map((x) => x[1]))];
+    const valeurs = noms.map((nom) => {
+        const def = new RegExp(`\\nconst ${nom}\\s*=\\s*(\\{[\\s\\S]*?\\n?\\});`).exec(src);
+        if (!def) throw new Error(`la forme ${nom} est introuvable`);
+        return forme(def[1], src);
+    });
+    // eslint-disable-next-line no-new-func -- notre propre routeur, lu par notre propre générateur
+    return new Function('T', ...noms, `return (${texte});`)(T, ...valeurs);
+}
+function corpsDe(route, src) {
+    const fin = src.indexOf('\nrouter.', route.index + 1);
+    const texte = src.slice(route.index, fin < 0 ? undefined : fin);
+    const i = texte.search(/\bschema\(/);
+    if (i < 0) return null;
+    try {
+        const def = forme(entreParentheses(texte, i + 6).trim(), src);
+        return Object.keys(def).length ? def : null;
+    } catch (e) { throw new Error(`gen-openapi : forme illisible pour ${route[1].toUpperCase()} ${route[2]} (${e.message})`); }
+}
+
+/** Un type d'ING-06, dans le vocabulaire d'OpenAPI. */
+function versJson(t) {
+    const nom = t.nom;
+    if (t.types) return { oneOf: t.types.map(versJson) };
+    if (t.element) return { type: 'array', maxItems: t.max, items: versJson(t.element) };
+    if (t.valeurs) return { enum: t.valeurs };
+    if (nom === 'booléen') return { type: 'boolean' };
+    if (nom === 'objet') return { type: 'object' };
+    if (nom.startsWith('entier')) return { type: 'integer', minimum: t.min, ...(t.max < Number.MAX_SAFE_INTEGER ? { maximum: t.max } : {}) };
+    if (nom === 'nombre') return { type: 'number' };
+    if (nom === 'numéro') return { oneOf: [{ type: 'number' }, { type: 'string', maxLength: 32 }] };
+    return { type: 'string', maxLength: t.max };
+}
+function requestBody(def) {
+    const requis = Object.keys(def).filter((c) => def[c].estRequis);
+    return {
+        required: requis.length > 0,
+        content: { 'application/json': { schema: {
+            type: 'object',
+            properties: Object.fromEntries(Object.entries(def).map(([c, t]) => [c, versJson(t)])),
+            ...(requis.length ? { required: requis } : {}),
+        } } },
+    };
+}
+
 function analyser() {
     const src = fs.readFileSync(SOURCE, 'utf8');
     const routes = [];
@@ -67,7 +145,7 @@ function analyser() {
         // Le contrôleur est le DERNIER `Module.methode` de la ligne : un schéma
         // (`schema({ id: T.id() })`, ING-06) en contient d'autres avant lui.
         const handler = ([...reste.matchAll(/([A-Z]\w*)\.(\w+)/g)].pop() || []).slice(1).join('.') || null;
-        routes.push({ methode, chemin, auth, limite, localeSeule, handler, resume: commentaireAvant(src, m.index) });
+        routes.push({ methode, chemin, auth, limite, localeSeule, handler, pourquoi: commentaireAvant(src, m.index), corps: corpsDe(m, src) });
     }
     return routes;
 }
@@ -90,18 +168,29 @@ const PAR_OFFSET = new Set(['/me/events']);
 const paginables = (r) => r.methode === 'get' && PAGINABLES.has(r.chemin);
 
 function construire() {
+    const { sujets, phrases } = lireResumes();
+    const cle = (r) => `${r.methode.toUpperCase()} ${r.chemin}`;
     const routes = analyser();
+    const muettes = routes.filter((r) => !phrases.has(cle(r))).map(cle);
+    const connues = new Set(routes.map(cle));
+    const perdues = [...phrases.keys()].filter((k) => !connues.has(k));
+    if (muettes.length || perdues.length) {
+        throw new Error('scripts/build/openapi-resumes.txt ne suit plus le routeur.'
+            + (muettes.length ? `\n  Sans phrase : ${muettes.join(', ')}` : '')
+            + (perdues.length ? `\n  Sans route : ${perdues.join(', ')}` : ''));
+    }
+    routes.sort((a, b) => phrases.get(cle(a)).rang - phrases.get(cle(b)).rang);
     const paths = {};
     for (const r of routes) {
+        const { sujet, phrase, anglais } = phrases.get(cle(r));
         const p = versOpenApiPath(r.chemin);
         paths[p] = paths[p] || {};
         paths[p][r.methode] = {
-            // Sans commentaire, `METHODE /chemin` : le nom du contrôleur
-            // (`Auth.register`) est déjà dans operationId, et ne dit rien à
-            // qui lit la référence (DOC-09).
-            summary: r.resume || `${r.methode.toUpperCase()} ${r.chemin}`,
+            summary: phrase,
+            'x-summary-en': anglais,
+            description: r.pourquoi || undefined,
             operationId: r.handler ? r.handler.replace('.', '_') : undefined,
-            tags: [r.chemin.split('/')[1] || 'racine'],
+            tags: [sujet],
             security: r.auth === 'aucune' ? [] : [{ cookieAuth: [] }, { bearerAuth: [] }],
             // Ces deux-la ne sont pas dans le vocabulaire OpenAPI : ce sont des
             // faits du code qu'un client a besoin de connaitre, et les inventer
@@ -118,10 +207,13 @@ function construire() {
                         : 'Taille de page. Fournir limit ou offset fait passer la reponse de tableau brut a { items, total, limit, offset } (audit AMEL-121).' },
                 { name: 'offset', in: 'query', required: false, schema: { type: 'integer', minimum: 0 } },
             ] : []),
+            requestBody: r.corps ? requestBody(r.corps) : undefined,
             responses: {
                 200: { description: 'Succès' },
+                ...(r.corps ? { 400: { description: 'Un champ n’a pas la forme attendue : la réponse le nomme' } } : {}),
                 ...(r.auth !== 'aucune' ? { 401: { description: 'Non authentifié' } } : {}),
                 ...(r.auth === 'admin' ? { 403: { description: 'Réservé à l’administrateur' } } : {}),
+                ...(r.limite ? { 429: { description: 'Trop de demandes : réessaie dans une minute' } } : {}),
             },
         };
     }
@@ -143,11 +235,14 @@ function construire() {
                 bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
             },
         },
+        tags: sujets,
         paths,
     };
 }
 
-const spec = construire();
+let spec;
+try { spec = construire(); }
+catch (e) { console.error('::error::' + e.message); process.exit(1); }
 const json = JSON.stringify(spec, null, 2) + '\n';
 const nb = Object.values(spec.paths).reduce((n, o) => n + Object.keys(o).length, 0);
 

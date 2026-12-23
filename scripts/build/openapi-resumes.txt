@@ -1,0 +1,373 @@
+# Ce que fait chaque route de l'API, en une phrase, rangé par sujet.
+# Lu par gen-openapi.js : « == » ouvre un sujet (nom, puis ce qu'on y trouve),
+# chaque ligne donne la méthode, le chemin et la phrase, puis l'anglais après
+# la barre. Une route sans phrase, une phrase sans route ou sans anglais fait
+# échouer la génération, donc la CI.
+
+== Hub et version : l’état du serveur, sa version, ses fichiers  | Hub and version : the server’s state, its version, its files
+GET /health  Dit si le hub et sa base répondent  | Tells whether the hub and its database respond
+GET /app/version-precedente  La version installée avant celle-ci  | The version installed before this one
+POST /app/update  Installe la dernière version, sur l’application de bureau  | Installs the latest version, on the desktop app
+POST /app/avant-fermeture  Fait la sauvegarde du jour avant que l’application ferme  | Makes the daily backup before the app closes
+GET /app/emplacements  Où Inko range ses fichiers sur cette machine  | Where Inko keeps its files on this machine
+POST /app/emplacements/:cle/ouvrir  Ouvre un de ces dossiers dans l’explorateur  | Opens one of these folders in the file explorer
+GET /docs  Mène à cette page  | Leads to this page
+GET /openapi.json  Cette référence, au format OpenAPI 3  | This reference, in OpenAPI 3 format
+
+== Connexion : ouvrir une session, la fermer, ses mots de passe  | Sign-in : opening a session, closing it, passwords
+GET /auth/providers  Les façons de se connecter que ce hub propose  | The ways to sign in that this hub offers
+GET /auth/google-config  Le réglage de la connexion avec Google  | The Google sign-in setting
+PUT /auth/google-config  Règle la connexion avec Google  | Sets up Google sign-in
+POST /auth/google  Ouvre une session avec un compte Google  | Opens a session with a Google account
+POST /auth/local  Ouvre la session du compte local, depuis la machine du hub  | Opens the local account’s session, from the hub’s machine
+GET /auth/inscriptions  Dit si l’on peut créer un compte, et comment  | Tells whether accounts can be created, and how
+POST /auth/register  Crée un compte  | Creates an account
+POST /auth/login  Ouvre une session avec un nom et un mot de passe  | Opens a session with a name and a password
+POST /auth/logout  Ferme la session  | Closes the session
+GET /auth/me  Le compte de la session en cours  | The account of the current session
+POST /auth/password-strength  Mesure la solidité d’un mot de passe, sans le garder  | Measures a password’s strength, without keeping it
+POST /auth/forgot  Envoie un lien pour choisir un nouveau mot de passe  | Sends a link to choose a new password
+POST /auth/reset  Choisit un nouveau mot de passe avec ce lien  | Chooses a new password with that link
+PUT /auth/password  Change le mot de passe et ferme les autres sessions  | Changes the password and closes other sessions
+GET /auth/sessions  Les appareils connectés à ton compte  | The devices signed in to your account
+DELETE /auth/sessions/others  Déconnecte tous les autres appareils  | Signs out all other devices
+DELETE /auth/sessions/:id  Déconnecte un appareil  | Signs out one device
+GET /auth/connexions  Les cent dernières connexions, réussies ou non  | The last hundred sign-ins, successful or not
+GET /me/2fa  Dit si la double authentification est active  | Tells whether two-factor authentication is on
+POST /me/2fa/preparer  Prépare la double authentification : le secret à scanner  | Prepares two-factor authentication: the secret to scan
+POST /me/2fa/activer  Active la double authentification avec un premier code  | Turns on two-factor authentication with a first code
+POST /me/2fa/secours  Donne de nouveaux codes de secours  | Gives new backup codes
+POST /me/2fa/desactiver  Désactive la double authentification  | Turns off two-factor authentication
+
+== Profils : ton nom, ta photo, les comptes d’un même appareil  | Profiles : your name, your photo, the accounts on one device
+PUT /auth/profile  Change ton nom, ta présentation et ce que les autres voient  | Changes your name, your bio and what others see
+POST /auth/delete  Supprime ton compte et toutes ses données  | Deletes your account and all its data
+PUT /me/photo  Pose ta photo de profil  | Sets your profile photo
+DELETE /me/photo  Retire ta photo de profil  | Removes your profile photo
+GET /users/:id/photo  La photo de profil d’un compte  | An account’s profile photo
+GET /users/profile/:username  Le profil public d’un compte  | An account’s public profile
+POST /auth/profils  Les comptes ouverts sur cet appareil  | The accounts open on this device
+POST /auth/profils/garder  Garde le compte ouvert sur cet appareil  | Keeps the account open on this device
+POST /auth/profils/choisir  Passe à un autre compte de l’appareil  | Switches to another account on the device
+POST /auth/profils/oublier  Retire un compte de l’appareil  | Removes an account from the device
+
+== Sources : les extensions, leur santé, leurs réglages  | Sources : extensions, their health, their settings
+GET /sources  Les sources installées  | The installed sources
+GET /extensions/health  La santé de chaque source, et ses sept derniers jours  | Each source’s health, and its last seven days
+GET /extensions/controle  Le dernier contrôle quotidien des sources  | The latest daily check of sources
+POST /extensions/controle  Relance ce contrôle  | Runs that check again
+GET /extensions/updates  Les mises à jour d’extensions disponibles  | Available extension updates
+POST /extensions/update  Installe ces mises à jour  | Installs these updates
+GET /extensions/uninstalled  Les sources désinstallées  | Uninstalled sources
+POST /extensions/:id/uninstall  Désinstalle une source, pour tout le hub  | Uninstalls a source, for the whole hub
+POST /extensions/:id/reinstall  Réinstalle une source  | Reinstalls a source
+GET /extensions/:id/log  Les dernières requêtes d’une source, et leurs erreurs  | A source’s latest requests, and their errors
+GET /extensions/:id/versions  Les versions d’une source, et ce que chacune a changé  | A source’s versions, and what each one changed
+GET /extensions/:id/reglages  Les réglages d’une source : langues, qualité, rythme  | A source’s settings: languages, quality, pace
+PUT /extensions/:id/reglages  Change les réglages d’une source  | Changes a source’s settings
+GET /extensions/:id/test  Essaie une source de bout en bout  | Tests a source from end to end
+POST /extensions/:id/bac-a-sable  Lance une recherche d’essai sur une source  | Runs a test search on a source
+GET /extensions/depots  Les dépôts d’extensions tiers  | Third-party extension repositories
+POST /extensions/depots/apercu  Montre ce que contient un dépôt avant de l’ajouter  | Shows what a repository contains before adding it
+POST /extensions/depots  Ajoute un dépôt et retient sa clé  | Adds a repository and remembers its key
+POST /extensions/depots/retirer  Retire un dépôt  | Removes a repository
+GET /catalogue-local  L’état du catalogue Gutenberg gardé sur place  | The state of the Gutenberg catalogue kept locally
+POST /catalogue-local  Télécharge le catalogue Gutenberg  | Downloads the Gutenberg catalogue
+DELETE /catalogue-local  Efface le catalogue Gutenberg gardé sur place  | Deletes the Gutenberg catalogue kept locally
+
+== Catalogue : chercher une œuvre, sa fiche, ses pages  | Catalogue : finding a work, its details, its pages
+GET /search-all  Cherche dans toutes les sources à la fois  | Searches all sources at once
+GET /mangas/search  Cherche dans la source active  | Searches the active source
+GET /mangas/popular  Les œuvres populaires de la source active  | Popular works from the active source
+GET /mangas/latest  Les dernières sorties de la source active  | Latest releases from the active source
+GET /mangas/tags  Les genres de la source active  | The active source’s genres
+GET /mangas/:id  La fiche d’une œuvre  | A work’s details
+GET /mangas/:id/chapters  Les chapitres d’une œuvre  | A work’s chapters
+GET /chapters/:id/pages  Les planches d’un chapitre  | A chapter’s pages
+GET /chapters/:id/text  Le texte d’un chapitre de roman  | A novel chapter’s text
+GET /sources/:sourceId/mangas/search  Cherche dans la source nommée  | Searches the named source
+GET /sources/:sourceId/mangas/popular  Les œuvres populaires de cette source  | Popular works from this source
+GET /sources/:sourceId/mangas/latest  Les dernières sorties de cette source  | Latest releases from this source
+GET /sources/:sourceId/mangas/tags  Les genres de cette source  | This source’s genres
+GET /sources/:sourceId/mangas/:id  La fiche d’une œuvre de cette source  | Details of a work from this source
+GET /sources/:sourceId/mangas/:id/chapters  Les chapitres de cette œuvre  | The chapters of that work
+GET /sources/:sourceId/chapters/:id/pages  Les planches d’un chapitre de cette source  | The pages of a chapter from this source
+GET /sources/:sourceId/chapters/:id/text  Le texte d’un chapitre de cette source  | The text of a chapter from this source
+GET /img  Relaie une image d’une source, redimensionnée au besoin  | Relays an image from a source, resized if needed
+GET /artwork  La grande illustration officielle d’une œuvre, chez AniList  | A work’s large official artwork, from AniList
+GET /tendances  Les titres du moment  | Current titles
+GET /tendances/saison  Les œuvres adaptées cette saison  | Works being adapted this season
+GET /parcours  Les parcours de lecture proposés  | The suggested reading paths
+GET /parcours/:id/couvertures  Les couvertures d’un parcours  | The covers of a reading path
+GET /fiche/edition  Titres, auteurs et édition d’une œuvre, chez MangaUpdates  | Titles, authors and edition of a work, from MangaUpdates
+GET /fiche/couvertures  Les couvertures des tomes d’une œuvre  | The volume covers of a work
+GET /fiche/propositions  Les fiches qui pourraient aller à un livre importé  | Entries that could match an imported book
+GET /fiche/propositions/detail  Le détail d’une de ces fiches  | The details of one of these entries
+GET /anilist/similar  Les œuvres proches d’une autre  | Works similar to another
+GET /anilist/public/:nom  La liste publique d’un compte AniList  | An AniList account’s public list
+
+== Bibliothèque : les séries que tu suis  | Library : the series you follow
+GET /me/favorites  Ta bibliothèque  | Your library
+POST /me/favorites  Ajoute une série  | Adds a series
+DELETE /me/favorites/:mangaId  Retire une série  | Removes a series
+POST /me/favorites/bulk-remove  Retire plusieurs séries d’un coup, après une sauvegarde  | Removes several series at once, after a backup
+GET /me/favorites/corbeille  Les séries retirées depuis trente jours  | Series removed in the last thirty days
+POST /me/favorites/corbeille/restaurer  Remet une série retirée  | Restores a removed series
+POST /me/favorites/reparer-couvertures  Retrouve les couvertures disparues  | Recovers missing covers
+PUT /me/favorites/:mangaId/category  Range une série dans une catégorie  | Puts a series in a category
+POST /me/favorites/category-bulk  Range plusieurs séries  | Sorts several series
+POST /me/favorites/etiquettes  Pose ou retire des étiquettes sur plusieurs séries  | Adds or removes tags on several series
+PUT /me/favorites/:mangaId/meta  Complète le titre ou la couverture d’une série  | Fills in a series’ title or cover
+PUT /me/favorites/:mangaId/perso  Corrige la fiche d’une série pour toi seul  | Edits a series’ details, for you only
+PUT /me/favorites/:mangaId/sources  Les sources de secours d’une série  | A series’ backup sources
+PUT /me/favorites/:mangaId/archive  Archive une série, ou la sort des archives  | Archives a series, or takes it out of the archive
+PUT /me/favorites/:mangaId/rappel  Programme un rappel de lecture  | Schedules a reading reminder
+DELETE /me/favorites/:mangaId/rappel  Annule un rappel de lecture  | Cancels a reading reminder
+GET /me/library  Le statut et la note de chaque série  | Each series’ status and rating
+PUT /me/library/:mangaId  Change le statut ou la note d’une série  | Changes a series’ status or rating
+POST /me/categories/rename  Renomme une catégorie  | Renames a category
+POST /me/categories/delete  Supprime une catégorie, sans toucher aux séries  | Deletes a category, without touching the series
+PUT /me/sagas  Regroupe des séries en saga  | Groups series into a saga
+GET /me/tomes  Ta collection papier  | Your print collection
+GET /me/tomes/:mangaId  Les tomes que tu possèdes d’une série  | The volumes you own in a series
+PUT /me/tomes/:mangaId  Coche les tomes que tu possèdes  | Ticks the volumes you own
+GET /me/migrate  Les changements de source déjà faits  | Source changes already made
+GET /me/migrate/candidats  Où retrouver une série dont la source ne répond plus  | Where to find a series whose source stopped responding
+POST /me/migrate  Fait passer une série à une autre source  | Moves a series to another source
+POST /me/migrate/:id/annuler  Revient à la source d’avant  | Goes back to the previous source
+
+== Lecture : où tu en es, ce que tu as lu  | Reading : where you are, what you’ve read
+GET /me/progress  Ta position dans chaque série  | Your position in each series
+PUT /me/progress/:mangaId  Enregistre ta position  | Saves your position
+DELETE /me/progress/:mangaId  Oublie ta position  | Forgets your position
+GET /me/progress/:mangaId/history  Tes positions précédentes, pour en retrouver une  | Your previous positions, to recover one
+GET /me/progress/:mangaId/appareils  Ta position sur chaque appareil  | Your position on each device
+GET /me/read-chapters  Les chapitres marqués comme lus  | Chapters marked as read
+POST /me/read-chapters  Marque un chapitre comme lu ou non lu  | Marks a chapter as read or unread
+POST /me/read-chapters/bulk  Marque plusieurs chapitres  | Marks several chapters
+POST /me/read-chapters/unmark-bulk  Annule un marquage en série  | Undoes a bulk marking
+GET /me/bookmarks  Tes signets  | Your bookmarks
+POST /me/bookmarks  Pose un signet  | Adds a bookmark
+DELETE /me/bookmarks/:mangaId/:chapterId  Retire un signet  | Removes a bookmark
+GET /me/dates-lecture/:mangaId  Début, fin et relectures d’une série  | A series’ start, end and rereads
+PUT /me/dates-lecture/:mangaId  Change les dates de lecture d’une série  | Changes a series’ reading dates
+DELETE /me/dates-lecture/:mangaId  Efface les dates de lecture d’une série  | Clears a series’ reading dates
+GET /me/history  Ton historique de lecture  | Your reading history
+GET /me/history/export  L’historique dans un fichier  | The history in a file
+DELETE /me/history/:mangaId  Retire une série de l’historique  | Removes a series from the history
+POST /me/clear-history  Efface l’historique, en entier ou sur une période  | Clears the history, fully or over a period
+GET /me/events  Chaque lecture, dans l’ordre  | Each reading event, in order
+POST /me/temps-lecture  Ajoute du temps de lecture  | Adds reading time
+GET /me/temps-lecture  Le temps passé à lire  | Time spent reading
+
+== Listes : les tiennes et celles des autres  | Lists : yours and other people’s
+GET /me/lists  Tes listes  | Your lists
+POST /me/lists  Crée une liste, simple ou intelligente  | Creates a list, simple or smart
+POST /me/lists/apercu  Ce que contiendrait une liste intelligente  | What a smart list would contain
+POST /me/lists/copier  Copie des séries d’une liste à une autre  | Copies series from one list to another
+PUT /me/lists/:id  Change le nom, la description ou les règles d’une liste  | Changes a list’s name, description or rules
+DELETE /me/lists/:id  Supprime une liste  | Deletes a list
+POST /me/lists/:id/items  Ajoute une série à une liste  | Adds a series to a list
+DELETE /me/lists/:id/items/:mangaId  Retire une série d’une liste  | Removes a series from a list
+PUT /me/lists/:id/order  Change l’ordre d’une liste  | Changes a list’s order
+PUT /me/lists/:id/membres  Choisit qui peut modifier la liste avec toi  | Chooses who can edit the list with you
+DELETE /me/lists/:id/membres/moi  Quitte une liste partagée  | Leaves a shared list
+GET /lists/:id  Une liste publique  | A public list
+POST /lists/:listId/signaler  Signale une liste publique  | Reports a public list
+GET /me/listes-suivies  Les listes que tu suis  | The lists you follow
+PUT /me/listes-suivies/:listId  Suit une liste publique  | Follows a public list
+DELETE /me/listes-suivies/:listId  Arrête de suivre une liste  | Stops following a list
+
+== Notes et avis : ce que tu écris, seul ou aux autres  | Notes and reviews : what you write, for yourself or others
+GET /me/notes  Tes notes de lecture  | Your reading notes
+POST /me/notes  Écrit une note, avec ou sans passage  | Writes a note, with or without a passage
+GET /me/notes/stats  Combien de notes, et sur quoi  | How many notes, and about what
+GET /me/notes/:id/image  L’extrait de planche d’une note  | A note’s page excerpt
+PUT /me/notes/:id  Modifie une note  | Edits a note
+DELETE /me/notes/:id  Supprime une note  | Deletes a note
+GET /me/journal/activite  Ton journal, jour par jour  | Your journal, day by day
+GET /me/mots  Les mots gardés en lisant  | The words saved while reading
+POST /me/mots  Garde un mot  | Saves a word
+PUT /me/mots/:langue/:mot  Corrige un mot ou sa définition  | Corrects a word or its definition
+DELETE /me/mots/:langue/:mot  Oublie un mot  | Forgets a word
+POST /me/mots/:langue/:mot/revoir  Note une révision et fixe la suivante  | Records a review and sets the next one
+GET /me/ratings  Tes notes sur les séries  | Your ratings
+GET /ratings/:mangaId  La note moyenne d’une série, et la tienne  | A series’ average rating, and yours
+PUT /ratings/:mangaId  Note une série  | Rates a series
+DELETE /ratings/:mangaId  Retire ta note  | Removes your rating
+GET /me/reactions  Les réactions sur les planches d’un chapitre  | Reactions on a chapter’s pages
+PUT /me/reactions  Réagit à une planche  | Reacts to a page
+GET /comments-recent  Les derniers commentaires du hub  | The hub’s latest comments
+GET /comments/:mangaId  Les commentaires d’une série  | A series’ comments
+POST /comments/:mangaId  Commente une série  | Comments on a series
+POST /comments/:commentId/report  Signale un commentaire  | Reports a comment
+DELETE /comments/:commentId  Supprime un commentaire  | Deletes a comment
+
+== Nouveautés : nouveaux chapitres et notifications  | What’s new : new chapters and notifications
+GET /me/updates  Les séries qui ont de nouveaux chapitres  | Series with new chapters
+POST /me/updates/scan  Lance une vérification de toutes tes séries  | Starts checking all your series
+GET /me/updates/scan  Où en est la vérification des nouveaux chapitres  | How the new-chapter check is going
+DELETE /me/updates/scan  Arrête la vérification des nouveaux chapitres  | Stops the new-chapter check
+POST /me/recherches/alerte  Transforme les trouvailles d’une recherche gardée en notification  | Turns a saved search’s finds into a notification
+GET /me/notifications  Tes notifications  | Your notifications
+DELETE /me/notifications  Efface les notifications  | Clears notifications
+GET /me/notifications/unread  Combien de notifications ne sont pas lues  | How many notifications are unread
+POST /me/notifications/read-all  Marque toutes les notifications comme lues  | Marks all notifications as read
+POST /me/notifications/:id/read  Marque une notification comme lue  | Marks a notification as read
+POST /me/notifications/:id/reporter  Remet une notification à plus tard  | Snoozes a notification
+PUT /me/notifications/:id/archive  Archive une notification, ou la sort des archives  | Archives a notification, or takes it out of the archive
+GET /me/notif-prefs  Tes réglages de notification  | Your notification settings
+PUT /me/notif-prefs  Change tes réglages de notification  | Changes your notification settings
+PUT /me/notif-watch/:mangaId  Suit ou coupe les notifications d’une série  | Turns a series’ notifications on or off
+GET /me/notif-canaux  Les canaux où Inko te prévient : courriel, Discord, Telegram…  | The channels where Inko reaches you: email, Discord, Telegram…
+POST /me/notif-canaux  Ajoute un canal  | Adds a channel
+PUT /me/notif-canaux/:id  Règle un canal  | Configures a channel
+DELETE /me/notif-canaux/:id  Retire un canal  | Removes a channel
+POST /me/notif-canaux/:id/essai  Envoie un message d’essai  | Sends a test message
+GET /push/vapid  La clé publique des notifications du navigateur  | The public key for browser notifications
+POST /me/push/subscribe  Abonne ce navigateur aux notifications  | Subscribes this browser to notifications
+
+== Suivi : AniList, MyAnimeList et les autres  | Tracking : AniList, MyAnimeList and others
+GET /me/suivi  Les services reliés à ton compte  | The services linked to your account
+GET /me/suivi/liens  Les séries reliées à ces services  | The series linked to these services
+POST /me/suivi/retour  Termine la connexion à un service, au retour de son site  | Finishes connecting to a service, on return from its site
+GET /me/suivi/envois  Les envois en attente ou refusés  | Pending or rejected updates
+POST /me/suivi/envois/rejouer  Relance les envois en attente ou refusés  | Retries pending or rejected updates
+DELETE /me/suivi/envois/:id  Abandonne un envoi  | Drops an update
+POST /me/suivi/:service/connecter  Connecte un service avec un nom et un mot de passe  | Connects a service with a name and a password
+POST /me/suivi/:service/autoriser  Donne l’adresse où autoriser Inko  | Gives the address where you authorise Inko
+DELETE /me/suivi/:service  Déconnecte un service  | Disconnects a service
+PUT /me/suivi/:service/auto  Active ou coupe l’envoi automatique  | Turns automatic updates on or off
+POST /me/suivi/:service/envoyer  Envoie ta progression maintenant  | Sends your progress now
+GET /me/suivi/:service/chercher  Cherche une œuvre chez ce service  | Searches this service for a work
+PUT /me/suivi/:service/lien  Relie une série à une œuvre de ce service  | Links a series to a work on this service
+POST /me/suivi/:service/proposer  Propose une œuvre pour chaque série non reliée  | Suggests a work for each unlinked series
+POST /me/suivi/:service/liens  Relie plusieurs séries d’un coup  | Links several series at once
+GET /me/suivi/:service/ecarts  Ce qui diffère entre Inko et ce service  | What differs between Inko and this service
+GET /me/suivi/:service/liste  Ta liste chez ce service  | Your list on this service
+GET /me/suivi/:service/entree/:distantId  Une œuvre de ta liste chez ce service  | A work from your list on this service
+PUT /me/suivi/:service/entree/:distantId  Modifie une œuvre de ta liste chez ce service  | Edits a work in your list on this service
+GET /suivi/config  Les identifiants d’application de chaque service  | Each service’s app credentials
+PUT /suivi/config/:service  Pose les identifiants d’un service  | Sets a service’s credentials
+GET /me/anilist-links  Les séries reliées à AniList  | Series linked to AniList
+PUT /me/anilist-links  Enregistre les liens entre tes séries et AniList  | Saves the links between your series and AniList
+GET /anilist/config  Le réglage d’AniList sur ce hub  | This hub’s AniList setting
+PUT /anilist/config  Change le réglage d’AniList  | Changes the AniList setting
+
+== Statistiques : tes lectures en chiffres  | Statistics : your reading in numbers
+GET /me/stats  Totaux, jours d’affilée et activité de l’année  | Totals, streak and the year’s activity
+GET /me/stats/periode  Une période, comparée à la précédente  | A period, compared with the previous one
+GET /me/stats/vitesse  Ta vitesse de lecture  | Your reading speed
+GET /me/stats/temps-series  Le temps passé sur chaque série  | Time spent on each series
+GET /me/stats/distribution  Tes lectures par genre et par source  | Your reading by genre and by source
+
+== Foyer : les comptes du même hub  | Household : the accounts on the same hub
+GET /me/foyer  Les membres de ton foyer  | The members of your household
+GET /me/foyer/activite  Ce que ton foyer a commencé, terminé ou aimé  | What your household started, finished or liked
+POST /me/recommandations  Recommande une série à un membre  | Recommends a series to a member
+GET /me/parental  Les limites posées sur ton compte  | The limits set on your account
+
+== Livres importés : tes propres fichiers  | Imported books : your own files
+POST /library/import/local  Importe un fichier : CBZ, ZIP, EPUB, PDF, texte…  | Imports a file: CBZ, ZIP, EPUB, PDF, text…
+POST /library/import/adresse  Importe un fichier depuis une adresse  | Imports a file from an address
+GET /library/local  Tes livres importés  | Your imported books
+GET /library/local/:id/file  Le fichier d’un livre  | A book’s file
+GET /library/local/:id/couverture  La couverture d’un livre  | A book’s cover
+GET /library/local/:id/koreader  L’empreinte d’un livre pour KOReader  | A book’s fingerprint for KOReader
+PUT /library/local/:id  Change le titre, l’auteur ou la couverture d’un livre  | Changes a book’s title, author or cover
+DELETE /library/local/:id  Supprime un livre importé  | Deletes an imported book
+
+== Liseuses et flux : OPDS, KOReader, Kindle, RSS  | E-readers and feeds : OPDS, KOReader, Kindle, RSS
+GET /me/opds  L’état de ton accès OPDS  | The state of your OPDS access
+POST /me/opds  Crée ou renouvelle ton accès OPDS  | Creates or renews your OPDS access
+DELETE /me/opds  Révoque ton accès OPDS  | Revokes your OPDS access
+GET /opds  Ta bibliothèque, au format OPDS  | Your library, in OPDS format
+GET /opds/fichier/:id  Un livre du catalogue OPDS  | A book from the OPDS catalogue
+GET /opds/vignette/:id  La couverture d’un livre du catalogue OPDS  | The cover of a book from the OPDS catalogue
+POST /koreader/users/create  Refusé : un accès KOReader se crée dans les paramètres  | Refused: KOReader access is created in settings
+GET /koreader/users/auth  Vérifie l’accès d’un appareil KOReader  | Checks a KOReader device’s access
+GET /koreader/healthcheck  Dit à KOReader que le hub répond  | Tells KOReader that the hub responds
+PUT /koreader/syncs/progress  Reçoit la position lue sur KOReader  | Receives the position read on KOReader
+GET /koreader/syncs/progress/:document  Donne la position connue d’un livre  | Gives a book’s known position
+GET /me/liseuse  L’adresse de ta liseuse  | Your e-reader’s address
+POST /me/liseuse  Envoie un fichier à ta liseuse  | Sends a file to your e-reader
+POST /me/liseuse/import/:id  Envoie un livre importé à ta liseuse  | Sends an imported book to your e-reader
+GET /me/flux  L’état de tes flux RSS et agenda  | The state of your RSS and calendar feeds
+POST /me/flux  Crée ou renouvelle l’adresse de ces flux  | Creates or renews these feeds’ address
+DELETE /me/flux  Révoque l’adresse de tes flux  | Revokes your feeds’ address
+GET /flux/:jeton/nouveautes.rss  Les nouveaux chapitres, en RSS  | New chapters, as RSS
+GET /flux/:jeton/sorties.ics  Les sorties prévues, pour un agenda  | Upcoming releases, for a calendar
+
+== Appareils : téléphone, écrans, télécommande  | Devices : phone, screens, remote control
+POST /devices/pair-code  Donne un code pour relier un téléphone  | Gives a code to pair a phone
+POST /devices/pair  Relie un téléphone avec ce code  | Pairs a phone with that code
+GET /devices  Tes appareils reliés  | Your paired devices
+DELETE /devices/:id  Retire un appareil  | Removes a device
+POST /devices/push-token  Enregistre où prévenir cet appareil  | Saves where to notify this device
+DELETE /devices/push-token  Oublie où prévenir cet appareil  | Forgets where to notify this device
+GET /me/remote/stream  Reçoit les ordres de la télécommande, en continu  | Receives remote control orders, continuously
+POST /me/remote  Tourne la page sur un autre écran  | Turns the page on another screen
+GET /me/remote/ecrans  Les écrans qu’on peut commander  | The screens you can control
+
+== Jetons et maison : brancher un autre logiciel  | Tokens and home : connecting other software
+GET /me/api-tokens  Tes jetons d’API  | Your API tokens
+POST /me/api-tokens  Crée un jeton, montré une seule fois  | Creates a token, shown only once
+DELETE /me/api-tokens/:id  Révoque un jeton  | Revokes a token
+GET /me/domotique  Les compteurs d’un tableau de bord, sans aucun titre  | Dashboard counters, without any title
+
+== Réglages et données : sauvegarder, déplacer, retrouver  | Settings and data : backing up, moving, recovering
+GET /me/settings  Tes réglages  | Your settings
+PUT /me/settings  Change tes réglages  | Changes your settings
+GET /me/export  Toutes tes données, dans un fichier  | All your data, in a file
+POST /me/import  Reprend des données exportées  | Restores exported data
+GET /me/demenagement/bilan  Ce qui partirait vers un autre hub  | What would move to another hub
+GET /me/backups  Tes sauvegardes  | Your backups
+POST /me/backups  Fait une sauvegarde maintenant  | Makes a backup now
+POST /me/backups/:file/preview  Ce qu’une restauration changerait  | What a restore would change
+POST /me/backups/:file/verifier  Vérifie qu’une sauvegarde se relit  | Checks that a backup can be read
+POST /me/backups/:file/restore  Restaure une sauvegarde  | Restores a backup
+POST /me/backups/:file/revenir  Revient à l’état d’avant la restauration  | Goes back to how things were before the restore
+GET /app/sauvegarde-distante  L’état de la copie vers un autre endroit  | The state of the copy to another place
+PUT /app/sauvegarde-distante  Choisit où copier les sauvegardes  | Chooses where to copy backups
+DELETE /app/sauvegarde-distante  Arrête de copier les sauvegardes ailleurs  | Stops copying backups elsewhere
+POST /app/sauvegarde-distante/copier  Copie les sauvegardes maintenant  | Copies backups now
+POST /app/sauvegarde-distante/recuperer  Récupère les sauvegardes copiées ailleurs  | Fetches the backups copied elsewhere
+
+== Administration : les comptes du hub  | Administration : the hub’s accounts
+GET /admin/stats  Combien de comptes, de lectures et de commentaires  | How many accounts, readings and comments
+GET /admin/users  Les comptes du hub  | The hub’s accounts
+PUT /admin/users/:id/role  Donne ou retire le rôle d’administrateur  | Gives or removes the administrator role
+PUT /admin/users/:id/ban  Suspend un compte, ou le rétablit  | Suspends an account, or restores it
+DELETE /admin/users/:id/2fa  Retire la double authentification d’un compte bloqué  | Removes two-factor authentication from a locked account
+GET /admin/users/:id/parental  Les limites d’un profil enfant  | A child profile’s limits
+PUT /admin/users/:id/parental  Pose les limites d’un profil enfant  | Sets a child profile’s limits
+DELETE /admin/users/:id/parental  Retire les limites d’un profil enfant  | Removes a child profile’s limits
+GET /admin/users/:id/quotas  Le quota d’imports et les sources permises d’un compte  | An account’s import quota and allowed sources
+PUT /admin/users/:id/quotas  Change le quota d’un compte  | Changes an account’s quota
+DELETE /admin/users/:id/quotas  Retire le quota d’un compte  | Removes an account’s quota
+GET /admin/inscriptions  Qui peut créer un compte, et les invitations en cours  | Who can create an account, and pending invitations
+PUT /admin/inscriptions  Ouvre, ferme ou réserve les inscriptions  | Opens, closes or restricts sign-ups
+POST /admin/invitations  Crée un lien d’invitation à usage unique  | Creates a single-use invitation link
+DELETE /admin/invitations/:id  Annule une invitation  | Cancels an invitation
+GET /admin/reports  Les signalements à traiter  | Reports to handle
+POST /admin/reports/:id/resolve  Classe un signalement  | Closes a report
+GET /admin/dossiers  Les dossiers de la machine surveillés  | The machine’s watched folders
+POST /admin/dossiers  Surveille un dossier  | Watches a folder
+POST /admin/dossiers/:id/analyser  Relit un dossier maintenant  | Scans a folder again now
+DELETE /admin/dossiers/:id  Arrête de surveiller un dossier  | Stops watching a folder
+
+== Diagnostic : la santé du hub, son réseau, ses journaux  | Diagnostics : the hub’s health, network and logs
+GET /instance  Depuis quand le hub tourne, avec quoi, et ses sauvegardes  | How long the hub has been running, on what, and its backups
+GET /instance/metrics  Les mesures du hub, au format Prometheus  | The hub’s metrics, in Prometheus format
+GET /instance/journal  Les dernières lignes du journal  | The latest log lines
+GET /instance/plantages  Les plantages, gardés sur la machine  | Crashes, kept on the machine
+DELETE /instance/plantages  Efface les plantages gardés  | Deletes the crashes kept
+GET /instance/sorties  Chaque site que le hub a contacté  | Every site the hub has contacted
+PUT /instance/sorties/:hote  Coupe un site, ou le rallume  | Blocks a site, or unblocks it
+GET /instance/reseau  Proxy, réseau par source et DNS chiffré  | Proxy, per-source network and encrypted DNS
+PUT /instance/reseau  Change le proxy, le réseau par source ou le DNS  | Changes the proxy, per-source network or DNS
+GET /instance/serveurs  Tes serveurs de livres : Komga, Kavita…  | Your book servers: Komga, Kavita…
+POST /instance/serveurs/essai  Essaie la connexion à un serveur  | Tests the connection to a server
+POST /instance/serveurs  Ajoute un serveur de livres, ou le modifie  | Adds a book server, or edits it
+DELETE /instance/serveurs/:id  Retire un serveur de livres  | Removes a book server
+POST /instance/reparer  Vérifie la base et répare sans rien effacer  | Checks the database and repairs it without deleting anything
