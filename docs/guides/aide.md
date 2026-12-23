@@ -468,9 +468,23 @@ node scripts/restore-backup.js <fichier> --user <id>
 ### Garder une copie ailleurs que sur ce PC
 
 Toutes ces sauvegardes vivent sur le disque qu'elles protègent. Pour qu'un
-disque qui lâche ou un PC volé n'emporte pas tout, désigne un second dossier
-avec la variable `BACKUP_COPIE_DIR` : un dossier synchronisé (OneDrive,
-Nextcloud…), un disque externe, un partage réseau. Chaque sauvegarde y est
+disque qui lâche ou un PC volé n'emporte pas tout, ouvre **Paramètres › Copie
+sur un autre serveur** (administrateur) et choisis où elles partent aussi :
+
+- **Nextcloud ou NAS** : l'adresse WebDAV du dossier, ton identifiant et ton
+  mot de passe ;
+- **Stockage S3** (Scaleway, OVH, Amazon, Backblaze B2, Cloudflare R2, ou un
+  MinIO chez toi) : l'adresse du service, le nom du compartiment et une clé.
+  Crée une clé limitée à ce compartiment, avec le droit de lire, d'écrire, de
+  lister et d'effacer.
+
+Les copies sont chiffrées avec une phrase que tu choisis. Note-la ailleurs que
+sur ce PC : sans elle, personne ne peut les relire. **Copier maintenant** essaie
+le réglage, et **Récupérer la dernière copie** la ramène sur un nouveau PC.
+
+Pour Google Drive ou OneDrive, passe par le dossier que leur application
+synchronise : désigne-le avec la variable `BACKUP_COPIE_DIR`. Elle accepte aussi
+un disque externe ou un partage réseau. Chaque sauvegarde y est
 recopiée, **toujours chiffrée**, avec la même rotation. Dans l'application de
 bureau, la clé est celle de l'installation ; sur un serveur, pose aussi
 `BACKUP_PASSPHRASE`, et garde cette phrase ailleurs que sur le serveur. L'état

@@ -669,7 +669,7 @@ router.put   ('/app/discord',       auth.authRequired, adminRequired, pasDepuisU
 router.post  ('/app/discord/essai', auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Discord.essayer);
 const Distante = require('../controllers/sauvegarde-distante.controller');
 router.get   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Distante.lire);
-router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ url: T.texte(2048), utilisateur: T.texte(255), motDePasse: T.texte(1024), phrase: T.texte(1024) }), Distante.regler);
+router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ type: T.parmi(['webdav', 's3']), compartiment: T.texte(63), region: T.texte(40), dossier: T.texte(255), url: T.texte(2048), utilisateur: T.texte(255), motDePasse: T.texte(1024), phrase: T.texte(1024) }), Distante.regler);
 router.delete('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Distante.oublier);
 router.post  ('/app/sauvegarde-distante/copier',    auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, schema({}), Distante.copier);
 router.post  ('/app/sauvegarde-distante/recuperer', auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, schema({}), Distante.recuperer);

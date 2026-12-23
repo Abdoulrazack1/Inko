@@ -838,14 +838,29 @@
     <!-- COPIE DISTANTE (FEA-05) -->
     <div class="set-card" data-groupe="donnees" id="distanteCard" style="display:none">
       <h2>Copie sur un autre serveur</h2>
-      <div class="sub">Chaque sauvegarde part aussi, chiffrée, sur un espace WebDAV : Nextcloud, ownCloud, NAS. Si cet ordinateur lâche, ta bibliothèque n'est pas perdue.</div>
+      <div class="sub">Chaque sauvegarde part aussi, chiffrée, ailleurs que sur cet ordinateur. S'il lâche, ta bibliothèque n'est pas perdue.</div>
       <p class="set-row-desc" id="distEtat" role="status"></p>
       <form id="distForm" class="dist-form">
-        <label class="set-row-label" for="distUrl">Adresse du dossier</label>
-        <input class="set-input" id="distUrl" type="url" placeholder="https://nuage.exemple.fr/remote.php/dav/files/moi/Inko" autocomplete="off" required>
-        <label class="set-row-label" for="distCompte">Identifiant</label>
+        <div class="seg" id="distType" role="group" aria-label="Où envoyer les copies">
+          <button type="button" data-val="webdav" aria-pressed="true" class="active">Nextcloud ou NAS</button>
+          <button type="button" data-val="s3" aria-pressed="false">Stockage S3</button>
+        </div>
+        <p class="set-row-desc" data-dist="webdav">Un espace WebDAV : Nextcloud, ownCloud, Synology.</p>
+        <p class="set-row-desc" data-dist="s3" hidden>Scaleway, OVH, Amazon, Backblaze B2, Cloudflare R2, ou un MinIO chez toi. Crée une clé limitée à un seul compartiment.</p>
+        <label class="set-row-label" for="distUrl"><span data-dist="webdav">Adresse du dossier</span><span data-dist="s3" hidden>Adresse du service</span></label>
+        <input class="set-input" id="distUrl" type="url" autocomplete="off" required data-exemple-webdav="https://nuage.exemple.fr/remote.php/dav/files/moi/Inko" data-exemple-s3="https://s3.fr-par.scw.cloud">
+        <div class="dist-form" data-dist="s3" hidden>
+          <label class="set-row-label" for="distCompartiment">Compartiment (bucket)</label>
+          <input class="set-input" id="distCompartiment" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="mes-sauvegardes">
+          <label class="set-row-label" for="distDossier">Dossier dans le compartiment (facultatif)</label>
+          <input class="set-input" id="distDossier" type="text" autocomplete="off" spellcheck="false">
+          <label class="set-row-label" for="distRegion">Région (facultatif)</label>
+          <input class="set-input" id="distRegion" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="fr-par" aria-describedby="distRegionAide">
+          <p class="set-row-desc" id="distRegionAide">Lue dans l'adresse quand elle y est.</p>
+        </div>
+        <label class="set-row-label" for="distCompte"><span data-dist="webdav">Identifiant</span><span data-dist="s3" hidden>Identifiant de clé</span></label>
         <input class="set-input" id="distCompte" type="text" autocomplete="off">
-        <label class="set-row-label" for="distPasse">Mot de passe</label>
+        <label class="set-row-label" for="distPasse"><span data-dist="webdav">Mot de passe</span><span data-dist="s3" hidden>Clé secrète</span></label>
         <input class="set-input" id="distPasse" type="password" autocomplete="new-password">
         <label class="set-row-label" for="distPhrase">Phrase secrète</label>
         <input class="set-input" id="distPhrase" type="password" autocomplete="new-password" minlength="12" aria-describedby="distPhraseAide">
