@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ces réglages ne valent que pour ce téléphone, même application fermée. Un chapitre automatique ne passe jamais par le réseau mobile.": "These settings only apply to this phone, even when the app is closed. An automatic chapter never uses mobile data.",
     "File en pause": "Queue paused",
     "Ajouté en tête de la file, qui est en pause.": "Added to the top of the queue, which is paused.",
     "Plus assez de place sur ce téléphone": "Not enough space on this phone",

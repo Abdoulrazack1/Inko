@@ -17,6 +17,7 @@
             rafraichir();
         };
 
+        if (window.INKO_FOND) el('dlReglesNote').textContent = 'Ces réglages ne valent que pour ce téléphone, même application fermée. Un chapitre automatique ne passe jamais par le réseau mobile.';
         el('dlAutoN').value = String(R.avance());
         el('dlAutoN').addEventListener('change', (e) => { poser('dlAutoN', e.target.value); passage(); });
         const ap = R.apresLecture();

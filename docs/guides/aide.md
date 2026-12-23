@@ -982,6 +982,15 @@ La double authentification d'Inko reste demandée si tu l'as activée ici. L'app
 
 Si ton hub est joignable depuis Internet, le mot de passe seul ne suffit pas. Dans **Paramètres › Double authentification**, touche **Activer**, scanne le QR code avec une application d'authentification (Aegis, 2FAS, celle de ton gestionnaire de mots de passe…), puis entre le code à six chiffres qu'elle affiche. Inko te donne alors **dix codes de secours** : garde-les hors du téléphone, chacun sert une fois. À la connexion, Inko demande désormais le code de l'application, ou un code de secours. Si tu as perdu le téléphone et les codes, un administrateur du hub peut retirer la double authentification de ton compte. La connexion automatique sur l'ordinateur qui héberge Inko n'en demande pas.
 
+## Télécharger en quittant l'application Android
+<!-- thème : Fichiers et hors ligne -->
+
+Dans l'application Android, les chapitres continuent de se télécharger quand tu la fermes. Une notification montre le chapitre en cours et combien suivent ; son bouton **Pause** arrête tout de suite, et **Téléchargements › Reprendre** repart de la même page. Un redémarrage du téléphone ou une coupure de réseau n'y change rien : ce qui est pris reste pris, et la suite reprend toute seule.
+
+Tes conditions (**Téléchargements › Téléchargement automatique et conditions**) valent aussi application fermée. Avec « Seulement entre 22 h et 7 h », lance tes chapitres quand tu y penses : ils arrivent la nuit.
+
+Tu peux refuser la notification, le téléchargement se fait sans. Si tout s'arrête dès que tu quittes l'application, c'est ton téléphone qui la ferme pour économiser la batterie : dans les réglages d'Android, **Applications › Inko › Batterie**, choisis **Sans restriction**.
+
 ## Emporter de la lecture pour un voyage
 <!-- thème : Fichiers et hors ligne -->
 
