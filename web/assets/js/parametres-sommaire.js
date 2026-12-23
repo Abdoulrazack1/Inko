@@ -24,6 +24,7 @@
     const lignes = [...nav.querySelectorAll('li[data-groupe]')];
     const grand = window.matchMedia('(min-width: 1100px)');
     const h1 = cadre.querySelector('h1');
+    const tete = /** @type {HTMLElement} */ (cadre.querySelector('.set-head')), quoi = document.getElementById('setQuoi');
     const titrePage = document.title;
     const h1Page = h1.textContent;
     const champ = document.getElementById('setSearch');
@@ -87,6 +88,13 @@
     function titrer() {
         const cherche = grand.matches && cadre.hasAttribute('data-cherche');
         h1.textContent = cherche ? 'Résultats' : (nomDe(cadre.dataset.ouvert) || h1Page);
+        // L'affiche de la rubrique : son signe, sa couleur, ce qu'on y règle.
+        const l = !cherche && lignes.find((x) => x.dataset.groupe === cadre.dataset.ouvert);
+        quoi.hidden = !l;
+        if (!l) { delete tete.dataset.signe; delete tete.dataset.groupe; return; }
+        tete.dataset.signe = l.dataset.signe;
+        tete.dataset.groupe = l.dataset.groupe;
+        quoi.textContent = l.querySelector('small').textContent;
     }
 
     let signature = '';

@@ -30,6 +30,9 @@ test('grand écran : le titre est celui de la rubrique ; le thème se choisit su
     await expect(titre).toHaveText('Compte et sécurité');
     await sommaire(page).getByRole('link', { name: 'Lecture et apparence' }).click();
     await expect(titre).toHaveText('Lecture et apparence');
+    // L'affiche suit la rubrique : son signe, et ce qu'on y règle.
+    await expect(page.locator('.set-head')).toHaveAttribute('data-signe', '読');
+    await expect(page.locator('#setQuoi')).toHaveText('Thème, sens de lecture, raccourcis, gestes');
     const theme = page.getByRole('group', { name: 'Thème' });
     await expect(theme.getByRole('button')).toHaveText(['Sombre', 'AMOLED', 'Clair', 'Contraste', 'Auto']);
     await expect(theme.getByRole('button', { name: 'Clair' })).toHaveAttribute('aria-pressed', 'true');
@@ -47,6 +50,7 @@ test('grand écran : le titre est celui de la rubrique ; le thème se choisit su
     }
     await page.locator('#setSearch').fill('musique');
     await expect(titre).toHaveText('Résultats');
+    await expect(page.locator('#setQuoi')).toBeHidden();
 });
 
 test('les touches : dépliées au PC, à la demande au téléphone, et la recherche les ouvre', async ({ page }) => {
