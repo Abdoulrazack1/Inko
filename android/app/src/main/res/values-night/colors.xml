@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Les widgets quand le téléphone est en sombre. Écrit par gen-jetons.js, comme values/colors.xml. -->
 <resources>
-    <color name="widget_fond">#1c1c20</color>
+    <color name="widget_papier">#1c1c20</color>
     <color name="widget_texte">#e9e9ec</color>
     <color name="widget_doux">#b2afa5</color>
     <color name="widget_vif">#f08a4b</color>

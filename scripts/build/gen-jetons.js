@@ -48,13 +48,13 @@ const HORS_FORMAT = new Set(['transition-etat', 'glass-blur', 'ombre']);
 const COULEURS_ANDROID = {
     colorPrimary: ['clair', 'kakishibu'], colorPrimaryDark: ['contraste', 'kakishibu'], colorAccent: ['clair', 'kakishibu'],
     inko_fond: ['noir', 'bg4'],
-    widget_fond: ['clair', 'bg'], widget_texte: ['clair', 'text'], widget_doux: ['clair', 'text2'], widget_vif: ['clair', 'accent-text'], widget_creux: ['clair', 'bg4'],
+    widget_papier: ['clair', 'bg'], widget_texte: ['clair', 'text'], widget_doux: ['clair', 'text2'], widget_vif: ['clair', 'accent-text'], widget_creux: ['clair', 'bg4'],
     demarrage_sumi: ['sombre', 'bg'], demarrage_noir: ['noir', 'bg'], demarrage_washi: ['clair', 'bg'], demarrage_clair: ['contraste', 'bg'],
 };
 
 /** PLT-12 : les widgets suivent le thème du TÉLÉPHONE, seul que le lanceur connaisse. */
 const COULEURS_NUIT = {
-    widget_fond: ['sombre', 'bg2'], widget_texte: ['sombre', 'text'], widget_doux: ['sombre', 'text2'], widget_vif: ['sombre', 'accent-text'], widget_creux: ['sombre', 'bg4'],
+    widget_papier: ['sombre', 'bg2'], widget_texte: ['sombre', 'text'], widget_doux: ['sombre', 'text2'], widget_vif: ['sombre', 'accent-text'], widget_creux: ['sombre', 'bg4'],
 };
 
 // ── Lire la source ───────────────────────────────────────────

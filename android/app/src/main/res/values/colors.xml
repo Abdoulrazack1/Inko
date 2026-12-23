@@ -20,7 +20,7 @@
     <color name="inko_fond">#17171b</color>
 
     <!-- PLT-12 : les widgets, téléphone en clair (values-night pour le sombre). -->
-    <color name="widget_fond">#fdfcfa</color>
+    <color name="widget_papier">#fdfcfa</color>
     <color name="widget_texte">#1c1b19</color>
     <color name="widget_doux">#4c4940</color>
     <color name="widget_vif">#9d3f11</color>
