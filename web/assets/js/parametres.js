@@ -386,15 +386,13 @@
         // du profil (nom affiché sur le profil public et les commentaires).
         if (dangerCard) dangerCard.style.display = 'none';
         body.innerHTML = `
-            <div class="set-field">
-                <!-- Audit QUAL-05 : le libellé existait mais n'était RELIÉ à
-                     rien — un label sans attribut "for" ne nomme aucun champ.
-                     Il est lu comme du texte décoratif, et le champ reste
-                     anonyme pour un lecteur d'écran. -->
-                <label for="inpUsername">Nom d'utilisateur</label>
-                <div style="display:flex;gap:8px">
+            <div class="set-row">
+                <!-- Audit QUAL-05 : relié à son champ, sinon un lecteur d'écran
+                     ne sait pas ce qu'on remplit. -->
+                <label class="set-row-label" for="inpUsername">Nom d'utilisateur</label>
+                <div class="set-nom">
                     <input class="set-input" id="inpUsername" value="${MH.esc(user.username)}">
-                    <button class="btn btn-secondary btn-sm" id="btnSaveUsername" style="flex-shrink:0">Enregistrer</button>
+                    <button class="btn btn-secondary btn-sm" id="btnSaveUsername">Enregistrer</button>
                 </div>
             </div>`;
 

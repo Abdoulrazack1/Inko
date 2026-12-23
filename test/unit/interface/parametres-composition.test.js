@@ -56,11 +56,15 @@ test('deux cent dix-neuf lignes ne tiennent pas dans une carte', () => {
     assert.match(JS, /plus\.setAttribute\('aria-expanded', String\(!ouvert\)\)/);
 });
 
-test('une section n’est ni un fond ni un cadre', () => {
-    // Trente-cinq boîtes du même gris : l'espace et un filet entre les lignes suffisent.
+test('une section est une carte, sans trait ni ombre', () => {
+    // UXD-104. Trente-cinq boîtes à la suite ne se lisaient pas ; depuis qu'une
+    // seule rubrique est ouverte, il y en a deux à sept, et le fond les sépare.
     const c = regle('.set-card');
     assert.ok(c, '.set-card');
-    assert.ok(!/border|background|box-shadow/.test(c), c);
+    assert.match(c, /background: var\(--bg2\)/);
+    assert.ok(!/border:|box-shadow/.test(c), c);
+    // Une rubrique porte la même couleur dans la liste et en tête.
+    for (const g of HTML.matchAll(/<li data-groupe="([a-z]+)" data-signe="[^"]"/g)) assert.match(CSS, new RegExp(`\\[data-groupe="${g[1]}"\\] \\{ --genre-h: \\d+; \\}`), g[1]);
     assert.match(regle('.set-row'), /border-top: 1px solid var\(--border\)/);
     // Seule la zone de danger se colore, et par son titre.
     assert.match(regle('.danger-zone h2'), /color: var\(--red-text\)/);
