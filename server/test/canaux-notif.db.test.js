@@ -160,6 +160,14 @@ test('ce qui arrive dans la cloche part par les canaux actifs, en un seul messag
     assert.equal(m.title, '3 nouveautés sur Inko');
     assert.match(m.body, /Série 1 · Chap. 1\n• Série 2/);
 
+    // La base répond dans le désordre : le message garde l'ordre d'arrivée.
+    recues.length = 0;
+    const requete = pool.query, retards = [60, 5, 30];
+    pool.query = async (...a) => { if (/FROM notif_canaux/.test(String(a[0]))) await new Promise((ok) => setTimeout(ok, retards.shift() || 0)); return requete.apply(pool, a); };
+    try { await Promise.all([1, 2, 3].map((n) => C.relayer(idAdmin, { title: 'Nouveau chapitre', body: `Tome ${n}` }))); } finally { pool.query = requete; }
+    await C.viderTout();
+    assert.equal(JSON.parse(recues[0].corps).body, '• Tome 1\n• Tome 2\n• Tome 3');
+
     // Un échec se lit dans la liste, un canal en pause se tait, un autre compte n'y touche pas.
     const [c] = (await route(C.lister, { user: idAdmin })).corps.canaux;
     assert.equal((await route(C.retirer, { user: idMembre, params: { id: c.id } })).statut, 404);

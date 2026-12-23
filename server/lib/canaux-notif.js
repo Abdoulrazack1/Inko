@@ -208,17 +208,22 @@ function vider(id) {
     if (!f) return Promise.resolve();
     files.delete(id);
     clearTimeout(f.minuteur);
-    return envoyerEtNoter(f.canal, composer(f.lot)).catch((e) => console.warn(`[notif] canal ${f.canal.type} :`, e.expose ? e.message : e.code || 'échec'));
+    const lot = f.lot.sort((a, b) => a.rang - b.rang).map((x) => x.payload);
+    return envoyerEtNoter(f.canal, composer(lot)).catch((e) => console.warn(`[notif] canal ${f.canal.type} :`, e.expose ? e.message : e.code || 'échec'));
 }
+// Trois nouveautés arrivent d'un coup et chacune cherche ses canaux en base :
+// les réponses reviennent dans un autre ordre. Le rang est pris à l'arrivée.
+let arrivees = 0;
 async function relayer(userId, payload) {
+    const arrivee = { payload: payload || {}, rang: ++arrivees };
     let canaux;
     try { canaux = await canauxDe(userId, true); } catch (e) { return; }   // table pas encore créée
     for (const c of canaux) {
         const f = files.get(c.id);
-        if (f) { f.lot.push(payload || {}); continue; }
+        if (f) { f.lot.push(arrivee); continue; }
         const minuteur = setTimeout(() => vider(c.id), ATTENTE[c.type] || ATTENTE.autres);
         minuteur.unref();
-        files.set(c.id, { canal: c, lot: [payload || {}], minuteur });
+        files.set(c.id, { canal: c, lot: [arrivee], minuteur });
     }
 }
 const viderTout = () => Promise.all([...files.keys()].map(vider));
