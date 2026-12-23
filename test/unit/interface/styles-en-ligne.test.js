@@ -21,7 +21,7 @@ const ADMIS = {
     'livre-vers-epub.js': [/^text-align:(center|right)$/, /^\$\{esc\(style\)\}$/],   // du contenu de livre, pas de l'interface
 };
 /** Le reste à reprendre : ce nombre ne fait que descendre. */
-const RESTE = { 'music.js': 14, 'hub.js': 24 };
+const RESTE = { 'hub.js': 24 };
 /** Appelé par aucune page (test/unit/mobile/paquet-sans-orphelins.test.js). */
 const ORPHELINS = new Set(['hero3d.js']);
 

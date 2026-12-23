@@ -122,6 +122,9 @@ before(async () => {
     app.use('/api', notFound);
     app.use(errorHandler);
     await new Promise((ok) => { serveur = app.listen(0, '127.0.0.1', ok); });
+    // Une route lente laisse les autres connexions au repos plus de cinq secondes :
+    // le serveur les fermait au moment où l'essai suivant les reprenait (ECONNRESET).
+    serveur.keepAliveTimeout = 60000;
     BASE = `http://127.0.0.1:${serveur.address().port}/api`;
     jeton = await creerCompte();
     disponible = true;

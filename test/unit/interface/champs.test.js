@@ -72,16 +72,11 @@ test('aucune famille ne redéclare ce que le contrat porte', () => {
         `ces déclarations doublent le contrat :\n  ${fautes.join('\n  ')}`);
 });
 
-test('deux champs restent hors contrat, et c\'est voulu', () => {
-    // `.im-input` vit dans le panneau de musique, sombre dans les quatre
-    // thèmes comme la chrome d'un lecteur vidéo ; ses blancs en dur y sont
-    // justes. `.nf-champ` est une recherche posée à même une barre d'outils,
-    // sans fond ni bordure. Les router les casserait.
-    const musique = lire('web/assets/css/music.css');
-    assert.match(musique, /\.im-panel\{[^}]*background:rgba\(18,18,22/,
-        'le panneau de musique est sombre en toutes éditions — c’est ce qui justifie l’exception');
-    assert.ok(!/\.im-input[^}]*var\(--champ-/.test(musique),
-        '.im-input ne doit pas prendre le contrat');
+test('un seul champ reste hors contrat, et c\'est voulu', () => {
+    // `.nf-champ` est une recherche posée à même une barre d'outils, sans fond
+    // ni bordure : le contrat la casserait. Celui du lecteur de musique l'a
+    // rejoint quand son panneau a pris les couleurs du thème.
+    assert.ok(!/\.im-input/.test(lire('web/assets/css/music.css')), 'le lecteur de musique utilise .champ');
 });
 
 test('un champ refusé le dit à l\'œil ET à la voix', () => {

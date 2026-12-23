@@ -1635,7 +1635,7 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
 /* Toast — verre dépoli, liseré d'accent, apparition ressort */
 #mh-toasts {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 9999;
-  bottom: 26px; bottom: calc(16px + var(--mh-barre-onglets, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: 26px; bottom: calc(16px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + env(safe-area-inset-bottom, 0px));
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
   width: max-content; max-width: calc(100vw - 24px); pointer-events: none;
 }
