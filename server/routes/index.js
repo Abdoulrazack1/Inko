@@ -178,6 +178,17 @@ router.put   ('/me/cles-acces/:id',      auth.authRequired, schema({ nom: T.text
 router.delete('/me/cles-acces/:id',      auth.authRequired, Cles.retirer);
 router.post  ('/auth/cle-acces/options', authLimiter, schema({}), Cles.optionsConnexion);
 router.post  ('/auth/cle-acces',         authLimiter, schema({ ...cleSignee, signature: T.texte(4096).requis(), userHandle: T.texte(255) }), Cles.entrer);
+// CPT-17 : le fournisseur d'identité du foyer (Authelia, Authentik, Keycloak…)
+const Oidc = require('../controllers/oidc.controller');
+router.post('/auth/oidc/depart',     authLimiter, schema({ retour: T.texte(300) }), Oidc.depart);
+router.get ('/auth/oidc/retour',     Oidc.retour);
+router.post('/auth/oidc/terminer',   authLimiter, schema({ code: T.texte(32) }), Oidc.terminer);
+router.get   ('/me/oidc',            auth.authRequired, Oidc.mien);
+router.post  ('/me/oidc/lier',       auth.authRequired, authLimiter, schema({ motDePasse: T.texte(1024) }), Oidc.lier);
+router.delete('/me/oidc',            auth.authRequired, writeLimiter, Oidc.delier);
+router.get   ('/app/oidc',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Oidc.lire);
+router.put   ('/app/oidc',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ emetteur: T.texte(255).requis(), client: T.texte(255).requis(), secret: T.texte(1024), nom: T.texte(40), creer: T.booleen() }), Oidc.regler);
+router.delete('/app/oidc',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, Oidc.oublier);
 router.post('/auth/logout', schema({}), Auth.logout);
 // CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »
 router.post('/auth/profils', schema({ jetons: T.liste(T.texte(2048), 50) }), Profils.liste);

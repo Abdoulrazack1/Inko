@@ -899,6 +899,13 @@
                 profilOuvert();
                 return r;
             },
+            // CPT-17 : le fournisseur d'identité du foyer.
+            oidcDepart(retour) { return post('/auth/oidc/depart', retour ? { retour } : {}); },
+            async oidcTerminer(code) {
+                const r = await post('/auth/oidc/terminer', code ? { code } : {});
+                if (r.user) { _user = r.user; _token = r.token; persist(); profilOuvert(); }
+                return r;
+            },
             async google(credential) {
                 const r = await post('/auth/google', { credential });
                 _user = r.user; _token = r.token; persist();
@@ -1428,6 +1435,13 @@
             doubleAuthActiver:     (code) => post('/me/2fa/activer', { code }),
             doubleAuthSecours:     (code) => post('/me/2fa/secours', { code }),
             doubleAuthDesactiver:  (code) => post('/me/2fa/desactiver', { code }),
+            // CPT-17 : mon compte chez le fournisseur d'identité, et son réglage (administrateur).
+            oidc:        ()          => get('/me/oidc'),
+            oidcLier:    (motDePasse) => post('/me/oidc/lier', motDePasse ? { motDePasse } : {}),
+            oidcDelier:  ()          => del('/me/oidc'),
+            oidcHub:     ()          => get('/app/oidc'),
+            oidcRegler:  (c)         => put('/app/oidc', c),
+            oidcArreter: ()          => del('/app/oidc'),
             // CPT-13 : clés d'accès.
             clesAcces:   ()          => get('/me/cles-acces'),
             cleOptions:  (motDePasse) => post('/me/cles-acces/options', motDePasse ? { motDePasse } : {}),

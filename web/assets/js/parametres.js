@@ -417,6 +417,8 @@
         if (window.INKO_AUTONOME) for (const id of ['cardClesAcces', 'cardDoubleAuth']) document.getElementById(id).hidden = true;
         else {
             window.MHClesAcces?.peindre(document.getElementById('clesAccesZone'));   // CPT-13
+            window.MHOidc?.peindre(document.getElementById('oidcZone'));   // CPT-17
+            window.MHOidc?.monterHub();
             window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
         }
         renderSessions();
@@ -1029,7 +1031,7 @@
     }
 
     // ── CPT-16 : journal des connexions ──
-    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur', 'cle-acces': 'clé d’accès', 'code-2fa': 'code de double authentification' };
+    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur', 'cle-acces': 'clé d’accès', oidc: 'fournisseur d’identité', 'code-2fa': 'code de double authentification' };
     /** Les échecs des 30 derniers jours, ce qu'on veut savoir d'un coup d'œil. */
     function echecsRecents(lignes, maintenant = Date.now()) {
         return lignes.filter(l => !l.reussie && maintenant - new Date(l.at).getTime() < 30 * 86400e3).length;

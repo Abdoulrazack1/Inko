@@ -157,6 +157,12 @@
       <div id="clesAccesZone"><div class="set-row set-row--attente" aria-hidden="true"><i class="skeleton"></i><i class="skeleton"></i></div></div>
     </div>
 
+    <!-- CPT-17 : le fournisseur d'identité du foyer, s'il y en a un sur ce hub. -->
+    <div class="set-card" data-groupe="compte" id="cardOidc" hidden>
+      <h2 id="oidcTitre">Compte relié</h2>
+      <div id="oidcZone"></div>
+    </div>
+
     <!-- CPT-12 : double authentification (masquée en mode sans hub ou sans compte). -->
     <div class="set-card" data-groupe="compte" id="cardDoubleAuth">
       <h2>Double authentification</h2>
@@ -976,6 +982,40 @@
       <div id="modComptes"></div>
     </div>
 
+    <!-- CPT-17 : Authelia, Authentik, Keycloak… (administrateur) -->
+    <div class="set-card" data-groupe="hub" id="cardOidcHub" hidden>
+      <h2>Fournisseur d’identité</h2>
+      <div class="sub">Un seul compte pour tous les services de la maison : Authelia, Authentik, Keycloak, Pocket ID, ou tout autre fournisseur OpenID Connect.</div>
+      <p class="set-row-desc" id="oidcEtat" role="status"></p>
+      <form id="oidcForm" class="dist-form">
+        <label class="set-row-label" for="oidcRetour">1. Chez lui, crée un client avec cette adresse de retour</label>
+        <div class="oidc-retour">
+          <input class="set-input" id="oidcRetour" type="text" readonly>
+          <button type="button" class="btn btn-secondary btn-sm" id="oidcCopier">Copier</button>
+        </div>
+        <label class="set-row-label" for="oidcEmetteur">2. Son adresse</label>
+        <input class="set-input" id="oidcEmetteur" type="url" autocomplete="off" required placeholder="https://auth.exemple.fr">
+        <label class="set-row-label" for="oidcClient">3. L’identifiant du client</label>
+        <input class="set-input" id="oidcClient" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required placeholder="inko">
+        <label class="set-row-label" for="oidcSecret">4. Le secret du client</label>
+        <input class="set-input" id="oidcSecret" type="password" autocomplete="new-password">
+        <label class="set-row-label" for="oidcNom">Nom sur le bouton (facultatif)</label>
+        <input class="set-input" id="oidcNom" type="text" autocomplete="off" maxlength="40" placeholder="Authelia">
+        <div class="set-row set-row--bascule">
+          <label for="oidcCreer">
+            <span class="set-row-label" id="oidcCreerNom">Créer un compte à la première connexion</span>
+            <span class="set-row-desc" id="oidcCreerAide">Sinon, seuls les comptes qui existent déjà peuvent entrer.</span>
+          </label>
+          <input type="checkbox" class="bascule" id="oidcCreer" aria-labelledby="oidcCreerNom" aria-describedby="oidcCreerAide">
+        </div>
+        <p class="reseau-erreur" id="oidcErreur" role="alert" hidden></p>
+        <div class="dist-actions">
+          <button type="submit" class="btn btn-secondary btn-sm">Vérifier et enregistrer</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="oidcArreter" hidden>Arrêter</button>
+        </div>
+      </form>
+    </div>
+
     <!-- JOURNAL DU SERVEUR (HUB-05) -->
     <div class="set-card" data-groupe="hub" id="journalServeurCard" hidden>
       <h2>Journal du serveur</h2>
@@ -1180,6 +1220,7 @@
   <script src="assets/js/diagnostic.js"></script>
   <script src="assets/js/double-auth.js"></script>
   <script src="assets/js/cles-acces.js"></script>
+  <script src="assets/js/oidc.js"></script>
   <script src="assets/js/sauvegarde-chiffree.js"></script>
   <script src="assets/js/invitations.js"></script>
   <script src="assets/js/moderation.js"></script>

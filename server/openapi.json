@@ -819,6 +819,106 @@
         }
       }
     },
+    "/auth/oidc/depart": {
+      "post": {
+        "summary": "L’adresse où se connecter chez le fournisseur d’identité",
+        "x-summary-en": "The address where to sign in with the identity provider",
+        "operationId": "Oidc_depart",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "retour": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/auth/oidc/retour": {
+      "get": {
+        "summary": "Où le fournisseur d’identité renvoie le navigateur",
+        "x-summary-en": "Where the identity provider sends the browser back",
+        "operationId": "Oidc_retour",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/auth/oidc/terminer": {
+      "post": {
+        "summary": "Ouvre la session au retour du fournisseur d’identité",
+        "x-summary-en": "Opens the session when back from the identity provider",
+        "operationId": "Oidc_terminer",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "maxLength": 32
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "summary": "Le compte de la session en cours",
@@ -1635,6 +1735,115 @@
           },
           "401": {
             "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/oidc": {
+      "get": {
+        "summary": "Dit si ton compte est relié au fournisseur d’identité",
+        "x-summary-en": "Says whether your account is linked to the identity provider",
+        "operationId": "Oidc_mien",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Délie ton compte du fournisseur d’identité",
+        "x-summary-en": "Unlinks your account from the identity provider",
+        "operationId": "Oidc_delier",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/oidc/lier": {
+      "post": {
+        "summary": "Relie ton compte au fournisseur d’identité",
+        "x-summary-en": "Links your account to the identity provider",
+        "operationId": "Oidc_lier",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motDePasse": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
           }
         }
       }
@@ -13539,6 +13748,141 @@
         "summary": "Montre une ligne d’essai sur Discord pendant une minute",
         "x-summary-en": "Shows a test line on Discord for one minute",
         "operationId": "Discord_essayer",
+        "tags": [
+          "Réglages et données"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/app/oidc": {
+      "get": {
+        "summary": "Le fournisseur d’identité réglé sur le hub",
+        "x-summary-en": "The identity provider set on the hub",
+        "operationId": "Oidc_lire",
+        "tags": [
+          "Réglages et données"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "put": {
+        "summary": "Règle le fournisseur d’identité",
+        "x-summary-en": "Sets the identity provider",
+        "operationId": "Oidc_regler",
+        "tags": [
+          "Réglages et données"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "emetteur": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "client": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "secret": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "nom": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "creer": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "emetteur",
+                  "client"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Arrête la connexion par le fournisseur d’identité",
+        "x-summary-en": "Stops signing in with the identity provider",
+        "operationId": "Oidc_oublier",
         "tags": [
           "Réglages et données"
         ],

@@ -45,7 +45,18 @@
         <button type="submit" class="btn btn-primary">Se connecter</button>
         <!-- CPT-13 : n'apparaît que si ce hub a des clés et que ce navigateur sait s'en servir. -->
         <button type="button" class="btn btn-secondary" id="cxCle" hidden>Utiliser une clé d’accès</button>
+        <!-- CPT-17 : n'apparaît que si ce hub a un fournisseur d'identité. -->
+        <button type="button" class="btn btn-secondary" id="cxOidc" hidden></button>
         <button type="button" class="cx-lien" id="cxVersOubli">Mot de passe oublié ?</button>
+      </form>
+
+      <!-- CPT-17 : de retour du fournisseur, quand le compte a la double authentification. -->
+      <form class="cx-form" id="cxOidcCode" novalidate hidden>
+        <label>Code de double authentification<input class="champ" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="11" spellcheck="false" required></label>
+        <p class="cx-aide">Le code à six chiffres de ton application d’authentification, ou un code de secours.</p>
+        <p class="cx-erreur" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary">Continuer</button>
+        <button type="button" class="cx-lien" data-retour>Retour à la connexion</button>
       </form>
 
       <form class="cx-form" id="cxInscription" role="tabpanel" aria-labelledby="cxOngletInscription" novalidate hidden>
@@ -95,6 +106,7 @@
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
   <script src="assets/js/cles-acces.js"></script>
+  <script src="assets/js/oidc.js"></script>
   <script src="assets/js/connexion.js"></script>
   <script src="assets/js/pwa.js"></script>
   <span id="page-prete" hidden></span>

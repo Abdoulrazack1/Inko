@@ -146,4 +146,4 @@ async function enService() {
     try { const [[r]] = await pool.query('SELECT 1 AS ok FROM cles_acces LIMIT 1'); return !!r; } catch (e) { return false; }
 }
 
-module.exports = { lister, optionsCreation, creer, renommer, retirer, optionsConnexion, entrer, enService };
+module.exports = { lister, optionsCreation, creer, renommer, retirer, optionsConnexion, entrer, enService, confirme };
