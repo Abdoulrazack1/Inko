@@ -24,7 +24,7 @@
         const bio = await empreinteDisponible();
         const peindre = () => {
             const c = lire();
-            etat.textContent = !peut ? 'Indisponible ici : ouvrez Inko dans l’application, ou sur une adresse https.'
+            etat.textContent = !peut ? 'Indisponible ici : ouvre Inko dans l’application, ou sur une adresse https.'
                 : c ? 'Activé : un code est demandé à l’ouverture.' : 'Désactivé.';
             zone.innerHTML = !peut ? '' : c
                 ? '<button type="button" class="btn btn-secondary btn-sm" data-verrou="changer">Changer le code</button> <button type="button" class="btn btn-ghost btn-sm" data-verrou="retirer">Retirer le verrou</button>'

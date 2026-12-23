@@ -2155,7 +2155,7 @@
                     : API.me.unmarkChaptersBulk(manga.id, change.flatMap(c => window.MH.equipes.idsDe(c)))), () => { MH.fermerAnnulation(); peindre(!oui); });
             };
             const s = change.length > 1 ? 's' : '';
-            MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? 'comme lu' : 'non lu'}${s}.`, { surAnnulation: () => poser(!lu) });
+            MH.annuler(`${change.length} chapitre${s} marqué${s} ${lu ? `comme lu${s}` : `non lu${s}`}.`, { surAnnulation: () => poser(!lu) });
             MH.vibrer?.('succes');
             return poser(lu);
         }

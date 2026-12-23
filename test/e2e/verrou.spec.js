@@ -70,6 +70,6 @@ test('trop d’essais : une attente avant de réessayer', async ({ page }) => {
     }
     await ecran.getByLabel('Code').fill('9753');
     await ecran.getByRole('button', { name: 'Déverrouiller' }).click();
-    await expect(ecran.locator('.mh-verrou-erreur')).toContainText('Trop d’essais. Réessayez dans');
+    await expect(ecran.locator('.mh-verrou-erreur')).toContainText('Trop d’essais. Réessaie dans');
     await page.evaluate(() => localStorage.removeItem('inko_verrou'));
 });

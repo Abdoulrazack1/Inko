@@ -883,7 +883,7 @@
                 let phrase = null;
                 if (b.dataset.enc) {
                     phrase = await MH.prompt('Cette sauvegarde est chiffree.', {
-                        title: 'Phrase secrete', placeholder: 'BACKUP_PASSPHRASE', okText: 'Continuer' });
+                        title: 'Phrase secrète', placeholder: 'BACKUP_PASSPHRASE', okText: 'Continuer' });
                     if (phrase === null) return;
                 }
                 b.disabled = true;

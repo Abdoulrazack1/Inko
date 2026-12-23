@@ -25,6 +25,7 @@
     // Audit AMEL-85 : index normalisé (casse, accents, apostrophes, ponctuation
     // finale). Sert de repli quand le texte a été légèrement reformulé.
     let normMap = {};
+    let anglais = new Set();
     let patterns = [];    // [RegExp, remplacement]
     let active = false;   // traduction runtime active (lang !== 'fr')
     let observer = null;
@@ -60,6 +61,19 @@
     const originalAttr = new WeakMap(); // élément → { attribut: valeur française }
     let docTitleFr = null;            // titre de page d'origine
 
+    // « Retour (Paramètres) », « vue à l'instant » : ce qu'un motif capture est
+    // parfois un texte de l'app. Entre guillemets, c'est un titre ou un nom
+    // choisi par la personne : il reste comme elle l'a écrit.
+    const QUAND = /^(il y a|hier|aujourd|dans \d|à l.instant)/;
+    function remplir(modele, m) {
+        return modele.replace(/(“?)\$(\d)/g, (_, guillemet, k) => {
+            const v = m[k] ?? '';
+            if (guillemet) return guillemet + v;
+            const mot = v.trim(), dit = strMap[mot] ?? (QUAND.test(mot) ? trText(mot) : mot);
+            return v.replace(mot, () => dit);
+        });
+    }
+
     // Traduit une chaîne en préservant ses espaces de bord (fragments de nœuds)
     function trText(s) {
         if (!active || !s) return s;
@@ -69,7 +83,14 @@
         const hit = strMap[t];
         if (hit !== undefined) return lead + hit + tail;
         for (let i = 0; i < patterns.length; i++) {
-            if (patterns[i][0].test(t)) return lead + t.replace(patterns[i][0], patterns[i][1]) + tail;
+            const m = patterns[i][0].exec(t);
+            if (m) return lead + remplir(patterns[i][1], m) + tail;
+        }
+        // « 12 séries · à jour · 3 jamais vérifiées » : chaque partie se traduit
+        // seule, au lieu d'un motif par combinaison possible.
+        if (t.includes(' · ')) {
+            const parts = t.split(' · '), rendues = parts.map(trText);
+            if (rendues.some((r, i) => r !== parts[i])) return lead + rendues.join(' · ') + tail;
         }
         // Audit AMEL-85 : repli sur une correspondance NORMALISEE. La cle est
         // le texte francais EXACT — remplacer une apostrophe droite par une
@@ -80,6 +101,10 @@
         // correctif, gros chantier) : il empeche les reformulations MINEURES
         // de casser. Une vraie reecriture reste non traduite, et c'est le
         // controle CI qui la signale.
+        //
+        // Un texte déjà anglais n'y passe pas : « Resume » (reprendre) se
+        // normalise comme « Résumé », et le bouton affichait « Summary ».
+        if (anglais.has(t)) return s;
         const n = normaliser(t);
         const approx = normMap[n];
         if (approx !== undefined) return lead + approx + tail;
@@ -355,6 +380,7 @@
 
     // Un texte déjà accordé doit se traduire comme sa phrase d'origine :
     // « 3 chapitre(s) », « 3 chapitres » et « 1 chapitre » sont le même motif.
+    const precision = (re) => re.source.replace(/\((?:\?:)?[^()]*\)[?*+]?/g, '').replace(/[\\^$?]/g, '').length;
     const sansMarque = (motif) => motif.replace(/\\\((s|x)\\\)/g, '(?:\\($1\\)|$1)?');
 
     MH.loadI18n = async (lang) => {
@@ -378,11 +404,15 @@
                 // La première occurrence gagne — deux libellés que la
                 // normalisation confond auraient la même traduction.
                 normMap = {};
+                anglais = new Set(Object.values(strMap));
                 for (const [fr, en] of Object.entries(strMap)) {
                     const n = normaliser(fr);
                     if (normMap[n] === undefined) normMap[n] = en;
                 }
-                patterns = (data.patterns || []).map(p => { try { return [new RegExp(sansMarque(p[0])), p[1]]; } catch (e) { return null; } }).filter(Boolean);
+                patterns = (data.patterns || []).map(p => { try { return [new RegExp(sansMarque(p[0])), p[1]]; } catch (e) { return null; } }).filter(Boolean)
+                    // Le motif qui dit le plus de mots passe d'abord : « Modifier (.+) »
+                    // n'attrape plus « Modifier le raccourci (.+) ».
+                    .sort((a, b) => precision(b[0]) - precision(a[0]));
             } catch (e) { dict = {}; strMap = {}; patterns = []; normMap = {}; active = false; }
         } else {
             dict = {}; strMap = {}; patterns = []; normMap = {};

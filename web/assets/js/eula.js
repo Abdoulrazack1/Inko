@@ -36,11 +36,11 @@
                     border-radius:14px;padding:28px 30px;color:#f0f0f2;box-shadow:0 24px 80px rgba(0,0,0,.6)">
             <div style="font-size:var(--t-l);font-weight:700;margin-bottom:10px">Conditions non acceptees</div>
             <div style="font-size:var(--t-s);line-height:1.65;color:#a8a8b3">
-                Tu as refuse les conditions d'utilisation. Inko ne s'ouvrira pas tant que ce choix
-                n'aura pas change — c'est ce que « refuser » veut dire.
+                Tu as refusé les conditions d'utilisation. Inko ne s'ouvrira pas tant que ce choix
+                n'aura pas changé — c'est ce que « refuser » veut dire.
                 <br><br>
-                Rien n'a ete supprime : ta bibliotheque, ta progression et tes reglages sont intacts
-                sur cet appareil et te seront rendus si tu reviens sur ta decision.
+                Rien n'a été supprimé : ta bibliothèque, ta progression et tes réglages sont intacts
+                sur cet appareil et te seront rendus si tu reviens sur ta décision.
             </div>
             <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap">
                 <a href="https://github.com/Abdoulrazack1/Inko#readme" target="_blank" rel="noopener noreferrer"
@@ -49,7 +49,7 @@
                 <button id="mh-eula-revenir"
                         style="background:#ff6b1a;border:none;color:#fff;padding:12px 18px;border-radius:8px;min-height:44px;
                                font-size:var(--t-s);font-weight:600;cursor:pointer;font-family:inherit">
-                    Revenir sur ma decision
+                    Revenir sur ma décision
                 </button>
             </div>
         </div>`;

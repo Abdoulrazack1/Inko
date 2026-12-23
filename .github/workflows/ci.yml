@@ -134,12 +134,6 @@ jobs:
       - name: Vérifier la liste de précache du service worker
         run: node scripts/build/gen-precache.js --check && node scripts/build/gen-versions.js --check && node scripts/build/gen-aide.js --check
 
-      # Audit I18N-03 : la traduction se fait par correspondance EXACTE du texte
-      # source français. Reformuler un libellé casse sa traduction en silence —
-      # rien ne le signalait, ni au build ni à l'exécution.
-      - name: Vérifier la couverture i18n
-        run: node scripts/qualite/check-i18n.js --check
-
       # Audit AMEL-119 : la reference d'API est DERIVEE du routeur. Une
       # documentation ecrite a la main diverge au premier ajout de route.
       - name: Vérifier la référence d'API
@@ -193,6 +187,10 @@ jobs:
       # Garde-fou anti-catch-muet (audit B-3) : no-empty sur assets/js.
       - name: Install ESLint
         run: npm ci --no-audit --no-fund
+      # I18N-03 et A11-01 : la traduction se fait par correspondance EXACTE du
+      # texte français. Reformuler un libellé casse sa traduction en silence.
+      - name: Tout texte a sa traduction anglaise
+        run: node scripts/qualite/check-i18n.js
       - name: Lint frontend (no-empty)
         run: npm run lint
       # CI-06 : serveur, scripts et extensions — en avertissements pour
