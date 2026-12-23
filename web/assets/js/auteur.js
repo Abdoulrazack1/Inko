@@ -17,6 +17,37 @@
     const nom = (new URLSearchParams(location.search).get('nom') || '').trim().slice(0, 120);
     const href = (s) => `serie.html?id=${encodeURIComponent(s.id)}&source=${encodeURIComponent(s.source)}`;
 
+    // Avant les couvertures, et quand aucune n'arrive : une couleur tirée du nom.
+    const teinte = [...nom].reduce((n, c) => (n * 31 + (c.codePointAt(0) || 0)) % 9973, 7) * 137.5 % 360;
+
+    // UXD-111 : trier et choisir, dès qu'il y a de quoi s'y perdre.
+    const TRIS = { recentes: 'Les plus récentes', anciennes: 'Les plus anciennes', titre: 'De A à Z' };
+    const CHOIX = { toutes: 'Toutes', chez: 'Chez toi', autres: 'À découvrir' };
+    const SEUIL = 6;
+    let tri = 'recentes', choix = 'toutes';
+    function ranger(oeuvres, fav) {
+        const l = oeuvres.filter((w) => choix === 'toutes' || suivie(w, fav) === (choix === 'chez'));
+        if (tri === 'titre') return l.sort((a, b) => a.title.localeCompare(b.title, 'fr', { numeric: true }));
+        // Une œuvre sans année va au bout, dans les deux sens.
+        return tri === 'anciennes' ? l.sort((a, b) => (a.year || 9999) - (b.year || 9999)) : l;
+    }
+    function barre(oeuvres, fav) {
+        const chez = oeuvres.filter((w) => suivie(w, fav)).length;
+        const n = { toutes: oeuvres.length, chez, autres: oeuvres.length - chez };
+        return MH.html`${chez && chez < oeuvres.length ? MH.html`<div class="au-choix" role="group" aria-label="Quelles œuvres montrer">${Object.entries(CHOIX).map(([v, l]) => MH.html`<button type="button" class="${`se-chip${choix === v ? ' on' : ''}`}" data-choix="${v}" aria-pressed="${String(choix === v)}">${l} <small>${n[v]}</small></button>`)}</div>` : ''}
+            <select class="champ au-tri" aria-label="Trier les œuvres">${Object.entries(TRIS).map(([v, l]) => MH.html`<option value="${v}" ${tri === v ? 'selected' : ''}>${l}</option>`)}</select>`;
+    }
+    /** Rien trouvé : les autres façons d'écrire ce nom. */
+    function autresFacons() {
+        const mots = nom.split(/[\s,]+/).filter(Boolean);
+        const essais = [];
+        if (mots.length === 2) essais.push([`${mots[1]} ${mots[0]}`, 'auteur.html?nom=' + encodeURIComponent(`${mots[1]} ${mots[0]}`)]);
+        if (mots.length > 1) for (const m of mots.filter((x) => x.length > 2).slice(0, 3)) essais.push([m, 'recherche.html?q=' + encodeURIComponent(m)]);
+        return MH.html`<div class="au-rien"><h2 class="mh-vide-titre">Aucune œuvre trouvée</h2>
+            <p>Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.</p>
+            ${essais.length ? MH.html`<p class="au-essais"><span>Essaie aussi</span>${essais.map(([mot, vers]) => MH.html`<a class="se-chip" href="${vers}" data-no-i18n>${mot}</a>`)}</p>` : ''}</div>`;
+    }
+
     const suivie = (w, fav) => w.sources.some((s) => fav.has(String(s.id)));
     function carte(w, fav) {
         const p = w.sources[0];
@@ -74,6 +105,7 @@
             return;
         }
         titre.textContent = nom;
+        document.getElementById('auUne').style.setProperty('--nom-h', teinte.toFixed(0));
         document.title = `Inko — ${nom}`;
         document.getElementById('auRecherche').href = 'recherche.html?q=' + encodeURIComponent(nom);
         MH.squelette(zone, { n: 12, type: 'carte' });
@@ -83,7 +115,7 @@
         const groupes = [], echecs = [];
         let fav = new Set();
         try { await window.UserData?.ready?.(); fav = await MH.getFavSet(); } catch (e) { fav = new Set(); }
-        const faits = document.getElementById('auFaits'), une = document.getElementById('auUne');
+        const faits = document.getElementById('auFaits'), une = document.getElementById('auUne'), outils = document.getElementById('auOutils');
         let eventail = false;
         const peindre = (fini) => {
             // Dans l’ordre des sources, pas dans l’ordre d’arrivée : le titre
@@ -93,14 +125,29 @@
                 ? `${oeuvres.length} œuvre(s) sur ${sources.length - echecs.length} source(s)${echecs.length ? ` ; sans réponse : ${echecs.join(', ')}` : ''}.`
                 : `${oeuvres.length} œuvre(s) pour l’instant, d’autres sources répondent encore…`;
             const miennes = oeuvres.filter((w) => suivie(w, fav)).length;
-            faits.textContent = [annees(oeuvres), miennes && `${miennes} dans ta bibliothèque`].filter(Boolean).join(' · ');
+            const quand = annees(oeuvres);
+            faits.innerHTML = MH.html`${oeuvres.length ? MH.html`<li><b>${oeuvres.length}</b> <span>${oeuvres.length > 1 ? 'œuvres' : 'œuvre'}</span></li>` : ''}
+                ${quand ? MH.html`<li><b>${quand}</b> <span>${/–/.test(quand) ? 'années' : 'année'}</span></li>` : ''}
+                ${miennes ? MH.html`<li><b>${miennes}</b> <span>dans ta bibliothèque</span></li>` : ''}`;
+            outils.hidden = oeuvres.length < SEUIL;
+            if (!outils.hidden && !outils.contains(document.activeElement)) outils.innerHTML = String(barre(oeuvres, fav));
+            // Rien trouvé : le bloc du dessous le dit déjà, l'annonce suffit ici.
+            etat.parentElement?.classList.toggle('au-barre--tue', fini && !oeuvres.length && !echecs.length);
             // Une seule fois : l'éventail ne se redistribue pas à chaque source qui répond.
             const avec = oeuvres.filter((w) => w.cover);
             if (!eventail && (fini || avec.length > 4)) eventail = MH.eventail(une, avec.map((w) => ({ cover: w.cover, id: w.sources[0].id })), 1);
-            if (oeuvres.length) zone.innerHTML = MH.html`<div class="se-grid">${oeuvres.map((w) => carte(w, fav))}</div>`;
-            else if (fini) zone.replaceChildren(MH.etatVide({ titre: 'Aucune œuvre trouvée', texte: 'Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.' }));
+            if (oeuvres.length) zone.innerHTML = MH.html`<div class="se-grid">${ranger(oeuvres, fav).map((w) => carte(w, fav))}</div>`;
+            else if (fini) zone.innerHTML = String(autresFacons());
             if (fini) zone.removeAttribute('aria-busy');
         };
+        // Changer de tri ou de choix ne redemande rien aux sources.
+        let termine = false;
+        const refaire = (sel) => { outils.innerHTML = ''; peindre(termine); /** @type {HTMLElement|null} */ (outils.querySelector(sel))?.focus(); };
+        outils.addEventListener('click', (e) => {
+            const b = /** @type {HTMLElement|null} */ (/** @type {Element} */ (e.target).closest('[data-choix]'));
+            if (b) { choix = b.dataset.choix || 'toutes'; refaire(`[data-choix="${choix}"]`); }
+        });
+        outils.addEventListener('change', (e) => { tri = /** @type {HTMLSelectElement} */ (e.target).value; refaire('.au-tri'); });
         await Promise.all(sources.map(async (s, i) => {
             try {
                 const r = await API.mangas.searchFor(s.id, { q: nom, limit: 36 });
@@ -109,6 +156,7 @@
             } catch (e) { echecs.push(s.name || s.id); }
             peindre(false);
         }));
+        termine = true;
         peindre(true);
         suivre(regrouper(groupes.filter(Boolean), nom).map((w) => w.title));
         MH.contenuPret?.('auteur');

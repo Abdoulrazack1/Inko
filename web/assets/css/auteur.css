@@ -4,10 +4,32 @@
 .au-texte { padding: var(--sp-6); }
 .au-sur { margin: 0; color: var(--text2); font-size: var(--t-s); font-weight: 600; }
 .au-page h1 { margin: var(--sp-1) 0 0; font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
-.au-faits { min-height: 1.5em; margin: var(--sp-3) 0 var(--sp-5); color: var(--text2); font-size: var(--t-l); }
+.au-faits { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); min-height: 54px; margin: var(--sp-4) 0 var(--sp-5); padding: 0; list-style: none; }
+.au-faits b { display: block; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.au-faits span { color: var(--text2); font-size: var(--t-s); }
 .au-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .au-gestes .btn { min-height: 46px; padding-inline: 20px; }
-.au-etat { margin: var(--sp-5) 0 var(--sp-4); font-size: var(--t-l); font-weight: 600; }
+.au-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); min-height: 44px; margin: var(--sp-5) 0 var(--sp-4); }
+.au-etat { margin: 0; font-size: var(--t-l); font-weight: 600; }
+.au-outils { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+.au-outils[hidden] { display: none; }
+.au-barre--tue { min-height: 0; margin-bottom: 0; }
+.au-barre--tue .au-etat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.au-choix { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.au-choix small { color: inherit; font-size: var(--t-xs); font-variant-numeric: tabular-nums; opacity: .8; }
+.au-tri { height: 40px; --champ-rayon: var(--r-pastille); }
+/* Sans couverture, l'affiche prend une couleur tirée du nom, et le pinceau la sienne. */
+@supports (color: oklch(50% 0.1 40)) {
+  html:not([data-encre]):not([data-theme="contrast"]) .au-une { background: oklch(.3 .07 var(--nom-h, 326)); }
+  html:not([data-encre]):not([data-theme="contrast"]) .au-une .eventail:empty::before { color: oklch(.58 .14 var(--nom-h, 326)); }
+}
+.au-rien { padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+.au-rien h2 { margin: 0; font-size: var(--t-xl); }
+.au-rien p { max-width: 60ch; margin: var(--sp-2) 0 0; color: var(--text2); }
+.au-rien .au-essais { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
+.au-essais span { margin-right: var(--sp-1); font-size: var(--t-s); }
+.au-essais .se-chip { background: var(--bg4); color: var(--text); text-decoration: none; }
+.au-carte .se-sources { flex-wrap: wrap; gap: 0 var(--sp-2); }
 .au-carte .se-cover { display: block; position: relative; }
 
 @media (max-width: 1000px) {
@@ -18,6 +40,11 @@
   .au-une { grid-template-columns: minmax(0, 1fr); grid-template-rows: 214px auto; align-items: end; --decor-texte: 100%; }
   .au-une .eventail { grid-row: 1; }
   .au-texte { grid-row: 2; padding: var(--sp-4); }
-  .au-faits { margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-m); }
+  .au-faits { margin: var(--sp-3) 0 var(--sp-4); }
+  .au-faits b { font-size: var(--t-xl); }
+  .au-outils:not([hidden]) { display: contents; }
+  .au-etat { flex: 1; min-width: 0; font-size: var(--t-m); }
+  .au-choix { order: 3; flex: 1 0 100%; }
+  .au-outils .se-chip, .au-essais .se-chip, .au-tri { min-height: 44px; }
   .au-gestes .btn { flex: 1 1 100%; justify-content: center; }
 }

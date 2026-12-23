@@ -37,7 +37,7 @@
       <div class="au-texte">
         <p class="au-sur">Auteur</p>
         <h1 id="auNom">Auteur</h1>
-        <p class="au-faits" id="auFaits"></p>
+        <ul class="au-faits" id="auFaits"></ul>
         <div class="au-gestes">
           <button type="button" class="btn btn-primary" id="auSuivre" aria-pressed="false" hidden></button>
           <a class="btn btn-ghost" id="auRecherche" href="recherche.html">Chercher ce nom dans les titres</a>
@@ -45,7 +45,10 @@
       </div>
       <div class="eventail" aria-hidden="true"></div>
     </div>
-    <p class="au-etat" id="auEtat" role="status" aria-live="polite">Recherche sur tes sources…</p>
+    <div class="au-barre">
+      <p class="au-etat" id="auEtat" role="status" aria-live="polite">Recherche sur tes sources…</p>
+      <div class="au-outils" id="auOutils" hidden></div>
+    </div>
     <div id="auListe" aria-busy="true"></div>
   </div>
   </main>

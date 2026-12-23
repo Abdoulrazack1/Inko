@@ -1,6 +1,7 @@
 // DEC-03 : la page d'un auteur, toutes sources réunies.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
+const { bloquantes } = require('../helpers/axe');
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
 
 const src = (id, name) => ({ id, name, type: 'manga', capabilities: ['search'] });
@@ -56,7 +57,7 @@ test('UXD-93, DEC-14 : ses couvertures en éventail, et une alerte qui se pose e
     await page.route(/\/api\/sources\/[^/]+\/mangas\/search/, (r) => r.fulfill({ json: { results: [2012, 2016, 2021].map((year, i) => ({ id: 'e' + i, title: 'Œuvre ' + i, author: 'Mori Aki', year, cover: COULEUR })) } }));
     await page.route(/\/me\/settings$/, (r) => (r.request().method() === 'PUT' ? r.fulfill({ json: { ok: true } }) : r.continue()));
     await page.goto('/auteur.html?nom=Mori%20Aki');
-    await expect(page.locator('#auFaits')).toHaveText('2012 – 2021');
+    await expect(page.locator('#auFaits')).toHaveText(/3 œuvres\s+2012 – 2021 années/);
     await expect(page.locator('#auUne .ev-carte')).toHaveCount(3);
     const alerte = page.getByRole('button', { name: 'Me prévenir des nouveautés' });
     await alerte.click();
@@ -67,4 +68,39 @@ test('UXD-93, DEC-14 : ses couvertures en éventail, et une alerte qui se pose e
     await page.locator('#auSuivre').click();
     await expect(alerte).toBeVisible();
     expect(await page.evaluate(() => window.UserData.getRecherches().length)).toBe(0);
+});
+
+test('UXD-111 : trier, et ne montrer que celles qu’on n’a pas', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    let demandes = 0;
+    await page.route(/\/api\/sources(\?|$)/, (r) => r.fulfill({ json: [src('alpha', 'Alpha')] }));
+    await page.route(/\/api\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [{ mangaId: 'o1', title: 'Baleine', source: 'alpha' }] }));
+    await page.route(/\/api\/sources\/[^/]+\/mangas\/search/, (r) => { demandes++; return r.fulfill({ json: { results: ['Zinc', 'Baleine', 'Corail', 'Dune', 'Écume', 'Aube'].map((title, i) => ({ id: 'o' + i, title, author: 'Mori Aki', year: i ? 2010 + i : null })) } }); });
+    await page.goto('/auteur.html?nom=Mori%20Aki');
+    const titres = page.locator('.au-carte .se-title');
+    await expect(titres).toHaveText(['Aube', 'Écume', 'Dune', 'Corail', 'Baleine', 'Zinc']);
+    // Sans année, « Zinc » reste au bout dans les deux sens.
+    await page.getByLabel('Trier les œuvres').selectOption('anciennes');
+    await expect(titres).toHaveText(['Baleine', 'Corail', 'Dune', 'Écume', 'Aube', 'Zinc']);
+    await page.getByLabel('Trier les œuvres').selectOption('titre');
+    await expect(titres).toHaveText(['Aube', 'Baleine', 'Corail', 'Dune', 'Écume', 'Zinc']);
+    await page.getByRole('button', { name: 'À découvrir 5' }).click();
+    await expect(titres).toHaveCount(5);
+    await expect(page.getByRole('button', { name: 'À découvrir 5' })).toBeFocused();
+    await page.getByRole('button', { name: 'Chez toi 1' }).click();
+    await expect(titres).toHaveText(['Baleine']);
+    expect(demandes).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const { nombre, rapport } = await bloquantes(page);
+    expect(nombre, rapport).toBe(0);
+});
+
+test('UXD-111 : rien trouvé, on propose d’autres écritures du nom', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.route(/\/api\/sources(\?|$)/, (r) => r.fulfill({ json: [src('alpha', 'Alpha')] }));
+    await page.route(/\/api\/sources\/[^/]+\/mangas\/search/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
+    await page.goto('/auteur.html?nom=Mori%20Aki');
+    await expect(page.locator('.au-essais a')).toHaveText(['Aki Mori', 'Mori', 'Aki']);
+    await expect(page.locator('.au-essais a').first()).toHaveAttribute('href', 'auteur.html?nom=Aki%20Mori');
+    await expect(page.locator('#auOutils')).toBeHidden();
 });

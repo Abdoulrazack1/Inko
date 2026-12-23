@@ -20,6 +20,17 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Les plus récentes": "Newest first",
+    "Les plus anciennes": "Oldest first",
+    "De A à Z": "A to Z",
+    "À découvrir": "To discover",
+    "Quelles œuvres montrer": "Which works to show",
+    "Trier les œuvres": "Sort works",
+    "œuvres": "works",
+    "œuvre": "work",
+    "années": "years",
+    "année": "year",
+    "Essaie aussi": "Also try",
     "D’autres façons de remplir ta bibliothèque": "Other ways to fill your library",
     "Des livres libres de droits": "Free classic books",
     "Des milliers de classiques, sans rien importer.": "Thousands of classics, nothing to import.",
