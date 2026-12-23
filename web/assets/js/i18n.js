@@ -98,9 +98,14 @@
         const lead = /^\s*/.exec(s)[0], tail = /\s*$/.exec(s)[0];
         const hit = strMap[t];
         if (hit !== undefined) return lead + hit + tail;
+        let large = null;
         for (let i = 0; i < patterns.length; i++) {
             const m = patterns[i][0].exec(t);
-            if (m) return lead + remplir(patterns[i][1], m) + tail;
+            if (!m) continue;
+            // « 2 séries · à jour » n'est pas « (.+) à jour » : un trou qui avale
+            // un « · » laisserait sa moitié en français. On découpe d'abord.
+            if (m.some((v, k) => k && v && /(^| )·( |$)/.test(v))) { large ||= [patterns[i][1], m]; continue; }
+            return lead + remplir(patterns[i][1], m) + tail;
         }
         // « 12 séries · à jour · 3 jamais vérifiées » : chaque partie se traduit
         // seule, au lieu d'un motif par combinaison possible.
@@ -108,6 +113,7 @@
             const parts = t.split(' · '), rendues = parts.map(trText);
             if (rendues.some((r, i) => r !== parts[i])) return lead + rendues.join(' · ') + tail;
         }
+        if (large) return lead + remplir(...large) + tail;
         // Audit AMEL-85 : repli sur une correspondance NORMALISEE. La cle est
         // le texte francais EXACT — remplacer une apostrophe droite par une
         // typographique, changer une majuscule ou ajouter un point suffisait a
