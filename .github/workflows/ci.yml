@@ -197,9 +197,10 @@ jobs:
       - name: Lint frontend (no-empty)
         run: npm run lint
       # CI-06 : serveur, scripts et extensions — en avertissements pour
-      # l'instant (30 relevés, 0 erreur) : visibles dans le journal, sans
-      # bloquer, le temps de les résorber et de durcir les règles.
-      - name: Lint serveur, scripts et extensions (avertissements)
+      # l'instant : visibles dans le journal, sans bloquer, le temps de les
+      # résorber. Une règle bloque déjà : une valeur dans le texte d'une
+      # requête SQL (ING-01, regles-eslint/sql-parametre.js).
+      - name: Lint serveur, scripts et extensions
         run: npm run lint:serveur
       # CI-09 : la version est écrite en douze endroits ; ils avaient dérivé.
       - name: Versions alignées

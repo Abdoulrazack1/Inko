@@ -12,7 +12,7 @@ module.exports = {
             const [tout, methode, chemin, reste] = m;
             routes.push({
                 methode: methode.toUpperCase(), chemin, ligne: ctx.ligneDe(src, m.index),
-                auth: /adminRequired/.test(reste) ? 'admin' : /authRequired/.test(reste) ? 'session' : /authOptional/.test(reste) ? 'optionnelle' : /localOnly/.test(reste) ? 'local' : 'aucune',
+                auth: /adminRequired/.test(reste) ? 'admin' : /authRequired/.test(reste) ? 'session' : /authOptional/.test(reste) ? 'optionnelle' : /localOnly/.test(reste) ? 'local' : /\bauthKo\b/.test(reste) ? 'liseuse' : 'aucune',
                 limiteur: (reste.match(/(\w*Limiter)/) || [])[1] || null,
                 handler: (reste.match(/(\w+\.\w+)\s*$/) || [])[1] || (/=>/.test(reste) ? '(inline)' : '?'),
             });

@@ -60,7 +60,10 @@ const inko = {
 // SEC-11 : règle maison — un innerHTML nourri d'une interpolation non
 // échappée. En avertissement : le cliquet de test/unit/sec11-cliquet.test.js
 // empêche leur nombre de remonter, et chaque passage à MH.html le fait baisser.
-const inkoRegles = { rules: { 'innerhtml-echappe': require('./scripts/qualite/regles-eslint/innerhtml-echappe') } };
+const inkoRegles = { rules: {
+    'innerhtml-echappe': require('./scripts/qualite/regles-eslint/innerhtml-echappe'),
+    'sql-parametre': require('./scripts/qualite/regles-eslint/sql-parametre'),
+} };
 
 module.exports = [
     {
@@ -151,6 +154,14 @@ module.exports = [
             'valid-typeof': 'warn',
             'no-fallthrough': 'warn',
         },
+    },
+    {
+        // ING-01 : une valeur dans le texte d'une requête SQL arrête la CI. Le
+        // serveur seulement : les tests et les scripts visent des bases jetables.
+        files: ['server/**/*.js'],
+        ignores: ['server/node_modules/**', 'server/extensions/*/**', 'server/test/**'],
+        plugins: { inko: inkoRegles },
+        rules: { 'inko/sql-parametre': 'error' },
     },
     {
         // Petit paquet local, au format des modules qu'il complète.

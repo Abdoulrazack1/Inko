@@ -1,6 +1,7 @@
 // securite — failles probables par motifs statiques (candidats à trier)
 'use strict';
 const cp = require('child_process');
+const { relever } = require('./_regles');
 module.exports = {
     nom: 'securite',
     description: 'innerHTML non échappé, eval, SQL concaténé, secrets versionnés, CORS/cookies, commandes, redirections, npm audit',
@@ -9,55 +10,33 @@ module.exports = {
         const serveur = [...ctx.parcourir(ctx.abs('server'), ctx.ext('.js'))].filter(p => !/node_modules|server\/test|server\/extensions|backups|uploads/.test(ctx.rel(p)));
         const pages = [...ctx.parcourir(ctx.abs('web'), ctx.ext('.html'))].filter(p => ctx.rel(p).split('/').length <= 2);
 
-        // 1. innerHTML avec interpolation non échappée
-        let totalInner = 0;
-        const nonEchappes = [];
-        const sur = /^\s*(MH\.esc|esc|escapeHtml|MH\.escapeHtml|i18n|t|MH\.t|T|MH\.classeChiffre|MH\.fmt\w*)\(/;
-        const inoffensif = /(\.length\b|Math\.|\.toFixed|\bpct\b|\bpercent\b|\bnum\b|\bindex\b|\bi\b|\bn\b|\.size\b|\.count\b|^\s*[\d.]+\s*$|^\s*['"][^'"]*['"]\s*$)/;
-        for (const p of [...front, ...pages]) {
-            const t = ctx.lire(p), r = ctx.rel(p);
-            ctx.chercher(t, /(innerHTML|outerHTML)\s*(\+?=)\s*([^;]{0,400})/, (m, l) => {
-                totalInner++;
-                const interp = [...m[3].matchAll(/\$\{([^}]+)\}/g)].map(x => x[1]);
-                const d = interp.filter(e => !sur.test(e) && !inoffensif.test(e));
-                if (d.length) nonEchappes.push([r, l, d[0].trim().slice(0, 80)]);
-            });
-            ctx.chercher(t, /insertAdjacentHTML\([^,]+,\s*([^;]{0,300})/, (m, l) => {
-                totalInner++;
-                const interp = [...m[1].matchAll(/\$\{([^}]+)\}/g)].map(x => x[1]);
-                const d = interp.filter(e => !sur.test(e) && !inoffensif.test(e));
-                if (d.length) nonEchappes.push([r, l, d[0].trim().slice(0, 80)]);
-            });
+        // 1. innerHTML nourri d'une valeur que rien n'échappe (règle inko/innerhtml-echappe,
+        // dont le nombre est plafonné par test/unit/depot/sec11-gabarit-html.test.js)
+        let candidats = 0;
+        for (const p of front) {
+            const vus = relever(ctx.lire(p), ['inko/innerhtml-echappe']), f = ctx.rel(p);
+            candidats += vus.length;
+            if (vus.length) ctx.trouver({ gravite: 'moyenne', id: 'SEC-XSS-CANDIDAT', categorie: 'sécurité',
+                titre: `${vus.length} injection(s) HTML à vérifier dans ${f}`, fichier: f, ligne: vus[0].ligne,
+                detail: 'Interpolations dans du HTML dont la sûreté ne se lit pas sur place :\n' + vus.slice(0, 12).map((v) => '  L' + v.ligne + ': ' + v.extrait).join('\n'),
+                correctif: 'Passer par MH.html`…`, qui échappe d\'office, ou par MH.esc().', effort: vus.length > 8 ? 'M' : 'S' });
         }
-        ctx.mesure('innerHTML_total', totalInner);
-        ctx.mesure('innerHTML_interpolations_a_verifier', nonEchappes.length);
-        const parFichier = {};
-        nonEchappes.forEach(([f, l, e]) => (parFichier[f] = parFichier[f] || []).push([l, e]));
-        for (const [f, liste] of Object.entries(parFichier)) {
-            ctx.trouver({ gravite: liste.length > 8 ? 'haute' : 'moyenne', id: 'SEC-XSS-CANDIDAT', categorie: 'sécurité',
-                titre: `${liste.length} injection(s) HTML à vérifier dans ${f}`, fichier: f, ligne: liste[0][0],
-                detail: 'Interpolations dans innerHTML sans MH.esc visible (candidats, à confirmer à la main) :\n' + liste.slice(0, 12).map(([l, e]) => '  L' + l + ': ${' + e + '}').join('\n'),
-                correctif: 'Passer chaque valeur venue du réseau ou de l\'utilisateur par MH.esc(), ou construire les nœuds avec textContent.', effort: liste.length > 8 ? 'M' : 'S' });
-        }
+        ctx.mesure('innerHTML_interpolations_a_verifier', candidats);
 
-        // 2. exécution dynamique
+        // 2. exécution dynamique, 3. valeur dans le texte d'une requête SQL
         for (const p of [...front, ...serveur]) {
-            const t = ctx.lire(p), r = ctx.rel(p);
-            if (/sources-embarquees|extensions-navigateur|loader\.js|bac-a-sable|cheerio-navigateur/.test(r)) continue;
-            ctx.chercher(t, /\b(eval\s*\(|new Function\s*\(|document\.write\s*\()/, (m, l) => ctx.trouver({ gravite: 'haute', id: 'SEC-EVAL', categorie: 'sécurité',
-                titre: 'Exécution dynamique de code : ' + m[1].replace(/\s*\($/, ''), fichier: r, ligne: l, correctif: 'Supprimer ou borner la provenance du code.', effort: 'S' }));
-        }
-
-        // 3. SQL par interpolation
-        for (const p of serveur) {
-            const t = ctx.lire(p), r = ctx.rel(p);
-            ctx.chercher(t, /\.(query|execute)\(\s*(`[^`]*\$\{[^`]*`|['"][^'"]*['"]\s*\+)/, (m, l) => {
-                const extrait = m[2].slice(0, 160).replace(/\n/g, ' ');
-                const sain = /\$\{\s*(placeholders|ph|marks|qs|cols|set|sets|where|clauses?|order|orderBy|limit|ids\.map|fields|join|\w*(Sql|SQL|Clause|Cols|Order))\b/i.test(extrait);
-                ctx.trouver({ gravite: sain ? 'basse' : 'haute', id: sain ? 'SEC-SQL-DYNAMIQUE' : 'SEC-SQL-INTERPOLE', categorie: 'sécurité',
-                    titre: sain ? 'SQL construit dynamiquement (fragment de structure)' : 'SQL avec interpolation de valeur',
-                    fichier: r, ligne: l, detail: extrait, correctif: 'Valeurs en paramètres ? ; liste blanche pour colonnes et ordre.', effort: 'S' });
-            });
+            const f = ctx.rel(p), t = ctx.lire(p);
+            // Le chargeur d'extensions et le bac à sable des scripts personnels : exécuter du code est leur métier.
+            const permis = /sources-embarquees|extensions-navigateur|loader\.js|bac-a-sable|cheerio-navigateur/.test(f);
+            for (const v of relever(t, ['no-eval', 'no-new-func', 'no-implied-eval', 'inko/sql-parametre'])) {
+                if (v.regle === 'inko/sql-parametre') {
+                    if (serveur.includes(p)) ctx.trouver({ gravite: 'haute', id: 'SEC-SQL-INTERPOLE', categorie: 'sécurité', titre: 'Une valeur entre dans le texte d\'une requête SQL',
+                        fichier: f, ligne: v.ligne, detail: v.extrait, correctif: 'Valeurs en paramètres ? ; liste écrite dans le code pour colonnes et ordre.', effort: 'S' });
+                } else if (!permis) {
+                    ctx.trouver({ gravite: 'haute', id: 'SEC-EVAL', categorie: 'sécurité', titre: 'Exécution dynamique de code : ' + v.extrait.slice(0, 60),
+                        fichier: f, ligne: v.ligne, correctif: 'Supprimer ou borner la provenance du code.', effort: 'S' });
+                }
+            }
         }
 
         // 4. secrets versionnés
@@ -75,14 +54,14 @@ module.exports = {
         const motifs = [
             [/AKIA[0-9A-Z]{16}/, 'clé AWS'], [/AIza[0-9A-Za-z_\-]{35}/, 'clé API Google'],
             [/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/, 'clé privée'],
-            [/(?:secret|password|passwd|api[_-]?key)\s*[:=]\s*['"][A-Za-z0-9_\-\/+=]{20,}['"]/i, 'secret en dur'],
+            [/(?:secret|password|passwd|api[_-]?key)\s*[:=]\s*['"][A-Za-z0-9_\-\/+=]{20,}['"]/i, 'secret'],
             [/ghp_[0-9A-Za-z]{36}/, 'token GitHub'], [/xox[baprs]-[0-9A-Za-z-]{10,}/, 'token Slack'],
         ];
         for (const f of suivis.filter(f => /\.(js|json|html|md|yml|yaml|gradle|kts|properties|toml|rs|sh|ps1)$/.test(f) && !/package-lock|hashes\.json|openapi\.json|\.min\.|vendor|test\//.test(f))) {
             const t = ctx.lire(ctx.abs(f));
             for (const [re, nom] of motifs) {
                 const m = re.exec(t);
-                if (m) ctx.trouver({ gravite: 'haute', id: 'SEC-SECRET-EN-DUR', categorie: 'sécurité', titre: 'Possible ' + nom + ' en dur',
+                if (m) ctx.trouver({ gravite: 'haute', id: 'SEC-SECRET-EN-DUR', categorie: 'sécurité', titre: 'Possible ' + nom + ' dans le code',
                     fichier: f, ligne: ctx.ligneDe(t, m.index), detail: m[0].slice(0, 6) + '…(masqué)', correctif: 'Variable d\'environnement ou coffre local (secrets-locaux.js).', effort: 'S' });
             }
         }

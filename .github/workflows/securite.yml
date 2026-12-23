@@ -8,6 +8,7 @@ name: Sécurité
 #   · CodeQL : voir codeql.yml, qui porte la configuration du dépôt
 #   · dependency-review sur chaque pull request (dépôt public : gratuit)
 #   · gitleaks : secret committé par erreur
+#   · sondes : celles de l'audit, statiques et de sécurité (ING-01)
 on:
   push:
     branches: [ main ]
@@ -50,6 +51,40 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           working-directory: desktop-tauri/src-tauri
+
+  # ING-01 : les sondes de l'audit à chaque demande de fusion. Les statiques
+  # lisent le code ; securite-dyn attaque un vrai serveur, sur une base jetable.
+  # Une trouvaille grave qui n'est pas dans docs/audit/acceptees.json échoue.
+  sondes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - name: Dépendances
+        run: |
+          npm ci --no-audit --no-fund
+          cd server && npm ci --no-audit --no-fund
+      - name: Aucune trouvaille grave nouvelle
+        run: node scripts/qualite/sondes/seuil.js --avec=securite-dyn
+        env:
+          DB_HOST: 127.0.0.1
+          DB_USER: root
+          DB_PASSWORD: ''
 
   dependency-review:
     if: github.event_name == 'pull_request'
