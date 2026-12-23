@@ -20,22 +20,23 @@
         const nLus = (lus[e.mangaId] || []).length;
         const p = progression[e.mangaId];
         const source = MH.sourceName?.(e.source) || e.source;
-        return MH.html`<label class="db-carte${garde ? ' on' : ''}">
-            <input type="radio" name="db-${gi}" value="${ei}"${MH.brut(garde ? ' checked' : '')}>
+        const fait = (nom, v) => MH.html`<div><dt>${nom}</dt><dd>${v}</dd></div>`;
+        return MH.html`<div class="db-carte${garde ? ' on' : ''}">
+            <label class="db-garder"><input type="radio" name="db-${gi}" value="${ei}"${MH.brut(garde ? ' checked' : '')}><span class="db-source">${source}</span></label>
             <img class="db-couv" src="${MH.brut(MH.cover(e.cover, repli))}" data-repli="${MH.brut(repli)}" alt="" loading="lazy">
-            <span class="db-source">${source}</span>
             <dl class="db-faits">
-                <div><dt>Chapitres lus</dt><dd>${String(nLus)}</dd></div>
-                <div><dt>Où j’en suis</dt><dd>${e.chapitre ? `chap. ${MH.chapNum ? MH.chapNum(e.chapitre) : e.chapitre}` : 'pas commencée'}</dd></div>
-                <div><dt>Dernier paru</dt><dd>${e.lastChapter ? `chap. ${e.lastChapter}` : 'inconnu'}</dd></div>
-                <div><dt>Lu le</dt><dd>${p?.updatedAt ? MH.date(p.updatedAt) : '—'}</dd></div>
+                ${fait('Où j’en suis', e.chapitre ? `chap. ${MH.chapNum ? MH.chapNum(e.chapitre) : e.chapitre}` : 'pas commencée')}
+                ${fait('Chapitres lus', String(nLus))}
+                ${fait('Dernier paru', e.lastChapter ? `chap. ${e.lastChapter}` : 'inconnu')}
+                ${fait('Lu le', p?.updatedAt ? MH.date(p.updatedAt) : '—')}
             </dl>
             <a class="db-ouvrir" href="serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}">Voir la fiche</a>
-        </label>`;
+        </div>`;
     }
 
     function peindre() {
         const barre = document.getElementById('dbBarre');
+        document.getElementById('dbSous').hidden = !groupes.length;
         if (!groupes.length) {
             barre.hidden = true;
             MH.poserEtatVide(zone(), { signe: ['双', 262], titre: 'Aucune série suivie en double', texte: 'Chaque série n’est suivie que sur une source.', actions: [{ libelle: 'Retour à la bibliothèque', href: 'bibliotheque.html' }] });
@@ -51,6 +52,7 @@
                 ${g.entrees.map((e, ei) => carte(e, gi, ei, ei === g.garde))}
             </fieldset>
         </section>`).join('');
+        zone().querySelectorAll('.db-groupe').forEach((g) => window.MHCouleur?.teinter(g, g.querySelector('.db-couv')));
         compter();
     }
 
