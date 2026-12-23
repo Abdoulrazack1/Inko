@@ -57,10 +57,12 @@
     <form class="boutique-filtres" id="boutiqueFiltres" role="search" aria-label="Filtrer les extensions">
       <input type="search" class="champ" id="bfTexte" placeholder="Chercher une extension" aria-label="Chercher une extension" autocomplete="off">
       <div class="boutique-listes">
+      <div class="boutique-types" id="bfTypes" role="group" aria-label="Type">
+        <button type="button" data-type="" aria-pressed="true"><b>Tout</b> <span></span></button>
+        <button type="button" data-type="manga" aria-pressed="false"><b>Mangas</b> <span></span></button>
+        <button type="button" data-type="texte" aria-pressed="false"><b>Romans et livres</b> <span></span></button>
+      </div>
       <select class="champ" id="bfLangue" aria-label="Langue"><option value="">Toutes les langues</option></select>
-      <select class="champ" id="bfType" aria-label="Type">
-        <option value="">Mangas et romans</option><option value="manga">Mangas</option><option value="texte">Romans et livres</option>
-      </select>
       <select class="champ" id="bfContenu" aria-label="Contenu">
         <option value="">Tout contenu</option><option value="sur">Tout public</option><option value="mixte">Mixte (+18 à part)</option><option value="adulte">18+</option>
       </select>
@@ -78,30 +80,24 @@
     <!-- L’entretien vient après la liste : on ouvre cette page pour ses sources. -->
     <div class="sources-entretien">
       <section class="serveurs" id="serveurs" aria-labelledby="serveursTitre" hidden>
-        <div class="depots-tete">
-          <h2 id="serveursTitre">Mes serveurs</h2>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnServeur">Connecter un serveur</button>
-        </div>
-        <p class="depots-aide" id="serveursAide">Tu as déjà un serveur Komga, Kavita, Suwayomi ou Calibre-Web ? Ses œuvres peuvent rejoindre le catalogue, avec le suivi et les téléchargements d’Inko. Un catalogue de livres en ligne au format OPDS se connecte de la même façon. Toutes les personnes de ce hub les verront.</p>
+        <h2 id="serveursTitre">Mes serveurs</h2>
+        <p class="depots-aide" id="serveursAide">Komga, Kavita, Suwayomi, Calibre-Web ou un catalogue OPDS : leurs œuvres rejoignent le catalogue, avec le suivi et les téléchargements d’Inko. Toutes les personnes de ce hub les verront.</p>
         <ul class="serveurs-liste" id="serveursListe"></ul>
         <div id="serveursEtat"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnServeur">Connecter un serveur</button>
       </section>
       <section class="depots" id="depots" aria-labelledby="depotsTitre" hidden>
-        <div class="depots-tete">
-          <h2 id="depotsTitre">Dépôts d’extensions</h2>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnAjouterDepot">Ajouter un dépôt</button>
-        </div>
-        <p class="depots-aide">Un dépôt tiers publie ses propres extensions. Leur code s’exécute sur ce serveur avec tous ses droits : n’ajoute que des dépôts dont tu connais l’auteur. Chaque extension est vérifiée par la signature du dépôt, et ne se met à jour que depuis lui.</p>
+        <h2 id="depotsTitre">Dépôts d’extensions</h2>
+        <p class="depots-aide">Des extensions publiées par d’autres. Leur code s’exécute sur ce serveur : n’ajoute que des dépôts dont tu connais l’auteur.</p>
         <ul class="depots-liste" id="depotsListe"></ul>
         <div id="depotsEtat"></div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnAjouterDepot">Ajouter un dépôt</button>
       </section>
       <section class="controle-sources" id="controle" aria-labelledby="controleTitre" hidden>
-        <div class="depots-tete">
-          <h2 id="controleTitre">Contrôle quotidien</h2>
-          <button type="button" class="btn btn-secondary btn-sm" id="btnControler" hidden>Contrôler maintenant</button>
-        </div>
+        <h2 id="controleTitre">Contrôle quotidien</h2>
         <p class="controle-etat" id="controleEtat" role="status"></p>
         <ul class="controle-liste" id="controleListe"></ul>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnControler" hidden>Contrôler maintenant</button>
       </section>
     </div>
 
@@ -128,6 +124,7 @@
   <script src="assets/js/actions-page.js"></script>
   <script src="assets/js/serie-couleur.js"></script>
   <script src="assets/js/source-actuelle.js"></script>
+  <script src="assets/js/sources-fiche.js"></script>
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
   <script src="assets/js/sources-serveurs.js"></script>

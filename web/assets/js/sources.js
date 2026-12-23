@@ -45,9 +45,10 @@
                 status.textContent = `${ups.length} mise(s) à jour · ${news.length} nouvelle(s) source(s)`;
                 allBtn.hidden = false;
                 box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.name || n.id, isNew: true }))].map(u => `
-                    <div class="source-card">
+                    <div class="source-card source-maj">
+                        ${lettre(u.name || u.id)}
                         <div class="source-meta">
-                            <div class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-nouvelle">Nouvelle</span>' : ''}</div>
+                            <h3 class="source-name">${MH.esc(u.name || u.id)} ${u.isNew ? '<span class="source-nouvelle">Nouvelle</span>' : ''}</h3>
                             ${MH.html`${origineDepot(u.depot)}`}
                             <div class="source-desc">${u.isNew ? `Nouvelle source disponible · v${u.latest}` : `v${u.current} → <strong>v${u.latest}</strong>`}</div>
                             ${notesVersion(u.notes)}
@@ -118,449 +119,174 @@
             : MH.html`<div class="source-depot">Dépôt : ${d.nom || d.url}</div>`;
     }
 
+    // ── La liste ────────────────────────────────────────────
+    // Une carte ne porte que ce qui sert à choisir : le nom, l'état, une phrase et
+    // « Choisir ». Elle s'ouvre en entier sur la fiche (sources-fiche.js), qui relit
+    // ce que la page sait ici.
+    /** @type {{ sources: any[], sante: Map<string, any>, active: string|undefined, admin: boolean }} */
+    const etat = { sources: [], sante: new Map(), active: undefined, admin: false };
+    const trouver = (id) => etat.sources.find((s) => s.id === id);
+    const estTexte = (s) => s.type === 'novel' || s.type === 'book';   // BUG-05 : Gutenberg est un « book »
+
+    /** UXD-86 : la lettre et la teinte de la source, prises de son nom. */
+    const lettre = (nom) => MH.html`<div class="source-icon" style="${`--source-h:${window.MHSourceActuelle.teinte(nom)}`}" aria-hidden="true">${(nom || '?')[0].toUpperCase()}</div>`;
+
+    function carte(s) {
+        const eteinte = !MH.isSourceEnabled(s.id), choisie = s.id === etat.active, h = etat.sante.get(s.id);
+        return MH.html`<article class="source-card${choisie ? ' active' : ''}${eteinte ? ' eteinte' : ''}" data-id="${s.id}"
+             data-langue="${String(s.lang || '').toLowerCase()}" data-type="${estTexte(s) ? 'texte' : 'manga'}"
+             data-contenu="${contenuDe(s)}" data-sante="${etatSante(h)}"
+             data-texte="${[s.name, s.id, s.description, s.lang].join(' ').toLowerCase()}">
+            ${lettre(s.name)}
+            <h3 class="source-name"><button type="button" class="source-ouvrir" data-fiche="${s.id}" aria-haspopup="dialog">${s.name}</button> ${badgeContenu(contenuDe(s))}</h3>
+            <div class="source-lang"><span>${window.MHSourceActuelle.langue(s.lang)}</span>${pastilleSante(h, true)}</div>
+            <p class="source-desc">${descriptionDe(s)}</p>
+            ${origineDepot(s.depot)}
+            <div class="source-pied">${window.MHFicheSource.barres(h)}
+                ${eteinte ? MH.html`<span class="source-eteinte">Désactivée</span>`
+        : choisie ? MH.html`<span class="source-active-badge">${MH.brut(MH.icon('check', 16))}<span>Choisie</span></span>`
+            : MH.html`<button type="button" class="btn btn-secondary btn-sm" data-activate="${s.id}" aria-label="${`Choisir ${s.name}`}">Choisir</button>`}
+            </div>
+        </article>`;
+    }
+
+    const groupe = (titre, n, contenu) => (n ? MH.html`<section class="sources-group">
+        <div class="sources-group-head"><h2 class="sources-group-title">${titre}</h2><span class="sources-group-count">${n}</span></div>
+        <div class="sources-cartes">${contenu}</div></section>` : '');
+
     async function render() {
         const el = document.getElementById('sourcesGrid');
         if (!el) return;
 
-        let sources, sante = [];
-        try { sources = await API.sources.list(); }
-        catch (e) {
-            // Taxonomie P1.6. Cette page est celle qu'on ouvre JUSTEMENT quand
-            // quelque chose ne répond plus : y afficher un code technique sans
-            // action était le pire endroit pour le faire.
-            MH.poserEtatErreur(el, e, { onRetry: () => render() });
+        // La santé (AMEL-65) répond à « pourquoi cette source ne renvoie rien ? ».
+        // Un échec laisse simplement les états absents.
+        const [liste, sante] = await Promise.all([
+            API.sources.list().catch((e) => e), API.sources.health().catch(() => [])]);
+        if (!Array.isArray(liste)) {
+            // Cette page est celle qu'on ouvre JUSTEMENT quand quelque chose ne
+            // répond plus : elle dit quoi faire (taxonomie P1.6).
+            MH.poserEtatErreur(el, liste, { onRetry: () => render() });
             return;
         }
+        etat.sante = new Map((sante || []).map((h) => [h.id, h]));
+        // AMEL-66 : l'ordre de préférence d'abord ; les autres gardent leur place.
+        const sources = etat.sources = API.sources.sortByPreference(liste);
+        etat.active = API.sources.current || sources[0]?.id;
+        // S9 : installer et retirer touchent toute l'instance, le serveur exige un
+        // rôle admin. Les boutons n'apparaissent pas à un simple compte.
+        etat.admin = API.user?.role === 'admin';
 
-        // Audit AMEL-65 : la sante etait derriere un endpoint reserve a
-        // l'admin, alors qu'elle repond a une question d'utilisateur —
-        // « pourquoi cette source ne renvoie rien ? ». Chargee ici sans
-        // bloquer : un echec laisse simplement les pastilles absentes.
-        try { sante = await API.sources.health(); } catch (e) { sante = []; }
-        const santeParId = new Map((sante || []).map(h => [h.id, h]));
-
-        // Audit AMEL-66 : l'ordre de preference remplace le classement code en
-        // dur (weebcentral puis sushiscan). Les sources non classees suivent,
-        // dans leur ordre d'origine.
-        sources = API.sources.sortByPreference(sources);
-        const active = API.sources.current || sources[0]?.id;
-        // Audit S9/CAT5 : désinstaller/réinstaller impactent toute l'instance —
-        // le serveur exige désormais un rôle admin, l'UI s'aligne (les boutons
-        // n'apparaissent plus pour un simple compte d'un hub multi-utilisateurs).
-        const isAdmin = API.user?.role === 'admin';
-
-        // UXD-86 : la lettre et la teinte de la source, prises de son nom.
-        const lettre = (nom) => MH.html`<div class="source-icon" style="${`--source-h:${window.MHSourceActuelle.teinte(nom)}`}" aria-hidden="true">${(nom || '?')[0].toUpperCase()}</div>`;
-        const card = (s) => {
-        const disabled = !MH.isSourceEnabled(s.id);
-        const h = santeParId.get(s.id);
-        return `
-        <div class="source-card ${s.id === active ? 'active' : ''} ${disabled ? 'eteinte' : ''}" data-id="${MH.esc(s.id)}"
-             data-langue="${MH.esc(String(s.lang || '').toLowerCase())}" data-type="${(s.type === 'novel' || s.type === 'book') ? 'texte' : 'manga'}"
-             data-contenu="${MH.esc(contenuDe(s))}" data-sante="${etatSante(h)}"
-             data-texte="${MH.esc([s.name, s.id, s.description, s.lang].join(' ').toLowerCase())}">
-            ${lettre(s.name)}
-            <div class="source-meta">
-                <div class="source-name">${MH.esc(s.name)} ${MH.html`${badgeContenu(contenuDe(s))}`}</div>
-                <div class="source-lang">${MH.esc(window.MHSourceActuelle.langue(s.lang))}</div>
-                ${pastilleSante(h)}
-                <p class="source-test-result" data-test-result="${MH.esc(s.id)}" role="status"></p>
-                <div class="source-desc">${MH.esc(descriptionDe(s))}</div>
-                ${MH.html`${origineDepot(s.depot)}`}
-                ${MH.html`${demenagementPropose(s, h, isAdmin) || verificationDemandee(s, h)}`}
-                ${s.id === 'gutenberg' ? '<div id="catalogueLocal" class="cat-local" hidden></div>' : ''}
-                <details class="source-details">
-                    <summary>${MH.esc(resumeDetails(s))}</summary>
-                    ${s.serveur ? '' : `<div class="source-version">Version ${MH.esc(s.version)}${pastilleSante(h) ? '' : ' · pas encore interrogée depuis le démarrage'}</div>`}
-                    ${s.isolee ? MH.html`<div class="source-isolee">Tourne à part, sans accès au serveur. Sites permis : ${(s.hotes || []).join(', ') || 'aucun'}</div>` : ''}
-                    ${hotesHTML(s)}
-                    ${h && (h.oks || h.fails) ? mesuresSante(h) : ''}
-                    ${MH.html`${historiqueSante(h)}`}
-                    <div class="source-caps">
-                        ${(s.capabilities || []).map(c => `<span class="source-cap">${MH.esc(c)}</span>`).join('')}
-                    </div>
-                </details>
-            </div>
-            <div class="source-actions">
-                ${disabled
-                    ? '<span class="source-eteinte">Désactivée</span>'
-                    : (s.id === active
-                        ? '<span class="source-active-badge">Choisie</span>'
-                        : `<button class="btn btn-secondary btn-sm" data-activate="${MH.esc(s.id)}" aria-label="Choisir ${MH.esc(s.name)}">Choisir</button>`)}
-                <details class="source-plus">
-                    <summary class="btn btn-ghost btn-sm" aria-label="Autres actions pour ${MH.esc(s.name)}" title="Autres actions">${MH.icon('points', 18)}</summary>
-                    <div class="source-plus-menu">
-                        <button class="source-plus-ligne" data-test="${MH.esc(s.id)}" title="Vérifier que la source répond">Tester</button>
-                        ${isAdmin ? `<button class="source-plus-ligne" data-reglages="${MH.esc(s.id)}" title="Langues, qualité, rythme de vérification…">Réglages</button>` : ''}
-                        <button class="source-plus-ligne" data-bac="${MH.esc(s.id)}" title="Dérouler la chaîne complète sur une série, sans activer la source">Essayer</button>
-                        ${s.baseUrl ? `<button class="source-plus-ligne" data-site="${MH.esc(s.id)}" title="Ouvrir le site de la source dans le navigateur intégré">Ouvrir le site</button>` : ''}
-                        <button class="source-plus-ligne" data-log="${MH.esc(s.id)}" title="Voir les derniers appels a cette source">Journal</button>
-                        ${s.serveur ? '' : `<button class="source-plus-ligne" data-versions="${MH.esc(s.id)}" title="Ce qui a changé, version par version">Versions</button>`}
-                        <button class="source-plus-ligne" data-up="${MH.esc(s.id)}" title="Remonter dans mon ordre de preference">Remonter dans ma liste</button>
-                        <button class="source-plus-ligne" data-toggle-src="${MH.esc(s.id)}" title="${disabled ? 'Réactiver cette source' : 'Ne plus utiliser cette source (masquée en recherche)'}">${disabled ? 'Réactiver' : 'Désactiver'}</button>
-                        ${isAdmin && !s.serveur ? `<button class="source-plus-ligne source-plus-danger" data-uninstall-src="${MH.esc(s.id)}" title="Désinstaller complètement cette extension">Désinstaller</button>` : ''}
-                    </div>
-                </details>
-            </div>
-        </div>`;
-        };
-
-        // Séparation claire : mangas d'un côté, textes de l'autre.
-        // Audit BUG-05 : le tri ne connaissait que 'novel' alors que l'API expose
-        // TROIS types — 'manga', 'novel' et 'book' (Gutenberg). Les 2 sources
-        // Gutenberg, du texte pur, étaient donc affichées sous « Mangas —
-        // Lecture en images ». On réutilise MH.isNovelSource, le point de vérité
-        // déjà utilisé par le routage du lecteur (global.js), qui traite
-        // correctement 'novel' ET 'book'.
-        const isText = s => s.type === 'novel' || s.type === 'book';
-        const mangas = sources.filter(s => !isText(s));
-        const novels = sources.filter(isText);
-        const group = (title, list) => list.length ? `
-            <div class="sources-group">
-                <div class="sources-group-head">
-                    <h2 class="sources-group-title">${title}</h2>
-                    <span class="sources-group-count">${list.length}</span>
-                </div>
-                <div class="sources-cartes">${list.map(card).join('')}</div>
-            </div>` : '';
-
-        // Extensions désinstallées (issue #2) : section pour réinstaller
-        // (admins uniquement — audit S9 : la réinstallation impacte l'instance)
-        let uninstalled = [];
-        if (isAdmin) {
-            try { uninstalled = await API.sources.uninstalled(); } catch (e) { window.MH?.err?.('sources.js', e); }
-        }
-        const reinstallSection = uninstalled.length ? `
-            <div class="sources-group">
-                <div class="sources-group-head">
-                    <h2 class="sources-group-title">Désinstallées</h2>
-                    <span class="sources-group-count">${uninstalled.length}</span>
-                </div>
-                <div class="sources-cartes">${uninstalled.map(id => `
-                    <div class="source-card eteinte">
-                        ${lettre(id)}
-                        <div class="source-meta"><div class="source-name">${MH.esc(id)}</div></div>
-                        <div class="source-actions">
-                            <button class="btn btn-secondary btn-sm" data-reinstall-src="${MH.esc(id)}">Réinstaller</button>
-                        </div>
-                    </div>`).join('')}</div>
-            </div>` : '';
-
-        el.innerHTML =
-            group('Mangas', mangas) +
-            group('Romans et livres', novels) +
-            reinstallSection;
+        // Les extensions désinstallées, pour les remettre (admins).
+        const retirees = etat.admin ? await API.sources.uninstalled().catch(() => []) : [];
+        const mangas = sources.filter((s) => !estTexte(s)), textes = sources.filter(estTexte);
+        el.innerHTML = MH.html`${soucis()}
+            ${groupe('Mangas', mangas.length, mangas.map(carte))}
+            ${groupe('Romans et livres', textes.length, textes.map(carte))}
+            ${groupe('Désinstallées', retirees.length, retirees.map((id) => MH.html`<article class="source-card source-retiree">
+                ${lettre(id)}<h3 class="source-name">${id}</h3>
+                <div class="source-pied"><button type="button" class="btn btn-secondary btn-sm" data-reinstall-src="${id}" aria-label="${`Réinstaller ${id}`}">Réinstaller</button></div>
+            </article>`))}`;
         if (!sources.length) {
-            // La page s'arrêtait ici : tout désinstaller ne laissait plus aucun moyen de revenir.
+            // Tout désinstaller ne laissait plus aucun moyen de revenir.
             const vide = document.createElement('div');
             el.prepend(vide);
-            MH.poserEtatVide(vide, { signe: ['源', 142], titre: 'Aucune source installée', texte: uninstalled.length ? 'Réinstalle ici celles que tu veux parcourir.' : 'Demande à la personne qui gère ce hub d’en installer une.' });
+            MH.poserEtatVide(vide, { signe: ['源', 142], titre: 'Aucune source installée', texte: retirees.length ? 'Réinstalle ici celles que tu veux parcourir.' : 'Demande à la personne qui gère ce hub d’en installer une.' });
         }
 
-        window.MHSourceActuelle.peindre(sources.find((s) => s.id === active), {
-            etat: pastilleSante(santeParId.get(active)), reglages: isAdmin ? reglagesSource : null,
+        window.MHSourceActuelle.peindre(trouver(etat.active), {
+            etat: pastilleSante(etat.sante.get(etat.active), true), fiche: () => window.MHFicheSource.ouvrir(etat.active),
         });
-        catalogueLocal(document.getElementById('catalogueLocal'), isAdmin);
-        armerFiltres(sources);
+        armerFiltres();
+        armerListe(el);
+        armerTestGeneral();
+        window.MHFicheSource.rafraichir();
+    }
 
-        // SRC-03 : le journal des versions d'une extension.
-        el.querySelectorAll('[data-versions]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const s = sources.find(x => x.id === btn.dataset.versions);
-                if (s) journalVersions(s);
-            });
-        });
-
-        // Désinstaller (retire l'extension, persiste, recharge le serveur)
-        el.querySelectorAll('[data-uninstall-src]').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                const id = btn.dataset.uninstallSrc;
-                if (!await MH.confirm(`Désinstaller l'extension « ${id} » ?`, { message: 'Elle sera retirée de tes sources. Tu pourras la réinstaller ici à tout moment.', danger: true, okText: 'Désinstaller' })) return;
-                try {
-                    await API.sources.uninstall(id);
-                    if (API.sources.current === id) {
-                        const fb = sources.find(s => s.id !== id && MH.isSourceEnabled(s.id));
-                        if (fb) API.sources.current = fb.id;
-                    }
-                    MH.toast('Extension désinstallée');
-                    render();
-                } catch (e) { MH.toastErreur(e); }
-            });
-        });
-        el.querySelectorAll('[data-reinstall-src]').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                try { await API.sources.reinstall(btn.dataset.reinstallSrc); MH.toast('Extension réinstallée ✓'); render(); }
-                catch (e) { MH.toastErreur(e); }
-            });
-        });
-
-        el.querySelectorAll('[data-activate]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                API.sources.current = btn.dataset.activate;
-                MH.toast(`Tu parcours maintenant ${sources.find((s) => s.id === btn.dataset.activate)?.name || 'cette source'}.`);
-                render();
-            });
-        });
-
-        // Activer / Désactiver une source (audit §9) : une source désactivée est
-        // exclue de la recherche multi-sources et ne peut pas devenir la source active.
-        el.querySelectorAll('[data-toggle-src]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const id = btn.dataset.toggleSrc;
-                const nowDisabled = MH.setSourceDisabled(id, MH.isSourceEnabled(id));
-                if (nowDisabled && API.sources.current === id) {
-                    // On bascule la source active vers une autre source encore active.
-                    const fallback = sources.find(s => s.id !== id && MH.isSourceEnabled(s.id));
-                    if (fallback) API.sources.current = fallback.id;
-                }
-                MH.toast(nowDisabled ? 'Source désactivée' : 'Source réactivée');
-                render();
-            });
-        });
-
-        // SRC-07 : ouvrir le site lui-même, pour passer À LA MAIN le contrôle
-        // qu'il demande. Inko ne remplit rien et ne contourne rien.
-        el.querySelectorAll('[data-site]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const s = sources.find(x => x.id === btn.dataset.site);
-                if (s) ouvrirSite(s.baseUrl);
-            });
-        });
-
-        // SRC-04 : les réglages propres à la source.
-        el.querySelectorAll('[data-reglages]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const s = sources.find(x => x.id === btn.dataset.reglages);
-                if (s) reglagesSource(s);
-            });
-        });
-
-        // SRC-05 : indiquer la nouvelle adresse d'un site qui a déménagé.
-        el.querySelectorAll('[data-adresse]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const s = sources.find(x => x.id === btn.dataset.adresse);
-                if (s) changerAdresse(s, render);
-            });
-        });
-
-        // Tester la connexion d'une source (audit §7.3 rec 2) : appel léger, on
-        // affiche succès ✓ ou l'erreur brute à côté du bouton.
-        el.querySelectorAll('[data-test]').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                const id = btn.dataset.test;
-                const out = el.querySelector(`[data-test-result="${CSS.escape(id)}"]`);
-                btn.disabled = true; const prev = btn.textContent; btn.textContent = '…';
-                const dire = (t, genre = '') => { if (out) { out.textContent = t; out.dataset.genre = genre; } };
-                dire('Test en cours…');
-                try {
-                    const r = await API.sources.test(id);
-                    dire(r.ok ? `✓ répond${Number.isFinite(r.ms) ? ` en ${formaterMs(r.ms)}` : ''} (${r.count} résultat${r.count > 1 ? 's' : ''})` : `✗ ${r.error || 'échec'}`, r.ok ? 'bon' : 'ko');
-                } catch (e) { dire('✗ ' + (e.message || 'échec'), 'ko'); }
-                finally { btn.disabled = false; btn.textContent = prev; }
-            });
-        });
-
-        // PAGE-14 : toutes d'un coup, et le bilan en une vue. Une à une : ce sont
-        // de vrais sites, et un bilan n'a pas besoin d'être instantané.
-        const tout = document.getElementById('btnTesterTout');
-        const aTester = sources.filter(s => MH.isSourceEnabled(s.id));
-        if (tout) {
-            tout.hidden = aTester.length < 2;
-            tout.onclick = async () => {
-                const zone = document.getElementById('bilanSources'), texte = tout.textContent, bilan = [];
-                tout.disabled = true;
-                zone.hidden = false;
-                for (const [i, s] of aTester.entries()) {
-                    tout.textContent = `${i + 1} / ${aTester.length}`;
-                    let r;
-                    try { r = await API.sources.test(s.id); } catch (e) { r = { ok: false, error: e.message }; }
-                    bilan.push({ nom: s.name || s.id, ...r });
-                    const bons = bilan.filter(b => b.ok).length;
-                    zone.innerHTML = MH.html`<strong>${bons} source(s) sur ${bilan.length} répondent</strong>
-                        <ul>${[...bilan].sort((a, b) => Number(a.ok) - Number(b.ok)).map(b => MH.html`<li class="${b.ok ? 'bon' : 'ko'}"><span>${b.ok ? '✓' : '✗'} ${b.nom}</span><span>${b.ok ? (Number.isFinite(b.ms) ? formaterMs(b.ms) : 'répond') : (b.error || 'échec')}</span></li>`)}</ul>`;
-                }
-                tout.disabled = false;
-                tout.textContent = texte;
-            };
-        }
-
-        // ── Le bac a sable : essayer AVANT d'activer ────────────
-        //
-        // « Tester » ne repond qu'a « la source repond-elle ? ». Une
-        // source peut repondre a une recherche et ne jamais rendre de
-        // chapitres : on le decouvrait en l'activant. Ici on deroule la
-        // chaine entiere sur une serie, et chaque etape se lit
-        // separement — une source casse presque toujours a UNE etape.
-        el.querySelectorAll('[data-bac]').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                const id = btn.dataset.bac;
-                const q = await MH.prompt(
-                    'Essayer « ' + id + ' » sur quelle série ?',
-                    { placeholder: 'laisse vide pour prendre ce que la source met en avant' });
-                if (q === null) return;            // annulé
-                const out = el.querySelector(`[data-test-result="${CSS.escape(id)}"]`);
-                btn.disabled = true; const prev = btn.textContent; btn.textContent = '…';
-                if (out) { out.dataset.genre = ''; out.textContent = 'Essai en cours…'; }
-                try {
-                    const r = await API.sources.bacASable(id, q);
-                    if (!r.ok) throw new Error(r.error || 'essai impossible');
-                    if (out) out.textContent = '';
-                    // En TEXTE, pas en HTML : ce rapport contient des
-                    // titres et des messages d'erreur venus d'un site
-                    // tiers. Les rendre en HTML ouvrirait une injection
-                    // dans la page des reglages, pour un gras.
-                    MH.alert(rapportBac(r), { title: 'Essai de « ' + id + ' »' });
-                } catch (e) {
-                    if (out) { out.dataset.genre = 'ko'; out.textContent = '✗ ' + (e.message || 'échec'); }
-                } finally { btn.disabled = false; btn.textContent = prev; }
-            });
-        });
-
-        // Audit AMEL-68 : le journal des derniers appels. Quand une source
-        // casse, l'utilisateur voyait « Erreur » et rien d'autre — impossible
-        // de distinguer un site tombe, un site qui nous limite, et une source
-        // simplement lente.
-        el.querySelectorAll('[data-log]').forEach(btn => {
-            btn.addEventListener('click', async () => {
-                const id = btn.dataset.log;
-                btn.disabled = true;
-                try {
-                    const j = await API.sources.log(id, 20);
-                    if (!j.entries.length) {
-                        MH.alert('Aucun appel enregistré pour cette source depuis le dernier démarrage du serveur.',
-                            { title: 'Journal — ' + id });
-                        return;
-                    }
-                    const lignes = j.entries.map(e => {
-                        const h = new Date(e.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'));
-                        const op = e.op ? ` ${e.op}` : '';
-                        return e.ok
-                            ? `${h}${op} — ok en ${e.ms} ms`
-                            : `${h}${op} — ÉCHEC (${e.status || '?'}) ${e.error || ''}`;
-                    }).join(String.fromCharCode(10));
-                    MH.alert(
-                        `${j.okRate}% de réussite sur les ${j.entries.length} derniers appels`
-                        + (j.medianMs != null ? `, ${j.medianMs} ms en médiane` : '')
-                        + String.fromCharCode(10, 10)
-                        + lignes,
-                        { title: 'Journal — ' + id });
-                } catch (e) { MH.toastErreur(e); }
-                finally { btn.disabled = false; }
-            });
-        });
-
-        // Audit AMEL-66 : remonter une source dans son ordre de preference.
-        // Une seule direction suffit : remonter la derniere revient a
-        // descendre celles du dessus, et deux boutons par carte encombreraient
-        // une ligne d'actions deja chargee.
-        el.querySelectorAll('[data-up]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const id = btn.dataset.up;
-                // On repart de l'ordre AFFICHE, pas de la preference stockee :
-                // elle peut etre vide ou incomplete, et l'utilisateur classe
-                // ce qu'il voit.
-                // `.source-card` sert AUSSI aux encarts de mise a jour et aux
-                // extensions desinstallees, qui n'ont pas de data-id : sans le
-                // filtre, la liste commencait par des `undefined` et le
-                // deplacement portait a cote.
-                const affiche = [...el.querySelectorAll('.source-card[data-id]')].map(c => c.dataset.id);
-                const i = affiche.indexOf(id);
-                if (i <= 0) { MH.toast('Déjà en tête'); return; }
-                affiche.splice(i - 1, 0, affiche.splice(i, 1)[0]);
-                API.sources.order = affiche;
-                MH.toast('Ordre de préférence mis à jour');
-                render();
-            });
+    /** Un seul écouteur pour toute la liste, qui est réécrite à chaque changement. */
+    function armerListe(el) {
+        if (el.dataset.arme) return;
+        el.dataset.arme = '1';
+        el.addEventListener('click', async (e) => {
+            const b = /** @type {HTMLElement} */ (e.target).closest('button');
+            const d = b?.dataset;
+            if (!d) return;
+            if (d.fiche) window.MHFicheSource.ouvrir(d.fiche);
+            else if (d.activate) choisir(d.activate);
+            // SRC-07 : ouvrir le site lui-même, pour passer À LA MAIN le contrôle
+            // qu'il demande. Inko ne remplit rien et ne contourne rien.
+            else if (d.site) window.MHFicheSource.ouvrirSite(trouver(d.site).baseUrl);
+            else if (d.adresse) window.MHFicheSource.changerAdresse(trouver(d.adresse), render);
+            else if ('voirSoucis' in d) {
+                const sel = /** @type {HTMLSelectElement} */ (document.getElementById('bfSante'));
+                sel.value = 'ko';
+                sel.dispatchEvent(new Event('input', { bubbles: true }));
+                sel.focus();
+            } else if (d.reinstallSrc) {
+                b.setAttribute('disabled', '');
+                try { await API.sources.reinstall(d.reinstallSrc); MH.toast('Extension réinstallée ✓'); render(); }
+                catch (err) { MH.toastErreur(err); b.removeAttribute('disabled'); }
+            }
         });
     }
 
-    function ilYA(ts) {
-        const s = Math.floor((Date.now() - ts) / 1000);
-        if (s < 60) return 'à l’instant';
-        if (s < 3600) return `il y a ${Math.floor(s / 60)} min`;
-        if (s < 86400) return `il y a ${Math.floor(s / 3600)} h`;
-        return MH.date(ts);
+    async function choisir(id) {
+        API.sources.current = id;
+        MH.toast(`Tu parcours maintenant ${trouver(id)?.name || 'cette source'}.`);
+        await render();
+        // Le bouton pressé n'existe plus : le clavier reste sur la même source.
+        /** @type {HTMLElement|null} */ (document.querySelector(`[data-fiche="${CSS.escape(id)}"]`))?.focus({ preventScroll: true });
     }
 
-    // Audit AMEL-65 : etat de la source, en clair. `source-health.js`
-    // collectait deja ces compteurs ; seul l'admin pouvait les voir.
-    /**
-     * Les hôtes qu'une source va contacter — AVANT de l'activer.
-     *
-     * La page n'affichait que `baseUrl`, le site lui-même. Or beaucoup de
-     * sources servent leurs planches depuis des CDN distincts, et elles
-     * les DÉCLARENT : `imageHosts`. WeebCentral en annonce quatre
-     * (planeptune.us, lastation.us, lowee.us, compsci88.com), SushiScan
-     * deux. Aucun n'apparaissait nulle part.
-     *
-     * Ce n'est pas de la curiosité : ces hôtes élargissent la liste
-     * blanche du proxy d'images. `image.controller.js` le dit —
-     * « ajouter une source n'ouvre que ce que cette source annonce », et
-     * sans le proxy le lecteur charge en direct, « exposant l'IP de
-     * l'utilisateur au site source à chaque page tournée ». Activer une
-     * source, c'est donc décider quels serveurs verront passer sa
-     * lecture. On ne décide pas d'une chose qu'on ne voit pas.
-     *
-     * La ligne d'explication ne sort que s'il Y A des hôtes en plus :
-     * sur une source qui se sert elle-même, elle n'apprendrait rien.
-     */
-    function hote(u) {
-        try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return String(u || '').trim(); }
+    /** Où elle se range parmi les siennes : les mangas d'un côté, les textes de l'autre. */
+    function place(id) {
+        const s = trouver(id), siennes = etat.sources.filter((x) => estTexte(x) === estTexte(s));
+        return { rang: siennes.indexOf(s) + 1, total: siennes.length };
     }
-// ── Les titres de Gutenberg, sur le hub (FEA-10) ────────
-    //
-    // Chercher sans réseau, et sans attendre Gutendex. Le téléchargement est
-    // un geste explicite : rien ne part tant que personne n'a appuyé.
-    async function catalogueLocal(el, isAdmin) {
-        if (!el) return;
-        let etat;
-        try { etat = await API.sources.catalogue(); }
-        catch (e) { return; }                        // sans hub : rien à proposer
-        if (!etat.present && !isAdmin) return;
-        el.innerHTML = etat.present
-            ? `<span>${MH.esc(etat.titres.toLocaleString(document.documentElement.lang || 'fr'))} titres cherchables hors ligne, relevés le ${MH.esc(MH.date(etat.date))}.</span>
-               ${isAdmin ? '<button class="btn btn-secondary btn-sm" data-cat="prendre">Mettre à jour</button><button class="btn btn-ghost btn-sm" data-cat="effacer">Supprimer</button>' : ''}`
-            : `<span>Garder la liste des titres ici : recherche immédiate, même sans réseau.</span>
-               <button class="btn btn-secondary btn-sm" data-cat="prendre">Télécharger la liste (6 Mo)</button>`;
-        el.hidden = false;
-        const agir = (quoi, fn, fait) => el.querySelector(`[data-cat="${quoi}"]`)?.addEventListener('click', async (ev) => {
-            const b = ev.currentTarget;
-            b.disabled = true; b.textContent = 'En cours…';
-            try { await fn(); MH.toast(fait); } catch (e) { MH.toastErreur(e); }
-            catalogueLocal(el, isAdmin);
-        });
-        agir('prendre', () => API.sources.telechargerCatalogue(), 'Liste des titres à jour');
-        agir('effacer', () => API.sources.supprimerCatalogue(), 'Liste des titres supprimée');
+    // AMEL-66 : une seule direction suffit. Remonter la dernière revient à
+    // descendre celles du dessus. On part de l'ordre AFFICHÉ : la préférence
+    // gardée peut être vide ou incomplète.
+    function monter(id) {
+        const s = trouver(id), ordre = etat.sources.map((x) => x.id);
+        const siennes = etat.sources.filter((x) => estTexte(x) === estTexte(s)).map((x) => x.id);
+        const devant = siennes[siennes.indexOf(id) - 1];
+        if (!devant) { MH.toast('Déjà en tête'); return; }
+        ordre.splice(ordre.indexOf(id), 1);
+        ordre.splice(ordre.indexOf(devant), 0, id);
+        API.sources.order = ordre;
+        MH.toast('Ordre de préférence mis à jour');
+        return render();
     }
 
-    function hotesHTML(s) {
-        const isAdmin = API.user?.role === 'admin';
-        const origine = hote(s.baseUrl);
-        const site = s.adresse ? hote(s.adresse) : origine;
-        const images = (s.imageHosts || []).map(h => String(h || '').trim().toLowerCase())
-            .filter(h => h && h !== site);
-        const puce = (h, titre) => `<span class="source-hote" title="${MH.esc(titre)}">${MH.esc(h)}</span>`;
-        return `<div class="source-hotes">
-            ${site ? puce(site, s.adresse ? `Nouvelle adresse du site, au lieu de ${origine}` : 'Le site de la source') : ''}
-            ${s.adresse ? `<span class="source-hotes-note">a déménagé (avant : ${MH.esc(origine)})</span>` : ''}
-            ${isAdmin && s.baseUrl ? `<button class="btn btn-ghost btn-sm source-hote-modifier" data-adresse="${MH.esc(s.id)}" title="Le site a déménagé : indiquer sa nouvelle adresse">Changer l’adresse</button>` : ''}
-            ${images.map(h => puce(h, 'Sert les images de cette source')).join('')}
-            ${images.length ? `<span class="source-hotes-note">${images.length === 1
-        ? 'Les images viennent d’un autre serveur. L’activer l’autorise lui aussi.'
-        : `Les images viennent de ${images.length} autres serveurs. Les activer les autorise aussi.`}</span>` : ''}
-        </div>`;
+    // PAGE-14 : toutes d'un coup, et le bilan en une vue. Une à une : ce sont
+    // de vrais sites, et un bilan n'a pas besoin d'être instantané.
+    function armerTestGeneral() {
+        const tout = /** @type {HTMLButtonElement|null} */ (document.getElementById('btnTesterTout'));
+        const aTester = etat.sources.filter((s) => MH.isSourceEnabled(s.id));
+        if (!tout) return;
+        tout.hidden = aTester.length < 2;
+        tout.onclick = async () => {
+            const zone = document.getElementById('bilanSources'), texte = tout.textContent, bilan = [];
+            const duree = window.MHFicheSource.formaterMs;
+            tout.disabled = true;
+            zone.hidden = false;
+            for (const [i, s] of aTester.entries()) {
+                tout.textContent = `${i + 1} / ${aTester.length}`;
+                let r;
+                try { r = await API.sources.test(s.id); } catch (e) { r = { ok: false, error: e.message }; }
+                bilan.push({ nom: s.name || s.id, ...r });
+                const bons = bilan.filter((b) => b.ok).length;
+                zone.innerHTML = MH.html`<strong>${bons} source(s) sur ${bilan.length} répondent</strong>
+                    <ul>${[...bilan].sort((a, b) => Number(a.ok) - Number(b.ok)).map((b) => MH.html`<li class="${b.ok ? 'bon' : 'ko'}"><span>${b.ok ? '✓' : '✗'} ${b.nom}</span><span>${b.ok ? (Number.isFinite(b.ms) ? duree(b.ms) : 'répond') : (b.error || 'échec')}</span></li>`)}</ul>`;
+            }
+            tout.disabled = false;
+            tout.textContent = texte;
+        };
     }
 
-    /** Le titre du repli. Les serveurs en plus s'y disent : c'est ce qu'on doit
-     *  savoir AVANT d'activer, sans avoir à déplier. */
-    function resumeDetails(s) {
-        const site = s.adresse ? hote(s.adresse) : hote(s.baseUrl);
-        const n = (s.imageHosts || []).map((h) => String(h || '').trim().toLowerCase()).filter((h) => h && h !== site).length;
-        return !n ? 'Détails' : n === 1 ? 'Détails · images sur un autre serveur' : `Détails · images sur ${n} autres serveurs`;
-    }
-
-    function pastilleSante(h) {
-        if (!h || (!h.oks && !h.fails)) return '';   // jamais appelée : dit dans les détails
+    // ── L'état d'une source ─────────────────────────────────
+    /** `court` : le mot seul, pour la liste. */
+    function pastilleSante(h, court = false) {
+        if (!h || (!h.oks && !h.fails)) return '';   // jamais appelée : la fiche le dit
         // `streak` = echecs CONSECUTIFS : c'est lui qui dit si la source est
         // cassee MAINTENANT, la ou un total d'echecs melerait des incidents
         // vieux de plusieurs heures.
@@ -574,61 +300,22 @@
         // morte depuis quatre semaines.
         const muette = !casse && !fragile && h.vides > 0 && !h.oks;
         const genre = casse ? 'ko' : (fragile || muette) ? 'moyen' : 'bon';
-        const etat = casse ? 'Ne répond plus'
+        const mot = casse ? 'Ne répond plus'
             : muette ? 'Répond, mais ne renvoie rien'
                 : fragile ? 'Instable' : 'Répond bien';
+        if (court) return MH.html`<span class="${`src-sante src-sante-${genre}`}"><span class="src-sante-point"></span>${mot}</span>`;
         // EXT-12 : en pause (EXT-11), elle n'est plus appelée pendant un
         // moment ; on dit quand elle sera réessayée, et que « Tester » force.
         const pause = h.pauseMs > 0
             ? ` · nouvel essai dans ${Math.max(1, Math.round(h.pauseMs / 1000))} s` : '';
-        const detail = pause || (casse && h.error ? ` — ${h.error.slice(0, 90)}`
+        // La cause en français quand le serveur l'a reconnue, sinon son message.
+        const cause = String((h.historique && h.historique.dernierePanne && h.historique.dernierePanne.cause) || h.error || '').slice(0, 90).replace(/\.$/, '');
+        const detail = pause || (casse && cause ? ` — ${cause}`
             : muette ? ' — le site a probablement changé' : '');
-        const quand = h.okAt && genre !== 'bon' ? ` · dernier succès ${ilYA(h.okAt)}` : '';
-        return `<div class="src-sante src-sante-${genre}"><span class="src-sante-point"></span>${MH.esc(etat)}${MH.esc(detail)}<span class="src-sante-quand">${MH.esc(quand)}</span></div>`;
+        const quand = h.okAt && genre !== 'bon' ? ` · dernier succès ${window.MHFicheSource.ilYA(h.okAt)}` : '';
+        return MH.html`<div class="${`src-sante src-sante-${genre}`}"><span class="src-sante-point"></span>${mot}${detail}<span class="src-sante-quand">${quand}</span></div>`;
     }
 
-    // « ⋯ » : un seul menu ouvert, fermé par un choix, un clic ailleurs ou Échap.
-    const fermerMenus = (sauf) => document.querySelectorAll('.source-plus[open]').forEach(d => { if (d !== sauf) d.open = false; });
-    document.addEventListener('click', (e) => fermerMenus(e.target.closest('.source-plus-ligne') || e.target.matches('.source-plus') ? null : e.target.closest('.source-plus')));
-    document.addEventListener('keydown', (e) => {
-        const d = e.key === 'Escape' && document.querySelector('.source-plus[open]');
-        if (d) { d.open = false; d.querySelector('summary').focus(); }
-    });
-
-    // Ce que l'état ne dit pas : la vitesse, et la part de requêtes perdues.
-    // Mesuré sur les dernières requêtes réelles (au plus 40) ; en dessous de
-    // trois, une moyenne ne voudrait rien dire.
-    // Le rapport du bac a sable, en TEXTE. Une etape par ligne, avec son
-    // temps : c'est la forme qui se colle dans un ticket.
-    //
-    // Pas de HTML, et ce n'est pas un detail : ces lignes contiennent des
-    // titres d'oeuvres et des messages d'erreur venus d'un SITE TIERS.
-    // Les rendre en HTML ouvrirait une injection dans la page des
-    // reglages, en echange d'un gras.
-    function rapportBac(r) {
-        const L = [];
-        if (r.titre) L.push('Série essayée : ' + r.titre);
-        L.push('');
-        for (const e of r.etapes || []) {
-            const marque = e.ok ? '✓' : '✗';
-            const quoi = e.ok ? (e.detail || '') : (e.erreur || e.detail || 'échec');
-            L.push(`${marque}  ${e.etape} — ${formaterMs(e.ms)}`);
-            // Un tiret, pas des espaces : la modale rend le texte en
-            // `pre-line`, qui COLLAPSE les espaces de debut de ligne.
-            // Verifie dans la page — l'indentation disparaissait.
-            if (quoi) L.push('— ' + quoi);
-        }
-        L.push('');
-        L.push(r.verdict || '');
-        L.push('');
-        L.push('Aucune source n’a été activée, et rien n’a été enregistré.');
-        return L.join('\n');
-    }
-
-    function formaterMs(ms) { return ms >= 1000 ? `${(ms / 1000).toFixed(1).replace('.', ',')} s` : `${ms} ms`; }
-    // SRC-06 : sept jours de disponibilité, une barre par jour, et la
-    // dernière panne avec sa cause en français. Rien tant que la source n'a
-    // pas servi : une courbe vide ne dirait rien.
     /**
      * SRC-07 : le site demande une vérification (anti-robots, 403, 429).
      *
@@ -638,22 +325,6 @@
      * le web et Android, un nouvel onglet du navigateur.
      */
     const RE_VERIFICATION = /cloudflare|challenge|captcha|just a moment|attention required|v[ée]rification|anti-?robot|\b403\b|forbidden|\b429\b|too many|trop de requ/i;
-    function demandeVerification(h) {
-        if (!h) return false;
-        if (h.streak > 0 && RE_VERIFICATION.test(h.error || '')) return true;
-        const panne = h.historique && h.historique.dernierePanne;
-        // La dernière panne ne compte que si rien n'a réussi depuis.
-        return !!(panne && RE_VERIFICATION.test(panne.cause || '') && !(h.okAt && h.okAt > panne.at));
-    }
-
-    function verificationDemandee(s, h) {
-        if (!s.baseUrl || !demandeVerification(h)) return '';
-        return MH.html`<div class="src-verif" role="note">
-            <span>Le site demande une vérification. Ouvre-le et passe-la toi-même, puis appuie sur « Tester ».</span>
-            <button class="btn btn-secondary btn-sm" data-site="${s.id}">Ouvrir le site</button>
-        </div>`;
-    }
-
     /**
      * SRC-05 : le nom de domaine ne répond plus, ou son certificat est
      * tombé. C'est souvent qu'un site a déménagé : on le propose, et un
@@ -661,98 +332,36 @@
      * mise à jour de l'extension. Inko ne devine pas l'adresse lui-même.
      */
     const RE_DEMENAGEMENT = /enotfound|getaddrinfo|eai_again|nom de domaine|cert|ssl|tls|self.signed|unable to verify/i;
-    function demenagementPropose(s, h, isAdmin) {
-        if (!s.baseUrl || !h) return '';
-        const panne = h.historique && h.historique.dernierePanne;
-        const touche = (h.streak > 0 && RE_DEMENAGEMENT.test(h.error || ''))
-            || !!(panne && RE_DEMENAGEMENT.test(panne.cause || '') && !(h.okAt && h.okAt > panne.at));
-        if (!touche) return '';
-        return MH.html`<div class="src-verif" role="note">
-            <span>${s.adresse ? 'La nouvelle adresse ne répond pas non plus.' : 'Le site ne répond plus à son adresse : il a peut-être déménagé.'}${isAdmin ? '' : ' Un administrateur peut indiquer sa nouvelle adresse.'}</span>
-            ${isAdmin ? MH.html`<button class="btn btn-secondary btn-sm" data-adresse="${s.id}">Indiquer la nouvelle adresse</button>` : ''}
-        </div>`;
+
+    /** Ce motif explique-t-il la panne en cours ? La dernière panne ne compte que si rien n'a réussi depuis. */
+    function enCause(h, re) {
+        if (!h) return false;
+        const p = h.historique && h.historique.dernierePanne;
+        return (h.streak > 0 && re.test(h.error || '')) || !!(p && re.test(p.cause || '') && !(h.okAt && h.okAt > p.at));
     }
 
-    /**
-     * SRC-04 : la feuille des réglages d'une source. Ce qui s'y trouve est
-     * DÉCLARÉ par l'extension (langues, qualité…), plus le rythme de
-     * vérification que le hub offre à toutes. La page ne connaît aucun
-     * réglage d'avance : elle peint ce qu'on lui décrit.
-     */
-    async function reglagesSource(s) {
-        if (!MH.feuille) return;
-        let r;
-        try { r = await API.sources.reglages(s.id); } catch (e) { MH.toastErreur(e); return; }
-        const corps = document.createElement('form');
-        corps.className = 'src-reglages';
-        corps.innerHTML = MH.html`${r.reglages.map((x) => {
-            const id = 'srcReg-' + x.cle;
-            const aide = x.aide ? MH.html`<span class="src-reglages-aide" id="${id + '-aide'}">${x.aide}</span>` : '';
-            if (x.type === 'toggle') {
-                return MH.html`<label class="src-reglages-ligne src-reglages-case"><input type="checkbox" id="${id}" data-cle="${x.cle}" ${r.valeurs[x.cle] ? MH.brut('checked') : ''}>
-                    <span>${x.libelle}</span></label>${aide}`;
-            }
-            return MH.html`<div class="src-reglages-ligne"><label for="${id}">${x.libelle}</label>
-                <select class="set-input" id="${id}" data-cle="${x.cle}" ${x.aide ? MH.brut(`aria-describedby="${MH.esc(id)}-aide"`) : ''}>${x.options.map((o) =>
-                    MH.html`<option value="${o.valeur}" ${o.valeur === r.valeurs[x.cle] ? MH.brut('selected') : ''}>${o.libelle}</option>`)}</select></div>${aide}`;
-        })}<p class="src-adresse-erreur" role="alert"></p>`;
-        const err = corps.querySelector('.src-adresse-erreur');
-        MH.feuille({ titre: 'Réglages de ' + s.name, hauteur: 'filtres', contenu: corps, actions: [
-            { libelle: 'Enregistrer', principal: true, onClick: async (f) => {
-                const v = {};
-                corps.querySelectorAll('[data-cle]').forEach((c) => {
-                    v[c.dataset.cle] = c.type === 'checkbox' ? /** @type {HTMLInputElement} */ (c).checked : /** @type {HTMLSelectElement} */ (c).value;
-                });
-                err.textContent = '';
-                try {
-                    await API.sources.enregistrerReglages(s.id, v);
-                    f?.fermer?.();
-                    MH.toast('Réglages de ' + s.name + ' enregistrés');
-                } catch (e) { err.textContent = e.message || 'Enregistrement impossible'; }
-            } }] });
+    /** Ce qui ne va pas, et le geste qui le règle ; vide quand tout va bien. */
+    function souci(s, h) {
+        if (s.baseUrl && enCause(h, RE_DEMENAGEMENT)) return MH.html`<div class="src-verif" role="note">
+            <span>${s.adresse ? 'La nouvelle adresse ne répond pas non plus.' : 'Le site ne répond plus à son adresse : il a peut-être déménagé.'}${etat.admin ? '' : ' Un administrateur peut indiquer sa nouvelle adresse.'}</span>
+            ${etat.admin ? MH.html`<button type="button" class="btn btn-secondary btn-sm" data-adresse="${s.id}">Indiquer la nouvelle adresse</button>` : ''}</div>`;
+        if (s.baseUrl && enCause(h, RE_VERIFICATION)) return MH.html`<div class="src-verif" role="note">
+            <span>Le site demande une vérification. Ouvre-le et passe-la toi-même, puis appuie sur « Tester ».</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-site="${s.id}">Ouvrir le site</button></div>`;
+        return '';
     }
 
-    function changerAdresse(s, apres) {
-        if (!MH.feuille) return;
-        const corps = document.createElement('div');
-        corps.className = 'src-adresse';
-        corps.innerHTML = MH.html`
-            <p>Si ${s.name} a changé de nom de domaine, indique sa nouvelle adresse. Inko y enverra ses requêtes à la place de <strong>${hote(s.baseUrl)}</strong>.</p>
-            <label class="set-row-label" for="srcAdresse">Nouvelle adresse</label>
-            <input class="set-input" id="srcAdresse" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="${s.adresse || ''}">
-            <p class="src-adresse-aide">Vérifie l’adresse sur une page officielle du site : une fausse adresse verrait passer tout ce que tu lis sur cette source.</p>
-            <p class="src-adresse-erreur" role="alert"></p>`;
-        const champ = /** @type {HTMLInputElement} */ (corps.querySelector('#srcAdresse'));
-        const err = corps.querySelector('.src-adresse-erreur');
-        const enregistrer = async (f, valeur) => {
-            err.textContent = '';
-            try {
-                await API.enregistrerReseau({ adresses: { [s.id]: valeur } });
-                f?.fermer?.();
-                MH.toast(valeur ? 'Nouvelle adresse enregistrée. Appuie sur « Tester » pour vérifier.' : 'Adresse d’origine rétablie');
-                apres();
-            } catch (e) { err.textContent = e.message || 'Enregistrement impossible'; champ.focus(); }
-        };
-        const actions = [];
-        if (s.adresse) actions.push({ libelle: 'Revenir à l’adresse d’origine', onClick: (f) => enregistrer(f, '') });
-        actions.push({ libelle: 'Enregistrer', principal: true, onClick: (f) => enregistrer(f, champ.value.trim()) });
-        MH.feuille({ titre: 'Adresse de ' + s.name, hauteur: 'filtres', contenu: corps, actions });
-        setTimeout(() => champ.focus(), 50);
-    }
-
-    async function ouvrirSite(adresse) {
-        let u;
-        try { u = new URL(adresse); } catch (e) { MH.toast('Adresse du site invalide'); return; }
-        if (u.protocol !== 'https:' && u.protocol !== 'http:') { MH.toast('Adresse du site invalide'); return; }
-        const invoke = window.__TAURI__?.core?.invoke;
-        let ouvert = false;
-        if (invoke) {
-            // Une app de bureau plus ancienne n'a pas la commande : on
-            // retombe alors sur le navigateur par défaut.
-            try { await invoke('ouvrir_site', { adresse: u.href }); ouvert = true; } catch (e) { ouvert = false; }
-        }
-        if (!ouvert) window.open(u.href, '_blank', 'noopener');
-        MH.toast('Une fois la vérification passée, appuie sur « Tester ».');
+    /** En tête de liste, les sources qui demandent un geste. Au-delà de trois, c'est
+     *  souvent le réseau : une seule ligne, et le filtre pour les voir. */
+    function soucis() {
+        const liste = etat.sources.map((s) => ({ s, h: etat.sante.get(s.id) }))
+            .filter(({ s, h }) => MH.isSourceEnabled(s.id) && h && (h.streak >= 3 || String(souci(s, h))));
+        if (!liste.length) return '';
+        const point = MH.html`<span class="src-sante-point" aria-hidden="true"></span>`;
+        if (liste.length > 3) return MH.html`<div class="src-soucis"><p class="src-souci">${point}<b>${liste.length} sources ne répondent plus</b>
+            <button type="button" class="btn btn-secondary btn-sm" data-voir-soucis>Les voir</button></p></div>`;
+        return MH.html`<ul class="src-soucis" aria-label="Sources en difficulté">${liste.map(({ s, h }) => MH.html`<li class="src-souci">${point}
+            <div><b><button type="button" class="source-ouvrir" data-fiche="${s.id}" aria-haspopup="dialog">${s.name}</button></b> ${souci(s, h) || pastilleSante(h)}</div>${String(souci(s, h)) ? '' : MH.brut(MH.icon('chevron', 16))}</li>`)}</ul>`;
     }
 
     // ── SRC-03 : la boutique — chercher, filtrer, lire les versions ──
@@ -784,83 +393,55 @@
                 && mots.every(m => texte.includes(m));
         });
     }
-    window.MHSources = { rendre: () => render() };
+    window.MHSources = { rendre: () => render(), etat, trouver, place, monter, lettre, estTexte, contenuDe, badgeContenu, descriptionDe, origineDepot, pastilleSante, souci };
     window.MH._boutique = { contenuDe, etatSante, filtrer };   // exposé pour les tests
 
-    function armerFiltres(sources) {
-        const form = document.getElementById('boutiqueFiltres');
-        const grille = document.getElementById('sourcesGrid');
-        if (!form || !grille) return;
-        form.hidden = sources.length < 2;
-        const langues = [...new Set(sources.map(s => String(s.lang || '').toLowerCase()).filter(Boolean))].sort();
-        const sel = document.getElementById('bfLangue');
-        const choisie = sel.value;
-        sel.innerHTML = MH.html`<option value="">Toutes les langues</option>${langues.map(l => MH.html`<option value="${l}">${window.MHSourceActuelle.langue(l)}</option>`)}`;
-        if (langues.includes(choisie)) sel.value = choisie;
-        const appliquer = () => {
-            const f = { texte: form.bfTexte.value, langue: form.bfLangue.value, type: form.bfType.value, contenu: form.bfContenu.value, sante: form.bfSante.value };
-            const cartes = [...grille.querySelectorAll('.source-card[data-langue]')];
-            const visibles = new Set(filtrer(cartes.map(c => ({ el: c, ...c.dataset })), f).map(c => c.el));
-            cartes.forEach(c => { c.hidden = !visibles.has(c); });
-            grille.querySelectorAll('.sources-group').forEach(g => {
-                const n = g.querySelectorAll('.source-card[data-langue]:not([hidden])').length;
-                if (g.querySelector('.source-card[data-langue]')) g.hidden = n === 0;
-            });
-            const actif = Object.values(f).some(Boolean);
-            document.getElementById('bfCompte').textContent = actif ? `${visibles.size} sur ${cartes.length}` : '';
-            let vide = grille.querySelector('.boutique-vide');
-            if (actif && !visibles.size) {
-                if (!vide) { vide = document.createElement('p'); vide.className = 'boutique-vide'; grille.prepend(vide); }
-                vide.textContent = 'Aucune extension ne correspond à ces filtres.';
-            } else if (vide) vide.remove();
-        };
+    /** La barre de filtres se remet à jour avec la liste ; ses écouteurs ne se posent qu'une fois. */
+    function armerFiltres() {
+        const form = /** @type {any} */ (document.getElementById('boutiqueFiltres')), types = document.getElementById('bfTypes');
+        form.hidden = etat.sources.length < 2;
+        const langues = [...new Set(etat.sources.map(s => String(s.lang || '').toLowerCase()).filter(Boolean))].sort();
+        const choisie = form.bfLangue.value;
+        form.bfLangue.innerHTML = MH.html`<option value="">Toutes les langues</option>${langues.map(l => MH.html`<option value="${l}">${window.MHSourceActuelle.langue(l)}</option>`)}`;
+        if (langues.includes(choisie)) form.bfLangue.value = choisie;
+        // Le type en pastilles, avec son compte. D'une seule sorte, il n'y a rien à choisir.
+        const textes = etat.sources.filter(estTexte).length, combien = { '': etat.sources.length, manga: etat.sources.length - textes, texte: textes };
+        types.hidden = !combien.manga || !textes;
+        if (types.hidden) form.dataset.type = '';
+        types.querySelectorAll('button').forEach((b) => { b.querySelector('span').textContent = String(combien[b.dataset.type]); });
         if (!form.dataset.arme) {
             form.dataset.arme = '1';
-            form.addEventListener('input', appliquer);
+            form.addEventListener('input', appliquerFiltres);
             form.addEventListener('submit', (e) => e.preventDefault());
+            types.addEventListener('click', (e) => {
+                const b = e.target.closest('button');
+                if (b) { form.dataset.type = b.dataset.type; appliquerFiltres(); }
+            });
         }
-        appliquer();
+        appliquerFiltres();
     }
 
-    async function journalVersions(s) {
-        const corps = document.createElement('div');
-        corps.className = 'versions-journal';
-        corps.innerHTML = MH.html`<p class="versions-actuelle">Installée : v${s.version}</p><div class="spinner-inline"></div>`;
-        MH.feuille({ titre: 'Versions de ' + s.name, hauteur: 'edition', contenu: corps,
-            actions: [{ libelle: 'Fermer', principal: true, onClick: (f) => f.fermer() }] });
-        let versions = [];
-        try { versions = (await API.sources.versions(s.id)).versions || []; }
-        catch (e) { corps.innerHTML = MH.html`<p class="versions-vide">${e.network ? 'Réseau indisponible.' : (e.data && e.data.error) || e.message}</p>`; return; }
-        corps.innerHTML = versions.length
-            ? MH.html`<p class="versions-actuelle">Installée : v${s.version}</p><ol class="versions-liste">${versions.map(v => MH.html`<li${v.version === s.version ? MH.brut(' class="versions-installee"') : ''}>
-                <h3>v${v.version}${v.date ? MH.html` <span>· ${MH.date ? MH.date(v.date) : v.date}</span>` : ''}${v.version === s.version ? MH.brut(' <span>· installée</span>') : ''}</h3>
-                <ul>${v.notes.map(n => MH.html`<li>${n}</li>`)}</ul></li>`)}</ol>`
-            : MH.html`<p class="versions-actuelle">Installée : v${s.version}</p><p class="versions-vide">${s.depot ? 'Ce dépôt ne publie pas de journal des versions.' : 'Aucun journal publié pour cette extension.'}</p>`;
-    }
-
-    function historiqueSante(h) {
-        const hist = h && h.historique;
-        if (!hist || hist.dispo == null) return '';
-        const noms = ['il y a 6 j', 'il y a 5 j', 'il y a 4 j', 'il y a 3 j', 'avant-hier', 'hier', 'aujourd’hui'];
-        const barres = hist.jours.map((j, i) => {
-            const d = j.dispo;
-            const classe = d == null ? 'src-jour-vide' : d >= 95 ? 'src-jour-ok' : d >= 60 ? 'src-jour-moyen' : 'src-jour-ko';
-            const titre = d == null ? `${noms[i]} : pas appelée` : `${noms[i]} : ${d} % de réussite (${j.oks + j.fails} requêtes)`;
-            return MH.html`<span class="${'src-jour ' + classe}" style="${'--h:' + (d == null ? 8 : Math.max(12, d)) + '%'}" title="${titre}"></span>`;
+    function appliquerFiltres() {
+        const form = /** @type {any} */ (document.getElementById('boutiqueFiltres')), grille = document.getElementById('sourcesGrid');
+        const f = { texte: form.bfTexte.value, langue: form.bfLangue.value, type: form.dataset.type || '', contenu: form.bfContenu.value, sante: form.bfSante.value };
+        document.querySelectorAll('#bfTypes button').forEach((b) => b.setAttribute('aria-pressed', String(/** @type {HTMLElement} */ (b).dataset.type === f.type)));
+        const cartes = /** @type {HTMLElement[]} */ ([...grille.querySelectorAll('.source-card[data-langue]')]);
+        const visibles = new Set(filtrer(cartes.map(c => ({ el: c, ...c.dataset })), f).map(c => c.el));
+        const actif = Object.values(f).some(Boolean);
+        cartes.forEach(c => { c.hidden = !visibles.has(c); });
+        // Les groupes vides s'effacent ; les alertes et les désinstallées aussi : on cherche une source.
+        grille.querySelectorAll('.sources-group').forEach(g => {
+            /** @type {HTMLElement} */ (g).hidden = g.querySelector('.source-card[data-langue]') ? !g.querySelector('.source-card[data-langue]:not([hidden])') : actif;
         });
-        const panne = hist.dernierePanne;
-        return MH.html`<div class="src-histo">
-            <div class="src-histo-barres" role="img" aria-label="${'Disponibilité sur 7 jours : ' + String(hist.dispo).replace('.', ',') + ' %'}">${barres}</div>
-            <span class="src-histo-texte">${String(hist.dispo).replace('.', ',')} % sur 7 jours${panne ? MH.html` · dernière panne ${ilYA(panne.at)} : ${panne.cause}` : ' · aucune panne'}</span>
-        </div>`;
-    }
-
-    function mesuresSante(h) {
-        if (!h || !(h.requetes >= 3)) return '';
-        const lente = h.latenceMs >= 3000, perdue = h.tauxEchec >= 20;
-        const parts = [];
-        if (h.latenceMs != null) parts.push(`<span${lente ? ' class="src-mesure-alerte"' : ''}>${MH.esc(formaterMs(h.latenceMs))}</span>`);
-        parts.push(`<span${perdue ? ' class="src-mesure-alerte"' : ''}>${h.tauxEchec} % d’échecs</span>`);
-        return `<div class="src-mesures" title="Médiane des temps de réponse et part des requêtes échouées, sur les ${h.requetes} dernières">${parts.join(' · ')} <span class="src-mesures-base">sur ${h.requetes} requêtes</span></div>`;
+        const alertes = /** @type {HTMLElement|null} */ (grille.querySelector('.src-soucis'));
+        if (alertes) alertes.hidden = actif;
+        document.getElementById('bfCompte').textContent = actif ? `${visibles.size} sur ${cartes.length}` : '';
+        grille.querySelector('.boutique-vide')?.remove();
+        if (actif && !visibles.size) {
+            const vide = document.createElement('p');
+            vide.className = 'boutique-vide';
+            vide.textContent = 'Aucune extension ne correspond à ces filtres.';
+            grille.prepend(vide);
+        }
     }
 })();

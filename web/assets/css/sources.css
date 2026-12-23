@@ -41,25 +41,66 @@
 
 .sources-warning { margin: var(--sp-6) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); color: var(--text3); line-height: 1.55; }
 .sources-warning strong { color: var(--text2); }
-/* UXD-86 : une carte par source, à sa couleur. Les mangas, puis les textes. */
+/* UXD-86, UXD-108 : une carte par source, à sa couleur, avec ce qui sert à
+   choisir. Toute la carte ouvre la fiche ; « Choisir » reste au-dessus. */
 .sources-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
 .sources-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--sp-3); }
 /* MOB-01 : `minmax(0, 1fr)` autorise la piste à se réduire, sinon la ligne la
    plus large élargit toute la page. */
 .sources-group { display: grid; grid-template-columns: minmax(0, 1fr); }
+.sources-group[hidden] { display: none; }
 .sources-group-head { display: flex; align-items: baseline; gap: var(--sp-2); padding-bottom: var(--sp-3); }
 .sources-group-title { font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
 .sources-group-count { color: var(--text3); font-variant-numeric: tabular-nums; }
-.source-nouvelle { font-size: var(--t-s); font-weight: 600; color: var(--green-text); }
 .source-card {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: start; gap: 0 var(--sp-3);
-  padding: calc(var(--sp-4) * var(--densite)) var(--sp-4); min-width: 0; border: 2px solid transparent; border-radius: var(--r-carte); background: var(--bg2);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 var(--sp-3);
+  padding: calc(var(--sp-4) * var(--densite)) var(--sp-4); min-width: 0; border: 2px solid transparent; border-radius: var(--r-carte); background: var(--bg2); transition: background var(--transition);
 }
 .source-card[hidden] { display: none; }
+.source-card > * { grid-column: 1 / -1; min-width: 0; }
+.source-card > .source-icon { --taille: 52px; grid-area: 1 / 1 / span 2; }
+.source-card > .source-name { grid-area: 1 / 2; align-self: end; }
+.source-card > .source-lang { grid-area: 2 / 2; }
 /* La source choisie porte la couleur d'accent, elle seule. */
 .source-card.active { border-color: var(--accent); }
 html[data-encre] .source-card { border: 1px solid var(--text); }
 html[data-encre] .source-card.active { border-width: 3px; }
+.source-name { margin: 0; font-family: inherit; font-size: var(--t-l); font-weight: 600; letter-spacing: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.source-nouvelle { font-size: var(--t-s); font-weight: 600; color: var(--green-text); }
+/* Le nom est le vrai bouton ; sa zone couvre toute la carte. */
+.source-ouvrir { position: static; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.source-ouvrir::after { top: 0; left: 0; width: 100%; height: 100%; transform: none; border-radius: var(--r-carte); }
+.source-ouvrir:focus-visible { outline-color: transparent; }
+.source-ouvrir:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .source-card:has(.source-ouvrir:hover), .src-souci:has(.source-ouvrir:hover) { background: var(--bg3); } }
+.source-lang { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+/* Deux lignes suffisent à choisir ; la fiche rend le texte entier. */
+.source-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; align-self: start; margin: var(--sp-3) 0 0; font-size: var(--t-s); color: var(--text2); line-height: 1.5; }
+.source-desc:empty { display: none; }
+.source-pied { display: flex; align-items: center; gap: var(--sp-3); min-height: 36px; margin-top: var(--sp-3); }
+.source-pied > :last-child { margin-left: auto; }
+.source-pied > .btn { position: relative; z-index: 1; }
+.source-active-badge { display: inline-flex; align-items: center; gap: var(--sp-1); font-size: var(--t-s); color: var(--accent-text); font-weight: 600; }
+.source-eteinte { font-size: var(--t-s); color: var(--text3); }
+.source-card.eteinte > .source-icon { opacity: .5; }
+.source-card.eteinte .source-name, .source-card.eteinte .source-lang, .source-card.eteinte .source-desc { color: var(--text3); }
+.source-nsfw, .source-contenu-mixte { display: inline-block; padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; vertical-align: middle; }
+.source-nsfw { color: var(--red-text); background: color-mix(in srgb, var(--red-text) 12%, transparent); }
+.source-contenu-mixte { color: var(--amber-text); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+/* Une source à remettre : son nom et son bouton, sur une ligne. */
+.source-retiree { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.source-retiree > .source-icon { opacity: .5; }
+.source-retiree > .source-name { align-self: center; grid-row: 1 / span 2; color: var(--text2); }
+.source-retiree > .source-pied { grid-area: 1 / 3 / span 2; align-self: center; margin: 0; }
+/* Une mise à jour : la version, les notes, l'empreinte, puis le bouton. */
+#extUpdates { display: grid; gap: var(--sp-2); }
+#extUpdates:not(:empty) { margin-top: var(--sp-3); }
+.source-maj { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.source-maj > .source-icon { grid-row: 1; align-self: start; }
+.source-maj > .source-meta { grid-area: 1 / 2; }
+.source-maj > .source-actions { grid-area: 1 / 3; }
+.source-maj .source-desc { margin-top: 0; }
+
 /* L'état de la source (AMEL-65). La couleur ne porte pas seule l'information :
    le mot l'accompagne toujours. */
 .src-sante { font-size: var(--t-s); color: var(--text2); line-height: 1.45; overflow-wrap: anywhere; }
@@ -68,6 +109,59 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .src-sante-moyen { color: var(--amber-text); }
 .src-sante-ko { color: var(--red-text); }
 .src-sante-quand { color: var(--text3); }
+
+/* UXD-108 : les sources qui demandent un geste, en tête de liste. */
+.src-soucis { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.src-soucis[hidden] { display: none; }
+.src-souci { position: relative; display: flex; align-items: center; gap: var(--sp-3); margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); }
+html[data-encre] .src-souci, html[data-theme="contrast"] .src-souci { border: 1px solid var(--text); }
+.src-souci > .src-sante-point { flex: none; margin: 0; background: var(--red-text); }
+.src-souci > div, .src-souci > b { flex: 1; min-width: 0; }
+.src-souci > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-3); }
+.src-souci .src-sante > .src-sante-point { display: none; }
+.src-souci .src-verif { flex: 1; margin: 0; padding: 0; border: 0; background: none; }
+.src-souci .btn { position: relative; z-index: 1; }
+.src-souci > .mh-icon { flex: none; color: var(--text3); transform: rotate(-90deg); }
+
+/* ── La fiche d'une source (sources-fiche.js) ── */
+.fs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); padding-bottom: var(--sp-2); }
+.fs-tete { display: flex; align-items: center; gap: var(--sp-4); }
+.fs-tete > .source-icon { --taille: 72px; border-radius: var(--r-carte); font-size: var(--t-2xl); }
+.fs-titres { flex: 1; min-width: 0; }
+.fs-nom { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; }
+.fs-genre { margin: var(--sp-1) 0 0; color: var(--text2); }
+.fs-fermer { flex: none; align-self: start; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg3); color: var(--text2); cursor: pointer; }
+.fs-fermer:hover { background: var(--bg4); color: var(--text); }
+.fs-desc { margin: 0; color: var(--text2); line-height: 1.55; }
+.fs-sante { display: grid; gap: var(--sp-2); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg3); }
+.fs-semaine { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); }
+.fs-taux { margin: 0; color: var(--text2); font-size: var(--t-s); line-height: 1.3; }
+.fs-taux b { display: block; color: var(--text); font-family: var(--font-head); font-size: var(--t-3xl); font-variant-numeric: tabular-nums; line-height: 1; }
+.fs-semaine .src-histo { height: 52px; gap: var(--sp-1); }
+.fs-semaine .src-jour { width: 14px; }
+.fs-panne { margin: 0; color: var(--text2); font-size: var(--t-s); overflow-wrap: anywhere; }
+.fs-etat { display: flex; flex-wrap: wrap; gap: 0 var(--sp-3); }
+.src-mesures { font-size: var(--t-s); color: var(--text2); font-variant-numeric: tabular-nums; }
+.src-mesures-base { color: var(--text3); }
+.src-mesure-alerte { color: var(--amber-text); font-weight: 600; }   /* A11Y-15 */
+.source-test-result { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.source-test-result:empty { display: none; }
+.source-test-result[data-genre="bon"] { color: var(--green-text); }
+.source-test-result[data-genre="ko"] { color: var(--red-text); }
+.fs-lignes { margin: 0; padding: 0; overflow: hidden; list-style: none; border-radius: var(--r-carte); background: var(--bg3); }
+.fs-lignes > li + li { border-top: 1px solid var(--border); }
+.fs-ligne { display: flex; align-items: center; gap: var(--sp-3); width: 100%; min-height: 52px; padding: var(--sp-1) var(--sp-4); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--t-m); text-align: left; cursor: pointer; }
+.fs-ligne > .mh-icon { flex: none; color: var(--text2); }
+.fs-ligne > .mh-icon:last-child { color: var(--text3); }
+.fs-ligne:not([data-fs="site"]) > small + .mh-icon, .fs-ligne > span + .mh-icon { transform: rotate(-90deg); }
+.fs-ligne > span { flex: 1; min-width: 0; }
+.fs-ligne > small { flex: 0 1 auto; min-width: 0; color: var(--text2); font-size: var(--t-s); text-align: right; overflow-wrap: anywhere; }
+.fs-ligne:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) { .fs-ligne:hover { background: var(--bg4); } }
+.fs-danger, .fs-danger > .mh-icon { color: var(--red-text); }
+.fs-sites h3 { margin: 0; font-size: var(--t-m); }
+
+/* Ce qu'une mise à jour change, et ce qui sera vérifié. */
 .maj-notes { margin-top: var(--sp-2); font-size: var(--t-s); color: var(--text2); }
 .maj-notes summary { cursor: pointer; color: var(--accent-text, var(--accent)); }
 .maj-notes-vide { color: var(--text3); }
@@ -76,73 +170,12 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .maj-empreinte { margin-top: var(--sp-1); font-size: var(--t-xs); color: var(--text3); }
 .maj-empreinte code { font-size: var(--t-xs); }
 .maj-empreinte-absente { color: var(--amber-text); }
-.src-mesures { margin-top: var(--sp-1); color: var(--text2); font-variant-numeric: tabular-nums; }
-.src-mesures-base { color: var(--text3); }
-.src-mesure-alerte { color: var(--amber-text); font-weight: 600; }   /* A11Y-15 */
-.source-card .source-icon { grid-row: 1 / span 2; }
-/* Le nom à côté de sa lettre, « ⋯ » au bout ; ce qui se lit prend toute la
-   largeur, et « Choisir » ferme la carte en face des détails. */
-.source-meta, .source-actions { display: contents; }
-.source-meta > * { grid-column: 1 / -1; min-width: 0; }
-.source-card .source-name { grid-area: 1 / 2; align-self: end; }
-.source-card .source-name:only-child { grid-row: 1 / span 2; align-self: center; }
-.source-card .source-lang { grid-area: 2 / 2; }
-.source-card .source-plus { grid-area: 1 / 3 / span 2; justify-self: end; }
-.source-meta > .source-details { grid-column: 1 / 3; }
-.source-actions > :not(.source-plus) { grid-column: 3; justify-self: end; align-self: start; margin-top: var(--sp-2); }
-.source-meta > .source-details > summary { line-height: 34px; }
-.source-card .source-name:only-child ~ *, .source-card:not([data-id]) .source-actions > .btn { grid-area: 1 / 3 / span 2; align-self: center; margin-top: 0; }
-.source-meta > .src-sante, .source-meta > .source-test-result { margin-top: var(--sp-2); }
-.source-name { font-size: var(--t-l); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.source-lang { font-size: var(--t-s); color: var(--text2); }
-.source-test-result { margin: 0; font-size: var(--t-s); color: var(--text2); overflow-wrap: anywhere; }
-.source-test-result:empty { display: none; }
-.source-test-result[data-genre="bon"] { color: var(--green-text); }
-.source-test-result[data-genre="ko"] { color: var(--red-text); }
-.source-card.eteinte .source-name, .source-card.eteinte .source-meta { color: var(--text3); }
-.source-nsfw, .source-contenu-mixte { display: inline-block; padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); font-size: var(--t-xs); font-weight: 600; white-space: nowrap; vertical-align: middle; }
-.source-nsfw { color: var(--red-text); background: color-mix(in srgb, var(--red-text) 12%, transparent); }
-/* Deux lignes suffisent à choisir ; les détails ouverts rendent le texte entier. */
-.source-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: var(--sp-2); font-size: var(--t-s); color: var(--text2); line-height: 1.5; }
-.source-card:has(.source-details[open]) .source-desc { display: block; }
-.source-caps { display: flex; gap: var(--sp-1); flex-wrap: wrap; margin-top: var(--sp-2); }
-.source-cap { font-size: var(--t-xs); padding: var(--sp-0) var(--sp-2); background: var(--bg3); border-radius: var(--r-trait); color: var(--text3); }
-@media (max-width: 640px) {
-  .source-meta > .source-details > summary { line-height: 44px; }
-  .source-actions .btn { min-height: 44px; padding-inline: var(--sp-4); }
-  .source-actions .source-plus > summary { padding-inline: 0; }
-}
-/* Dix boutons par carte noyaient les deux qui servent : le reste est dans « ⋯ ». */
-.source-plus { position: relative; }
-.source-plus > summary { list-style: none; min-width: 40px; padding-inline: 0; justify-content: center; border-color: transparent; color: var(--text2); }
-.source-plus > summary::-webkit-details-marker { display: none; }
-.source-plus-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 230px; padding: 6px; display: grid;
-  background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); box-shadow: var(--e-flottant); }
-.source-plus-ligne { min-height: 38px; padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; font-size: var(--t-s); text-align: left; cursor: pointer; }
-.source-plus-ligne:hover, .source-plus-ligne:focus-visible { background: var(--bg3); }
-@media (pointer: coarse) { .source-plus-ligne { min-height: 48px; } }
-.source-plus-danger { color: var(--red-text); }
-/* Au téléphone, le menu monte du bas, sous le pouce. Le voile est le ::before :
-   il appartient au <details>, un appui dessus le referme. */
-@media (max-width: 640px) {
-  .source-plus[open]::before { content: ''; position: fixed; inset: 0; z-index: 299; background: var(--voile, rgba(0, 0, 0, .5)); }
-  .source-plus-menu { position: fixed; inset: auto 0 0; z-index: 300; padding: var(--sp-3) var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
-  .source-plus-ligne { font-size: var(--t-m); }
-}
-.source-active-badge { line-height: 34px; font-size: var(--t-s); color: var(--accent-text); font-weight: 600; }
-.source-eteinte { line-height: 34px; font-size: var(--t-s); color: var(--text3); }
 
 /* ── Les hôtes qu'une source contacte ─────────────────────────
    La carte n'affichait que le site. Les CDN qui servent les planches
    sont pourtant déclarés par l'extension, et les activer élargit la
    liste blanche du proxy d'images : ce sont les serveurs qui verront
-   passer la lecture. Ils se lisent donc AVANT le bouton « Activer ». */
-/* UXD-46 : le nom, l'état, ce qu'il y a à faire ; le reste se déplie. */
-.source-details { margin-top: var(--sp-2); font-size: var(--t-xs); color: var(--text2); }
-.source-details > summary { width: fit-content; cursor: pointer; color: var(--text3); }
-.source-details > summary:hover { color: var(--text); }
-.source-details > * + * { margin-top: var(--sp-2); }
-@media (pointer: coarse) { .source-details > summary { min-height: 44px; line-height: 44px; } }
+   passer la lecture. Ils se lisent donc dans la fiche, AVANT de choisir. */
 .source-hotes { display: flex; flex-wrap: wrap; align-items: center;
   gap: var(--sp-1); margin-top: var(--sp-1); }
 .source-hote {
@@ -165,15 +198,13 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .bilan-sources li.bon { color: var(--text2); }
 .bilan-sources li.ko { color: var(--red-text); }
 
-/* SRC-06 : historique de santé, une barre par jour */
-.src-histo { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
-.src-histo-barres { display: inline-flex; align-items: flex-end; gap: var(--sp-0); height: 18px; }
+/* SRC-06 : sept jours, une barre par jour */
+.src-histo { display: inline-flex; align-items: flex-end; gap: var(--sp-0); height: 20px; }
 .src-jour { width: 6px; height: var(--h, 100%); border-radius: var(--r-trait); background: var(--bg4); }
 .src-jour-ok { background: var(--green-text, #22c55e); }
 .src-jour-moyen { background: #f59e0b; }
 .src-jour-ko { background: var(--red-text, #ef4444); }
 .src-jour-vide { background: var(--border2); }
-.src-histo-texte { min-width: 0; }
 
 /* SRC-07 : le site demande une vérification à passer soi-même. */
 .src-verif { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); background: var(--bg3); border-left: 3px solid var(--amber-text, #f59e0b); font-size: var(--t-s); line-height: 1.5; color: var(--text); }
@@ -192,9 +223,6 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .src-reglages-aide { font-size: var(--t-xs); color: var(--text3); }
 
 /* SRC-02 : dépôts d'extensions tiers. */
-.depots { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
-.depots-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
-.depots-tete h2 { font-family: var(--font-head); font-size: var(--t-l); margin: 0; }
 .depots-aide { font-size: var(--t-s); color: var(--text2); line-height: 1.6; margin: var(--sp-2) 0; }
 .depots-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
 .depots-vide { font-size: var(--t-s); color: var(--text3); }
@@ -221,8 +249,24 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .boutique-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-5); }
 .boutique-filtres input[type="search"] { flex: 1 1 220px; min-width: 0; }
 .boutique-listes { display: contents; }
-#extUpdates:not(:empty) { margin-top: var(--sp-3); }
-.sources-entretien { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--sp-6) var(--sp-7); align-items: start; margin-top: var(--sp-7); }
+.boutique-types { display: flex; flex: none; gap: var(--sp-1); }
+.boutique-types[hidden] { display: none; }
+.boutique-types button { min-height: 38px; padding: 0 var(--sp-4); border: 0; border-radius: var(--r-pastille); background: var(--bg3); color: var(--text2); font: inherit; font-size: var(--t-s); white-space: nowrap; cursor: pointer; }
+.boutique-types b { font-weight: 600; }
+.boutique-types span { margin-left: var(--sp-1); font-variant-numeric: tabular-nums; opacity: .8; }
+.boutique-types button:hover { background: var(--bg4); color: var(--text); }
+.boutique-types [aria-pressed="true"], .boutique-types [aria-pressed="true"]:hover { background: var(--text); color: var(--bg); }
+html[data-encre] .boutique-types button, html[data-theme="contrast"] .boutique-types button { border: 1px solid var(--text); }
+
+/* Brancher et surveiller : trois cartes, le geste en bas de chacune. */
+.sources-entretien { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--sp-3); margin-top: var(--sp-7); }
+.sources-entretien > section { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); min-width: 0; padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+html[data-encre] .sources-entretien > section, html[data-theme="contrast"] .sources-entretien > section { border: 1px solid var(--text); }
+.sources-entretien h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); }
+.sources-entretien p { max-width: 100%; margin: 0; overflow-wrap: anywhere; color: var(--text2); font-size: var(--t-s); line-height: 1.55; }
+.sources-entretien ul { width: 100%; margin-top: 0; }
+.sources-entretien > section > .btn { margin-top: auto; }
+.sources-entretien > section > :nth-last-child(2) { margin-bottom: var(--sp-3); }
 @media (max-width: 640px) {
   /* La recherche, puis les listes sur une rangée qui défile. */
   .sources-head { margin-bottom: var(--sp-3); }
@@ -231,9 +275,10 @@ html[data-encre] .source-card.active { border-width: 3px; }
     margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); }
   .boutique-listes::-webkit-scrollbar { display: none; }
   .boutique-listes select { flex: none; width: auto; }
+  .boutique-types button { min-height: 44px; }
 }
 .boutique-compte, .boutique-vide { color: var(--text3); font-size: var(--t-s); }
-.source-contenu-mixte { color: var(--amber-text); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+
 .versions-journal { display: grid; gap: var(--sp-3); }
 .versions-actuelle, .versions-vide { color: var(--text3); font-size: var(--t-s); margin: 0; }
 .versions-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
@@ -243,7 +288,6 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .versions-installee h3 { color: var(--accent-text, var(--accent)); }
 
 /* SRC-11 : le contrôle quotidien des sources */
-.controle-sources { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
 .controle-sources[hidden] { display: none; }
 .controle-etat { margin: var(--sp-2) 0 0; font-size: var(--t-s); color: var(--text2); }
 .controle-liste { list-style: none; margin: var(--sp-2) 0 0; padding: 0; display: grid; gap: var(--sp-2); font-size: var(--t-s); }
@@ -255,7 +299,6 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .sources-grid:has(> .mh-sq) { min-height: 100vh; }
 
 /* SRC-12 : Komga, Kavita, Suwayomi. */
-.serveurs { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
 .serveurs[hidden], .serveur-form [hidden] { display: none; }
 .serveurs-liste, .serveur-sources { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }
 .serveur { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) 0; }
@@ -294,4 +337,25 @@ html[data-encre] .source-card.active { border-width: 3px; }
   .sources-actions { flex: 1; }
   .source-actuelle { min-height: calc(var(--vue) * 1.5 + 216px); padding: var(--sp-4); }
   .source-actuelle-vues { margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); }
+}
+
+/* UXD-108 : au téléphone, une ligne par source dans une seule carte. Une source
+   qui va bien ne dit rien de plus que sa langue. */
+@media (max-width: 640px) {
+  .sources-cartes { gap: 0; overflow: hidden; border-radius: var(--r-carte); background: var(--bg2); }
+  .source-card { grid-template: auto auto / auto minmax(0, 1fr) auto; align-items: center; border: 0; border-radius: 0; background: none; padding: calc(var(--sp-3) * var(--densite)) var(--sp-3) calc(var(--sp-3) * var(--densite)) var(--sp-4); }
+  .sources-cartes > .source-card + .source-card::before { content: ""; position: absolute; top: 0; right: 0; left: calc(48px + var(--sp-4) + var(--sp-3)); height: 1px; background: var(--border); }
+  .source-card > .source-icon { --taille: 48px; }
+  .source-card > .source-desc, .source-card > .source-depot, .source-card .src-histo, .source-card .src-sante-bon { display: none; }
+  .source-card > .source-pied { grid-area: 1 / 3 / span 2; align-self: center; margin: 0; }
+  .source-pied .btn { min-height: 44px; padding-inline: var(--sp-4); border-radius: var(--r-pastille); }
+  .source-ouvrir::after { border-radius: 0; }
+  .source-ouvrir:focus-visible::after { outline-offset: -2px; }
+  html[data-encre] .sources-cartes, html[data-theme="contrast"] .sources-cartes { border: 1px solid var(--text); }
+  html[data-encre] .source-card, html[data-encre] .source-card.active { border: 0; }
+  #extUpdates .source-card { border-radius: var(--r-carte); background: var(--bg2); }
+  #extUpdates .source-actions { grid-area: 2 / 1 / auto / -1; margin-top: var(--sp-3); }
+  .src-souci { padding-right: var(--sp-3); }
+  .src-souci .src-verif { flex-basis: 100%; }
+  .sources-entretien > section > .btn { width: 100%; min-height: 48px; }
 }

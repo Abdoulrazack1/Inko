@@ -43,6 +43,7 @@
         const corps = document.createElement('div');
         corps.className = 'depot-feuille';
         corps.innerHTML = MH.html`
+            <p class="depots-aide">Un dépôt tiers publie ses propres extensions. Leur code s’exécute sur ce serveur avec tous ses droits : n’ajoute que des dépôts dont tu connais l’auteur. Chaque extension est vérifiée par la signature du dépôt, et ne se met à jour que depuis lui.</p>
             <form class="depot-form" novalidate>
                 <label>Adresse du dépôt<input type="url" name="url" inputmode="url" placeholder="https://" autocomplete="off" required></label>
                 <button type="submit" class="btn btn-secondary">Voir le dépôt</button>

@@ -16,8 +16,7 @@ test('un site qui demande une vérification le dit, et s’ouvre à part', async
     await passerPremierLancement(page, { consentement: true });
     await simulerSante(page, { oks: 0, fails: 4, streak: 4, error: 'HTTP 403 : Just a moment… (Cloudflare)' });
     await page.goto('/sources.html');
-    const carte = page.locator('.source-card[data-id="mangadex"]');
-    const note = carte.locator('.src-verif');
+    const note = page.locator('.src-souci', { hasText: 'MangaDex' }).locator('.src-verif');
     await expect(note).toContainText('Le site demande une vérification. Ouvre-le et passe-la toi-même');
     await expect(page.locator('.src-verif')).toHaveCount(1);          // les autres sources n'en demandent pas
 
@@ -41,8 +40,8 @@ test('dans l’app de bureau, le site s’ouvre dans une fenêtre Inko, sans ong
     await page.goto('/sources.html');
     let onglets = 0;
     context.on('page', () => { onglets++; });
-    await page.locator('.source-card[data-id="mangadex"] .source-plus summary').click();
-    await page.locator('.source-card[data-id="mangadex"] .source-plus [data-site]').click();
+    await page.locator('.source-card [data-fiche="mangadex"]').click();
+    await page.getByRole('dialog', { name: 'MangaDex' }).getByRole('button', { name: /^Ouvrir le site .+/ }).click();
     await expect.poll(() => page.evaluate(() => window.__appels.filter(a => a[0] === 'ouvrir_site'))).toEqual([
         ['ouvrir_site', { adresse: expect.stringMatching(/^https:\/\/([a-z0-9-]+\.)*mangadex\.org\//) }],
     ]);

@@ -22,12 +22,15 @@ test('filtrer par texte, type, contenu et état ; voir les versions', async ({ p
     await expect(page.locator('.source-card[data-id="sushiscan"] .source-contenu-mixte')).toHaveText('+18 à part');
 
     const nom = (l) => l.evaluateAll((x) => x.map((c) => c.dataset.id));
-    await page.locator('#bfType').selectOption('texte');
+    const types = page.getByRole('group', { name: 'Type' });
+    await expect(types.getByRole('button')).toHaveText(['Tout 3', 'Mangas 1', 'Romans et livres 2']);
+    await types.getByRole('button', { name: 'Romans et livres' }).click();
+    await expect(types.getByRole('button', { name: 'Romans et livres' })).toHaveAttribute('aria-pressed', 'true');
     await expect.poll(() => nom(cartes)).toEqual(['royalroad', 'chireads']);
     await expect(page.locator('#bfCompte')).toHaveText('2 sur 3');
     await page.locator('#bfLangue').selectOption('fr');
     await expect.poll(() => nom(cartes)).toEqual(['chireads']);
-    await page.locator('#bfType').selectOption('');
+    await types.getByRole('button', { name: 'Tout' }).click();
     await page.locator('#bfLangue').selectOption('');
     await page.locator('#bfSante').selectOption('ko');
     await expect.poll(() => nom(cartes)).toEqual(['royalroad']);
@@ -38,9 +41,9 @@ test('filtrer par texte, type, contenu et état ; voir les versions', async ({ p
     await page.locator('#bfTexte').fill('romans traduits');
     await expect.poll(() => nom(cartes)).toEqual(['chireads']);
 
-    await page.locator('.source-card').filter({ has: page.locator('[data-versions="chireads"]') }).getByLabel('Autres actions pour Chireads').click();
-    await page.locator('[data-versions="chireads"]').click();
-    const feuille = page.locator('.mh-feuille');
+    await page.locator('.source-card').getByRole('button', { name: 'Chireads', exact: true }).click();
+    await page.getByRole('dialog', { name: 'Chireads' }).getByRole('button', { name: 'Versions' }).click();
+    const feuille = page.locator('.mh-feuille').last();
     await expect(feuille).toContainText('Versions de Chireads');
     await expect(feuille.locator('.versions-installee h3')).toContainText('v1.2.3');
     await expect(feuille.locator('.versions-liste > li')).not.toHaveCount(0);
