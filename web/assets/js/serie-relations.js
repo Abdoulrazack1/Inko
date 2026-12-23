@@ -53,7 +53,7 @@
      * @param {{ bloc: HTMLElement, titre: string, memeTitre: (a: string, b: string) => boolean, verifier: (items: any[], rangee: Element) => void }} o
      */
     async function rendre(o) {
-        const media = await window.AniList?.relations?.(o.titre).catch(() => null);
+        const media = await window.MH.charger('assets/js/anilist.js').then(() => window.AniList.relations(o.titre)).catch(() => null);
         const items = lire(media).filter((m) => (!m.anime || /^https:\/\/anilist\.co\//.test(m.site || ''))
             && (MH.nsfwAllowed() || !MH.isAdultManga(m)) && !MH.masquage?.masque(m, 'anilist')).slice(0, 18);
         if (!items.length || !o.bloc.isConnected) return 0;

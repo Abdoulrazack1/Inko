@@ -141,7 +141,7 @@ test('le lecteur branche les huit actions du serveur, et rien d’autre', () => 
     const serveur = [...bloc[1].matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
 
     const lecteur = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
-    const branche = /telecommande\?\.ecouter\(\{([\s\S]*?)\n {8}\}\)/.exec(lecteur);
+    const branche = /telecommande\.js'\)\.then\(\(\) => MH\.telecommande\.ecouter\(\{([\s\S]*?)\n {8}\}\)/.exec(lecteur);
     assert.ok(branche, 'le lecteur doit s’abonner');
     const cotePage = [...branche[1].matchAll(/'([a-z-]+)'\s*:/g)].map((m) => m[1]);
 

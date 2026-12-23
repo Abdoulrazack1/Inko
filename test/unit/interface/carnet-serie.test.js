@@ -43,10 +43,8 @@ test('les entrées d’une autre série et les signets sans chapitre sont écart
     assert.strictEqual(r[0].chapitre, null);
 });
 
-test('l’onglet est branché sur la fiche, et le module chargé avant elle', () => {
+test('l’onglet est branché sur la fiche, et amène son module quand on l’ouvre', () => {
     const serie = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'serie.js'), 'utf8');
     assert.match(serie, /key: 'carnet'/);
-    assert.match(serie, /MHCarnetSerie\.rendre\(/);
-    const html = fs.readFileSync(path.join(RACINE, 'web', 'serie.html'), 'utf8');
-    assert.ok(html.indexOf('serie-carnet.js') > 0 && html.indexOf('serie-carnet.js') < html.indexOf('assets/js/serie.js'));
+    assert.match(serie, /charger\('assets\/js\/serie-carnet\.js'\)\.then\(\(\) => window\.MHCarnetSerie\.rendre\(/);
 });

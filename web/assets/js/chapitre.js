@@ -220,7 +220,7 @@
         // relais ne sait rien de l'état du lecteur : c'est ici, et seulement
         // ici, qu'une commande devient une action — donc impossible de
         // désynchroniser quoi que ce soit à distance.
-        window.MH?.telecommande?.ecouter({
+        MH.auRepos(() => MH.charger('assets/js/telecommande.js').then(() => MH.telecommande.ecouter({
             'page-suivante':     () => window.navStep(1),
             'page-precedente':   () => window.navStep(-1),
             'chapitre-suivant':  () => goChapter(1),
@@ -229,7 +229,7 @@
             'plein-ecran':       () => window.toggleFullscreen(),
             'defilement-auto':   () => toggleAutoScroll(),
             'reglages':          () => toggleReaderSettings(),
-        });
+        })).catch((e) => window.MH?.err?.('chapitre.js', e)));
 
         // IX.8 : les touches de volume tournent les pages. On ne les réclame
         // QUE dans le lecteur — les confisquer ailleurs ferait passer
@@ -1351,11 +1351,12 @@
             chapterId: currentChap.id, chapterNum: currentChap.chapter, page: currentPage,
         };
     }
-    function openNotes() { window.NotesUI?.open({ ...notesContext(), capturer: () => imageDePage(currentPage) }); }
+    const ouvrirNotes = (contexte) => MH.charger('assets/js/notes-ui.js').then(() => window.NotesUI.open(contexte)).catch((e) => MH.toastErreur(e));
+    function openNotes() { ouvrirNotes({ ...notesContext(), capturer: () => imageDePage(currentPage) }); }
     // STA-08 : « Noter cette page », dans le menu d'une planche.
     function noterPage(page) {
         const capturer = () => imageDePage(page);
-        window.NotesUI?.open({ ...notesContext(), page, capturer, capture: true });
+        ouvrirNotes({ ...notesContext(), page, capturer, capture: true });
     }
 
     // Re-render selon le mode courant (utilisé après changement de réglage)

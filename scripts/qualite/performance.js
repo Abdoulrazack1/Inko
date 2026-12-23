@@ -140,7 +140,7 @@ function principal() {
     const lignes = ['| Page | Référence | Maintenant | Écart |', '|---|--:|--:|--:|'];
     for (const [p, m] of Object.entries(pages)) {
         const r = suivi.pages[p];
-        if (!r || r.total !== m.total) lignes.push(`| ${p} | ${r ? nombre(r.total) + ' Ko' : 'nouvelle'} | ${nombre(m.total)} Ko | ${r ? ecart(r.total, m.total) : ''} |`);
+        if (!r || ecart(r.total, m.total) !== '=') lignes.push(`| ${p} | ${r ? nombre(r.total) + ' Ko' : 'nouvelle'} | ${nombre(m.total)} Ko | ${r ? ecart(r.total, m.total) : ''} |`);
     }
     const texte = lignes.length > 2 ? lignes.join('\n') : 'Aucune page n\'a changé de poids.';
     console.log(texte);

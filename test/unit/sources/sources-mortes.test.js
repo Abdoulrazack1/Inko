@@ -103,9 +103,9 @@ test('« Plus tard » repousse la proposition d’une semaine, source par source
 });
 
 test('la page charge le module et la bibliothèque l’appelle', () => {
-    const html = fs.readFileSync(path.join(ROOT, 'web', 'bibliotheque.html'), 'utf8');
-    assert.match(html, /assets\/js\/migration\.js[\s\S]*assets\/js\/sources-mortes\.js/,
-        'sources-mortes.js après migration.js : le bouton appelle MH.migrerEnMasse');
+    const module = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'sources-mortes.js'), 'utf8');
+    assert.match(module, /charger\('assets\/js\/migration\.js'\);[^\n]*\n\s*MH\.migrerEnMasse\(/,
+        'le bouton appelle MH.migrerEnMasse : il amène migration.js avant');
     const js = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
-    assert.match(js, /MH\.sourcesMortes\?\.signaler\(/);
+    assert.match(js, /charger\('assets\/js\/sources-mortes\.js'\)\s*\.then\(\(\) => MH\.sourcesMortes\.signaler\(/);
 });

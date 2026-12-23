@@ -71,9 +71,8 @@
 
     // Le reste suit, une rubrique après l'autre, sans gêner ce qui est à l'écran :
     // certaines cartes n'apparaissent qu'une fois leur script là.
-    const repos = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 400));
     function suite(restants) {
-        if (restants.length) repos(() => ouvrir(restants[0]).then(() => suite(restants.slice(1))));
+        if (restants.length) MH.auRepos(() => ouvrir(restants[0]).then(() => suite(restants.slice(1))));
     }
     if (document.readyState === 'complete') suite(Object.keys(SCRIPTS));
     else window.addEventListener('load', () => suite(Object.keys(SCRIPTS)), { once: true });
