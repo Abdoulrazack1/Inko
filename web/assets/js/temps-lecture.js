@@ -45,7 +45,7 @@
         };
     }
 
-    let enCours = null;
+    let enCours = null, ecoute = false;
 
     /**
      * Compte la lecture de la page ouverte. Un seul compteur par page : un
@@ -62,7 +62,7 @@
             if (s) window.API?.me?.ajouterTempsLecture?.(s, enCours.serie);
         };
         document.addEventListener('visibilitychange', () => {
-            c.visible(Date.now(), !document.hidden);
+            c.visible(Date.now(), !document.hidden || ecoute);
             if (document.hidden) verser();          // on verse EN PARTANT
         });
         GESTES.forEach((g) => window.addEventListener(g, gesteDeLecture, { passive: true, capture: true }));
@@ -74,8 +74,12 @@
     /** Une page tournée à la manette ou depuis un autre appareil est un geste aussi. */
     function gesteDeLecture() { enCours?.c.geste(Date.now()); }
 
+    /** ROM-07 : un roman écouté, écran éteint, est un roman lu. */
+    function ecouteDeLecture(oui) { ecoute = oui; enCours?.c.visible(Date.now(), !document.hidden || oui); }
+
     window.MH = window.MH || {};
     window.MH.compterLaLecture = compterLaLecture;
     window.MH.gesteDeLecture = gesteDeLecture;
+    window.MH.ecouteDeLecture = ecouteDeLecture;
     window.MHTempsLecture = { compteur, REPOS, PLANCHER };
 })();

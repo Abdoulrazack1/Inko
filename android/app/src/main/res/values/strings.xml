@@ -68,4 +68,12 @@
     <string name="fond_fini_rates">%1$d chapitre(s) téléchargé(s), %2$d à revoir</string>
     <string name="fond_arrete">Téléchargement arrêté</string>
     <string name="fond_place">Plus assez de place sur ce téléphone</string>
+    <!-- ROM-07 : la voix qui lit un roman. -->
+    <string name="voix_canal">Lecture à voix haute</string>
+    <string name="voix_canal_aide">Les commandes de la voix, aussi sur l\'écran verrouillé.</string>
+    <string name="voix_avant">Paragraphe précédent</string>
+    <string name="voix_apres">Paragraphe suivant</string>
+    <string name="voix_chapitre">Chapitre suivant</string>
+    <string name="voix_reprendre">Reprendre</string>
+    <string name="voix_arreter">Arrêter</string>
 </resources>

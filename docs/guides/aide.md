@@ -72,14 +72,35 @@ pas « Linda ». Dans les réglages de lecture, **Remplacements de noms…** mon
 la liste, une ligne par remplacement (`Ancien → Nouveau`), pour la série ou
 pour toute la source. Effacez une ligne pour revenir au texte d'origine.
 
-## Changer la voix qui lit un roman
+## Écouter un roman, écran éteint compris
 <!-- thème : Romans -->
 
-Pendant la lecture audio, la petite barre en bas propose **Voix** : choisissez
-une des voix installées sur l'appareil pour la langue du livre, et sa hauteur
-(grave, normale, aiguë). Le changement s'entend tout de suite ; **Essayer**
-fait entendre une phrase. Le choix est retenu par langue : la voix choisie
-pour les romans en français ne lira pas un roman en anglais.
+Dans le lecteur de romans, ou dans un livre EPUB de tes fichiers, touche le
+haut-parleur. La voix commence au premier paragraphe visible, suit le texte mot
+à mot et passe toute seule au chapitre suivant, qui se marque lu.
+
+- **Dans l'application Android**, éteins l'écran ou change d'application : la
+  voix continue. L'écran verrouillé montre pause, paragraphe précédent,
+  paragraphe suivant et chapitre suivant. Les boutons d'un casque marchent aussi.
+  Débrancher le casque ou recevoir un appel met en pause.
+- **Dans un navigateur ou l'application Windows**, la page doit rester ouverte.
+
+Pour commencer à un endroit précis, sélectionne quelques mots, puis **Écouter à
+partir d'ici**. Si tu arrêtes, la voix reprend au même mot la prochaine fois.
+
+Quitter le lecteur arrête la voix : c'est lui qui va chercher les chapitres.
+
+## Changer la voix, sa vitesse, ou l'arrêter toute seule
+<!-- thème : Romans -->
+
+Pendant l'écoute, touche les curseurs dans la petite barre du bas. Tu y choisis
+la **vitesse**, la **voix** et sa **hauteur**, et **S'arrêter tout seul** :
+après 15 minutes à 1 heure, ou à la fin du chapitre. Chaque changement s'entend
+tout de suite.
+
+La voix et sa hauteur se retiennent par langue : celle que tu choisis pour un
+roman en français ne lira pas un roman en anglais. Sur Android, **Ajouter une
+voix** ouvre les réglages du téléphone, où tu peux en télécharger d'autres.
 
 ## Lire un roman avec ma propre police
 <!-- thème : Romans -->

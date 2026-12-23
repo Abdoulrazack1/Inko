@@ -65,14 +65,14 @@ test('un lien direct vers un sujet ; au téléphone, un thème s’ouvre seul', 
     await expect(page.locator('#aiTitre')).toHaveText('Sauvegarder et restaurer');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/aide.html');
-    const lien = page.getByRole('link', { name: 'Changer la voix qui lit un roman' });
+    const lien = page.getByRole('link', { name: /^Changer la voix/ });
     await expect(lien).toBeHidden();
     await page.locator('.ai-theme-tete', { hasText: 'Romans' }).click();
     await expect(page.locator('.appbar-titre')).toHaveText('Romans');
     await expect(lien).toBeVisible();
     expect((await lien.boundingBox()).height).toBeGreaterThanOrEqual(44);
     await lien.click();
-    await expect(page.locator('.appbar-titre')).toHaveText('Changer la voix qui lit un roman');
+    await expect(page.locator('.appbar-titre')).toHaveText(/^Changer la voix/);
 });
 
 test('copier mon diagnostic, ou le voir si la copie est refusée', async ({ page, context }) => {

@@ -460,9 +460,8 @@
         const nomDe = (i) => noms.get(normalize(opfDir + spine[i].href)) || `Chapitre ${i + 1}`;
         document.getElementById('lrCentre').hidden = false;
         sel.replaceChildren(...spine.map((_, i) => new window.Option(nomDe(i), String(i))));
-        sel.addEventListener('change', () => showChapter(+sel.value));
+        sel.addEventListener('change', () => aller(+sel.value));
 
-        const ttsSupported = 'speechSynthesis' in window;
         body.innerHTML = `<div class="novel-wrap" id="novelWrap">
             <div class="novel-content lr-text" id="lrText"></div>
             <div class="novel-endzone"><button type="button" class="novel-suite" id="lrSuite"><span><small>Chapitre suivant</small><strong></strong></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
@@ -474,7 +473,26 @@
         const btnReglages = document.getElementById('lrReglages');
         btnReglages.hidden = false;
         btnReglages.addEventListener('click', reglages.basculer);
-        document.getElementById('lrTTS').hidden = !ttsSupported;
+
+        // ROM-07 : la même voix que pour un roman en ligne, chapitre après chapitre.
+        const rang = (href) => spine.findIndex((x) => x.href === href);
+        const voix = window.MHVoix.creer({
+            zone: () => document.getElementById('lrText'),
+            bouton: 'lrTTS',
+            langue: () => langue || 'fr',
+            chapitre: () => ({ id: spine[current].href, titre: nomDe(current) }),
+            livre: () => ({ titre }),
+            async apres(href) {
+                const i = rang(href) + 1, chemin = i && spine[i] && normalize(opfDir + spine[i].href);
+                return chemin ? { id: spine[i].href, titre: nomDe(i), textes: window.MHVoix.textes(sanitizeChapter(await readText(zip, chemin), chemin, imgMap)) } : null;
+            },
+            passerA: (href) => showChapter(rang(href)).then(() => true),
+        });
+        const btnVoix = document.getElementById('lrTTS');
+        btnVoix.hidden = !voix.dispo;
+        btnVoix.addEventListener('click', voix.toggle);
+        /** Le chapitre demandé par un geste : pendant la lecture à voix haute, elle suit. */
+        const aller = (i) => (voix.active() && spine[i] ? voix.changer(spine[i].href) : showChapter(i));
 
         // ROM-01 : surligner et annoter un livre importé, comme un roman en ligne.
         // Le chapitre est repéré par son fichier dans l'EPUB, son rang peut bouger.
@@ -512,7 +530,7 @@
             zone.replaceChildren(sanitizeChapter(texte, path, imgMap));
             window.MHNotesBulle?.armer(zone);   // ROM-13
             passages.dessiner();
-            const avant = i > 0 && (() => showChapter(i - 1)), apres = i < spine.length - 1 && (() => showChapter(i + 1));
+            const avant = i > 0 && (() => aller(i - 1)), apres = i < spine.length - 1 && (() => aller(i + 1));
             const [btnAvant, btnApres] = ['btnPrevChap', 'btnNextChap'].map((x) => /** @type {HTMLButtonElement} */ (document.getElementById(x)));
             btnAvant.disabled = !avant; btnAvant.onclick = avant || null;
             btnApres.disabled = !apres; btnApres.onclick = apres || null;
@@ -526,7 +544,6 @@
             allerA(pct);
             avancement(pct, pct + ' %');
             progSave({ mode: 'epub', chapter: i, total: spine.length, pct });
-            TTS.stop();   // change de chapitre = on coupe la lecture audio en cours
         };
 
         // Navigation clavier (aligné sur chapitre.js/lecture.js) : ← / → changent
@@ -536,69 +553,17 @@
             // règle écrite ici — une flèche avec Alt est le « retour » du
             // navigateur, pas un changement de chapitre.
             if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-            if (e.key === 'ArrowRight') { e.preventDefault(); showChapter(current + 1); }
-            else if (e.key === 'ArrowLeft') { e.preventDefault(); showChapter(current - 1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); aller(current + 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); aller(current - 1); }
             else if (e.key === 's' || e.key === 'S') reglages.basculer();
             else if (e.key === 'Escape') reglages.fermer();
         });
 
-        // ── TTS EPUB (synthèse vocale, même approche que lecture.js) ──
-        const TTS = (function () {
-            const synth = ttsSupported ? window.speechSynthesis : null;
-            let paras = [], idx = 0, playing = false, keepAlive = null;
-            function pickVoice() {
-                const voices = (synth && synth.getVoices()) || [];
-                return voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr')) || voices[0] || null;
-            }
-            function highlight(el) {
-                paras.forEach(p => p.classList.remove('tts-reading'));
-                if (el) { el.classList.add('tts-reading'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-            }
-            function speakFrom(i) {
-                if (!playing) return;
-                if (i >= paras.length) {   // fin de chapitre → enchaîne le suivant si possible
-                    if (current < spine.length - 1) { showChapter(current + 1).then(() => { playing = true; start(0); }); }
-                    else stop();
-                    return;
-                }
-                idx = i;
-                const el = paras[i];
-                highlight(el);
-                const u = new SpeechSynthesisUtterance(el.textContent.trim());
-                const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-                u.onend = () => { if (playing) speakFrom(idx + 1); };
-                u.onerror = () => { if (playing) speakFrom(idx + 1); };
-                synth.speak(u);
-            }
-            function paint() {
-                const b = document.getElementById('lrTTS');
-                if (b) { b.classList.toggle('active', playing); b.setAttribute('aria-pressed', String(playing)); }
-            }
-            function start(at) {
-                paras = [...document.querySelectorAll('#lrText p, #lrText h1, #lrText h2, #lrText h3')]
-                    .filter(p => p.textContent.trim().length > 1);
-                if (!paras.length) { window.MH?.toast?.('Rien à lire dans ce chapitre'); return; }
-                playing = true; paint();
-                keepAlive = setInterval(() => { if (playing && !synth.speaking) return; if (playing) { synth.pause(); synth.resume(); } }, 10000);
-                speakFrom(at || 0);
-            }
-            function stop() {
-                playing = false;
-                if (synth) synth.cancel();
-                clearInterval(keepAlive);
-                highlight(null); paint();
-            }
-            function toggle() {
-                if (!ttsSupported) { window.MH?.toast?.('Synthèse vocale non supportée'); return; }
-                if (playing) stop(); else start(0);
-            }
-            return { toggle, stop };
-        })();
-        document.getElementById('lrTTS')?.addEventListener('click', TTS.toggle);
 
         const saved = progLoad();
         if (saved && saved.mode === 'epub') await showChapter(saved.chapter, saved.pct || 0);
         else await showChapter(0);
+        voix.pret();
         (API.ready || Promise.resolve()).then(() => passages.charger()).then(() => { if (params.get('passage')) passages.montrer(params.get('passage')); });
     }
 

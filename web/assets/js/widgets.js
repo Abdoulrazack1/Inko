@@ -82,6 +82,8 @@
             try { localStorage.removeItem(FILE); } catch (e) { /* stockage refusé */ }
             return doucement(() => W.oublier());
         },
+        /** La même image pour la voix (ROM-07) : sa clé, et où la trouver. */
+        vignette(brute) { const cle = couverture(brute); return cle ? { cle, url: adresses.get(cle) } : null; },
         etat: () => doucement(() => W.etat()),
         poser: (type) => doucement(async () => (await W.poser({ type })).ok),
     };

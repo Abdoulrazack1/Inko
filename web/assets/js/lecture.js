@@ -152,6 +152,8 @@
             await reglesNettoyage;
             renderContent(textData);
             renderEnd();
+            textes.set(String(chapterId), textData);
+            voix.pret();
             bindScrollProgress();
             bindKeyboard();
             await restoreScroll();
@@ -198,17 +200,72 @@
     }
 
     function neighborChapter(delta) {
+        return voisin(currentChap.id, delta);
+    }
+    function voisin(id, delta) {
         const asc = [...chapters].sort((a, b) => a.chapter - b.chapter);
-        const idx = asc.findIndex(c => c.id === currentChap.id);
+        const idx = asc.findIndex(c => String(c.id) === String(id));
         const t = idx + delta;
-        return (t >= 0 && t < asc.length) ? asc[t] : null;
+        return (idx >= 0 && t >= 0 && t < asc.length) ? asc[t] : null;
     }
     function chapURL(id) {
         return `lecture.html?manga=${encodeURIComponent(manga.id)}&chapter=${encodeURIComponent(id)}&source=${encodeURIComponent(API.sources.current)}`;
     }
     function goChapter(delta) {
         const c = neighborChapter(delta);
-        if (c) location.href = chapURL(c.id);
+        if (c) allerAuChapitre(c.id);
+    }
+    /** Pendant la lecture à voix haute, on change de chapitre sans la couper. */
+    function allerAuChapitre(id) {
+        if (voix.active()) voix.changer(id); else location.href = chapURL(id);
+    }
+    // Les liens vers un chapitre (la fin du texte, la table) suivent la même règle.
+    document.addEventListener('click', (e) => {
+        const a = /** @type {HTMLElement} */ (e.target).closest('#novelEnd a, #novelChapitres a[data-chap]');
+        if (!a || !voix.active() || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const id = new URLSearchParams(a.getAttribute('href').split('?')[1]).get('chapter');
+        if (!id) return;
+        e.preventDefault();
+        voix.changer(id);
+    });
+    const titreDuChapitre = (texte, c) => texte?.title || c.title || ('Chapitre ' + c.chapter);
+
+    /** Le texte d'un chapitre : de la source, sinon de ce qui est téléchargé. Le suivant est souvent déjà là. */
+    const textes = new Map();
+    async function texteDuChapitre(id) {
+        const cle = String(id);
+        if (textes.has(cle)) return textes.get(cle);
+        let t;
+        try { t = await API.mangas.text(id); } catch (e) {
+            const dl = await window.Downloads?.get(id);
+            if (dl?.kind !== 'novel') throw e;
+            t = { title: dl.chapterTitle, content: dl.text };
+        }
+        textes.set(cle, t);
+        if (textes.size > 4) textes.delete(textes.keys().next().value);
+        return t;
+    }
+    /** Affiche un autre chapitre à la place de celui-ci, sans quitter la page. */
+    async function afficherChapitre(id) {
+        const c = chapters.find((x) => String(x.id) === String(id));
+        if (!c) return false;
+        let t;
+        try { t = await texteDuChapitre(c.id); } catch (e) { MH.toastErreur(e); return false; }
+        if (!String(t?.content || '').trim()) { MH.toast?.('Ce chapitre est vide'); return false; }
+        fermerReglages(); fermerRecherche(); fermerTableChapitres();
+        const focus = document.activeElement?.closest('#novelToolbar')?.contains(document.activeElement) ? document.activeElement.id : '';
+        currentChap = c; currentText = t;
+        clearTimeout(saveTimer);
+        readMarked = false; dernierPct = 0;
+        history.replaceState(history.state, '', chapURL(c.id));
+        document.getElementById('pageTitle').textContent = `${manga.title} — ${c.title || 'Chapitre ' + c.chapter}`;
+        renderToolbar();
+        renderContent(t);
+        renderEnd();
+        positionner(0);
+        peindreAvancement(0);
+        if (focus) document.getElementById(focus)?.focus();
+        return true;
     }
 
 
@@ -286,14 +343,14 @@
                 </div>
             </div>
         </div>`;
-        el.querySelector('#chapSelect').addEventListener('change', e => { location.href = chapURL(e.target.value); });
+        el.querySelector('#chapSelect').addEventListener('change', e => allerAuChapitre(e.target.value));
         el.querySelector('#btnPrevChap')?.addEventListener('click', () => goChapter(-1));
         el.querySelector('#btnNextChap')?.addEventListener('click', () => goChapter(1));
         el.querySelector('#btnNovelSettings').addEventListener('click', toggleSettings);
         window.MHBarre.menu(el.querySelector('#btnNovelPlus'), el.querySelector('#novelPlusMenu'));
         el.querySelector('#btnMarkRead').addEventListener('click', markUpToHere);
         el.querySelector('#btnNovelPassages').addEventListener('click', () => passages.ouvrirListe());
-        el.querySelector('#btnNovelTTS').addEventListener('click', TTS.toggle);
+        el.querySelector('#btnNovelTTS').addEventListener('click', voix.toggle);
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
         el.querySelector('#btnNotes')?.addEventListener('click', openNotes);
         el.querySelector('#btnNovelChapitres')?.addEventListener('click', basculerTableChapitres);
@@ -520,6 +577,11 @@
         actions: (texte) => [
             texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
             ['traduire', 'Traduire', () => traduireSelection(texte)],
+            voix.dispo && ['ecouter', 'Écouter à partir d’ici', () => {
+                const debut = window.getSelection()?.rangeCount ? window.getSelection().getRangeAt(0).startContainer : null;
+                window.getSelection()?.removeAllRanges();
+                voix.depuis(debut);
+            }],
             // ROM-11 : un nom de un à quatre mots se renomme depuis la sélection.
             window.MH.remplacements && texte.length <= 80 && texte.split(' ').length <= 4 && ['remplacer', 'Remplacer…', () => remplacerSelection(texte)],
             window.MH.nettoyage && texte.length >= 3 && texte.length <= 200 && ['masquer', 'Masquer ce passage', () => {
@@ -589,257 +651,32 @@
         } catch (e) { /* on passe au site */ }
         window.open(`https://www.deepl.com/translator#${encodeURIComponent(de || 'auto')}/${encodeURIComponent(vers)}/${encodeURIComponent(texte.slice(0, 2000))}`, '_blank', 'noopener,noreferrer');
     }
-    // ── Synthèse vocale (Text-to-Speech, Web Speech API) ──
-    //
-    // FEA-11 : ce qu'un livre audio fait et que la synthèse ne faisait pas.
-    //  · la VITESSE (0,75× à 2×), retenue sur l'appareil ;
-    //  · une MINUTERIE de sommeil (10 à 45 min) : on s'endort, la voix se tait ;
-    //  · la REPRISE AU MOT PRÈS : `onboundary` donne la position dans le
-    //    paragraphe ; à l'arrêt elle est gardée, et « Lecture audio » reprend
-    //    au début du mot où l'on s'était arrêté — pas au début du paragraphe,
-    //    qui peut faire une page.
-    // Une petite barre reste à l'écran pendant la lecture : vitesse, minuterie,
-    // arrêt. Sans elle, ces réglages vivraient dans un panneau qu'on n'ouvre
-    // pas les yeux fermés.
-    const VITESSES = [0.75, 1, 1.25, 1.5, 2];
-    const MINUTERIES = [0, 10, 20, 30, 45];
-    const CLE_REPRISE = 'inko_tts_reprise';
-    /** Le début du mot qui contient la position `i` (ou le suit, sur un blanc). */
-    function debutDuMot(texte, i) {
-        let k = Math.max(0, Math.min(i, texte.length));
-        while (k > 0 && !/\s/.test(texte[k - 1])) k--;
-        return k;
-    }
-    const suivante = (liste, v) => liste[(liste.indexOf(v) + 1) % liste.length] ?? liste[0];
-    function vitesseVoix() {
-        const v = parseFloat(window.Storage?.getPref?.('tts_vitesse'));
-        return VITESSES.includes(v) ? v : 1;
-    }
-    const libelleVitesse = (v) => String(v).replace('.', ',') + '×';
-    /** Note (ou oublie, si `pos` est nul) l'endroit d'un chapitre ; garde les `max` plus récents. */
-    function noterReprise(reprises, chapterId, pos, maintenant, max = 30) {
-        const id = String(chapterId);
-        const liste = Object.entries(reprises && typeof reprises === 'object' ? reprises : {}).filter(([c]) => c !== id);
-        if (pos) liste.push([id, { idx: pos.idx, position: pos.position, t: maintenant }]);
-        liste.sort((a, b) => (b[1].t || 0) - (a[1].t || 0));
-        return Object.fromEntries(liste.slice(0, max));
-    }
-
-    // ROM-06 : la voix et sa hauteur, retenues PAR LANGUE — la voix française
-    // ne doit pas lire un roman anglais, et l'inverse.
-    const HAUTEURS = [[0.8, 'Grave'], [1, 'Normale'], [1.2, 'Aiguë']];
-    const langueCourte = (l) => String(l || '').toLowerCase().split(/[-_]/)[0] || 'fr';
-    /** La voix retenue pour cette langue si elle existe encore, sinon une de la langue, sinon du français. */
-    function choisirVoix(voices, lang, preferee) {
-        const l = langueCourte(lang);
-        const de = (code) => (v) => v.lang && langueCourte(v.lang) === code;
-        return (preferee && voices.find((v) => v.voiceURI === preferee && de(l)(v)))
-            || voices.find((v) => de(l)(v) && v.default) || voices.find(de(l))
-            || voices.find(de('fr')) || voices[0] || null;
-    }
-    /** Lit une préférence rangée par langue (objet { fr: …, en: … }). */
-    function parLangue(pref, lang) {
-        return pref && typeof pref === 'object' && !Array.isArray(pref) ? pref[langueCourte(lang)] : undefined;
-    }
-    function hauteurVoix(lang) {
-        const h = Number(parLangue(window.Storage?.getPref?.('tts_hauteur'), lang));
-        return HAUTEURS.some(([v]) => v === h) ? h : 1;
-    }
-    function retenirParLangue(cle, lang, valeur) {
-        const avant = window.Storage?.getPref?.(cle);
-        const o = avant && typeof avant === 'object' && !Array.isArray(avant) ? { ...avant } : {};
-        if (valeur == null) delete o[langueCourte(lang)]; else o[langueCourte(lang)] = valeur;
-        window.Storage?.setPref?.(cle, o);
-    }
-
-    const TTS = (function () {
-        const synth = window.speechSynthesis;
-        let paras = [];          // <p>/<h1> à lire
-        let idx = -1;
-        let base = 0;            // le paragraphe courant est dit à partir de ce caractère
-        let position = 0;        // dernier caractère annoncé par onboundary (dans le paragraphe)
-        let playing = false;
-        let courante = null;     // l'énoncé en cours : un énoncé annulé ne fait plus avancer
-        let keepAlive = null;
-        let minuterie = 0, finMinuterie = 0, chrono = null, affichage = null;
-
-        function collect() {
-            const root = document.getElementById('novelContent');
-            paras = root ? [...root.querySelectorAll('h1, p, li')].filter(p => p.textContent.trim().length > 1) : [];
-        }
-        const langue = () => langueCourte((manga && manga.langs && manga.langs[0]) || document.documentElement.lang || 'fr');
-        function pickVoice() {
-            return choisirVoix(synth.getVoices() || [], langue(), parLangue(window.Storage?.getPref?.('tts_voix'), langue()));
-        }
-        function highlight(el) {
-            paras.forEach(p => p.classList.remove('tts-reading'));
-            if (el) { el.classList.add('tts-reading'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-        }
-        function speakFrom(i, depuis = 0) {
-            if (i >= paras.length) { stop({ fin: true }); return; }
-            idx = i;
-            const el = paras[i];
-            if (depuis === 0) highlight(el);
-            const texte = el.textContent.replace(/\s+$/, '');
-            base = debutDuMot(texte, depuis);
-            position = base;
-            const u = new SpeechSynthesisUtterance(texte.slice(base));
-            const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-            u.rate = vitesseVoix(); u.pitch = hauteurVoix(langue());
-            u.onboundary = (ev) => { if (Number.isFinite(ev.charIndex)) position = base + ev.charIndex; };
-            u.onend = () => { if (playing && u === courante) speakFrom(idx + 1); };
-            u.onerror = () => { if (playing && u === courante) speakFrom(idx + 1); };
-            courante = u;
-            synth.speak(u);
-        }
-        function setBtn(on) {
-            const b = document.getElementById('btnNovelTTS');
-            if (b) b.classList.toggle('active', on);
-        }
-
-        // ── La reprise : où l'on s'était arrêté, chapitre par chapitre ──
-        function reprises() {
-            try { return JSON.parse(localStorage.getItem(CLE_REPRISE) || '{}') || {}; } catch (e) { return {}; }
-        }
-        function retenir(pos) {
-            if (!currentChap) return;
-            try { localStorage.setItem(CLE_REPRISE, JSON.stringify(noterReprise(reprises(), currentChap.id, pos, Date.now()))); } catch (e) { /* stockage refusé */ }
-        }
-        function reprise() {
-            try {
-                const r = reprises()[currentChap?.id];
-                if (!r || !paras[r.idx]) return null;
-                // Seulement si ce paragraphe est encore sous les yeux : après
-                // avoir défilé ailleurs, on lit là où l'on regarde.
-                const haut = paras[r.idx].getBoundingClientRect().top;
-                if (haut < -window.innerHeight || haut > 2 * window.innerHeight) return null;
-                return r;
-            } catch (e) { return null; }
-        }
-
-        // ── La barre : vitesse, minuterie, arrêt ──
-        function majBarre() {
-            const b = document.getElementById('ttsBar');
-            if (!b) return;
-            b.querySelector('[data-tts="vitesse"]').textContent = libelleVitesse(vitesseVoix());
-            const reste = minuterie ? Math.max(0, Math.ceil((finMinuterie - Date.now()) / 60000)) : 0;
-            const m = b.querySelector('[data-tts="minuterie"]');
-            m.textContent = minuterie ? `Arrêt dans ${reste} min` : 'Minuterie';
-            m.setAttribute('aria-pressed', minuterie ? 'true' : 'false');
-        }
-        function barre() {
-            if (document.getElementById('ttsBar')) { majBarre(); return; }
-            const b = document.createElement('div');
-            b.id = 'ttsBar';
-            b.className = 'tts-bar';
-            b.setAttribute('role', 'group');
-            b.setAttribute('aria-label', 'Lecture audio');
-            b.innerHTML = `<button type="button" data-tts="voix" title="Choisir la voix et sa hauteur">Voix</button>
-                <button type="button" data-tts="vitesse" title="Vitesse de la voix"></button>
-                <button type="button" data-tts="minuterie" title="S’arrêter tout seul au bout de…" aria-pressed="false"></button>
-                <button type="button" data-tts="stop" title="Arrêter la lecture audio" aria-label="Arrêter la lecture audio">■</button>`;
-            b.querySelector('[data-tts="vitesse"]').addEventListener('click', () => {
-                window.Storage?.setPref?.('tts_vitesse', String(suivante(VITESSES, vitesseVoix())));
-                majBarre();
-                // La nouvelle vitesse s'entend tout de suite, au mot près.
-                if (playing) { const p = position; courante = null; synth.cancel(); speakFrom(idx, p); }
-            });
-            b.querySelector('[data-tts="minuterie"]').addEventListener('click', () => {
-                minuterie = suivante(MINUTERIES, minuterie);
-                clearTimeout(chrono);
-                if (minuterie) {
-                    finMinuterie = Date.now() + minuterie * 60000;
-                    chrono = setTimeout(() => { stop(); MH.toast?.('Lecture audio arrêtée : minuterie écoulée'); }, minuterie * 60000);
-                }
-                majBarre();
-            });
-            b.querySelector('[data-tts="stop"]').addEventListener('click', () => stop());
-            b.querySelector('[data-tts="voix"]').addEventListener('click', choisirLaVoix);
-            document.body.appendChild(b);
-            clearInterval(affichage);
-            affichage = setInterval(majBarre, 30000);
-            majBarre();
-        }
-
-        // ROM-06 : la feuille « Voix ». Le choix s'entend tout de suite.
-        async function choisirLaVoix() {
-            if (!MH.feuille) await MH.charger('assets/js/feuille.js');
-            const l = langue();
-            const voix = (synth.getVoices() || []).filter((v) => v.lang && langueCourte(v.lang) === l);
-            const actuelle = pickVoice();
-            const form = document.createElement('form');
-            form.className = 'tts-voix';
-            form.innerHTML = MH.html`${voix.length ? MH.html`<label>Voix (${l})<select name="voix" class="set-input">${voix.map((v) => MH.html`<option value="${v.voiceURI}" ${MH.brut(actuelle && v.voiceURI === actuelle.voiceURI ? 'selected' : '')}>${v.name}${v.localService === false ? ' (en ligne)' : ''}</option>`)}</select></label>`
-                : MH.html`<p class="ns-note">Aucune voix « ${l} » sur cet appareil : la lecture prend la plus proche.</p>`}
-                <fieldset class="tts-hauteur"><legend>Hauteur</legend>${HAUTEURS.map(([v, t]) => MH.html`<label><input type="radio" name="hauteur" value="${String(v)}" ${MH.brut(v === hauteurVoix(l) ? 'checked' : '')}> ${t}</label>`)}</fieldset>
-                <p class="ns-note">Retenu pour les livres en « ${l} » seulement.</p>`;
-            const appliquer = () => {
-                const d = new FormData(form);
-                if (d.get('voix')) retenirParLangue('tts_voix', l, d.get('voix'));
-                retenirParLangue('tts_hauteur', l, Number(d.get('hauteur')) === 1 ? null : Number(d.get('hauteur')));
-                if (playing) { const p = position; courante = null; synth.cancel(); speakFrom(idx, p); }
-            };
-            form.addEventListener('change', appliquer);
-            MH.feuille({
-                titre: 'Voix de lecture', hauteur: 'rapide', contenu: form,
-                actions: [
-                    { libelle: 'Essayer', onClick: () => {
-                        appliquer();
-                        if (playing) return;
-                        const u = new SpeechSynthesisUtterance(l === 'fr' ? 'Voici la voix choisie.' : 'This is the chosen voice.');
-                        const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-                        u.rate = vitesseVoix(); u.pitch = hauteurVoix(l);
-                        synth.cancel(); synth.speak(u);
-                    } },
-                    { libelle: 'Fermer', principal: true, onClick: (f) => { appliquer(); f.fermer(); } },
-                ],
-            });
-        }
-
-        function start() {
-            if (!('speechSynthesis' in window)) { MH.toast?.('Synthèse vocale non supportée'); return; }
-            collect();
-            if (!paras.length) { MH.toast?.('Rien à lire'); return; }
-            playing = true; setBtn(true);
-            const r = reprise();
-            if (r) {
-                speakFrom(r.idx, r.position);
-                highlight(paras[r.idx]);
-            } else {
-                // Reprend au paragraphe le plus proche du centre de l'écran
-                let startAt = 0;
-                const mid = window.scrollY + window.innerHeight / 2;
-                for (let i = 0; i < paras.length; i++) { if (paras[i].offsetTop <= mid) startAt = i; }
-                speakFrom(startAt);
-            }
-            // Certains navigateurs suspendent la synthèse après ~15 s : keep-alive.
-            clearInterval(keepAlive);
-            keepAlive = setInterval(() => { if (playing && !synth.speaking) return; if (playing) { synth.pause(); synth.resume(); } }, 10000);
-            barre();
-            MH.toast?.(r ? 'Lecture audio, reprise où tu t’étais arrêté' : 'Lecture audio');
-        }
-        function stop({ fin = false } = {}) {
-            if (playing) {
-                // Fin du chapitre : rien à reprendre. Sinon, on retient le mot.
-                retenir(fin || idx < 0 ? null : { idx, position });
-            }
-            playing = false; setBtn(false);
-            clearInterval(keepAlive); clearInterval(affichage); clearTimeout(chrono);
-            minuterie = 0;
-            courante = null;
-            try { synth.cancel(); } catch (e) { window.MH?.err?.('lecture.js', e); }
-            highlight(null);
-            document.getElementById('ttsBar')?.remove();
-        }
-        function toggle() { playing ? stop() : start(); }
-
-        // Chapitre suivant = nouvelle page : on retient le mot avant de partir.
-        // `pagehide` en plus : sur mobile, `beforeunload` ne vient pas toujours.
-        const enPartant = () => { if (playing && idx >= 0) retenir({ idx, position }); try { synth.cancel(); } catch (e) { window.MH?.err?.('lecture.js', e); } };
-        window.addEventListener('beforeunload', enPartant);
-        window.addEventListener('pagehide', enPartant);
-        return { toggle, stop, choisirLaVoix };
-    })();
+    // ── Lire à voix haute (voix.js) ──────────────────────────
+    // La voix enchaîne les chapitres : on lui prépare le suivant, puis la page
+    // passe dessus sans se recharger — recharger la couperait.
+    const voix = window.MHVoix.creer({
+        zone: () => document.getElementById('novelContent'),
+        bouton: 'btnNovelTTS',
+        langue: () => currentChap?.lang || manga?.langs?.[0] || document.documentElement.lang,
+        chapitre: () => ({ id: String(currentChap.id), titre: titreDuChapitre(currentText, currentChap) }),
+        livre: () => ({
+            titre: manga.title, couverture: manga.coverThumb || manga.cover,
+            // L'écran verrouillé se voit par-dessus l'épaule.
+            discret: !!(window.MH.isIncognito?.(manga.id) || window.MH.isAdultManga?.(manga, API.sources.current) || window.MH.cachees?.serieCachee?.(manga.id)),
+        }),
+        async apres(id) {
+            const c = voisin(id, 1);
+            if (!c) return null;
+            const t = await texteDuChapitre(c.id);
+            // Un document sans fenêtre : ni image demandée, ni script lancé.
+            const zone = document.implementation.createHTMLDocument('').createElement('div');
+            remplir(zone, t, c);
+            return { id: String(c.id), titre: titreDuChapitre(t, c), textes: window.MHVoix.textes(zone) };
+        },
+        passerA: (id) => afficherChapitre(id),
+        lu: () => { if (!readMarked) { readMarked = true; markChapterRead(); } },
+        avance: () => saveProgress(scrollPct()),
+    });
 
     // ── Contenu ──
     let passageMontre = false;   // ROM-01 : `?passage=` n'y ramène qu'une fois
@@ -891,14 +728,25 @@
     function renderContent(textData) {
         const el = document.getElementById('novelContent');
         if (!el) return;
-        const title = textData.title || currentChap.title || ('Chapitre ' + currentChap.chapter);
+        remplir(el, textData, currentChap, (r) => { dernierNettoyage = r.retires; derniersRemplacements = r.remplaces; });
+        // Le contenu utile d'un lecteur de romans, c'est le texte.
+        MH.contenuPret?.('lecture');
+        indexerSections(el);
+        window.MHNotesBulle?.armer(el);   // ROM-13 : les appels de note s'ouvrent en bulle
+        majTempsRestant();
+        redessiner();
+        const voulu = new URLSearchParams(location.search).get('passage');
+        passages.charger().then(() => { if (voulu && !passageMontre) { passageMontre = true; passages.montrer(voulu); } });
+    }
+
+    /** Le texte assaini, nettoyé et renommé, dans `el` : la page, ou ce que la voix prépare. */
+    function remplir(el, textData, chap, dire) {
+        const title = titreDuChapitre(textData, chap);
         el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + imagesDuHub(textData.content || '');
         // La césure et la lecture vocale du système suivent la langue du TEXTE,
         // pas celle de l'interface.
-        el.lang = currentChap.lang || manga.langs?.[0] || '';
+        el.lang = chap.lang || manga.langs?.[0] || '';
         if (!el.lang) el.removeAttribute('lang');
-        // Le contenu utile d'un lecteur de romans, c'est le texte.
-        MH.contenuPret?.('lecture');
         // Sécurité : retire tout script résiduel (le serveur assainit déjà)
         el.querySelectorAll('script, iframe, object, embed, base, form').forEach(n => n.remove());
         // Audit S4 (défense en profondeur, en plus du serveur) : neutralise
@@ -917,15 +765,10 @@
         });
         // ROM-08 : publicités et notes de la source, retirées avant tout le reste
         // (sommaire, temps restant, recherche et voix ne les voient pas).
-        dernierNettoyage = window.MH.nettoyage ? window.MH.nettoyage.appliquer(el, window.MH.nettoyage.reglesPour(API.sources.current, manga.id)).retires : [];
+        const retires = window.MH.nettoyage ? window.MH.nettoyage.appliquer(el, window.MH.nettoyage.reglesPour(API.sources.current, manga.id)).retires : [];
         // ROM-11 : les noms renommés, juste après — tout ce qui suit lit le texte remplacé.
-        derniersRemplacements = window.MH.remplacements ? window.MH.remplacements.appliquer(el, window.MH.remplacements.pour(API.sources.current, manga.id)) : 0;
-        indexerSections(el);
-        window.MHNotesBulle?.armer(el);   // ROM-13 : les appels de note s'ouvrent en bulle
-        majTempsRestant();
-        redessiner();
-        const voulu = new URLSearchParams(location.search).get('passage');
-        passages.charger().then(() => { if (voulu && !passageMontre) { passageMontre = true; passages.montrer(voulu); } });
+        const remplaces = window.MH.remplacements ? window.MH.remplacements.appliquer(el, window.MH.remplacements.pour(API.sources.current, manga.id)) : 0;
+        dire?.({ retires, remplaces });
     }
 
     // ── Sommaire du texte (audit AMEL-20) ────────────────────
