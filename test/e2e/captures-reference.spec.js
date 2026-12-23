@@ -1,8 +1,8 @@
 // ============================================================
 // test/e2e/captures-reference.spec.js — régression visuelle (TST-04)
 // ------------------------------------------------------------
-// Six pages, trois tailles d'écran, deux thèmes, comparées à une image de
-// référence. Tout ce qui varie est figé : données, couvertures, horloge.
+// Six pages, trois tailles d'écran, deux thèmes, et chaque composant dans
+// quatre thèmes, comparés à une image de référence. Tout ce qui varie est figé : données, couvertures, horloge.
 //
 // Les références sont rendues par la CI (Linux) : les lettres n'ont pas la
 // même forme sous Windows, la comparaison n'y voudrait rien dire. Ailleurs, la
@@ -37,4 +37,24 @@ for (const [ecran, width, height] of [['bureau', 1280, 800], ['tablette', 820, 1
             });
         }
     }
+}
+
+// UXD-29 : chaque composant à part, sur la page qui les montre tous. Un bouton
+// ou une puce qui change se voit ici, avant de se voir sur six pages.
+const COMPOSANTS = ['boutons', 'puces', 'onglets', 'bascules', 'champs', 'carte', 'portes', 'affiche', 'signes', 'jauges', 'vides'];
+for (const [theme, nom] of [['light', 'Clair'], ['dark', 'Sombre'], ['contrast', 'Contraste'], ['encre', 'Liseuse']]) {
+    test(`composants, ${nom.toLowerCase()}`, async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await figer(page, 'light');
+        await page.goto('/systeme.html', { waitUntil: 'load' });
+        await page.locator('#syThemes').getByRole('button', { name: nom }).click();
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.locator('#syFaits li')).toHaveCount(4);
+        await page.mouse.move(0, 0);
+        // Ce qui flotte passerait devant les planches les plus hautes.
+        await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
+        for (const c of COMPOSANTS) {
+            await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
+        }
+    });
 }

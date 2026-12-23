@@ -27,7 +27,6 @@ const TROU = '2';
 // Ce qui reste en français, et pourquoi.
 const FICHIERS_HORS = {
     'diagnostic.js': 'rapport copié dans un signalement : lu par l’équipe, toujours en français',
-    'systeme.js': 'le système de style, écrit pour qui développe',
     'extensions-navigateur.js': 'messages techniques entre l’app et les extensions, écrits dans le journal',
 };
 const TEXTES_HORS = [
@@ -37,6 +36,7 @@ const TEXTES_HORS = [
     /^(Série|État) : |^État :$|^chargée, /,                // diagnostic d'une page, copié dans un signalement
     /^[a-zà-ÿ ]+(\|[a-zà-ÿ ]+)+$/,                      // listes de mots reconnus (genres)
     /^(inko:|est-|sans-|&au=|au:|\/me\/)/,               // clés, classes, adresses
+    /^MH\.\w+\(/,                                          // du code à copier (système de style)
     /^2 et 2$/,                                            // MH.enumerer dit « and » en anglais
     /BUG-\d+/,                                             // journal de la console
 ];

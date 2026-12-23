@@ -16,12 +16,6 @@
 .sv-expire { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) 0; border-top: 1px solid var(--border); }
 .sv-expire p { margin: 0; }
 
-.sv-onglets { display: flex; gap: var(--sp-5); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-.sv-onglets [role="tab"] { flex: none; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text3); font: inherit; font-size: var(--t-m); font-weight: 600; white-space: nowrap; cursor: pointer; }
-.sv-onglets [role="tab"]:hover { color: var(--text2); }
-.sv-onglets [aria-selected="true"], .sv-onglets [aria-selected="true"]:hover { border-bottom-color: var(--text); color: var(--text); }
-.sv-onglets span { color: var(--text3); font-size: var(--t-s); font-weight: 400; font-variant-numeric: tabular-nums; }
-
 .sv-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); min-height: 44px; margin: var(--sp-4) 0; }
 .sv-resume { flex: 1 1 280px; margin: 0; color: var(--text2); }
 .sv-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
