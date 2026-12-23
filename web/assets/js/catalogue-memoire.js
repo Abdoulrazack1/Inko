@@ -96,7 +96,7 @@
         const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
         const ancre = p.ancre && typeof p.ancre === 'object' ? { i: n(p.ancre.i), haut: n(p.ancre.haut) } : null;
         return { source, tout, resultats, total: n(p.total), page: Math.max(1, n(p.page)), charges: n(p.charges),
-            decalage: n(p.decalage), reste: p.reste === true, y: n(p.y), ancre };
+            decalage: n(p.decalage), reste: p.reste === true, tete: p.tete === true, y: n(p.y), ancre };
     }
     window.MHCatalogueMemoire = { filtres, garder, garderVue, garderPlace, reprendrePlace, montres, garderMontres, vue: () => lire().view };
 })();

@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Voir la série": "View series",
     "Komga, Kavita, Suwayomi, Calibre-Web ou un catalogue OPDS : leurs œuvres rejoignent le catalogue, avec le suivi et les téléchargements d’Inko. Toutes les personnes de ce hub les verront.": "Komga, Kavita, Suwayomi, Calibre-Web or an OPDS catalogue: their titles join the catalogue, with Inko’s tracking and downloads. Everyone on this hub will see them.",
     "Des extensions publiées par d’autres. Leur code s’exécute sur ce serveur : n’ajoute que des dépôts dont tu connais l’auteur.": "Extensions published by others. Their code runs on this server: only add repositories whose author you know.",
     "La réactiver": "Turn it back on",
@@ -100,7 +101,6 @@
     "Roman": "Novel",
     "Espagnol (LatAm)": "Spanish (LatAm)",
     "Japonais": "Japanese",
-    "Indisponible.": "Unavailable.",
     "Lecture hors-ligne": "Reading offline",
     "sens →←": "direction →←",
     "Indisponible": "Unavailable",
@@ -3095,7 +3095,6 @@
     "Flux indisponible — bascule sur le secours": "Stream unavailable — switching to backup",
     "Flux indisponible, bascule sur un autre": "Stream unavailable, switching to another",
     "Flux injoignable — essaie une autre station": "Stream unreachable — try another station",
-    "Focus du moment": "In the spotlight",
     "Fonctionnalité à venir": "Feature coming soon",
     "Fond": "Background",
     "Format": "Format",
@@ -3236,7 +3235,6 @@
     "Les chapitres devront être retéléchargés.": "The chapters will have to be downloaded again.",
     "Les deux chapitres qui suivent ta position, pour tes cinq séries en cours. Jamais sur le réseau mobile.": "The two chapters after your position, for your five current series. Never on mobile data.",
     "Les deux phrases ne sont pas identiques.": "The two passphrases don't match.",
-    "Les incontournables": "Must-reads",
     "Les jetons d'accès services externes sont": "Access tokens for external services are",
     "Les listes que tu as marquées « publique ».": "The lists you marked as public.",
     "Les mises à jour sont vérifiées automatiquement.": "Updates are checked automatically.",
@@ -4836,6 +4834,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^N° (\\d+) sur (.+)$", "No. $1 on $2"],
+      ["^Les plus populaires sur (.+)$", "Most popular on $1"],
       ["^Réinstaller (.+)$", "Reinstall $1"],
       ["^(\\d[\\d\\s.,]*) sources ne répondent plus$", "$1 sources no longer respond"],
       ["^Dernière panne (.+) : (.+)$", "Last outage $1: $2"],

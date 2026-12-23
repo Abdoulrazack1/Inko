@@ -51,9 +51,6 @@
             loadSourceInfo().then(renderChips).catch(() => {}),   // renseigne aussi la description
             loadTags().then(renderFilterSidebar).catch(() => {}),
         ]);
-        renderTeamPicks();
-        renderFocus();
-        renderLatestMini();
         renderCollectionsMini();
 
         if (!reprendrePlace()) await runSearch();
@@ -65,7 +62,7 @@
     function garderPlace() {
         if (!lastResults.length) return;
         MEMOIRE.garderPlace({ source: API.sources.current, tout: allSources, resultats: lastResults, total: lastTotal,
-            page: currentPage, charges: autoCharges, decalage: aggOffset, reste: resteAgrege, y: Math.round(window.scrollY), ancre: ancre() });
+            page: currentPage, charges: autoCharges, tete: teteMontree, decalage: aggOffset, reste: resteAgrege, y: Math.round(window.scrollY), ancre: ancre() });
     }
     // La carte qu'on avait sous les yeux, et non une hauteur en pixels : ce
     // qui est au-dessus (sélections, filtres) ne revient pas à la même taille.
@@ -79,7 +76,8 @@
         if (!p) return false;
         lastResults = sansMasques(p.resultats); lastTotal = p.total; currentPage = p.page; autoCharges = p.charges;
         const grid = document.getElementById('resultsGrid'), count = document.getElementById('resultsCount');
-        grid.innerHTML = allSources ? grouperParSource(lastResults) : lastResults.map(m => mangaCardHTML(m)).join('');
+        if (allSources) grid.innerHTML = grouperParSource(lastResults);
+        else remplir(grid, p.tete);
         if (allSources) {
             aggOffset = p.decalage;
             aggSeen = new Map(lastResults.map(m => [aggNormTitle(m.title), m]));
@@ -558,14 +556,11 @@
         inFlight++;
         const myReq = inFlight;
         surEtatRecherche('enCours');
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)">
-            <div class="spinner-inline"></div>
-            <div style="margin-top:8px;font-size:var(--t-s)">Recherche…</div>
-        </div>`;
         // P1.6 : un tourniquet centré n'occupe pas la hauteur du résultat —
         // tout saute à l'arrivée des données. Le squelette tient la place
         // exacte des cartes et annonce leur forme.
         MH.squelette?.(grid, { n: 12 });
+        if (classementEntier()) window.MHCatTete?.attendre(grid);
 
         // Mode agrégé « Toutes les sources » : chemin dédié
         if (allSources) {
@@ -647,10 +642,10 @@
                     grid.innerHTML = MH.blocSourceMuette(API.sources.current);
                 }
             } else {
-                grid.innerHTML = lastResults.map(m => mangaCardHTML(m)).join('');
+                const enGrille = remplir(grid, classementEntier());
                 MH.contenuPret?.('catalogue');
                 MH.markFavorites(grid);
-                enrichSparseCards(lastResults, myReq);   // complète auteur/statut si la liste est pauvre
+                enrichSparseCards(enGrille, myReq);   // complète auteur/statut si la liste est pauvre
             }
             renderPagination();
         } catch(err) {
@@ -665,6 +660,26 @@
             });
             grid.firstChild.style.gridColumn = '1/-1';
         }
+    }
+
+    // UXD-109 : le classement entier s'ouvre sur ses cinq premières. Dès qu'un
+    // filtre, une recherche ou un autre tri est posé, on veut la grille seule.
+    let teteMontree = false;
+    function classementEntier() {
+        const f = filtresActuels();
+        return !allSources && !lastQuery && currentPage === 1 && f.sort === 'popularity' && !f.year
+            && ['tags', 'excluded', 'status', 'demo', 'langs', 'ratings'].every((l) => !f[l].length);
+    }
+    /** Pose les résultats, et rend ceux qui sont dans la grille (sans la tête). */
+    function remplir(grid, enTete) {
+        const src = API.sources.current, fiche = sourcesList.find((s) => s.id === src);
+        const vus = enTete && window.MHCatTete?.prendre(lastResults, (m) => !!MH.nsfwCardAttrs(m, fiche?.nsfw));
+        teteMontree = !!vus;
+        const contexte = { src, nom: fiche?.name || sourceInfo?.name || src };
+        const reste = vus ? vus.reste : lastResults;
+        grid.innerHTML = (vus ? window.MHCatTete.html(vus.tete, contexte) : '') + reste.map((m) => mangaCardHTML(m)).join('');
+        if (vus) window.MHCatTete.brancher(grid.firstElementChild, vus.tete, contexte);
+        return reste;
     }
 
     // DEC-05 : ce qu'on a écarté (« Pas intéressé », genre masqué) ne
@@ -1133,74 +1148,6 @@
     }
 
     // ══ Sections annexes ══════════════════════════════════════
-
-    // Les incontournables (top populaires du moment)
-    async function renderTeamPicks() {
-        const el = document.getElementById('teamPicksGrid');
-        if (!el) return;
-        try {
-            const data = await API.mangas.popular({ limit: 3 });
-            const picks = (data.results || []).slice(0, 3);
-            if (!picks.length) { el.closest('.team-picks-section')?.remove(); return; }
-            el.innerHTML = picks.map((m, i) => `
-                <div class="team-pick-card" data-href="serie.html?id=${encodeURIComponent(m.id)}" role="link" tabindex="0">
-                    <div class="team-pick-bg" style="background-image:url('${m.cover || ''}')"></div>
-                    <div class="team-pick-content">
-                        <span class="badge badge-orange team-pick-badge">#${i + 1} POPULAIRE</span>
-                        <div class="team-pick-title">${MH.esc(m.title)}</div>
-                        <div class="team-pick-subtitle">${MH.esc((m.tags || []).slice(0, 3).join(' · ') || m.author || '')}</div>
-                    </div>
-                </div>`).join('');
-        } catch (e) { el.closest('.team-picks-section')?.remove(); }
-    }
-
-    // Focus du moment (une série mise en avant)
-    async function renderFocus() {
-        const el = document.getElementById('catalogueFocus');
-        if (!el) return;
-        try {
-            const data = await API.mangas.popular({ limit: 10 });
-            const list = data.results || [];
-            if (!list.length) { el.remove(); return; }
-            // Audit CAT2 : « du moment » = stable sur la journée (seed = date),
-            // plus un tirage aléatoire différent à chaque rechargement.
-            const daySeed = Math.floor(Date.now() / 86400000);
-            const m = list[daySeed % list.length];
-            el.innerHTML = `
-                <div class="focus-label">Focus du moment</div>
-                <div class="focus-cover"><img src="${MH.cover(m.cover)}" alt="${MH.esc(m.title)}" loading="lazy" decoding="async"></div>
-                <div class="focus-title">${MH.esc(m.title)}</div>
-                <div class="focus-stats">
-                    <div class="focus-stat"><div class="focus-stat-label">Statut</div><div class="focus-stat-value">${m.status === 'completed' ? 'Terminé' : m.status === 'hiatus' ? 'En pause' : 'En cours'}</div></div>
-                    <div class="focus-stat"><div class="focus-stat-label">Année</div><div class="focus-stat-value">${MH.esc(m.year || '—')}</div></div>
-                </div>
-                <a class="btn btn-primary btn-sm" style="width:100%;margin-top:10px;justify-content:center" href="serie.html?id=${encodeURIComponent(m.id)}">Voir la fiche</a>`;
-        } catch (e) { el.remove(); }
-    }
-
-    // Dernières sorties (sidebar)
-    async function renderLatestMini() {
-        const el = document.getElementById('weekCalendar');
-        if (!el) return;
-        el.innerHTML = '<div class="latest-mini-loading"><span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span></div>';
-        try {
-            const data = await API.mangas.latest({ limit: 6 });
-            const list = (data.results || []).slice(0, 6);
-            const src = API.sources.current;
-            if (!list.length) { MH.poserEtatVide(el, { titre: 'Rien pour l’instant', densite: 'compact' }); return; }
-            el.innerHTML = `<div class="latest-mini">` + list.map((m, i) => `
-                <a class="latest-mini-row" href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(src)}" title="${MH.esc(m.title)}">
-                    <span class="latest-mini-rank">${i + 1}</span>
-                    <span class="latest-mini-cover">
-                        <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" data-repli="noimg" data-repli-parent=".latest-mini-cover">
-                    </span>
-                    <span class="latest-mini-info">
-                        <span class="latest-mini-title">${MH.esc(m.title)}</span>
-                        <span class="latest-mini-sub">${m.lastChapter ? 'Ch. ' + m.lastChapter : (m.status === 'completed' ? 'Terminé' : 'Mis à jour')}</span>
-                    </span>
-                </a>`).join('') + `</div>`;
-        } catch (e) { el.innerHTML = '<div class="latest-mini-empty">Indisponible.</div>'; }
-    }
 
     // Mes collections (mini)
     async function renderCollectionsMini() {
