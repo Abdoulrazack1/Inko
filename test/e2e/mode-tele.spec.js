@@ -30,7 +30,7 @@ test.describe('une télévision', () => {
         expect(await page.evaluate(() => getComputedStyle(document.documentElement).zoom)).toBe('1.5');
         await expect(page.locator('#mh-toasts')).toContainText('Mode télévision');
         await page.goto('/bibliotheque.html');
-        await expect(page.locator('.manga-card').first()).toBeVisible();
+        await expect(page.locator('.lib2-card').first()).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
         await expect(page.locator('#mh-toasts').filter({ hasText: 'Mode télévision' })).toHaveCount(0);
     });
