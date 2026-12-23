@@ -759,6 +759,23 @@ Dans le lecteur de romans, le bouton **Table des chapitres** (ou la touche
 téléchargé sur cet appareil (↓) ou annoté (✎, avec le nombre de notes). Le
 chapitre en cours est mis en avant ; un clic ouvre un autre chapitre.
 
+## Garder un mot et le revoir
+<!-- thème : Romans -->
+
+Dans un roman ou un livre importé, sélectionne un mot (ou deux ou trois), puis
+**Garder ce mot**. La phrase où tu l'as lu est gardée avec lui ; écris son
+sens si tu veux. Un dictionnaire de l'appareil, s'il y en a un, en propose un.
+
+Il t'attend dans **Journal › Mots**. **Réviser** montre un mot et sa phrase :
+cherche son sens, touche **Voir le sens**, puis réponds :
+- **Oublié** : il repasse avant la fin de la révision ;
+- **Su** : il revient de plus en plus tard, d'abord le lendemain, puis au bout
+  de trois jours, d'une semaine, et jusqu'à six mois ;
+- **Facile** : il saute une étape.
+
+Au clavier, **Espace** retourne la carte et **1**, **2**, **3** répondent. Pour
+un mot vu dans un manga, touche **Ajouter un mot**.
+
 ## Définir un mot sans réseau
 <!-- thème : Romans -->
 

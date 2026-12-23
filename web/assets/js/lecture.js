@@ -515,6 +515,7 @@
             if (c) c.scrollLeft += Math.floor((r.left - c.getBoundingClientRect().left) / c.clientWidth) * c.clientWidth;
             else window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.3, behavior: 'instant' });
         },
+        sens: async (mot) => (aDesDictionnaires() ? (await articlesDe(mot))[0]?.texte || '' : ''),
         actions: (texte) => [
             texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
             ['traduire', 'Traduire', () => traduireSelection(texte)],
@@ -536,18 +537,22 @@
         const l = ['fr', 'en', 'es', 'de', 'it', 'pt'].includes(langueTexte()) ? langueTexte() : 'fr';
         window.open(`https://${l}.wiktionary.org/wiki/${encodeURIComponent(mot.toLowerCase())}`, '_blank', 'noopener,noreferrer');
     }
+    const aDesDictionnaires = () => +(localStorage.getItem('inko_dicos_n') || 0) > 0;
+    async function articlesDe(mot) {
+        try {
+            await MH.charger('assets/js/dictionnaires.js');
+            return await window.MH.dictionnaires.chercher(mot, langueTexte());
+        } catch (e) { window.MH?.err?.('lecture.js', e); return []; }
+    }
     // ROM-03 : les dictionnaires de l'appareil d'abord, sans réseau ; le
     // Wiktionnaire en second. Sans dictionnaire, on y va tout de suite : un
     // passage par une attente ferait bloquer la fenêtre par le navigateur.
     async function definirSelection(texte) {
         const mot = texte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
         if (!mot) return;
-        if (!(+(localStorage.getItem('inko_dicos_n') || 0))) { ouvrirWiktionnaire(mot); return; }
-        let articles = [];
-        try {
-            await MH.charger('assets/js/dictionnaires.js');
-            articles = await window.MH.dictionnaires.chercher(mot, langueTexte());
-        } catch (e) { window.MH?.err?.('lecture.js', e); }
+        if (!aDesDictionnaires()) { ouvrirWiktionnaire(mot); return; }
+        const sel = window.getSelection(), plage = sel?.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+        const articles = await articlesDe(mot);
         const corps = document.createElement('div');
         corps.className = 'dico-article';
         corps.innerHTML = articles.length
@@ -555,7 +560,10 @@
             : MH.html`<p class="dico-vide">« ${mot} » n’est dans aucun de tes dictionnaires.</p>`;
         MH.feuille({ titre: 'Définir', hauteur: 'rapide', contenu: corps, actions: [
             { libelle: 'Wiktionnaire', onClick: (f) => { f.fermer(); ouvrirWiktionnaire(mot); } },
-            { libelle: 'Fermer', principal: true, onClick: (f) => f.fermer() },
+            // STA-10 : le sens du dictionnaire part avec le mot.
+            articles.length && API.isLoggedIn()
+                ? { libelle: 'Garder ce mot', principal: true, onClick: (f) => { f.fermer(); passages.garder(mot, plage, articles[0].texte); } }
+                : { libelle: 'Fermer', principal: true, onClick: (f) => f.fermer() },
         ] });
     }
     function ouvrirDictionnaires() {

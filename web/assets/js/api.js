@@ -586,6 +586,8 @@
     const post = (p, body) => request('POST', p, body);
     const put  = (p, body) => request('PUT', p, body);
     const del  = (p)       => request('DELETE', p);
+    const jourLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const cheminMot = (m) => `/me/mots/${encodeURIComponent(m.langue)}/${encodeURIComponent(m.mot)}`;
 
     // ── File offline → online (audit M8) ─────────────────────
     // Seules les écritures de lecture, idempotentes et rejouables sans
@@ -614,6 +616,7 @@
         { method: 'POST',   re: /^\/me\/notes$/, resout: true },
         { method: 'PUT',    re: /^\/me\/notes\/[^/]+$/, resout: true },
         { method: 'DELETE', re: /^\/me\/notes\/[^/]+$/, resout: true },
+        { method: 'POST',   re: /^\/me\/mots$/, resout: true },
     ];
     function readQueue() {
         try { return JSON.parse(localStorage.getItem(OFFLINE_KEY) || '[]'); }
@@ -1216,6 +1219,12 @@
             activiteFoyer:    ()           => get('/me/foyer/activite'),   // SOC-06
             reactions:        (q)          => get('/me/reactions?' + new URLSearchParams(q)),   // SOC-07
             reagir:           (payload)    => put('/me/reactions', payload),
+            // STA-10 : les mots gardés en lisant. `jour` : la date du lecteur, pas celle du serveur.
+            mots:             ()           => get('/me/mots'),
+            garderMot:        (payload)    => post('/me/mots', { jour: jourLocal(), ...payload }),
+            definirMot:       (m, definition) => put(cheminMot(m), { definition }),
+            revoirMot:        (m, reponse) => post(cheminMot(m) + '/revoir', { reponse, jour: jourLocal() }),
+            retirerMot:       (m)          => del(cheminMot(m)),
             recommander:      (payload)    => post('/me/recommandations', payload),
             definirRappel:    (mangaId, choix) => put('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel', choix),
             retirerRappel:    (mangaId) => del('/me/favorites/' + encodeURIComponent(mangaId) + '/rappel'),

@@ -27,7 +27,7 @@ function signes() {
     const fenetre = {};
     new Function('window', fs.readFileSync(path.join(js, 'genres.js'), 'utf8'))(fenetre);
     const vides = fs.readdirSync(js).filter((f) => f.endsWith('.js'))
-        .flatMap((f) => [...fs.readFileSync(path.join(js, f), 'utf8').matchAll(/signe: [^\n]*?\[[^\n]*?\]/g)].join('').match(/\p{Script=Han}/gu) || []);
+        .flatMap((f) => [...fs.readFileSync(path.join(js, f), 'utf8').matchAll(/signe: [^\n]*?\[[^\n]*?\]|data-signe="[^"$]+"/g)].join('').match(/\p{Script=Han}/gu) || []);
     const web = path.join(RACINE, 'web');
     const pages = fs.readdirSync(web).filter((f) => f.endsWith('.html'))
         .flatMap((f) => [...fs.readFileSync(path.join(web, f), 'utf8').matchAll(/data-signe="([^"]+)"/g)].flatMap((m) => [...m[1]]));

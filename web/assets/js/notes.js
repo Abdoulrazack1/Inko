@@ -7,9 +7,11 @@
     const humeur = (m) => MOODS.find(([id]) => id === m) || [m, m, 'var(--text3)'];
     let allNotes = [];
     let searchTimer = null;
-    // Vue du journal : « carnet » (jour par jour) ou « series ».
-    let vue = 'carnet';
-    try { vue = window.Storage?.getPref?.('journal_vue') === 'series' ? 'series' : 'carnet'; } catch (e) { /* défaut */ }
+    // Vue du journal : « carnet » (jour par jour), « series » ou « mots » (STA-10).
+    const VUES = ['carnet', 'series', 'mots'];
+    let vue = new URLSearchParams(location.search).get('vue');
+    try { if (!VUES.includes(vue)) vue = window.Storage?.getPref?.('journal_vue'); } catch (e) { /* défaut */ }
+    if (!VUES.includes(vue)) vue = 'carnet';
     let activiteJours = [];      // [{ jour, series: [...] }] — ce qu'on a lu, par jour
     let activitePrete = false;   // sans cette réponse, on ne sait pas encore si le journal est vide
     let filtreType = '';
@@ -38,12 +40,14 @@
             btnRecit.setAttribute('aria-pressed', String(modeRecit));
             render(requete());
         });
-        document.getElementById('jrNew').innerHTML = MH.html`${MH.brut(MH.icon('crayon', 16))}Nouvelle entrée`.toString();
+        habiller();
         document.querySelector('#jrOutils .actions-plus').innerHTML = MH.icon('points', 20);
         document.getElementById('jrSearch').addEventListener('input', (e) => {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => render(e.target.value.trim().toLowerCase()), 200);
         });
+        if (vue === 'mots') rendreMots('');
+        else API.me.mots().then((r) => compterMots(r?.mots || [])).catch((e) => window.MH?.err?.('notes.js', e));
         await MH.loadSourceTypes?.();
         await loadStats();
         API.me.journalActivite(90).then(async r => {
@@ -76,6 +80,10 @@
         document.getElementById('jrBody').innerHTML = `<div class="jr-empty">${MH.guestNotice()}</div>`;
     }
 
+    // La ligne sous le titre : ce que contient la vue ouverte.
+    const bilan = { notes: '', mots: '' };
+    const ecrireBilan = () => { document.getElementById('jrStats').textContent = vue === 'mots' ? bilan.mots : bilan.notes; };
+
     async function loadStats() {
         try {
             const s = await API.me.notesStats();
@@ -83,7 +91,8 @@
             if (!s || typeof s.total !== "number") return;
             const p = (n, mot) => `${MH.nombre(n)} ${mot}${n > 1 ? 's' : ''}`;
             const series = Number(s.series) || 0;
-            document.getElementById('jrStats').textContent = s.total ? p(s.total, 'note') + (series ? ' sur ' + p(series, 'série') : '') : '';
+            bilan.notes = s.total ? p(s.total, 'note') + (series ? ' sur ' + p(series, 'série') : '') : '';
+            ecrireBilan();
         } catch (e) { window.MH?.err?.('notes.js', e); }
     }
 
@@ -340,7 +349,37 @@
         return out;
     }
 
+    // ── Les mots gardés (STA-10) : la vue est dans mots.js, chargé à la demande ──
+    /** Le bouton du haut, la recherche et les outils suivent la vue. */
+    function habiller() {
+        const enMots = vue === 'mots';
+        document.querySelector('.jr-wrap').setAttribute('data-vue', vue);
+        document.getElementById('jrNew').innerHTML = MH.html`${MH.brut(MH.icon(enMots ? 'plus' : 'crayon', 16))}<span>${enMots ? 'Ajouter un mot' : 'Nouvelle entrée'}</span>`.toString();
+        document.getElementById('jrSearch').setAttribute('aria-label', enMots ? 'Rechercher dans mes mots' : 'Rechercher dans mes notes');
+        ecrireBilan();
+    }
+    function compterMots(mots) {
+        const d = new Date(), n = mots.filter((m) => m.du <= jourLocal(d)).length, pastille = document.getElementById('jrMotsN');
+        pastille.hidden = !n;
+        pastille.textContent = String(n);
+        bilan.mots = mots.length ? `${MH.nombre(mots.length)} mot${mots.length > 1 ? 's' : ''} gardé${mots.length > 1 ? 's' : ''}` : '';
+        if (vue !== 'mots') return;
+        ecrireBilan();
+        // Une recherche pour six mots serait plus longue que la liste.
+        document.getElementById('jrSearch').hidden = mots.length < 8;
+        document.getElementById('jrNew').hidden = !mots.length;
+    }
+    async function rendreMots(q) {
+        const body = document.getElementById('jrBody');
+        for (const id of ['jrFiltres', 'jrResultat', 'jrMoods']) document.getElementById(id).hidden = true;
+        try {
+            if (!MH.mots) await MH.charger('assets/js/mots.js');
+            if (vue === 'mots') await MH.mots.ouvrir(body, { recherche: q, change: compterMots });
+        } catch (e) { if (vue === 'mots') MH.poserEtatErreur(body, e, { onRetry: () => rendreMots(q) }); }
+    }
+
     function render(q) {
+        if (vue === 'mots') { rendreMots(q); return; }
         const body = document.getElementById('jrBody');
         construireFiltres();
         let notes = filtrer(allNotes);
@@ -354,7 +393,8 @@
         // Les notes arrivent souvent avant les lectures : « Ton journal est vide »
         // s'affichait un instant, la barre d'outils disparaissait puis revenait.
         if (vide && !activitePrete) return;
-        for (const id of ['jrOutils', 'jrNew']) document.getElementById(id).hidden = vide;
+        // Vide, il ne reste que les onglets : les mots ont leur propre vue.
+        document.querySelectorAll('#jrNew, #jrOutils > :not(.jr-vues)').forEach((x) => { x.hidden = vide; });
         document.getElementById('jrFiltrer').hidden = document.getElementById('jrFiltres').hidden;
         const resultat = document.getElementById('jrResultat');
         resultat.hidden = !filtreActif || !notes.length;
@@ -612,14 +652,17 @@
     }
 
     function brancherJournal() {
-        document.getElementById('jrNew')?.addEventListener('click', () => ouvrirEditeur());
+        document.getElementById('jrNew')?.addEventListener('click', () => (vue === 'mots' ? window.MH.mots?.ajouter() : ouvrirEditeur()));
         const vues = document.querySelectorAll('.jr-vue');
         const peindre = () => vues.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vue === vue)));
         peindre();
         vues.forEach(b => b.addEventListener('click', () => {
             vue = b.dataset.vue;
             try { window.Storage?.setPref?.('journal_vue', vue); } catch (e) { /* stockage indisponible */ }
-            peindre(); render(requete());
+            if (vue !== 'mots') window.MH.mots?.fermer();
+            document.getElementById('jrSearch').value = '';
+            selection = null; peindreSelection();
+            peindre(); habiller(); render('');
         }));
     }
 

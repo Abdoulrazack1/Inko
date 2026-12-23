@@ -492,6 +492,7 @@
         const titre = (titleMeta && doc.getElementsByTagNameNS('*', 'title')[0]?.textContent.trim()) || await titreImporte() || 'EPUB';
         titleEl.textContent = titre;
         titrerPourLecteurs(titre);
+        const langue = (doc.getElementsByTagNameNS('*', 'language')[0]?.textContent || '').trim();
 
         if (!spine.length) throw new Error('EPUB sans contenu lisible (spine vide).');
 
@@ -518,6 +519,8 @@
             <div class="novel-content lr-text" id="lrText"></div>
             <div class="novel-endzone"><button type="button" class="novel-suite" id="lrSuite"><span><small>Chapitre suivant</small><strong></strong></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>`;
+        // Celle du livre : césures, et mots gardés (STA-10).
+        if (/^[a-z]{2,3}\b/i.test(langue)) document.getElementById('lrText').lang = langue;
         const reglages = window.MHReglagesTexte({ zone: () => document.getElementById('novelWrap') });
         reglages.demarrer();
         const btnReglages = document.getElementById('lrReglages');

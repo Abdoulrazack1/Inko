@@ -298,6 +298,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 .passages .sel-couleurs button[aria-pressed="true"]::before { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 .sel-annotation { flex-basis: 100%; width: 0; min-width: 100%; margin: 0; padding: var(--sp-2) var(--sp-3); font-size: var(--t-s); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow-y: auto; box-sizing: border-box; }
 .sel-note { display: grid; gap: var(--sp-2); width: min(420px, calc(100vw - var(--sp-6))); padding: var(--sp-2); }
+.sel-mot { margin: 0; font-family: var(--font-read, Georgia, serif); font-size: var(--t-xl); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
 .sel-extrait { margin: 0; font-size: var(--t-s); line-height: 1.45; opacity: .75; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sel-note textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 .sel-note-bas { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-0); }

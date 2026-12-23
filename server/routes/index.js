@@ -23,6 +23,7 @@ const Notif   = require('../controllers/notif.controller');
 const Notes   = require('../controllers/notes.controller');
 const Reco    = require('../controllers/recommandations.controller');   // SOC-04
 const Reactions = require('../controllers/reactions.controller');       // SOC-07
+const Mots      = require('../controllers/mots.controller');            // STA-10
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
 const Opds    = require('../controllers/opds.controller');
@@ -62,6 +63,8 @@ router.use(Metriques.mesurer);
     router.param('file', borne(200));
     router.param('username', borne(64));
     router.param('nom', borne(128));
+    router.param('langue', borne(8));
+    router.param('mot', borne(80));
 }
 
 // ── Healthcheck ─────────────────────────────────
@@ -548,6 +551,13 @@ router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
 // SOC-07 : réagir à une planche ; le foyer ne le voit qu'après l'avoir lue.
 router.get   ('/me/reactions',            auth.authRequired, Reactions.lire);
 router.put   ('/me/reactions',            auth.authRequired, writeLimiter, schema({ mangaId: T.id().requis(), source: T.texte(64), chapitre: T.ou(T.id(), T.texte(191)).requis(), numero: T.nombre(), page: T.entier(0, 5000), reaction: T.texte(16) }), Reactions.poser);
+// STA-10 : les mots gardés en lisant, revus à intervalles de plus en plus longs.
+// Pas de `writeLimiter` : une révision envoie une réponse par mot, en rafale.
+router.get   ('/me/mots',                 auth.authRequired, Mots.lister);
+router.post  ('/me/mots',                 auth.authRequired, schema({ mot: T.texte(80).requis(), langue: T.texte(16), definition: T.texte(2000), phrase: T.texte(400), source: T.texte(64), mangaId: T.id(), titre: T.texte(255), chapterId: T.ou(T.id(), T.texte(191)), chapitre: T.nombre(), etape: T.entier(0, 20), du: T.texte(10), jour: T.texte(10) }), Mots.garder);
+router.put   ('/me/mots/:langue/:mot',    auth.authRequired, schema({ definition: T.texte(2000).requis() }), Mots.definir);
+router.delete('/me/mots/:langue/:mot',    auth.authRequired, Mots.retirer);
+router.post  ('/me/mots/:langue/:mot/revoir', auth.authRequired, schema({ reponse: T.parmi(['encore', 'su', 'facile']).requis(), jour: T.texte(10) }), Mots.revoir);
 // SOC-06 : l'activité récente du foyer, désactivable par chacun.
 router.get   ('/me/foyer/activite',       auth.authRequired, Reco.activiteFoyer);
 router.post  ('/me/recommandations',      auth.authRequired, writeLimiter, schema({ destinataire: T.entier(1).requis(), mangaId: T.id().requis(), source: T.texte(64), titre: T.texte(255), cover: T.texte(512), mot: T.texte(280) }), Reco.recommander);

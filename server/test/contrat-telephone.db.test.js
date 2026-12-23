@@ -94,12 +94,14 @@ const GESTES = [
     ['PUT', '/me/tomes/m1', { title: 'Un', source: 'mangadex', total: 3, poser: [{ numero: 1, prix: 7 }] }],
     ['PUT', '/me/sagas', { nom: 'S', series: ['m1'] }],
     ['POST', '/me/bookmarks', { mangaId: 'm1', chapterId: 'c1', page: 2, source: 'mangadex' }],
+    ['POST', '/me/mots', { mot: 'chafouin', langue: 'fr', definition: 'Rusé.', phrase: 'Un sourire chafouin.', mangaId: 'm1', source: 'mangadex', titre: 'Un', chapterId: 'c1', chapitre: 1, du: '2020-01-01' }],
+    ['POST', '/me/mots/fr/chafouin/revoir', { reponse: 'su' }],
 ];
 const LECTURES = ['/me/favorites', '/me/progress', '/me/read-chapters', '/me/notes', '/me/notes/stats', '/me/lists', '/me/library',
     '/me/bookmarks', '/me/settings', '/me/anilist-links', '/me/events?limit=5', '/me/temps-lecture', '/me/stats',
     '/me/stats/distribution', '/me/ratings', '/me/notifications', '/me/notifications/unread', '/me/notif-prefs',
     '/me/journal/activite?jours=60', '/me/history', '/me/stats/periode?du=2020-01-01&au=2100-01-01',
-    '/me/dates-lecture/m1', '/me/stats/vitesse', '/me/tomes', '/me/tomes/m1'];
+    '/me/dates-lecture/m1', '/me/stats/vitesse', '/me/tomes', '/me/tomes/m1', '/me/mots'];
 
 /**
  * Ce que le PC donne et que le téléphone ne donne pas, ou donne autrement.

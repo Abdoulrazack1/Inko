@@ -100,12 +100,17 @@
 .jr-etat { grid-column: 1; margin: var(--sp-1) 0 0; min-height: 1.5em; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
 #jrNew { grid-area: 1 / 2 / span 2; gap: var(--sp-2); }
 .jr-toolbar { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-5) 0 0; border-bottom: 1px solid var(--border); }
-.jr-toolbar[hidden], .jr-filtres[hidden], .jr-moods[hidden], #jrNew[hidden] { display: none; }
+.jr-toolbar > [hidden], .jr-filtres[hidden], .jr-moods[hidden], #jrNew[hidden] { display: none; }
 .jr-vues { display: flex; gap: var(--sp-1); align-self: stretch; }
 .jr-vue { min-height: 44px; margin-bottom: -1px; padding: 0 var(--sp-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text2); font: inherit; font-weight: 600; cursor: pointer; }
 .jr-vue:first-child { padding-left: 0; }
 .jr-vue:hover { color: var(--text); }
 .jr-vue[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); }
+#jrMotsN { display: inline-block; min-width: 20px; margin-left: var(--sp-2); padding: 0 var(--sp-1); box-sizing: border-box; border-radius: var(--r-pastille); background: var(--accent); color: var(--sur-couleur); font-size: var(--t-xs); line-height: 20px; text-align: center; }
+#jrMotsN[hidden] { display: none; }
+#jrBody > .mh-etat-vide { margin-top: var(--sp-5); }
+.jr-wrap[data-vue="mots"] :is(.jr-ouvrir-filtres, .actions-plus, .jr-filtres) { display: none; }
+.jr-wrap[data-vue="mots"] .jr-page { grid-template-columns: minmax(0, 1fr); }
 .jr-search { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); width: min(280px, 40%); height: 36px; margin-left: auto; }
 .jr-ouvrir-filtres { min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid var(--border2); border-radius: var(--puce-rayon); background: none; color: var(--text); font: inherit; font-size: var(--puce-taille); white-space: nowrap; cursor: pointer; }
 .jr-toolbar .actions-plus { margin-right: calc(-1 * var(--sp-3)); }
