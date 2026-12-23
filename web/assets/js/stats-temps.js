@@ -14,6 +14,7 @@
     if (window.MHStatsTemps) return;
     const MH = window.MH;
     const VUES = { serie: 'Série', source: 'Source', genre: 'Genre', auteur: 'Auteur' };
+    const FICHIER = 'fichier';          // ce que le lecteur de fichiers importés envoie comme source
     const MAX_LIGNES = 15;
     const SANS = { source: 'Source inconnue', genre: 'Genre inconnu', auteur: 'Auteur non renseigné' };
 
@@ -25,9 +26,12 @@
      * Regroupe les séries mesurées. Rend [{ nom, secondes, series, lien? }],
      * du plus long au plus court ; le groupe « inconnu » en dernier.
      */
-    function regrouper(series, vue, { tags = {}, auteurs = {}, nomSource = (s) => s } = {}) {
+    function regrouper(series, vue, { tags = {}, auteurs = {}, nomSource = (s) => s, fichiers = {} } = {}) {
         if (vue === 'serie') {
-            return series.map((s) => ({ nom: s.titre || s.mangaId, secondes: s.secondes, series: 1, id: s.mangaId,
+            return series.map((s) => s.source === FICHIER ? {
+                nom: fichiers[s.mangaId]?.title || 'Fichier retiré', secondes: s.secondes, series: 1,
+                lien: fichiers[s.mangaId] ? `localreader.html?id=${encodeURIComponent(s.mangaId)}&type=${encodeURIComponent(fichiers[s.mangaId].type || '')}` : '',
+            } : ({ nom: s.titre || s.mangaId, secondes: s.secondes, series: 1, id: s.mangaId,
                 lien: `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}` }));
         }
         const groupes = new Map();
@@ -37,7 +41,7 @@
             groupes.set(cle, g);
         };
         for (const s of series) {
-            if (vue === 'source') ajouter(s.source || '', s.source ? nomSource(s.source) : SANS.source, s);
+            if (vue === 'source') ajouter(s.source || '', s.source === FICHIER ? 'Mes fichiers' : s.source ? nomSource(s.source) : SANS.source, s);
             else if (vue === 'auteur') {
                 const a = String(s.auteur || auteurs[`${s.source || ''}|${s.mangaId}`] || '').trim();
                 ajouter(a.toLowerCase(), a || SANS.auteur, s);
@@ -76,10 +80,16 @@
         const series = (r && r.series) || [];
         // Sans mesure, « Vitesse de lecture » le dit déjà, juste à côté.
         if (!series.length) { el.hidden = true; return; }
+        // Le nom d'un fichier importé est dans « Mes fichiers », pas dans les favoris.
+        const fichiers = {};
+        if (series.some((s) => s.source === FICHIER)) {
+            try { const l = await window.API.local.list(); (l.items || l).forEach((f) => { fichiers[f.id] = f; }); }
+            catch (e) { MH.err?.('stats-temps.js', e); }
+        }
         let vue = window.Storage?.getPref?.('statsTempsVue');
         if (!VUES[vue]) vue = 'serie';
         const peindre = () => {
-            const lignes = regrouper(series, vue, { tags: connus('inko_tags_series'), auteurs: connus('inko_auteurs_series'), nomSource: (s) => MH.sourceName?.(s) || s });
+            const lignes = regrouper(series, vue, { tags: connus('inko_tags_series'), auteurs: connus('inko_auteurs_series'), nomSource: (s) => MH.sourceName?.(s) || s, fichiers });
             el.innerHTML = String(MH.html`<h2 id="sttTitre">Temps par série, source, genre et auteur</h2>
                 <div class="sp-choix" role="group" aria-labelledby="sttTitre">
                     ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="btn btn-secondary btn-sm">${v}</button>`)}

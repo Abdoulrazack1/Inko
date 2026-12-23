@@ -50,3 +50,11 @@ test('le bloc : un tableau avec en-têtes, le choix de vue retenu', async () => 
     assert.strictEqual(el.querySelector('[data-vue="auteur"]').getAttribute('aria-pressed'), 'true');
     assert.match(el.querySelector('caption').textContent, /par auteur/);
 });
+
+test('un fichier importé a son nom, ouvre son lecteur, et se range sous « Mes fichiers »', () => {
+    const series = [{ mangaId: '7', source: 'fichier', secondes: 120 }, { mangaId: '8', source: 'fichier', secondes: 40 }];
+    const fichiers = { 7: { id: 7, title: 'Le puits', type: 'epub' } };
+    assert.deepStrictEqual(simple(T().regrouper(series, 'serie', { fichiers })).map((x) => [x.nom, x.lien]),
+        [['Le puits', 'localreader.html?id=7&type=epub'], ['Fichier retiré', '']]);
+    assert.deepStrictEqual(simple(T().regrouper(series, 'source', { nomSource: () => 'non' })).map((x) => [x.nom, x.secondes, x.series]), [['Mes fichiers', 160, 2]]);
+});

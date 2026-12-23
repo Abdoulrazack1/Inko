@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Fichier retiré": "Removed file",
     "Version précédente": "Previous version",
     "Glisse une série, ou déplace-la avec les flèches.": "Drag a series, or move it with the arrow keys.",
     "De quoi as-tu besoin ?": "What do you need?",
