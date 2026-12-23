@@ -118,8 +118,11 @@
         await window.Downloads.adopter(t.info, {
             urls: d.urls, fichiers: d.fichiers.map((f) => f || null), octets: d.octets, absentes: t.absentes, dossier: t.nom, range: !!d.range,
         });
-        await F.oublier({ nom: t.nom });
+        // La file d'abord : si la page se ferme entre les deux, le chapitre est
+        // rangé une seconde fois. Dans l'autre sens, il restait en file alors que
+        // le téléphone l'avait oublié, et repartait de zéro.
         window.DlFile?.retirer(id, { fini: true });
+        await F.oublier({ nom: t.nom });
         finir(id, { count: d.urls.length, failed: t.absentes });
     }
 

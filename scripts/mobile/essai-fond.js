@@ -170,12 +170,13 @@ async function essai() {
         if (doubles > 2) throw new Error(`${doubles} pages redemandées : la reprise repart de trop loin`);
 
         c = await ouvrir('/downloads.html', pret);
+        let vu = null;
         const r = await jusqua(async () => {
             await c.evaluer(relever);
             await dormir(700);
-            const v = await c.evaluer(() => window.__fond);
+            const v = vu = await c.evaluer(() => window.__fond);
             return v && v.liste.length === CHAPITRES && v.rendu !== null && !v.file ? v : null;
-        }, 'les trois chapitres rangés dans l’application', 60000);
+        }, 'les trois chapitres rangés dans l’application', 60000).catch((e) => { throw new Error(e.message + ' — vu en dernier : ' + JSON.stringify(vu)); });
         console.log('  ' + JSON.stringify(r));
         for (const x of r.liste) if (x.pages !== PAGES || x.absentes || x.octets !== PAGES * image.length) throw new Error('chapitre incomplet : ' + JSON.stringify(x));
         if (r.rendu !== 192) throw new Error('la page téléchargée ne s’affiche pas');
