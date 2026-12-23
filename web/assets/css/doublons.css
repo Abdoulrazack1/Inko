@@ -1,22 +1,50 @@
-/* doublons.css — les séries suivies en double (BIB-18) */
-.db-page { padding-block: var(--sp-5); }
-.db-page h1 { font-family: var(--font-head); margin: 0; }
-.db-sous { color: var(--text2); margin: var(--sp-1) 0 var(--sp-4); max-width: 680px; line-height: 1.5; }
-.db-barre { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); }
-.db-tout { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; }
-.db-etat { min-height: 1.4em; color: var(--text2); font-size: var(--t-s); margin: var(--sp-2) 0; }
-.db-groupe { padding-block: var(--sp-4); border-bottom: 1px solid var(--border); }
-.db-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
-.db-choix { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; color: var(--text); }
-.db-nb { color: var(--text3); font-size: var(--t-s); }
-.db-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--sp-3); border: 0; margin: 0; padding: 0; min-width: 0; }
-.db-carte { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "couv source" "couv faits" "couv ouvrir"; column-gap: var(--sp-3); row-gap: var(--sp-1); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); cursor: pointer; }
-.db-carte.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.db-carte input[type="radio"] { position: absolute; top: var(--sp-3); right: var(--sp-3); width: 20px; height: 20px; }
-.db-couv { grid-area: couv; width: 72px; aspect-ratio: var(--carte-ratio); object-fit: cover; border-radius: var(--r-controle); background: var(--bg3); }
-.db-source { grid-area: source; font-weight: 600; color: var(--text); padding-right: 28px; overflow-wrap: anywhere; }
-.db-faits { grid-area: faits; margin: 0; display: grid; gap: var(--sp-0); font-size: var(--t-s); }
-.db-faits div { display: flex; justify-content: space-between; gap: var(--sp-2); }
-.db-faits dt { color: var(--text3); }
-.db-faits dd { margin: 0; color: var(--text); text-align: right; }
-.db-ouvrir { grid-area: ouvrir; font-size: var(--t-s); color: var(--accent-text, var(--accent)); align-self: end; }
+/* doublons.css — les séries suivies en double (BIB-18, UXD-118). Une carte par
+   série ; dedans, ses sources côte à côte, et celle qu'on garde en clair. */
+.db-page { max-width: 1200px; padding-block: var(--sp-5) var(--sp-7); }
+.db-page h1 { margin: 0; }
+.db-sous { max-width: 640px; margin: var(--sp-1) 0 0; color: var(--text2); line-height: 1.5; }
+.db-etat { margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-s); }
+.db-etat:empty { display: none; }
+#dbListe { display: grid; gap: var(--sp-4); margin-top: var(--sp-5); }
+.db-groupe { min-width: 0; padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+@supports (color: oklch(.5 .1 20)) {
+  .db-groupe.teintee { background: oklch(.915 min(.05, var(--teinte-c)) var(--teinte-h)); }
+  html[data-theme="dark"] .db-groupe.teintee, html[data-theme="amoled"] .db-groupe.teintee { background: oklch(.3 min(.065, var(--teinte-c)) var(--teinte-h)); }
+}
+html[data-theme="contrast"] .db-groupe, html[data-encre] .db-groupe { border: 1px solid var(--text); background: var(--bg); }
+.db-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.db-choix { display: inline-flex; align-items: center; gap: var(--sp-3); min-width: 0; min-height: 44px; color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.14; overflow-wrap: anywhere; cursor: pointer; }
+.db-choix input, .db-tout input { flex: none; width: 20px; height: 20px; }
+.db-nb { flex: none; color: var(--text); font-size: var(--t-s); }
+.db-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: var(--sp-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.db-carte { position: relative; display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-areas: "couv garder" "couv faits" "couv ouvrir"; grid-template-rows: auto auto 1fr; gap: var(--sp-1) var(--sp-4); min-width: 0; padding: var(--sp-4); border-radius: var(--r-carte); transition: background var(--transition); }
+.db-carte.on { background: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
+.db-couv { grid-area: couv; width: 96px; aspect-ratio: var(--carte-ratio); object-fit: cover; border-radius: var(--carte-rayon); background: var(--bg4); }
+/* Toucher n'importe où dans la carte choisit cette source ; le lien reste au-dessus. */
+.db-garder { grid-area: garder; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 32px; cursor: pointer; }
+.db-garder::before { position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; content: ''; }
+.db-garder input { flex: none; order: 2; width: 22px; height: 22px; margin: 0; }
+.db-source { min-width: 0; color: var(--text); font-size: var(--t-m); font-weight: 700; overflow-wrap: anywhere; }
+.db-faits { grid-area: faits; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; }
+.db-faits div { min-width: 0; }
+.db-faits dt { color: var(--text2); font-size: var(--t-xs); }
+.db-faits dd { margin: 0; color: var(--text); font-family: var(--font-head); font-size: var(--t-l); font-variant-numeric: tabular-nums; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.db-faits dd::first-letter { text-transform: uppercase; }
+.db-ouvrir { grid-area: ouvrir; position: relative; align-self: end; justify-self: start; min-height: 32px; color: var(--text); font-size: var(--t-s); line-height: 32px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* « Fusionner » suit l'écran : on a parcouru la liste, le geste est là. */
+.db-barre { position: sticky; z-index: 5; bottom: var(--sp-4); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); width: fit-content; margin: var(--sp-5) auto 0; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border-radius: var(--r-carte); background: var(--puce-on-fond); color: var(--puce-on-encre); }
+.db-barre[hidden] { display: none; }
+.db-tout { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; cursor: pointer; }
+@media (max-width: 640px) {
+  .db-page { padding-top: var(--sp-3); }
+  .db-sous { font-size: var(--t-s); }
+  #dbListe { gap: var(--sp-3); margin-top: var(--sp-4); }
+  .db-groupe { padding: var(--sp-4) var(--sp-2) var(--sp-2); }
+  .db-tete { margin: 0 var(--sp-2) var(--sp-3); }
+  .db-cartes { gap: var(--sp-1); }
+  .db-carte { grid-template-columns: 72px minmax(0, 1fr); padding: var(--sp-3); }
+  .db-couv { width: 72px; }
+  .db-ouvrir { min-height: 44px; line-height: 44px; }
+}
+@media (max-width: 900px) { .db-barre { width: auto; bottom: calc(var(--mh-barre-onglets, 64px) + var(--mh-dock-h, 0px) + var(--sp-3) + env(safe-area-inset-bottom, 0px)); } }
