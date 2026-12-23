@@ -2275,12 +2275,20 @@
                     if (focus) r?.focus?.({ preventScroll: true });
                     return r;
                 };
-                focusSaut = { id: chapSautId, jusqua: Date.now() + 1500 };
+                const visee = chapSautId;
+                focusSaut = { id: visee, jusqua: Date.now() + 1500 };
                 // Un geste de la personne reprend la main tout de suite.
                 const lacher = () => { focusSaut = null; };
-                setTimeout(() => ['pointerdown', 'keydown'].forEach(g => window.addEventListener(g, lacher, { once: true, capture: true })), 0);
+                setTimeout(() => ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(g => window.addEventListener(g, lacher, { once: true, capture: true })), 0);
                 viser(false);
                 requestAnimationFrame(() => requestAnimationFrame(() => { viser(true); garderFocusSaut(); }));
+                // Un défilement encore en route (la page remontée au champ, un
+                // bloc qui arrive au-dessus) peut l'emporter : on revise.
+                [150, 500, 1200].forEach((t) => setTimeout(() => {
+                    if (!focusSaut || focusSaut.id !== visee) return;
+                    const r = list.querySelector(`[data-chap="${CSS.escape(String(visee))}"]`)?.getBoundingClientRect();
+                    if (!r || r.bottom <= 0 || r.top >= window.innerHeight) viser(true);
+                }, t));
                 const info = el.querySelector('#chapSautInfo');
                 if (info && c) {
                     const exact = parseFloat(c.chapter) === parseFloat(saisie.replace(',', '.'));
