@@ -133,7 +133,11 @@ test('catalogue : aucun filtre ne se montre pour disparaître, ni à la premièr
 test('bibliothèque : des lettres plus larges ne descendent pas la grille', async ({ page }) => {
     await passerPremierLancement(page);
     await page.setViewportSize({ width: 1920, height: 1080 });
+    // Une bibliothèque vide n'a pas de barre d'outils : on en donne une remplie,
+    // et on la mesure une fois la grille posée.
+    await page.route(/\/api\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: Array.from({ length: 6 }, (_, i) => ({ id: 'd' + i, mangaId: 'd' + i, title: 'Série ' + i, cover: '', source: 'mangadex', status: 'reading', addedAt: '2026-11-01T10:00:00Z' })) }));
     await page.goto('/bibliotheque.html', { waitUntil: 'load' });
+    await expect(page.locator('#libGrid .lib2-card').first()).toBeVisible();
     const hauteur = () => page.locator('#tabLibrary > .lib2-toolbar').evaluate((e) => Math.round(e.getBoundingClientRect().height));
     const avant = await hauteur();
     await page.addStyleTag({ content: '.lib2-toolbar * { letter-spacing: .06em }' });
