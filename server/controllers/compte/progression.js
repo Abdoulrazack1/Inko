@@ -6,6 +6,7 @@ const Auth = require('../auth.controller');
 const { jourValide } = require('./dates-lecture');
 const { numeroChapitre, pushEvent, pagination, pageSql, repondrePage } = require('./commun');
 const { signaler } = require('../../lib/suivi/envois');
+const clubs = require('../../lib/clubs');   // SOC-09
 const presence = require('../../lib/presence-discord');
 
 // ──────────────────────────────────────────────────────────────
@@ -265,6 +266,7 @@ async function marquerLu(req, { mangaId, chapterId, chapter }) {
     await pushEvent(req.user.id, 'read', { mangaId, chapterId, metadata: { chapter } }, req);
     await ajusterNonLus(req.user.id, mangaId, -r.affectedRows);
     signaler(req.user.id, mangaId, 'chapitre');   // SUI-06
+    clubs.apresLecture(pool, req.user.id, mangaId).catch(() => { /* l'annonce au club n'est pas la lecture */ });
 }
 
 async function markChapter(req, res, next) {
@@ -302,7 +304,7 @@ async function markChaptersBulk(req, res, next) {
             [values]
         );
         await ajusterNonLus(req.user.id, mangaId, -(r.affectedRows || 0));
-        if (r.affectedRows) signaler(req.user.id, mangaId, 'chapitre');
+        if (r.affectedRows) { signaler(req.user.id, mangaId, 'chapitre'); clubs.apresLecture(pool, req.user.id, mangaId).catch(() => {}); }
         res.json({ ok: true, count: values.length });
     } catch (e) { next(e); }
 }

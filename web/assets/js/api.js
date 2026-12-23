@@ -1240,6 +1240,18 @@
             alerteRecherche:  (payload)    => post('/me/recherches/alerte', payload),
             foyer:            ()           => get('/me/foyer'),
             activiteFoyer:    ()           => get('/me/foyer/activite'),   // SOC-06
+            // SOC-09 : les clubs de lecture. Une étape se nomme par le chapitre où elle finit.
+            clubs:            ()           => get('/me/clubs'),
+            club:             (id)         => get(`/me/clubs/${id}`),
+            creerClub:        (payload)    => post('/me/clubs', payload),
+            changerClub:      (id, payload) => put(`/me/clubs/${id}`, payload),
+            supprimerClub:    (id)         => del(`/me/clubs/${id}`),
+            repondreClub:     (id, accepte) => post(`/me/clubs/${id}/reponse`, { accepte }),
+            situerClub:       (id, chapitre) => put(`/me/clubs/${id}/position`, { chapitre }),
+            quitterClub:      (id)         => del(`/me/clubs/${id}/membres/moi`),
+            motsDuClub:       (id, au, quandMeme) => get(`/me/clubs/${id}/etapes/${au}/messages${quandMeme ? '?quandMeme=1' : ''}`),
+            ecrireAuClub:     (id, au, texte) => post(`/me/clubs/${id}/etapes/${au}/messages`, { texte }),
+            effacerMotDuClub: (id, mot)    => del(`/me/clubs/${id}/messages/${mot}`),
             reactions:        (q)          => get('/me/reactions?' + new URLSearchParams(q)),   // SOC-07
             reagir:           (payload)    => put('/me/reactions', payload),
             // STA-10 : les mots gardés en lisant. `jour` : la date du lecteur, pas celle du serveur.

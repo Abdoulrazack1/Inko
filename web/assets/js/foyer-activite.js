@@ -27,6 +27,8 @@
         if (!window.API.isLoggedIn?.()) { section.hidden = true; return; }
         let r;
         try { r = await window.API.me.activiteFoyer(); } catch (e) { window.MH?.err?.('foyer-activite', e); return; }
+        // SOC-09 : la même réponse dit s'il y a des clubs à montrer.
+        if (r && r.clubs) window.MH.charger('assets/js/accueil-clubs.js').then(() => window.MHAccueilClubs.poser()).catch((e) => window.MH.err?.('accueil-clubs', e));
         const lignes = (r && r.lignes) || [];
         section.hidden = !lignes.length;
         if (!lignes.length) { liste.innerHTML = ''; return; }

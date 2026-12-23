@@ -231,3 +231,10 @@ html[data-encre] .rep-une { border: 1px solid var(--text); }
 .foyer-qui { color: var(--text); font-weight: 600; }
 .foyer-titre { color: var(--text); }
 .foyer-quand { color: var(--text3); font-size: var(--t-s); margin-left: auto; }
+
+/* SOC-09 : mes clubs. La ligne est un .chemin (blocs.css), la couverture prend la place de l'icône. */
+.ac-clubs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.ac-club { box-sizing: border-box; }
+.ac-couv { flex: none; width: 60px; overflow: hidden; aspect-ratio: var(--carte-ratio); border-radius: var(--r-controle); background: var(--bg4); }
+.ac-couv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ac-club .ac-invite { color: var(--accent-text); font-weight: 600; }
