@@ -107,13 +107,19 @@ async function essaiDossier(c, base, octetsPage) {
     try {
         await toucher(new RegExp('^' + DOSSIER + '$'), 'le dossier dans l’explorateur');
         await toucher(/^(use this folder|select)$/i, 'le bouton qui choisit le dossier');
-        await toucher(/^allow$/i, 'l’accord');
+        // Android 8 n'en demande pas plus ; depuis Android 10, un dialogue confirme.
+        await jusqua(async () => {
+            if (await c.evaluer(() => window.__dossier)) return true;
+            const accord = trouver(/^allow$/i);
+            if (accord) { adb('shell', 'input', 'tap', String(accord.x), String(accord.y)); await dormir(1200); }
+            return false;
+        }, 'le dossier accordé', 40000);
     } catch (e) {
         capturer('fond-explorateur');
         console.error([...essayer('shell', 'cat', '/sdcard/ecran.xml').matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]).join(' | '));
         throw e;
     }
-    const d = await jusqua(() => c.evaluer(() => window.__dossier), 'le dossier choisi', 20000);
+    const d = await c.evaluer(() => window.__dossier);
     if (d.nom !== DOSSIER) throw new Error('dossier choisi : ' + JSON.stringify(d));
     console.log('✔ dossier choisi dans l’explorateur d’Android : ' + d.nom);
 
