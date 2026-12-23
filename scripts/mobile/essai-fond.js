@@ -23,7 +23,7 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { PAQUET, adb, essayer, dormir, pid, jusqua, ouvrir, toucher, lireEcran, capturerDans } = require('./emulateur-gestes');
+const { PAQUET, adb, essayer, dormir, pid, jusqua, ouvrir, trouver, toucher, lireEcran, capturerDans } = require('./emulateur-gestes');
 
 const CHAPITRES = 3, PAGES = 14, LENTEUR = 700;
 const DOSSIER = 'Lectures', SERIE = 'Essai en tâche de fond';
