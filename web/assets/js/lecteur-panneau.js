@@ -51,6 +51,7 @@ window.MHLecteur.panneau = function (L, R) {
     // ── Les volets ──────────────────────────────────────────
     const deuxPages = () => groupe('Planches doubles', MH.html`
         ${bascule('rsAutoDouble', L.rs.autoDouble === '1', 'Double page automatique', 'Quand deux planches tiennent à l’écran')}
+        ${window.matchMedia?.('(hover: none)').matches ? bascule('rsPaysage', L.rs.paysage !== '0', 'Page large en paysage', 'Au téléphone couché, elle se lit en descendant') : ''}
         ${bascule('rsDecal', L.decalDouble, 'Décaler d’une planche', 'Pour cette série, si les paires tombent mal')}
         ${bascule('rsDecouper', L.rs.decouper === '1', 'Découper en deux pages', 'Une planche double se lit en deux fois')}
         ${bascule('rsPivoter', L.rs.pivoter === '1', 'Pivoter les planches paysage', 'Sur un écran en portrait')}`);
@@ -157,6 +158,7 @@ window.MHLecteur.panneau = function (L, R) {
         // Reprise immédiate : cocher la case en paysage doit basculer tout de
         // suite, sinon le réglage a l'air sans effet et on le décoche.
         interrupteur('rsAutoDouble', 'autoDouble', () => { L.autoDoubleDesarme = false; R.surRotation(); });
+        interrupteur('rsPaysage', 'paysage', () => R.applyReaderSettings());
         interrupteur('rsPivoter', 'pivoter', () => L.appliquerPivot());
         interrupteur('rsContinu', 'continu');
         interrupteur('rsNuitAuto', 'nuitAuto');

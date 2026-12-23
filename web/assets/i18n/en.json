@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Page large en paysage": "Wide page in landscape",
+    "Au téléphone couché, elle se lit en descendant": "With the phone on its side, you read it by scrolling down",
     "À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le mot de passe ne sera plus affiché : recopie-le maintenant.": "Enter these on the e-reader, under “OPDS catalogues”. The password won’t be shown again: copy it now.",
     "L’adresse OPDS 2.0 sert aux applications qui la demandent, comme Thorium. Le serveur KOReader garde ta page dans un fichier téléchargé : extension « Synchronisation de la progression », serveur personnalisé, puis « Se connecter » avec le même nom et le même mot de passe.": "The OPDS 2.0 address is for apps that ask for it, such as Thorium. The KOReader server keeps your page in a downloaded file: “Progress sync” plugin, custom server, then “Login” with the same name and password.",
     "Serveur KOReader": "KOReader server",

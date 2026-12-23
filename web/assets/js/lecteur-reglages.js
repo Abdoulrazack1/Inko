@@ -81,6 +81,7 @@ window.MHLecteur.reglages = function (L) {
             wrap.classList.remove('fit-width', 'fit-height', 'fit-original');
             wrap.classList.add('fit-' + L.rs.fit);
         }
+        appliquerPaysage();
         let dim = document.getElementById('readerDim');
         if (!dim) {
             dim = document.createElement('div');
@@ -182,8 +183,25 @@ window.MHLecteur.reglages = function (L) {
         const f = formatPlanches(ratios) || 1 / L.RATIO_DEFAUT;
         return largeur / (2 * f * hauteur) >= DOUBLE_HAUTEUR_MIN;
     }
+    /** UXD-20 : une tablette, l'écran qu'on tourne pour ouvrir le livre à plat. */
+    function estTablette() {
+        return !!window.matchMedia?.('(hover: none)').matches && Math.min(window.screen.width, window.screen.height) >= 700;
+    }
+    /**
+     * UXD-20 : téléphone couché. La page entière y tiendrait sur 270 px de
+     * large ; ajustée à la hauteur, elle prend plutôt la largeur et se lit en
+     * descendant (`tourner` dans chapitre.js).
+     */
+    function appliquerPaysage() {
+        const couche = !!window.matchMedia?.('(hover: none) and (orientation: landscape) and (max-height: 500px)').matches;
+        document.body.classList.toggle('lecteur-paysage', couche && L.rs.paysage !== '0' && L.rs.fit === 'height' && L.readMode === 'page');
+    }
     function ratiosConnus() { return formatPlanches([...L.pageRatios.values()]) !== null; }
     function surRotation() {
+        basculerDouble();
+        appliquerPaysage();
+    }
+    function basculerDouble() {
         if (L.rs.autoDouble !== '1' || L.autoDoubleDesarme) return;
         if (L.readMode === 'scroll') return;
         const zone = document.getElementById('readerPagesArea');
@@ -219,5 +237,5 @@ window.MHLecteur.reglages = function (L) {
         if (document.visibilityState === 'visible' && !wakeLock) requestWakeLock();
     });
 
-    return { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive };
+    return { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, appliquerPaysage, armerMinuteur, estTablette, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive };
 };

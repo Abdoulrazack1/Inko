@@ -243,7 +243,8 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
    le saut depuis le sommaire (tous fondés sur scrollIntoView) continuent de
    fonctionner — sur l'axe horizontal cette fois. */
 .novel-paged .novel-content {
-  height: calc(100vh - var(--reader-tb, 0px) - var(--lecteur-barre) - 96px);
+  /* 36 px au-dessus du texte, 28 en dessous, et la barre du bas quand elle est là. */
+  height: calc(100vh - var(--reader-tb, 0px) - var(--lecteur-barre) - var(--mh-barre-onglets, 0px) - 64px);
   column-width: var(--novel-width, 720px);
   column-gap: 56px;
   column-fill: auto;
@@ -254,13 +255,23 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   scrollbar-width: none;
 }
 .novel-paged .novel-content::-webkit-scrollbar { display: none; }
-/* Sans cette règle, un paragraphe peut être coupé en deux d'une colonne à
-   l'autre au milieu d'une ligne — illisible sur une liseuse. */
-.novel-paged .novel-content p { break-inside: avoid-column; }
+/* UXD-20 : assez large, le livre s'ouvre à plat — deux pages, un pli au milieu. */
+@media (min-width: 800px) and (orientation: landscape) {
+  .novel-paged .novel-content { max-width: calc(2 * var(--novel-width, 720px) + 112px); columns: 2; column-rule: 1px solid var(--border); }
+}
+/* Téléphone couché : les barres passent par-dessus, le texte prend l'écran. */
+@media (max-height: 500px) and (hover: none) {
+  .novel-wrap { padding-top: calc(var(--lecteur-barre) + var(--sp-5)); }
+  .novel-wrap.novel-paged { min-height: 100vh; padding-top: var(--sp-4); padding-bottom: 0; }
+  .novel-paged .novel-content { height: calc(100vh - var(--sp-6)); }
+}
+/* Comme dans un livre, un paragraphe peut passer à la page suivante, jamais
+   pour une seule ligne. Le garder d'un bloc laissait un tiers de la page vide. */
+.novel-paged .novel-content p { orphans: 2; widows: 2; }
 .novel-paged .novel-content h1,
 .novel-paged .novel-content h2 { break-after: avoid-column; }
 /* Le bloc de fin de chapitre n'a pas de sens à l'intérieur des colonnes. */
-.novel-paged #novelEnd { margin-top: 14px; }
+.novel-paged #novelEnd { margin-top: 28px; }
 
 /* ── Citer un passage (audit AMEL-44) ──
    Bouton contextuel : il n'apparaît que sur une sélection réelle et disparaît

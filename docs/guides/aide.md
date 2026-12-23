@@ -118,6 +118,22 @@ Dans le lecteur, **Réglages** (touche **S**) s'ouvre sur quatre volets :
 En bas, **Pour cette série seulement** garde le fond, le sens, l'ajustement
 et les couleurs pour la série ouverte, sans toucher aux autres.
 
+## Lire sur une tablette ou en tournant le téléphone
+
+<!-- thème : Lire -->
+
+Sur une tablette posée à plat, le manga s'ouvre tout seul en double page, comme
+un livre. Tourne-la debout : tu repasses à une page à la fois. Pour garder une
+seule page, choisis « Page » dans les réglages du lecteur.
+
+Au téléphone couché, la page prend toute la largeur pour que les bulles restent
+lisibles. Touche « suite » : tu descends dans la page, et elle ne se tourne
+qu'une fois en bas. Pour revoir la page entière, décoche « Page large en
+paysage » dans les réglages du lecteur, volet « Page ».
+
+Un roman lu en mode « Pages » s'ouvre sur deux colonnes dès que l'écran est
+assez large.
+
 ## Faire glisser les pages en les tournant
 <!-- thème : Lire -->
 

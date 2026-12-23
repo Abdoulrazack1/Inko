@@ -109,7 +109,7 @@
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre } = window.MHLecteur.clavier(L);
     const { renderNextChapter, showChapterTransition } = window.MHLecteur.fin(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
-    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, armerMinuteur, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive } = window.MHLecteur.reglages(L);
+    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, appliquerPaysage, armerMinuteur, estTablette, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive } = window.MHLecteur.reglages(L);
     const { toggleReaderSettings } = window.MHLecteur.panneau(L, { applyReaderSettings, garderPourSerie, planHtml, reglagesSerie, saveReaderSetting, setSleepTimer, surRotation });
 
     // ── Réglages lecteur (persistés) ──
@@ -126,8 +126,10 @@
         // donne deux pages de 187 px de large. On les lit l'une apres l'autre.
         decouper: '0',
         // Passer en double page quand l'ecran devient large : c'est le seul
-        // moment ou deux planches tiennent sans devenir illisibles.
-        autoDouble: '0',
+        // moment ou deux planches tiennent sans devenir illisibles. D'office
+        // sur une tablette (UXD-20) ; ailleurs, c'est un choix.
+        autoDouble: estTablette() ? '1' : '0',
+        paysage: '1',                                               // UXD-20
         gris: '0', inverse: '0', contraste: 100, saturation: 100,   // LEC-07
         zones: 'cotes', zonesInverse: '0',                          // LEC-02
         seuilLu: 'fin', avance: 'auto', heure: '1',                 // LEC-09, LEC-10, LEC-06
@@ -136,7 +138,7 @@
         // `orientation`, `decouper` et `autoDouble` étaient enregistrés mais
         // jamais relus : cochés, ils retombaient à leur défaut à l'ouverture
         // du chapitre suivant.
-        ['bg', 'brightness', 'gap', 'fit', 'direction', 'autospeed', 'warm', 'orientation', 'decouper', 'autoDouble',
+        ['bg', 'brightness', 'gap', 'fit', 'direction', 'autospeed', 'warm', 'orientation', 'decouper', 'autoDouble', 'paysage',
             'gris', 'inverse', 'contraste', 'saturation', 'seuilLu', 'avance', 'heure', 'zones', 'zonesInverse', 'transition'].forEach(k => {
             const v = window.Storage?.getPref('reader_' + k);
             if (v !== undefined && v !== null && v !== '') rs[k] = v;
@@ -238,8 +240,7 @@
             // la suite du récit, quel que soit le côté vers lequel on tourne.
             // Inverser les touches en RTL ferait reculer ceux qui lisent des
             // mangas, c'est-à-dire la majorité des lecteurs de cette app.
-            if (sens === 'suivant') window.goToPage?.(currentPage + 1);
-            else window.goToPage?.(currentPage - 1);
+            tourner(sens === 'suivant' ? 1 : -1, () => window.goToPage?.(currentPage + (sens === 'suivant' ? 1 : -1)));
         };
 
         window.addEventListener('pagehide', () => {
@@ -437,6 +438,7 @@
             // Les bornes du zoom dépendent du mode : passer en défilement avec
             // 150 % en mémoire afficherait une planche à 100 % sous une
             // étiquette « 150 % ». On renormalise avant de redessiner.
+            appliquerPaysage();
             appliquerZoom(zoom);
             renderPage(currentPage);
             // Changer de mode ramenait en haut du chapitre. Mesure sur
@@ -510,8 +512,10 @@
         if (!el) return;
         const arg = Number(el.dataset.arg);
         if (!Number.isFinite(arg)) return;
-        if (el.dataset.act === 'page')      window.goToPage?.(arg);
-        else if (el.dataset.act === 'step') window.navStep?.(arg);
+        if (el.dataset.act === 'page') {
+            if (el.classList.contains('page-zone')) tourner(arg > currentPage ? 1 : -1, () => window.goToPage?.(arg));
+            else window.goToPage?.(arg);
+        } else if (el.dataset.act === 'step') window.navStep?.(arg);
     });
 
     // Markup d'une image de page : fade-in au chargement + retry en cas d'échec
@@ -1270,7 +1274,15 @@
     function resetPagedScroll(dir) {
         const area = document.getElementById('readerPagesArea');
         if (!area) return;
-        requestAnimationFrame(() => { area.scrollTop = dir < 0 ? area.scrollHeight : 0; });
+        // D'un coup : la page qui arrive ne se déroule pas depuis le bas.
+        requestAnimationFrame(() => area.scrollTo({ top: dir < 0 ? area.scrollHeight : 0, behavior: 'instant' }));
+    }
+
+    // UXD-20 : téléphone couché, la page dépasse l'écran. « Suite » descend d'un
+    // écran, et ne tourne la page qu'une fois en bas.
+    function tourner(dir, autrement) {
+        if (document.body.classList.contains('lecteur-paysage')) scrollOrStep(dir);
+        else autrement();
     }
 
     // Molette / flèches verticales : défile DANS la page si elle dépasse, sinon tourne la page

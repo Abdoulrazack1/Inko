@@ -193,6 +193,10 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 
 
 @media (max-width: 900px) { .reader-toolbar { padding: 0 var(--sp-3); gap: var(--sp-2); } }
+/* La liste dit déjà le chapitre ouvert : l'écrire deux fois coupait le titre. */
+@media (max-width: 1099px) { .reader-toolbar :is(.toolbar-sep, .toolbar-chap) { display: none; } .toolbar-back { min-width: 0; flex-shrink: 1; } .toolbar-back-titre { overflow: hidden; text-overflow: ellipsis; } }
+@media (max-width: 820px) { .toolbar-source { display: none; } }
+@media (min-width: 481px) and (hover: none) { .reader-toolbar .reader-icon-btn { width: 40px; height: 40px; } }
 @media (max-width: 480px) {
   .page-body { --lecteur-barre: 46px; }
   .reader-toolbar { padding: 0 var(--sp-2); gap: 6px; height: 46px; }
@@ -218,6 +222,9 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 .lecteur-nu .reader-toolbar { transform: translateY(-110%); opacity: 0; pointer-events: none; }
 .lecteur-nu .novel-progressbar { top: var(--reader-tb, 0px); }
 .lecteur-nu .lecteur-pied { transform: translateY(110%); pointer-events: none; }
+
+/* L'astuce de la première fois se pose au-dessus de la barre, pas dessus. */
+.page-body .itr-astuce { bottom: calc(var(--mh-barre-onglets, 0px) + var(--sp-4)); }
 
 /* ── La barre du bas, au pouce ── */
 .lecteur-pied { display: none; }
@@ -265,7 +272,8 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
    réglages ; le reste dans « ⋯ ». Les modes sont dans les réglages : on les
    change une fois par série, ils prenaient une rangée à chaque page. */
 .toolbar-ici { display: none; }
-@media (min-width: 481px) { .rs-telephone { display: none; } }
+.rs-telephone { display: none; }
+@media (max-width: 480px), (hover: none) { .rs-telephone { display: block; } }
 @media (max-width: 480px) {
   #readerToolbar { height: 48px; }
   #readerToolbar .reader-chap-select, #readerToolbar #btnNotes, #readerToolbar #btnDownload { display: none; }
@@ -287,7 +295,7 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
    Les modes prenaient une seconde rangée, et le numéro de chapitre
    s'écrivait deux fois. Les modes se posent dans la barre, à gauche des
    icônes : la planche gagne 38 px de haut. */
-@media (min-width: 1100px) {
+@media (min-width: 1100px) and (hover: hover) {
   body.page-body { --reader-chrome: 50px; }
   #readerToolbar .toolbar-left { flex: 0 1 auto; }
   #readerToolbar :is(.toolbar-sep, .toolbar-chap) { display: none; }
@@ -310,5 +318,40 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .reader-thumb:first-child { margin-left: auto; }
   .reader-thumb:last-child { margin-right: auto; }
 }
-@media (min-width: 1100px) and (max-width: 1399px) { #readerModebar .modebar-info { display: none; } }
-@media (min-width: 1400px) { #readerToolbar .toolbar-center { margin-right: 430px; } }
+/* ── UXD-20 : tablettes, pliables et téléphones couchés ───────────────
+   Au doigt, la barre du téléphone vaut à toutes les largeurs : une
+   rangée au lieu de deux, des cibles de 44 px, et la place qui reste rend
+   les notes, le téléchargement et le plein écran à la barre. */
+@media (min-width: 481px) and (hover: none) {
+  body.page-body { --reader-chrome: 52px; }
+  #readerToolbar { height: 52px; padding: 0 var(--sp-3); gap: var(--sp-2); }
+  #readerToolbar .toolbar-left { flex: none; }
+  #readerToolbar .toolbar-back { justify-content: center; font-size: var(--t-m); }
+  #readerToolbar .toolbar-back-titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #readerToolbar :is(.toolbar-sep, .toolbar-chap, .toolbar-source, .reader-chap-select, #btnPrevChap, #btnNextChap) { display: none; }
+  #readerToolbar .toolbar-center { flex: 1; min-width: 0; }
+  #readerToolbar .toolbar-right { gap: var(--sp-1); }
+  #readerToolbar .toolbar-right .reader-icon-btn, #readerToolbar .toolbar-back { width: 44px; height: 44px; padding: 0; }
+  #readerToolbar .toolbar-right .reader-icon-btn[aria-expanded="true"] { background: var(--bg3); }
+  #btnChapTiroir { width: auto; max-width: 100%; height: 44px; justify-content: flex-start; padding: 0 var(--sp-2); }
+  #btnChapTiroir > svg { display: none; }
+  .toolbar-ici { display: grid; min-width: 0; text-align: left; line-height: 1.25; }
+  .toolbar-ici > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .toolbar-ici strong { font-size: var(--t-s); font-weight: 600; }
+  .toolbar-ici small { font-size: var(--t-xs); color: var(--text2); }
+  .page-body .reader-modebar { display: none; }
+  .page-body .reader-modebar:has(.modebar-reseau:not([hidden])) { display: flex; }
+  .reader-modebar .modebar-btn, .reader-pop-item kbd { display: none; }
+  .modebar-reseau { margin-left: auto; }
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100dvh - var(--reader-chrome)); max-height: none; }
+}
+
+/* Couché, un téléphone n'a que 390 px de haut : la barre passe par-dessus
+   la page au lieu de la repousser, et s'efface comme en portrait. */
+@media (max-height: 500px) and (hover: none) {
+  body.page-body { --reader-chrome: 0px; }
+  .page-body .reader-toolbar { position: fixed; left: 0; right: 0; padding-left: max(var(--sp-3), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-3), env(safe-area-inset-right, 0px)); }
+  #readerPagesArea .reader-page-wrapper { padding: 0; }
+}
+@media (min-width: 1100px) and (max-width: 1399px) and (hover: hover) { #readerModebar .modebar-info { display: none; } }
+@media (min-width: 1400px) and (hover: hover) { #readerToolbar .toolbar-center { margin-right: 430px; } }
