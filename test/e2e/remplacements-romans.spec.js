@@ -32,6 +32,7 @@ test('renommer un personnage : depuis la sélection, puis dans les réglages', a
 
         // Les réglages montrent la règle ; on en ajoute une pour la source.
         await page.locator('#btnNovelSettings').click();
+        await page.locator('#novelSettings').getByRole('tab', { name: 'Lecture' }).click();
         await expect(page.locator('#nsRemplacer')).toHaveText('Remplacements (2 dans ce chapitre)…');
         await page.locator('#nsRemplacer').click();
         const feuille = page.locator('.mh-feuille');
@@ -43,6 +44,7 @@ test('renommer un personnage : depuis la sélection, puis dans les réglages', a
 
         // Une ligne illisible est refusée, sans rien perdre.
         await page.locator('#btnNovelSettings').click();
+        await page.locator('#novelSettings').getByRole('tab', { name: 'Lecture' }).click();
         await page.locator('#nsRemplacer').click();
         await feuille.locator('textarea[name="serie"]').fill('Lin Fung');
         await feuille.getByRole('button', { name: 'Enregistrer' }).click();
