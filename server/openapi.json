@@ -7133,6 +7133,227 @@
         }
       }
     },
+    "/me/journal/ailleurs": {
+      "get": {
+        "summary": "Où ton journal s’envoie : dossier du hub, Readwise",
+        "x-summary-en": "Where your journal is sent: a hub folder, Readwise",
+        "operationId": "Ailleurs_voir",
+        "tags": [
+          "Notes et avis"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/journal/ailleurs/dossier": {
+      "put": {
+        "summary": "Tient ton journal à jour dans un dossier du hub",
+        "x-summary-en": "Keeps your journal up to date in a hub folder",
+        "operationId": "Ailleurs_relierDossier",
+        "tags": [
+          "Notes et avis"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "chemin": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "chemin"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/journal/ailleurs/readwise": {
+      "put": {
+        "summary": "Relie ton journal à Readwise",
+        "x-summary-en": "Links your journal to Readwise",
+        "operationId": "Ailleurs_relierReadwise",
+        "tags": [
+          "Notes et avis"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "jeton": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "adresse": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "jeton"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/journal/ailleurs/{type}/envoyer": {
+      "post": {
+        "summary": "Envoie ton journal maintenant",
+        "x-summary-en": "Sends your journal now",
+        "operationId": "Ailleurs_maintenant",
+        "tags": [
+          "Notes et avis"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/journal/ailleurs/{type}": {
+      "delete": {
+        "summary": "Arrête cet envoi, sans rien effacer là-bas",
+        "x-summary-en": "Stops sending there, without deleting anything",
+        "operationId": "Ailleurs_delier",
+        "tags": [
+          "Notes et avis"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/mots": {
       "get": {
         "summary": "Les mots gardés en lisant",

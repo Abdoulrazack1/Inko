@@ -235,7 +235,21 @@
 .jr-selbar[hidden] { display: none; }
 #jrSelN { font-size: var(--t-s); color: var(--text2); margin-right: auto; font-variant-numeric: tabular-nums; }
 .jr-note-coche { width: 18px; height: 18px; margin: 0; cursor: pointer; flex: 0 0 auto; }
-.jr-note.is-choisie { box-shadow: -10px 0 0 -7px var(--accent); }
+.jr-note.is-visee, .jr-note.is-choisie { box-shadow: -10px 0 0 -7px var(--accent); }
 @media (pointer: coarse) {
   .jr-note-coche { width: 22px; height: 22px; }
 }
+
+/* Le journal dans Obsidian ou Readwise (STA-07) : une carte par destination. */
+.ja-corps { display: grid; gap: var(--sp-3); }
+.ja-dest { display: grid; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg3); font-size: var(--t-s); }
+.ja-dest h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; font-size: var(--t-l); }
+.ja-dest h3 small { margin-left: auto; padding: var(--sp-0) var(--sp-3); border-radius: var(--r-pastille); background: var(--text); color: var(--bg); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 600; }
+.ja-dest p { margin: 0; }
+.ja-dest label { display: grid; gap: var(--sp-1); color: var(--text2); }
+.ja-dest .champ-erreur:empty { display: none; }
+.ja-aide, .ja-etat { color: var(--text2); line-height: 1.5; }
+.ja-chemin { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--t-s); }
+.ja-echec { color: var(--red-text, var(--red)); }
+.ja-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+.ja-gestes a { text-decoration: underline; text-underline-offset: 3px; }

@@ -186,6 +186,11 @@ GET /me/notes/:id/image  L’extrait de planche d’une note  | A note’s page 
 PUT /me/notes/:id  Modifie une note  | Edits a note
 DELETE /me/notes/:id  Supprime une note  | Deletes a note
 GET /me/journal/activite  Ton journal, jour par jour  | Your journal, day by day
+GET /me/journal/ailleurs  Où ton journal s’envoie : dossier du hub, Readwise  | Where your journal is sent: a hub folder, Readwise
+PUT /me/journal/ailleurs/dossier  Tient ton journal à jour dans un dossier du hub  | Keeps your journal up to date in a hub folder
+PUT /me/journal/ailleurs/readwise  Relie ton journal à Readwise  | Links your journal to Readwise
+POST /me/journal/ailleurs/:type/envoyer  Envoie ton journal maintenant  | Sends your journal now
+DELETE /me/journal/ailleurs/:type  Arrête cet envoi, sans rien effacer là-bas  | Stops sending there, without deleting anything
 GET /me/mots  Les mots gardés en lisant  | The words saved while reading
 POST /me/mots  Garde un mot  | Saves a word
 PUT /me/mots/:langue/:mot  Corrige un mot ou sa définition  | Corrects a word or its definition

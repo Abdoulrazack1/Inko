@@ -1146,6 +1146,20 @@ const MIGRATIONS = [
             CONSTRAINT fk_mots_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    // STA-07 : une ligne par destination du journal. `curseur` : ce qui est déjà parti.
+    { version: 63, name: 'journal_destinations — le journal vers un dossier ou Readwise (STA-07)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS journal_destinations (
+            user_id    INT NOT NULL,
+            type       VARCHAR(16) NOT NULL,
+            reglage    TEXT NOT NULL,
+            curseur    TIMESTAMP NULL DEFAULT NULL,
+            notes      INT NOT NULL DEFAULT 0,
+            erreur     VARCHAR(255) DEFAULT NULL,
+            envoye_at  TIMESTAMP NULL DEFAULT NULL,
+            PRIMARY KEY (user_id, type),
+            CONSTRAINT fk_journal_dest_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

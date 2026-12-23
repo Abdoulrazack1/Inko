@@ -9,6 +9,7 @@ const { pool } = require('../config/db');
 const couverture = require('../lib/couverture');   // SEC-22
 const { formateurJour } = require('../lib/jours');
 const vignette = require('../lib/vignette');   // STA-08
+const ailleurs = require('../lib/journal-ailleurs');   // STA-07
 
 const IMAGE_REFUSEE = { error: 'Cette image ne peut pas être jointe (format ou taille).', code: 'IMAGE_REFUSEE' };
 const MOODS = ['love', 'wow', 'laugh', 'cry', 'angry', 'think', 'fear', 'meh'];
@@ -114,6 +115,7 @@ async function createNote(req, res, next) {
              b.page != null ? parseInt(b.page, 10) : null, body, mood, kind, createdAt, image,
              COULEURS.includes(b.couleur) ? b.couleur : null]
         );
+        ailleurs.prevenir(req.user.id);
         res.json({ ok: true, note: await relire(r.insertId) });
     } catch (e) { next(e); }
 }
@@ -160,6 +162,7 @@ async function updateNote(req, res, next) {
             vals
         );
         if (!r.affectedRows) return res.status(404).json({ error: 'Note introuvable' });
+        ailleurs.prevenir(req.user.id);
         res.json({ ok: true, note: await relire(req.params.id) });
     } catch (e) { next(e); }
 }
@@ -183,6 +186,7 @@ async function deleteNote(req, res, next) {
             [req.params.id, req.user.id]
         );
         if (!r.affectedRows) return res.status(404).json({ error: 'Note introuvable' });
+        ailleurs.prevenir(req.user.id);
         res.json({ ok: true, ...(avant && avant.image ? { image: avant.image } : {}) });
     } catch (e) { next(e); }
 }

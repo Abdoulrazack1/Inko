@@ -283,6 +283,23 @@ relectures. Si vous en avez déjà lu des chapitres, Inko propose ces dates
 d'après vos lectures : **Reprendre** les remplit, vous pouvez les corriger
 avant d'**Enregistrer mes dates**. Elles suivent votre compte et ses exports.
 
+## Envoyer mon journal vers Obsidian ou Readwise
+<!-- thème : Journal et statistiques -->
+
+Dans le **Journal**, menu **⋯**, puis **Envoyer vers Obsidian ou Readwise**.
+Une fois relié, chaque note part toute seule une demi-minute après que tu l'as
+écrite.
+
+- **Un dossier** : donne le chemin de ton coffre Obsidian, ou de n'importe quel
+  dossier, sur l'ordinateur qui héberge Inko. Inko y crée un sous-dossier
+  **Inko** avec un fichier par série. Il n'écrit qu'entre ses deux repères :
+  ajoute tes liens et tes remarques au-dessus ou au-dessous, ils restent. Tu
+  peux aussi renommer le fichier. Si tu effaces les repères, Inko laisse le
+  fichier tel quel et te le dit. Il n'efface jamais rien dans ce dossier.
+- **Readwise** : colle le jeton de la page *readwise.io/access_token*. Tes
+  passages surlignés arrivent avec ton avis en note. Une note corrigée dans
+  Inko est corrigée là-bas ; une note supprimée y reste.
+
 ## Voir quels genres je lis le plus
 <!-- thème : Journal et statistiques -->
 

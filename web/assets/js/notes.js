@@ -30,6 +30,12 @@
         // « Récit » ne dépendent que du HTML ; ils répondaient après les chiffres.
         brancherJournal();
         document.getElementById('jrExportMd')?.addEventListener('click', () => exporterMarkdown());
+        const ailleurs = document.getElementById('jrAilleurs');
+        // Sans hub, personne n'est là pour envoyer.
+        ailleurs.hidden = !!window.INKO_AUTONOME && !window.INKO_HUB;
+        ailleurs.addEventListener('click', async () => {
+            try { await MH.charger('assets/js/journal-ailleurs.js'); MH.journalAilleurs(); } catch (e) { MH.toastErreur(e); }
+        });
         brancherSelection();
         brancherFiltres();
         const btnRecit = document.getElementById('jrRecit');
@@ -196,6 +202,18 @@
             return;
         }
         render('');
+        viserNote();
+    }
+
+    /** `#note-45` : on arrive depuis Readwise sur la note elle-même (STA-07). */
+    function viserNote() {
+        const id = (/^#note-(\w+)$/.exec(location.hash) || [])[1];
+        const note = id && /** @type {HTMLElement} */ (document.querySelector(`#jrBody [data-id="${CSS.escape(id)}"]`));
+        if (!note) return;
+        note.classList.add('is-visee');
+        note.tabIndex = -1;
+        note.focus({ preventScroll: true });
+        note.scrollIntoView({ block: 'center' });
     }
 
     // Audit J2 : « charger plus » — les notes au-delà des 500 plus récentes
