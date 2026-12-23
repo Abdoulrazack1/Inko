@@ -54,7 +54,11 @@ public class VeillePlugin extends Plugin {
         }
         Context ctx = getContext();
         SharedPreferences p = ctx.getSharedPreferences(VeilleWorker.PREFS, Context.MODE_PRIVATE);
+        // MAJ-04 : « seulement en Wi-Fi ». Absent, on garde le choix d'avant.
+        boolean avant = p.getBoolean(VeilleWorker.CLE_WIFI, false);
+        boolean wifi = Boolean.TRUE.equals(call.getBoolean("wifi", avant));
         SharedPreferences.Editor e = p.edit()
+                .putBoolean(VeilleWorker.CLE_WIFI, wifi)
                 .putString(VeilleWorker.CLE_URL, url.replaceAll("/+$", ""))
                 .putString(VeilleWorker.CLE_JETON, jeton);
 
@@ -72,7 +76,9 @@ public class VeillePlugin extends Plugin {
         Constraints c = new Constraints.Builder()
                 // Sans réseau, ce travail ne peut rien faire : le laisser
                 // s'exécuter quand même réveillerait le téléphone pour échouer.
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                // Un réseau « non limité » est le Wi-Fi, sauf celui qu'un autre
+                // téléphone partage : lui aussi consomme un forfait.
+                .setRequiredNetworkType(wifi ? NetworkType.UNMETERED : NetworkType.CONNECTED)
                 .build();
 
         PeriodicWorkRequest r = new PeriodicWorkRequest.Builder(
@@ -84,11 +90,14 @@ public class VeillePlugin extends Plugin {
         // compteur de période à zéro. Avec REPLACE, quelqu'un qui consulte ses
         // réglages tous les quarts d'heure ne recevrait JAMAIS de notification,
         // le travail repartant de zéro à chaque fois.
+        // UPDATE quand la condition change : elle s'applique tout de suite, et
+        // la période en cours continue.
         WorkManager.getInstance(ctx).enqueueUniquePeriodicWork(
-                TRAVAIL, ExistingPeriodicWorkPolicy.KEEP, r);
+                TRAVAIL, wifi == avant ? ExistingPeriodicWorkPolicy.KEEP : ExistingPeriodicWorkPolicy.UPDATE, r);
 
         JSObject o = new JSObject();
         o.put("actif", true);
+        o.put("wifi", wifi);
         o.put("intervalleMinutes", 15);
         call.resolve(o);
     }
@@ -100,8 +109,9 @@ public class VeillePlugin extends Plugin {
         // Le jeton part avec : garder un jeton d'appareil pour un service
         // désactivé n'a aucune utilité, et tout secret conservé sans raison est
         // un secret de trop.
+        // Le repère aussi : réactivée dans un mois, la veille repart d'alors.
         ctx.getSharedPreferences(VeilleWorker.PREFS, Context.MODE_PRIVATE)
-                .edit().remove(VeilleWorker.CLE_JETON).apply();
+                .edit().remove(VeilleWorker.CLE_JETON).remove(VeilleWorker.CLE_DERNIER).apply();
         call.resolve();
     }
 
@@ -112,6 +122,7 @@ public class VeillePlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("configure", p.getString(VeilleWorker.CLE_JETON, null) != null);
         o.put("dernierId", p.getInt(VeilleWorker.CLE_DERNIER, 0));
+        o.put("wifi", p.getBoolean(VeilleWorker.CLE_WIFI, false));
         call.resolve(o);
     }
 }

@@ -306,7 +306,7 @@
          * les notifications que le hub a déjà décidé de créer — donc jamais de
          * doublon de décision, seulement deux façons de l'apprendre.
          */
-        async activerVeille() {
+        async activerVeille({ wifi } = {}) {
             const V = P().InkoVeille;
             if (!V) return { ok: false, raison: 'veille indisponible' };
             const url = window.INKO_HUB;
@@ -325,8 +325,9 @@
                     depuisId = (r && r.items && r.items[0] && r.items[0].id) || 0;
                 } catch (e) { /* hub muet : on part de zéro, au pire un rappel */ }
 
-                const r = await V.configurer({ url, jeton, depuisId });
-                return { ok: true, intervalleMinutes: r.intervalleMinutes || 15, transport: 'veille' };
+                // MAJ-04 : `wifi` absent garde le réglage d'avant.
+                const r = await V.configurer({ url, jeton, depuisId, ...(typeof wifi === 'boolean' ? { wifi } : {}) });
+                return { ok: true, intervalleMinutes: r.intervalleMinutes || 15, transport: 'veille', wifi: !!r.wifi };
             }, { ok: false, raison: 'erreur' });
         },
 
@@ -334,6 +335,15 @@
             const V = P().InkoVeille;
             if (!V) return false;
             return sûr(async () => { await V.arreter(); return true; }, false);
+        },
+
+        /** Plus de notification poussée : le hub oublie l'appareil d'abord, c'est lui qui les envoie. */
+        async arreterNotifications() {
+            return sûr(async () => {
+                await window.API.devices.retirerJetonPush();
+                await P().PushNotifications?.unregister?.();
+                return true;
+            }, false);
         },
 
         async etatVeille() {

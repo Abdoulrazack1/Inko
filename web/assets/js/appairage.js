@@ -213,67 +213,9 @@
         else if (e.target.closest?.('[data-appareils]')) { e.preventDefault(); ouvrirAppareils(); }
     });
 
-    // ── P2.5 : activer les notifications, depuis les réglages ──
-    //
-    // La ligne reste CACHÉE hors de l'application mobile. Sur le PC, les
-    // notifications de nouveaux chapitres passent déjà par le navigateur : en
-    // proposer une seconde ici donnerait deux interrupteurs pour la même
-    // chose, dont un sans le moindre effet.
-    //
-    // Et l'autorisation est demandée ICI, sur un geste explicite. Une demande
-    // au premier lancement se refuse d'un réflexe — et Android ne la repose
-    // JAMAIS. On aurait perdu la fonction pour toujours, en échange de rien.
-    (function notificationsMobiles() {
-        const ligne = document.getElementById('rowNotifsMobiles');
-        const bouton = document.getElementById('btnNotifsMobiles');
-        const etat = document.getElementById('notifsMobilesEtat');
-        if (!ligne || !bouton || !window.INKO_NATIF?.demanderNotifications) return;
-        ligne.hidden = false;
-
-        bouton.addEventListener('click', async () => {
-            bouton.disabled = true;
-            const libelle = bouton.textContent;
-            bouton.textContent = 'Activation…';
-            try {
-                // Deux transports, essayés dans cet ordre.
-                //
-                // FCM d'abord parce qu'il est plus RAPIDE : la notification
-                // part du hub et arrive dans la seconde. Mais il exige un
-                // projet Firebase, donc un compte Google — et sans ces clés il
-                // n'existe tout simplement pas.
-                //
-                // La veille ensuite : le téléphone interroge lui-même le hub,
-                // au plus toutes les quinze minutes. Plus lent, mais il marche
-                // sans rien demander à personne — ce qui convient mieux à un
-                // lecteur auto-hébergé.
-                let r = await window.INKO_NATIF.demanderNotifications();
-                if (!r.ok && window.INKO_NATIF.activerVeille) {
-                    const v = await window.INKO_NATIF.activerVeille();
-                    if (v.ok) r = v;
-                }
-                if (r.ok) {
-                    bouton.textContent = 'Activées ✓';
-                    etat.textContent = r.transport === 'veille'
-                        ? 'Ce téléphone vérifie lui-même auprès du hub, au plus toutes les '
-                          + (r.intervalleMinutes || 15) + ' minutes. Aucun service tiers n’est utilisé.'
-                        : 'Ce téléphone sera prévenu des nouveaux chapitres des séries suivies.';
-                    return;
-                }
-                bouton.disabled = false;
-                bouton.textContent = libelle;
-                // VIII.47 : dire la CONSÉQUENCE, pas le code. « Permission
-                // denied » n'apprend rien ; savoir que la vérification manuelle
-                // continue de marcher évite de croire la fonction perdue.
-                etat.textContent = r.consequence
-                    || ('Activation impossible : ' + (r.raison || 'raison inconnue')
-                        + '. La vérification manuelle depuis la bibliothèque continue de marcher.');
-            } catch (e) {
-                bouton.disabled = false;
-                bouton.textContent = libelle;
-                etat.textContent = 'Activation impossible : ' + e.message;
-            }
-        });
-    })();
+    // ── P2.5 : les notifications de l'application Android ──
+    // Sur le PC, elles passent par le navigateur : la ligne y reste cachée.
+    if (window.INKO_NATIF?.demanderNotifications) window.MH?.charger?.('assets/js/notifs-telephone.js').catch((e) => window.MH?.err?.('appairage.js', e));
 })();
 
 // ── P3.4 : réglage du mode une main ─────────────────────────

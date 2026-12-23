@@ -409,6 +409,15 @@ en tête de ta bibliothèque.
 « Aperçu public » te montre la page comme la voit quelqu'un qui n'est pas
 connecté.
 
+## Être prévenu des nouveaux chapitres sur mon téléphone
+<!-- thème : Appareils et sauvegardes -->
+
+Dans l'application Android, ouvre **Paramètres › Appareils** et allume **Notifications de nouveaux chapitres**. Le téléphone demande alors lui-même à ton hub ce qui est sorti, au plus toutes les quinze minutes, même application fermée.
+
+Pour épargner ton forfait, allume **Vérifier seulement en Wi-Fi** : en données mobiles, il attend. Un partage de connexion depuis un autre téléphone ne compte pas comme du Wi-Fi.
+
+Quelles séries vérifier, et à quel rythme ? Cela se règle dans la bibliothèque, onglet des nouveautés, catégorie par catégorie. Le hub s'en occupe : ton téléphone ne contacte aucun site.
+
 ## Me rappeler une notification plus tard
 <!-- thème : Appareils et sauvegardes -->
 

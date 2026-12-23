@@ -185,7 +185,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
   .set-row > .btn:last-child:not(:only-child),
   .set-row > :last-child:not(:first-child):has(> .btn:only-child) { flex: 0 0 auto; }
   .set-row > .bascule:last-child, .set-row > .toggle:last-child { flex: none; }
-  .set-row--bascule, .set-row:has(> .toggle) { flex-wrap: nowrap; align-items: center; }
+  .set-row--bascule, .set-row:has(> :is(.toggle, .bascule)) { flex-wrap: nowrap; align-items: center; }
   .set-row > .set-raz:last-child { flex: 0 0 auto; order: 1; }
   .set-row:has(> .set-raz) > :first-child { flex: 1 1 calc(100% - 60px); }
   .set-row:has(> .set-raz) > .seg { order: 2; }

@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Vérifier seulement en Wi-Fi": "Check only on Wi-Fi",
+    "En données mobiles, ce téléphone attend le Wi-Fi pour demander les nouveautés.": "On mobile data, this phone waits for Wi-Fi before asking for new chapters.",
+    "En Wi-Fi, ce téléphone vérifie lui-même auprès du hub. Aucun service tiers n’est utilisé.": "On Wi-Fi, this phone checks with the hub by itself. No third-party service is used.",
+    "Activation impossible. La vérification depuis la bibliothèque continue de marcher.": "Couldn't turn this on. Checking from the library still works.",
+    "Impossible de couper les notifications. Réessaie.": "Couldn't turn notifications off. Try again.",
+    "Tu ne seras pas prévenu des nouveaux chapitres ; la vérification manuelle depuis la bibliothèque continue de marcher.": "You won't be told about new chapters; checking by hand from the library still works.",
+    "Appaire ce téléphone au hub, puis reviens activer les notifications.": "Pair this phone with the hub, then come back to turn on notifications.",
     "Compte relié": "Linked account",
     "Fournisseur d’identité": "Identity provider",
     "Un seul compte pour tous les services de la maison : Authelia, Authentik, Keycloak, Pocket ID, ou tout autre fournisseur OpenID Connect.": "One account for every service at home: Authelia, Authentik, Keycloak, Pocket ID, or any other OpenID Connect provider.",
@@ -1136,7 +1143,6 @@
     "Colle un lien YouTube (vidéo ou live) ou choisis une station dans l'onglet Stations.": "Paste a YouTube link (video or live) or choose a station in the Stations tab.",
     "Ce flux est indisponible — essaie une autre station": "This stream is unavailable: try another station",
     "Quand une série que tu suis publie un chapitre.": "When a series you follow publishes a chapter.",
-    "Appaire ce téléphone au hub, puis reviens activer les notifications.": "Pair this phone with the hub, then come back to turn on notifications.",
     "Retirer les publicités et notes connues": "Remove known ads and notes",
     "« Read the latest chapters at… », « Translator: … », liens Patreon. Seules les lignes courtes sont visées.": "“Read the latest chapters at…”, “Translator: …”, Patreon links. Only short lines are targeted.",
     "Une règle par ligne : un texte à trouver, ou une expression entre barres obliques, comme": "One rule per line: a text to find, or an expression between slashes, such as",

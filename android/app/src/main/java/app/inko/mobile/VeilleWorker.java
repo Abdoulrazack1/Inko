@@ -56,6 +56,7 @@ public class VeilleWorker extends Worker {
     static final String CLE_URL = "hub_url";
     static final String CLE_JETON = "jeton";
     static final String CLE_DERNIER = "dernier_id";
+    static final String CLE_WIFI = "wifi_seulement";
     static final String CANAL = "chapitres";
 
     public VeilleWorker(@NonNull Context context, @NonNull WorkerParameters params) {
