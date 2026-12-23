@@ -131,6 +131,8 @@ for (const [largeur, theme] of /** @type {[number, 'light' | 'dark'][]} */ ([[12
         suivis.push(r.request().postDataJSON());
         return r.fulfill({ status: 201, json: { ok: true } });
     });
+    // Les sources peuvent répondre avant que le hub ait dit qui est là.
+    await page.route(/\/auth\/local$/, async (r) => { await new Promise((ok) => { setTimeout(ok, 800); }); await r.continue(); });
     await page.addInitScript((t) => { const p = JSON.parse(localStorage.getItem('mh_prefs') || '{}'); localStorage.setItem('mh_prefs', JSON.stringify({ ...p, theme: t })); }, theme);
     await ouvrir(page, '/recherche.html?q=lame');
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
