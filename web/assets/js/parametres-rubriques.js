@@ -1,0 +1,83 @@
+// ============================================================
+// parametres-rubriques.js — chaque rubrique amène ses scripts (ING-05)
+// ------------------------------------------------------------
+// Une seule rubrique est ouverte à la fois, mais la page chargeait d'office les
+// scripts des sept : le double de ce qu'il faut pour afficher la première.
+// Maintenant : la rubrique ouverte charge les siens, les autres suivent quand
+// le navigateur n'a plus rien à faire. Chercher un réglage les amène toutes.
+//
+//   MHRubriques.ouvrir('hub')          charge les scripts de la rubrique
+//   MHRubriques.quand('hub', f)        appelle f une fois qu'ils sont là
+// ============================================================
+(function () {
+    'use strict';
+    const MH = window.MH;
+
+    // Écrits en toutes lettres : le contrôle des pages et la liste du mode
+    // hors-ligne lisent ces lignes.
+    const SCRIPTS = {
+        compte: () => [
+            MH.charger('assets/js/profils-reglage.js'), MH.charger('assets/js/verrou-reglage.js'),
+            MH.charger('assets/js/cles-acces.js'), MH.charger('assets/js/oidc.js'), MH.charger('assets/js/double-auth.js'),
+            MH.charger('assets/js/suivi-services.js'),
+        ],
+        appareils: () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js')],
+        donnees: () => [
+            MH.charger('assets/js/sauvegarde-chiffree.js'), MH.charger('assets/js/sauvegarde-distante.js'),
+            MH.charger('assets/js/emplacements.js'), MH.charger('assets/js/dossiers-surveilles.js'),
+            MH.charger('assets/js/import-listes.js'), MH.charger('assets/js/export-mal.js'),
+        ],
+        hub: () => [
+            MH.charger('assets/js/invitations.js'), MH.charger('assets/js/parental.js'), MH.charger('assets/js/quotas-comptes.js'),
+            MH.charger('assets/js/moderation.js'), MH.charger('assets/js/reseau-hub.js'), MH.charger('assets/js/journal-serveur.js'),
+            MH.charger('assets/js/oidc.js'), MH.charger('assets/js/jetons-api.js'), MH.charger('assets/js/home-assistant.js'),
+            MH.charger('assets/js/presence-discord.js'), MH.charger('assets/js/sante.js'), MH.charger('assets/js/diagnostic.js'),
+        ],
+        aide: () => [MH.charger('assets/js/diagnostic.js')],
+    };
+
+    const demandes = new Map();
+    const pretes = new Set();
+    const attentes = [];
+    /** Les scripts de la rubrique, une fois. Un script qui manque n'empêche pas les autres. */
+    function ouvrir(groupe) {
+        if (!SCRIPTS[groupe]) return Promise.resolve();
+        if (!demandes.has(groupe)) {
+            const erreurs = [];
+            demandes.set(groupe, Promise.all(SCRIPTS[groupe]().map((p) => p.catch((e) => { erreurs.push(e); }))).then(() => {
+                // Coupure en route : la prochaine ouverture essaie à nouveau.
+                if (erreurs.length) { demandes.delete(groupe); MH.err?.('parametres-rubriques.js', erreurs[0]); }
+                pretes.add(groupe);
+                for (const a of attentes.splice(0)) quand(a.groupe, a.f);
+            }));
+        }
+        return demandes.get(groupe);
+    }
+    /** Appelle `f` quand les scripts sont là, sans les demander : c'est la rubrique ouverte qui passe d'abord. */
+    function quand(groupe, f) {
+        if (pretes.has(groupe)) f(); else attentes.push({ groupe, f });
+    }
+    const toutes = () => Promise.all(Object.keys(SCRIPTS).map(ouvrir));
+
+    // Un geste fait avant que le script de la carte soit là ne se perd pas : il
+    // attend, puis se rejoue une fois.
+    for (const type of ['click', 'change']) document.addEventListener(type, (e) => {
+        const cible = /** @type {HTMLElement} */ (e.target);
+        const groupe = /** @type {HTMLElement} */ (cible.closest?.('.set-card[data-groupe]'))?.dataset.groupe;
+        if (!groupe || !SCRIPTS[groupe] || pretes.has(groupe)) return;
+        e.stopImmediatePropagation(); e.preventDefault();
+        ouvrir(groupe).then(() => { if (type === 'click') cible.click(); else cible.dispatchEvent(new Event('change', { bubbles: true })); });
+    }, true);
+
+    // Le reste suit, une rubrique après l'autre, sans gêner ce qui est à l'écran :
+    // certaines cartes n'apparaissent qu'une fois leur script là.
+    const repos = (f) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 400));
+    function suite(restants) {
+        if (restants.length) repos(() => ouvrir(restants[0]).then(() => suite(restants.slice(1))));
+    }
+    if (document.readyState === 'complete') suite(Object.keys(SCRIPTS));
+    else window.addEventListener('load', () => suite(Object.keys(SCRIPTS)), { once: true });
+    document.getElementById('setSearch')?.addEventListener('focus', toutes, { once: true });
+
+    window.MHRubriques = { ouvrir, quand, toutes };
+})();

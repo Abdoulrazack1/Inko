@@ -50,7 +50,7 @@
         } finally { bouton.disabled = false; }
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    async function brancher() {
         const ligne = document.getElementById('santeReparer');
         if (!ligne) return;
         await (window.API?.ready || Promise.resolve());
@@ -58,6 +58,7 @@
         ligne.hidden = false;
         document.getElementById('btnSante').addEventListener('click', (e) => lancer(e.currentTarget));
         document.getElementById('btnSanteCopier').addEventListener('click', () => document.getElementById('btnDiagCopier')?.click());
-    });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else brancher();
     window.MHSante = { dire };
 })();

@@ -16,20 +16,20 @@ Ni les couvertures, ni les polices, ni ce qui se charge à la demande.
 | v2.7.0 (2026-09-10) | 79 | 77 | 89 | 86 | 69 | 82 | 61 | 71 |
 | v2.8.0 (2026-09-24) | 73 | 78 | 93 | 89 | 71 | 89 | 62 | 72 |
 | v2.9.0 (2026-11-09) | 83 | 86 | 100 | 103 | 79 | 101 | 67 | 85 |
-| En cours (2026-12-23) | 127 | 122 | 162 | 160 | 144 | 163 | 106 | 178 |
+| En cours (2026-12-23) | 127 | 122 | 162 | 160 | 144 | 163 | 106 | 135 |
 
 ## Aujourd'hui, page par page
 
-Plafond : 180 Ko. Une page qui grossit de plus de 3 % arrête la CI.
+Plafond : 165 Ko. Une page qui grossit de plus de 3 % arrête la CI.
 
 | Page | HTML | Styles | Scripts | Fichiers | Total |
 |---|--:|--:|--:|--:|--:|
-| parametres | 17,8 | 26,6 | 133,9 | 50 | 178,3 |
 | bibliotheque | 4,3 | 29,2 | 129,2 | 42 | 162,7 |
 | serie | 1,3 | 30,4 | 130,4 | 38 | 162,1 |
 | chapitre | 1,2 | 31,4 | 127,7 | 50 | 160,3 |
 | lecture | 0,9 | 29,1 | 113,9 | 32 | 143,9 |
 | import | 1,1 | 24,1 | 115,7 | 24 | 140,9 |
+| parametres | 17,6 | 26,6 | 91,2 | 26 | 135,4 |
 | downloads | 2,4 | 23,6 | 107,2 | 24 | 133,1 |
 | accueil | 2,4 | 25,1 | 99 | 33 | 126,5 |
 | catalogue | 2,9 | 24,6 | 94 | 28 | 121,5 |

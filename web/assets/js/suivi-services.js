@@ -164,12 +164,13 @@
         form.addEventListener('submit', (e) => { e.preventDefault(); envoyer(f); });
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    async function lancer() {
         if (!$('suiviServices')) return;
         await (window.API?.ready || Promise.resolve());
         if (!window.API?.isLoggedIn?.()) return;
         $('suiviServicesBloc').hidden = false;
         peindre();
-    });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
     window.MHSuiviServices = { peindre };
 })();
