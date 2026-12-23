@@ -37,9 +37,8 @@ const JS = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
 const lire = (f) => fs.readFileSync(path.join(JS, f), 'utf8');
 const GLOBAL = lire('global.js');
 
-// `music.js` vit dans un panneau sombre dans les quatre thèmes, comme la
-// chrome d'un lecteur vidéo : son vocabulaire visuel est à lui, et le
-// composant y jurerait. Même raison que `.im-input` et `.im-panel`.
+// `music.js` dit « aucune station » d'une ligne, au milieu d'un panneau de
+// 440 px : une carte d'état vide en prendrait la moitié.
 // `systeme.js` est un cas à part, pas un oubli : son message
 // n'annonce pas un contenu absent mais un DIAGNOSTIC en panne — « les
 // feuilles de style sont illisibles, la page ne peut rien affirmer ».

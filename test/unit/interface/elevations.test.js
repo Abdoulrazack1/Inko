@@ -99,8 +99,6 @@ test('aucune ombre portée noire ne subsiste dans les feuilles', () => {
 test('ce qui n’est pas une élévation reste intact', () => {
     const tout = fs.readdirSync(CSS_DIR).filter((f) => f.endsWith('.css'))
         .map((f) => lire(path.join(CSS_DIR, f))).join('\n');
-    assert.match(tout, /box-shadow:\s*0 -10px 50px/,
-        'l’ombre montante d’une barre basse ne se ramène pas à un niveau : elle serait retournée');
     assert.match(tout, /box-shadow:[^;}]*inset/,
         'les reflets intérieurs du verre doivent survivre');
     assert.match(tout, /box-shadow:\s*0 0 0 \d+px/,

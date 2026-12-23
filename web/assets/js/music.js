@@ -19,13 +19,10 @@
         next:  '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6v12l8.5-6z"/></svg>',
         vol:   '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg>',
         chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
-        minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 18h14"/></svg>',
+        minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>',
         close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
-        note:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
         folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>',
-        youtube:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
-        radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1A10 10 0 0 1 4.9 4.9M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/></svg>',
-        timer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>',
+        star:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
         shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>',
         repeat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
     };
@@ -38,84 +35,96 @@
     // rien. Un flux Icecast/MP3 ne dépend d'aucune règle d'intégration et
     // s'écoute avec le même élément <audio> que la radio.
     const STATIONS = [
-        { id: 'lofi',  name: 'Lofi Hip-Hop', sub: 'Détente & lecture', g: ['#fc5c7d', '#6a82fb'], flux: 'https://listen.reyfm.de/lofi_320kbps.mp3', yt: 'lTRiuFIWV54', alt: ['5yx6BWlEVcY'] },
-        { id: 'anime', name: 'Anime & J-pop', sub: 'Vibes japonaises',  g: ['#f857a6', '#ff5858'], flux: 'https://listen.moe/stream', yt: '4xDzrJKXOOY', alt: [] },
-        { id: 'chill', name: 'Chillhop',     sub: 'Jazzy beats',       g: ['#43cea2', '#185a9d'], flux: 'https://ilm.stream12.radiohost.de/ilm_ilovechillhop_mp3-192', yt: '5yx6BWlEVcY', alt: [] },
-        { id: 'jazz',  name: 'Jazz Café',    sub: 'Piano lent',        g: ['#c79081', '#dfa579'], flux: 'https://jazz-wr04.ice.infomaniak.ch/jazz-wr04-128.mp3', yt: 'Dx5qFachd3A', alt: [] },
-        { id: 'synth', name: 'Synthwave',    sub: 'Rétro nocturne',    g: ['#7028e4', '#e5b2ca'], flux: 'https://stream.nightride.fm/nightride.mp3', yt: '4xDzrJKXOOY', alt: [] },
-        { id: 'rain',  name: 'Pluie',        sub: 'Ambiance nature',   g: ['#2c3e50', '#3f5efb'], flux: 'https://maggie.torontocast.com:2020/stream/natureradiorain', yt: 'yIQd2Ya0Ziw', alt: [] },
-        { id: 'focus', name: 'Deep Focus',   sub: 'Chillsynth sans paroles', g: ['#11998e', '#38ef7d'], flux: 'https://stream.nightride.fm/chillsynth.mp3', yt: 'lTRiuFIWV54', alt: [] },
-        { id: 'piano', name: 'Piano',        sub: 'Piano paisible',    g: ['#2c3e50', '#4ca1af'], flux: 'https://stream.epic-piano.com/chillout-piano', yt: 'Dx5qFachd3A', alt: [] },
+        { id: 'lofi',  name: 'Lofi Hip-Hop', sub: 'Détente & lecture', signe: '静', teinte: 285, flux: 'https://listen.reyfm.de/lofi_320kbps.mp3', yt: 'lTRiuFIWV54', alt: ['5yx6BWlEVcY'] },
+        { id: 'anime', name: 'Anime & J-pop', sub: 'Vibes japonaises',  signe: '歌', teinte: 10, flux: 'https://listen.moe/stream', yt: '4xDzrJKXOOY', alt: [] },
+        { id: 'chill', name: 'Chillhop',     sub: 'Jazzy beats',       signe: '茶', teinte: 150, flux: 'https://ilm.stream12.radiohost.de/ilm_ilovechillhop_mp3-192', yt: '5yx6BWlEVcY', alt: [] },
+        { id: 'jazz',  name: 'Jazz Café',    sub: 'Piano lent',        signe: '夜', teinte: 55, flux: 'https://jazz-wr04.ice.infomaniak.ch/jazz-wr04-128.mp3', yt: 'Dx5qFachd3A', alt: [] },
+        { id: 'synth', name: 'Synthwave',    sub: 'Rétro nocturne',    signe: '光', teinte: 320, flux: 'https://stream.nightride.fm/nightride.mp3', yt: '4xDzrJKXOOY', alt: [] },
+        { id: 'rain',  name: 'Pluie',        sub: 'Ambiance nature',   signe: '雨', teinte: 245, flux: 'https://maggie.torontocast.com:2020/stream/natureradiorain', yt: 'yIQd2Ya0Ziw', alt: [] },
+        { id: 'focus', name: 'Deep Focus',   sub: 'Chillsynth sans paroles', signe: '心', teinte: 185, flux: 'https://stream.nightride.fm/chillsynth.mp3', yt: 'lTRiuFIWV54', alt: [] },
+        { id: 'piano', name: 'Piano',        sub: 'Piano paisible',    signe: '音', teinte: 90, flux: 'https://stream.epic-piano.com/chillout-piano', yt: 'Dx5qFachd3A', alt: [] },
     ];
+
+    // La vignette : un signe au pinceau et une teinte, comme les genres. La
+    // feuille de style en tire le fond et l'encre de chaque thème.
+    const VIGNETTES = {
+        vide: { signe: '音' }, radio: { signe: '波', teinte: 160 },
+        youtube: { signe: '画', teinte: 25 }, fichier: { signe: '曲', teinte: 60 },
+    };
 
     // Lance une station : flux direct d'abord, YouTube si le flux échoue.
     function playStation(st) {
         if (!st) return;
-        if (!st.flux) return playYouTube(st.yt, st.name, 'Station · ' + st.sub, st.g);
-        playRadio({ name: st.name, url_resolved: st.flux, stationId: st.id, sous: 'Station · ' + st.sub, g: st.g });
+        if (!st.flux) return playYouTube(st.yt, st.name, 'Station · ' + st.sub, st);
+        playRadio({ name: st.name, url_resolved: st.flux, stationId: st.id, sous: 'Station · ' + st.sub });
     }
 
     // ── État ──
-    let S = { mode: null, ytId: null, spId: null, label: '', sub: '', art: null, vol: 0.7, expanded: false, tab: 'stations', visible: false, min: false, repeat: 'off' };
+    let S = { mode: null, ytId: null, spId: null, label: '', sub: '', vol: 0.7, tab: 'stations', visible: false, min: false, repeat: 'off' };
     try { Object.assign(S, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { window.MH?.err?.('music.js', e); }
-    S.expanded = false; // toujours replié au chargement
+    // Les fichiers choisis ne survivent pas à la page : il n'y a rien à reprendre.
+    if (S.mode === 'local') S.mode = null;
     function save() { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) { window.MH?.err?.('music.js', e); } }
 
     let root, ytPlayer, ytReadyCb = [], localAudio, localQueue = [], localIdx = -1, playing = false;
 
     // ══════════════════════ STYLES ══════════════════════
 
-    function injectCSS() { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/music.css'; document.head.appendChild(l); }
+    // `pret` montre le lecteur (blocs.css) : sans lui, il s'étalait en texte nu
+    // en haut de chaque page le temps que sa feuille arrive.
+    function injectCSS() {
+        const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/css/music.css';
+        l.onload = l.onerror = () => { root.classList.add('pret'); if (S.visible) setBodyPad(!S.min); };
+        document.head.appendChild(l);
+    }
 
     // ══════════════════════ DOM ══════════════════════
     function build() {
         root = document.createElement('div');
         root.id = 'inko-music';
         root.innerHTML = `
-            <div class="im-panel">
-                <!-- Quatre onglets qui n'en étaient pas.
-                     Sans « role=tablist », un lecteur d'écran annonce quatre
-                     boutons quelconques : ni qu'ils forment un groupe, ni
-                     lequel est ouvert. « aria-selected » porte l'état actif,
-                     que la classe « .on » ne disait qu'à l'œil. -->
-                <div class="im-tabs" role="tablist" aria-label="Sources de musique">
-                    <button class="im-tab" role="tab" aria-selected="false" data-tab="stations">${ICON.radio}<span>Stations</span></button>
-                    <button class="im-tab" role="tab" aria-selected="false" data-tab="radio">${ICON.radio}<span>Radio</span></button>
-                    <button class="im-tab" role="tab" aria-selected="false" data-tab="youtube">${ICON.youtube}<span>YouTube</span></button>
-                    <button class="im-tab" role="tab" aria-selected="false" data-tab="local">${ICON.folder}<span>Fichiers</span></button>
+            <div class="im-boite">
+                <div class="im-panel">
+                    <!-- Quatre onglets qui n'en étaient pas.
+                         Sans « role=tablist », un lecteur d'écran annonce quatre
+                         boutons quelconques : ni qu'ils forment un groupe, ni
+                         lequel est ouvert. -->
+                    <div class="onglets" role="tablist" aria-label="Sources de musique">
+                        <button role="tab" id="im-o-stations" aria-controls="im-content" data-tab="stations">Stations</button>
+                        <button role="tab" id="im-o-radio" aria-controls="im-content" data-tab="radio">Radio</button>
+                        <button role="tab" id="im-o-youtube" aria-controls="im-content" data-tab="youtube">YouTube</button>
+                        <button role="tab" id="im-o-local" aria-controls="im-content" data-tab="local">Fichiers</button>
+                    </div>
+                    <div class="im-content" id="im-content" role="tabpanel"></div>
+                    <div class="im-pied" role="group" aria-labelledby="im-arret">
+                        <span id="im-arret">Arrêter dans</span>
+                        ${MINUTERIES.map((m) => `<button class="puce" data-arret="${m}" aria-pressed="false">${m} min</button>`).join('')}
+                    </div>
                 </div>
-                <div class="im-content" id="im-content"></div>
-            </div>
-            <div class="im-bar">
-                <div class="im-art" id="im-art">${ICON.note}</div>
-                <div class="im-meta"><div class="t" id="im-t">Choisis une ambiance</div><div class="s" id="im-s">Lecteur Inko</div></div>
-                <div class="im-ctr">
-                    <button class="im-ico" id="im-prev" title="Précédent" aria-label="Piste ou station précédente">${ICON.prev}</button>
-                    <button class="im-ico pp" id="im-pp" title="Lecture/Pause" aria-label="Lecture / pause">${ICON.play}</button>
-                    <button class="im-ico" id="im-next" title="Suivant" aria-label="Piste ou station suivante">${ICON.next}</button>
+                <div class="im-bar">
+                    <span class="im-art im-signe" id="im-art" aria-hidden="true"></span>
+                    <div class="im-meta"><div class="t" id="im-t">Choisis une ambiance</div><div class="s"><span id="im-s">Lecteur Inko</span><span id="im-reste" hidden></span></div></div>
+                    <div class="im-ctr">
+                        <button class="im-ico" id="im-prev" title="Précédent" aria-label="Piste ou station précédente">${ICON.prev}</button>
+                        <button class="im-ico pp" id="im-pp" title="Lecture/Pause" aria-label="Lecture / pause">${ICON.play}</button>
+                        <button class="im-ico" id="im-next" title="Suivant" aria-label="Piste ou station suivante">${ICON.next}</button>
+                    </div>
+                    <!-- Au téléphone, ces réglages passent sur une seconde ligne,
+                         montrée quand le lecteur est ouvert : repliée, la barre
+                         garde la place du titre. -->
+                    <div class="im-outils">
+                        <button class="im-ico im-mute" id="im-mute" title="Couper le son" aria-label="Couper le son" aria-pressed="false">${ICON.vol}</button>
+                        <input type="range" class="im-vol" id="im-vol" min="0" max="1" step="0.01" value="${S.vol}" aria-label="Volume">
+                        <button class="im-ico" id="im-min" title="Réduire en pastille" aria-label="Réduire le lecteur en pastille">${ICON.minus}</button>
+                        <button class="im-ico" id="im-close" title="Fermer et arrêter" aria-label="Fermer le lecteur et arrêter la musique">${ICON.close}</button>
+                    </div>
+                    <button class="im-ico im-chev" id="im-exp" title="Agrandir" aria-label="Agrandir le lecteur" aria-expanded="false" aria-controls="im-content">${ICON.chevron}</button>
+                    <div class="im-progress" id="im-prog" hidden><i></i></div>
                 </div>
-                <!-- L'icône de volume était un ORNEMENT : un haut-parleur
-                     dessiné à côté d'une glissière, sur quoi on clique
-                     naturellement, et qui ne faisait rien.
-                     Elle coupe le son maintenant — et c'est le seul réglage de
-                     volume qui reste sur téléphone, où « .im-vol » est masquée
-                     sous 640 px. Sans elle, aucun moyen de faire taire la
-                     musique sans fermer le lecteur. -->
-                <button class="im-ico im-mute" id="im-mute" title="Couper le son" aria-label="Couper le son" aria-pressed="false">${ICON.vol}</button>
-                <div class="im-vol"><input type="range" id="im-vol" min="0" max="1" step="0.01" value="${S.vol}" aria-label="Volume"></div>
-                <button class="im-ico" id="im-repeat" title="Répéter" aria-label="Mode répétition">${ICON.repeat}</button>
-                <button class="im-ico" id="im-timer" title="Minuterie de sommeil" aria-label="Minuterie de sommeil">${ICON.timer}</button>
-                <button class="im-ico im-chev" id="im-exp" title="Agrandir" aria-label="Agrandir le lecteur" aria-expanded="false" aria-controls="im-content">${ICON.chevron}</button>
-                <button class="im-ico" id="im-min" title="Réduire en pastille" aria-label="Réduire le lecteur en pastille">${ICON.minus}</button>
-                <button class="im-ico im-x" id="im-close" title="Fermer et arrêter" aria-label="Fermer le lecteur et arrêter la musique">${ICON.close}</button>
-                <div class="im-progress" id="im-prog" hidden><i></i></div>
             </div>
-            <button class="im-pill" id="im-pill" title="Rouvrir le lecteur" aria-label="Rouvrir le lecteur musique">${ICON.note}<span class="peq" hidden><i></i><i></i><i></i></span></button>`;
+            <button class="im-pill im-signe" id="im-pill" title="Rouvrir le lecteur" aria-label="Rouvrir le lecteur musique"><span class="eq" hidden><i></i><i></i><i></i></span></button>`;
+        vignette(VIGNETTES.vide);
         document.body.appendChild(root);
-        // `.im-bar`, `.im-panel` et l'hote media etaient captures ici dans
-        // trois variables que personne ne relisait ensuite : le lecteur
-        // retrouve ses noeuds par selecteur au moment ou il en a besoin.
-
         root.querySelector('#im-exp').onclick = () => setExpanded(!root.classList.contains('open'));
         root.querySelector('#im-min').onclick = minimize;
         root.querySelector('#im-pill').onclick = restore;
@@ -125,9 +134,15 @@
         root.querySelector('#im-next').onclick = () => skip(1);
         root.querySelector('#im-vol').oninput = e => setVolume(+e.target.value);
         root.querySelector('#im-mute').onclick = basculerMuet;
-        root.querySelector('#im-timer').onclick = cycleSleep;
-        root.querySelector('#im-repeat').onclick = cycleRepeat;
-        root.querySelectorAll('.im-tab').forEach(t => t.onclick = () => { S.tab = t.dataset.tab; save(); renderContent(); });
+        root.querySelectorAll('[data-arret]').forEach(b => b.onclick = () => reglerMinuterie(+b.dataset.arret));
+        const onglets = [...root.querySelectorAll('[role="tab"]')];
+        onglets.forEach(t => t.onclick = () => { S.tab = t.dataset.tab; save(); renderContent(); });
+        onglets[0].parentNode.addEventListener('keydown', (e) => {
+            const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!pas) return;
+            e.preventDefault();
+            const t = onglets[(onglets.indexOf(document.activeElement) + pas + onglets.length) % onglets.length];
+            t.click(); t.focus();
+        });
         // Échap referme le panneau — comme partout ailleurs dans l'application.
         // La musique CONTINUE : on replie une vue, on n'arrête pas la lecture.
         // Fermer pour de bon reste le rôle de la croix, qui, elle, coupe le son.
@@ -137,7 +152,6 @@
             setExpanded(false);
             root.querySelector('#im-exp')?.focus();
         });
-        updateRepeatBtn();
         localAudio = new Audio(); localAudio.volume = S.vol;
         localAudio.addEventListener('timeupdate', updateProgress);
         localAudio.addEventListener('ended', onTrackEnded);
@@ -149,8 +163,8 @@
             if (S.mode !== 'radio' || !S.radio?.stationId) return;
             const st = STATIONS.find(x => x.id === S.radio.stationId);
             if (!st?.yt) return;
-            window.MH?.toast?.('Flux indisponible — bascule sur le secours');
-            playYouTube(st.yt, st.name, 'Station · ' + st.sub, st.g);
+            window.MH?.toast?.('Flux indisponible, bascule sur un autre');
+            playYouTube(st.yt, st.name, 'Station · ' + st.sub, st);
         });
     }
 
@@ -177,7 +191,7 @@
     function setBodyPad(on) {
         try {
             const poser = () => {
-                const visible = on && root && root.style.display !== 'none' && !root.classList.contains('min');
+                const visible = on && root && !root.hidden && !root.classList.contains('min');
                 document.documentElement.style.setProperty('--mh-dock-h', (visible ? Math.ceil(root.getBoundingClientRect().height) : 0) + 'px');
             };
             poser();
@@ -202,29 +216,33 @@
         if (construit) return;
         construit = true;
         injectCSS(); build(); brancherSession();
-        // `init()` posait l'affichage juste apres `build()`. Une construction
-        // tardive doit laisser le dock dans le MEME etat, sinon
-        // `root.style.display` vaut '' au lieu de 'none' : `toggle()` ne voit
-        // pas « ferme », expose le panneau sans jamais poser `S.visible`, et
-        // le lecteur disparait au changement de page. Defaut introduit par ce
-        // commit, vu en naviguant, corrige ici.
-        if (!S.visible) root.style.display = 'none';
+        // Le dock nait FERMÉ si le lecteur l'était : sinon `toggle()` le croirait
+        // ouvert, exposerait le panneau sans poser `S.visible`, et le lecteur
+        // disparaîtrait au changement de page.
+        root.hidden = !S.visible;
     }
 
-    function open()  { S.visible = true; S.min = false; root.classList.remove('min'); root.style.display = 'flex'; setExpanded(true); setBodyPad(true); save(); }
-    function show()  { S.visible = true; if (!S.min) root.style.display = 'flex'; save(); }
-    function close() { stopAll(); S.visible = false; S.min = false; root.classList.remove('min'); root.style.display = 'none'; setBodyPad(false); save(); }
-    function toggle() { if (root.style.display === 'none') open(); else if (root.classList.contains('min')) restore(); else setExpanded(!root.classList.contains('open')); }
+    function open()  { S.visible = true; S.min = false; root.classList.remove('min'); root.hidden = false; setExpanded(true); setBodyPad(true); save(); }
+    function show()  { S.visible = true; root.hidden = false; setBodyPad(!S.min); save(); }
+    function close() { stopAll(); S.visible = false; S.min = false; root.classList.remove('min'); root.hidden = true; setBodyPad(false); save(); }
+    function toggle() { if (root.hidden) open(); else if (root.classList.contains('min')) restore(); else setExpanded(!root.classList.contains('open')); }
     // Réduit en pastille (la musique continue) ↔ rouvre la barre
     function minimize() { root.classList.add('min'); root.classList.remove('open'); S.min = true; updatePill(); setBodyPad(false); save(); }
-    function restore()  { root.classList.remove('min'); S.min = false; S.visible = true; root.style.display = 'flex'; setBodyPad(true); save(); }
-    function updatePill() { const eq = root.querySelector('#im-pill .peq'); if (eq) eq.style.display = playing ? 'flex' : 'none'; }
+    function restore()  { root.classList.remove('min'); S.min = false; S.visible = true; root.hidden = false; setBodyPad(true); save(); }
+    function updatePill() { root.querySelector('#im-pill .eq').hidden = !playing; }
 
-    function setMeta(t, s, artHtml) {
+    /** Pose le signe et la teinte d'une vignette sur la barre. */
+    function vignette(v) {
+        for (const el of root.querySelectorAll('#im-art, #im-pill')) {
+            el.dataset.signe = v.signe;
+            el.classList.toggle('teintee', v.teinte != null);
+            if (v.teinte != null) el.style.setProperty('--im-teinte', v.teinte);
+        }
+    }
+    function setMeta(t, s, v) {
         root.querySelector('#im-t').textContent = t || '';
         root.querySelector('#im-s').textContent = s || '';
-        const art = root.querySelector('#im-art');
-        if (artHtml) art.innerHTML = artHtml;
+        if (v) vignette(v);
         majSession();   // l'ecran verrouille doit annoncer la meme chose que la barre
     }
     function setPlaying(v) {
@@ -242,24 +260,26 @@
             const on = (S.mode === 'yt' && el.dataset.yt === S.ytId)
                 || (S.mode === 'radio' && S.radio?.stationId && S.radio.stationId === el.dataset.id);
             el.classList.toggle('on', !!on);
+            el.setAttribute('aria-pressed', String(!!on));
             const eq = el.querySelector('.eq');
-            if (eq) eq.style.display = on && playing ? 'flex' : 'none';
+            if (eq) eq.hidden = !(on && playing);
         });
     }
     function updateProgress() {
         const prog = root.querySelector('#im-prog');
-        if (S.mode === 'local' && localAudio.duration) {
-            prog.style.display = ''; prog.querySelector('i').style.width = (localAudio.currentTime / localAudio.duration * 100) + '%';
-        } else { prog.style.display = 'none'; }
+        const connue = S.mode === 'local' && localAudio.duration;
+        prog.hidden = !connue;
+        if (connue) prog.style.setProperty('--part', (localAudio.currentTime / localAudio.duration * 100) + '%');
     }
 
     // ══════════════════════ CONTENU (onglets) ══════════════════════
     function renderContent() {
         const c = root.querySelector('#im-content');
-        root.querySelectorAll('.im-tab').forEach(t => {
+        root.querySelectorAll('[role="tab"]').forEach(t => {
             const actif = t.dataset.tab === S.tab;
-            t.classList.toggle('on', actif);
-            t.setAttribute('aria-selected', String(actif));   // la classe ne parle qu'à l'œil
+            t.setAttribute('aria-selected', String(actif));
+            t.tabIndex = actif ? 0 : -1;
+            if (actif) c.setAttribute('aria-labelledby', t.id);
         });
         if (S.tab === 'stations') return renderStations(c);
         if (S.tab === 'radio')    return renderRadio(c);
@@ -290,6 +310,7 @@
     const RB_TAGS = ['lofi', 'jazz', 'chill', 'classical', 'electronic', 'ambient',
         'anime', 'jpop', 'j-pop', 'vocaloid', 'game music', 'chiptune'];
     let radioResults = [];   // derniers résultats (pour next/prev)
+    let genreRadio = '';     // le genre qui les a donnés
 
     async function rbSearch(params) {
         if (window.MH?.modeStrict?.()) throw new Error('Mode strict : l’annuaire Radio Browser part directement de cet appareil, il est désactivé.');
@@ -333,47 +354,43 @@
     function renderRadio(c) {
         const favs = favoris();
         c.innerHTML = `
-            <div class="im-row"><input class="im-input" id="im-rbq" placeholder="Rechercher une radio (nom)…"><button class="im-btn" id="im-rbgo">Chercher</button></div>
-            ${favs.length ? `<div class="im-hint" style="margin:8px 0 4px">Mes stations</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-                ${favs.map((f, i) => `<button class="im-btn" data-fav="${i}" style="padding:4px 10px;font-size:var(--t-xs)"
-                    title="${esc([f.country, f.tags].filter(Boolean).join(' · '))}">${esc(f.name)}</button>`).join('')}
-            </div>` : ''}
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">
-                ${RB_TAGS.map(t => `<button class="im-btn" data-rbtag="${t}" style="padding:4px 10px;font-size:var(--t-xs)">${t}</button>`).join('')}
-            </div>
-            <div id="im-rblist"><div class="im-hint">Choisis un genre ou cherche une radio — annuaire libre Radio Browser, des milliers de stations.</div></div>`;
+            <form class="im-row"><input class="champ" id="im-rbq" type="search" placeholder="Nom d'une radio" aria-label="Nom d'une radio"><button class="btn btn-ghost" id="im-rbgo">Chercher</button></form>
+            ${favs.length ? `<h3 class="im-titre">Mes stations</h3>
+            <div class="im-puces">${favs.map((f, i) => `<button class="puce" data-fav="${i}" title="${esc([f.country, f.tags].filter(Boolean).join(' · '))}">${esc(f.name)}</button>`).join('')}</div>` : ''}
+            <h3 class="im-titre">Genres</h3>
+            <div class="im-puces" data-no-i18n>${RB_TAGS.map(t => `<button class="puce" data-rbtag="${t}" aria-pressed="${t === genreRadio}">${t}</button>`).join('')}</div>
+            <div id="im-rblist"><p class="im-hint">Choisis un genre ou cherche une radio par son nom. Les stations viennent de l'annuaire libre Radio Browser.</p></div>`;
 
         c.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => playRadio(favoris()[+b.dataset.fav]));
 
         const listEl = c.querySelector('#im-rblist');
         const paint = () => {
-            if (!radioResults.length) { listEl.innerHTML = '<div class="im-hint">Aucune station trouvée.</div>'; return; }
+            if (!radioResults.length) { listEl.innerHTML = '<p class="im-hint">Aucune station trouvée.</p>'; return; }
             listEl.innerHTML = radioResults.map((st, i) => {
                 const gardee = estFavorite(st);
                 return `
-                <div style="display:flex;align-items:stretch;gap:4px;margin-bottom:5px">
-                    <button class="im-station im-rb" data-rbi="${i}" style="flex:1;text-align:left">
-                        <span style="font-weight:600">${MH.esc(st.name || 'Sans nom')}</span>
-                        <span style="font-size:var(--t-xs);color:var(--text3);display:block">${MH.esc([st.country, (st.tags || '').split(',').slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</span>
+                <div class="im-radio">
+                    <button class="im-li" data-rbi="${i}">
+                        <span class="n">${esc(st.name || 'Sans nom')}</span>
+                        <span class="d">${esc([st.country, (st.tags || '').split(',').slice(0, 3).join(', ')].filter(Boolean).join(' · '))}</span>
                     </button>
-                    <button class="im-btn im-fav${gardee ? ' on' : ''}" data-rbfav="${i}" aria-pressed="${gardee}"
+                    <button class="im-ico im-fav" data-rbfav="${i}" aria-pressed="${gardee}"
                             title="${gardee ? 'Retirer de mes stations' : 'Garder cette station'}"
-                            aria-label="${gardee ? 'Retirer' : 'Garder'} ${MH.esc(st.name || 'cette station')}"
-                            style="flex:0 0 auto;padding:0 11px">${gardee ? '★' : '☆'}</button>
+                            aria-label="${gardee ? 'Retirer' : 'Garder'} ${esc(st.name || 'cette station')}">${ICON.star}</button>
                 </div>`;
             }).join('');
             listEl.querySelectorAll('[data-rbi]').forEach(b => b.onclick = () => playRadio(radioResults[+b.dataset.rbi]));
             listEl.querySelectorAll('[data-rbfav]').forEach(b => b.onclick = () => basculerFavorite(radioResults[+b.dataset.rbfav]));
         };
         const search = async (params) => {
-            listEl.innerHTML = '<div class="im-hint">Recherche…</div>';
+            listEl.innerHTML = '<p class="im-hint">Recherche…</p>';
             try { radioResults = await rbSearch(params); paint(); }
-            catch (e) { listEl.innerHTML = `<div class="im-hint" style="color:#ef4444">${MH.esc(e.message)}</div>`; }
+            catch (e) { listEl.innerHTML = `<p class="im-hint" role="alert">${esc(e.message)}</p>`; }
         };
-        c.querySelector('#im-rbgo').onclick = () => { const q = c.querySelector('#im-rbq').value.trim(); if (q) search({ name: q }); };
-        c.querySelector('#im-rbq').onkeydown = e => { if (e.key === 'Enter') c.querySelector('#im-rbgo').click(); };
-        c.querySelectorAll('[data-rbtag]').forEach(b => b.onclick = () => search({ tag: b.dataset.rbtag }));
+        const puces = [...c.querySelectorAll('[data-rbtag]')];
+        const choisir = (g) => { genreRadio = g; puces.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.rbtag === g))); };
+        c.querySelector('.im-row').onsubmit = (e) => { e.preventDefault(); const q = c.querySelector('#im-rbq').value.trim(); if (q) { choisir(''); search({ name: q }); } };
+        puces.forEach(b => b.onclick = () => { choisir(b.dataset.rbtag); search({ tag: b.dataset.rbtag }); });
         if (radioResults.length) paint();   // restaure la dernière recherche
     }
 
@@ -382,7 +399,7 @@
         if (window.MH?.sortieDirecte && !window.MH.sortieDirecte('la radio')) return;
         stopYouTube();
         S.mode = 'radio'; S.label = st.name || 'Radio'; S.sub = st.sous || ('Radio · ' + (st.country || 'Radio Browser'));
-        S.radio = { name: st.name, url_resolved: st.url_resolved, url: st.url, country: st.country, stationId: st.stationId || null, sous: st.sous, g: st.g };
+        S.radio = { name: st.name, url_resolved: st.url_resolved, url: st.url, country: st.country, stationId: st.stationId || null, sous: st.sous };
         S.enPause = false; save();
         localAudio.src = st.url_resolved || st.url;
         localAudio.volume = S.vol;
@@ -390,22 +407,18 @@
             // Autoplay refusé (changement de page sans clic) : le flux va bien,
             // il attend juste un geste. Le dire, au lieu de « flux injoignable ».
             if (e && e.name === 'NotAllowedError') { signalerBlocage(); return; }
-            window.MH?.toast?.('Flux injoignable — essaie une autre station');
+            window.MH?.toast?.('Flux injoignable, essaie une autre station');
         });
-        setMeta(S.label, S.sub, ICON.radio);
-        root.querySelector('#im-art').style.background = st.g
-            ? `linear-gradient(135deg,${st.g[0]},${st.g[1]})` : 'linear-gradient(135deg,#134e5e,#71b280)';
+        setMeta(S.label, S.sub, STATIONS.find(x => x.id === st.stationId) || VIGNETTES.radio);
         markStation();
         show();
     }
 
     function renderStations(c) {
         c.innerHTML = `<div class="im-grid">` + STATIONS.map(st => `
-            <button class="im-station" data-id="${st.id}" ${st.yt ? `data-yt="${st.yt}"` : ''}
-                style="background:linear-gradient(135deg,${st.g[0]},${st.g[1]})">
-                <span class="rd">${ICON.radio}</span>
-                <span class="eq" hidden><i></i><i></i><i></i></span>
+            <button class="im-station im-signe teintee" data-id="${st.id}" data-yt="${st.yt}" data-signe="${st.signe}" style="--im-teinte:${st.teinte}">
                 <span class="nm">${st.name}</span><span class="sb">${st.sub}</span>
+                <span class="eq" hidden><i></i><i></i><i></i></span>
             </button>`).join('') + `</div>`;
         c.querySelectorAll('.im-station').forEach(el => el.onclick = () => {
             playStation(STATIONS.find(s => s.id === el.dataset.id));
@@ -415,21 +428,29 @@
 
     function renderYouTube(c) {
         c.innerHTML = `
-            <div class="im-hint">Colle un lien YouTube (vidéo ou live) ou choisis une station dans l'onglet Stations.</div>
-            <div class="im-row"><input class="im-input" id="im-yturl" placeholder="https://youtube.com/watch?v=..."><button class="im-btn" id="im-ytgo">Lire</button></div>`;
-        const go = () => { const id = parseYT(c.querySelector('#im-yturl').value); if (id) playYouTube(id, 'YouTube', 'Lien personnalisé', ['#ff0000', '#8b0000']); };
-        c.querySelector('#im-ytgo').onclick = go;
-        c.querySelector('#im-yturl').onkeydown = e => { if (e.key === 'Enter') go(); };
+            <p class="im-hint">Colle le lien d'une vidéo ou d'un direct YouTube.</p>
+            <form class="im-row"><input class="champ" id="im-yturl" placeholder="https://youtube.com/watch?v=..." aria-label="Lien YouTube" aria-describedby="im-yterr"><button class="btn btn-ghost" id="im-ytgo">Lire</button></form>
+            <p class="im-hint" id="im-yterr" role="alert" hidden>Ce lien n'est pas celui d'une vidéo YouTube.</p>`;
+        const champ = c.querySelector('#im-yturl');
+        c.querySelector('form').onsubmit = (e) => {
+            e.preventDefault();
+            const id = parseYT(champ.value);
+            c.querySelector('#im-yterr').hidden = !!id;
+            champ.setAttribute('aria-invalid', String(!id));
+            if (id) playYouTube(id, 'YouTube', 'Lien personnalisé', VIGNETTES.youtube);
+        };
     }
 
     function renderLocal(c) {
         c.innerHTML = `
             <div class="im-row">
-                <button class="im-btn" id="im-pick" style="flex:1">${ICON.folder} Choisir des fichiers audio</button>
-                <button class="im-btn" id="im-shuffle" title="Mélanger" style="background:rgba(255,255,255,.1)">${ICON.shuffle}</button>
+                <button class="btn btn-ghost" id="im-pick">${ICON.folder}<span>Choisir des fichiers audio</span></button>
+                <button class="im-ico" id="im-shuffle" title="Mélanger" aria-label="Mélanger les fichiers">${ICON.shuffle}</button>
+                <button class="im-ico" id="im-repeat">${ICON.repeat}</button>
             </div>
             <input type="file" id="im-file" accept="audio/*" multiple hidden>
             <div class="im-list" id="im-queue"></div>`;
+        c.querySelector('#im-repeat').onclick = cycleRepeat; updateRepeatBtn();
         c.querySelector('#im-pick').onclick = () => c.querySelector('#im-file').click();
         c.querySelector('#im-file').onchange = e => {
             const files = [...e.target.files]; if (!files.length) return;
@@ -451,8 +472,8 @@
     function renderQueue() {
         const q = root.querySelector('#im-queue'); if (!q) return;
         q.innerHTML = localQueue.length ? localQueue.map((t, i) =>
-            `<div class="im-li ${i === localIdx ? 'cur' : ''}" data-i="${i}">${ICON.note}<span class="n">${esc(t.name)}</span></div>`).join('')
-            : `<div class="im-hint">Aucun fichier. Tes morceaux locaux restent privés (rien n'est envoyé).</div>`;
+            `<button class="im-li" data-i="${i}" ${i === localIdx ? 'aria-current="true"' : ''}><span class="n">${esc(t.name)}</span></button>`).join('')
+            : `<p class="im-hint">Aucun fichier choisi. Tes morceaux restent sur cet appareil.</p>`;
         q.querySelectorAll('.im-li').forEach(el => el.onclick = () => playLocal(+el.dataset.i));
     }
 
@@ -470,7 +491,6 @@
         let h = document.getElementById('im-media');
         if (!h) {
             h = document.createElement('div'); h.id = 'im-media';
-            h.style.cssText = 'position:fixed;left:-9999px;bottom:0;width:1px;height:1px;overflow:hidden';
             // Ce conteneur est HORS ÉCRAN, pas hors du parcours au clavier.
             //
             // `overflow:hidden` et `left:-9999px` ne retirent rien de l'ordre
@@ -488,13 +508,12 @@
         }
         return h;
     }
-    function playYouTube(id, label, sub, g) {
+    function playYouTube(id, label, sub, v) {
         if (window.MH?.sortieDirecte && !window.MH.sortieDirecte('YouTube')) return;
         stopLocal();
         if (S.ytId !== id) S.ytT = 0;
         S.mode = 'yt'; S.ytId = id; S.label = label; S.sub = sub; S.enPause = false; save();
-        setMeta(label, sub, ICON.youtube);
-        if (g) root.querySelector('#im-art').style.background = `linear-gradient(135deg,${g[0]},${g[1]})`;
+        setMeta(label, sub, v || STATIONS.find(x => x.yt === id && x.name === label) || VIGNETTES.youtube);
         ensureYT(() => {
             const host = mediaContainer();
             let mount = document.getElementById('im-yt'); if (!mount) { mount = document.createElement('div'); mount.id = 'im-yt'; host.appendChild(mount); }
@@ -550,7 +569,7 @@
         if (!suivant) {
             secoursEssayes.clear();
             setPlaying(false);
-            window.MH?.toast?.('Ce flux est indisponible — essaie une autre station');
+            window.MH?.toast?.('Ce flux est indisponible, essaie une autre station');
             return;
         }
         window.MH?.toast?.('Flux indisponible, bascule sur un autre');
@@ -563,8 +582,7 @@
         stopYouTube();
         S.mode = 'local'; localIdx = i; save();
         localAudio.src = localQueue[i].url; localAudio.volume = S.vol; localAudio.play().catch(() => {});
-        setMeta(localQueue[i].name, `${i + 1} / ${localQueue.length} · fichier local`, ICON.note);
-        root.querySelector('#im-art').style.background = 'linear-gradient(135deg,#ff6b1a,#ff9a3c)';
+        setMeta(localQueue[i].name, `${i + 1} / ${localQueue.length} · fichier local`, VIGNETTES.fichier);
         renderQueue(); show();
     }
 
@@ -572,25 +590,26 @@
     function togglePlay() {
         S.enPause = !!playing; save();
         root?.classList.remove('im-attente');
+        // Mise en pause sur une autre page : rien n'est encore chargé ici.
+        if (S.mode === 'radio' && S.radio && !localAudio.src) return playRadio(S.radio);
+        if (S.mode === 'yt' && !ytPlayer) return playYouTube(S.ytId, S.label, S.sub);
         if (S.mode === 'local' || S.mode === 'radio') { localAudio.paused ? localAudio.play() : localAudio.pause(); }
         else if (S.mode === 'yt' && ytPlayer) { playing ? ytPlayer.pauseVideo() : ytPlayer.playVideo(); }
         else if (!S.mode) { S.tab = 'stations'; open(); }
     }
     function skip(d) {
         if (S.mode === 'local') { if (localQueue.length) playLocal((localIdx + d + localQueue.length) % localQueue.length); return; }
-        if (S.mode === 'radio') {
-            // radio : navigue dans les derniers résultats Radio Browser
-            if (!radioResults.length) return;
-            let idx = radioResults.findIndex(st => (st.url_resolved || st.url) === localAudio.src);
-            if (idx < 0) idx = 0;
-            playRadio(radioResults[(idx + d + radioResults.length) % radioResults.length]);
+        if (S.mode === 'radio' && !S.radio?.stationId) {
+            // Une radio : la suivante des derniers résultats, sinon de « Mes stations ».
+            const l = radioResults.length ? radioResults : favoris();
+            if (!l.length) return;
+            const idx = Math.max(0, l.findIndex(st => (st.url_resolved || st.url) === localAudio.src));
+            playRadio(l[(idx + d + l.length) % l.length]);
             return;
         }
-        // stations : passe à la station suivante/précédente
-        const list = STATIONS;
-        let idx = list.findIndex(s => s.yt === S.ytId);
-        if (idx < 0) idx = 0; const st = list[(idx + d + list.length) % list.length];
-        playYouTube(st.yt, st.name, 'Station · ' + st.sub, st.g);
+        // Une station : par son identifiant en flux direct, par sa vidéo en secours.
+        const idx = STATIONS.findIndex(s => S.mode === 'radio' ? s.id === S.radio.stationId : s.yt === S.ytId && s.name === S.label);
+        playStation(STATIONS[idx < 0 ? (d > 0 ? 0 : STATIONS.length - 1) : (idx + d + STATIONS.length) % STATIONS.length]);
     }
     function setVolume(v) {
         S.vol = v; save(); localAudio.volume = v;
@@ -633,25 +652,25 @@
     //     donc impossible à connaître au doigt, et invisible sur téléphone ;
     //   · l'arrêt était NET. Une coupure sèche réveille ; c'est précisément ce
     //     qu'une minuterie de sommeil doit éviter.
-    let sleepMin = 0, sleepHandle = null, sleepFin = 0, sleepTick = null;
+    const MINUTERIES = [15, 30, 60, 90];
+    let sleepMin = 0, sleepHandle = null, sleepFin = 0, sleepTick = null, fondu = null;
     function tempsRestant() {
         if (!sleepFin) return 0;
         return Math.max(0, Math.ceil((sleepFin - Date.now()) / 60000));
     }
-    function updateTimerBtn() {
-        const btn = root.querySelector('#im-timer'); if (!btn) return;
-        const actif = sleepMin > 0;
-        btn.classList.toggle('on', actif);
-        const reste = tempsRestant();
-        btn.title = actif ? `Minuterie : arrêt dans ${reste} min (cliquer pour changer)` : 'Minuterie de sommeil';
-        btn.setAttribute('aria-label', btn.title);
-        // Le décompte s'écrit SUR le bouton : lisible sans survol, au doigt
-        // comme à l'œil.
-        btn.innerHTML = ICON.timer + (actif ? `<span class="im-rep1">${reste}</span>` : '');
+    function peindreMinuterie() {
+        root.querySelectorAll('[data-arret]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.arret === sleepMin)));
+        // Le décompte s'écrit dans la barre : lisible sans survol, au doigt
+        // comme à l'œil, et panneau replié.
+        const r = root.querySelector('#im-reste');
+        r.hidden = !sleepMin;
+        r.textContent = sleepMin ? `Arrêt dans ${tempsRestant()} min` : '';
     }
     function arreterMinuterie() {
         if (sleepHandle) { clearTimeout(sleepHandle); sleepHandle = null; }
         if (sleepTick) { clearInterval(sleepTick); sleepTick = null; }
+        // Changer d'avis pendant la descente rend aussi le volume choisi.
+        if (fondu) { clearInterval(fondu); fondu = null; appliquerVolume(S.vol); }
         sleepMin = 0; sleepFin = 0;
     }
     // Vingt secondes de descente, puis l'arrêt. Le volume choisi est rendu tel
@@ -661,30 +680,26 @@
         const depart = S.vol;
         const pas = depart / 20;
         let v = depart;
-        const t = setInterval(() => {
+        fondu = setInterval(() => {
             v = Math.max(0, v - pas);
             appliquerVolume(v);
             if (v > 0) return;
-            clearInterval(t);
             stopAll();
-            appliquerVolume(depart);            // on rend le niveau choisi
-            arreterMinuterie(); updateTimerBtn();
+            arreterMinuterie(); peindreMinuterie();   // rend aussi le niveau choisi
             window.MH?.toast?.('Musique arrêtée (minuterie)');
         }, 1000);
     }
-    function cycleSleep() {
-        const steps = [0, 15, 30, 60, 90];
-        sleepMin = steps[(steps.indexOf(sleepMin) + 1) % steps.length];
-        const suivant = sleepMin;
+    /** Règle l'arrêt automatique ; retoucher la durée choisie l'annule. */
+    function reglerMinuterie(min) {
+        const voulu = min === sleepMin ? 0 : min;
         arreterMinuterie();
-        sleepMin = suivant;
-        if (sleepMin > 0) {
-            sleepFin = Date.now() + sleepMin * 60000;
-            sleepHandle = setTimeout(extinctionEnFondu, sleepMin * 60000);
-            sleepTick = setInterval(updateTimerBtn, 30000);   // le décompte suit
-            window.MH?.toast?.(`Minuterie : arrêt dans ${sleepMin} min`);
-        } else { window.MH?.toast?.('Minuterie désactivée'); }
-        updateTimerBtn();
+        sleepMin = voulu;
+        if (voulu) {
+            sleepFin = Date.now() + voulu * 60000;
+            sleepHandle = setTimeout(extinctionEnFondu, voulu * 60000);
+            sleepTick = setInterval(peindreMinuterie, 30000);   // le décompte suit
+        }
+        peindreMinuterie();
     }
 
     // ══════════════════════ Répétition ══════════════════════
@@ -699,6 +714,8 @@
         b.classList.toggle('on', S.repeat !== 'off');
         b.innerHTML = ICON.repeat + (S.repeat === 'one' ? '<span class="im-rep1">1</span>' : '');
         b.title = S.repeat === 'off' ? 'Répéter' : S.repeat === 'all' ? 'Répéter tout' : 'Répéter le titre';
+        b.setAttribute('aria-label', b.title);
+        b.setAttribute('aria-pressed', String(S.repeat !== 'off'));
     }
     function onTrackEnded() {
         if (S.mode !== 'local') return;
@@ -774,7 +791,7 @@
         root?.classList.add('im-attente');
         if (blocageSignale) return;
         blocageSignale = true;
-        window.MH?.toast?.('Musique en pause — clique ▶ pour la reprendre');
+        window.MH?.toast?.('Musique en pause : touche la lecture pour la reprendre');
         // Le premier geste sur la page suffit à débloquer : on relance alors
         // tout seul, sans obliger à viser le bouton.
         const relancer = () => {
@@ -794,8 +811,12 @@
         // conserve, et la premiere ouverture batira le dock.
         if (!S.visible) return;
         assurerConstruit();
-        root.style.display = 'flex';
         if (S.min) root.classList.add('min');
+        setBodyPad(!S.min);
+        if (S.mode && S.enPause) {
+            const st = STATIONS.find(x => S.mode === 'radio' ? x.id === S.radio?.stationId : x.yt === S.ytId && x.name === S.label);
+            setMeta(S.label, S.sub, st || VIGNETTES[S.mode === 'yt' ? 'youtube' : 'radio']);
+        }
         if (S.enPause) return;
         // Reprise inter-pages : station YouTube ou flux radio.
         if (S.mode === 'yt' && S.ytId) playYouTube(S.ytId, S.label, S.sub);
@@ -828,7 +849,7 @@
         root?.classList.toggle('im-ducked', !!on);
         const el = root?.querySelector('#im-s');
         if (!el) return;
-        if (on) { el.dataset.avant = el.textContent; el.textContent = 'Volume baisse — une autre source audio joue'; }
+        if (on) { el.dataset.avant = el.textContent; el.textContent = 'Volume baissé : un autre son joue'; }
         else if (el.dataset.avant !== undefined) { el.textContent = el.dataset.avant; delete el.dataset.avant; }
     }
     function appliquerVolume(v) {

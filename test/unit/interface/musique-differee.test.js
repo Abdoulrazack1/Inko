@@ -75,7 +75,7 @@ test('un lecteur laissé ouvert revient de lui-même sur la page suivante', asyn
     // le redemande.
     const m = await charger({ visible: true, min: false, enPause: true, mode: null });
     assert.ok(m.dock(), 'le dock est bâti dès le chargement');
-    assert.equal(m.dock().style.display, 'flex', 'et il est visible');
+    assert.equal(m.dock().hidden, false, 'et il est visible');
 });
 
 test('un lecteur fermé ne bâtit rien sur la page suivante', async () => {
@@ -86,9 +86,8 @@ test('un lecteur fermé ne bâtit rien sur la page suivante', async () => {
 
 test('une construction tardive laisse le dock dans l’état « fermé »', async () => {
     // Le défaut introduit en écrivant ce correctif, vu en naviguant :
-    // `init()` posait `display` juste après `build()`. En construisant plus
-    // tard sans le faire, `root.style.display` vaut '' au lieu de 'none' —
-    // `toggle()` ne reconnaît alors pas « fermé », expose le panneau sans
+    // un dock construit tard naissait affiché :
+    // `toggle()` ne reconnaissait alors pas « fermé », exposait le panneau sans
     // jamais poser `S.visible`, et le lecteur disparaît au changement de page.
     //
     // On éprouve la conséquence, pas la ligne : `toggle()` sur un lecteur
@@ -98,7 +97,7 @@ test('une construction tardive laisse le dock dans l’état « fermé »', asyn
 
     assert.equal(m.etat().visible, true,
         'basculer depuis l’état vierge doit enregistrer l’ouverture');
-    assert.equal(m.dock().style.display, 'flex',
+    assert.equal(m.dock().hidden, false,
         'et montrer le dock, pas seulement déplier le panneau');
 });
 
@@ -107,5 +106,43 @@ test('fermer après une construction tardive laisse une trace cohérente', async
     m.w.Music.open();
     m.w.Music.close();
     assert.equal(m.etat().visible, false);
-    assert.equal(m.dock().style.display, 'none');
+    assert.equal(m.dock().hidden, true);
+});
+
+test('une musique mise en pause se relance depuis la page suivante', async () => {
+    const m = await charger({ visible: true, enPause: true, mode: 'radio', label: 'Pluie',
+        sub: 'Station · Ambiance nature', radio: { name: 'Pluie', stationId: 'rain', url_resolved: 'https://exemple.test/pluie' } });
+    const d = m.dock();
+    assert.equal(d.querySelector('#im-t').textContent, 'Pluie', 'la barre dit ce qui attend');
+    assert.equal(d.querySelector('#im-art').dataset.signe, '雨', 'avec le signe de sa station');
+    let joue = '';
+    m.w.HTMLMediaElement.prototype.play = function () { joue = this.src; return Promise.resolve(); };
+    d.querySelector('#im-pp').click();
+    assert.equal(joue, 'https://exemple.test/pluie', 'le flux est rechargé, rien ne l’était encore');
+});
+
+test('« Suivant » passe à la station d’après, en flux direct', async () => {
+    const m = await charger(null);
+    const joues = [];
+    m.w.HTMLMediaElement.prototype.play = function () { joues.push(this.src); return Promise.resolve(); };
+    m.w.HTMLMediaElement.prototype.pause = function () {};
+    m.w.Music.playStationId('lofi');
+    m.dock().querySelector('#im-next').click();
+    assert.equal(m.dock().querySelector('#im-t').textContent, 'Anime & J-pop');
+    m.dock().querySelector('#im-prev').click();
+    assert.equal(m.dock().querySelector('#im-t').textContent, 'Lofi Hip-Hop');
+    assert.equal(joues.length, 3);
+});
+
+test('l’arrêt automatique se choisit d’un appui et s’annule du même', async () => {
+    const m = await charger(null);
+    m.w.Music.open();
+    const d = m.dock(), b = d.querySelector('[data-arret="30"]'), reste = d.querySelector('#im-reste');
+    b.click();
+    assert.equal(b.getAttribute('aria-pressed'), 'true');
+    assert.equal(reste.hidden, false);
+    assert.equal(reste.textContent, 'Arrêt dans 30 min');
+    b.click();
+    assert.equal(b.getAttribute('aria-pressed'), 'false');
+    assert.equal(reste.hidden, true);
 });
