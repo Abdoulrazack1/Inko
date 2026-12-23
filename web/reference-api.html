@@ -25,49 +25,50 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/blocs.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
-  <link rel="stylesheet" href="assets/css/listes.css">
   <link rel="stylesheet" href="assets/css/reference-api.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
-  <div class="ra">
-    <h1 class="titre-page">Référence de l’API</h1>
-    <p class="ra-chapo">Toutes les routes du hub, générées depuis le code : cette page ne peut pas diverger de ce que le serveur sert. Pour les auto-hébergeurs, les clients tiers et les auteurs d’extensions.</p>
+  <div class="ra" id="raPage" data-vue="sujets">
+    <header class="ra-tete signe-genre" data-signe="門">
+      <h1>Référence de l’API</h1>
+      <p class="ra-phrase">Branche tes outils sur Inko.</p>
+      <form class="ra-recherche" id="raFiltres" role="search">
+        <input type="search" class="champ" id="raQ" autocomplete="off" aria-label="Chercher une route" placeholder="Bibliothèque, /me/lists, OPDS…">
+      </form>
+    </header>
+    <div class="ra-barre">
+      <div class="ra-acces-choix" id="raAcces" role="group" aria-label="Qui peut l’appeler">
+        <button type="button" class="puce" data-acces="" aria-pressed="true">Toutes</button>
+        <button type="button" class="puce" data-acces="aucune" aria-pressed="false">Sans compte</button>
+        <button type="button" class="puce" data-acces="session" aria-pressed="false">Avec un compte</button>
+        <button type="button" class="puce" data-acces="admin" aria-pressed="false">Administrateur</button>
+      </div>
+      <p class="ra-compte" id="raCompte" role="status" aria-live="polite">Chargement de la référence…</p>
+    </div>
 
-    <dl class="ra-bases" id="raBases">
-      <dt>Préfixe</dt>
-      <dd><code>/api/v1</code> depuis un client tiers (version figée), <code>/api</code> pour l’interface livrée avec le hub.</dd>
-      <dt>Authentification</dt>
-      <dd>Le cookie de session <code>inko_token</code>, ou l’en-tête <code>Authorization: Bearer &lt;jeton&gt;</code>.</dd>
-      <dt>Erreurs</dt>
-      <dd><code>{ error, code }</code> ; une erreur 5xx porte aussi <code>rid</code>, la référence de la ligne du journal du hub (en-tête <code>X-Request-Id</code>).</dd>
-      <dt>Fichier brut</dt>
-      <dd><a href="/api/openapi.json">openapi.json</a> (OpenAPI 3), à charger dans l’outil de ton choix.</dd>
-    </dl>
+    <!-- De quoi faire un premier appel : l'adresse, la clé, l'exemple. -->
+    <section class="ra-debut" id="raDebut" aria-labelledby="raDebutT">
+      <div class="ra-exemple">
+        <h2 id="raDebutT">Ton premier appel</h2>
+        <pre tabindex="0" aria-label="Exemple en curl"><code id="raExemple" data-no-i18n></code></pre>
+        <button type="button" class="btn btn-secondary btn-sm" id="raCopierExemple">Copier</button>
+        <div class="ra-bon">
+          <p><b>L’adresse</b> <code>/api/v1</code> ne change pas d’une version à l’autre.</p>
+          <p><b>Une erreur</b> répond <code>{ error, code }</code>, et <code>rid</code> si elle vient du hub : c’est sa ligne dans le journal.</p>
+        </div>
+      </div>
+      <ul class="ra-portes">
+        <li><a class="chemin" href="parametres.html#cardJetonsApi"><span class="chemin-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.3 11.7 8.7-8.7M16 7l3 3M18.5 4.5l2 2"/></svg></span><span class="chemin-texte"><b>Créer un jeton</b><small>La clé que ton programme présente</small></span></a></li>
+        <li><a class="chemin" href="/api/openapi.json" data-sans-transition><span class="chemin-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4c-3 0-1 7-4.5 8C8 13 6 20 9 20M15 4c3 0 1 7 4.5 8C16 13 18 20 15 20"/></svg></span><span class="chemin-texte"><b>openapi.json</b><small>Pour Postman, Insomnia ou un générateur de client</small></span></a></li>
+      </ul>
+    </section>
 
-    <form class="ra-filtres" id="raFiltres" role="search">
-      <label class="ra-champ">
-        <span>Chercher</span>
-        <input type="search" id="raQ" placeholder="/me/favorites, sauvegarde, OPDS…" autocomplete="off">
-      </label>
-      <label class="ra-champ">
-        <span>Famille</span>
-        <select id="raFamille"><option value="">Toutes</option></select>
-      </label>
-      <label class="ra-champ">
-        <span>Accès</span>
-        <select id="raAcces">
-          <option value="">Tous</option>
-          <option value="aucune">Public</option>
-          <option value="optionnelle">Session facultative</option>
-          <option value="session">Session</option>
-          <option value="admin">Administrateur</option>
-        </select>
-      </label>
-    </form>
-    <p class="ra-compte" id="raCompte" aria-live="polite">Chargement de la référence…</p>
-    <div id="raListe"></div>
+    <div class="ra-corps-page">
+      <nav class="ra-sommaire" id="raSommaire" aria-label="Sujets"></nav>
+      <div id="raListe" class="ra-liste"></div>
+    </div>
   </div>
   </main>
   <div id="footer-slot"></div>

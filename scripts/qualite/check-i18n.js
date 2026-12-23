@@ -36,7 +36,7 @@ const TEXTES_HORS = [
     /^(Série|État) : |^État :$|^chargée, /,                // diagnostic d'une page, copié dans un signalement
     /^[a-zà-ÿ ]+(\|[a-zà-ÿ ]+)+$/,                      // listes de mots reconnus (genres)
     /^(inko:|est-|sans-|&au=|au:|\/me\/)/,               // clés, classes, adresses
-    /^MH\.\w+\(/,                                          // du code à copier (système de style)
+    /^MH\.\w+\(|Authorization: Bearer/,                   // du code à copier (système de style, curl)
     /^2 et 2$/,                                            // MH.enumerer dit « and » en anglais
     /BUG-\d+/,                                             // journal de la console
 ];

@@ -18,16 +18,22 @@ function charger() {
     return window.MH.referenceApi;
 }
 
-test('chaque opération de l’OpenAPI généré devient une ligne, triée par famille', () => {
+test('chaque opération de l’OpenAPI généré devient une ligne, rangée par sujet', () => {
     const { operations } = charger();
     const doc = JSON.parse(lire('server', 'openapi.json'));
     const ops = operations(doc);
     const attendu = Object.values(doc.paths).reduce((n, m) => n + Object.keys(m).length, 0);
     assert.strictEqual(ops.length, attendu, 'aucune route perdue');
-    const familles = ops.map(o => o.famille);
-    assert.deepStrictEqual(familles, [...familles].sort((a, b) => a.localeCompare(b)));
+    // L'ordre des sujets est celui du document ; dans un sujet, lire vient avant écrire.
+    const familles = [...new Set(ops.map(o => o.famille))];
+    assert.deepStrictEqual(familles, doc.tags.map(t => t.name), 'chaque sujet, dans l’ordre, d’un seul tenant');
     const opds = ops.find(o => o.chemin === '/opds' && o.methode === 'GET');
     assert.ok(opds, 'les routes récentes y sont');
+    // L'anglais vient du même fichier : une phrase chacune, sujets compris.
+    const en = operations(doc, 'en');
+    assert.strictEqual(en.find(o => o.chemin === '/me/lists' && o.methode === 'GET').resume, 'Your lists');
+    assert.ok(en.every((o, i) => o.resume && o.resume !== ops[i].resume), 'aucune phrase laissée en français');
+    assert.ok(doc.tags.every(t => t['x-en'].name && t['x-en'].description));
     assert.ok(ops.every(o => ['aucune', 'optionnelle', 'session', 'admin'].includes(o.acces)), 'un niveau d’accès connu partout');
 });
 
@@ -74,4 +80,40 @@ test('les résumés générés ne portent ni titre de section ni nom de contrôl
         }
     }
     assert.deepStrictEqual(bruit, []);
+});
+
+test('UXD-113 : chaque route dit ce qu’elle fait, en une phrase qui se lit seule', () => {
+    const doc = JSON.parse(lire('server', 'openapi.json'));
+    const fautes = [];
+    for (const [chemin, methodes] of Object.entries(doc.paths)) {
+        for (const [m, op] of Object.entries(methodes)) {
+            const s = op.summary || '';
+            // Lue dans une recherche, la phrase n'a plus celle d'avant pour l'éclairer : « Les efface » ne dit rien.
+            const pronom = /^(Les?|La|En|Lui|L’) ?(efface|change|marque|remet|archive|arrête|retire|révoque|modifie|supprime|réinstalle|désactive|active|ajoute|récupère|oublie|relit)\b/.test(s);
+            if (!/^[A-ZÀÉÊÔŒ]/.test(s) || s.length > 90 || /[.—]$|\b[A-Z]{3}-\d+\b/.test(s) || pronom) fautes.push(`${m} ${chemin} : ${s}`);
+        }
+    }
+    assert.deepStrictEqual(fautes, []);
+});
+
+test('la forme attendue vient des schémas du routeur, et se lit en français', () => {
+    const { operations, dire, curl, essayable } = charger();
+    const ops = operations(JSON.parse(lire('server', 'openapi.json')));
+    const op = (m, c) => ops.find((o) => o.methode === m && o.chemin === c);
+    const ajout = op('POST', '/me/favorites');
+    assert.deepStrictEqual(ajout.corps.required, ['mangaId']);
+    assert.deepStrictEqual(dire(ajout.corps.properties.mangaId), ['texte, 191 caractères au plus']);
+    // Une forme nommée (`{ ...NOTE, page }`) et sur plusieurs lignes est lue en entier.
+    const note = op('POST', '/me/notes').corps.properties;
+    assert.ok(note.body && note.mangaId, 'les champs communs et les siens');
+    assert.strictEqual(dire({ oneOf: [{ type: 'boolean' }, { type: 'array', maxItems: 3, items: { type: 'integer', minimum: 0, maximum: 1 } }] }).join(' '), 'vrai ou faux ou liste, 3 éléments au plus : entier de 0 à 1');
+    assert.strictEqual(curl(ajout, 'https://hub.maison'), [
+        'curl -X POST "https://hub.maison/api/v1/me/favorites"', '-H "Authorization: Bearer $JETON"',
+        '-H "Content-Type: application/json"', `-d '{"mangaId":"…"}'`].join(' \\\n  '));
+    assert.ok(!curl(op('GET', '/health'), 'https://h').includes('Authorization'));
+    // On n'essaie d'ici que ce qui lit, sans paramètre, et rend du JSON.
+    const essais = ops.filter(essayable);
+    assert.ok(essais.length > 60);
+    assert.ok(essais.every((o) => o.methode === 'GET' && !o.chemin.includes('{')));
+    assert.ok(!essais.some((o) => ['/me/export', '/me/remote/stream', '/opds', '/img'].includes(o.chemin)));
 });
