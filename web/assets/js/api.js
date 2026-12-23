@@ -1477,6 +1477,10 @@
             // HUB-07 : où sont les données (administrateur).
             emplacements:      ()    => get('/app/emplacements'),
             emplacementOuvrir: (cle) => request('POST', '/app/emplacements/' + encodeURIComponent(cle) + '/ouvrir', {}, { sansFile: true }),
+            // INT-08 : ce que Discord montre de la lecture (administrateur).
+            discord:           ()  => get('/app/discord'),
+            discordRegler:     (c) => request('PUT', '/app/discord', c, { sansFile: true }),
+            discordEssayer:    ()  => request('POST', '/app/discord/essai', {}, { timeout: 20000, sansFile: true }),
             // FEA-05 : copie chiffrée sur un WebDAV (administrateur).
             distante:          ()  => get('/app/sauvegarde-distante'),
             distanteRegler:    (c) => put('/app/sauvegarde-distante', c),

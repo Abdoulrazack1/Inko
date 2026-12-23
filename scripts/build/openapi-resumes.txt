@@ -355,6 +355,9 @@ POST /me/backups/:file/preview  Ce qu’une restauration changerait  | What a re
 POST /me/backups/:file/verifier  Vérifie qu’une sauvegarde se relit  | Checks that a backup can be read
 POST /me/backups/:file/restore  Restaure une sauvegarde  | Restores a backup
 POST /me/backups/:file/revenir  Revient à l’état d’avant la restauration  | Goes back to how things were before the restore
+GET /app/discord  La présence Discord : allumée, et reliée ou non  | Discord presence: on or off, and connected or not
+PUT /app/discord  Règle ce que Discord montre de tes lectures  | Sets what Discord shows of your reading
+POST /app/discord/essai  Montre une ligne d’essai sur Discord pendant une minute  | Shows a test line on Discord for one minute
 GET /app/sauvegarde-distante  L’état de la copie vers un autre endroit  | The state of the copy to another place
 PUT /app/sauvegarde-distante  Choisit où copier les sauvegardes  | Chooses where to copy backups
 DELETE /app/sauvegarde-distante  Arrête de copier les sauvegardes ailleurs  | Stops copying backups elsewhere

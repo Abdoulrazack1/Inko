@@ -692,6 +692,26 @@ Home Assistant doit pouvoir joindre le hub : sur le même réseau, ou par
 l'adresse publique de ton serveur. Aucun titre n'est envoyé, seulement des
 nombres. Pour couper le lien, révoque le jeton « Home Assistant ».
 
+## Montrer ce que tu lis sur Discord
+<!-- thème : Services et autres applications -->
+
+Ton profil Discord peut dire « Regarde Inko », avec la série et le chapitre.
+C'est coupé tant que tu ne l'allumes pas.
+
+1. Ouvre `discord.com/developers/applications` et crée une application. Son nom
+   est celui que Discord affichera : « Inko », par exemple.
+2. Copie son **identifiant d'application** (Application ID).
+3. Dans **Paramètres › Hub**, carte **Présence Discord**, colle-le, puis allume
+   **Montrer ce que je lis**.
+4. Touche **Essayer**, Discord ouvert sur cet ordinateur : une ligne d'essai
+   paraît sur ton profil pendant une minute.
+
+Seul ce que tu lis sur l'ordinateur qui héberge Inko est montré, pas ce que tu
+lis sur ton téléphone. Rien ne part en lecture privée, ni pour une série cachée,
+archivée ou d'une source pour adultes. Si une source mélange les genres, Discord
+dit « Un manga », sans titre. Tu peux aussi couper **Donner le titre** pour tout.
+Le statut s'efface dix minutes après la dernière page.
+
 ## Créer un profil enfant
 <!-- thème : Comptes et foyer -->
 

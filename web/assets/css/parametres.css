@@ -277,6 +277,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .jeton-form { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); align-items: flex-end; margin-top: var(--sp-3); }
 .jeton-champ { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); flex: 1 1 140px; min-width: 0; }
 .jeton-champ input, .jeton-champ select { min-height: 40px; }
+.dc-champ { flex: 0 1 220px; min-width: 0; min-height: 40px; font-variant-numeric: tabular-nums; }
 .jeton-neuf { margin-top: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg); }
 .jeton-neuf > code { display: block; word-break: break-all; margin-bottom: var(--sp-2); font-size: var(--t-s); }
 .jeton-liste { list-style: none; margin: var(--sp-3) 0 0; padding: 0; }

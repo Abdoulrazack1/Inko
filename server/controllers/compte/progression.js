@@ -6,6 +6,7 @@ const Auth = require('../auth.controller');
 const { jourValide } = require('./dates-lecture');
 const { numeroChapitre, pushEvent, pagination, pageSql, repondrePage } = require('./commun');
 const { signaler } = require('../../lib/suivi/envois');
+const presence = require('../../lib/presence-discord');
 
 // ──────────────────────────────────────────────────────────────
 // PROGRESS
@@ -39,6 +40,7 @@ async function setProgress(req, res, next) {
     try {
         await enregistrerPosition(req, req.params.mangaId, req.body);
         res.json({ ok: true });
+        presence.lecture(req, req.params.mangaId, req.body);   // INT-08 : après la réponse, sans l'attendre
     } catch (e) { next(e); }
 }
 
