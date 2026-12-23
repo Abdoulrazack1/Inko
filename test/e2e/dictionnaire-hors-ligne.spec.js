@@ -50,6 +50,7 @@ async function fermer(page) {
 
 async function ouvrirGestion(page) {
     await page.locator('#btnNovelSettings').click();
+    await page.locator('#novelSettings').getByRole('tab', { name: 'Lecture' }).click();
     await page.locator('#nsDictionnaires').click();
     await expect(page.locator('.mh-feuille').filter({ hasText: 'Dictionnaires hors ligne' })).toBeVisible();
 }
