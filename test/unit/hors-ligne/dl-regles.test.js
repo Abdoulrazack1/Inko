@@ -71,6 +71,29 @@ test('la file : un chapitre automatique attend le Wi-Fi, un chapitre demandé pa
     w.close();
 });
 
+test('la file : la limite du jour (CPT-15) fait attendre, sans compter d’échec', async () => {
+    const pris = [];
+    let reste = 1;
+    const w = monter({ modules: ['dl-regles.js', 'dl-file.js'], prepa: (x) => {
+        x.API = { mangas: { pages: async () => ({ pages: ['p'] }) } };
+        x.Downloads = { download: async (i) => {
+            if (!reste) throw Object.assign(new Error('Ta limite…'), { code: 'QUOTA_TELECHARGEMENTS' });
+            reste--; pris.push(i.chapterId);
+        } };
+    } });
+    w.DlFile.ajouter([{ chapterId: 'a' }, { chapterId: 'b' }, { chapterId: 'c' }]);
+    await souffler();
+    assert.deepStrictEqual(pris, ['a']);
+    assert.equal(w.DlFile.attente(), 'quota');
+    assert.deepStrictEqual(js(w.DlFile.liste().map((i) => [i.chapterId, i.echecs, !!i.bloque])), [['b', 0, false], ['c', 0, false]]);
+    reste = 5;
+    w.DlFile.reessayer();
+    await souffler();
+    assert.deepStrictEqual(pris, ['a', 'b', 'c']);
+    assert.equal(w.DlFile.attente(), '');
+    w.close();
+});
+
 test('le passage : les chapitres d’avance d’une série suivie, un numéro une seule fois, et le ménage des lus', async () => {
     const file = [], retires = [];
     const w = monter({ prefs: { dlAutoN: '3', dlApresLecture: '0' }, modules: ['dl-regles.js', 'prechauffe.js'], prepa: (x) => {

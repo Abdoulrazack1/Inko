@@ -148,3 +148,37 @@ test('sources permises : liste filtrée, source fermée refusée, visiteur renvo
     assert.strictEqual((await api('GET', '/sources/qc-b/mangas/popular', L.jeton)).statut, 200);
     assert.strictEqual((await api('GET', `/admin/users/${L.id}/quotas`, A)).corps.actif, false);
 });
+
+test('chapitres par jour : comptés une fois, refusés au-delà, et la journée suivante repart à zéro', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const A = comptes.Admin.jeton, L = comptes.Lea;
+    const note = (chapitre, jeton = L.jeton) => api('POST', '/me/telechargements', jeton, { chapitre });
+    // Sans limite : rien n'est gardé.
+    assert.deepStrictEqual((await note('c1')).corps, { limite: null, faits: 0 });
+    assert.strictEqual((await pool.query('SELECT COUNT(*) AS n FROM chapitres_du_jour'))[0][0].n, 0);
+    assert.strictEqual((await api('PUT', `/admin/users/${L.id}/quotas`, A, { chapitresJour: -1 })).statut, 400);
+    assert.strictEqual((await api('PUT', `/admin/users/${L.id}/quotas`, A, { chapitresJour: 2 })).statut, 200);
+    assert.strictEqual((await api('GET', `/admin/users/${L.id}/quotas`, A)).corps.chapitresJour, 2);
+    assert.deepStrictEqual((await note('c1')).corps, { limite: 2, faits: 1 });
+    assert.deepStrictEqual((await note('c1')).corps, { limite: 2, faits: 1 });       // une reprise
+    assert.deepStrictEqual((await note('c2')).corps, { limite: 2, faits: 2 });
+    const refus = await note('c3');
+    assert.deepStrictEqual([refus.statut, refus.corps.code, refus.corps.faits], [429, 'QUOTA_TELECHARGEMENTS', 2]);
+    assert.match(refus.corps.error, /limite du jour est atteinte \(2\)/);
+    assert.strictEqual((await note('c2')).statut, 200);                              // déjà compté : on peut le finir
+    assert.deepStrictEqual((await api('GET', '/me/telechargements', L.jeton)).corps, { limite: 2, faits: 2 });
+    assert.deepStrictEqual((await note('c9', comptes.Tom.jeton)).corps, { limite: null, faits: 0 });
+    // Le lendemain : la veille est effacée.
+    await pool.query('UPDATE chapitres_du_jour SET jour = CURDATE() - INTERVAL 1 DAY');
+    assert.deepStrictEqual((await note('c3')).corps, { limite: 2, faits: 1 });
+    assert.strictEqual((await pool.query('SELECT COUNT(*) AS n FROM chapitres_du_jour'))[0][0].n, 1);
+    // Trois demandes au même instant ne passent pas à trois.
+    await pool.query('DELETE FROM chapitres_du_jour');
+    const lot = await Promise.all(['x', 'y', 'z'].map((c) => note(c)));
+    assert.ok(lot.filter((r) => r.statut === 200).length <= 2);
+    // 0 : aucun téléchargement, et la phrase le dit.
+    await api('PUT', `/admin/users/${L.id}/quotas`, A, { chapitresJour: 0 });
+    assert.match((await note('c4')).corps.error, /ne peut pas télécharger/);
+    await api('DELETE', `/admin/users/${L.id}/quotas`, A);
+    assert.strictEqual((await note('c4')).statut, 200);
+});

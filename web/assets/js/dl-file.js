@@ -48,7 +48,7 @@
     let enMarche = false;
     let battement = null;
     let enCoursInfo = null;    // { chapterId, fait, total }
-    let enAttente = '';        // DL-03 : 'wifi' | 'secteur' | 'plage' — la condition qui manque
+    let enAttente = '';        // DL-03 : 'wifi' | 'secteur' | 'plage' | 'quota' — la condition qui manque
     let reessai = null;
 
     // ── Lecture et écriture de l'état ───────────────────────
@@ -145,6 +145,8 @@
             // L'annulation n'est pas un échec : c'est une demande. On retire
             // l'entrée sans la compter contre la source.
             if (e && e.message === '__cancelled__') { retirer(item.chapterId); return true; }
+            // CPT-15 : la limite du jour n'est pas un échec du chapitre. La file attend.
+            if (e?.code === 'QUOTA_TELECHARGEMENTS') { enAttente = 'quota'; return false; }
             const etat = lire();
             const it = etat.items.find(x => x.chapterId === item.chapterId);
             if (it) {
@@ -188,6 +190,7 @@
                 if (!prendreVerrou()) break;       // une autre page s'en charge
                 tenirVerrou();
                 await traiter(item);
+                if (enAttente === 'quota') { reessai = setTimeout(tourner, 1800000); break; }
             }
         } finally {
             enMarche = false;

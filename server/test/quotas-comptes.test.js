@@ -10,6 +10,8 @@ test('valider : quota en Mo entier, sources en liste non vide', () => {
     assert.strictEqual(Q.valider({ importsMo: 1.5 }).champ, 'importsMo');
     assert.strictEqual(Q.valider({ importsMo: Q.IMPORTS_MAX_MO + 1 }).champ, 'importsMo');
     assert.deepStrictEqual(Q.valider({ sources: ['a', 'a', 'b'] }), { limites: { sources: ['a', 'b'] } });
+    assert.deepStrictEqual(Q.valider({ chapitresJour: '0' }), { limites: { chapitresJour: 0 } });
+    assert.strictEqual(Q.valider({ chapitresJour: 2.5 }).champ, 'chapitresJour');
     assert.strictEqual(Q.valider({ sources: [] }).champ, 'sources');
     assert.strictEqual(Q.valider({ sources: ['../x'] }).champ, 'sources');
     assert.deepStrictEqual(Q.valider(null), { limites: {} });

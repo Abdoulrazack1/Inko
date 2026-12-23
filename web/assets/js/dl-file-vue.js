@@ -41,7 +41,7 @@
                 <h2 id="dfTitre">File d’attente</h2>
                 <span class="df-compte">${`${items.length} chapitre${items.length > 1 ? 's' : ''}${rates ? ` · ${rates} en échec` : ''}${pause ? ' · en pause' : ''}`}</span>
                 <div class="df-gestes">
-                    ${attente ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
+                    ${attente && attente !== 'quota' ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqForcer">Télécharger quand même</button>` : ''}
                     ${rates ? MH.html`<button type="button" class="btn btn-secondary btn-sm" id="dlqRates">Relancer les échecs</button>` : ''}
                     <button type="button" class="btn btn-secondary btn-sm" id="dlqPause">${pause ? 'Reprendre' : 'Mettre en pause'}</button>
                     <button type="button" class="btn btn-ghost btn-sm" id="dlqVider">Vider</button>

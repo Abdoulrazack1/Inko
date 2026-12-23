@@ -150,6 +150,8 @@ POST /me/migrate  Fait passer une série à une autre source  | Moves a series t
 POST /me/migrate/:id/annuler  Revient à la source d’avant  | Goes back to the previous source
 
 == Lecture : où tu en es, ce que tu as lu  | Reading : where you are, what you’ve read
+GET /me/telechargements  Combien de chapitres téléchargés aujourd’hui, et ta limite  | How many chapters downloaded today, and your limit
+POST /me/telechargements  Annonce un chapitre à garder sur un appareil ; refusé au-delà de ta limite du jour  | Announces a chapter to keep on a device; refused beyond your daily limit
 GET /me/progress  Ta position dans chaque série  | Your position in each series
 PUT /me/progress/:mangaId  Enregistre ta position  | Saves your position
 DELETE /me/progress/:mangaId  Oublie ta position  | Forgets your position
@@ -382,7 +384,7 @@ DELETE /admin/users/:id/2fa  Retire la double authentification d’un compte blo
 GET /admin/users/:id/parental  Les limites d’un profil enfant  | A child profile’s limits
 PUT /admin/users/:id/parental  Pose les limites d’un profil enfant  | Sets a child profile’s limits
 DELETE /admin/users/:id/parental  Retire les limites d’un profil enfant  | Removes a child profile’s limits
-GET /admin/users/:id/quotas  Le quota d’imports et les sources permises d’un compte  | An account’s import quota and allowed sources
+GET /admin/users/:id/quotas  Les limites d’un compte : imports, chapitres par jour, sources permises  | An account’s limits: imports, chapters per day, allowed sources
 PUT /admin/users/:id/quotas  Change le quota d’un compte  | Changes an account’s quota
 DELETE /admin/users/:id/quotas  Retire le quota d’un compte  | Removes an account’s quota
 GET /admin/inscriptions  Qui peut créer un compte, et les invitations en cours  | Who can create an account, and pending invitations

@@ -1436,6 +1436,9 @@
             doubleAuthSecours:     (code) => post('/me/2fa/secours', { code }),
             doubleAuthDesactiver:  (code) => post('/me/2fa/desactiver', { code }),
             // CPT-17 : mon compte chez le fournisseur d'identité, et son réglage (administrateur).
+// CPT-15 : la limite du jour ; `noter` est refusé (429) au-delà.
+            telechargements:     ()         => get('/me/telechargements'),
+            noterTelechargement: (chapitre) => post('/me/telechargements', { chapitre }),
             oidc:        ()          => get('/me/oidc'),
             oidcLier:    (motDePasse) => post('/me/oidc/lier', motDePasse ? { motDePasse } : {}),
             oidcDelier:  ()          => del('/me/oidc'),

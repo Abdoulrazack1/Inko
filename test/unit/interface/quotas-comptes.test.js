@@ -20,3 +20,8 @@ test('erreurs dites en clair', () => {
     assert.match(lireFormulaire({ importsMo: '-3', toutes: true, sources: [] }).erreur, /nombre entier/);
     assert.match(lireFormulaire({ importsMo: '', toutes: false, sources: [] }).erreur, /au moins une source/);
 });
+test('chapitres par jour : vide, zéro, ou une faute', () => {
+    const lu = (c) => JSON.parse(JSON.stringify(lireFormulaire({ importsMo: '', chapitresJour: c, toutes: true, sources: [] })));
+    assert.deepStrictEqual([lu(''), lu('0'), lu('20')], [{ corps: {} }, { corps: { chapitresJour: 0 } }, { corps: { chapitresJour: 20 } }]);
+    assert.match(lu('2,5').erreur, /nombre entier/);
+});
