@@ -304,6 +304,11 @@ test('isAdultManga reconnaît le classement pornographique', () => {
     assert.strictEqual(MH.isAdultManga({ contentRating: 'pornographic' }), true);
     assert.strictEqual(MH.isAdultManga({ contentRating: 'safe' }), false);
     assert.strictEqual(MH.isAdultManga({}), false);
+    // Une source peut l'être en entier : on la passe par son identifiant ou par sa fiche.
+    MH._sourcesAdultes = new Set(['rouge']);
+    assert.strictEqual(MH.isAdultManga({}, 'rouge'), true);
+    assert.strictEqual(MH.isAdultManga({}, 'bleue'), false);
+    assert.strictEqual(MH.isAdultManga({}, true), true);
 });
 
 test('nsfwCardAttrs marque la carte pour que le CSS puisse la flouter', () => {

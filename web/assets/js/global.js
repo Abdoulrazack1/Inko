@@ -531,7 +531,7 @@
             return window.MH._sourceTypes;
         try {
             const list = await window.API.sources.list();
-            const map = {}, units = {}, noms = {};
+            const map = {}, units = {}, noms = {}, adultes = new Set();
             (list || []).forEach(s => {
                 map[s.id] = s.type || 'manga';
                 units[s.id] = s.unit || 'chapter';
@@ -539,10 +539,12 @@
                 // « weebcentral ». On lit le nom au même endroit et au même
                 // moment que le type — un second cache divergerait.
                 if (s.name) noms[s.id] = s.name;
+                if (s.nsfw) adultes.add(s.id);
             });
             window.MH._sourceTypes = map;
             window.MH._sourceUnits = units;
             window.MH._sourceNoms = noms;
+            window.MH._sourcesAdultes = adultes;
             _sourceTypesAt = Date.now();
         } catch (e) { window.MH._sourceTypes = window.MH._sourceTypes || {}; }
         return window.MH._sourceTypes;
@@ -1314,8 +1316,9 @@
     window.MH.setNsfwAllowed = function (on) {
         try { localStorage.setItem('inko_nsfw_show', on ? '1' : '0'); } catch (e) { window.MH?.err?.('global.js', e); }
     };
+    // Une source peut être pour adultes en entier : son identifiant suffit.
     window.MH.isAdultManga = function (m, srcNsfw) {
-        return !!srcNsfw || /^(erotica|pornographic|adult|hentai|nsfw|smut)$/i.test((m && m.contentRating) || '');
+        return srcNsfw === true || !!(typeof srcNsfw === 'string' && window.MH._sourcesAdultes?.has(srcNsfw)) || /^(erotica|pornographic|adult|hentai|nsfw|smut)$/i.test((m && m.contentRating) || '');
     };
     // Attributs à poser sur la carte (<a>) d'une œuvre adulte quand le filtre est actif
     window.MH.nsfwCardAttrs = function (m, srcNsfw) {

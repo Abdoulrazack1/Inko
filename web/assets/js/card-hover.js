@@ -108,7 +108,8 @@
 
     async function onEnter(card) {
         const id = card.dataset.mangaId;
-        if (!id) return;
+        // Une couverture voilée ne se dévoile pas au survol.
+        if (!id || card.querySelector('a[data-nsfw]')) return;
         clearTimeout(hideTimer);
         clearTimeout(showTimer);
         showTimer = setTimeout(async () => {

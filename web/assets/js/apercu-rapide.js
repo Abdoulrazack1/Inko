@@ -42,12 +42,12 @@
         .filter((g, i, t) => g && t.indexOf(g) === i)
         .slice(0, 8);
 
-    function corpsHTML(m, src) {
+    function corpsHTML(m, src, voilee) {
         const meta = [m.author, STATUTS[m.status], m.year].filter(Boolean).join(' · ');
         const genres = genresDe(m);
         return MH.html`
             <div class="ar-tete">
-                <img class="ar-couv" src="${MH.brut(MH.cover(m.cover || m.coverThumb, MH.placeholderCover(m.id)))}" alt="" loading="lazy">
+                <img class="ar-couv"${MH.brut(voilee ? ' data-nsfw="1"' : '')} src="${MH.brut(MH.cover(m.cover || m.coverThumb, MH.placeholderCover(m.id)))}" alt="" loading="lazy">
                 <div class="ar-infos">
                     <h2 class="ar-titre">${m.title || m.id}</h2>
                     ${meta && MH.html`<p class="ar-meta">${meta}</p>`}
@@ -85,6 +85,8 @@
         const coeur = ctx.carte?.querySelector?.('.card-fav-btn[data-fav]');
         const dejaLa = () => !!coeur?.classList.contains('is-fav');
         const href = ctx.href || `serie.html?id=${encodeURIComponent(ctx.id)}&source=${encodeURIComponent(src)}`;
+        // Pour adultes et encore voilée : elle le reste ici, et s'ouvre en demandant.
+        const lienVoile = ctx.carte?.querySelector?.('a[data-nsfw]');
         const actions = [];
         if (coeur) {
             actions.push({
@@ -97,7 +99,7 @@
                 },
             });
         }
-        actions.push({ libelle: 'Ouvrir la fiche', principal: !coeur, onClick: () => { window.location.href = href; } });
+        actions.push({ libelle: 'Ouvrir la fiche', principal: !coeur, onClick: () => { if (lienVoile) lienVoile.click(); else window.location.href = href; } });
 
         const corps = document.createElement('div');
         corps.className = 'ar-corps';
@@ -112,7 +114,7 @@
             return f;
         }
         corps.removeAttribute('aria-busy');
-        corps.innerHTML = corpsHTML({ id: ctx.id, title: ctx.titre, ...(m || {}) }, src);
+        corps.innerHTML = corpsHTML({ id: ctx.id, title: ctx.titre, ...(m || {}) }, src, !!lienVoile);
         const ligne = corps.querySelector('[data-ar-chap]');
         try {
             const r = await window.API.mangas.chaptersFor(src, ctx.id, { limit: 500 });

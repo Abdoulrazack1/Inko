@@ -1665,15 +1665,22 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
 }
 .h-scroll::-webkit-scrollbar { display: none; }
 
-/* ── Contenu adulte flouté (audit N20) ───────────────────── */
-a[data-nsfw] .manga-card-cover,
-.se-card[data-nsfw] .se-cover { position: relative; }
-a[data-nsfw] .manga-card-cover img,
-.se-card[data-nsfw] .se-cover img { filter: blur(16px) saturate(.6); }
-a[data-nsfw] .manga-card-cover::after,
-.se-card[data-nsfw] .se-cover::after {
+/* ── Contenu adulte flouté (audit N20) ─────────────────────
+   Le lien d'une carte est à côté de sa couverture, plus autour : la règle
+   qui visait l'intérieur du lien ne voilait plus rien dans le catalogue. */
+[data-nsfw] ~ :is(.manga-card-cover, .shelf-cover),
+[data-nsfw] :is(.se-cover, .manga-card-cover) { position: relative; overflow: hidden; }
+[data-nsfw] ~ :is(.manga-card-cover, .shelf-cover) img,
+[data-nsfw] :is(.se-cover, .manga-card-cover) img,
+.ar-couv[data-nsfw] { filter: blur(16px) saturate(.6); }
+/* Agrandie, l'image floue remplit son cadre jusqu'aux bords. */
+[data-nsfw] ~ :is(.manga-card-cover, .shelf-cover) img,
+[data-nsfw] :is(.se-cover, .manga-card-cover) img { transform: scale(1.15); }
+[data-nsfw] ~ :is(.manga-card-cover, .shelf-cover)::after,
+[data-nsfw] :is(.se-cover, .manga-card-cover)::after {
   content: '+18';
-  position: absolute; inset: 0;
+  /* Défait la zone de toucher que tout lien porte dans son ::after. */
+  position: absolute; inset: 0; transform: none; width: auto; height: auto;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: var(--t-m); letter-spacing: .5px;
   color: var(--sur-couleur); background: rgba(0,0,0,.35);
