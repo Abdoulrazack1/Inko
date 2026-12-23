@@ -29,7 +29,7 @@
 /* ── La révision ── */
 .mt-revise { overflow: hidden; }
 .mt-revision { position: fixed; z-index: 9000; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; background: var(--bg); overflow-y: auto; }
-.mt-rv-tete { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); padding-top: calc(var(--sp-4) + env(safe-area-inset-top, 0px)); }
+.mt-rv-tete { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-5); padding-top: calc(var(--sp-4) + var(--zone-haut)); }
 .mt-rv-tete[hidden] { display: none; }
 .mt-rv-tete progress { flex: 1; height: 4px; border: 0; border-radius: var(--r-trait); background: var(--bg4); overflow: hidden; appearance: none; -webkit-appearance: none; }
 .mt-rv-tete progress::-webkit-progress-bar { background: var(--bg4); }
@@ -69,7 +69,7 @@ html[data-theme="contrast"] :is(.mt-carte, .mt-choix button), html[data-encre] :
   .mt-sens { grid-column: 1 / -1; }
   .mt-quand { grid-column: 1 / -1; grid-template-columns: 112px auto; align-items: center; justify-content: start; gap: var(--sp-3); margin-top: var(--sp-1); }
   .mt-rv-tete { gap: var(--sp-3); padding-inline: var(--sp-4); }
-  .mt-rv-scene { justify-content: stretch; gap: var(--sp-3); padding: 0 var(--sp-4) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)); }
+  .mt-rv-scene { justify-content: stretch; gap: var(--sp-3); padding: 0 var(--sp-4) calc(var(--sp-4) + var(--zone-bas)); }
   .mt-carte { flex: 1; min-height: 280px; padding: var(--sp-5); }
   .mt-choix { gap: var(--sp-2); }
   .mt-fin { --signe-taille: 260px; flex: 1; margin-top: var(--sp-4); }

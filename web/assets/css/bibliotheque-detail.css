@@ -10,12 +10,12 @@
 .avec-detail .lib2-search { min-width: 140px; }
 .avec-detail .bd-panneau {
   display: block; position: fixed; right: 0; bottom: var(--mh-dock-h, 0px); width: 372px; box-sizing: border-box;
-  top: calc(var(--header-h) + var(--titlebar-h, 0px)); z-index: 90;
+  top: calc(var(--haut-h) + var(--titlebar-h, 0px)); z-index: 90;
   padding: var(--sp-5); overflow-y: auto; overscroll-behavior: contain;
   background: var(--bg2); border-left: 1px solid var(--border);
   animation: bd-entree var(--transition3) backwards;
 }
-:root:not(.tauri-app) .avec-detail .bd-panneau { top: var(--header-h); }
+:root:not(.tauri-app) .avec-detail .bd-panneau { top: var(--haut-h); }
 @keyframes bd-entree { from { opacity: 0; transform: translateX(16px); } }
 @media (prefers-reduced-motion: reduce) { .avec-detail .bd-panneau { animation: none; } }
 

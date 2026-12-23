@@ -154,7 +154,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 ══════════════════════════════════════════════════════════ */
 .sticky-tabs {
   position: sticky;
-  top: var(--header-h);
+  top: var(--haut-h);
   z-index: 50;
   background: var(--bg);
   background: color-mix(in srgb, var(--bg) 96%, transparent);
@@ -770,7 +770,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   /* Au-dessus de la barre du bas : elle cachait la fin du menu. Doublée pour
      Android 8, qui jette env(). */
   .serie-pop { position: fixed; z-index: 96; left: 12px; right: 12px; top: auto; bottom: 76px; min-width: 0;
-    bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 12px); }
+    bottom: calc(var(--mh-barre-onglets, 64px) + var(--zone-bas) + 12px); }
   .serie-pop-item { min-height: 44px; }
   .serie-actions .btn-reprise { flex: 1 1 100%; min-width: 0; padding-inline: var(--sp-4); white-space: normal; }
 }
@@ -851,7 +851,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 .chapter-versions { display: inline-flex; align-items: center; gap: var(--sp-1); padding: var(--sp-0) var(--sp-2); border: 1px solid var(--border2); border-radius: var(--r-pastille); background: none; color: var(--text2); font: inherit; font-size: var(--t-xs); white-space: nowrap; cursor: pointer; }
 .chapter-versions:hover { border-color: var(--text3); color: var(--text); }
 .chap-selection {
-  position: sticky; top: var(--header-h); z-index: 5;
+  position: sticky; top: var(--haut-h); z-index: 5;
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
   padding: var(--sp-2); margin-bottom: var(--sp-2);
   background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--r-controle);
@@ -996,7 +996,7 @@ html[data-encre] .ser-planches a { border: 1px solid var(--text); box-shadow: no
 .couv-cote svg { transform: rotate(90deg); }
 .couv-cote[data-pas="1"] svg { transform: rotate(-90deg); }
 @media (pointer: fine) and (min-width: 821px) { .couv-cote { display: flex; } }
-.couv-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); }
+.couv-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-3) var(--sp-4); padding-bottom: calc(var(--sp-3) + var(--zone-bas)); }
 .couv-barre b { font-family: var(--font-head); font-size: var(--t-l); }
 .couv-barre [data-rang] { flex: 1; color: var(--text2); font-size: var(--t-s); }
 .couv-barre .btn { background: none; border: 1px solid var(--border2); color: var(--text); }

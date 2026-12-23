@@ -38,10 +38,10 @@
         .touches li{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);min-height:36px}
         .touches li>span:last-child{flex:none;display:flex;gap:var(--sp-1)}
         @media (max-width:640px){
-          .mh-modal-veil:has(>.palette){align-items:flex-end;padding:40px 0 0}
+          .mh-modal-veil:has(>.palette){align-items:flex-end;padding:calc(40px + var(--zone-haut)) 0 0}
           .mh-modal-veil>.mh-modal.palette.palette{height:100%;max-height:none}
           .pal-aide{display:none}
-          .pal-liste{padding:0 var(--page-cote) calc(var(--sp-5) + env(safe-area-inset-bottom,0px))}
+          .pal-liste{padding:0 var(--page-cote) calc(var(--sp-5) + var(--zone-bas))}
           .pal-titre{padding:var(--sp-3) 0 var(--sp-2)}
           .cmd-row{padding:var(--sp-1) var(--sp-2)}
           .cmd-row[aria-selected="true"]:not(:focus-visible){background:none}

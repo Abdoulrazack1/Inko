@@ -47,4 +47,4 @@ html[data-theme="contrast"] .db-groupe, html[data-encre] .db-groupe { border: 1p
   .db-couv { width: 72px; }
   .db-ouvrir { min-height: 44px; line-height: 44px; }
 }
-@media (max-width: 900px) { .db-barre { width: auto; bottom: calc(var(--mh-barre-onglets, 64px) + var(--mh-dock-h, 0px) + var(--sp-3) + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 900px) { .db-barre { width: auto; bottom: calc(var(--mh-barre-onglets, 64px) + var(--mh-dock-h, 0px) + var(--sp-3) + var(--zone-bas)); } }

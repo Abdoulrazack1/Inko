@@ -20,7 +20,7 @@
   /* Le coin de la feuille, et l'ombre du cadre qui le découpe. Sous l'en-tête
      et la barre, au-dessus de ce qui défile ; il ne prend aucun clic. */
   body.page-body::after {
-    content: ""; position: fixed; z-index: 990; top: var(--header-h); right: 0; bottom: 0; left: var(--rail-l);
+    content: ""; position: fixed; z-index: 990; top: var(--haut-h); right: 0; bottom: 0; left: var(--rail-l);
     border: solid var(--border); border-width: 1px 0 0 1px; border-top-left-radius: var(--r-carte);
     box-shadow: 0 0 0 24px var(--cadre); pointer-events: none;
   }
@@ -29,7 +29,7 @@
   .header-search input { height: 40px; border-radius: var(--r-pastille); }
 
   .header-nav {
-    display: flex; position: fixed; top: var(--header-h); left: 0; bottom: 0; width: var(--rail-l);
+    display: flex; position: fixed; top: var(--haut-h); left: 0; bottom: 0; width: var(--rail-l);
     flex-direction: column; align-items: stretch; gap: var(--sp-0);
     padding: var(--sp-2) 10px; box-sizing: border-box;
     padding-bottom: calc(var(--sp-3) + var(--mh-dock-h, 0px));
@@ -74,7 +74,7 @@
      L'en-tête sert de poignée, et réduire, agrandir et fermer se posent à
      son bout droit. */
   :root.tauri-app { --titlebar-h: 0px; }
-  #inko-titlebar { left: auto; height: var(--header-h); background: none; border: 0; }
+  #inko-titlebar { left: auto; height: var(--haut-h); background: none; border: 0; }
   #inko-titlebar .tb-brand { display: none; }
   .tauri-app .site-header { padding-right: 150px; }
 

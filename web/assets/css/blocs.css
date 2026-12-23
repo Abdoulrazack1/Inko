@@ -146,7 +146,7 @@ html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px so
   from { opacity: 0; transform: translateY(12px); }
 }
 @media (max-width: 1024px) {
-  #mh-annonces { right: var(--page-cote); left: var(--page-cote); bottom: 76px; bottom: calc(var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--sp-3) + env(safe-area-inset-bottom, 0px)); width: auto; max-width: 560px; margin: 0 auto; }
+  #mh-annonces { right: var(--page-cote); left: var(--page-cote); bottom: 76px; bottom: calc(var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--sp-3) + var(--zone-bas)); width: auto; max-width: 560px; margin: 0 auto; }
   .annonce > div > * { flex: 1; min-height: 44px; }
 }
 
@@ -159,7 +159,7 @@ html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px so
 #inko-music:not(.pret) { visibility: hidden; }
 #btnBackTop { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); box-shadow: var(--e-souleve); cursor: pointer; translate: 0 calc(-1 * var(--mh-dock-h, 0px)); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity var(--transition), transform var(--transition); }
 #btnBackTop.vu { opacity: 1; transform: none; pointer-events: auto; }
-@media (max-width: 1024px) { #btnBackTop { bottom: 80px; bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 16px); } }
+@media (max-width: 1024px) { #btnBackTop { bottom: 80px; bottom: calc(var(--mh-barre-onglets, 64px) + var(--zone-bas) + 16px); } }
 
 /* La recherche de l'en-tête. */
 #searchOptAll { justify-content: center; border-top: 1px solid var(--border); color: var(--accent-text); font-size: var(--t-s); font-weight: 500; }
@@ -215,3 +215,8 @@ html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px so
   -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--text);
 }
 .reader-scrub::-moz-range-thumb, .rs-range::-moz-range-thumb, .lecteur-pied input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--text); }
+
+/* ── Clavier du téléphone ouvert (UXD-15, natif.js) ──
+   La place qui reste est pour le champ et ce qu'il cherche. */
+html[data-clavier] { --mh-barre-onglets: 0px !important; --mh-dock-h: 0px !important; }
+html[data-clavier] :is(.mobile-nav, .lecteur-pied, #inko-music, #btnBackTop) { display: none; }

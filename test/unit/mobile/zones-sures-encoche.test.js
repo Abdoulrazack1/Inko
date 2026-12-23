@@ -1,35 +1,15 @@
 // ============================================================
-// test/unit/mobile/zones-sures-encoche.test.js — l'encoche ne mord rien, et ce
-// n'est pas un hasard
+// test/unit/mobile/zones-sures-encoche.test.js — ce qui touche un bord de
+// l'écran s'arrête avant l'heure, l'encoche et la barre de gestes (UXD-15)
 // ------------------------------------------------------------
-// Item du chantier : « Vérifier les zones sûres sur encoche ». Vérifié,
-// et il n'y a rien à corriger — mais pour une raison qu'il faut écrire,
-// sinon elle se perdra.
+// Toutes les pages vont jusqu'aux bords (`viewport-fit=cover`) : Android 15
+// l'impose, et le fond de l'application y gagne. Le prix, c'est que chaque
+// élément collé à un bord doit compter avec les zones du système, par
+// `--zone-haut`, `--zone-bas`, `--zone-gauche` et `--zone-droite`
+// (global.css). Une règle oubliée, et un bouton passe sous l'heure.
 //
-// Relevé : neuf éléments sont collés à un bord de l'écran en
-// `position: fixed` — l'en-tête, la barre de navigation mobile, le dock
-// musical, la barre du lecteur d'images, celle du lecteur de texte,
-// celle du lecteur local, l'en-tête de comparaison, la barre de
-// progression et la barre de titre du bureau. Deux seulement tiennent
-// compte de `env(safe-area-inset-*)`.
-//
-// Ce serait un défaut si l'application entrait dans la zone de
-// l'encoche. Elle n'y entre jamais :
-//
-//   · aucune des 26 pages ne déclare `viewport-fit=cover` ;
-//   · le projet Android ne pose nulle part
-//     `windowLayoutInDisplayCutoutMode` / `shortEdges` ;
-//   · le mode immersif du lecteur passe par `requestFullscreen()`, qui
-//     masque la barre d'état mais respecte l'encoche sans cet opt-in.
-//
-// Sans opt-in, le système réduit lui-même la fenêtre et
-// `env(safe-area-inset-*)` vaut 0. Les deux usages existants sont donc
-// une ceinture par-dessus les bretelles — inoffensifs.
-//
-// CE TEST tient l'implication, pas l'état : le jour où quelqu'un ajoute
-// `viewport-fit=cover` — pour gagner les quelques pixels sous la barre
-// d'état —, les neuf éléments deviennent d'un coup des défauts réels. Le
-// test échoue alors, et dit quoi faire.
+// Le parcours réel, zones simulées, est dans test/e2e/bord-a-bord.spec.js. Ici,
+// on relit les feuilles : la nouvelle barre de demain sera vue aussi.
 'use strict';
 
 const { test } = require('node:test');
@@ -39,74 +19,71 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..', '..');
 const CSS_DIR = path.join(RACINE, 'web', 'assets', 'css');
-
 const pages = fs.readdirSync(path.join(RACINE, 'web')).filter((f) => f.endsWith('.html'));
-const couvre = pages.filter((p) => /viewport-fit\s*=\s*cover/
-    .test(fs.readFileSync(path.join(RACINE, 'web', p), 'utf8')));
+
+/** Tout ce qui suit la zone, directement ou par une mesure qui l'inclut. */
+const SUIT = /--zone-|--haut-h|--reader-(?:tb|nu)/;
+
+/**
+ * Collés à un bord, et pourtant à leur place. Chaque ligne dit pourquoi.
+ */
+const HORS_SUJET = {
+    '.nt-cloche-tete': 'en haut de sa propre feuille, pas de l’écran',
+    '.nt-cloche-tout': 'en bas de sa propre feuille',
+    '.cmp-tete': 'en haut de la planche comparée',
+    '.liste-reglage .list-modal-foot': 'au pied de sa fenêtre, qui porte la marge',
+    '#readerDim, #readerWarm': 'un voile de couleur sur tout l’écran',
+    '.eula-attente': 'un voile, son texte est au centre',
+    '.im-voile': 'un voile, son texte est au centre',
+    '.hub-plein': 'son en-tête et son pied portent la marge (.hub-tete, .hub-corps)',
+    '.mt-revision': 'son en-tête et sa scène portent la marge',
+    '#inko-titlebar': 'la barre de titre de Windows, sans zone du système',
+    'select::picker(select)': 'la liste elle-même ; sa marge est dans le même bloc',
+    '#inko-music': 'au-dessus des onglets au téléphone ; au bord sur grand écran',
+};
 
 /** Les règles `position: fixed|sticky` ancrées à un bord haut ou bas. */
 function collesAuBord() {
     const out = [];
     for (const f of fs.readdirSync(CSS_DIR).filter((x) => x.endsWith('.css'))) {
-        const src = fs.readFileSync(path.join(CSS_DIR, f), 'utf8').replace(/\r\n/g, '\n');
+        const src = fs.readFileSync(path.join(CSS_DIR, f), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
         for (const m of src.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
             const corps = m[2];
             if (!/position:\s*(fixed|sticky)/.test(corps)) continue;
             if (!/\b(top|bottom):\s*0/.test(corps)) continue;
-            out.push({
-                fichier: f,
-                sel: m[1].trim().split('\n').pop().trim(),
-                sur: /safe-area-inset/.test(corps),
-            });
+            out.push({ fichier: f, sel: m[1].trim().split('\n').pop().trim(), sur: SUIT.test(corps) });
         }
     }
     return out;
 }
 
-test('aucune page n’entre dans la zone de l’encoche', () => {
-    // C'est CE fait qui rend les neuf éléments inoffensifs. S'il change,
-    // le test suivant prend le relais.
-    assert.deepEqual(couvre, [],
-        'ces pages déclarent viewport-fit=cover : les éléments collés aux '
-        + 'bords doivent alors tenir compte de env(safe-area-inset-*) — '
-        + `voir le test suivant.\n  ${couvre.join('\n  ')}`);
+test('toutes les pages vont jusqu’aux bords de l’écran', () => {
+    const sans = pages.filter((p) => !/<meta name="viewport"[^>]*viewport-fit=cover/.test(fs.readFileSync(path.join(RACINE, 'web', p), 'utf8')));
+    assert.deepEqual(sans, [], 'une seule page sans l’option, et l’application change de cadre en y entrant');
 });
 
-test('et le projet Android ne demande pas l’encoche non plus', () => {
-    const racine = path.join(RACINE, 'android', 'app', 'src', 'main');
-    if (!fs.existsSync(racine)) return;            // pas de projet Android ici
-    const fautes = [];
-    const parcourir = (d) => {
-        for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-            const p = path.join(d, e.name);
-            if (e.isDirectory()) {
-                // `assets/public` est la COPIE du site : déjà couverte plus haut.
-                if (e.name === 'public' || e.name === 'node_modules') continue;
-                parcourir(p); continue;
-            }
-            if (!/\.(xml|java|kt)$/.test(e.name)) continue;
-            const s = fs.readFileSync(p, 'utf8');
-            if (/windowLayoutInDisplayCutoutMode|shortEdges|LAYOUT_IN_DISPLAY_CUTOUT/.test(s)) {
-                fautes.push(path.relative(RACINE, p));
-            }
-        }
-    };
-    parcourir(racine);
-    assert.deepEqual(fautes, [],
-        `ces fichiers demandent la zone de l’encoche :\n  ${fautes.join('\n  ')}`);
-});
-
-test('si jamais on y entre, tout ce qui touche un bord doit s’en protéger', () => {
-    // L'implication, pas l'état. Tant que la condition est fausse, ce
-    // test ne demande rien ; le jour où elle devient vraie, il énumère
-    // exactement ce qu'il reste à faire.
-    if (!couvre.length) {
-        assert.ok(collesAuBord().length > 0, 'le relevé trouve bien des éléments collés');
-        return;
+test('Android est prévenu avant la première page, et ses barres sont transparentes', () => {
+    const conf = JSON.parse(fs.readFileSync(path.join(RACINE, 'capacitor.config.json'), 'utf8'));
+    assert.equal(conf.plugins.SystemBars.initialViewportFitValueHint, 'cover');
+    const java = fs.readFileSync(path.join(RACINE, 'android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile', 'BarresPlugin.java'), 'utf8');
+    for (const appel of ['setStatusBarColor(Color.TRANSPARENT)', 'setNavigationBarColor(Color.TRANSPARENT)', 'setNavigationBarContrastEnforced(false)']) {
+        assert.ok(java.includes(appel), appel);
     }
-    const nus = collesAuBord().filter((r) => !r.sur)
-        .map((r) => `${r.fichier} — ${r.sel}`);
-    assert.deepEqual(nus, [],
-        'viewport-fit=cover est actif : ces éléments collés à un bord n’ont '
-        + `aucun env(safe-area-inset-*) et passeront sous l’encoche :\n  ${nus.join('\n  ')}`);
+});
+
+test('ce qui est collé à un bord compte avec les zones du système', () => {
+    const releve = collesAuBord();
+    assert.ok(releve.length > 8, 'le relevé trouve bien des éléments collés');
+    const nus = releve.filter((r) => !r.sur && !(r.sel in HORS_SUJET)).map((r) => `${r.fichier} — ${r.sel}`);
+    assert.deepEqual(nus, [], 'ajoute var(--zone-haut) ou var(--zone-bas) à ces règles');
+});
+
+test('les zones valent zéro quand le navigateur ne les connaît pas', () => {
+    // Un `env()` écrit hors de @supports resterait tel quel dans la WebView
+    // d'Android 8, et toute mesure qui en dépend serait jetée.
+    const css = fs.readFileSync(path.join(CSS_DIR, 'global.css'), 'utf8');
+    for (const z of ['haut', 'bas', 'gauche', 'droite']) assert.match(css, new RegExp(`--zone-${z}: 0px`));
+    const ailleurs = fs.readdirSync(CSS_DIR).filter((f) => f.endsWith('.css'))
+        .flatMap((f) => (fs.readFileSync(path.join(CSS_DIR, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/env\(safe-area/g) || []).map(() => f));
+    assert.deepEqual([...new Set(ailleurs)], ['global.css'], 'lis --zone-*, pas env()');
 });

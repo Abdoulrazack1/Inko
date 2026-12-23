@@ -61,7 +61,7 @@ const cssSeul = (css) => css.replace(/\/\*[\s\S]*?\*\//g, ' ');
 const FATAL_JS = [
     [/\?\./g, 'chaînage optionnel `?.`', 'Chrome 80'],
     [/\?\?=/g, 'affectation `??=`', 'Chrome 85'],
-    [/\?\?/g, 'coalescence `??`', 'Chrome 80'],
+    [/(?<!\\)\?\?/g, 'coalescence `??`', 'Chrome 80'],
     [/\|\|=/g, 'affectation `||=`', 'Chrome 85'],
     [/&&=/g, 'affectation `&&=`', 'Chrome 85'],
     [/^\s*#[A-Za-z_$][\w$]*\s*[=;(]/gm, 'champ privé de classe `#x`', 'Chrome 74'],

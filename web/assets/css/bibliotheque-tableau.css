@@ -3,7 +3,7 @@
 /* ── Tableau : une série par ligne, colonnes alignées par --lt-colonnes ── */
 .lib2-table { display: block; border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); }
 .lt-tete, .lt-rangee { display: grid; grid-template-columns: var(--lt-colonnes); align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); }
-.lt-tete { position: sticky; top: var(--header-h); z-index: 2; min-height: 44px; background: var(--bg2); border-bottom: 1px solid var(--border2); border-radius: var(--r-carte) var(--r-carte) 0 0; color: var(--text3); font-size: var(--t-xs); font-weight: 600; }
+.lt-tete { position: sticky; top: var(--haut-h); z-index: 2; min-height: 44px; background: var(--bg2); border-bottom: 1px solid var(--border2); border-radius: var(--r-carte) var(--r-carte) 0 0; color: var(--text3); font-size: var(--t-xs); font-weight: 600; }
 .lt-tri { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .lt-tri:hover, .lt-tri.on { color: var(--text); }
 .lt-tri i { display: flex; }

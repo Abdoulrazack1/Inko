@@ -870,7 +870,7 @@
                garde la première — sans ce doublon il jetterait bottom tout
                entier et le bandeau irait se coller EN HAUT de l'écran. */
             bottom:12px;
-            bottom:calc(12px + var(--mh-barre-onglets, 0px) + env(safe-area-inset-bottom, 0px))}
+            bottom:calc(12px + var(--mh-barre-onglets, 0px) + var(--zone-bas))}
         .mh-bandeau.visible{opacity:1;transform:none}
         .mh-bandeau-txt{flex:1 1 auto;min-width:0}
         .mh-bandeau-action{flex:0 0 auto;
@@ -1105,9 +1105,10 @@
         .mh-modal-btn.danger:hover{background:color-mix(in srgb,var(--hanko) 86%,black)}
         /* Téléphone : la fenêtre monte du bas, ses boutons sous le pouce. */
         @media (max-width:640px){
-          .mh-modal-veil{align-items:flex-end;padding:40px 0 0}
+          .mh-modal-veil{align-items:flex-end;padding:calc(40px + var(--zone-haut)) 0 0}
           .mh-modal-veil>.mh-modal.mh-modal{--mh-bord:20px;width:100%;max-width:none;max-height:100%;border-width:1px 0 0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-          .mh-modal>.mh-modal-actions:last-child{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+          .mh-modal::after{height:calc(20px + var(--zone-bas))}
+          .mh-modal>.mh-modal-actions:last-child{padding-bottom:calc(16px + var(--zone-bas))}
           .mh-modal-actions>*{flex:1 1 0;min-height:48px}
         }`);
     /**

@@ -84,7 +84,7 @@ label.nt-canal { cursor: pointer; }
 }
 @media (min-width: 1100px) {
   .nt-colonnes { grid-template-columns: minmax(0, 1fr) 320px; }
-  .nt-cote { position: sticky; top: calc(var(--header-h) + var(--sp-5)); }
+  .nt-cote { position: sticky; top: calc(var(--haut-h) + var(--sp-5)); }
 }
 
 /* ── MOB-01 / MOB-02 : les notifications au doigt ────────── */

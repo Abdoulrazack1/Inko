@@ -311,7 +311,7 @@
     flex-direction: column;
     gap: var(--sp-3);
     position: sticky;
-    top: calc(var(--header-h) + 92px);
+    top: calc(var(--haut-h) + 92px);
     align-self: start;
     max-height: calc(100vh - 180px);
     overflow-y: auto;
@@ -409,7 +409,7 @@
 
 /* Note d'un signet : même habillage que les réglages, ancrée sous la barre. */
 .signet-pop {
-  position: fixed; top: 64px; right: 16px; z-index: 1000;
+  position: fixed; top: calc(64px + var(--reader-tb)); right: 16px; z-index: 1000;
   width: 320px; max-width: calc(100vw - 32px);
   background: var(--bg2); border: 1px solid var(--border2);
   border-radius:  var(--r-carte); box-shadow: var(--e-modal);
@@ -427,7 +427,7 @@
 
 /* Barre de progression fine sous la toolbar */
 .reader-progressbar {
-  position: sticky; top: 0; z-index: 60;
+  position: sticky; top: var(--reader-nu); z-index: 60;
   height: var(--jauge-fine); background: var(--bg3);
   /* Audit AMEL-19 : la barre devient un point de navigation. 3 px est trop
      fin pour être visé à la souris ; on l'agrandit au survol et on ajoute une
@@ -557,7 +557,7 @@ body.reader-fullscreen .reader-page-img { max-height: 100vh; }
 body.reader-immersive::after {
   content: "I ou Échap pour quitter";
   position: fixed;
-  bottom: 14px; left: 50%;
+  bottom: calc(14px + var(--zone-bas)); left: 50%;
   transform: translateX(-50%);
   background: rgba(0,0,0,.6);
   color: rgba(255,255,255,.7);
@@ -624,7 +624,7 @@ body.reader-immersive .reader-pages-area.paged {
   max-height: 100vh;
 }
 /* La pastille de pagination reste visible en bas de la fenêtre */
-.reader-pages-area.paged .page-counter-badge { position: fixed; bottom: 14px; }
+.reader-pages-area.paged .page-counter-badge { position: fixed; bottom: calc(14px + var(--zone-bas)); }
 /* La barre de navigation donne déjà « 1 / 4 » : quand elle est à l'écran, la
    pastille se tait. Elle reste en immersif et en plein écran, sans barre. */
 body.reader-nav-vue .page-counter-badge { display: none; }
@@ -698,7 +698,7 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 .reader-thumbnails { margin-top: var(--sp-3); }
 /* Chapitre lu sur une source de secours : on le dit, une ligne. */
 .bandeau-secours {
-  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
+  position: fixed; left: 50%; top: calc(66px + var(--reader-tb)); transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
   display: flex; gap: 10px; align-items: center; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
   padding: 10px var(--sp-3) 10px var(--sp-4); border-radius:  var(--r-carte); font-size: var(--t-s);
   background: var(--bg2); color: var(--text);
@@ -708,7 +708,7 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 
 /* Un autre appareil est allé plus loin dans la série : une ligne, pas un voile. */
 .autre-appareil {
-  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
+  position: fixed; left: 50%; top: calc(66px + var(--reader-tb)); transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
   display: flex; flex-wrap: wrap; gap: var(--sp-2) 10px; align-items: center;
   width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
   padding: 10px 36px 10px var(--sp-4); border-radius:  var(--r-carte); font-size: var(--t-s);
@@ -745,9 +745,9 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 .lecteur-heure {
   position: fixed; z-index: 77;
   right: 8px;
-  right: calc(8px + env(safe-area-inset-right, 0px));
+  right: calc(8px + var(--zone-droite));
   bottom: 6px;
-  bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(6px + var(--zone-bas));
   padding: 2px var(--sp-2); border-radius: var(--r-controle);
   background: rgba(0, 0, 0, .6); color: var(--sur-couleur); font-size: var(--t-xs);
   font-variant-numeric: tabular-nums; pointer-events: none;
@@ -787,7 +787,7 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 
 /* LEC-04 : tiroir des chapitres, à gauche, pleine hauteur. */
 .reader-tiroir {
-  position: fixed; left: 0; top: 0; bottom: 0; z-index: 121;
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 121; padding: var(--zone-haut) 0 var(--zone-bas) var(--zone-gauche);
   width: min(360px, 90vw);
   display: flex; flex-direction: column;
   background: var(--bg2); border-right: 1px solid var(--border2);

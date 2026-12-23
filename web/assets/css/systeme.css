@@ -15,18 +15,18 @@
 .sy-faits span { color: var(--text2); font-size: var(--t-s); }
 
 /* ── La barre : ce qu'on regarde, et dans quel thème ── */
-.sy-barre { position: sticky; top: var(--header-h); z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-4); padding-top: var(--sp-2); border-bottom: 1px solid var(--border2); background: var(--bg); }
+.sy-barre { position: sticky; top: var(--haut-h); z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-4); padding-top: var(--sp-2); border-bottom: 1px solid var(--border2); background: var(--bg); }
 .sy-barre .onglets { border-bottom: 0; }
 #syTrous:not(:empty) { margin-left: var(--sp-1); color: var(--red-text); font-weight: 700; }
 .sy-themes { display: flex; gap: var(--sp-1); padding-bottom: var(--sp-2); }
 
 /* ── Les composants ── */
 .sy-deux:not([hidden]) { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-top: var(--sp-5); }
-.sy-sommaire { position: sticky; top: calc(var(--header-h) + 76px); display: grid; max-height: calc(100vh - var(--header-h) - 100px); overflow-y: auto; }
+.sy-sommaire { position: sticky; top: calc(var(--haut-h) + 76px); display: grid; max-height: calc(100vh - var(--haut-h) - 100px); overflow-y: auto; }
 .sy-sommaire a { display: flex; align-items: center; min-height: 34px; padding: 0 var(--sp-3); border-radius: var(--r-controle); color: var(--text2); font-size: var(--t-s); text-decoration: none; }
 .sy-sommaire a:hover { background: var(--bg2); color: var(--text); }
 .sy-sommaire [aria-current] { background: var(--bg3); color: var(--text); font-weight: 600; }
-.sy-comp { scroll-margin-top: calc(var(--header-h) + 76px); }
+.sy-comp { scroll-margin-top: calc(var(--haut-h) + 76px); }
 .sy-comp + .sy-comp { margin-top: var(--sp-7); }
 .sy-comp h2, .sy-fam h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); }
 .sy-quoi { max-width: 66ch; margin: var(--sp-1) 0 var(--sp-4); color: var(--text2); font-size: var(--t-s); line-height: 1.55; }
