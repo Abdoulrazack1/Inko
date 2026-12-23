@@ -36,6 +36,7 @@ test('les publicités connues partent, une règle à soi masque le reste', async
 
     // Les réglages disent ce qui est parti, et la règle se retire.
     await page.locator('#btnNovelSettings').click();
+    await page.getByRole('tab', { name: 'Lecture' }).click();
     await expect(page.locator('#nsNetVal')).toHaveText('3 retirés');
     await page.locator('#nsNettoyage').click();
     const feuille = page.locator('.mh-feuille');

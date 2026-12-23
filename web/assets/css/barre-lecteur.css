@@ -243,37 +243,22 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .lecteur-pied-etat small { font-size: var(--t-xs); color: var(--text2); }
 }
 
-/* ── Les réglages au téléphone : une feuille en bas ──────────
-   La moitié haute reste à la page : on voit ce qu'on règle. */
-@media (max-width: 600px) {
-  body .novel-settings-pop {
-    top: auto; left: 0; right: 0; bottom: 0; width: auto; max-width: none;
-    max-height: 52vh; padding: 0 var(--sp-4) var(--sp-4);
-    padding-bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
-    border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0;
-    overscroll-behavior: contain; animation: feuilleLecteur .22s var(--ease-out, ease-out);
-  }
-  .novel-settings-pop > .ns-head {
-    position: sticky; top: 0; z-index: 2; margin: 0 calc(-1 * var(--sp-4)); padding: var(--sp-2) var(--sp-4);
-    background: inherit; border-bottom: 1px solid var(--border);
-  }
-  @keyframes feuilleLecteur { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
-}
+@keyframes feuilleLecteur { from { transform: translateY(40%); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ── Les curseurs : une piste discrète, remplie jusqu'au point ── */
-.reader-scrub, .rs-range, .ns-range, .lecteur-pied input[type="range"] {
+.reader-scrub, .rs-range, .lecteur-pied input[type="range"] {
   -webkit-appearance: none; appearance: none; height: 28px; background: none; --sens: to right;
 }
 .reader-scrub[style*="rtl"] { --sens: to left; }
-.reader-scrub::-webkit-slider-runnable-track, .rs-range::-webkit-slider-runnable-track, .ns-range::-webkit-slider-runnable-track, .lecteur-pied input::-webkit-slider-runnable-track {
+.reader-scrub::-webkit-slider-runnable-track, .rs-range::-webkit-slider-runnable-track, .lecteur-pied input::-webkit-slider-runnable-track {
   height: 4px; border-radius: var(--r-pastille); background: linear-gradient(var(--sens), var(--text) var(--p, 0%), var(--border2) var(--p, 0%));
 }
-.reader-scrub::-moz-range-track, .rs-range::-moz-range-track, .ns-range::-moz-range-track, .lecteur-pied input::-moz-range-track { height: 4px; border-radius: var(--r-pastille); background: var(--border2); }
-.reader-scrub::-moz-range-progress, .rs-range::-moz-range-progress, .ns-range::-moz-range-progress, .lecteur-pied input::-moz-range-progress { height: 4px; border-radius: var(--r-pastille); background: var(--text); }
-.reader-scrub::-webkit-slider-thumb, .rs-range::-webkit-slider-thumb, .ns-range::-webkit-slider-thumb, .lecteur-pied input::-webkit-slider-thumb {
+.reader-scrub::-moz-range-track, .rs-range::-moz-range-track, .lecteur-pied input::-moz-range-track { height: 4px; border-radius: var(--r-pastille); background: var(--border2); }
+.reader-scrub::-moz-range-progress, .rs-range::-moz-range-progress, .lecteur-pied input::-moz-range-progress { height: 4px; border-radius: var(--r-pastille); background: var(--text); }
+.reader-scrub::-webkit-slider-thumb, .rs-range::-webkit-slider-thumb, .lecteur-pied input::-webkit-slider-thumb {
   -webkit-appearance: none; width: 20px; height: 20px; margin-top: -8px; border: 0; border-radius: 50%; background: var(--text);
 }
-.reader-scrub::-moz-range-thumb, .rs-range::-moz-range-thumb, .ns-range::-moz-range-thumb, .lecteur-pied input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--text); }
+.reader-scrub::-moz-range-thumb, .rs-range::-moz-range-thumb, .lecteur-pied input::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--text); }
 
 /* ── Le lecteur de mangas au téléphone (UXD-36) ───────────────
    Trois commandes : où l'on est (et la liste des chapitres), le signet, les

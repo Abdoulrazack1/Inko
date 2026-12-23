@@ -122,5 +122,35 @@
     function jauge(r) { r.style.setProperty('--p', ((+r.value - +r.min) / ((+r.max - +r.min) || 1)) * 100 + '%'); }
     document.addEventListener('input', (e) => { const r = /** @type {HTMLInputElement} */ (e.target); if (r.type === 'range') jauge(r); }, true);
 
-    window.MHBarre = { menu, effacer, pied, jauge };
+    /**
+     * Des volets : une partie du panneau à la fois, au clic et aux flèches.
+     * @param {HTMLElement} panneau @param {string} depart @param {(id: string) => void} change
+     */
+    function volets(panneau, depart, change) {
+        const onglets = /** @type {HTMLElement[]} */ ([...panneau.querySelectorAll('[data-volet]')]);
+        const montrer = (id, focus = false) => {
+            for (const b of onglets) {
+                const oui = b.dataset.volet === id;
+                b.setAttribute('aria-selected', String(oui));
+                b.tabIndex = oui ? 0 : -1;
+                document.getElementById(b.getAttribute('aria-controls')).hidden = !oui;
+                if (oui && focus) b.focus();
+            }
+            panneau.querySelector('.rs-corps').scrollTop = 0;
+            change(id);
+        };
+        const liste = panneau.querySelector('[role="tablist"]');
+        liste.addEventListener('click', (e) => { const b = e.target.closest('[data-volet]'); if (b) montrer(b.dataset.volet); });
+        liste.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
+            const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!pas) return;
+            e.preventDefault();
+            e.stopPropagation();   // les flèches tournent la page, partout ailleurs
+            const i = onglets.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+            montrer(onglets[(i + pas + onglets.length) % onglets.length].dataset.volet, true);
+        });
+        montrer(onglets.some((b) => b.dataset.volet === depart) ? depart : onglets[0].dataset.volet);
+    }
+
+    window.MHBarre = { menu, effacer, pied, jauge, volets };
 })();

@@ -126,22 +126,10 @@ window.MHLecteur.panneau = function (L, R) {
                 <div class="rs-volet" role="tabpanel" id="rsVolet-${id}" aria-labelledby="rsOnglet-${id}">${CORPS[id]()}</div>`)}</div>
             <div class="rs-pied">${bascule('rsSerie', !!R.reglagesSerie(), 'Pour cette série seulement', 'Fond, sens, ajustement et couleurs')}</div>`.toString();
         document.body.appendChild(panneau);
-        montrer(panneau, volet);
-        panneau.querySelectorAll('input[type="range"]').forEach((r) => window.MHBarre?.jauge(r));
+        window.MHBarre.volets(panneau, volet, (id) => { volet = id; });
+        panneau.querySelectorAll('input[type="range"]').forEach((r) => window.MHBarre.jauge(r));
         R.applyReaderSettings();   // remplit la note de la nuit progressive
         brancher(panneau);
-    }
-
-    function montrer(panneau, id, focus) {
-        volet = id;
-        for (const b of panneau.querySelectorAll('[data-volet]')) {
-            const oui = b.dataset.volet === id;
-            b.setAttribute('aria-selected', String(oui));
-            b.tabIndex = oui ? 0 : -1;
-            if (oui && focus) b.focus();
-        }
-        for (const v of panneau.querySelectorAll('.rs-volet')) v.hidden = v.id !== 'rsVolet-' + id;
-        panneau.querySelector('.rs-corps').scrollTop = 0;
     }
 
     function brancher(panneau) {
@@ -149,17 +137,6 @@ window.MHLecteur.panneau = function (L, R) {
         const regler = (cle, val, redessiner = false) => R.saveReaderSetting(cle, val, redessiner);
         const quand = (id, evt, fn) => $(id)?.addEventListener(evt, (e) => fn(e.target));
         const interrupteur = (id, cle, apres) => quand(id, 'change', (c) => { regler(cle, c.checked ? '1' : '0'); apres?.(); });
-
-        const onglets = panneau.querySelector('.rs-onglets');
-        onglets.addEventListener('click', (e) => { const b = e.target.closest('[data-volet]'); if (b) montrer(panneau, b.dataset.volet); });
-        onglets.addEventListener('keydown', (e) => {
-            const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-            if (!pas) return;
-            e.preventDefault();
-            e.stopPropagation();   // les flèches tournent la page, partout ailleurs
-            const i = VOLETS.findIndex(([id]) => id === volet);
-            montrer(panneau, VOLETS[(i + pas + VOLETS.length) % VOLETS.length][0], true);
-        });
 
         const refairePlans = () => panneau.querySelectorAll('[data-plan]').forEach((p) => { p.innerHTML = R.planHtml(p.dataset.plan); });
         panneau.querySelectorAll('.rs-seg').forEach((groupeSeg) => groupeSeg.addEventListener('click', (e) => {
