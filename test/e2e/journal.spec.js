@@ -2,6 +2,7 @@
 // Les notes sont simulées : rien n'est écrit dans le compte de test.
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
+const { bloquantes } = require('../helpers/axe');
 test.use({ serviceWorkers: 'block' });
 
 const NOTES = [
@@ -113,4 +114,65 @@ test('un journal vide ne montre qu’un geste : écrire', async ({ page }) => {
     // Le texte vient juste après la série, avant le type et l'humeur.
     const y = async (s) => (await page.locator(s).first().boundingBox()).y;
     expect(await y('#jrEdTexte')).toBeLessThan(await y('.jr-ed-seg'));
+});
+
+// UXD-116 : le mois en couvertures.
+const LU = (jour, ...ids) => ({ jour, series: ids.map((i, k) => ({ mangaId: 'ref-' + i, source: 'mangadex', titre: 'Série ' + i, cover: null, chapitres: 5 - k, de: 1, a: 5 - k })) });
+async function ouvrirMois(page, appels = []) {
+    await ouvrir(page, NOTES);
+    await page.route(/\/me\/journal\/activite/, (r) => {
+        const jours = Number(new URL(r.request().url()).searchParams.get('jours'));
+        appels.push(jours);
+        return r.fulfill({ json: { jours: [LU('2026-12-01', 0), LU('2026-11-30', 1, 0, 2), LU('2026-11-05', 1), ...(jours > 90 ? [LU('2026-02-14', 3)] : [])] } });
+    });
+    await page.goto('/notes.html?vue=mois');
+    await expect(page.locator('.jm')).toBeVisible();
+}
+
+test('le mois : une couverture par jour lu, le jour s’ouvre, on remonte jusqu’à un an', async ({ page }) => {
+    const appels = [];
+    await ouvrirMois(page, appels);
+    const titre = page.locator('#jmTitre');
+    await expect(titre).toHaveText('décembre');
+    await expect(page.locator('.jm-jour[data-quand="auj"] .jm-num')).toHaveText('1');
+    await expect(page.getByRole('button', { name: 'Mois suivant' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Filtres' })).toBeHidden();
+
+    await page.getByRole('button', { name: 'Mois précédent' }).click();
+    await expect(titre).toHaveText('novembre');
+    // Le geste se répète au clavier : le bouton garde la main.
+    await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeFocused();
+    await expect(page.locator('.jm-jour button')).toHaveCount(3);   // deux jours lus, un jour avec une note seule
+    await expect(page.locator('.jm-chiffres dd')).toHaveText(['2', '17', '2']);
+    await expect(page.locator('.jm-series li')).toHaveCount(3);
+    await expect(page.locator('.jm-series b').first()).toHaveText('Série 1');
+
+    await page.getByRole('button', { name: /^lundi 30 novembre : Série 1, 2 autres séries, 1 note$/ }).click();
+    const feuille = page.getByRole('dialog', { name: 'Lundi 30 novembre' });
+    await expect(feuille.locator('.jr-lu-item')).toHaveCount(3);
+    await expect(feuille).toContainText('Le vent ne demande jamais la route.');
+    await expect(page.locator('.mh-feuille.ouverte')).toBeVisible();   // le clavier n'y entre qu'une fois montée
+    await page.keyboard.press('Escape');
+    await expect(feuille).toHaveCount(0);
+
+    // Au-delà de trois mois, le reste de l'année est demandé une fois.
+    for (let k = 0; k < 10; k++) await page.getByRole('button', { name: 'Mois précédent' }).click();
+    await expect(titre).toHaveText('janvier');
+    await expect(page.getByRole('button', { name: 'Mois précédent' })).toBeDisabled();
+    expect(appels.filter((j) => j === 365)).toHaveLength(1);
+    await page.getByRole('button', { name: 'Mois suivant' }).click();
+    await expect(page.locator('.jm-jour button')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Ce mois-ci' }).click();
+    await expect(titre).toHaveText('décembre');
+});
+
+test('le mois au téléphone : sept colonnes sans déborder, et rien d’inaccessible', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await ouvrirMois(page);
+    await page.getByRole('button', { name: 'Mois précédent' }).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const b = await page.locator('.jm-jour button').first().boundingBox();
+    expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(42);
+    const axe = await bloquantes(page);
+    expect(axe.nombre, axe.rapport).toBe(0);
 });

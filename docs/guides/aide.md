@@ -917,6 +917,11 @@ règles, pour la série ou pour toute la source : un texte à trouver par ligne,
 ou une expression entre barres obliques. Les règles suivent ton compte d'un
 appareil à l'autre.
 
+## Revoir un mois de lecture
+<!-- thème : Journal et statistiques -->
+
+Dans **Journal**, l'onglet **Mois** montre un calendrier : chaque jour porte la couverture de la série que tu as le plus lue ce jour-là. **+2** veut dire deux autres séries, le crayon une note écrite. Touche un jour pour voir ce que tu y as lu et noté. Les flèches remontent jusqu'à un an ; à côté, le nombre de jours de lecture, de chapitres et de notes du mois, et les séries les plus lues.
+
 ## Exporter ou supprimer plusieurs notes
 <!-- thème : Journal et statistiques -->
 

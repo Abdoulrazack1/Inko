@@ -7,11 +7,12 @@
     const humeur = (m) => MOODS.find(([id]) => id === m) || [m, m, 'var(--text3)'];
     let allNotes = [];
     let searchTimer = null;
-    // Vue du journal : « carnet » (jour par jour), « series » ou « mots » (STA-10).
-    const VUES = ['carnet', 'series', 'mots'];
+    // Vue du journal : « carnet » (jour par jour), « mois » (UXD-116), « series » ou « mots » (STA-10).
+    const VUES = ['carnet', 'mois', 'series', 'mots'];
     let vue = new URLSearchParams(location.search).get('vue');
     try { if (!VUES.includes(vue)) vue = window.Storage?.getPref?.('journal_vue'); } catch (e) { /* défaut */ }
     if (!VUES.includes(vue)) vue = 'carnet';
+    let joursCharges = 90;       // l'activité demandée au hub ; le mois en couvertures va jusqu'à un an
     let activiteJours = [];      // [{ jour, series: [...] }] — ce qu'on a lu, par jour
     let activitePrete = false;   // sans cette réponse, on ne sait pas encore si le journal est vide
     let filtreType = '';
@@ -56,10 +57,10 @@
         else API.me.mots().then((r) => compterMots(r?.mots || [])).catch((e) => window.MH?.err?.('notes.js', e));
         await MH.loadSourceTypes?.();
         await loadStats();
-        API.me.journalActivite(90).then(async r => {
+        API.me.journalActivite(joursCharges).then(async r => {
             activiteJours = r.jours || [];
             activitePrete = true;
-            if (vue === 'carnet' || !allNotes.length) render(requete());
+            if (vue === 'carnet' || vue === 'mois' || !allNotes.length) render(requete());
             // Séries lues mais absentes de la bibliothèque : titre et couverture
             // demandés à leur source, une fois (10 au plus).
             const manquantes = new Map();
@@ -73,7 +74,7 @@
                 const m = infos.get(s.mangaId);
                 if (m) { s.titre = m.title; s.cover = s.cover || m.coverThumb || m.cover; }
             }));
-            if (vue === 'carnet') render(requete());
+            if (vue === 'carnet' || vue === 'mois') render(requete());
         }).catch(e => {
             window.MH?.err?.('notes.js', e);
             if (!activitePrete) { activitePrete = true; if (!allNotes.length) render(requete()); }
@@ -396,6 +397,31 @@
         } catch (e) { if (vue === 'mots') MH.poserEtatErreur(body, e, { onRetry: () => rendreMots(q) }); }
     }
 
+    // ── Le mois en couvertures (UXD-116) : la vue est dans journal-mois.js ──
+    async function rendreMois() {
+        const body = document.getElementById('jrBody');
+        for (const id of ['jrFiltres', 'jrResultat', 'jrMoods']) document.getElementById(id).hidden = true;
+        try {
+            if (!window.MHJournalMois) await MH.charger('assets/js/journal-mois.js');
+            if (vue !== 'mois') return;
+            const versAvant = async () => {
+                try { activiteJours = (await API.me.journalActivite(365)).jours || []; joursCharges = 365; } catch (e) { MH.toastErreur?.(e); }
+                await rendreMois();
+            };
+            window.MHJournalMois.rendre(body, { activite: activiteJours, notes: allNotes, depuis: joursCharges >= 365 ? new Date(0) : new Date(Date.now() - (joursCharges - 1) * 864e5), versAvant, ouvrir: ouvrirJour });
+        } catch (e) { if (vue === 'mois') MH.poserEtatErreur(body, e, { onRetry: () => rendreMois() }); }
+    }
+    /** Un jour du mois, touché : ce qu'on y a lu et écrit, comme dans le carnet. */
+    function ouvrirJour(jour) {
+        const d = new Date(jour + 'T12:00:00'), corps = document.createElement('div');
+        corps.className = 'jr-jour-feuille';
+        corps.innerHTML = lignesLues(activiteJours.find((a) => a.jour === jour)?.series || [], 40) + allNotes.filter((n) => jourLocal(n.createdAt) === jour).map(renderNote).join('');
+        window.MHNotesImage?.peindre(corps);
+        corps.querySelectorAll('[data-plus]').forEach((b) => b.remove());   // les gestes d'une note se font dans le carnet
+        const nom = d.toLocaleDateString(MH.locale(), { weekday: 'long', day: 'numeric', month: 'long' });
+        MH.feuille({ titre: nom[0].toUpperCase() + nom.slice(1), hauteur: 'filtres', contenu: corps });
+    }
+
     function render(q) {
         if (vue === 'mots') { rendreMots(q); return; }
         const body = document.getElementById('jrBody');
@@ -414,6 +440,7 @@
         // Vide, il ne reste que les onglets : les mots ont leur propre vue.
         document.querySelectorAll('#jrNew, #jrOutils > :not(.jr-vues)').forEach((x) => { x.hidden = vide; });
         document.getElementById('jrFiltrer').hidden = document.getElementById('jrFiltres').hidden;
+        if (vue === 'mois' && !vide) { rendreMois(); return; }
         const resultat = document.getElementById('jrResultat');
         resultat.hidden = !filtreActif || !notes.length;
         if (!resultat.hidden) {
@@ -566,6 +593,15 @@
 
     // ── Carnet : un jour = ce qu'on a lu + ce qu'on a écrit ──
     const jourLocal = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    /** Ce qu'on a lu ce jour-là : la couverture, le titre, les chapitres. */
+    function lignesLues(lu, max) {
+        const unite = (s) => MH.unitLabel ? MH.unitLabel(s.source, { short: true }) : 'Chap.';
+        return lu.length ? `<div class="jr-lu">${lu.slice(0, max).map(s => `
+                <a class="jr-lu-item" href="serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}">
+                    <img src="${MH.cover(s.cover, MH.placeholderCover(s.mangaId))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(s.mangaId)}">
+                    <span><b>${MH.esc(s.titre || 'Série')}</b>${s.chapitres ? `<small>${unite(s)} ${s.de === s.a || s.a == null ? s.de : `${s.de} → ${s.a}`}</small>` : ''}</span>
+                </a>`).join('')}${lu.length > max ? `<span class="jr-lu-plus">+${lu.length - max}</span>` : ''}</div>` : '';
+    }
     function renderCarnet(notes) {
         const filtre = filtreActifs() || !!requete();
         const jours = new Map();
@@ -583,15 +619,9 @@
         const ordre = [...jours.keys()].sort((a, b) => b.localeCompare(a));
         return ordre.map(j => {
             const { notes: ns, lu } = jours.get(j);
-            const unite = (s) => MH.unitLabel ? MH.unitLabel(s.source, { short: true }) : 'Chap.';
-            const ligneLu = lu.length ? `<div class="jr-lu">${lu.slice(0, 6).map(s => `
-                <a class="jr-lu-item" href="serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}">
-                    <img src="${MH.cover(s.cover, MH.placeholderCover(s.mangaId))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(s.mangaId)}">
-                    <span><b>${MH.esc(s.titre || 'Série')}</b>${s.chapitres ? `<small>${unite(s)} ${s.de === s.a || s.a == null ? s.de : `${s.de} → ${s.a}`}</small>` : ''}</span>
-                </a>`).join('')}${lu.length > 6 ? `<span class="jr-lu-plus">+${lu.length - 6}</span>` : ''}</div>` : '';
             return `<section class="jour">
                 <h2 class="jour-titre">${MH.titreJour(new Date(j + 'T12:00:00'))}</h2>
-                <div>${ligneLu}${ns.map(renderNote).join('')}</div>
+                <div>${lignesLues(lu, 6)}${ns.map(renderNote).join('')}</div>
             </section>`;
         }).join('');
     }

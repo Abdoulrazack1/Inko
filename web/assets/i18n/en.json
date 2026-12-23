@@ -20,6 +20,17 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mois précédent": "Previous month",
+    "Mois suivant": "Next month",
+    "Ce mois en bref": "This month at a glance",
+    "jours de lecture": "days of reading",
+    "jour de lecture": "day of reading",
+    "Les plus lues": "Most read",
+    "Rien de lu ce mois-là.": "Nothing read that month.",
+    "chapitres": "chapters",
+    "chapitre": "chapter",
+    "notes": "notes",
+    "note": "note",
     "Clés d’accès": "Passkeys",
     "clé d’accès": "passkey",
     "Te connecter avec ton empreinte, ton visage ou le code de ton appareil, sans mot de passe à retenir ni à taper.": "Sign in with your fingerprint, your face or your device’s code, with no password to remember or type.",
@@ -5167,6 +5178,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(.+) : (.+), (\\d+) autres? séries?, (\\d+) notes?$", "$1: $2 and $3 more series, $4 note(s)"],
+      ["^(.+) : (.+), (\\d+) autres? séries?$", "$1: $2 and $3 more series"],
+      ["^(.+\\d.*) : (.+), (\\d+) notes?$", "$1: $2, $3 note(s)"],
+      ["^(.+\\d.*) : (\\d+) notes?$", "$1: $2 note(s)"],
       ["^Renommer (.+)$", "Rename $1"],
       ["^Utilisée (.+)$", "Used $1"],
       ["^Utilisée (.+) · pour (.+)$", "Used $1 · for $2"],
