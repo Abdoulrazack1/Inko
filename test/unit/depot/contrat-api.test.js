@@ -44,5 +44,5 @@ test('chaque écart désigne ce qu’il faut mettre à jour', () => {
 test('un écart se signale sans bloquer l’app', () => {
     assert.match(hub, /if \(r\.ok && r\.ecart\) bandeauContrat\(r\.ecart, r\.version\);\n\s*if \(r\.ok\) return;/);
     assert.match(hub, /Mets l’app à jour/);
-    assert.match(hub, /Mets Inko à jour sur ton PC/);
+    assert.match(hub, /Mets Inko à jour sur ton ordinateur/);
 });

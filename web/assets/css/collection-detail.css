@@ -5,7 +5,7 @@
 .cd-retour { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; margin-bottom: var(--sp-2); color: var(--text2); font-size: var(--t-s); text-decoration: none; }
 .cd-retour svg { transform: rotate(90deg); }
 .cd-retour:hover { color: var(--text); }
-.cd-affiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; min-height: 320px; overflow: hidden; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "束"; --ev-police: 'Yuji Boku', serif; }
+.cd-affiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; min-height: 320px; overflow: hidden; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "束"; }
 .cd-affiche .eventail { --ev-large: 184px; }
 .cd-texte { padding: var(--sp-6) 0 var(--sp-6) var(--sp-7); }
 .cd-title { margin: 0; font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem); line-height: 1.04; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }

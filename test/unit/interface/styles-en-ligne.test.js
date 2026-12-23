@@ -20,8 +20,6 @@ const ADMIS = {
     'lecteur-zones.js': [/^\$\{place\(z\)\}$/],                              // le rectangle d'une zone de toucher, réglé par la personne
     'livre-vers-epub.js': [/^text-align:(center|right)$/, /^\$\{esc\(style\)\}$/],   // du contenu de livre, pas de l'interface
 };
-/** Le reste à reprendre : ce nombre ne fait que descendre. */
-const RESTE = { 'hub.js': 24 };
 /** Appelé par aucune page (test/unit/mobile/paquet-sans-orphelins.test.js). */
 const ORPHELINS = new Set(['hero3d.js']);
 
@@ -46,7 +44,7 @@ test('aucune page n’écrit son apparence dans un attribut style', () => {
 test('aucun script non plus : une classe, ou une valeur passée par « --nom »', () => {
     for (const f of fs.readdirSync(JS).filter((n) => n.endsWith('.js') && !ORPHELINS.has(n))) {
         const v = enDur(f, lire(JS, f));
-        assert.equal(v.length, RESTE[f] || 0, `${f} :\n  ${v.map((x) => x.slice(0, 110)).join('\n  ')}`);
+        assert.equal(v.length, 0, `${f} :\n  ${v.map((x) => x.slice(0, 110)).join('\n  ')}`);
     }
 });
 

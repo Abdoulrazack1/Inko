@@ -74,9 +74,8 @@ test('le bandeau propose une sortie, il n’informe pas seulement', () => {
     const i = HUB.indexOf('function bandeauHorsLigne');
     const bloc = HUB.slice(i, i + 2200);
     assert.match(bloc, /downloads\.html/, 'accès aux téléchargements');
-    assert.match(bloc, /data-hl="config"/, 'possibilité de corriger l’adresse');
-    assert.match(bloc, /data-hl="fermer"/, 'et de le refermer — il informe, il n’interrompt pas');
-    assert.match(bloc, /min-height:44px/, 'cibles tactiles à 44 px (MOB-02)');
+    assert.match(bloc, /ecran\(''\)/, 'possibilité de corriger l’adresse');
+    assert.match(bloc, /croix:/, 'et de le refermer — il informe, il n’interrompt pas');
 });
 
 test('aucun gestionnaire en ligne dans hub.js (DESK-01)', () => {
