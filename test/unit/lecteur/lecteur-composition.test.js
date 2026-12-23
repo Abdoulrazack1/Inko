@@ -77,7 +77,7 @@ test('rien ne se pose sur la planche', () => {
     // un aplat sombre le porte, sans bordure ni flou (UXD-42).
     const c = regle('.page-counter-badge') || '';
     assert.ok(!/backdrop-filter/.test(c) && !/border: 1px/.test(c), 'ni flou ni bordure');
-    assert.match(c, /background: rgba\(12,12,14,/, 'un fond sombre, lisible sur toute planche');
+    assert.match(c, /background: rgba\(var\(--ombre\), \.72\)/, 'un fond sombre, lisible sur toute planche');
 });
 
 test('la couleur de marque ne va pas sur le mobilier du lecteur', () => {

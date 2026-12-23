@@ -24,7 +24,7 @@
 .st-card .l { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-2); }
 .st-card:first-child .l { margin-top: var(--sp-3); font-size: var(--t-l); color: var(--text); }
 .st-card .p { font-size: var(--t-xs); color: var(--text3); }
-.st-card.accent .v { color: var(--accent-text, var(--orange)); }
+.st-card.accent .v { color: var(--accent-text); }
 .st-sem { min-width: 0; }
 .st-sem h2 { margin: 0 0 var(--sp-3); font-size: var(--t-m); font-weight: 600; }
 .st-sem-barres { --plot: 132px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; min-height: calc(var(--plot) + 44px); border-top: 1px solid var(--border); }
@@ -34,8 +34,7 @@
 .st-sem-barres small { margin-top: var(--sp-2); font-size: var(--t-xs); color: var(--text2); }
 .st-sem-barres span:last-child i { background: var(--accent-text); }
 .st-sem-barres span:last-child small { color: var(--text); font-weight: 600; }
-html[data-encre] .st-sem-barres span:not(:last-child) i { background: #777; }
-html[data-encre] .st-grille { --hm1: #bbb; --hm2: #888; --hm3: #555; --hm4: #000; }
+html[data-encre] .st-sem-barres span:not(:last-child) i { background: var(--hm2); }
 /* La couverture d'une série, petite, en tête de sa ligne. */
 .st-vig { flex: none; width: 36px; height: auto; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); }
 /* UXD-114 : chaque sujet a sa carte. */
@@ -201,7 +200,7 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
 .sr-top a:hover .retro-titre { text-decoration: underline; text-underline-offset: 3px; }
 .sr-couv { position: relative; display: block; margin-bottom: var(--sp-5); }
 .sr-couv .st-vig { display: block; width: 100%; border-radius: var(--carte-rayon); box-shadow: var(--e-couverture); }
-.sr-rang { position: absolute; left: 50%; bottom: -16px; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: var(--text); color: #141416; font-family: var(--font-head); font-size: var(--t-m); }
+.sr-rang { position: absolute; left: 50%; bottom: -16px; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: var(--text); color: var(--affiche-encre); font-family: var(--font-head); font-size: var(--t-m); }
 html[data-encre] .sr-rang { color: var(--bg); }
 .retro-titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.4; overflow-wrap: anywhere; }
 .sr-top small { color: var(--text2); font-size: var(--t-s); }
@@ -220,7 +219,7 @@ html[data-encre] .sr-rang { color: var(--bg); }
 .sp-table td { color: var(--text2); }
 .sp-table td:nth-child(2) { color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.1; }
 .sp-ecart { display: inline-block; min-width: 5.5ch; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pastille); background: var(--bg3); font-size: var(--t-xs); font-weight: 600; text-align: center; white-space: nowrap; }
-.sp-ecart[data-sens="plus"] { background: var(--text); color: var(--bg); }
+.sp-ecart[data-sens="plus"] { background: var(--text); color: var(--affiche-encre); }
 .sp-note { color: var(--text3); font-size: var(--t-s); margin: var(--sp-3) 0 0; }
 
 /* Blocs au choix (PAGE-15) : le choix l'emporte sur tout ce qui se rend après coup. */
@@ -234,7 +233,7 @@ html[data-encre] .sr-rang { color: var(--bg); }
 .so-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
 .so-vide { color: var(--text3); font-size: var(--t-s); }
 .so-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
-.so-atteint .so-texte { color: var(--green-text, var(--green)); font-weight: 600; }
+.so-atteint .so-texte { color: var(--green-text); font-weight: 600; }
 .so-barre { height: var(--jauge-epaisse, 8px); border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; margin-top: var(--sp-2); }
 .so-barre span { display: block; width: var(--part); height: 100%; background: var(--accent); transition: width var(--transition2); }
 .so-form { display: grid; gap: var(--sp-3); }
@@ -254,12 +253,12 @@ html[data-encre] .sr-rang { color: var(--bg); }
 .so-anneau > svg .so-fait { stroke: var(--accent); stroke-linecap: round; transition: stroke-dasharray var(--transition2); }
 .so-anneau b { grid-area: 1 / 1; display: grid; font-family: var(--font-head); font-size: var(--t-l); color: var(--text); }
 .so-anneau b svg { color: var(--text3); }
-.so-plein > svg .so-fait { stroke: var(--green-text, var(--green)); }
-.so-plein b svg { color: var(--green-text, var(--green)); }
+.so-plein > svg .so-fait { stroke: var(--green-text); }
+.so-plein b svg { color: var(--green-text); }
 .so-fixe h3 { font-size: var(--t-s); font-weight: 600; color: var(--text); margin: 0; }
 .so-etat { margin: 0; font-size: var(--t-s); color: var(--text2); font-variant-numeric: tabular-nums; }
 .so-fixe .so-aide { margin-top: var(--sp-2); }
-.so-lien { background: none; border: 0; padding: 0; color: var(--accent-text, var(--accent)); font: inherit; cursor: pointer; text-decoration: underline; }
+.so-lien { background: none; border: 0; padding: 0; color: var(--accent-text); font: inherit; cursor: pointer; text-decoration: underline; }
 .so-regler { display: flex; align-items: flex-end; gap: var(--sp-2); margin-top: var(--sp-3); }
 .so-regler[hidden] { display: none; }
 .so-regler label { flex: 1; display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }

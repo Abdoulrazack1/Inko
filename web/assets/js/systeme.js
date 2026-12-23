@@ -78,6 +78,12 @@
             quoi: 'Les barres translucides : leur fond, leur filet et leur flou.',
             jetons: ['--glass-bg', '--glass-border', '--glass-inner', '--glass-blur', '--orange-glow', '--ring'],
         },
+        { titre: 'Affiche', prefixe: '--affiche-', quoi: 'Le bloc sombre qui porte une couverture floutée : son fond, ses textes, ses voiles, et le bouton clair posé dessus. En contraste élevé et en mode liseuse, il redevient un encadré.' },
+        {
+            titre: 'Aplats',
+            quoi: 'Le rouge du premier écran, le signe pâle, le rideau derrière une fenêtre, l’ombre posée sur une image, le fond d’un état et le dos d’un livre sans couverture.',
+            jetons: ['--sceau', '--sceau2', '--signe-pale', '--rideau', '--ombre', '--fond-vert', '--fond-ambre', '--fond-bleu', '--dos-gris', '--dos-gris2'],
+        },
         {
             titre: 'Mesures d’interface',
             quoi: 'Les hauteurs que plusieurs pages partagent pour s’aligner.',

@@ -60,5 +60,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .pf-profil, .pf-avatar { transition: none; } .pf-profil:hover, .pf-profil:hover .pf-avatar { transform: none !important; } }
 html[data-theme="contrast"] .pf-profil, html[data-encre] .pf-profil { border: 1px solid var(--text); background: var(--bg); }
-html[data-theme="contrast"] .pf-avatar, html[data-encre] .pf-avatar { color: #b8b8b8; }
-html[data-encre] .pf-profil[aria-current="true"] { box-shadow: none; outline: 3px solid #000; }
+html[data-theme="contrast"] .pf-avatar, html[data-encre] .pf-avatar { color: var(--signe-pale); }
+html[data-encre] .pf-profil[aria-current="true"] { box-shadow: none; outline: 3px solid var(--text); }

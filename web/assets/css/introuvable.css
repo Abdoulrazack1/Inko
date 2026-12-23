@@ -16,7 +16,7 @@
 .intro-etat { position: relative; display: none; width: 44px; height: 44px; margin-bottom: var(--sp-4); border-radius: 50%; background: var(--bg); }
 [data-etat] .intro-etat { display: block; }
 [data-etat="attente"] .intro-etat::before { content: ""; position: absolute; inset: 11px; border: 3px solid var(--bg4); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
-[data-etat="ok"] .intro-etat { background: #15803d; }
+[data-etat="ok"] .intro-etat { background: var(--green); }
 [data-etat="ok"] .intro-etat::before { content: ""; position: absolute; left: 17px; top: 10px; width: 8px; height: 16px; border: solid var(--sur-couleur); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 [data-etat="refus"] .intro-etat { background: var(--text); }
 [data-etat="refus"] .intro-etat::before, [data-etat="refus"] .intro-etat::after { content: ""; position: absolute; left: 20px; top: 11px; width: 4px; height: 13px; border-radius: var(--r-trait); background: var(--bg); }

@@ -64,7 +64,7 @@
         .ar-tete{display:flex;gap:var(--sp-3);align-items:flex-start}
         .ar-couv{width:96px;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r-controle);flex:none;background:var(--bg3)}
         .ar-infos{min-width:0}
-        .ar-titre{font-size:var(--t-l, 18px);margin:0 0 var(--sp-1);line-height:1.25}
+        .ar-titre{font-size:var(--t-l);margin:0 0 var(--sp-1);line-height:1.25}
         .ar-meta,.ar-chap,.ar-src{margin:0 0 var(--sp-1);font-size:var(--t-s);color:var(--text2)}
         .ar-src{color:var(--text3)}
         .ar-genres{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp-3) 0 0;padding:0}

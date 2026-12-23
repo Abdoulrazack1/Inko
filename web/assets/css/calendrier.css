@@ -50,7 +50,7 @@
 .cal-texte b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: var(--t-m); font-weight: 600; line-height: 1.3; }
 .cal-ligne:hover b { text-decoration: underline; }
 .cal-texte > span { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
-.cal-ligne[data-type="attendu"] .cal-etat { color: var(--accent-text, var(--orange)); font-weight: 600; }
+.cal-ligne[data-type="attendu"] .cal-etat { color: var(--accent-text); font-weight: 600; }
 
 /* La semaine */
 [data-vue="semaine"] #calGrille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); }

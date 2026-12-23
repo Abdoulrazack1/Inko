@@ -3,7 +3,7 @@
 /* ── Panneau composeur (lecteurs) ── */
 .notes-ui { position: fixed; inset: 0; z-index: 4000; pointer-events: none; }
 .notes-backdrop {
-  position: absolute; inset: 0; background: rgba(17,17,19,.42);
+  position: absolute; inset: 0; background: rgba(var(--ombre), .42);
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   opacity: 0; transition: opacity var(--transition2);
 }
@@ -50,7 +50,7 @@
 .note-item:hover { box-shadow: var(--shadow-1); }
 .note-item-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
 .note-mood { color: var(--h); font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.note-loc { font-size: var(--t-xs); font-weight: 600; color: var(--accent-text, var(--accent)); }
+.note-loc { font-size: var(--t-xs); font-weight: 600; color: var(--accent-text); }
 .note-when { font-size: var(--t-xs); color: var(--text3); }
 .note-tools { margin-left: auto; display: flex; gap: var(--sp-0); opacity: 0; transition: opacity var(--transition); }
 .note-item:hover .note-tools { opacity: 1; }
@@ -74,7 +74,7 @@
   border: 1px solid var(--border2); color: var(--text2); background: var(--bg);
   transition: transform var(--transition), color var(--transition), background var(--transition), border-color var(--transition); }
 .notes-mood:hover { color: var(--mc, var(--text)); border-color: var(--mc, var(--border2)); transform: translateY(-1px); }
-.notes-mood.on { color: var(--sur-couleur); background: var(--mc, var(--accent)); border-color: var(--mc, var(--accent)); }
+.notes-mood.on { color: var(--puce-on-encre); background: var(--puce-on-fond); border-color: transparent; }
 .notes-text {
   width: 100%; background: var(--bg); border: 1px solid var(--border2); color: var(--text);
   border-radius: var(--radius2); padding: var(--sp-3) var(--sp-3); font-size: var(--t-m); line-height: 1.5; resize: vertical;
@@ -148,7 +148,7 @@
 
 .jr-resultat { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0 0; color: var(--text2); font-size: var(--t-s); }
 .jr-resultat[hidden] { display: none; }
-.jr-resultat button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text, var(--accent)); font: inherit; font-weight: 600; cursor: pointer; }
+.jr-resultat button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
 .jr-resultat button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .jr-astuce { max-width: 62ch; margin: var(--sp-5) 0 0; color: var(--text2); font-size: var(--t-s); }
 .jr-suite { padding: var(--sp-5) 0; text-align: center; color: var(--text2); font-size: var(--t-s); }
@@ -156,7 +156,7 @@
 /* ── Un jour, ou une série : ce qui le nomme en marge, ce qu'on en dit à côté ── */
 .jr-group { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 var(--sp-5); padding: var(--sp-5) 0; border-top: 1px solid var(--border); }
 #jrBody > :is(.jour, .jr-group):first-child, .jr-astuce + .jour { border-top: 0; }
-.jr-pinned .jour-titre svg { display: block; margin-bottom: var(--sp-2); color: var(--accent-text, var(--accent)); }
+.jr-pinned .jour-titre svg { display: block; margin-bottom: var(--sp-2); color: var(--accent-text); }
 .jr-group-cover { grid-row: 1 / span 2; }
 .jr-group-cover img { display: block; width: 88px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); object-fit: cover; background: var(--bg4); }
 .jr-group-title { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
@@ -215,7 +215,7 @@
 .jr-citation[data-couleur="vert"] { --passage: #58b777; }
 .jr-citation[data-couleur="bleu"] { --passage: #5b9fe6; }
 .jr-citation[data-couleur="rose"] { --passage: #e57ba6; }
-.jr-tag { color: var(--accent-text, var(--accent)); text-decoration: none; font-weight: 600; }
+.jr-tag { color: var(--accent-text); text-decoration: none; font-weight: 600; }
 .jr-tag:hover { text-decoration: underline; }
 
 /* ── Écrire une entrée ── */
@@ -260,6 +260,6 @@
 .ja-dest .champ-erreur:empty { display: none; }
 .ja-aide, .ja-etat { color: var(--text2); line-height: 1.5; }
 .ja-chemin { overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--t-s); }
-.ja-echec { color: var(--red-text, var(--red)); }
+.ja-echec { color: var(--red-text); }
 .ja-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
 .ja-gestes a { text-decoration: underline; text-underline-offset: 3px; }

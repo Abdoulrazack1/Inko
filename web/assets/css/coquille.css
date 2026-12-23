@@ -50,7 +50,7 @@
   .header-nav a.active { background: var(--bg); box-shadow: var(--e-pose); }
   html:is([data-theme="dark"], [data-theme="amoled"]) .header-nav a.active { background: var(--bg3); }
   html[data-theme="contrast"] .header-nav a.active { box-shadow: inset 0 0 0 2px var(--text); }
-  .header-nav a.active .mh-icon, .header-nav button.on { color: var(--accent-text, var(--accent)); }
+  .header-nav a.active .mh-icon, .header-nav button.on { color: var(--accent-text); }
   .header-nav .nav-badge { position: static; margin-left: auto; }
 
   .rail-outils, .rail-bas { display: grid; gap: var(--sp-0); padding-top: var(--sp-2); margin-top: var(--sp-2); }
@@ -224,7 +224,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
   .rep-ligne:only-child { max-width: none; }
   .rep-suite:has(> :only-child) { grid-auto-columns: 100%; }
 }
-html[data-encre] .rep-jauge { background: #ccc; }
+html[data-encre] .rep-jauge { background: var(--bg4); }
 
 /* UXD-86, UXD-90 : la lettre d'une source, à sa couleur. */
 .source-icon { flex: none; width: var(--taille, 48px); height: var(--taille, 48px); border-radius: var(--r-controle); display: grid; place-items: center; font-family: var(--font-head); font-size: var(--t-xl); font-style: normal; font-weight: 700; background: var(--bg3); color: var(--text2); }
@@ -249,7 +249,7 @@ html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { backgr
 }
 /* Contraste renforcé et encre électronique : un trait, pas de teinte. */
 html[data-theme="contrast"] .signe-genre[data-signe], html[data-encre] .signe-genre[data-signe] { background: var(--bg); border: 1px solid var(--text); }
-html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: #b8b8b8; }
+html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: var(--signe-pale); }
 /* Une page encore vide : le signe en grand dans l'angle, de quoi commencer à gauche. */
 .mh-etat-vide--signe { --signe-taille: 320px; display: flex; align-items: flex-start; min-height: 360px; padding: var(--sp-6) 42% var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); text-align: left; }
 .mh-etat-vide--signe .mh-vide-titre { max-width: 20ch; font-size: var(--t-3xl); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }

@@ -36,8 +36,9 @@
 .rs-seg button.on .rs-teinte, .rs-seg button.on .rs-plan { outline: 2px solid var(--text); outline-offset: 3px; }
 .rs-plan { position: relative; display: block; overflow: hidden; width: 48px; height: 70px; border-radius: var(--r-controle); background: var(--bg4); }
 .rs-plan .zone-plan { border: 0; }
-.rs-plan .est-suite, .rs-legende .est-suite { background: #3f9a6b; }
-.rs-plan .est-retour, .rs-legende .est-retour { background: #b06a3a; }
+.rs-plan, .rs-legende { --zone-suite: #3f9a6b; --zone-retour: #b06a3a; }
+.rs-plan .est-suite, .rs-legende .est-suite { background: var(--zone-suite); }
+.rs-plan .est-retour, .rs-legende .est-retour { background: var(--zone-retour); }
 .rs-legende i { width: 12px; height: 12px; border-radius: var(--r-trait); background: var(--bg4); }
 .rs-note.rs-legende { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
 .rs-legende span:not(:last-child) { margin-right: var(--sp-2); }
@@ -76,15 +77,14 @@
   padding: var(--sp-4) var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); color: var(--text);
   box-shadow: var(--e-modal); font-size: var(--t-s); transform: translateX(-50%);
 }
-.rappel-minuteur > svg { color: var(--accent-text, var(--accent)); }
+.rappel-minuteur > svg { color: var(--accent-text); }
 .rappel-minuteur p { margin: 0; }
 .rappel-minuteur strong { display: block; font-size: var(--t-m); }
 .rappel-minuteur p span { color: var(--text2); }
 
 html[data-encre] .rs-seg button.on .rs-teinte { outline-width: 3px; }
-html[data-encre] .rs-plan .est-suite, html[data-encre] .rs-legende .est-suite { background: #000; }
-html[data-encre] .rs-plan .est-retour, html[data-encre] .rs-legende .est-retour { background: #999; }
-html[data-encre] .rs-plan, html[data-encre] .rs-legende i { border: 1px solid #000; background: #fff; }
+html[data-encre] .rs-plan, html[data-encre] .rs-legende { --zone-suite: #000; --zone-retour: #999; }
+html[data-encre] .rs-plan, html[data-encre] .rs-legende i { border: 1px solid var(--text); background-color: var(--bg); }
 
 @media (max-width: 600px) {
   .rappel-minuteur { grid-template-columns: auto 1fr; width: calc(100vw - 32px); padding: var(--sp-4); }

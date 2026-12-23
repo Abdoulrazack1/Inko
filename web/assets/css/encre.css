@@ -15,8 +15,12 @@ html[data-encre] .page-body {   /* les lecteurs y reposent leurs jetons du sombr
   --border: #000; --border2: #000; --bouton: #fff; --voile: #eee; --voile2: #ddd;
   /* L’accent choisi est posé en ligne sur <html> : seul !important le couvre. */
   --accent: #000 !important; --accent-text: #000 !important; --orange: #000 !important; --sur-couleur: #fff;
+  --hm1: #bbb; --hm2: #888; --hm3: #555; --hm4: #000;
+  /* Un bloc à couverture devient un encadré blanc, comme le reste. */
+  --affiche-fond: #fff; --affiche-texte: #000; --affiche-texte2: #111; --affiche-texte3: #222; --affiche-trait: #000; --affiche-voile: #eee; --affiche-voile2: #ddd;
+  --affiche-accent: #000; --affiche-vert: #000; --affiche-ambre: #000; --affiche-rouge: #000; --sceau: #fff; --sceau2: #fff;
 }
-html[data-encre] body { background: #fff; color: #000; }
+html[data-encre] body { background: var(--bg); color: var(--text); }
 html[data-encre] .page-body { --green-text: #000; --blue-text: #000; --amber-text: #000; --red-text: #000; }
 
 html[data-encre] *,
@@ -31,8 +35,8 @@ html[data-encre] *::after {
 }
 
 /* Les lecteurs : noir sur blanc aussi, quel que soit le fond choisi. */
-html[data-encre] .reader-viewer-wrap, html[data-encre] .fin-voile { background: #fff !important; }
-html[data-encre] .page-zone-arrow { color: #000; }
+html[data-encre] .reader-viewer-wrap, html[data-encre] .fin-voile { background: var(--bg) !important; }
+html[data-encre] .page-zone-arrow { color: var(--text); }
 
 /* Des contrôles plus grands, au trait net. */
 html[data-encre] .btn,
@@ -40,7 +44,7 @@ html[data-encre] .seg button,
 html[data-encre] .reader-icon-btn,
 html[data-encre] .header-icon-btn {
   min-height: 48px; min-width: 48px;
-  border: 2px solid #000;
+  border: 2px solid var(--text);
 }
 /* La barre du lecteur en porte dix : plus grands, ils s'écrivaient sur les modes. */
 html[data-encre] .reader-toolbar .reader-icon-btn { min-width: 40px; min-height: 40px; border-width: 1px; }
@@ -53,4 +57,4 @@ html[data-encre] :focus-visible { outline: 3px solid var(--accent); outline-offs
 html[data-encre] img { filter: grayscale(1) contrast(1.12); }
 
 /* L'éclair qui efface la rémanence, posé par le lecteur à chaque page. */
-.encre-eclair { position: fixed; inset: 0; z-index: 99999; background: #000; pointer-events: none; }
+.encre-eclair { position: fixed; inset: 0; z-index: 99999; background: var(--text); pointer-events: none; }

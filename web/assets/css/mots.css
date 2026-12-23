@@ -50,7 +50,7 @@
 .mt-choix button { flex: 1; display: grid; place-content: center; justify-items: center; min-height: 64px; padding: var(--sp-2); border: 0; border-radius: var(--r-carte); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; transition: background var(--transition); }
 .mt-choix button:hover { background: var(--bg4); }
 .mt-choix .principal { background: var(--accent); color: var(--sur-couleur); }
-.mt-choix .principal:hover { background: color-mix(in srgb, var(--accent) 88%, #000); }
+.mt-choix .principal:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
 .mt-choix b { font-size: var(--t-m); font-weight: 600; }
 .mt-choix small { font-size: var(--t-s); }
 .mt-fin { --signe-taille: 360px; display: flex; flex-direction: column; align-items: flex-start; min-height: 400px; padding: var(--sp-6); border-radius: var(--r-feuille); }

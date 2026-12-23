@@ -17,7 +17,7 @@
 button.cd-gens { cursor: pointer; }
 button.cd-gens:hover { color: var(--text); }
 .cd-inis { display: flex; padding-left: 6px; }
-.cd-inis .cd-ini { margin-left: -6px; box-shadow: 0 0 0 2px #1b1b20; }
+.cd-inis .cd-ini { margin-left: -6px; box-shadow: 0 0 0 2px var(--affiche-fond); }
 /* Ce qui est fini, sur l'ensemble : la seule jauge de la page. */
 .cd-avance { width: min(300px, 100%); height: 4px; margin-top: var(--sp-4); overflow: hidden; border-radius: var(--r-trait); background: var(--voile2); }
 .cd-avance i { display: block; width: var(--part); height: 100%; background: var(--accent); }

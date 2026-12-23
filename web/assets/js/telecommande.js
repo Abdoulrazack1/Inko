@@ -153,8 +153,8 @@
     function styles() {
         window.MH.poserStyle('mh-tc-css', `
         .mh-tc{display:flex;flex-direction:column;gap:12px}
-        .mh-tc-etat{font-size:var(--t-s);color:var(--text2,#aaa);text-align:center;min-height:19px}
-        .mh-tc-etat.mh-tc-vide{color:var(--hanko,#a83232)}
+        .mh-tc-etat{font-size:var(--t-s);color:var(--text2);text-align:center;min-height:19px}
+        .mh-tc-etat.mh-tc-vide{color:var(--hanko)}
         /* Les deux flèches occupent la LARGEUR et la hauteur d'un pouce : c'est
            la commande qu'on utilise cent fois par chapitre, et on la vise sans
            regarder l'écran. */

@@ -101,7 +101,7 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .novel-content img { max-width: 100%; height: auto; border-radius:  var(--r-controle); margin: 1em 0; }
 .novel-content table { border-collapse: collapse; margin: 1em 0; max-width: 100%; }
 .novel-content td, .novel-content th { border: 1px solid currentColor; padding: 6px 10px; }
-.novel-content a { color: var(--accent-text, var(--orange)); }
+.novel-content a { color: var(--accent-text); }
 .novel-content em { opacity: .95; }
 
 .novel-loading {
@@ -142,7 +142,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   color: var(--encre); font: 400 var(--t-xl)/1.2 var(--font-read, Georgia, serif); text-align: left;
 }
 /* « Comme Inko » : moitié clair, moitié sombre. */
-.ns-papiers [data-val="auto"]::before { background: linear-gradient(115deg, #fdfcfa 50%, #151518 50%); color: #1c1b19; }
+.ns-papiers [data-val="auto"]::before { background: linear-gradient(115deg, var(--washi) 50%, var(--sumi) 50%); color: var(--affiche-encre); }
 .ns-papiers button.on::before { outline: 2px solid var(--text); outline-offset: 2px; }   /* un contour : l'e-ink retire les ombres */
 .ns-papiers button:hover:not(.on)::before { border-color: var(--text2); }
 .ns-lettres button::before { content: 'Aa'; content: 'Aa' / ''; font: 400 var(--t-2xl)/1.1 var(--lettre); }
@@ -166,10 +166,11 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 }
 
 /* Synthèse vocale (TTS) : paragraphe en cours de lecture + bouton actif */
-.reader-icon-btn.active { color: var(--accent-text, var(--orange)); }
+.reader-icon-btn.active { color: var(--accent-text); }
 .tts-reading {
-  background: rgba(255,140,66,.14);
-  box-shadow: 0 0 0 6px rgba(255,140,66,.14);
+  --repere: rgba(255,140,66,.14);
+  background: var(--repere);
+  box-shadow: 0 0 0 6px var(--repere);
   border-radius:  var(--r-trait);
   transition: background var(--transition);
 }
@@ -182,10 +183,10 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   position: fixed; right: var(--sp-4); bottom: var(--sp-5); z-index: 9300;
   display: flex; align-items: center; gap: var(--sp-1);
   padding: var(--sp-1);
-  background: var(--glass-bg, var(--bg2));
+  background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border, var(--border));
+  border: 1px solid var(--glass-border);
   border-radius: var(--r-pastille);
   box-shadow: var(--e-flottant);
   max-width: calc(100% - 2 * var(--sp-4));
@@ -198,7 +199,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   cursor: pointer; white-space: nowrap;
 }
 .tts-bar button:hover { background: var(--bg3); }
-.tts-bar button[aria-pressed="true"] { color: var(--accent-text, var(--orange)); border-color: currentColor; }
+.tts-bar button[aria-pressed="true"] { color: var(--accent-text); border-color: currentColor; }
 .tts-bar [data-tts="stop"] { color: var(--text2); }
 
 /* Le temps restant est alors dans la barre du bas. */
@@ -319,7 +320,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 
 /* Le texte choisi garde l'encre de la page : celle du thème de l'interface
    serait illisible sur un fond de lecture sombre (et l'inverse). */
-.novel-content ::selection { background: rgba(193, 83, 27, .42); color: var(--novel-fg); }
+.novel-content ::selection { --passage: rgba(193, 83, 27, .42); background: var(--passage); color: var(--novel-fg); }
 ::highlight(inko-cite-jaune) { background-color: rgba(240, 190, 40, .38); }
 ::highlight(inko-cite-vert) { background-color: rgba(80, 190, 120, .34); }
 ::highlight(inko-cite-bleu) { background-color: rgba(80, 155, 240, .32); }
@@ -353,7 +354,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 .passage { display: grid; gap: var(--sp-1); width: 100%; padding: var(--sp-3) 0 var(--sp-3) var(--sp-4); border: 0; border-bottom: 1px solid var(--border); background: linear-gradient(var(--passage), var(--passage)) 0 50% / 3px calc(100% - var(--sp-5)) no-repeat; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .passage > span { font-family: var(--font-read, Georgia, serif); font-size: var(--t-m); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
 .passage > small { font-size: var(--t-s); line-height: 1.5; color: var(--text2); white-space: pre-wrap; }
-.passage:hover > span { color: var(--accent-text, var(--accent)); }
+.passage:hover > span { color: var(--accent-text); }
 .passages-vide { margin: var(--sp-5) 0; color: var(--text2); font-size: var(--t-s); line-height: 1.6; }
 @media (max-width: 640px) {
   .passages { inset: auto 0 0; width: 100vw; height: 82vh; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
@@ -394,17 +395,17 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   z-index: 9400;
   display: flex; align-items: center; gap: var(--sp-1);
   padding: 6px 6px 6px 10px;
-  background: var(--glass-bg, #26262b);
+  background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border, #333);
+  border: 1px solid var(--glass-border);
   border-radius:  var(--r-carte);
   box-shadow: var(--e-flottant);
 }
 .novel-find .nf-champ {
   width: 210px; min-width: 0;
   background: transparent; border: none; outline: none;
-  color: var(--text, #eee); font: inherit; font-size: var(--t-s);
+  color: var(--text); font: inherit; font-size: var(--t-s);
 }
 /* Le « outline: none » ci-dessus porte sur l'etat de BASE : il retire donc
    aussi le contour au clavier, et sa specificite (0,2,0) l'emporte sur la
@@ -416,10 +417,10 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.novel-find .nf-champ::placeholder { color: var(--text3, #8a8a90); }
+.novel-find .nf-champ::placeholder { color: var(--text3); }
 .novel-find .nf-compteur {
   flex: 0 0 auto; min-width: 62px; text-align: right;
-  font-size: var(--t-s); color: var(--text3, #8a8a90);
+  font-size: var(--t-s); color: var(--text3);
   font-variant-numeric: tabular-nums;
 }
 .novel-find .nf-btn {
@@ -430,21 +431,22 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   min-width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
   background: transparent; border: none; border-radius:  var(--r-controle);
-  color: var(--text2, #cfccc2); font: inherit; font-size: var(--t-m); cursor: pointer;
+  color: var(--text2); font: inherit; font-size: var(--t-m); cursor: pointer;
 }
-.novel-find .nf-btn:hover { background: var(--bg3, #2a2a30); color: var(--text, #eee); }
+.novel-find .nf-btn:hover { background: var(--bg3); color: var(--text); }
 
 /* Les correspondances. `currentColor` est évité : le lecteur a ses propres
    couleurs de thème (sépia, clair, noir), et un surlignage qui en hérite
    devient illisible sur au moins l'un des quatre. */
 .novel-content mark.nf-hit {
-  background: rgba(255, 214, 0, .34);
+  --passage: rgba(255, 214, 0, .34);
+  background: var(--passage);
   color: inherit;
   border-radius:  var(--r-trait);
   padding: 0 1px;
 }
 .novel-content mark.nf-hit.on {
-  background: var(--orange, #c1531b);
+  background: var(--orange);
   color: var(--sur-couleur);
 }
 

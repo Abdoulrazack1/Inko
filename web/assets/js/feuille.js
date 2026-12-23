@@ -45,10 +45,10 @@
         .mh-feuille{position:fixed;left:0;right:0;bottom:0;z-index:2147481001;
             /* Un fond plein : translucide à 46 %, la feuille laissait passer le
                voile sombre et virait au gris en thème clair. */
-            background:var(--bg2,#1a1a1e);
+            background:var(--bg2);
             border-top-left-radius:18px;border-top-right-radius:18px;
-            border-top:1px solid var(--border2,#333);
-            box-shadow:var(--e-flottant,0 -12px 40px rgba(0,0,0,.5));
+            border-top:1px solid var(--border2);
+            box-shadow:var(--e-flottant);
             display:flex;flex-direction:column;max-height:100vh;
             transform:translateY(100%);transition:transform var(--transition2),height var(--transition2);
             padding-bottom:0;
@@ -61,11 +61,11 @@
         .mh-feuille-poignee{flex:0 0 auto;padding:10px 0 4px;display:flex;justify-content:center;
             cursor:grab;touch-action:none}
         .mh-feuille-poignee::before{content:'';width:38px;height:4px;border-radius:2px;
-            background:var(--text3,#888);opacity:.6}
+            background:var(--text3);opacity:.6}
         .mh-feuille-tete{flex:0 0 auto;display:flex;align-items:center;gap:12px;
-            padding:4px 16px 12px;border-bottom:1px solid var(--border,#333)}
+            padding:4px 16px 12px;border-bottom:1px solid var(--border)}
         .mh-feuille-titre{flex:1 1 auto;font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;
-            color:var(--text,#eee)}
+            color:var(--text)}
         .mh-feuille-corps{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
             -webkit-overflow-scrolling:touch;padding:14px 16px}
         /* Deux déclarations : env() est du Chrome 69, et le WebView d'Android 8
@@ -73,7 +73,7 @@
            se retrouverait collée aux bords de l'écran. */
         .mh-feuille-pied{flex:0 0 auto;padding:12px 16px;
             padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-            border-top:1px solid var(--border,#333);display:flex;gap:10px}
+            border-top:1px solid var(--border);display:flex;gap:10px}
         .mh-feuille-pied .btn{flex:1 1 auto;min-height:48px}
         /* 901 et non 900 : à exactement 900 px, la requête max-width utilisée
            par catalogue.js pour décider du mode ET une min-width de 900
@@ -84,7 +84,7 @@
             /* Sur grand écran, une feuille collée en bas serait absurde : elle
                devient une boîte centrée, sans changer son contenu ni son code. */
             .mh-feuille{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-45%) scale(.98);
-                width:min(560px,92vw);border-radius:16px;border:1px solid var(--border,#333);
+                width:min(560px,92vw);border-radius:16px;border:1px solid var(--border);
                 max-height:86vh;opacity:0}
             .mh-feuille.ouverte{transform:translate(-50%,-50%) scale(1);opacity:1}
             .mh-feuille-poignee{display:none}

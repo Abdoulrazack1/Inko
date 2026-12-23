@@ -12,7 +12,7 @@
 .sv-service:hover { color: var(--text); }
 .sv-service[aria-pressed="true"] { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
 .sv-alerte { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-.sv-erreur { margin: 0 0 var(--sp-4); color: var(--red-text, var(--red)); font-size: var(--t-s); }
+.sv-erreur { margin: 0 0 var(--sp-4); color: var(--red-text); font-size: var(--t-s); }
 .sv-expire { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) 0; border-top: 1px solid var(--border); }
 .sv-expire p { margin: 0; }
 
@@ -48,7 +48,7 @@
 .sv-mur img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sv-choix { width: 22px; height: 22px; accent-color: var(--text); }
 .sv-etiquette { white-space: nowrap; }
-.sv-etiquette--sure { color: var(--green-text, var(--green)); }
+.sv-etiquette--sure { color: var(--green-text); }
 label.sv-ligne { cursor: pointer; }
 
 /* La file d'envoi. */
