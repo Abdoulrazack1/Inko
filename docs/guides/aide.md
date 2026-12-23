@@ -283,6 +283,15 @@ relectures. Si vous en avez déjà lu des chapitres, Inko propose ces dates
 d'après vos lectures : **Reprendre** les remplit, vous pouvez les corriger
 avant d'**Enregistrer mes dates**. Elles suivent votre compte et ses exports.
 
+## Voir quels genres je lis le plus
+<!-- thème : Journal et statistiques -->
+
+Dans **Statistiques**, le bloc **Ce que tu lis** montre tes cinq premiers
+genres, avec leur part dans tes chapitres lus. Un genre ouvre sa page dans le
+catalogue. Il faut trois genres pour que le bloc apparaisse. Les genres sont
+ceux des fiches déjà ouvertes sur cet appareil. À droite de la carte de
+l'année, le total de chaque jour de la semaine dit quand tu lis le plus.
+
 ## Savoir combien de temps il me faut pour rattraper
 <!-- thème : Journal et statistiques -->
 

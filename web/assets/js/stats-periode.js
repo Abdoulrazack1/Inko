@@ -41,7 +41,7 @@
         if (!el) return;
         let mode = 'mois', paire = periodes('mois'), tour = 0;
         el.innerHTML = MH.html`<h2>Comparer deux périodes</h2>
-            <div class="sp-choix" role="group" aria-label="Période">${[['mois', 'Ce mois'], ['annee', 'Cette année'], ['libre', 'Choisir les dates']].map(([v, t]) => MH.html`<button type="button" class="btn btn-secondary btn-sm" data-mode="${v}" aria-pressed="${v === mode}">${t}</button>`)}</div>
+            <div class="sp-choix" role="group" aria-label="Période">${[['mois', 'Ce mois'], ['annee', 'Cette année'], ['libre', 'Choisir les dates']].map(([v, t]) => MH.html`<button type="button" class="puce" data-mode="${v}" aria-pressed="${v === mode}">${t}</button>`)}</div>
             <div class="sp-dates" hidden>${['Période', 'Comparée à'].map((t, i) => MH.html`<fieldset><legend>${t}</legend><label>Du<input type="date" data-p="${i}" data-b="du"></label><label>Au<input type="date" data-p="${i}" data-b="au"></label></fieldset>`)}</div>
             <div class="sp-resultat" aria-live="polite"></div>`;
         const dates = el.querySelector('.sp-dates'), sortie = el.querySelector('.sp-resultat');
@@ -66,7 +66,7 @@
             const tete = (i) => (noms ? MH.html`${noms[i]}<small>${nom(paire[i])}</small>` : nom(paire[i]));
             const montrees = lignes.filter(([, k]) => mode === 'libre' || k !== 'secondes' || a[k] != null || b[k] != null);
             sortie.innerHTML = MH.html`<table class="sp-table"><thead><tr><th scope="col"><span class="a11y-invisible">Mesure</span></th><th scope="col">${tete(0)}</th><th scope="col">${tete(1)}</th><th scope="col">Écart</th></tr></thead>
-                <tbody>${montrees.map(([t, k]) => MH.html`<tr><th scope="row">${t}</th><td>${dit(a, k)}</td><td>${dit(b, k)}</td><td>${ecart(a[k], b[k])}</td></tr>`)}</tbody></table>
+                <tbody>${montrees.map(([t, k]) => MH.html`<tr><th scope="row">${t}</th><td>${dit(a, k)}</td><td>${dit(b, k)}</td><td><span class="sp-ecart" data-sens="${a[k] > b[k] ? 'plus' : a[k] < b[k] ? 'moins' : ''}">${ecart(a[k], b[k])}</span></td></tr>`)}</tbody></table>
                 ${mode === 'libre' ? (na === nb ? '' : MH.html`<p class="sp-note">Les deux périodes n’ont pas la même longueur : ${na} et ${nb} jours.</p>`) : MH.html`<p class="sp-note">Comparé au même nombre de jours de la période précédente.</p>`}`;
         }
         el.querySelector('.sp-choix').addEventListener('click', (e) => {

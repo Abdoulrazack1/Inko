@@ -19,7 +19,7 @@ test('au téléphone : les chiffres, puis des mois lisibles jusqu’à aujourd�
     expect(await page.locator('.hm').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
     expect((await page.locator('.hm i').last().boundingBox())?.width).toBeGreaterThan(8);
     const ordre = await page.locator('#stBody [data-bloc]').evaluateAll((es) => es.map((e) => e.dataset.bloc));
-    expect(ordre.slice(0, 3)).toEqual(['totaux', 'calendrier', 'objectifs']);
+    expect(ordre.slice(0, 4)).toEqual(['totaux', 'calendrier', 'genres', 'objectifs']);
 });
 
 test('régler l’objectif : le champ s’ouvre, Entrée enregistre et l’avancée suit', async ({ page }) => {
@@ -63,7 +63,7 @@ test('les succès : les mêmes sur les statistiques et sur le profil', async ({ 
 });
 
 // UXD-60
-for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone', 390, 844, 'light']]) test(`plus de boîtes : des chiffres nets, des sections séparées par un filet, ${nom}`, async ({ page }) => {
+for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone', 390, 844, 'light']]) test(`chaque sujet a sa carte, sans cadre ni filet, ${nom}`, async ({ page }) => {
     await page.setViewportSize({ width: l, height: h });
     await figer(page, theme);
     const jours = Object.fromEntries([...Array(200)].map((_, i) => [new Date(Date.UTC(2026, 0, 3 + i)).toISOString().slice(0, 10), (i % 4) + 1]));
@@ -74,7 +74,7 @@ for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone',
     // UXD-88 : le total en grand, les quatre autres sur une ligne ; le record sous la série en cours.
     expect(hauts).toBe(2);
     await expect(page.locator('.st-card.accent')).toHaveText(/6\s*Jours d’affilée\s*Record : 23/);
-    for (const s of await page.locator('.st-panel').evaluateAll((es) => es.filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderLeftWidth, c.borderTopWidth].join(); }))) expect(s).toBe('rgba(0, 0, 0, 0),0px,1px');
+    for (const s of await page.locator('.st-panel').evaluateAll((es) => es.filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderLeftWidth, c.borderTopWidth].join(); }))) expect(s).toMatch(/^rgb\(.*\),0px,0px$/);
     await expect(page.locator('#retroPanel dd').nth(2)).toHaveText('4 chapitres 6 janvier 2026');
     await expect(page.locator('#retroPanel dt')).toHaveText(['Chapitres lus', 'Jours de lecture', 'Meilleure journée', 'Mois le plus dense', 'Plus longue série']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -117,4 +117,31 @@ test('le podium de l’année : trois séries, la première au milieu, et le tex
     await expect(marches.first().getByRole('link')).toHaveAttribute('href', 'serie.html?id=ref-1&source=weebcentral');
     await page.getByRole('button', { name: 'Copier ma rétrospective' }).click();
     await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).copie)).toContain('Top séries : Kaze no Uta (9), Les Encres du Nord (6), Le Passeur de lune (4)');
+});
+
+// UXD-114
+test('ce que tu lis : les genres en tuiles, comptés en chapitres, et le jour où tu lis', async ({ page }) => {
+    await figer(page, 'light');
+    await page.addInitScript(() => localStorage.setItem('inko_tags_series', JSON.stringify({ 'weebcentral|ref-0': ['Action', 'Sci-fi'], 'weebcentral|ref-1': ['Science-fiction', 'Drame'], 'weebcentral|ref-2': ['Romance'] })));
+    const lus = Object.fromEntries([30, 20, 10].map((n, i) => ['ref-' + i, Array.from({ length: n }, (_, k) => ({ chapterId: `c${k}`, chapter: String(k), readAt: '2026-05-04T10:00:00Z' }))]));
+    await page.route(/\/api\/me\/read-chapters/, (r) => r.fulfill({ json: lus }));
+    // Vingt lundis de lecture : le jour ressort.
+    const jours = Object.fromEntries([...Array(20)].map((_, i) => [new Date(Date.UTC(2026, 10, 30 - 7 * i)).toISOString().slice(0, 10), 3]));
+    await page.route(/\/api\/me\/stats(\?|$)/, (r) => r.fulfill({ json: { totals: { chapters_read: 60 }, heatmap: jours, streak: { current: 0, longest: 1 } } }));
+    await page.goto('/stats.html', { waitUntil: 'load' });
+    const tuiles = page.locator('.st-genres a');
+    await expect(tuiles).toHaveCount(4);
+    await expect(tuiles.first()).toHaveText(/83 %\s*Sci-fi\s*50 chapitres/);
+    await expect(tuiles.first()).toHaveAttribute('href', 'genre.html?nom=Sci-fi');
+    await expect(tuiles.first().locator('.st-vig')).toHaveCount(2);
+    await expect(page.locator('#stPhrase')).toHaveText('Tu lis surtout le lundi, 3 chapitres par jour de lecture.');
+    await expect(page.locator('.hm-fort')).toHaveText(/lun\s*60/);
+    // Les rangées de totaux suivent celles de la carte.
+    const bas = (sel) => page.locator(sel).evaluate((e) => Math.round(e.getBoundingClientRect().bottom));
+    expect(Math.abs(await bas('.hm') - await bas('.hm-jours'))).toBeLessThanOrEqual(1);
+    // Le bloc se masque comme les autres.
+    await page.getByRole('button', { name: 'Choisir les blocs' }).click();
+    await page.getByRole('checkbox', { name: 'Ce que tu lis' }).uncheck();
+    await expect(page.locator('.st-genres')).toBeHidden();
+    await page.getByRole('checkbox', { name: 'Ce que tu lis' }).check();
 });

@@ -92,7 +92,7 @@
             const lignes = regrouper(series, vue, { tags: connus('inko_tags_series'), auteurs: connus('inko_auteurs_series'), nomSource: (s) => MH.sourceName?.(s) || s, fichiers });
             el.innerHTML = String(MH.html`<h2 id="sttTitre">Temps par série, source, genre et auteur</h2>
                 <div class="sp-choix" role="group" aria-labelledby="sttTitre">
-                    ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="btn btn-secondary btn-sm">${v}</button>`)}
+                    ${Object.entries(VUES).map(([k, v]) => MH.html`<button type="button" data-vue="${k}" aria-pressed="${k === vue}" class="puce">${v}</button>`)}
                 </div>
                 ${tableau(lignes, vue, r.total, vignette)}
                 ${vue === 'auteur' ? MH.html`<p class="stt-note">Les auteurs viennent des fiches ouvertes sur cet appareil, ou de tes corrections.</p>` : ''}
