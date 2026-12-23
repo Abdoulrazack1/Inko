@@ -95,6 +95,9 @@ async function connecter(port) {
     return { appeler, evaluer, url: cible.url, fermer: () => ws.close() };
 }
 
+/** 75 : le lien avec l'émulateur est tombé, l'application n'y est peut-être pour rien (emulateur-demarrage.sh renoue). */
+const codeDEchec = (e) => (/coupé la connexion|fetch failed|connexion refusée|Command failed: adb/.test(e.message) ? 75 : 1);
+
 /** Le nom de cette commande a changé après Chrome 60. */
 async function avantChaquePage(c, source) {
     try { const r = await c.appeler('Page.addScriptToEvaluateOnNewDocument', { source }); return () => c.appeler('Page.removeScriptToEvaluateOnNewDocument', r); }
@@ -136,7 +139,7 @@ if (require.main === module) {
         for (const l of d) console.log(`::${process.argv.includes('--budget') ? 'error' : 'warning'}::${l}`);
         if (!d.length) console.log('✔ budgets tenus');
         process.exit(d.length && process.argv.includes('--budget') ? 1 : 0);
-    }).catch((e) => { console.error('::error::Mesure impossible : ' + e.message); process.exit(1); });
+    }).catch((e) => { console.error((codeDEchec(e) === 75 ? '' : '::error::') + 'Mesure impossible : ' + e.message); process.exit(codeDEchec(e)); });
 }
 
-module.exports = { mesurer, depassements, connecter, PAGES };
+module.exports = { mesurer, depassements, connecter, codeDEchec, PAGES };

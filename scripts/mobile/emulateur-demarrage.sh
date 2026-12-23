@@ -153,13 +153,32 @@ adb exec-out screencap -p > /tmp/01-bienvenue.png
 
 # L'APK de debug laisse son WebView se déboguer : on parle à son protocole par
 # un port relayé. Le nom du socket porte le numéro du processus.
-PID=$(adb shell pidof "$PAQUET" | tr -d '\r' | awk '{print $1}')
+processus() { adb shell pidof "$PAQUET" | tr -d '\r' | awk '{print $1}'; }
+PID=$(processus)
 adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
+
+# Android 15 coupe parfois son lien adb dans la minute qui suit le démarrage,
+# et le port relayé part avec. On renoue et on recommence une fois, à condition
+# que l'application n'ait pas bougé : si elle est tombée, c'est elle la panne.
+avec_lien() {
+    local code=0
+    "$@" || code=$?
+    [ "$code" -eq 75 ] || return "$code"
+    adb wait-for-device
+    if [ "$(processus)" != "$PID" ]; then
+        echo "::error::L'application s'est arrêtée en cours d'essai."
+        journal | tail -80
+        return 1
+    fi
+    echo "::notice::Le lien avec l'émulateur est tombé, l'application tourne toujours : on renoue et on recommence."
+    adb forward tcp:9333 "localabstract:webview_devtools_remote_$PID"
+    "$@"
+}
 
 # ── Traversée : chaque page montre-t-elle son contenu ? (MOB-07) ──
 echo "── traversee de l'application ──"
 adb logcat -c 2>/dev/null || true
-node scripts/mobile/captures-webview.js --port 9333 --dossier /tmp
+avec_lien node scripts/mobile/captures-webview.js --port 9333 --dossier /tmp
 
 echo "── ce que la console a dit ──"
 journal | grep -iE "Capacitor/Console" | tail -40 | sed 's/.*Console: //' || true
@@ -173,7 +192,7 @@ fi
 
 # ── Fluidité sur ce WebView (PER-12, MOB-06) ────────────────
 echo "── fluidite de la bibliotheque et du lecteur ──"
-node scripts/mobile/mesure-webview.js --port 9333 --budget
+avec_lien node scripts/mobile/mesure-webview.js --port 9333 --budget
 
 # ── Téléchargement en tâche de fond (DL-07) ─────────────────
 echo "── le telechargement survit-il a l'application ? ──"

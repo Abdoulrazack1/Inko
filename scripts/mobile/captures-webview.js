@@ -25,7 +25,7 @@
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
-const { connecter } = require('./mesure-webview');
+const { connecter, codeDEchec } = require('./mesure-webview');
 
 // `attendu` ne dépend d'aucun site tiers : un catalogue vide parce que le
 // réseau de la CI a flanché n'est pas un défaut de l'application.
@@ -189,7 +189,7 @@ if (require.main === module) {
         for (const l of d) console.log('::error::' + l);
         if (!d.length) console.log('✔ traversée complète');
         process.exit(d.length ? 1 : 0);
-    }).catch((e) => { console.error('::error::Traversée impossible : ' + e.message); process.exit(1); });
+    }).catch((e) => { console.error((codeDEchec(e) === 75 ? '' : '::error::') + 'Traversée impossible : ' + e.message); process.exit(codeDEchec(e)); });
 }
 
 module.exports = { defauts, defautsTheme, barreDetat, releverTheme, PAGES };
