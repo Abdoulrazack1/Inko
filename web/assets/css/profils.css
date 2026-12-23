@@ -1,29 +1,64 @@
 /* ============================================================
-   profils.css — « Qui lit ? » (CPT-08)
+   profils.css — « Qui lit ? » (CPT-08, UXD-99)
+   Une carte par personne, haute comme une couverture, à sa couleur.
    ============================================================ */
-.pf { max-width: 640px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); text-align: center; }
-.pf h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
-.pf-chapeau { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-bottom: var(--sp-6); }
-.pf-liste { list-style: none; margin: 0 0 var(--sp-6); padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-5); }
-.pf-liste li { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
-.pf-profil {
-  display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
-  background: none; border: 0; padding: var(--sp-2); border-radius: var(--r-carte); color: var(--text); font: inherit; cursor: pointer; min-width: 112px;
+.pf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); max-width: 1120px; min-height: calc(100vh - var(--header-h) - var(--mh-barre-onglets, 0px)); margin: 0 auto; padding: var(--sp-6) var(--page-cote); }
+.pf-tete { text-align: center; }
+.pf h1 { margin: 0; font-family: var(--font-head); font-size: clamp(36px, 5vw, 60px); letter-spacing: -.02em; line-height: 1.04; }
+.pf-chapeau { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-l); }
+/* « Ajouter » se range à la suite des profils, dans la même grille. */
+.pf-grille { --pf-large: 216px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--sp-5) var(--sp-4); width: 100%; }
+.pf-grille--serree { --pf-large: 176px; }
+.pf-liste { display: contents; list-style: none; }
+.pf-liste li { display: grid; gap: var(--sp-2); width: var(--pf-large); }
+.pf-profil, .pf-ajouter { position: relative; isolation: isolate; width: var(--pf-large); aspect-ratio: 3 / 4; padding: var(--sp-4) var(--sp-5); overflow: hidden; border: 0; border-radius: var(--r-feuille); background: var(--bg3); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pf-profil { display: flex; flex-direction: column; gap: var(--sp-0); transition: transform var(--transition); }
+.pf-nom { overflow: hidden; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; text-overflow: ellipsis; }
+.pf-nom--long { font-size: var(--t-l); }
+.pf-actuel, .pf-profil .pf-enfant { color: inherit; font-size: var(--t-s); opacity: .82; }
+/* La lettre déborde de la carte, comme les signes au pinceau des autres pages. */
+.pf-avatar { position: absolute; z-index: -1; right: -.05em; bottom: -.24em; color: var(--bg4); font-family: var(--font-head); font-size: calc(var(--pf-large) * 1.36); font-weight: 700; line-height: 1; transition: transform var(--transition); }
+.pf-avatar::before { content: attr(data-lettre); content: attr(data-lettre) / ""; }
+.pf-avatar--image::before { content: none; }
+.pf-avatar--image { right: var(--sp-4); bottom: var(--sp-4); font-family: inherit; font-size: calc(var(--pf-large) * .48); line-height: 1.1; }
+.pf-avatar--deux { font-size: calc(var(--pf-large) * .84); bottom: -.16em; }
+.pf-avatar img { display: block; width: calc(var(--pf-large) * .62); height: calc(var(--pf-large) * .62); border-radius: 50%; object-fit: cover; }
+@supports (color: oklch(.5 .1 20)) {
+  .pf-profil { background: oklch(.915 .05 var(--pf-h)); }
+  .pf-avatar { color: oklch(.7 .13 var(--pf-h)); }
+  html[data-theme="dark"] .pf-profil, html[data-theme="amoled"] .pf-profil { background: oklch(.32 .07 var(--pf-h)); }
+  html[data-theme="dark"] .pf-avatar, html[data-theme="amoled"] .pf-avatar { color: oklch(.54 .13 var(--pf-h)); }
 }
-.pf-avatar {
-  display: flex; align-items: center; justify-content: center; width: 88px; height: 88px; border-radius: 50%;
-  background: var(--bg3); color: var(--text); font-family: var(--font-head); font-size: var(--t-xl);
-  border: 2px solid transparent; transition: border-color var(--transition), transform var(--transition);
+@media (hover: hover) {
+  .pf-profil:not(:disabled):hover { transform: translateY(-4px); }
+  .pf-profil:not(:disabled):hover .pf-avatar { transform: translate(-6px, -8px); }
 }
-.pf-profil:hover .pf-avatar, .pf-profil:focus-visible .pf-avatar { border-color: var(--accent); transform: scale(1.04); }
-.pf-profil[aria-current="true"] .pf-avatar { border-color: var(--accent); }
-.pf-nom { font-weight: 600; font-size: var(--t-m); }
-.pf-actuel { font-size: var(--t-xs); color: var(--text3); }
-.pf-oublier { min-height: 44px; }
-.pf-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-3); }
-.pf-actions .btn { min-height: 44px; }
-.pf-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0 0 var(--sp-4); }
-.pf-note { color: var(--text2); font-size: var(--t-s); line-height: 1.6; margin-top: var(--sp-5); }
-.pf-demander { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-5); font-size: var(--t-s); color: var(--text2); min-height: 44px; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .pf-avatar { transition: none; } .pf-profil:hover .pf-avatar { transform: none; } }
+.pf-profil[aria-current="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent); }
+.pf-profil:disabled { cursor: default; }
+.pf-ajouter { display: grid; place-content: center; justify-items: center; gap: var(--sp-3); border: 2px dashed var(--border2); background: none; font-weight: 600; text-align: center; transition: background var(--transition); }
+.pf-ajouter:hover { background: var(--bg2); }
+.pf-ajouter span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--bg3); }
+.pf-oublier { justify-content: center; min-height: 44px; }
+
+.pf-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: var(--sp-3) var(--sp-6); }
+.pf-actions .btn { min-width: 128px; min-height: 46px; justify-content: center; }
+.pf-demander { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 44px; cursor: pointer; }
+.pf-erreur { margin: 0; color: var(--red-text); text-align: center; }
+.pf-note { max-width: 46ch; margin: 0; color: var(--text2); line-height: 1.6; text-align: center; text-wrap: pretty; }
 .pf [hidden] { display: none !important; }
+
+@media (max-width: 640px) {
+  .pf { justify-content: flex-start; gap: var(--sp-5); min-height: calc(100vh - var(--header-h) - var(--mh-barre-onglets, 64px) - 16px); padding: var(--sp-4) var(--page-cote) var(--sp-3); }
+  .pf-tete { align-self: stretch; text-align: left; }
+  .pf-chapeau { font-size: var(--t-m); }
+  .pf-grille.pf-grille { --pf-large: calc((100vw - 2 * var(--page-cote) - var(--sp-3)) / 2); justify-content: flex-start; gap: var(--sp-3); }
+  .pf-profil, .pf-ajouter { padding: var(--sp-3) var(--sp-4); }
+  .pf-grille--paire .pf-ajouter { grid-auto-flow: column; align-items: center; width: 100%; min-height: 84px; aspect-ratio: auto; }
+  .pf-actions { flex-direction: column; align-items: stretch; width: 100%; margin-top: auto; }
+  .pf-demander { justify-content: space-between; }
+  .pf-note { text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-profil, .pf-avatar { transition: none; } .pf-profil:hover, .pf-profil:hover .pf-avatar { transform: none !important; } }
+html[data-theme="contrast"] .pf-profil, html[data-encre] .pf-profil { border: 1px solid var(--text); background: var(--bg); }
+html[data-theme="contrast"] .pf-avatar, html[data-encre] .pf-avatar { color: #b8b8b8; }
+html[data-encre] .pf-profil[aria-current="true"] { box-shadow: none; outline: 3px solid #000; }

@@ -1479,10 +1479,16 @@ test('rythme de parution : le scan l’enregistre sur le favori', async (t) => {
     } : vrai(id));
     try {
         await updates.scanUserUpdates(u.id, { scope: 'all' });
-        await new Promise(r => setTimeout(r, 200));   // écritures non attendues par le scan
-        const g = rr({ user: u });
-        await User.getFavorites(g.req, g.res, nextThrow);
-        const par = Object.fromEntries((g.res.body.items || g.res.body).map(f => [f.mangaId, f]));
+        // Le scan n'attend pas ces écritures : on relit jusqu'à les voir, sans
+        // parier sur leur durée (200 ms ne suffisaient pas sur une machine chargée).
+        let par = {};
+        for (let essai = 0; essai < 50; essai++) {
+            const g = rr({ user: u });
+            await User.getFavorites(g.req, g.res, nextThrow);
+            par = Object.fromEntries((g.res.body.items || g.res.body).map(f => [f.mangaId, f]));
+            if (par.hebdo.rythme && par.arret.rythme) break;
+            await new Promise(r => setTimeout(r, 100));
+        }
         assert.deepEqual([par.hebdo.rythme, par.hebdo.rythmeJours], ['hebdo', 7]);
         assert.equal(par.arret.rythme, 'arret');
     } finally { loader.get = vrai; }

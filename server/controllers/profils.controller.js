@@ -69,7 +69,7 @@ async function compteDe(jeton) {
     let p;
     try { p = jwt.verify(jeton, SECRET); } catch (e) { return null; }
     if (!p || !p.uid || !p.jti) return null;   // un jeton d'API ou sans session ne se gare pas
-    const [[u]] = await pool.query('SELECT id, username, email, avatar, role, banned, token_version, created_at FROM users WHERE id = ?', [p.uid]);
+    const [[u]] = await pool.query('SELECT id, username, email, avatar, photo_v, role, banned, token_version, created_at FROM users WHERE id = ?', [p.uid]);
     if (!u || u.banned || (p.tv || 0) !== (u.token_version || 0)) return null;
     const [[s]] = await pool.query(
         `SELECT s.id FROM sessions s LEFT JOIN devices d ON d.id = s.device_id
@@ -91,7 +91,7 @@ async function nettoyer(jetons, actifId) {
     }
     return out;
 }
-const carte = async (u, actuel) => ({ id: u.id, username: u.username, avatar: Auth.publicUser(u).avatar, actuel, enfant: !!(await CP.de(u.id)) });
+const carte = async (u, actuel) => ({ id: u.id, username: u.username, avatar: Auth.publicUser(u).avatar, photo: Auth.publicUser(u).photo, actuel, enfant: !!(await CP.de(u.id)) });
 
 async function actif(req) {
     const j = Auth.jetonPresente(req);

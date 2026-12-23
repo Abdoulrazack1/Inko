@@ -14,6 +14,7 @@
   <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/blocs.css">
+  <link rel="stylesheet" href="assets/css/blocs.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
   <link rel="stylesheet" href="assets/css/profils.css">
   <link rel="stylesheet" href="assets/css/parental.css">
@@ -22,16 +23,20 @@
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
     <div class="pf">
-      <h1 id="pfTitre">Qui lit ?</h1>
-      <p class="pf-chapeau" id="pfChapeau">Chaque profil a sa bibliothèque, sa progression et ses réglages.</p>
-      <ul class="pf-liste" id="pfListe" aria-labelledby="pfTitre"></ul>
-      <p class="pf-erreur" role="alert" id="pfErreur" hidden></p>
-      <div class="pf-actions">
-        <button type="button" class="btn btn-secondary" id="pfAjouter">Ajouter un profil</button>
-        <button type="button" class="btn btn-ghost" id="pfGerer" aria-pressed="false">Gérer</button>
+      <header class="pf-tete">
+        <h1 class="titre-page" id="pfTitre">Qui lit ?</h1>
+        <p class="pf-chapeau" id="pfChapeau">Chacun sa bibliothèque, sa progression et ses réglages.</p>
+      </header>
+      <div class="pf-grille">
+        <ul class="pf-liste" id="pfListe" aria-labelledby="pfTitre"></ul>
+        <button type="button" class="pf-ajouter" id="pfAjouter" hidden><span data-icone="plus" aria-hidden="true"></span>Ajouter un profil</button>
       </div>
-      <p class="pf-note" id="pfLocal" hidden>Cet ordinateur ouvre Inko tout seul, sur son compte. Les profils servent sur un hub à plusieurs comptes : depuis un autre appareil, ou avec <code>LOCAL_MODE=0</code>.</p>
-      <label class="pf-demander" id="pfDemanderLigne" hidden><input type="checkbox" id="pfDemander"> Demander qui lit à chaque ouverture</label>
+      <p class="pf-erreur" role="alert" id="pfErreur" hidden></p>
+      <p class="pf-note" id="pfLocal" hidden>Cet ordinateur ouvre Inko tout seul, sur son compte. Les autres se connectent au leur depuis un autre appareil, relié au même hub.</p>
+      <div class="pf-actions">
+        <label class="pf-demander" id="pfDemanderLigne" hidden>Demander qui lit à chaque ouverture <input type="checkbox" class="bascule" id="pfDemander"></label>
+        <button type="button" class="btn btn-ghost" id="pfGerer" aria-pressed="false" hidden>Gérer</button>
+      </div>
     </div>
   </main>
   <div id="footer-slot"></div>

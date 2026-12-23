@@ -31,17 +31,23 @@
         p.hidden = !msg;
     }
 
+    // Sept couleurs bien séparées ; la même personne garde toujours la sienne.
+    const TEINTES = [40, 240, 150, 295, 85, 200, 15];
+    /** La photo, l'emoji ou la lettre, en grand dans l'angle de la carte. */
     const avatar = (p) => {
-        const a = String(p.avatar || '').trim();
-        return a || (p.username || '?')[0].toUpperCase();
+        const a = String(p.avatar || '').trim() || (p.username || '?')[0].toUpperCase();
+        const image = p.photo || /[\u2190-\u{1FAFF}]/u.test(a);
+        // La lettre est un décor, le nom la dit déjà : la feuille de style la pose.
+        if (!image) return MH.html`<span class="pf-avatar${a.length > 1 ? ' pf-avatar--deux' : ''}" data-lettre="${a}" aria-hidden="true"></span>`;
+        return MH.html`<span class="pf-avatar pf-avatar--image" aria-hidden="true">${p.photo ? MH.html`<img src="${(API.base || '/api') + p.photo}" alt="" data-repli="cacher">` : a}</span>`;
     };
 
     function peindre() {
         const liste = $('pfListe');
         liste.innerHTML = MH.html`${profils.map((p) => MH.html`<li>
-            <button type="button" class="pf-profil" data-id="${p.id}" aria-current="${p.actuel ? 'true' : 'false'}" ${gerer ? 'disabled' : ''}>
-                <span class="pf-avatar" aria-hidden="true">${avatar(p)}</span>
-                <span class="pf-nom">${p.username}</span>
+            <button type="button" class="pf-profil" style="${`--pf-h:${TEINTES[p.id % TEINTES.length]}`}" data-id="${p.id}" aria-current="${p.actuel ? 'true' : 'false'}" ${gerer ? 'disabled' : ''}>
+                ${avatar(p)}
+                <span class="pf-nom${/\S{12}/.test(p.username) ? ' pf-nom--long' : ''}">${p.username}</span>
                 ${p.enfant ? MH.html`<span class="pf-enfant">Profil enfant</span>` : ''}
                 ${p.actuel ? MH.html`<span class="pf-actuel">Profil ouvert</span>` : ''}
             </button>
@@ -53,6 +59,11 @@
         $('pfGerer').setAttribute('aria-pressed', String(gerer));
         $('pfGerer').textContent = gerer ? 'Terminé' : 'Gérer';
         $('pfAjouter').hidden = localMode;
+        // À cinq cartes, elles s'affinent pour tenir sur une rangée ; au téléphone,
+        // un nombre pair laisserait « Ajouter » seul devant un vide.
+        const grille = liste.parentElement;
+        grille.classList.toggle('pf-grille--serree', profils.length + Number(!localMode) > 4);
+        grille.classList.toggle('pf-grille--paire', profils.length % 2 === 0);
         $('pfLocal').hidden = !localMode;
         $('pfDemanderLigne').hidden = profils.length < 2;
         $('pfDemander').checked = API.profils.local().demander !== false;
@@ -130,6 +141,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+        document.querySelector('[data-icone]').innerHTML = MH.icon('plus', 24);
         $('pfAjouter').addEventListener('click', ajouter);
         $('pfGerer').addEventListener('click', () => { gerer = !gerer; peindre(); });
         $('pfDemander').addEventListener('change', (e) => API.profils.demander(e.target.checked));
