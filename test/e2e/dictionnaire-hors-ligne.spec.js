@@ -89,7 +89,10 @@ test('ajouter un dictionnaire, définir un mot sans réseau, le retirer', async 
         expect(await page.evaluate(() => window.piege)).toBeUndefined();
         await expect(article).not.toContainText('piege');
         await expect(article.locator('script, b')).toHaveCount(0);
-        await fermer(page);
+        // Un mot trouvé se garde (STA-10) : la feuille se ferme au clavier.
+        await expect(page.locator('.mh-feuille.ouverte')).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(article).toHaveCount(0);
 
         await selectionner(page, 'immenses');
         await page.locator('#novelSelBar [data-sel="definir"]').click();
