@@ -62,7 +62,7 @@
     /** Lit le fichier, vérifie qu'il s'agit bien d'une police, l'essaie, puis le garde. */
     async function importer(fichier) {
         if (!fichier) throw new Error('Aucun fichier choisi.');
-        if (fichier.size > MAX) throw new Error('Ce fichier dépasse 5 Mo : choisissez une police plus légère.');
+        if (fichier.size > MAX) throw new Error('Ce fichier dépasse 5 Mo : choisis une police plus légère.');
         const donnees = await fichier.arrayBuffer();
         if (!format(new Uint8Array(donnees))) throw new Error('Ce fichier n’est pas une police (TTF, OTF, WOFF ou WOFF2).');
         const p = { nom: nomDe(fichier.name), donnees };

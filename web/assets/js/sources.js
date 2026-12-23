@@ -649,7 +649,7 @@
     function verificationDemandee(s, h) {
         if (!s.baseUrl || !demandeVerification(h)) return '';
         return MH.html`<div class="src-verif" role="note">
-            <span>Le site demande une vérification. Ouvrez-le et passez-la vous-même, puis appuyez sur « Tester ».</span>
+            <span>Le site demande une vérification. Ouvre-le et passe-la toi-même, puis appuie sur « Tester ».</span>
             <button class="btn btn-secondary btn-sm" data-site="${s.id}">Ouvrir le site</button>
         </div>`;
     }
@@ -717,10 +717,10 @@
         const corps = document.createElement('div');
         corps.className = 'src-adresse';
         corps.innerHTML = MH.html`
-            <p>Si ${s.name} a changé de nom de domaine, indiquez sa nouvelle adresse. Inko y enverra ses requêtes à la place de <strong>${hote(s.baseUrl)}</strong>.</p>
+            <p>Si ${s.name} a changé de nom de domaine, indique sa nouvelle adresse. Inko y enverra ses requêtes à la place de <strong>${hote(s.baseUrl)}</strong>.</p>
             <label class="set-row-label" for="srcAdresse">Nouvelle adresse</label>
             <input class="set-input" id="srcAdresse" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://" value="${s.adresse || ''}">
-            <p class="src-adresse-aide">Vérifiez l’adresse sur une page officielle du site : une fausse adresse verrait passer tout ce que vous lisez sur cette source.</p>
+            <p class="src-adresse-aide">Vérifie l’adresse sur une page officielle du site : une fausse adresse verrait passer tout ce que tu lis sur cette source.</p>
             <p class="src-adresse-erreur" role="alert"></p>`;
         const champ = /** @type {HTMLInputElement} */ (corps.querySelector('#srcAdresse'));
         const err = corps.querySelector('.src-adresse-erreur');
@@ -729,7 +729,7 @@
             try {
                 await API.enregistrerReseau({ adresses: { [s.id]: valeur } });
                 f?.fermer?.();
-                MH.toast(valeur ? 'Nouvelle adresse enregistrée. Appuyez sur « Tester » pour vérifier.' : 'Adresse d’origine rétablie');
+                MH.toast(valeur ? 'Nouvelle adresse enregistrée. Appuie sur « Tester » pour vérifier.' : 'Adresse d’origine rétablie');
                 apres();
             } catch (e) { err.textContent = e.message || 'Enregistrement impossible'; champ.focus(); }
         };
@@ -752,7 +752,7 @@
             try { await invoke('ouvrir_site', { adresse: u.href }); ouvert = true; } catch (e) { ouvert = false; }
         }
         if (!ouvert) window.open(u.href, '_blank', 'noopener');
-        MH.toast('Une fois la vérification passée, appuyez sur « Tester ».');
+        MH.toast('Une fois la vérification passée, appuie sur « Tester ».');
     }
 
     // ── SRC-03 : la boutique — chercher, filtrer, lire les versions ──

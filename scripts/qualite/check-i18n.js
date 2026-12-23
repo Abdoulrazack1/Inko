@@ -1,151 +1,246 @@
 #!/usr/bin/env node
 // ============================================================
-// check-i18n.js — Chaînes non traduites (audit I18N-03)
+// check-i18n.js — Textes sans traduction anglaise (I18N-03, A11-01)
 // ------------------------------------------------------------
-// L'app traduit par CORRESPONDANCE EXACTE du texte source français :
-// en.json.strings["Bibliothèque"] = "Library". Cette approche a un défaut
-// structurel — reformuler un libellé dans le HTML ou le JS casse sa traduction
-// EN SILENCE. Rien ne le signalait : ni au build (il n'y en a pas), ni à
-// l'exécution (une chaîne non trouvée est simplement laissée telle quelle).
-// Résultat mesuré à l'audit : 89 % de couverture, et des libellés comme
-// « Tout » / « Mangas » / « Romans » restés en français dans l'interface
-// anglaise sans que personne ne le sache.
+// L'app traduit par CORRESPONDANCE EXACTE du texte français : reformuler un
+// libellé casse sa traduction en silence. Ce script relit tout ce qui peut
+// s'afficher et échoue dès qu'un texte n'a plus d'équivalent dans en.json :
 //
-// Ce script extrait les chaînes visibles du HTML et des littéraux d'interface
-// du JS, puis liste celles qui manquent au dictionnaire.
+//   · les pages : textes et attributs lus, zones `data-no-i18n` exclues ;
+//   · les scripts des pages : chaînes et gabarits, balises retirées ;
+//   · le serveur : les messages d'erreur renvoyés à l'interface.
 //
-//   node scripts/qualite/check-i18n.js            → rapport
-//   node scripts/qualite/check-i18n.js --check    → échoue si la couverture baisse
-//   node scripts/qualite/check-i18n.js --json     → sortie machine
+//   node scripts/qualite/check-i18n.js          → la liste, code 1 s'il en manque
+//   node scripts/qualite/check-i18n.js --json   → sortie machine
+//
+// Un texte à trous (`${n} pages`) est lu avec un nombre à la place du trou :
+// il lui faut un motif dans `patterns`, pas une entrée de `strings`.
 // ============================================================
 'use strict';
-
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..', '..');
-const WEB = path.join(ROOT, 'web');
-const DICT = path.join(ROOT, 'web', 'assets', 'i18n', 'en.json');
-const CHECK = process.argv.includes('--check');
-const JSON_OUT = process.argv.includes('--json');
+const RACINE = path.join(__dirname, '..', '..');
+const WEB = path.join(RACINE, 'web');
+const TROU = '2';
 
-// Seuil de non-régression : la couverture ne doit jamais redescendre en
-// dessous. Elle était de 51 % quand ce script a été écrit (l'audit annonçait
-// 89 %, mais il ne mesurait que le texte entre balises HTML — ni les attributs,
-// ni les littéraux du JS, qui portent l'essentiel des messages d'interface).
-// Un lot de 60 libellés l'a portée à 59 %. À RELEVER à chaque lot traduit :
-// le but de ce seuil est d'empêcher le retour en arrière, pas d'entériner
-// l'état actuel.
-// Relevé après le lot AMEL-64/68 (122 traductions ajoutées) : la couverture
-// est passée de 47 % à 63 %. Un seuil qu'on ne relève jamais finit par
-// autoriser une régression silencieuse de 15 points.
-const MIN_COVERAGE = 60;
+// Ce qui reste en français, et pourquoi.
+const FICHIERS_HORS = {
+    'diagnostic.js': 'rapport copié dans un signalement : lu par l’équipe, toujours en français',
+    'systeme.js': 'le système de style, écrit pour qui développe',
+    'extensions-navigateur.js': 'messages techniques entre l’app et les extensions, écrits dans le journal',
+};
+const TEXTES_HORS = [
+    /^(fr,en|fr,en,ja|en-GB|FR \+ EN|Sans|encore|en cours|sans|tout|une|aucune|tranche de vie)$/, // valeurs, ou pareil en anglais
+    /^[A-Z]+(_[A-Z]+)*$|^(#2 POPULAIRE|Lecteur|Plan to Read)$|^PRODID:|^inko_jeton:|^\/\^Chapitre/, // codes d'erreur, formats de fichier, exemple de règle
+    /serif$|^--|^https?:|^\/assets\/|^data-|^position:|^automation inko:|^\$1 /, // polices, CSS, adresses, YAML à copier
+    /^(Série|État) : |^État :$|^chargée, /,                // diagnostic d'une page, copié dans un signalement
+    /^[a-zà-ÿ ]+(\|[a-zà-ÿ ]+)+$/,                      // listes de mots reconnus (genres)
+    /^(inko:|est-|sans-|&au=|au:|\/me\/)/,               // clés, classes, adresses
+    /^2 et 2$/,                                            // MH.enumerer dit « and » en anglais
+    /BUG-\d+/,                                             // journal de la console
+];
+const SERVEUR_HORS = {
+    'migrate.js': 'journal de démarrage', 'init.js': 'journal de démarrage', 'embedded-db.js': 'journal de démarrage',
+    'formes-extensions.js': 'journal des extensions', 'signature-extensions.js': 'journal des extensions',
+    'totp.js': 'erreur interne, jamais renvoyée',
+};
+const SERVEUR_TEXTES_HORS = [
+    /^(Not found|Invalid request)$/,                      // déjà en anglais, attendu par KOReader et OPDS
+    /^Endpoint introuvable$|gen-openapi|^reponse non-image|utiliser getText\(\)|cheerio/, // vus par qui développe, pas dans l'interface
+    new RegExp(`^${TROU} a refusé la demande${TROU}\\.$|^${TROU} \\(réf\\. ${TROU}\\)$`), // assemblés de textes déjà traduits
+];
 
-const en = JSON.parse(fs.readFileSync(DICT, 'utf8'));
-const known = new Set(Object.keys(en.strings || {}));
-const patterns = (en.patterns || []).map(p => { try { return new RegExp(p[0]); } catch (e) { return null; } }).filter(Boolean);
+// Français reconnaissable : un accent, un guillemet, un mot-outil, ou un mot
+// qui n'existe que du côté français de en.json (« Chapitres », « Annuler »).
+const MOT_OUTIL = /[àâçéèêëîïôûùœÀÉÈÊÇ’«»]|\b(le|la|les|un|une|des|du|de|et|ou|pas|pour|dans|sur|sans|avec|ton|ta|tes|ce|cette|est|sont|tout|toutes|plus|aucun|aucune|encore|déjà|que|qui|en|au|aux|par|ne|n'|d'|l'|qu')\b/i;
 
-// Une chaîne est « couverte » si elle est dans le dictionnaire OU si un motif
-// paramétré la reconnaît (« il y a 3 min », « 12 sur 48 »…).
-const covered = s => known.has(s) || patterns.some(re => re.test(s));
+const ENTITES = { nbsp: '\u00a0', amp: '&', eacute: 'é', egrave: 'è', ecirc: 'ê', agrave: 'à', rsquo: '’', lt: '<', gt: '>' };
+const mots = (t) => t.toLowerCase().match(/[a-zà-ÿœ]{4,}/g) || [];
+const VOCABULAIRE = (() => {
+    const { strings } = JSON.parse(fs.readFileSync(path.join(WEB, 'assets', 'i18n', 'en.json'), 'utf8'));
+    const anglais = new Set(Object.values(strings).flatMap(mots));
+    return new Set(Object.keys(strings).flatMap(mots).filter((m) => !anglais.has(m)));
+})();
+// Un mot seul en minuscules est presque toujours une clé, pas un texte.
+const FRANCAIS = { test: (t) => MOT_OUTIL.test(t) || (/^[^a-zà-ÿ]*[A-ZÀ-Þ]| /.test(t) && mots(t).some((m) => VOCABULAIRE.has(m))) };
+const propre = (t) => t.replace(/&(\w+);/g, (tout, nom) => ENTITES[nom] ?? tout).replace(/\s+/g, ' ').trim();
+const aDesLettres = (t) => t.length > 2 && /[a-zà-ÿ]{2}/i.test(t);
 
-// Heuristique de français : présence d'accents, ou d'un mot-outil courant.
-// Volontairement stricte — on préfère rater une chaîne que crier au loup sur
-// un identifiant technique ou un titre d'œuvre.
-const FR = /[àâäéèêëîïôöùûüçœ]|^(Tout|Tous|Toutes|Aucun|Aucune|Voir|Plus|Moins|Suivant|Précédent|Fermer|Annuler|Valider|Chargement|Recherche|Nouveau|Nouvelle)\b|\b(le|la|les|des|une|dans|pour|avec|sur|par|est|sont|ton|ta|tes|ce|cette|qui|que)\b/i;
-
-const found = new Map();   // chaîne → [sources]
-function add(s, where) {
-    s = s.replace(/\s+/g, ' ').trim();
-    if (s.length < 2 || s.length > 200) return;
-    if (!/[A-Za-zÀ-ÿ]{2}/.test(s)) return;     // pas de texte réel
-    if (/^[0-9\s.,%:/·—–-]+$/.test(s)) return; // nombres et ponctuation
-    if (!FR.test(s)) return;                    // pas manifestement français
-    if (!found.has(s)) found.set(s, new Set());
-    found.get(s).add(where);
+function dictionnaire(fichier = path.join(WEB, 'assets', 'i18n', 'en.json')) {
+    const en = JSON.parse(fs.readFileSync(fichier, 'utf8'));
+    const motifs = (en.patterns || []).map(([m]) => new RegExp(m));
+    const connu = (t) => en.strings[t] !== undefined || motifs.some((m) => m.test(t));
+    // Comme i18n.js : entier, sinon partie par partie autour de « · ».
+    return (t) => connu(t) || (t.includes(' · ') && t.split(' · ').every((p) => connu(p.trim()) || !FRANCAIS.test(p)));
 }
 
-// ── HTML : contenu textuel entre balises + attributs visibles ──
-for (const f of fs.readdirSync(WEB).filter(x => x.endsWith('.html'))) {
-    const c = fs.readFileSync(path.join(WEB, f), 'utf8')
-        .replace(/<script[\s\S]*?<\/script>/g, '')
-        .replace(/<style[\s\S]*?<\/style>/g, '')
-        .replace(/<!--[\s\S]*?-->/g, '');
-    for (const m of c.matchAll(/>([^<>{}]+)</g)) add(m[1], f);
-    for (const m of c.matchAll(/(?:title|placeholder|aria-label|alt)="([^"]+)"/g)) add(m[1], f);
+function arbreDe(code) {
+    const espree = require('espree');
+    try { return espree.parse(code, { ecmaVersion: 2024, sourceType: 'script', loc: true, range: true }); }
+    catch { return espree.parse(code, { ecmaVersion: 2024, sourceType: 'module', loc: true, range: true }); }
 }
 
-// ── JS : littéraux passés à l'UI (toast, textContent, innerHTML simple) ──
-const JS_DIR = path.join(ROOT, 'web', 'assets', 'js');
-for (const f of fs.readdirSync(JS_DIR).filter(x => x.endsWith('.js'))) {
-    const c = fs.readFileSync(path.join(JS_DIR, f), 'utf8')
-        .replace(/^\s*\/\/.*$/gm, '')            // commentaires de ligne
-        .replace(/\/\*[\s\S]*?\*\//g, '');       // commentaires de bloc
-    // Chaînes simples et gabarits sans interpolation
-    for (const m of c.matchAll(/'([^'\\\n]{3,200})'/g)) add(m[1], f);
-    for (const m of c.matchAll(/"([^"\\\n]{3,200})"/g)) add(m[1], f);
-    for (const m of c.matchAll(/`([^`$\\\n]{3,200})`/g)) add(m[1], f);
+// Les morceaux lisibles d'un gabarit HTML : textes entre balises, attributs lus.
+function morceaux(html) {
+    const net = html.split(/<!--[\s\S]*?-->/).join('').replace(/<(svg|style)[\s\S]*?<\/\1>/g, '<i>');
+    return [...net.matchAll(/(?:aria-label|placeholder|title|alt)="([^"]+)"/g)].map((m) => m[1])
+        .concat(net.replace(/<[^>]*>/g, '\u0001').split('\u0001'));
 }
 
-const all = [...found.keys()];
-const missing = all.filter(s => !covered(s));
-const pct = all.length ? Math.round(((all.length - missing.length) / all.length) * 100) : 100;
-
-// ── Traductions orphelines (audit AMEL-85) ───────────────────
-// L'autre moitié du problème de dérive. La clé est le texte français EXACT :
-// quand un libellé est reformulé, sa traduction ne casse pas seulement — elle
-// reste dans le dictionnaire, invisible et morte. On finit avec un fichier qui
-// grossit sans que personne ne sache ce qui sert encore.
-//
-// On ne fait PAS échouer la CI là-dessus : une chaîne peut légitimement
-// n'apparaître que dans un code rarement atteint, et l'extracteur ne voit pas
-// tout. Un avertissement chiffré suffit à décider quand faire le ménage.
-// PREMIERE VERSION FAUSSE, corrigee : je comparais aux chaines EXTRAITES, ce
-// qui donnait 382 orphelines dont « Accueil » et « Catalogue » — des libelles
-// bien vivants, mais poses depuis un gabarit JS que l'extracteur ne decoupe
-// pas en chaines isolees. Un signal a 382 faux positifs est pire qu'aucun
-// signal : on apprend a l'ignorer.
-//
-// On cherche donc le texte francais N'IMPORTE OU dans les sources. C'est
-// grossier mais ca ne se trompe que dans un sens : une chaine encore presente
-// ne sera jamais declaree morte.
-const CORPUS = [
-    ...fs.readdirSync(WEB).filter(x => x.endsWith('.html')).map(f => path.join(WEB, f)),
-    ...fs.readdirSync(JS_DIR).filter(x => x.endsWith('.js')).map(f => path.join(JS_DIR, f)),
-].map(f => { try { return fs.readFileSync(f, 'utf8'); } catch (e) { return ''; } }).join(String.fromCharCode(10));
-const presentes = new Set(all);
-const orphelines = [...known].filter(k => !presentes.has(k) && !CORPUS.includes(k));
-if (!JSON_OUT && orphelines.length) {
-    console.log(`
-Traductions orphelines : ${orphelines.length} entrée(s) de en.json`);
-    console.log('ne correspondent plus à aucun texte source (libellé reformulé ou supprimé).');
-    console.log("Ce n'est pas bloquant — juste du poids mort dans le dictionnaire :");
-    for (const o of orphelines.slice(0, 8)) console.log(`  · "${o}"`);
-    if (orphelines.length > 8) console.log(`  … et ${orphelines.length - 8} autres`);
-}
-
-
-if (JSON_OUT) {
-    console.log(JSON.stringify({
-        total: all.length, couvertes: all.length - missing.length, pourcentage: pct,
-        manquantes: missing.map(s => ({ texte: s, fichiers: [...found.get(s)] })),
-        orphelines,
-    }, null, 2));
-} else {
-    console.log(`Chaînes françaises détectées : ${all.length}`);
-    console.log(`Couvertes par en.json        : ${all.length - missing.length} (${pct} %)`);
-    if (missing.length) {
-        console.log(`\nNon traduites (${missing.length}) — les 30 premières :\n`);
-        for (const s of missing.slice(0, 30)) {
-            console.log(`  "${s}"`);
-            console.log(`      ← ${[...found.get(s)].slice(0, 3).join(', ')}`);
+// Ce qu'une expression peut écrire : un texte par choix possible, un nombre à
+// la place de ce qu'on ne connaît pas. Les nœuds lus ainsi sont retenus dans
+// `vus` : leurs morceaux n'ont de sens que dans la phrase entière.
+function variantes(n, vus) {
+    vus.add(n);
+    switch (n.type) {
+        case 'Literal': return [typeof n.value === 'string' ? n.value : TROU];
+        case 'TaggedTemplateExpression': return variantes(n.quasi, vus);
+        case 'TemplateLiteral': return assembler(n.quasis.flatMap((q, i) => {
+            const avant = q.value.cooked ?? '';
+            if (!n.expressions[i]) return [[avant]];
+            const v = variantes(n.expressions[i], vus);
+            // Collé à un mot (`chapitre${s}`), le trou est la marque du pluriel.
+            return [[avant], v.length === 1 && v[0] === TROU && /[a-zà-ÿ]{2}$/.test(avant) ? ['s', ''] : v];
+        }));
+        case 'ConditionalExpression': return [...variantes(n.consequent, vus), ...variantes(n.alternate, vus)];
+        case 'LogicalExpression': return [n.operator === '&&' ? '' : TROU, ...variantes(n.right, vus)];
+        case 'BinaryExpression': { // « i + 1 » est un nombre, pas deux
+            const [g, d] = n.operator === '+' ? [variantes(n.left, vus), variantes(n.right, vus)] : [[TROU], [TROU]];
+            return [...g, ...d].every((v) => v === TROU) ? [TROU] : assembler([g, d]);
         }
-        if (missing.length > 30) console.log(`\n  … et ${missing.length - 30} autres (--json pour la liste complète)`);
+        case 'CallExpression': { // MH.esc(…), MH.brut(…), String(…) : ce qu'ils reçoivent
+            const nom = n.callee.type === 'MemberExpression' ? n.callee.property.name : n.callee.name;
+            if (/^(esc|brut|html|String|trText)$/.test(nom) && n.arguments.length === 1) return variantes(n.arguments[0], vus);
+            vus.delete(n);
+            return [TROU];
+        }
+        default: vus.delete(n); return [TROU];
     }
 }
+// Le premier choix partout, puis chaque autre choix à son tour, puis le dernier
+// partout : tous les textes sont vus sans multiplier les combinaisons.
+function assembler(morceauxPossibles) {
+    const base = morceauxPossibles.map((m) => m[0]);
+    const tous = new Set([base.join('')]);
+    morceauxPossibles.forEach((m, i) => m.slice(1).forEach((v) => tous.add([...base.slice(0, i), v, ...base.slice(i + 1)].join(''))));
+    tous.add(morceauxPossibles.map((m) => m[m.length - 1]).join(''));
+    return [...tous].slice(0, 60);
+}
 
-if (CHECK && pct < MIN_COVERAGE) {
-    console.error(`\n::error::Couverture i18n ${pct} % < seuil ${MIN_COVERAGE} %.`);
-    console.error('Ajoute les chaînes manquantes dans web/assets/i18n/en.json (clé = texte français exact).');
-    process.exit(1);
+/** Les textes français d'un script de page : [{ ligne, texte }]. */
+function textesDeScript(code) {
+    const trouves = [];
+    const vus = new Set();
+    const noter = (ligne, brut) => morceaux(brut).map(propre).forEach((t) => {
+        if (!aDesLettres(t) || !FRANCAIS.test(t)) return;
+        if (/^[\wà-ÿ]+([./-][\wà-ÿ]+)+$/i.test(t) && !/ /.test(t) || /[{};]\s|[{;]$|=>|^\[|^\.|^#[a-z]|:not|var\(--/.test(t)) return; // chemin, classe, CSS, sélecteur
+        const classes = t.split(' ');
+        if (/^[a-z0-9 -]+$/.test(t) && (t.includes('--') || classes.every((c) => c.includes('-')))) return; // liste de classes
+        trouves.push({ ligne, texte: t });
+    });
+    (function lire(n, parent) {
+        if (Array.isArray(n)) { n.forEach((x) => lire(x, parent)); return; }
+        if (!n || !n.type) return;
+        if (n.type === 'CallExpression') {
+            // Le nom appelé, pas son code : une IIFE contient tout le fichier.
+            const appel = n.callee.type === 'Identifier' ? n.callee.name : n.callee.type === 'MemberExpression' ? `${n.callee.object.name || ''}.${n.callee.property.name || ''}` : '';
+            if (/^console\.|(^|\.)err$|Error$|^RegExp$|\.(querySelector(All)?|matches|closest|test)$/.test(appel)) return;
+        }
+        if (n.type === 'NewExpression' && n.callee.name === 'RegExp') return;
+        if (n.type === 'AssignmentExpression' && n.left.property?.name === 'className') return;
+        const ecrit = ['Literal', 'TemplateLiteral', 'TaggedTemplateExpression'].includes(n.type) || (n.type === 'BinaryExpression' && n.operator === '+');
+        if (ecrit && !vus.has(n) && !(parent?.type === 'Property' && parent.key === n)) variantes(n, vus).forEach((v) => noter(n.loc.start.line, v));
+        for (const k in n) if (!['loc', 'range', 'start', 'end'].includes(k) && n[k] && typeof n[k] === 'object') lire(n[k], n);
+    })(arbreDe(code), null);
+    return trouves;
+}
+
+/** Les messages d'erreur d'un fichier du serveur : [{ ligne, texte }]. */
+function messagesDuServeur(code) {
+    const trouves = [];
+    const valeurs = (n) => {
+        if (n.type === 'Literal') return typeof n.value === 'string' ? [n.value] : [];
+        if (n.type === 'TemplateLiteral') return [n.quasis.map((q) => q.value.cooked).join(TROU)];
+        if (n.type === 'ConditionalExpression') return [...valeurs(n.consequent), ...valeurs(n.alternate)];
+        if (n.type === 'LogicalExpression') return [...valeurs(n.left), ...valeurs(n.right)];
+        if (n.type === 'BinaryExpression') return [(valeurs(n.left)[0] ?? TROU) + (valeurs(n.right)[0] ?? TROU)];
+        return [];
+    };
+    (function lire(n) {
+        if (Array.isArray(n)) { n.forEach(lire); return; }
+        if (!n || !n.type) return;
+        const nom = n.callee && (n.callee.name || n.callee.property?.name || '');
+        let l = [];
+        if (n.type === 'Property' && ['error', 'erreur', 'message'].includes(n.key.name || n.key.value)) l = valeurs(n.value);
+        else if (n.type === 'NewExpression' && /^(?:Err|\w*Erreur)/.test(nom)) l = n.arguments.flatMap(valeurs);
+        else if (n.type === 'ArrayExpression' && n.elements.length === 2 && /^[A-Z]+_[A-Z_]+$/.test(n.elements[0]?.value)) l = valeurs(n.elements[1]); // ['SOURCE_LENTE', 'La source…']
+        else if (n.type === 'CallExpression' && /^(refus|erreur|echec|rejeter|errer)/i.test(nom)) l = n.arguments.flatMap(valeurs);
+        for (const t of l.map(propre)) if (aDesLettres(t) && / /.test(t)) trouves.push({ ligne: n.loc.start.line, texte: t });
+        for (const k in n) if (k !== 'loc' && k !== 'range' && n[k] && typeof n[k] === 'object') lire(n[k]);
+    })(arbreDe(code));
+    return trouves;
+}
+
+/** Les textes d'une page, lus comme i18n.js les lit. */
+function textesDePage(html) {
+    const { JSDOM } = require('jsdom');
+    const { window } = new JSDOM(html);
+    const { document, NodeFilter } = window;
+    const HORS = 'script, style, textarea, code, noscript, [data-no-i18n]';
+    const trouves = [];
+    const noter = (t) => { const p = propre(t); if (aDesLettres(p) && FRANCAIS.test(p)) trouves.push({ ligne: 0, texte: p }); };
+    const pas = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (pas.nextNode()) if (!pas.currentNode.parentElement.closest(HORS)) noter(pas.currentNode.nodeValue);
+    for (const el of document.querySelectorAll('[placeholder],[title],[aria-label],[alt]')) {
+        if (el.closest('[data-no-i18n]')) continue;
+        for (const a of ['placeholder', 'title', 'aria-label', 'alt']) if (el.hasAttribute(a)) noter(el.getAttribute(a));
+    }
+    window.close();
+    return trouves;
+}
+
+function fichiersJs(dossier, exclus = []) {
+    return fs.readdirSync(dossier, { withFileTypes: true }).flatMap((e) => {
+        if (exclus.includes(e.name)) return [];
+        const p = path.join(dossier, e.name);
+        return e.isDirectory() ? fichiersJs(p, exclus) : e.name.endsWith('.js') ? [p] : [];
+    });
+}
+
+/** Tout ce qui manque à en.json : [{ fichier, ligne, texte }], une ligne par texte. */
+function verifier(traduit = dictionnaire()) {
+    const manque = new Map();
+    let total = 0;
+    const passer = (fichier, textes, hors) => textes.forEach(({ ligne, texte }) => {
+        if (hors.some((r) => r.test(texte))) return;
+        total++;
+        if (!traduit(texte) && !manque.has(texte)) manque.set(texte, { fichier: path.relative(RACINE, fichier), ligne, texte });
+    });
+    for (const f of fs.readdirSync(WEB).filter((x) => x.endsWith('.html'))) passer(path.join(WEB, f), textesDePage(fs.readFileSync(path.join(WEB, f), 'utf8')), TEXTES_HORS);
+    for (const f of fichiersJs(path.join(WEB, 'assets', 'js'))) {
+        if (!FICHIERS_HORS[path.basename(f)]) passer(f, textesDeScript(fs.readFileSync(f, 'utf8')), TEXTES_HORS);
+    }
+    for (const f of fichiersJs(path.join(RACINE, 'server'), ['node_modules', 'test', 'uploads', 'extensions', 'backups'])) {
+        if (!SERVEUR_HORS[path.basename(f)]) passer(f, messagesDuServeur(fs.readFileSync(f, 'utf8')), SERVEUR_TEXTES_HORS);
+    }
+    for (const f of fichiersJs(path.join(RACINE, 'extensions-community'), ['node_modules'])) {
+        passer(f, messagesDuServeur(fs.readFileSync(f, 'utf8')).filter((m) => FRANCAIS.test(m.texte)), SERVEUR_TEXTES_HORS);
+    }
+    return { total, manque: [...manque.values()] };
+}
+
+module.exports = { verifier, dictionnaire, textesDeScript, messagesDuServeur, textesDePage };
+
+if (require.main === module) {
+    const { total, manque } = verifier();
+    if (process.argv.includes('--json')) console.log(JSON.stringify({ total, manquantes: manque }, null, 2));
+    else {
+        console.log(`Textes lus : ${total}. Traduits : ${Math.floor(((total - manque.length) / total) * 1000) / 10} %.`);
+        for (const m of manque) console.log(`  ${m.fichier}${m.ligne ? ':' + m.ligne : ''}  « ${m.texte} »`);
+    }
+    if (manque.length) {
+        console.error(`\n::error::${manque.length} texte(s) sans traduction. À ajouter dans web/assets/i18n/en.json (clé = texte français exact).`);
+        process.exitCode = 1;
+    }
 }

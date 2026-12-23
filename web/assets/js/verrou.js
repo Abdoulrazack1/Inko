@@ -43,7 +43,7 @@
     const pinValide = (pin) => /^\d{4,8}$/.test(String(pin || ''));
 
     async function definir(pin, { delai = 0 } = {}) {
-        if (!subtle()) throw new Error('Verrou indisponible ici : ouvrez Inko dans l’application, ou sur une adresse https.');
+        if (!subtle()) throw new Error('Verrou indisponible ici : ouvre Inko dans l’application, ou sur une adresse https.');
         if (!pinValide(pin)) throw new Error('Le code doit compter de 4 à 8 chiffres.');
         const sel = b64(crypto.getRandomValues(new Uint8Array(16)));
         const avant = lire() || {};
@@ -89,7 +89,7 @@
     }
     async function activerEmpreinte() {
         const c = lire();
-        if (!c) throw new Error('Choisissez d’abord un code.');
+        if (!c) throw new Error('Choisis d’abord un code.');
         const cred = await navigator.credentials.create({ publicKey: {
             challenge: crypto.getRandomValues(new Uint8Array(32)),
             rp: { name: 'Inko' },
@@ -153,7 +153,7 @@
             e.preventDefault();
             const cfg = lire();
             if (cfg && cfg.attenteJusqua > Date.now()) {
-                err.textContent = `Trop d’essais. Réessayez dans ${Math.ceil((cfg.attenteJusqua - Date.now()) / 1000)} s.`;
+                err.textContent = `Trop d’essais. Réessaie dans ${Math.ceil((cfg.attenteJusqua - Date.now()) / 1000)} s.`;
                 return;
             }
             if (await verifier(champ.value)) { fermer(true); return; }
@@ -162,7 +162,7 @@
             champ.focus();
         });
         el.querySelector('[data-empreinte]')?.addEventListener('click', async () => {
-            if (await parEmpreinte()) fermer(true); else err.textContent = 'Empreinte non reconnue. Saisissez le code.';
+            if (await parEmpreinte()) fermer(true); else err.textContent = 'Empreinte non reconnue. Saisis le code.';
         });
         if (annulable) {
             el.querySelector('[data-annuler]').addEventListener('click', () => fermer(false));

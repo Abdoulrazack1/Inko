@@ -208,7 +208,7 @@
         veil.querySelector('.itr-skip').onclick = () => done(true);
         veil.querySelector('.itr-later').onclick = () => {
             done(false);
-            window.MH?.toast?.(`Visite mise en pause — elle reprendra a l'etape ${idx + 1}`);
+            window.MH?.toast?.(`Visite mise en pause — elle reprendra à l'étape ${idx + 1}`);
         };
         veil.querySelector('.itr-next').onclick = () => go(idx + 1);
         const lien = veil.querySelector('.itr-lien');

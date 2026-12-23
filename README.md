@@ -1005,7 +1005,7 @@ automatisés (front et serveur) tournent à chaque changement.
 | Tests unitaires du front (`npm test`) | une régression de logique, y compris sur la source réelle chargée dans jsdom |
 | Tests du serveur (`cd server && npm test`) | idem côté API, proxy, migrations, extensions |
 | `gen-precache --check` | une page qui s'ouvre hors-ligne en coquille vide |
-| `check-i18n --check` | un libellé reformulé qui casse sa traduction en silence |
+| `check-i18n` | un texte affiché sans traduction anglaise |
 | `gen-openapi --check` | une référence d'API qui diverge du routeur |
 | `gen-meta --check` | des aperçus de partage absents ou périmés |
 | `gen-repli-aspect-ratio --check` | des couvertures à 0 px de haut sur Android 8 |

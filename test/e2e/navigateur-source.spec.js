@@ -18,7 +18,7 @@ test('un site qui demande une vérification le dit, et s’ouvre à part', async
     await page.goto('/sources.html');
     const carte = page.locator('.source-card[data-id="mangadex"]');
     const note = carte.locator('.src-verif');
-    await expect(note).toContainText('Le site demande une vérification. Ouvrez-le et passez-la vous-même');
+    await expect(note).toContainText('Le site demande une vérification. Ouvre-le et passe-la toi-même');
     await expect(page.locator('.src-verif')).toHaveCount(1);          // les autres sources n'en demandent pas
 
     // Le site ne doit pas être réellement appelé pendant le test.
@@ -28,7 +28,7 @@ test('un site qui demande une vérification le dit, et s’ouvre à part', async
         note.getByRole('button', { name: 'Ouvrir le site' }).click(),
     ]);
     expect(new URL(onglet.url()).hostname).toMatch(/mangadex\.org$/);
-    await expect(page.locator('.toast, .mh-toast').last()).toContainText('appuyez sur « Tester »');
+    await expect(page.locator('.toast, .mh-toast').last()).toContainText('appuie sur « Tester »');
     await onglet.close();
 });
 
