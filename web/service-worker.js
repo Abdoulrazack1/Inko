@@ -396,6 +396,10 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Le son d'un livre audio arrive par morceaux (FMT-08) : un morceau n'est pas
+    // le fichier, et le garder servirait le mauvais bout au saut suivant.
+    if (req.headers.has('range') || url.pathname.startsWith('/api/library/local/flux/')) return;
+
     // 1) API : network-first. Les GET publics (catalogue, sources, chapitres…)
     //    gardent une copie de secours pour consultation hors-ligne (audit SW8).
     //    Jamais les endpoints par compte (/me, /auth, /admin, /spotify).
