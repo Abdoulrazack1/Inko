@@ -591,6 +591,23 @@ par l'adresse publique de ton serveur. Qui connaît une adresse peut lire ces
 deux flux, rien d'autre ; **Couper les adresses** les rend inutilisables
 aussitôt.
 
+## Relier Inko à Home Assistant
+<!-- thème : Services et autres applications -->
+
+Dans **Paramètres › Hub**, carte **Home Assistant**, touche
+**Préparer**. Inko crée un jeton en lecture seule et te donne trois morceaux à
+coller, puis il reste à redémarrer Home Assistant :
+
+- **Le secret**, dans `secrets.yaml`. Il ne sera plus affiché.
+- **Les capteurs**, dans `configuration.yaml` : chapitres non lus, minutes lues
+  aujourd'hui, jours de suite, et « Inko en lecture ».
+- **La lampe**, si tu veux : elle s'allume le soir quand tu ouvres un chapitre
+  et s'éteint cinq minutes après. Remplace `light.salon` par la tienne.
+
+Home Assistant doit pouvoir joindre le hub : sur le même réseau, ou par
+l'adresse publique de ton serveur. Aucun titre n'est envoyé, seulement des
+nombres. Pour couper le lien, révoque le jeton « Home Assistant ».
+
 ## Créer un profil enfant
 <!-- thème : Comptes et foyer -->
 

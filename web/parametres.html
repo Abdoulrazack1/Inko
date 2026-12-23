@@ -992,6 +992,39 @@
       <ul class="jeton-liste" id="jetonListe" aria-label="Jetons existants"></ul>
     </div>
 
+    <!-- INT-09 : les compteurs et « en train de lire » dans Home Assistant -->
+    <div class="set-card" data-groupe="hub" id="cardHomeAssistant" hidden>
+      <h2>Home Assistant</h2>
+      <div class="sub">Tes chapitres non lus et tes minutes du jour sur le tableau de bord, et une lampe qui s’allume quand tu ouvres un chapitre. Aucun titre n’est envoyé.</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label" id="haEtat">Pas encore relié</div>
+          <div class="set-row-desc" id="haDetail">Inko crée un jeton en lecture seule et te donne les lignes à coller.</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnHaPreparer">Préparer</button>
+      </div>
+      <div class="opds-fiche" id="haFiche" tabindex="-1" hidden>
+        <p class="opds-note">Trois morceaux à coller, puis redémarre Home Assistant. Le secret ne sera plus affiché.</p>
+        <ol class="ha-blocs">
+          <li>
+            <div class="ha-tete"><div><strong>Le secret</strong><span>Dans <code>secrets.yaml</code></span></div>
+              <button type="button" class="btn btn-secondary btn-sm" data-copier-bloc="haSecret" aria-label="Copier : Le secret">Copier</button></div>
+            <pre id="haSecret" tabindex="0" role="region" aria-label="Le secret" data-no-i18n></pre>
+          </li>
+          <li>
+            <div class="ha-tete"><div><strong>Les capteurs</strong><span>Dans <code>configuration.yaml</code></span></div>
+              <button type="button" class="btn btn-secondary btn-sm" data-copier-bloc="haCapteurs" aria-label="Copier : Les capteurs">Copier</button></div>
+            <pre id="haCapteurs" tabindex="0" role="region" aria-label="Les capteurs" data-no-i18n></pre>
+          </li>
+          <li>
+            <div class="ha-tete"><div><strong>La lampe</strong><span>Dans <code>configuration.yaml</code>, si tu veux. Remplace <code>light.salon</code> par la tienne.</span></div>
+              <button type="button" class="btn btn-secondary btn-sm" data-copier-bloc="haLampe" aria-label="Copier : La lampe">Copier</button></div>
+            <pre id="haLampe" tabindex="0" role="region" aria-label="La lampe" data-no-i18n></pre>
+          </li>
+        </ol>
+      </div>
+    </div>
+
     <!-- AIDE -->
     <div class="set-card" data-groupe="aide">
       <h2>Guides et diagnostic</h2>
@@ -1090,6 +1123,7 @@
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/parametres-sommaire.js"></script>
   <script src="assets/js/jetons-api.js"></script>
+  <script src="assets/js/home-assistant.js"></script>
   <script src="assets/js/depuis-navigateur.js"></script>
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/verrou.js"></script>

@@ -644,6 +644,9 @@ router.get   ('/me/events',               auth.authRequired, User.getEvents);
 // d'ecriture habituel est largement au-dessus.
 router.post  ('/me/temps-lecture',        auth.authRequired, writeLimiter, schema({ secondes: T.nombre(), mangaId: T.texte(191), source: T.texte(64) }), User.ajouterTempsLecture);
 router.get   ('/me/temps-lecture',        auth.authRequired, User.getTempsLecture);
+// INT-09 : les compteurs d'un tableau de bord, et « en train de lire ».
+// Sans titre : un écran dans le salon n'a pas à dire ce qu'on lit.
+router.get   ('/me/domotique',            auth.authRequired, require('../controllers/compte/domotique').lireDomotique);
 router.get   ('/me/stats',                auth.authRequired, User.getStats);
 router.get   ('/me/stats/periode',            auth.authRequired, User.getStatsPeriode);   // STA-02
 router.get   ('/me/stats/vitesse',            auth.authRequired, User.getStatsVitesse);   // STA-06

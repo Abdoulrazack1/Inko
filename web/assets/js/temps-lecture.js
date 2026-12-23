@@ -16,6 +16,7 @@
 (function () {
     'use strict';
     const TRANCHE = 30000;           // un envoi toutes les 30 s
+    const PREMIERE = 6000;           // la première plus tôt : une lampe reliée (INT-09) n'attend pas
     const PLANCHER = 5;              // sous 5 s, ce n'est pas de la lecture
     const REPOS = 10 * 60 * 1000;    // sans geste au-delà, on n'est plus là
     const GESTES = ['scroll', 'pointerdown', 'pointermove', 'wheel', 'touchstart', 'keydown'];
@@ -65,6 +66,7 @@
             if (document.hidden) verser();          // on verse EN PARTANT
         });
         GESTES.forEach((g) => window.addEventListener(g, gesteDeLecture, { passive: true, capture: true }));
+        setTimeout(verser, PREMIERE);
         setInterval(verser, TRANCHE);
         window.addEventListener('pagehide', verser);   // dernière chance
     }

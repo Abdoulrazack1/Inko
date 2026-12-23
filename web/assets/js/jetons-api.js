@@ -52,6 +52,7 @@
         if (window.INKO_MOI_LOCAL || !window.API?.isLoggedIn?.() || !API.me.jetonsApi) return;
         if (!(await charger())) return;      // serveur plus ancien : pas de carte
         carte.hidden = false;
+        window.addEventListener('inko:jetons', charger);   // un jeton créé ailleurs : Home Assistant (INT-09)
 
         $('jetonForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -89,6 +90,7 @@
                 await API.me.revoquerJetonApi(b.dataset.revoquer);
                 $('jetonNeuf').hidden = true;
                 await charger();
+                window.dispatchEvent(new CustomEvent('inko:jeton-revoque'));
                 MH.toast('Jeton révoqué');
             } catch (err) { MH.toastErreur ? MH.toastErreur(err) : MH.toast(err.message); }
         });
