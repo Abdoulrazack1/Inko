@@ -818,6 +818,20 @@ dans **Paramètres** : si tu dis non, tu ne montres rien et ne vois rien. En
 lecture privée, les signes ne sont pas proposés. Effacer ton historique efface
 aussi tes réactions.
 
+## Retrouver une œuvre avec une image
+<!-- thème : Bibliothèque et listes -->
+
+Tu as une couverture ou une capture d'écran, mais plus le titre ? Ouvre **Recherche** et touche l'icône d'image au bout du champ. Tu peux aussi coller l'image (Ctrl V) ou la déposer sur la page.
+
+Inko la compare d'abord à ce que cet appareil connaît :
+
+- les couvertures de ta bibliothèque ;
+- les planches ouvertes dans le lecteur : il te dit alors le chapitre et la page.
+
+Une capture d'écran entière ou un morceau de planche suffisent. Un cadre montre ce qui a été reconnu. Si rien ne ressemble, **Chercher dans les catalogues** compare ton image aux couvertures les plus demandées de tes sources.
+
+Ton image ne quitte pas l'appareil. Les planches lues avant cette version, ou en lecture privée, ne sont pas retenues. **Effacer mes traces**, dans les paramètres, oublie aussi celles-là.
+
 ## Enregistrer une recherche et être prévenu des nouveautés
 <!-- thème : Bibliothèque et listes -->
 

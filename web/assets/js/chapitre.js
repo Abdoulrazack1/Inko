@@ -1415,4 +1415,12 @@
         if (autoTimer) MH.toast?.('Vitesse : ' + v.toFixed(1) + '×');
     }
 
+    // DEC-12 : de quoi retrouver une planche plus tard, quand la page est calme.
+    window.addEventListener('load', () => setTimeout(async () => {
+        try {
+            await MH.charger('assets/js/empreinte-image.js');
+            await MH.charger('assets/js/images-vues.js');
+            window.MHImagesVues.suivre(L);
+        } catch (e) { /* hors ligne : lire n'en dépend pas */ }
+    }, 3000));
 })();

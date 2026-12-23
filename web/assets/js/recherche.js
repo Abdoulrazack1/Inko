@@ -57,12 +57,22 @@
         // Rien ici n'a besoin de `favSet` : il ne sert qu'au rendu des
         // resultats, et il est relu a ce moment-la.
         document.getElementById('seGo').addEventListener('click', () => submit(input.value));
+        // DEC-12 : une image choisie, collée ou déposée se cherche aussi.
+        const parImage = async (fichier) => {
+            try { await MH.charger('assets/js/recherche-image.js'); await window.MHRechercheImage.ouvrir(fichier); } catch (e) { MH.toastErreur(e); }
+        };
+        const image = (d) => [...(d?.files || [])].find((f) => f.type.startsWith('image/'));
+        document.getElementById('seImageBtn').addEventListener('click', () => parImage());
+        document.addEventListener('paste', (e) => { const f = image(e.clipboardData); if (f) { e.preventDefault(); parImage(f); } });
+        document.addEventListener('dragover', (e) => { if ([...(e.dataTransfer?.types || [])].includes('Files')) e.preventDefault(); });
+        document.addEventListener('drop', (e) => { const f = image(e.dataTransfer); if (f) { e.preventDefault(); parImage(f); } });
         const vider = document.getElementById('seVider');
         vider.addEventListener('click', () => { input.value = ''; input.dispatchEvent(new Event('input')); input.focus(); });
         // Recherche live : débounce 300 ms dès 2 caractères (audit §11)
         input.addEventListener('input', () => {
             const v = input.value.trim();
             vider.hidden = !v;
+            if (v && window.MHRechercheImage?.ouverte) window.MHRechercheImage.fermer();
             clearTimeout(liveTimer);
             renderHistory();
             if (v.length < 2) {
