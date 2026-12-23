@@ -46,6 +46,16 @@
 .dl-categories { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; color: var(--text2); }
 .dl-categories:empty { display: none; }
 .dl-attente { font-size: var(--t-s); color: var(--text2); }
+/* ── DL-06 : où vont les chapitres (application Android) ── */
+.dl-dossier { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-4) 0 var(--sp-3); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); }
+.dl-dossier-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-controle); background: var(--fond-ambre); color: var(--amber-text); }
+.dl-dossier h3 { margin: 0; color: var(--text2); font: 500 var(--t-xs)/1.3 var(--font-body); letter-spacing: 0; }
+.dl-dossier p { margin: 0; }
+.dl-dossier-ou { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--t-m); font-weight: 600; overflow-wrap: anywhere; }
+.dl-dossier > :not(.dl-dossier-ico, .dl-dossier-texte) { grid-column: 1 / -1; }
+.dl-dossier-ou small { color: var(--text2); font-size: var(--t-s); font-weight: 400; }
+.dl-dossier-reste { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-top: var(--sp-1); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.dl-dossier-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-top: var(--sp-1); }
 /* ── Les séries gardées (UXD-67) ──
    Une rangée par série : sa couverture, ce qu'on lit ensuite, son poids. Les
    chapitres se déplient ; quarante lignes ouvertes d'office noyaient la page. */

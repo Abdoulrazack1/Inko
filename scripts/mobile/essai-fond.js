@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ============================================================
 // essai-fond.js — le téléchargement survit-il vraiment à l'application ? (DL-07)
+//                 et les chapitres partent-ils dans le dossier choisi ? (DL-06)
 // ------------------------------------------------------------
 //   node scripts/mobile/essai-fond.js            (émulateur démarré, APK de debug)
 //
@@ -10,7 +11,9 @@
 //
 // Un serveur lent tourne ici ; pour l'émulateur, c'est 10.0.2.2. On lance trois
 // chapitres depuis la page, on quitte l'application, on tue son processus, on
-// attend, on la rouvre — et les trois chapitres doivent y être, lisibles.
+// attend, on la rouvre — et les trois chapitres doivent y être, lisibles. Puis
+// on choisit un dossier dans l'explorateur d'Android, comme avec le doigt : les
+// chapitres y deviennent des CBZ, le suivant y va tout seul.
 // ============================================================
 'use strict';
 
@@ -21,6 +24,7 @@ const { execFileSync } = require('child_process');
 const { connecter } = require('./mesure-webview');
 
 const PAQUET = 'app.inko.mobile', PORT = 9335, CHAPITRES = 3, PAGES = 14, LENTEUR = 700;
+const DOSSIER = 'Lectures', SERIE = 'Essai en tâche de fond';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const pid = () => { try { return adb('shell', 'pidof', PAQUET).trim().split(/\s+/)[0] || ''; } catch (e) { return ''; } };
@@ -40,9 +44,9 @@ async function jusqua(vrai, quoi, ms) {
 
 // ── Dans la page. Syntaxe de 2017. ──────────────────────────
 function pret() { return !!(window.INKO_FOND && window.DlFile && window.Downloads && window.API && window.API.mangas); }
-function lancer(base, chapitres, pages) {
+function lancer(base, de, a, pages) {
     const items = [];
-    for (let n = 1; n <= chapitres; n++) items.push({ chapterId: 'essai-fond/' + n, mangaId: 'essai-fond', chapterNum: n, mangaTitle: 'Essai en tâche de fond', source: 'essai' });
+    for (let n = de; n <= a; n++) items.push({ chapterId: 'essai-fond/' + n, mangaId: 'essai-fond', chapterNum: n, mangaTitle: 'Essai en tâche de fond', source: 'essai' });
     window.API.mangas.pagesFor = (s, id) => {
         const l = [];
         for (let i = 0; i < pages; i++) l.push({ url: base + '/' + id.split('/')[1] + '/' + i + '.png' });
@@ -63,6 +67,81 @@ function relever() {
     return true;
 }
 function nettoyer() { window.__net = false; window.Downloads.removeManga('essai-fond').then(() => { window.__net = true; }); return true; }
+
+function choisir() {
+    window.__dossier = null;
+    window.INKO_FOND.choisirDossier().then((d) => { window.__dossier = d; }, (e) => { window.__dossier = { erreur: e.message }; });
+    return true;
+}
+function deplacer() {
+    window.__sortis = null;
+    window.Downloads.aRanger().then((l) => l.reduce((p, c) => p.then((n) => window.Downloads.ranger(c).then((ok) => n + (ok ? 1 : 0))), Promise.resolve(0))).then((n) => { window.__sortis = n; });
+    return true;
+}
+
+// ── L'explorateur d'Android, comme avec le doigt ────────────
+/** Le premier élément à l'écran dont le texte convient, et son milieu. */
+function trouver(motif) {
+    essayer('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml');
+    for (const [noeud] of essayer('shell', 'cat', '/sdcard/ecran.xml').matchAll(/<node [^>]*>/g)) {
+        const lu = (cle) => (noeud.match(new RegExp(' ' + cle + '="([^"]*)"')) || [])[1] || '';
+        const b = lu('bounds').match(/\d+/g);
+        if (b && lu('enabled') !== 'false' && (motif.test(lu('text')) || motif.test(lu('content-desc')))) return { x: (+b[0] + +b[2]) >> 1, y: (+b[1] + +b[3]) >> 1 };
+    }
+    return null;
+}
+async function toucher(motif, quoi) {
+    const p = await jusqua(() => trouver(motif), quoi, 40000);
+    adb('shell', 'input', 'tap', String(p.x), String(p.y));
+    await dormir(1200);
+}
+const fichiersDuDossier = () => essayer('shell', 'find', '/sdcard/' + DOSSIER, '-name', '*.cbz').trim().split(/\r?\n/).filter(Boolean).sort();
+
+async function essaiDossier(c, base, octetsPage) {
+    adb('shell', 'mkdir', '-p', '/sdcard/' + DOSSIER);
+    await c.evaluer(choisir);
+    try {
+        await toucher(new RegExp('^' + DOSSIER + '$'), 'le dossier dans l’explorateur');
+        await toucher(/^(use this folder|select)$/i, 'le bouton qui choisit le dossier');
+        await toucher(/^allow$/i, 'l’accord');
+    } catch (e) {
+        fs.writeFileSync('/tmp/fond-explorateur.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
+        console.error([...essayer('shell', 'cat', '/sdcard/ecran.xml').matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]).join(' | '));
+        throw e;
+    }
+    const d = await jusqua(() => c.evaluer(() => window.__dossier), 'le dossier choisi', 20000);
+    if (d.nom !== DOSSIER) throw new Error('dossier choisi : ' + JSON.stringify(d));
+    console.log('✔ dossier choisi dans l’explorateur d’Android : ' + d.nom);
+
+    await c.evaluer(deplacer);
+    const n = await jusqua(async () => (await c.evaluer(() => window.__sortis)) || null, 'les chapitres sortis de l’application', 60000);
+    const attendus = [1, 2, 3].map((k) => `/sdcard/${DOSSIER}/${SERIE}/${SERIE} - Ch. 000${k}.cbz`);
+    if (n !== CHAPITRES || fichiersDuDossier().join() !== attendus.join()) throw new Error(`${n} chapitre(s) sortis : ${fichiersDuDossier().join(', ')}`);
+    const zip = '/tmp/essai.cbz';
+    adb('pull', attendus[0], zip);
+    if (fs.statSync(zip).size < PAGES * octetsPage) throw new Error('CBZ trop court : ' + fs.statSync(zip).size);
+    execFileSync('unzip', ['-tq', zip]);      // un zip abîmé arrête l'essai
+    const encore = essayer('shell', 'run-as', PAQUET, 'ls', 'files/chapitres').trim();
+    if (encore) throw new Error('des images restent aussi dans l’application : ' + encore);
+    console.log('✔ trois chapitres sortis de l’application, un CBZ valide chacun');
+
+    await c.evaluer(lancer, base, 4, 4, PAGES);
+    essayer('shell', 'input', 'keyevent', 'KEYCODE_HOME');
+    await jusqua(() => fichiersDuDossier().length === 4, 'le chapitre suivant rangé tout seul, application quittée', 90000);
+    console.log('✔ le suivant y est allé tout seul, application quittée');
+    c.fermer();
+
+    c = await ouvrir();
+    const r = await jusqua(async () => {
+        await c.evaluer(relever);
+        await dormir(700);
+        const v = await c.evaluer(() => window.__fond);
+        return v && v.liste.length === 4 && v.rendu !== null && !v.file ? v : null;
+    }, 'les quatre chapitres dans la liste', 60000);
+    if (r.rendu !== 192) throw new Error('une page lue dans le CBZ ne s’affiche pas');
+    console.log('✔ rouverte : les pages se lisent dans les CBZ');
+    return c;
+}
 
 async function ouvrir() {
     essayer('shell', 'am', 'start', '-n', PAQUET + '/.MainActivity');
@@ -92,7 +171,8 @@ async function essai() {
         // Android 13 et plus : accordée ici, demandée par l'application au premier téléchargement.
         essayer('shell', 'pm', 'grant', PAQUET, 'android.permission.POST_NOTIFICATIONS');
         let c = await ouvrir();
-        const n = await c.evaluer(lancer, `http://10.0.2.2:${serveur.address().port}`, CHAPITRES, PAGES);
+        const base = `http://10.0.2.2:${serveur.address().port}`;
+        const n = await c.evaluer(lancer, base, 1, CHAPITRES, PAGES);
         if (n !== CHAPITRES) throw new Error(`${n} chapitre(s) mis en file sur ${CHAPITRES}`);
         await jusqua(() => prises.size >= 3, 'les premières pages', 60000);
         c.fermer();
@@ -135,11 +215,14 @@ async function essai() {
         if (r.rendu !== 192) throw new Error('la page téléchargée ne s’affiche pas');
         console.log('✔ rouverte : trois chapitres complets, et leurs pages s’affichent');
 
+        c = await essaiDossier(c, base, image.length);
+
         await c.evaluer(nettoyer);
         await jusqua(() => c.evaluer(() => window.__net), 'la suppression', 20000);
         const reste = essayer('shell', 'run-as', PAQUET, 'ls', 'files/chapitres').trim();
         if (/essai-fond/.test(reste)) throw new Error('des images restent après suppression : ' + reste);
-        console.log('✔ supprimés, images comprises');
+        if (fichiersDuDossier().length) throw new Error('des CBZ restent après suppression : ' + fichiersDuDossier().join(', '));
+        console.log('✔ supprimés, images et fichiers compris');
         c.fermer();
     } finally { serveur.close(); serveur.closeAllConnections(); }
 }

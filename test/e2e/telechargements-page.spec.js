@@ -94,3 +94,63 @@ test('la limite du jour se lit, et la file attend demain sans rien perdre', asyn
     await expect(page.locator('.df-rangee.rate')).toHaveCount(0);
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
 });
+
+// DL-06 : dans l'application Android, on choisit où vont les chapitres. Le
+// téléphone est faux, la page est la vraie : dl-fond.js n'existe que dans l'APK.
+test('Android : choisir un dossier, y déplacer les chapitres, savoir quand il a disparu', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await figer(page, 'light');
+    await page.addInitScript(() => {
+        const lu = () => JSON.parse(sessionStorage.getItem('faux-dossier') || '{"choisi":false}');
+        const mettre = (d) => { sessionStorage.setItem('faux-dossier', JSON.stringify(d)); return d; };
+        window.Capacitor = { isNativePlatform: () => true, Plugins: { InkoFond: {
+            addListener() {}, demarrer: async () => {}, effacer: async () => {}, pause: async () => {}, ordonner: async () => {},
+            etat: async () => ({ travaux: [], actif: false, libre: 9e9 }), verifier: async () => ({ manquantes: 0 }),
+            dossier: async () => lu(), renoncerDossier: async () => mettre({ choisi: false }),
+            choisirDossier: async () => (window.__annule ? { ...lu(), annule: true } : mettre({ choisi: true, nom: 'Lectures', carte: true })),
+            ranger: async ({ nom, total }) => (window.__plein && nom === 'd2' ? { fichiers: ['file:///x'], octets: 7, range: false }
+                : { fichiers: Array.from({ length: total }, (_, i) => `cbz:${nom}/${i}`), octets: 7, range: true }),
+        } } };
+    });
+    await page.addInitScript({ path: 'web/assets/js/dl-fond.js' });
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await page.evaluate(async () => {
+        for (const n of [1, 2]) await window.Downloads.adopter({ chapterId: 'c' + n, mangaId: 'ref-0', chapterNum: n, mangaTitle: 'Le Passeur de lune' }, { urls: ['https://img.test/1.webp'], fichiers: ['file:///x'], octets: 7e6, absentes: 0, dossier: 'd' + n });
+    });
+    await page.reload({ waitUntil: 'load' });
+    const z = page.locator('#dlDossier');
+    await expect(z).toContainText('Dans l’application');
+    await expect(z.getByRole('button', { name: 'Déplacer' })).toHaveCount(0);
+
+    await page.evaluate(() => { window.__annule = true; });
+    await z.getByRole('button', { name: 'Choisir un dossier' }).click();
+    await expect(z).toContainText('Dans l’application');       // revenir en arrière ne change rien
+    await page.evaluate(() => { window.__annule = false; window.__plein = true; });
+    await z.getByRole('button', { name: 'Choisir un dossier' }).click();
+    await expect(z).toContainText('Lectures');
+    await expect(z).toContainText('sur la carte mémoire');
+    await expect(z.getByRole('button', { name: 'Changer de dossier' })).toBeFocused();
+
+    // Le deuxième ne passe pas : le premier est sorti, le deuxième reste, et on peut recommencer.
+    await z.getByRole('button', { name: 'Déplacer' }).click();
+    await expect(page.locator('#mh-toasts')).toContainText('Le dossier est plein');
+    await expect(z).toContainText('1 chapitre à déplacer');
+    expect(await page.evaluate(async () => (await window.Downloads.list()).map((c) => [c.chapterId, !!c.range, c.fichiers[0]]).sort()))
+        .toEqual([['c1', true, 'cbz:d1/0'], ['c2', false, 'file:///x']]);
+    await page.evaluate(() => { window.__plein = false; });
+    await z.getByRole('button', { name: 'Déplacer' }).click();
+    await expect(z.getByRole('button', { name: 'Déplacer' })).toHaveCount(0);
+
+    // La carte est retirée : c'est dit, et rien ne propose d'y déplacer quoi que ce soit.
+    await page.evaluate(() => sessionStorage.setItem('faux-dossier', JSON.stringify({ choisi: true, carte: true })));
+    await page.reload({ waitUntil: 'load' });
+    await expect(z).toContainText('Dossier introuvable');
+    await z.getByRole('button', { name: 'Garder dans l’application' }).click();
+    await expect(z).toContainText('Choisis un dossier');
+});
+
+test('hors de l’application Android, rien ne parle de dossier', async ({ page }) => {
+    await figer(page, 'light');
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await expect(page.locator('#dlDossier')).toBeHidden();
+});

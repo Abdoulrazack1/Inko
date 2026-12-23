@@ -35,6 +35,11 @@
         }
 
         window.MHDlPage?.brancher(render);
+        // DL-06 : dans l'application Android, le dossier où vont les chapitres.
+        if (window.INKO_FOND) {
+            MH.charger('assets/js/dl-dossier.js').then(() => MH.dlDossier.brancher(document.getElementById('dlDossier'), render))
+                .catch((e) => MH.err?.('downloads-page.js', e));
+        }
         document.getElementById('dlValise')?.addEventListener('click', () => window.MHValise?.ouvrir());
         const budget = document.getElementById('dlBudget');
         if (budget) {

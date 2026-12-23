@@ -403,6 +403,8 @@
          */
         srcFichier(uri) {
             if (!uri) return null;
+            // DL-06 : une page rangée dans un CBZ, lue par ImagesSources.java.
+            if (/^cbz:/.test(uri)) return `${location.origin}/_inko_cbz_/${uri.slice(4)}`;
             try { return window.Capacitor?.convertFileSrc?.(uri) || null; }
             catch (e) { return null; }
         },

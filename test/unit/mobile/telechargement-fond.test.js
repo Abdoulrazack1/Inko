@@ -33,7 +33,7 @@ before(async () => {
     if (sauter) return;
     dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-fond-'));
     classes = path.join(dossier, 'classes');
-    execFileSync(outil('javac'), ['-encoding', 'UTF-8', '-d', classes, path.join(SOURCES, 'FileFond.java'), path.join(SOURCES, 'Telechargeur.java'), path.join(RACINE, 'test', 'helpers', 'EssaiFond.java')], { stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync(outil('javac'), ['-encoding', 'UTF-8', '-d', classes, path.join(SOURCES, 'FileFond.java'), path.join(SOURCES, 'Telechargeur.java'), path.join(SOURCES, 'Cbz.java'), path.join(RACINE, 'test', 'helpers', 'EssaiFond.java')], { stdio: ['ignore', 'ignore', 'inherit'] });
     serveur = http.createServer((req, res) => {
         demandes.push(req.url);
         const r = reponse?.(req, res);
@@ -50,7 +50,7 @@ after(() => { serveur?.close(); if (dossier) fs.rmSync(dossier, { recursive: tru
 function telephone(r = null) {
     demandes = []; reponse = r;
     const la = fs.mkdtempSync(path.join(dossier, 'tel-'));
-    const lancer = (...args) => new Promise((ok, non) => execFile(outil('java'), ['-Dfile.encoding=UTF-8', '-cp', classes, 'app.inko.mobile.EssaiFond', args[0], la, ...args.slice(1).map(String)], { env: { ...process.env, JAVA_TOOL_OPTIONS: '', _JAVA_OPTIONS: '' } }, (e, out, err) => (e ? non(new Error(err || e.message)) : ok(out))));
+    const lancer = (...args) => new Promise((ok, non) => execFile(outil('java'), ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes, 'app.inko.mobile.EssaiFond', args[0], la, ...args.slice(1).map(String)], { env: { ...process.env, JAVA_TOOL_OPTIONS: '', _JAVA_OPTIONS: '', LC_ALL: 'C.UTF-8' } }, (e, out, err) => (e ? non(new Error(err || e.message)) : ok(out))));
     return { la, lancer, pages: (n, p = 'p') => Array.from({ length: n }, (_, i) => `${base}/${p}${i}.webp`) };
 }
 const noms = (la, ch) => fs.readdirSync(path.join(la, 'chapitres', ch)).sort();
@@ -204,6 +204,33 @@ test('l’heure choisie : combien attendre, minuit compris', { skip: sauter }, a
     const minutes = async (...a) => Number((await t.lancer('plage', ...a)).trim().split('\n').pop());
     assert.deepEqual(await Promise.all([['22-7', 23, 10], ['22-7', 6, 59], ['22-7', 7, 0], ['22-7', 21, 45], ['9-17', 8, 30], ['9-17', 17, 0], ['5-5', 12, 0], ['', 12, 0]].map((x) => minutes(...x))),
         [0, 0, 900, 15, 30, 960, 0, 0]);
+});
+
+test('DL-06 : un chapitre devient un CBZ que toutes les liseuses ouvrent', { skip: sauter }, async () => {
+    const JSZip = require(path.join(RACINE, 'web', 'assets', 'vendor', 'jszip.min.js'));
+    const image = (i) => Buffer.from(Array.from({ length: 5000 + i * 777 }, (_, k) => (k * 31 + i * 7) % 256));
+    const sha = (b) => BigInt('0x' + require('node:crypto').createHash('sha256').update(b).digest('hex')).toString(16);
+    const t = telephone((req, res) => {
+        const i = Number(/p(\d)/.exec(req.url)[1]);
+        if (i === 1) { res.writeHead(404); res.end(); return; }
+        res.writeHead(200, { 'content-type': i === 2 ? 'image/jpeg' : 'image/png' });
+        res.end(image(i));
+    });
+    await t.lancer('deposer', 'un', '', '', ...t.pages(4));
+    await t.lancer('tourner', 99);
+    const cible = path.join(t.la, 'sortie.cbz');
+    const lignes = (await t.lancer('cbz', 'un', 4, cible, 'L’été <3 & « Kanda » : tome 1/2.', '12.5')).trim().split('\n');
+
+    assert.equal(lignes[0], `L’été 3 & « Kanda » tome 1 2|0012.5|${image(0).length + image(2).length + image(3).length}`, 'un nom que la carte mémoire accepte');
+    assert.deepEqual(lignes.slice(1), [`.png 5000 ${sha(image(0))}`, 'absente', `.jpg ${image(2).length} ${sha(image(2))}`, `.png ${image(3).length} ${sha(image(3))}`],
+        'chaque page se lit seule, sans ouvrir l’archive');
+
+    const zip = await JSZip.loadAsync(fs.readFileSync(cible), { checkCRC32: true });
+    assert.deepEqual(Object.keys(zip.files), ['001.png', '003.jpg', '004.png', 'ComicInfo.xml']);
+    assert.ok((await zip.file('003.jpg').async('nodebuffer')).equals(image(2)));
+    const info = await zip.file('ComicInfo.xml').async('string');
+    assert.match(info, /<Series>L’été &lt;3 &amp; « Kanda » : tome 1\/2\.<\/Series>/);
+    assert.match(info, /<Number>12\.5<\/Number>[\s\S]*<PageCount>2<\/PageCount>[\s\S]*<Publisher>mangadex</);
 });
 
 test('le manifeste, l’activité et les deux langues suivent', () => {

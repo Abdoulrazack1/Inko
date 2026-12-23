@@ -211,3 +211,23 @@ test('hors de l’application Android, rien ne change', () => {
     w.eval(code('dl-fond.js'));
     assert.equal(w.INKO_FOND, undefined);
 });
+
+test('DL-06 : un chapitre rangé dans le dossier choisi garde ses adresses de CBZ', async () => {
+    const T = telephone(), p = ouvrir(T);
+    const lire = T.plugin.lire;
+    T.plugin.lire = async (o) => ({ ...await lire(o), fichiers: [`cbz:${o.nom}/0`, ''], range: true });
+    T.plugin.ranger = async ({ nom, total, info }) => { T.demande = JSON.parse(info); return { fichiers: Array.from({ length: total }, (_, i) => (i ? '' : `cbz:${nom}/0`)), octets: 9, range: true }; };
+    T.plugin.verifier = async ({ nom, total }) => { T.verifie = [nom, total]; return { manquantes: total }; };
+    p.F.ajouter([ch(1)]);
+    await jusqua(() => T.travaux.length === 1, 'confié');
+    const nom = T.travaux[0].nom;
+    T.finir('ch1');
+    await jusqua(() => p.ranges.length === 1, 'rangé');
+    assert.deepEqual([p.ranges[0].range, [...p.ranges[0].fichiers]], [true, [`cbz:${nom}/0`, null]]);
+
+    const c = { dossier: 'x1', pages: ['a', 'b'], mangaTitle: 'Une série', chapterNum: 3, source: 'test' };
+    assert.deepEqual([...(await p.fond.sortir(c)).fichiers], ['cbz:x1/0', null]);
+    assert.deepEqual(T.demande, { mangaTitle: 'Une série', chapterNum: 3, source: 'test' });
+    assert.equal(await p.fond.manquantes(c), 2, 'un fichier déplacé, tout le chapitre manque');
+    assert.deepEqual(T.verifie, ['x1', 2]);
+});

@@ -335,7 +335,7 @@
          * DL-07 : un chapitre que le téléphone a téléchargé. Ses images sont des
          * fichiers de l'application, jamais évincés : rien à copier dans le cache.
          */
-        async adopter(info, { urls, fichiers, octets, absentes, dossier }) {
+        async adopter(info, { urls, fichiers, octets, absentes, dossier, range }) {
             const avant = await getMeta(info.chapterId).catch(() => null);
             await putMeta({
                 chapterId: info.chapterId, mangaId: info.mangaId,
@@ -344,7 +344,7 @@
                 pages: urls, count: urls.length, savedAt: Date.now(),
                 incomplete: absentes > 0, failed: absentes,
                 ...(info.auto ? { auto: true } : {}),
-                fichiers, octets, dossier,
+                fichiers, octets, dossier, ...(range ? { range: true } : {}),
             });
             // Le même chapitre, gardé par une version d'avant : sa copie ne sert plus.
             if (avant && !avant.dossier) {
@@ -399,8 +399,9 @@
             // « supprimé » à l'écran, l'espace toujours occupé sur l'appareil,
             // et rien pour le retrouver — les métadonnées qui portaient les
             // chemins viennent de disparaître.
-            if (meta && meta.fichiers && window.INKO_NATIF) {
-                await window.INKO_NATIF.supprimerDossier(meta.dossier ? 'chapitres/' + meta.dossier : dossierChapitre(chapterId));
+            if (meta?.dossier && fond()) await fond().supprimer(meta.dossier);
+            else if (meta && meta.fichiers && window.INKO_NATIF) {
+                await window.INKO_NATIF.supprimerDossier(dossierChapitre(chapterId));
             }
             await delMeta(chapterId);
         },
@@ -424,11 +425,14 @@
         async verifier(chapterId) {
             const meta = await getMeta(chapterId);
             if (!meta || meta.kind === 'novel' || !(meta.pages || []).length || !('caches' in window)) return null;
-            const cache = await caches.open(CACHE);
             let manquantes = 0;
-            for (let i = 0; i < meta.pages.length; i++) {
-                if (meta.fichiers && meta.fichiers[i]) continue;
-                if (!(await cache.match(meta.pages[i]))) manquantes++;
+            if (meta.dossier && fond()) manquantes = await fond().manquantes(meta);   // sur la carte, un fichier se déplace
+            else {
+                const cache = await caches.open(CACHE);
+                for (let i = 0; i < meta.pages.length; i++) {
+                    if (meta.fichiers && meta.fichiers[i]) continue;
+                    if (!(await cache.match(meta.pages[i]))) manquantes++;
+                }
             }
             const avant = meta.incomplete ? (meta.failed || 0) : 0;
             if (manquantes !== avant) {
@@ -547,6 +551,14 @@
         nomCbz(titre) {
             return `${String(titre || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'serie'}.cbz`;
         },
+        /** DL-06 : ce qui est encore dans l'application alors qu'un dossier est choisi. */
+        async aRanger() { return (await this.list()).filter(c => c.dossier && !c.range && !c.incomplete); },
+        async ranger(c) {
+            const d = await fond().sortir(c);
+            if (d.range) await putMeta({ ...c, fichiers: d.fichiers, octets: d.octets, range: true });
+            return !!d.range;
+        },
+
         /** Une planche téléchargée : depuis le cache, ou le fichier privé de l'APK. `null` si elle manque. */
         async blobPage(c, i) {
             let r = await (await caches.open(CACHE)).match(c.pages[i]);
