@@ -384,7 +384,6 @@
         const z = document.getElementById('dlStorage'), alertes = document.getElementById('dlAlertes');
         alertes.textContent = '';
         document.getElementById('dlPlus').hidden = !total;
-        document.getElementById('dlValise').classList.toggle('btn-primary', !total);
         if (!total) { z.textContent = 'Garde des chapitres sur cet appareil pour les lire sans réseau.'; return; }
         z.innerHTML = MH.html`<strong>${`${total} chapitre${total > 1 ? 's' : ''}`}</strong><i> · </i><span>${`${series} série${series > 1 ? 's' : ''}`}</span><span id="dlSomme"></span>`;
         const st = await window.Downloads.storage().catch(() => null);
@@ -484,7 +483,7 @@
         body.querySelectorAll('[data-retry]').forEach(b => b.addEventListener('click', async () => {
             const id = b.dataset.retry;
             const meta = await window.Downloads.get(id);
-            if (!meta || !(meta.pages || []).length) { MH.toast?.('Impossible de relancer ce chapitre'); return; }
+            if (!meta || !(meta.pages || []).length) { MH.toast?.('Ce chapitre ne peut pas être relancé. Supprime-le, puis télécharge-le à nouveau.', 5200); return; }
             b.disabled = true; b.textContent = '…';
             const prog = body.querySelector(`[data-dlprog="${CSS.escape(id)}"]`);
             try {
@@ -496,7 +495,8 @@
                 );
                 MH.toast?.(r?.failed ? `Toujours ${r.failed} page(s) manquante(s)` : 'Chapitre complété');
             } catch (e) {
-                MH.toast?.(e.message === '__cancelled__' ? 'Relance annulée' : 'Erreur : ' + e.message);
+                if (e.message === '__cancelled__') MH.toast?.('Relance annulée');
+                else MH.toastErreur(e, { quoi: 'Téléchargement impossible.' });
             }
             render();
         }));

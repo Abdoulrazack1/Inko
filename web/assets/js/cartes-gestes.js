@@ -158,13 +158,13 @@
                     try {
                         await API.me.unmarkChaptersBulk(ctx.id, nouveaux.map(c => c.id));
                         MH.bandeau('Marquage annulé.');
-                    } catch (e) { MH.bandeau('Annulation impossible : ' + e.message); }
+                    } catch (e) { MH.bandeau(MH.phraseErreur(e, 'Annulation impossible.')); }
                 },
             });
         } catch (e) {
             b.fermer();
             window.MH?.err?.('cartes-gestes.js', e);
-            MH.bandeau('Impossible de marquer la série : ' + e.message);
+            MH.bandeau(MH.phraseErreur(e, 'La série n’a pas été marquée.'));
         }
     }
 
@@ -211,13 +211,13 @@
                     try {
                         await window.Downloads.remove(cible.id);
                         MH.bandeau('Téléchargement supprimé.');
-                    } catch (e) { MH.bandeau('Suppression impossible : ' + e.message); }
+                    } catch (e) { MH.bandeau(MH.phraseErreur(e, 'Suppression impossible.')); }
                 },
             });
         } catch (e) {
             b.fermer();
             window.MH?.err?.('cartes-gestes.js', e);
-            MH.bandeau('Téléchargement impossible : ' + e.message);
+            MH.bandeau(MH.phraseErreur(e, 'Téléchargement impossible.'));
         }
     }
 
@@ -259,7 +259,7 @@ Laisse vide pour retirer la catégorie.`
             MH.bandeau(valeur ? `Rangée dans « ${valeur} »` : 'Catégorie retirée');
         } catch (e) {
             window.MH?.err?.('cartes-gestes.js', e);
-            MH.bandeau('Rangement impossible : ' + e.message);
+            MH.bandeau(MH.phraseErreur(e, 'Rangement impossible.'));
         }
     }
 

@@ -102,7 +102,8 @@
     "t-l": { "$type": "dimension", "$value": { "value": 18, "unit": "px" } },
     "t-xl": { "$type": "dimension", "$value": { "value": 24, "unit": "px" } },
     "t-2xl": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
-    "t-3xl": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } }
+    "t-3xl": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
+    "t-4xl": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } }
   },
   "rayon": {
     "r-trait": { "$type": "dimension", "$value": { "value": 3, "unit": "px" } },

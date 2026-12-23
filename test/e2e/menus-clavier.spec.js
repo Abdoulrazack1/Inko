@@ -1,6 +1,7 @@
 // DS-05 : menus déroulants et menu contextuel, entièrement au clavier.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
+const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block' });
 
 const actif = (page) => page.evaluate(() => (document.activeElement?.textContent || '').trim());
@@ -63,4 +64,38 @@ test('le clavier commun : entrées masquées sautées, lettre accentuée, Tab fe
     await page.keyboard.press('Tab');
     // @ts-ignore
     expect(await page.evaluate(() => window.__ferme)).toBe(1);
+});
+
+// UXD-01 : au téléphone, « Retour » ferme le menu ; il quittait la page.
+test.describe('au téléphone', () => {
+    test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    test('« Retour » ferme le menu d’une carte sans quitter la page, et ses actions partent quand même', async ({ page }) => {
+        await figer(page, 'light');
+        await page.goto('/stats.html');
+        await page.goto('/accueil.html');
+        const plus = page.locator('main .df-plus').first();
+        await plus.tap();
+        const menu = page.locator('.mh-contexte');
+        await expect(menu).toBeVisible();
+        await page.goBack();
+        await expect(menu).toHaveCount(0);
+        expect(new URL(page.url()).pathname).toBe('/accueil.html');
+
+        await plus.tap();
+        await menu.getByRole('menuitem', { name: 'Voir la fiche' }).tap();
+        await expect(page).toHaveURL(/\/serie\.html\?/);
+        await page.goBack();
+        await expect(page).toHaveURL(/\/accueil\.html/);
+    });
+});
+
+test('l’onglet de la bibliothèque est dans l’adresse : recharger le retrouve', async ({ page }) => {
+    await figer(page, 'light');
+    await page.goto('/bibliotheque.html');
+    await page.locator('.lib2-tab[data-tab="bookmarks"]').click();
+    await expect(page).toHaveURL(/#bookmarks$/);
+    await page.reload();
+    await expect(page.locator('.lib2-tab[data-tab="bookmarks"]')).toHaveAttribute('aria-selected', 'true');
+    await page.locator('.lib2-tab[data-tab="library"]').click();
+    await expect(page).toHaveURL(/\/bibliotheque\.html$/);
 });

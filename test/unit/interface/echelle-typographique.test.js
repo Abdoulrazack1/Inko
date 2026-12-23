@@ -40,12 +40,12 @@ const RACINE = path.join(__dirname, '..', '..', '..');
 const lire = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const GLOBAL = lire(path.join(RACINE, 'web', 'assets', 'css', 'global.css'));
 
-const PAS = ['xs', 's', 'm', 'l', 'xl', '2xl', '3xl'];
+const PAS = ['xs', 's', 'm', 'l', 'xl', '2xl', '3xl', '4xl'];
 
 // UXD-06 : en `rem`, les titres entre deux bornes, le texte courant à 16 px
 // au téléphone.
 test('l’échelle suit la taille de texte choisie, et reste dans l’ordre à toute largeur', () => {
-    const lire = (bloc) => Object.fromEntries([...bloc.matchAll(/--t-(xs|s|m|l|xl|2xl|3xl):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+    const lire = (bloc) => Object.fromEntries([...bloc.matchAll(/--t-(xs|s|m|l|xl|2xl|3xl|4xl):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
     const base = lire(GLOBAL.slice(GLOBAL.indexOf('--t-xs:   .6875rem'), GLOBAL.indexOf('--r-trait:')));
     const tel = { ...base, ...lire(GLOBAL.match(/@media \(max-width: 640px\) \{\s*:root \{([^}]+)\}/)[1]) };
     const px = (v, l) => {
@@ -94,5 +94,19 @@ test('aucune taille de texte en pixels hors de l’échelle (les grands dessins 
             if (Number(m[1]) < 40) fautes.push(`${path.relative(WEB, f)}:${s.slice(0, m.index).split('\n').length} ${m[0]}`);
         }
     }
-    assert.deepStrictEqual(fautes, [], 'emploie var(--t-xs) à var(--t-3xl)');
+    assert.deepStrictEqual(fautes, [], 'emploie var(--t-xs) à var(--t-4xl)');
+});
+
+// UXD-01 : trente titres d'affiche avaient chacun leur `clamp()`, à quelques
+// pixels près. Restent les chiffres géants et le mot à deviner, qui sont des dessins.
+test('un titre fluide prend un pas de l’échelle, pas sa propre formule', () => {
+    const DESSINS = [/\.st-card:first-child \.v/, /\.st-genres-part/, /\.mt-carte h2/, /\.hub-affiche h1/];
+    const fautes = [];
+    for (const f of fichiers(WEB)) {
+        const s = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        for (const m of s.matchAll(/([^{};]+)\{[^{}]*?font-size: ?clamp\(/g)) {
+            if (!DESSINS.some((d) => d.test(m[1]))) fautes.push(`${path.relative(WEB, f)} ${m[1].trim().slice(0, 60)}`);
+        }
+    }
+    assert.deepStrictEqual(fautes, [], 'emploie var(--t-2xl), var(--t-3xl) ou var(--t-4xl)');
 });

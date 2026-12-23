@@ -21,7 +21,7 @@
 .cl-invites + .cl-cartes { margin-top: var(--sp-5); }
 .cl-invite { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: var(--sp-5); padding: var(--sp-5); }
 .cl-invite p { margin: 0; font-size: var(--t-m); }
-.cl-invite h2 { margin: var(--sp-1) 0; font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.cl-invite h2 { margin: var(--sp-1) 0; font-size: var(--t-3xl); line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
 .cl-invite .cl-ou { color: var(--text2); }
 .cl-invite .cl-gestes { margin-top: var(--sp-4); }
 .cl-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--sp-4); }
@@ -44,7 +44,7 @@
 .cl-tete .cl-couv { box-shadow: var(--e-affiche); }
 .cl-tete .cl-dit > * { margin: 0; }
 .cl-tete .cl-sur { font-size: var(--t-m); font-weight: 600; }
-.cl-tete h1 { margin: var(--sp-1) 0 var(--sp-3); font-size: clamp(2.25rem, 1.4rem + 3.4vw, 4rem); line-height: 1; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
+.cl-tete h1 { margin: var(--sp-1) 0 var(--sp-3); font-size: var(--t-4xl); line-height: 1; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
 .cl-tete .cl-quoi { font-size: var(--t-xl); line-height: 1.3; }
 .cl-tete .cl-quoi small { margin-left: var(--sp-2); color: var(--text2); font-size: var(--t-s); }
 .cl-tete .cl-quand { font-size: var(--t-m); }
@@ -117,7 +117,7 @@
   .cl-tete .cl-dit > * { grid-column: 1 / -1; }
   .cl-tete .cl-couv { grid-column: 1; grid-row: 1 / 3; }
   .cl-tete .cl-dit > .cl-sur { grid-column: 2; align-self: end; font-size: var(--t-s); }
-  .cl-tete .cl-dit > h1 { grid-column: 2; margin: 0; font-size: clamp(1.75rem, 1rem + 4.4vw, 2.25rem); }
+  .cl-tete .cl-dit > h1 { grid-column: 2; margin: 0; font-size: var(--t-3xl); }
   .cl-tete { row-gap: var(--sp-2); }
   .cl-tete .cl-quoi { margin-top: var(--sp-2); }
   .cl-tete .cl-gestes { margin-top: 0; }

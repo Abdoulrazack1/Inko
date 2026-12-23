@@ -131,7 +131,7 @@ window.MHLecteur.annexes = function (L) {
         const nouveaux = dejaLus ? items.filter(i => !dejaLus.has(i.chapterId)) : [];
 
         try { await API.me.markChaptersBulk(L.manga.id, items); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); return; }
+        catch (e) { MH.toastErreur(e, { quoi: 'Chapitres non marqués.' }); return; }
 
         // Sans cet état, pas d'annulation proposée : mieux vaut ne rien
         // offrir qu'un bouton qui démarquerait d'anciennes lectures.
@@ -146,7 +146,7 @@ window.MHLecteur.annexes = function (L) {
                 try {
                     await API.me.unmarkChaptersBulk(L.manga.id, nouveaux.map(c => c.chapterId));
                     MH.bandeau?.(`${nouveaux.length} chapitre(s) remis en non-lu.`);
-                } catch (e) { MH.bandeau?.('Annulation impossible : ' + e.message); }
+                } catch (e) { MH.bandeau?.(MH.phraseErreur(e, 'Annulation impossible.')); }
             },
         });
     }
@@ -286,7 +286,8 @@ window.MHLecteur.annexes = function (L) {
                     : 'Chapitre téléchargé pour le hors-ligne');
             } catch (e) {
                 setDlIcon(false);
-                MH.toast?.(e.message === '__cancelled__' ? 'Téléchargement annulé' : 'Erreur : ' + e.message);
+                if (e.message === '__cancelled__') MH.toast?.('Téléchargement annulé');
+                else MH.toastErreur(e, { quoi: 'Téléchargement impossible.' });
             }
             // UX-08 : le libellé revenait à « Télécharger » même après un succès.
             finally { btn.title = await window.Downloads.has(L.currentChap.id) ? 'Téléchargé — retirer des téléchargements' : 'Télécharger pour lire hors-ligne'; }

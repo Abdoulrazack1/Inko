@@ -31,7 +31,7 @@ html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1p
   .list-card:hover .ev-carte { transform: rotate(calc(var(--ev-rang) * var(--ev-pas))) translateY(-10px); }
 }
 .list-card-texte { position: relative; flex: 1; min-width: 0; pointer-events: none; }
-.list-card-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.14; overflow-wrap: anywhere; text-decoration: none; text-wrap: balance; pointer-events: auto; }
+.list-card-title { display: -webkit-box; min-height: 24px; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.14; overflow-wrap: anywhere; text-decoration: none; text-wrap: balance; pointer-events: auto; }
 .list-card:hover .list-card-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .list-card-faits { margin: var(--sp-1) 0 0; color: var(--text); font-size: var(--t-s); }
 .list-card-desc { overflow: hidden; margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; text-overflow: ellipsis; }

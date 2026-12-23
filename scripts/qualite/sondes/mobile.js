@@ -22,7 +22,7 @@ module.exports = {
                 const aller = async () => { await p.goto(`${J.url}/${u}`, { waitUntil: 'load', timeout: 25000 }); await p.waitForTimeout(2000); };
                 try {
                     await aller();
-                    const m = await p.evaluate(() => {
+                    const m = await p.evaluate(async () => {
                         const nom = (e) => ((e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 26) || e.tagName.toLowerCase() + (e.id ? '#' + e.id : '.' + String(e.className).split(/\s+/)[0]));
                         const vis = (e) => { const s = getComputedStyle(e); return e.getClientRects().length && s.visibility !== 'hidden' && +s.opacity > .05; };
                         // le dock musical et les astuces flottantes sont mesurés à part (boutons.js)
@@ -40,7 +40,8 @@ module.exports = {
                         const tailles = cibles.filter(e => !dansTexte(e)).map(e => { const z = e.type === 'checkbox' || e.type === 'radio' ? (e.closest('label') || e) : e; const r = zone(z, z.getBoundingClientRect()); return { n: nom(e), w: Math.round(r.w), h: Math.round(r.h) }; }).filter(r => r.w > 0);
                         const police = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea')].filter(vis).filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(e => nom(e) + ' ' + getComputedStyle(e).fontSize);
                         const petits = [...document.querySelectorAll('body *')].filter(e => e.childElementCount === 0 && e.textContent.trim().length > 3 && vis(e) && parseFloat(getComputedStyle(e).fontSize) < 11).map(e => e.textContent.trim().slice(0, 24) + ' ' + getComputedStyle(e).fontSize);
-                        window.scrollTo(0, document.body.scrollHeight);
+                                                // En bas pour de bon : la page grandit pendant qu'on descend.
+                        for (let i = 0; i < 6; i++) { window.scrollTo(0, document.documentElement.scrollHeight); await new Promise(r => setTimeout(r, 200)); }
                         const fixes = [...document.querySelectorAll('body *')].filter(e => { const s = getComputedStyle(e); if (s.position !== 'fixed' || !vis(e)) return false; const r = e.getBoundingClientRect(); return r.width > innerWidth * .6 && r.bottom > innerHeight - 4 && r.height > 30 && r.height < 200; });
                         const haut = fixes.length ? Math.min(...fixes.map(e => e.getBoundingClientRect().top)) : innerHeight;
                         const masques = cibles.filter(e => !fixes.some(x => x.contains(e))).filter(e => { const r = e.getBoundingClientRect(); return r.top < innerHeight && r.bottom > haut + 8 && r.top > haut - r.height / 2; }).map(nom);

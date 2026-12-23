@@ -225,7 +225,7 @@
             allNotes = allNotes.concat(r.notes || []);
             notesTotal = r.total ?? notesTotal;
             render(requete());
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        } catch (e) { MH.toastErreur(e, { quoi: 'La suite n’a pas pu être chargée.' }); }
     }
 
     // ── Filtrer le journal : humeur et série ────────────────
@@ -806,6 +806,6 @@
                     await rafraichir();
                 },
             });
-        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
+        } catch (e) { MH.toastErreur(e, { quoi: 'Suppression impossible.' }); }
     }
 })();

@@ -849,7 +849,7 @@
                 await AniList.syncEntry(mid, payload);
                 MH.toast('Synchronisé avec AniList');
             } catch (err) {
-                MH.toast('AniList : ' + (err?.message || 'erreur'));
+                MH.toastErreur(err, { quoi: 'AniList n’a pas été mis à jour.' });
             } finally {
                 alBtn.disabled = false;
                 alBtn.innerHTML = label;
@@ -1509,7 +1509,7 @@
                         const sp = formEl.querySelector('#commentSpoiler'); if (sp) sp.checked = false;
                         await loadComments();
                         MH.toast?.('Commentaire publié');
-                    } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+                    } catch (e) { MH.toastErreur(e, { quoi: 'Commentaire non publié.' }); }
                     finally { btn.disabled = false; }
                 };
                 formEl.querySelector('#commentSend').addEventListener('click', send);
@@ -1691,7 +1691,7 @@
             // serait pire que de ne rien proposer.
             const spoiler = !!box.querySelector('[data-replyspoiler]')?.checked;
             try { await API.comments.reply(manga.id, +parentId, text, { spoiler }); await loadComments(); MH.toast?.('Réponse publiée'); }
-            catch (e2) { MH.toast?.('Erreur : ' + e2.message); ev.target.disabled = false; }
+            catch (e2) { MH.toastErreur(e2, { quoi: 'Réponse non publiée.' }); ev.target.disabled = false; }
         };
     }
 
@@ -1699,13 +1699,13 @@
         const reason = await MH.prompt('Signaler ce commentaire', { message: 'Raison (optionnel)', placeholder: 'Spam, spoiler…', okText: 'Signaler' });
         if (reason === null) return; // annulé
         try { await API.comments.report(+id, reason || ''); MH.toast?.('Commentaire signalé. Merci.'); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        catch (e) { MH.toastErreur(e, { quoi: 'Signalement non envoyé.' }); }
     }
 
     async function deleteComment(id) {
         if (!await MH.confirm('Supprimer ce commentaire ?', { danger: true, okText: 'Supprimer' })) return;
         try { await API.comments.remove(+id); await loadComments(); MH.toast?.('Commentaire supprimé'); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        catch (e) { MH.toastErreur(e, { quoi: 'Suppression impossible.' }); }
     }
 
     // ── Similaires (AniList) — refonte audit §12 (v2) ──
@@ -1958,7 +1958,7 @@
                 marquerLu(chap, !willRead);
                 btn.classList.toggle('is-read', !willRead);
                 renderSidebar();
-                MH.toast?.('Erreur : ' + err.message);
+                MH.toastErreur(err, { quoi: 'Lecture non enregistrée.' });
             }
         });
     }
@@ -2080,13 +2080,12 @@
                 else if (u) resultat = { ko: false, texte: u.unreadCount > 0 ? `${u.unreadCount} chapitre(s) non lu(s)` : 'série à jour' };
                 else MH.toast('Ajoute la série en favori pour la suivre');
             } catch (err) {
-                MH.toastErreur(err);
                 resultat = { ko: true, texte: 'échec : ' + (err.network ? 'pas de réseau' : (err.data && err.data.error) || err.message) };
             }
             finally { b.disabled = false; }
             if (!resultat) { peindreVerif(); return; }
             const majuscule = resultat.texte.charAt(0).toUpperCase() + resultat.texte.slice(1);
-            MH.toast(resultat.ko ? 'Vérification impossible : ' + resultat.texte.replace(/^échec : /, '') : majuscule);
+            MH.toast(resultat.ko ? ['Vérification impossible.', resultat.texte.replace(/^échec : (.)/, (m, l) => l.toUpperCase())] : majuscule);
             if (!resultat.ko) favCheckedAt = new Date().toISOString();
             try { localStorage.setItem(cleVerif, JSON.stringify({ at: Date.now(), ...resultat })); } catch (er) { /* stockage plein */ }
             peindreVerif();

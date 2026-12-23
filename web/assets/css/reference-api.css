@@ -7,7 +7,7 @@
 .ra code { font-family: var(--font-mono); font-size: .92em; }
 .ra-tete { --genre-h: 262; --signe-taille: 380px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 264px; padding: var(--sp-6) var(--sp-7); border-radius: var(--r-feuille); box-sizing: border-box; }
 .ra-tete h1 { margin: 0; font-size: var(--t-l); }
-.ra-phrase { max-width: 14ch; margin: var(--sp-1) 0 var(--sp-5); font-family: var(--font-head); font-size: clamp(32px, 4.4vw, 56px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; }
+.ra-phrase { max-width: 14ch; margin: var(--sp-1) 0 var(--sp-5); font-family: var(--font-head); font-size: var(--t-4xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; }
 .ra-recherche { width: 100%; max-width: 560px; }
 .ra-recherche input { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-5); width: 100%; height: 56px; background: var(--bg); font-size: var(--t-m); }
 html[data-theme="contrast"] .ra-recherche input, html[data-encre] .ra-recherche input { --champ-bordure: var(--text); }

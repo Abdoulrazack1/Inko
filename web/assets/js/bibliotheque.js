@@ -481,7 +481,8 @@
                 setTimeout(() => window.location.reload(), delaiRecharge);
             } catch (e) {
                 // DAT-08 : un import refusé l'est entièrement ; le message le dit.
-                MH.toast?.(e && e.data && e.data.code === 'IMPORT_REFUSE' ? e.message : 'Fichier invalide : ' + e.message);
+                if (e?.data?.code === 'IMPORT_REFUSE') MH.toast?.(e.message, 5200);
+                else MH.toastErreur(e, { quoi: e instanceof SyntaxError ? 'Ce fichier n’est pas une sauvegarde d’Inko.' : 'Import impossible.' });
             } finally { iFile.value = ''; }
         });
 
@@ -498,7 +499,7 @@
                 document.body.appendChild(a); a.click(); a.remove();
                 URL.revokeObjectURL(url);
                 MH.toast?.('Sauvegarde téléchargée');
-            } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            } catch (e) { MH.toastErreur(e, { quoi: 'Sauvegarde impossible.' }); }
             finally { xBtn.disabled = false; xBtn.textContent = lbl; }
         });
 
@@ -699,6 +700,9 @@
                 if (t === 'updates') window.MHNouveautes.categories(favsVisibles());   // MAJ-04
                 if (t === 'downloads') renderDownloads();
                 if (t === 'bookmarks') renderBookmarks();
+                // L'onglet est dans l'adresse : recharger ou revenir le retrouve.
+                const adresse = location.pathname + location.search + (t === 'library' ? '' : '#' + t);
+                if (adresse !== location.pathname + location.search + location.hash) history.replaceState(history.state, '', adresse);
             });
         });
         // Un lien vers un onglet (bibliotheque.html#updates) l'ouvre.
@@ -1716,7 +1720,7 @@
                         await loadLibrary();
                         renderSummary(); renderFilters(); render();
                     });
-                } catch (err) { MH.toastErreur ? MH.toastErreur(err) : MH.toast?.('Erreur : ' + err.message); }
+                } catch (err) { MH.toastErreur(err, { quoi: 'La série n’a pas été retirée.' }); }
                 return;
             }
 

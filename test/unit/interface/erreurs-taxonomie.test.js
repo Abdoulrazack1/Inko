@@ -107,6 +107,16 @@ test('« Réessayer » n’est proposé que si l’appelant sait rejouer', () =>
     assert.ok(avec.actions.some(a => /réessayer/i.test(a.libelle)));
 });
 
+test('un message court dit ce qui a échoué, puis pourquoi, jamais le code', () => {
+    const dit = (e, quoi) => [...MH.phraseErreur(e, quoi)];
+    assert.deepStrictEqual(dit(err({ status: 400, message: 'Ce nom est déjà pris.' }), 'Liste non enregistrée.'), ['Liste non enregistrée.', 'Ce nom est déjà pris.']);
+    assert.deepStrictEqual(dit(err({ network: true, status: 0 }), 'Commentaire non publié.'), ['Commentaire non publié.', 'Impossible de joindre le serveur']);
+    assert.deepStrictEqual(dit(err({ status: 404, message: 'HTTP 404' }), 'Suppression impossible.'), ['Suppression impossible.']);
+    assert.deepStrictEqual(dit(new TypeError("Cannot read properties of undefined (reading 'id')"), 'Note non enregistrée.'), ['Note non enregistrée.'], 'une panne de programme n’est pas une phrase');
+    assert.deepStrictEqual(dit(err({ status: 400, message: 'Ce nom est déjà pris.' })), ['Ce nom est déjà pris.'], 'sans contexte, la phrase du serveur');
+    assert.deepStrictEqual(dit(err({ status: 404 })), ['La requête n’a pas abouti.']);
+});
+
 // ── La taxonomie ne sert que si les pages l'appellent ────────
 //
 // Tout ce qui précède teste la DÉCISION de `MH.messageErreur`. Rien ne
@@ -183,7 +193,7 @@ test('aucun toast ne montre un message technique brut', () => {
         const src = fs.readFileSync(path.join(JS, f), 'utf8');
         src.split('\n').forEach((ligne, i) => {
             const nu = ligne.replace(/^\s*(\/\/|\*|\/\*).*/, '');
-            if (/toast\(\s*['"`](Erreur|Échec)\s*:/.test(nu)) coupables.push(`${f}:${i + 1}`);
+            if (/(toast|bandeau)(\?\.)?\([^)]*['"`](Erreur|Échec|[^'"`]*impossible)\s*:\s*['"`]\s*\+/i.test(nu)) coupables.push(`${f}:${i + 1}`);
         });
     }
     assert.deepEqual(coupables, [],

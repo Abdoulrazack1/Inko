@@ -462,7 +462,7 @@
             : MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer', message: it.title }));
         if (!oui) return;
         try { for (const t of tous) await API.local.remove(t.id); MH.toast?.('Supprimé'); loadList(); }
-        catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        catch (e) { MH.toastErreur(e, { quoi: 'Suppression impossible.' }); }
     }
 
     // ── Fiche d'un fichier importé (FMT-05, FMT-09) : fiche-fichier.js ──

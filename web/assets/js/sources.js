@@ -93,7 +93,7 @@
                     + ((r.failed || []).length ? ` · ${(r.failed || []).length} refusée(s) : ${(r.failed || [])[0].error}` : ''), 5000);
                 await render();      // recharge la liste (nouvelles versions)
                 await check();       // rafraîchit l'état des MAJ
-            } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            } catch (e) { MH.toastErreur(e, { quoi: 'Extensions non mises à jour.' }); }
             finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Mettre à jour les extensions'; } }
         }
 

@@ -10,7 +10,7 @@
 .ec-pochette img { max-width: 100%; max-height: 340px; border-radius: var(--r-carte); box-shadow: var(--e-affiche); }
 .ec-nue { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: var(--voile2); color: var(--text2); }
 .ec-corps { display: grid; gap: var(--sp-5); min-width: 0; }
-.ec-dit h1 { margin: 0; font-family: var(--font-head); font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.ec-dit h1 { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
 .ec-dit p { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-m); }
 .ec-dit .ec-voix { margin-top: var(--sp-0); font-size: var(--t-s); }
 .ec-voix b { font-weight: 400; }

@@ -80,7 +80,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 }
 .serie-title {
   font-family: var(--font-head);
-  font-size: clamp(30px, 3.4vw, 46px);
+  font-size: var(--t-3xl);
   font-weight: 800;
   letter-spacing: -.02em;
   line-height: 1.05;
@@ -528,7 +528,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   .serie-sidebar { display: none; }
   .serie-body[data-onglet="carnet"] .serie-sidebar { display: flex; order: -1; }
   .serie-body .rate-star { font-size: 44px; }
-  .serie-title { font-size: clamp(24px, 6vw, 30px); }
+  .serie-title { font-size: var(--t-2xl); }
   /* `.chap-search-input` etait fixe ici a 110px, puis a 140px dans le SECOND
      bloc `@media (max-width: 768px)` de ce fichier (ligne ~812). Le second
      gagnait : cette declaration n'a jamais rien fait. Le 110px voulu sous

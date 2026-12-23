@@ -3,7 +3,8 @@
 // ------------------------------------------------------------
 // Le clic droit ouvrait la feuille du téléphone : au milieu de l'écran, loin de
 // la souris. Ici, un vrai menu : à l'endroit du clic, fermé par un clic
-// ailleurs, la molette ou Échap, et parcouru au clavier (MH.menuClavier).
+// ailleurs, la molette ou Échap, et parcouru au clavier (MH.menuClavier). Au
+// doigt, le bouton Retour du téléphone le ferme au lieu de quitter la page.
 //
 // Chargé au premier clic droit. Au doigt, la feuille reste.
 (function () {
@@ -54,14 +55,30 @@
             t.textContent = e.libelle;
             b.append(t);
             if (e.coche === 'true') b.insertAdjacentHTML('beforeend', window.MH.icon('check', 16));
-            b.addEventListener('click', () => { clore(); e.act(); });
+            b.addEventListener('click', () => { clore(); apres(e.act); });
             menu.append(b);
         }
+
+        // La fermeture rend son entrée d'historique, et ce retour n'aboutit qu'au
+        // `popstate` : une action qui change de page doit l'attendre.
+        const auDoigt = !!window.MH.surcouche && window.matchMedia('(pointer: coarse)').matches;
+        const apres = (act) => {
+            if (!auDoigt) { act(); return; }
+            let fait = false;
+            const lancer = () => { if (fait) return; fait = true; window.removeEventListener('popstate', lancer); act(); };
+            window.addEventListener('popstate', lancer);
+            setTimeout(lancer, 300);
+        };
+        let rendre = null;
 
         const dehors = (e) => { if (!menu.contains(/** @type {Node} */ (e.target))) clore(); };
         function clore() {
             if (fermer !== clore) return;
             fermer = null;
+            if (rendre) rendre(); else retirer();
+        }
+        function retirer() {
+            if (fermer === clore) fermer = null;   // fermé par le bouton Retour
             menu.remove();
             document.removeEventListener('pointerdown', dehors, true);
             document.removeEventListener('wheel', dehors, true);
@@ -69,6 +86,7 @@
         }
         fermer = clore;
         document.body.append(menu);
+        if (auDoigt) rendre = window.MH.surcouche(retirer);
         const r = menu.getBoundingClientRect();
         // Comme sous Windows : il s'ouvre de l'autre côté quand la place manque.
         const x = o.x + r.width + MARGE > window.innerWidth ? o.x - r.width : o.x;

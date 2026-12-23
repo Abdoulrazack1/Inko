@@ -1192,7 +1192,7 @@
         if (!items.length) return;
         API.me.markChaptersBulk(manga.id, items)
             .then(() => MH.toast?.(`${items.length} chapitre(s) marqué(s) comme lus`))
-            .catch(e => MH.toast?.('Erreur : ' + e.message));
+            .catch(e => MH.toastErreur(e, { quoi: 'Chapitres non marqués.' }));
     }
 
     // ── Téléchargement hors-ligne (texte) ──
@@ -1225,7 +1225,7 @@
                 }, currentText.content);
                 peindre(true);
                 MH.toast?.('Chapitre disponible hors-ligne');
-            } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            } catch (e) { MH.toastErreur(e, { quoi: 'Téléchargement impossible.' }); }
         };
     }
 

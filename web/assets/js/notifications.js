@@ -49,7 +49,7 @@
         });
         document.getElementById('ntMarkAll').addEventListener('click', async () => {
             try { await API.notifications.markAll(); items.forEach(n => { n.read = true; }); render(); MH.toast?.('Tout est lu'); }
-            catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            catch (e) { MH.toastErreur(e, { quoi: 'Notifications non modifiées.' }); }
         });
         document.getElementById('ntSerie').addEventListener('change', (e) => { serie = e.target.value; render(); });
         document.getElementById('ntEffacer').addEventListener('click', async () => {
@@ -227,7 +227,7 @@
                 await API.notifications.setPrefs(h);
                 MH.toast?.(h === 0 ? 'Notifications de nouveaux chapitres coupées'
                     : `Vérification ${h === 24 ? 'une fois par jour' : `toutes les ${h} heures`}`);
-            } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+            } catch (e) { MH.toastErreur(e, { quoi: 'Réglage non enregistré.' }); }
             finally { sel.disabled = false; }
         });
     }
@@ -257,7 +257,7 @@
             items = items.concat(data.items || []);
             total = data.total ?? total;
             render();
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        } catch (e) { MH.toastErreur(e, { quoi: 'La suite n’a pas pu être chargée.' }); }
     }
 
     function renderFreshness() {

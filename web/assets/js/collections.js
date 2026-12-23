@@ -161,7 +161,7 @@
                     load();
                 },
             });
-        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
+        } catch (e) { MH.toastErreur(e, { quoi: 'Suppression impossible.' }); }
     }
 
     // ── Modale ──
@@ -267,7 +267,7 @@
             else        { await API.me.createList(payload);        MH.toast?.('Liste créée'); }
             closeModal();
             load();
-        } catch (e) { MH.toast?.('Erreur : ' + e.message); }
+        } catch (e) { MH.toastErreur(e, { quoi: 'Liste non enregistrée.' }); }
         finally { btn.disabled = false; }
     }
 })();

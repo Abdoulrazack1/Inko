@@ -8,7 +8,7 @@
 
 /* ── La tête ── */
 .sy-tete { --signe-taille: 300px; padding: var(--sp-6); }
-.sy-tete h1 { margin: 0; font-family: var(--font-head); font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); line-height: 1.02; letter-spacing: -.02em; }
+.sy-tete h1 { margin: 0; font-family: var(--font-head); font-size: var(--t-4xl); line-height: 1.02; letter-spacing: -.02em; }
 .sy-tete p { max-width: 46ch; margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-m); line-height: 1.55; }
 .sy-faits { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); min-height: 54px; margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
 .sy-faits b { display: block; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }

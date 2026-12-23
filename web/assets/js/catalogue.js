@@ -1141,7 +1141,7 @@
         } catch (e) {
             btn.disabled = false;
             btn.textContent = 'Réessayer';
-            MH.toast?.('Chargement interrompu : ' + e.message);
+            MH.toastErreur(e, { quoi: 'Chargement interrompu.' });
         } finally {
             chargementEnCours = false;
         }

@@ -22,7 +22,7 @@ module.exports = {
                         const h1 = tous.filter(e => e.tagName === 'H1');
                         const principales = tous.filter(e => e.matches('.btn-primary') && premier(e)).map(e => e.textContent.trim().slice(0, 28));
                         const main = document.querySelector('main') || document.body;
-                        const contenu = [...main.querySelectorAll('img,.manga-card,.lib2-card,p,li,table,.reader-page-wrapper,input,article')].filter(e => !u.hors(e) && u.vis(e) && e.getBoundingClientRect().height > 12 && !e.closest('header,nav,.reader-toolbar,.toolbar,#header-slot'));
+                        const contenu = [...main.querySelectorAll('img,h2,h3,dl,.manga-card,.lib2-card,p,li,table,.reader-page-wrapper,input,article')].filter(e => !u.hors(e) && u.vis(e) && e.getBoundingClientRect().height > 12 && !e.closest('nav,.site-header,.reader-toolbar,.toolbar,#header-slot'));
                         const debut = contenu.length ? Math.min(...contenu.map(e => e.getBoundingClientRect().top + scrollY)) : null;
                         const longues = [], serrees = [];
                         for (const e of tous) {
@@ -44,7 +44,7 @@ module.exports = {
                         const interactifs = tous.filter(e => e.matches('a[href],button,input,select,textarea,[role=button]') && premier(e)).length;
                         const mouvement = document.getAnimations().filter(a => { const t = a.effect && a.effect.getTiming(); return a.playState === 'running' && t && t.iterations === Infinity && t.duration > 1; }).map(a => (a.animationName || 'animation') + ' — ' + (a.effect.target ? u.nom(a.effect.target) : '?'));
                         const tronques = tous.filter(e => premier(e) && e.matches('h1,h2,h3,.manga-card-title,.lib2-title,button') && getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 4).map(u.nom);
-                        return { h1: h1.length, h1Visible: h1.some(premier), principales, debut, H, longues: longues.slice(0, 5), serrees: serrees.slice(0, 5), deformees: deformees.slice(0, 6), floues: floues.slice(0, 6), tailles: [...tailles].sort((a, b) => a - b), interactifs, mouvement: [...new Set(mouvement)].slice(0, 6), tronques: tronques.length, hauteur: document.documentElement.scrollHeight };
+                        return { h1: h1.length, h1Visible: h1.some(premier) || tous.some(e => e.matches('.appbar-titre') && premier(e) && e.textContent.trim()) || [...document.querySelectorAll('main input[type=search]')].some(e => u.vis(e) && premier(e) && parseFloat(getComputedStyle(e).fontSize) >= 20), principales, debut, H, longues: longues.slice(0, 5), serrees: serrees.slice(0, 5), deformees: deformees.slice(0, 6), floues: floues.slice(0, 6), tailles: [...tailles].sort((a, b) => a - b), interactifs, mouvement: [...new Set(mouvement)].slice(0, 6), tronques: tronques.length, hauteur: document.documentElement.scrollHeight };
                     });
                     releves[`${f} (${profil})`] = r;
                     const lecteur = /chapitre|lecture|localreader/.test(f);

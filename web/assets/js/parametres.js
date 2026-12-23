@@ -1372,7 +1372,7 @@
                 window.MH?.err?.('parametres.js', e);
                 st.textContent = before;
                 btn.disabled = false;
-                MH.toast('Impossible de vider le cache');
+                MH.toast('Les fichiers gardés n’ont pas pu être effacés. Ferme les autres onglets d’Inko, puis réessaie.', 5200);
             }
         });
     })();

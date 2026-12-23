@@ -4,7 +4,7 @@
    ============================================================ */
 .pf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); max-width: 1120px; min-height: calc(100vh - var(--haut-h) - var(--mh-barre-onglets, 0px)); margin: 0 auto; padding: var(--sp-6) var(--page-cote); }
 .pf-tete { text-align: center; }
-.pf h1 { margin: 0; font-family: var(--font-head); font-size: clamp(36px, 5vw, 60px); letter-spacing: -.02em; line-height: 1.04; }
+.pf h1 { margin: 0; font-family: var(--font-head); font-size: var(--t-4xl); letter-spacing: -.02em; line-height: 1.04; }
 .pf-chapeau { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-l); }
 /* « Ajouter » se range à la suite des profils, dans la même grille. */
 .pf-grille { --pf-large: 216px; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--sp-5) var(--sp-4); width: 100%; }

@@ -222,7 +222,7 @@
     }
     async function enregistrerOrdre() {
         try { await API.me.reorderList(list.id, list.items.map((x) => x.id)); }
-        catch (e) { MH.toast?.('Ordre non enregistré : ' + e.message); }
+        catch (e) { MH.toastErreur(e, { quoi: 'Ordre non enregistré.' }); }
     }
 
     function clic(e) {
