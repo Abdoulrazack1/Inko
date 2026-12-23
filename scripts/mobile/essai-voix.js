@@ -9,9 +9,9 @@
 // laisse parler une application dont l'écran est éteint, que les chapitres
 // s'enchaînent là, et que les boutons d'un casque arrivent jusqu'à nous.
 //
-// Trois chapitres très courts, en anglais (la langue de l'émulateur). On lance
-// la voix depuis la page, on éteint l'écran, et on la regarde passer au
-// troisième. Puis « pause » et « lecture », comme depuis un casque.
+// Trois chapitres en anglais (la langue de l'émulateur) : le premier laisse le
+// temps d'éteindre l'écran, le deuxième est court, le troisième dure assez pour
+// qu'on y presse « pause » puis « lecture », comme depuis un casque.
 // ============================================================
 'use strict';
 
@@ -25,20 +25,22 @@ const capturer = capturerDans(CAPTURES);
 
 // ── Dans la page. Syntaxe de 2017. ──────────────────────────
 function pret() { return !!(window.MHVoix && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.InkoVoix && window.Capacitor.Plugins.InkoVoix.lire); }
-function voix() {
-    return window.Capacitor.Plugins.InkoVoix.voix({ langue: 'en' }).then((r) => ({ nombre: r.voix.length, web: 'speechSynthesis' in window }));
+function demanderVoix() {
+    window.Capacitor.Plugins.InkoVoix.voix({ langue: 'en' }).then((r) => { window.__voixDispo = { nombre: r.voix.length }; }, (e) => { window.__voixDispo = { nombre: 0, erreur: String(e && e.message) }; });
+    return true;
 }
+function voix() { return window.__voixDispo ? Object.assign({ web: 'speechSynthesis' in window }, window.__voixDispo) : null; }
 function lancer() {
-    const textes = [1, 2, 3].map((n) => ['Chapter ' + n + '.', 'The wind rose over the plain, and the old mill turned slowly above the fields.', 'Nobody spoke for a long while. Then the door opened.']);
+    const phrase = 'The wind rose over the plain, and the old mill turned slowly above the fields.';
+    const textes = [6, 1, 40].map((n, i) => { const t = ['Chapter ' + (i + 1) + '.']; while (t.length <= n) t.push(phrase); return t; });
     const zone = document.createElement('div');
     document.body.prepend(zone);
-    const j = window.__voix = { ici: 0, lus: [], etats: [], caches: [] };
+    const j = window.__voix = { ici: 0, lus: [], etats: [] };
     const montrer = (i) => { j.ici = i; zone.innerHTML = textes[i].map((t) => '<p>' + t + '</p>').join(''); };
     montrer(0);
     window.Capacitor.Plugins.InkoVoix.addListener('voix', (e) => {
         j.dernier = e;
         j.etats.push(e.etat + (e.raison ? ':' + e.raison : ''));
-        if (document.hidden) j.caches.push(e.chapitre + '/' + e.idx);
     });
     j.voix = window.MHVoix.creer({
         zone: () => zone, bouton: 'absent', langue: () => 'en',
@@ -51,7 +53,7 @@ function lancer() {
     j.voix.toggle();
     return true;
 }
-function lire() { const j = window.__voix; return { ici: j.ici + 1, lus: j.lus, etats: j.etats.slice(-6), caches: j.caches, dernier: j.dernier, active: j.voix.active(), cache: document.hidden }; }
+function lire() { const j = window.__voix; return { ici: j.ici + 1, lus: j.lus, etats: j.etats.slice(-6), dernier: j.dernier, active: j.voix.active(), cache: document.hidden }; }
 function arreter() { window.__voix.voix.stop(); return true; }
 
 const eteint = () => !/mWakefulness=Awake/.test(essayer('shell', 'dumpsys', 'power'));
@@ -60,8 +62,9 @@ const service = () => /VoixService/.test(essayer('shell', 'dumpsys', 'activity',
 async function essai() {
     const c = await ouvrir('/lecture.html', pret);
     try {
-        const v = await c.evaluer(voix);
-        console.log(`moteur vocal : ${essayer('shell', 'settings', 'get', 'secure', 'tts_default_synth').trim() || '?'}, ${v.nombre} voix anglaise(s) ; synthèse vocale dans la page : ${v.web ? 'oui' : 'non'}`);
+        await c.evaluer(demanderVoix);
+        const v = await jusqua(() => c.evaluer(voix), 'les voix de ce téléphone', 20000);
+        console.log(`${v.nombre} voix anglaise(s)${v.erreur ? ` (${v.erreur})` : ''} ; synthèse vocale dans la page : ${v.web ? 'oui' : 'non'}`);
         await c.evaluer(lancer);
         const d = await jusqua(async () => { const e = await c.evaluer(lire); return e.dernier && (e.dernier.idx > 0 || e.dernier.etat === 'arret') ? e : null; }, 'la voix commence', 40000);
         if (d.dernier.etat === 'arret') {
@@ -82,9 +85,11 @@ async function essai() {
 
         essayer('shell', 'input', 'keyevent', 'KEYCODE_SLEEP');
         await jusqua(eteint, 'l’écran s’éteint', 15000);
-        const loin = await jusqua(async () => { const e = await c.evaluer(lire); return e.ici === 3 ? e : null; }, 'le troisième chapitre, écran éteint', 90000);
+        const noir = await c.evaluer(lire);
+        if (noir.ici === 3) throw new Error('l’écran s’est éteint trop tard pour en juger : ' + JSON.stringify(noir));
+        const loin = await jusqua(async () => { const e = await c.evaluer(lire); return e.dernier.chapitre === 'c2' && e.dernier.idx > 0 ? e : null; }, 'le troisième chapitre, écran éteint', 120000);
         if (!eteint()) throw new Error('l’écran s’est rallumé');
-        if (!loin.caches.some((x) => x.startsWith('c2'))) throw new Error('le troisième chapitre n’a pas été dit écran éteint : ' + JSON.stringify(loin));
+        if (loin.ici !== 3) throw new Error('la page n’a pas suivi la voix : ' + JSON.stringify(loin));
         if (loin.lus.join() !== '1,2') throw new Error('chapitres marqués lus : ' + loin.lus.join());
         console.log('✔ écran éteint, les chapitres s’enchaînent et la page suit');
 
