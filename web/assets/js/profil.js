@@ -1210,13 +1210,9 @@
         // Hero : Partager. (Audit B5 : le bouton « Éditer » est câblé UNIQUEMENT
         // par renderHeroAndStats → openEditProfile — un second handler ici
         // ouvrait un MH.prompt concurrent par-dessus la modale au même clic.)
-        // L'adresse partagée est celle du profil public : `profil.html` montrait
-        // à chacun son propre profil.
-        document.getElementById('btnPartagerProfil')?.addEventListener('click', async () => {
-            const url = `${location.origin}/u.html?u=${encodeURIComponent(API.user?.username || '')}`;
-            try { await navigator.clipboard.writeText(url); MH.toast('Lien du profil copié ✓'); }
-            catch (e) { MH.toast(url); }
-        });
+        // Ce qu'on montre se compose et se partage sur le profil public (vitrine.js).
+        const versPublic = /** @type {HTMLAnchorElement|null} */ (document.getElementById('lienProfilPublic'));
+        if (versPublic) versPublic.href = `u.html?u=${encodeURIComponent(API.user?.username || '')}`;
 
         // Le fourre-tout « Fonctionnalité à venir » a été retiré.
         //

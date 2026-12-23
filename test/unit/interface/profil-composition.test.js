@@ -142,6 +142,6 @@ test('le profil ne répète ni les réglages ni le menu, et n’affiche aucun fa
     // « Sauvegarder automatiquement », « Synchroniser », « Garder plus
     // longtemps » : trois commandes qui disaient « Activé ✓ » sans rien faire.
     for (const m of HTML.matchAll(/<div class="toggle[^>]*>/g)) assert.match(m[0], /data-privacy="/, m[0]);
-    // Le lien partagé mène au profil public, pas à celui de qui l'ouvre.
-    assert.match(JS, /\/u\.html\?u=\$\{encodeURIComponent\(API\.user/);
+    // Le lien mène au profil public, d'où l'on partage : « profil.html » montrait à chacun le sien.
+    assert.match(JS, /u\.html\?u=\$\{encodeURIComponent\(API\.user/);
 });

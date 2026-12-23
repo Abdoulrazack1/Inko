@@ -35,6 +35,12 @@
         const hA11y = document.getElementById('profilTitreA11y');
         if (hA11y) hA11y.textContent = `Profil de ${p.username || username}`;
 
+        // Son propre profil se compose sur place (vitrine.js) ; un visiteur ne
+        // télécharge pas ces réglages.
+        if (p.isOwner && !p.preview) {
+            try { await Promise.all([MH.charger('assets/js/vitrine.js'), MH.charger('assets/js/eventail.js'), MH.charger('assets/js/partage-qr.js')]); }
+            catch (e) { MH.err?.('u.js', e); }
+        }
         render(body, p);
     });
 
@@ -64,20 +70,25 @@
                     ${p.bio ? MH.html`<p class="profil-bio">${p.bio}</p>` : ''}
                 </div>
                 ${chiffres.length ? MH.html`<div class="profil-stats">${chiffres.map(([n, mot]) => MH.html`<div class="profil-stat"><span class="profil-stat-num">${MH.nombre(n || 0)}</span><span class="profil-stat-label">${mot}</span></div>`)}</div>` : ''}
-                ${p.isOwner ? MH.html`<div class="profil-actions"><a class="btn btn-ghost btn-sm" href="profil.html">Mon profil</a></div>` : ''}
+                ${p.isOwner ? MH.html`<div class="profil-actions"><button type="button" class="btn btn-ghost btn-sm" data-partager>${[MH.brut(MH.icon('envoi', 15)), 'Partager']}</button><a class="btn btn-ghost btn-sm" href="u.html?u=${encodeURIComponent(p.username)}&preview=1">Aperçu public</a></div>` : ''}
             </div>
         </section>`;
     }
 
     function render(body, p) {
-        body.innerHTML = MH.html`${affiche(p)}<div class="up-wrap">${bandeauApercu(p)}${p.hidden
-            ? MH.html`<div class="up-msg">${MH.brut(MH.icon('lock', 28))}<h2>Ce profil est privé</h2></div>`
-            : MH.html`${couvertures('Séries épinglées', p.pins)}${listes(p.lists || [])}${succes(p.badges || [])}${couvertures('Bibliothèque', p.library)}${sectionsMasquees(p)}`}</div>`.toString();
+        const V = p.isOwner && !p.preview ? window.MHVitrine : null;
+        const parts = p.hidden ? '' : MH.html`${V && !(p.pins || []).length && p.sections?.pins ? V.vide() : couvertures('En vitrine', p.pins, V ? 'Modifier' : '')}${V && !(p.lists || []).length && p.sections?.lists ? V.porteListes() : listes(p.lists || [])}${succes(p.badges || [])}${couvertures('Bibliothèque', p.library)}`;
+        body.innerHTML = MH.html`${affiche(p)}<div class="up-wrap${V ? ' up-deux' : ''}">${bandeauApercu(p)}<div class="up-principal">${parts}</div>${V ? V.panneau(p) : ''}</div>`.toString();
         const hero = body.querySelector('.profil-hero'), image = hero.querySelector('.decor img');
         if (image) window.MHCouleur?.teinter(hero, image);
-        // Rien à montrer et rien de masqué : le dire, plutôt qu'une page vide.
-        const zone = body.querySelector('.up-wrap');
-        if (!zone.children.length) zone.innerHTML = MH.html`<div class="up-msg"><h2>Rien à montrer pour l’instant</h2><p>Les séries épinglées et les listes publiques de ${p.username} apparaîtront ici.</p></div>`.toString();
+        const zone = body.querySelector('.up-principal');
+        if (p.hidden) MH.poserEtatVide(zone, { signe: ['守', 250], titre: 'Ce profil est privé', texte: `${p.username} garde ses lectures pour soi.`, actions: [{ libelle: 'Revenir à l’accueil', href: 'accueil.html' }] });
+        // Rien à montrer : le dire, plutôt qu'une page vide.
+        else if (!zone.children.length) MH.poserEtatVide(zone, { signe: ['棚', 32], titre: 'Rien à montrer pour l’instant', texte: V ? 'Tout est masqué pour l’instant : rouvre ce que tu veux montrer.' : `Les séries en vitrine et les listes publiques de ${p.username} apparaîtront ici.`, actions: [] });
+        hero.querySelector('[data-partager]')?.addEventListener('click', () => {
+            MH.partagerLien?.({ titre: 'Partager mon profil', url: `${location.origin}/u.html?u=${encodeURIComponent(p.username)}`, texte: p.username });
+        });
+        V?.brancher(body, p, (neuf, focus) => { render(body, neuf); body.querySelector(focus)?.focus({ preventScroll: true }); });
     }
 
     // Audit AMEL-62 : dire clairement qu'on regarde en tant qu'inconnu, et
@@ -92,9 +103,9 @@
     // Audit AMEL-63 : la vitrine passe en premier. C'est le seul contenu
     // choisi du profil ; les succès et les compteurs se remplissent tout seuls.
     const STATUTS = { reading: 'En cours', completed: 'Terminé', planned: 'À lire', paused: 'En pause', dropped: 'Abandonné' };
-    function couvertures(titre, series) {
+    function couvertures(titre, series, geste = '') {
         if (!series || !series.length) return '';
-        return MH.html`<section class="up-part"><h2>${titre} <span class="up-n">${series.length}</span></h2>
+        return MH.html`<section class="up-part"><div class="up-tete"><h2>${titre} <span class="up-n">${series.length}</span></h2>${geste ? MH.html`<button type="button" class="btn btn-ghost btn-sm" data-vitrine aria-label="Modifier ma vitrine">${geste}</button>` : ''}</div>
             <ul class="up-couvs">${series.map((m) => MH.html`<li><a class="up-serie" href="${fiche(m)}">
                 <span class="up-couv">${couverture(m)}</span>
                 <span class="up-titre">${m.title}</span>${STATUTS[m.status] ? MH.html`<span class="up-statut">${STATUTS[m.status]}</span>` : ''}</a></li>`)}</ul></section>`;
@@ -115,16 +126,5 @@
         if (!obtenus.length) return '';
         return MH.html`<section class="up-part"><h2>Succès <span class="up-n">${obtenus.length}</span></h2>
             <ul class="up-succes">${obtenus.map((b) => MH.html`<li><span aria-hidden="true">${MH.brut(MH.icon(ICONES[b.id] || 'award', 18))}</span>${b.name}</li>`)}</ul></section>`;
-    }
-
-    // Audit AMEL-61 : le propriétaire doit savoir ce qu'il a masqué, sinon le
-    // réglage devient invisible et on croit à une panne. Un visiteur, lui,
-    // n'a pas à savoir qu'il existe des sections cachées.
-    function sectionsMasquees(p) {
-        if (!p.isOwner || !p.sections) return '';
-        const noms = { stats: 'statistiques et succès', lists: 'listes publiques', library: 'bibliothèque', pins: 'séries épinglées' };
-        const off = Object.keys(noms).filter((k) => !p.sections[k]);
-        if (!off.length) return '';
-        return MH.html`<p class="up-masque"><span>Masqué pour les autres :</span> ${off.map((k, i) => MH.html`${i ? ', ' : ''}<span>${noms[k]}</span>`)}. <a href="profil.html#confidentialite">Modifier</a></p>`;
     }
 })();
