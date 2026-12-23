@@ -153,11 +153,6 @@ jobs:
       - name: Vérifier le code Android (compilation sur stubs)
         run: node scripts/mobile/verifier-java-android.js
 
-      # Le paquet Android n'était relu qu'au moment de le publier : trois formes
-      # que la WebView d'Android 8 ignore y attendaient depuis des semaines.
-      - name: Le paquet du téléphone reste lisible par Android 8
-        run: node scripts/mobile/build-mobile-www.js && node scripts/mobile/verifier-android8.js --check
-
       - name: Chaque version d'extension a ses notes (changelog)
         run: node scripts/extensions/verifier-changelog-extensions.js
       # DOC-02 : toute variable lue par le serveur est documentée.
@@ -206,6 +201,11 @@ jobs:
       # CI-09 : la version est écrite en douze endroits ; ils avaient dérivé.
       - name: Versions alignées
         run: npm run version:verifier
+
+      # Le paquet Android n'était relu qu'au moment de le publier : trois formes
+      # que la WebView d'Android 8 ignore y attendaient depuis des semaines.
+      - name: Le paquet du téléphone reste lisible par Android 8
+        run: node scripts/mobile/build-mobile-www.js && node scripts/mobile/verifier-android8.js --check
 
       # Audit QUAL-02 : 7 900 lignes de JS frontend sans un seul test. Les
       # fonctions couvertes ici sont celles dont une régression ne casse rien
