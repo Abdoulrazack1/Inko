@@ -121,7 +121,7 @@
         if (!l.some((d) => cle(d) === choisi)) choisi = (l.map(cle).find((k) => evts.has(k) && Number(k.slice(5, 7)) === repere.getMonth() + 1)) || cle(new Date(repere.getFullYear(), repere.getMonth(), 1));
         $('calGrille').innerHTML = MH.html`${l.slice(0, 7).map((d) => MH.html`<div class="cal-nom" aria-hidden="true">${new Intl.DateTimeFormat(MH.locale(), { weekday: 'short' }).format(d).replace('.', '')}</div>`)}
             ${l.map((d) => { const k = cle(d), es = evts.get(k) || [], n = es.length;
-                return MH.html`<button type="button" class="cal-case${d.getMonth() === repere.getMonth() ? '' : ' hors'}${k === auj ? ' auj' : ''}" data-jour="${k}" aria-pressed="${k === choisi ? 'true' : 'false'}"
+                return MH.html`<button type="button" class="cal-case${d.getMonth() === repere.getMonth() ? '' : ' hors'}${k === auj ? ' auj' : ''}${n && es.every((e) => e.type !== 'sorti') ? ' attente' : ''}" data-jour="${k}" aria-pressed="${k === choisi ? 'true' : 'false'}"
                     aria-label="${`${nomJour(d)} : ${n ? `${n} sortie${n > 1 ? 's' : ''}` : 'rien de prévu'}`}"><span class="cal-num">${d.getDate()}</span>
                     ${n ? MH.html`<span class="cal-piles">${es.slice(0, 3).map((e) => MH.html`<span class="cal-mini" data-type="${e.type}">${image(e.f, '')}</span>`)}${n > 1 ? MH.html`<span class="cal-reste">${n}</span>` : ''}${n > 3 ? MH.html`<span class="cal-plus">+${n - 3}</span>` : ''}</span>` : ''}</button>`; })}`.toString();
         const d = l.find((x) => cle(x) === choisi), es = evts.get(choisi) || [], bloc = $('calJour');
