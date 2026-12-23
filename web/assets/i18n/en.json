@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Voir la suite du classement": "Show the rest of the ranking",
+    "Les épisodes de la semaine": "This week’s episodes",
+    "Le reste de la saison": "The rest of the season",
+    "Auj.": "Today",
+    "Jour": "Day",
+    "Rien": "Nothing",
     "Dans": "In",
     "En attente de Home Assistant": "Waiting for Home Assistant",
     "Colle les lignes, redémarre Home Assistant, et reviens ici : la carte dira quand il s’est connecté.": "Paste the lines, restart Home Assistant, and come back here: the card will tell you once it has connected.",
@@ -3329,6 +3335,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d+) de plus$", "$1 more"],
+      ["^Ép\\. (\\d+) · (.+)$", "Ep. $1 · $2"],
       ["^Dernière lecture (.+)\\. Pour couper, révoque le jeton « Home Assistant » plus haut\\.$", "Last read $1. To cut the link, revoke the “Home Assistant” token above."],
       ["^Voir les (\\d+) sujets$", "See all $1 topics"],
       ["^(\\d+) sujets?$", "$1 topics"],
