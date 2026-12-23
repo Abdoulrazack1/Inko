@@ -4,6 +4,10 @@ const { figer } = require('../helpers/donnees-figees');
 const { pireContraste } = require('../helpers/fond-reel');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
+// Les autres essais lisent des chapitres avec le même compte : sans ce rideau,
+// leur temps de lecture ajoutait des chiffres et des sections à cette page.
+test.beforeEach(({ page }) => page.route(/\/api\/me\/temps-lecture/, (r) => r.fulfill({ json: { mesure: false, parJour: [], parSerie: [], parHeure: [] } })));
+
 test('au téléphone : les chiffres, puis des mois lisibles jusqu’à aujourd’hui', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await figer(page, 'light');
