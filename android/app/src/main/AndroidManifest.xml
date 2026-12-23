@@ -124,6 +124,12 @@
             tools:node="merge" />
         <receiver android:name=".TelechargementPause" android:exported="false" />
 
+        <!-- ROM-07 : la voix qui lit un roman, écran éteint. -->
+        <service
+            android:name=".VoixService"
+            android:foregroundServiceType="mediaPlayback"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -169,4 +175,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- ROM-07 : lire à voix haute, écran éteint. WAKE_LOCK empêche le
+         processeur de s'endormir entre deux paragraphes. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Depuis Android 11, une application ne voit plus les autres : sans cette
+         demande, le moteur vocal du téléphone est introuvable, sans erreur. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
 </manifest>

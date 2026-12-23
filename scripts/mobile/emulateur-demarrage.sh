@@ -201,3 +201,7 @@ node scripts/mobile/essai-fond.js /tmp
 # ── Les widgets (PLT-12) ────────────────────────────────────
 echo "── les widgets se posent-ils sur l'ecran d'accueil ? ──"
 node scripts/mobile/essai-widgets.js /tmp
+
+# ── La voix, écran éteint (ROM-07) ──────────────────────────
+echo "── la voix lit-elle ecran eteint ? ──"
+node scripts/mobile/essai-voix.js /tmp

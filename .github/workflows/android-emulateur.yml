@@ -35,6 +35,7 @@ on:
       - 'scripts/mobile/captures-webview.js'
       - 'scripts/mobile/essai-fond.js'
       - 'scripts/mobile/essai-widgets.js'
+      - 'scripts/mobile/essai-voix.js'
       - 'scripts/mobile/emulateur-gestes.js'
       - '.github/workflows/android-emulateur.yml'
 

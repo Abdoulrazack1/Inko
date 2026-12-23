@@ -58,4 +58,12 @@
     <string name="fond_fini_rates">%1$d chapter(s) downloaded, %2$d to check</string>
     <string name="fond_arrete">Download stopped</string>
     <string name="fond_place">Not enough space on this phone</string>
+    <!-- ROM-07 : la voix qui lit un roman. -->
+    <string name="voix_canal">Read aloud</string>
+    <string name="voix_canal_aide">Controls for the voice, also on the lock screen.</string>
+    <string name="voix_avant">Previous paragraph</string>
+    <string name="voix_apres">Next paragraph</string>
+    <string name="voix_chapitre">Next chapter</string>
+    <string name="voix_reprendre">Resume</string>
+    <string name="voix_arreter">Stop</string>
 </resources>

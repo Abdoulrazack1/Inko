@@ -175,38 +175,65 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   transition: background var(--transition);
 }
 
-/* FEA-11 : la barre de la lecture audio — vitesse, minuterie, arrêt.
-   Visible seulement pendant la lecture ; en bas à droite, comme un mini-lecteur :
-   le bas-centre est aux toasts, qui la recouvraient.
-   Pas d'env() : le WebView d'Android 8 jetterait la déclaration entière. */
-.tts-bar {
-  position: fixed; right: var(--sp-4); bottom: var(--sp-5); z-index: 9300;
-  display: flex; align-items: center; gap: var(--sp-1);
-  padding: var(--sp-1);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--r-pastille);
-  box-shadow: var(--e-flottant);
-  max-width: calc(100% - 2 * var(--sp-4));
+/* ROM-07 : la voix. Un petit lecteur posé au-dessus du texte : l'anneau du
+   bouton dit où en est le chapitre, ses réglages se déplient vers le haut.
+   À droite sur grand écran : le bas-centre est aux toasts. */
+.voix-barre {
+  --p: 0%;
+  position: fixed; right: calc(var(--sp-5) + var(--zone-droite)); bottom: calc(var(--sp-5) + var(--zone-bas)); z-index: 9300;
+  display: flex; flex-direction: column-reverse; box-sizing: border-box;
+  width: 420px; max-height: calc(100vh - 120px); overflow: hidden;
+  border-radius: var(--r-feuille); background: var(--bg2); box-shadow: var(--e-flottant);
+  animation: voixArrive var(--transition2);
 }
-.tts-bar button {
-  padding: var(--sp-1) var(--sp-3);
-  font: inherit; font-size: var(--t-s); font-variant-numeric: tabular-nums;
-  color: var(--text); background: transparent;
-  border: 1px solid transparent; border-radius: var(--r-pastille);
-  cursor: pointer; white-space: nowrap;
+@keyframes voixArrive {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
-.tts-bar button:hover { background: var(--bg3); }
-.tts-bar button[aria-pressed="true"] { color: var(--accent-text); border-color: currentColor; }
-.tts-bar [data-tts="stop"] { color: var(--text2); }
+.voix-rang { display: flex; flex: none; align-items: center; gap: var(--sp-1); padding: var(--sp-3); }
+.voix-rang button {
+  display: grid; flex: 0 0 40px; place-items: center; height: 40px; padding: 0;
+  border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); cursor: pointer;
+}
+.voix-rang button:hover, .voix-rang button[aria-expanded="true"] { background: var(--bg3); color: var(--text); }
+.voix-ou { flex: 1; min-width: 0; margin: 0 var(--sp-2); line-height: 1.3; order: 1; }
+.voix-ou > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voix-ou strong { font-size: var(--t-m); font-weight: 600; }
+.voix-ou small { color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.voix-gestes { display: contents; }
+.voix-gestes > *, .voix-rang > button { order: 2; }
+.voix-rang [data-tts="jouer"] {
+  position: relative; flex-basis: 52px; order: 0; height: 52px;
+  background: conic-gradient(var(--accent-text) var(--p), var(--bg4) 0); color: var(--text); isolation: isolate;
+}
+.voix-rang [data-tts="jouer"]::before { position: absolute; z-index: -1; inset: 3px; border-radius: 50%; background: var(--bg2); content: ""; transition: background var(--transition); }
+.voix-rang [data-tts="jouer"]:hover { background: conic-gradient(var(--accent-text) var(--p), var(--bg4) 0); }
+.voix-rang [data-tts="jouer"]:hover::before { background: var(--bg3); }
+.voix-reglages { display: grid; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-3); overflow-y: auto; }
+.voix-choix { display: grid; gap: var(--sp-2); }
+.voix-choix > :is(span, label) { color: var(--text2); font-size: var(--t-s); }
+.voix-choix > div { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.voix-choix > .voix-nom { gap: var(--sp-2); }
+.voix-vitesse > div { flex-wrap: nowrap; }
+.voix-vitesse .puce { flex: 1; min-width: 0; padding-right: 0; padding-left: 0; }
+.voix-nom .champ { flex: 1 1 200px; min-width: 0; }
+.voix-nom p { margin: 0; color: var(--text2); font-size: var(--t-s); }
+html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 1px solid var(--text); background: var(--bg); }
 
 /* Le temps restant est alors dans la barre du bas. */
 @media (max-width: 900px) {
   #novelTimeLeft { display: none; }
 }
-@media (max-width: 900px) { .tts-bar { bottom: calc(var(--mh-barre-onglets, 0px) + var(--sp-4) + var(--zone-bas)); } }
+@media (max-width: 900px) {
+  .voix-barre { bottom: calc(var(--mh-barre-onglets, 0px) + var(--sp-2) + var(--zone-bas)); transition: bottom var(--transition2); }
+  .lecteur-nu .voix-barre { bottom: calc(var(--sp-2) + var(--zone-bas)); }
+}
+@media (max-width: 480px) {
+  .voix-barre { right: calc(var(--sp-2) + var(--zone-droite)); left: calc(var(--sp-2) + var(--zone-gauche)); width: auto; }
+  .voix-rang { padding: var(--sp-2); }
+  .voix-rang > button, .voix-gestes > [data-tts="avant"] { flex-basis: 44px; height: 44px; }
+  .voix-gestes > [data-tts="apres"] { display: none; }
+}
 @media (max-width: 600px) {
   .novel-wrap { padding: 22px var(--novel-marge, 14px) 96px; }
 }
@@ -327,8 +354,10 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 ::highlight(inko-cite-rose) { background-color: rgba(235, 115, 165, .34); }
 /* Annoté : un trait en plus. */
 ::highlight(inko-cite-note) { text-decoration: underline 2px currentColor; }
+::highlight(inko-voix) { background-color: rgba(193, 83, 27, .34); }
 ::highlight(inko-cible) { background-color: rgba(193, 83, 27, .42); }
 /* Encre électronique : sans couleur, c'est le trait qui dit laquelle. */
+.lecture-eink ::highlight(inko-voix) { background-color: transparent; text-decoration: underline 3px solid #000; }
 .lecture-eink ::highlight(inko-cite-jaune) { background-color: transparent; text-decoration: underline 2px solid #000; }
 .lecture-eink ::highlight(inko-cite-vert) { background-color: transparent; text-decoration: underline 2px dashed #000; }
 .lecture-eink ::highlight(inko-cite-bleu) { background-color: transparent; text-decoration: underline 2px dotted #000; }
@@ -508,8 +537,3 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .42);
   border-top: 1px solid rgba(255, 255, 255, .18); border-bottom: 1px solid rgba(255, 255, 255, .18);
 }
-/* ROM-06 : la feuille « Voix » */
-.tts-voix { display: grid; gap: var(--sp-3); }
-.tts-voix label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
-.tts-hauteur { border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-.tts-hauteur label { display: flex; align-items: center; gap: var(--sp-1); }

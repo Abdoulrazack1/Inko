@@ -4,7 +4,13 @@ public class Context {
     public static final String NOTIFICATION_SERVICE = "notification";
     public static final String CONNECTIVITY_SERVICE = "connectivity";
     public static final String UI_MODE_SERVICE = "uimode";
+    public static final String AUDIO_SERVICE = "audio";
+    public static final String POWER_SERVICE = "power";
     public static final int MODE_PRIVATE = 0;
+    public void startActivity(Intent intent) throws ActivityNotFoundException {}
+    public ComponentName startForegroundService(Intent service) { return null; }
+    public Intent registerReceiver(BroadcastReceiver receiver, IntentFilter filter) { return null; }
+    public void unregisterReceiver(BroadcastReceiver receiver) {}
     public Object getSystemService(String name) { return null; }
     public SharedPreferences getSharedPreferences(String name, int mode) { return null; }
     public java.io.File getCacheDir() { return null; }
