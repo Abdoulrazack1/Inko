@@ -1673,6 +1673,7 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
 [data-nsfw] ~ :is(.manga-card-cover, .shelf-cover) img,
 [data-nsfw] :is(.se-cover, .manga-card-cover) img,
 .ar-couv[data-nsfw] { filter: blur(16px) saturate(.6); }
+html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover, [data-nsfw] .se-cover, [data-nsfw] .manga-card-cover) img { filter: blur(16px) grayscale(1); }
 /* Agrandie, l'image floue remplit son cadre jusqu'aux bords. */
 [data-nsfw] ~ :is(.manga-card-cover, .shelf-cover) img,
 [data-nsfw] :is(.se-cover, .manga-card-cover) img { transform: scale(1.15); }
@@ -2467,7 +2468,7 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
     display: inline-flex; align-items: center; justify-content: center;
   }
   html .decouvrir-onglet { padding-bottom: 0; }
-  html :is(.lib2-chip, .se-chip, .filter-tag, .filter-status-btn, .quick-filter-btn, .jr-chip, .chap-filter, .nt-pill, .hqf-btn, .history-filter-pills .tag, .lib2-tag) {
+  html :is(.puce, .lib2-chip, .se-chip, .filter-tag, .filter-status-btn, .quick-filter-btn, .jr-chip, .chap-filter, .hqf-btn, .history-filter-pills .tag, .lib2-tag) {
     min-height: var(--h-puce);
     display: inline-flex; align-items: center; justify-content: center;
   }

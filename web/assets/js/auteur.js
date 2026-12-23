@@ -34,7 +34,7 @@
     function barre(oeuvres, fav) {
         const chez = oeuvres.filter((w) => suivie(w, fav)).length;
         const n = { toutes: oeuvres.length, chez, autres: oeuvres.length - chez };
-        return MH.html`${chez && chez < oeuvres.length ? MH.html`<div class="au-choix" role="group" aria-label="Quelles œuvres montrer">${Object.entries(CHOIX).map(([v, l]) => MH.html`<button type="button" class="${`se-chip${choix === v ? ' on' : ''}`}" data-choix="${v}" aria-pressed="${String(choix === v)}">${l} <small>${n[v]}</small></button>`)}</div>` : ''}
+        return MH.html`${chez && chez < oeuvres.length ? MH.html`<div class="au-choix" role="group" aria-label="Quelles œuvres montrer">${Object.entries(CHOIX).map(([v, l]) => MH.html`<button type="button" class="puce" data-choix="${v}" aria-pressed="${String(choix === v)}">${l} <small>${n[v]}</small></button>`)}</div>` : ''}
             <select class="champ au-tri" aria-label="Trier les œuvres">${Object.entries(TRIS).map(([v, l]) => MH.html`<option value="${v}" ${tri === v ? 'selected' : ''}>${l}</option>`)}</select>`;
     }
     /** Rien trouvé : les autres façons d'écrire ce nom. */
@@ -45,7 +45,7 @@
         if (mots.length > 1) for (const m of mots.filter((x) => x.length > 2).slice(0, 3)) essais.push([m, 'recherche.html?q=' + encodeURIComponent(m)]);
         return MH.html`<div class="au-rien"><h2 class="mh-vide-titre">Aucune œuvre trouvée</h2>
             <p>Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.</p>
-            ${essais.length ? MH.html`<p class="au-essais"><span>Essaie aussi</span>${essais.map(([mot, vers]) => MH.html`<a class="se-chip" href="${vers}" data-no-i18n>${mot}</a>`)}</p>` : ''}</div>`;
+            ${essais.length ? MH.html`<p class="au-essais"><span>Essaie aussi</span>${essais.map(([mot, vers]) => MH.html`<a class="puce" href="${vers}" data-no-i18n>${mot}</a>`)}</p>` : ''}</div>`;
     }
 
     const suivie = (w, fav) => w.sources.some((s) => fav.has(String(s.id)));

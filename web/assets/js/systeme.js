@@ -35,62 +35,62 @@
         },
         {
             titre: 'Accents',
-            quoi: 'La couleur de marque et les quatre couleurs d’état. Les variantes « -text » existent parce qu’une couleur lisible en aplat ne l’est pas forcément en texte sur le fond.',
+            quoi: 'La couleur de marque et les quatre couleurs d’état. Les variantes « -text » sont celles qu’on peut lire en texte sur le fond.',
             jetons: ['--accent', '--accent-text', '--orange', '--orange2', '--green', '--green-text', '--blue', '--blue-text', '--amber', '--amber-text', '--red', '--red-text', '--badge-grey', '--sur-couleur', '--sur-aplat-fixe'],
         },
         {
             titre: 'Typographie',
-            quoi: 'Les rôles. Chaque spécimen est écrit DANS sa police : si elle ne se charge pas, la ligne change de forme sous les yeux.',
+            quoi: 'Une police par rôle. Chaque exemple est écrit dans la sienne.',
             jetons: ['--font-head', '--font-body', '--font-read', '--font-mono'],
         },
         { titre: 'Échelle de texte', prefixe: '--t-', quoi: 'Les tailles autorisées. Chaque ligne est rendue à sa vraie taille.' },
         { titre: 'Rayons', prefixe: '--r-', quoi: 'Du trait de progression à la feuille. Chaque boîte porte son propre rayon.' },
         { titre: 'Élévations', prefixe: '--e-', quoi: 'Les hauteurs au-dessus du fond. Chaque carte projette son ombre réelle.' },
         { titre: 'Espacement', prefixe: '--sp-', quoi: 'Les écarts autorisés, dessinés à leur vraie largeur.' },
-        { titre: 'Gouttière de page', prefixe: '--page-', quoi: 'La marge d’une page de contenu. Dix feuilles posaient le même bloc centré et chacune l’écrivait à sa façon — 26, 28 ou 30 px en haut, 20 ou 22 sur les côtés, 80 ou 90 en bas. Personne ne l’avait choisi : elles vivaient dans des blocs <style> de gabarit, invisibles les unes aux autres. Le bas reste plus généreux, lui : la barre basse du mobile passe par-dessus la fin de la page.' },
-        { titre: 'Mouvement', prefixe: '--transition', quoi: 'Trois durées, pas une : un contrôle qui répond (150 ms), un objet qui se déplace (280), une valeur qui parcourt sa course (500). Une seule ferait claquer les jauges ou traîner les survols.' },
-        { titre: 'Grille de cartes', prefixe: '--grille-', quoi: 'La largeur d’une carte et la gouttière entre elles. C’est le NOMBRE de colonnes qui varie avec la fenêtre, jamais la taille de la carte — sinon la même œuvre change de corps d’un écran à l’autre.' },
-        { titre: 'Puces', prefixe: '--puce-', quoi: 'L’autre moitié : une puce se CLIQUE pour filtrer. Elle a donc sa propre taille de cible et son propre rembourrage — c’est ce qui la distingue d’une pastille, qui ne fait qu’annoncer.' },
-        { titre: 'Cibles tactiles', prefixe: '--h-', quoi: 'La hauteur d’un onglet, d’une puce et d’un segment au doigt (DS-09). Une même sorte de contrôle avait 21, 23 ou 35 px selon la page ; elle a désormais une seule taille, au pointeur grossier seulement.' },
-        { titre: 'Pastilles et puces', prefixe: '--pastille-', quoi: 'Une pastille se POSE (elle annonce un état), une puce se CLIQUE (elle filtre). Deux intentions que trente-quatre dessins mélangeaient ; ces jetons portent la première.' },
-        { titre: 'Jauges', prefixe: '--jauge-', quoi: 'Les trois épaisseurs de barre de progression, leur piste, leur couleur et leur durée. Trois et pas une : un fil sous une couverture, une barre de chapitre et une jauge d’objectif ne se lisent pas de la même distance.' },
+        { titre: 'Gouttière de page', prefixe: '--page-', quoi: 'La marge d’une page de contenu. Le bas est plus généreux : la barre du téléphone passe par-dessus la fin de la page.' },
+        { titre: 'Mouvement', prefixe: '--transition', quoi: 'Trois durées : un contrôle qui répond, un objet qui se déplace, une valeur qui parcourt sa course.' },
+        { titre: 'Grille de cartes', prefixe: '--grille-', quoi: 'La largeur d’une carte et l’espace entre elles. Le nombre de colonnes suit la fenêtre, la carte garde sa taille.' },
+        { titre: 'Puces', prefixe: '--puce-', quoi: 'Une puce se clique pour filtrer : elle a une vraie cible, contrairement à une pastille qui ne fait qu’annoncer.' },
+        { titre: 'Cibles tactiles', prefixe: '--h-', quoi: 'La hauteur d’un onglet, d’une puce et d’un segment sous le doigt.' },
+        { titre: 'Pastilles', prefixe: '--pastille-', quoi: 'Une petite marque posée sur une carte ou une ligne : elle annonce un état.' },
+        { titre: 'Jauges', prefixe: '--jauge-', quoi: 'Les trois épaisseurs de barre de progression, leur piste, leur couleur et leur durée.' },
         {
             titre: 'Boutons',
-            quoi: 'Quatre degrés : plein (accent, un seul par écran), neutre (« bouton »), discret (« voile », puis « voile2 » au survol), danger. « bouton-arete » est la lumière sur le bord haut du bouton plein.',
+            quoi: 'Le fond d’un bouton neutre, la lumière sur le bord du bouton plein, et les deux voiles du bouton discret.',
             jetons: ['--bouton', '--bouton-arete', '--voile', '--voile2'],
         },
-        { titre: 'Champ de saisie', prefixe: '--champ-', quoi: 'Le contrat d’un champ : son fond, son filet, son rembourrage, son rayon, sa taille. Une page qui veut un champ plus dense change ces jetons-là — elle ne redessine pas le champ.' },
-        { titre: 'Carte de série', prefixe: '--carte-', quoi: 'Le contrat d’une carte de série : son rapport, son rayon, et la densité de sa légende. Une page qui veut une carte plus dense change ces jetons-là — elle ne redessine pas la carte.' },
-        { titre: 'Graphiques', prefixe: '--graph-', quoi: 'Les aplats de série : ils doivent se distinguer entre eux ET rester lisibles sous du texte.' },
+        { titre: 'Champ de saisie', prefixe: '--champ-', quoi: 'Le fond d’un champ, son filet, son rayon, sa taille. Une page qui veut un champ plus dense change ces jetons, pas le champ.' },
+        { titre: 'Carte de série', prefixe: '--carte-', quoi: 'Les proportions d’une carte de série, son rayon et la densité de sa légende.' },
+        { titre: 'Graphiques', prefixe: '--graph-', quoi: 'Les couleurs des graphiques : elles se distinguent entre elles et restent lisibles sous du texte.' },
         { titre: 'Assiduité', prefixe: '--hm', quoi: 'Les degrés du calendrier de lecture, du vide au plus dense.' },
         {
             titre: 'Mouvement',
-            quoi: 'Les durées et les courbes. Survole une vignette : elle parcourt la courbe qu’elle décrit.',
+            quoi: 'Survole une vignette : elle parcourt la courbe qu’elle décrit.',
             jetons: ['--transition', '--ease', '--ease-out', '--ease-spring'],
         },
         {
             titre: 'Palette d’origine',
-            quoi: 'Les cinq couleurs nommées dont tout le reste descend — papier, encre, kaki, indigo, sceau. Elles ne s’emploient presque jamais telles quelles : elles servent de source aux jetons du dessus.',
+            quoi: 'Papier, encre, kaki, indigo et sceau : les cinq couleurs dont tout le reste descend.',
             jetons: ['--washi', '--sumi', '--kakishibu', '--ai', '--hanko'],
         },
         {
             titre: 'Verre',
-            quoi: 'Les barres translucides. Le flou se mesure, lui aussi : c’est ce qui décide si le texte derrière gêne ou non.',
+            quoi: 'Les barres translucides : leur fond, leur filet et leur flou.',
             jetons: ['--glass-bg', '--glass-border', '--glass-inner', '--glass-blur', '--orange-glow', '--ring'],
         },
         {
             titre: 'Mesures d’interface',
-            quoi: 'Les hauteurs que plusieurs pages doivent connaître pour se caler les unes sur les autres.',
+            quoi: 'Les hauteurs que plusieurs pages partagent pour s’aligner.',
             jetons: ['--header-h', '--titlebar-h', '--reader-chrome', '--reader-tb', '--mh-barre-onglets'],
         },
         {
             titre: 'Densité',
-            quoi: 'Un nombre, pas une taille : les marges des listes et des cartes le multiplient. Serré à la souris, ample au doigt, et réglable dans Paramètres.',
+            quoi: 'Un nombre que les marges des listes multiplient : serré à la souris, ample au doigt, réglable dans Paramètres.',
             jetons: ['--densite'],
         },
         {
             titre: 'Lecture de roman',
-            quoi: 'Posés à l’exécution d’après les réglages du lecteur : ils n’ont pas de valeur ici, et c’est normal.',
+            quoi: 'Posés par le lecteur d’après tes réglages : ils n’ont pas de valeur ici.',
             jetons: ['--novel-bg', '--novel-fg', '--novel-size', '--novel-lh', '--novel-width', '--novel-font'],
         },
     ];
@@ -116,11 +116,17 @@
             const tries = (ext) => [...new Set((sw.match(new RegExp(`['"][^'"]*\\.${ext}['"]`, 'g')) || [])
                 .map(s => s.slice(1, -1))
                 .filter(s => !/^https?:/.test(s)))];
+            const listes = tries('js');
             const [css, js] = await Promise.all([
                 Promise.all(tries('css').map(lire)),
-                Promise.all(tries('js').map(lire)),
+                Promise.all(listes.map(lire)),
             ]);
-            return { css: css.filter(Boolean), js: js.filter(Boolean) };
+            // Les scripts chargés à la demande ne sont pas dans la liste : ceux
+            // qu'on vient de lire les nomment.
+            const deja = new Set(listes.map((n) => n.split('/').pop()));
+            const autres = [...new Set(js.filter(Boolean).flatMap(({ texte }) => texte.match(/assets\/js\/[\w-]+\.js/g) || []))]
+                .filter((n) => !deja.has(n.split('/').pop())).map((n) => '/' + n);
+            return { css: css.filter(Boolean), js: [...js, ...await Promise.all(autres.map(lire))].filter(Boolean) };
         } catch (e) { return { css: [], js: [] }; }
     }
 
@@ -142,11 +148,11 @@
         }
         for (const { nom, texte } of js) {
             // Les deux façons dont le script POSE une variable : l'API, et la
-            // déclaration écrite dans un attribut `style` qu'il fabrique.
+            // déclaration qu'il écrit, dans un attribut `style` ou une feuille.
             for (const m of texte.matchAll(/setProperty\(\s*['"`](--[a-z0-9-]+)/gi)) {
                 if (!poses.has(m[1])) poses.set(m[1], nom);
             }
-            for (const m of texte.matchAll(/style\s*=\s*["'`][^"'`]*?(--[a-z0-9-]+)\s*:/gi)) {
+            for (const m of texte.matchAll(/["'`{;\s](--[a-z0-9-]+)\s*:/gi)) {
                 if (!poses.has(m[1])) poses.set(m[1], nom);
             }
             // Et les deux façons dont il les LIT. Sans ça, la page déclarait
@@ -220,8 +226,6 @@
         } else if (estOmbre(valeur)) {
             apercu = `<div class="sy-ap"><div class="sy-carte" style="box-shadow:${echapper(valeur)}"></div></div>`;
         } else if (estCouleur(valeur)) {
-            const surFond = rapport(valeur, val('--bg'));
-            const dessus = rapport(val('--text'), valeur);
             // L'encre posée SUR l'aplat : jamais une couleur écrite en dur, mais
             // le jeton qui ressort le mieux sur cette couleur-là. Le blanc
             // prévu pour l'accent était illisible sur un fond de papier.
@@ -231,9 +235,10 @@
             // Le seuil n'est pas le même selon le travail que fait la couleur :
             // 4,5:1 pour du texte (WCAG 1.4.3), 3:1 pour un objet graphique
             // qu'on doit seulement distinguer (1.4.11).
-            const seuil = /Graphiques|Assiduité/.test(famille) ? 3 : 4.5;
-            if (surFond !== null) note = `${surFond}:1 sur le fond${surFond < seuil ? ` — sous ${seuil}` : ''}`;
-            if (dessus !== null) note += `${note ? ' · ' : ''}texte dessus ${dessus}:1`;
+            const graphique = /Graphiques|Assiduité/.test(famille), seuil = graphique ? 3 : 4.5;
+            // Un texte se juge sur le fond ; un aplat, avec l'encre posée dessus.
+            const mesure = graphique || /text/.test(nom) ? rapport(valeur, val('--bg')) : rapport(encre, valeur);
+            if (mesure !== null) note = `${mesure}:1${mesure < seuil ? ` — sous ${seuil}` : ''}`;
         } else if (estDuree(valeur) || estCourbe(valeur)) {
             const duree = estDuree(valeur) ? valeur : (val('--transition') || '.25s');
             const courbe = estCourbe(valeur) ? valeur : 'linear';
@@ -251,8 +256,9 @@
             apercu = `<div class="sy-ap sy-brut">${echapper(valeur) || '—'}</div>`;
         }
 
+        el.dataset.jeton = nom;
         el.innerHTML = apercu
-            + `<div class="sy-nom">${echapper(nom)}</div>`
+            + `<button type="button" class="sy-nom" title="Copier">${echapper(nom)}</button>`
             + `<div class="sy-val">${valeur ? echapper(valeur) : '<em>vide</em>'}</div>`
             + (note ? `<div class="sy-note">${echapper(note)}</div>` : '');
         return el;
@@ -298,40 +304,128 @@
         const hors = [...definis.keys()].filter(j => !montres.has(j) && !ALIAS[j]);
 
         const bloc = (titre, quoi, items, ton) => (items.length
-            ? `<div class="sy-ctl ${ton}"><h3>${titre} — ${items.length}</h3>`
+            ? `<div class="sy-ctl ${ton}"><h3><b>${items.length}</b> ${titre}</h3>`
               + `<p class="sy-quoi">${quoi}</p><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`
-            : `<div class="sy-ctl ok"><h3>${titre} — aucun</h3><p class="sy-quoi">${quoi}</p></div>`);
+            : `<div class="sy-ctl ok"><h3><b>0</b> ${titre}</h3><p class="sy-quoi">${quoi}</p></div>`);
+        $('#syTrous').textContent = trous.length ? String(trous.length) : '';
 
         $('#sy-controle').innerHTML =
-            bloc('Appelés mais définis nulle part',
-                'Un var() sans définition tombe sur son repli, ou sur rien. C’est exactement le défaut qui a tenu le jeton monospace invisible : référencé par une feuille, défini par aucune.',
+            bloc('appelés, définis nulle part',
+                'Un var() sans définition tombe sur son repli, ou sur rien. C’est un défaut à corriger.',
                 trous.map(([j, d]) => `<code>${echapper(j)}</code> — appelé dans ${echapper(d.ou)}${d.repli ? ', avec un repli qui masque le trou' : ''}`), 'mal')
-            + bloc('Posés à l’exécution',
-                'Appelés par une feuille, mais c’est le script qui leur donne une valeur, élément par élément. Normal — la feuille ne peut pas connaître l’angle d’une page ni la couleur d’une humeur. Listés pour qu’on sache où les chercher.',
+            + bloc('posés à l’exécution',
+                'Un script leur donne une valeur, élément par élément : l’angle d’une page, la couleur d’une couverture. C’est normal.',
                 vivants.map(([j, d]) => `<code>${echapper(j)}</code> — appelé dans ${echapper(d.ou)}, posé par ${echapper((poses.get(j) || '').split('/').pop())}`), 'info')
-            + bloc('Définis mais jamais appelés',
-                'Pas forcément un défaut : un jeton peut être prévu pour l’extérieur, ou pour un thème seul. Mais la liste mérite d’être relue.',
+            + bloc('définis, jamais appelés',
+                'Un jeton prévu pour un seul thème, ou un reste à retirer. À relire de temps en temps.',
                 muets.map(j => `<code>${echapper(j)}</code>`), 'tiede')
-            + bloc('Définis mais absents de cette page',
-                'Cette page ne les range dans aucune famille. Si l’un compte, il lui faut une famille — sinon il n’est documenté nulle part.',
+            + bloc('définis, absents de cette page',
+                'Aucune famille ne les range : ils ne sont donc décrits nulle part.',
                 hors.map(j => `<code>${echapper(j)}</code>`), 'tiede');
     }
 
+    // ── Les trois vues, le thème de la page, le filtre ──────
+    const VUES = ['composants', 'jetons', 'controle'];
+    const onglet = (v) => document.getElementById('syVue-' + v);
+    const panneau = (v) => document.getElementById(onglet(v).getAttribute('aria-controls'));
+    function montrer(vue, focus) {
+        for (const v of VUES) {
+            const on = v === vue;
+            onglet(v).setAttribute('aria-selected', String(on));
+            onglet(v).tabIndex = on ? 0 : -1;
+            panneau(v).hidden = !on;
+        }
+        if (focus) onglet(vue).focus();
+    }
+    function vues() {
+        const liste = $('#syVues');
+        // Une adresse avec une ancre de composant (« #carte ») ouvre les composants.
+        montrer(VUES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'composants');
+        liste.addEventListener('click', (e) => {
+            const b = /** @type {Element} */ (e.target).closest('[role="tab"]');
+            if (!b) return;
+            const v = b.id.replace('syVue-', '');
+            montrer(v);
+            history.replaceState(history.state, '', v === 'composants' ? location.pathname : '#' + v);
+        });
+        liste.addEventListener('keydown', (e) => {
+            const pas = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!pas) return;
+            e.preventDefault();
+            const ici = VUES.findIndex((v) => onglet(v).getAttribute('aria-selected') === 'true');
+            montrer(VUES[(ici + pas + VUES.length) % VUES.length], true);
+        });
+    }
+
+    // Le thème choisi ici n'est pas gardé : on regarde un composant dans les
+    // cinq éditions sans toucher à son propre réglage.
+    const THEMES = [['light', 'Clair'], ['dark', 'Sombre'], ['amoled', 'Noir'], ['contrast', 'Contraste'], ['encre', 'Liseuse']];
+    function themes() {
+        const zone = $('#syThemes');
+        const actuel = () => (racine.hasAttribute('data-encre') ? 'encre' : racine.getAttribute('data-theme'));
+        const marquer = () => zone.querySelectorAll('.puce').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === actuel())));
+        zone.innerHTML = THEMES.map(([id, nom]) => `<button type="button" class="puce" data-theme="${id}" aria-pressed="false">${nom}</button>`).join('');
+        zone.addEventListener('click', (e) => {
+            const b = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest('.puce'));
+            if (!b) return;
+            const encre = b.dataset.theme === 'encre';
+            window.Theme.applyEncre(encre ? 'oui' : 'non');
+            window.Theme.apply(encre ? 'light' : b.dataset.theme);
+        });
+        marquer();
+        return marquer;
+    }
+
+    /** « rayon » ne laisse que les jetons et les familles qui en parlent. */
+    function filtrer() {
+        const mot = $('#syFiltre').value.trim().toLowerCase();
+        let reste = 0;
+        document.querySelectorAll('.sy-fam').forEach((f) => {
+            const famille = f.querySelector('h2').textContent.toLowerCase().includes(mot);
+            let ici = 0;
+            f.querySelectorAll('.sy-v').forEach((v) => {
+                const oui = famille || v.dataset.jeton.includes(mot);
+                v.hidden = !oui;
+                if (oui) ici++;
+            });
+            f.hidden = !ici;
+            reste += ici;
+        });
+        $('#syRien').hidden = reste > 0;
+    }
+
+    function chiffres(releve, feuilles) {
+        const c = window.MHComposants;
+        $('#syFaits').innerHTML = [[c?.compte, 'composants'], [c?.icones, 'icônes'], [releve.definis.size, 'jetons'], [feuilles, 'feuilles relues']]
+            .filter(([n]) => n).map(([n, quoi]) => `<li><b>${n}</b> <span>${quoi}</span></li>`).join('');
+    }
+
     async function demarrer() {
+        vues();
+        const marquer = themes();
+        let passe = () => {};
+        // Le thème change les valeurs, pas la liste des jetons : on redessine.
+        new MutationObserver(() => { marquer(); passe(); })
+            .observe(racine, { attributes: true, attributeFilter: ['data-theme', 'data-encre'] });
+
         const brut = await sources();
         if (!brut.css.length) {
-            $('#sy-familles').innerHTML = '<p class="sy-quoi">Feuilles de style illisibles : la page ne peut rien affirmer, donc elle n’affirme rien.</p>';
+            $('#sy-source').textContent = 'Feuilles de style illisibles.';
+            $('#sy-familles').innerHTML = '';
             return;
         }
         $('#sy-source').textContent = `${brut.css.length} feuille${brut.css.length > 1 ? 's' : ''} de style`
-            + ` et ${brut.js.length} script${brut.js.length > 1 ? 's' : ''} relus — `
-            + brut.css.map(s => s.nom.split('/').pop()).join(', ');
+            + ` et ${brut.js.length} script${brut.js.length > 1 ? 's' : ''} relus`;
 
         const releve = depouiller(brut);
-        const passe = () => controler(releve, rendre(releve.definis));
+        chiffres(releve, brut.css.length);
+        passe = () => { controler(releve, rendre(releve.definis)); filtrer(); };
         passe();
-        // Le thème change les valeurs, pas la liste des jetons : on redessine.
-        new MutationObserver(passe).observe(racine, { attributes: true, attributeFilter: ['data-theme'] });
+        $('#syFiltre').addEventListener('input', filtrer);
+        $('#sy-familles').addEventListener('click', (e) => {
+            const v = /** @type {HTMLElement} */ (/** @type {Element} */ (e.target).closest('.sy-nom')?.parentElement);
+            if (v) window.MHComposants?.copier(`var(${v.dataset.jeton})`, 'Jeton copié');
+        });
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);

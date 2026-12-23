@@ -28,9 +28,7 @@
         // Audit A11Y-03 : l'etat n'existait que par une classe CSS - invisible
         // pour les lecteurs d'ecran. aria-pressed suit desormais la classe.
         document.querySelectorAll('.nt-pill').forEach(p => {
-            const on = p.dataset.f === filter;
-            p.classList.toggle('active', on);
-            p.setAttribute('aria-pressed', String(on));
+            p.setAttribute('aria-pressed', String(p.dataset.f === filter));
         });
 
         document.getElementById('ntFilters').addEventListener('click', (e) => {
@@ -38,7 +36,6 @@
             filter = b.dataset.f;
             try { localStorage.setItem(FILTER_KEY, filter); } catch (e2) { window.MH?.err?.('notifications.js', e2); }
             document.querySelectorAll('.nt-pill').forEach(p => {
-                p.classList.toggle('active', p === b);
                 p.setAttribute('aria-pressed', String(p === b));
             });
             if (filter === 'archives') chargerArchives(); else render();

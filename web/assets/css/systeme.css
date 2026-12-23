@@ -1,59 +1,125 @@
 /* ============================================================
-   systeme.css — les styles propres à systeme.html
+   systeme.css — la page du système de style (DS-12)
    ------------------------------------------------------------
-   Ils vivaient dans un bloc <style> du gabarit. Tout ce qui
-   balaie assets/css/*.css y était donc AVEUGLE : le générateur
-   du repli aspect-ratio pour Android 8, le test qui interdit
-   une virgule traînante dans une liste de sélecteurs, et tous
-   les tests de composition.
+   Cette page est habillée PAR le système qu'elle montre : pas une
+   valeur en dur ici, et rien qui redessine un composant montré.
    ============================================================ */
-/* Cette page est habillée PAR le système qu'elle documente : pas une
-   valeur en dur ici, sinon elle démentirait son propre propos. */
-.sy { max-width: 1020px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
-.sy h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin: 0 0 var(--sp-2); }
-.sy .chapeau { color: var(--text2); font-size: var(--t-m); line-height: 1.65; max-width: 62ch; }
-.sy .chapeau strong { color: var(--text); }
-#sy-source { color: var(--text3); font-size: var(--t-s); margin: var(--sp-4) 0 0; }
+.sy { max-width: 1200px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
 
-.sy-fam { margin-top: var(--sp-7); }
-.sy-fam h2 { font-size: var(--t-l); margin: 0 0 var(--sp-1); }
-.sy-quoi { color: var(--text3); font-size: var(--t-s); line-height: 1.6; margin: 0 0 var(--sp-4); max-width: 70ch; }
+/* ── La tête ── */
+.sy-tete { --signe-taille: 300px; padding: var(--sp-6); }
+.sy-tete h1 { margin: 0; font-family: var(--font-head); font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); line-height: 1.02; letter-spacing: -.02em; }
+.sy-tete p { max-width: 46ch; margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-m); line-height: 1.55; }
+.sy-faits { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-6); min-height: 54px; margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
+.sy-faits b { display: block; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sy-faits span { color: var(--text2); font-size: var(--t-s); }
 
-.sy-grille { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.sy-v { border: 1px solid var(--border); border-radius: var(--radius, 12px); background: var(--bg2);
-        padding: var(--sp-3); min-width: 0; }
-.sy-ap { height: 64px; border-radius: var(--radius2, 8px); display: flex; align-items: center;
-         justify-content: center; overflow: hidden; background: var(--bg3); margin-bottom: var(--sp-2); }
-.sy-nom { font-family: var(--font-mono); font-size: var(--t-s);
-          color: var(--text); overflow-wrap: anywhere; }
-.sy-val { font-family: var(--font-mono); font-size: var(--t-xs);
-          color: var(--text3); overflow-wrap: anywhere; margin-top: var(--sp-0); }
-.sy-note { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-1); line-height: 1.45; }
+/* ── La barre : ce qu'on regarde, et dans quel thème ── */
+.sy-barre { position: sticky; top: var(--header-h); z-index: 5; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-4); padding-top: var(--sp-2); border-bottom: 1px solid var(--border2); background: var(--bg); }
+.sy-barre .onglets { border-bottom: 0; }
+#syTrous:not(:empty) { margin-left: var(--sp-1); color: var(--red-text); font-weight: 700; }
+.sy-themes { display: flex; gap: var(--sp-1); padding-bottom: var(--sp-2); }
 
-.sy-aplat { font-weight: 700; font-size: var(--t-xl); }
-.sy-specimen { color: var(--text); padding: 0 var(--sp-3); text-align: center; overflow-wrap: anywhere; }
+/* ── Les composants ── */
+.sy-deux:not([hidden]) { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-top: var(--sp-5); }
+.sy-sommaire { position: sticky; top: calc(var(--header-h) + 76px); display: grid; max-height: calc(100vh - var(--header-h) - 100px); overflow-y: auto; }
+.sy-sommaire a { display: flex; align-items: center; min-height: 34px; padding: 0 var(--sp-3); border-radius: var(--r-controle); color: var(--text2); font-size: var(--t-s); text-decoration: none; }
+.sy-sommaire a:hover { background: var(--bg2); color: var(--text); }
+.sy-sommaire [aria-current] { background: var(--bg3); color: var(--text); font-weight: 600; }
+.sy-comp { scroll-margin-top: calc(var(--header-h) + 76px); }
+.sy-comp + .sy-comp { margin-top: var(--sp-7); }
+.sy-comp h2, .sy-fam h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); }
+.sy-quoi { max-width: 66ch; margin: var(--sp-1) 0 var(--sp-4); color: var(--text2); font-size: var(--t-s); line-height: 1.55; }
+
+/* Une planche : les états côte à côte, chacun avec son nom dessous. */
+.sy-planche { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: var(--sp-5) var(--sp-4); padding: var(--sp-5); border: 1px solid var(--border); border-radius: var(--r-feuille); }
+.sy-planche--cartes { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
+.sy-planche--cartes .sy-scene { align-content: start; }
+.sy-planche--icones { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--sp-2); padding: var(--sp-3); }
+.sy-etat { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-3); min-width: 0; margin: 0; }
+.sy-etat--large { grid-column: 1 / -1; }
+.sy-scene { display: grid; flex: 1; align-content: center; justify-items: start; min-width: 0; }
+.sy-scene .champ, .sy-scene > :is(div, .jauge, .chemin, .onglets, .mh-etat-vide, .mh-sq, .signe-genre, .affiche, .manga-card) { width: 100%; }
+.sy-planche--icones .sy-etat { gap: 0; padding-top: var(--sp-3); border-radius: var(--r-carte); text-align: center; }
+.sy-planche--icones .sy-etat:hover { background: var(--bg2); }
+.sy-planche--icones .sy-scene { justify-items: center; }
+.sy-etat figcaption { min-width: 0; color: var(--text2); font-size: var(--t-xs); }
+.sy-copier { display: inline-flex; text-align: left; align-items: center; gap: var(--sp-1); max-width: 100%; min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.sy-copier svg { flex: none; opacity: 0; transition: opacity var(--transition); }
+.sy-copier:hover, .sy-copier:focus-visible { color: var(--text); }
+.sy-copier:hover svg, .sy-copier:focus-visible svg { opacity: 1; }
+.sy-planche--icones .sy-copier { width: 100%; min-height: 32px; justify-content: center; }
+.sy-planche--icones .sy-copier svg { display: none; }
+
+/* Les deux scènes qui ont besoin d'une taille. */
+.sy-affiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; min-height: 260px; overflow: hidden; --decor-texte: 56%; --decor-bout: .3; }
+.sy-affiche .eventail { --ev-large: 130px; }
+.sy-affiche-texte { padding: var(--sp-5); }
+.sy-affiche-texte b { font-family: var(--font-head); font-size: var(--t-2xl); line-height: 1.1; }
+.sy-affiche-texte p { margin: var(--sp-1) 0 var(--sp-4); color: var(--text2); }
+.sy-signe { --signe-taille: 80px; height: 80px; padding: var(--sp-2) var(--sp-3); color: var(--text); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; line-height: 1.15; text-decoration: none; }
+
+/* ── Les jetons ── */
+.sy-outils { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-top: var(--sp-5); }
+.sy-outils .champ { width: min(100%, 300px); height: 40px; }
+#sy-source { margin: 0; color: var(--text2); font-size: var(--t-s); }
+.sy-fam { margin-top: var(--sp-6); }
+.sy-grille { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+.sy-v { min-width: 0; padding: var(--sp-2) var(--sp-2) var(--sp-3); border-radius: var(--r-carte); background: var(--bg2); }
+.sy-ap { display: flex; align-items: center; justify-content: center; height: 80px; margin-bottom: var(--sp-2); overflow: hidden; border-radius: var(--r-controle); background: var(--bg3); }
+.sy-nom, .sy-val, .sy-note { padding: 0 var(--sp-1); overflow-wrap: anywhere; }
+.sy-nom { display: block; width: 100%; min-height: 24px; border: 0; background: none; color: var(--text); font-family: var(--font-mono); font-size: var(--t-s); text-align: left; cursor: pointer; }
+.sy-nom:hover { color: var(--accent-text); }
+.sy-val { color: var(--text2); font-family: var(--font-mono); font-size: var(--t-xs); }
+.sy-note { margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-xs); line-height: 1.45; }
+.sy-aplat { font-size: var(--t-xl); font-weight: 700; }
+.sy-specimen { padding: 0 var(--sp-3); color: var(--text); text-align: center; overflow-wrap: anywhere; }
 .sy-carte { width: 64px; height: 38px; border-radius: var(--r-carte); background: var(--bg2); }
 .sy-boite { width: 70px; height: 46px; background: var(--accent); }
-.sy-ecart { height: 22px; background: var(--accent); border-radius: var(--r-trait); min-width: 1px; }
-.sy-brut { font-family: var(--font-mono); font-size: var(--t-xs);
-           color: var(--text2); padding: 0 var(--sp-2); text-align: center; overflow-wrap: anywhere; }
+.sy-ecart { min-width: 1px; height: 22px; border-radius: var(--r-trait); background: var(--accent); }
+.sy-brut { padding: 0 var(--sp-2); color: var(--text2); font-family: var(--font-mono); font-size: var(--t-xs); text-align: center; overflow-wrap: anywhere; }
 .sy-piste { position: relative; }
-.sy-piste i { position: absolute; left: 10px; width: 16px; height: 16px; border-radius: 50%;
-              background: var(--accent); }
+.sy-piste i { position: absolute; left: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
 .sy-v:hover .sy-piste i { transform: translateX(84px); }
 
-#sy-controle { margin-top: var(--sp-7); display: grid; gap: var(--sp-4); }
-.sy-ctl { border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius2, 8px);
-          background: var(--bg2); padding: var(--sp-4) var(--sp-4); }
-.sy-ctl h3 { font-size: var(--t-m); margin: 0 0 var(--sp-1); }
-.sy-ctl ul { margin: var(--sp-3) 0 0; padding-left: var(--sp-4); }
-.sy-ctl li { color: var(--text2); font-size: var(--t-s); line-height: 1.75; }
-.sy-ctl code { font-family: var(--font-mono); color: var(--text); }
-.sy-ctl.ok { border-left-color: var(--green); }
-.sy-ctl.info { border-left-color: var(--blue); }
-.sy-ctl.tiede { border-left-color: var(--amber); }
-.sy-ctl.mal { border-left-color: var(--red); }
+/* ── Le contrôle ── */
+#syControle { padding-top: var(--sp-5); }
+#sy-controle { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--sp-4); align-items: start; }
+.sy-ctl { padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+.sy-ctl h3 { margin: 0; font-size: var(--t-m); font-weight: 600; }
+.sy-ctl h3 b { display: block; font-family: var(--font-head); font-size: var(--t-2xl); line-height: 1.1; }
+.sy-ctl ul { margin: 0; padding: 0; list-style: none; }
+.sy-ctl li { padding: var(--sp-1) 0; color: var(--text2); font-size: var(--t-s); line-height: 1.5; overflow-wrap: anywhere; }
+.sy-ctl li + li { border-top: 1px solid var(--border); }
+.sy-ctl code { color: var(--text); font-family: var(--font-mono); }
+.sy-ctl.ok h3 b { color: var(--green-text); }
+.sy-ctl.mal h3 b { color: var(--red-text); }
 
-@media (max-width: 560px) {
-  .sy-grille { grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); }
+html[data-theme="contrast"] :is(.sy-v, .sy-ctl, .sy-planche), html[data-encre] :is(.sy-v, .sy-ctl, .sy-planche) { border: 1px solid var(--text); }
+
+@media (max-width: 1000px) {
+  .sy-deux:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+  .sy-sommaire { position: static; display: flex; gap: var(--sp-1); margin: 0 calc(-1 * var(--page-cote)); padding: 0 var(--page-cote); overflow-x: auto; scrollbar-width: none; }
+  .sy-sommaire::-webkit-scrollbar { display: none; }
+  .sy-sommaire a { flex: none; }
 }
+@media (max-width: 760px) {
+  .sy-tete { --signe-taille: 120px; padding: var(--sp-4); }
+  .sy-tete::before { top: -.04em; bottom: auto; }
+  .sy-tete p { max-width: calc(100% - 80px); }
+  .sy-faits { gap: var(--sp-2) var(--sp-5); }
+  .sy-barre { position: static; flex-direction: column; align-items: stretch; gap: 0; border-bottom: 0; }
+  .sy-barre .onglets { border-bottom: 1px solid var(--border2); }
+  .sy-themes { order: -1; margin: 0 calc(-1 * var(--page-cote)); padding: var(--sp-1) var(--page-cote) var(--sp-2); overflow-x: auto; scrollbar-width: none; }
+  .sy-themes::-webkit-scrollbar { display: none; }
+  .sy-sommaire a { min-height: 44px; }
+  .sy-planche, .sy-planche--cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--sp-4); }
+  .sy-planche--lignes { grid-template-columns: minmax(0, 1fr); }
+  .sy-planche--icones { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  .sy-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sy-copier, .sy-nom { min-height: 44px; }
+  .sy-outils .champ { width: 100%; height: 44px; }
+  .sy-affiche { grid-template-columns: minmax(0, 1fr); grid-template-rows: 180px auto; --decor-texte: 100%; }
+  .sy-affiche .eventail { grid-row: 1; --ev-large: 104px; }
+}
+@media (hover: none) { .sy-copier svg { opacity: .7; } }

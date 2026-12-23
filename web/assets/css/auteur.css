@@ -16,7 +16,6 @@
 .au-barre--tue { min-height: 0; margin-bottom: 0; }
 .au-barre--tue .au-etat { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .au-choix { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.au-choix small { color: inherit; font-size: var(--t-xs); font-variant-numeric: tabular-nums; opacity: .8; }
 .au-tri { height: 40px; --champ-rayon: var(--r-pastille); }
 /* Sans couverture, l'affiche prend une couleur tirée du nom, et le pinceau la sienne. */
 @supports (color: oklch(50% 0.1 40)) {
@@ -28,7 +27,7 @@
 .au-rien p { max-width: 60ch; margin: var(--sp-2) 0 0; color: var(--text2); }
 .au-rien .au-essais { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
 .au-essais span { margin-right: var(--sp-1); font-size: var(--t-s); }
-.au-essais .se-chip { background: var(--bg4); color: var(--text); text-decoration: none; }
+.au-essais .puce { background: var(--bg4); color: var(--text); }
 .au-carte .se-sources { flex-wrap: wrap; gap: 0 var(--sp-2); }
 .au-carte .se-cover { display: block; position: relative; }
 
@@ -45,6 +44,6 @@
   .au-outils:not([hidden]) { display: contents; }
   .au-etat { flex: 1; min-width: 0; font-size: var(--t-m); }
   .au-choix { order: 3; flex: 1 0 100%; }
-  .au-outils .se-chip, .au-essais .se-chip, .au-tri { min-height: 44px; }
+  .au-outils .puce, .au-essais .puce, .au-tri { min-height: 44px; }
   .au-gestes .btn { flex: 1 1 100%; justify-content: center; }
 }

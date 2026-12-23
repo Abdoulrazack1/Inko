@@ -329,6 +329,7 @@
         pause:     '<path d="M8 5v14M16 5v14"/>',
         target:    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
     };
+    window.MH.nomsIcones = () => Object.keys(ICON_PATHS);
     window.MH.icon = function (name, size = 18) {
         const p = ICON_PATHS[name]; if (!p) return '';
         return `<svg class="mh-icon" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -1127,11 +1128,17 @@
             // Le focus revient d'où l'on venait, au lieu de tomber sur <body>.
             // La fermeture peut passer par le bouton retour d'Android : quand
             // elle arrive, le focus est parfois déjà retombé sur <body>.
-            const a = document.activeElement;
-            if (venaitDe && venaitDe.isConnected
-                && (!a || a === document.body || dialogue.contains(a))) {
-                venaitDe.focus({ preventScroll: true });
-            }
+            const rendre = () => {
+                const a = document.activeElement;
+                if (venaitDe && venaitDe.isConnected
+                    && (!a || a === document.body || dialogue.contains(a))) {
+                    venaitDe.focus({ preventScroll: true });
+                }
+            };
+            rendre();
+            // Une fenêtre fermée par l'historique ramène à une adresse : si elle
+            // porte une ancre (« #compte »), le navigateur retire le focus juste après.
+            if (document.location?.hash) setTimeout(rendre, 60);
         };
     };
 

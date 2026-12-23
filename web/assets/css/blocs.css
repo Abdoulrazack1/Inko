@@ -60,6 +60,22 @@ html[data-encre] .decor { background: #fff; }
 html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
 html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
 
+/* Des onglets : la même barre partout. L'état vient d'`aria-selected`. */
+.onglets { display: flex; gap: var(--sp-5); border-bottom: 1px solid var(--border2); overflow-x: auto; scrollbar-width: none; }
+.onglets::-webkit-scrollbar { display: none; }
+.onglets [role="tab"] { flex: none; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text2); font: inherit; font-size: var(--t-m); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.onglets [role="tab"]:hover { color: var(--text); }
+.onglets [role="tab"][aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); }
+.onglets [role="tab"] > span { color: var(--text2); font-size: var(--t-s); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* Une puce : elle filtre ou elle choisit. Allumée, elle prend l'encre ;
+   l'état vient d'`aria-pressed`, jamais d'une classe. */
+.puce { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); padding: var(--puce-rembourrage); border: 1px solid transparent; border-radius: var(--puce-rayon); background: var(--bg3); color: var(--text2); font: inherit; font-size: var(--puce-taille); font-weight: var(--puce-graisse); white-space: nowrap; text-decoration: none; cursor: pointer; transition: background var(--transition), color var(--transition); }
+.puce:hover { background: var(--bg4); color: var(--text); }
+.puce[aria-pressed="true"] { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
+.puce small { color: inherit; font-size: var(--t-xs); font-variant-numeric: tabular-nums; opacity: .8; }
+html[data-theme="contrast"] .puce, html[data-encre] .puce { border-color: var(--text); }
+
 /* Une porte vers une autre page : une icône, un nom, ce qu’on y trouve. */
 .chemin { display: flex; align-items: center; gap: var(--sp-3); min-height: 84px; height: 100%; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); color: var(--text); text-decoration: none; transition: background var(--transition); }
 .chemin:hover { background: var(--bg3); }

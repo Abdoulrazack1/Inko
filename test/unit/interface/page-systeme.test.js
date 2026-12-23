@@ -67,7 +67,7 @@ test('tout jeton de global.css relève d\'une famille de la page', () => {
 
 test('la page redessine quand le thème change', () => {
     assert.match(JS, /MutationObserver/, 'sinon elle affiche les valeurs du thème précédent');
-    assert.match(JS, /attributeFilter: \['data-theme'\]/);
+    assert.match(JS, /attributeFilter: \['data-theme'/);
 });
 
 test('ce que le script pose ou construit n\'est pas compté comme un trou', () => {

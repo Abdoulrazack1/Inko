@@ -25,27 +25,46 @@
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/blocs.css">
   <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/eventail.css">
   <link rel="stylesheet" href="assets/css/systeme.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
   <div class="sy">
-    <h1 class="titre-page">Système de style</h1>
-    <p class="chapeau">
-      Cette page ne récite aucune valeur. Elle <strong>relit les feuilles de style réellement
-      servies</strong>, demande au navigateur ce que chaque jeton vaut <strong>dans le thème que tu
-      regardes</strong>, et compare ce qui est appelé à ce qui est défini. Change de thème : tout
-      se redessine. Supprime un jeton : sa vignette disparaît. Appelle-en un qui n’existe pas :
-      il s’affiche en bas, en rouge.
-    </p>
-    <p id="sy-source">Lecture des feuilles…</p>
+    <header class="sy-tete signe-genre" data-signe="型" style="--genre-h:262">
+      <h1>Système de style</h1>
+      <p>Chaque composant d’Inko, dans tous ses états et tous ses thèmes. Rien n’est recopié : la page relit les feuilles réellement servies.</p>
+      <ul class="sy-faits" id="syFaits"></ul>
+    </header>
 
-    <div id="sy-familles"></div>
+    <div class="sy-barre">
+      <div class="onglets" id="syVues" role="tablist" aria-label="Que regarder">
+        <button type="button" role="tab" id="syVue-composants" aria-controls="syComposants" aria-selected="true">Composants</button>
+        <button type="button" role="tab" id="syVue-jetons" aria-controls="syJetons" aria-selected="false" tabindex="-1">Jetons</button>
+        <button type="button" role="tab" id="syVue-controle" aria-controls="syControle" aria-selected="false" tabindex="-1">Contrôle <span id="syTrous"></span></button>
+      </div>
+      <div class="sy-themes" id="syThemes" role="group" aria-label="Thème de cette page"></div>
+    </div>
 
-    <h2 style="font-size:var(--t-l);margin:54px 0 4px">Contrôle</h2>
-    <p class="sy-quoi">Ce que la page trouve et ne sait pas expliquer. C’est la partie qui se plaint — donc la seule qui serve à quelque chose avec le temps.</p>
-    <div id="sy-controle"></div>
+    <section id="syComposants" class="sy-deux" role="tabpanel" aria-labelledby="syVue-composants">
+      <nav class="sy-sommaire" id="sySommaire" aria-label="Composants"></nav>
+      <div id="syListe"></div>
+    </section>
+
+    <section id="syJetons" role="tabpanel" aria-labelledby="syVue-jetons" hidden>
+      <div class="sy-outils">
+        <input type="search" class="champ" id="syFiltre" placeholder="Filtrer les jetons" aria-label="Filtrer les jetons" autocomplete="off">
+        <p id="sy-source" role="status">Lecture des feuilles…</p>
+      </div>
+      <div id="sy-familles"></div>
+      <p class="sy-quoi" id="syRien" hidden>Aucun jeton ne porte ce nom.</p>
+    </section>
+
+    <section id="syControle" role="tabpanel" aria-labelledby="syVue-controle" hidden>
+      <p class="sy-quoi">Ce que la page trouve dans les feuilles et ne sait pas expliquer.</p>
+      <div id="sy-controle"></div>
+    </section>
   </div>
   </main>
 
@@ -55,6 +74,11 @@
   <script src="assets/js/transitions.js"></script>
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/genres.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
+  <script src="assets/js/eventail.js"></script>
+  <script src="assets/js/feuille.js"></script>
+  <script src="assets/js/systeme-composants.js"></script>
   <script src="assets/js/systeme.js"></script>
   <script src="assets/js/pwa.js"></script>
   <span id="page-prete" hidden></span>
