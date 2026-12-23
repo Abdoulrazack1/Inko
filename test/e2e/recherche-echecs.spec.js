@@ -56,5 +56,5 @@ test('aucune source n’a répondu : la page ne conclut pas que le titre n’exi
     await expect(page.locator('#seSub')).toBeEmpty();
     enPanne.length = 0;
     await vide.getByRole('button', { name: 'Réessayer' }).click();
-    await expect(page.locator('.se-grid .se-card')).toHaveCount(4);
+    await expect(page.locator('.se-card, .se-meilleur')).toHaveCount(4);
 });

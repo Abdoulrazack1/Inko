@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Recherches enregistrées": "Saved searches",
+    "Meilleur résultat": "Best match",
+    "1 autre source": "1 other source",
+    "Ajouté à ta bibliothèque": "Added to your library",
     "Ajouter": "Add",
     "Envoi impossible.": "Could not send.",
     "Appairage impossible": "Pairing impossible",
@@ -2011,9 +2015,7 @@
     "Cette adresse ne mène pas à un livre ni à un manga qu’Inko sache lire.": "This address does not lead to a book or manga that Inko can read.",
     "Quel titre cherches-tu ?": "Which title are you looking for?",
     "Rechercher un titre sur toutes les sources": "Search for a title on all sources",
-    "Récentes": "Recent",
     "Recherches récentes": "Recent searches",
-    "Enregistrées": "Saved",
     "Par genre": "By genre",
     "Me prévenir des nouveautés": "Notify me of new releases",
     "Tu seras prévenu des nouveautés": "You will be notified of new releases",
@@ -4812,6 +4814,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Seulement (.+)$", "Only $1"],
+      ["^Populaires sur (.+)$", "Popular on $1"],
+      ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) »$", "$1 work(s) for “$2”"],
+      ["^(\\d[\\d\\s.,]*) autres sources$", "$1 other sources"],
       ["^relu (.+)$", "read again $1"],
       ["^Monter : (.+)$", "Move up: $1"],
       ["^Descendre : (.+)$", "Move down: $1"],
@@ -5299,7 +5305,6 @@
       ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) à la fois en manga et en roman, comptée\\(s\\) dans les deux catégories$", "$1 work(s) exist both as manga and as a novel, counted in both categories"],
       ["^(.+) n’a pas répondu$", "$1 did not answer"],
       ["^Recherche arrêtée avant la réponse de (.+)\\.$", "Search stopped before $1 answered."],
-      ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) » \\(recherche arrêtée\\)\\.$", "$1 work(s) for “$2” (search stopped)."],
       ["^(.+) a répondu$", "$1 answered"],
       ["^Police « (.+) » utilisée$", "“$1” font in use"],
       ["^quitte « (.+) »$", "leaves “$1”"],
@@ -6018,10 +6023,6 @@
       "series · $1/$2 sources"
     ],
     [
-      "^(\\d+) œuvre\\(s\\) pour « (.+) »\\.$",
-      "$1 work(s) for “$2”."
-    ],
-    [
       "^Recherche de « (.+) »…$",
       "Searching for “$1”…"
     ],
@@ -6320,10 +6321,6 @@
     [
       "^(\\d+) chapitres récents$",
       "$1 recent chapters"
-    ],
-    [
-      "^(\\d+) œuvre\\(s\\) pour « (.+) » \\(recherche en cours\\)\\.$",
-      "$1 work(s) for “$2” (search in progress)."
     ],
     [
       "^Dans ta bibliothèque · (\\d+)$",

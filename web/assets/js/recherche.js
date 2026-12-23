@@ -135,10 +135,10 @@
         const occupe = document.getElementById('seInput').value.trim().length > 1;
         el.hidden = !items.length || occupe;
         if (el.hidden) { el.textContent = ''; return; }
-        el.innerHTML = MH.html`<div class="se-ghead"><h2 class="se-gname">Récentes</h2><button type="button" class="se-hist-clear" id="seHistClear">Tout effacer</button></div>
-            <ul class="se-recentes">${items.slice(0, RECENTES).map((q) => MH.html`<li data-q="${q}">
-                <button type="button" class="se-recente">${MH.brut(MH.icon('horloge', 18))}<span>${q}</span></button>
-                <button type="button" class="se-retirer" data-del="${q}" aria-label="${`Retirer « ${q} »`}">${MH.brut(CROIX)}</button></li>`)}</ul>`.toString();
+        el.innerHTML = MH.html`<ul class="se-recentes">${items.slice(0, RECENTES).map((q) => MH.html`<li data-q="${q}">
+                <button type="button" class="se-recente">${MH.brut(MH.icon('horloge', 16))}<span>${q}</span></button>
+                <button type="button" class="se-retirer" data-del="${q}" aria-label="${`Retirer « ${q} »`}">${MH.brut(CROIX)}</button></li>`)}</ul>
+            <button type="button" class="se-hist-clear" id="seHistClear">Tout effacer</button>`.toString();
         el.querySelectorAll('li').forEach((li) => {
             const q = li.dataset.q;
             li.querySelector('.se-recente').addEventListener('click', () => { document.getElementById('seInput').value = q; document.getElementById('seVider').hidden = false; submit(q); });
@@ -186,7 +186,7 @@
         if (!R || !API.isLoggedIn()) return '';
         const liste = R.liste();
         if (!liste.length) return '';
-        return MH.html`<section class="se-group" aria-label="Enregistrées"><div class="se-ghead"><h2 class="se-gname">Enregistrées</h2></div>
+        return MH.html`<section class="se-group" aria-label="Recherches enregistrées"><div class="se-ghead"><h2 class="se-gname">Recherches enregistrées</h2></div>
             <ul class="se-enreg-liste">${liste.map((r) => MH.html`<li data-rech="${r.id}">
                 <a href="${R.adresse(r)}"><strong>${r.nom}</strong>${R.resume(r) ? MH.html`<span>${R.resume(r)}</span>` : ''}</a>
                 <button type="button" class="se-cloche" data-rech-alerte aria-pressed="${r.alerte ? 'true' : 'false'}" aria-label="${`Me prévenir des nouveautés de « ${r.nom} »`}" title="Me prévenir des nouveautés">${MH.brut(MH.icon('bell', 18))}</button>
@@ -210,41 +210,58 @@
     });
 
     // ── Rien de tapé : de quoi partir quand on n'a pas de titre en tête ──
+    // UXD-106 : les grilles s'arrêtent sur une rangée pleine, plus de tuile
+    // seule en bas. Cinq rangées de genres au téléphone, quatre au PC ; la
+    // dernière case ouvre le reste de la liste.
+    const RANGEES = matchMedia('(max-width: 640px)').matches ? 5 : 4;
+    const colonnes = (grille) => getComputedStyle(grille).gridTemplateColumns.split(' ').length;
+    const couper = (grille, n) => [...grille.children].slice(n).forEach((c) => c.remove());
+    /** Combien de genres montrer : tous, ou de quoi laisser la dernière case à « Tous les genres ». */
+    function genresMontres(n, cols) {
+        const cases = Math.min(Math.floor(n / cols), RANGEES) * cols;
+        return !cases || n === cases ? n : cases - 1;
+    }
     function renderSuggestions() {
         const out = document.getElementById('seResults');
         if (!out) return;
         const my = reqSeq;
         document.getElementById('seSub').textContent = '';
         // Ce qu'on a sur place d'abord ; chaque bloc arrive ensuite à son rythme.
-        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2><button type="button" class="se-suite" id="seTousGenres" aria-expanded="false" hidden>Tous les genres</button></div><ul class="se-genres" aria-hidden="true">${Array.from({ length: 18 }, () => MH.html`<li><span class="signe-genre"></span></li>`)}</ul></section>
+        out.innerHTML = MH.html`<div id="seEnreg"></div><section class="se-group" aria-label="Par genre" id="seGenres"><div class="se-ghead"><h2 class="se-gname">Par genre</h2></div><ul class="se-genres" aria-hidden="true">${Array.from({ length: 40 }, () => MH.html`<li><span class="signe-genre"></span></li>`)}</ul></section>
             <section class="se-group" aria-label="Populaires" id="sePopulaires"><div class="se-ghead"><h2 class="se-gname">Populaires</h2><a class="se-suite" href="tendances.html">Tendances</a></div><div></div></section>`.toString();
         // Les recherches enregistrées arrivent avec les données du compte.
         Promise.resolve(window.UserData?.ready?.()).then(() => {
             if (my === reqSeq) document.getElementById('seEnreg').outerHTML = recherchesHtml();
         });
         const genres = document.getElementById('seGenres'), pop = document.getElementById('sePopulaires');
+        const cols = colonnes(genres.lastElementChild);
+        couper(genres.lastElementChild, cols * RANGEES);
         MH.squelette(pop.lastElementChild, { n: 12, type: 'carte' });
         API.mangas.tags().catch(() => []).then((tags) => {
             if (my !== reqSeq) return;      // une recherche est partie entre-temps
             const liste = (Array.isArray(tags) ? tags : []).filter((t) => t && t.name && (!t.group || t.group === 'genre')
                 && (MH.nsfwAllowed?.() || !/hentai|smut|ecchi|adult|mature|doujin/i.test(t.name)));
             if (!liste.length) { genres.remove(); return; }
-            // Les dix-huit plus courants d'abord : par ordre alphabétique, « Sport » et « Surnaturel » tombaient toujours.
-            const ecrire = (lot) => {
-                genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}</ul>`.toString();
-                genres.querySelectorAll('.signe-genre').forEach((a, i) => window.MHGenres.poser(a, lot[i].name));
+            // Les plus courants d'abord : par ordre alphabétique, « Sport » et « Surnaturel » tombaient toujours.
+            const montres = genresMontres(liste.length, cols), plus = liste.length > montres;
+            const ecrire = (ouvert) => {
+                const lot = ouvert || !plus ? liste : window.MHGenres.choisir(liste, montres);
+                genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}
+                    ${plus ? MH.html`<li><button type="button" class="se-tous-genres" aria-expanded="${String(ouvert)}">${ouvert ? 'Moins de genres' : 'Tous les genres'}${ouvert ? '' : MH.html`<span aria-hidden="true">+${liste.length - montres}</span>`}</button></li>` : ''}</ul>`.toString();
+                genres.querySelectorAll('a.signe-genre').forEach((a, i) => window.MHGenres.poser(a, lot[i].name));
+                genres.querySelector('.se-tous-genres')?.addEventListener('click', () => {
+                    ecrire(!ouvert);
+                    // Ouvert : on reprend au premier genre qui vient d'apparaître. Refermé : sur la tuile.
+                    /** @type {HTMLElement} */ (genres.querySelector(ouvert ? '.se-tous-genres' : `li:nth-child(${montres + 1}) > a`)).focus();
+                });
             };
-            ecrire(window.MHGenres.choisir(liste, 18));
-            const tous = document.getElementById('seTousGenres');
-            tous.hidden = liste.length <= 18;
-            tous.addEventListener('click', () => {
-                const ouvrir = tous.getAttribute('aria-expanded') !== 'true';
-                tous.setAttribute('aria-expanded', String(ouvrir));
-                tous.textContent = ouvrir ? 'Moins de genres' : 'Tous les genres';
-                ecrire(ouvrir ? liste : window.MHGenres.choisir(liste, 18));
-            });
+            ecrire(false);
         });
-        API.mangas.popular({ limit: 18 }).then((d) => d.results || []).catch(() => []).then((liste) => {
+        API.sources.list().catch(() => []).then((l) => {
+            const nom = my === reqSeq && (l || []).find((s) => s.id === API.sources.current)?.name;
+            if (nom) pop.querySelector('h2').textContent = `Populaires sur ${nom}`;
+        });
+        API.mangas.popular({ limit: 24 }).then((d) => d.results || []).catch(() => []).then((liste) => {
             if (my !== reqSeq) return;
             if (!liste.length) { pop.remove(); return; }
             pop.lastElementChild.outerHTML = MH.html`<div class="se-grid">${liste.map((m) => MH.html`
@@ -252,6 +269,8 @@
                     <div class="se-cover"><img src="${MH.brut(MH.cover(m.cover, m.coverThumb, MH.placeholderCover(m.id)))}" alt="" loading="lazy" data-repli="${MH.placeholderCover(m.id)}"></div>
                     <div class="se-title">${m.title || m.id}</div>
                 </a>`)}</div>`.toString();
+            const grille = pop.lastElementChild, c = colonnes(grille);
+            if (liste.length > c) couper(grille, liste.length - liste.length % c);
         });
     }
 
@@ -319,7 +338,13 @@
     }
     /** Ce qui est arrivé reste à l'écran ; ce qui traîne n'est plus attendu. */
     let arreter = () => {};
-    const boutonArret = (visible) => { const b = document.getElementById('seArreter'); if (b) b.hidden = !visible; };
+    const boutonArret = (visible) => {
+        const b = document.getElementById('seArreter'), a = document.getElementById('seAvance');
+        if (b) b.hidden = !visible;
+        if (a) { a.hidden = !visible; a.style.setProperty('--avance', '0'); }
+    };
+    /** Un trait sous le champ : combien de sources ont répondu. */
+    const avancer = (part) => document.getElementById('seAvance')?.style.setProperty('--avance', String(part));
 
     async function run(q) {
         q = (q || '').trim();
@@ -406,7 +431,7 @@
                 const nom = s.name || s.id;
                 enAttente = enAttente.filter(n => n !== nom);
                 lastMerged = mergeByTitle(groupesRecus, q);
-                if (repondues === actives.length) boutonArret(false);
+                if (repondues === actives.length) boutonArret(false); else avancer(repondues / actives.length);
                 renderResults(q, { enCours: repondues < actives.length, attendues: enAttente });
             }
         }));
@@ -437,7 +462,7 @@
         zone.innerHTML = `
             <h2 class="se-gname">Dans ta bibliothèque</h2>
             <div class="se-local-grid">${trouves.map(f => `
-                <a class="se-local-item" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
+                <a class="se-local-item" data-id="${MH.esc(f.mangaId)}" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
                     <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy">
                     <span>${MH.esc(f.title || f.mangaId)}</span>
                 </a>`).join('')}</div>`;
@@ -547,11 +572,12 @@
                         status: m.status || null, year: m.year || null,
                         adult: false,   // contenu adulte (audit N20)
                         sources: [], inLibrary: false, libSource: null,
-                        genres: [], langues: [],
+                        genres: [], langues: [], resume: '',
                     });
                 }
                 const w = map.get(key);
                 if (!w.year && m.year) w.year = m.year;
+                if (!w.resume && typeof m.description === 'string') w.resume = m.description;
                 for (const g of [].concat(m.tags || m.genres || [])) {
                     const nom = typeof g === 'string' ? g : (g && (g.name || g.nom));
                     if (nom && !w.genres.some(x => F.cle(x) === F.cle(nom))) w.genres.push(nom);
@@ -633,6 +659,7 @@
             chips += '<div class="se-types" role="group" aria-label="Statut">' +
                 statuts.map(st => c(st, STATUS_LABEL[st] || st, parStatut[st])).join('') + `</div>`;
         }
+        if (chips) chips = `<div class="se-puces">${chips}</div>`;
         chips += panneauFiltres();
         if (window.MHRecherches && API.isLoggedIn() && !opts.enCours && !muettes) {
             chips += `<button type="button" class="se-enreg" data-se-enregistrer title="Enregistrer cette recherche">${MH.icon('bookmark', 18)}<span>Enregistrer</span></button>`;
@@ -677,7 +704,7 @@
             ? `<div class="se-loading se-partiel"><div class="spinner-inline"></div> ${phraseAttente}…</div>`
             : opts.arretee ? `<div class="se-loading se-partiel" role="status">Recherche arrêtée avant la réponse de ${opts.arretee.map(n => `<strong>${MH.esc(n)}</strong>`).join(', ')}. <button type="button" class="btn btn-ghost btn-sm se-relancer">Relancer</button></div>` : '';
 
-        sub.textContent = muettes ? '' : `${works.length} œuvre(s) pour « ${q} »${opts.enCours ? ' (recherche en cours)' : opts.arretee ? ' (recherche arrêtée)' : ''}.`;
+        sub.textContent = muettes ? '' : `${works.length} œuvre(s) pour « ${q} »`;
         if (!opts.enCours) MH.announce?.(`${works.length} résultat(s) pour ${q}`);   // audit A11Y-06
         if (!works.length) {
             // Une correction n'a de sens qu'une fois la recherche finie : la
@@ -702,8 +729,10 @@
                 actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [...(muettes ? [{ libelle: 'Réessayer', onClick: () => run(q) }] : []), { libelle: 'Voir mes sources', href: 'sources.html' }],
             });
         } else {
-            out.innerHTML = chips + bandeauEchec
-                + `<div class="se-grid">${works.map(renderWorkCard).join('')}</div>` + bandeauEnCours;
+            const une = leMeilleur(works, q);
+            out.innerHTML = chips + bandeauEchec + (une ? carteMeilleur(une) : '')
+                + `<div class="se-grid">${(une ? works.slice(1) : works).map(renderWorkCard).join('')}</div>` + bandeauEnCours;
+            if (une) brancherMeilleur(out.querySelector('.se-meilleur'), une, q, opts);
         }
 
         out.querySelector('.se-relancer')?.addEventListener('click', () => run(q));
@@ -762,6 +791,12 @@
         }));
         // Navigation : clic sur une puce de source → cette source ; sinon → source principale.
         out.querySelectorAll('.se-card[data-href]').forEach(card => card.addEventListener('click', async (e) => {
+            const plus = e.target.closest('.se-src-plus');
+            if (plus) {
+                const w = works.find((x) => x.sources[0].id === plus.dataset.id && x.sources[0].source === plus.dataset.source);
+                choisirSource(plus, w, (href) => ouvrirOeuvre(href, card.dataset.nsfw));
+                return;
+            }
             const chip = e.target.closest('.se-src-chip');
             const href = chip ? chip.dataset.href : card.dataset.href;
             if (!href) return;
@@ -769,14 +804,75 @@
             // navigateur : c'est ce que les vrais liens rendent possible.
             if (!card.dataset.nsfw && (e.ctrlKey || e.metaKey || e.shiftKey || e.button > 0)) return;
             e.preventDefault();
-            // Confirmation contenu adulte (audit N20)
-            if (card.dataset.nsfw && !MH.nsfwAllowed?.()) {
-                const ok = await MH.confirm('Cette œuvre est classée contenu adulte (+18). L\'ouvrir quand même ?',
-                    { okText: 'Ouvrir', danger: true, title: 'Contenu adulte' });
-                if (!ok) return;
-            }
-            window.location.href = href;
+            ouvrirOeuvre(href, card.dataset.nsfw);
         }));
+    }
+    async function ouvrirOeuvre(href, adulte) {
+        // Confirmation contenu adulte (audit N20)
+        if (adulte && !MH.nsfwAllowed?.()) {
+            const ok = await MH.confirm('Cette œuvre est classée contenu adulte (+18). L\'ouvrir quand même ?',
+                { okText: 'Ouvrir', danger: true, title: 'Contenu adulte' });
+            if (!ok) return;
+        }
+        window.location.href = href;
+    }
+    /** Présente sur plusieurs sources : on choisit laquelle ouvrir. */
+    async function choisirSource(bouton, w, ouvrir) {
+        try { if (!MH.menuContexte) await MH.charger('assets/js/menu-contexte.js'); } catch (e) { MH.toastErreur(e); return; }
+        const r = bouton.getBoundingClientRect();
+        MH.menuContexte({ x: r.left, y: r.bottom + 6, declencheur: bouton, titre: 'Ouvrir sur',
+            entrees: w.sources.map((s) => ({ ico: s.isNovel ? 'book' : 'catalogue', libelle: s.sourceName || s.source, act: () => ouvrir(serieHref(s.source, s.id)) })) });
+    }
+
+    // ── UXD-106 : le meilleur résultat, en grand ──
+    // Seulement si le titre est bien celui qu'on a tapé, ou commence par lui,
+    // et s'il y a de quoi choisir derrière : sinon la grille suffit.
+    function leMeilleur(works, q) {
+        const w = works[0];
+        return works.length > 2 && scoreTitre(w.title, q) < 4 && (!w.adult || MH.nsfwAllowed?.()) ? w : null;
+    }
+    const principale = (w) => (w.libSource && w.sources.find((s) => s.source === w.libSource.source && s.id === w.libSource.id)) || w.sources[0];
+    const SOURCES_VUES = 4;
+    function carteMeilleur(w) {
+        const p = principale(w), img = MH.brut(MH.cover(w.cover, MH.placeholderCover(p.id)));
+        const faits = [w.year, w.status && STATUS_LABEL[w.status], ...w.genres.slice(0, 3)].filter(Boolean).join(' · ');
+        const suite = w.sources.length - SOURCES_VUES;
+        return MH.html`<article class="se-meilleur affiche" aria-label="Meilleur résultat">
+            <span class="decor" aria-hidden="true"><img src="${img}" alt="" data-repli="${MH.placeholderCover(p.id)}"></span>
+            <a class="se-m-couv" href="${serieHref(p.source, p.id)}" tabindex="-1" aria-hidden="true"><img src="${img}" alt="" data-repli="${MH.placeholderCover(p.id)}"></a>
+            <div class="se-m-dit"><h2>${w.title || p.id}</h2>
+                ${faits ? MH.html`<p class="se-m-faits">${faits}</p>` : ''}
+                ${w.resume ? MH.html`<p class="se-m-resume" lang="">${w.resume.slice(0, 400)}</p>` : ''}</div>
+            <div class="se-m-gestes"><a class="btn btn-primary" href="${serieHref(p.source, p.id)}">Ouvrir la fiche</a>
+                ${w.inLibrary ? MH.html`<span class="se-m-suivie">${MH.brut(MH.icon('check', 18))}<span>Dans ta bibliothèque</span></span>`
+                    : API.isLoggedIn() ? MH.html`<button type="button" class="btn btn-ghost" data-se-suivre>Suivre</button>` : ''}</div>
+            <ul class="se-m-sources" aria-label="Sources">${w.sources.slice(0, SOURCES_VUES).map((s) => MH.html`<li><a href="${serieHref(s.source, s.id)}">${s.sourceName || s.source}</a></li>`)}
+                ${suite > 0 ? MH.html`<li><button type="button" data-se-autres>${suite > 1 ? `${suite} autres sources` : '1 autre source'}</button></li>` : ''}</ul>
+        </article>`.toString();
+    }
+    function brancherMeilleur(el, w, q, opts) {
+        window.MHCouleur?.teinter(el, el.querySelector('.decor img'));
+        const p = principale(w);
+        // Déjà montrée en grand : la rangée du dessus n'a pas à la répéter.
+        const local = document.getElementById('seLocal');
+        if (w.inLibrary && local && !local.hidden) {
+            local.querySelector(`[data-id="${CSS.escape(String(p.id))}"]`)?.remove();
+            local.hidden = !local.querySelector('.se-local-item');
+        }
+        el.querySelector('[data-se-autres]')?.addEventListener('click', (e) => choisirSource(e.currentTarget, w, (href) => ouvrirOeuvre(href, w.adult)));
+        el.querySelector('[data-se-suivre]')?.addEventListener('click', async (e) => {
+            const b = e.currentTarget;
+            b.disabled = true;
+            try {
+                await API.me.addFavorite(p.id, { title: w.title, cover: w.cover || null, source: p.source });
+                favSet.add(String(p.id));
+                w.inLibrary = true; w.libSource = { source: p.source, id: p.id };
+                if (!MH.signalerDoublonAjout?.(w.title, p.source, p.id)) MH.toast('Ajouté à ta bibliothèque');
+                if (dernierRendu?.q !== q) return;
+                renderResults(q, dernierRendu.opts || opts);
+                document.querySelector('.se-meilleur .btn-primary')?.focus();
+            } catch (err) { b.disabled = false; MH.toastErreur(err); }
+        });
     }
 
     // ── DEC-02 : le panneau des filtres avancés ──
@@ -857,14 +953,17 @@
 
     function renderWorkCard(w) {
         // Source principale : celle en bibliothèque si dispo, sinon la première.
-        const primary = w.libSource ? w.sources.find(s => s.source === w.libSource.source && s.id === w.libSource.id) || w.sources[0] : w.sources[0];
+        const primary = principale(w);
         const primaryHref = serieHref(primary.source, primary.id);
         // UXD-47 : le statut est écrit sous le titre et les sources sont nommées
         // dessous ; les répéter sur l'image cachait la couverture.
         const lib = w.inLibrary ? `<div class="se-lib-badge">Dans ta bibliothèque</div>` : '';
         const meta = [w.year, w.status && STATUS_LABEL[w.status]].filter(Boolean).join(' · ');
-        const srcChips = w.sources.map((s) =>
-            `<a class="se-src-chip ${s.isNovel ? 'novel' : ''}" href="${serieHref(s.source, s.id)}" data-href="${serieHref(s.source, s.id)}">${MH.esc(s.sourceName || s.source)}</a>`).join('');
+        // Une source : son nom. Plusieurs : leur nombre, et le choix au clic.
+        const s = w.sources[0];
+        const srcChips = w.sources.length > 1
+            ? `<button type="button" class="se-src-plus" aria-haspopup="menu" data-id="${MH.esc(s.id)}" data-source="${MH.esc(s.source)}">${w.sources.length} sources</button>`
+            : `<a class="se-src-chip" href="${serieHref(s.source, s.id)}" data-href="${serieHref(s.source, s.id)}">${MH.esc(s.sourceName || s.source)}</a>`;
         const nsfw = w.adult && !MH.nsfwAllowed?.() ? ' data-nsfw="1"' : '';
         return `
         <div class="se-card" data-href="${primaryHref}"${nsfw}>
