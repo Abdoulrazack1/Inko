@@ -3,7 +3,8 @@
 (function () {
     'use strict';
     const MH = window.MH;
-    const D_ABORD = 3;
+    // Une couleur par lignée : 2.9, 2.8… se distinguent d'un coup d'œil.
+    const TEINTES = [75, 230, 150, 295, 20, 200, 340];
 
     /** Gras et code du Markdown, sur un texte DÉJÀ échappé. */
     const enrichir = (t) => MH.esc(t).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
@@ -56,18 +57,31 @@
             versions = await r.json();
         } catch (e) { MH.poserEtatErreur(el, e, { onRetry: afficher }); return; }
         const ici = await versionInstallee();
-        const peindre = (n) => {
-            el.innerHTML = MH.html`${versions.slice(0, n).map((v) => MH.html`<article class="ve-version" id="v${v.v}" lang="fr"><div class="ve-cote">${numero(v.v)}${v.v === ici ? MH.html`<span class="ve-ici">Ta version</span>` : ''}</div>
-                <div class="ve-corps"><p class="ve-titre">${v.titre}</p>${MH.brut(corps(v.blocs))}</div></article>`)}
-                ${n < versions.length && MH.html`<button type="button" class="btn btn-secondary" id="veSuite">Voir les versions précédentes</button>`}`;
-            document.getElementById('veSuite')?.addEventListener('click', () => {
-                peindre(versions.length);
-                const suivante = el.querySelectorAll('.ve-version')[n];
-                suivante.tabIndex = -1;
-                suivante.focus();
-            });
-        };
-        peindre(D_ABORD);
+        const nav = document.getElementById('veNav');
+        const lignees = [...new Set(versions.map((v) => v.v.split('.').slice(0, 2).join('.')))];
+        const teinte = (v) => TEINTES[lignees.indexOf(v.v.split('.').slice(0, 2).join('.')) % TEINTES.length];
+        nav.innerHTML = MH.html`<ol>${versions.map((v) => MH.html`<li><a href="#v${v.v}"><b>${v.v}</b><small lang="fr">${v.titre}</small></a></li>`)}</ol>`.toString();
+
+        /** Une version à la fois : celle de l'adresse, sinon la dernière. */
+        function peindre(change) {
+            const v = versions.find((x) => '#v' + x.v === location.hash) || versions[0];
+            const avant = versions[versions.indexOf(v) + 1];
+            for (const a of nav.querySelectorAll('a')) {
+                const oui = a.hash === '#v' + v.v;
+                if (oui) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+                // Seule la liste défile, jamais la page.
+                if (oui) nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, top: a.offsetTop - nav.clientHeight / 2, behavior: 'instant' });
+            }
+            el.innerHTML = MH.html`<article class="ve-version" id="v${v.v}" lang="fr" tabindex="-1">
+                <header class="ve-affiche signe-genre" data-signe="新" style="${'--genre-h:' + teinte(v)}">${numero(v.v)}<p class="ve-titre">${v.titre}</p>${v.v === ici ? MH.html`<span class="ve-ici">Ta version</span>` : ''}</header>
+                <div class="ve-corps">${MH.brut(corps(v.blocs))}</div>
+                ${avant ? MH.html`<a class="ve-avant" href="#v${avant.v}"><span><small>Version précédente</small><b>${avant.v}</b>${avant.titre}</span>${MH.brut(MH.icon('chevron', 20))}</a>` : ''}</article>`.toString();
+            if (!change) return;
+            scrollTo({ top: 0, behavior: 'instant' });
+            /** @type {HTMLElement} */ (el.firstElementChild).focus({ preventScroll: true });
+        }
+        window.addEventListener('hashchange', () => peindre(true));
+        peindre(false);
     }
     document.addEventListener('DOMContentLoaded', () => { MH.initPage('versions'); afficher(); });
     window.MHVersions = { corps };

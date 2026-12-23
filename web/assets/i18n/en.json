@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Version précédente": "Previous version",
     "Glisse une série, ou déplace-la avec les flèches.": "Drag a series, or move it with the arrow keys.",
     "De quoi as-tu besoin ?": "What do you need?",
     "Une source, le téléphone…": "A source, the phone…",
@@ -2825,7 +2826,6 @@
     "Ce qui a changé, version par version": "What changed, version by version",
     "Ce qui a changé dans Inko, version par version.": "What changed in Inko, version by version.",
     "Fichiers de l’application": "App files",
-    "Voir les versions précédentes": "Show earlier versions",
     "La liste des versions n’est pas disponible.": "The version list is unavailable.",
     "Ta version": "Your version",
     "Connexion non enregistrée": "Sign-in not saved",
