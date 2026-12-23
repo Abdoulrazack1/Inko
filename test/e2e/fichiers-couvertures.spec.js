@@ -3,6 +3,7 @@
 // La liste est simulée ; rien n'est écrit sur le hub.
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
+const { bloquantes } = require('../helpers/axe');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
 const fichier = (id, title, type, o = {}) => ({ id, title, type, size: 1572864, cover: null, createdAt: `2026-11-${10 + id}T10:00:00Z`, meta: {}, ...o });
@@ -69,4 +70,46 @@ test('au-delà de douze fichiers, on cherche par titre ou auteur', async ({ page
     await expect(page.locator('.im-title')).toHaveText(['Le Comte de Monte-Cristo']);
     await page.getByRole('searchbox', { name: 'Chercher dans mes fichiers' }).fill('zzz');
     await expect(page.getByText('Aucun fichier ne correspond.')).toBeVisible();
+});
+
+const CINQ = [fichier(1, 'Le Comte de Monte-Cristo', 'epub', { meta: { auteurs: ['Alexandre Dumas'] } }), fichier(2, 'Berserk T. 2', 'cbz'), fichier(3, 'Berserk T. 1', 'cbz')];
+test('reprendre : le dernier livre ouvert, sinon le tome suivant', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ouvrir(page, FICHIERS);
+    const reprise = page.getByRole('region', { name: 'Reprendre la lecture' });
+    await expect(reprise.getByRole('heading')).toHaveText('Le Comte de Monte-Cristo');
+    await expect(reprise.locator('p')).toHaveText('Alexandre Dumas · 25 % lu');
+    await expect(reprise.getByRole('link', { name: 'Continuer la lecture' })).toHaveAttribute('href', 'localreader.html?id=1&type=epub');
+    // L'ajout reste à côté, sans disputer le bouton principal.
+    await expect(page.locator('#imChoisir')).toHaveClass(/btn-secondary/);
+    // Le livre fini laisse la place au tome suivant.
+    await ouvrir(page, CINQ.map((f) => (f.id === 1 ? { ...f, id: 11 } : f)));
+    await expect(reprise.getByRole('heading')).toHaveText('Berserk');
+    await expect(reprise.locator('p')).toHaveText('Tome 2 · À commencer');
+    await expect(reprise.getByRole('link', { name: 'Commencer' })).toHaveAttribute('href', 'localreader.html?id=2&type=cbz');
+});
+
+test('page vide : le rayon, un seul grand bouton, trois autres chemins', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await ouvrir(page, []);
+    await expect(page.locator('.im-rayon li:visible')).toHaveCount(9);
+    await expect(page.locator('main .btn-primary:visible')).toHaveCount(1);
+    await expect(page.locator('.im-chemins a')).toHaveCount(3);
+    await expect(page.locator('.im-reprise')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const { nombre, rapport } = await bloquantes(page);
+    expect(nombre, rapport).toBe(0);
+});
+
+test('un fichier survole la page : elle dit qu’on peut lâcher', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await ouvrir(page, FICHIERS);
+    const survol = (type) => page.evaluate((t) => {
+        const d = new DataTransfer(); d.items.add(new File(['x'], 'essai.pdf'));
+        document.querySelector('footer').dispatchEvent(new DragEvent(t, { dataTransfer: d, bubbles: true, cancelable: true }));
+    }, type);
+    await survol('dragover');
+    await expect(page.locator('.im-voile')).toBeVisible();
+    await survol('dragleave');
+    await expect(page.locator('.im-voile')).toBeHidden();
 });

@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "D’autres façons de remplir ta bibliothèque": "Other ways to fill your library",
+    "Des livres libres de droits": "Free classic books",
+    "Des milliers de classiques, sans rien importer.": "Thousands of classics, nothing to import.",
+    "Comment ça marche ?": "How does it work?",
+    "Dossiers entiers, séries, formats.": "Whole folders, series, formats.",
+    "Dépose pour ajouter à tes fichiers": "Drop to add to your files",
+    "À commencer": "Not started",
+    "Continuer la lecture": "Continue reading",
     "Voir la série": "View series",
     "Komga, Kavita, Suwayomi, Calibre-Web ou un catalogue OPDS : leurs œuvres rejoignent le catalogue, avec le suivi et les téléchargements d’Inko. Toutes les personnes de ce hub les verront.": "Komga, Kavita, Suwayomi, Calibre-Web or an OPDS catalogue: their titles join the catalogue, with Inko’s tracking and downloads. Everyone on this hub will see them.",
     "Des extensions publiées par d’autres. Leur code s’exécute sur ce serveur : n’ajoute que des dépôts dont tu connais l’auteur.": "Extensions published by others. Their code runs on this server: only add repositories whose author you know.",
@@ -4834,6 +4842,9 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Tome ([\\d.,]+) · (\\d+) % lu$", "Volume $1 · $2% read"],
+      ["^Tome ([\\d.,]+) · À commencer$", "Volume $1 · Not started"],
+      ["^(.+) · (\\d+) % lu$", "$1 · $2% read"],
       ["^N° (\\d+) sur (.+)$", "No. $1 on $2"],
       ["^Les plus populaires sur (.+)$", "Most popular on $1"],
       ["^Réinstaller (.+)$", "Reinstall $1"],

@@ -6,6 +6,10 @@
     let vue = null;   // la liste affichée (fichiers-liste.js)
     let presents = [];
 
+    // Le rayon de la page vide : un dos par format lu. Nom, teinte, largeur, hauteur.
+    /** @type {[string, number, number, number][]} */
+    const DOS = [['EPUB', 250, 46, 196], ['CBZ', 25, 34, 172], ['PDF', 145, 54, 208], ['MOBI', 310, 32, 164], ['AZW3', 80, 40, 188], ['CBR', 195, 34, 176], ['DOCX', 275, 44, 200], ['FB2', 350, 32, 168]];
+
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('bibliotheque');
         const body = document.getElementById('imBody');
@@ -17,6 +21,8 @@
         }
         const parAdresse = !(window.INKO_AUTONOME && !window.INKO_HUB);
         body.innerHTML = MH.html`
+            <div class="im-haut">
+            <div id="imReprise"></div>
             <section class="im-drop" id="imDrop" aria-label="Ajouter des fichiers">
                 <span class="im-drop-ico" aria-hidden="true">${MH.brut(MH.icon('upload', 28))}</span>
                 <div class="im-drop-texte">
@@ -35,23 +41,32 @@
                     <div><input type="url" class="champ" id="imLien" placeholder="https://…/livre.epub" autocomplete="off" required>
                     <button class="btn btn-secondary">Importer</button></div>
                 </form>
+                <ul class="im-rayon" aria-hidden="true">${DOS.map(([nom, teinte, l, h]) => MH.html`<li style="--livre-h:${teinte};width:${l}px;height:${h}px">${nom}</li>`)}<li class="im-place">${MH.brut(MH.icon('plus', 20))}</li></ul>
             </section>
+            </div>
+            <nav class="im-chemins" aria-label="D’autres façons de remplir ta bibliothèque">
+                <a class="chemin" href="parametres.html#btnImportListe"><span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon('envoi', 22))}</span><span class="chemin-texte"><b>Reprendre ta liste</b><small>MyAnimeList, AniList, Mihon, Goodreads…</small></span></a>
+                <a class="chemin" href="sources.html"><span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon('globe', 22))}</span><span class="chemin-texte"><b>Des livres libres de droits</b><small>Des milliers de classiques, sans rien importer.</small></span></a>
+                <a class="chemin" href="aide.html#lire-mes-propres-fichiers"><span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon('fileText', 22))}</span><span class="chemin-texte"><b>Comment ça marche ?</b><small>Dossiers entiers, séries, formats.</small></span></a>
+            </nav>
             <!-- Audit AMEL-103 : file d'attente, un état par fichier -->
             <section class="im-queue" id="imQueue" aria-label="Import en cours" hidden></section>
             <div class="im-list" id="imList"></div>`;
+        // Sur la page entière, menu et en-tête compris.
+        document.body.insertAdjacentHTML('beforeend', '<div class="im-voile" aria-hidden="true"><p class="signe-genre" data-signe="本" style="--genre-h:85">Dépose pour ajouter à tes fichiers</p></div>');
 
         const input = document.getElementById('imFile');
         document.getElementById('imChoisir').addEventListener('click', () => input.click());
         input.addEventListener('change', () => { handleFiles(input.files); input.value = ''; });
         // Toute la page accepte un dépôt : à côté de la zone, le navigateur
         // quittait Inko pour ouvrir le fichier.
-        const drop = document.getElementById('imDrop');
+        const survol = (oui) => document.body.classList.toggle('im-depot', oui);
         const avecFichiers = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
-        document.addEventListener('dragover', (e) => { if (avecFichiers(e)) { e.preventDefault(); drop.classList.add('drag'); } });
-        document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) drop.classList.remove('drag'); });
+        document.addEventListener('dragover', (e) => { if (avecFichiers(e)) { e.preventDefault(); survol(true); } });
+        document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) survol(false); });
         document.addEventListener('drop', async (e) => {
             if (!avecFichiers(e)) return;
-            e.preventDefault(); drop.classList.remove('drag');
+            e.preventDefault(); survol(false);
             // FMT-04 : un dossier déposé est parcouru en entier, sous-dossiers compris.
             handleFiles(await fichiersDeposes(e.dataTransfer));
         });
@@ -67,7 +82,7 @@
         document.getElementById('imQueue').addEventListener('click', (e) => {
             if (/** @type {HTMLElement} */ (e.target).closest('#imQFermer')) renderQueue([]);
         });
-        vue = MH.fichiersListe.creer({ zone: document.getElementById('imList'), actions: { fiche: ouvrirFiche, supprimer, recharger: () => loadList() } });
+        vue = MH.fichiersListe.creer({ zone: document.getElementById('imList'), reprise: document.getElementById('imReprise'), actions: { fiche: ouvrirFiche, supprimer, recharger: () => loadList() } });
 
         document.getElementById('imAdresse').addEventListener('submit', (e) => {
             e.preventDefault();
@@ -419,8 +434,11 @@
         }
         presents = items;
         document.getElementById('imDrop').classList.toggle('vide', !items.length);
+        document.body.classList.toggle('im-rien-encore', !items.length);
+        document.getElementById('imChoisir').classList.toggle('btn-primary', !items.length);
+        document.getElementById('imChoisir').classList.toggle('btn-secondary', !!items.length);
         // Rien à montrer : la zone d'ajout prend la place, avec le geste à faire.
-        if (!items.length) { list.innerHTML = ''; return; }
+        if (!items.length) { list.innerHTML = ''; vue.peindre([], quota); return; }
         vue.peindre(items, quota);
     }
 

@@ -53,7 +53,9 @@
     // Un fichier sans image garde une vraie couverture : son titre, bien composé.
     const couverture = (it, titre) => (it.cover
         ? MH.html`<img src="${urlCouverture(it.cover)}" alt="" loading="lazy" decoding="async">`
-        : MH.html`<span class="im-nue"><b>${titre}</b><i>${it.type}</i></span>`);
+        : MH.html`<span class="im-nue" style="--livre-h:${teinteDe(it.meta?.serie || it.title)}"><b>${titre}</b><i>${it.type}</i></span>`);
+    // Sans image, une reliure de toile : sa teinte vient du titre, elle ne change donc pas.
+    const teinteDe = (s) => (([...String(s || '')].reduce((n, c) => (n * 31 + (c.codePointAt(0) || 0)) % 9973, 7) * 137.5) % 360).toFixed(0);
     const jauge = (v) => (v > 0 && v < 0.98 ? MH.html`<span class="im-avance"><i style="width:${Math.round(v * 100)}%"></i></span>` : '');
     const etatDe = (v) => (v >= 0.98 ? 'Lu' : v > 0 ? `${Math.max(1, Math.round(v * 100))} % lu` : '');
 
@@ -83,10 +85,39 @@
     }
 
     /**
-     * @param {{ zone: HTMLElement, actions: { fiche: (it: any) => void, supprimer: (it: any) => void, recharger: () => void } }} o
+     * Ce qu'on reprend en premier : le dernier livre ouvert s'il n'est pas fini,
+     * sinon le tome suivant de sa série.
+     * @returns {{ it: any, v: number, serie: any } | null}
+     */
+    function aReprendre(items, lus) {
+        const { series } = grouper(items);
+        const ouverts = items.filter((it) => lus[it.id]?.at).sort((a, b) => lus[b.id].at - lus[a.id].at);
+        for (const it of ouverts) {
+            const serie = series.find((s) => s.tomes.some((t) => t.id === it.id)) || null;
+            const v = part(lus[it.id]);
+            if (v < 0.98) return { it: serie ? serie.tomes.find((t) => t.id === it.id) : it, v, serie };
+            const i = serie ? serie.tomes.findIndex((t) => t.id === it.id) : -1;
+            const suivant = i >= 0 ? serie.tomes.slice(i + 1).find((t) => part(lus[t.id]) < 0.98) : null;
+            if (suivant) return { it: suivant, v: part(lus[suivant.id]), serie };
+        }
+        return null;
+    }
+    function carteReprise({ it, v, serie }) {
+        const titre = serie ? serie.nom : it.title, img = it.cover ? urlCouverture(it.cover) : '';
+        const faits = [serie ? `Tome ${it.tome}` : (it.meta?.auteurs || []).slice(0, 2).join(', '), v > 0 ? etatDe(v) : 'À commencer'].filter(Boolean).join(' · ');
+        return MH.html`<section class="im-reprise affiche" aria-label="Reprendre la lecture">
+            ${img ? MH.html`<span class="decor" aria-hidden="true"><img src="${img}" alt=""></span>` : ''}
+            <a class="im-r-couv" href="${lien(it)}" tabindex="-1" aria-hidden="true">${couverture(it, titre)}</a>
+            <div class="im-r-dit"><h2>${titre}</h2><p>${faits}</p>
+                ${v > 0 ? MH.html`<span class="im-r-jauge" aria-hidden="true"><i style="width:${Math.max(2, Math.round(v * 100))}%"></i></span>` : ''}
+                <a class="btn btn-primary" href="${lien(it)}">${v > 0 ? 'Continuer la lecture' : 'Commencer'}</a></div></section>`;
+    }
+
+    /**
+     * @param {{ zone: HTMLElement, reprise?: HTMLElement|null, actions: { fiche: (it: any) => void, supprimer: (it: any) => void, recharger: () => void } }} o
      * @returns {{ peindre: (items: any[], quota: any) => void }}
      */
-    function creer({ zone, actions }) {
+    function creer({ zone, reprise = null, actions }) {
         let items = [], quota = null, filtre = '';
         const serieOuverte = (series) => {
             const m = /^#serie=(.+)$/.exec(location.hash);
@@ -116,6 +147,12 @@
 
         function peindre(nouveaux, nouveauQuota) {
             if (nouveaux) { items = nouveaux; quota = nouveauQuota; }
+            if (reprise) {
+                const r = aReprendre(items, avancements());
+                reprise.innerHTML = r ? String(carteReprise(r)) : '';
+                window.MHCouleur?.teinter(/** @type {HTMLElement} */ (reprise.firstElementChild), /** @type {HTMLImageElement} */ (reprise.querySelector('.decor img')));
+            }
+            if (!items.length) return;
             const ouverte = serieOuverte(grouper(items).series);
             const n = ouverte ? ouverte.tomes.length : items.length;
             const pct = quota && quota.total ? Math.min(100, Math.round((quota.utilise / quota.total) * 100)) : 0;
@@ -174,5 +211,5 @@
         return { peindre };
     }
 
-    MH.fichiersListe = { creer, grouper, part, urlCouverture, fmtSize };
+    MH.fichiersListe = { creer, grouper, part, aReprendre, urlCouverture, fmtSize };
 })();
