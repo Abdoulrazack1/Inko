@@ -61,20 +61,30 @@ test('la clé de cache est construite sur les valeurs BORNÉES', () => {
     assert.ok(rech, 'la recherche doit borner avant de construire sa clé');
     assert.ok(!/limiteBrute/.test(rech[0].split('const k =')[1] || ''),
         'la clé ne doit pas contenir la valeur brute');
-
-    const chap = /const limit = borner\(req\.query\.limit[\s\S]*?const k = `c:[^`]*`;/.exec(SRC);
-    assert.ok(chap, 'les chapitres aussi');
-    assert.match(chap[0], /\$\{limit \?\? ''\}:\$\{offset\}/,
-        'la clé des chapitres doit porter les valeurs bornées');
 });
 
-test('l’extension ne reçoit plus la requête entière', () => {
-    // `req.query` partait tel quel : tout parametre inconnu, y compris une
-    // limite absurde, traversait jusqu'au site scrapé.
-    assert.ok(!/getChapters\(req\.params\.id, req\.query\)/.test(SRC),
-        'la requête brute ne doit plus être relayée');
-    assert.match(SRC, /const demande = \{ \.\.\.req\.query, offset \};/,
-        'une demande bornée doit être construite');
-    assert.match(SRC, /getChapters\(req\.params\.id, demande\)/,
-        'et c’est elle qui part à l’extension');
+// Les chapitres, éprouvés sur le vrai contrôleur avec une source d'essai :
+// ce qu'elle reçoit dit à la fois la borne et la clé de cache.
+test('chapitres : limite et départ bornés avant de servir de clé et de partir à l’extension', async () => {
+    const recus = [], source = {
+        id: 'essai-bornes', name: 'Essai', capabilities: ['chapters'],
+        getChapters: async (id, demande) => { recus.push([id, demande]); return { total: 0, results: [] }; },
+    };
+    const loader = require('../extensions/loader'), vrai = loader.get;
+    loader.get = (id) => (id === source.id ? source : vrai(id));
+    try {
+        const { chapters } = require('../controllers/manga.controller');
+        const demander = async (id, query) => {
+            recus.length = 0;
+            for (const q of [].concat(query)) {
+                await new Promise((ok, ko) => chapters({ params: { id }, query: { source: source.id, ...q }, headers: {} },
+                    { json: ok, status() { return this; } }, ko));
+            }
+            return recus.map(([, d]) => [d.limit, d.offset]);
+        };
+        assert.deepStrictEqual(await demander('a', [{ limit: '99999' }, { limit: '2000' }, { limit: '5000' }]), [[2000, 0]], 'trois limites absurdes, une seule entrée, un seul appel');
+        assert.deepStrictEqual(await demander('b', [{ limit: 'abc1' }, { limit: 'abc2' }, {}]), [[undefined, 0]], 'une limite illisible vaut « aucune », sans créer sa propre entrée');
+        assert.deepStrictEqual(await demander('c', [{ offset: '-5' }, { offset: 'x' }]), [[undefined, 0]], 'un départ négatif ou illisible devient zéro');
+        assert.deepStrictEqual(await demander('d', [{ limit: '10' }, { limit: '20' }, { lang: 'en' }]), [[10, 0], [20, 0], [undefined, 0]], 'deux demandes vraiment différentes restent distinctes');
+    } finally { loader.get = vrai; }
 });

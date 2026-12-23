@@ -27,6 +27,7 @@ const Mots      = require('../controllers/mots.controller');            // STA-1
 const Profile = require('../controllers/profile.controller');
 const Local   = require('../controllers/local.controller');
 const Opds    = require('../controllers/opds.controller');
+const OpdsLecture = require('../controllers/opds-lecture.controller');   // INT-01
 const Flux    = require('../controllers/flux.controller');
 const Koreader = require('../controllers/koreader.controller');   // INT-02
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
@@ -442,7 +443,7 @@ router.get   ('/me/api-tokens',           auth.authRequired, JetonsApi.lister);
 router.post  ('/me/api-tokens',           auth.authRequired, writeLimiter, schema({ nom: T.texte(1000), portee: T.texte(16), jours: T.numero() }), JetonsApi.creer);
 router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer);
 
-// ── FEA-28 : catalogue OPDS des fichiers importés, pour les liseuses ──
+// ── FEA-28, INT-01 : catalogue OPDS de la bibliothèque et des fichiers, pour les liseuses ──
 // L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
 // n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce
 // jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une
@@ -450,8 +451,25 @@ router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer)
 // jetons au hasard l'est après 12 refus.
 router.get   ('/me/opds',                 auth.authRequired, Opds.etat);
 router.post  ('/me/opds',                 auth.authRequired, schema({}), Opds.creer);
+router.put   ('/me/opds',                 auth.authRequired, writeLimiter, schema({ progression: T.booleen().requis() }), Opds.regler);
 router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
-router.get   ('/opds',                    authLimiter, Opds.authOpds, Opds.catalogue);
+router.get   ('/opds',                    authLimiter, Opds.authOpds, OpdsLecture.racine);
+router.get   ('/opds/recherche.xml',      authLimiter, Opds.authOpds, OpdsLecture.descriptionRecherche);
+router.get   ('/opds/rayon/:rayon',       authLimiter, Opds.authOpds, OpdsLecture.rayon);
+router.get   ('/opds/liste/:id',          authLimiter, Opds.authOpds, OpdsLecture.liste);
+router.get   ('/opds/serie/:source/:id',  authLimiter, Opds.authOpds, OpdsLecture.serie);
+router.get   ('/opds/chapitre/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.chapitre);
+// Les mêmes rayons en OPDS 2.0 (JSON). Les fichiers, eux, n'ont qu'une adresse.
+router.get   ('/opds/v2',                 authLimiter, Opds.authOpds, OpdsLecture.racine);
+router.get   ('/opds/v2/rayon/:rayon',    authLimiter, Opds.authOpds, OpdsLecture.rayon);
+router.get   ('/opds/v2/liste/:id',       authLimiter, Opds.authOpds, OpdsLecture.liste);
+router.get   ('/opds/v2/serie/:source/:id', authLimiter, Opds.authOpds, OpdsLecture.serie);
+router.get   ('/opds/v2/chapitre/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.chapitre);
+router.get   ('/opds/page/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.page);
+router.get   ('/opds/manifeste/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.manifeste);
+router.get   ('/opds/cbz/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.cbz);
+router.get   ('/opds/epub/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.epub);
+router.get   ('/opds/couverture/:source/:serie', authLimiter, Opds.authOpds, OpdsLecture.couverture);
 router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
 router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
 // MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties. Le jeton est

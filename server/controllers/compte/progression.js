@@ -37,58 +37,62 @@ async function getAllProgress(req, res, next) {
 
 async function setProgress(req, res, next) {
     try {
-        const { chapterId, chapter, page, totalPages, source } = req.body;
-        const mangaId = req.params.mangaId;
-        // total_pages (audit HIST2) : persiste le vrai nombre de pages du
-        // chapitre pour que le profil calcule un % exact au lieu de deviner 20.
-        const tp = Number.isFinite(parseInt(totalPages, 10)) && parseInt(totalPages, 10) > 0
-            ? parseInt(totalPages, 10) : null;
-        // Audit AMEL-29 : le dernier écrivain gagnait, sans comparaison de
-        // dates. Deux appareils qui lisent la même série — un téléphone hors
-        // ligne qui rejoue sa file au retour du réseau, une tablette restée
-        // ouverte — pouvaient donc faire RECULER la progression : l'écriture
-        // arrivée en dernier écrasait la plus avancée.
-        //
-        // `updated_at` sert d'arbitre. `clientAt` est la date à laquelle le
-        // client a réellement lu ; sans elle on retombe sur l'heure du serveur,
-        // ce qui reste le comportement d'avant.
-        //
-        // La comparaison est faite DANS le UPDATE, pas en JS : deux requêtes
-        // concurrentes sur la même ligne s'entrelaceraient entre le SELECT et
-        // l'UPDATE, et on retomberait sur le défaut qu'on corrige.
-        // Chapitre précédemment enregistré : l'événement « lu » ne part qu'au
-        // CHANGEMENT de chapitre. Avant, chaque page tournée (sauvegarde
-        // débouncée) en créait un — l'activité et les statistiques comptaient
-        // 69 lectures pour une semaine de 19 chapitres.
-        const [[avant]] = await pool.query(
-            'SELECT chapter_id FROM progress WHERE user_id = ? AND manga_id = ?', [req.user.id, mangaId]);
-        // DAT-21 : une date venue du FUTUR (horloge d'appareil déréglée) gagnait
-        // contre toutes les suivantes : la position restait figée sur tous les
-        // appareils, et chaque enregistrement répondait pourtant « réussi ».
-        // Une date lointaine (2150) faisait même échouer la requête. La date
-        // du client est donc bornée par celle du serveur.
-        const clientAt = Number.isFinite(Date.parse(req.body.clientAt || ''))
-            ? new Date(Math.min(Date.parse(req.body.clientAt), Date.now())) : null;
-        await pool.query(
-            `INSERT INTO progress (user_id, manga_id, chapter_id, chapter_number, page, total_pages, source, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))
-             ON DUPLICATE KEY UPDATE
-                chapter_id     = IF(VALUES(updated_at) >= updated_at, VALUES(chapter_id),     chapter_id),
-                chapter_number = IF(VALUES(updated_at) >= updated_at, VALUES(chapter_number), chapter_number),
-                page           = IF(VALUES(updated_at) >= updated_at, VALUES(page),           page),
-                total_pages    = IF(VALUES(updated_at) >= updated_at, VALUES(total_pages),    total_pages),
-                source         = IF(VALUES(updated_at) >= updated_at, COALESCE(VALUES(source), source), source),
-                updated_at     = GREATEST(updated_at, VALUES(updated_at))`,
-            [req.user.id, mangaId, chapterId || null, numeroChapitre(chapter), page || 1, tp, source || null, clientAt]
-        );
-        await noterPositionAppareil(req, mangaId, { chapterId, chapter, page, tp, source, clientAt });
-        await enregistrerHistorique(req.user.id, mangaId, chapterId, chapter, page, source);
-        if (!avant || avant.chapter_id !== (chapterId || null)) {
-            await pushEvent(req.user.id, 'read',
-                { mangaId, source, chapterId, metadata: { chapter, page } }, req);
-        }
+        await enregistrerPosition(req, req.params.mangaId, req.body);
         res.json({ ok: true });
     } catch (e) { next(e); }
+}
+
+/** Écrit la position d'une série. Aussi appelée quand une liseuse tourne les pages (INT-01). */
+async function enregistrerPosition(req, mangaId, corps) {
+    const { chapterId, chapter, page, totalPages, source } = corps;
+    // total_pages (audit HIST2) : persiste le vrai nombre de pages du
+    // chapitre pour que le profil calcule un % exact au lieu de deviner 20.
+    const tp = Number.isFinite(parseInt(totalPages, 10)) && parseInt(totalPages, 10) > 0
+        ? parseInt(totalPages, 10) : null;
+    // Audit AMEL-29 : le dernier écrivain gagnait, sans comparaison de
+    // dates. Deux appareils qui lisent la même série — un téléphone hors
+    // ligne qui rejoue sa file au retour du réseau, une tablette restée
+    // ouverte — pouvaient donc faire RECULER la progression : l'écriture
+    // arrivée en dernier écrasait la plus avancée.
+    //
+    // `updated_at` sert d'arbitre. `clientAt` est la date à laquelle le
+    // client a réellement lu ; sans elle on retombe sur l'heure du serveur,
+    // ce qui reste le comportement d'avant.
+    //
+    // La comparaison est faite DANS le UPDATE, pas en JS : deux requêtes
+    // concurrentes sur la même ligne s'entrelaceraient entre le SELECT et
+    // l'UPDATE, et on retomberait sur le défaut qu'on corrige.
+    // Chapitre précédemment enregistré : l'événement « lu » ne part qu'au
+    // CHANGEMENT de chapitre. Avant, chaque page tournée (sauvegarde
+    // débouncée) en créait un — l'activité et les statistiques comptaient
+    // 69 lectures pour une semaine de 19 chapitres.
+    const [[avant]] = await pool.query(
+        'SELECT chapter_id FROM progress WHERE user_id = ? AND manga_id = ?', [req.user.id, mangaId]);
+    // DAT-21 : une date venue du FUTUR (horloge d'appareil déréglée) gagnait
+    // contre toutes les suivantes : la position restait figée sur tous les
+    // appareils, et chaque enregistrement répondait pourtant « réussi ».
+    // Une date lointaine (2150) faisait même échouer la requête. La date
+    // du client est donc bornée par celle du serveur.
+    const clientAt = Number.isFinite(Date.parse(corps.clientAt || ''))
+        ? new Date(Math.min(Date.parse(corps.clientAt), Date.now())) : null;
+    await pool.query(
+        `INSERT INTO progress (user_id, manga_id, chapter_id, chapter_number, page, total_pages, source, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, COALESCE(?, CURRENT_TIMESTAMP))
+         ON DUPLICATE KEY UPDATE
+            chapter_id     = IF(VALUES(updated_at) >= updated_at, VALUES(chapter_id),     chapter_id),
+            chapter_number = IF(VALUES(updated_at) >= updated_at, VALUES(chapter_number), chapter_number),
+            page           = IF(VALUES(updated_at) >= updated_at, VALUES(page),           page),
+            total_pages    = IF(VALUES(updated_at) >= updated_at, VALUES(total_pages),    total_pages),
+            source         = IF(VALUES(updated_at) >= updated_at, COALESCE(VALUES(source), source), source),
+            updated_at     = GREATEST(updated_at, VALUES(updated_at))`,
+        [req.user.id, mangaId, chapterId || null, numeroChapitre(chapter), page || 1, tp, source || null, clientAt]
+    );
+    await noterPositionAppareil(req, mangaId, { chapterId, chapter, page, tp, source, clientAt });
+    await enregistrerHistorique(req.user.id, mangaId, chapterId, chapter, page, source);
+    if (!avant || avant.chapter_id !== (chapterId || null)) {
+        await pushEvent(req.user.id, 'read',
+            { mangaId, source, chapterId, metadata: { chapter, page } }, req);
+    }
 }
 
 // ── Historique de progression (audit AMEL-28) ────────────────
@@ -142,6 +146,7 @@ async function enregistrerHistorique(userId, mangaId, chapterId, chapter, page, 
 // vient de l'appairage, sinon du navigateur (« Chrome sur Windows ») : c'est
 // ce que l'utilisateur reconnaît dans la liste de ses sessions.
 async function appareilDe(req) {
+    if (req.appareil) return req.appareil;   // déjà connu : une liseuse (INT-01)
     if (req.deviceId) {
         const [[d]] = await pool.query('SELECT nom FROM devices WHERE id = ?', [req.deviceId]);
         return { id: 'dev:' + req.deviceId, nom: d?.nom || 'Appareil appairé' };
@@ -243,29 +248,29 @@ function ajusterNonLus(uid, mangaId, delta) {
     ).catch(() => { /* colonne absente : sans gravité */ });
 }
 
+async function marquerLu(req, { mangaId, chapterId, chapter }) {
+    const [r] = await pool.query(
+        `INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number)
+         VALUES (?, ?, ?, ?)`,
+        [req.user.id, mangaId, chapterId, numeroChapitre(chapter)]
+    );
+    if (!r.affectedRows) return;
+    // `pushEvent` ne lit que `mangaId`, `chapterId`, `source` et `metadata`.
+    // `chapter` posé à côté partait donc à la poubelle, en silence : tout
+    // chapitre coché depuis la liste produisait un événement sans son numéro,
+    // et l'historique affichait « Chapitre ? » pour toujours. Mesuré sur un
+    // compte réel : 14 entrées sur 437.
+    await pushEvent(req.user.id, 'read', { mangaId, chapterId, metadata: { chapter } }, req);
+    await ajusterNonLus(req.user.id, mangaId, -r.affectedRows);
+    signaler(req.user.id, mangaId, 'chapitre');   // SUI-06
+}
+
 async function markChapter(req, res, next) {
     try {
         const { mangaId, chapterId, chapter, read = true } = req.body;
         if (!mangaId || !chapterId) return res.status(400).json({ error: 'mangaId et chapterId requis' });
-        if (read) {
-            const [r] = await pool.query(
-                `INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number)
-                 VALUES (?, ?, ?, ?)`,
-                [req.user.id, mangaId, chapterId, numeroChapitre(chapter)]
-            );
-            if (r.affectedRows) {
-                // `pushEvent` ne lit que `mangaId`, `chapterId`, `source` et
-                // `metadata`. `chapter` pose a cote partait donc a la poubelle,
-                // en silence : tout chapitre coche depuis la liste produisait un
-                // evenement sans son numero, et l'historique affichait
-                // « Chapitre ? » pour toujours. Mesure sur un compte reel :
-                // 14 entrees sur 437.
-                await pushEvent(req.user.id, 'read',
-                    { mangaId, chapterId, metadata: { chapter } }, req);
-                await ajusterNonLus(req.user.id, mangaId, -r.affectedRows);
-                signaler(req.user.id, mangaId, 'chapitre');   // SUI-06
-            }
-        } else {
+        if (read) await marquerLu(req, { mangaId, chapterId, chapter });
+        else {
             const [r] = await pool.query(
                 'DELETE FROM read_chapters WHERE user_id = ? AND chapter_id = ?',
                 [req.user.id, chapterId]
@@ -326,10 +331,12 @@ async function unmarkChaptersBulk(req, res, next) {
 module.exports = {
     getAllProgress,
     setProgress,
+    enregistrerPosition,
     deleteProgress,
     getProgressHistory,
     getReadChapters,
     markChapter,
+    marquerLu,
     markChaptersBulk,
     unmarkChaptersBulk,
     getProgressAppareils,

@@ -1,10 +1,10 @@
 // ============================================================
-// opds.controller.js — FEA-28 : les fichiers importés, lus depuis une liseuse
+// opds.controller.js — FEA-28 : l'accès des liseuses, et les fichiers importés
 // ------------------------------------------------------------
 // KOReader, Moon+ Reader, Librera, Panels… parlent OPDS : un flux Atom qui
-// liste des livres et dit où les télécharger. Inko gardait les EPUB, CBZ et
-// PDF importés (local_imports) sans qu'aucune liseuse puisse les atteindre :
-// il fallait les recopier à la main sur l'appareil.
+// liste des livres et dit où les télécharger. Ici, l'accès (le jeton) et les
+// EPUB, CBZ et PDF importés. Les rayons du catalogue et la lecture des séries
+// sont dans opds-lecture.controller.js (INT-01).
 //
 // ── Un JETON dédié, jamais le mot de passe ──────────────────
 // Une liseuse s'authentifie en HTTP Basic, et garde ses identifiants en clair
@@ -13,7 +13,9 @@
 // jeton à part :
 //   · créé depuis Paramètres, montré UNE seule fois, stocké en empreinte ;
 //   · révocable seul, sans toucher au compte ni aux autres appareils ;
-//   · il n'ouvre QUE ce flux en lecture — aucune autre route ne l'accepte.
+//   · il n'ouvre QUE ce catalogue, en lecture — aucune autre route ne
+//     l'accepte. Seule trace laissée : la page où la liseuse en est, et on
+//     peut la refuser (colonne `progression`).
 // Le nom d'utilisateur demandé par la liseuse doit être celui du compte (ou
 // son e-mail) : un jeton recopié ailleurs ne suffit pas seul.
 //
@@ -32,11 +34,8 @@ const MIME = {
     pdf:  'application/pdf',
 };
 const EXT = { epub: '.epub', cbz: '.cbz', pdf: '.pdf' };
-const FLUX = 'application/atom+xml;profile=opds-catalog;kind=acquisition';
 
 const empreinte = (jeton) => crypto.createHash('sha256').update(String(jeton)).digest('hex');
-const xml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
-const iso = (d) => { const t = new Date(d); return Number.isNaN(t.getTime()) ? new Date(0).toISOString() : t.toISOString(); };
 
 // ── Gestion de l'accès, depuis l'application (session ordinaire) ──
 
@@ -52,10 +51,11 @@ function liens(req) {
 async function etat(req, res, next) {
     try {
         const [[row]] = await pool.query(
-            'SELECT created_at, last_used_at, kosync_hash FROM opds_access WHERE user_id = ?', [req.user.id]);
+            'SELECT created_at, last_used_at, kosync_hash, progression FROM opds_access WHERE user_id = ?', [req.user.id]);
         res.json({
             actif: !!row,
             koreader: !!(row && row.kosync_hash),   // INT-02 : un jeton d'avant ne sert pas à la synchronisation
+            progression: row ? !!row.progression : true,
             creeLe: row ? row.created_at : null,
             utiliseLe: row ? row.last_used_at : null,
             utilisateur: req.user.username,
@@ -75,6 +75,15 @@ async function creer(req, res, next) {
              ON DUPLICATE KEY UPDATE token_hash = VALUES(token_hash), kosync_hash = VALUES(kosync_hash), created_at = CURRENT_TIMESTAMP, last_used_at = NULL`,
             [req.user.id, empreinte(jeton), empreinte(crypto.createHash('md5').update(jeton).digest('hex'))]);
         res.status(201).json({ jeton, utilisateur: req.user.username, chemin: '/api/opds', liens: liens(req), koreader: true });
+    } catch (e) { next(e); }
+}
+
+// PUT /me/opds — { progression } : une liseuse fait-elle avancer la lecture ?
+async function regler(req, res, next) {
+    try {
+        const [r] = await pool.query('UPDATE opds_access SET progression = ? WHERE user_id = ?', [req.body.progression ? 1 : 0, req.user.id]);
+        if (!r.affectedRows) return res.status(404).json({ error: 'Ouvre d’abord l’accès des liseuses.' });
+        res.json({ ok: true, progression: !!req.body.progression });
     } catch (e) { next(e); }
 }
 
@@ -104,64 +113,28 @@ function lireBasic(entete) {
 async function authOpds(req, res, next) {
     const refuser = () => {
         res.set('WWW-Authenticate', 'Basic realm="Inko OPDS", charset="UTF-8"');
+        // OPDS 2.0 : le lecteur attend un document qui dit comment se connecter.
+        if (/^\/opds\/v2(\/|$)/.test(req.path)) {
+            return res.status(401).type('application/opds-authentication+json').send(JSON.stringify({
+                id: `${req.baseUrl}/opds/v2`, title: 'Inko', description: 'Le nom et le jeton sont dans Inko : Paramètres › Liseuses.',
+                authentication: [{ type: 'http://opds-spec.org/auth/basic', labels: { login: 'Nom d’utilisateur', password: 'Jeton' } }],
+            }));
+        }
         res.status(401).type('text/plain; charset=utf-8').send('Identifiants OPDS requis (Paramètres → Liseuses).');
     };
     const id = lireBasic(req.headers.authorization);
     if (!id) return refuser();
     try {
         const [[row]] = await pool.query(
-            `SELECT u.id, u.username, u.email, u.banned
+            `SELECT u.id, u.username, u.email, u.role, u.banned, o.progression
                FROM opds_access o JOIN users u ON u.id = o.user_id
               WHERE o.token_hash = ?`, [empreinte(id.jeton)]);
         const nom = id.nom.toLowerCase();
         if (!row || row.banned || ![row.username, row.email].some(n => n && String(n).toLowerCase() === nom)) return refuser();
-        req.user = { id: row.id, username: row.username };
+        req.user = { id: row.id, username: row.username, role: row.role };
+        req.suivre = !!row.progression;
         pool.query('UPDATE opds_access SET last_used_at = CURRENT_TIMESTAMP WHERE user_id = ?', [row.id]).catch(() => {});
         next();
-    } catch (e) { next(e); }
-}
-
-/** Le flux d'acquisition OPDS 1.2. Pure : `base` est le préfixe des liens. Testée. */
-function flux({ base, utilisateur, userId, fichiers }) {
-    const maj = iso(fichiers[0]?.created_at || Date.now());
-    const entrees = fichiers.map(f => {
-        const type = MIME[f.type];
-        if (!type) return '';
-        return `  <entry>
-    <id>urn:inko:local:${Number(f.id)}</id>
-    <title>${xml(f.title)}</title>
-    <updated>${iso(f.created_at)}</updated>
-    <dc:format>${type}</dc:format>
-    <link rel="http://opds-spec.org/acquisition" href="${base}/fichier/${Number(f.id)}" type="${type}"${f.size ? ` length="${Number(f.size)}"` : ''}/>${f.cover ? `
-    <link rel="http://opds-spec.org/image/thumbnail" href="${base}/vignette/${Number(f.id)}"/>
-    <link rel="http://opds-spec.org/image" href="${base}/vignette/${Number(f.id)}"/>` : ''}
-  </entry>`;
-    }).filter(Boolean).join('\n');
-    return `<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/terms/" xmlns:opds="http://opds-spec.org/2010/catalog">
-  <id>urn:inko:opds:${Number(userId)}</id>
-  <title>Inko — fichiers de ${xml(utilisateur)}</title>
-  <updated>${maj}</updated>
-  <author><name>Inko</name></author>
-  <link rel="self" href="${base}/" type="${FLUX}"/>
-  <link rel="start" href="${base}/" type="${FLUX}"/>
-${entrees}
-</feed>
-`;
-}
-
-// GET /opds/ — la liste des fichiers importés
-async function catalogue(req, res, next) {
-    try {
-        const [fichiers] = await pool.query(
-            'SELECT id, title, type, size, (cover IS NOT NULL) AS cover, created_at FROM local_imports WHERE user_id = ? ORDER BY created_at DESC',
-            [req.user.id]);
-        res.set('Cache-Control', 'private, no-store');
-        // `baseUrl` est le point de montage du routeur (/api ou /api/v1) : les
-        // liens restent dans la version d'API que la liseuse a demandée.
-        res.type(FLUX + '; charset=utf-8').send(flux({
-            base: req.baseUrl + '/opds', utilisateur: req.user.username, userId: req.user.id, fichiers,
-        }));
     } catch (e) { next(e); }
 }
 
@@ -201,4 +174,4 @@ async function vignette(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { empreinte, liens, nomLisible, etat, creer, revoquer, authOpds, catalogue, fichier, vignette, _lireBasic: lireBasic, _flux: flux, _nomLisible: nomLisible };
+module.exports = { empreinte, liens, nomLisible, etat, creer, regler, revoquer, authOpds, fichier, vignette, _lireBasic: lireBasic, _nomLisible: nomLisible };

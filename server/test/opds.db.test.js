@@ -107,12 +107,12 @@ test('le flux liste les fichiers du compte, au format OPDS, avec titres échapp�
     octetsLivre = ZIP(2048);
     livre = (await importer(A, 'a.cbz', octetsLivre, { title: 'Tome 1 <Édition> & bonus', cover: PNG })).id;
     await importer(B, 'b.cbz', ZIP(64), { title: 'Le livre de la voisine' });
-    const r = await liseuse('/opds', 'Liseur', jeton);
+    const r = await liseuse('/opds/rayon/fichiers', 'Liseur', jeton);
     assert.strictEqual(r.status, 200);
     assert.match(r.headers.get('content-type'), /^application\/atom\+xml; ?profile=opds-catalog; ?kind=acquisition/);
     const x = await r.text();
     assert.match(x, /<title>Tome 1 &lt;Édition&gt; &amp; bonus<\/title>/);
-    assert.match(x, /<link rel="self" href="\/api\/opds\/"/, 'liens sous le point de montage, pas à côté');
+    assert.match(x, /<link rel="self" href="\/api\/opds\/rayon\/fichiers"/, 'liens sous le point de montage, pas à côté');
     assert.match(x, new RegExp(`rel="http://opds-spec.org/acquisition" href="/api/opds/fichier/${livre}" type="application/vnd.comicbook\\+zip" length="${octetsLivre.length}"`));
     assert.match(x, new RegExp(`rel="http://opds-spec.org/image/thumbnail" href="/api/opds/vignette/${livre}"`));
     assert.ok(!x.includes('voisine'), 'jamais les fichiers d’un autre compte');

@@ -10996,6 +10996,57 @@
           }
         }
       },
+      "put": {
+        "summary": "Dit si une liseuse fait avancer ta lecture",
+        "x-summary-en": "Sets whether an e-reader moves your reading forward",
+        "operationId": "Opds_regler",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "progression": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "progression"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      },
       "delete": {
         "summary": "Révoque ton accès OPDS",
         "x-summary-en": "Revokes your OPDS access",
@@ -11025,9 +11076,9 @@
     },
     "/opds": {
       "get": {
-        "summary": "Ta bibliothèque, au format OPDS",
-        "x-summary-en": "Your library, in OPDS format",
-        "operationId": "Opds_catalogue",
+        "summary": "L’accueil du catalogue OPDS : à reprendre, nouveautés, bibliothèque, fichiers",
+        "x-summary-en": "The OPDS catalogue’s home: resume, new chapters, library, files",
+        "operationId": "OpdsLecture_racine",
         "tags": [
           "Liseuses et flux"
         ],
@@ -11045,10 +11096,578 @@
         }
       }
     },
+    "/opds/recherche.xml": {
+      "get": {
+        "summary": "Dit à la liseuse comment chercher (OpenSearch)",
+        "x-summary-en": "Tells the e-reader how to search (OpenSearch)",
+        "operationId": "OpdsLecture_descriptionRecherche",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/rayon/{rayon}": {
+      "get": {
+        "summary": "Un rayon : reprendre, nouveautes, bibliotheque, listes, fichiers ou recherche",
+        "x-summary-en": "One shelf: reprendre, nouveautes, bibliotheque, listes, fichiers or recherche",
+        "operationId": "OpdsLecture_rayon",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "rayon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/liste/{id}": {
+      "get": {
+        "summary": "Les séries d’une de tes listes",
+        "x-summary-en": "The series in one of your lists",
+        "operationId": "OpdsLecture_liste",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/serie/{source}/{id}": {
+      "get": {
+        "summary": "Les chapitres d’une série",
+        "x-summary-en": "A series’ chapters",
+        "operationId": "OpdsLecture_serie",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/chapitre/{source}/{serie}/{id}": {
+      "get": {
+        "summary": "Un chapitre, prêt à lire ou à télécharger",
+        "x-summary-en": "A chapter, ready to read or download",
+        "operationId": "OpdsLecture_chapitre",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/v2": {
+      "get": {
+        "summary": "L’accueil du catalogue, en OPDS 2.0",
+        "x-summary-en": "The catalogue’s home, in OPDS 2.0",
+        "description": "Les mêmes rayons en OPDS 2.0 (JSON). Les fichiers, eux, n'ont qu'une adresse.",
+        "operationId": "OpdsLecture_racine",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/v2/rayon/{rayon}": {
+      "get": {
+        "summary": "Un rayon, en OPDS 2.0",
+        "x-summary-en": "One shelf, in OPDS 2.0",
+        "operationId": "OpdsLecture_rayon",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "rayon",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/v2/liste/{id}": {
+      "get": {
+        "summary": "Une de tes listes, en OPDS 2.0",
+        "x-summary-en": "One of your lists, in OPDS 2.0",
+        "operationId": "OpdsLecture_liste",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/v2/serie/{source}/{id}": {
+      "get": {
+        "summary": "Une série, en OPDS 2.0",
+        "x-summary-en": "A series, in OPDS 2.0",
+        "operationId": "OpdsLecture_serie",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/v2/chapitre/{source}/{serie}/{id}": {
+      "get": {
+        "summary": "Un chapitre, en OPDS 2.0",
+        "x-summary-en": "A chapter, in OPDS 2.0",
+        "operationId": "OpdsLecture_chapitre",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/page/{source}/{serie}/{id}": {
+      "get": {
+        "summary": "Une planche d’un chapitre, comptée à partir de 0 (`page`)",
+        "x-summary-en": "One page of a chapter, counted from 0 (`page`)",
+        "operationId": "OpdsLecture_page",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/manifeste/{source}/{serie}/{id}": {
+      "get": {
+        "summary": "Les planches d’un chapitre, au format Divina",
+        "x-summary-en": "A chapter’s pages, in Divina format",
+        "operationId": "OpdsLecture_manifeste",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/cbz/{source}/{serie}/{id}": {
+      "get": {
+        "summary": "Un chapitre de manga en un fichier CBZ",
+        "x-summary-en": "A manga chapter as a CBZ file",
+        "operationId": "OpdsLecture_cbz",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/epub/{source}/{serie}/{id}": {
+      "get": {
+        "summary": "Un chapitre de roman en un fichier EPUB",
+        "x-summary-en": "A novel chapter as an EPUB file",
+        "operationId": "OpdsLecture_epub",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/opds/couverture/{source}/{serie}": {
+      "get": {
+        "summary": "La couverture d’une série",
+        "x-summary-en": "A series’ cover",
+        "operationId": "OpdsLecture_couverture",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serie",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/opds/fichier/{id}": {
       "get": {
-        "summary": "Un livre du catalogue OPDS",
-        "x-summary-en": "A book from the OPDS catalogue",
+        "summary": "Un de tes fichiers importés",
+        "x-summary-en": "One of your imported files",
         "operationId": "Opds_fichier",
         "tags": [
           "Liseuses et flux"
@@ -11078,8 +11697,8 @@
     },
     "/opds/vignette/{id}": {
       "get": {
-        "summary": "La couverture d’un livre du catalogue OPDS",
-        "x-summary-en": "The cover of a book from the OPDS catalogue",
+        "summary": "La couverture d’un fichier importé",
+        "x-summary-en": "The cover of an imported file",
         "operationId": "Opds_vignette",
         "tags": [
           "Liseuses et flux"

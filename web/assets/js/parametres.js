@@ -1681,6 +1681,19 @@
         if (!boucle && /^https?:$/.test(location.protocol)) return location.origin + '/api/opds';
         return (liens || [])[0] || location.origin + '/api/opds';
     }
+    /** « Copier » à côté d'une valeur montrée une seule fois (liseuses, flux). */
+    async function copierChamp(e) {
+        const b = e.target.closest('[data-copier]');
+        if (!b) return;
+        const code = document.getElementById(b.dataset.copier);
+        try { await navigator.clipboard.writeText(code.textContent); MH.toast?.('Copié'); }
+        catch (err) {
+            const r = document.createRange(), sel = window.getSelection();
+            r.selectNodeContents(code);
+            sel.removeAllRanges(); sel.addRange(r);
+            MH.toast?.('Copie refusée par le navigateur — le texte est sélectionné, fais Ctrl+C');
+        }
+    }
     async function carteOpds() {
         const carte = document.getElementById('cardOpds');
         if (!carte || window.INKO_MOI_LOCAL || !window.API?.isLoggedIn?.() || !API.me.opds) return;
@@ -1698,7 +1711,15 @@
                   + (etat.koreader === false ? ' Pour synchroniser KOReader, crée un nouveau jeton.' : '');
             $('btnOpdsCreer').textContent = etat.actif ? 'Nouveau jeton' : 'Ouvrir l’accès';
             $('btnOpdsRevoquer').hidden = !etat.actif;
+            // INT-01 : un serveur plus ancien ne connaît pas ce réglage.
+            $('opdsLigneProgression').hidden = !etat.actif || etat.progression === undefined;
+            $('opdsProgression').checked = !!etat.progression;
         };
+        $('opdsProgression').addEventListener('change', async (e) => {
+            const voulu = e.target.checked;
+            try { await API.me.reglerOpds({ progression: voulu }); etat = { ...etat, progression: voulu }; }
+            catch (err) { MH.toastErreur(err, 'Le réglage n’a pas pu être enregistré.'); peindre(); }
+        });
         peindre();
         $('btnOpdsCreer').addEventListener('click', async () => {
             if (etat.actif && !await MH.confirm('La liseuse déjà réglée devra recevoir le nouveau jeton.', {
@@ -1706,6 +1727,7 @@
             try {
                 const r = await API.me.creerOpds();
                 $('opdsAdresse').textContent = adresseOpds(r.liens);
+                $('opdsAdresse2').textContent = adresseOpds(r.liens) + '/v2';
                 $('opdsKoreader').textContent = adresseOpds(r.liens).replace(/\/opds$/, '/koreader');
                 $('opdsUtilisateur').textContent = r.utilisateur;
                 $('opdsJeton').textContent = r.jeton;
@@ -1715,7 +1737,7 @@
             } catch (e) { MH.toast?.('L’accès n’a pas pu être ouvert — réessaie'); }
         });
         $('btnOpdsRevoquer').addEventListener('click', async () => {
-            if (!await MH.confirm('Les liseuses réglées ne pourront plus lire tes fichiers.', {
+            if (!await MH.confirm('Les liseuses réglées ne pourront plus lire ta bibliothèque.', {
                 title: 'Fermer l’accès des liseuses ?', danger: true, okText: 'Fermer l’accès' })) return;
             try { await API.me.revoquerOpds(); } catch (e) { MH.toast?.('L’accès n’a pas pu être fermé — réessaie'); return; }
             $('opdsFiche').hidden = true;
@@ -1724,18 +1746,7 @@
             peindre();
             MH.toast?.('Accès des liseuses fermé');
         });
-        $('btnOpdsCopier').addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText($('opdsJeton').textContent);
-                MH.toast?.('Jeton copié');
-            } catch (e) {
-                const r = document.createRange();
-                r.selectNodeContents($('opdsJeton'));
-                const sel = window.getSelection();
-                sel.removeAllRanges(); sel.addRange(r);
-                MH.toast?.('Copie refusée par le navigateur — le jeton est sélectionné, fais Ctrl+C');
-            }
-        });
+        carte.addEventListener('click', copierChamp);
     }
     // ── MAJ-06 : flux RSS et agenda ICS ─────────────────
     // Même principe que les liseuses : les adresses portent un jeton montré
@@ -1778,17 +1789,7 @@
             peindre();
             MH.toast?.('Adresses coupées');
         });
-        carte.addEventListener('click', async (e) => {
-            const b = e.target.closest('[data-copier]');
-            if (!b) return;
-            const code = $(b.dataset.copier);
-            try { await navigator.clipboard.writeText(code.textContent); MH.toast?.('Adresse copiée'); }
-            catch (er) {
-                const r = document.createRange(); r.selectNodeContents(code);
-                const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-                MH.toast?.('Copie refusée par le navigateur — l’adresse est sélectionnée, fais Ctrl+C');
-            }
-        });
+        carte.addEventListener('click', copierChamp);
     }
 
     // En mode local, la session s'ouvre après le chargement : on attend API.ready.

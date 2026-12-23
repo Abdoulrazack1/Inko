@@ -674,4 +674,22 @@ async function verifierImage(url) {
     }
 }
 
-module.exports = { proxy, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { ipIsPrivate, envoyerImage, etiquette, hostAllowed } };
+/**
+ * Les octets d'une image, pour ce que le hub fabrique lui-même : le CBZ et
+ * l'EPUB envoyés à une liseuse (INT-01). L'image passe par la même porte que
+ * pour le lecteur (hôtes permis, cache, pause, contrôle des octets).
+ * @returns {Promise<{ buf: Buffer, type: string } | null>}
+ */
+async function obtenir(url) {
+    let statut = 200, type = null, buf = null;
+    const recu = {
+        req: { headers: {} },
+        status(n) { statut = n; return this; },
+        set(nom, valeur) { if (nom === 'Content-Type') type = valeur; return this; },
+        end(octets) { buf = octets || null; return this; },
+    };
+    await proxy({ query: { u: url } }, recu);
+    return statut === 200 && buf ? { buf, type } : null;
+}
+
+module.exports = { proxy, obtenir, verifierImage, adressesMortes, _uaPour: uaPour, _internes: { ipIsPrivate, envoyerImage, etiquette, hostAllowed } };

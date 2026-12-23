@@ -212,10 +212,16 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .opds-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
 .opds-fiche { margin-top: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg); }
 .opds-note { margin: 0 0 var(--sp-2); font-size: var(--t-s); color: var(--text2); }
-.opds-champs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); margin: 0 0 var(--sp-3); font-size: var(--t-s); }
-.opds-champs dt { color: var(--text3); }
-.opds-champs dd { margin: 0; min-width: 0; }
-.opds-champs code { overflow-wrap: anywhere; user-select: all; }
+.opds-fiche > :last-child { margin-bottom: 0; }
+.opds-champs { display: grid; gap: var(--sp-1); margin: var(--sp-3) 0; font-size: var(--t-s); }
+.opds-champs > div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); align-items: center; gap: 0 var(--sp-3); padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-3); border-radius: var(--r-controle); background: var(--bg2); }
+.opds-champs dt { color: var(--text2); }
+.opds-champs dd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: 0; min-width: 0; }
+.opds-champs dd .btn { flex: none; }
+.opds-champs code { min-width: 0; overflow-wrap: anywhere; user-select: all; }
+@media (max-width: 640px) {
+  .opds-champs > div { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-2); }
+}
 
 /* FEA-05 : copie distante */
 .dist-form { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); max-width: 520px; }

@@ -585,6 +585,32 @@ touches son bouton. Pour changer l’adresse d’Inko : clic droit sur le bouton
 **Options**. Au téléphone, le menu **Partager** du navigateur fait la même
 chose, une fois Inko installé sur l’écran d’accueil.
 
+## Lire ma bibliothèque sur une liseuse
+<!-- thème : Services et autres applications -->
+
+Une liseuse ou une application qui parle **OPDS** (KOReader, Moon+ Reader,
+Librera, Panels, Thorium) peut parcourir ta bibliothèque et y lire. Dans
+**Paramètres › Liseuses (OPDS)**, touche **Ouvrir l’accès** : tu obtiens une
+adresse, ton nom et un jeton qui sert de mot de passe. Ajoute-les dans la
+liseuse, rubrique **Catalogues OPDS**. Elle doit être sur le même réseau que
+ton hub, ou pouvoir joindre son adresse publique.
+
+Tu y trouves **À reprendre**, **Nouveautés**, **Ma bibliothèque**, **Mes
+listes**, **Mes fichiers**, et une recherche. Dans une série, un chapitre se
+lit de deux façons :
+
+- **page par page**, si la liseuse le permet : dans KOReader, touche le
+  chapitre puis **Diffuser les pages** ;
+- **en entier**, en le téléchargeant : un CBZ pour un manga, un EPUB pour un
+  roman. Il se lit ensuite sans réseau.
+
+Lu page par page, le chapitre avance aussi dans Inko. Rouvrir un ancien
+chapitre ne te fait jamais reculer. Pour que la liseuse ne touche à rien,
+coupe **Garder ma page**, sur la même carte.
+
+Les limites d’un profil s’appliquent aussi sur la liseuse : sources permises,
+classification, horaires.
+
 ## Garder ma page avec KOReader
 <!-- thème : Services et autres applications -->
 

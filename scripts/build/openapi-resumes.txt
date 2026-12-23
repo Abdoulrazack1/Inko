@@ -285,10 +285,26 @@ DELETE /library/local/:id  Supprime un livre importé  | Deletes an imported boo
 == Liseuses et flux : OPDS, KOReader, Kindle, RSS  | E-readers and feeds : OPDS, KOReader, Kindle, RSS
 GET /me/opds  L’état de ton accès OPDS  | The state of your OPDS access
 POST /me/opds  Crée ou renouvelle ton accès OPDS  | Creates or renews your OPDS access
+PUT /me/opds  Dit si une liseuse fait avancer ta lecture  | Sets whether an e-reader moves your reading forward
 DELETE /me/opds  Révoque ton accès OPDS  | Revokes your OPDS access
-GET /opds  Ta bibliothèque, au format OPDS  | Your library, in OPDS format
-GET /opds/fichier/:id  Un livre du catalogue OPDS  | A book from the OPDS catalogue
-GET /opds/vignette/:id  La couverture d’un livre du catalogue OPDS  | The cover of a book from the OPDS catalogue
+GET /opds  L’accueil du catalogue OPDS : à reprendre, nouveautés, bibliothèque, fichiers  | The OPDS catalogue’s home: resume, new chapters, library, files
+GET /opds/recherche.xml  Dit à la liseuse comment chercher (OpenSearch)  | Tells the e-reader how to search (OpenSearch)
+GET /opds/rayon/:rayon  Un rayon : reprendre, nouveautes, bibliotheque, listes, fichiers ou recherche  | One shelf: reprendre, nouveautes, bibliotheque, listes, fichiers or recherche
+GET /opds/liste/:id  Les séries d’une de tes listes  | The series in one of your lists
+GET /opds/serie/:source/:id  Les chapitres d’une série  | A series’ chapters
+GET /opds/chapitre/:source/:serie/:id  Un chapitre, prêt à lire ou à télécharger  | A chapter, ready to read or download
+GET /opds/v2  L’accueil du catalogue, en OPDS 2.0  | The catalogue’s home, in OPDS 2.0
+GET /opds/v2/rayon/:rayon  Un rayon, en OPDS 2.0  | One shelf, in OPDS 2.0
+GET /opds/v2/liste/:id  Une de tes listes, en OPDS 2.0  | One of your lists, in OPDS 2.0
+GET /opds/v2/serie/:source/:id  Une série, en OPDS 2.0  | A series, in OPDS 2.0
+GET /opds/v2/chapitre/:source/:serie/:id  Un chapitre, en OPDS 2.0  | A chapter, in OPDS 2.0
+GET /opds/page/:source/:serie/:id  Une planche d’un chapitre, comptée à partir de 0 (`page`)  | One page of a chapter, counted from 0 (`page`)
+GET /opds/manifeste/:source/:serie/:id  Les planches d’un chapitre, au format Divina  | A chapter’s pages, in Divina format
+GET /opds/cbz/:source/:serie/:id  Un chapitre de manga en un fichier CBZ  | A manga chapter as a CBZ file
+GET /opds/epub/:source/:serie/:id  Un chapitre de roman en un fichier EPUB  | A novel chapter as an EPUB file
+GET /opds/couverture/:source/:serie  La couverture d’une série  | A series’ cover
+GET /opds/fichier/:id  Un de tes fichiers importés  | One of your imported files
+GET /opds/vignette/:id  La couverture d’un fichier importé  | The cover of an imported file
 POST /koreader/users/create  Refusé : un accès KOReader se crée dans les paramètres  | Refused: KOReader access is created in settings
 GET /koreader/users/auth  Vérifie l’accès d’un appareil KOReader  | Checks a KOReader device’s access
 GET /koreader/healthcheck  Dit à KOReader que le hub répond  | Tells KOReader that the hub responds
