@@ -274,6 +274,18 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .jeton-expire .jeton-nom { color: var(--text3); text-decoration: line-through; }
 .jeton-vide { font-size: var(--t-s); color: var(--text3); }
 
+/* INT-09 : trois morceaux à coller dans Home Assistant */
+.ha-blocs { list-style: none; counter-reset: ha; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-5); }
+.ha-blocs > li { min-width: 0; }
+.ha-tete { display: flex; align-items: flex-start; gap: var(--sp-3); margin-bottom: var(--sp-2); }
+.ha-tete::before { counter-increment: ha; content: counter(ha); flex: none; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: var(--r-pastille); background: var(--text); color: var(--bg); font: 700 1rem var(--font-head); }
+.ha-tete > div { flex: 1; min-width: 0; }
+.ha-tete strong { display: block; }
+.ha-tete span { font-size: var(--t-s); color: var(--text2); }
+.ha-blocs pre { margin: 0; padding: var(--sp-3) var(--sp-4); max-height: 240px; overflow: auto; border-radius: var(--r-controle);
+  background: var(--bg2); font: var(--t-s)/1.6 var(--font-mono); }
+
 /* ── SUI-02 : services de suivi ── */
 .suivi-titre { margin: var(--sp-5) 0 var(--sp-2); }
 .suivi-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; }
