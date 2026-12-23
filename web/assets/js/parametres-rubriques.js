@@ -15,36 +15,37 @@
 
     // Écrits en toutes lettres : le contrôle des pages et la liste du mode
     // hors-ligne lisent ces lignes.
-    const SCRIPTS = {
-        compte: () => [
+    const SCRIPTS = new Map([
+        ['compte', () => [
             MH.charger('assets/js/profils-reglage.js'), MH.charger('assets/js/verrou-reglage.js'),
             MH.charger('assets/js/cles-acces.js'), MH.charger('assets/js/oidc.js'), MH.charger('assets/js/double-auth.js'),
             MH.charger('assets/js/suivi-services.js'),
-        ],
-        appareils: () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js')],
-        donnees: () => [
+        ]],
+        ['appareils', () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js')]],
+        ['donnees', () => [
             MH.charger('assets/js/sauvegarde-chiffree.js'), MH.charger('assets/js/sauvegarde-distante.js'),
             MH.charger('assets/js/emplacements.js'), MH.charger('assets/js/dossiers-surveilles.js'),
             MH.charger('assets/js/import-listes.js'), MH.charger('assets/js/export-mal.js'),
-        ],
-        hub: () => [
+        ]],
+        ['hub', () => [
             MH.charger('assets/js/invitations.js'), MH.charger('assets/js/parental.js'), MH.charger('assets/js/quotas-comptes.js'),
             MH.charger('assets/js/moderation.js'), MH.charger('assets/js/reseau-hub.js'), MH.charger('assets/js/journal-serveur.js'),
             MH.charger('assets/js/oidc.js'), MH.charger('assets/js/jetons-api.js'), MH.charger('assets/js/home-assistant.js'),
             MH.charger('assets/js/presence-discord.js'), MH.charger('assets/js/sante.js'), MH.charger('assets/js/diagnostic.js'),
-        ],
-        aide: () => [MH.charger('assets/js/diagnostic.js')],
-    };
+        ]],
+        ['aide', () => [MH.charger('assets/js/diagnostic.js')]],
+    ]);
 
     const demandes = new Map();
     const pretes = new Set();
     const attentes = [];
     /** Les scripts de la rubrique, une fois. Un script qui manque n'empêche pas les autres. */
     function ouvrir(groupe) {
-        if (!SCRIPTS[groupe]) return Promise.resolve();
+        const scripts = SCRIPTS.get(groupe);
+        if (!scripts) return Promise.resolve();
         if (!demandes.has(groupe)) {
             const erreurs = [];
-            demandes.set(groupe, Promise.all(SCRIPTS[groupe]().map((p) => p.catch((e) => { erreurs.push(e); }))).then(() => {
+            demandes.set(groupe, Promise.all(scripts().map((p) => p.catch((e) => { erreurs.push(e); }))).then(() => {
                 // Coupure en route : la prochaine ouverture essaie à nouveau.
                 if (erreurs.length) { demandes.delete(groupe); MH.err?.('parametres-rubriques.js', erreurs[0]); }
                 pretes.add(groupe);
@@ -57,14 +58,14 @@
     function quand(groupe, f) {
         if (pretes.has(groupe)) f(); else attentes.push({ groupe, f });
     }
-    const toutes = () => Promise.all(Object.keys(SCRIPTS).map(ouvrir));
+    const toutes = () => Promise.all([...SCRIPTS.keys()].map(ouvrir));
 
     // Un geste fait avant que le script de la carte soit là ne se perd pas : il
     // attend, puis se rejoue une fois.
     for (const type of ['click', 'change']) document.addEventListener(type, (e) => {
         const cible = /** @type {HTMLElement} */ (e.target);
         const groupe = /** @type {HTMLElement} */ (cible.closest?.('.set-card[data-groupe]'))?.dataset.groupe;
-        if (!groupe || !SCRIPTS[groupe] || pretes.has(groupe)) return;
+        if (!groupe || !SCRIPTS.has(groupe) || pretes.has(groupe)) return;
         e.stopImmediatePropagation(); e.preventDefault();
         ouvrir(groupe).then(() => { if (type === 'click') cible.click(); else cible.dispatchEvent(new Event('change', { bubbles: true })); });
     }, true);
@@ -75,8 +76,8 @@
     function suite(restants) {
         if (restants.length) repos(() => ouvrir(restants[0]).then(() => suite(restants.slice(1))));
     }
-    if (document.readyState === 'complete') suite(Object.keys(SCRIPTS));
-    else window.addEventListener('load', () => suite(Object.keys(SCRIPTS)), { once: true });
+    if (document.readyState === 'complete') suite([...SCRIPTS.keys()]);
+    else window.addEventListener('load', () => suite([...SCRIPTS.keys()]), { once: true });
     document.getElementById('setSearch')?.addEventListener('focus', toutes, { once: true });
 
     window.MHRubriques = { ouvrir, quand, toutes };
