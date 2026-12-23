@@ -90,7 +90,7 @@
 
   /* Ce qui s'ancre au bord gauche de la fenêtre s'écarte de la barre. */
   body.page-body #inko-music { left: var(--rail-l); }
-  body.page-body .itr-astuce { left: calc(var(--rail-l) + var(--sp-4)); }
+  body.page-body .itr-astuce { left: calc(50% + var(--rail-l) / 2); }
 }
 
 /* Avant que theme.js ait posé `data-rail`, la place est déjà la bonne. */
