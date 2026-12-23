@@ -28,9 +28,34 @@
          moins a retenir, et une source d erreur de moins. -->
     <string name="widget_nom">Inko - Reprendre</string>
     <string name="widget_description">La lecture en cours, a un appui depuis l accueil.</string>
-    <string name="widget_reprendre">REPRENDRE</string>
+    <string name="widget_reprendre">Reprendre</string>
     <string name="widget_vide_titre">Rien en cours</string>
     <string name="widget_vide_sous_titre">Ouvrir Inko pour commencer</string>
+    <!-- PLT-12 : nouveautés, file et objectif. -->
+    <string name="widget_chapitre">Chapitre %1$s</string>
+    <string name="widget_page">page %1$d/%2$d</string>
+    <string name="widget_nouveautes_nom">Inko - Nouveaux chapitres</string>
+    <string name="widget_nouveautes_description">Les séries en cours qui ont quelque chose à lire.</string>
+    <string name="widget_nouveautes">Nouveaux chapitres</string>
+    <string name="widget_nouveautes_vide">Tout est lu. Rien de nouveau pour l\'instant.</string>
+    <string name="widget_attente">Ouvre Inko une fois pour remplir ce widget.</string>
+    <string name="widget_a_lire_1">1 chapitre à lire</string>
+    <string name="widget_a_lire_n">%1$d chapitres à lire</string>
+    <string name="widget_file_nom">Inko - À lire ensuite</string>
+    <string name="widget_file_description">Ta file de lecture, en couvertures.</string>
+    <string name="widget_file">À lire ensuite</string>
+    <string name="widget_file_vide">Ta file est vide. Sur une série, touche « Mettre dans À lire ensuite ».</string>
+    <string name="widget_objectif_nom">Inko - Mon objectif</string>
+    <string name="widget_objectif_description">Tes chapitres de la semaine et tes jours d\'affilée.</string>
+    <string name="widget_objectif_attente">Ouvre Inko pour voir ton objectif</string>
+    <string name="widget_objectif_atteint">Objectif de la semaine atteint</string>
+    <string name="widget_objectif_reste">Encore %1$d pour ton objectif de la semaine</string>
+    <string name="widget_objectif_serie">%1$d jours d\'affilée</string>
+    <string name="widget_apercu_titre_a">Le Passeur de lune</string>
+    <string name="widget_apercu_titre_b">Les Jardins de sel</string>
+    <string name="widget_apercu_compte" translatable="false">9</string>
+    <string name="widget_apercu_reste">Encore 6 pour ton objectif de la semaine</string>
+    <string name="widget_apercu_serie">12 jours d\'affilée</string>
     <!-- DL-07 : le téléchargement en tâche de fond. -->
     <string name="fond_canal">Téléchargements</string>
     <string name="fond_canal_aide">Où en sont les chapitres que tu gardes hors ligne.</string>

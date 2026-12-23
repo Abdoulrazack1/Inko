@@ -18,8 +18,13 @@
 
     <!-- sumi — l'encre, fond des surfaces sombres -->
     <color name="inko_fond">#17171b</color>
-    <color name="inko_texte">#e9e7e0</color>
-    <color name="inko_texte_doux">#b2afa5</color>
+
+    <!-- PLT-12 : les widgets, téléphone en clair (values-night pour le sombre). -->
+    <color name="widget_fond">#fdfcfa</color>
+    <color name="widget_texte">#1c1b19</color>
+    <color name="widget_doux">#4c4940</color>
+    <color name="widget_vif">#9d3f11</color>
+    <color name="widget_creux">#e0dcd2</color>
 
     <!-- UXD-19 : les fonds des quatre éditions (jeton « bg » de global.css), pour
          l'écran de démarrage. BarresPlugin choisit celui du thème courant. -->

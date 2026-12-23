@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Réveillé quatre fois par jour : « hier » devient « il y a 2 jours » sans ouvrir Inko. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:updatePeriodMillis="21600000"
+    android:description="@string/widget_nouveautes_description"
+    android:initialLayout="@layout/widget_liste"
+    android:previewLayout="@layout/widget_liste_apercu"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

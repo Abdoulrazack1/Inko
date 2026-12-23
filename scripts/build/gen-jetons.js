@@ -27,6 +27,7 @@ const RACINE = path.join(__dirname, '..', '..');
 const SOURCE = path.join('design', 'jetons.json');
 const FEUILLE = path.join('web', 'assets', 'css', 'global.css');
 const ANDROID = path.join('android', 'app', 'src', 'main', 'res', 'values', 'colors.xml');
+const ANDROID_NUIT = path.join('android', 'app', 'src', 'main', 'res', 'values-night', 'colors.xml');
 const THEME = path.join('web', 'assets', 'js', 'theme.js');
 const EXT = 'app.inko';
 
@@ -46,8 +47,14 @@ const HORS_FORMAT = new Set(['transition-etat', 'glass-blur', 'ombre']);
 /** Une couleur Android et le jeton dont elle vient. */
 const COULEURS_ANDROID = {
     colorPrimary: ['clair', 'kakishibu'], colorPrimaryDark: ['contraste', 'kakishibu'], colorAccent: ['clair', 'kakishibu'],
-    inko_fond: ['noir', 'bg4'], inko_texte: ['noir', 'text'], inko_texte_doux: ['noir', 'text2'],
+    inko_fond: ['noir', 'bg4'],
+    widget_fond: ['clair', 'bg'], widget_texte: ['clair', 'text'], widget_doux: ['clair', 'text2'], widget_vif: ['clair', 'accent-text'], widget_creux: ['clair', 'bg4'],
     demarrage_sumi: ['sombre', 'bg'], demarrage_noir: ['noir', 'bg'], demarrage_washi: ['clair', 'bg'], demarrage_clair: ['contraste', 'bg'],
+};
+
+/** PLT-12 : les widgets suivent le thème du TÉLÉPHONE, seul que le lanceur connaisse. */
+const COULEURS_NUIT = {
+    widget_fond: ['sombre', 'bg2'], widget_texte: ['sombre', 'text'], widget_doux: ['sombre', 'text2'], widget_vif: ['sombre', 'accent-text'], widget_creux: ['sombre', 'bg4'],
 };
 
 // ── Lire la source ───────────────────────────────────────────
@@ -165,13 +172,13 @@ function resoudre(jetons, nom, vus = []) {
 }
 const couleurDe = (editions, [edition, nom]) => couleurCss(resoudre(fusion(editions[edition]), nom).valeur);
 
-function android(xml, editions) {
-    for (const [nom, origine] of Object.entries(COULEURS_ANDROID)) {
+function android(xml, editions, table = COULEURS_ANDROID) {
+    for (const [nom, origine] of Object.entries(table)) {
         const motif = new RegExp(`(<color name="${nom}">)[^<]*(</color>)`);
         if (!motif.test(xml)) throw new Error(`colors.xml n'a plus « ${nom} »`);
         xml = xml.replace(motif, `$1${couleurDe(editions, origine)}$2`);
     }
-    for (const [, nom] of xml.matchAll(/<color name="(\w+)">/g)) if (!COULEURS_ANDROID[nom]) throw new Error(`« ${nom} » de colors.xml ne vient d'aucun jeton`);
+    for (const [, nom] of xml.matchAll(/<color name="(\w+)">/g)) if (!table[nom]) throw new Error(`« ${nom} » de colors.xml ne vient d'aucun jeton`);
     return xml;
 }
 
@@ -239,6 +246,7 @@ function generer(lire = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8')) {
         [SOURCE, ecrireJson(doc) + '\n'],
         [FEUILLE, reposer(lire(FEUILLE), ensembles)],
         [ANDROID, android(lire(ANDROID), editions)],
+        [ANDROID_NUIT, android(lire(ANDROID_NUIT), editions, COULEURS_NUIT)],
         [THEME, theme(lire(THEME), editions)],
     ]);
     for (const e of Object.keys(EDITIONS)) sorties.set(path.join('design', 'figma', `inko-${e}.tokens.json`), figma(editions, e) + '\n');

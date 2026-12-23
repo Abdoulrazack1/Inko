@@ -411,6 +411,8 @@ function injecterHub(dir) {
         '<script src="assets/js/hub.js"></script>',
         // DL-07 : après hub.js, dont il lit l'adresse ; avant dl-file.js et downloads.js.
         '<script src="assets/js/dl-fond.js"></script>',
+        // PLT-12 : écoute l'accueil et les lecteurs, qui viennent après lui.
+        '<script src="assets/js/widgets.js"></script>',
         '<script src="assets/js/cheerio-navigateur.js"></script>',
         '<script src="assets/js/extensions-navigateur.js"></script>',
         '<script src="assets/js/sources-embarquees.js"></script>',

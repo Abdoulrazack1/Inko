@@ -1283,6 +1283,7 @@
                 chapter:   currentChap.chapter,
                 page:      Math.max(1, pct),   // % de défilement (1–100)
             });
+            window.INKO_NATIF?.widgets?.lecture({ manga: { ...manga, cover: manga.cover || manga.coverThumb }, source: API.sources.current, chapitre: currentChap, pct, lecteur: 'lecture.html' });
         } catch (e) { window.MH?.err?.('lecture.js', e); }
     }
     async function restoreScroll() {
@@ -1330,6 +1331,7 @@
                 mangaId: manga.id, chapterId: currentChap.id,
                 chapter: currentChap.chapter, read: true,
             });
+            window.INKO_NATIF?.widgets?.lu(manga.id);
         } catch (e) { window.MH?.err?.('lecture.js', e); }
     }
     function markUpToHere() {

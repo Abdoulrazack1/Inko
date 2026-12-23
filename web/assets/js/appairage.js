@@ -216,6 +216,8 @@
     // ── P2.5 : les notifications de l'application Android ──
     // Sur le PC, elles passent par le navigateur : la ligne y reste cachée.
     if (window.INKO_NATIF?.demanderNotifications) window.MH?.charger?.('assets/js/notifs-telephone.js').catch((e) => window.MH?.err?.('appairage.js', e));
+    // PLT-12 : les widgets de l'écran d'accueil, sur Android.
+    if (window.INKO_NATIF?.widgets) window.MH?.charger?.('assets/js/widgets-reglages.js').catch((e) => window.MH?.err?.('appairage.js', e));
 })();
 
 // ── P3.4 : réglage du mode une main ─────────────────────────

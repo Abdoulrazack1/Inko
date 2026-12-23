@@ -87,6 +87,7 @@
         if (!el) return;
         try {
             const st = await API.me.stats();
+            document.dispatchEvent(new CustomEvent('accueil:stats', { detail: st }));
             const t = st.totals || {};
             const serie = st.streak?.current || 0;
             // Rien de lu : des zéros en tête de page n'apprennent rien.
@@ -281,6 +282,8 @@
             .filter(f => typeof f.unreadCount === 'number' && f.unreadCount > 0)
             .sort((a, b) => (new Date(b.latestAt || 0) - new Date(a.latestAt || 0)) || (b.unreadCount - a.unreadCount))
             .slice(0, 24);
+        // PLT-12 : l'écran d'accueil du téléphone montre la même liste (widgets.js).
+        document.dispatchEvent(new CustomEvent('accueil:nouveautes', { detail: avec }));
         const jamais = favoris.filter(f => typeof f.unreadCount !== 'number').length;
         section.hidden = !favoris.length;
         const sub = document.getElementById('shelfNewSub');

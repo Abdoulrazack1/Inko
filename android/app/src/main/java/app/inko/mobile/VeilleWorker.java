@@ -100,6 +100,8 @@ public class VeilleWorker extends Worker {
                 if (montrees >= 5) continue;
                 afficher(id, n.optString("title", "Inko"), n.optString("body", ""),
                         n.optString("link", ""));
+                // PLT-12 : le widget dit la même chose que la notification.
+                if ("new_chapter".equals(n.optString("type", ""))) WidgetNouveautes.annoncer(getApplicationContext(), n.optString("title", ""), n.optString("body", ""), n.optString("link", ""));
                 montrees++;
             }
 

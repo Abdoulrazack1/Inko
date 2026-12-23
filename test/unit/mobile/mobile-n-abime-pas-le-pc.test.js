@@ -48,11 +48,11 @@ for (const module of ['web/assets/js/cartes-gestes.js', 'web/assets/js/une-main.
 // le site de bureau — qui est son propre serveur — cesserait de fonctionner.
 //
 // C'est l'erreur la plus tentante : « il manque un script sur cette page ».
-test('hub.js et natif.js ne sont jamais chargés par une page du dépôt', () => {
+test('hub.js, natif.js et leurs voisins ne sont jamais chargés par une page du dépôt', () => {
     const fautifs = [];
     for (const f of fs.readdirSync(path.join(ROOT, 'web')).filter(n => n.endsWith('.html'))) {
         const html = fs.readFileSync(path.join(ROOT, 'web', f), 'utf8');
-        for (const m of ['assets/js/hub.js', 'assets/js/natif.js']) {
+        for (const m of ['hub.js', 'natif.js', 'dl-fond.js', 'widgets.js'].map((n) => 'assets/js/' + n)) {
             if (html.includes(m)) fautifs.push(`${f} → ${m}`);
         }
     }

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Le rayon des widgets avant Android 12 (values-v31 prend celui du système). -->
+    <dimen name="widget_rayon">22dp</dimen>
+</resources>

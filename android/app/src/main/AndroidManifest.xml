@@ -79,6 +79,42 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_reprise_info" />
         </receiver>
+        <!-- PLT-12 : nouveautés, file « À lire ensuite », objectif de la semaine. -->
+        <receiver
+            android:name=".WidgetNouveautes"
+            android:label="@string/widget_nouveautes_nom"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_nouveautes_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetFile"
+            android:label="@string/widget_file_nom"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_file_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetObjectif"
+            android:label="@string/widget_objectif_nom"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_objectif_info" />
+        </receiver>
 
         <!-- DL-07 : le téléchargement continue application fermée. Le service est
              celui de WorkManager ; Android 14 exige qu'on dise à quoi il sert. -->

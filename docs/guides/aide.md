@@ -991,6 +991,13 @@ Tes conditions (**Téléchargements › Téléchargement automatique et conditio
 
 Tu peux refuser la notification, le téléchargement se fait sans. Si tout s'arrête dès que tu quittes l'application, c'est ton téléphone qui la ferme pour économiser la batterie : dans les réglages d'Android, **Applications › Inko › Batterie**, choisis **Sans restriction**.
 
+## Mettre Inko sur l'écran d'accueil du téléphone
+<!-- thème : Lire -->
+
+Dans l'application Android, **Paramètres › Widgets sur l'écran d'accueil** propose quatre widgets : **Reprendre** ouvre ta lecture à la bonne page, **Nouveaux chapitres** liste tes séries en cours qui ont une suite, **À lire ensuite** montre ta file en couvertures, **Mon objectif** suit ta semaine et tes jours d'affilée. Touche **Ajouter** : Android demande où le poser. Si ton lanceur ne sait pas faire, appuie longtemps sur l'écran d'accueil, puis **Widgets**, puis **Inko**.
+
+Agrandis un widget pour y voir plus de séries. Ils suivent le thème clair ou sombre du téléphone et se mettent à jour quand tu ouvres Inko ou que tu finis un chapitre ; avec les notifications activées, « Nouveaux chapitres » se met aussi à jour application fermée. Les catégories cachées, la lecture privée et les séries réservées aux adultes n'y apparaissent jamais, et changer de profil les vide.
+
 ## Ranger mes chapitres sur la carte mémoire
 <!-- thème : Fichiers et hors ligne -->
 
