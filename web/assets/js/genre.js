@@ -52,11 +52,12 @@
 
     function carte(m) {
         const href = `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current || '')}`;
-        return MH.html`<div class="se-card ge-carte">
-            <a class="se-cover" href="${href}" tabindex="-1" aria-hidden="true">
+        const voile = MH.brut(MH.nsfwCardAttrs(m, API.sources.current));
+        return MH.html`<div class="se-card ge-carte"${voile}>
+            <a class="se-cover" href="${href}"${voile} tabindex="-1" aria-hidden="true">
                 <img src="${MH.brut(MH.cover(m.cover || m.coverThumb, MH.placeholderCover(m.id)))}" alt="" loading="lazy">
             </a>
-            <div class="se-title"><a class="se-card-lien" href="${href}">${m.title || m.id}</a></div>
+            <div class="se-title"><a class="se-card-lien" href="${href}"${voile}>${m.title || m.id}</a></div>
             ${m.author && MH.html`<div class="se-meta">${m.author}</div>`}
         </div>`;
     }

@@ -41,6 +41,7 @@
                 const w = parTitre.get(k);
                 if (!w.cover && (m.cover || m.coverThumb)) w.cover = m.cover || m.coverThumb;
                 if (!w.year && +m.year) w.year = +m.year;
+                if (window.MH?.isAdultManga?.(m, g.source)) w.adulte = true;
                 if (!w.sources.some((s) => s.source === g.source)) w.sources.push({ source: g.source, sourceName: g.sourceName || g.source, id: m.id });
             }
         }

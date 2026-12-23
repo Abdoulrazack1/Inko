@@ -52,15 +52,16 @@
     function carte(w, fav) {
         const p = w.sources[0];
         const dans = suivie(w, fav);
+        const voile = MH.brut(w.adulte && !MH.nsfwAllowed() ? ' data-nsfw="1"' : '');
         const meta = [w.year, w.status && STATUT[w.status]].filter(Boolean).join(' · ');
-        return MH.html`<div class="se-card au-carte">
-            <a class="se-cover" href="${href(p)}" tabindex="-1" aria-hidden="true">
+        return MH.html`<div class="se-card au-carte"${voile}>
+            <a class="se-cover" href="${href(p)}"${voile} tabindex="-1" aria-hidden="true">
                 <img src="${MH.brut(MH.cover(w.cover, MH.placeholderCover(p.id)))}" alt="" loading="lazy">
                 ${dans && MH.html`<span class="se-lib-badge">Dans ta bibliothèque</span>`}
             </a>
-            <div class="se-title"><a class="se-card-lien" href="${href(p)}">${w.title}</a></div>
+            <div class="se-title"><a class="se-card-lien" href="${href(p)}"${voile}>${w.title}</a></div>
             ${meta && MH.html`<div class="se-meta">${meta}</div>`}
-            <div class="se-sources">${w.sources.map((s) => MH.html`<a class="se-src-chip" href="${href(s)}">${s.sourceName}</a>`)}</div>
+            <div class="se-sources">${w.sources.map((s) => MH.html`<a class="se-src-chip" href="${href(s)}"${voile}>${s.sourceName}</a>`)}</div>
         </div>`;
     }
 

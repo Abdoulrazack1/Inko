@@ -585,7 +585,7 @@
                 for (const l of [].concat(m.langs || m.lang || [])) {
                     if (typeof l === 'string' && l && !w.langues.includes(l.toLowerCase())) w.langues.push(l.toLowerCase());
                 }
-                if (MH.isAdultManga?.(m)) w.adult = true;
+                if (MH.isAdultManga?.(m, g.source)) w.adult = true;
                 if (!w.cover && (m.cover || m.coverThumb)) w.cover = m.cover || m.coverThumb;
                 if (!w.status && m.status) w.status = m.status;
                 w.sources.push({ source: g.source, sourceName: g.sourceName, id: m.id, isNovel });
