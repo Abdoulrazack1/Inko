@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Les mêmes noms que values/strings.xml, tous : une chaîne absente ici
+     s'afficherait en français. -->
+<resources>
+    <string name="app_name">Inko</string>
+    <string name="title_activity_main">Inko</string>
+    <string name="package_name">app.inko.mobile</string>
+    <string name="custom_url_scheme">app.inko.mobile</string>
+    <string name="raccourci_reprendre_court">Riprendi</string>
+    <string name="raccourci_reprendre_long">Continua a leggere</string>
+    <string name="raccourci_bibliotheque_court">Biblioteca</string>
+    <string name="raccourci_bibliotheque_long">La mia biblioteca</string>
+    <string name="raccourci_recherche_court">Cerca</string>
+    <string name="raccourci_recherche_long">Cerca una serie</string>
+    <string name="raccourci_telechargements_court">Offline</string>
+    <string name="raccourci_telechargements_long">I miei download</string>
+    <string name="raccourci_inviter_court">Presta</string>
+    <string name="raccourci_inviter_long">Presta (modalità ospite)</string>
+    <string name="tuile_reprendre">Riprendi Inko</string>
+    <string name="widget_nom">Inko - Continua a leggere</string>
+    <string name="widget_description">La lettura in corso, a un tocco.</string>
+    <string name="widget_reprendre">Riprendi</string>
+    <string name="widget_vide_titre">Niente in corso</string>
+    <string name="widget_vide_sous_titre">Apri Inko per iniziare</string>
+    <string name="widget_chapitre">Capitolo %1$s</string>
+    <string name="widget_page">pagina %1$d/%2$d</string>
+    <string name="widget_nouveautes_nom">Inko - Nuovi capitoli</string>
+    <string name="widget_nouveautes_description">Le serie in corso che hanno qualcosa da leggere.</string>
+    <string name="widget_nouveautes">Nuovi capitoli</string>
+    <string name="widget_nouveautes_vide">Tutto letto. Niente di nuovo per ora.</string>
+    <string name="widget_attente">Apri Inko una volta per riempire questo widget.</string>
+    <string name="widget_a_lire_1">1 capitolo da leggere</string>
+    <string name="widget_a_lire_n">%1$d capitoli da leggere</string>
+    <string name="widget_file_nom">Inko - Da leggere dopo</string>
+    <string name="widget_file_description">La tua lista di lettura, in copertine.</string>
+    <string name="widget_file">Da leggere dopo</string>
+    <string name="widget_file_vide">La lista è vuota. In una serie, tocca «Metti in Da leggere dopo».</string>
+    <string name="widget_objectif_nom">Inko - Il mio obiettivo</string>
+    <string name="widget_objectif_description">I capitoli della settimana e i giorni di fila.</string>
+    <string name="widget_objectif_attente">Apri Inko per vedere il tuo obiettivo</string>
+    <string name="widget_objectif_atteint">Obiettivo della settimana raggiunto</string>
+    <string name="widget_objectif_reste">Ancora %1$d per il tuo obiettivo della settimana</string>
+    <string name="widget_objectif_serie">%1$d giorni di fila</string>
+    <string name="widget_apercu_titre_a">Il traghettatore della luna</string>
+    <string name="widget_apercu_titre_b">I giardini di sale</string>
+    <string name="widget_apercu_reste">Ancora 6 per il tuo obiettivo della settimana</string>
+    <string name="widget_apercu_serie">12 giorni di fila</string>
+    <string name="fond_canal">Download</string>
+    <string name="fond_canal_aide">A che punto sono i capitoli che tieni offline.</string>
+    <string name="fond_titre">Download</string>
+    <string name="fond_pages">%1$d pagine di %2$d</string>
+    <string name="fond_apres">Capitoli dopo: %1$d</string>
+    <string name="fond_pause">Pausa</string>
+    <string name="fond_termine">Lettura offline pronta</string>
+    <string name="fond_fini">Capitoli scaricati: %1$d</string>
+    <string name="fond_fini_rates">Capitoli scaricati: %1$d, da rivedere: %2$d</string>
+    <string name="fond_arrete">Download interrotto</string>
+    <string name="fond_place">Spazio esaurito su questo telefono</string>
+    <string name="voix_canal">Lettura ad alta voce</string>
+    <string name="voix_canal_aide">I comandi della voce, anche sulla schermata di blocco.</string>
+    <string name="voix_avant">Paragrafo precedente</string>
+    <string name="voix_apres">Paragrafo successivo</string>
+    <string name="voix_chapitre">Capitolo successivo</string>
+    <string name="voix_reprendre">Riprendi</string>
+    <string name="voix_arreter">Ferma</string>
+</resources>

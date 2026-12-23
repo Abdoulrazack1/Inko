@@ -1034,12 +1034,9 @@ body.incognito-on::before {
 .footer-liens a, .footer-lien { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; }
 .footer-liens :hover { color: var(--accent-text); }
 .footer-lang { display: flex; align-items: center; gap: var(--sp-2); }
-/* Les deux boutons de langue portaient leur dessin en attribut `style`. */
-.footer-lang-btn { background: none; border: 1px solid var(--border2); color: var(--text2);
-  border-radius: var(--radius2); padding: var(--sp-1) var(--sp-2); cursor: pointer; font: inherit; font-size: var(--t-s); }
-.footer-lang-btn:hover { color: var(--text); border-color: var(--text3); }
+.footer-langue { padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; }
 /* Au doigt, la zone grandit, pas le texte. */
-@media (pointer: coarse) { .footer-liens > *, .footer-lang-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } .footer-lang-btn { min-width: 44px; } }
+@media (pointer: coarse) { .footer-liens > *, .footer-langue { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
 
 /* ╔══════════════════════════════════════════════════════════╗
    ║  COMPOSANTS PARTAGÉS                                      ║

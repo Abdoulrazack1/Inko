@@ -264,7 +264,7 @@
     function joursDeSemaine({ n, jours }) {
         if (!jours) return '';
         const max = Math.max(...n);
-        return MH.html`<ul class="hm-jours" aria-label="Chapitres lus par jour de la semaine">${n.map((v, i) => MH.html`<li${MH.brut(v === max ? ' class="hm-fort"' : '')} style="--part:${(v / max).toFixed(3)}"><span>${nomDuJour(i).slice(0, 3)}</span><i aria-hidden="true"></i><b>${MH.nombre(v)}</b></li>`)}</ul>`;
+        return MH.html`<ul class="hm-jours" aria-label="Chapitres lus par jour de la semaine">${n.map((v, i) => MH.html`<li${MH.brut(v === max ? ' class="hm-fort"' : '')} style="--part:${(v / max).toFixed(3)}"><span data-no-i18n>${nomDuJour(i).slice(0, 3)}</span><i aria-hidden="true"></i><b>${MH.nombre(v)}</b></li>`)}</ul>`;
     }
     /** Les sept derniers jours, aujourd'hui à droite et en couleur. */
     function semaine(map) {
@@ -274,7 +274,7 @@
         });
         const max = Math.max(1, ...jours.map((j) => j.n)), total = somme(jours.map((j) => j.n));
         return MH.html`<div class="st-sem"><h2>Sept derniers jours <span class="st-compte">${MH.nombre(total)} chapitre${total > 1 ? 's' : ''}</span></h2>
-            <div class="st-sem-barres" role="img" aria-label="${jours.map((j) => `${j.nom} : ${j.n}`).join(', ')}">${jours.map((j) => MH.html`<span style="--part:${(j.n / max).toFixed(3)}"><b>${j.n || ''}</b><i></i><small>${j.nom.slice(0, 3)}</small></span>`)}</div></div>`;
+            <div class="st-sem-barres" role="img" aria-label="${jours.map((j) => `${j.nom} : ${j.n}`).join(', ')}">${jours.map((j) => MH.html`<span style="--part:${(j.n / max).toFixed(3)}"><b>${j.n || ''}</b><i></i><small data-no-i18n>${j.nom.slice(0, 3)}</small></span>`)}</div></div>`;
     }
 
     // Médiane hebdomadaire des 8 dernières semaines COMPLÈTES, calculée sur la

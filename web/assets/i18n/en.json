@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Portugais": "Portuguese",
+    "Portugais (BR)": "Portuguese (BR)",
+    "Langue de l’interface": "Interface language",
+    "Les chapitres gardent la langue de leur source. Une langue « en partie » traduite se complète en anglais.": "Chapters keep the language of their source. A language that is “partly” translated is completed in English.",
+    "Aider à traduire": "Help translate",
+    "en partie": "partly",
+    "Pour l’instant, seuls les écrans principaux sont traduits en espagnol, portugais, allemand et italien. Le reste s’affiche en anglais.": "For now, only the main screens are translated into Spanish, Portuguese, German and Italian. The rest is shown in English.",
     "Écouter à partir d’ici": "Listen from here",
     "La lecture audio n’a pas pu démarrer": "Reading aloud could not start",
     "Le chapitre suivant ne se charge pas": "The next chapter won’t load",

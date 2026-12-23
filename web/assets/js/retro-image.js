@@ -93,7 +93,7 @@
 
         // Le chiffre de l'année
         ctx.fillStyle = c.accent; ctx.font = police(190, 800);
-        ctx.fillText(Number(d.chapitres).toLocaleString(window.MH?.lang === 'en' ? 'en-GB' : 'fr-FR'), MARGE - 6, 440);
+        ctx.fillText(Number(d.chapitres).toLocaleString(window.MH?.locale?.() || 'fr-FR'), MARGE - 6, 440);
         ctx.fillStyle = c.discret; ctx.font = police(38);
         ctx.fillText(T('chapitres lus cette année'), MARGE, 500);
 

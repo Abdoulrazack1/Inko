@@ -35,6 +35,7 @@ const ALWAYS = [
     // source du HTML), et il utilisait un schéma incompatible avec en.json
     // (0 clé en commun). Il était livré et précaché pour rien.
     '/assets/i18n/en.json',
+    '/assets/i18n/langues.json',   // les langues au choix ; les autres dictionnaires se gardent à l'usage
     '/assets/versions.json',   // demandé par versions.js (HUB-03)
     '/assets/aide.json',       // demandé par aide.js (HUB-02)
     '/assets/parcours.json',   // demandé par parcours-suivi.js, seul sur un téléphone (DEC-13)

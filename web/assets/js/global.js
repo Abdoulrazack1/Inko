@@ -490,11 +490,11 @@
     // I18N-03 : dates, heures et nombres étaient formatés en fr-FR codé en dur —
     // « févr. 2026 » restait tel quel dans l'interface anglaise. Un seul point
     // décide de la locale d'affichage ; les TRIS (localeCompare) n'en dépendent pas.
-    window.MH.locale = () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
+    window.MH.locale ||= () => (window.MH.lang === 'en' ? 'en-GB' : 'fr-FR');
     /** Un nombre en entier : « 1 284 ». `fmt` l'arrondit à « 1k », ce qui ne va qu'aux ordres de grandeur. */
     window.MH.nombre = (n) => Number(n || 0).toLocaleString(window.MH.locale());
     /** « Alex », « Alex et Sam », « Alex, Lou et Sam ». */
-    window.MH.enumerer = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (window.MH.lang === 'en' ? ' and ' : ' et ') + l[l.length - 1]);
+    window.MH.enumerer ||= (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (window.MH.lang === 'en' ? ' and ' : ' et ') + l[l.length - 1]);
     /** Un poids de fichier : « 1,4 Mo ». */
     window.MH.octets = (n) => {
         const v = +n || 0, [d, u, f] = v < 1024 ? [1, 'o', 0] : v < 1048576 ? [1024, 'Ko', 0] : v < 1073741824 ? [1048576, 'Mo', 1] : [1073741824, 'Go', 2];
@@ -2796,13 +2796,9 @@
         <a href="https://github.com/Abdoulrazack1/Inko/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Licence</a>
         <a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener noreferrer">Code source</a>
       </nav>
-      <!-- Sélecteur restauré (audit N40 v2) : la traduction runtime par texte
-           source (i18n.js) couvre désormais toute l'interface. -->
-      <div class="footer-lang">
-        <span data-i18n="common.language">Langue</span>
-        <button type="button" data-setlang="fr" class="footer-lang-btn">FR</button>
-        <button type="button" data-setlang="en" class="footer-lang-btn">EN</button>
-      </div>
+      <!-- La liste se remplit seule (MH.choixLangue, dans i18n.js). -->
+      <label class="footer-lang"><span data-i18n="common.language">Langue</span>
+        <select class="footer-langue" data-langues></select></label>
     </footer>`;
 
     /* ── i18n : moteur complet déplacé dans assets/js/i18n.js (audit N40 v2) ──
@@ -3106,6 +3102,7 @@
         // de « mentions en bas de page » sous chaque écran.
         const dansApp = document.documentElement.classList.contains('inko-app');
         if (footerSlot && !dansApp) footerSlot.innerHTML = footerHTML;
+        (window.requestIdleCallback || setTimeout)(() => window.MH.choixLangue?.());
         barreApp(activePage);
         filAriane();
         injectSkipLink();
