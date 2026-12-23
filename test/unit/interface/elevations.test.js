@@ -63,8 +63,8 @@ test('l’édition claire teinte ses ombres d’encre, pas de noir', () => {
 test('les anciens jetons deviennent des alias', () => {
     for (const [ancien, nouveau] of [['shadow-1', 'e-pose'], ['shadow-2', 'e-souleve'], ['shadow-3', 'e-flottant']]) {
         const m = GLOBAL.match(new RegExp('--' + ancien + ': var\\(--' + nouveau + '\\);', 'g')) || [];
-        assert.ok(m.length >= 2,
-            '--' + ancien + ' doit pointer sur --' + nouveau + ' dans les deux éditions');
+        // Une fois suffit : l'alias et la valeur sont posés sur le même <html>, il suit donc l'édition.
+        assert.equal(m.length, 1, '--' + ancien + ' doit pointer sur --' + nouveau);
     }
 });
 
