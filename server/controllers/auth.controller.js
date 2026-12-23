@@ -306,11 +306,12 @@ async function login(req, res, next) {
 }
 
 // Indique au front quels fournisseurs SSO sont configurés
-function providers(_req, res) {
+async function providers(_req, res) {
     const id = getGoogleClientId();
+    const clesAcces = await require('./cles-acces.controller').enService();   // CPT-13
     // En mode local, le compte porte un mot de passe tiré au sort que personne
     // ne connaît : l'écran ne propose de le changer que s'il sert.
-    res.json({ google: !!id, googleClientId: id || null, motDePasse: !localModeEnabled() });
+    res.json({ google: !!id, googleClientId: id || null, motDePasse: !localModeEnabled(), clesAcces });
 }
 
 // Configuration du Client ID Google depuis l'app (Paramètres). Authentifié.

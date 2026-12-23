@@ -734,6 +734,91 @@
         }
       }
     },
+    "/auth/cle-acces/options": {
+      "post": {
+        "summary": "Prépare une connexion avec une clé d’accès",
+        "x-summary-en": "Prepares a sign-in with a passkey",
+        "operationId": "Cles_optionsConnexion",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/auth/cle-acces": {
+      "post": {
+        "summary": "Ouvre une session avec une clé d’accès",
+        "x-summary-en": "Opens a session with a passkey",
+        "operationId": "Cles_entrer",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "authenticatorData": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "signature": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "userHandle": {
+                    "type": "string",
+                    "maxLength": 255
+                  }
+                },
+                "required": [
+                  "id",
+                  "clientDataJSON",
+                  "authenticatorData",
+                  "signature"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "summary": "Le compte de la session en cours",
@@ -1292,6 +1377,264 @@
           },
           "429": {
             "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/cles-acces": {
+      "get": {
+        "summary": "Les clés d’accès de ton compte",
+        "x-summary-en": "Your account’s passkeys",
+        "operationId": "Cles_lister",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "Enregistre la clé d’accès créée par l’appareil",
+        "x-summary-en": "Saves the passkey the device created",
+        "operationId": "Cles_creer",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "clientDataJSON": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "authenticatorData": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "clePublique": {
+                    "type": "string",
+                    "maxLength": 4096
+                  },
+                  "algorithme": {
+                    "type": "integer",
+                    "minimum": -65535,
+                    "maximum": 0
+                  },
+                  "transports": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 20
+                    }
+                  },
+                  "nom": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "id",
+                  "clientDataJSON",
+                  "authenticatorData",
+                  "clePublique",
+                  "algorithme"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/cles-acces/options": {
+      "post": {
+        "summary": "Prépare une nouvelle clé d’accès",
+        "x-summary-en": "Prepares a new passkey",
+        "operationId": "Cles_optionsCreation",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "authLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "motDePasse": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/cles-acces/{id}": {
+      "put": {
+        "summary": "Renomme une clé d’accès",
+        "x-summary-en": "Renames a passkey",
+        "operationId": "Cles_renommer",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "nom"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Retire une clé d’accès",
+        "x-summary-en": "Removes a passkey",
+        "operationId": "Cles_retirer",
+        "tags": [
+          "Connexion"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
           }
         }
       }

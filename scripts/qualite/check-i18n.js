@@ -44,7 +44,7 @@ const TEXTES_HORS = [
 const SERVEUR_HORS = {
     'migrate.js': 'journal de démarrage', 'init.js': 'journal de démarrage', 'embedded-db.js': 'journal de démarrage',
     'formes-extensions.js': 'journal des extensions', 'signature-extensions.js': 'journal des extensions',
-    'totp.js': 'erreur interne, jamais renvoyée',
+    'totp.js': 'erreur interne, jamais renvoyée', 'cles-acces.js': 'journal : l’interface reçoit un seul message',
 };
 const SERVEUR_TEXTES_HORS = [
     /^(Not found|Invalid request)$/,                      // déjà en anglais, attendu par KOReader et OPDS

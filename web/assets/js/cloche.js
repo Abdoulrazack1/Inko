@@ -24,6 +24,7 @@
         reply: 'comment', mention: 'comment',
         chapter: 'book', new_chapter: 'book', badge: 'award',
         recommandation: 'heart',   // SOC-04
+        cle_acces: 'cle',   // CPT-13
         recherche_alerte: 'search',   // DEC-08
         liste_partagee: 'folder', liste_ajout: 'folder',   // SOC-05
     }[t] || 'bell');

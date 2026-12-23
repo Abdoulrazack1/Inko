@@ -11,7 +11,7 @@
 const { pool } = require('../config/db');
 
 const GARDEES = 100;
-const METHODES = ['mot-de-passe', 'inscription', 'google', 'appairage', 'local', 'code-2fa'];   // code-2fa : CPT-12, un code de double authentification refusé
+const METHODES = ['mot-de-passe', 'inscription', 'google', 'appairage', 'local', 'cle-acces', 'code-2fa'];   // code-2fa : CPT-12, un code de double authentification refusé
 
 /** Note une tentative. Ne lève jamais : un journal ne doit pas empêcher d'entrer. */
 async function noter(userId, req, { methode, reussie = true } = {}) {
