@@ -41,7 +41,7 @@ const BLOCS = {
 const EDITIONS = { clair: 'light', sombre: 'dark', noir: 'amoled', contraste: 'contrast' };
 
 /** Ce que le format du W3C ne sait pas dire : écrit à la main dans la feuille. */
-const HORS_FORMAT = new Set(['transition-etat', 'glass-blur']);
+const HORS_FORMAT = new Set(['transition-etat', 'glass-blur', 'ombre']);
 
 /** Une couleur Android et le jeton dont elle vient. */
 const COULEURS_ANDROID = {

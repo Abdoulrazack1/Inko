@@ -40,7 +40,7 @@
 }
 .se-corr-btn:hover { text-decoration-thickness: 2px; }
 .se-corr-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-trait); }
-.se-err { color: #ef4444; font-size: var(--t-s); }
+.se-err { color: var(--red-text); font-size: var(--t-s); }
 .se-loading { text-align: center; padding: 60px; color: var(--text3); }
 .se-chip { display:inline-flex; align-items:center; gap:6px; padding: var(--puce-rembourrage); border-radius: var(--puce-rayon); background:var(--bg3); border:0; color:var(--text2); font-size: var(--puce-taille); cursor:pointer; transition: var(--transition-etat); }
 .se-chip:hover { background:var(--bg4); color:var(--text); }
@@ -122,7 +122,7 @@ html[data-theme="contrast"] .se-enreg-liste li, html[data-encre] .se-enreg-liste
 .se-m-sources { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-self: start; margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
 .se-m-sources :is(a, button) { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-pastille); background: var(--voile); color: var(--text); font: inherit; font-size: var(--t-s); text-decoration: none; cursor: pointer; transition: var(--transition-etat); }
 .se-m-sources :is(a, button):hover { background: var(--voile2); }
-html[data-theme="contrast"] .se-m-sources :is(a, button) { background: #000; box-shadow: inset 0 0 0 1px #fff; }
+html[data-theme="contrast"] .se-m-sources :is(a, button) { background: var(--affiche-fond); box-shadow: inset 0 0 0 1px var(--affiche-trait); }
 
 /* La dernière tuile des genres : le reste de la liste. */
 .se-tous-genres { position: relative; overflow: hidden; display: flex; align-items: flex-start; width: 100%; height: 104px; padding: var(--sp-3) var(--sp-4); border: 0; border-radius: var(--r-carte); background: var(--text); color: var(--bg); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.15; text-align: left; cursor: pointer; }

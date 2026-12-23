@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le bloc sombre qui porte une couverture floutée : son fond, ses textes, ses voiles, et le bouton clair posé dessus. En contraste élevé et en mode liseuse, il redevient un encadré.": "The dark block that carries a blurred cover: its background, its text, its veils, and the light button on top. In high contrast and e-ink mode it goes back to a plain frame.",
+    "Le rouge du premier écran, le signe pâle, le rideau derrière une fenêtre, l’ombre posée sur une image, le fond d’un état et le dos d’un livre sans couverture.": "The red of the first screen, the pale sign, the curtain behind a dialog, the shade laid over an image, the background of a status, and the spine of a book without a cover.",
+    "Aplats": "Flat colours",
     "Changer d’adresse": "Change address",
     "ce n’est pas l’ordinateur auquel ce téléphone est lié": "this is not the computer this phone is linked to",
     "L’ordinateur qui a répondu n’est pas celui du QR code. Rien n’a été enregistré.": "The computer that answered is not the one from the QR code. Nothing was saved.",

@@ -71,7 +71,7 @@
   font-size: var(--t-s); font-weight: 700; color: var(--text2); margin-bottom: var(--sp-2);
 }
 .filter-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.filter-plus { background: none; border: 0; padding: var(--sp-1) var(--sp-2); min-height: 28px; color: var(--accent-text, var(--accent)); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
+.filter-plus { background: none; border: 0; padding: var(--sp-1) var(--sp-2); min-height: 28px; color: var(--accent-text); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
 .filter-plus:hover { text-decoration: underline; }
 .filter-plus[hidden] { display: none; }
 @media (pointer: coarse) { .filter-plus { min-height: 44px; } }

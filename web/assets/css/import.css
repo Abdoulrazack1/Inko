@@ -52,7 +52,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-drop.vide .btn { min-height: 44px; padding-inline: var(--sp-5); }
 .im-drop.vide .im-adresse { grid-area: 4 / 1; }
 .im-drop.vide .im-rayon { grid-area: 1 / 2 / -1 / 3; align-self: end; display: flex; align-items: flex-end; margin: 0; padding: 0; list-style: none; }
-.im-rayon li { display: flex; align-items: center; justify-content: center; flex: none; width: var(--large); height: var(--haut); border-radius: var(--r-trait) var(--r-trait) 0 0; background: #54545f; color: var(--sur-couleur); font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; letter-spacing: .04em; writing-mode: vertical-rl; transform-origin: 0 100%; transition: transform var(--transition2); }
+.im-rayon li { display: flex; align-items: center; justify-content: center; flex: none; width: var(--large); height: var(--haut); border-radius: var(--r-trait) var(--r-trait) 0 0; background: var(--dos-gris); color: var(--sur-couleur); font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; letter-spacing: .04em; writing-mode: vertical-rl; transform-origin: 0 100%; transition: transform var(--transition2); }
 @supports (color: oklch(50% 0.1 40)) { .im-rayon li { background: oklch(.45 .1 var(--livre-h)); } }
 /* Deux filets en haut et en bas, comme sur une reliure. */
 .im-rayon li::before, .im-rayon li::after { flex: none; width: 60%; height: 6px; border: solid rgba(255,255,255,.45); border-width: 1px 0; content: ''; }
@@ -65,7 +65,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-rien-encore .im-chemins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
 
 /* On lâche n'importe où : la page entière le dit. */
-.im-voile { position: fixed; z-index: 900; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; background: rgba(14,14,17,.6); pointer-events: none; }
+.im-voile { position: fixed; z-index: 900; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center; background: var(--rideau); pointer-events: none; }
 .im-depot .im-voile { display: flex; }
 .im-voile p { --signe-taille: 220px; width: min(560px, 86vw); height: 260px; margin: 0; padding: var(--sp-6); font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.08; }
 .im-rien-encore.im-depot .im-voile { display: none; }
@@ -119,7 +119,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; min-width: 0; }
 .im-cover { position: relative; grid-column: 1 / -1; display: block; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); background: var(--bg3); color: inherit; text-decoration: none; }
 .im-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.im-nue { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-4); overflow: hidden; border-left: 5px solid rgba(0,0,0,.25); background: #54545f; color: var(--sur-couleur); }
+.im-nue { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-4) var(--sp-3) var(--sp-3) var(--sp-4); overflow: hidden; border-left: 5px solid rgba(0,0,0,.25); background: var(--dos-gris); color: var(--sur-couleur); }
 @supports (color: oklch(50% 0.1 40)) { .im-nue { background: oklch(.42 .075 var(--livre-h)); } }
 .im-nue b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; line-height: 1.15; }
 .im-nue i { color: rgba(255,255,255,.86); font-size: var(--t-xs); font-style: normal; text-transform: uppercase; }

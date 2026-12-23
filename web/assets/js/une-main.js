@@ -84,8 +84,8 @@
             position:fixed;top:0;left:0;right:0;z-index:2147481200;
             display:flex;align-items:flex-end;justify-content:center;
             padding-bottom:10px;
-            background:linear-gradient(to bottom,var(--bg,#111),transparent);
-            color:var(--text3,#888);font-size:var(--t-s);
+            background:linear-gradient(to bottom,var(--bg),transparent);
+            color:var(--text3);font-size:var(--t-s);
             font-family:system-ui,-apple-system,sans-serif}
         .mh-une-main-bande::before{content:'▲';margin-right:7px;font-size:var(--t-xs)}`);
     }

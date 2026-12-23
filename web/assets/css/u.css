@@ -45,7 +45,7 @@
 .vt-ligne small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-xs); font-weight: 400; }
 .vt-ligne.est-eteinte { color: var(--text2); cursor: default; }
 .vt-ligne.est-eteinte .bascule { opacity: .5; cursor: default; }
-.vt-lien { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-1); color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 600; }
+.vt-lien { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-1); color: var(--accent-text); font-size: var(--t-s); font-weight: 600; }
 .vt-porte { max-width: 460px; height: auto; }
 
 /* La vitrine à remplir : les couvertures qu'on a déjà, tenues en main. */

@@ -15,5 +15,5 @@
   .eventail:empty::before { right: 50%; transform: translateX(50%); font-size: 180px; }
 }
 html[data-theme="contrast"] .eventail:empty::before, html[data-encre] .eventail:empty::before { color: var(--text); }
-html[data-encre] .ev-carte { border: 1px solid #000; box-shadow: none; }
+html[data-encre] .ev-carte { border: 1px solid var(--text); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .ev-carte { animation: none; } }

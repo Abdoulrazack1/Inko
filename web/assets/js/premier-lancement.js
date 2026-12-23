@@ -65,7 +65,7 @@
     }
     html[data-theme="contrast"] .pl-carte,html[data-encre] .pl-carte{border:1px solid var(--text);background:var(--bg)}
     html[data-theme="contrast"] .pl-affiche,html[data-encre] .pl-affiche{background:var(--bg);border-right:1px solid var(--text)}
-    html[data-theme="contrast"] .pl-affiche::before,html[data-encre] .pl-affiche::before{color:#b8b8b8}
+    html[data-theme="contrast"] .pl-affiche::before,html[data-encre] .pl-affiche::before{color:var(--signe-pale)}
     html[data-theme="contrast"] .pl-accord,html[data-encre] .pl-accord{border:1px solid var(--text)}
     html[data-encre] .pl-carte{box-shadow:none}
     @media (max-width:860px){

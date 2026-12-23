@@ -10,16 +10,16 @@
     'use strict';
     let dernieresNotes = [];   // dernière liste affichée : de quoi recréer une note supprimée (UX-01)
 
-    // Étiquettes d'humeur en TEXTE (pas d'emoji) + couleur.
+    // Étiquettes d'humeur en TEXTE (pas d'emoji), et la couleur du thème qui les écrit.
     const MOODS = [
-        ['love', 'Coup de cœur', '#a83232'],
-        ['wow', 'Waouh', '#c1531b'],
-        ['laugh', 'Drôle', '#b5761b'],
-        ['cry', 'Émouvant', '#3d5170'],
-        ['angry', 'Rageant', '#8a3a2a'],
-        ['fear', 'Stressant', '#5a4a6a'],
-        ['think', 'Intrigant', '#3f7d4e'],
-        ['meh', 'Mitigé', '#6d685b'],
+        ['love', 'Coup de cœur', 'var(--red-text)'],
+        ['wow', 'Waouh', 'var(--accent-text)'],
+        ['laugh', 'Drôle', 'var(--amber-text)'],
+        ['cry', 'Émouvant', 'var(--blue-text)'],
+        ['angry', 'Rageant', 'var(--red-text)'],
+        ['fear', 'Stressant', 'var(--blue-text)'],
+        ['think', 'Intrigant', 'var(--green-text)'],
+        ['meh', 'Mitigé', 'var(--text2)'],
     ];
     const moodLabel = (m) => (MOODS.find(x => x[0] === m) || [])[1] || '';
     const moodColor = (m) => (MOODS.find(x => x[0] === m) || [])[2] || 'var(--accent)';

@@ -6,9 +6,9 @@
 .tome-dos { position: relative; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; width: var(--dos-large); height: var(--dos-haut); padding: 0 0 var(--sp-3); border: 1.5px dashed color-mix(in srgb, currentColor 38%, transparent); border-bottom: 0; border-radius: var(--r-trait) var(--r-trait) 0 0; background: none; color: var(--text2); font: inherit; font-family: var(--font-head); font-size: var(--t-m); font-variant-numeric: tabular-nums; cursor: pointer; transition: transform var(--transition2); }
 .tome-dos:hover { color: var(--text); }
 /* Un vrai dos : le relief sur les bords, deux filets en haut, le numéro en bas. */
-.tome-dos.la { border: 0; background: linear-gradient(to right, hsla(0, 0%, 0%, .24), transparent 16%, transparent 80%, hsla(0, 0%, 0%, .2)), var(--dos, #4a4641); color: var(--sur-couleur); font-weight: 700; }
+.tome-dos.la { border: 0; background: linear-gradient(to right, hsla(0, 0%, 0%, .24), transparent 16%, transparent 80%, hsla(0, 0%, 0%, .2)), var(--dos, var(--dos-gris)); color: var(--sur-couleur); font-weight: 700; }
 .tome-dos.la::before { position: absolute; top: var(--sp-3); right: 0; left: 0; height: 7px; border-block: 1.5px solid currentColor; opacity: .42; content: ''; }
-.tome-dos.la:nth-child(3n+2) { background-color: var(--dos-2, #514c47); }
+.tome-dos.la:nth-child(3n+2) { background-color: var(--dos-2, var(--dos-gris2)); }
 .tome-dos:not(.plus):hover, .tome-dos:not(.plus):focus-visible { z-index: 1; transform: translateY(-10px); }
 /* Prêté : sa place est vide, le nom de qui l'a y est noté. */
 .tome-dos.prete { border: 1.5px dashed currentColor; border-bottom: 0; background: none; color: var(--text); }

@@ -40,15 +40,15 @@
 .cont-skel--suite { height: 100px; margin-top: var(--sp-3); border-radius: var(--r-carte); }
 .reprise { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .rep-une {
-  --text: #fff; --text2: rgba(255,255,255,.84); --border2: rgba(255,255,255,.26);
-  --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
+  --text: var(--affiche-texte); --text2: var(--affiche-texte2); --border2: var(--affiche-trait);
+  --voile: var(--affiche-voile); --voile2: var(--affiche-voile2);
   --decor-texte: 62%;
-  position: relative; z-index: 0; overflow: hidden; border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
+  position: relative; z-index: 0; overflow: hidden; border-radius: var(--r-feuille); background: var(--affiche-fond); color: var(--text);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; column-gap: var(--sp-6);
   height: var(--rep-haut); padding: var(--sp-6);
 }
 .rep-ouvrir { grid-column: 2; grid-row: 1 / -1; aspect-ratio: var(--carte-ratio); height: calc(var(--rep-haut) - 2 * var(--sp-6)); }
-.rep-ouvrir .rep-couv { border-radius: var(--carte-rayon); box-shadow: 0 24px 48px -16px rgba(0,0,0,.7); }
+.rep-ouvrir .rep-couv { border-radius: var(--carte-rayon); box-shadow: var(--e-affiche); }
 .rep-texte { min-width: 0; max-width: 640px; align-self: end; }   /* le voile du décor couvre le texte jusque-là */
 .rep-titre { margin: 0; font-family: var(--font-head); font-size: clamp(30px, 3.6vw, 52px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -71,19 +71,18 @@
   .rep-ouvrir { grid-area: auto; position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; }
   .rep-ouvrir .rep-couv { border-radius: 0; box-shadow: none; }
   .rep-ouvrir img { object-position: 50% 22%; }
-  .rep-une .rep-texte { padding: 88px var(--sp-5) 0; background: linear-gradient(to top, rgba(14,14,17,.86), rgba(14,14,17,.72) calc(100% - 88px), rgba(14,14,17,0)); }
+  .rep-une .rep-texte { padding: 88px var(--sp-5) 0; background: linear-gradient(to top, rgba(var(--ombre), .86), rgba(var(--ombre), .72) calc(100% - 88px), rgba(var(--ombre), 0)); }
   .rep-une .rep-jauge { max-width: none; }
-  .rep-gestes { padding: var(--sp-4) var(--sp-3) var(--sp-5) var(--sp-5); background: rgba(14,14,17,.86); }
+  .rep-gestes { padding: var(--sp-4) var(--sp-3) var(--sp-5) var(--sp-5); background: rgba(var(--ombre), .86); }
   .rep-lire { flex: 1; justify-content: center; font-size: var(--t-m); }
   .rep-gestes .btn { height: 48px; }
   .rep-fiche { display: none; }   /* elle est derrière « ⋯ » */
 }
 /* Contraste élevé : plus d'image sous le texte. Mode liseuse : noir sur blanc. */
-html[data-theme="contrast"] .rep-une { --text2: #fff; background: #000; }
-html[data-theme="contrast"] .rep-une .rep-texte, html[data-theme="contrast"] .rep-gestes { padding-top: var(--sp-4); background: #000; }
-html[data-theme="contrast"] .rep-une .rep-jauge > span { background: #fff; }
-html[data-encre] .rep-une { --text: #000; --text2: #111; --border2: #000; --voile: #eee; background: #fff; border: 1px solid #000; }
-html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top: var(--sp-4); background: #fff; }
+html[data-theme="contrast"] .rep-une .rep-texte, html[data-theme="contrast"] .rep-gestes,
+html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top: var(--sp-4); background: var(--affiche-fond); }
+html[data-theme="contrast"] .rep-une .rep-jauge > span { background: var(--affiche-texte); }
+html[data-encre] .rep-une { border: 1px solid var(--text); }
 /* « Nouveaux chapitres » ne montre QUE des séries suivies : le cœur y est
    allumé sur chaque ligne et n’apprend donc rien à personne. Un marqueur
    qui vaut pour tout le rang ne marque rien. */
@@ -137,7 +136,7 @@ html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top
   /* La flèche dit « vérifier » ; le mot ne revient que pendant la vérification. */
   .shelf:not(.shelf--rien) .home-verifier:not(.en-cours) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-.shelf-link { border: 0; background: none; padding: 0; color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.shelf-link { border: 0; background: none; padding: 0; color: var(--accent-text); font-size: var(--t-s); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .home-verifier { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); }
 .home-verifier.en-cours svg { animation: squelette-souffle 1.6s ease-in-out infinite; }
 .shelf-link:hover { text-decoration: underline; }
@@ -162,7 +161,7 @@ html[data-encre] .rep-une .rep-texte, html[data-encre] .rep-gestes { padding-top
 /* Le compte de non-lus est une donnée : il reste coloré. Mais il n’a rien
    à faire SUR l’œuvre — descendu dans la ligne de méta, il se lit au lieu
    de masquer. Même décision que pour le cœur, même raison. */
-.shelf-nonlus { color: var(--accent-text, var(--accent)); font-weight: 700;
+.shelf-nonlus { color: var(--accent-text); font-weight: 700;
     font-variant-numeric: tabular-nums; }
 /* La croix était le dernier rond noir posé sur une couverture. Elle rejoint
    la ligne du titre, comme le cœur, et pour la même raison. */

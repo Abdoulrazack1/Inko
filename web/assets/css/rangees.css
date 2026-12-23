@@ -14,7 +14,7 @@
 .df-titre { font-weight: 600; }
 .df-etat { margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-xs); }
 .df-rangee.rate .df-etat { color: var(--text); }
-.df-rangee.rate .df-etat::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: var(--sp-1); border-radius: 50%; background: var(--red, #ef4444); vertical-align: middle; }
+.df-rangee.rate .df-etat::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: var(--sp-1); border-radius: 50%; background: var(--red); vertical-align: middle; }
 .df-jauge { height: 3px; margin-top: var(--sp-1); background: var(--bg4); }
 .df-jauge i { display: block; height: 100%; background: var(--accent); transition: width var(--transition2); }
 .df-glisse .df-rangee { transition: transform var(--transition); }

@@ -121,6 +121,8 @@
   /* Texte sur un aplat de couleur FIXE (badge, pastille), qui ne suit pas
      l'accent choisi : --sur-couleur, lui, peut passer à l'encre (theme.js). */
   --sur-aplat-fixe: #ffffff;
+  /* Un aplat sombre sur une image, à l'opacité voulue : rgba(var(--ombre), .7). */
+  --ombre:       14,14,17;
 
   --accent-text: #9d3f11;
   --green-text:  #2c6339;
@@ -364,6 +366,30 @@
      En édition claire, un filet bas discret dit la même chose. */
   --glass-inner:  inset 0 -1px 0 rgba(28,27,25,.09);
   --glass-blur:   blur(24px) saturate(1.9);
+  --affiche-fond: #1b1b20;
+  --affiche-texte: #ffffff;
+  --affiche-texte2: rgba(255,255,255,.86);
+  --affiche-texte3: rgba(255,255,255,.78);
+  --affiche-trait: rgba(255,255,255,.2);
+  --affiche-voile: rgba(255,255,255,.15);
+  --affiche-voile2: rgba(255,255,255,.25);
+  --affiche-accent: #ffa26b;
+  --affiche-vert: #8fe3ab;
+  --affiche-ambre: #ffd08a;
+  --affiche-rouge: #ffb4b4;
+  --affiche-plein: #ffffff;
+  --affiche-encre: #17171b;
+  --affiche-encre2: #5b5b63;
+  --sceau: #c8391f;
+  --sceau2: #a11a3c;
+  --signe-pale: #b8b8b8;
+  --rideau: rgba(8,8,10,.6);
+  --fond-vert: rgba(34,197,94,.15);
+  --fond-ambre: rgba(224,160,40,.16);
+  --fond-bleu: rgba(59,130,246,.15);
+  --dos-gris: #4e4c52;
+  --dos-gris2: #59565d;
+  --e-affiche: 0 24px 48px -16px rgba(0,0,0,.7);
 }
 
 /* UXD-06 : au téléphone, le texte courant fait 16 px, la taille de lecture
@@ -500,10 +526,10 @@ html[data-theme="amoled"] {
   --red-text:    #ff9d9d;
   --badge-grey:  #c3c8d0;
 }
-html[data-theme="amoled"] body { background: #000; }
+html[data-theme="amoled"] body { background: var(--bg); }
 
 /* Thème clair explicite = édition Washi (identique à :root). */
-html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #c7c2b4; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb { background: var(--border2); }
 
 /* ── Thème à contraste renforcé (audit AMEL-83) ──────────────
    A11Y-02 avait ramené le thème clair au-dessus du seuil AA (4.5:1). AA reste
@@ -563,13 +589,19 @@ html[data-theme="contrast"] {
   /* Aucun texte sous 12 px : la taille EST un facteur de lisibilite, au meme
      titre que le contraste. */
   --t-xs:       .8125rem;
+  --affiche-fond: #000000;
+  --affiche-texte2: #ffffff;
+  --affiche-texte3: #ffffff;
+  --affiche-trait: #ffffff;
+  --sceau: #000000;
+  --sceau2: #000000;
 }
 /* Le focus doit rester visible meme sur un aplat sombre : anneau double,
    clair a l'interieur, sombre a l'exterieur. */
 html[data-theme="contrast"] :focus-visible {
-  outline: 3px solid #000 !important;
+  outline: 3px solid var(--text) !important;
   outline-offset: 2px !important;
-  box-shadow: 0 0 0 5px #fff !important;
+  box-shadow: 0 0 0 5px var(--bg) !important;
 }
 
 /* ── A11-08 : palettes pour daltoniens ────────────────────────────────────
@@ -611,9 +643,8 @@ html[data-daltonisme="bleu-jaune"][data-theme="amoled"] {
    (#0369a1, ~6,4:1). Tous deux passent AA et echouent AAA — c'est
    precisement ce que le test de ce theme a releve. On les assombrit ici
    plutot que partout : sur les autres themes, AA reste la cible. */
-html[data-theme="contrast"] #notifBadge { background: #7a1010 !important; color: var(--sur-couleur) !important; }
-html[data-theme="contrast"] .conn-btn-anilist { background: #024a6e; color: var(--sur-couleur); }
-html[data-theme="contrast"] .conn-btn-anilist:hover { background: #013852; }
+html[data-theme="contrast"] #notifBadge { background: var(--hanko) !important; color: var(--sur-couleur) !important; }
+
 
 /* ── Reset ─────────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -741,9 +772,9 @@ h1, h2, h3, .section-title, .lib2-head h1 { font-family: var(--font-head); lette
   /* screentone net + léger dégradé de pli (plus foncé vers la pliure) */
   background-image:
     radial-gradient(rgba(255,255,255,0.38) 1px, transparent 1.4px),
-    linear-gradient(225deg, color-mix(in srgb, var(--accent) 72%, #000) 0%, var(--accent) 58%);
+    linear-gradient(225deg, color-mix(in srgb, var(--accent) 72%, black) 0%, var(--accent) 58%);
   background-size: 5px 5px, 100% 100%;
-  filter: drop-shadow(-2px 2px 2px rgba(28,27,25,.28));
+  filter: drop-shadow(-2px 2px 2px rgba(0,0,0,.28));
 }
 /* Variante roman : le pli prend l'indigo Ai même hors contexte [data-content] */
 .dog-ear.novel { background-color: var(--ai); }
@@ -874,7 +905,7 @@ input:placeholder-shown { text-overflow: ellipsis; }
 /* Allumé, ce bouton porte une donnée (lecture privée, scan en cours) :
    il garde la couleur, en encre — comme l’épingle de la bibliothèque
    et les outils du lecteur. */
-.header-icon-btn.on { background: var(--bg4); color: var(--accent-text, var(--accent)); border-color: var(--border2); }
+.header-icon-btn.on { background: var(--bg4); color: var(--accent-text); border-color: var(--border2); }
 /* Mode incognito : liseré discret en haut de page pour le rappeler */
 body.incognito-on::before {
   content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px;
@@ -966,7 +997,7 @@ body.incognito-on::before {
   transition: background var(--transition), color var(--transition);
 }
 #inko-titlebar .tb-btn:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
-#inko-titlebar .tb-close:hover { background: #e81123; color: var(--sur-couleur); }
+#inko-titlebar .tb-close:hover { --fermer: #e81123; background: var(--fermer); color: var(--sur-couleur); }
 
 /* Quand la barre est présente : on descend le header fixe et le contenu de sa hauteur. */
 .tauri-app .site-header { top: var(--titlebar-h); }
@@ -989,7 +1020,7 @@ body.incognito-on::before {
 /* UX-06 : « Raccourcis clavier » ouvre une fenêtre, c'est un bouton. Il garde
    l'allure des liens voisins. */
 .footer-liens a, .footer-lien { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; }
-.footer-liens :hover { color: var(--accent-text, var(--orange)); }
+.footer-liens :hover { color: var(--accent-text); }
 .footer-lang { display: flex; align-items: center; gap: var(--sp-2); }
 /* Les deux boutons de langue portaient leur dessin en attribut `style`. */
 .footer-lang-btn { background: none; border: 1px solid var(--border2); color: var(--text2);
@@ -1011,7 +1042,7 @@ body.incognito-on::before {
 }
 
 /* Rating stars */
-.stars { display: inline-flex; gap: 1px; color: var(--amber-text, var(--amber)); font-size: var(--t-s); }   /* A11Y-15 */
+.stars { display: inline-flex; gap: 1px; color: var(--amber-text); font-size: var(--t-s); }   /* A11Y-15 */
 .stars .vide { opacity: .25; }
 .stars-score { font-size: var(--t-s); font-weight: 600; color: var(--text); }
 .stars-count { font-size: var(--t-xs); color: var(--text2); }
@@ -1029,7 +1060,7 @@ body.incognito-on::before {
      zero, chaque section se decalerait. */
   margin: 0;
 }
-.section-title-icon { color: var(--accent-text, var(--orange)); font-size: var(--t-l); }
+.section-title-icon { color: var(--accent-text); font-size: var(--t-l); }
 .section-subtitle { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-0); }
 .section-link {
   /* audit A11Y-02 : l'accent de marque en texte 12.5px donnait 3.93:1 */
@@ -1276,7 +1307,7 @@ html[data-densite="spacieux"] {
      · discret : un voile, qui prend la teinte de ce qui est dessous ;
      · danger  : le même voile, en rouge. */
 .btn-primary { background: var(--accent); color: var(--sur-couleur); box-shadow: var(--bouton-arete), 0 1px 2px rgba(0,0,0,.22); }
-.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, #000); box-shadow: var(--bouton-arete), 0 6px 16px -6px var(--accent); }
+.btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); box-shadow: var(--bouton-arete), 0 6px 16px -6px var(--accent); }
 .btn-primary:active { box-shadow: var(--bouton-arete); }
 .btn-secondary { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); box-shadow: var(--e-pose); }
 .btn-secondary:hover { background: var(--bg2); box-shadow: var(--e-souleve); }
@@ -1578,7 +1609,7 @@ img.img-echec { background: var(--bg3); animation: none; }
 }
 .card-fav-btn:hover { color: var(--text); }
 .card-fav-btn.is-fav { color: var(--red); }
-.card-fav-btn.is-fav:hover { color: var(--red-text, var(--red)); }
+.card-fav-btn.is-fav:hover { color: var(--red-text); }
 
 /* Au pointeur fin, il n’apparaît qu’au survol ou au clavier — sauf quand
    il porte déjà une information. Au doigt, il reste là. */
@@ -1616,7 +1647,7 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
 .mh-invite-texte { margin: 0 auto 18px; color: var(--text3); max-width: 52ch; }
 .mh-invite--ligne { padding: var(--sp-1) 0 var(--sp-0); font-size: var(--t-s); color: var(--text3); text-align: left; }
 .mh-invite-lien { border: 0; background: none; padding: 0; font: inherit;
-    color: var(--accent-text, var(--accent)); cursor: pointer; text-decoration: underline;
+    color: var(--accent-text); cursor: pointer; text-decoration: underline;
     text-underline-offset: 2px; }
 .mh-invite-lien:hover { color: var(--text); }
 
@@ -1811,18 +1842,6 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* ══════════════════════════════════════════════════════════
    LISTES — modale partagée + sélecteur (toutes pages)
 ══════════════════════════════════════════════════════════ */
-.list-icon-btn {
-  width: 30px; height: 30px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius:  var(--r-controle);
-  background: var(--bg3);
-  border: 1px solid var(--border);
-  color: var(--text2);
-  cursor: pointer;
-  transition: var(--transition-etat);
-}
-.list-icon-btn:hover { background: rgba(255,107,26,.12); border-color: rgba(255,107,26,.3); color: var(--accent-text, var(--orange)); }
-
 .list-modal-backdrop {
   position: fixed; inset: 0;
   background: rgba(0,0,0,.6);
@@ -2173,8 +2192,8 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* HL-SILENCE / DAT-20 : état hors ligne, persistant tant qu'il dure, sous
    l'en-tête. Discret : il informe, il ne bloque rien. */
 .mh-hors-ligne { position: fixed; z-index: 1001; left: 50%; transform: translateX(-50%);
-  top: calc(var(--header-h, 58px) + 8px); max-width: calc(100vw - 32px);
-  padding: var(--sp-1) var(--sp-3); border-radius: var(--r-controle, 8px);
+  top: calc(var(--header-h) + 8px); max-width: calc(100vw - 32px);
+  padding: var(--sp-1) var(--sp-3); border-radius: var(--r-controle);
   background: var(--bg3); color: var(--amber-text); border: 1px solid var(--border2);
   font-size: var(--t-s); text-align: center; box-shadow: var(--shadow-1); }
 
@@ -2321,11 +2340,11 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* ══ Fil d'Ariane (DS-11) ═════════════════════════════════════════════
    Posé par global.js en tête de <main> sur les pages secondaires. Sur
    téléphone, la barre d'app et son retour jouent ce rôle. */
-.mh-ariane { max-width: 1200px; margin: 0 auto; padding: var(--sp-3) var(--page-cote) 0; font-size: var(--t-s, 13px); color: var(--text2); }
+.mh-ariane { max-width: 1200px; margin: 0 auto; padding: var(--sp-3) var(--page-cote) 0; font-size: var(--t-s); color: var(--text2); }
 .mh-ariane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-0) 6px; }
 .mh-ariane li { display: inline-flex; align-items: center; min-width: 0; }
-.mh-ariane li + li::before { content: "›"; margin-right: 6px; color: var(--text3, var(--text2)); }
-.mh-ariane a { color: var(--accent-text, var(--orange)); text-decoration: none; }
+.mh-ariane li + li::before { content: "›"; margin-right: 6px; color: var(--text3); }
+.mh-ariane a { color: var(--accent-text); text-decoration: none; }
 .mh-ariane a:hover { text-decoration: underline; }
 .mh-ariane [aria-current="page"] { color: var(--text); max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
 @media (max-width: 768px) { .mh-ariane { display: none; } }
@@ -2494,53 +2513,22 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 .mh-verrou-boite label { font-size: var(--t-s); color: var(--text2); }
 .mh-verrou-boite input { font-size: var(--t-l); letter-spacing: .4em; text-align: center; padding: var(--sp-3); min-height: 44px;
   border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); }
-.mh-verrou-erreur { color: var(--red-text, #ef4444); font-size: var(--t-s); min-height: 1.2em; margin: 0; }
+.mh-verrou-erreur { color: var(--red-text); font-size: var(--t-s); min-height: 1.2em; margin: 0; }
 .mh-verrou-oubli { font-size: var(--t-s); color: var(--text2); margin: 0; }
 .verrou-feuille { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-2) 0; }
 .verrou-feuille label { display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .verrou-feuille input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
-
-/* SUI-02 : retour d'autorisation d'un service de suivi */
-
-/* SUI-03 : la fenêtre de suivi d'une série */
-.sf { display: grid; gap: var(--sp-4); }
-.sf-onglets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-.sf-onglet { min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pastille); border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
-.sf-onglet[aria-selected="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
-.sf-panneau { display: grid; gap: var(--sp-3); }
-.sf-fiche { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); }
-.sf-fiche-actions { display: flex; gap: var(--sp-2); }
-.sf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
-.sf-champ { display: grid; gap: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
-.sf-champ .set-input, .sf-cherche { min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 var(--sp-3); border-radius: var(--r-controle); border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font: inherit; }
-.sf-pied { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
-.sf-message { grid-column: 1 / -1; font-size: var(--t-s); color: var(--text2); margin: 0; min-height: 1.4em; }
-.sf-form-cherche { display: flex; gap: var(--sp-2); }
-.sf-resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
-.sf-resultat { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border2); }
-.sf-note, .sf-vide, .sf-attente { font-size: var(--t-s); color: var(--text2); margin: 0; }
-.sf-erreur { font-size: var(--t-s); color: var(--red-text, #b3261e); margin: 0; }
-
-/* SOC-03 : partager une liste par QR. Le fond du QR reste blanc quel que
-   soit le thème : un lecteur de QR veut du contraste sombre sur clair. */
-.pqr { display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); }
-.pqr-texte, .pqr-aide { margin:0; font-size:var(--t-s); color:var(--text2); text-align:center; }
-.pqr-qr { display:flex; justify-content:center; padding:var(--sp-3); background:#fff; border-radius:var(--r-carte); }
-.pqr-qr[hidden] { display:none; }
-.pqr-qr img { display:block; image-rendering:pixelated; }
-.pqr-lien { width:100%; padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--r-controle);
-    background:var(--bg3); color:var(--text); font-family:var(--font-mono); font-size:var(--t-s); }
 
 /* ROM-13 : une note de bas de page s'ouvre en bulle à côté de son appel.
    Ici et pas dans lecture.css : le lecteur de fichiers locaux l'utilise aussi. */
 .note-appel { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .note-bulle { position: fixed; z-index: 1200; display: grid; gap: var(--sp-2);
     max-height: 50vh; overflow: auto; padding: var(--sp-3) var(--sp-4);
-    background: var(--bg2, #1a1a1e); color: var(--text, #eee); border: 1px solid var(--border, #333);
+    background: var(--bg2); color: var(--text); border: 1px solid var(--border);
     border-radius: var(--r-carte); box-shadow: var(--e-flottant); }
 .note-bulle-texte { margin: 0; font-size: var(--t-s); line-height: 1.55; }
 .note-bulle-aller { justify-self: start; padding: var(--sp-1) 0; background: none; border: 0;
-    color: var(--accent-text, #9ab); font-size: var(--t-xs); cursor: pointer; text-decoration: underline; }
+    color: var(--accent-text); font-size: var(--t-xs); cursor: pointer; text-decoration: underline; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.

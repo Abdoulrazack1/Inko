@@ -21,14 +21,14 @@
 .fin-carte--signe { overflow: hidden; }
 .fin-carte--signe > .decor { z-index: -2; }
 .fin-carte--signe::before { position: absolute; z-index: -1; right: 150px; bottom: -.18em; color: rgba(255,255,255,.17); font: 400 230px/1 'Yuji Boku', serif; pointer-events: none; content: attr(data-signe); content: attr(data-signe) / ""; }
-html[data-encre] .fin-carte--signe::before { color: #ccc; }
+html[data-encre] .fin-carte--signe::before { color: var(--signe-pale); }
 
 .fin-choix-liste { display: flex; flex-wrap: wrap; gap: 0 var(--sp-6); margin-top: var(--sp-3); }
 .fin-choix-liste .fin-choix { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 44px; color: var(--text2); font-size: var(--t-s); cursor: pointer; }
 .fin-choix:hover { color: var(--text); }
 
 /* ── Par-dessus, en pages ── */
-.fin-voile { position: fixed; z-index: 120; top: 0; right: 0; bottom: 0; left: 0; display: grid; overflow-y: auto; padding: var(--sp-4); background: rgba(8,8,10,.8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); place-items: center; animation: fin-voile var(--transition); }
+.fin-voile { position: fixed; z-index: 120; top: 0; right: 0; bottom: 0; left: 0; display: grid; overflow-y: auto; padding: var(--sp-4); background: rgba(var(--ombre), .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); place-items: center; animation: fin-voile var(--transition); }
 @keyframes fin-voile { from { opacity: 0; } }
 .fin-boite { box-sizing: border-box; width: 100%; max-width: 720px; }
 .fin-reagir { margin-top: var(--sp-5); }

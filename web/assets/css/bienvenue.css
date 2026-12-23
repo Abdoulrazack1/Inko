@@ -50,4 +50,4 @@
   .bv-themes label { font-size: var(--t-s); }
 }
 html[data-theme="contrast"] .bv-langues label, html[data-encre] .bv-langues label { border: 1px solid var(--text); background: var(--bg); }
-html[data-encre] .bv-langues label:has(input:checked), html[data-encre] .bv-themes label:has(input:checked) > :nth-child(2) { box-shadow: none; outline: 3px solid #000; }
+html[data-encre] .bv-langues label:has(input:checked), html[data-encre] .bv-themes label:has(input:checked) > :nth-child(2) { box-shadow: none; outline: 3px solid var(--text); }

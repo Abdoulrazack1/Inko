@@ -119,7 +119,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .pc-journal li { display: grid; grid-template-columns: 18px 1fr auto; gap: var(--sp-2); padding: var(--sp-1) 0; border-top: 1px solid var(--border); }
 .pc-journal time { color: var(--text3); white-space: nowrap; }
 .pc-journal small { color: var(--text3); }
-.pc-journal .pc-j-refus, .pc-journal .pc-j-echec { color: var(--accent-text, var(--accent)); }
+.pc-journal .pc-j-refus, .pc-journal .pc-j-echec { color: var(--accent-text); }
 .set-input { width: 100%; transition: border-color var(--transition); }
 .set-input:focus { outline: none; border-color: var(--orange); }
 .set-field { margin-bottom: 14px; }
@@ -154,16 +154,16 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 
 /* Rien sous 11 px. */
 .pill { font-size: var(--t-xs); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-controle); font-weight: 600; }
-.pill-on  { background: rgba(34,197,94,.15); color: var(--green); }
+.pill-on  { background: var(--fond-vert); color: var(--green); }
 .pill-off { background: var(--bg4); color: var(--text3); }
 
 /* Sessions : le dépliant, et le repère « cet appareil » qui était
    un style en ligne. */
-.sess-ici { color: var(--accent-text, var(--accent)); font-size: var(--t-xs); }
+.sess-ici { color: var(--accent-text); font-size: var(--t-xs); }
 .sess-reste-ligne { justify-content: flex-start; }
 .sess-plus {
   background: none; border: 0; padding: var(--sp-1) 0; cursor: pointer;
-  color: var(--accent-text, var(--accent)); font: inherit; font-size: var(--t-s);
+  color: var(--accent-text); font: inherit; font-size: var(--t-s);
   font-weight: 600;
 }
 .sess-plus:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -208,7 +208,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .journal-biblio time { color: var(--text3); font-variant-numeric: tabular-nums; }
 .licences-texte { max-height: 360px; overflow: auto; margin: var(--sp-3) 0 0; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-controle); font-size: var(--t-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
 .journal-biblio .journal-ou::before { content: ", "; }
-.journal-biblio .journal-alerte { color: var(--red-text, var(--text)); font-weight: 600; }
+.journal-biblio .journal-alerte { color: var(--red-text); font-weight: 600; }
 
 /* FEA-03 : avant quoi la sauvegarde a été prise */
 .bk-avant { margin-left: var(--sp-1); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-pastille); background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); font-size: var(--t-xs); font-weight: 500; white-space: nowrap; }
@@ -264,7 +264,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 /* CNF-07 — Réseau du hub */
 #reseauCard .set-input { max-width: 320px; }
 .reseau-sources { display: block; }
-.reseau-erreur { color: var(--red-text, var(--red)); min-height: 1em; margin: var(--sp-2) 0 0; }
+.reseau-erreur { color: var(--red-text); min-height: 1em; margin: var(--sp-2) 0 0; }
 .reseau-erreur:empty { display: none; }
 
 /* DEC-05 : contenus masqués */
@@ -320,7 +320,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .suivi-champ .set-input { min-height: 44px; }
 .suivi-note { font-size: var(--t-xs); color: var(--text3); line-height: 1.5; margin: 0; }
 .suivi-note code { word-break: break-all; }
-.suivi-erreur { color: var(--red-text, #b3261e); font-size: var(--t-s); margin: 0; }
+.suivi-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
 
 /* FMT-02 : dossiers surveillés */
 .dossiers-ajout { display: flex; gap: var(--sp-2); align-items: flex-end; flex-wrap: wrap; margin-top: var(--sp-3); }
@@ -395,7 +395,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .da-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .da-etapes { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); display: grid; gap: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
 .da-qr { margin: var(--sp-3) 0; }
-.da-qr img { display: block; background: #fff; padding: var(--sp-2); border-radius: var(--r-controle); }
+.da-qr img { display: block; background: var(--affiche-plein); padding: var(--sp-2); border-radius: var(--r-controle); }
 .da-cle { font-size: var(--t-s); letter-spacing: 0.05em; overflow-wrap: anywhere; }
 .da-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); }
 .da-form label { display: grid; gap: var(--sp-1); }

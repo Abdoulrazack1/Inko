@@ -39,9 +39,9 @@
    texte blanc posé dessus se lit quelle que soit l'image. À mettre dans un
    bloc en position relative, avec son propre z-index et ses coins ;
    `--decor-texte` dit jusqu'où va le texte, `--decor-bout` ce qui reste du voile après. */
-.decor { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit; background: #1b1b20; }
+.decor { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit; background: var(--affiche-fond); }
 .decor img { display: block; width: 100%; height: 100%; object-fit: cover; filter: blur(24px) saturate(1.25); transform: scale(1.16); }
-.decor::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, rgba(14,14,17,.88), rgba(14,14,17,.72) var(--decor-texte, 52%), rgba(14,14,17,var(--decor-bout, .12))); }
+.decor::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, rgba(var(--ombre), .88), rgba(var(--ombre), .72) var(--decor-texte, 52%), rgba(var(--ombre), var(--decor-bout, .12))); }
 @supports (color: oklch(50% 0.1 40)) {
   .teintee > .decor { --decor-voile: .19 calc(var(--teinte-c) * .45) var(--teinte-h); }
   .teintee > .decor::after { background: linear-gradient(90deg, oklch(var(--decor-voile) / .9), oklch(var(--decor-voile) / .74) var(--decor-texte, 52%), oklch(var(--decor-voile) / var(--decor-bout, .1))); }
@@ -49,19 +49,19 @@
 /* UXD-87 : le bloc qui porte ce décor. Rien ne s'ouvre dedans : les jetons du
    sombre peuvent se poser sur lui en entier, quel que soit le thème. */
 .affiche {
-  position: relative; z-index: 0; border-radius: var(--r-feuille); background: #1b1b20; color: var(--text);
-  --text: #fff; --text2: rgba(255,255,255,.86); --text3: rgba(255,255,255,.78);
-  --border: rgba(255,255,255,.2); --voile: rgba(255,255,255,.15); --voile2: rgba(255,255,255,.25);
-  --accent-text: #ffa26b; --green-text: #8fe3ab; --amber-text: #ffd08a; --red-text: #ffb4b4;
+  position: relative; z-index: 0; border-radius: var(--r-feuille); background: var(--affiche-fond); color: var(--text);
+  --text: var(--affiche-texte); --text2: var(--affiche-texte2); --text3: var(--affiche-texte3);
+  --border: var(--affiche-trait); --voile: var(--affiche-voile); --voile2: var(--affiche-voile2);
+  --accent-text: var(--affiche-accent); --green-text: var(--affiche-vert); --amber-text: var(--affiche-ambre); --red-text: var(--affiche-rouge);
 }
 .affiche .skeleton { background: rgba(255,255,255,.12); }
-html[data-theme="contrast"] .affiche { background: #000; border: 1px solid #fff; --text2: #fff; --text3: #fff; --border: #fff; }
-html[data-encre] .affiche { background: #fff; border: 1px solid #000; --text: #000; --text2: #111; --text3: #222; --border: #000; --voile: #eee; --voile2: #ddd; --accent-text: #000; --green-text: #000; --amber-text: #000; --red-text: #000; }
+html[data-theme="contrast"] .affiche, html[data-encre] .affiche { border: 1px solid var(--affiche-trait); }
 /* Contraste élevé et mode liseuse : plus d'image sous le texte. */
-html[data-theme="contrast"] .decor { background: #000; }
-html[data-encre] .decor { background: #fff; }
 html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
 html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
+
+/* Une icône qui dit « c’est fait ». */
+.icone-faite { color: var(--green-text); }
 
 /* Des onglets : la même barre partout. L'état vient d'`aria-selected`. */
 .onglets { display: flex; gap: var(--sp-5); border-bottom: 1px solid var(--border2); overflow-x: auto; scrollbar-width: none; }
@@ -162,3 +162,32 @@ html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px so
 [data-niveau="2"] { background: var(--hm2); }
 [data-niveau="3"] { background: var(--hm3); }
 [data-niveau="4"] { background: var(--hm4); }
+
+/* SUI-03 : la fenêtre de suivi d'une série */
+.sf { display: grid; gap: var(--sp-4); }
+.sf-onglets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sf-onglet { min-height: 44px; padding: 0 var(--sp-4); border-radius: var(--r-pastille); border: 1px solid var(--border2); background: var(--bg2); color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
+.sf-onglet[aria-selected="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.sf-panneau { display: grid; gap: var(--sp-3); }
+.sf-fiche { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); }
+.sf-fiche-actions { display: flex; gap: var(--sp-2); }
+.sf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--sp-3); }
+.sf-champ { display: grid; gap: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
+.sf-champ .set-input, .sf-cherche { min-height: 44px; width: 100%; box-sizing: border-box; padding: 0 var(--sp-3); border-radius: var(--r-controle); border: 1px solid var(--border2); background: var(--bg3); color: var(--text); font: inherit; }
+.sf-pied { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.sf-message { grid-column: 1 / -1; font-size: var(--t-s); color: var(--text2); margin: 0; min-height: 1.4em; }
+.sf-form-cherche { display: flex; gap: var(--sp-2); }
+.sf-resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
+.sf-resultat { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border2); }
+.sf-note, .sf-vide, .sf-attente { font-size: var(--t-s); color: var(--text2); margin: 0; }
+.sf-erreur { font-size: var(--t-s); color: var(--red-text); margin: 0; }
+
+/* SOC-03 : partager une liste par QR. Le fond du QR reste blanc quel que
+   soit le thème : un lecteur de QR veut du contraste sombre sur clair. */
+.pqr { display:flex; flex-direction:column; align-items:center; gap:var(--sp-3); }
+.pqr-texte, .pqr-aide { margin:0; font-size:var(--t-s); color:var(--text2); text-align:center; }
+.pqr-qr { display:flex; justify-content:center; padding:var(--sp-3); background:var(--affiche-plein); border-radius:var(--r-carte); }
+.pqr-qr[hidden] { display:none; }
+.pqr-qr img { display:block; image-rendering:pixelated; }
+.pqr-lien { width:100%; padding:var(--sp-2) var(--sp-3); border:1px solid var(--border); border-radius:var(--r-controle);
+    background:var(--bg3); color:var(--text); font-family:var(--font-mono); font-size:var(--t-s); }

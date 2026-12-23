@@ -848,9 +848,9 @@
     window.MH.poserStyle('mh-bandeau-css', `
         .mh-bandeau{position:fixed;left:12px;right:12px;z-index:2147482000;
             display:flex;align-items:center;gap:10px;
-            background:var(--glass-bg,#26262b);color:var(--text,#eee);
+            background:var(--glass-bg);color:var(--text);
             -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-            border:1px solid var(--glass-border,#333);border-radius:12px;
+            border:1px solid var(--glass-border);border-radius:12px;
             padding:10px 6px 10px 14px;font-size:var(--t-s);line-height:1.35;
             box-shadow:var(--glass-inner),0 8px 28px rgba(0,0,0,.45);
             opacity:0;transform:translateY(14px);
@@ -866,7 +866,7 @@
         .mh-bandeau-action{flex:0 0 auto;
             min-height:44px;min-width:64px;padding:0 14px;
             background:transparent;border:0;border-radius:8px;
-            color:var(--accent,#c1531b);font-weight:700;font-size:var(--t-s);
+            color:var(--accent);font-weight:700;font-size:var(--t-s);
             font-family:inherit;cursor:pointer}
         .mh-bandeau-action:active{background:rgba(255,255,255,.08)}
         @media (min-width: 901px){
@@ -1069,30 +1069,30 @@
            Le voile assombrit la page : teinté du fond, il blanchissait tout
            dans l'édition claire. */
         .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
-          background:rgba(8,8,10,.6);opacity:1}
+          background:var(--rideau);opacity:1}
         .mh-modal-veil.closing{opacity:0;transition:opacity var(--transition)}
         /* Jamais plus haute que l'écran : elle défile, ses boutons restent en bas. */
         .mh-modal{--mh-bord:24px;box-sizing:border-box;width:min(420px,94vw);max-height:100%;overflow-y:auto;overscroll-behavior:contain;
-          background:var(--bg2,#1a1a1e);border:1px solid var(--border,#333);border-radius:var(--r-feuille,18px);
+          background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-feuille);
           padding:var(--mh-bord) var(--mh-bord) 0;box-shadow:0 24px 70px -18px rgba(0,0,0,.55)}
         .mh-modal::after{content:"";display:block;height:20px}
         .mh-modal:has(>.mh-modal-actions:last-child)::after{display:none}
-        .mh-modal-title{font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;color:var(--text,#eee);margin-bottom:8px}
-        .mh-modal-msg{font-size:var(--t-s);line-height:1.55;color:var(--text2,#bbb);white-space:pre-line}
+        .mh-modal-title{font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;color:var(--text);margin-bottom:8px}
+        .mh-modal-msg{font-size:var(--t-s);line-height:1.55;color:var(--text2);white-space:pre-line}
         .mh-modal-msg[data-ton=erreur]{color:var(--red-text)}
-        .mh-modal-input{width:100%;margin-top:14px;background:var(--bg3,#222);border:1px solid var(--border2,#3a3a3a);color:var(--text,#eee);
+        .mh-modal-input{width:100%;margin-top:14px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);
           border-radius:10px;padding:11px 13px;font-size:var(--t-m);outline:none;transition:border-color var(--transition)}
-        .mh-modal-input:focus{border-color:var(--accent,#c1531b)}
+        .mh-modal-input:focus{border-color:var(--accent)}
         .mh-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
         .mh-modal>.mh-modal-actions:last-child{position:sticky;bottom:0;margin:8px calc(-1*var(--mh-bord)) 0;padding:12px var(--mh-bord) 20px;background:inherit}
-        .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-controle,10px);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:background var(--transition),transform var(--transition)}
+        .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-controle);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:background var(--transition),transform var(--transition)}
         .mh-modal-btn:active{transform:scale(.97)}
-        .mh-modal-btn.ghost{background:var(--voile,#222);color:var(--text,#eee)}
-        .mh-modal-btn.ghost:hover{background:var(--voile2,#333)}
-        .mh-modal-btn.primary{background:var(--accent,#c1531b);color:#fff;box-shadow:var(--bouton-arete)}
-        .mh-modal-btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,#000)}
-        .mh-modal-btn.danger{background:var(--hanko,#a83232);color:#fff}
-        .mh-modal-btn.danger:hover{background:color-mix(in srgb,var(--hanko) 86%,#000)}
+        .mh-modal-btn.ghost{background:var(--voile);color:var(--text)}
+        .mh-modal-btn.ghost:hover{background:var(--voile2)}
+        .mh-modal-btn.primary{background:var(--accent);color:var(--sur-couleur);box-shadow:var(--bouton-arete)}
+        .mh-modal-btn.primary:hover{background:color-mix(in srgb,var(--accent) 88%,black)}
+        .mh-modal-btn.danger{background:var(--hanko);color:var(--sur-couleur)}
+        .mh-modal-btn.danger:hover{background:color-mix(in srgb,var(--hanko) 86%,black)}
         /* Téléphone : la fenêtre monte du bas, ses boutons sous le pouce. */
         @media (max-width:640px){
           .mh-modal-veil{align-items:flex-end;padding:40px 0 0}

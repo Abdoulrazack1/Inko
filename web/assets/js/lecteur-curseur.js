@@ -49,7 +49,7 @@
         window.MH.poserStyle('mh-curseur-css', `
         .mh-vignette{position:fixed;z-index:2147481500;
             width:${LARGEUR}px;
-            background:var(--bg2,#1a1a1e);border:1px solid var(--border,#333);
+            background:var(--bg2);border:1px solid var(--border);
             border-radius:10px;padding:5px;
             box-shadow:0 10px 30px rgba(0,0,0,.55);
             opacity:0;transform:translateY(6px);
@@ -57,14 +57,14 @@
             pointer-events:none}
         .mh-vignette.visible{opacity:1;transform:none}
         .mh-vignette img{display:block;width:100%;height:${Math.round(LARGEUR * 1.4)}px;
-            object-fit:contain;background:#000;border-radius:6px}
+            object-fit:contain;background:black;border-radius:6px}
         .mh-vignette .mh-vignette-num{
             text-align:center;font-size:var(--t-xs);font-weight:700;
-            color:var(--text,#eee);padding-top:4px;
+            color:var(--text);padding-top:4px;
             font-variant-numeric:tabular-nums}
         /* Pendant le chargement, la boîte garde sa taille : sans ça la bulle
            grandit sous le doigt à chaque planche et devient illisible. */
-        .mh-vignette img.mh-vide{background:var(--bg4,#26262b)}`);
+        .mh-vignette img.mh-vide{background:var(--bg4)}`);
     }
 
     function creer() {

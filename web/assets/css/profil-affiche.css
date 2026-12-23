@@ -26,7 +26,7 @@
 .profil-name-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
 .profil-name { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 800; line-height: 1.1; color: var(--text); overflow-wrap: anywhere; }
 /* Le niveau est une donnée : il garde la couleur, en encre. */
-.profil-level { color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 700; }
+.profil-level { color: var(--accent-text); font-size: var(--t-s); font-weight: 700; }
 .profil-meta { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; margin-top: 6px; font-size: var(--t-s); color: var(--text2); }
 .profil-dot { color: var(--text3); }
 .profil-handle { font-weight: 500; }

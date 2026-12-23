@@ -66,6 +66,35 @@
     "glass-bg": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.1098, 0.1098, 0.1255], "alpha": 1, "hex": "#1c1c20" } },
     "glass-border": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.17, "hex": "#e9e7e0" } }
   },
+  "affiche": {
+    "affiche-fond": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.1059, 0.1059, 0.1255], "alpha": 1, "hex": "#1b1b20" } },
+    "affiche-texte": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 1, "hex": "#ffffff" } },
+    "affiche-texte2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.86, "hex": "#ffffff" } },
+    "affiche-texte3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.78, "hex": "#ffffff" } },
+    "affiche-trait": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2, "hex": "#ffffff" } },
+    "affiche-voile": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.15, "hex": "#ffffff" } },
+    "affiche-voile2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.25, "hex": "#ffffff" } },
+    "affiche-accent": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 0.6353, 0.4196], "alpha": 1, "hex": "#ffa26b" } },
+    "affiche-vert": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.5608, 0.8902, 0.6706], "alpha": 1, "hex": "#8fe3ab" } },
+    "affiche-ambre": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 0.8157, 0.5412], "alpha": 1, "hex": "#ffd08a" } },
+    "affiche-rouge": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 0.7059, 0.7059], "alpha": 1, "hex": "#ffb4b4" } },
+    "affiche-plein": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 1, "hex": "#ffffff" } },
+    "affiche-encre": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.0902, 0.0902, 0.1059], "alpha": 1, "hex": "#17171b" } },
+    "affiche-encre2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.3569, 0.3569, 0.3882], "alpha": 1, "hex": "#5b5b63" } }
+  },
+  "sceau": {
+    "sceau": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.7843, 0.2235, 0.1216], "alpha": 1, "hex": "#c8391f" } },
+    "sceau2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.6314, 0.102, 0.2353], "alpha": 1, "hex": "#a11a3c" } },
+    "signe-pale": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.7216, 0.7216, 0.7216], "alpha": 1, "hex": "#b8b8b8" } }
+  },
+  "aplat": {
+    "rideau": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.0314, 0.0314, 0.0392], "alpha": 0.6, "hex": "#08080a" } },
+    "fond-vert": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.1333, 0.7725, 0.3686], "alpha": 0.15, "hex": "#22c55e" } },
+    "fond-ambre": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.8784, 0.6275, 0.1569], "alpha": 0.16, "hex": "#e0a028" } },
+    "fond-bleu": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.2314, 0.5098, 0.9647], "alpha": 0.15, "hex": "#3b82f6" } },
+    "dos-gris": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.3059, 0.298, 0.3216], "alpha": 1, "hex": "#4e4c52" } },
+    "dos-gris2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.349, 0.3373, 0.3647], "alpha": 1, "hex": "#59565d" } }
+  },
   "taille": {
     "t-xs": { "$type": "dimension", "$value": { "value": 11, "unit": "px" } },
     "t-s": { "$type": "dimension", "$value": { "value": 13, "unit": "px" } },

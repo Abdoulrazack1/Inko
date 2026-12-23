@@ -49,11 +49,11 @@
             width:36px;height:36px;margin-left:-18px;
             display:flex;align-items:center;justify-content:center;
             border-radius:50%;
-            background:var(--glass-bg,#1a1a1e);
+            background:var(--glass-bg);
             -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
-            border:1px solid var(--glass-border,#333);
+            border:1px solid var(--glass-border);
             box-shadow:var(--glass-inner),0 4px 14px rgba(0,0,0,.4);
-            color:var(--accent,#c1531b);font-size:var(--t-l);
+            color:var(--accent);font-size:var(--t-l);
             transform:translateY(-60px);opacity:0;
             transition:opacity var(--transition)}
         .mh-ptr.retour{transition:transform var(--transition2),opacity var(--transition)}

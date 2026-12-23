@@ -73,8 +73,10 @@ test('le décor de l’affiche est une donnée : la dernière lecture (UXD-84)',
     for (const page of ['profil.html', 'u.html']) assert.match(lire('web', page), /assets\/css\/profil-affiche\.css/, page);
     assert.ok(!/profil-hero/.test(lire('web', 'assets', 'css', 'profil.css') + lire('web', 'assets', 'css', 'u.css')), 'et rien ailleurs');
     // Contraste élevé et liseuse : plus d'encre blanche forcée sur du blanc.
-    assert.match(BLOCS, /html\[data-encre\] \.affiche \{[^}]*--text: #000/);
-    assert.match(BLOCS, /html\[data-theme="contrast"\] \.affiche \{/);
+    // Le bloc ne nomme que des jetons ; la liseuse et le contraste élevé les changent (UXD-04).
+    assert.match(BLOCS, /\.affiche \{[^}]*--text: var\(--affiche-texte\)/);
+    assert.match(lire('web', 'assets', 'css', 'encre.css'), /--affiche-fond: #fff; --affiche-texte: #000;/);
+    assert.match(lire('web', 'assets', 'css', 'global.css'), /html\[data-theme="contrast"\] \{[^}]*--affiche-fond: #000000;/);
     assert.ok(!/backdrop-filter/.test(AFFICHE));
 });
 

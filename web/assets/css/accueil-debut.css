@@ -10,10 +10,10 @@
 
 /* Le champ et son bouton ne font qu'un : une feuille claire posée sur l'affiche. */
 .db-champ { position: relative; max-width: 500px; margin: 0; }
-.db-champ .champ { --champ-taille: var(--t-l); --champ-rembourrage: 0 132px 0 52px; --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-fond: #fff; width: 100%; height: 58px; color: #17171b; }
-.db-champ .champ::placeholder { color: #5b5b63; opacity: 1; }
+.db-champ .champ { --champ-taille: var(--t-l); --champ-rembourrage: 0 132px 0 52px; --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-fond: var(--affiche-plein); width: 100%; height: 58px; color: var(--affiche-encre); }
+.db-champ .champ::placeholder { color: var(--affiche-encre2); opacity: 1; }
 .db-champ .champ:focus-visible { outline: 3px solid var(--sur-couleur); outline-offset: 3px; }
-.db-loupe { position: absolute; z-index: 1; left: 20px; top: 0; height: 100%; display: flex; align-items: center; color: #5b5b63; pointer-events: none; }
+.db-loupe { position: absolute; z-index: 1; left: 20px; top: 0; height: 100%; display: flex; align-items: center; color: var(--affiche-encre2); pointer-events: none; }
 .db-champ .btn { position: absolute; right: 7px; top: 7px; height: 44px; padding-inline: 22px; border-radius: var(--r-pastille); }
 
 /* Trois façons d'arriver avec quelque chose à lire. */
@@ -43,4 +43,4 @@
   #dbGenres .se-genres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dbGenres li:nth-child(n + 9) { display: none; }
 }
-html[data-encre] .db-champ .champ { border: 1px solid #000; }
+html[data-encre] .db-champ .champ { border: 1px solid var(--text); }

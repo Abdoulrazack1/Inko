@@ -177,17 +177,13 @@
     // donnait une carte muette. `||` ne le rattrapait pas : " " est vrai.
     const titreLisible = (f) => String(f.title || '').trim() || f.mangaId || 'Sans titre';
 
-    // Audit A11Y-02 : ces pastilles portent du texte BLANC en 9px sur un aplat
-    // plein — le contraste dépend donc entièrement du fond. Les teintes vives
-    // d'origine donnaient 2.28:1 (vert), 2.15:1 (ambre) et 3.68:1 (bleu), pour
-    // un seuil AA de 4.5:1. Teintes assombries jusqu'à franchir le seuil, en
-    // gardant la même sémantique de couleur.
+    // Le nom d'un statut et le point de couleur posé devant.
     const STATUS = {
-        reading:   ['En cours',  '#15703a'],
-        completed: ['Terminé',   '#1d4ed8'],
-        planned:   ['À lire',    '#7e22ce'],
-        paused:    ['En pause',  '#8a5108'],
-        dropped:   ['Abandonné', '#b3261e'],
+        reading:   ['En cours',  'var(--green)'],
+        completed: ['Terminé',   'var(--blue)'],
+        planned:   ['À lire',    'var(--graph-4)'],
+        paused:    ['En pause',  'var(--amber)'],
+        dropped:   ['Abandonné', 'var(--red)'],
     };
 
     document.addEventListener('DOMContentLoaded', async () => {
