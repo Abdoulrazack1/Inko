@@ -18,7 +18,9 @@
    Régénérer avec : npm run fetch-fonts */
 @import url('./fonts.css');
 
-/* ── Variables — Refonte §13 (édition « Washi », claire, comme référence) ──── */
+/* ── Variables — Refonte §13 (édition « Washi », claire, comme référence) ────
+   UXD-02 : les valeurs de ce bloc et des quatre éditions viennent de
+   design/jetons.json. Les changer là-bas, puis `npm run gen-jetons`. */
 :root {
   /* Palette nommée §13 */
   --washi:       #fdfcfa;   /* fond de référence (édition claire) */
@@ -84,8 +86,8 @@
   --hm2:         #c66b2f;
   --hm3:         #984c1b;
   --hm4:         #6b2f08;
-  --border:      rgba(28,27,25,0.11);
-  --border2:     rgba(28,27,25,0.19);
+  --border:      rgba(28,27,25,.11);
+  --border2:     rgba(28,27,25,.19);
   --text:        #1c1b19;   /* Encre sur Washi */
   --text2:       #4c4940;
   /* Audit A11Y-02 : #6d685b sur --bg2 donnait 4.37:1 — juste sous le seuil AA
@@ -115,10 +117,10 @@
      l'application. Le jour ou un accent s'eclaircit de quelques pour cent,
      77 regles passent sous le seuil sans que rien ne le dise. Nommer
      l'intention permet au test de verifier la PAIRE, pas la couleur. */
-  --sur-couleur: #fff;
+  --sur-couleur: #ffffff;
   /* Texte sur un aplat de couleur FIXE (badge, pastille), qui ne suit pas
      l'accent choisi : --sur-couleur, lui, peut passer à l'encre (theme.js). */
-  --sur-aplat-fixe: #fff;
+  --sur-aplat-fixe: #ffffff;
 
   --accent-text: #9d3f11;
   --green-text:  #2c6339;
@@ -241,7 +243,7 @@
   --header-h:    58px;
   --font-head:   'Archivo Narrow', 'Attente titres', system-ui, sans-serif;   /* Display */
   --font-body:   'IBM Plex Sans', 'Attente texte', system-ui, sans-serif;    /* Utilitaire */
-  --font-read:   'Bitter', Georgia, serif;                  /* Lecture longue */
+  --font-read:   Bitter, Georgia, serif;                  /* Lecture longue */
   /* Le quatrieme role. Les trois familles de l'application etaient nommees
      et tenues ; le monospace, lui, s'ecrivait en clair, et pas deux fois
      pareil — TROIS piles differentes pour la meme intention :
@@ -323,18 +325,18 @@
   --e-detache:   0 2px 8px rgba(28,27,25,.22);
   /* Boutons (UXD-79) : la face d'un bouton neutre, le voile d'un bouton
      discret (au repos, puis survolé), et l'arête claire du bouton plein. */
-  --bouton:      #fff;
+  --bouton:      #ffffff;
   --voile:       rgba(28,27,25,.055);
   --voile2:      rgba(28,27,25,.11);
   --bouton-arete: inset 0 1px 0 rgba(255,255,255,.22);
   --e-souleve:   0 4px 14px rgba(28,27,25,.08), 0 2px 6px rgba(28,27,25,.05);
   --e-flottant:  0 16px 40px rgba(28,27,25,.12), 0 6px 16px rgba(28,27,25,.07);
-  --e-modal:     0 28px 72px rgba(28,27,25,.18), 0 10px 28px rgba(28,27,25,.10);
+  --e-modal:     0 28px 72px rgba(28,27,25,.18), 0 10px 28px rgba(28,27,25,.1);
   --shadow-1: var(--e-pose);
   --shadow-2: var(--e-souleve);
   --shadow-3: var(--e-flottant);
   /* Anneau de focus accessible et élégant */
-  --ring: 0 0 0 3px rgba(193, 83, 27, .28);
+  --ring: 0 0 0 3px rgba(193,83,27,.28);
 
   /* ── Liquid glass — valeurs de REPLI, opaques ────────────────
      Ces trois-là sont écrites SANS `color-mix`, et ce n'est pas un
@@ -406,14 +408,11 @@ html[data-theme="dark"], html[data-theme="amoled"] {
   --voile:        rgba(233,231,224,.075);
   --voile2:       rgba(233,231,224,.14);
   --bouton-arete: inset 0 1px 0 rgba(255,255,255,.14);
-  --e-couverture: 0 0 0 1px rgba(255,255,255,.05), 0 14px 22px -14px #000;
+  --e-couverture: 0 0 0 1px rgba(255,255,255,.05), 0 14px 22px -14px #000000;
   --e-detache:  0 2px 8px rgba(0,0,0,.4);
   --e-souleve:  0 6px 18px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
   --e-flottant: 0 20px 48px rgba(0,0,0,.6), 0 8px 20px rgba(0,0,0,.4);
   --e-modal:    0 32px 80px rgba(0,0,0,.7), 0 12px 32px rgba(0,0,0,.5);
-  --shadow-1: var(--e-pose);
-  --shadow-2: var(--e-souleve);
-  --shadow-3: var(--e-flottant);
 }
 
 /* Contenu ROMAN → l'accent bascule sur Ai (indigo). Via [data-content="novel"]
@@ -442,8 +441,8 @@ html[data-theme="dark"] {
   --hm2:         #a8551d;
   --hm3:         #e06b1b;
   --hm4:         #ff9a4d;
-  --border:      rgba(233,231,224,0.09);
-  --border2:     rgba(233,231,224,0.17);
+  --border:      rgba(233,231,224,.09);
+  --border2:     rgba(233,231,224,.17);
   /* L’encre était crème (#e9e7e0). Avec l’orange de la marque, ce couple
      crème-terracotta est exactement la palette que tout générateur produit :
      l’outil de direction artistique la nomme et la refuse. Le papier chaud
@@ -489,8 +488,8 @@ html[data-theme="amoled"] {
   --hm2:     #984d1b;
   --hm3:     #d8661b;
   --hm4:     #ff9a4d;
-  --border:  rgba(233,231,224,0.07);
-  --border2: rgba(233,231,224,0.13);
+  --border:  rgba(233,231,224,.07);
+  --border2: rgba(233,231,224,.13);
   --text:    #e9e7e0;
   --text2:   #b2afa5;
   --text3:   #8b877c;
@@ -538,8 +537,8 @@ html[data-theme="contrast"] {
   --hm2:         #b8642b;
   --hm3:         #884518;
   --hm4:         #5a2606;
-  --border:      rgba(0,0,0,0.45);
-  --border2:     rgba(0,0,0,0.65);
+  --border:      rgba(0,0,0,.45);
+  --border2:     rgba(0,0,0,.65);
   --text:        #000000;   /* 21:1 sur --bg */
   --text2:       #1f1f1f;   /* 16.1:1 */
   --text3:       #3d3d3d;   /* 9.7:1 — le plus clair reste au-dessus de AAA */
@@ -560,6 +559,10 @@ html[data-theme="contrast"] {
   --red:         #8a1f1f;
   --amber:       #5c3a06;
   --badge-grey:  #333840;
+
+  /* Aucun texte sous 12 px : la taille EST un facteur de lisibilite, au meme
+     titre que le contraste. */
+  --t-xs:       .8125rem;
 }
 /* Le focus doit rester visible meme sur un aplat sombre : anneau double,
    clair a l'interieur, sombre a l'exterieur. */
@@ -568,9 +571,6 @@ html[data-theme="contrast"] :focus-visible {
   outline-offset: 2px !important;
   box-shadow: 0 0 0 5px #fff !important;
 }
-/* Aucun texte sous 12 px : la taille EST un facteur de lisibilite, au meme
-   titre que le contraste. */
-html[data-theme="contrast"] { --t-xs: .8125rem; }
 
 /* ── A11-08 : palettes pour daltoniens ────────────────────────────────────
    Les quatre teintes de SIGNAL (réussi, information, erreur, alerte), pas

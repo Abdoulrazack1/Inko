@@ -7,9 +7,8 @@
   ressources de l'application priment sur celles d'une bibliothèque : redéfinir
   ces deux noms ici suffit à remplacer l'indigo par le kakishibu d'Inko.
 
-  Les valeurs viennent des jetons de `assets/css/global.css`. Un widget ne peut
-  pas lire de variables CSS, donc elles sont écrites en dur ici — c'est le seul
-  endroit du projet où la palette est dupliquée, et c'est pour cette raison.
+  Les valeurs viennent de design/jetons.json : gen-jetons.js les écrit ici. Un
+  widget ne sait pas lire une variable CSS.
 -->
 <resources>
     <!-- kakishibu — l'accent de la marque -->
@@ -20,7 +19,7 @@
     <!-- sumi — l'encre, fond des surfaces sombres -->
     <color name="inko_fond">#17171b</color>
     <color name="inko_texte">#e9e7e0</color>
-    <color name="inko_texte_doux">#a5a29a</color>
+    <color name="inko_texte_doux">#b2afa5</color>
 
     <!-- UXD-19 : les fonds des quatre éditions (jeton « bg » de global.css), pour
          l'écran de démarrage. BarresPlugin choisit celui du thème courant. -->

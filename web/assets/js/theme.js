@@ -104,6 +104,8 @@
     // UXD-65 : le papier choisi dans le lecteur de romans vaut pour toute sa
     // page, barres et panneaux compris — sans toucher au thème de l'interface.
     let papier = null;   // { theme, fond }
+    // Le cadre de chaque édition, pour la barre du navigateur. Écrit par gen-jetons.js.
+    const CADRES = { light: '#edeae3', dark: '#0b0b0d', amoled: '#000000', contrast: '#f2f2f2' };
     function poserPapier(p) { papier = p; apply(); }
     function apply(theme) {
         // §13 : l'édition claire « Washi » est la référence → défaut clair.
@@ -116,9 +118,7 @@
         // Met aussi à jour la meta theme-color pour la PWA
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-            meta.content = papier ? papier.fond : t === 'light' ? '#edeae3'
-                : t === 'amoled' ? '#000000'
-                    : t === 'contrast' ? '#f2f2f2' : '#0b0b0d';
+            meta.content = papier ? papier.fond : CADRES[t] || CADRES.dark;
         }
         if (restore) restore();
         booted = true;

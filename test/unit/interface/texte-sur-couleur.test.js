@@ -102,7 +102,7 @@ for (const [selecteur, nom] of THEMES) {
 }
 
 test('le jeton existe, et c’est bien du blanc', () => {
-    assert.match(GLOBAL, /--sur-couleur:\s*#fff;/);
+    assert.match(GLOBAL, /--sur-couleur:\s*#ffffff;/);
 });
 
 test('plus aucune feuille ne pose un blanc littéral en couleur de texte', () => {
