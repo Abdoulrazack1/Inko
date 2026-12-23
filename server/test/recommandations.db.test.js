@@ -113,3 +113,32 @@ test('DEC-08 : une alerte de recherche devient une notification pour soi', async
     assert.strictEqual((await app('POST', '/me/recherches/alerte', A, { ...corps, nombre: 0 })).statut, 400);
     assert.strictEqual((await app('POST', '/me/recherches/alerte', null, corps)).statut, 401);
 });
+
+test('DEC-08 : le hub relance les recherches du compte et retient ce qu’il a vu dans sa table', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const { passer } = require('../lib/recherches-relances');
+    const recherche = { id: 'rhub1', nom: 'Neufs', q: 'berserk', type: 'all', statut: 'all', filtres: '', alerte: true, vus: [], verifie: 0 };
+    assert.strictEqual((await app('PUT', '/me/settings', B, { userdata: { recherches: [recherche] } })).statut, 200);
+    let items = [{ id: 1, title: 'Déjà là' }];
+    const options = (jours) => ({ userId: idB, maintenant: Date.now() + jours * 24 * 3600e3, chercher: async () => [{ source: 'mangadex', sourceName: 'MangaDex', lang: 'fr', items }] });
+    assert.deepStrictEqual(await passer(options(0)), { relancees: 1, envoyees: 0 });
+    items = [...items, { id: 2, title: 'Tout neuf' }];
+    assert.deepStrictEqual(await passer(options(1.1)), { relancees: 1, envoyees: 1 });
+    // Une page ouverte ailleurs renvoie sa vieille copie : le hub n'annonce pas deux fois.
+    await app('PUT', '/me/settings', B, { userdata: { recherches: [recherche] } });
+    assert.deepStrictEqual(await passer(options(2.2)), { relancees: 1, envoyees: 0 });
+    const n = (await app('GET', '/me/notifications', B)).json;
+    const a = (Array.isArray(n) ? n : (n.notifications || n.items || [])).filter((x) => x.type === 'recherche_alerte');
+    assert.deepStrictEqual(a.map((x) => [x.title, x.body]), [['« Neufs » : 1 nouveauté', 'Tout neuf']]);
+    // Retirée des réglages : sa ligne part au passage suivant.
+    await app('PUT', '/me/settings', B, { userdata: { recherches: [{ ...recherche, id: 'autre', alerte: false }] } });
+    await passer(options(3.3));
+    const [[{ n: reste }]] = await pool.query('SELECT COUNT(*) AS n FROM recherches_relances WHERE user_id = ?', [idB]);
+    assert.strictEqual(Number(reste), 0);
+});
+
+test('DEC-08 : relancer sans attendre répond tout de suite, et demande d’être connecté', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    assert.strictEqual((await app('POST', '/me/recherches/relancer', A, {})).statut, 202);
+    assert.strictEqual((await app('POST', '/me/recherches/relancer', null, {})).statut, 401);
+});

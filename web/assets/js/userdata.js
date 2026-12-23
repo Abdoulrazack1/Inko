@@ -29,8 +29,17 @@
         if (!window.API?.isLoggedIn?.()) return;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
+            saveTimer = null;
             try { await API.me.saveSettings({ userdata: data }); } catch (e) { window.MH?.err?.('userdata.js', e); }
         }, 700);
+    }
+
+    /** Envoie tout de suite ce qui attendait, pour qui a besoin que le hub le sache. */
+    async function envoyer() {
+        if (!saveTimer || !window.API?.isLoggedIn?.()) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
+        await API.me.saveSettings({ userdata: data });
     }
 
     // Envoi d'un signet, sans bloquer l'interface : la pose d'un signet doit
@@ -94,6 +103,7 @@
 
     window.UserData = {
         ready,
+        envoyer,
         all() { return data; },
 
         // ── Notes personnelles par série ──

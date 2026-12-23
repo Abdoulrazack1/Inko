@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Une fois par jour, Inko relance la recherche, même fermé, et t’envoie une notification si de nouvelles œuvres y entrent.": "Once a day, Inko runs the search again, even when closed, and sends you a notification if new works match.",
+    "De nouvelles œuvres répondent à ta recherche.": "New works match your search.",
     "Portugais": "Portuguese",
     "Portugais (BR)": "Portuguese (BR)",
     "Langue de l’interface": "Interface language",
@@ -1546,7 +1548,6 @@
     "Déjà dans ta bibliothèque": "Already in your library",
     "Annulé": "Undone",
     "L’annulation a échoué": "Undo failed",
-    "Une fois par jour au plus, Inko relance la recherche et t’envoie une notification si de nouvelles œuvres y entrent.": "Once a day at most, Inko runs the search again and sends you a notification if new works appear in it.",
     "Enregistrer la recherche": "Save the search",
     "Recherche enregistrée : tu seras prévenu des nouveautés": "Search saved: you will be told about new works",
     "Recherche enregistrée": "Search saved",
@@ -5472,6 +5473,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^« (.+) » : (\\d+) nouveautés?$", "“$1”: $2 new"],
       ["^Voix (\\d+)((?:, [^(]+)?) \\(en ligne\\)$", "Voice $1$2 (online)"],
       ["^Voix (\\d+)((?:, .+)?)$", "Voice $1$2"],
       ["^(.+) t’invite à lire à plusieurs$", "$1 invites you to read together"],

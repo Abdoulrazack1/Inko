@@ -588,9 +588,11 @@ router.get   ('/ratings/:mangaId',        auth.authOptional, User.getMangaRating
 router.put   ('/ratings/:mangaId',        auth.authRequired, schema({ rating: T.nombre(), scale: T.entier(), review: T.texte(20000) }), User.setMangaRating);
 router.delete('/ratings/:mangaId',        auth.authRequired, User.deleteMangaRating);
 // ── Journal de lecture : notes personnelles ──
-// DEC-08 : le navigateur relance les recherches enregistrées et signale
-// ici leurs nouveautés, pour qu'elles deviennent une notification.
+// DEC-08 : le hub relance les recherches enregistrées toutes les heures ;
+// `relancer` le lui demande tout de suite. `alerte` sert au téléphone qui
+// lit sans hub et relance lui-même : ses trouvailles arrivent ici ensuite.
 router.post  ('/me/recherches/alerte',    auth.authRequired, writeLimiter, schema({ nom: T.texte(80).requis(), nombre: T.entier(1, 500).requis(), lien: T.texte(1000).requis(), exemples: T.liste(T.texte(255), 3) }), Reco.alerteRecherche);
+router.post  ('/me/recherches/relancer',  auth.authRequired, writeLimiter, schema({}), Reco.relancerRecherches);
 // SOC-04 : recommander une série à un membre du foyer.
 router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
 // SOC-07 : réagir à une planche ; le foyer ne le voit qu'après l'avoir lue.

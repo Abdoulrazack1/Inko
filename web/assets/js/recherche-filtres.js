@@ -13,7 +13,12 @@
 // Le filtre vit aussi dans l'adresse (g, an, l, s), pour qu'une recherche
 // filtrée se garde en favori ou se partage.
 // ============================================================
-(function () {
+(function (fabrique) {
+    /* global module */
+    // Le hub relance les recherches enregistrées avec ces mêmes filtres (DEC-08).
+    if (typeof module === 'object' && module.exports) module.exports = fabrique();
+    else { window.MH = window.MH || {}; window.MH.filtresRecherche = fabrique(); }
+})(function () {
     'use strict';
 
     const cle = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -118,6 +123,5 @@
         return params;
     }
 
-    window.MH = window.MH || {};
-    window.MH.filtresRecherche = { cle, vide, actifs, options, appliquer, basculerGenre, lire, ecrire };
-})();
+    return { cle, vide, actifs, options, appliquer, basculerGenre, lire, ecrire };
+});

@@ -1238,6 +1238,7 @@
             // SOC-04 : recommander une série à un membre du foyer.
             // DEC-08 : une recherche enregistrée a des nouveautés.
             alerteRecherche:  (payload)    => post('/me/recherches/alerte', payload),
+            relancerRecherches: ()         => post('/me/recherches/relancer', {}),
             foyer:            ()           => get('/me/foyer'),
             activiteFoyer:    ()           => get('/me/foyer/activite'),   // SOC-06
             // SOC-09 : les clubs de lecture. Une étape se nomme par le chapitre où elle finit.

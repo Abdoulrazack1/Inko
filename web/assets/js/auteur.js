@@ -68,7 +68,7 @@
     // ── DEC-14 : être prévenu de ses nouvelles œuvres ──
     // Les titres affichés servent de point de départ : seules celles d'après
     // feront une notification. D'où l'attente que toutes les sources aient répondu.
-    function suivre(titres) {
+    function suivre(titres, sources) {
         const R = window.MHRecherches, bouton = document.getElementById('auSuivre');
         if (!R || !API.isLoggedIn()) return;
         const peindre = () => {
@@ -82,7 +82,7 @@
             const suivi = R.auteurSuivi(nom);
             if (suivi?.alerte) { R.retirer(suivi.id); MH.toast('Alerte retirée'); } else {
                 if (suivi) R.retirer(suivi.id);
-                const r = R.suivreAuteur(nom, titres);
+                const r = R.suivreAuteur(nom, titres, sources);
                 if (r.erreur) { MH.toast(r.erreur); return; }
                 MH.toast('Tu recevras une notification quand une nouvelle œuvre arrivera dans tes sources');
             }
@@ -159,7 +159,8 @@
         }));
         termine = true;
         peindre(true);
-        suivre(regrouper(groupes.filter(Boolean), nom).map((w) => w.title));
+        const repondu = groupes.filter(Boolean);
+        suivre(regrouper(repondu, nom).map((w) => w.title), repondu.map((g) => String(g.source)));
         MH.contenuPret?.('auteur');
     });
 })();

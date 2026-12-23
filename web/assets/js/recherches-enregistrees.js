@@ -3,14 +3,13 @@
 // ------------------------------------------------------------
 // « Préviens-moi d'une nouveauté seinen terminée. » Une recherche avec ses
 // filtres (titre, type, statut, genres, années, langues, sources) se garde
-// sous un nom. Si l'alerte est active, l'application la relance au plus
-// une fois par jour et, quand des œuvres nouvelles y entrent, en fait une
-// notification (qui part aussi sur les autres appareils).
+// sous un nom. Si l'alerte est active, elle est relancée une fois par jour
+// et, quand des œuvres nouvelles y entrent, elle devient une notification.
 //
-// La recherche et ses filtres vivent dans le navigateur (fusion des
-// sources, genres rapprochés sans accents) : c'est donc lui qui relance.
-// La toute première vérification ne fait que noter ce qui existe déjà :
-// sans cela, la première alerte annoncerait tout le catalogue.
+// C'est le hub qui relance, qu'Inko soit ouvert ou non
+// (server/lib/recherches-relances.js). Ce module s'en charge quand le
+// téléphone lit sans hub, ou quand le hub est trop ancien pour le faire :
+// c'est le même calcul (recherches-criteres.js).
 //
 // DEC-14 : suivre un auteur est la même chose, avec son nom pour critère
 // (`au=` dans les filtres). Seules ses œuvres comptent, et une œuvre déjà
@@ -22,12 +21,10 @@
     'use strict';
 
     const MAX = 10;              // recherches gardées
-    const VUS_MAX = 150;         // œuvres déjà vues, par recherche
-    const JOUR = 24 * 3600 * 1000;
     const STATUTS = ['ongoing', 'completed', 'hiatus', 'cancelled'];
     const TYPES = ['manga', 'novel'];
 
-    const F = () => window.MH?.filtresRecherche;
+    const { VUS_MAX, JOUR, empreinte, auteurDe, adresse, due, comparer, alerte } = window.MHCriteres;
     const ud = () => window.UserData;
 
     /** Ce qui définit une recherche, lu dans une adresse de recherche.html. */
@@ -41,20 +38,6 @@
             statut: STATUTS.includes(p.get('st')) ? p.get('st') : 'all',
             filtres: filtres.toString(),
         };
-    }
-
-    /** L'auteur suivi par cette recherche, ou une chaîne vide (DEC-14). */
-    const auteurDe = (r) => new URLSearchParams(r.filtres || '').get('au') || '';
-
-    /** L'adresse qui rouvre la recherche, filtres compris. */
-    function adresse(r) {
-        const p = new URLSearchParams(r.filtres || '');
-        if (p.get('au')) return 'auteur.html?nom=' + encodeURIComponent(p.get('au'));
-        const u = new URLSearchParams({ q: r.q });
-        if (r.type && r.type !== 'all') u.set('t', r.type);
-        if (r.statut && r.statut !== 'all') u.set('st', r.statut);
-        for (const [k, v] of p) u.set(k, v);
-        return 'recherche.html?' + u.toString();
     }
 
     /** Libellé court des critères : « terminé · seinen · 2015–2024 ». */
@@ -72,40 +55,8 @@
         return parts.join(' · ');
     }
 
-    /** Résultats bruts de /search-all, à plat : une entrée par œuvre et par source. */
-    function aplatir(groupes) {
-        const out = [];
-        for (const g of Array.isArray(groupes) ? groupes : []) {
-            if (!g || g.error || !Array.isArray(g.items)) continue;
-            const isNovel = !!window.MH?.isNovelSource?.(g.source);
-            for (const m of g.items) {
-                if (!m || m.id == null) continue;
-                out.push({
-                    cle: `${g.source}:${m.id}`, title: m.title || '', status: m.status || null,
-                    year: m.year || null, genres: m.genres || m.tags || [], auteurs: m, langues: g.lang ? [g.lang] : [],
-                    sources: [{ source: g.source, sourceName: g.sourceName, id: m.id, isNovel }],
-                });
-            }
-        }
-        return out;
-    }
-
-    /** Applique type, statut et filtres avancés, comme la page de recherche. */
-    function filtrer(oeuvres, r) {
-        let w = oeuvres || [];
-        if (r.type === 'novel') w = w.filter((x) => x.sources.some((s) => s.isNovel));
-        else if (r.type === 'manga') w = w.filter((x) => x.sources.some((s) => !s.isNovel));
-        if (r.statut && r.statut !== 'all') w = w.filter((x) => x.status === r.statut);
-        const nom = auteurDe(r);
-        if (nom) {
-            const A = window.MHAuteur;
-            const parTitre = new Map();
-            for (const x of w) if (A?.memeAuteur(x.auteurs, nom)) parTitre.set(A.cleTitre(x.title), { ...x, cle: 'au:' + A.cleTitre(x.title) });
-            return [...parTitre.values()];
-        }
-        const f = F();
-        return f ? f.appliquer(w, f.lire(new URLSearchParams(r.filtres || ''))) : w;
-    }
+    const aplatir = (groupes) => window.MHCriteres.aplatir(groupes, (s) => window.MH?.isNovelSource?.(s));
+    const filtrer = (oeuvres, r) => window.MHCriteres.filtrer(oeuvres, r, { F: window.MH?.filtresRecherche, A: window.MHAuteur });
 
     // ── Stockage ──
     const liste = () => (ud()?.getRecherches?.() || []).map((r) => ({ ...r }));
@@ -126,12 +77,15 @@
 
     // ── DEC-14 : suivre un auteur ──
     const auteurSuivi = (nom) => liste().find((r) => auteurDe(r) && window.MHAuteur?.memeNom(auteurDe(r), nom)) || null;
-    /** Suit `nom`. Les titres déjà affichés sont connus : ils ne feront pas d'alerte. */
-    function suivreAuteur(nom, titres = []) {
+    /**
+     * Suit `nom`. Les titres déjà affichés sont connus : ils ne feront pas
+     * d'alerte. `sources` : celles qui viennent de répondre.
+     */
+    function suivreAuteur(nom, titres = [], sources) {
         const r = enregistrer({ nom, q: nom, filtres: new URLSearchParams({ au: nom }).toString(), alerte: true });
         if (r.erreur) return r;
-        const vus = titres.map((t) => 'au:' + window.MHAuteur.cleTitre(t)).slice(0, VUS_MAX);
-        ud()?.setRecherches?.(liste().map((x) => (x.id === r.recherche.id ? { ...x, vus, verifie: Date.now() } : x)));
+        const vus = titres.map((t) => empreinte('au:' + window.MHAuteur.cleTitre(t))).slice(0, VUS_MAX);
+        ud()?.setRecherches?.(liste().map((x) => (x.id === r.recherche.id ? { ...x, vus, verifie: Date.now(), ...(sources && { sources }) } : x)));
         return r;
     }
 
@@ -143,42 +97,61 @@
      */
     async function verifier({ maintenant = Date.now(), chercher, notifier } = {}) {
         chercher = chercher || ((q) => window.API.mangas.searchAll(q, 36).then((d) => d.groups || []));
-        notifier = notifier || ((r, n) => window.API.me.alerteRecherche({
-            nom: r.nom, nombre: n.length, lien: '/' + adresse(r), exemples: n.slice(0, 3).map((x) => x.title.slice(0, 255)),
-        }));
+        notifier = notifier || ((r, n) => window.API.me.alerteRecherche(alerte(r, n)));
         let envoyees = 0;
         const toutes = liste();
         // La comparaison des noms vit avec la page d'un auteur : chargée si besoin.
         if (!window.MHAuteur && toutes.some((r) => r.alerte && auteurDe(r))) await window.MH?.charger?.('assets/js/noms-auteurs.js').catch(() => {});
         for (const r of toutes) {
-            if (!r.alerte || !r.q || maintenant - (r.verifie || 0) < JOUR || (auteurDe(r) && !window.MHAuteur)) continue;
-            let trouvees;
-            try { trouvees = filtrer(aplatir(await chercher(r.q)), r); }
+            if (!due(r, maintenant) || (auteurDe(r) && !window.MHAuteur)) continue;
+            let groupes;
+            try { groupes = await chercher(r.q); }
             catch (e) { continue; }   // source muette : on réessaiera au prochain passage
-            const vus = new Set(r.vus || []);
-            const nouvelles = trouvees.filter((w) => !vus.has(w.cle));
-            if (r.verifie && nouvelles.length) {
+            const { nouvelles, vus, sources } = comparer(r, filtrer(aplatir(groupes), r), groupes);
+            if (nouvelles.length) {
                 try { await notifier(r, nouvelles); envoyees++; } catch (e) { continue; }
             }
-            r.vus = [...nouvelles.map((w) => w.cle), ...(r.vus || [])].slice(0, VUS_MAX);
+            r.vus = vus;
+            r.sources = sources;
             r.verifie = maintenant;
         }
         ud()?.setRecherches?.(toutes);
         return envoyees;
     }
 
-    // Relance en tâche de fond, une fois la page posée : sur l'accueil, la
+    /** Demande au hub de relancer ce qui doit l'être ; le navigateur s'en charge s'il ne sait pas le faire. */
+    async function relancer() {
+        if (window.INKO_AUTONOME) return verifier();
+        await ud().envoyer?.();   // le hub lit les réglages : la recherche qu'on vient de garder doit y être
+        try { await window.API.me.relancerRecherches(); }
+        catch (e) { if (e.status === 404) return verifier(); throw e; }
+        return 0;
+    }
+
+    // Le hub passe toutes les heures. La page ne le lui rappelle qu'une fois
+    // par jour : il était peut-être éteint à l'heure dite.
+    const RAPPEL = 'inko_recherches_relance';
+    function rappelDu(maintenant = Date.now()) {
+        if (window.INKO_AUTONOME) return true;   // chaque recherche sait quand elle a été vérifiée
+        try {
+            if (maintenant - Number(localStorage.getItem(RAPPEL) || 0) < JOUR) return false;
+            localStorage.setItem(RAPPEL, String(maintenant));
+        } catch (e) { /* stockage fermé : on demande quand même */ }
+        return true;
+    }
+
+    // En tâche de fond, une fois la page posée : sur l'accueil, la
     // recherche et la page d'un auteur, qui chargent ce module.
     function planifier() {
         if (!window.API?.isLoggedIn?.() || !ud()) return;
         const go = async () => {
             await ud().ready?.();
-            if (liste().some((r) => r.alerte)) verifier().catch(() => {});
+            if (liste().some((r) => r.alerte) && rappelDu()) relancer().catch(() => {});
         };
         const idle = window.requestIdleCallback || ((f) => setTimeout(f, 3000));
         window.addEventListener('load', () => idle(go, { timeout: 10000 }), { once: true });
     }
     planifier();
 
-    window.MHRecherches = { MAX, VUS_MAX, depuisAdresse, adresse, resume, aplatir, filtrer, liste, enregistrer, retirer, basculerAlerte, auteurSuivi, suivreAuteur, verifier };
+    window.MHRecherches = { MAX, VUS_MAX, depuisAdresse, adresse, resume, aplatir, filtrer, liste, enregistrer, retirer, basculerAlerte, auteurSuivi, suivreAuteur, verifier, relancer };
 })();

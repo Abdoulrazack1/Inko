@@ -213,6 +213,31 @@ async function search(req, res, next) {
     } catch (e) { next(e); }
 }
 
+/** `q` cherché dans TOUTES les sources installées : un groupe par source, même en panne. */
+function chercherPartout({ q, limit = 12, prio = 'normale' }) {
+    q = q.trim();
+    return Promise.all(extensions.getAll().filter(s => supports(s, 'search')).map(async s => {
+        const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
+        const local = catalogueLocal.chercher(s.id, { q, limit });
+        if (local) return { ...base, items: local.results, total: local.total };
+        let timer = null;   // nettoyé quoi qu'il arrive (audit B5 : timer qui traînait 15 s)
+        try {
+            const r = await Promise.race([
+                cached(searchCache, `s:${s.id}:${JSON.stringify({ q, limit: String(limit) })}`,
+                    () => viaFile(s, prio, () => s.search({ q, limit: +limit }), 'liste'), SEARCH_TTL),
+                new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('délai dépassé')), 15000); }),
+            ]);
+            health.recordOk(s.id);
+            return { ...base, items: (r.results || []).slice(0, +limit), total: r.total };
+        } catch (e) {
+            health.recordFail(s.id, e);
+            return { ...base, items: [], error: require('../lib/message-public').messagePublic(e, 'recherche').message };   // SEC-05
+        } finally {
+            clearTimeout(timer);
+        }
+    }));
+}
+
 // Recherche agrégée sur TOUTES les sources installées (façon Mihon)
 async function searchAll(req, res, next) {
     try {
@@ -221,29 +246,7 @@ async function searchAll(req, res, next) {
         // jusqu'à 50 pour la page de recherche dédiée.
         const limit = Math.min(Math.max(parseInt(req.query.limit || '12', 10) || 12, 1), 50);
         if (!q || !q.trim()) return res.json({ query: '', groups: [] });
-        const sources = extensions.getAll().filter(s => supports(s, 'search'));
-        const groups = await Promise.all(sources.map(async s => {
-            const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
-            const local = catalogueLocal.chercher(s.id, { q, limit });
-            if (local) return { ...base, items: local.results, total: local.total };
-            let timer = null;   // nettoyé quoi qu'il arrive (audit B5 : timer qui traînait 15 s)
-            try {
-                const prio = prioDe(req);
-                const r = await Promise.race([
-                    cached(searchCache, `s:${s.id}:${JSON.stringify({ q: q.trim(), limit: String(limit) })}`,
-                        () => viaFile(s, prio, () => s.search({ q: q.trim(), limit: +limit }), 'liste'), SEARCH_TTL),
-                    new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('délai dépassé')), 15000); }),
-                ]);
-                health.recordOk(s.id);
-                return { ...base, items: (r.results || []).slice(0, +limit), total: r.total };
-            } catch (e) {
-                health.recordFail(s.id, e);
-                return { ...base, items: [], error: require('../lib/message-public').messagePublic(e, 'recherche').message };   // SEC-05
-            } finally {
-                clearTimeout(timer);
-            }
-        }));
-        res.json({ query: q.trim(), groups });
+        res.json({ query: q.trim(), groups: await chercherPartout({ q, limit, prio: prioDe(req) }) });
     } catch (e) { next(e); }
 }
 
@@ -315,4 +318,4 @@ async function tags(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { listSources, popular, latest, search, searchAll, getOne, chapters, pages, text, tags, ficheDe, chapitresDe, pagesDe, texteDe };
+module.exports = { listSources, popular, latest, search, searchAll, chercherPartout, getOne, chapters, pages, text, tags, ficheDe, chapitresDe, pagesDe, texteDe };

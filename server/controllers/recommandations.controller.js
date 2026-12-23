@@ -4,6 +4,7 @@
 // GET  /api/me/foyer            — les autres membres du hub
 // POST /api/me/recommandations  — recommander une série à l'un d'eux
 // POST /api/me/recherches/alerte — une recherche enregistrée a des nouveautés (DEC-08)
+// POST /api/me/recherches/relancer — relancer les miennes sans attendre l'heure (DEC-08)
 // GET  /api/me/foyer/activite   — ce que les autres membres ont commencé ou terminé (SOC-06)
 // ============================================================
 'use strict';
@@ -34,6 +35,13 @@ async function alerteRecherche(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// POST /api/me/recherches/relancer — DEC-08. Interroger toutes les sources
+// prend du temps : la réponse part avant, la notification suivra.
+function relancerRecherches(req, res) {
+    require('../lib/recherches-relances').lancer({ userId: req.user.id });
+    res.status(202).json({ ok: true });
+}
+
 async function activiteFoyer(req, res, next) {
     // SOC-09 : l'accueil sait d'un même appel s'il a des clubs à montrer.
     try {
@@ -43,4 +51,4 @@ async function activiteFoyer(req, res, next) {
     catch (e) { next(e); }
 }
 
-module.exports = { foyer, recommander, alerteRecherche, activiteFoyer };
+module.exports = { foyer, recommander, alerteRecherche, relancerRecherches, activiteFoyer };
