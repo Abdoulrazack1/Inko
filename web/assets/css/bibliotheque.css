@@ -268,7 +268,7 @@
 .upd-actions { display:flex; gap:6px; flex-shrink:0; }
 /* « Nouveau » est une donnée : elle garde sa couleur, mais en encre.
    Un aplat vert arrondi en faisait un objet de plus par rangée. */
-.upd-new { color:var(--green); font-size:var(--t-xs); font-weight:700; }
+.upd-new { color:var(--green-text); font-size:var(--t-xs); font-weight:700; }
 .upd-meta--echec { color: var(--hanko); }
 .upd-nonlus { color: var(--accent-text); }
 .upd-tout { display: inline-flex; align-items: center; gap: var(--sp-2); margin-left: var(--sp-1); color: var(--text2); font-size: var(--t-s); cursor: pointer; }
@@ -277,7 +277,7 @@
 .upd-echec { color:var(--hanko); font-size: var(--t-xs); font-weight:700; }
 /* Retirer / Supprimer : destructif, donc rouge — en encre, pas en aplat,
    et depuis le jeton du thème plutôt qu’un #ef4444 codé en dur dans le JS. */
-.upd-danger { background:none; color:var(--red); }
+.upd-danger { background:none; color:var(--red-text); }
 .upd-danger:hover { background:color-mix(in srgb, var(--red) 12%, transparent); }
 .upd-lien { color:inherit; text-decoration:none; }
 /* Un chapitre lu par la machine (hanko) : un filet à gauche de la rangée. */
@@ -415,7 +415,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .lib-catmgr-list button { border: 1px solid var(--border); background: var(--bg3); color: var(--text2); border-radius:  var(--r-controle); padding: var(--sp-1) var(--sp-2); font-size: var(--t-s); cursor: pointer; }
 .lib-catmgr-list button:hover:not(:disabled) { color: var(--text); border-color: var(--border2); }
 .lib-catmgr-list button:disabled { opacity: .35; cursor: default; }
-.lib-catmgr-list button.danger { color: var(--red); }
+.lib-catmgr-list button.danger { color: var(--red-text); }
 .lib-catmgr-poignee { flex-shrink: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--text3); cursor: grab; touch-action: none; user-select: none; }
 .lib-catmgr-list li.est-glisse { background: var(--bg3); }
 .est-glisse .lib-catmgr-poignee { cursor: grabbing; color: var(--text); }

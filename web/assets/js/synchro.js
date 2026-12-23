@@ -255,6 +255,7 @@
         // on n'écrase alors rien, le prochain cycle la poussera d'abord.
         if (lireJson(CLE_BOITE, []).length) return false;
         const s = ML._etat();
+        const avant = visible(s);
         const liste = (x) => Array.isArray(x) ? x : (x?.items || []);
         s.favorites = liste(favoris).map(f => ({ mangaId: f.mangaId, title: f.title, cover: f.cover, source: f.source,
             category: f.category ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null, lastChapter: f.lastChapter ?? null, rythme: f.rythme ?? null, rythmeJours: f.rythmeJours ?? null,
@@ -276,7 +277,20 @@
         for (const [m, p] of Object.entries(progres || {})) base.progres[m] = p?.chapter ?? null;
         ecrireJson(CLE_BASE, base);
         noter('rapatriement', `Reçu du PC : ${s.favorites.length} favori(s), ${Object.keys(s.progress).length} progression(s), ${s.notes.length} note(s)`);
+        change = visible(s) !== avant;
         return true;
+    }
+
+    // Ce qui se voit à l'écran : une série, son rangement, où l'on en est.
+    // Les champs que seul le PC calcule (rythme de sortie) n'y sont pas.
+    let change = false;
+    function visible(s) {
+        return JSON.stringify([
+            (s.favorites || []).map(f => [f.mangaId, f.title, f.category || '', f.unreadCount || 0]).sort(),
+            Object.entries(s.progress || {}).map(([m, p]) => [m, p?.chapterId]).sort(),
+            Object.entries(s.library || {}).map(([m, b]) => [m, b?.status]).sort(),
+            (s.lists || []).map(l => [String(l.id), l.name]).sort(),
+        ]);
     }
 
     // ── Le cycle ───────────────────────────────────────────
@@ -298,7 +312,7 @@
                 annoncer();
                 if (manuel) window.MH?.toast?.(fait ? 'Synchronisé avec ton PC' : 'Synchronisation partielle — nouvel essai bientôt');
                 // Les pages déjà affichées gardent l'ancien état : on le leur dit.
-                if (fait && (p.envoyees || manuel)) window.dispatchEvent(new CustomEvent('inko:synchro', { detail: p }));
+                if (fait && change) window.MH?.changementsAilleurs?.();
                 return { ok: true, ...p };
             } catch (e) {
                 poserEtat({ erreur: e.message });

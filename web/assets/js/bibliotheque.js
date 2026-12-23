@@ -963,8 +963,9 @@
         const el = document.getElementById('updChrono');
         if (!el) return;
         const groupes = grouperParSortie(favsOfKind());
-        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; return; }
+        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; el.removeAttribute('aria-labelledby'); return; }
         el.hidden = false;
+        el.setAttribute('aria-labelledby', 'updChronoTitre');
         el.innerHTML = `<h2 class="upd-chrono-titre" id="updChronoTitre">Sorti récemment</h2>`
             + groupes.map((g, i) => `<div class="upd-chrono-groupe">
                 <div class="upd-chrono-tete"><h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
@@ -1040,8 +1041,9 @@
         const el = document.getElementById('updAVenir');
         if (!el) return;
         const groupes = grouperAVenir(favsOfKind());
-        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; return; }
+        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; el.removeAttribute('aria-labelledby'); return; }
         el.hidden = false;
+        el.setAttribute('aria-labelledby', 'updAVenirTitre');
         el.innerHTML = `<div class="upd-chrono-tete"><h2 class="upd-chrono-titre" id="updAVenirTitre">À venir</h2><a class="btn btn-ghost btn-sm" href="calendrier.html">Voir le calendrier</a></div>
             <p class="upd-avenir-note">Estimé d’après le rythme des dernières sorties, à un jour ou deux près.</p>`
             + groupes.map(g => `<div class="upd-chrono-groupe">
@@ -2148,9 +2150,6 @@
         const n = (pred) => base.filter(pred).length;
         const sansCat = n(f => !f.category);
         // Pas de catégorie du tout : les onglets n'ont rien à ranger.
-        // « tablist » seulement quand il y a des onglets : un bouton seul dans
-        // une liste d'onglets est une faute d'accessibilité (aria-required-children).
-        if (cats.length) el.setAttribute('role', 'tablist'); else el.removeAttribute('role');
         if (!cats.length) {
             el.textContent = '';   // « Gérer les catégories… » est dans le menu « Actions »
             return;

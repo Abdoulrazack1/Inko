@@ -124,7 +124,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   flex-wrap: wrap;
   align-items: center;
 }
-.serie-actions .btn.is-fav { color: var(--red); border-color: var(--red); }
+.serie-actions .btn.is-fav { color: var(--red-text); border-color: var(--red); }
 
 .lang-badge {
   font-size: var(--pastille-taille);
@@ -145,9 +145,9 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   border-radius: var(--pastille-rayon);
   border: 1px solid currentColor;
 }
-.status-en_cours { color: var(--green); }
+.status-en_cours { color: var(--green-text); }
 .status-termine  { color: var(--text2); }
-.status-pause    { color: var(--amber); }
+.status-pause    { color: var(--amber-text); }
 
 /* ══════════════════════════════════════════════════════════
    TABS BAR

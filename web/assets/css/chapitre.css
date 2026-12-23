@@ -300,7 +300,7 @@
     transition: border-color var(--transition);
 }
 .comment-input-area:focus { outline: none; border-color: var(--accent); }
-.comment-warning { font-size: var(--t-xs); color: var(--amber); margin: var(--sp-1) 0 var(--sp-2); }
+.comment-warning { font-size: var(--t-xs); color: var(--amber-text); margin: var(--sp-1) 0 var(--sp-2); }
 .comment-send { display: flex; justify-content: flex-end; }
 
 /* ══════════════════════════════════════════════════════════

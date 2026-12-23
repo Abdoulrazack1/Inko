@@ -92,3 +92,19 @@ test('aucun élément atteint à la tabulation ne reste sans marque', async ({ p
     expect(muets, SAUT + muets.map(m => '  ' + m + ' : focalisé sans aucune marque').join(SAUT))
         .toEqual([]);
 });
+
+test('« Retour en haut » : absent du parcours tant qu’il ne se voit pas, et le focus ne se perd pas', async ({ page }) => {
+    await ouvrir(page, 'aide.html');
+    const haut = page.locator('#btnBackTop');
+    await expect(haut).toBeAttached();
+    await expect(haut).toBeHidden();
+    await haut.focus();
+    expect(await page.evaluate(() => document.activeElement?.id)).not.toBe('btnBackTop');
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    await expect(haut).toBeVisible();
+    await haut.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(haut).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.className)).toBe('skip-link');
+});

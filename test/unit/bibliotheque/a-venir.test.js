@@ -63,6 +63,8 @@ test('un écart entier de retard : c’est une pause, elle sort de la liste ; au
 
 test('la page a sa section, rendue avec l’onglet Mises à jour', () => {
     const html = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'bibliotheque.html'), 'utf8');
-    assert.match(html, /<section id="updAVenir"[^>]*aria-labelledby="updAVenirTitre"[^>]*hidden>/);
+    assert.match(html, /<section id="updAVenir"[^>]*hidden>/);
+    // Le titre n'existe qu'une fois la section remplie : elle s'y relie à ce moment-là.
+    assert.ok(SRC.includes("el.setAttribute('aria-labelledby', 'updAVenirTitre')"));
     assert.ok(SRC.split('renderAVenir();').length - 1 >= 2, 'rendue à l’ouverture de l’onglet et après une vérification');
 });

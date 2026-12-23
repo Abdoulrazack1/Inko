@@ -157,8 +157,8 @@ html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px so
    est doublé : le WebView d'Android 8 jette env(). */
 /* Le lecteur de musique attend sa propre feuille (music.js pose `pret`). */
 #inko-music:not(.pret) { visibility: hidden; }
-#btnBackTop { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); box-shadow: var(--e-souleve); cursor: pointer; translate: 0 calc(-1 * var(--mh-dock-h, 0px)); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity var(--transition), transform var(--transition); }
-#btnBackTop.vu { opacity: 1; transform: none; pointer-events: auto; }
+#btnBackTop { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); box-shadow: var(--e-souleve); cursor: pointer; translate: 0 calc(-1 * var(--mh-dock-h, 0px)); opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; transition: opacity var(--transition), transform var(--transition), visibility var(--transition); }
+#btnBackTop.vu { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
 @media (max-width: 1024px) { #btnBackTop { bottom: 80px; bottom: calc(var(--mh-barre-onglets, 64px) + var(--zone-bas) + 16px); } }
 
 /* La recherche de l'en-tête. */

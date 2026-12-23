@@ -49,7 +49,6 @@
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
-        try { window.dispatchEvent(new CustomEvent('pwa:installable')); } catch (e) { window.MH?.err?.('pwa.js', e); }
         // Affiche un toast incitatif (1 seule fois)
         try {
             if (localStorage.getItem('mh_install_dismissed')) return;
