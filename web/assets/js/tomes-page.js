@@ -19,7 +19,7 @@
         f.hidden = !utiles;
         if ((filtre === 'prets' && !p) || (filtre === 'manque' && !incompletes)) filtre = 'tout';
         f.innerHTML = MH.html`${[['tout', 'Tout', series.length], ['manque', 'À compléter', incompletes], ['prets', 'Prêtés', p]].filter(([k, , n]) => n || k === 'tout')
-            .map(([k, l, n]) => MH.html`<button type="button" data-filtre="${k}" aria-pressed="${filtre === k ? 'true' : 'false'}">${l} ${n}</button>`)}`.toString();
+            .map(([k, l, n]) => MH.html`<button type="button" class="puce" data-filtre="${k}" aria-pressed="${filtre === k ? 'true' : 'false'}">${l} ${n}</button>`)}`.toString();
     }
 
     function peindre() {
@@ -38,17 +38,30 @@
             return;
         }
         const l = series.filter((s) => filtre !== 'manque' || MH.tomes.manquants(s).length);
-        zone.innerHTML = MH.html`<ul class="cp-series">${l.map((s) => MH.html`<li class="cp-serie" data-serie="${s.mangaId}">
+        const rangs = disposer(l);
+        zone.innerHTML = MH.html`<ul class="cp-series">${l.map((s, i) => MH.html`<li class="cp-serie${rangs[i] ? ' longue' : ''}${finie(s) ? ' finie' : ''}" data-serie="${s.mangaId}">
             <a class="cp-couv" href="${lien(s)}" tabindex="-1" aria-hidden="true"><img src="${MH.brut(MH.cover(s.cover, repli(s)))}" alt="" loading="lazy" data-repli="${repli(s)}"></a>
-            <div><h2 class="cp-titre"><a href="${lien(s)}">${titreDe(s)}</a></h2><p class="tome-resume">${MH.tomes.resume(s)}</p>${large.matches ? MH.html`<div class="cp-etagere"></div>` : ''}</div>
-            ${large.matches ? '' : MH.html`<div class="cp-etagere"></div>`}</li>`)}</ul>`.toString();
+            <div class="cp-corps"><h2 class="cp-titre"><a href="${lien(s)}">${titreDe(s)}</a></h2><p class="tome-resume">${MH.tomes.resume(s)}</p></div>
+            <div class="cp-etagere"></div></li>`)}</ul>`.toString();
+        zone.querySelectorAll('.cp-serie').forEach((li) => window.MHCouleur?.teinter(li, li.querySelector('img')));
         zone.querySelectorAll('.cp-serie').forEach((li, i) => MH.tomes.monter(li.querySelector('.cp-etagere'), l[i], (s) => {
             if (!s.tomes.length) { series = series.filter((x) => x !== s); peindre(); return; }
             li.querySelector('.tome-resume').innerHTML = MH.tomes.resume(s).toString();
+            li.classList.toggle('finie', finie(s));
             chiffres();
         }));
     }
-    const large = matchMedia('(min-width: 641px)');
+    const finie = (s) => !!s.total && !MH.tomes.manquants(s).length;
+    /** Deux étagères par rang ; une longue, ou une seule en fin de rang, le prend en entier. */
+    function disposer(l) {
+        const longues = l.map((s) => Math.max(s.total || 0, ...s.tomes.map((t) => t.numero)) > 10);
+        for (let i = 0; i < l.length; i++) {
+            if (longues[i]) continue;
+            if (i + 1 < l.length && !longues[i + 1]) i++;
+            else longues[i] = true;
+        }
+        return longues;
+    }
 
     /** Par le code-barres ou à la main : déjà là, on le dit ; sinon on le range. */
     async function ajouter() {
@@ -135,7 +148,6 @@
                 MH.annuler(`${titreDe(s)}, tome ${n} : rendu`, { surAnnulation: async () => { await MH.tomes.envoyer(s, { poser: [{ numero: n, preteA: t.preteA, preteLe: t.preteLe }] }); peindre(); } });
             } catch (err) { b.disabled = false; MH.toastErreur(err); }
         });
-        large.addEventListener('change', () => series.length && peindre());
         await (window.API?.ready || Promise.resolve());
         if (!window.API.isLoggedIn()) { zone.innerHTML = MH.guestNotice(); return; }
         const charger = async () => {

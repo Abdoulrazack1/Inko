@@ -1,14 +1,27 @@
 /* tomes.css — la collection papier (BIB-17). Un dos par tome : plein quand on
    l'a, en pointillé quand il manque. Fiche d'une série et page tomes.html. */
-.tome-etagere { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.tome-dos { position: relative; display: flex; align-items: center; justify-content: center; width: 44px; height: 60px; padding: 0; border: 1px dashed var(--border2); border-radius: var(--r-trait); background: none; color: var(--text2); font: inherit; font-size: var(--t-s); font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--transition), color var(--transition); }
-.tome-dos:hover { border-color: var(--text2); color: var(--text); }
-.tome-dos.la { border: 1px solid var(--text); background: var(--text); color: var(--bg); font-weight: 600; }
-/* Prêté : il est à nous, mais sa place est vide. */
-.tome-dos.prete { background: none; color: var(--text); box-shadow: inset 0 -6px 0 var(--text); }
-.tome-dos.plus { border-style: solid; border-color: transparent; color: var(--text2); }
-.tome-dos.plus:hover { background: var(--bg3); }
+/* La planche se répète sous chaque rang : même pas que les dos. */
+.tome-etagere { --dos-haut: 116px; --dos-large: 34px; --dos-pas: calc(var(--dos-haut) + 28px); --bois: var(--border2); display: flex; flex-wrap: wrap; gap: 28px var(--sp-0); padding-bottom: var(--sp-3);
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent var(--dos-haut), var(--bois) var(--dos-haut), var(--bois) calc(var(--dos-haut) + 5px), transparent calc(var(--dos-haut) + 5px), transparent var(--dos-pas)); }
+.tome-dos { position: relative; box-sizing: border-box; display: flex; align-items: flex-end; justify-content: center; width: var(--dos-large); height: var(--dos-haut); padding: 0 0 var(--sp-3); border: 1.5px dashed color-mix(in srgb, currentColor 38%, transparent); border-bottom: 0; border-radius: var(--r-trait) var(--r-trait) 0 0; background: none; color: var(--text2); font: inherit; font-family: var(--font-head); font-size: var(--t-m); font-variant-numeric: tabular-nums; cursor: pointer; transition: transform var(--transition2); }
+.tome-dos:hover { color: var(--text); }
+/* Un vrai dos : le relief sur les bords, deux filets en haut, le numéro en bas. */
+.tome-dos.la { border: 0; background: linear-gradient(to right, hsla(0, 0%, 0%, .24), transparent 16%, transparent 80%, hsla(0, 0%, 0%, .2)), var(--dos, #4a4641); color: var(--sur-couleur); font-weight: 700; }
+.tome-dos.la::before { position: absolute; top: var(--sp-3); right: 0; left: 0; height: 7px; border-block: 1.5px solid currentColor; opacity: .42; content: ''; }
+.tome-dos.la:nth-child(3n+2) { background-color: var(--dos-2, #514c47); }
+.tome-dos:not(.plus):hover, .tome-dos:not(.plus):focus-visible { z-index: 1; transform: translateY(-10px); }
+/* Prêté : sa place est vide, le nom de qui l'a y est noté. */
+.tome-dos.prete { border: 1.5px dashed currentColor; border-bottom: 0; background: none; color: var(--text); }
+.tome-dos.prete::before { top: var(--sp-2); bottom: 38px; display: flex; align-items: center; justify-content: flex-start; height: auto; border: 0; opacity: 1; overflow: hidden; font: 600 var(--t-xs)/1.2 var(--font-body); white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); content: attr(data-a); content: attr(data-a) / ""; }
+.tome-dos.plus { align-items: center; width: 44px; padding: 0; border-color: transparent; border-radius: var(--r-controle); color: var(--text); }
+.tome-dos.plus:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
 .tome-dos:disabled { opacity: .5; }
+@supports (color: oklch(.5 .1 20)) {
+  .teintee .tome-etagere { --dos: oklch(.42 max(.05, var(--teinte-c)) var(--teinte-h)); --dos-2: oklch(.465 max(.05, var(--teinte-c)) var(--teinte-h)); --bois: oklch(.7 .05 var(--teinte-h)); }
+  html[data-theme="dark"] .teintee .tome-etagere, html[data-theme="amoled"] .teintee .tome-etagere { --dos: oklch(.5 max(.05, var(--teinte-c)) var(--teinte-h)); --dos-2: oklch(.545 max(.05, var(--teinte-c)) var(--teinte-h)); --bois: oklch(.44 .05 var(--teinte-h)); }
+}
+html[data-theme="contrast"] .tome-etagere, html[data-encre] .tome-etagere { --bois: var(--text); }
+html[data-theme="contrast"] .tome-dos.la:not(.prete), html[data-encre] .tome-dos.la:not(.prete) { border-right: 1px solid var(--bg); background: var(--text); color: var(--bg); }
 .tome-resume { margin: 0 0 var(--sp-3); color: var(--text2); font-size: var(--t-s); }
 .tome-champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .tome-champs label { display: grid; gap: var(--sp-1); min-width: 0; color: var(--text2); font-size: var(--t-s); }
@@ -22,32 +35,52 @@
 .cp-page { max-width: 1200px; padding-block: var(--sp-5); }
 .cp-tete { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
 .cp-tete h1 { margin: 0; }
-.cp-sous { min-height: 1.5em; margin: var(--sp-1) 0 0; color: var(--text2); }
+.cp-sous { min-height: 1.5em; margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-m); }
 .cp-filtres { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-4); }
 .cp-filtres[hidden] { display: none; }
-.cp-filtres button { min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid var(--border2); border-radius: var(--puce-rayon); background: none; color: var(--text2); font: inherit; font-size: var(--puce-taille); cursor: pointer; }
-.cp-filtres [aria-pressed="true"] { border-color: var(--puce-on-fond); background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
-.cp-series, .cp-prets { list-style: none; margin: 0; padding: 0; }
-.cp-serie { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4) 0; border-top: 1px solid var(--border); content-visibility: auto; contain-intrinsic-size: auto 220px; }
-.cp-couv { display: block; position: relative; align-self: start; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg4); }
+.cp-series, .cp-prets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); list-style: none; margin: 0; padding: 0; }
+/* Une étagère par série, à la couleur de sa couverture. */
+.cp-serie { position: relative; isolation: isolate; display: grid; grid-template-columns: 120px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: var(--sp-3) var(--sp-5); min-width: 0; padding: var(--sp-5); overflow: hidden; border-radius: var(--r-feuille); background: var(--bg2); content-visibility: auto; contain-intrinsic-size: auto 260px; }
+.cp-serie.longue { grid-column: 1 / -1; }
+@supports (color: oklch(.5 .1 20)) {
+  .cp-serie.teintee { background: oklch(.915 min(.05, var(--teinte-c)) var(--teinte-h)); }
+  html[data-theme="dark"] .cp-serie.teintee, html[data-theme="amoled"] .cp-serie.teintee { background: oklch(.3 min(.065, var(--teinte-c)) var(--teinte-h)); }
+}
+html[data-theme="contrast"] .cp-serie, html[data-encre] .cp-serie { border: 1px solid var(--text); background: var(--bg); }
+.cp-couv { display: block; position: relative; grid-row: 1 / 3; align-self: start; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); overflow: hidden; background: var(--bg4); }
 .cp-couv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cp-titre { margin: 0; font-size: var(--t-m); }
+.cp-corps { min-width: 0; }
+.cp-titre { margin: 0; font-size: var(--t-xl); line-height: 1.14; text-wrap: balance; overflow-wrap: anywhere; }
 .cp-titre a { color: var(--text); text-decoration: none; }
-.cp-titre a:hover { text-decoration: underline; }
-.cp-serie .tome-resume { margin-top: var(--sp-1); }
-.cp-pret { display: flex; align-items: center; gap: var(--sp-3); min-height: 64px; border-top: 1px solid var(--border); }
+.cp-titre a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.cp-serie .tome-resume { margin: var(--sp-1) 0 0; color: var(--text); }
+.cp-etagere { align-self: end; min-width: 0; }
+/* Rien ne manque : le signe « terminé », dans le coin. */
+.cp-serie.finie::after { position: absolute; z-index: -1; top: -.12em; right: .02em; color: color-mix(in srgb, var(--text) 13%, transparent); font: 400 116px/1 'Yuji Boku', serif; pointer-events: none; content: '完'; content: '完' / ""; }
+.cp-pret { display: flex; align-items: center; gap: var(--sp-4); min-width: 0; padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); }
 .cp-pret div { flex: 1; min-width: 0; }
-.cp-pret b, .cp-pret span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-pret b { display: block; line-height: 1.3; overflow-wrap: anywhere; }
+.cp-pret span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-pret span { color: var(--text2); font-size: var(--t-s); }
 .cp-connu { margin: var(--sp-2) 0 0; padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-carte); font-size: var(--t-s); }
 .cp-connu[hidden] { display: none; }
-@media (pointer: coarse) { .cp-filtres button { min-height: 44px; } }
+@media (max-width: 900px) { .cp-series, .cp-prets { grid-template-columns: minmax(0, 1fr); } }
 /* Au téléphone, l'étagère prend toute la largeur sous la couverture. */
 @media (max-width: 640px) {
-  .tome-etagere { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
-  .tome-dos { width: auto; }
-  .cp-tete .btn { width: 100%; }
-  .cp-serie { grid-template-columns: 56px minmax(0, 1fr); gap: var(--sp-3); }
+  .tome-etagere { --dos-haut: 84px; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
+  .tome-dos, .tome-dos.plus { width: auto; }
+  .cp-page { padding-top: var(--sp-3); }
+  .cp-tete { align-items: center; flex-wrap: nowrap; }
+  .cp-tete .btn { flex: none; }
+  .cp-sous { margin: 0; font-size: var(--t-s); }
+  .cp-series, .cp-prets { gap: var(--sp-3); }
+  .cp-serie { grid-template-columns: 64px minmax(0, 1fr); gap: var(--sp-4) var(--sp-3); padding: var(--sp-4); }
+  .cp-couv { grid-row: 1; }
+  .cp-corps { align-self: center; padding-right: var(--sp-6); }
+  /* « Ajouter » ne prend pas un rang à lui seul. */
+  [data-etagere] { position: relative; }
+  [data-etagere] .tome-dos.plus { position: absolute; top: -48px; right: 0; width: 44px; height: 44px; }
+  .cp-serie .tome-dos.plus { position: absolute; top: var(--sp-2); right: var(--sp-2); width: 44px; height: 44px; }
   .cp-serie .cp-etagere { grid-column: 1 / -1; }
-  .cp-serie .tome-resume { margin-bottom: 0; }
+  .cp-serie.finie::after { font-size: 88px; }
 }

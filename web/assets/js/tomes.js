@@ -1,6 +1,7 @@
 // tomes.js — l'étagère d'une série : les volumes qu'on possède en vrai (BIB-17)
 // ------------------------------------------------------------
-// Un dos par tome : plein quand on l'a, en pointillé quand il manque. Toucher
+// Un dos par tome, à la couleur de la couverture ; en pointillé quand il manque,
+// au nom de l'emprunteur quand il est prêté. Toucher
 // un dos vide le range ; toucher un dos plein ouvre sa fiche (prix, prêt, ISBN).
 // Partagé par la fiche d'une série et la page « Collection papier ».
 (function () {
@@ -147,7 +148,7 @@
         const l = [...(a.has(0) ? [0] : []), ...Array.from({ length: fin }, (_, i) => i + 1)];
         return MH.html`<div class="tome-etagere" role="group" aria-label="Tomes">${l.map((n) => {
             const t = a.get(n);
-            return MH.html`<button type="button" class="tome-dos${t ? ' la' : ''}${t?.preteA ? ' prete' : ''}" data-tome="${n}" aria-label="${`Tome ${n} : ${t ? (t.preteA ? `prêté à ${t.preteA}` : 'dans ta collection') : 'manquant'}`}">${n}</button>`;
+            return MH.html`<button type="button" class="tome-dos${t ? ' la' : ''}${t?.preteA ? ' prete' : ''}" data-tome="${n}" data-a="${t?.preteA || ''}" aria-label="${`Tome ${n} : ${t ? (t.preteA ? `prêté à ${t.preteA}` : 'dans ta collection') : 'manquant'}`}">${n}</button>`;
         })}<button type="button" class="tome-dos plus" data-tomes-ajouter aria-label="Ajouter des tomes">${MH.brut(MH.icon('plus', 18))}</button></div>`;
     }
     /** Pose l'étagère dans `zone` et l'écoute. `surChangement` après chaque geste. */
@@ -182,6 +183,7 @@
             if (z) monter(z, s, () => { if (!s.tomes.length) return peindre(); bloc.querySelector('.tome-resume').innerHTML = resume(s).toString(); });
         };
         peindre();
+        window.MHCouleur?.teinter(bloc, document.querySelector('.serie-cover img'));
     }
 
     MH.tomes = { nb, morceaux, manquants, plages, resume, isbn13, prix, jour, envoyer, ajouter, fiche, monter, monterFiche, brancherCamera, champIsbn };
