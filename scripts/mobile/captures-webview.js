@@ -35,7 +35,8 @@ const PAGES = [
     { page: 'bibliotheque.html', attendu: '.lib2-card[data-manga-id]' },
     { page: 'stats.html', attendu: 'main, .page-body' },
     { page: 'sources.html', attendu: '#sourcesGrid > *' },
-    { page: 'parametres.html', attendu: '.set-row' },
+    // Au téléphone, la page s'ouvre sur ses rubriques ; les réglages sont derrière.
+    { page: 'parametres.html', attendu: '.set-som-groupe' },
 ];
 
 /** Une petite bibliothèque, et les écrans de premier lancement déjà passés. */
@@ -57,7 +58,7 @@ function relever(attendu) {
         couvertures: Array.from(document.images).filter((i) => i.naturalWidth > 1 && /^https?:/.test(i.currentSrc) && i.currentSrc.indexOf(location.origin) !== 0).length,
         // Un message d'erreur affiché : dit dans le journal, sans faire échouer
         // (il peut venir d'un site tiers injoignable depuis la CI).
-        message: Array.from(document.querySelectorAll('.mh-etat-vide')).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' | ').slice(0, 300),
+        message: Array.from(document.querySelectorAll('.mh-etat-vide')).filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' | ').slice(0, 300),
     };
 }
 
