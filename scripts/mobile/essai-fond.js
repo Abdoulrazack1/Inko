@@ -3,7 +3,8 @@
 // essai-fond.js — le téléchargement survit-il vraiment à l'application ? (DL-07)
 //                 et les chapitres partent-ils dans le dossier choisi ? (DL-06)
 // ------------------------------------------------------------
-//   node scripts/mobile/essai-fond.js            (émulateur démarré, APK de debug)
+//   node scripts/mobile/essai-fond.js [dossier]  (émulateur démarré, APK de debug)
+//   [dossier] : où vont les captures ; à défaut, un dossier temporaire neuf.
 //
 // Tout le reste s'essaie sans téléphone (test/unit/mobile/telechargement-fond
 // et dl-fond). Ce qui ne s'essaie que là : qu'Android laisse travailler, montre
@@ -19,15 +20,18 @@
 
 const fs = require('fs');
 const http = require('http');
+const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { connecter } = require('./mesure-webview');
 
 const PAQUET = 'app.inko.mobile', PORT = 9335, CHAPITRES = 3, PAGES = 14, LENTEUR = 700;
 const DOSSIER = 'Lectures', SERIE = 'Essai en tâche de fond';
+const CAPTURES = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-fond-'));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
 const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const pid = () => { try { return adb('shell', 'pidof', PAQUET).trim().split(/\s+/)[0] || ''; } catch (e) { return ''; } };
+const capturer = (nom) => fs.writeFileSync(path.join(CAPTURES, nom + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
 /** Les commandes des téléphones changent d'une version à l'autre : une absence n'arrête pas l'essai. */
 const essayer = (...a) => { try { return adb(...a); } catch (e) { return ''; } };
 
@@ -105,7 +109,7 @@ async function essaiDossier(c, base, octetsPage) {
         await toucher(/^(use this folder|select)$/i, 'le bouton qui choisit le dossier');
         await toucher(/^allow$/i, 'l’accord');
     } catch (e) {
-        fs.writeFileSync('/tmp/fond-explorateur.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
+        capturer('fond-explorateur');
         console.error([...essayer('shell', 'cat', '/sdcard/ecran.xml').matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]).join(' | '));
         throw e;
     }
@@ -117,7 +121,7 @@ async function essaiDossier(c, base, octetsPage) {
     const n = await jusqua(async () => (await c.evaluer(() => window.__sortis)) || null, 'les chapitres sortis de l’application', 60000);
     const attendus = [1, 2, 3].map((k) => `/sdcard/${DOSSIER}/${SERIE}/${SERIE} - Ch. 000${k}.cbz`);
     if (n !== CHAPITRES || fichiersDuDossier().join() !== attendus.join()) throw new Error(`${n} chapitre(s) sortis : ${fichiersDuDossier().join(', ')}`);
-    const zip = '/tmp/essai.cbz';
+    const zip = path.join(CAPTURES, 'essai.cbz');
     adb('pull', attendus[0], zip);
     if (fs.statSync(zip).size < PAGES * octetsPage) throw new Error('CBZ trop court : ' + fs.statSync(zip).size);
     execFileSync('unzip', ['-tq', zip]);      // un zip abîmé arrête l'essai
@@ -181,10 +185,10 @@ async function essai() {
         await dormir(2500);
         const avant = prises.size;
         const notif = /telechargements/.test(essayer('shell', 'dumpsys', 'notification', '--noredact') || essayer('shell', 'dumpsys', 'notification'));
-        fs.writeFileSync('/tmp/fond-notification.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
+        capturer('fond-notification');
         essayer('shell', 'cmd', 'statusbar', 'expand-notifications');
         await dormir(1500);
-        fs.writeFileSync('/tmp/fond-volet.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
+        capturer('fond-volet');
         essayer('shell', 'cmd', 'statusbar', 'collapse');
         await jusqua(() => prises.size > avant, 'une page de plus, application quittée', 30000);
         console.log(`✔ application quittée : ${prises.size} pages sur ${total}, notification ${notif ? 'présente' : 'ABSENTE'}`);
