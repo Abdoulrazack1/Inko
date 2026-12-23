@@ -83,7 +83,7 @@ function arbreDe(code) {
 
 // Les morceaux lisibles d'un gabarit HTML : textes entre balises, attributs lus.
 function morceaux(html) {
-    const net = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(svg|style)[\s\S]*?<\/\1>/g, '<i>');
+    const net = html.split(/<!--[\s\S]*?-->/).join('').replace(/<(svg|style)[\s\S]*?<\/\1>/g, '<i>');
     return [...net.matchAll(/(?:aria-label|placeholder|title|alt)="([^"]+)"/g)].map((m) => m[1])
         .concat(net.replace(/<[^>]*>/g, '\u0001').split('\u0001'));
 }
@@ -173,7 +173,7 @@ function messagesDuServeur(code) {
         const nom = n.callee && (n.callee.name || n.callee.property?.name || '');
         let l = [];
         if (n.type === 'Property' && ['error', 'erreur', 'message'].includes(n.key.name || n.key.value)) l = valeurs(n.value);
-        else if (n.type === 'NewExpression' && /^Err|Erreur/.test(nom)) l = n.arguments.flatMap(valeurs);
+        else if (n.type === 'NewExpression' && /^(?:Err|\w*Erreur)/.test(nom)) l = n.arguments.flatMap(valeurs);
         else if (n.type === 'ArrayExpression' && n.elements.length === 2 && /^[A-Z]+_[A-Z_]+$/.test(n.elements[0]?.value)) l = valeurs(n.elements[1]); // ['SOURCE_LENTE', 'La source…']
         else if (n.type === 'CallExpression' && /^(refus|erreur|echec|rejeter|errer)/i.test(nom)) l = n.arguments.flatMap(valeurs);
         for (const t of l.map(propre)) if (aDesLettres(t) && / /.test(t)) trouves.push({ ligne: n.loc.start.line, texte: t });
