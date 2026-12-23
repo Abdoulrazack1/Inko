@@ -31,14 +31,18 @@
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
   <div class="container ai-page">
-    <header class="ai-tete">
+    <!-- L'accueil de l'aide est une question ; en lisant un sujet, il n'en reste
+         que le retour et la recherche. -->
+    <header class="ai-tete signe-genre" data-signe="助">
       <h1 class="titre-page">Centre d’aide</h1>
+      <a class="ai-retour" href="aide.html" data-tous>Tous les sujets</a>
+      <p class="ai-question">De quoi as-tu besoin ?</p>
       <form class="ai-recherche" id="aiForm" role="search">
-        <input type="search" class="champ" id="aiQ" autocomplete="off" aria-label="Chercher dans l’aide" placeholder="Une source, une sauvegarde, le téléphone…">
+        <input type="search" class="champ" id="aiQ" autocomplete="off" aria-label="Chercher dans l’aide" placeholder="Une source, le téléphone…">
       </form>
     </header>
     <p class="ai-compte" id="aiCompte" role="status" aria-live="polite"></p>
-    <!-- Une vue à la fois : les thèmes, les réponses à une recherche, ou un sujet. -->
+    <!-- Une vue à la fois : les thèmes, un thème, les réponses à une recherche, ou un sujet. -->
     <div id="aiVue" aria-busy="true"><p>Chargement de l’aide…</p></div>
     <section class="ai-diag" aria-labelledby="aiDiagT">
       <div>
@@ -46,8 +50,8 @@
         <p>Le diagnostic dit la version, le mode, la source active et les dernières erreurs. Il ne contient ni mot de passe, ni adresse, ni titre d’œuvre : tu peux le coller tel quel dans un signalement.</p>
       </div>
       <div class="ai-diag-actions">
-        <button type="button" class="btn btn-secondary btn-sm" id="aiDiagCopier">Copier mon diagnostic</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="aiDiagVoir" aria-expanded="false" aria-controls="aiDiagSortie">Voir le diagnostic</button>
+        <button type="button" class="btn btn-secondary" id="aiDiagCopier">Copier mon diagnostic</button>
+        <button type="button" class="btn btn-ghost" id="aiDiagVoir" aria-expanded="false" aria-controls="aiDiagSortie">Voir le diagnostic</button>
       </div>
       <pre class="ai-diag-sortie" id="aiDiagSortie" tabindex="0" hidden></pre>
     </section>
