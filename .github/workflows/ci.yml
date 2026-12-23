@@ -202,6 +202,10 @@ jobs:
       # requête SQL (ING-01, regles-eslint/sql-parametre.js).
       - name: Lint serveur, scripts et extensions
         run: npm run lint:serveur
+      # ING-09 : ce que chaque page fait télécharger, comparé à la référence du
+      # dépôt. Le tableau des écarts s'affiche dans le résumé de l'exécution.
+      - name: Aucune page ne grossit sans le dire
+        run: node scripts/qualite/performance.js
       # CI-09 : la version est écrite en douze endroits ; ils avaient dérivé.
       - name: Versions alignées
         run: npm run version:verifier
