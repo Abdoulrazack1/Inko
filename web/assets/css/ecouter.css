@@ -38,7 +38,7 @@
 .ec-outil.actif { color: var(--accent-text); }
 
 /* ── Dessous : chapitres, résumé, suite ── */
-.ec-liste, .ec-propos { margin-top: var(--sp-6); scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+.ec-liste, .ec-propos { margin-top: var(--sp-6); scroll-margin-top: calc(var(--haut-h) + var(--sp-4)); }
 .ec-page h2 { margin: 0 0 var(--sp-3); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
 .ec-page h2 span { color: var(--text2); font-family: var(--font-body); font-size: var(--t-s); font-weight: 400; }
 .ec-liste ol { margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; }

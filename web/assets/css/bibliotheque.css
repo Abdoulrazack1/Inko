@@ -571,11 +571,11 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   /* UXD-77 : elle prend la place de la barre du bas, en deux lignes : ce qu'on
      a choisi, puis cinq actions sous le pouce. */
   .lib2-bulkbar { left: 0; right: 0; bottom: 0; z-index: 96; display: block; width: auto; max-width: none; transform: none; padding: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0); border-radius: 0; box-shadow: none; border-top: 1px solid var(--border2); }
+    padding-bottom: var(--zone-bas); border-radius: 0; box-shadow: none; border-top: 1px solid var(--border2); }
   .bulk-tete { margin: 0; padding: 0 var(--sp-1); border: 0; border-bottom: 1px solid var(--border); }
   #bulkCount { flex: 1; font-size: var(--t-m); }
   .bulk-actions { display: flex; }
   .bulk-act { flex: 1; flex-direction: column; justify-content: center; gap: var(--sp-1); min-width: 0; height: 60px; padding: 0; border-radius: 0; font-size: .6875rem; }
   .bulk-large { display: none; }
-  body.page-body.choix-en-cours { padding-bottom: 130px; padding-bottom: calc(130px + env(safe-area-inset-bottom, 0px)); }
+  body.page-body.choix-en-cours { padding-bottom: 130px; padding-bottom: calc(130px + var(--zone-bas)); }
 }

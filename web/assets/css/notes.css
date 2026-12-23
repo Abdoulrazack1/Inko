@@ -8,7 +8,7 @@
   opacity: 0; transition: opacity var(--transition2);
 }
 .notes-panel {
-  position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%);
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100%); padding: var(--zone-haut) var(--zone-droite) var(--zone-bas) 0;
   background: color-mix(in srgb, var(--bg2) 76%, transparent);
   -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
   border-left: 1px solid var(--glass-border);
@@ -20,7 +20,7 @@
 .notes-ui.open .notes-backdrop { opacity: 1; }
 .notes-ui.open .notes-panel { transform: translateX(0); }
 @media (max-width: 560px) {
-  .notes-panel { width: 100%; top: auto; height: 86vh; border-left: none;
+  .notes-panel { width: 100%; top: auto; height: 86vh; padding-top: 0; border-left: none;
     border-top-left-radius: var(--radius3); border-top-right-radius: var(--radius3);
     transform: translateY(100%); }
   .notes-ui.open .notes-panel { transform: translateY(0); }

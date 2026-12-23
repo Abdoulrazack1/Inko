@@ -54,12 +54,12 @@
     @media (max-width:860px){
       .pl-voile{padding:0;background:var(--bg)}
       .pl-carte{display:flex;flex-direction:column;height:100%;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:0;background:var(--bg);box-shadow:none}
-      .pl-affiche{--pl-signe:172px;flex:none;min-height:176px;padding:var(--sp-5) 38% var(--sp-5) var(--sp-4);padding-top:calc(var(--sp-5) + env(safe-area-inset-top))}
+      .pl-affiche{--pl-signe:172px;flex:none;min-height:176px;padding:var(--sp-5) 38% var(--sp-5) var(--sp-4);padding-top:calc(var(--sp-5) + var(--zone-haut))}
       .pl-affiche h2{max-width:none;font-size:var(--t-3xl)}
       .pl-affiche p{margin-top:var(--sp-2);font-size:var(--t-m);line-height:1.4}
       .pl-haut{padding:var(--sp-3) var(--sp-2) 0 var(--sp-4)}
       .pl-corps{display:block;flex:1 0 auto;padding:var(--sp-5) var(--sp-4);overflow:visible}
-      .pl-bas{position:sticky;bottom:0;padding:var(--sp-3) var(--sp-4) var(--sp-4);padding-bottom:calc(var(--sp-4) + env(safe-area-inset-bottom));background:var(--bg)}
+      .pl-bas{position:sticky;bottom:0;padding:var(--sp-3) var(--sp-4) var(--sp-4);padding-bottom:calc(var(--sp-4) + var(--zone-bas));background:var(--bg)}
       .pl-bas .btn{flex:1 1 auto;min-width:0;padding-inline:var(--sp-4);white-space:nowrap}
       .pl-accord{background:var(--bg2)}
     }

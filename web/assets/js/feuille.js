@@ -51,8 +51,7 @@
             box-shadow:var(--e-flottant);
             display:flex;flex-direction:column;max-height:100vh;
             transform:translateY(100%);transition:transform var(--transition2),height var(--transition2);
-            padding-bottom:0;
-            padding-bottom:env(safe-area-inset-bottom, 0)}
+            padding:0 var(--zone-droite) 0 var(--zone-gauche)}
         .mh-feuille.ouverte{transform:translateY(0)}
         /* Une feuille ouverte depuis une autre : son voile couvre la première. */
         .mh-feuille ~ .mh-feuille-fond{z-index:2147481002}
@@ -68,11 +67,9 @@
             color:var(--text)}
         .mh-feuille-corps{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;
             -webkit-overflow-scrolling:touch;padding:14px 16px}
-        /* Deux déclarations : env() est du Chrome 69, et le WebView d'Android 8
-           jetterait le raccourci padding TOUT ENTIER — l'action ancrée en bas
-           se retrouverait collée aux bords de l'écran. */
-        .mh-feuille-pied{flex:0 0 auto;padding:12px 16px;
-            padding:12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+        /* Le dernier bloc s'arrête avant la barre de gestes, le fond continue dessous. */
+        .mh-feuille-corps:last-child{padding-bottom:calc(14px + var(--zone-bas))}
+        .mh-feuille-pied{flex:0 0 auto;padding:12px 16px calc(12px + var(--zone-bas));
             border-top:1px solid var(--border);display:flex;gap:10px}
         .mh-feuille-pied .btn{flex:1 1 auto;min-height:48px}
         /* 901 et non 900 : à exactement 900 px, la requête max-width utilisée

@@ -155,5 +155,29 @@
         montrer(onglets.some((b) => b.dataset.volet === depart) ? depart : onglets[0].dataset.volet);
     }
 
+    /**
+     * La hauteur de l'heure et de la batterie, tenue fixe pendant qu'on lit
+     * (UXD-15). Les barres effacées, Android les cache et rend leur place : la
+     * page entière remonterait de 40 px sous les yeux. On garde la plus grande
+     * mesure tant que l'écran n'a pas tourné.
+     */
+    function tenirZone() {
+        if (!('ResizeObserver' in window)) return;
+        const temoin = document.createElement('div');
+        temoin.className = 'zone-temoin';
+        temoin.setAttribute('aria-hidden', 'true');
+        document.body.append(temoin);
+        let large = window.innerWidth, haut = 0;
+        const mesurer = () => {
+            if (window.innerWidth !== large) { large = window.innerWidth; haut = 0; }
+            haut = Math.max(haut, temoin.offsetHeight);
+            if (haut) document.body.style.setProperty('--zone-lecteur', haut + 'px');
+            else document.body.style.removeProperty('--zone-lecteur');
+        };
+        new ResizeObserver(mesurer).observe(temoin);
+        window.addEventListener('resize', mesurer, { passive: true });
+    }
+    tenirZone();
+
     window.MHBarre = { menu, effacer, pied, jauge, volets };
 })();

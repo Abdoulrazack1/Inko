@@ -62,7 +62,7 @@ html[data-theme="contrast"] .ai-recherche input, html[data-encre] .ai-recherche 
 
 /* Un sujet. */
 .ai-lecture { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 1fr); gap: var(--sp-6) var(--sp-7); align-items: start; padding-top: var(--sp-6); }
-.ai-voisins { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--header-h) + var(--sp-4)); max-height: calc(100vh - var(--header-h) - var(--sp-7)); overflow-y: auto; }
+.ai-voisins { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: calc(var(--haut-h) + var(--sp-4)); max-height: calc(100vh - var(--haut-h) - var(--sp-7)); overflow-y: auto; }
 .ai-voisins h2 { margin: 0 0 var(--sp-2); font-size: var(--t-l); }
 .ai-texte { color: var(--text2); font-size: 1.0625rem; line-height: 1.65; overflow-wrap: anywhere; }
 .ai-texte > :first-child { margin-top: 0; }

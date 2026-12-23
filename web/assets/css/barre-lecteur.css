@@ -7,18 +7,23 @@
    la barre du haut, le menu « ⋯ », la barre du bas et la feuille
    de réglages. Le reste appartient à chaque lecteur.
    ============================================================ */
-.page-body { --lecteur-barre: 50px; }
+/* `--reader-tb` : ce qui passe AU-DESSUS de la barre — l'heure et la batterie du
+   téléphone, ou la barre de titre de l'app de bureau. barre-lecteur.js la tient
+   fixe pendant la lecture : quand Android cache l'heure, la page sauterait.
+   `--reader-nu` : ce qui en reste, barres effacées (l'encoche). */
+.page-body { --lecteur-barre: 50px; --reader-tb: var(--zone-lecteur, var(--zone-haut)); --reader-nu: var(--zone-haut); }
+
+.zone-temoin { position: fixed; top: 0; left: 0; width: 0; height: var(--zone-haut); visibility: hidden; pointer-events: none; }
 
 /* La barre du lecteur porte le retour, le chapitre et les réglages :
    l'en-tête du site ajouterait 56 px de navigation pendant qu'on lit. */
 .page-body #header-slot, body.page-body > .site-header, body.page-body > .mobile-nav { display: none; }
 /* L'en-tête masqué ne réserve plus sa hauteur (global.css la pose sur tout
    `.page-body`, et ce fichier n'est chargé que par les lecteurs). */
-body.page-body { padding-top: 0; padding-bottom: 0; }
+body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
 /* `--titlebar-h` est défini partout (34 px) ; seule l'app de bureau a vraiment
    une barre de titre à contourner. */
-.tauri-app { --reader-tb: var(--titlebar-h); }
-.tauri-app body.page-body { padding-top: var(--reader-tb); }
+.tauri-app .page-body { --reader-tb: var(--titlebar-h); --reader-nu: var(--titlebar-h); }
 
 /* ── IX.8 : « au repos, rien » ────────────────────────────────
    La barre reste affichée en permanence et mange 50 px sur un écran de 812.
@@ -51,6 +56,8 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
     top: var(--reader-tb, 0px);
     z-index: 90;
 }
+/* Le fond de la barre monte jusqu'en haut de l'écran, derrière l'heure. */
+.reader-toolbar::before { content: ""; position: absolute; right: 0; bottom: 100%; left: 0; height: var(--reader-tb); background: inherit; }
 
 .toolbar-left {
     display: flex;
@@ -220,7 +227,9 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
    Descendre les retire, remonter ou toucher le centre les rend
    (barre-lecteur.js). */
 .lecteur-nu .reader-toolbar { transform: translateY(-110%); opacity: 0; pointer-events: none; }
-.lecteur-nu .novel-progressbar { top: var(--reader-tb, 0px); }
+.lecteur-nu .novel-progressbar { top: var(--reader-nu); }
+/* Barres effacées, le texte ne se lit pas à travers l'encoche. */
+body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-index: 69; top: 0; right: 0; left: 0; height: var(--reader-nu); background: var(--novel-bg, var(--bg)); }
 .lecteur-nu .lecteur-pied { transform: translateY(110%); pointer-events: none; }
 
 /* L'astuce de la première fois se pose au-dessus de la barre, pas dessus. */
@@ -233,8 +242,7 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .lecteur-pied {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 85;
     display: flex; align-items: center; gap: var(--sp-2);
-    padding: var(--sp-1) var(--sp-2);
-    padding-bottom: calc(var(--sp-1) + env(safe-area-inset-bottom, 0px));
+    padding: var(--sp-1) calc(var(--sp-2) + var(--zone-droite)) calc(var(--sp-1) + var(--zone-bas)) calc(var(--sp-2) + var(--zone-gauche));
     background: var(--bg2); border-top: 1px solid var(--border);
     transition: transform var(--transition2);
   }
@@ -328,14 +336,14 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
   .page-body .reader-modebar:has(.modebar-reseau:not([hidden])) { display: flex; }
   .reader-modebar .modebar-btn, .reader-pop-item kbd { display: none; }
   .modebar-reseau { margin-left: auto; }
-  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100dvh - var(--reader-chrome)); max-height: none; }
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100dvh - var(--reader-chrome) - var(--reader-tb)); max-height: none; }
 }
 
 /* Couché, un téléphone n'a que 390 px de haut : la barre passe par-dessus
    la page au lieu de la repousser, et s'efface comme en portrait. */
 @media (max-height: 500px) and (hover: none) {
   body.page-body { --reader-chrome: 0px; }
-  .page-body .reader-toolbar { position: fixed; left: 0; right: 0; padding-left: max(var(--sp-3), env(safe-area-inset-left, 0px)); padding-right: max(var(--sp-3), env(safe-area-inset-right, 0px)); }
+  .page-body .reader-toolbar, #readerToolbar { position: fixed; left: 0; right: 0; padding-left: calc(var(--sp-3) + var(--zone-gauche)); padding-right: calc(var(--sp-3) + var(--zone-droite)); }
   #readerPagesArea .reader-page-wrapper { padding: 0; }
 }
 @media (min-width: 1100px) and (max-width: 1399px) and (hover: hover) { #readerModebar .modebar-info { display: none; } }

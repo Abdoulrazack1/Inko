@@ -44,7 +44,7 @@ html[data-theme="contrast"] .ra-recherche input, html[data-encre] .ra-recherche 
 
 /* Un sujet : la liste des autres à gauche, ses routes à droite. */
 .ra:not([data-vue="sujets"]) .ra-corps-page { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-top: var(--sp-5); }
-.ra-sommaire { position: sticky; top: calc(var(--header-h) + var(--sp-4)); display: grid; max-height: calc(100vh - var(--header-h) - var(--sp-6)); overflow-y: auto; }
+.ra-sommaire { position: sticky; top: calc(var(--haut-h) + var(--sp-4)); display: grid; max-height: calc(100vh - var(--haut-h) - var(--sp-6)); overflow-y: auto; }
 .ra-sommaire a { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 36px; padding: 0 var(--sp-3); border-radius: var(--r-controle); color: var(--text2); font-size: var(--t-s); text-decoration: none; }
 .ra-sommaire a:hover { background: var(--bg2); color: var(--text); }
 .ra-sommaire [aria-current] { background: var(--bg3); color: var(--text); font-weight: 600; }
@@ -56,7 +56,7 @@ html[data-theme="contrast"] .ra-recherche input, html[data-encre] .ra-recherche 
 [data-vue="recherche"] .ra-famille h2 { font-size: var(--t-l); }
 .ra-propos { margin: var(--sp-1) 0 var(--sp-4); color: var(--text2); }
 
-.ra-op { border-bottom: 1px solid var(--border); scroll-margin-top: calc(var(--header-h) + var(--sp-3)); }
+.ra-op { border-bottom: 1px solid var(--border); scroll-margin-top: calc(var(--haut-h) + var(--sp-3)); }
 .ra-op > summary { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4); min-height: 64px; padding: var(--sp-2) var(--sp-3); margin: 0 calc(-1 * var(--sp-3)); border-radius: var(--r-controle); cursor: pointer; list-style: none; }
 .ra-op > summary::-webkit-details-marker { display: none; }
 .ra-op > summary:hover { background: var(--bg2); }

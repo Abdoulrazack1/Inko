@@ -87,7 +87,7 @@
         {
             titre: 'Mesures d’interface',
             quoi: 'Les hauteurs que plusieurs pages partagent pour s’aligner.',
-            jetons: ['--header-h', '--titlebar-h', '--reader-chrome', '--reader-tb', '--mh-barre-onglets'],
+            jetons: ['--header-h', '--haut-h', '--titlebar-h', '--zone-haut', '--zone-bas', '--zone-gauche', '--zone-droite', '--reader-chrome', '--reader-tb', '--mh-barre-onglets'],
         },
         {
             titre: 'Densité',

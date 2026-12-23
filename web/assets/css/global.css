@@ -391,6 +391,18 @@
   --dos-gris2: #59565d;
   --e-affiche: 0 24px 48px -16px rgba(0,0,0,.7);
 }
+/* ── Les zones du système (UXD-15) ───────────────────────────
+   Android 15 dessine l'application SOUS l'heure et la barre de gestes, un
+   iPhone sous son encoche. Le fond y va ; ce qui se lit et se touche s'arrête
+   avant. Nulles partout ailleurs. Dans un @supports : le WebView d'Android 8
+   garderait `env(…)` tel quel, et toute mesure qui en dépend tomberait. */
+:root { --zone-haut: 0px; --zone-bas: 0px; --zone-gauche: 0px; --zone-droite: 0px; --haut-h: calc(var(--header-h) + var(--zone-haut)); }
+@supports (padding: env(safe-area-inset-top)) {
+  :root {
+    --zone-haut: env(safe-area-inset-top, 0px); --zone-bas: env(safe-area-inset-bottom, 0px);
+    --zone-gauche: env(safe-area-inset-left, 0px); --zone-droite: env(safe-area-inset-right, 0px);
+  }
+}
 
 /* UXD-06 : au téléphone, le texte courant fait 16 px, la taille de lecture
    d'Android et d'iOS (en dessous, iOS zoome aussi dans un champ). */
@@ -800,12 +812,12 @@ h1, h2, h3, .section-title, .lib2-head h1 { font-family: var(--font-head); lette
    opaque et un cheveu. L’arête existe enfin en édition claire. */
 .site-header {
   position: fixed; top: 0; left: 0; right: 0;
-  height: var(--header-h);
+  height: var(--haut-h);
   background: var(--cadre);
   border-bottom: 1px solid var(--border);
   z-index: 1000;
   display: flex; align-items: center;
-  padding: 0 var(--sp-5); gap: 28px;
+  padding: var(--zone-haut) calc(var(--sp-5) + var(--zone-droite)) 0 calc(var(--sp-5) + var(--zone-gauche)); gap: 28px;
 }
 
 .header-logo {
@@ -908,7 +920,7 @@ input:placeholder-shown { text-overflow: ellipsis; }
 .header-icon-btn.on { background: var(--bg4); color: var(--accent-text); border-color: var(--border2); }
 /* Mode incognito : liseré discret en haut de page pour le rappeler */
 body.incognito-on::before {
-  content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px;
+  content: ""; position: fixed; top: var(--zone-haut); left: 0; right: 0; height: 3px;
   background: repeating-linear-gradient(90deg, var(--orange) 0 14px, transparent 14px 28px);
   z-index: 9999; pointer-events: none; opacity: .85;
 }
@@ -918,7 +930,7 @@ body.incognito-on::before {
    Au-dessus du dock musique (z-index 9000) mais sous les modales. */
 #incognitoBar {
   position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: 96px; z-index: 9600;
+  bottom: calc(96px + var(--zone-bas)); z-index: 9600;
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   max-width: min(680px, calc(100vw - 24px));
   padding: var(--sp-2) 14px;
@@ -976,7 +988,7 @@ body.incognito-on::before {
 .user-sublabel { font-size: var(--t-xs); color: var(--text3); display: block; }   /* audit A11Y-02 : 3.29:1 avant */
 
 /* ── Page padding for fixed header ─────────────────────────── */
-.page-body { padding-top: var(--header-h); }
+.page-body { padding: var(--haut-h) var(--zone-droite) 0 var(--zone-gauche); }
 
 /* ── Barre de titre custom (app desktop premium, fenêtre sans bordure OS) ── */
 :root { --titlebar-h: 34px; }
@@ -1001,7 +1013,7 @@ body.incognito-on::before {
 
 /* Quand la barre est présente : on descend le header fixe et le contenu de sa hauteur. */
 .tauri-app .site-header { top: var(--titlebar-h); }
-.tauri-app .page-body   { padding-top: calc(var(--header-h) + var(--titlebar-h)); }
+.tauri-app .page-body   { padding-top: calc(var(--haut-h) + var(--titlebar-h)); }
 .tauri-app .mobile-nav  { /* la nav mobile reste en bas, rien à décaler */ }
 
 /* ╔══════════════════════════════════════════════════════════╗
@@ -1664,7 +1676,7 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
 /* Toast — verre dépoli, liseré d'accent, apparition ressort */
 #mh-toasts {
   position: fixed; left: 50%; transform: translateX(-50%); z-index: 9999;
-  bottom: 26px; bottom: calc(16px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(16px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas));
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
   width: max-content; max-width: calc(100vw - 24px); pointer-events: none;
 }
@@ -1753,10 +1765,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
     display: flex;
     background: var(--cadre);
     border-top: 1px solid var(--border);
-    /* Doublée : env() est du Chrome 69, et le WebView d'Android 8 jette la
-       déclaration entière plutôt que de retomber sur la valeur par défaut. */
-    padding-bottom: 0;
-    padding-bottom: env(safe-area-inset-bottom, 0);
+    padding: 0 var(--zone-droite) var(--zone-bas) var(--zone-gauche);
   }
   .mnav-item {
     flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
@@ -1782,12 +1791,12 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
      derniers contrôles d'une page (cartes, « Gérer », « Importer ») sous
      elle. La réserve suit la hauteur annoncée, plus une respiration.
      Doublée, comme `#btnBackTop` : le WebView d'Android 8 jette env(). */
-  body.page-body { padding-bottom: 80px; padding-bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 16px + var(--mh-dock-h, 0px)); }
+  body.page-body { padding-bottom: calc(var(--mh-barre-onglets, 64px) + var(--zone-bas) + 16px + var(--mh-dock-h, 0px)); }
   /* DS-10 : le dock et sa pastille suivent la hauteur RÉELLE de la barre
      (mesurée par global.js), au lieu de 58 et 76 px écrits pour une barre
      de 64 px. Doublées pour Android 8, qui jette env(). */
-  #inko-music { bottom: 58px !important; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px)) !important; }
-  .im-pill { bottom: 76px !important; bottom: calc(var(--mh-barre-onglets, 58px) + env(safe-area-inset-bottom, 0px) + 18px) !important; }
+  #inko-music { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas)) !important; }
+  .im-pill { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas) + 18px) !important; }
 }
 
 /* LARGEUR-DEBORDE : sous 360 px les écarts de l'en-tête se resserrent. */
@@ -1813,14 +1822,14 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 
 /* ── Tablet (≤ 1024px) ──────────────────────────────────── */
 @media (max-width: 1024px) {
-  .site-header { padding: 0 var(--sp-4); gap: var(--sp-4); }
+  .site-header { padding-right: calc(var(--sp-4) + var(--zone-droite)); padding-left: calc(var(--sp-4) + var(--zone-gauche)); gap: var(--sp-4); }
   .header-nav { display: none; }
   .header-search { max-width: 240px; }
 }
 
 /* ── Mobile landscape (≤ 768px) ─────────────────────────── */
 @media (max-width: 768px) {
-  .site-header { padding: 0 var(--sp-3); gap: 10px; }
+  .site-header { padding-right: calc(var(--sp-3) + var(--zone-droite)); padding-left: calc(var(--sp-3) + var(--zone-gauche)); gap: 10px; }
   .header-search { max-width: 180px; }
   .header-user .user-label { display: none; }
   .section-header { flex-wrap: wrap; gap: var(--sp-2); }
@@ -1829,7 +1838,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* ── Mobile portrait (≤ 480px) ──────────────────────────── */
 @media (max-width: 480px) {
   :root { --header-h: 52px; }
-  .site-header { padding: 0 var(--sp-3); gap: var(--sp-2); }
+  .site-header { gap: var(--sp-2); }
   .header-search { display: none; }
   .header-icon-btn { width: 30px; height: 30px; }
   /* 16 px au minimum : à 14, le titre et les libellés de coin touchent
@@ -1923,7 +1932,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   padding: var(--sp-2) var(--sp-4); border-radius: var(--r-controle); text-decoration: none;
   transition: top var(--transition);
 }
-.skip-link:focus { top: 12px; }
+.skip-link:focus { top: calc(12px + var(--zone-haut)); }
 
 /* ── Menu « reprendre » multi-séries (audit AMEL-30) ──
    Le bouton d'en-tête n'ouvrait que la dernière lecture ; on lit souvent
@@ -1979,7 +1988,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   /* Le dock musical est fixe en bas de TOUTES les pages (#inko-music, bas de
      page, z-index 9000) : une barre a 24px du bord se retrouvait dessous et
      son bouton devenait incliquable. On passe au-dessus, et plus haut. */
-  position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%);
+  position: fixed; left: 50%; bottom: calc(96px + var(--zone-bas)); transform: translateX(-50%);
   z-index: 9600; display: flex; align-items: center; gap: var(--sp-3);
   max-width: min(560px, calc(100vw - 24px));
   padding: var(--sp-3) 14px;
@@ -1990,7 +1999,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* DS-02 : le message d'attente. En haut : le bas est déjà pris par la
    navigation, le dock musical et le bandeau de première visite. */
 .attente-longue {
-  position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 9600;
+  position: fixed; left: 50%; top: calc(72px + var(--zone-haut)); transform: translateX(-50%); z-index: 9600;
   display: flex; align-items: center; gap: var(--sp-3); width: max-content; max-width: calc(100vw - 24px);
   padding: var(--sp-3) var(--sp-4); background: var(--bg2); color: var(--text); font-size: var(--t-s);
   border: 1px solid var(--border2); border-radius: var(--radius); box-shadow: var(--shadow-3);
@@ -2190,7 +2199,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* HL-SILENCE / DAT-20 : état hors ligne, persistant tant qu'il dure, sous
    l'en-tête. Discret : il informe, il ne bloque rien. */
 .mh-hors-ligne { position: fixed; z-index: 1001; left: 50%; transform: translateX(-50%);
-  top: calc(var(--header-h) + 8px); max-width: calc(100vw - 32px);
+  top: calc(var(--haut-h) + 8px); max-width: calc(100vw - 32px);
   padding: var(--sp-1) var(--sp-3); border-radius: var(--r-controle);
   background: var(--bg3); color: var(--amber-text); border: 1px solid var(--border2);
   font-size: var(--t-s); text-align: center; box-shadow: var(--shadow-1); }

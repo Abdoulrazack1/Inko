@@ -573,6 +573,34 @@
         }, false);
     };
 
+    // ── Le clavier ouvert (UXD-15) ──────────────────────────
+    // Android rétrécit la vue au-dessus du clavier : les onglets et le dock
+    // montaient avec elle et mangeaient la moitié de ce qui restait. Ils
+    // s'écartent le temps d'écrire (blocs.css), et le champ reste en vue.
+    N.suivreClavier = function () {
+        const racine = document.documentElement;
+        const pleine = {};   // la plus grande hauteur vue, par largeur d'écran
+        const ecrit = () => {
+            const e = document.activeElement;
+            return !!e && (e.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName));
+        };
+        const regarder = () => {
+            const l = window.innerWidth, h = window.innerHeight;
+            pleine[l] = Math.max(pleine[l] || 0, h);
+            const ouvert = ecrit() && pleine[l] - h > 140;
+            if (racine.hasAttribute('data-clavier') === ouvert) return;
+            if (!ouvert) { racine.removeAttribute('data-clavier'); return; }
+            racine.setAttribute('data-clavier', '');
+            requestAnimationFrame(() => {
+                const r = document.activeElement?.getBoundingClientRect();
+                if (r && (r.bottom > window.innerHeight - 12 || r.top < 60)) document.activeElement.scrollIntoView({ block: 'center' });
+            });
+        };
+        regarder();
+        window.addEventListener('resize', regarder, { passive: true });
+        document.addEventListener('focusout', () => setTimeout(regarder, 60));
+    };
+
     window.INKO_NATIF = N;
 
     // Le retour physique s'installe tout de suite : c'est le seul greffon dont
@@ -580,6 +608,7 @@
     // fenêtre où le bouton retour quitte l'app depuis n'importe quel écran.
     if (dansApp) {
         N.installerRetour();
+        N.suivreClavier();
         // Les jetons viennent de la feuille de style : on attend qu'elle soit lue.
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', N.peindreBarres);
         else N.peindreBarres();

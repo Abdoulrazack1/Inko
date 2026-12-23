@@ -4,7 +4,7 @@
    ou il ne sert à rien. */
 .hub-plein { position: fixed !important; z-index: 2147483000 !important; top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important; display: flex !important; flex-direction: column; width: auto !important; height: auto !important; margin: 0 !important; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: var(--font-body); overscroll-behavior: contain; }
 .hub-plein:focus { outline-offset: -2px; }
-.hub-corps { display: flex; flex-direction: column; gap: var(--sp-3); width: 100%; max-width: 480px; margin: 0 auto; padding: var(--sp-5) var(--page-cote); padding-bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
+.hub-corps { display: flex; flex-direction: column; gap: var(--sp-3); width: 100%; max-width: 480px; margin: 0 auto; padding: var(--sp-5) var(--page-cote); padding-bottom: calc(var(--sp-5) + var(--zone-bas)); box-sizing: border-box; }
 .hub-corps p { margin: 0; color: var(--text2); font-size: var(--t-m); line-height: 1.5; }
 .hub-corps .btn { min-height: 52px; justify-content: center; font-size: var(--t-m); }
 .hub-corps .hub-aide { font-size: var(--t-s); }
@@ -17,7 +17,7 @@
 #inko-accueil-autonome .hub-aide { margin-top: var(--sp-1); }
 
 /* Connecter un ordinateur : le QR code d'abord, la saisie ensuite. */
-.hub-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-top: env(safe-area-inset-top, 0px); }
+.hub-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding-top: var(--zone-haut); }
 .hub-tete h1 { margin: 0; font-family: var(--font-head); font-size: var(--t-2xl); letter-spacing: -.02em; line-height: 1.1; }
 .hub-corps .btn-icon { flex: none; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
 .hub-form { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-3); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
@@ -33,7 +33,7 @@
 .hub-form .etat.ok { color: var(--green-text); }
 
 /* La visée : l'image de l'appareil photo, un cadre, un moyen d'en sortir. */
-.hub-scan { align-items: center; justify-content: space-between; padding: calc(var(--sp-6) + env(safe-area-inset-top, 0px)) var(--sp-5) calc(var(--sp-6) + env(safe-area-inset-bottom, 0px)); }
+.hub-scan { align-items: center; justify-content: space-between; padding: calc(var(--sp-6) + var(--zone-haut)) var(--sp-5) calc(var(--sp-6) + var(--zone-bas)); }
 .hub-scan video { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 .hub-scan p { margin: 0; padding: var(--sp-2) var(--sp-4); border-radius: var(--r-pastille); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
 .hub-scan::after { position: absolute; top: 50%; left: 50%; width: 240px; height: 240px; border: 3px solid var(--sur-couleur); border-radius: var(--r-feuille); transform: translate(-50%, -50%); content: ""; }

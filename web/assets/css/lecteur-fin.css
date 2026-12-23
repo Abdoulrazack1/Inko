@@ -28,7 +28,7 @@ html[data-encre] .fin-carte--signe::before { color: var(--signe-pale); }
 .fin-choix:hover { color: var(--text); }
 
 /* ── Par-dessus, en pages ── */
-.fin-voile { position: fixed; z-index: 120; top: 0; right: 0; bottom: 0; left: 0; display: grid; overflow-y: auto; padding: var(--sp-4); background: rgba(var(--ombre), .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); place-items: center; animation: fin-voile var(--transition); }
+.fin-voile { position: fixed; z-index: 120; top: 0; right: 0; bottom: 0; left: 0; display: grid; overflow-y: auto; padding: calc(var(--sp-4) + var(--zone-haut)) var(--sp-4) calc(var(--sp-4) + var(--zone-bas)); background: rgba(var(--ombre), .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); place-items: center; animation: fin-voile var(--transition); }
 @keyframes fin-voile { from { opacity: 0; } }
 .fin-boite { box-sizing: border-box; width: 100%; max-width: 720px; }
 .fin-reagir { margin-top: var(--sp-5); }
@@ -37,7 +37,7 @@ html[data-encre] .fin-carte--signe::before { color: var(--signe-pale); }
 @media (hover: none) { .fin-aide { visibility: hidden; } }
 
 /* ── « Chapitre 3 dans 4 s » : toujours à l'écran, avec de quoi l'empêcher ── */
-.fin-delai { position: fixed; z-index: 130; bottom: calc(var(--sp-5) + env(safe-area-inset-bottom, 0px)); left: 50%; display: flex; overflow: hidden; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); box-shadow: var(--e-flottant); font-size: var(--t-s); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); }
+.fin-delai { position: fixed; z-index: 130; bottom: calc(var(--sp-5) + var(--zone-bas)); left: 50%; display: flex; overflow: hidden; align-items: center; gap: var(--sp-4); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); box-shadow: var(--e-flottant); font-size: var(--t-s); font-variant-numeric: tabular-nums; white-space: nowrap; transform: translateX(-50%); }
 .fin-delai b { min-width: 2.5ch; font-size: var(--t-m); }
 .fin-delai::before { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--accent); transform-origin: left; content: ""; animation: fin-delai var(--fin-delai, 5s) linear forwards; }
 @keyframes fin-delai { from { transform: scaleX(0); } }

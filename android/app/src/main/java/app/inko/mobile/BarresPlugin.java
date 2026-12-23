@@ -23,9 +23,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * accorde au thème du TÉLÉPHONE, alors que celui d'Inko se choisit dans
  * l'application.
  *
- * Deux gestes, parce qu'Android a changé de règle. Jusqu'à Android 14, une
- * barre a sa propre couleur. Depuis Android 15 elle est transparente et laisse
- * voir le fond de la fenêtre : c'est lui qu'il faut peindre.
+ * UXD-15 : elles sont transparentes partout, comme Android 15 l'impose. La
+ * page va jusqu'aux bords (`viewport-fit=cover`) et range son texte avec
+ * `--zone-haut` et `--zone-bas` (global.css). Une WebView d'avant la version
+ * 140 ne sait pas mesurer ces zones : Capacitor laisse alors une marge, et
+ * c'est le fond de la fenêtre qu'on y voit. Il porte donc la couleur du thème.
  */
 @CapacitorPlugin(name = "InkoBarres")
 public class BarresPlugin extends Plugin {
@@ -79,8 +81,13 @@ public class BarresPlugin extends Plugin {
     @SuppressWarnings("deprecation")   // sans effet depuis Android 15, nécessaires avant
     private static void colorer(Window fenetre, int fond, boolean sombre) {
         fenetre.getDecorView().setBackgroundColor(fond);
-        fenetre.setStatusBarColor(fond);
-        fenetre.setNavigationBarColor(fond);
+        fenetre.setStatusBarColor(Color.TRANSPARENT);
+        fenetre.setNavigationBarColor(Color.TRANSPARENT);
+        // Sans quoi Android pose son propre voile gris derrière les trois boutons.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            fenetre.setStatusBarContrastEnforced(false);
+            fenetre.setNavigationBarContrastEnforced(false);
+        }
         WindowInsetsControllerCompat c = WindowCompat.getInsetsController(fenetre, fenetre.getDecorView());
         c.setAppearanceLightStatusBars(!sombre);      // « light » : icônes foncées
         c.setAppearanceLightNavigationBars(!sombre);

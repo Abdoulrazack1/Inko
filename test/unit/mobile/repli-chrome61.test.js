@@ -95,3 +95,18 @@ test('les barres suivent le thème de l’application, et son changement', async
     await new Promise((r) => setTimeout(r, 20));
     assert.equal(appels[appels.length - 1].sombre, false);
 });
+
+test('`inset` devient quatre bords, quelles que soient ses valeurs', () => {
+    const bords = (v) => { const css = replier(`.a { inset: ${v}; }`); return ['top', 'right', 'bottom', 'left'].map((b) => css.match(new RegExp(`${b}: ([^;]+);`))?.[1]); };
+    assert.deepEqual(bords('0'), ['0', '0', '0', '0']);
+    assert.deepEqual(bords('0 var(--x)'), ['0', 'var(--x)', '0', 'var(--x)']);
+    assert.deepEqual(bords('auto 0 0'), ['auto', '0', '0', '0']);
+    assert.deepEqual(bords('auto 8px calc(8px + var(--bas)) !important'), ['auto !important', '8px !important', 'calc(8px + var(--bas)) !important', '8px !important']);
+    assert.doesNotMatch(replier('@media (max-width: 600px) { .a { inset: 0; } }'), /inset/);
+});
+
+test('une feuille posée par MH.poserStyle a les mêmes replis qu’un fichier', () => {
+    const js = replierDansJs("MH.poserStyle('x-css', `.barre{display:flex;gap:8px;inset:auto 0 0}`);", {});
+    assert.match(js, /\.barre > \* \+ \* \{\s*margin-left: 8px;/);
+    assert.doesNotMatch(js, /inset/);
+});

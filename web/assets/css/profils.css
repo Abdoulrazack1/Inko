@@ -2,7 +2,7 @@
    profils.css — « Qui lit ? » (CPT-08, UXD-99)
    Une carte par personne, haute comme une couverture, à sa couleur.
    ============================================================ */
-.pf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); max-width: 1120px; min-height: calc(100vh - var(--header-h) - var(--mh-barre-onglets, 0px)); margin: 0 auto; padding: var(--sp-6) var(--page-cote); }
+.pf { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); max-width: 1120px; min-height: calc(100vh - var(--haut-h) - var(--mh-barre-onglets, 0px)); margin: 0 auto; padding: var(--sp-6) var(--page-cote); }
 .pf-tete { text-align: center; }
 .pf h1 { margin: 0; font-family: var(--font-head); font-size: clamp(36px, 5vw, 60px); letter-spacing: -.02em; line-height: 1.04; }
 .pf-chapeau { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-l); }
@@ -48,7 +48,7 @@
 .pf [hidden] { display: none !important; }
 
 @media (max-width: 640px) {
-  .pf { justify-content: flex-start; gap: var(--sp-5); min-height: calc(100vh - var(--header-h) - var(--mh-barre-onglets, 64px) - 16px); padding: var(--sp-4) var(--page-cote) var(--sp-3); }
+  .pf { justify-content: flex-start; gap: var(--sp-5); min-height: calc(100vh - var(--haut-h) - var(--mh-barre-onglets, 64px) - 16px); padding: var(--sp-4) var(--page-cote) var(--sp-3); }
   .pf-tete { align-self: stretch; text-align: left; }
   .pf-chapeau { font-size: var(--t-m); }
   .pf-grille.pf-grille { --pf-large: calc((100vw - 2 * var(--page-cote) - var(--sp-3)) / 2); justify-content: flex-start; gap: var(--sp-3); }

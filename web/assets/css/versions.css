@@ -3,7 +3,7 @@
    puis une carte par nouveauté, l'idée en titre et son détail dessous. */
 .ve-page { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: var(--sp-7); align-items: start; padding-block: var(--page-haut) var(--page-bas); }
 .ve-page h1 { margin: 0 0 var(--sp-4); }
-.ve-cote { position: sticky; top: calc(var(--header-h) + var(--sp-5)); display: flex; flex-direction: column; max-height: calc(100vh - var(--header-h) - var(--sp-7)); }
+.ve-cote { position: sticky; top: calc(var(--haut-h) + var(--sp-5)); display: flex; flex-direction: column; max-height: calc(100vh - var(--haut-h) - var(--sp-7)); }
 #veNav { position: relative; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 #veNav ol { margin: 0; padding: 0; list-style: none; }
 #veNav a { display: block; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle); color: var(--text); text-decoration: none; }

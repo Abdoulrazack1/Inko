@@ -206,7 +206,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 @media (max-width: 900px) {
   #novelTimeLeft { display: none; }
 }
-@media (max-width: 900px) { .tts-bar { bottom: calc(var(--mh-barre-onglets, 0px) + var(--sp-4) + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 900px) { .tts-bar { bottom: calc(var(--mh-barre-onglets, 0px) + var(--sp-4) + var(--zone-bas)); } }
 @media (max-width: 600px) {
   .novel-wrap { padding: 22px var(--novel-marge, 14px) 96px; }
 }
@@ -219,7 +219,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 
 /* ── Sommaire du texte (audit AMEL-20) ── */
 .novel-toc-pop {
-  position: fixed; right: 18px; top: 108px; z-index: 120;
+  position: fixed; right: 18px; top: calc(108px + var(--reader-tb)); z-index: 120;
   width: min(360px, calc(100vw - 36px)); max-height: min(70vh, 620px);
   display: flex; flex-direction: column;
   background: var(--bg2); border: 1px solid var(--border2);
@@ -337,7 +337,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 /* La liste des passages : à côté du texte au PC, en feuille au téléphone. */
 .passages {
   position: fixed; inset: 0 0 0 auto; margin: 0; width: min(420px, 100vw); height: 100%; max-width: none; max-height: none;
-  display: flex; flex-direction: column; box-sizing: border-box; padding: 0; border: 0;
+  display: flex; flex-direction: column; box-sizing: border-box; padding: var(--zone-haut) var(--zone-droite) var(--zone-bas) 0; border: 0;
   background: var(--bg); color: var(--text); box-shadow: var(--e-modal);
 }
 .passages::backdrop { background: rgba(0, 0, 0, .4); }
@@ -357,9 +357,9 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
 .passage:hover > span { color: var(--accent-text); }
 .passages-vide { margin: var(--sp-5) 0; color: var(--text2); font-size: var(--t-s); line-height: 1.6; }
 @media (max-width: 640px) {
-  .passages { inset: auto 0 0; width: 100vw; height: 82vh; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
-  .novel-sel-bar { inset: auto var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom, 0px)); width: auto; max-width: none; justify-content: space-between; }
-  .novel-sel-bar.en-haut { inset: calc(var(--sp-2) + env(safe-area-inset-top, 0px)) var(--sp-2) auto; }
+  .passages { inset: auto 0 0; width: 100vw; height: 82vh; padding-top: 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
+  .novel-sel-bar { inset: auto var(--sp-2) calc(var(--sp-2) + var(--zone-bas)); width: auto; max-width: none; justify-content: space-between; }
+  .novel-sel-bar.en-haut { inset: calc(var(--sp-2) + var(--zone-haut)) var(--sp-2) auto; }
   .novel-sel-bar button { min-height: 44px; }
   .novel-sel-bar > button, .sel-suite > button { flex: 1 1 auto; }
   .novel-sel-bar > .sel-couleurs { flex: 1 0 100%; justify-content: space-around; }
@@ -475,7 +475,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
    Sur le côté gauche, pleine hauteur : le sommaire du chapitre reste à
    droite, les deux ne se recouvrent pas. */
 .novel-chap-panel {
-  position: fixed; left: 0; top: 0; bottom: 0; z-index: 121;
+  position: fixed; left: 0; top: 0; bottom: 0; z-index: 121; padding: var(--zone-haut) 0 var(--zone-bas) var(--zone-gauche);
   width: min(340px, 88vw);
   display: flex; flex-direction: column;
   background: var(--bg2); border-right: 1px solid var(--border2);

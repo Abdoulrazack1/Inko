@@ -2,7 +2,7 @@
    La politique tenait en vingt puces de texte. Trois questions passent devant :
    qui voit ton adresse, ce qui est parti pour de vrai, et qu'en faire. */
 .cf-page { max-width: 1200px; margin: 0 auto; padding: var(--sp-5) var(--page-cote) var(--page-bas); }
-.cf-page h2 { margin: 0; font-size: var(--t-2xl); line-height: 1.12; scroll-margin-top: calc(var(--header-h) + var(--sp-5)); }
+.cf-page h2 { margin: 0; font-size: var(--t-2xl); line-height: 1.12; scroll-margin-top: calc(var(--haut-h) + var(--sp-5)); }
 .cf-page > section { padding-top: calc(var(--sp-7) + var(--sp-3)); }
 .cf-intro { max-width: 68ch; margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-m); line-height: 1.6; text-wrap: pretty; }
 .cf-page ul, .cf-page ol { margin: 0; padding: 0; list-style: none; }

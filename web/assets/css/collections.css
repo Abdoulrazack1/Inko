@@ -63,7 +63,7 @@ html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1p
 .liste-reglage { max-width: 560px; max-height: calc(100vh - 40px); overflow-y: auto; }
 @media (max-width: 600px) {
   .list-modal-backdrop { align-items: flex-end; padding: 0; }
-  .liste-reglage { max-width: none; max-height: 94vh; padding: var(--sp-5) var(--sp-4) env(safe-area-inset-bottom, 0px); border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
+  .liste-reglage { max-width: none; max-height: 94vh; padding: var(--sp-5) var(--sp-4) var(--zone-bas); border-width: 1px 0 0; border-radius: var(--r-feuille) var(--r-feuille) 0 0; }
 }
 .liste-reglage .list-modal-foot { position: sticky; bottom: 0; padding: var(--sp-3) 0; margin-bottom: 0; background: var(--bg2); }
 .ls-choix { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding: var(--sp-4) 0; border-top: 1px solid var(--border); cursor: pointer; }

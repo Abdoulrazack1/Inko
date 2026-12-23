@@ -44,7 +44,7 @@
 .as-ligne small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
 
 @media (max-width: 860px) {
-  .as-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h) - var(--mh-barre-onglets, 64px)); padding-block: var(--sp-4) 0; }
+  .as-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--haut-h) - var(--mh-barre-onglets, 64px)); padding-block: var(--sp-4) 0; }
   .as-tete { display: none; }
   .as-fil { gap: var(--sp-1); margin-bottom: var(--sp-4); }
   .as-fil button, .as-fil li > span { padding: 0; }

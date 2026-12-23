@@ -296,9 +296,24 @@ function replierAttributs(sources) {
     return [...vus.values()].flat();
 }
 
+/** `inset: auto 0 0` : esbuild n'abaisse que les valeurs simples, et Android 8 ignore le raccourci. */
+function deplierInset(noeuds) {
+    for (const n of noeuds) {
+        if (n.enfants) deplierInset(n.enfants);
+        if (!n.decls || !n.decls.some(([p]) => p === 'inset')) continue;
+        n.decls = n.decls.flatMap(([p, v]) => {
+            if (p !== 'inset') return [[p, v]];
+            const fort = /\s*!important\s*$/.test(v) ? ' !important' : '';
+            const [h, d = h, b = h, g = d] = decouper(v.replace(/\s*!important\s*$/, ''), ' ');
+            return [['top', h + fort], ['right', d + fort], ['bottom', b + fort], ['left', g + fort]];
+        });
+    }
+    return noeuds;
+}
+
 /** @param {{ jetons?: Map<string,string>, etats?: Map<string, object>, sources?: string[] }} ctx partagé entre les feuilles du paquet */
 function replier(css, ctx = {}) {
-    const noeuds = lire(css), jetons = ctx.jetons || jetonsDe(css);
+    const noeuds = deplierInset(lire(css)), jetons = ctx.jetons || jetonsDe(css);
     const gap = [...replierAttributs(ctx.sources || []), ...replierGap(noeuds, ctx.etats || new Map())];
     const entete = []; const reste = replierValeurs(noeuds, jetons);
     while (reste.length && reste[0].brut && /^@(charset|import)/.test(reste[0].brut)) entete.push(reste.shift());
@@ -306,9 +321,9 @@ function replier(css, ctx = {}) {
     return ecrire([...entete, ...reste]) + '\n';
 }
 
-/** Les feuilles écrites dans un gabarit JavaScript (`style.textContent = \`…\``, `const CSS = \`…\``). */
+/** Les feuilles écrites dans un gabarit JavaScript (`MH.poserStyle('x', \`…\`)`, `style.textContent = \`…\``, `const CSS = \`…\``). */
 function replierDansJs(js, ctx) {
-    return js.replace(/((?:\.textContent|\b(?:const|let|var)\s+\w*(?:css|style)\w*)\s*=\s*`)((?:\\.|[^`\\])*)(`)/gi, (tout, a, css, b) => {
+    return js.replace(/((?:(?:\.textContent|\b(?:const|let|var)\s+\w*(?:css|style)\w*)\s*=|\bposerStyle\(\s*['"][\w-]+['"]\s*,)\s*`)((?:\\.|[^`\\])*)(`)/gi, (tout, a, css, b) => {
         const trous = [];
         const plein = css.replace(/\$\{[^{}]*\}/g, (t) => `TROU${trous.push(t) - 1}X`);
         // Une feuille commence par un sélecteur et ne contient ni balise ni échappement.
