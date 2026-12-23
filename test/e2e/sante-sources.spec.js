@@ -9,6 +9,9 @@ test('la page Sources montre sept jours de disponibilité et la cause de la dern
     await page.route(/\/api\/extensions\/health(\?|$)/, async (r) => {
         const reel = await (await r.fetch()).json();
         for (const s of reel) {
+            // Les essais précédents peuvent avoir laissé la vraie source en panne (pas de
+            // réseau, site qui refuse) : une panne EN COURS cache « Dernière panne ».
+            if (s.id === 'mangadex') Object.assign(s, { okAt: Date.now(), failAt: null, error: null, streak: 0, pauseMs: 0 });
             s.historique = s.id === 'mangadex' ? {
                 jours: [jour(100), jour(null), jour(100), jour(50), jour(100), jour(0), jour(90)],
                 dispo: 77.8,
