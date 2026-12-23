@@ -52,7 +52,12 @@ test('Komga : une mauvaise clé se corrige sur place, puis la série se lit', as
     await expect(feuille).toBeHidden();
     await expect(zone.locator('.serveur-nom')).toHaveText('Salon');
     const carte = page.locator('#sourcesGrid .source-card', { hasText: 'Ton serveur Komga.' });
-    await expect(carte.locator('[data-uninstall-src]')).toHaveCount(0);
+    // Un serveur se retire de « Mes serveurs » : sa fiche ne propose pas de le désinstaller.
+    await carte.getByRole('button', { name: 'Salon', exact: true }).click();
+    const fiche = page.getByRole('dialog', { name: 'Salon' });
+    await expect(fiche.getByRole('button', { name: 'Réglages' })).toBeVisible();
+    await expect(fiche.getByRole('button', { name: 'Désinstaller' })).toHaveCount(0);
+    await fiche.getByRole('button', { name: 'Fermer' }).click();
     await zone.scrollIntoViewIfNeeded();
     await capture(page, 'liste');
 

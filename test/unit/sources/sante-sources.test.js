@@ -12,7 +12,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'sources.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'sources-fiche.js'), 'utf8');
 const extraire = (debut) => require('../../helpers/extraire').extraire(SRC, debut);
 // eslint-disable-next-line no-new-func
 const { mesuresSante, formaterMs } = new Function('MH', extraire('function formaterMs(') + extraire('function mesuresSante(') + 'return { mesuresSante, formaterMs };')(

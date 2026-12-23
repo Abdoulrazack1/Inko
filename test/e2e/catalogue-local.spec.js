@@ -18,6 +18,7 @@ test('la liste des titres se télécharge, s’affiche et se supprime', async ({
     });
     await passerPremierLancement(page);
     await page.goto('/sources.html');
+    await page.locator('.source-card [data-fiche="gutenberg"]').click();
     const carte = page.locator('#catalogueLocal');
     await expect(carte).toContainText('Garder la liste des titres ici', { timeout: 20000 });
     await carte.getByRole('button', { name: /Télécharger la liste/ }).click();

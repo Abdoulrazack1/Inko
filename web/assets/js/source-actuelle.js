@@ -18,7 +18,7 @@
     }
 
     let demande = 0;
-    function peindre(s, { etat, reglages }) {
+    function peindre(s, { etat, fiche }) {
         const el = document.getElementById('sourceActuelle');
         if (!el || !s) { if (el) el.hidden = true; return; }
         const tour = ++demande;
@@ -33,13 +33,13 @@
                 <p class="source-actuelle-rang">Tu parcours</p>
                 <h2 class="source-actuelle-nom" id="sourceActuelleNom">${s.name}</h2>
                 <p class="source-actuelle-genre"><span>${genre}</span> · <span>${langue(s.lang)}</span></p>
-                ${MH.brut(etat)}
+                ${etat}
                 <div class="source-actuelle-actions">
                     <a class="btn btn-primary" href="catalogue.html">Ouvrir le catalogue</a>
-                    ${reglages ? MH.html`<button type="button" class="btn btn-ghost" data-actuelle-reglages>Réglages</button>` : ''}
+                    <button type="button" class="btn btn-ghost" data-actuelle-fiche aria-haspopup="dialog">Détails</button>
                 </div>
             </div>`;
-        el.querySelector('[data-actuelle-reglages]')?.addEventListener('click', () => reglages(s));
+        el.querySelector('[data-actuelle-fiche]').addEventListener('click', fiche);
         if (decor) el.querySelector('.decor').replaceWith(decor);
         // Un nouveau rendu (réglage changé, source testée) garde les couvertures déjà là.
         if (memes) { el.append(memes); return; }

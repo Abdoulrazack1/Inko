@@ -12,9 +12,9 @@ test.afterEach(async ({ request }) => {
 test('la feuille montre les réglages déclarés par la source, et les garde', async ({ page }) => {
     await passerPremierLancement(page, { consentement: true });
     await page.goto('/sources.html');
-    const carte = page.locator('.source-card[data-id="mangadex"]');
-    await carte.getByLabel('Autres actions pour MangaDex').click();
-    await carte.getByRole('button', { name: 'Réglages' }).click();
+    const carte = page.locator('.source-card[data-id="mangadex"]'), fiche = page.getByRole('dialog', { name: 'MangaDex', exact: true });
+    await carte.getByRole('button', { name: 'MangaDex', exact: true }).click();
+    await fiche.getByRole('button', { name: 'Réglages' }).click();
     const feuille = page.getByRole('dialog', { name: 'Réglages de MangaDex' });
     await expect(feuille).toBeVisible();
     await expect(feuille.getByLabel('Langues des chapitres')).toHaveValue('');
@@ -30,8 +30,7 @@ test('la feuille montre les réglages déclarés par la source, et les garde', a
     expect(r.valeurs).toEqual({ langues: 'en', qualite: 'data-saver', _frequence: '168' });
 
     // Rouverte, elle montre ce qui est en vigueur.
-    await carte.getByLabel('Autres actions pour MangaDex').click();
-    await carte.getByRole('button', { name: 'Réglages' }).click();
+    await fiche.getByRole('button', { name: 'Réglages' }).click();
     const encore = page.getByRole('dialog', { name: 'Réglages de MangaDex' });
     await expect(encore.getByLabel('Qualité des images')).toHaveValue('data-saver');
     await expect(encore.getByLabel('Vérifier les nouveaux chapitres')).toHaveValue('168');

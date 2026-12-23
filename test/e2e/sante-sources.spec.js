@@ -9,6 +9,9 @@ test('la page Sources montre sept jours de disponibilité et la cause de la dern
     await page.route(/\/api\/extensions\/health(\?|$)/, async (r) => {
         const reel = await (await r.fetch()).json();
         for (const s of reel) {
+            // Les essais précédents peuvent avoir laissé la vraie source en panne (pas de
+            // réseau, site qui refuse) : une panne EN COURS cache « Dernière panne ».
+            if (s.id === 'mangadex') Object.assign(s, { okAt: Date.now(), failAt: null, error: null, streak: 0, pauseMs: 0 });
             s.historique = s.id === 'mangadex' ? {
                 jours: [jour(100), jour(null), jour(100), jour(50), jour(100), jour(0), jour(90)],
                 dispo: 77.8,
@@ -18,14 +21,14 @@ test('la page Sources montre sept jours de disponibilité et la cause de la dern
         return r.fulfill({ json: reel });
     });
     await page.goto('/sources.html');
-    const histo = page.locator('.src-histo').first();
-    await expect(histo).toBeHidden();   // UXD-46 : dans les détails de la source
-    await page.locator('.source-card[data-id="mangadex"] .source-details > summary').click();
-    await expect(histo).toBeVisible();
+    const carte = page.locator('.source-card[data-id="mangadex"]');
+    await expect(page.locator('.source-card .src-histo')).toHaveCount(1);   // les autres n'ont pas encore servi
+    await expect(carte.getByRole('img', { name: 'Disponibilité sur 7 jours : 77,8 %' })).toBeVisible();
+    await carte.getByRole('button', { name: 'MangaDex', exact: true }).click();
+    const fiche = page.locator('.fs-sante'), histo = fiche.locator('.src-histo');
     await expect(histo.locator('.src-jour')).toHaveCount(7);
     await expect(histo.locator('.src-jour-ko')).toHaveCount(2);
     await expect(histo.locator('.src-jour-vide')).toHaveCount(1);
-    await expect(histo.getByRole('img', { name: 'Disponibilité sur 7 jours : 77,8 %' })).toBeVisible();
-    await expect(histo).toContainText('77,8 % sur 7 jours · dernière panne il y a 3 h : Le site refuse l’accès (403).');
-    await expect(page.locator('.src-histo')).toHaveCount(1);   // les autres n'ont pas encore servi
+    await expect(fiche.locator('.fs-taux')).toHaveText('77,8 % de réussite sur 7 jours');
+    await expect(fiche.locator('.fs-panne')).toHaveText('Dernière panne il y a 3 h : Le site refuse l’accès (403).');
 });

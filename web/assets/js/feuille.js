@@ -96,6 +96,7 @@
      * Ouvre une feuille montante.
      * @param {object} o
      *   titre      texte de l'en-tête
+     *   sansTete   le titre ne sert qu'aux lecteurs d'écran : le contenu porte le sien
      *   hauteur    'rapide' | 'filtres' | 'edition'  (40 / 75 / 100 %)
      *   contenu    Node ou chaîne HTML
      *   actionTete { libelle, onClick }   — « Effacer », à droite du titre
@@ -116,7 +117,7 @@
         const esc = (t) => window.MH?.esc ? window.MH.esc(t) : String(t ?? '');
         f.innerHTML = `
             <div class="mh-feuille-poignee" aria-hidden="true"></div>
-            ${o.titre ? `<div class="mh-feuille-tete">
+            ${o.titre && !o.sansTete ? `<div class="mh-feuille-tete">
                 <span class="mh-feuille-titre">${esc(o.titre)}</span>
                 ${o.actionTete ? `<button class="btn btn-ghost btn-sm" data-f="tete">${esc(o.actionTete.libelle)}</button>` : ''}
             </div>` : ''}

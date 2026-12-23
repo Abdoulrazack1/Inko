@@ -33,12 +33,12 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8')
     .replace(/\r\n/g, '\n');
-const JS = lire('web', 'assets', 'js', 'sources.js');
+const JS = lire('web', 'assets', 'js', 'sources-fiche.js');
 const CSS = lire('web', 'assets', 'css', 'sources.css');
 
-test('la carte montre les hôtes, pas seulement le site', () => {
+test('la fiche montre les hôtes, pas seulement le site', () => {
     assert.match(JS, /function hotesHTML\(s\) \{/);
-    assert.match(JS, /\$\{hotesHTML\(s\)\}/, 'et elle est appelée dans la carte');
+    assert.match(JS, /\$\{MH\.brut\(hotesHTML\(s\)\)\}/, 'et elle est appelée dans la fiche');
     // L'ancienne ligne — le seul `baseUrl`, en style en ligne — a disparu.
     assert.ok(!/style="font-size:10\.5px;color:var\(--text3\);margin-top:4px"/.test(JS),
         'plus de ligne de baseUrl en style en ligne');

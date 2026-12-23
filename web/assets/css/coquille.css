@@ -227,10 +227,10 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
 html[data-encre] .rep-jauge { background: #ccc; }
 
 /* UXD-86, UXD-90 : la lettre d'une source, à sa couleur. */
-.source-icon { flex: none; width: 48px; height: 48px; border-radius: var(--r-controle); display: grid; place-items: center; font-family: var(--font-head); font-size: var(--t-xl); font-style: normal; font-weight: 700; background: var(--bg3); color: var(--text2); }
+.source-icon { flex: none; width: var(--taille, 48px); height: var(--taille, 48px); border-radius: var(--r-controle); display: grid; place-items: center; font-family: var(--font-head); font-size: var(--t-xl); font-style: normal; font-weight: 700; background: var(--bg3); color: var(--text2); }
 @supports (color: oklch(.5 .1 20)) {
-  .source-icon { background: oklch(.87 .08 var(--source-h, 60)); color: oklch(.38 .11 var(--source-h, 60)); }
-  html[data-theme="dark"] .source-icon, html[data-theme="amoled"] .source-icon { background: oklch(.36 .08 var(--source-h, 60)); color: oklch(.9 .07 var(--source-h, 60)); }
+  /* Pleine, comme une icône d'app : la même au clair et au sombre. */
+  .source-icon { background: linear-gradient(155deg, oklch(.56 .13 var(--source-h, 60)), oklch(.38 .11 var(--source-h, 60))); color: var(--sur-couleur); }
 }
 html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { background: var(--bg); color: var(--text); border: 1px solid var(--text); }
 
