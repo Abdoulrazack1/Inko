@@ -73,3 +73,18 @@ test('les étoiles d’une note : une seule boîte, remplie à la bonne largeur'
         assert.equal(boite.textContent, '');
     }
 });
+
+test('une icône posée dans MH.html n’y est pas échappée : on lirait « <svg… » à sa place', () => {
+    const js = path.join(WEB, 'assets', 'js');
+    const fautes = [];
+    for (const f of fs.readdirSync(js).filter((x) => x.endsWith('.js'))) {
+        const source = fs.readFileSync(path.join(js, f), 'utf8');
+        // Ce que contient le gabarit lui-même : un autre gabarit niché s'ouvre sur « ` ».
+        for (const m of source.matchAll(/MH\.html`[^`]*/g)) {
+            for (const i of m[0].matchAll(/\$\{\s*(?:MH\.icon|MH\.stars|MH\.heartIcon)\(/g)) {
+                fautes.push(`${f}:${source.slice(0, m.index + i.index).split('\n').length}`);
+            }
+        }
+    }
+    assert.deepEqual(fautes, []);
+});

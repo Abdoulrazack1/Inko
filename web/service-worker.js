@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-00dfb3';
+const CACHE_VERSION = 'inko-2.9.0-90f50e';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -395,10 +395,6 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(offlineImage(req, url));
         return;
     }
-
-    // Le son d'un livre audio arrive par morceaux (FMT-08) : un morceau n'est pas
-    // le fichier, et le garder servirait le mauvais bout au saut suivant.
-    if (req.headers.has('range') || url.pathname.startsWith('/api/library/local/flux/')) return;
 
     // 1) API : network-first. Les GET publics (catalogue, sources, chapitres…)
     //    gardent une copie de secours pour consultation hors-ligne (audit SW8).
