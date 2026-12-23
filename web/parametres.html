@@ -540,10 +540,17 @@
       </div>
       <div class="set-row" id="rowNotifsMobiles" hidden>
         <div>
-          <div class="set-row-label">Notifications de nouveaux chapitres</div>
-          <div class="set-row-desc" id="notifsMobilesEtat">Être prévenu sur ce téléphone dès qu'une série suivie publie un chapitre.</div>
+          <div class="set-row-label" id="chkNotifsMobilesNom">Notifications de nouveaux chapitres</div>
+          <div class="set-row-desc" id="notifsMobilesEtat" aria-live="polite">Être prévenu sur ce téléphone dès qu'une série suivie publie un chapitre.</div>
         </div>
-        <button class="btn btn-secondary btn-sm" id="btnNotifsMobiles">Activer</button>
+        <input type="checkbox" class="bascule" id="chkNotifsMobiles" aria-labelledby="chkNotifsMobilesNom" aria-describedby="notifsMobilesEtat">
+      </div>
+      <div class="set-row" id="rowNotifsWifi" hidden>
+        <label for="chkNotifsWifi">
+          <div class="set-row-label" id="chkNotifsWifiNom">Vérifier seulement en Wi-Fi</div>
+          <div class="set-row-desc" id="chkNotifsWifiAide">En données mobiles, ce téléphone attend le Wi-Fi pour demander les nouveautés.</div>
+        </label>
+        <input type="checkbox" class="bascule" id="chkNotifsWifi" aria-labelledby="chkNotifsWifiNom" aria-describedby="chkNotifsWifiAide">
       </div>
     </div>
 
