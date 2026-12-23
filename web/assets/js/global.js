@@ -1403,6 +1403,9 @@
     // Cache du jeu d'IDs favoris de l'utilisateur connecté
     window.MH._favSet = null;
     window.MH.getFavSet = async function (force) {
+        // Avant la réponse du hub, on ne sait pas encore qui est là : sans
+        // attendre, la première page ouverte croyait la bibliothèque vide.
+        await window.API?.ready;
         if (!window.API?.isLoggedIn()) return new Set();
         if (window.MH._favSet && !force) return window.MH._favSet;
         try {
