@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="assets/css/jour-marge.css">
   <link rel="stylesheet" href="assets/css/notes.css">
   <link rel="stylesheet" href="assets/css/mots.css">
+  <link rel="stylesheet" href="assets/css/journal-mois.css">
 </head>
 <body class="page-body">
   <div id="header-slot"></div>
@@ -42,10 +43,12 @@
       <button type="button" class="btn btn-primary btn-sm" id="jrNew"></button>
     </div>
     <div class="jr-toolbar" data-actions="toujours" id="jrOutils">
-      <!-- Deux façons de relire : le CARNET, jour par jour (ce qu'on a lu et
-           ce qu'on a écrit), ou PAR SÉRIE. Et les MOTS gardés, à revoir. -->
+      <!-- Trois façons de relire : le CARNET, jour par jour (ce qu'on a lu et
+           ce qu'on a écrit), le MOIS en couvertures, ou PAR SÉRIE. Et les MOTS
+           gardés, à revoir. -->
       <div class="jr-vues" role="group" aria-label="Affichage">
         <button type="button" class="jr-vue" data-vue="carnet" aria-pressed="true">Carnet</button>
+        <button type="button" class="jr-vue" data-vue="mois" aria-pressed="false">Mois</button>
         <button type="button" class="jr-vue" data-vue="series" aria-pressed="false">Par série</button>
         <button type="button" class="jr-vue" data-vue="mots" aria-pressed="false">Mots<span id="jrMotsN" hidden></span></button>
       </div>

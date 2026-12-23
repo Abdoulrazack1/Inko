@@ -1,0 +1,65 @@
+/* journal-mois.css — un mois de lecture, une couverture par jour (UXD-116) */
+.jm { padding-top: var(--sp-5); }
+.jm[aria-busy="true"] { opacity: .5; }
+.jm-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.jm-tete h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.jm-tete h2::first-letter { text-transform: uppercase; }
+.jm-nav { display: flex; align-items: center; gap: var(--sp-2); }
+.jm-pas { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-pastille); background: var(--bg3); color: var(--text); cursor: pointer; transition: background var(--transition); }
+.jm-pas:hover:not(:disabled) { background: var(--bg4); }
+.jm-pas:disabled { opacity: .35; cursor: default; }
+.jm-pas svg { transform: rotate(-90deg); }
+.jm-pas[data-pas="-1"] svg { transform: rotate(90deg); }
+.jm-corps { display: grid; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; gap: var(--sp-6); }
+.jm-semaine, .jm-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--sp-2); }
+.jm-semaine { margin-bottom: var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+.jm-semaine span { padding-left: var(--sp-1); }
+.jm-grille { margin: 0; padding: 0; list-style: none; }
+.jm-jour { position: relative; aspect-ratio: 4 / 5; border-radius: var(--r-controle); background: var(--bg2); }
+.jm-jour[data-quand="apres"] { background: none; }
+.jm-num { position: absolute; top: var(--sp-2); left: var(--sp-2); color: var(--text2); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.jm-jour[data-quand="apres"] .jm-num { color: var(--text3); font-weight: 500; }
+.jm-jour button { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: var(--bg4); color: var(--text); overflow: hidden; cursor: pointer; }
+.jm-jour img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition2); }
+/* Le chiffre porte son fond : une fenêtre claire sous un voile le mangeait. */
+.jm-jour img ~ .jm-num { z-index: 2; top: 0; left: 0; min-width: 1.6em; padding: var(--sp-1); box-sizing: border-box; border-bottom-right-radius: var(--r-controle); background: rgba(0,0,0,.74); color: var(--sur-couleur); font-size: var(--t-m); text-align: center; }
+.jm-plus, .jm-note { position: absolute; z-index: 2; bottom: var(--sp-2); display: grid; place-items: center; height: 24px; min-width: 24px; border-radius: var(--r-pastille); background: rgba(0,0,0,.78); color: var(--sur-couleur); font-size: var(--t-s); font-weight: 600; font-variant-numeric: tabular-nums; }
+.jm-plus { right: var(--sp-2); padding: 0 var(--sp-1); box-sizing: border-box; }
+.jm-plus::before { content: attr(data-n); }
+.jm-note { left: var(--sp-2); background: var(--accent); }
+.jm-jour[data-quand="auj"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) { .jm-jour button:hover img { transform: scale(1.05); } }
+
+.jm-cote { display: grid; align-content: start; gap: var(--sp-3); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+.jm-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin: 0 0 var(--sp-3); }
+.jm-chiffres > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--sp-1); }
+.jm-chiffres dd { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.jm-chiffres dt { color: var(--text2); font-size: var(--t-s); line-height: 1.3; }
+.jm-cote h3 { margin: 0; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
+.jm-series { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.jm-series a { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: var(--sp-1) 0; color: var(--text); text-decoration: none; }
+.jm-series img { flex: none; width: 44px; aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon-mini); object-fit: cover; background: var(--bg4); }
+.jm-series span { display: grid; min-width: 0; }
+.jm-series b { overflow: hidden; font-size: var(--t-m); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.jm-series a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.jm-series small, .jm-rien { margin: 0; color: var(--text2); font-size: var(--t-s); }
+
+@media (max-width: 1000px) {
+  .jm-corps { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
+  .jm-cote { padding: var(--sp-4); }
+}
+@media (max-width: 640px) {
+  .jm { padding-top: var(--sp-4); }
+  .jm-tete h2 { font-size: var(--t-2xl); }
+  .jm-semaine, .jm-grille { gap: var(--sp-1); }
+  .jm-semaine { font-size: var(--t-xs); text-align: center; }
+  .jm-semaine span { padding: 0; }
+  .jm-num { top: var(--sp-1); left: var(--sp-1); font-size: var(--t-s); }
+  .jm-jour img ~ .jm-num { padding: var(--sp-0) var(--sp-1); font-size: var(--t-s); }
+  /* À 48 px de large, un nombre de plus ne se lirait pas : un trait suffit. */
+  .jm-plus { right: var(--sp-1); bottom: var(--sp-1); min-width: 0; width: 14px; height: 4px; padding: 0; background: currentColor; }
+  .jm-plus::before { content: none; }
+  .jm-note { left: var(--sp-1); bottom: var(--sp-1); min-width: 0; width: 8px; height: 8px; }
+  .jm-note svg { display: none; }
+}
+html[data-encre] .jm-jour img ~ .jm-num, html[data-encre] :is(.jm-plus, .jm-note) { background: var(--text); color: var(--bg); }
