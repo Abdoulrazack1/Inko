@@ -20,6 +20,22 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Dans l’application": "In the app",
+    "Choisis un dossier, ou ta carte mémoire : chaque chapitre y devient un fichier CBZ, que d’autres applications savent ouvrir.": "Pick a folder, or your memory card: each chapter becomes a CBZ file there, which other apps can open.",
+    "Remets la carte mémoire, ou choisis un autre dossier. En attendant, les nouveaux chapitres restent dans l’application.": "Put the memory card back, or pick another folder. Until then, new chapters stay in the app.",
+    "Un fichier CBZ par chapitre, rangé par série. D’autres applications peuvent les ouvrir.": "One CBZ file per chapter, sorted by series. Other apps can open them.",
+    "Changer de dossier": "Change folder",
+    "Rangement des chapitres": "Where chapters are kept",
+    "sur la carte mémoire": "on the memory card",
+    "Déplacer": "Move",
+    "Choisir un dossier": "Pick a folder",
+    "Garder dans l’application": "Keep in the app",
+    "Le dossier est plein ou inaccessible : le reste ne bouge pas.": "The folder is full or unreachable: the rest stays put.",
+    "Chapitres déplacés": "Chapters moved",
+    "Les prochains chapitres resteront dans l’application. Les autres ne bougent pas.": "Next chapters will stay in the app. The others don’t move.",
+    "Dossier enregistré": "Folder saved",
+    "Aucun explorateur de fichiers sur cet appareil": "No file browser on this device",
+    "Android a refusé l’accès à ce dossier": "Android denied access to this folder",
     "Ces réglages ne valent que pour ce téléphone, même application fermée. Un chapitre automatique ne passe jamais par le réseau mobile.": "These settings only apply to this phone, even when the app is closed. An automatic chapter never uses mobile data.",
     "File en pause": "Queue paused",
     "Ajouté en tête de la file, qui est en pause.": "Added to the top of the queue, which is paused.",
@@ -5339,6 +5355,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d+) chapitres? à déplacer$", "$1 to move"],
+      ["^Déplacement : (\\d+) sur (\\d+)$", "Moving: $1 of $2"],
       ["^(\\d+) % écouté$", "$1% listened"],
       ["^(\\d+) % écouté · (.+)$", "$1% listened · $2"],
       ["^(.+) · (\\d+) % écouté$", "$1 · $2% listened"],

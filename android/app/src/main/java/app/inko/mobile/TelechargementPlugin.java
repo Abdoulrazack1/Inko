@@ -1,14 +1,21 @@
 package app.inko.mobile;
 
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.provider.DocumentsContract;
+
+import androidx.activity.result.ActivityResult;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import org.json.JSONException;
@@ -138,10 +145,19 @@ public class TelechargementPlugin extends Plugin {
         FileFond file = file();
         FileFond.Travail t = file.lire(nom);
         if (t == null) { call.reject("Chapitre inconnu"); return; }
-        JSArray urls = new JSArray(), fichiers = new JSArray();
+        JSArray urls = new JSArray();
         for (String u : t.urls) urls.put(u);
-        for (File f : file.pages(nom, t.urls.size())) fichiers.put(f == null ? "" : Uri.fromFile(f).toString());
-        call.resolve(new JSObject().put("urls", urls).put("fichiers", fichiers).put("octets", file.octets(nom)));
+        call.resolve(fichiers(nom, t.urls.size()).put("urls", urls));
+    }
+
+    /** Où sont les pages : dans l'application, ou dans le CBZ du dossier choisi. */
+    private JSObject fichiers(String nom, int total) {
+        FileFond file = file();
+        JSArray ou = new JSArray();
+        Cbz.Repere r = Rangement.lire(getContext(), nom);
+        if (r != null) for (int i = 0; i < r.pages.size(); i++) ou.put(r.pages.get(i) == null ? "" : "cbz:" + nom + "/" + i);
+        else for (File f : file.pages(nom, total)) ou.put(f == null ? "" : Uri.fromFile(f).toString());
+        return new JSObject().put("fichiers", ou).put("octets", r != null ? r.octets() : file.octets(nom)).put("range", r != null);
     }
 
     /** La page a pris note : la file oublie, les images restent. */
@@ -152,7 +168,7 @@ public class TelechargementPlugin extends Plugin {
     @PluginMethod
     public void effacer(PluginCall call) {
         try {
-            for (String nom : textes(call.getArray("noms"))) file().effacer(nom);
+            for (String nom : textes(call.getArray("noms"))) { file().effacer(nom); Rangement.effacer(getContext(), nom); }
             call.resolve();
         } catch (JSONException e) { call.reject(e.getMessage()); }
     }
@@ -163,6 +179,63 @@ public class TelechargementPlugin extends Plugin {
             file().ordonner(textes(call.getArray("noms")));
             call.resolve();
         } catch (IOException | JSONException e) { call.reject(e.getMessage()); }
+    }
+
+    // ── DL-06 : le dossier choisi ───────────────────────────
+
+    @PluginMethod
+    public void dossier(PluginCall call) { call.resolve(decrireDossier()); }
+
+    private JSObject decrireDossier() {
+        Context ctx = getContext();
+        JSObject o = new JSObject().put("choisi", Rangement.arbre(ctx) != null).put("carte", Rangement.surCarte(ctx));
+        String nom = Rangement.nom(ctx);
+        if (nom != null) o.put("nom", nom);   // absent : carte retirée, ou accès révoqué
+        return o;
+    }
+
+    @PluginMethod
+    public void choisirDossier(PluginCall call) {
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        Uri avant = Rangement.arbre(getContext());
+        // Sans choix d'avant, l'explorateur s'ouvrait sur « Récents », où aucun dossier ne se choisit.
+        i.putExtra(DocumentsContract.EXTRA_INITIAL_URI, avant != null ? avant : DocumentsContract.buildDocumentUri(Rangement.STOCKAGE, "primary:"));
+        try { startActivityForResult(call, i, "dossierChoisi"); }
+        catch (ActivityNotFoundException e) { call.reject("Aucun explorateur de fichiers", "explorateur"); }   // certaines télévisions
+    }
+
+    @ActivityCallback
+    private void dossierChoisi(PluginCall call, ActivityResult r) {
+        if (call == null) return;
+        Uri arbre = r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
+        try {
+            if (arbre != null) Rangement.choisir(getContext(), arbre);
+            call.resolve(decrireDossier().put("annule", arbre == null));
+        } catch (SecurityException e) { call.reject("Accès au dossier refusé", "refus"); }
+    }
+
+    @PluginMethod
+    public void renoncerDossier(PluginCall call) { Rangement.renoncer(getContext()); call.resolve(decrireDossier()); }
+
+    /** Un chapitre déjà dans l'application, à sortir vers le dossier. */
+    @PluginMethod
+    public void ranger(PluginCall call) {
+        String nom = call.getString("nom", "");
+        int total = call.getInt("total", 0);
+        Rangement.ranger(getContext(), file(), nom, call.getString("info", "{}"), total);
+        call.resolve(fichiers(nom, total));
+    }
+
+    /** Combien de pages manquent vraiment : le CBZ a pu être déplacé, la carte retirée. */
+    @PluginMethod
+    public void verifier(PluginCall call) {
+        String nom = call.getString("nom", "");
+        int total = call.getInt("total", 0), manquantes = 0;
+        if (Rangement.lire(getContext(), nom) != null) {
+            if (!Rangement.present(getContext(), nom)) manquantes = total;
+        } else for (File f : file().pages(nom, total)) if (f == null) manquantes++;
+        call.resolve(new JSObject().put("manquantes", manquantes));
     }
 
     private static List<String> textes(JSArray a) throws JSONException { return a == null ? java.util.Collections.<String>emptyList() : a.<String>toList(); }

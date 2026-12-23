@@ -239,6 +239,9 @@ public class TelechargementWorker extends Worker {
 
         @Override
         public void fin(FileFond.Travail t, Telechargeur.Fin fin, int absentes) {
+            // DL-06 : fini et complet, il part dans le dossier choisi. Sinon il
+            // reste ici, où la suite viendra le compléter.
+            if (fin == Telechargeur.Fin.OK && absentes == 0) Rangement.ranger(getApplicationContext(), file, t.nom, t.info, t.urls.size());
             // Pris d'avance, sans que personne l'ait demandé : on n'en parle pas.
             // Compté sur le disque : le processus peut mourir entre deux chapitres.
             String cle = fin == Telechargeur.Fin.OK ? "faits" : file.echec(t.nom).bloque() ? "rates" : null;

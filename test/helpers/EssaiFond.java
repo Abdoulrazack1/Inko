@@ -23,6 +23,30 @@ public final class EssaiFond {
             }
             case "ordonner": file.ordonner(Arrays.asList(a).subList(2, a.length)); break;
             case "oublier": file.oublier(a[2]); break;
+            case "cbz": {   // cbz <racine> <nom> <total> <sortie> <série> <numéro>
+                Cbz.Repere r = new Cbz.Repere();
+                r.adresse = "content://essai/" + a[2];
+                try (java.io.OutputStream o = new java.io.FileOutputStream(a[4])) {
+                    r.pages.addAll(Cbz.ecrire(file.pages(a[2], Integer.parseInt(a[3])), Cbz.comicInfo(a[5], a[6], 2, "mangadex"), o));
+                }
+                File repere = new File(a[1], "cbz/" + a[2]);
+                FileFond.ecrire(repere, r.texte());
+                System.out.println(Cbz.nomFichier(a[5]) + "|" + Cbz.numero(a[6]) + "|" + r.octets());
+                // Relu depuis le disque, puis page par page, comme dans l'application.
+                for (Cbz.Page p : Cbz.Repere.lire(FileFond.lignes(repere)).pages) {
+                    if (p == null) { System.out.println("absente"); continue; }
+                    java.io.FileInputStream in = new java.io.FileInputStream(a[4]);
+                    in.getChannel().position(p.debut);
+                    java.security.MessageDigest m = java.security.MessageDigest.getInstance("SHA-256");
+                    int n = 0;
+                    try (java.io.InputStream plage = new Cbz.Plage(in, p.taille)) {
+                        byte[] bloc = new byte[1000];
+                        for (int lu; (lu = plage.read(bloc)) > 0; n += lu) m.update(bloc, 0, lu);
+                    }
+                    System.out.println(p.extension + " " + n + " " + new java.math.BigInteger(1, m.digest()).toString(16));
+                }
+                return;
+            }
             case "plage": System.out.println(Telechargeur.avantPlage(a[2], Integer.parseInt(a[3]), Integer.parseInt(a[4])) / 60000); return;
             case "effacer": file.effacer(a[2]); break;
             case "tourner": {   // un passage de TelechargementWorker

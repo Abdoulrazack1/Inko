@@ -116,7 +116,7 @@
         }
         const d = await F.lire({ nom: t.nom });
         await window.Downloads.adopter(t.info, {
-            urls: d.urls, fichiers: d.fichiers.map((f) => f || null), octets: d.octets, absentes: t.absentes, dossier: t.nom,
+            urls: d.urls, fichiers: d.fichiers.map((f) => f || null), octets: d.octets, absentes: t.absentes, dossier: t.nom, range: !!d.range,
         });
         await F.oublier({ nom: t.nom });
         window.DlFile?.retirer(id, { fini: true });
@@ -274,6 +274,16 @@
             if (file?.enPause()) window.MH?.toast?.('Ajouté en tête de la file, qui est en pause.');
             else await demarrer();
             return attente;
+        },
+        // ── DL-06 : le dossier choisi ──
+        dossier: () => F.dossier(),
+        choisirDossier: () => F.choisirDossier(),
+        renoncerDossier: () => F.renoncerDossier(),
+        supprimer: (nom) => F.effacer({ noms: [nom] }),
+        manquantes: async (c) => (await F.verifier({ nom: c.dossier, total: c.pages.length })).manquantes || 0,
+        async sortir(c) {
+            const d = await F.ranger({ nom: c.dossier, total: c.pages.length, info: JSON.stringify({ mangaTitle: c.mangaTitle, chapterNum: c.chapterNum, source: c.source }) });
+            return { ...d, fichiers: d.fichiers.map((f) => f || null) };
         },
         libre: async () => (await F.etat()).libre || 0,
     };

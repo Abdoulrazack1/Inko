@@ -3,6 +3,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 public class Activity extends Context {
+    public static final int RESULT_OK = -1;
     protected void onCreate(Bundle savedInstanceState) {}
     protected void onNewIntent(Intent intent) {}
     public boolean dispatchKeyEvent(android.view.KeyEvent event) { return false; }

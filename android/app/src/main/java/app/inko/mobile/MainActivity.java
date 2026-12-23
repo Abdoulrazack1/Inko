@@ -67,7 +67,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TelechargementPlugin.class);
         super.onCreate(savedInstanceState);
         annoncerTele();
-        if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), getCacheDir()));
+        if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), this));
         BarresPlugin.auLancement(this, getBridge() == null ? null : getBridge().getWebView());
         // L'intention de lancement est DÉPOSÉE ici ; c'est la page qui viendra
         // la chercher quand elle sera prête. Naviguer depuis `onCreate`

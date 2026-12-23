@@ -1,5 +1,6 @@
 package app.inko.mobile;
 
+import android.content.Context;
 import android.net.Uri;
 import android.net.http.HttpResponseCache;
 import android.util.Log;
@@ -10,6 +11,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebViewClient;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,11 +33,15 @@ final class ImagesSources extends BridgeWebViewClient {
 
     private static final long CACHE_OCTETS = 100L * 1024 * 1024;
 
-    ImagesSources(Bridge bridge, File dossierCache) {
+    static final String PAGE_CBZ = "/_inko_cbz_/";
+    private final Context contexte;
+
+    ImagesSources(Bridge bridge, Context contexte) {
         super(bridge);
+        this.contexte = contexte.getApplicationContext();
         try {
             // Une réponse rendue ici échappe au cache de la WebView.
-            HttpResponseCache.install(new File(dossierCache, "images-sources"), CACHE_OCTETS);
+            HttpResponseCache.install(new File(contexte.getCacheDir(), "images-sources"), CACHE_OCTETS);
         } catch (IOException e) {
             Log.w("Inko", "Cache d'images indisponible", e);
         }
@@ -59,6 +65,8 @@ final class ImagesSources extends BridgeWebViewClient {
 
     @Override
     public WebResourceResponse shouldInterceptRequest(WebView vue, WebResourceRequest demande) {
+        String chemin = demande.getUrl().getPath();
+        if (chemin != null && chemin.startsWith(PAGE_CBZ) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return pageRangee(chemin.substring(PAGE_CBZ.length()));
         if (concerne(demande)) {
             try {
                 return chercher(demande.getUrl().toString());
@@ -67,6 +75,24 @@ final class ImagesSources extends BridgeWebViewClient {
             }
         }
         return super.shouldInterceptRequest(vue, demande);   // n'utilise pas la vue
+    }
+
+    /** DL-06 : une page lue directement dans le CBZ du dossier choisi. */
+    private WebResourceResponse pageRangee(String quoi) {
+        int barre = quoi.indexOf('/');
+        try {
+            String nom = quoi.substring(0, barre);
+            int i = Integer.parseInt(quoi.substring(barre + 1));
+            InputStream corps = Rangement.page(contexte, nom, i);
+            String ext = Rangement.lire(contexte, nom).pages.get(i).extension;
+            String type = ".jpg".equals(ext) ? "image/jpeg" : ".img".equals(ext) ? "application/octet-stream" : "image/" + ext.substring(1);
+            Map<String, String> entetes = new HashMap<>();
+            entetes.put("Cache-Control", "max-age=3600");
+            return new WebResourceResponse(type, null, 200, "OK", entetes, corps);
+        } catch (IOException | RuntimeException e) {
+            Log.w("Inko", "Page rangée introuvable : " + quoi);
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Absente", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+        }
     }
 
     private static boolean concerne(WebResourceRequest demande) {

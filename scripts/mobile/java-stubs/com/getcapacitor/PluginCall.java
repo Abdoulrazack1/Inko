@@ -6,6 +6,7 @@ public class PluginCall {
     public String getString(String name, String defaultValue) { return defaultValue; }
     public JSArray getArray(String name) { return null; }
     public void reject(String msg) {}
+    public void reject(String msg, String code) {}
     public void resolve(JSObject data) {}
     public void resolve() {}
 }

@@ -5,6 +5,7 @@ public class Plugin {
     public androidx.appcompat.app.AppCompatActivity getActivity() { return null; }
     public Bridge getBridge() { return null; }
     public void load() {}
+    public void startActivityForResult(PluginCall call, android.content.Intent intent, String callbackName) {}
     protected void handleOnPause() {}
     protected void handleOnResume() {}
     protected void handleOnDestroy() {}

@@ -129,6 +129,12 @@ final class FileFond {
     synchronized void effacer(String nom) {
         if (!nomValide(nom)) return;
         oublier(nom);
+        effacerImages(nom);
+    }
+
+    /** Les images seules : le chapitre est rangé ailleurs, ou retiré. */
+    void effacerImages(String nom) {
+        if (!nomValide(nom)) return;
         File d = images(nom);
         File[] pages = d.listFiles();
         if (pages != null) for (File p : pages) p.delete();
@@ -229,7 +235,7 @@ final class FileFond {
         ecrire(new File(fond, "ordre"), s.toString());
     }
 
-    private static void ecrire(File cible, String texte) throws IOException {
+    static void ecrire(File cible, String texte) throws IOException {
         File parent = cible.getParentFile();
         if (!parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) throw new IOException("Dossier impossible à créer");
         File neuf = new File(parent, cible.getName() + ".neuf");
@@ -241,7 +247,7 @@ final class FileFond {
         if (!neuf.renameTo(cible)) throw new IOException("Écriture impossible");
     }
 
-    private static List<String> lignes(File f) {
+    static List<String> lignes(File f) {
         List<String> out = new ArrayList<>();
         if (!f.isFile()) return out;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), StandardCharsets.UTF_8))) {

@@ -79,7 +79,11 @@ async function connecter(port) {
     await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = () => ko(new Error('connexion refusée par le WebView')); });
     let n = 0; const attente = new Map();
     ws.onmessage = (e) => { const m = JSON.parse(e.data); const a = attente.get(m.id); if (a) { attente.delete(m.id); if (m.error) a.ko(new Error(m.error.message)); else a.ok(m.result); } };
+    // L'émulateur décroche parfois. Sans ça, plus rien ne retenait Node : l'essai
+    // s'arrêtait au milieu, sans un mot, et passait pour réussi.
+    ws.onclose = () => { for (const a of attente.values()) a.ko(new Error('le WebView a coupé la connexion')); attente.clear(); };
     const appeler = (method, params = {}) => new Promise((ok, ko) => {
+        if (ws.readyState !== WebSocket.OPEN) { ko(new Error('le WebView a coupé la connexion')); return; }
         const id = ++n; attente.set(id, { ok, ko }); ws.send(JSON.stringify({ id, method, params }));
         setTimeout(() => { if (attente.delete(id)) ko(new Error(method + ' : sans réponse')); }, 30000).unref();
     });
@@ -90,6 +94,9 @@ async function connecter(port) {
     };
     return { appeler, evaluer, url: cible.url, fermer: () => ws.close() };
 }
+
+/** 75 : le lien avec l'émulateur est tombé, l'application n'y est peut-être pour rien (emulateur-demarrage.sh renoue). */
+const codeDEchec = (e) => (/coupé la connexion|fetch failed|connexion refusée|Command failed: adb/.test(e.message) ? 75 : 1);
 
 /** Le nom de cette commande a changé après Chrome 60. */
 async function avantChaquePage(c, source) {
@@ -132,7 +139,7 @@ if (require.main === module) {
         for (const l of d) console.log(`::${process.argv.includes('--budget') ? 'error' : 'warning'}::${l}`);
         if (!d.length) console.log('✔ budgets tenus');
         process.exit(d.length && process.argv.includes('--budget') ? 1 : 0);
-    }).catch((e) => { console.error('::error::Mesure impossible : ' + e.message); process.exit(1); });
+    }).catch((e) => { console.error((codeDEchec(e) === 75 ? '' : '::error::') + 'Mesure impossible : ' + e.message); process.exit(codeDEchec(e)); });
 }
 
-module.exports = { mesurer, depassements, connecter, PAGES };
+module.exports = { mesurer, depassements, connecter, codeDEchec, PAGES };

@@ -991,6 +991,13 @@ Tes conditions (**Téléchargements › Téléchargement automatique et conditio
 
 Tu peux refuser la notification, le téléchargement se fait sans. Si tout s'arrête dès que tu quittes l'application, c'est ton téléphone qui la ferme pour économiser la batterie : dans les réglages d'Android, **Applications › Inko › Batterie**, choisis **Sans restriction**.
 
+## Ranger mes chapitres sur la carte mémoire
+<!-- thème : Fichiers et hors ligne -->
+
+Dans l'application Android, ouvre **Téléchargements › Rangement des chapitres** et touche **Choisir un dossier**. Prends un dossier du téléphone ou de sa carte mémoire (Android refuse la racine : crée un dossier). Chaque chapitre y devient un fichier CBZ, dans un dossier au nom de la série, et l'image ne prend pas deux fois la place.
+
+Les chapitres déjà téléchargés restent dans l'application tant que tu ne touches pas **Déplacer**. Inko lit directement dans les fichiers : si tu les renommes ou les déplaces, il ne les retrouve plus. Carte retirée, les nouveaux chapitres restent dans l'application et rien ne se perd. Supprimer un chapitre dans Inko supprime aussi son fichier.
+
 ## Emporter de la lecture pour un voyage
 <!-- thème : Fichiers et hors ligne -->
 
