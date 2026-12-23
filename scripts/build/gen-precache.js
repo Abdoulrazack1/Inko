@@ -51,6 +51,7 @@ const ALWAYS = [
     '/assets/js/notifs-systeme.js',
     '/assets/js/mise-a-jour.js',
     '/assets/js/onboarding.js',   // chargé dynamiquement par global.js
+    '/assets/js/premier-lancement.js',   // idem, par eula.js et onboarding.js
     '/assets/js/verrou.js',       // CPT-09 : injecté par theme.js quand un verrou est posé
     '/assets/js/dictionnaires.js', // ROM-03 : « Définir » hors ligne, chargé par lecture.js
     // Même cas : chargés par `global.js` seulement sous `(hover: none)`,

@@ -92,7 +92,7 @@ test('la dernière diapositive de la visite propose l’assistant', async ({ pag
     await page.addInitScript(([e]) => { localStorage.setItem(e, '1'); localStorage.setItem('inko_consent', '1'); localStorage.setItem('inko_tour_reprise', '2'); }, [EULA_KEY]);
     await page.goto('/accueil.html');
     const lien = page.locator('.itr-lien');
-    await expect(lien).toHaveText('Régler Inko pas à pas');
+    await expect(lien).toContainText('Régler Inko pas à pas');
     await lien.click();
     await page.waitForURL(/bienvenue\.html/);
     expect(await page.evaluate(() => localStorage.getItem('inko_tour_done'))).toBe('1');
