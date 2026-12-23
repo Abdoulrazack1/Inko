@@ -1,7 +1,7 @@
 // lib/dossier-surveille.js — dossiers surveillés sur le disque du hub (FMT-02)
 // ------------------------------------------------------------
-// L'administrateur pointe un dossier du hub. Inko l'indexe : chaque CBZ, EPUB
-// ou PDF y devient un fichier de « Mes fichiers », sans copie — le fichier
+// L'administrateur pointe un dossier du hub. Inko l'indexe : chaque CBZ, EPUB,
+// PDF, M4B ou MP3 y devient un fichier de « Mes fichiers », sans copie — le fichier
 // reste où il est. La série et le tome viennent de ComicInfo.xml (CBZ), de la
 // fiche OPF (EPUB), sinon du chemin : « Série/Tome 03.cbz ».
 //
@@ -15,8 +15,9 @@ const fs = require('fs');
 const path = require('path');
 const { pool } = require('../config/db');
 const zip = require('./zip-lecture');
+const audio = require('./audio-fichier');   // FMT-08
 
-const LISIBLES = { '.cbz': 'cbz', '.zip': 'cbz', '.epub': 'epub', '.pdf': 'pdf' };
+const LISIBLES = { '.cbz': 'cbz', '.zip': 'cbz', '.epub': 'epub', '.pdf': 'pdf', ...audio.TYPES };
 const NON_LUS = new Set(['.cbr', '.cb7', '.cbt', '.rar', '.7z', '.mobi', '.azw', '.azw3', '.prc', '.fb2', '.fbz']);   // convertis par le navigateur seulement (FMT-01, FMT-06)
 const MAX_FICHIERS = 20000;
 const PROFONDEUR = 8;
@@ -92,9 +93,13 @@ function opf(xml) {
 }
 
 /** Les métadonnées déclarées dans l'archive, ou {}. Jamais d'exception. */
-function metaArchive(abs, type) {
+function metaArchive(abs, type, rel = '') {
     try {
         if (type === 'pdf') return {};
+        if (audio.estAudio(type)) {
+            const a = audio.lire(abs);
+            return { ...audio.fiche(a, rel.split(path.sep).join('/')), ...(a.pochette ? { pochette: true } : {}) };
+        }
         const e = zip.entrees(abs);
         if (type === 'cbz') {
             const ci = e.find((x) => /(^|\/)comicinfo\.xml$/i.test(x.nom));
@@ -114,11 +119,11 @@ function sniff(abs) {
     let fd;
     try {
         fd = fs.openSync(abs, 'r');
-        const b = Buffer.alloc(4);
-        fs.readSync(fd, b, 0, 4, 0);
+        const b = Buffer.alloc(12);
+        fs.readSync(fd, b, 0, 12, 0);
         if (b[0] === 0x50 && b[1] === 0x4B) return 'zip';
-        if (b.toString('latin1') === '%PDF') return 'pdf';
-        return 'autre';
+        if (b.toString('latin1', 0, 4) === '%PDF') return 'pdf';
+        return audio.genreDe(b) || 'autre';
     } catch (e) { return 'autre'; } finally { if (fd !== undefined) fs.closeSync(fd); }
 }
 
@@ -208,16 +213,18 @@ function analyser(dossierId) {
             if (l && Number(l.size) === st.size && Number(l.mtime) === mtime) continue;
             const type = LISIBLES[path.extname(rel).toLowerCase()];
             const reel = sniff(abs);
-            if (reel !== (type === 'pdf' ? 'pdf' : 'zip')) continue;   // extension mensongère : ignoré
-            const duChemin = analyserChemin(rel);
-            const duFichier = metaArchive(abs, type);
+            if (reel !== (type === 'pdf' || audio.estAudio(type) ? type : 'zip')) continue;   // extension mensongère : ignoré
+            // Un MP3 « Dune/03.mp3 » est une partie du livre, pas le tome 3 d'une série.
+            const duChemin = type === 'mp3' ? {} : analyserChemin(rel);
+            const duFichier = metaArchive(abs, type, rel);
             const meta = validerMeta(JSON.stringify({
                 ...Object.fromEntries(Object.entries(duChemin).filter(([k]) => k !== 'titre')),
                 ...Object.fromEntries(Object.entries(duFichier).filter(([, v]) => v && (!Array.isArray(v) || v.length))),
                 fichier: rel.slice(-255), octets: st.size,
                 ...(l && l.notes ? { notes: l.notes } : {}),   // les notes de la personne survivent à un fichier remplacé
             }));
-            const titre = (duFichier.titre || (meta && meta.serie && (meta.tome || meta.numero)
+            const partie = meta && meta.piste ? `${meta.serie} — ${duFichier.titre}` : '';   // FMT-08
+            const titre = (partie || duFichier.titre || (meta && meta.serie && (meta.tome || meta.numero)
                 ? `${meta.serie} — ${meta.tome ? 'Tome ' + meta.tome : 'n° ' + meta.numero}` : duChemin.titre) || 'Sans titre').slice(0, 512);
             if (l) {
                 await pool.query('UPDATE local_imports SET title = ?, type = ?, size = ?, mtime = ?, meta = ? WHERE id = ?',

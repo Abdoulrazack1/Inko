@@ -11439,6 +11439,97 @@
         }
       }
     },
+    "/library/local/{id}/audio": {
+      "get": {
+        "summary": "La durée, les chapitres et l’adresse d’écoute d’un livre audio",
+        "x-summary-en": "An audiobook’s length, chapters and listening address",
+        "operationId": "Local_audioLocal",
+        "tags": [
+          "Livres importés"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/library/local/flux/{jeton}": {
+      "get": {
+        "summary": "Le son d’un livre audio, par morceaux ; le jeton vaut douze heures",
+        "x-summary-en": "An audiobook’s sound, in ranges; the token lasts twelve hours",
+        "operationId": "Local_fluxAudio",
+        "tags": [
+          "Livres importés"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [
+          {
+            "name": "jeton",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
+    "/library/local/flux/{jeton}/couverture": {
+      "get": {
+        "summary": "La couverture rangée dans un livre audio",
+        "x-summary-en": "The cover stored in an audiobook",
+        "operationId": "Local_fluxCouverture",
+        "tags": [
+          "Livres importés"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "parameters": [
+          {
+            "name": "jeton",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          }
+        }
+      }
+    },
     "/library/local/{id}/koreader": {
       "get": {
         "summary": "L’empreinte d’un livre pour KOReader",

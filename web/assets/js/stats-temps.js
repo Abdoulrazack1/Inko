@@ -26,11 +26,12 @@
      * Regroupe les séries mesurées. Rend [{ nom, secondes, series, lien? }],
      * du plus long au plus court ; le groupe « inconnu » en dernier.
      */
-    function regrouper(series, vue, { tags = {}, auteurs = {}, nomSource = (s) => s, fichiers = {} } = {}) {
+    function regrouper(series, vue, { tags = {}, auteurs = {}, nomSource = (s) => s, fichiers = {}, lienFichier = (id, type) => window.API.local.lien(id, type) } = {}) {
         if (vue === 'serie') {
             return series.map((s) => s.source === FICHIER ? {
-                nom: fichiers[s.mangaId]?.title || 'Fichier retiré', secondes: s.secondes, series: 1,
-                lien: fichiers[s.mangaId] ? `localreader.html?id=${encodeURIComponent(s.mangaId)}&type=${encodeURIComponent(fichiers[s.mangaId].type || '')}` : '',
+                // Un livre découpé en MP3 compte sous son nom, pas sous celui d'une partie (FMT-08).
+                nom: (fichiers[s.mangaId]?.meta?.piste && fichiers[s.mangaId].meta.serie) || fichiers[s.mangaId]?.title || 'Fichier retiré', secondes: s.secondes, series: 1,
+                lien: fichiers[s.mangaId] ? lienFichier(s.mangaId, fichiers[s.mangaId].type) : '',
             } : ({ nom: s.titre || s.mangaId, secondes: s.secondes, series: 1, id: s.mangaId,
                 lien: `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}` }));
         }

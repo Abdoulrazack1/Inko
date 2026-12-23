@@ -214,6 +214,9 @@
         const doigt = window.matchMedia?.('(pointer: coarse)').matches;
         const texte = (doigt && ASTUCES[page + 'Doigt']) || ASTUCES[page];
         if (!texte || astucesVues().has(page)) return false;
+        // « Mes fichiers » ou un livre audio allument l'onglet Bibliothèque sans en être la page.
+        const ouverte = location.pathname.split('/').pop().replace(/\.html$/, '');
+        if (ASTUCES[page] && ouverte && ouverte !== page) return false;
         // Jamais par-dessus la visite guidee : deux explications simultanees
         // n'en font aucune.
         // Ni par-dessus une feuille, un menu ou une fenêtre qu'on vient d'ouvrir.

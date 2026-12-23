@@ -68,7 +68,7 @@
     // et `localreader.js` s'en sert pour choisir son moteur de rendu.
     function typeDe(nom) {
         const ext = String(nom || '').toLowerCase().split('.').pop();
-        return ['epub', 'cbz', 'cbr', 'pdf'].includes(ext) ? ext : null;
+        return ['epub', 'cbz', 'cbr', 'pdf', 'mp3'].includes(ext) ? ext : ['m4b', 'm4a'].includes(ext) ? 'm4b' : null;
     }
 
     /** La fiche d'un fichier, SANS son contenu — c'est ce que liste la page. */
@@ -76,6 +76,7 @@
         return {
             id: e.id, title: e.title, type: e.type, size: e.size,
             cover: e.cover || null, addedAt: e.addedAt, local: true,
+            ...(e.meta ? { meta: e.meta } : {}),   // durée, partie, auteurs : ce que le fichier disait
         };
     }
 
@@ -95,7 +96,7 @@
 
     async function ajouter(fichier, meta = {}) {
         const type = typeDe(fichier.name);
-        if (!type) throw new Error('Format non pris en charge — EPUB, CBZ, CBR ou PDF.');
+        if (!type) throw new Error('Format non pris en charge : EPUB, CBZ, CBR, PDF, M4B ou MP3.');
 
         const entree = {
             id: id(),
@@ -103,6 +104,7 @@
             type,
             size: fichier.size,
             cover: meta.cover || null,
+            meta: meta.meta || null,
             addedAt: new Date().toISOString(),
             // Le `Blob` est stocké TEL QUEL : IndexedDB le sait, et le
             // convertir en base64 gonflerait de 33 % pour rien.
@@ -120,11 +122,14 @@
     }
 
     /** Le contenu binaire, pour le lecteur. */
-    async function contenu(idFichier) {
+    async function contenu(idFichier) { return (await blob(idFichier)).arrayBuffer(); }
+
+    /** Le fichier sans le monter en mémoire : un livre audio pèse un demi-giga (FMT-08). */
+    async function blob(idFichier) {
         const m = await transaction('readonly');
         const e = await promesse(m.get(String(idFichier)));
         if (!e) throw new Error('Fichier introuvable sur cet appareil.');
-        return e.blob.arrayBuffer();
+        return e.blob;
     }
 
     /** Place occupée, pour le panneau des réglages. */
@@ -136,5 +141,5 @@
         } catch (e) { return 0; }
     }
 
-    window.INKO_FICHIERS_LOCAUX = { disponible: true, lister, ajouter, supprimer, contenu, place, typeDe };
+    window.INKO_FICHIERS_LOCAUX = { disponible: true, lister, ajouter, supprimer, contenu, blob, place, typeDe };
 })();

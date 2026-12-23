@@ -16,7 +16,7 @@
     'use strict';
     window.MH = window.MH || {};
 
-    const EXTENSIONS = { cbz: 'cbz', epub: 'epub', pdf: 'pdf' };
+    const EXTENSIONS = { cbz: 'cbz', epub: 'epub', pdf: 'pdf', m4b: 'm4b', mp3: 'mp3' };
     const GABARITS = [
         ['{série} v{tome}', 'Série v01'],
         ['{série} - Tome {tome}', 'Série - Tome 01'],
@@ -47,7 +47,7 @@
     function champs(it, chiffres) {
         const m = it.meta || {};
         const devine = cleSerie(it.title);
-        const declare = String(m.tome || m.numero || '').trim();
+        const declare = String(m.piste || m.tome || m.numero || '').trim();
         return {
             série: m.serie || (devine ? devine.nom : ''),
             tome: rang(declare || (devine ? devine.tome : ''), chiffres),

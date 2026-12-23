@@ -452,6 +452,9 @@ router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, schem
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.get   ('/library/local/:id/couverture', auth.authRequired, Local.couvertureLocale);   // FMT-02
+router.get   ('/library/local/:id/audio', auth.authRequired, Local.audioLocal);   // FMT-08
+router.get   ('/library/local/flux/:jeton', Local.fluxAudio);   // une balise <audio> n'envoie pas d'en-tête : le jeton est l'accès
+router.get   ('/library/local/flux/:jeton/couverture', Local.fluxCouverture);
 router.get   ('/library/local/:id/koreader', auth.authRequired, Koreader.positionFichier);   // INT-02
 router.delete('/library/local/:id',       auth.authRequired, Local.deleteLocal);
 router.put   ('/library/local/:id',       auth.authRequired, schema({ title: T.texte(512), meta: T.objet(), cover: T.texte(300 * 1024) }), Local.modifierLocal);   // FMT-05

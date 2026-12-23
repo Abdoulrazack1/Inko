@@ -1,4 +1,4 @@
-// import.js — Import de fichiers locaux (EPUB / PDF / CBZ ; CBR, CB7, CBT convertis en CBZ ; MOBI, AZW3, FB2, texte, Markdown, DOCX en EPUB)
+// import.js — Import de fichiers locaux (EPUB / PDF / CBZ / M4B / MP3 ; CBR, CB7, CBT convertis en CBZ ; MOBI, AZW3, FB2, texte, Markdown, DOCX en EPUB)
 (function () {
     'use strict';
 
@@ -8,7 +8,7 @@
 
     // Le rayon de la page vide : un dos par format lu. Nom, teinte, largeur, hauteur.
     /** @type {[string, number, number, number][]} */
-    const DOS = [['EPUB', 250, 46, 196], ['CBZ', 25, 34, 172], ['PDF', 145, 54, 208], ['MOBI', 310, 32, 164], ['AZW3', 80, 40, 188], ['CBR', 195, 34, 176], ['DOCX', 275, 44, 200], ['FB2', 350, 32, 168]];
+    const DOS = [['EPUB', 250, 46, 196], ['CBZ', 25, 34, 172], ['PDF', 145, 54, 208], ['MOBI', 310, 32, 164], ['AZW3', 80, 40, 188], ['CBR', 195, 34, 176], ['DOCX', 275, 44, 200], ['FB2', 350, 32, 168], ['M4B', 50, 44, 190]];
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('bibliotheque');
@@ -27,14 +27,14 @@
                 <span class="im-drop-ico" aria-hidden="true">${MH.brut(MH.icon('upload', 28))}</span>
                 <div class="im-drop-texte">
                     <strong><span class="im-souris">Dépose tes fichiers sur cette page</span><span class="im-doigt">Ajoute tes livres et tes mangas</span></strong>
-                    <small>Livres : EPUB, PDF, MOBI, AZW3, FB2, DOCX, Markdown, TXT.<br>Mangas : CBZ, CBR, CB7, CBT. Jusqu’à 300 Mo.</small>
+                    <small>Livres : EPUB, PDF, MOBI, AZW3, FB2, DOCX, Markdown, TXT.<br>Mangas : CBZ, CBR, CB7, CBT. Jusqu’à 300 Mo.<br>Livres audio : M4B, M4A, MP3. Jusqu’à 1 Go.</small>
                 </div>
                 <div class="im-drop-gestes">
                     <button type="button" class="btn btn-primary" id="imChoisir">Choisir des fichiers</button>
                     <button type="button" class="btn btn-ghost" id="imChoisirDossier">Un dossier</button>
                     ${parAdresse ? MH.html`<button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>` : ''}
                 </div>
-                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.txt,.md,.markdown,.docx,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/x-fictionbook+xml" multiple hidden>
+                <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.txt,.md,.markdown,.docx,.m4b,.m4a,.mp3,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/x-fictionbook+xml" multiple hidden>
                 <input type="file" id="imDossier" webkitdirectory multiple hidden>
                 <form class="im-adresse" id="imAdresse" hidden>
                     <label for="imLien">Adresse du fichier</label>
@@ -134,17 +134,18 @@
             if (!fichiers.length) return;
             const entrees = await handleFiles(fichiers);
             if (entrees && entrees.length === 1 && entrees[0].id) {
-                location.href = `localreader.html?id=${encodeURIComponent(entrees[0].id)}&type=${encodeURIComponent(entrees[0].type)}`;
+                location.href = API.local.lien(entrees[0].id, entrees[0].type);
             }
         } finally { enCoursBureau = false; }
     }
 
     // ── Dossiers entiers (FMT-04) ────────────────────────────
-    const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|mobi|azw3?|prc|fb2|fbz|txt|md|markdown|docx)$/i;
+    const LISIBLE = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|mobi|azw3?|prc|fb2|fbz|txt|md|markdown|docx|m4b|m4a|mp3)$/i;
     // FMT-07 : dans un DOSSIER, un .txt ou un .md est presque toujours un
     // « lisez-moi » ou des notes, pas une lecture. On ne les prend que choisis
     // un par un ; un DOCX, lui, entre aussi depuis un dossier.
-    const LISIBLE_DOSSIER = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|mobi|azw3?|prc|fb2|fbz|docx)$/i;
+    const LISIBLE_DOSSIER = /\.(epub|pdf|cbz|zip|cbr|cb7|cbt|mobi|azw3?|prc|fb2|fbz|docx|m4b|m4a|mp3)$/i;
+    const AUDIO = /\.(m4b|m4a|mp3)$/i;   // FMT-08
     // Chemin dans le dossier choisi (« Berserk/Tome 01.cbz ») ou, à défaut, le nom.
     const cheminDe = (f) => f.webkitRelativePath || f.cheminRelatif || f.name;
     const lisible = (f) => (cheminDe(f).includes('/') ? LISIBLE_DOSSIER : LISIBLE).test(f.name);
@@ -231,9 +232,10 @@
         let prevu = 0;
         for (const e of entrees) {
             if (e.etat === 'ignore') continue;
-            if (e.fichier.size > (quota?.maxFichier || Infinity)) {
+            const max = (AUDIO.test(e.fichier.name || '') && quota?.maxAudio) || quota?.maxFichier || Infinity;
+            if (e.fichier.size > max) {
                 e.etat = 'echec';
-                e.message = `Trop volumineux (${fmtSize(e.fichier.size)} > ${fmtSize(quota.maxFichier)})`;
+                e.message = `Trop volumineux (${fmtSize(e.fichier.size)} > ${fmtSize(max)})`;
                 continue;
             }
             if (prevu + e.fichier.size > placeRestante()) {
@@ -280,7 +282,7 @@
             e.etat = 'encours'; e.message = 'Lecture du fichier…'; renderQueue(entrees);
             // Audit AMEL-25 : on lit titre et couverture AVANT d'envoyer, pour
             // que l'entrée arrive déjà nommée et illustrée.
-            const meta = await extraireMeta(e.fichier);
+            const meta = await extraireMeta(e.fichier, cheminDe(e.fichier));
             e.message = 'Import…'; renderQueue(entrees);
             try {
                 const rep = await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: { ...(meta.meta || {}), ...e.origine } }, (p) => {
@@ -324,14 +326,26 @@
     // retombe sur l'icône de type, exactement comme avant.
     const VIGNETTE_LARGEUR = 220;
 
-    async function extraireMeta(file) {
+    async function extraireMeta(file, chemin) {
         const nom = file.name.toLowerCase();
+        if (AUDIO.test(nom)) return metaAudio(file, chemin);
         if (typeof JSZip === 'undefined') return {};
         if (!/\.(epub|cbz|zip)$/.test(nom)) return {};       // PDF : pas d'extraction ici
         try {
             const zip = await JSZip.loadAsync(await file.arrayBuffer());
             return /\.epub$/.test(nom) ? await metaEpub(zip) : await metaCbz(zip);
         } catch (e) { return {}; }
+    }
+
+    /** Titre, auteur, lecteur, durée et couverture d'un livre audio (FMT-08) ; le dossier nomme un livre en parties. */
+    async function metaAudio(file, chemin) {
+        try {
+            await MH.charger('assets/js/audio-livre.js');
+            const a = await MH.audioLivre.lireBlob(file, { image: true }), meta = MH.audioLivre.fiche(a, chemin);
+            const cover = a.pochette?.octets ? await vignette(new Blob([a.pochette.octets], { type: a.pochette.mime })) : null;
+            const titre = meta.piste ? `${meta.serie} — ${meta.titre}` : MH.metaFichier.titre(meta, '');
+            return { titre, meta: { ...meta, ...(a.pochette ? { pochette: true } : {}) }, cover };
+        } catch (e) { MH.err('import.js', e); return {}; }
     }
 
     async function metaEpub(zip) {
@@ -442,9 +456,12 @@
         vue.peindre(items, quota);
     }
 
-    async function supprimer(it) {
-        if (!await MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer', message: it.title })) return;
-        try { await API.local.remove(it.id); MH.toast?.('Supprimé'); loadList(); }
+    async function supprimer(it, livre) {
+        const tous = livre ? livre.tomes : [it];
+        const oui = await (livre ? MH.confirm('Supprimer ce livre audio ?', { danger: true, okText: 'Supprimer', message: `${livre.nom} · ${tous.length} parties` })
+            : MH.confirm('Supprimer ce fichier importé ?', { danger: true, okText: 'Supprimer', message: it.title }));
+        if (!oui) return;
+        try { for (const t of tous) await API.local.remove(t.id); MH.toast?.('Supprimé'); loadList(); }
         catch (e) { MH.toast?.('Erreur : ' + e.message); }
     }
 

@@ -15,7 +15,7 @@
     // pages d'administration) n'est pas atteignable par un lien venu d'ailleurs.
     const PAGES = new Set(['accueil', 'bibliotheque', 'catalogue', 'recherche', 'serie', 'lecture', 'chapitre',
         'collections', 'collection-detail', 'tomes', 'calendrier', 'tendances', 'parcours', 'liste', 'genre', 'auteur', 'u', 'profil', 'historique', 'stats',
-        'notifications', 'notes', 'localreader', 'downloads', 'import', 'aide']);
+        'notifications', 'notes', 'localreader', 'ecouter', 'downloads', 'import', 'aide']);
     const CLE = 'inko_ouvrir_fichiers';
 
     /** inko://serie?id=12&source=mangadex → « serie.html?id=12&source=mangadex », ou null. Pure. */

@@ -92,7 +92,7 @@ test('reprendre : le dernier livre ouvert, sinon le tome suivant', async ({ page
 test('page vide : le rayon, un seul grand bouton, trois autres chemins', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await ouvrir(page, []);
-    await expect(page.locator('.im-rayon li:visible')).toHaveCount(9);
+    await expect(page.locator('.im-rayon li:visible')).toHaveCount(10);
     await expect(page.locator('main .btn-primary:visible')).toHaveCount(1);
     await expect(page.locator('.im-chemins a')).toHaveCount(3);
     await expect(page.locator('.im-reprise')).toHaveCount(0);
