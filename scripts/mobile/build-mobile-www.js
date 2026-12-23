@@ -80,6 +80,7 @@ try { esbuild = require('esbuild'); } catch (e) { /* absent : on copiera tel que
 // Ce qu'esbuild n'abaisse pas (gap en flexbox, color-mix, min/max/clamp) : voir
 // `repli-chrome61.js`. Les feuilles partagent ce qu'on sait de chaque conteneur.
 const { replier, replierDansJs, jetonsDe } = require('../build/repli-chrome61');
+const abaisserJs = require('./abaisser-js');
 const lireSource = (...p) => fs.readFileSync(path.join(WEB, ...p), 'utf8');
 const CTX = {
     jetons: jetonsDe(lireSource('assets', 'css', 'global.css')),
@@ -95,13 +96,12 @@ const AVEC_STYLES = [
 function transpiler(src, dst) {
     if (!esbuild) { fs.copyFileSync(src, dst); return false; }
     const code = replierDansJs(fs.readFileSync(src, 'utf8'), CTX);
-    const r = esbuild.transformSync(code, {
-        target: CIBLE,
-        format: 'iife',       // ces fichiers sont déjà des IIFE : on préserve la forme
-        loader: 'js',
-        legalComments: 'inline',
-    });
-    fs.writeFileSync(dst, r.code);
+    let sortie;
+    try { sortie = abaisserJs(esbuild, code, CIBLE); } catch (e) {
+        console.error(`::error::${path.basename(src)} : ${e.message}`);
+        process.exit(1);
+    }
+    fs.writeFileSync(dst, sortie);
     return true;
 }
 
