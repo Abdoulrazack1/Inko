@@ -30,7 +30,7 @@ window.MHLecteur.zones = function (L) {
         return rectangles().map((z) => {
             const { acte, arg } = cible(z.sens), aGauche = z.x + z.l / 2 < 50;
             const cote = z.l > 60 ? '' : aGauche ? ' page-zone-prev' : ' page-zone-next';
-            return MH.html`<div class="page-zone${cote}" style="${place(z)}" data-act="${acte}" data-arg="${arg}">${cote ? MH.html`<div class="page-zone-arrow">${aGauche ? '‹' : '›'}</div>` : ''}</div>`;
+            return MH.html`<div class="page-zone${cote}" style="${place(z)}" data-act="${acte}" data-arg="${arg}">${cote ? MH.html`<div class="page-zone-arrow">${MH.brut(MH.icon(aGauche ? 'gauche' : 'droite', 30))}</div>` : ''}</div>`;
         }).join('');
     }
 

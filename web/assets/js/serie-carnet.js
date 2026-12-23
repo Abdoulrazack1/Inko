@@ -90,7 +90,7 @@
         el.innerHTML = H.html`<div class="carnet-serie">
             <div class="carnet-entete">
                 <h2 class="chapters-block-title">Mon carnet</h2>
-                <a class="section-link" href="notes.html">Tout le journal →</a>
+                <a class="section-link" href="notes.html">Tout le journal</a>
             </div>
             ${liste.length
                 ? H.html`<ol class="carnet-liste">${liste.map((e) => ligne(e, mangaId, source))}</ol>`

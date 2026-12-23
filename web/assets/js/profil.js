@@ -1054,7 +1054,7 @@
                         <button type="button" class="timeline-del" title="Retirer de l'historique"
                             aria-label="Retirer « ${MH.esc(m.title || m.id)} » de l'historique"
                             data-del-manga="${MH.esc(m.id)}" data-del-titre="${MH.esc(m.title)}"
-                            data-del-chap="${MH.esc(item.chapterId || '')}">×</button>
+                            data-del-chap="${MH.esc(item.chapterId || '')}">${MH.icon('fermer', 14)}</button>
                     </div>`;
                 }).join('');
                 return `<div class="timeline-group-label">${label}</div>${itemsHTML}`;
@@ -1169,7 +1169,7 @@
                         const cur = (await API.me.settings()) || {};
                         const p = { ...(cur.privacy || {}), [key]: isOn };
                         await API.me.saveSettings({ privacy: p });
-                        MH.toast(isOn ? 'Activé ✓' : 'Désactivé');
+                        MH.toast(isOn ? 'Activé' : 'Désactivé');
                     } catch (e) { MH.toastErreur(e); t.classList.toggle('on'); }
                 }
             });
@@ -1317,7 +1317,7 @@
             sortBtn.dataset.wired = '1';
             sortBtn.addEventListener('click', () => {
                 histAsc = !histAsc;
-                sortBtn.textContent = histAsc ? '↕ Plus ancien en premier' : '↕ Plus récent en premier';
+                sortBtn.lastElementChild.textContent = histAsc ? 'Plus ancien en premier' : 'Plus récent en premier';
                 renderHistoryTimeline();
             });
         }

@@ -599,7 +599,7 @@
             <div class="shelf-nom">
                 <span class="shelf-name">${MH.esc(title || '')}</span>
                 ${retirer
-                    ? `<button class="shelf-x" type="button" ${retirer} title="Retirer de « À lire ensuite »" aria-label="Retirer « ${MH.esc(title || '')} » de « À lire ensuite »">×</button>`
+                    ? `<button class="shelf-x" type="button" ${retirer} title="Retirer de « À lire ensuite »" aria-label="Retirer « ${MH.esc(title || '')} » de « À lire ensuite »">${MH.icon('fermer', 14)}</button>`
                     : `<button class="card-fav-btn" data-fav="${MH.esc(id)}" title="Ajouter à ma bibliothèque" aria-label="Ajouter « ${MH.esc(title || '')} » à ma bibliothèque">${MH.heartIcon(favSet.has(String(id)))}</button>`}
             </div>
             ${nonLus || sous ? `<div class="shelf-meta">`
@@ -631,7 +631,7 @@
                 b.type = 'button';
                 b.className = `shelf-arrow shelf-arrow--${sens < 0 ? 'prev' : 'next'}`;
                 b.setAttribute('aria-label', sens < 0 ? 'Précédents' : 'Suivants');
-                b.textContent = sens < 0 ? '‹' : '›';
+                b.innerHTML = MH.icon(sens < 0 ? 'gauche' : 'droite', 26);
                 b.addEventListener('click', () => track.scrollBy({ left: sens * track.clientWidth * 0.85, behavior: 'smooth' }));
                 sec.appendChild(b);
                 return b;

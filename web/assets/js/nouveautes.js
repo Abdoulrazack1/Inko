@@ -97,7 +97,7 @@
             s.addEventListener('change', async () => {
                 const avant = choix[s.dataset.rythme];
                 if (s.value === '4') delete choix[s.dataset.rythme]; else choix[s.dataset.rythme] = +s.value;
-                try { await window.API.notifications.setPrefs({ categories: choix }); MH.toast('Enregistré ✓'); } catch (e) {
+                try { await window.API.notifications.setPrefs({ categories: choix }); MH.toast('Enregistré'); } catch (e) {
                     if (avant === undefined) delete choix[s.dataset.rythme]; else choix[s.dataset.rythme] = avant;
                     s.value = String(avant ?? 4);
                     MH.toastErreur(e);

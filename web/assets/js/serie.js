@@ -33,6 +33,7 @@
     const PREF_TOMES  = 'serie_chap_tomes';   // BIB-16
     const PREF_FILTRE = 'serie_chap_filtre';
     let chapSortAsc = window.Storage?.getPref(PREF_TRI) === '1';
+    const libelleTri = () => MH.html`${MH.brut(MH.icon(chapSortAsc ? 'haut' : 'chevron', 16))}<span>${chapSortAsc ? 'Ancien' : 'Récent'}</span>`.toString();
     let chapFilter  = '';
     let favorited   = false;
     let libStatus   = null;     // statut de lecture (library)
@@ -298,8 +299,8 @@
     }
     function libelleBiblio() {
         const caret = '<svg class="btn-lib-caret" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-        if (!favorited) return '＋ Ajouter à ma bibliothèque';
-        return `<span class="btn-lib-check" aria-hidden="true">✓</span> ${STATUT_LIB[libStatus] || 'Dans ma bibliothèque'}${caret}`;
+        if (!favorited) return MH.html`${MH.brut(MH.icon('plus', 16))}<span>Ajouter à ma bibliothèque</span>`.toString();
+        return `<span class="btn-lib-check">${MH.icon('check', 16)}</span> ${STATUT_LIB[libStatus] || 'Dans ma bibliothèque'}${caret}`;
     }
 
     let sourcesConnues = [];
@@ -376,7 +377,7 @@
         const resumeChap = progress?.chapterId;
         // Libellé du bouton Reprendre : numéro de chapitre si connu, sinon générique
         const resumeLabel = (progress?.chapter != null && progress.chapter !== '')
-            ? `↻ Reprendre Ch.${progress.chapter}` : '↻ Reprendre la lecture';
+            ? `Reprendre Ch.${progress.chapter}` : 'Reprendre la lecture';
 
         const fiche = vue();
         const arrivee = el.querySelector('.img-arrivee');
@@ -428,7 +429,7 @@
                     ${resumeChap
                         ? `<button class="btn btn-primary btn-reprise" id="btnResume">
                                <span class="reprise-rond" aria-hidden="true">${MH.icon('play', 16)}</span>
-                               <span class="reprise-label">${resumeLabel.replace(/^↻s*/, '')}</span>
+                               <span class="reprise-label">${resumeLabel}</span>
                                <span class="reprise-sub">Reprendre où tu t'es arrêté·e</span>
                            </button>`
                         : `<button class="btn btn-primary btn-reprise" id="btnReadStart">
@@ -539,7 +540,7 @@
             if (!chapters.length) { MH.toast('Chargement des chapitres en cours…'); return; }
             const asc = [...chapters].sort((a, b) => a.chapter - b.chapter);
             const next = asc.find(c => !readChapsSet.has(c.id));
-            if (!next) { MH.toast('Tous les chapitres sont lus ✓'); return; }
+            if (!next) { MH.toast('Tous les chapitres sont lus'); return; }
             window.location.href = MH.readerHref(manga.id, next.id, API.sources.current);
         });
 
@@ -838,7 +839,7 @@
                 if (prog != null) payload.progress = prog;
                 if (score != null) payload.score = score;
                 await AniList.syncEntry(mid, payload);
-                MH.toast('Synchronisé avec AniList ✓');
+                MH.toast('Synchronisé avec AniList');
             } catch (err) {
                 MH.toast('AniList : ' + (err?.message || 'erreur'));
             } finally {
@@ -872,7 +873,7 @@
         const idx = parseInt(ans, 10) - 1;
         if (isNaN(idx) || idx < 0 || idx >= media.length) return null;
         await AniList.setLink(manga.title, media[idx].id);
-        MH.toast(`Liée à « ${media[idx].title?.romaji || media[idx].title?.english} » ✓`);
+        MH.toast(`Liée à « ${media[idx].title?.romaji || media[idx].title?.english} »`);
         return media[idx].id;
     }
 
@@ -1029,7 +1030,7 @@
         <div class="chapters-block">
             <div class="chapters-block-header">
                 <h2 class="chapters-block-title">Derniers chapitres</h2>
-                <button class="section-link" data-goto="chapitres">Voir tous →</button>
+                <button class="section-link" data-goto="chapitres">Voir tous</button>
             </div>
             <div class="chapters-list" id="apercuChapsList">
                 ${chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : ''}
@@ -1784,7 +1785,7 @@
     function upgradeSimCard(card, match) {
         card.setAttribute('href', `serie.html?id=${encodeURIComponent(match.id)}&source=${encodeURIComponent(match.source)}`);
         const badge = card.querySelector('.sim-badge');
-        if (badge) { badge.textContent = '✓ ' + (match.sourceName || match.source); }
+        if (badge) { badge.innerHTML = MH.html`${MH.brut(MH.icon('check', 12))}<span>${match.sourceName || match.source}</span>`; }
     }
 
     // Beaucoup de sources titrent « Chapter 1193 » : répété à côté de
@@ -1982,7 +1983,7 @@
                 <h2 class="chapters-block-title">Tous les chapitres · <span id="chapCount">${chapters.length}</span></h2>
                 <div class="chapters-controls">
                     <input type="search" id="chapSearch" class="chap-search-input" placeholder="Chercher, ou n° + Entrée" enterkeyhint="go" aria-label="Chercher un chapitre ; un numéro suivi d’Entrée y mène" aria-describedby="chapSautInfo">
-                    <button class="chap-sort-btn" id="chapSortBtn" title="Inverser l’ordre">${chapSortAsc ? '↑ Ancien' : '↓ Récent'}</button>
+                    <button class="chap-sort-btn" id="chapSortBtn" title="Inverser l’ordre">${libelleTri()}</button>
                     <button class="chap-sort-btn ic-btn" id="chapSelect" aria-pressed="false" title="Choisir plusieurs chapitres (Maj pour une plage)">${MH.icon('coches', 14)}<span class="chap-mot">Sélectionner</span></button>
                     <!-- Ce qu'on fait de temps en temps : dans un menu, plus en
                          pastilles sur trois rangées. -->
@@ -2102,7 +2103,7 @@
 
         if (markAll) markAll.addEventListener('click', () => marquerLot(chapters, true).catch(() => {}));
 
-        const VIDES = { unread: 'Tout est lu ✓', read: 'Aucun chapitre lu', signets: 'Aucun signet dans cette série', telecharges: 'Aucun chapitre téléchargé sur cet appareil' };
+        const VIDES = { unread: 'Tout est lu', read: 'Aucun chapitre lu', signets: 'Aucun signet dans cette série', telecharges: 'Aucun chapitre téléchargé sur cet appareil' };
         // L'appareil répond après le premier affichage : la liste n'attend pas.
         let telecharges = new Set();
         window.Downloads?.list?.().then(l => {
@@ -2299,7 +2300,7 @@
             sortBtn.addEventListener('click', () => {
                 chapSortAsc = !chapSortAsc;
                 window.Storage?.setPref(PREF_TRI, chapSortAsc ? '1' : '0');
-                sortBtn.textContent = chapSortAsc ? '↑ Ancien' : '↓ Récent';
+                sortBtn.innerHTML = libelleTri();
                 render();
             });
         }
@@ -2309,7 +2310,7 @@
     // ── SIDEBAR ──
     /** « 12 à lire, environ 48 min » : quatre minutes par chapitre, quinze pour un roman. */
     function resteALire(n) {
-        if (!n) return 'À jour ✓';
+        if (!n) return 'À jour';
         const mins = n * (MH.isNovelSource(API.sources.current) ? 15 : 4), h = Math.floor(mins / 60), m = mins % 60;
         return `${n} à lire, environ ${h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`}`;
     }
@@ -2383,7 +2384,7 @@
             clearTimeout(t);
             t = setTimeout(() => {
                 UserData.setNote(manga.id, src, area.value);
-                if (status) { status.textContent = 'Enregistré ✓'; setTimeout(() => { status.textContent = ''; }, 1500); }
+                if (status) { status.textContent = 'Enregistré'; setTimeout(() => { status.textContent = ''; }, 1500); }
             }, 500);
         });
     }
@@ -2414,8 +2415,8 @@
             <div class="rate-stars" role="group" aria-label="Noter cette oeuvre">
                 ${[1,2,3,4,5].map(n => `
                 <span class="rate-star" data-n="${n}">
-                    <span class="rate-star-bg" aria-hidden="true">★</span>
-                    <span class="rate-star-fill" aria-hidden="true" data-fill="${n}" style="--part:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
+                    <span class="rate-star-bg" aria-hidden="true"></span>
+                    <span class="rate-star-fill" aria-hidden="true" data-fill="${n}" style="--part:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%"></span>
                     <button type="button" class="rate-hit rate-hit-half" data-v="${n * 2 - 1}" aria-label="${String(n - 0.5).replace('.', ',')} étoile sur 5"></button>
                     <button type="button" class="rate-hit rate-hit-full" data-v="${n * 2}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"></button>
                 </span>`).join('')}

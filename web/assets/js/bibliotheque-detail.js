@@ -37,7 +37,7 @@
     function tete(s) {
         const pct = s.total > 0 ? Math.min(100, Math.round(s.lus / s.total * 100)) : 0;
         return MH.html`
-            <button type="button" class="header-icon-btn bd-fermer" aria-label="Fermer le panneau" title="Fermer (Échap)">×</button>
+            <button type="button" class="header-icon-btn bd-fermer" aria-label="Fermer le panneau" title="Fermer (Échap)">${MH.brut(MH.icon('fermer', 18))}</button>
             <img class="bd-couv" src="${MH.brut(MH.cover(s.cover, MH.placeholderCover(s.id)))}" alt="">
             <h2 class="bd-titre">${s.titre}</h2>
             <p class="bd-meta">${[s.statut, s.nomSource].filter(Boolean).join(' · ')}</p>

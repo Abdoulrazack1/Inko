@@ -50,7 +50,7 @@
                         <div class="notes-title">Notes de lecture</div>
                         <div class="notes-ctx" id="notesCtx"></div>
                     </div>
-                    <button class="notes-x" data-close aria-label="Fermer">✕</button>
+                    <button class="notes-x" data-close aria-label="Fermer">${MH.icon('fermer', 16)}</button>
                 </header>
                 <div class="notes-list" id="notesList"></div>
                 <form class="notes-composer" id="notesComposer">

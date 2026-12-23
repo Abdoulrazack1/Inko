@@ -989,7 +989,7 @@
         <div class="reader-page-wrapper reader-spread" style="--zoom:${zoom / 100}">
             ${spread}
         </div>
-        <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · sens →←' : ''}</div>`;
+        <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · de droite à gauche' : ''}</div>`;
         armImages(el);
         animerTransition(el, num);
         window.MH?.eclairEncre?.();   // LEC-19

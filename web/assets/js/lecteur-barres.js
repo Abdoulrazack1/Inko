@@ -32,8 +32,8 @@ window.MHLecteur.barres = function (L) {
     function showError(err, suivant) {
         const el = document.getElementById('readerPagesArea');
         if (!el) return;
-        const retour = { libelle: '↩ Retour', onClick: () => history.back() };
-        const versSuivant = suivant ? [{ libelle: `Chapitre ${suivant.chapter} →`, href: L.urlChapitre(suivant, 1) }] : [];
+        const retour = { libelle: 'Retour', onClick: () => history.back() };
+        const versSuivant = suivant ? [{ libelle: `Chapitre ${suivant.chapter}`, href: L.urlChapitre(suivant, 1) }] : [];
         const accueil = { libelle: 'Accueil', href: 'accueil.html' };
 
         if (err instanceof Error) {
@@ -88,19 +88,19 @@ window.MHLecteur.barres = function (L) {
                  porte : un identifiant sans sa source part a la source
                  COURANTE (BUG-01). Ca tenait parce que l'init la pose depuis
                  l'URL, pas parce que le lien etait juste. -->
-            <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">←</span> <span class="toolbar-back-titre">${MH.esc(L.manga.title)}</span></a>
+            <a href="serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">${MH.icon('gauche', 18)}</span> <span class="toolbar-back-titre">${MH.esc(L.manga.title)}</span></a>
             <span class="toolbar-sep" aria-hidden="true">/</span>
             <span class="toolbar-chap">${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(L.currentChap.chapter)}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
         </div>
         <div class="toolbar-center">
-            <button class="reader-icon-btn" ${!prevChap ? 'disabled' : ''} id="btnPrevChap" title="Chapitre précédent (←)" aria-label="Chapitre précédent">‹</button>
+            <button class="reader-icon-btn" ${!prevChap ? 'disabled' : ''} id="btnPrevChap" title="Chapitre précédent (←)" aria-label="Chapitre précédent">${MH.icon('gauche', 18)}</button>
             <select class="reader-chap-select" id="chapSelect" aria-label="Aller à un chapitre">
                 ${asc.slice().reverse().map(c =>
                     `<option value="${MH.esc(c.id)}" ${c.id === L.currentChap.id ? 'selected' : ''}>${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(c.chapter)}${c.title ? ' — ' + MH.esc(c.title) : ''}${dateCourte(c)}</option>`
                 ).join('')}
             </select>
-            <button class="reader-icon-btn" ${!nextChap ? 'disabled' : ''} id="btnNextChap" title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
+            <button class="reader-icon-btn" ${!nextChap ? 'disabled' : ''} id="btnNextChap" title="Chapitre suivant (→)" aria-label="Chapitre suivant">${MH.icon('droite', 18)}</button>
             <!-- LEC-04 : tous les chapitres sur le côté, avec ce qui est lu
                  et téléchargé, filtrables par numéro ou par titre. -->
             <button class="reader-icon-btn" id="btnChapTiroir" title="Liste des chapitres (C)" aria-expanded="false"><span class="sr-only">Liste des chapitres</span>
@@ -127,7 +127,7 @@ window.MHLecteur.barres = function (L) {
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
             <div class="reader-more" data-pop-wrap>
-                <button class="reader-icon-btn" id="btnReaderMore" title="Plus d'actions" aria-label="Plus d'actions" aria-haspopup="menu" aria-expanded="false">⋯</button>
+                <button class="reader-icon-btn" id="btnReaderMore" title="Plus d'actions" aria-label="Plus d'actions" aria-haspopup="menu" aria-expanded="false">${MH.icon('points', 18)}</button>
                 <div class="reader-pop" id="readerMoreMenu" role="menu" hidden>
                     <button class="reader-pop-item reader-pop-telephone" data-presse="btnNotes" role="menuitem">${MH.icon('crayon', 16)}<span>Mes notes de lecture</span></button>
                     <button class="reader-pop-item reader-pop-telephone" data-presse="btnDownload" role="menuitem">${MH.icon('download', 16)}<span>Télécharger ce chapitre</span></button>
@@ -138,9 +138,9 @@ window.MHLecteur.barres = function (L) {
                     <button class="reader-pop-item" id="btnShare" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager ce chapitre</span></button>
                     <div class="reader-pop-zoom">
                         <span>Zoom</span>
-                        <button class="reader-icon-btn" id="btnZoomOut" title="Zoom −" aria-label="Zoom moins">−</button>
+                        <button class="reader-icon-btn" id="btnZoomOut" title="Zoom −" aria-label="Zoom moins">${MH.icon('moins', 16)}</button>
                         <span class="reader-zoom-label" id="zoomLabel">${L.zoom}%</span>
-                        <button class="reader-icon-btn" id="btnZoomIn" title="Zoom +" aria-label="Zoom plus">+</button>
+                        <button class="reader-icon-btn" id="btnZoomIn" title="Zoom +" aria-label="Zoom plus">${MH.icon('plus', 16)}</button>
                     </div>
                 </div>
             </div>

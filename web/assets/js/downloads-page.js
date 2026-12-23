@@ -30,7 +30,7 @@
                 window.Storage?.setPref?.('prechauffeN', parSerie.value);
                 if (window.Storage?.getPref?.('prechauffe') !== '1') { MH.toast?.('Enregistré — coche « Préparer » pour l’activer'); return; }
                 const r = await window.MH?.prechauffe?.lancer({ force: true }).catch(() => null);
-                MH.toast?.(r?.lance && r.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Enregistré ✓');
+                MH.toast?.(r?.lance && r.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Enregistré');
             });
         }
 
@@ -469,7 +469,7 @@
                         { mangaId: meta.mangaId, chapterId: id, chapterNum: meta.chapterNum,
                           mangaTitle: meta.mangaTitle, cover: meta.cover, source: meta.source },
                         pages.map(u => ({ url: u })));
-                    MH.toast?.('Chapitre retéléchargé ✓');
+                    MH.toast?.('Chapitre retéléchargé');
                     render();
                 },
             });
@@ -489,7 +489,7 @@
                     meta.pages.map(u => ({ url: u })),
                     (d, n) => { if (prog) prog.textContent = `${Math.round(d / n * 100)}%`; }
                 );
-                MH.toast?.(r?.failed ? `Toujours ${r.failed} page(s) manquante(s)` : 'Chapitre complété ✓');
+                MH.toast?.(r?.failed ? `Toujours ${r.failed} page(s) manquante(s)` : 'Chapitre complété');
             } catch (e) {
                 MH.toast?.(e.message === '__cancelled__' ? 'Relance annulée' : 'Erreur : ' + e.message);
             }

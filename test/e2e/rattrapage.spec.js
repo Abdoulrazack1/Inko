@@ -30,7 +30,7 @@ test('des séries retirées reviennent depuis le menu de la bibliothèque', asyn
     const boite = page.getByRole('dialog', { name: 'Retraits et changements récents' });
     await expect(boite).toContainText('2 séries retirées');
     await boite.locator('[data-lot]').first().click();
-    await expect(boite.locator('[data-lot]').first()).toHaveText('Annulé ✓');
+    await expect(boite.locator('[data-lot]').first()).toHaveText('Annulé');
     expect(await presents()).toBe(2);
 
     // Fermer recharge la bibliothèque : les séries y sont de nouveau.

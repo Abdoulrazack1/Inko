@@ -60,6 +60,15 @@ html[data-theme="contrast"] .affiche, html[data-encre] .affiche { border: 1px so
 html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
 html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
 
+/* Un dessin posé par la feuille : la coche d'un choix, l'étoile d'une note. */
+:root {
+  --trace-coche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --trace-etoile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' %3E%3Cpath d='m12 2 3.1 6.3 6.9 1-5 4.8 1.2 6.9-6.2-3.2L5.8 21 7 14.1 2 9.3l6.9-1z'/%3E%3C/svg%3E");
+}
+.mh-icon { vertical-align: -.18em; }
+.stars { display: inline-block; width: 5.6em; height: 1.12em; vertical-align: -.16em; background: linear-gradient(to right, var(--amber-text) var(--part, 0%), var(--bg4) var(--part, 0%)); forced-color-adjust: none; font-size: var(--t-s);
+  -webkit-mask: var(--trace-etoile) 0 0 / 1.12em 1.12em repeat-x; mask: var(--trace-etoile) 0 0 / 1.12em 1.12em repeat-x; }
+
 /* Une icône qui dit « c’est fait ». */
 .icone-faite { color: var(--green-text); }
 

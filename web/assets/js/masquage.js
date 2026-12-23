@@ -144,7 +144,7 @@
             ${d.genres.length
                 ? MH.html`<ul class="masq-genres">${d.genres.map((g) => MH.html`<li>
                     <span>${g}</span>
-                    <button type="button" class="masq-x" data-retablir-genre="${g}" aria-label="Ne plus masquer « ${g} »">×</button>
+                    <button type="button" class="masq-x" data-retablir-genre="${g}" aria-label="Ne plus masquer « ${g} »">${MH.brut(MH.icon('fermer', 14))}</button>
                   </li>`)}</ul>`
                 : MH.html`<p class="masq-vide">Aucun genre masqué.</p>`}
             <h3 class="masq-titre">Œuvres écartées</h3>

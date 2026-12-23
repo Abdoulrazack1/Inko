@@ -231,6 +231,7 @@
 .lib2-card:is(.selected, .pris) .lib2-cover::after { content:''; position:absolute; top:0; right:0; bottom:0; left:0;
     border:2px solid var(--accent); pointer-events:none; }
 .lib2-card.selected .lib2-check { background:var(--accent); box-shadow:none; }
+.lib2-check.on::after { content:""; width:14px; height:14px; background:currentColor; -webkit-mask:var(--trace-coche) center / contain no-repeat; mask:var(--trace-coche) center / contain no-repeat; }
 /* Une barre flottante est un calque : l’ombre y est légitime, le verre
    non. Le flou ramassait la grille de couvertures en une bouillie
    colorée sous les boutons ; un aplat opaque les laisse lisibles. */
@@ -525,7 +526,9 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
 }
 .lib-groupe-tete:hover, .lib-groupe-tete:focus-visible { background: var(--bg3); }
-.lib-groupe-chevron { width: 1em; color: var(--text3); }
+.lib-groupe-chevron { display: inline-flex; color: var(--text3); }
+.lib-groupe-chevron svg { transition: transform var(--transition); }
+[aria-expanded="false"] > .lib-groupe-chevron svg { transform: rotate(-90deg); }
 .lib-groupe-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lib-groupe-n { color: var(--text3); font-weight: 400; font-size: var(--t-s); }
 @media (pointer: coarse) { .lib-groupe-tete { min-height: 44px; } }

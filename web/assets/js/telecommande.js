@@ -98,8 +98,8 @@
         boite.innerHTML = `
             <div class="mh-tc-etat" id="mhTcEtat">Recherche d’un écran…</div>
             <div class="mh-tc-pave">
-                <button class="btn btn-ghost" data-tc="page-precedente" aria-label="Page précédente">‹</button>
-                <button class="btn btn-primary" data-tc="page-suivante" aria-label="Page suivante">›</button>
+                <button class="btn btn-ghost" data-tc="page-precedente" aria-label="Page précédente">${MH.icon('gauche', 22)}</button>
+                <button class="btn btn-primary" data-tc="page-suivante" aria-label="Page suivante">${MH.icon('droite', 22)}</button>
             </div>
             <div class="mh-tc-rangee">
                 <button class="btn btn-ghost btn-sm" data-tc="chapitre-precedent">⟨ Chapitre</button>

@@ -122,7 +122,7 @@
             const a = document.createElement('a');
             a.href = url; a.download = `inko-sauvegarde-chiffree-${new Date().toISOString().slice(0, 10)}.json`;
             a.click(); setTimeout(() => URL.revokeObjectURL(url), 30000);
-            MH.toast?.('Sauvegarde chiffrée téléchargée ✓ — garde ta phrase de passe');
+            MH.toast?.('Sauvegarde chiffrée téléchargée. Garde ta phrase de passe.');
             return true;
         } catch (e) { MH.toastErreur?.(e); return false; }
     }

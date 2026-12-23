@@ -296,7 +296,7 @@
                 const fait = p.restantes ? false : await rapatrier();
                 poserEtat({ derniere: Date.now(), erreur: p.restantes ? 'Envoi interrompu' : null });
                 annoncer();
-                if (manuel) window.MH?.toast?.(fait ? 'Synchronisé avec ton PC ✓' : 'Synchronisation partielle — nouvel essai bientôt');
+                if (manuel) window.MH?.toast?.(fait ? 'Synchronisé avec ton PC' : 'Synchronisation partielle — nouvel essai bientôt');
                 // Les pages déjà affichées gardent l'ancien état : on le leur dit.
                 if (fait && (p.envoyees || manuel)) window.dispatchEvent(new CustomEvent('inko:synchro', { detail: p }));
                 return { ok: true, ...p };

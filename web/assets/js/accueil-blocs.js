@@ -148,9 +148,9 @@
         const peindre = (focus) => {
             corps.innerHTML = MH.html`<ul class="accueil-blocs">${etat.ordre.map((id, i) => MH.html`<li>
                 <label><input type="checkbox" data-bloc="${id}" ${etat.caches.includes(id) ? '' : 'checked'}><span>${nomBloc(id)}</span></label>
-                <button type="button" class="btn btn-ghost btn-sm" data-sens="-1" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter : ${nomBloc(id)}">↑</button>
-                <button type="button" class="btn btn-ghost btn-sm" data-sens="1" data-i="${i}" ${i < etat.ordre.length - 1 ? '' : 'disabled'} aria-label="Descendre : ${nomBloc(id)}">↓</button>
-                ${BLOCS[id] ? '' : MH.html`<button type="button" class="btn btn-ghost btn-sm" data-retirer="${id}" aria-label="Retirer le rayon : ${nomBloc(id)}">✕</button>`}</li>`)}</ul>
+                <button type="button" class="btn btn-ghost btn-sm" data-sens="-1" data-i="${i}" ${i ? '' : 'disabled'} aria-label="Monter : ${nomBloc(id)}">${MH.brut(MH.icon('haut', 16))}</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-sens="1" data-i="${i}" ${i < etat.ordre.length - 1 ? '' : 'disabled'} aria-label="Descendre : ${nomBloc(id)}">${MH.brut(MH.icon('chevron', 16))}</button>
+                ${BLOCS[id] ? '' : MH.html`<button type="button" class="btn btn-ghost btn-sm" data-retirer="${id}" aria-label="Retirer le rayon : ${nomBloc(id)}">${MH.brut(MH.icon('fermer', 16))}</button>`}</li>`)}</ul>
                 <p class="accueil-blocs-note">Un bloc sans contenu ne s’affiche pas, même coché.</p>
                 ${etat.rayons.length < RAYONS_MAX ? MH.html`<form class="accueil-rayon-ajout">
                     <h3 class="accueil-rayon-titre">Ajouter un rayon de ma bibliothèque</h3>
