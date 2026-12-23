@@ -662,6 +662,11 @@ router.post  ('/me/backups/:file/verifier', auth.authRequired, adminRequired, pa
 const Emplacements = require('../controllers/emplacements.controller');
 router.get   ('/app/emplacements',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.lire);
 router.post  ('/app/emplacements/:cle/ouvrir',  auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Emplacements.ouvrir);
+// INT-08 : Discord tourne sur l'ordinateur qui héberge Inko, le réglage s'y fait.
+const Discord = require('../controllers/presence-discord.controller');
+router.get   ('/app/discord',       auth.authRequired, adminRequired, pasDepuisUnAppareil, Discord.lire);
+router.put   ('/app/discord',       auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ actif: T.booleen().requis(), application: T.texte(40), titre: T.booleen(), langue: T.texte(5) }), Discord.regler);
+router.post  ('/app/discord/essai', auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Discord.essayer);
 const Distante = require('../controllers/sauvegarde-distante.controller');
 router.get   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, Distante.lire);
 router.put   ('/app/sauvegarde-distante',           auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ url: T.texte(2048), utilisateur: T.texte(255), motDePasse: T.texte(1024), phrase: T.texte(1024) }), Distante.regler);

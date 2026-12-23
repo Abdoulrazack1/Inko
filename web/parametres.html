@@ -1040,6 +1040,40 @@
       </div>
     </div>
 
+    <!-- INT-08 : ce qu'on lit, montré sur Discord -->
+    <div class="set-card" data-groupe="hub" id="cardDiscord" hidden>
+      <h2>Présence Discord</h2>
+      <div class="sub">Ton profil Discord montre la série que tu lis sur cet ordinateur. Rien n’est montré en lecture privée, ni pour une série cachée, archivée ou d’une source pour adultes.</div>
+      <div class="set-row">
+        <div>
+          <label class="set-row-label" for="dcApplication">Identifiant de l’application</label>
+          <div class="set-row-desc">Crée une application gratuite sur <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">le site de Discord</a>, nomme-la « Inko » et colle son identifiant ici.</div>
+        </div>
+        <input type="text" class="champ dc-champ" id="dcApplication" inputmode="numeric" maxlength="20" autocomplete="off" placeholder="17 à 20 chiffres">
+      </div>
+      <div class="set-row set-row--bascule">
+        <div>
+          <div class="set-row-label" id="dcActifNom">Montrer ce que je lis</div>
+          <div class="set-row-desc" id="dcActifAide">Le statut s’efface dix minutes après la dernière page.</div>
+        </div>
+        <input type="checkbox" class="bascule" id="dcActif" aria-labelledby="dcActifNom" aria-describedby="dcActifAide">
+      </div>
+      <div class="set-row set-row--bascule">
+        <div>
+          <div class="set-row-label" id="dcTitreNom">Donner le titre</div>
+          <div class="set-row-desc" id="dcTitreAide">Sinon, Discord dit seulement « Un manga » ou « Un roman ».</div>
+        </div>
+        <input type="checkbox" class="bascule" id="dcTitre" aria-labelledby="dcTitreNom" aria-describedby="dcTitreAide">
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Essayer</div>
+          <div class="set-row-desc" id="dcEtat" role="status">Montre une ligne d’essai pendant une minute. Discord doit être ouvert.</div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnDcEssai">Essayer</button>
+      </div>
+    </div>
+
     <!-- AIDE -->
     <div class="set-card" data-groupe="aide">
       <h2>Guides et diagnostic</h2>
@@ -1140,6 +1174,7 @@
   <script src="assets/js/parametres-sommaire.js"></script>
   <script src="assets/js/jetons-api.js"></script>
   <script src="assets/js/home-assistant.js"></script>
+  <script src="assets/js/presence-discord.js"></script>
   <script src="assets/js/depuis-navigateur.js"></script>
   <script src="assets/js/feuille.js"></script>
   <script src="assets/js/verrou.js"></script>

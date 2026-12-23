@@ -13438,6 +13438,137 @@
         }
       }
     },
+    "/app/discord": {
+      "get": {
+        "summary": "La présence Discord : allumée, et reliée ou non",
+        "x-summary-en": "Discord presence: on or off, and connected or not",
+        "operationId": "Discord_lire",
+        "tags": [
+          "Réglages et données"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "put": {
+        "summary": "Règle ce que Discord montre de tes lectures",
+        "x-summary-en": "Sets what Discord shows of your reading",
+        "operationId": "Discord_regler",
+        "tags": [
+          "Réglages et données"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "actif": {
+                    "type": "boolean"
+                  },
+                  "application": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "titre": {
+                    "type": "boolean"
+                  },
+                  "langue": {
+                    "type": "string",
+                    "maxLength": 5
+                  }
+                },
+                "required": [
+                  "actif"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/app/discord/essai": {
+      "post": {
+        "summary": "Montre une ligne d’essai sur Discord pendant une minute",
+        "x-summary-en": "Shows a test line on Discord for one minute",
+        "operationId": "Discord_essayer",
+        "tags": [
+          "Réglages et données"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/app/sauvegarde-distante": {
       "get": {
         "summary": "L’état de la copie vers un autre endroit",
