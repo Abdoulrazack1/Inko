@@ -4,6 +4,7 @@
 const fs = require('fs');
 const { demarrer } = require('./_jetable');
 const { lancerNavigateur } = require('./_navigateur');
+const rejeu = require('./_rejeu');
 
 const SENSIBLE = /\/api\/(app\/update|auth\/google-config|anilist\/config|extensions\/update|extensions\/[^/]+\/(uninstall|reinstall)|me\/avatar|spotify\/)/;
 const BRUIT = /net::ERR_FAILED|Failed to load resource|ERR_BLOCKED|ERR_ABORTED|ERR_INTERNET_DISCONNECTED/;
@@ -38,7 +39,8 @@ async function contexte(nav, J, { mobile = false, largeur, hauteur, theme, accen
         const u = route.request().url();
         if (u.startsWith(J.url) || u.startsWith('data:') || u.startsWith('blob:')) {
             if (route.request().method() !== 'GET' && SENSIBLE.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"bloque":"sonde"}' });
-            return route.continue();
+            const rejouee = J.rejeu && route.request().method() === 'GET' && rejeu.reponse(u);
+            return rejouee ? route.fulfill({ status: 200, ...rejouee }) : route.continue();
         }
         if (externes) try { const h = new URL(u).host; externes.set(h, (externes.get(h) || 0) + 1); } catch (e) { /* url */ }
         return route.abort();
@@ -46,13 +48,14 @@ async function contexte(nav, J, { mobile = false, largeur, hauteur, theme, accen
     return c;
 }
 
+/** 403 ou 502 à 504 sur ce que le hub relaie : le site tiers n'a pas répondu à la machine d'essai, la page n'y est pour rien. */
+const siteAbsent = (r) => (r.status() === 403 || r.status() > 501) && /\/api\/(v1\/)?(sources\/[^/]+\/(mangas|chapters)|search-all|tendances|parcours\/[^/]+\/couvertures)\b/.test(r.url());
+
 /** Collecte exceptions, erreurs console et réponses d'API en échec d'une page. */
 function surveiller(page) {
     const e = { exceptions: [], console: [], ko: [], dialogues: 0, popups: 0 };
     page.on('pageerror', x => e.exceptions.push(String(x.message).slice(0, 200)));
     page.on('console', m => { if (m.type() === 'error' && !BRUIT.test(m.text())) e.console.push(m.text().slice(0, 200)); });
-    // 502 à 504 sur /api/sources : le site de la source n'a pas répondu à la machine d'essai.
-    const siteAbsent = (r) => r.status() > 501 && /\/api\/(v1\/)?(sources|search-all)\//.test(r.url());
     page.on('response', r => { if (r.status() >= 500 && !siteAbsent(r) && /\/api\//.test(r.url()) && !/\/api\/img/.test(r.url()) && !/fixture-/.test(r.url())) e.ko.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
     page.on('dialog', d => { e.dialogues++; d.dismiss().catch(() => { }); });
     page.on('popup', p => { e.popups++; p.close().catch(() => { }); });
@@ -93,6 +96,7 @@ async function semer(J, { favoris = 36 } = {}) {
 }
 
 /** Une œuvre et un roman réels (lecture seule côté source) pour les pages de lecture. */
+/** Une série et un roman lus sur leurs sites ; sans réponse, la source rejouée prend le relais. */
 async function oeuvresReelles(J) {
     const prem = async (src, q) => {
         const r = await J.api('GET', `/sources/${src}/mangas/search?q=${encodeURIComponent(q)}&limit=3`);
@@ -102,7 +106,10 @@ async function oeuvresReelles(J) {
         const cs = c.json && (c.json.results || c.json.chapters || c.json);
         return Array.isArray(cs) && cs.length ? { source: src, id: o.id, titre: o.title, chapitres: cs } : null;
     };
-    return { manga: await prem('weebcentral', 'one punch man'), roman: await prem('novelfull', 'shadow slave') };
+    const [manga, roman] = [await prem('weebcentral', 'one punch man'), await prem('novelfull', 'shadow slave')];
+    if (manga && roman) return { manga, roman };
+    J.rejeu = true;   // lu par `contexte` : tout ce qui vient d'une source est rejoué
+    return rejeu.oeuvres();
 }
 
 /** Adresse de chaque page, avec les paramètres dont elle a besoin. */
@@ -121,4 +128,4 @@ function adresses(ctx, d = {}) {
     return pages(ctx).map(f => [f, carte[f] === undefined ? f : carte[f]]).filter(([, u]) => u);
 }
 
-module.exports = { ouvrir, contexte, surveiller, semer, oeuvresReelles, adresses, pages, lireValeursBrutes, BRUIT };
+module.exports = { ouvrir, contexte, surveiller, semer, oeuvresReelles, adresses, pages, lireValeursBrutes, BRUIT, siteAbsent };

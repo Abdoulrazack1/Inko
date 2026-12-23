@@ -24,7 +24,7 @@ module.exports = {
                     await aller();
                     const m = await p.evaluate(async () => {
                         const nom = (e) => ((e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 26) || e.tagName.toLowerCase() + (e.id ? '#' + e.id : '.' + String(e.className).split(/\s+/)[0]));
-                        const vis = (e) => { const s = getComputedStyle(e); return e.getClientRects().length && s.visibility !== 'hidden' && +s.opacity > .05; };
+                        const vis = (e) => { const s = getComputedStyle(e); if (e.checkVisibility && !e.checkVisibility()) return false;   /* un pli refermé garde ses mesures */ return e.getClientRects().length && s.visibility !== 'hidden' && +s.opacity > .05; };
                         // le dock musical et les astuces flottantes sont mesurés à part (boutons.js)
                         const cibles = [...document.querySelectorAll('button,a[href],input,select,[role=button],[role=tab],summary')].filter(vis).filter(e => !e.closest('#inko-music,[class*=astuce]'));
                         const dansTexte = (e) => e.tagName === 'A' && e.parentElement && /^(P|LI|SPAN|SMALL|TD)$/.test(e.parentElement.tagName) && e.parentElement.textContent.trim().length > e.textContent.trim().length + 12;

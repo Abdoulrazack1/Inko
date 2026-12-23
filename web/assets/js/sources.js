@@ -179,7 +179,7 @@
         etat.admin = API.user?.role === 'admin';
 
         // Les extensions désinstallées, pour les remettre (admins).
-        const retirees = etat.admin ? await API.sources.uninstalled().catch(() => []) : [];
+        const retirees = etat.admin ? await API.sources.uninstalled().then((r) => (Array.isArray(r) ? r : []), () => []) : [];
         const mangas = sources.filter((s) => !estTexte(s)), textes = sources.filter(estTexte);
         el.innerHTML = MH.html`${soucis()}
             ${groupe('Mangas', mangas.length, mangas.map(carte))}

@@ -26,11 +26,11 @@ module.exports = {
                     const l = [...document.querySelectorAll('a[href]')].map(a => ({ vers: (a.getAttribute('href') || '').split(/[?#]/)[0].replace(/^\.?\//, ''), zone: a.closest('footer,#footer-slot') ? 'pied' : a.closest('header,nav,#header-slot') ? 'entete' : 'corps' })).filter(x => /\.html$/.test(x.vers));
                     const nav = [...document.querySelectorAll('header a[href], nav a[href], .bottom-nav a[href]')].filter(a => (a.getAttribute('href') || '').split(/[?#]/)[0].endsWith(f) && !a.matches('.logo,[class*=logo]'));
                     const marque = nav.some(a => a.getAttribute('aria-current') || /\b(active|on|current|actif)\b/.test(a.className) || (a.parentElement && /\b(active|current)\b/.test(a.parentElement.className)));
-                    const retour = [...document.querySelectorAll('main a, main button, .toolbar-back, .breadcrumb, [class*=fil], a.back, [aria-label*="etour"]')].filter(e => u.vis(e) && !u.hors(e) && /←|‹|retour|revenir|toutes mes|ma bibliothèque|back|breadcrumb/i.test(e.textContent + ' ' + (e.getAttribute('aria-label') || '') + ' ' + e.className) && e.id !== 'btnBackTop').length;
+                    const retour = [...document.querySelectorAll('main a, main button, .mh-ariane a, .appbar-retour, .toolbar-back, .breadcrumb, [class*=fil], a.back, [aria-label*="etour"]')].filter(e => u.vis(e) && !u.hors(e) && /←|‹|retour|revenir|toutes mes|ma bibliothèque|back|breadcrumb/i.test(e.textContent + ' ' + (e.getAttribute('aria-label') || '') + ' ' + e.className) && e.id !== 'btnBackTop').length + [...document.querySelectorAll('.mh-ariane a')].filter(u.vis).length;
                     const h1 = [...document.querySelectorAll('h1')].find(u.vis);
-                    return { l, dansNav: nav.length > 0, marque, retour, titre: document.title, h1: h1 ? h1.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : '' };
+                    return { l, dansNav: nav.some((a) => a.closest('.header-nav, .mobile-nav, .bottom-nav')), marque, retour, titre: document.title, h1: h1 ? h1.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : '' };
                 }, f);
-                liens[f] = r.l; titres[f] = r.titre;
+                liens[f] = r.l; if (p.url().includes(f)) titres[f] = r.titre;   // sans fichier à ouvrir, certaines pages renvoient ailleurs
                 if (r.dansNav && !r.marque) T('moyenne', 'UX-NAV-REPERE', `${f} : la navigation n'indique pas qu'on est sur cette page`, '', 'aria-current="page" et style actif.', { fichier: f });
                 if (SECONDAIRES.test(f) && !r.retour) T('moyenne', 'UX-NAV-SANS-RETOUR', `${f} : aucun moyen visible de revenir au niveau supérieur`, '', 'Lien « ← … » ou fil d\'Ariane.', { fichier: f });
                 if (!r.titre || /^inko$/i.test(r.titre.trim())) T('basse', 'UX-NAV-TITRE-VAGUE', `${f} : titre d'onglet « ${r.titre} »`, '', '« Page — Inko ».', { fichier: f });
@@ -38,11 +38,15 @@ module.exports = {
             const doubles = Object.entries(Object.entries(titres).reduce((m, [f, t]) => ((m[t] = (m[t] || []).concat(f)), m), {})).filter(([, l]) => l.length > 1);
             if (doubles.length) T('basse', 'UX-NAV-TITRES-DOUBLES', `${doubles.length} titre(s) d'onglet partagés par plusieurs pages`, doubles.map(([t, l]) => `« ${t} » : ${l.join(', ')}`).join('\n'), 'Un titre propre à chaque page.');
             const toutes = E.pages(ctx).filter(f => !/^(index|offline|systeme)\.html$/.test(f));   // systeme : la page de l'atelier
+            // « Plus » (Ctrl+K au clavier) mène partout en deux gestes depuis n'importe quelle page.
+            for (const [, vers] of ctx.lire(ctx.abs('web', 'assets', 'js', 'palette.js')).matchAll(/go: '([a-z-]+\.html)'/g)) (liens['accueil.html'] ||= []).push({ vers, zone: 'plus' });
             const profondeur = { 'accueil.html': 0 }; const file = ['accueil.html'];
             while (file.length) { const f = file.shift(); for (const x of liens[f] || []) { if (x.zone === 'pied') continue; if (profondeur[x.vers] === undefined && toutes.includes(x.vers)) { profondeur[x.vers] = profondeur[f] + 1; file.push(x.vers); } } }
             const viaPied = new Set(Object.values(liens).flat().filter(x => x.zone === 'pied').map(x => x.vers));
             const codes = [...ctx.parcourir(ctx.abs('web', 'assets', 'js'), ctx.ext('.js'))].map(ctx.lire).join('\n');
-            const orphelines = toutes.filter(f => profondeur[f] === undefined);
+            // Ces pages-là s'ouvrent avec quelque chose (un fichier, une réponse, un chapitre) : seules, elles n'auraient rien à montrer.
+            const AVEC_CONTEXTE = /^(anilist|suivi-retour|connexion|comparer|lecture|chapitre|localreader|ecouter|doublons)\.html$/;
+            const orphelines = toutes.filter(f => profondeur[f] === undefined && !AVEC_CONTEXTE.test(f));
             for (const f of orphelines) { const pied = viaPied.has(f), code = codes.includes(f); T(pied ? 'basse' : code ? 'basse' : 'haute', 'UX-NAV-ORPHELINE', `${f} : ${pied ? 'accessible seulement par le pied de page' : code ? 'aucun lien permanent (seulement atteinte par une action)' : 'aucun chemin ne mène à cette page'}`, '', 'Lui donner une place dans la navigation, ou la retirer.', { fichier: f }); }
             const loin = Object.entries(profondeur).filter(([, d]) => d > 2);
             if (loin.length) T('basse', 'UX-NAV-PROFONDE', `${loin.length} page(s) à plus de deux clics de l'accueil`, loin.map(([f, d]) => `${f} : ${d}`).join('\n'), 'Raccourcir le chemin.');
@@ -77,7 +81,7 @@ module.exports = {
             for (const [f, url, geste, lire, nom] of [
                 ['bibliotheque.html', 'bibliotheque.html', async (p) => p.click('#btnViewList, [data-view="list"]', { timeout: 1500 }), () => !!document.querySelector('#btnViewList[aria-pressed="true"], [data-view="list"].on, [data-view="list"].active, .lib2-grid.list, .lib2-liste'), 'la vue en liste'],
                 ['bibliotheque.html', 'bibliotheque.html', async (p) => p.click('[data-tab="bookmarks"]', { timeout: 1500 }), () => !!document.querySelector('[data-tab="bookmarks"].on, [data-tab="bookmarks"].active, [data-tab="bookmarks"][aria-selected="true"]'), 'l\'onglet « Signets »'],
-                ['catalogue.html', 'catalogue.html', async (p) => { await p.fill('#catSearch, input[type=search], main input[type=text]', 'naruto', { timeout: 1500 }); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); }, () => [...document.querySelectorAll('main input')].some(i => /naruto/i.test(i.value)), 'la recherche saisie'],
+                ['catalogue.html', 'catalogue.html', async (p) => { await p.fill('#catSearch', 'naruto', { timeout: 1500 }); await p.keyboard.press('Enter'); await p.waitForTimeout(1500); }, () => [...document.querySelectorAll('main input')].some(i => /naruto/i.test(i.value)), 'la recherche saisie'],
                 ['notes.html', 'notes.html', async (p) => p.getByText('Par série', { exact: true }).click({ timeout: 1500 }), () => [...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Par série' && /on|active/.test(b.className + (b.getAttribute('aria-selected') || b.getAttribute('aria-pressed') || '').replace('true', 'on'))), 'la vue « Par série »'],
                 ['parametres.html', 'parametres.html', async (p) => p.evaluate(() => window.scrollTo(0, 1500)), () => scrollY > 800, 'la section consultée'],
             ]) {

@@ -107,3 +107,27 @@ test.describe('tablette', () => {
         });
     }
 });
+
+// Une page sans entrée à elle allume celle dont elle dépend.
+test('l’aide et le quoi de neuf allument « Paramètres », les fichiers « Bibliothèque »', async ({ page }) => {
+    for (const [adresse, mot] of [['/aide.html', 'Paramètres'], ['/versions.html', 'Paramètres'], ['/import.html', 'Bibliothèque']]) {
+        await ouvrir(page, 1440, 900, adresse);
+        const allumees = nav(page).locator('a[aria-current]');
+        await expect(allumees, adresse).toHaveCount(1);
+        await expect(allumees).toHaveText(mot);
+        await expect(allumees).toHaveAttribute('aria-current', 'true');
+    }
+});
+
+// Sous 16 px, l'iPhone zoome toute la page quand on ouvre la liste.
+test('au téléphone, les listes et les champs font au moins 16 px', async ({ browser }) => {
+    const telephone = await browser.newContext({ serviceWorkers: 'block', locale: 'fr-FR', isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+    const page = await telephone.newPage();
+    for (const adresse of ['/catalogue.html', '/sources.html', '/serie.html?id=ref-0&source=weebcentral']) {
+        await ouvrir(page, 390, 844, adresse);
+        await expect(page.locator('main select:visible').first()).toBeVisible();
+        const petites = await page.locator('select:visible, input:not([type=checkbox], [type=radio], [type=range], [type=date], [type=color]):visible').evaluateAll((l) => l.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.id || e.className));
+        expect(petites, adresse).toEqual([]);
+    }
+    await telephone.close();
+});

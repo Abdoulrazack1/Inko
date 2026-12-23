@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { lancerNavigateur } = require('./_navigateur');
 const { demarrer } = require('./_jetable');
+const { siteAbsent } = require('./_explore');
 
 const SAUTER = /(installer la mise|mettre à jour l.app|mise à jour de l.app|quitter|fermer l.application|se déconnecter|déconnexion|désinstaller)/i;
 const BLOQUE_ECRITURE = /\/api\/(app\/update|auth\/google-config|anilist\/config|extensions\/update|extensions\/[^/]+\/(uninstall|reinstall)|me\/avatar|spotify\/)/;
@@ -86,10 +87,11 @@ module.exports = {
                     page.on('console', m => { if (m.type() === 'error' && !/net::ERR_FAILED|Failed to load resource|ERR_BLOCKED/.test(m.text())) evt.console.push(m.text().slice(0, 160)); });
                     page.on('pageerror', e => evt.exceptions.push(String(e.message).slice(0, 160)));
                     page.on('request', r => { if (/\/api\//.test(r.url()) && !/\/api\/img/.test(r.url())) evt.reqs++; });
-                    page.on('response', r => { if (r.status() >= 400 && /\/api\//.test(r.url()) && !/\/api\/img/.test(r.url()) && !/fixture-/.test(r.url())) evt.ko.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
+                    page.on('response', r => { if (r.status() >= 400 && !siteAbsent(r) && /\/api\//.test(r.url()) && !/\/api\/img/.test(r.url()) && !/fixture-/.test(r.url())) evt.ko.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
                     page.on('dialog', d => { evt.dialogues++; d.dismiss().catch(() => { }); });
                     page.on('popup', p => { evt.popups++; p.close().catch(() => { }); });
                     page.on('download', () => { evt.telechargements++; });
+                    page.on('filechooser', () => { evt.popups++; });   // le choix d'un fichier est un effet
                     const rel = { page: f, profil: nomProfil, controles: [], clics: 0 };
                     try {
                         await page.goto(`${J.url}/${cible}`, { waitUntil: 'load', timeout: 30000 });
@@ -101,7 +103,7 @@ module.exports = {
                             const sortie = [];
                             [...document.querySelectorAll(SEL)].forEach((e, i) => {
                                 if (!vis(e)) return;
-                                try { e.scrollIntoView({ block: 'center', inline: 'center' }); } catch (x) { /* ok */ }
+                                try { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); } catch (x) { /* ok */ }
                                 const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
                                 const cx = Math.min(Math.max(r.left + r.width / 2, 1), innerWidth - 1), cy = Math.min(Math.max(r.top + r.height / 2, 1), innerHeight - 1);
                                 const top = document.elementFromPoint(cx, cy);
@@ -128,10 +130,11 @@ module.exports = {
                             const petits = liste.filter(c => (c.l < 32 || c.h < 32) && !c.desactive && c.tag !== 'a' || ((c.l < 24 || c.h < 24) && c.tag === 'a' && c.nom));
                             if (petits.length > 4) ctx.trouver({ gravite: 'basse', id: 'BTN-CIBLE-PETITE', categorie: 'mobile', titre: `${f} : ${petits.length} cibles tactiles trop petites (< 32 px)`, fichier: f, detail: petits.slice(0, 8).map(c => `${c.nom || c.tag} ${c.l}×${c.h}`).join('\n'), correctif: 'Zone tactile ≥ 44×44 (padding ou ::before invisible).', effort: 'M' });
                         }
-                        // liens : vides, ancres mortes
+                        // liens : vides, ancres mortes (l'aide et la référence de l'API ouvrent leurs sujets elles-mêmes)
+                        const parAdresse = /^(aide|reference-api)\.html$/.test(f);
                         for (const c of liste.filter(c => c.tag === 'a')) {
                             if (c.href === '#' || /^javascript:/i.test(c.href) || c.href === '') ctx.trouver({ gravite: 'basse', id: 'LIEN-VIDE', categorie: 'bug', titre: `${f} : lien « ${c.nom} » sans destination (${c.href || 'href vide'})`, fichier: f, effort: 'S' });
-                            else if (c.href.startsWith('#') && c.href.length > 1) { const ok = await page.evaluate((id) => !!document.getElementById(id) || !!document.getElementsByName(id)[0], c.href.slice(1)); if (!ok) ctx.trouver({ gravite: 'moyenne', id: 'LIEN-ANCRE-MORTE', categorie: 'bug', titre: `${f} : l'ancre ${c.href} (« ${c.nom} ») n'existe pas`, fichier: f, effort: 'S' }); }
+                            else if (!parAdresse && c.href.startsWith('#') && c.href.length > 1) { const ok = await page.evaluate((id) => !!document.getElementById(id) || !!document.getElementsByName(id)[0], c.href.slice(1)); if (!ok) ctx.trouver({ gravite: 'moyenne', id: 'LIEN-ANCRE-MORTE', categorie: 'bug', titre: `${f} : l'ancre ${c.href} (« ${c.nom} ») n'existe pas`, fichier: f, effort: 'S' }); }
                         }
                         const texte = await page.evaluate(() => document.body.innerText.trim().length);
                         rel.texte = texte;
@@ -156,9 +159,11 @@ module.exports = {
                                 const avant = { url: page.url(), reqs: evt.reqs, ko: evt.ko.length, con: evt.console.length, exc: evt.exceptions.length, dlg: evt.dialogues, pop: evt.popups, dl: evt.telechargements };
                                 let etat;
                                 try {
-                                    etat = await page.evaluate(({ SEL, i }) => {
+                                    etat = await page.evaluate(async ({ SEL, i }) => {
                                         const e = document.querySelectorAll(SEL)[i]; if (!e) return null;
-                                        e.scrollIntoView({ block: 'center', inline: 'center' });
+                                        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+                                        await new Promise((ok) => setTimeout(ok, 120));   // la page peut encore grandir sous le contrôle
+                                        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
                                         const r = e.getBoundingClientRect();
                                         window.__sondeMut = 0;
                                         if (!window.__sondeObs) { window.__sondeObs = new MutationObserver(m => { window.__sondeMut += m.length; }); window.__sondeObs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); }

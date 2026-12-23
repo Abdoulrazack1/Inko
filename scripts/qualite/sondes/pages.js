@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const http = require('http');
 const { lancerNavigateur } = require('./_navigateur');
+const { siteAbsent } = require('./_explore');
 
 module.exports = {
     nom: 'pages',
@@ -30,10 +31,11 @@ module.exports = {
             for (const f of pages) {
                 const page = await contexte.newPage();
                 const rel = { page: f, profil: nomProfil, erreursConsole: [], erreursPage: [], reseauKO: [], octets: 0, requetes: 0, hotes: new Set() };
-                page.on('console', m => { if (m.type() === 'error') rel.erreursConsole.push(m.text().slice(0, 200)); });
+                // « Failed to load resource » : les requêtes en échec ont leur propre relevé.
+                page.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) rel.erreursConsole.push(m.text().slice(0, 200)); });
                 page.on('pageerror', e => rel.erreursPage.push(String(e.message).slice(0, 200)));
                 page.on('requestfailed', r => { const u = r.url(); if (!/\/api\/img\?|fonts\.g|doubleclick|google-analytics/.test(u)) rel.reseauKO.push(`${r.failure() && r.failure().errorText} ${u.slice(0, 120)}`); });
-                page.on('response', async r => { rel.requetes++; try { const h = new URL(r.url()).host; rel.hotes.add(h); } catch (e) { /* url */ } const s = r.status(); if (s >= 400 && !/\/api\/img\?/.test(r.url())) rel.reseauKO.push(`${s} ${r.url().slice(0, 120)}`); try { const l = +r.headers()['content-length']; if (l) rel.octets += l; } catch (e) { /* tête */ } });
+                page.on('response', async r => { rel.requetes++; try { const h = new URL(r.url()).host; rel.hotes.add(h); } catch (e) { /* url */ } const s = r.status(); if (s >= 400 && !siteAbsent(r) && !/\/api\/img\?/.test(r.url())) rel.reseauKO.push(`${s} ${r.url().slice(0, 120)}`); try { const l = +r.headers()['content-length']; if (l) rel.octets += l; } catch (e) { /* tête */ } });
                 const t0 = Date.now();
                 try {
                     await page.goto(`${base}/${f}`, { waitUntil: 'load', timeout: 30000 });

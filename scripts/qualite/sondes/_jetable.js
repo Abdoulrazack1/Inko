@@ -47,9 +47,16 @@ async function demarrer(ctx, o = {}) {
         let pret = false;
         for (let i = 0; i < 80 && !pret; i++) { await new Promise(r => setTimeout(r, 500)); pret = (await requete(url, '/api/health', { delaiMs: 1500 })).statut === 200; }
         if (!pret) { ctx.trouver({ gravite: 'haute', id: 'JETABLE-DEMARRAGE', titre: 'Le serveur jetable ne démarre pas', detail: journal.slice(-500) }); await arreter(); return null; }
-        const auth = await requete(url, '/api/auth/local', { methode: 'POST', corps: {} });
-        const jeton = auth.json && auth.json.token;
-        const api = (m, p, corps) => requete(url, '/api' + p, { methode: m, corps, jeton });
+        const entrer = async () => { const auth = await requete(url, '/api/auth/local', { methode: 'POST', corps: {} }); return auth.json && auth.json.token; };
+        const jeton = await entrer();
+        // Chaque page ouverte prend une session, et le hub ferme les plus vieilles : la nôtre finit par y passer. On rentre à nouveau, une fois.
+        let courant = jeton;
+        const api = async (m, p, corps) => {
+            const r = await requete(url, '/api' + p, { methode: m, corps, jeton: courant });
+            if (!(r.json && r.json.code === 'SESSION_REVOKED')) return r;
+            courant = await entrer();
+            return requete(url, '/api' + p, { methode: m, corps, jeton: courant });
+        };
         const sql = async (q, p) => { const [r] = await admin.query(q, p); return r; };
         return { url, jeton, api, sql, journal: () => journal, arreter };
     } catch (e) { ctx.trouver({ gravite: 'info', id: 'JETABLE-ECHEC', titre: 'Serveur jetable impossible : ' + e.message }); await arreter(); return null; }

@@ -79,3 +79,21 @@ test('une source entièrement pour adultes suffit à voiler', async ({ page }) =
     await page.goto('/auteur.html?nom=Mori%20Aki');
     await expect(page.locator('.au-carte[data-nsfw]')).toHaveCount(2);
 });
+
+test('recherche : cliquer la couverture d’une œuvre pour adultes demande d’abord', async ({ page }) => {
+    await preparer(page);
+    await page.route(/\/api\/search-all/, (r) => r.fulfill({ json: { query: 'mori', results: OEUVRES.map((o) => ({ ...o, source: 'mangadex', sourceName: 'MangaDex' })) } }));
+    await page.goto('/recherche.html?q=mori');
+    const carte = page.locator('.se-card', { hasText: 'Pour adultes' });
+    await expect(carte).toHaveAttribute('data-nsfw', '1');
+    await carte.locator('.se-cover').click();
+    const question = page.getByRole('dialog', { name: 'Contenu adulte' });
+    await expect(question).toBeVisible();
+    await question.getByRole('button', { name: 'Annuler' }).click();
+    await expect(question).toBeHidden();
+    expect(page.url()).toContain('/recherche.html');
+
+    // Une œuvre pour tous s'ouvre au même endroit, sans question.
+    await page.locator('.se-card', { hasText: 'Pour tous' }).locator('.se-cover').click();
+    await page.waitForURL(/serie\.html\?id=n1/);
+});

@@ -43,3 +43,15 @@ for (const p of ['accueil', 'bibliotheque', 'parametres', 'recherche', 'download
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
 }
+
+test('en anglais, l’aide et le quoi de neuf restent en français, pas à moitié traduits', async ({ page }) => {
+    await figer(page, 'light');
+    await page.addInitScript(() => localStorage.setItem('inko_lang', 'en'));
+    await page.goto('/aide.html');
+    const sujets = page.locator('[lang="fr"]').filter({ hasText: 'Connecter mon téléphone au PC' });
+    await expect(sujets.first()).toBeAttached();
+    await expect(page.locator('main')).not.toContainText('Connect mon téléphone');
+    await expect(page.getByRole('link', { name: 'Settings' }).first()).toBeAttached();
+    await page.goto('/versions.html');
+    await expect(page.locator('.ve-avant small')).toHaveText('Previous version');
+});

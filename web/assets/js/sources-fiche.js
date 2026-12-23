@@ -135,7 +135,7 @@
     }
 
     async function desinstaller(s) {
-        if (!await MH.confirm(`Désinstaller l'extension « ${s.name} » ?`, { message: 'Elle sera retirée de tes sources. Tu pourras la réinstaller ici à tout moment.', danger: true, okText: 'Désinstaller' })) return;
+        if (!await MH.confirm(`Désinstaller l’extension « ${s.name} » ?`, { message: 'Elle sera retirée de tes sources. Tu pourras la réinstaller ici à tout moment.', danger: true, okText: 'Désinstaller' })) return;
         try {
             await API.sources.uninstall(s.id);
             quitter(s.id);
