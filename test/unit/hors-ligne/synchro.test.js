@@ -96,6 +96,22 @@ test('le rapatriement apporte ce qui a été lu sur le PC', async () => {
     assert.equal(s.library['pc-1'].status, 'reading');
 });
 
+test('ce que le PC apporte se dit à la page ouverte, une fois, et seulement si quelque chose a bougé', async () => {
+    const { w, S, pc } = telephone();
+    let dits = 0;
+    w.MH = { ...(w.MH || {}), changementsAilleurs: () => { dits++; } };
+    await S.synchroniser();
+    assert.equal(dits, 1, 'une série du PC vient d’arriver');
+    await S.synchroniser();
+    assert.equal(dits, 1, 'rien de neuf : la page n’est pas dérangée');
+    pc.favoris[0].rythmeJours = 7;
+    await S.synchroniser();
+    assert.equal(dits, 1, 'ce qui ne se voit pas ne compte pas');
+    pc.progress = { 'pc-1': { chapterId: 'x10', chapter: 10, page: 1 } };
+    await S.synchroniser();
+    assert.equal(dits, 2, 'un chapitre de plus a été lu sur le PC');
+});
+
 test('la progression d’une série ne garde que sa dernière valeur dans la boîte', () => {
     const { ML, S } = telephone({ hub: '' });
     ML.repondre('PUT', '/me/progress/m', { chapterId: 'c1', chapter: 1, page: 1 });

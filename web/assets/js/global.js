@@ -2304,6 +2304,14 @@
             const l = await window.API.me.events(1);
             return Array.isArray(l) && l[0] ? String(l[0].id) : '';
         }
+        /** Aussi appelé par synchro.js, quand le PC a apporté du neuf au téléphone. */
+        window.MH.changementsAilleurs = () => {
+            const ev = new CustomEvent('inko:changements-ailleurs', { cancelable: true });
+            window.dispatchEvent(ev);
+            if (ev.defaultPrevented || pageDeLecture) return;
+            window.MH.bandeau?.('Des changements ont été faits sur un autre appareil.',
+                { action: 'Recharger', onAction: () => location.reload(), duree: 15000 });
+        };
         document.addEventListener('visibilitychange', async () => {
             if (!connecte()) return;
             if (document.visibilityState === 'hidden') {
@@ -2316,11 +2324,7 @@
             try { id = await dernier(); } catch (e) { return; }
             if (!id || id === connu) return;
             connu = id;
-            const ev = new CustomEvent('inko:changements-ailleurs', { cancelable: true });
-            window.dispatchEvent(ev);
-            if (ev.defaultPrevented || pageDeLecture) return;
-            window.MH.bandeau?.('Des changements ont été faits sur un autre appareil.',
-                { action: 'Recharger', onAction: () => location.reload(), duree: 15000 });
+            window.MH.changementsAilleurs();
         });
     })();
 
@@ -3840,7 +3844,11 @@
         btn.title = 'Retour en haut';
         btn.setAttribute('aria-label', 'Retour en haut');
         btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
-        btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        btn.addEventListener('click', (e) => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Au clavier, il va disparaître sous le focus : le lien d'évitement le reçoit.
+            if (!e.detail) document.querySelector('.skip-link')?.focus({ preventScroll: true });
+        });
         document.body.appendChild(btn);
         const onScroll = () => {
             const show = window.scrollY > 600;

@@ -200,8 +200,7 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
 .sr-top a:hover .retro-titre { text-decoration: underline; text-underline-offset: 3px; }
 .sr-couv { position: relative; display: block; margin-bottom: var(--sp-5); }
 .sr-couv .st-vig { display: block; width: 100%; border-radius: var(--carte-rayon); box-shadow: var(--e-couverture); }
-.sr-rang { position: absolute; left: 50%; bottom: -16px; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: var(--text); color: var(--affiche-encre); font-family: var(--font-head); font-size: var(--t-m); }
-html[data-encre] .sr-rang { color: var(--bg); }
+.sr-rang { position: absolute; left: 50%; bottom: -16px; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: var(--text); color: var(--bg); font-family: var(--font-head); font-size: var(--t-m); }
 .retro-titre { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.4; overflow-wrap: anywhere; }
 .sr-top small { color: var(--text2); font-size: var(--t-s); }
 .sr-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -219,7 +218,7 @@ html[data-encre] .sr-rang { color: var(--bg); }
 .sp-table td { color: var(--text2); }
 .sp-table td:nth-child(2) { color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.1; }
 .sp-ecart { display: inline-block; min-width: 5.5ch; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-pastille); background: var(--bg3); font-size: var(--t-xs); font-weight: 600; text-align: center; white-space: nowrap; }
-.sp-ecart[data-sens="plus"] { background: var(--text); color: var(--affiche-encre); }
+.sp-ecart[data-sens="plus"] { background: var(--text); color: var(--bg); }
 .sp-note { color: var(--text3); font-size: var(--t-s); margin: var(--sp-3) 0 0; }
 
 /* Blocs au choix (PAGE-15) : le choix l'emporte sur tout ce qui se rend après coup. */

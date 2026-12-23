@@ -1103,7 +1103,7 @@
         chargementEnCours = true;
         btn.disabled = true;
         btn.textContent = 'Chargement…';
-        const grid = document.getElementById('catalogueGrid') || document.getElementById('resultsGrid');
+        const grid = document.getElementById('resultsGrid');
         try {
             const params = { limit: PER_PAGE, offset: currentPage * PER_PAGE, sort: activeSort };
             if (lastQuery)         params.q            = lastQuery;

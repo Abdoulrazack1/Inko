@@ -51,7 +51,9 @@ function surveiller(page) {
     const e = { exceptions: [], console: [], ko: [], dialogues: 0, popups: 0 };
     page.on('pageerror', x => e.exceptions.push(String(x.message).slice(0, 200)));
     page.on('console', m => { if (m.type() === 'error' && !BRUIT.test(m.text())) e.console.push(m.text().slice(0, 200)); });
-    page.on('response', r => { if (r.status() >= 500 && /\/api\//.test(r.url()) && !/\/api\/img/.test(r.url()) && !/fixture-/.test(r.url())) e.ko.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
+    // 502 à 504 sur /api/sources : le site de la source n'a pas répondu à la machine d'essai.
+    const siteAbsent = (r) => r.status() > 501 && /\/api\/(v1\/)?(sources|search-all)\//.test(r.url());
+    page.on('response', r => { if (r.status() >= 500 && !siteAbsent(r) && /\/api\//.test(r.url()) && !/\/api\/img/.test(r.url()) && !/fixture-/.test(r.url())) e.ko.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`); });
     page.on('dialog', d => { e.dialogues++; d.dismiss().catch(() => { }); });
     page.on('popup', p => { e.popups++; p.close().catch(() => { }); });
     return e;

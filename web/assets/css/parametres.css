@@ -154,7 +154,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 
 /* Rien sous 11 px. */
 .pill { font-size: var(--t-xs); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-controle); font-weight: 600; }
-.pill-on  { background: var(--fond-vert); color: var(--green); }
+.pill-on  { background: var(--fond-vert); color: var(--green-text); }
 .pill-off { background: var(--bg4); color: var(--text3); }
 
 /* Sessions : le dépliant, et le repère « cet appareil » qui était

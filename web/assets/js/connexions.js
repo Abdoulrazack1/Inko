@@ -31,7 +31,7 @@
           padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon); color: var(--text2);
           background: var(--bg4); border: 1px solid var(--border);
         }
-        .conn-pill.ok { color: var(--green); background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.3); }
+        .conn-pill.ok { color: var(--green-text); background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.3); }
         .conn-pill.muted { color: var(--text3); }
         .conn-action { flex-shrink: 0; }
         .conn-btn-danger { color: var(--red-text); border: 1px solid rgba(239,68,68,.3); }
