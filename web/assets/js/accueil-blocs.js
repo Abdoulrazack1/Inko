@@ -114,6 +114,9 @@
         zones.forEach((z) => z.classList.toggle('bloc-masque', etat.caches.includes(z.id)));
         const presents = [...page.children].filter((z) => zones.includes(z));
         if (presents.some((z, i) => z !== zones[i])) zones.forEach((z) => page.appendChild(z));
+        // « Par genre » (accueil-debut.js) n'est pas dans la liste : il suit « Découvrir », où qu'il aille.
+        const genres = document.getElementById('dbGenres');
+        if (genres) document.getElementById('shelfDecouvrir')?.after(genres);
         const tout = document.getElementById('accueilVide');
         if (tout) tout.hidden = etat.caches.length < etat.ordre.length;
         document.dispatchEvent(new CustomEvent('accueil:rayons'));
