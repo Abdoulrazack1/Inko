@@ -35,7 +35,11 @@ async function alerteRecherche(req, res, next) {
 }
 
 async function activiteFoyer(req, res, next) {
-    try { res.json(await require('../lib/activite-foyer').activite(pool, req.user.id)); }
+    // SOC-09 : l'accueil sait d'un même appel s'il a des clubs à montrer.
+    try {
+        const [activite, clubs] = await Promise.all([require('../lib/activite-foyer').activite(pool, req.user.id), require('../lib/clubs').combien(pool, req.user.id)]);
+        res.json({ ...activite, clubs });
+    }
     catch (e) { next(e); }
 }
 

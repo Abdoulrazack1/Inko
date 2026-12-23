@@ -22,6 +22,7 @@ const Admin   = require('../controllers/admin.controller');
 const Notif   = require('../controllers/notif.controller');
 const Notes   = require('../controllers/notes.controller');
 const Reco    = require('../controllers/recommandations.controller');   // SOC-04
+const Clubs   = require('../controllers/clubs.controller');              // SOC-09
 const Reactions = require('../controllers/reactions.controller');       // SOC-07
 const Mots      = require('../controllers/mots.controller');            // STA-10
 const Profile = require('../controllers/profile.controller');
@@ -604,6 +605,19 @@ router.delete('/me/mots/:langue/:mot',    auth.authRequired, Mots.retirer);
 router.post  ('/me/mots/:langue/:mot/revoir', auth.authRequired, schema({ reponse: T.parmi(['encore', 'su', 'facile']).requis(), jour: T.texte(10) }), Mots.revoir);
 // SOC-06 : l'activité récente du foyer, désactivable par chacun.
 router.get   ('/me/foyer/activite',       auth.authRequired, Reco.activiteFoyer);
+// SOC-09 : lire la même série au même rythme. Une étape se nomme par le chapitre où elle finit.
+const CLUB = { nom: T.texte(80), etapes: T.liste(T.objet(), 200), membres: T.liste(T.entier(1), 30) };
+router.get   ('/me/clubs',                auth.authRequired, Clubs.lister);
+router.post  ('/me/clubs',                auth.authRequired, writeLimiter, schema({ ...CLUB, mangaId: T.id().requis(), source: T.texte(64), titre: T.texte(255).requis(), cover: T.texte(2048), etapes: CLUB.etapes.requis() }), Clubs.creer);
+router.get   ('/me/clubs/:id',            auth.authRequired, Clubs.voir);
+router.put   ('/me/clubs/:id',            auth.authRequired, writeLimiter, schema(CLUB), Clubs.modifier);
+router.delete('/me/clubs/:id',            auth.authRequired, writeLimiter, Clubs.supprimer);
+router.post  ('/me/clubs/:id/reponse',    auth.authRequired, writeLimiter, schema({ accepte: T.booleen().requis() }), Clubs.repondre);
+router.put   ('/me/clubs/:id/position',   auth.authRequired, writeLimiter, schema({ chapitre: T.nombre().requis() }), Clubs.situer);
+router.delete('/me/clubs/:id/membres/moi', auth.authRequired, writeLimiter, Clubs.quitter);
+router.get   ('/me/clubs/:id/etapes/:au/messages', auth.authRequired, Clubs.messages);
+router.post  ('/me/clubs/:id/etapes/:au/messages', auth.authRequired, writeLimiter, schema({ texte: T.texte(2000).requis() }), Clubs.ecrire);
+router.delete('/me/clubs/:id/messages/:message',   auth.authRequired, writeLimiter, Clubs.effacer);
 router.post  ('/me/recommandations',      auth.authRequired, writeLimiter, schema({ destinataire: T.entier(1).requis(), mangaId: T.id().requis(), source: T.texte(64), titre: T.texte(255), cover: T.texte(512), mot: T.texte(280) }), Reco.recommander);
 router.get   ('/me/notes',                auth.authRequired, Notes.listNotes);
 router.get   ('/me/notes/stats',          auth.authRequired, Notes.notesStats);

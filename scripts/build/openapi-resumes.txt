@@ -284,6 +284,17 @@ GET /me/stats/distribution  Tes lectures par genre et par source  | Your reading
 == Foyer : les comptes du même hub  | Household : the accounts on the same hub
 GET /me/foyer  Les membres de ton foyer  | The members of your household
 GET /me/foyer/activite  Ce que ton foyer a commencé, terminé ou aimé  | What your household started, finished or liked
+GET /me/clubs  Tes clubs de lecture et tes invitations  | Your reading clubs and your invitations
+POST /me/clubs  Crée un club de lecture et invite des membres  | Creates a reading club and invites members
+GET /me/clubs/:id  Un club : ses étapes, ses membres, où en est chacun  | One club : its stages, its members, where everyone is
+PUT /me/clubs/:id  Change le nom, les étapes ou les invités d’un club  | Changes a club’s name, stages or guests
+DELETE /me/clubs/:id  Supprime un club et ses discussions  | Deletes a club and its discussions
+POST /me/clubs/:id/reponse  Accepte ou refuse une invitation  | Accepts or declines an invitation
+PUT /me/clubs/:id/position  Dit à quel chapitre tu en es  | Says which chapter you have reached
+DELETE /me/clubs/:id/membres/moi  Quitte un club  | Leaves a club
+GET /me/clubs/:id/etapes/:au/messages  La discussion d’une étape, ouverte une fois l’étape finie  | A stage’s discussion, open once the stage is finished
+POST /me/clubs/:id/etapes/:au/messages  Écrit dans la discussion d’une étape  | Writes in a stage’s discussion
+DELETE /me/clubs/:id/messages/:message  Efface un message  | Deletes a message
 POST /me/recommandations  Recommande une série à un membre  | Recommends a series to a member
 GET /me/parental  Les limites posées sur ton compte  | The limits set on your account
 

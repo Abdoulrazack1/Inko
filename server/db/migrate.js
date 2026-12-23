@@ -1211,6 +1211,51 @@ const MIGRATIONS = [
             CONSTRAINT chapitres_du_jour_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 68, name: 'clubs, club_membres, club_etapes, club_messages — lire à plusieurs au même rythme (SOC-09)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS clubs (
+            id        INT AUTO_INCREMENT PRIMARY KEY,
+            nom       VARCHAR(80)  DEFAULT NULL,
+            manga_id  VARCHAR(191) NOT NULL,
+            source    VARCHAR(64)  DEFAULT NULL,
+            titre     VARCHAR(255) NOT NULL,
+            cover     TEXT         DEFAULT NULL,
+            cree_le   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB`);
+        // L'ordre des arrivées désigne qui organise : le plus ancien membre.
+        await run(`CREATE TABLE IF NOT EXISTS club_membres (
+            id        INT AUTO_INCREMENT PRIMARY KEY,
+            club_id   INT NOT NULL,
+            user_id   INT NOT NULL,
+            accepte   TINYINT(1) NOT NULL DEFAULT 0,
+            position  DECIMAL(10,2) DEFAULT NULL,
+            UNIQUE KEY uq_club_membres (club_id, user_id),
+            KEY idx_club_membres_user (user_id),
+            CONSTRAINT fk_club_membres_club FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+            CONSTRAINT fk_club_membres_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+        await run(`CREATE TABLE IF NOT EXISTS club_etapes (
+            club_id   INT NOT NULL,
+            du        DECIMAL(10,2) NOT NULL,
+            au        DECIMAL(10,2) NOT NULL,
+            nom       VARCHAR(80) DEFAULT NULL,
+            pour      DATE DEFAULT NULL,
+            finie_le  TIMESTAMP NULL DEFAULT NULL,
+            PRIMARY KEY (club_id, du),
+            CONSTRAINT fk_club_etapes_club FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+        // `chapitre` : celui où finissait l'étape quand on a écrit. Un nouveau découpage garde les messages à leur place.
+        await run(`CREATE TABLE IF NOT EXISTS club_messages (
+            id        INT AUTO_INCREMENT PRIMARY KEY,
+            club_id   INT NOT NULL,
+            user_id   INT NOT NULL,
+            chapitre  DECIMAL(10,2) NOT NULL,
+            texte     TEXT NOT NULL,
+            cree_le   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_club_messages (club_id, chapitre, id),
+            CONSTRAINT fk_club_messages_club FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+            CONSTRAINT fk_club_messages_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
