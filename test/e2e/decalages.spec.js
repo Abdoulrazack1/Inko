@@ -18,12 +18,13 @@
 // ============================================================
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
+const { figer } = require('../helpers/donnees-figees');
 
 const BUDGET = 0.1;
 const COUVERTURE = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'web', 'assets', 'img', 'icon-192.png'));
 const BUREAU = ['accueil', 'catalogue', 'bibliotheque', 'sources', 'stats', 'recherche', 'notifications',
-    'profil', 'parametres', 'downloads', 'collections', 'notes', 'import', 'connexion', 'confidentialite', 'reference-api'];
-const TELEPHONE = ['catalogue', 'bibliotheque', 'stats', 'recherche', 'notes', 'profil', 'connexion'];
+    'profil', 'parametres', 'downloads', 'collections', 'notes', 'import', 'connexion', 'confidentialite', 'reference-api', 'aide', 'tendances', 'clubs'];
+const TELEPHONE = ['catalogue', 'bibliotheque', 'stats', 'recherche', 'notes', 'profil', 'connexion', 'aide', 'downloads', 'bienvenue', 'collections', 'clubs', 'parametres'];
 
 async function mesurer(page, chemin) {
     await page.addInitScript(() => {
@@ -82,6 +83,17 @@ for (const [nom, largeur, hauteur, pages] of [['bureau', 1920, 1080, BUREAU], ['
         }
     });
 }
+
+const OEUVRES = Array.from({ length: 12 }, (_, i) => ({ id: 900 + i, titre: `Œuvre ${i + 1}`, titres: [`Œuvre ${i + 1}`], couverture: `https://s4.anilist.co/x/${i}.jpg`, genres: ['Action', 'Drame'], type: 'manga', debut: '2026-10-01', anime: null }));
+// La fiche et les tendances ont besoin d'œuvres : celles des essais, toujours les mêmes.
+for (const [chemin, quoi] of [['/serie.html?id=ref-0&source=weebcentral', 'la fiche'], ['/tendances.html', 'les tendances']]) test(`au téléphone, ${quoi} ne saute pas en arrivant`, async ({ page }) => {
+    await figer(page, 'light');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route(/\/tendances(\?|$)/, async (r) => { await new Promise((k) => setTimeout(k, 400)); await r.fulfill({ json: { montent: OEUVRES, nouvelles: [] } }); });
+    await page.route(/\/tendances\/saison/, async (r) => { await new Promise((k) => setTimeout(k, 600)); await r.fulfill({ json: { oeuvres: OEUVRES } }); });
+    const { cls, pires } = await mesurer(page, chemin);
+    expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
+});
 
 // La police de repli n'a pas la même chasse d'un système à l'autre : sous
 // Linux, la barre des sources passait à la ligne, puis élargissait la colonne

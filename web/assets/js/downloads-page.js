@@ -6,6 +6,7 @@
         MH.initPage('bibliotheque');
         if (!window.Downloads) {
             document.getElementById('dlBody').innerHTML = `<div class="dl-empty">Téléchargements non supportés par ce navigateur.</div>`;
+            document.getElementById('dlBody').removeAttribute('aria-busy');
             return;
         }
         document.getElementById('dlPlus').addEventListener('click', (e) => menuPage(/** @type {HTMLElement} */ (e.currentTarget)));
@@ -414,6 +415,7 @@
         const total = await window.Downloads.count();
         try { positions = (await API.me.progress()) || {}; } catch (e) { /* hors ligne : le premier chapitre gardé */ }
         resumer(total, groups.length);
+        body.removeAttribute('aria-busy');
 
         if (!groups.length) {
             document.getElementById('dlOutils').hidden = true;
