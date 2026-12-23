@@ -140,6 +140,25 @@
         });
     }
 
+    // CPT-13 : entrer avec l'empreinte, le visage ou le code de l'appareil.
+    async function preparerCle() {
+        const K = window.MHClesAcces, form = $('cxConnexion'), b = $('cxCle');
+        if (!K || !K.possible()) return;
+        try { if (!(await API.auth.providers()).clesAcces) return; } catch (e) { return; }
+        if (window.MH?.icon) b.insertAdjacentHTML('afterbegin', MH.icon('cle', 20) + ' ');
+        b.hidden = false;
+        const dire = (e) => erreur(form, (e && e.data && e.data.error) || (e && e.network ? 'Le serveur ne répond pas. Vérifie que le hub est allumé.' : 'La clé d’accès n’a pas pu être lue. Connecte-toi avec ton mot de passe.'));
+        const proposer = () => K.proposer(entrer, (e) => { dire(e); });
+        b.addEventListener('click', async () => {
+            erreur(form, '');
+            b.disabled = true;
+            try { if (await K.entrer()) { entrer(); return; } } catch (e) { dire(e); }
+            b.disabled = false;
+            proposer();
+        });
+        proposer();
+    }
+
     // CPT-05 : selon le hub, créer un compte est ouvert, sur invitation ou fermé.
     async function preparerInscription() {
         let r;
@@ -213,7 +232,7 @@
                 p.textContent = 'Le serveur ne répond pas pour l’instant : tes pages s’ouvriront dès qu’il sera de retour.';
                 $('cxConnecteTexte').after(p);
             }
-        }
+        } else preparerCle();
     }
 
     document.addEventListener('DOMContentLoaded', () => {

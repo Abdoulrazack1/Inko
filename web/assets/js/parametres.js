@@ -373,7 +373,7 @@
     // ── COMPTE ──
     /** Sans compte, rien à protéger ni à déconnecter. */
     function retirerCartesDeCompte() {
-        for (const id of ['cardDoubleAuth', 'sessionsCard']) document.getElementById(id).hidden = true;
+        for (const id of ['cardClesAcces', 'cardDoubleAuth', 'sessionsCard']) document.getElementById(id).hidden = true;
     }
 
     function renderAccount() {
@@ -414,8 +414,11 @@
 
         renderMotDePasse(body);
         // CPT-12 : seulement avec un hub (en mode sans hub, il n'y a pas de connexion à protéger).
-        if (window.INKO_AUTONOME) document.getElementById('cardDoubleAuth').hidden = true;
-        else window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
+        if (window.INKO_AUTONOME) for (const id of ['cardClesAcces', 'cardDoubleAuth']) document.getElementById(id).hidden = true;
+        else {
+            window.MHClesAcces?.peindre(document.getElementById('clesAccesZone'));   // CPT-13
+            window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
+        }
         renderSessions();
         renderBackups();
         renderFileSync();
@@ -1026,7 +1029,7 @@
     }
 
     // ── CPT-16 : journal des connexions ──
-    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur', 'code-2fa': 'code de double authentification' };
+    const METHODES_CONNEXION = { 'mot-de-passe': 'mot de passe', inscription: 'inscription', google: 'Google', appairage: 'appairage', local: 'cet ordinateur', 'cle-acces': 'clé d’accès', 'code-2fa': 'code de double authentification' };
     /** Les échecs des 30 derniers jours, ce qu'on veut savoir d'un coup d'œil. */
     function echecsRecents(lignes, maintenant = Date.now()) {
         return lignes.filter(l => !l.reussie && maintenant - new Date(l.at).getTime() < 30 * 86400e3).length;

@@ -370,6 +370,14 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .bk-verif.ok { color: var(--green-text); }
 .bk-verif.ko { color: var(--red-text); font-weight: 600; }
 
+/* CPT-13 : clés d'accès. */
+.ka-cles { display: grid; margin: 0 0 var(--sp-3); padding: 0; list-style: none; }
+.ka-cles li { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) 0; }
+.ka-signe { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: var(--sp-1); border-radius: var(--r-controle); background: var(--bg4); color: var(--text); }
+.ka-texte { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ka-texte > * { display: block; }
+.ka-note { margin: 0; max-width: 64ch; color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+.ka-mdp { display: grid; gap: var(--sp-1); font-size: var(--t-s); font-weight: 600; }
 /* CPT-12 : double authentification. */
 .da-active { color: var(--green-text); }
 .da-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }

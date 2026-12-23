@@ -843,6 +843,15 @@ Dans la bibliothèque, ouvre **⋯ › Gérer les catégories…** puis touche *
 
 Sur un hub partagé (famille, colocation), l'accueil montre **Dans le foyer** : les séries que les autres comptes ont commencées ou terminées ces deux dernières semaines. Rien d'autre : ni chapitre, ni heure, ni note. Les séries rangées dans une catégorie cachée n'y apparaissent jamais. **Paramètres › Foyer** coupe le partage ; c'est réciproque : si tu ne montres pas ton activité, tu ne vois pas celle des autres. Un compte sous contrôle parental ne voit pas ce bloc.
 
+## Me connecter sans mot de passe
+<!-- thème : Comptes et foyer -->
+
+Une **clé d'accès** ouvre ton compte avec ton empreinte, ton visage ou le code de ton appareil. Rien à retenir, rien à taper, et rien à voler : la clé ne quitte pas l'appareil (ou son gestionnaire de mots de passe), et elle ne répond qu'à l'adresse de ton hub.
+
+Ouvre ton hub dans un navigateur, par une adresse en **https** qui porte un nom (`https://inko.exemple.fr`, pas `http://192.168.1.10:8088` : les navigateurs refusent les clés d'accès aux adresses IP). Dans **Paramètres › Compte et sécurité › Clés d'accès**, touche **Ajouter une clé d'accès** et suis ce que l'appareil demande. Si ta connexion n'est pas récente, Inko te demande d'abord ton mot de passe.
+
+À la connexion, touche **Utiliser une clé d'accès**, ou choisis la clé proposée dans le champ de l'adresse e-mail. Le code de double authentification n'est pas demandé en plus : l'appareil t'a déjà reconnu. Ton mot de passe marche toujours. Appareil perdu ? Retire sa clé dans la même carte.
+
 ## Protéger mon compte avec un code en plus
 <!-- thème : Comptes et foyer -->
 

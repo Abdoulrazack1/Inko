@@ -1166,6 +1166,25 @@ const MIGRATIONS = [
             await run('ALTER TABLE opds_access ADD COLUMN progression TINYINT(1) NOT NULL DEFAULT 1');
         }
     } },
+    { version: 65, name: 'cles_acces — se connecter sans mot de passe (CPT-13)', apply: async () => {
+        // L'identifiant peut atteindre 1 023 octets selon la norme ; en pratique
+        // 16 à 64. 255 caractères de base64url en tiennent 191.
+        await run(`CREATE TABLE IF NOT EXISTS cles_acces (
+            id            VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+            user_id       INT NOT NULL,
+            nom           VARCHAR(80)  NOT NULL,
+            domaine       VARCHAR(253) NOT NULL,
+            cle_publique  TEXT NOT NULL,
+            algorithme    INT NOT NULL,
+            compteur      BIGINT NOT NULL DEFAULT 0,
+            synchronisee  TINYINT(1) NOT NULL DEFAULT 0,
+            transports    VARCHAR(120) DEFAULT NULL,
+            utilisee_le   TIMESTAMP NULL DEFAULT NULL,
+            created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            KEY idx_cles_acces_user (user_id),
+            CONSTRAINT cles_acces_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

@@ -24,6 +24,8 @@ GET /auth/inscriptions  Dit si l’on peut créer un compte, et comment  | Tells
 POST /auth/register  Crée un compte  | Creates an account
 POST /auth/login  Ouvre une session avec un nom et un mot de passe  | Opens a session with a name and a password
 POST /auth/logout  Ferme la session  | Closes the session
+POST /auth/cle-acces/options  Prépare une connexion avec une clé d’accès  | Prepares a sign-in with a passkey
+POST /auth/cle-acces  Ouvre une session avec une clé d’accès  | Opens a session with a passkey
 GET /auth/me  Le compte de la session en cours  | The account of the current session
 POST /auth/password-strength  Mesure la solidité d’un mot de passe, sans le garder  | Measures a password’s strength, without keeping it
 POST /auth/forgot  Envoie un lien pour choisir un nouveau mot de passe  | Sends a link to choose a new password
@@ -38,6 +40,11 @@ POST /me/2fa/preparer  Prépare la double authentification : le secret à scanne
 POST /me/2fa/activer  Active la double authentification avec un premier code  | Turns on two-factor authentication with a first code
 POST /me/2fa/secours  Donne de nouveaux codes de secours  | Gives new backup codes
 POST /me/2fa/desactiver  Désactive la double authentification  | Turns off two-factor authentication
+GET /me/cles-acces  Les clés d’accès de ton compte  | Your account’s passkeys
+POST /me/cles-acces/options  Prépare une nouvelle clé d’accès  | Prepares a new passkey
+POST /me/cles-acces  Enregistre la clé d’accès créée par l’appareil  | Saves the passkey the device created
+PUT /me/cles-acces/:id  Renomme une clé d’accès  | Renames a passkey
+DELETE /me/cles-acces/:id  Retire une clé d’accès  | Removes a passkey
 
 == Profils : ton nom, ta photo, les comptes d’un même appareil  | Profiles : your name, your photo, the accounts on one device
 PUT /auth/profile  Change ton nom, ta présentation et ce que les autres voient  | Changes your name, your bio and what others see

@@ -884,6 +884,14 @@
             passwordStrength(password, meta = {}) {
                 return post('/auth/password-strength', { password, ...meta });
             },
+            // CPT-13 : la clé d'accès remplace l'adresse, le mot de passe et le code.
+            cleOptions() { return post('/auth/cle-acces/options', {}); },
+            async cleEntrer(reponse) {
+                const r = await post('/auth/cle-acces', reponse);
+                _user = r.user; _token = r.token; persist();
+                profilOuvert();
+                return r;
+            },
             async google(credential) {
                 const r = await post('/auth/google', { credential });
                 _user = r.user; _token = r.token; persist();
@@ -1412,6 +1420,12 @@
             doubleAuthActiver:     (code) => post('/me/2fa/activer', { code }),
             doubleAuthSecours:     (code) => post('/me/2fa/secours', { code }),
             doubleAuthDesactiver:  (code) => post('/me/2fa/desactiver', { code }),
+            // CPT-13 : clés d'accès.
+            clesAcces:   ()          => get('/me/cles-acces'),
+            cleOptions:  (motDePasse) => post('/me/cles-acces/options', motDePasse ? { motDePasse } : {}),
+            cleAjouter:  (cle)       => post('/me/cles-acces', cle),
+            cleRenommer: (id, nom)   => put('/me/cles-acces/' + encodeURIComponent(id), { nom }),
+            cleRetirer:  (id)        => del('/me/cles-acces/' + encodeURIComponent(id)),
 
             // Ratings
             myRatings:        ()           => get('/me/ratings'),

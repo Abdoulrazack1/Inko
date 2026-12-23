@@ -168,6 +168,16 @@ router.post  ('/me/2fa/preparer',    auth.authRequired, authLimiter, schema({}),
 router.post  ('/me/2fa/activer',     auth.authRequired, authLimiter, schema({ code: T.texte(12).requis() }), DoubleAuth.activer);
 router.post  ('/me/2fa/secours',     auth.authRequired, authLimiter, schema({ code: T.texte(16).requis() }), DoubleAuth.nouveauxSecours);
 router.post  ('/me/2fa/desactiver',  auth.authRequired, authLimiter, schema({ code: T.texte(16).requis() }), DoubleAuth.desactiver);
+// CPT-13 : clés d'accès, pour se connecter sans mot de passe.
+const Cles = require('../controllers/cles-acces.controller');
+const cleSignee = { id: T.texte(255).requis(), clientDataJSON: T.texte(4096).requis(), authenticatorData: T.texte(4096).requis() };
+router.get   ('/me/cles-acces',          auth.authRequired, Cles.lister);
+router.post  ('/me/cles-acces/options',  auth.authRequired, authLimiter, schema({ motDePasse: T.texte(1024) }), Cles.optionsCreation);
+router.post  ('/me/cles-acces',          auth.authRequired, authLimiter, schema({ ...cleSignee, clePublique: T.texte(4096).requis(), algorithme: T.entier(-65535, 0).requis(), transports: T.liste(T.texte(20), 10), nom: T.texte(80) }), Cles.creer);
+router.put   ('/me/cles-acces/:id',      auth.authRequired, schema({ nom: T.texte(80).requis() }), Cles.renommer);
+router.delete('/me/cles-acces/:id',      auth.authRequired, Cles.retirer);
+router.post  ('/auth/cle-acces/options', authLimiter, schema({}), Cles.optionsConnexion);
+router.post  ('/auth/cle-acces',         authLimiter, schema({ ...cleSignee, signature: T.texte(4096).requis(), userHandle: T.texte(255) }), Cles.entrer);
 router.post('/auth/logout', schema({}), Auth.logout);
 // CPT-08 : plusieurs comptes ouverts sur un appareil partagé, « Qui lit ? »
 router.post('/auth/profils', schema({ jetons: T.liste(T.texte(2048), 50) }), Profils.liste);
