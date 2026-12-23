@@ -114,7 +114,7 @@
                          garde la place du titre. -->
                     <div class="im-outils">
                         <button class="im-ico im-mute" id="im-mute" title="Couper le son" aria-label="Couper le son" aria-pressed="false">${ICON.vol}</button>
-                        <input type="range" class="im-vol" id="im-vol" min="0" max="1" step="0.01" value="${S.vol}" aria-label="Volume">
+                        <input type="range" class="im-vol" id="im-vol" min="0" max="1" step="0.01" aria-label="Volume">
                         <button class="im-ico" id="im-min" title="Réduire en pastille" aria-label="Réduire le lecteur en pastille">${ICON.minus}</button>
                         <button class="im-ico" id="im-close" title="Fermer et arrêter" aria-label="Fermer le lecteur et arrêter la musique">${ICON.close}</button>
                     </div>
@@ -124,6 +124,7 @@
             </div>
             <button class="im-pill im-signe" id="im-pill" title="Rouvrir le lecteur" aria-label="Rouvrir le lecteur musique"><span class="eq" hidden><i></i><i></i><i></i></span></button>`;
         vignette(VIGNETTES.vide);
+        root.querySelector('#im-vol').value = S.vol;
         document.body.appendChild(root);
         root.querySelector('#im-exp').onclick = () => setExpanded(!root.classList.contains('open'));
         root.querySelector('#im-min').onclick = minimize;
