@@ -13,7 +13,7 @@ for (const k of ['BACKUP_WEBDAV_URL', 'BACKUP_PASSPHRASE']) delete process.env[k
 
 const { test, before, after, beforeEach } = require('node:test');
 const assert = require('node:assert');
-const W = require('../lib/sauvegarde-webdav');
+const W = require('../lib/sauvegarde-distante');
 const B = require('../lib/backup');
 
 let serveur, base, fichiers, mode, recus;
@@ -87,7 +87,7 @@ test('les échecs sont dits sans faire échouer la sauvegarde', async () => {
 });
 
 test('adresse : https, sauf réseau local ; pas d’identifiant dedans', () => {
-    const n = W._internes.normaliser;
+    const n = require('../lib/copies/webdav').normaliser;
     assert.equal(n('https://nuage.exemple.fr/dav/inko'), 'https://nuage.exemple.fr/dav/inko/');
     assert.equal(n('http://192.168.1.20/dav'), 'http://192.168.1.20/dav/');
     for (const u of ['http://nuage.exemple.fr/', 'http://172.32.0.1/', 'http://10.evil.fr/', 'ftp://x/', 'https://a:b@x.fr/', 'bof']) assert.throws(() => n(u), undefined, u);

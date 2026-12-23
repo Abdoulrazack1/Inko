@@ -126,6 +126,8 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `BACKUP_PASSPHRASE` | chiffre les sauvegardes (l'app installée en tire une au sort) |
 | `BACKUP_COPIE_DIR` | copie de chaque sauvegarde hors de la machine (dossier synchronisé, disque externe, partage monté), toujours chiffrée ; sur un serveur, exige `BACKUP_PASSPHRASE` (OPS-03) |
 | `BACKUP_WEBDAV_URL`, `BACKUP_WEBDAV_USER`, `BACKUP_WEBDAV_PASSWORD` | copie de chaque sauvegarde sur un WebDAV (Nextcloud, NAS), chiffrée avec `BACKUP_PASSPHRASE` ; se règle aussi dans Paramètres (FEA-05) |
+| `BACKUP_S3_URL`, `BACKUP_S3_BUCKET`, `BACKUP_S3_KEY`, `BACKUP_S3_SECRET` | la même copie sur un stockage S3 (Amazon, Scaleway, OVH, Backblaze B2, Cloudflare R2, MinIO) ; passe avant le WebDAV ; se règle aussi dans Paramètres (SAU-04) |
+| `BACKUP_S3_REGION`, `BACKUP_S3_PREFIX` | la région, si l'adresse ne la dit pas, et un dossier dans le compartiment |
 | `DISABLE_BACKUPS` | `1` : pas de sauvegarde quotidienne |
 | `DISQUE_ALERTE_GO`, `DISQUE_ALERTE_POURCENT` | seuil de l'alerte « disque presque plein » envoyée aux administrateurs, au plus une fois par jour : moins de `2` Go libres ou moins de `5` % du disque, sous l'un des dossiers de données (HUB-08) |
 | `CONTROLE_SOURCES` | `0` coupe le contrôle quotidien des sources : chaque source installée interrogée une fois par jour, administrateurs prévenus d'une panne nouvelle et du retour (SRC-11) |

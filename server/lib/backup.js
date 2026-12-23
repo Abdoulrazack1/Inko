@@ -12,7 +12,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { pool } = require('../config/db');
 
-const webdav = require('./sauvegarde-webdav');
+const ailleurs = require('./sauvegarde-distante');
 
 const BACKUP_DIR = require('./dossiers').dossierSauvegardes();   // DAT-24 : hors du dossier d'installation
 const KEEP = Math.max(2, parseInt(process.env.BACKUP_KEEP || '14', 10) || 14);
@@ -137,7 +137,7 @@ async function runBackup({ etiquette } = {}) {
     const copie = copierHorsMachine(file, json);
     // FEA-05 : le réseau peut être lent. Un instantané « avant … » précède un
     // geste que quelqu'un attend : lui n'attend pas l'envoi.
-    const envoi = webdav.copier(path.basename(file).replace(/\.enc$/, ''), json, { chiffrer: encrypt, garder: KEEP, garderAvant: KEEP_AVANT });
+    const envoi = ailleurs.copier(path.basename(file).replace(/\.enc$/, ''), json, { chiffrer: encrypt, garder: KEEP, garderAvant: KEEP_AVANT });
     const distante = marque ? null : await envoi;
     // SAU-11 : la sauvegarde du jour est relue et restaurée à blanc. Un
     // instantané « avant … » précède un geste que quelqu'un attend : pas lui.
@@ -293,7 +293,7 @@ function lireSauvegarde(nom, passphrase) {
     let json;
     if (isEncrypted(brut)) {
         // Une copie rapatriée (FEA-05) porte la phrase choisie, pas celle de l'installation.
-        const essais = [passphrase, PASSPHRASE, webdav.phrase()].filter(Boolean);
+        const essais = [passphrase, PASSPHRASE, ailleurs.phrase()].filter(Boolean);
         if (!essais.length) { const e = new Error('Cette sauvegarde est chiffree : phrase secrete requise'); e.status = 400; throw e; }
         for (const pass of essais) { try { json = decrypt(brut, pass); break; } catch (err) { /* phrase suivante */ } }
         if (json === undefined) { const e = new Error('Phrase secrete incorrecte'); e.status = 400; throw e; }

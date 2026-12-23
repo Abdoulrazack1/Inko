@@ -13624,6 +13624,24 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "type": {
+                    "enum": [
+                      "webdav",
+                      "s3"
+                    ]
+                  },
+                  "compartiment": {
+                    "type": "string",
+                    "maxLength": 63
+                  },
+                  "region": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "dossier": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
                   "url": {
                     "type": "string",
                     "maxLength": 2048
