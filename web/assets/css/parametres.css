@@ -71,6 +71,14 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--sp-5); padding: calc(var(--sp-4) * var(--densite)) 0; border-top: 1px solid var(--border);
 }
+/* La ligne est là avant ses données : la carte ne pousse pas les suivantes. */
+.set-row--attente .skeleton { height: 34px; width: min(48%, 380px); border-radius: var(--r-controle); }
+.set-row--attente .skeleton:first-child { height: 1em; width: 140px; border-radius: var(--r-trait); }
+.set-row--haute { min-height: 107px; }
+#sessionsList > .set-row--attente { min-height: 71px; }
+.set-mdp-bas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-4); }
+.set-mdp-bas p { margin: 0; }
+#verrouActions { min-height: 34px; }
 /* Un choix à plusieurs boutons passe sous son texte dès qu'il ne tient plus à
    côté : agrandi à 150 %, il écrasait le texte et poussait « ↺ » hors de la page. */
 .set-row:has(> .seg) { flex-wrap: wrap; }

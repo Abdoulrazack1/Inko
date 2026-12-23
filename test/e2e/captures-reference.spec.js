@@ -1,8 +1,8 @@
 // ============================================================
 // test/e2e/captures-reference.spec.js — régression visuelle (TST-04)
 // ------------------------------------------------------------
-// Six pages, trois tailles d'écran, deux thèmes, et chaque composant dans
-// quatre thèmes, comparés à une image de référence. Tout ce qui varie est figé : données, couvertures, horloge.
+// Six pages, trois tailles d'écran, deux thèmes ; chaque composant dans quatre
+// thèmes et à trois largeurs (320, 768, 1440) ; le tout comparé à une image de référence. Tout ce qui varie est figé : données, couvertures, horloge.
 //
 // Les références sont rendues par la CI (Linux) : les lettres n'ont pas la
 // même forme sous Windows, la comparaison n'y voudrait rien dire. Ailleurs, la
@@ -42,19 +42,23 @@ for (const [ecran, width, height] of [['bureau', 1280, 800], ['tablette', 820, 1
 // UXD-29 : chaque composant à part, sur la page qui les montre tous. Un bouton
 // ou une puce qui change se voit ici, avant de se voir sur six pages.
 const COMPOSANTS = ['boutons', 'puces', 'onglets', 'bascules', 'champs', 'carte', 'portes', 'affiche', 'signes', 'jauges', 'vides'];
-for (const [theme, nom] of [['light', 'Clair'], ['dark', 'Sombre'], ['contrast', 'Contraste'], ['encre', 'Liseuse']]) {
-    test(`composants, ${nom.toLowerCase()}`, async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 800 });
+// Les couleurs ne dépendent pas de la largeur, ni la mise en page du thème :
+// quatre thèmes sur grand écran, et les deux petites largeurs en clair.
+const EDITIONS = [['light', 'Clair', 1440], ['dark', 'Sombre', 1440], ['contrast', 'Contraste', 1440], ['encre', 'Liseuse', 1440], ['light', 'Clair', 768], ['light', 'Clair', 320]];
+for (const [theme, nom, largeur] of EDITIONS) {
+    test(`composants, ${/** @type {string} */ (nom).toLowerCase()}, ${largeur} px`, async ({ page }) => {
+        await page.setViewportSize({ width: /** @type {number} */ (largeur), height: 800 });
         await figer(page, 'light');
         await page.goto('/systeme.html', { waitUntil: 'load' });
-        await page.locator('#syThemes').getByRole('button', { name: nom }).click();
+        await page.locator('#syThemes').getByRole('button', { name: /** @type {string} */ (nom) }).click();
         await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('#syFaits li')).toHaveCount(4);
         await page.mouse.move(0, 0);
         // Ce qui flotte passerait devant les planches les plus hautes.
-        await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
+        await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
+        const suffixe = largeur === 1440 ? '' : '-' + largeur;
         for (const c of COMPOSANTS) {
-            await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
+            await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
         }
     });
 }

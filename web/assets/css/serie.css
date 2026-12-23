@@ -63,6 +63,7 @@ html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--af
 }
 .serie-cover img {
   width: 100%;
+  height: auto;
   display: block;
 }
 .serie-cover-rating {

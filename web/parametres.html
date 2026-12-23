@@ -90,7 +90,7 @@
     <div class="set-card" data-groupe="compte" id="accountCard">
       <h2>Compte</h2>
       <div id="accountBody">
-        <p class="set-row-desc">Chargement…</p>
+        <div class="set-row set-row--attente" aria-hidden="true"><i class="skeleton"></i><i class="skeleton"></i></div>
       </div>
     </div>
 
@@ -119,7 +119,7 @@
       </div>
     </div>
 
-    <div class="set-card" data-groupe="compte" id="cardVerrou" hidden>
+    <div class="set-card" data-groupe="compte" id="cardVerrou">
       <h2>Verrou de l’application</h2>
       <div class="sub">Un code demandé à l’ouverture, sur cet appareil seulement. Il protège d’un regard, il ne chiffre pas la bibliothèque.</div>
       <div class="set-row">
@@ -151,20 +151,20 @@
     </div>
 
     <!-- CPT-12 : double authentification (masquée en mode sans hub ou sans compte). -->
-    <div class="set-card" data-groupe="compte" id="cardDoubleAuth" hidden>
+    <div class="set-card" data-groupe="compte" id="cardDoubleAuth">
       <h2>Double authentification</h2>
       <div class="sub">Un code à six chiffres en plus du mot de passe. Indispensable si ton hub est joignable depuis Internet.</div>
-      <div id="doubleAuthZone"></div>
+      <div id="doubleAuthZone"><div class="set-row set-row--attente set-row--haute" aria-hidden="true"><i class="skeleton"></i><i class="skeleton"></i></div></div>
     </div>
 
     <!-- SESSIONS ACTIVES (audit AMEL-69) -->
     <!-- `token_version` ne savait revoquer que TOUT : changer son mot de passe
          deconnectait l'intrus ET tous ses propres appareils. Et rien ne
          montrait ou l'on etait connecte, sur un jeton qui vit 30 jours. -->
-    <div class="set-card" data-groupe="compte" id="sessionsCard" style="display:none">
+    <div class="set-card" data-groupe="compte" id="sessionsCard">
       <h2>Sessions actives</h2>
       <div class="sub">Les appareils sur lesquels ton compte est connecté. Ferme ceux que tu ne reconnais pas.</div>
-      <div id="sessionsList"></div>
+      <div id="sessionsList"><div class="set-row set-row--attente" aria-hidden="true"><i class="skeleton"></i><i class="skeleton"></i></div></div>
       <div class="set-row">
         <div>
           <div class="set-row-label">Fermer les autres sessions</div>

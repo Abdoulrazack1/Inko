@@ -306,6 +306,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: npx playwright test -c test/e2e test/e2e/decalages.spec.js
 
+      # UXD-29 : ce qu'on ressent — l'affichage (LCP), la réponse au geste (INP),
+      # le saut qu'il cause (CLS) — sur un processeur ralenti quatre fois.
+      - name: Fluidité (LCP, INP, CLS)
+        if: ${{ !cancelled() }}
+        run: npx playwright test -c test/e2e test/e2e/fluidite.spec.js
+
       # TST-05 : chaque contrôle de chaque page, actionné. Échoue sur une
       # exception levée par un clic ou un contrôle recouvert. Aucune écriture,
       # aucune source tierce (liste blanche des routes de l'application).

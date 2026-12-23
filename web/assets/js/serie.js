@@ -146,7 +146,7 @@
         avance = MH.passage?.(id) || null;
         if (el && avance) {
             el.innerHTML = MH.html`<span class="decor" aria-hidden="true"><img src="${avance.src}" alt=""></span><div class="serie-hero-inner">
-                <div class="serie-cover-wrap"><div class="serie-cover"><img class="img-arrivee" src="${avance.src}" alt=""></div></div>
+                <div class="serie-cover-wrap"><div class="serie-cover"><img class="img-arrivee" width="2" height="3" src="${avance.src}" alt=""></div></div>
                 <div class="serie-info mh-sq-fiche">
                     <h1 class="serie-title">${avance.titre}</h1>
                     <div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-t1"></div><div class="skeleton mh-sq-t1"></div>
@@ -390,7 +390,8 @@
                      méta à côté. Celle du dessus part : rien ne se pose sur
                      l’œuvre. -->
                 <div class="serie-cover">
-                    <img src="${MH.cover(fiche.coverLarge, fiche.cover)}" alt="${MH.esc(fiche.title)}"
+                    <!-- width/height : la place d'une couverture 2:3 avant qu'elle arrive, sa vraie forme ensuite. -->
+                    <img width="2" height="3" src="${MH.cover(fiche.coverLarge, fiche.cover)}" alt="${MH.esc(fiche.title)}"
                          data-repli="${MH.placeholderCover(manga.id)}">
                 </div>
                 ${manga.rating?.bayesian ? `<div class="serie-cover-rating">${manga.rating.bayesian.toFixed(2)}</div>` : ''}
