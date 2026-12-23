@@ -371,6 +371,11 @@
     }
 
     // ── COMPTE ──
+    /** Sans compte, rien à protéger ni à déconnecter. */
+    function retirerCartesDeCompte() {
+        for (const id of ['cardDoubleAuth', 'sessionsCard']) document.getElementById(id).hidden = true;
+    }
+
     function renderAccount() {
         const body = document.getElementById('accountBody');
         const dangerCard = document.getElementById('dangerCard');
@@ -379,6 +384,7 @@
         if (!user) {
             // Audit N1 : message honnête (non connecté ≠ serveur en panne)
             body.innerHTML = MH.guestNotice();
+            retirerCartesDeCompte();
             return;
         }
 
@@ -408,7 +414,8 @@
 
         renderMotDePasse(body);
         // CPT-12 : seulement avec un hub (en mode sans hub, il n'y a pas de connexion à protéger).
-        if (!window.INKO_AUTONOME) window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
+        if (window.INKO_AUTONOME) document.getElementById('cardDoubleAuth').hidden = true;
+        else window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
         renderSessions();
         renderBackups();
         renderFileSync();
@@ -431,8 +438,16 @@
     async function renderMotDePasse(body) {
         const p = await API.auth.providers().catch(() => null);
         if (!p || !p.motDePasse) return;
+        // Une ligne, comme le reste : trois champs ouverts en permanence pour un
+        // geste d'une fois par an prenaient la moitié de la carte.
+        const ligne = document.createElement('div');
+        ligne.className = 'set-row';
+        ligne.innerHTML = `<div><div class="set-row-label">Mot de passe</div>
+            <div class="set-row-desc">Le changer déconnecte tes autres appareils.</div></div>
+            <button type="button" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="formMotDePasse">Changer le mot de passe</button>`;
         const form = document.createElement('form');
         form.id = 'formMotDePasse';
+        form.hidden = true;
         form.innerHTML = `
             <div class="set-field">
                 <label for="mdpActuel">Mot de passe actuel</label>
@@ -442,8 +457,17 @@
                 <label for="mdpNouveau">Nouveau mot de passe</label>
                 <input class="set-input" id="mdpNouveau" name="newPassword" type="password" autocomplete="new-password" required>
             </div>
-            <p class="set-row-desc" id="mdpMessage" role="status" style="margin-bottom:10px">Tes autres appareils seront déconnectés.</p>
-            <button class="btn btn-secondary btn-sm" type="submit">Changer le mot de passe</button>`;
+            <div class="set-mdp-bas">
+                <button class="btn btn-primary btn-sm" type="submit">Enregistrer</button>
+                <p class="set-row-desc" id="mdpMessage" role="status"></p>
+            </div>`;
+        const ouvre = ligne.querySelector('button');
+        ouvre.addEventListener('click', () => {
+            form.hidden = !form.hidden;
+            ouvre.setAttribute('aria-expanded', String(!form.hidden));
+            if (!form.hidden) document.getElementById('mdpActuel').focus();
+        });
+        body.appendChild(ligne);
         body.appendChild(form);
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -924,9 +948,11 @@
         if (!carte || !liste) return;
         let sessions;
         try { sessions = await API.auth.sessions(); }
-        catch (e) { return; }   // carte masquee : mieux qu'une section vide et inerte
+        catch (e) { sessions = []; }
+        // Mieux qu'une section vide et inerte. Sinon la carte est là dès
+        // l'ouverture : l'ajouter après coup repoussait toute la rubrique.
+        carte.hidden = !sessions.length;
         if (!sessions.length) return;
-        carte.style.display = '';
         brancherJournalConnexions();
 
         // Cette carte affichait TOUTES les sessions, sans plafond. Sur ce

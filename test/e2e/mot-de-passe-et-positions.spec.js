@@ -37,6 +37,11 @@ test('changer son mot de passe : absent en mode local, et une erreur ne déconne
     });
     await page.reload();
     const form = page.locator('#formMotDePasse');
+    const ouvre = page.getByRole('button', { name: 'Changer le mot de passe' });
+    await expect(form).toBeHidden();
+    await ouvre.click();
+    await expect(ouvre).toHaveAttribute('aria-expanded', 'true');
+    await expect(form.locator('#mdpActuel')).toBeFocused();
     await form.locator('#mdpActuel').fill('faux');
     await form.locator('#mdpNouveau').fill('une phrase bien longue');
     await form.locator('button').click();

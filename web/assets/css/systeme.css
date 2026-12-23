@@ -113,7 +113,8 @@ html[data-theme="contrast"] :is(.sy-v, .sy-ctl, .sy-planche), html[data-encre] :
   .sy-themes { order: -1; margin: 0 calc(-1 * var(--page-cote)); padding: var(--sp-1) var(--page-cote) var(--sp-2); overflow-x: auto; scrollbar-width: none; }
   .sy-themes::-webkit-scrollbar { display: none; }
   .sy-sommaire a { min-height: 44px; }
-  .sy-planche, .sy-planche--cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--sp-4); }
+  .sy-planche { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); padding: var(--sp-4); }
+  .sy-planche--cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sy-planche--lignes { grid-template-columns: minmax(0, 1fr); }
   .sy-planche--icones { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   .sy-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }

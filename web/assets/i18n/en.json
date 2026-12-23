@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le changer déconnecte tes autres appareils.": "Changing it signs out your other devices.",
     "au survol": "on hover",
     "Le poids d’un titre": "The weight of a title",
     "Mince": "Thin",
