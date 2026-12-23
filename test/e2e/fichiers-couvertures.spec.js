@@ -108,8 +108,11 @@ test('un fichier survole la page : elle dit qu’on peut lâcher', async ({ page
         const d = new DataTransfer(); d.items.add(new File(['x'], 'essai.pdf'));
         document.querySelector('footer').dispatchEvent(new DragEvent(t, { dataTransfer: d, bubbles: true, cancelable: true }));
     }, type);
-    await survol('dragover');
-    await expect(page.locator('.im-voile')).toBeVisible();
+    // Un vrai survol répète « dragover » sans arrêt : le premier peut précéder l'écouteur.
+    await expect(async () => {
+        await survol('dragover');
+        await expect(page.locator('.im-voile')).toBeVisible({ timeout: 500 });
+    }).toPass({ timeout: 10000 });
     await survol('dragleave');
     await expect(page.locator('.im-voile')).toBeHidden();
 });
