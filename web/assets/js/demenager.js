@@ -88,8 +88,8 @@
 
     function montrer(id) {
         for (const s of document.querySelectorAll('.dm-etape')) s.hidden = s.id !== id;
-        const t = $(id).querySelector('h2[tabindex]');
-        if (t) t.focus();
+        scrollTo({ top: 0, behavior: 'instant' });
+        $(id).querySelector('h2[tabindex]')?.focus({ preventScroll: true });
     }
 
     // ── Départ ──
@@ -145,13 +145,15 @@
 
     // ── Arrivée ──
     let donnees = null;
-    function arriver() { erreur(null); donnees = null; $('dmApercu').hidden = true; montrer('dmArrivee'); }
+    function arriver() { erreur(null); donnees = null; apercu(false); montrer('dmArrivee'); }
+    /** Le contenu du fichier prend la place du dépôt, et « Importer » arrive avec lui. */
+    function apercu(oui) { $('dmApercu').hidden = $('dmImporter').hidden = !oui; $('dmChoisir').classList.toggle('dm-depot--autre', oui); }
 
-    async function lireFichier() {
-        const f = $('dmFichier').files && $('dmFichier').files[0];
+    async function lireFichier(depose) {
+        const f = depose || ($('dmFichier').files && $('dmFichier').files[0]);
         if (!f) return;
         erreur(null);
-        $('dmApercu').hidden = true;
+        apercu(false);
         try {
             let d;
             try { d = JSON.parse(await f.text()); } catch (e) { erreur('Ce fichier n’est pas un fichier Inko.'); return; }
@@ -166,7 +168,7 @@
             $('dmApercuTitre').textContent = (d.user && d.user.username ? `Compte « ${d.user.username} »` : 'Fichier Inko')
                 + (quand ? `, créé le ${quand}` : '') + '. Il contient :';
             peindreBilan($('dmBilanFichier'), bilanDuFichier(d));
-            $('dmApercu').hidden = false;
+            apercu(true);
             $('dmImporter').focus();
         } catch (e) { erreur(e); }
         finally { $('dmFichier').value = ''; }
@@ -211,7 +213,7 @@
         $('dmVerdict').textContent = manques
             ? `Presque tout est arrivé, mais ${manques} catégorie${manques > 1 ? 's sont' : ' est'} incomplète${manques > 1 ? 's' : ''}.` + (ecartees ? ` Écartés : ${ecartees}.` : '') + ' Tu peux relancer l’import : rien ne sera compté deux fois.'
             : 'Tout est arrivé.' + (rendu && rendu.sauvegarde ? ' L’état d’avant l’import est sauvegardé.' : '');
-        $('dmVerdict').className = 'dm-verdict ' + (manques ? 'dm-verdict--alerte' : 'dm-verdict--ok');
+        $('dmVerifAffiche').classList.toggle('dm-manques', manques > 0);
 
         const installees = new Set((sources || []).map(s => s && s.id).filter(Boolean));
         const absentes = sources ? sourcesDuFichier(donnees).filter(id => !installees.has(id) && id !== 'local') : [];
@@ -227,6 +229,7 @@
     }
 
     async function init() {
+        document.querySelectorAll('[data-icone]').forEach((s) => { s.innerHTML = window.MH.icon(/** @type {HTMLElement} */ (s).dataset.icone, 22); });
         await (window.API?.ready || Promise.resolve());   // arrivée directe : la session s'ouvre à peine
         if (typeof API === 'undefined' || !API.isLoggedIn()) {
             erreur('Connecte-toi d’abord : le déménagement emporte les données de ton compte.');
@@ -237,7 +240,12 @@
         $('dmArriver').addEventListener('click', arriver);
         $('dmTelecharger').addEventListener('click', creerFichier);
         $('dmChoisir').addEventListener('click', () => $('dmFichier').click());
-        $('dmFichier').addEventListener('change', lireFichier);
+        $('dmFichier').addEventListener('change', () => lireFichier());
+        const depot = $('dmChoisir');
+        const survol = (oui) => depot.classList.toggle('dm-depot--survol', oui);
+        depot.addEventListener('dragover', (e) => { e.preventDefault(); survol(true); });
+        depot.addEventListener('dragleave', () => survol(false));
+        depot.addEventListener('drop', (e) => { e.preventDefault(); survol(false); lireFichier(e.dataTransfer?.files?.[0]); });
         $('dmImporter').addEventListener('click', importer);
         for (const b of document.querySelectorAll('[data-retour]')) {
             b.addEventListener('click', () => { erreur(null); montrer('dmChoix'); $('dmPartir').focus(); });

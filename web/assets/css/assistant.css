@@ -58,7 +58,7 @@
   .as-rang { display: block; margin-bottom: var(--sp-1); color: var(--text2); font-size: var(--t-s); font-weight: 600; }
   .as-corps { display: block; padding: var(--sp-4) 0; }
   .as-nav { position: sticky; z-index: 5; bottom: var(--mh-barre-onglets, 64px); margin-top: auto; padding: var(--sp-3) 0; background: var(--bg); }
-  .as-nav .btn { flex: 1 1 0; min-width: 0; min-height: 50px; }
+  .as-nav .btn { flex: 1 1 auto; min-width: 0; min-height: 50px; }
 }
 @media (max-width: 640px) {
   .as-ligne { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
