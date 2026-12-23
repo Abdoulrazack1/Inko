@@ -452,6 +452,9 @@
 .reader-page-img { min-height: 120px; color: transparent;
   background: linear-gradient(100deg, var(--bg3) 35%, var(--bg2) 50%, var(--bg3) 65%) var(--bg3);
   background-size: 300% 100%; animation: plancheEnRoute 1.4s ease-in-out infinite; }
+/* La place de la planche, avant qu'elle arrive : tout l'écran qu'elle prendra. */
+.paged .reader-page-img:not(.loaded) { height: calc(100vw * var(--format, 1.45)); }
+.paged .reader-spread .reader-page-img:not(.loaded) { height: calc(50vw * var(--format, 1.45)); }
 .reader-page-img.loaded { min-height: 0; background: none; color: inherit; animation: pageIn .25s ease; }
 @keyframes plancheEnRoute { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @media (prefers-reduced-motion: reduce) { .reader-page-img:not(.loaded) { animation: none; } }

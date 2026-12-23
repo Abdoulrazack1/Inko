@@ -1,5 +1,6 @@
 // LEC-01 et LEC-03 : des planches qui ne viennent pas, et le menu d'une planche.
 const { test, expect } = require('@playwright/test');
+const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 }, hasTouch: true });
 const planche = (c) => `<svg xmlns="http://www.w3.org/2000/svg" width="700" height="1000"><rect width="700" height="1000" fill="${c}"/></svg>`;
 
@@ -71,4 +72,22 @@ test('appui long : le menu de la planche, sans tourner la page', async ({ page }
     await expect(menu).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
+});
+
+// La planche arrivait après la barre de pages et la repoussait de 200 px.
+test('une planche lente garde sa place : rien ne saute quand elle arrive', async ({ page }) => {
+    await figer(page, 'dark');
+    let lacher = () => {};
+    const attente = new Promise((r) => { lacher = () => r(null); });
+    await page.route(/\/api\/img/, async (r) => { await attente; await r.fallback(); });
+    await page.goto('/chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1', { waitUntil: 'domcontentloaded' });
+    const barre = page.locator('.reader-navigation');
+    await expect(barre).toBeVisible();
+    await expect(page.locator('.reader-page-img').first()).toBeAttached();
+    const avant = (await barre.boundingBox())?.y || 0;
+    lacher();
+    await expect(page.locator('.reader-page-img.loaded').first()).toBeVisible();
+    await page.waitForTimeout(400);
+    const apres = (await barre.boundingBox())?.y || 0;
+    expect(Math.abs(apres - avant)).toBeLessThan(20);
 });
