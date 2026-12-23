@@ -785,13 +785,7 @@ h1, h2, h3, .section-title, .lib2-head h1 { font-family: var(--font-head); lette
   transition: opacity var(--transition);
 }
 .header-logo:hover { opacity: 0.85; }
-.logo-icon {
-  width: 28px; height: 28px;
-  background: var(--orange);
-  border-radius:  var(--r-controle);
-  display: flex; align-items: center; justify-content: center;
-  font-size: var(--t-m);
-}
+.logo-icon { width: 28px; height: 28px; border-radius: var(--r-controle); }
 
 .header-nav {
   display: flex; align-items: center; gap: var(--sp-1);
@@ -833,6 +827,7 @@ input:placeholder-shown { text-overflow: ellipsis; }
   position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
   color: var(--text3); font-size: var(--t-s); pointer-events: none;
 }
+.header-search-icon svg { vertical-align: middle; }
 .search-dropdown {
   position: absolute; top: calc(100% + 8px); left: 0; right: 0;
   background: var(--bg2); border: 1px solid var(--border2);
@@ -1017,6 +1012,7 @@ body.incognito-on::before {
 
 /* Rating stars */
 .stars { display: inline-flex; gap: 1px; color: var(--amber-text, var(--amber)); font-size: var(--t-s); }   /* A11Y-15 */
+.stars .vide { opacity: .25; }
 .stars-score { font-size: var(--t-s); font-weight: 600; color: var(--text); }
 .stars-count { font-size: var(--t-xs); color: var(--text2); }
 
@@ -1237,6 +1233,7 @@ html[data-densite="spacieux"] {
   overflow: hidden;
 }
 .jauge > * {
+  width: var(--part);
   height: 100%;
   background: var(--jauge-couleur);
   border-radius: var(--r-pastille);
@@ -1248,6 +1245,7 @@ html[data-densite="spacieux"] {
   overflow: hidden; margin-top: 6px;
 }
 .progress-fill {
+  width: var(--part);
   height: 100%; background: var(--jauge-couleur); border-radius: var(--r-pastille);
   transition: width var(--jauge-duree) var(--ease-out);
 }
@@ -1631,6 +1629,8 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+/* À côté d'un mot. */
+.spinner-inline.petit { width: 12px; height: 12px; border-width: 1px; vertical-align: -1px; }
 
 /* Toast — verre dépoli, liseré d'accent, apparition ressort */
 #mh-toasts {
@@ -1711,12 +1711,6 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
    surcharge pas autrement. Le décalage suit la hauteur réelle de la barre,
    encoche comprise. */
 @media (max-width: 1024px) {
-  /* Deux déclarations : `env()` est du Chrome 69. Le WebView d'Android 8 jette
-     la seconde, et sans la première il retomberait sur le `bottom: 22px` en
-     ligne — c'est-à-dire exactement la régression MOB-02, rendue invisible aux
-     contrôles parce que la règle EXISTE. */
-  #btnBackTop { bottom: 78px !important; bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 14px) !important; }
-
   /* La barre d'onglets annonce sa hauteur : le bandeau (IX.6) s'ancre
      au-dessus d'elle sans avoir à savoir si elle existe sur cette page. */
   :root { --mh-barre-onglets: 64px; }
@@ -1742,6 +1736,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
     color: var(--text3); font-size: .6875rem; line-height: 1.4; font-weight: 600;
     transition: color var(--transition);
   }
+  button.mnav-item { border: 0; background: none; font-family: inherit; cursor: pointer; }
   /* Meme defaut, et meme correctif que `.tag.active` plus haut : l'accent est
      une couleur de REMPLISSAGE (elle porte du texte blanc), pas une couleur de
      texte sur fond de page. En libelle de 10 px il donne 3,79:1 en clair et
@@ -2413,7 +2408,6 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    réserve la place, et ce qui flotte en bas se pose AU-DESSUS de lui. */
 /* Au téléphone, la réserve de la barre d'onglets l'inclut déjà (plus haut). */
 @media (min-width: 1025px) { body.page-body { padding-bottom: var(--mh-dock-h, 0px); } }
-#btnBackTop { translate: 0 calc(-1 * var(--mh-dock-h, 0px)); }
 
 /* PER-03 : le pied de page ne s'affiche plus pendant le chargement.
    La page arrive avec un <main> encore vide : le pied de page (300 px)
@@ -2550,7 +2544,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   46 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   48 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
@@ -2563,6 +2557,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .lib2-cover { height: 0; padding-top: 150%; }
     .lib2-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .lib2-list .lib2-cover { padding-top: 0; }
+    .survol img { height: 138px; }
     .cal-couv { height: 90px; }
     .results-grid.list-view .manga-card-cover { padding-top: 0; }
     .reader-grille-case { height: 0; padding-top: 150%; }
@@ -2599,6 +2594,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .fav-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .fav-add { height: 0; padding-top: 150%; }
     .fav-add > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    .mon-avis img { height: 96px; }
     .pf-profil, .pf-ajouter { height: 0; padding-top: 133.3333%; }
     .pf-profil, .pf-ajouter > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .saga-couv { height: 0; padding-top: 150%; }

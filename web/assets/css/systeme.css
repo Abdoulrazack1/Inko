@@ -72,14 +72,15 @@
 .sy-nom:hover { color: var(--accent-text); }
 .sy-val { color: var(--text2); font-family: var(--font-mono); font-size: var(--t-xs); }
 .sy-note { margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-xs); line-height: 1.45; }
-.sy-aplat { font-size: var(--t-xl); font-weight: 700; }
-.sy-specimen { padding: 0 var(--sp-3); color: var(--text); text-align: center; overflow-wrap: anywhere; }
-.sy-carte { width: 64px; height: 38px; border-radius: var(--r-carte); background: var(--bg2); }
-.sy-boite { width: 70px; height: 46px; background: var(--accent); }
-.sy-ecart { min-width: 1px; height: 22px; border-radius: var(--r-trait); background: var(--accent); }
+.sy-aplat { background: var(--v); color: var(--encre); font-size: var(--t-xl); font-weight: 700; }
+.sy-specimen { padding: 0 var(--sp-3); color: var(--text); font-family: var(--v); text-align: center; overflow-wrap: anywhere; }
+.sy-specimen--taille { font-family: inherit; font-size: var(--v); line-height: 1.15; }
+.sy-carte { box-shadow: var(--v); width: 64px; height: 38px; border-radius: var(--r-carte); background: var(--bg2); }
+.sy-boite { border-radius: var(--v); width: 70px; height: 46px; background: var(--accent); }
+.sy-ecart { width: var(--v); min-width: 1px; height: 22px; border-radius: var(--r-trait); background: var(--accent); }
 .sy-brut { padding: 0 var(--sp-2); color: var(--text2); font-family: var(--font-mono); font-size: var(--t-xs); text-align: center; overflow-wrap: anywhere; }
 .sy-piste { position: relative; }
-.sy-piste i { position: absolute; left: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
+.sy-piste i { transition: transform var(--v); position: absolute; left: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); }
 .sy-v:hover .sy-piste i { transform: translateX(84px); }
 
 /* ── Le contrôle ── */

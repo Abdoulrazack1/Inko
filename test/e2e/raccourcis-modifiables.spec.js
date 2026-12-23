@@ -33,7 +33,7 @@ test('changer une touche du lecteur, l’échanger, la retrouver dans l’aide e
     await page.locator('#cmdInput').fill('epee');
     const ligne = page.locator('#cmdList .cmd-row').first();
     await expect(ligne).toContainText('L’Épée <b>');
-    await expect(ligne).toContainText('Dans ta bibliothèque');
+    await expect(page.getByRole('group', { name: 'Ta bibliothèque' })).toContainText('L’Épée <b>');
 
     // Dans le lecteur : G pose le signet, B ouvre la grille, l'infobulle le dit.
     await page.route(/\/mangas\/tk(\?|$)/, (r) => r.fulfill({ json: { id: 'tk', title: 'Épée', genres: [], cover: '' } }));

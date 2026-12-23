@@ -211,15 +211,14 @@
             let dismissed = '';
             try { dismissed = localStorage.getItem('inko_upd_dismissed') || ''; } catch (e) { window.MH?.err?.('mise-a-jour.js', e); }
             if (dismissed && cmpVer(dismissed, r.latest) >= 0) return;   // déjà refusé cette version
-            const bar = document.createElement('div');
-            bar.id = 'appUpdateBar';
-            bar.style.cssText = 'position:sticky;top:0;z-index:9997;background:#17161a;color:#fff;border-bottom:2px solid var(--accent,#c1531b);padding:10px 16px;font-size:var(--t-s);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap';
-            bar.innerHTML = '<span>Une nouvelle version d’Inko est disponible — <strong>v' + esc(r.latest) + '</strong> (tu as la v' + esc(r.current) + ')</span>' +
-                '<button id="updDl" style="background:#fff;border:none;color:#17161a;border-radius:8px;padding:6px 16px;cursor:pointer;font-size:var(--t-s);font-weight:700">Télécharger</button>' +
-                '<button id="updLater" style="background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:var(--t-s)">Plus tard</button>';
-            bar.querySelector('#updDl').onclick = () => MH.appUpdates.install(r);
-            bar.querySelector('#updLater').onclick = () => { bar.remove(); try { localStorage.setItem('inko_upd_dismissed', r.latest); } catch (e) { window.MH?.err?.('mise-a-jour.js', e); } };
-            document.body.prepend(bar);
+            MH.annonce({
+                id: 'appUpdateBar',
+                texte: MH.html`Une nouvelle version d’Inko est disponible : <strong>v${r.latest}</strong> (tu as la v${r.current}).`,
+                actions: [
+                    { id: 'updDl', texte: 'Télécharger', principal: true, faire: () => MH.appUpdates.install(r) },
+                    { id: 'updLater', texte: 'Plus tard', faire: () => { try { localStorage.setItem('inko_upd_dismissed', r.latest); } catch (e) { window.MH?.err?.('mise-a-jour.js', e); } } },
+                ],
+            });
         } catch (e) { /* hors-ligne : au prochain lancement */ }
     };
 })();

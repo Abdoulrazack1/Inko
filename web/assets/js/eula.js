@@ -51,7 +51,7 @@
     async function ouvrir() {
         // Rien ne s'utilise avant l'accord, pas même le temps d'un chargement.
         const voile = document.createElement('div');
-        voile.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:99998;display:grid;place-items:center;background:var(--bg)';
+        voile.className = 'eula-attente';
         document.body.appendChild(voile);
         try { await window.MH.charger('assets/js/premier-lancement.js'); }
         catch (e) {

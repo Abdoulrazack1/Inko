@@ -376,7 +376,7 @@
         const pag = document.getElementById('pagination');
         if (!pag) return;
         if (!anyMore) { pag.innerHTML = ''; return; }
-        pag.innerHTML = `<button class="btn btn-ghost" id="aggMore" style="display:block;margin:16px auto">Charger plus</button>`;
+        pag.innerHTML = `<button class="btn btn-ghost" id="aggMore">Charger plus</button>`;
         pag.querySelector('#aggMore').addEventListener('click', async () => {
             const b = pag.querySelector('#aggMore');
             b.disabled = true; b.textContent = 'Chargement…';
@@ -428,7 +428,7 @@
         if (!el) return;
         el.innerHTML = items.length
             ? items.map(g => tagButtonHTML(g)).join('')
-            : (emptyMsg ? `<div style="font-size:var(--t-s);color:var(--text3);padding:8px">${emptyMsg}</div>` : '');
+            : (emptyMsg ? `<div class="filtres-vides">${emptyMsg}</div>` : '');
         replierGroupe(el);
     }
 
@@ -523,7 +523,8 @@
     function toggleSection(gridId, hasItems) {
         const grid = document.getElementById(gridId);
         const section = grid && grid.closest('.filter-section');
-        if (section) section.style.display = hasItems ? '' : 'none';
+        // `hidden` dit que la source ne gère pas ce filtre ; vide est une autre raison.
+        if (section) section.classList.toggle('sans-choix', !hasItems);
     }
 
     // Resynchronise l'état visuel des filtres (plusieurs filtres actifs possibles)
@@ -877,7 +878,7 @@
         await Promise.all(attendre);
         if (!rangeeFiltres || cle !== cleFiltres()) return;
         rangeeFiltres.removeAttribute('data-attente');
-        if (sourceInfo) MEMOIRE.garderMontres(cle, [...rangeeFiltres.querySelectorAll('.filter-section')].filter(s => !s.hidden && s.style.display !== 'none').map(s => s.dataset.groupe));
+        if (sourceInfo) MEMOIRE.garderMontres(cle, [...rangeeFiltres.querySelectorAll('.filter-section')].filter(s => !s.hidden && !s.classList.contains('sans-choix')).map(s => s.dataset.groupe));
     }
 
     const LANGUES = [
@@ -1082,7 +1083,6 @@
         const btn = document.createElement('button');
         btn.id = 'catLoadMore';
         btn.className = 'btn btn-secondary';
-        btn.style.cssText = 'display:block;margin:18px auto 0';
         btn.textContent = 'Charger la suite';
         zone.parentNode.insertBefore(btn, zone);
         btn.addEventListener('click', () => chargerSuite(btn, pages));
@@ -1350,11 +1350,11 @@
         const placer = () => {
             ['filterGenres', 'filterThemes', 'filterFormats'].forEach((id) => replierGroupe(document.getElementById(id)));
             if (surTelephone()) {
-                bouton.style.display = '';
-                barre.style.display = ouverte ? '' : 'none';
+                bouton.hidden = false;
+                barre.hidden = !ouverte;
             } else {
-                bouton.style.display = 'none';
-                barre.style.display = '';
+                bouton.hidden = true;
+                barre.hidden = false;
                 if (ouverte) { ouverte.fermer(); ouverte = null; }
             }
             majBouton();
@@ -1364,7 +1364,7 @@
             if (ouverte) return;
             const parent = barre.parentElement;
             const suivant = barre.nextSibling;
-            barre.style.display = '';
+            barre.hidden = false;
             ouverte = window.MH.feuille({
                 titre: 'Filtres',
                 hauteur: 'filtres',

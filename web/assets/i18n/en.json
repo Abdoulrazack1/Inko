@@ -20,6 +20,21 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Inko garde sur cet appareil ta session et tes préférences, pour fonctionner et synchroniser ta bibliothèque. Aucune télémétrie, aucune publicité.": "Inko keeps your session and preferences on this device, to run and to sync your library. No telemetry, no ads.",
+    "J’ai compris": "Got it",
+    "Une nouvelle version d’Inko est disponible :": "A new version of Inko is available:",
+    "Aller à": "Go to",
+    "Ta bibliothèque": "Your library",
+    "Dans les sources": "In the sources",
+    "Chercher une série, une page ou une action": "Search for a series, a page or an action",
+    "Série, page ou action": "Series, page or action",
+    "Entrée": "Enter",
+    "Aller à une page ou chercher une série": "Go to a page or search for a series",
+    "Emojis proposés": "Suggested emojis",
+    "Lettre ou emoji, montré si la photo est retirée": "Letter or emoji, shown if the photo is removed",
+    "Lettre ou emoji": "Letter or emoji",
+    "Installer Inko comme une application ?": "Install Inko as an app?",
+    "La recherche n’a pas abouti": "The search didn’t go through",
     "Chapitres téléchargés par jour": "Chapters downloaded per day",
     "Sans limite": "No limit",
     "Pour lire hors ligne. 0 : aucun téléchargement. Lire en ligne n’est jamais limité.": "For offline reading. 0: no downloads. Reading online is never limited.",
@@ -5314,6 +5329,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^\\(tu as la v(.+)\\)\\.$", "(you have v$1)."],
       ["^(\\d+) sur (\\d+) chapitres téléchargés aujourd’hui, la limite de ton compte\\.$", "$1 of $2 chapters downloaded today, your account's limit."],
       ["^Ta limite du jour est atteinte \\((.+)\\)\\. La suite part demain\\.$", "You've reached your daily limit ($1). The rest goes tomorrow."],
       ["^Se connecter avec (.{1,60})$", "Sign in with $1"],

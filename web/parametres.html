@@ -593,12 +593,12 @@
       <div class="sub">Version installée et mises à jour publiées sur le dépôt officiel.</div>
       <div class="set-row">
         <div>
-          <div class="set-row-label">Version <span id="appVersion" style="color:var(--text3);font-weight:400">…</span></div>
+          <div class="set-row-label">Version <span id="appVersion">…</span></div>
           <div class="set-row-desc" id="appUpdateStatus">Les mises à jour sont vérifiées automatiquement.</div>
         </div>
         <div class="set-gestes">
           <button class="btn btn-secondary btn-sm" id="btnCheckUpdate">Chercher une nouvelle version</button>
-          <button class="btn btn-primary btn-sm" id="btnDownloadUpdate" style="display:none">Installer la nouvelle version</button>
+          <button class="btn btn-primary btn-sm" id="btnDownloadUpdate" hidden>Installer la nouvelle version</button>
         </div>
       </div>
       <div class="set-row" id="rangVersionPrecedente" hidden>
@@ -628,7 +628,7 @@
     <!-- APPLICATION DE BUREAU (audit AMEL-93) -->
     <!-- Masquee hors de l'app Tauri : proposer « demarrer au login » dans un
          navigateur serait une promesse que rien ne peut tenir. -->
-    <div class="set-card" data-groupe="appareils" id="desktopCard" style="display:none">
+    <div class="set-card" data-groupe="appareils" id="desktopCard" hidden>
       <h2>Application de bureau</h2>
       <div class="sub">Inko sert aussi de hub : les autres appareils de la maison lisent via ce serveur.</div>
       <div class="set-row">
@@ -656,7 +656,7 @@
     <!-- FILE HORS-LIGNE (audit AMEL-79) -->
     <!-- La file existait mais restait invisible : marquer des chapitres lus
          sans reseau semblait ne rien faire. -->
-    <div class="set-card" data-groupe="appareils" id="syncCard" style="display:none">
+    <div class="set-card" data-groupe="appareils" id="syncCard" hidden>
       <h2>Synchronisation en attente</h2>
       <div class="sub" id="syncSub"></div>
       <div id="syncList"></div>
@@ -798,7 +798,7 @@
           <div class="set-row-desc">Restaure un fichier JSON exporté, chiffré ou non (fusion, sans écraser)</div>
         </div>
         <button class="btn btn-secondary btn-sm" id="btnImport">Importer</button>
-        <input type="file" id="importFile" accept="application/json,.json" style="display:none"
+        <input type="file" id="importFile" accept="application/json,.json" hidden
                aria-label="Fichier de sauvegarde à importer">
       </div>
       <div class="set-row">
@@ -807,7 +807,7 @@
           <div class="set-row-desc">Mangas : export de MyAnimeList ou d’AniList, sauvegarde Mihon. Livres : export CSV de Goodreads, Hardcover, Open Library ou StoryGraph.</div>
         </div>
         <button class="btn btn-secondary btn-sm" id="btnImportListe">Choisir le fichier</button>
-        <input type="file" id="importListeFichier" accept=".csv,.xml,.gz,.json,.tachibk,.proto,text/csv,application/xml,application/json,application/gzip,application/octet-stream" style="display:none"
+        <input type="file" id="importListeFichier" accept=".csv,.xml,.gz,.json,.tachibk,.proto,text/csv,application/xml,application/json,application/gzip,application/octet-stream" hidden
                aria-label="Liste à reprendre">
       </div>
       <div class="set-row import-liste-zone" id="importListeZone" hidden></div>
@@ -839,7 +839,7 @@
     <!-- Le script de restauration existe (BUG-12) mais suppose un acces shell
          au serveur. Une sauvegarde qu'on ne sait restaurer qu'en SSH n'existe
          pas pour la personne qui utilise l'app. -->
-    <div class="set-card" data-groupe="donnees" id="backupCard" style="display:none">
+    <div class="set-card" data-groupe="donnees" id="backupCard" hidden>
       <h2>Sauvegardes automatiques</h2>
       <div class="sub" id="backupSub"></div>
       <button type="button" class="btn btn-secondary btn-sm" id="btnSauvegarder" hidden>Sauvegarder maintenant</button>
@@ -849,7 +849,7 @@
     </div>
 
     <!-- COPIE DISTANTE (FEA-05) -->
-    <div class="set-card" data-groupe="donnees" id="distanteCard" style="display:none">
+    <div class="set-card" data-groupe="donnees" id="distanteCard" hidden>
       <h2>Copie sur un autre serveur</h2>
       <div class="sub">Chaque sauvegarde part aussi, chiffrée, ailleurs que sur cet ordinateur. S'il lâche, ta bibliothèque n'est pas perdue.</div>
       <p class="set-row-desc" id="distEtat" role="status"></p>
@@ -888,7 +888,7 @@
     </div>
 
     <!-- OÙ SONT MES DONNÉES (HUB-07) -->
-    <div class="set-card" data-groupe="donnees" id="emplacementsCard" style="display:none">
+    <div class="set-card" data-groupe="donnees" id="emplacementsCard" hidden>
       <h2>Où sont mes données</h2>
       <div class="sub">Ces dossiers sont sur l’ordinateur qui héberge Inko.</div>
       <div id="emplacementsListe"></div>
@@ -913,7 +913,7 @@
     <!-- /api/health repond par oui/non : il sert de sonde Docker. Il ne dit ni
          depuis quand, ni si les sauvegardes tournent, ni s'il reste de la
          place — donc rien de ce qu'on veut savoir AVANT que ca casse. -->
-    <div class="set-card" data-groupe="hub" id="instanceCard" style="display:none">
+    <div class="set-card" data-groupe="hub" id="instanceCard" hidden>
       <h2>Santé de l’instance</h2>
       <div class="sub" id="instanceSub"></div>
       <div id="instanceList"></div>
@@ -1191,14 +1191,11 @@
           <button class="btn btn-ghost btn-sm" id="btnPlantagesEffacer">Effacer les plantages</button>
         </div>
       </div>
-      <pre id="diagSortie" hidden tabindex="0" aria-label="Rapport de diagnostic"
-           style="margin-top:10px;padding:12px;background:var(--bg3);border:1px solid var(--border2);
-                  border-radius:10px;font-size:var(--t-xs);line-height:1.55;color:var(--text2);
-                  white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto"></pre>
+      <pre id="diagSortie" hidden tabindex="0" aria-label="Rapport de diagnostic"></pre>
     </div>
 
     <!-- ZONE DANGER -->
-    <div class="set-card danger-zone" data-groupe="aide" id="dangerCard" style="display:none">
+    <div class="set-card danger-zone" data-groupe="aide" id="dangerCard" hidden>
       <h2>Zone de danger</h2>
       <div class="sub">Actions irréversibles.</div>
       <div class="set-row">

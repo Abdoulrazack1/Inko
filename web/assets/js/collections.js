@@ -172,7 +172,7 @@
                 voile: 'list-modal-backdrop',
                 surFermeture: () => { fenetreListe = null; editId = null; },
             });
-            fenetreListe.veil.style.display = 'flex';
+            fenetreListe.veil.hidden = false;
         }
         editId = list ? list.id : null;
         document.getElementById('listModalTitle').textContent = list ? 'Modifier la liste' : 'Nouvelle liste';

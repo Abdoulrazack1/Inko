@@ -331,9 +331,9 @@
     function afficherAvancement(el, { faits, total }) {
         if (!el) return;
         const pct = total ? Math.round(faits / total * 100) : 0;
-        el.innerHTML = `<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span>
+        el.innerHTML = `<span class="spinner-inline petit"></span>
             Vérification… ${total ? `<strong>${faits}</strong> / ${total}` : ''}
-            <span class="lib-scan-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>
+            <span class="lib-scan-bar" aria-hidden="true"><span style="--part:${pct}%"></span></span>
             <button type="button" class="lib-scan-stop" data-scan-stop>Arrêter</button>`;
     }
     // UPD-07 : « Arrêter » — le serveur laisse les séries pas encore
@@ -696,7 +696,7 @@
                 tab.setAttribute('aria-selected', 'true');
                 const t = tab.dataset.tab;
                 Object.entries(panels).forEach(([k, id]) => {
-                    const el = document.getElementById(id); if (el) el.style.display = (k === t) ? '' : 'none';
+                    const el = document.getElementById(id); if (el) el.hidden = !(k === t);
                 });
                 if (t === 'updates') renderAVenir();     // FEA-18
                 if (t === 'updates') renderChronologie();
@@ -1230,8 +1230,8 @@
             .filter(f => progressByManga[f.mangaId]?.chapterId)
             .sort((a, b) => new Date(progressByManga[b.mangaId]?.updatedAt || 0) - new Date(progressByManga[a.mangaId]?.updatedAt || 0))
             .slice(0, 8);
-        if (active || inProgress.length < 2) { box.style.display = 'none'; box.innerHTML = ''; return; }
-        box.style.display = '';
+        if (active || inProgress.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+        box.hidden = false;
         box.innerHTML = `
             <div class="lib2-section-head"><h2>Reprendre où j'en étais</h2></div>
             <ul class="rep-suite rep-suite--rail">${inProgress.map(f => {
@@ -1246,7 +1246,7 @@
                     <span class="rep-couv"><img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async" data-repli="cacher"></span>
                     <span class="rep-texte"><span class="rep-titre">${MH.esc(titreLisible(f))}</span>
                         <span class="rep-ou">${unit} ${MH.esc(MH.chapNum(prog.chapter))}${u > 0 ? ` · <b class="lib2-nonlus">${u} à lire</b>` : ''}</span>
-                        ${pct > 0 ? `<span class="rep-jauge" aria-hidden="true"><span style="width:${Math.min(100, pct)}%"></span></span>` : ''}</span>
+                        ${pct > 0 ? `<span class="rep-jauge" aria-hidden="true"><span style="--part:${Math.min(100, pct)}%"></span></span>` : ''}</span>
                 </a></li>`;
             }).join('')}</ul>`;
     }
@@ -1541,7 +1541,7 @@
         // La sentinelle vit DANS la grille : la sortir la placerait hors du
         // flux observé et l'observateur ne se déclencherait jamais.
         grid.insertAdjacentHTML('beforeend',
-            `<div id="libGridSentinel" class="lib-plus" style="grid-column:1/-1">`
+            `<div id="libGridSentinel" class="lib-plus">`
             + (renderedCount >= AUTO_MAX
                 ? `<button type="button" class="btn btn-secondary btn-sm" id="libPlus">Afficher ${Math.min(CHUNK, reste)} de plus · ${reste} restante${reste > 1 ? 's' : ''}</button>`
                 : '')
@@ -1587,7 +1587,7 @@
             const total = Math.max(readN + u, readN, Math.round(f.lastChapter || 0));
             const pct = total > 0 ? Math.min(100, Math.round((readN / total) * 100)) : 0;
             const progBar = readN > 0
-                ? `<div class="lib2-progress" title="${readN}/${total} lus (${pct}%)"><div class="lib2-progress-fill" style="width:${pct}%"></div></div>` : '';
+                ? `<div class="lib2-progress" title="${readN}/${total} lus (${pct}%)"><div class="lib2-progress-fill" style="--part:${pct}%"></div></div>` : '';
             const href = prog?.chapterId
                 ? MH.readerHref(f.mangaId, prog.chapterId, f.source || prog.source)
                 : `serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}`;
@@ -2164,7 +2164,7 @@
         // A11Y : une liste d'onglets ne contient que des onglets. Le bouton
         // « Gérer » vit à côté, hors du tablist (display: contents garde la
         // mise en page d'origine).
-        el.innerHTML = '<div class="lib-cats-onglets" role="tablist" aria-label="Catégories" style="display:contents">'
+        el.innerHTML = '<div class="lib-cats-onglets" role="tablist" aria-label="Catégories">'
             + tab('__all', 'Tout', base.length)
             + cats.map(c => tab(c, c, n(f => f.category === c))).join('')
             + (sansCat && sansCat !== base.length ? tab('__none', 'Sans catégorie', sansCat) : '')
@@ -2370,7 +2370,7 @@
         // Injecte la case à cocher à côté du bouton (évite de toucher au HTML)
         if (btn && !document.getElementById('updScopeAll')) {
             const label = document.createElement('label');
-            label.style.cssText = 'display:inline-flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--text2);margin-left:4px;cursor:pointer';
+            label.className = 'upd-tout';
             label.innerHTML = `<input type="checkbox" id="updScopeAll" ${includeFinished() ? 'checked' : ''}> Inclure terminé/abandonné`;
             btn.after(label);
             label.querySelector('input').addEventListener('change', (e) => {
@@ -2380,7 +2380,7 @@
 
         btn.addEventListener('click', async () => {
             btn.disabled = true;
-            status.innerHTML = '<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span> Vérification en cours…';
+            status.innerHTML = '<span class="spinner-inline petit"></span> Vérification en cours…';
             listEl.innerHTML = '';
             try {
                 const data = await fetchUpdates(undefined, { force: true, statusEl: status });
@@ -2420,7 +2420,7 @@
                         </a>
                         <div class="upd-info">
                             <div class="upd-name upd-lien">${MH.esc(f.title)} <span class="upd-echec">Échec</span></div>
-                            <div class="upd-meta" style="color:var(--hanko)">${MH.esc(f.error || 'Vérification impossible')}</div>
+                            <div class="upd-meta upd-meta--echec">${MH.esc(f.error || 'Vérification impossible')}</div>
                         </div>
                     </div>`).join('');
                 listEl.innerHTML = failsHtml + ups.map(u => {
@@ -2434,7 +2434,7 @@
                             <div class="upd-name upd-lien">${MH.esc(u.title)} ${u.hasNew ? '<span class="upd-new">Nouveau</span>' : ''}${u.retour ? ` <span class="upd-retour">De retour après ${Math.max(2, Math.round(u.retour.jours / 30))} mois</span>` : ''}</div>
                             <div class="upd-meta">
                                 ${u.latest ? `Dernier : Ch. ${u.latest.chapter}` : ''}
-                                ${u.unreadCount > 0 ? ` · <strong style="color:var(--accent-text, var(--orange))">${u.unreadCount} non lu(s)</strong>` : ' · à jour'}
+                                ${u.unreadCount > 0 ? ` · <strong class="upd-nonlus">${u.unreadCount} non lu(s)</strong>` : ' · à jour'}
                             </div>
                         </div>
                         <div class="upd-actions">

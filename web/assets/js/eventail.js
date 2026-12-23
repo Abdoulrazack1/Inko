@@ -30,7 +30,7 @@
         bloc.dataset.eventail = cle;
         const milieu = (lot.length - 1) / 2;
         const img = (s) => MH.brut(MH.cover(s.cover, s.coverThumb, MH.placeholderCover(s.mangaId || s.id)));
-        bloc.querySelector('.eventail').innerHTML = MH.html`${lot.map((s, i) => MH.html`<span class="ev-carte" style="--ev-rang:${i - milieu};z-index:${lot.length - Math.abs(i - milieu)}"><img src="${img(s)}" alt="" data-repli="cacher"></span>`)}`.toString();
+        bloc.querySelector('.eventail').innerHTML = MH.html`${lot.map((s, i) => MH.html`<span class="ev-carte" style="--ev-rang:${i - milieu};--ev-plan:${lot.length - Math.abs(i - milieu)}"><img src="${img(s)}" alt="" data-repli="cacher"></span>`)}`.toString();
         bloc.querySelector(':scope > .decor')?.remove();
         bloc.insertAdjacentHTML('afterbegin', MH.html`<span class="decor" aria-hidden="true"><img src="${img(lot[milieu])}" alt="" data-repli="cacher"></span>`.toString());
         window.MHCouleur?.teinter(bloc, bloc.querySelectorAll('.ev-carte img')[milieu]);

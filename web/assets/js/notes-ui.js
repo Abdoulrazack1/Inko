@@ -60,7 +60,7 @@
                     <textarea id="notesText" class="notes-text" rows="3" maxlength="5000" placeholder="Qu'est-ce que tu ressens à cet instant de l'histoire ?"></textarea>
                     <div class="notes-actions">
                         <span class="notes-count" id="notesCharCount"></span>
-                        <button type="button" class="btn btn-ghost btn-sm" id="notesCancelEdit" style="display:none">Annuler</button>
+                        <button type="button" class="btn btn-ghost btn-sm" id="notesCancelEdit" hidden>Annuler</button>
                         <button type="submit" class="btn btn-primary btn-sm" id="notesSave">Enregistrer</button>
                     </div>
                 </form>
@@ -147,7 +147,7 @@
         return `
         <article class="note-item" data-id="${n.id}">
             <div class="note-item-head">
-                ${n.mood ? `<span class="note-mood" style="color:${moodColor(n.mood)}">${moodLabel(n.mood)}</span>` : ''}
+                ${n.mood ? `<span class="note-mood" style="--h:${moodColor(n.mood)}">${moodLabel(n.mood)}</span>` : ''}
                 <span class="note-loc">${esc(loc || 'Série')}</span>
                 <span class="note-when">${esc(when)}</span>
                 <span class="note-tools">
@@ -168,7 +168,7 @@
         const ta = root.querySelector('#notesText');
         ta.value = n.body; ta.focus();
         root.querySelector('#notesCharCount').textContent = `${n.body.length}/5000`;
-        root.querySelector('#notesCancelEdit').style.display = '';
+        root.querySelector('#notesCancelEdit').hidden = false;
         root.querySelector('#notesSave').textContent = 'Enregistrer';   // UX-02 : « Mettre à jour » = extensions et application (docs/guides/lexique.md)
         paintMoods();
     }
@@ -179,7 +179,7 @@
         const ta = root.querySelector('#notesText');
         ta.value = '';
         root.querySelector('#notesCharCount').textContent = '';
-        root.querySelector('#notesCancelEdit').style.display = 'none';
+        root.querySelector('#notesCancelEdit').hidden = true;
         root.querySelector('#notesSave').textContent = 'Enregistrer';
         paintMoods();
     }

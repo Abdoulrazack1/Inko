@@ -71,8 +71,8 @@ test('la couverture de la reprise est l\'objet, pas le contenu d\'une carte', ()
 });
 
 test('la jauge porte la vraie progression', () => {
-    assert.match(CSS, /\.rep-jauge > span \{[^}]*background: var\(--accent\)/);
-    assert.match(JS, /rep-jauge[^`]*width:\$\{pct\(e\)\}%/);
+    assert.match(CSS, /\.rep-jauge > span \{[^}]*width: var\(--part\)[^}]*background: var\(--accent\)/);
+    assert.match(JS, /rep-jauge[^`]*--part:\$\{pct\(e\)\}%/);
 });
 
 test('chaque reprise porte ses propres gestes', () => {

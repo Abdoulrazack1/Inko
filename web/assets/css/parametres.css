@@ -109,6 +109,10 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .set-card h3 { font: 600 var(--t-s)/1.4 var(--font-body); color: var(--text2); }
 .set-gestes { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); }
 .set-row-label { display: block; font-size: var(--t-m); font-weight: 600; line-height: 1.35; }
+#appVersion { color: var(--text2); font-weight: 400; }
+.etat-ok { color: var(--green-text); }
+.etat-warn { color: var(--amber-text); }
+.etat-err { color: var(--red-text); }
 .set-row-desc  { display: block; max-width: 64ch; font-size: var(--t-s); line-height: 1.45; color: var(--text2); margin-top: var(--sp-0); }
 #pcJournal { display: block; }
 .pc-journal { list-style: none; margin: var(--sp-2) 0 0; padding: 0; max-height: 260px; overflow: auto; font-size: var(--t-s); }
@@ -141,6 +145,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 
 /* ── La couleur d'accent : des pastilles, un anneau pour celle qui sert ── */
 .accent-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-2); }
+.accent-dot { background: var(--teinte); }
 .accent-dot, .accent-libre { position: relative; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .accent-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text); }
 .accent-libre { display: grid; place-items: center; background: var(--bg3); color: var(--text2); }
@@ -365,7 +370,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 /* HUB-08 : place libre sous chaque dossier, et l'alerte quand il en manque. */
 .emplacement-place { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-1); font-size: var(--t-xs); color: var(--text2); }
 .emplacement-jauge { flex: 0 0 96px; height: 6px; border-radius: var(--r-pastille); background: var(--bg3); overflow: hidden; }
-.emplacement-jauge > span { display: block; height: 100%; background: var(--text3); }
+.emplacement-jauge > span { display: block; width: var(--part); height: 100%; background: var(--text3); }
 .emplacement-place.alerte { color: var(--red-text); }
 .emplacement-place.alerte .emplacement-jauge > span { background: var(--red-text); }
 .emplacement-alerte { margin: 0 0 var(--sp-3); padding: var(--sp-2) var(--sp-3); border-radius: var(--r-controle);
@@ -478,3 +483,7 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
   .themes { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); }
 }
 @media print { .set-sommaire { display: none; } }
+
+.conn-client { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; margin-top: var(--sp-2); }
+.conn-client .champ { flex: 1; min-width: 140px; }
+#diagSortie { max-height: 320px; margin-top: var(--sp-3); padding: var(--sp-4); overflow: auto; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font-size: var(--t-s); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }

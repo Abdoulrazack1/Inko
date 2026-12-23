@@ -20,7 +20,7 @@
 .lt-cel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lt-cel[data-col="progression"] { display: flex; align-items: center; gap: var(--sp-2); }
 .lt-jauge { flex: 1; height: 4px; border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; }
-.lt-jauge i { display: block; height: 100%; background: var(--accent); }
+.lt-jauge i { display: block; width: var(--part); height: 100%; background: var(--accent); }
 .lt-ajour { color: var(--text3); }
 .lib2-table .lib-groupe { padding: 0 var(--sp-3); }
 .lib2-table .lib-plus { padding: var(--sp-3); text-align: center; }

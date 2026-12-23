@@ -1359,7 +1359,7 @@
     async function wireDownload() {
         const btn = document.getElementById('btnNovelDl');
         if (!btn) return;
-        if (!window.Downloads) { btn.style.display = 'none'; return; }
+        if (!window.Downloads) { btn.hidden = true; return; }
         const has = await window.Downloads.has(currentChap.id);
         const peindre = (fait) => { btn.innerHTML = `${dlIcon(fait)}<span>${fait ? 'Supprimer le téléchargement' : 'Télécharger pour lire hors-ligne'}</span>`; };
         peindre(has);

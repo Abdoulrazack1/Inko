@@ -49,7 +49,7 @@
 }
 .note-item:hover { box-shadow: var(--shadow-1); }
 .note-item-head { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
-.note-mood { font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.note-mood { color: var(--h); font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .note-loc { font-size: var(--t-xs); font-weight: 600; color: var(--accent-text, var(--accent)); }
 .note-when { font-size: var(--t-xs); color: var(--text3); }
 .note-tools { margin-left: auto; display: flex; gap: var(--sp-0); opacity: 0; transition: opacity var(--transition); }
@@ -143,7 +143,7 @@
 .jr-moods-row { display: flex; gap: var(--sp-0); }
 .jr-mood-col { flex: 1 1 0; min-width: 0; max-width: 56px; text-align: center; }
 .jr-mood-bar { display: flex; flex-direction: column-reverse; height: 72px; }
-.jr-mood-bar > span { display: block; background: var(--h); background: color-mix(in srgb, var(--h) 78%, var(--text)); }
+.jr-mood-bar > span { display: block; height: var(--part); background: var(--h); background: color-mix(in srgb, var(--h) 78%, var(--text)); }
 .jr-mood-label { margin-top: var(--sp-1); overflow: hidden; color: var(--text3); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
 
 .jr-resultat { display: flex; align-items: center; gap: var(--sp-3); margin: var(--sp-4) 0 0; color: var(--text2); font-size: var(--t-s); }

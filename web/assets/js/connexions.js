@@ -77,9 +77,8 @@
                 : 'Client AniList non configuré.' + (cfg.viaEnv ? ' (défini par variable d’environnement)' : '');
             if (canConfig) {
                 const wrap = document.createElement('div');
-                wrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;width:100%';
-                wrap.innerHTML = `<input type="text" id="al-cid" placeholder="ex: 12345" inputmode="numeric"
-                    style="flex:1;min-width:140px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);border-radius:8px;padding:8px 10px;font-size:var(--t-s)">
+                wrap.className = 'conn-client';
+                wrap.innerHTML = `<input type="text" class="champ" id="al-cid" placeholder="ex: 12345" inputmode="numeric" aria-label="ID client AniList">
                     <button class="btn btn-secondary btn-sm" id="al-cid-save">Activer</button>`;
                 action.appendChild(wrap);
                 wrap.querySelector('#al-cid-save').onclick = async () => {

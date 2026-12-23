@@ -222,16 +222,16 @@
         let apercu, note = '';
 
         if (estPolice(valeur)) {
-            apercu = `<div class="sy-ap sy-specimen" style="font-family:${echapper(valeur)}">Aa Gg — 0123</div>`;
+            apercu = `<div class="sy-ap sy-specimen" style="--v:${echapper(valeur)}">Aa Gg — 0123</div>`;
         } else if (estOmbre(valeur)) {
-            apercu = `<div class="sy-ap"><div class="sy-carte" style="box-shadow:${echapper(valeur)}"></div></div>`;
+            apercu = `<div class="sy-ap"><div class="sy-carte" style="--v:${echapper(valeur)}"></div></div>`;
         } else if (estCouleur(valeur)) {
             // L'encre posée SUR l'aplat : jamais une couleur écrite en dur, mais
             // le jeton qui ressort le mieux sur cette couleur-là. Le blanc
             // prévu pour l'accent était illisible sur un fond de papier.
             const encre = ['--sur-couleur', '--text', '--bg'].map(val).filter(Boolean)
                 .reduce((x, y) => ((rapport(y, valeur) || 0) > (rapport(x, valeur) || 0) ? y : x));
-            apercu = `<div class="sy-ap sy-aplat" style="background:${echapper(valeur)}"><span style="color:${echapper(encre)}">Aa</span></div>`;
+            apercu = `<div class="sy-ap sy-aplat" style="--v:${echapper(valeur)};--encre:${echapper(encre)}"><span>Aa</span></div>`;
             // Le seuil n'est pas le même selon le travail que fait la couleur :
             // 4,5:1 pour du texte (WCAG 1.4.3), 3:1 pour un objet graphique
             // qu'on doit seulement distinguer (1.4.11).
@@ -242,15 +242,15 @@
         } else if (estDuree(valeur) || estCourbe(valeur)) {
             const duree = estDuree(valeur) ? valeur : (val('--transition') || '.25s');
             const courbe = estCourbe(valeur) ? valeur : 'linear';
-            apercu = `<div class="sy-ap sy-piste"><i style="transition:transform ${echapper(duree)} ${echapper(courbe)}"></i></div>`;
+            apercu = `<div class="sy-ap sy-piste"><i style="--v:${echapper(duree)} ${echapper(courbe)}"></i></div>`;
             note = 'au survol';
         } else if (estLongueur(valeur)) {
             if (famille === 'Échelle de texte') {
-                apercu = `<div class="sy-ap sy-specimen" style="font-size:${echapper(valeur)};line-height:1.15">Le poids d’un titre</div>`;
+                apercu = `<div class="sy-ap sy-specimen sy-specimen--taille" style="--v:${echapper(valeur)}">Le poids d’un titre</div>`;
             } else if (famille === 'Rayons') {
-                apercu = `<div class="sy-ap"><div class="sy-boite" style="border-radius:${echapper(valeur)}"></div></div>`;
+                apercu = `<div class="sy-ap"><div class="sy-boite" style="--v:${echapper(valeur)}"></div></div>`;
             } else {
-                apercu = `<div class="sy-ap"><div class="sy-ecart" style="width:${echapper(valeur)}"></div></div>`;
+                apercu = `<div class="sy-ap"><div class="sy-ecart" style="--v:${echapper(valeur)}"></div></div>`;
             }
         } else {
             apercu = `<div class="sy-ap sy-brut">${echapper(valeur) || '—'}</div>`;

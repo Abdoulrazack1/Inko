@@ -168,7 +168,7 @@ window.MHLecteur.reperes = function (L) {
         <div class="reader-nav-center">
             <div class="reader-nav-page"><strong>${L.currentPage}</strong> / ${L.totalPages}</div>
             <input type="range" class="reader-scrub" id="pageScrub" min="1" max="${L.totalPages}" value="${L.currentPage}"
-                   style="${L.rs.direction === 'rtl' && L.readMode !== 'scroll' ? 'direction:rtl' : ''}"
+                   dir="${L.rs.direction === 'rtl' && L.readMode !== 'scroll' ? 'rtl' : 'ltr'}"
                    title="Aller à la page…" aria-label="Aller à la page">
             <button type="button" class="reader-grille-btn" id="btnGrillePlanches" title="Toutes les planches (G)" aria-label="Grille de toutes les planches">${trait('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')}</button>
         </div>
