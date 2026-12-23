@@ -26,6 +26,7 @@
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const fs = require('fs');
 const path = require('path');
+const { escapeId } = require('mysql2');
 const { pool } = require('../config/db');
 
 const { decrypt, isEncrypted } = require('../lib/backup');
@@ -116,7 +117,7 @@ async function restoreAccount(acc, targetUserId) {
             await pool.query('DELETE FROM list_items WHERE list_id IN (SELECT id FROM lists WHERE user_id = ?)', [uid]);
             const [cols] = await pool.query("SELECT DISTINCT table_name AS t FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'user_id'");
             const s = { tables: Object.fromEntries(cols.map(c => [c.t, { colonnes: ['user_id'] }])) };
-            for (const t of tablesDuCompte(s)) await pool.query(`DELETE FROM \`${t}\` WHERE user_id = ?`, [uid]);
+            for (const t of tablesDuCompte(s)) await pool.query(`DELETE FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
         }
         return require('../lib/compte-donnees').importer(uid, acc);
     }

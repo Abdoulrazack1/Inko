@@ -21,6 +21,7 @@
 // restaurer détruirait ce qui a été lu depuis. La fenêtre est donc fermée.
 'use strict';
 
+const { escapeId } = require('mysql2');
 const { pool } = require('../config/db');
 const appariement = require('./appariement');
 const sourcesLiees = require('./sources-liees');
@@ -91,8 +92,8 @@ async function reecrire(conn, table, ligne, remplacements = {}) {
     const l = { ...ligne, ...remplacements };
     const cols = Object.keys(l).filter(c => l[c] !== undefined);
     await conn.query(
-        `INSERT INTO \`${table}\` (${cols.map(c => `\`${c}\``).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})
-         ON DUPLICATE KEY UPDATE ${cols.map(c => `\`${c}\` = VALUES(\`${c}\`)`).join(', ')}`,
+        `INSERT INTO ${escapeId(table)} (${cols.map(c => escapeId(c)).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})
+         ON DUPLICATE KEY UPDATE ${cols.map(c => `${escapeId(c)} = VALUES(${escapeId(c)})`).join(', ')}`,
         cols.map(c => valeurSql(l[c])));
 }
 
@@ -111,7 +112,7 @@ async function reecrireTout(conn, table, lignes, remplacements = {}) {
         groupes.get(cle).valeurs.push(cols.map(c => valeurSql(l[c])));
     }
     for (const { cols, valeurs } of groupes.values()) {
-        const noms = cols.map(c => '`' + c + '`');
+        const noms = cols.map(c => escapeId(c));
         for (let i = 0; i < valeurs.length; i += 500) {
             await conn.query(
                 `INSERT INTO \`${table}\` (${noms.join(', ')}) VALUES ?

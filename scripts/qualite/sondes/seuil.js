@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 // ============================================================
-// sondes/seuil.js — l'audit qui se rejoue chaque nuit (CI-07)
+// sondes/seuil.js — aucune trouvaille grave nouvelle (CI-07, ING-01)
 // ------------------------------------------------------------
-// Un audit qui n'est pas rejoué se périme en un mois. Ce script lance les
-// sondes STATIQUES (aucun serveur, aucune base, aucun navigateur : celles
-// que DYNAMIQUES n'énumère pas), compte les trouvailles « critique » et
-// « haute », et les compare à la référence de docs/audit/baseline.json.
+// Lance les sondes STATIQUES (aucun serveur, aucune base, aucun navigateur)
+// et compare leurs trouvailles « critique » et « haute » à la liste de
+// docs/audit/acceptees.json. Chacune y est nommée, avec la raison pour
+// laquelle elle reste. Une trouvaille absente de la liste fait échouer ; une
+// ligne de la liste que plus aucune sonde ne trouve aussi, pour qu'elle ne
+// couvre pas un jour autre chose.
 //
-//   node scripts/qualite/sondes/seuil.js                 # échoue si le compte a monté
-//   node scripts/qualite/sondes/seuil.js --maj-baseline  # enregistre le compte actuel
+//   node scripts/qualite/sondes/seuil.js                      # sondes statiques
+//   node scripts/qualite/sondes/seuil.js --avec=securite-dyn  # et celles-ci (serveur jetable, DB_*)
 //
-// Il écrit aussi docs/audit/seuil-dernier.json (trouvailles et compte),
-// publié comme artefact par le workflow nocturne.
+// Avant, seul le NOMBRE de trouvailles était comparé : une nouvelle passait
+// sans bruit dès qu'une ancienne disparaissait. Joué à chaque demande de
+// fusion et chaque nuit ; le relevé va dans docs/audit/seuil-dernier.json.
 // ============================================================
 'use strict';
 const fs = require('fs');
@@ -19,33 +22,53 @@ const path = require('path');
 const { SONDES, DYNAMIQUES, executerSondes } = require('./lancer');
 
 const RACINE = path.join(__dirname, '..', '..', '..');
-const BASELINE = path.join(RACINE, 'docs', 'audit', 'baseline.json');
+const ACCEPTEES = path.join(RACINE, 'docs', 'audit', 'acceptees.json');
 const SORTIE = path.join(RACINE, 'docs', 'audit', 'seuil-dernier.json');
 const GRAVES = ['critique', 'haute'];
+// Une faille publiée dans une dépendance a son propre job (npm-audit, securite.yml).
+const AILLEURS = new Set(['SEC-NPM-AUDIT']);
 
-(async () => {
-    const noms = SONDES.filter((n) => !DYNAMIQUES.has(n));
+/** Ce qui fait qu'une trouvaille est LA MÊME d'un jour à l'autre : ni la ligne ni un compte de lignes. */
+const cle = (t) => [t.id, t.fichier || '', String(t.titre).replace(/\d+/g, '#')].join(' | ');
+
+/**
+ * Compare des trouvailles à la liste acceptée.
+ * @returns {{nouvelles: object[], perimees: object[], muettes: object[]}}
+ */
+function comparer(trouvailles, acceptees, sondes) {
+    const graves = trouvailles.filter((t) => GRAVES.includes(t.gravite) && !AILLEURS.has(t.id));
+    const connues = new Set(acceptees.map(cle));
+    const vues = new Set(graves.map(cle));
+    return {
+        nouvelles: graves.filter((t) => !connues.has(cle(t))),
+        perimees: acceptees.filter((a) => sondes.includes(a.sonde) && !vues.has(cle(a))),
+        // Une sonde qui a planté ou s'est sautée ne dit pas « tout va bien ».
+        muettes: trouvailles.filter((t) => t.id === 'SONDE-PLANTEE' || /-SKIP$/.test(t.id)),
+    };
+}
+
+async function principal() {
+    const avec = (process.argv.find((a) => a.startsWith('--avec=')) || '').slice(7).split(',').filter(Boolean);
+    const inconnues = avec.filter((n) => !SONDES.includes(n));
+    if (inconnues.length) throw new Error('sonde inconnue : ' + inconnues.join(', '));
+    const noms = [...SONDES.filter((n) => !DYNAMIQUES.has(n)), ...avec.filter((n) => DYNAMIQUES.has(n))];
     const r = await executerSondes(noms, { silencieux: true });
-    const compte = Object.fromEntries(GRAVES.map((g) => [g, r.trouvailles.filter((t) => t.gravite === g).length]));
-    const graves = r.trouvailles.filter((t) => GRAVES.includes(t.gravite))
-        .map((t) => ({ gravite: t.gravite, id: t.id, sonde: t.sonde, titre: t.titre, fichier: t.fichier || null }));
-    fs.writeFileSync(SORTIE, JSON.stringify({ date: r.date, sondes: noms, compte, graves }, null, 1) + '\n');
+    const acceptees = JSON.parse(fs.readFileSync(ACCEPTEES, 'utf8'));
+    const { nouvelles, perimees, muettes } = comparer(r.trouvailles, acceptees, noms);
+    const decrire = (t) => ({ sonde: t.sonde, id: t.id, fichier: t.fichier || '', titre: t.titre });
+    fs.writeFileSync(SORTIE, JSON.stringify({ date: r.date, sondes: noms, nouvelles: nouvelles.map(decrire), perimees, muettes: muettes.map(decrire) }, null, 1) + '\n');
 
-    if (process.argv.includes('--maj-baseline')) {
-        fs.writeFileSync(BASELINE, JSON.stringify({ date: r.date, sondes: noms.length, compte }, null, 1) + '\n');
-        console.log(`Référence enregistrée : ${JSON.stringify(compte)} (${noms.length} sondes statiques).`);
-        return;
+    console.log(`${noms.length} sondes · ${acceptees.length} trouvailles graves acceptées, chacune avec sa raison · ${nouvelles.length} nouvelle(s)`);
+    for (const t of nouvelles) {
+        console.error(`\n✖ ${t.gravite} · ${t.titre}\n  ${t.fichier || ''}${t.ligne ? ':' + t.ligne : ''}${t.detail ? '\n  ' + String(t.detail).split('\n').slice(0, 4).join('\n  ') : ''}${t.correctif ? '\n  → ' + t.correctif : ''}`);
+        console.error('  Si elle doit rester, dans docs/audit/acceptees.json : ' + JSON.stringify({ ...decrire(t), titre: t.titre.replace(/\d+/g, '#'), raison: '…' }));
     }
-    const ref = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')).compte : null;
-    console.log(`Sondes statiques : ${noms.length} · critique ${compte.critique} · haute ${compte.haute}`
-        + (ref ? ` (référence : critique ${ref.critique} · haute ${ref.haute})` : ' (aucune référence)'));
-    for (const g of graves) console.log(`  ${g.gravite.padEnd(8)} ${g.id.padEnd(28)} ${g.titre}`);
-    if (!ref) return;
-    const monte = GRAVES.filter((g) => compte[g] > ref[g]);
-    if (monte.length) {
-        console.error(`\n✖ Plus de trouvailles graves que la référence (${monte.join(', ')}). `
-            + 'Corriger, ou, si c\'est accepté, mettre la référence à jour avec --maj-baseline.');
-        process.exit(1);
-    }
-    console.log('\n✔ Pas plus de trouvailles graves que la référence.');
-})().catch((e) => { console.error(e); process.exit(2); });
+    for (const a of perimees) console.error(`\n✖ Plus trouvée, à retirer de docs/audit/acceptees.json : ${cle(a)}`);
+    for (const t of muettes) console.error(`\n✖ Sonde « ${t.sonde} » sans réponse : ${t.titre}`);
+    if (nouvelles.length || perimees.length || muettes.length) process.exitCode = 1;
+    else console.log('✔ Aucune trouvaille grave nouvelle.');
+}
+
+module.exports = { comparer, cle };
+
+if (require.main === module) principal().catch((e) => { console.error(e); process.exitCode = 2; });

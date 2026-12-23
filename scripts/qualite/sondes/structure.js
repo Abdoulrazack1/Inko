@@ -1,6 +1,7 @@
 // structure — inventaire, fichiers obèses, fonctions géantes, marqueurs de dette
 'use strict';
 const path = require('path');
+const { fonctions: mesurer } = require('./_regles');
 module.exports = {
     nom: 'structure',
     description: 'Taille des fichiers, fonctions géantes, TODO/FIXME, doublons de code',
@@ -22,19 +23,7 @@ module.exports = {
             if (lignes.length > 900 && e === '.js') gros.push([r, lignes.length]);
             ctx.chercher(t, /\b(TODO|FIXME|HACK|XXX)\b[:\s]?(.{0,90})/, (m, l) => marqueurs.push([r, l, m[1], m[2].trim()]));
             if (e === '.js') {
-                const re = /^(\s*)(?:async\s+)?(?:function\s+([\w$]+)|(?:const|let)\s+([\w$]+)\s*=\s*(?:async\s*)?(?:function|\([^)]*\)\s*=>|[\w$]+\s*=>))/gm;
-                let m;
-                while ((m = re.exec(t))) {
-                    const debut = ctx.ligneDe(t, m.index);
-                    const indent = m[1].length;
-                    let fin = debut;
-                    for (let i = debut; i < lignes.length; i++) {
-                        const L = lignes[i];
-                        if (/^\s*\}[;)]*,?\s*$/.test(L) && (L.length - L.trimStart().length) === indent) { fin = i + 1; break; }
-                    }
-                    const long = fin - debut + 1;
-                    if (fin > debut && long > 140) fonctions.push([r, debut, m[2] || m[3], long]);
-                }
+                for (const f of mesurer(t)) if (f.longueur > 140) fonctions.push([r, f.ligne, f.nom, f.longueur]);
                 const sig = lignes.map((L, i) => [L.trim(), i + 1]).filter(([L]) => L.length > 28 && !/^(\/\/|\*|\/\*)/.test(L));
                 for (let i = 0; i + 8 <= sig.length; i += 4) {
                     const h = sig.slice(i, i + 8).map(x => x[0]).join('\n');

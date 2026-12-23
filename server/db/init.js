@@ -27,9 +27,9 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
     if (!/^[A-Za-z0-9_]+$/.test(dbName)) {
         throw new Error(`DB_NAME invalide : « ${dbName} » (lettres, chiffres et _ uniquement)`);
     }
-    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\` `
+    await conn.query(`CREATE DATABASE IF NOT EXISTS ${mysql.escapeId(dbName)} `
         + 'CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-    await conn.query(`USE \`${dbName}\``);
+    await conn.query(`USE ${mysql.escapeId(dbName)}`);
     console.log(`▸ Base « ${dbName} » sélectionnée.`);
 
     const sql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');

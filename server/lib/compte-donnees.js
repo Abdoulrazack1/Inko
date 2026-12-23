@@ -15,6 +15,7 @@
 // voyager est nommé (sessions, appareils, codes à usage unique…).
 // ============================================================
 'use strict';
+const { escapeId } = require('mysql2');
 const { pool } = require('../config/db');
 
 // Ce qui reste attaché à CETTE installation, ou n'a plus d'usage.
@@ -71,7 +72,7 @@ async function exporter(uid) {
     const s = await schema();
     const tables = {};
     for (const t of tablesDuCompte(s)) {
-        const [lignes] = await pool.query(`SELECT * FROM \`${t}\` WHERE user_id = ?`, [uid]);
+        const [lignes] = await pool.query(`SELECT * FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
         tables[t] = lignes.map(({ user_id, ...reste }) => reste);
     }
     if (s.tables.list_items && tables.lists) {
@@ -96,7 +97,7 @@ async function bilan(uid) {
     const s = await schema();
     const n = {};
     for (const t of tablesDuCompte(s)) {
-        const [[r]] = await pool.query(`SELECT COUNT(*) AS n FROM \`${t}\` WHERE user_id = ?`, [uid]);
+        const [[r]] = await pool.query(`SELECT COUNT(*) AS n FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
         n[t] = Number(r.n);
     }
     if (s.tables.list_items && s.tables.lists) {
@@ -155,7 +156,7 @@ async function importer(uid, photo, cx = pool) {
         let existants = null;
         if (def.auto) {
             // Sans clé naturelle : on reconnaît une ligne déjà présente à son contenu.
-            const [deja] = await q(`SELECT * FROM \`${t}\` WHERE user_id = ?`, [uid]);
+            const [deja] = await q(`SELECT * FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
             existants = new Map(deja.map(l => [signature(l, cols.filter(c => c !== 'parent_id')), l[def.auto]]));
         }
         let n = 0;
@@ -176,8 +177,8 @@ async function importer(uid, photo, cx = pool) {
             const maj = presentes.filter(c => !def.pk.includes(c));
             try {
                 const [r] = await q(
-                    `INSERT INTO \`${t}\` (user_id, ${presentes.map(c => `\`${c}\``).join(', ')}) VALUES (?, ${presentes.map(() => '?').join(', ')})`
-                    + (!def.auto && maj.length ? ` ON DUPLICATE KEY UPDATE ${maj.map(c => `\`${c}\` = VALUES(\`${c}\`)`).join(', ')}` : ''),
+                    `INSERT INTO ${escapeId(t)} (user_id, ${presentes.map(c => escapeId(c)).join(', ')}) VALUES (?, ${presentes.map(() => '?').join(', ')})`
+                    + (!def.auto && maj.length ? ` ON DUPLICATE KEY UPDATE ${maj.map(c => `${escapeId(c)} = VALUES(${escapeId(c)})`).join(', ')}` : ''),
                     [uid, ...valeurs]);
                 if (t === 'lists') listes.set(l.id, r.insertId);
                 if (t === 'comments') commentaires.set(l.id, r.insertId);
@@ -201,8 +202,8 @@ async function importer(uid, photo, cx = pool) {
             const presentes = cols.filter(c => Object.prototype.hasOwnProperty.call(l, c));
             try {
                 await q(
-                    `INSERT INTO list_items (list_id, ${presentes.map(c => `\`${c}\``).join(', ')}) VALUES (?, ${presentes.map(() => '?').join(', ')})`
-                    + ` ON DUPLICATE KEY UPDATE ${presentes.filter(c => !def.pk.includes(c)).map(c => `\`${c}\` = VALUES(\`${c}\`)`).join(', ') || 'list_id = list_id'}`,
+                    `INSERT INTO list_items (list_id, ${presentes.map(c => escapeId(c)).join(', ')}) VALUES (?, ${presentes.map(() => '?').join(', ')})`
+                    + ` ON DUPLICATE KEY UPDATE ${presentes.filter(c => !def.pk.includes(c)).map(c => `${escapeId(c)} = VALUES(${escapeId(c)})`).join(', ') || 'list_id = list_id'}`,
                     [liste, ...presentes.map(c => valeur(l[c], def.json.has(c)))]);
                 n++;
             } catch (e) { rendu.list_items_ignorees = (rendu.list_items_ignorees || 0) + 1; ecarter('list_items', index, e); }
@@ -223,7 +224,7 @@ async function remplacer(uid, tables, cx) {
     const s = await schema();
     const permises = new Set(tablesDuCompte(s));
     for (const t of Object.keys(tables)) {
-        if (permises.has(t)) await cx.query(`DELETE FROM \`${t}\` WHERE user_id = ?`, [uid]);
+        if (permises.has(t)) await cx.query(`DELETE FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
     }
     return importer(uid, { tables }, cx);
 }

@@ -21,6 +21,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { escapeId } = require('mysql2');
 
 const DUREE_JOURS = 30;
 /** Au-delà de ce nombre de retraits à l'unité dans la fenêtre, on refuse. */
@@ -119,7 +120,7 @@ async function restaurer(cx, userId, { lot, mangaIds } = {}) {
         // seules les colonnes qui existent ENCORE : le schéma peut avoir évolué depuis le retrait
         const presentes = colonnes.filter(c => c !== 'user_id' && Object.prototype.hasOwnProperty.call(d, c));
         const [r] = await cx.query(
-            `INSERT IGNORE INTO favorites (user_id, ${presentes.map(c => '`' + c + '`').join(', ')}) VALUES (?)`,
+            `INSERT IGNORE INTO favorites (user_id, ${presentes.map(c => escapeId(c)).join(', ')}) VALUES (?)`,
             [[userId, ...presentes.map(c => versSql(d[c]))]]);
         if (r.affectedRows) restaures++; else dejaPresents++;
     }

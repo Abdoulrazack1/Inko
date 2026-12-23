@@ -1,9 +1,9 @@
 name: Sondes nocturnes
 
 # CI-07 : un audit qui n'est pas rejoué se périme en un mois. Chaque nuit,
-# les sondes STATIQUES (sans serveur ni navigateur) sont rejouées ; le job
-# échoue si les trouvailles « critique » ou « haute » dépassent la référence
-# de docs/audit/baseline.json. Le détail est publié en artefact.
+# les sondes STATIQUES (sans serveur ni navigateur) sont rejouées sur main ; le
+# job échoue sur une trouvaille grave absente de docs/audit/acceptees.json,
+# comme à chaque demande de fusion (securite.yml). Le détail part en artefact.
 # CI-08 : nomenclature des composants (SBOM CycloneDX) du serveur et de la
 # racine, publiée avec.
 on:

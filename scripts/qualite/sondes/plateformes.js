@@ -11,7 +11,12 @@ module.exports = {
             const perms = [...man.matchAll(/uses-permission[^>]*name=["']([^"']+)/g)].map(m => m[1]);
             ctx.mesure('android_permissions', perms);
             for (const p of perms) if (/READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|MANAGE_EXTERNAL|ACCESS_FINE_LOCATION|READ_CONTACTS|RECORD_AUDIO|CAMERA/.test(p)) ctx.trouver({ gravite: 'basse', id: 'PLT-PERMISSION-SENSIBLE', categorie: 'confidentialité', titre: `Permission sensible : ${p}`, fichier: 'android/app/src/main/AndroidManifest.xml', correctif: 'Vérifier la nécessité réelle ; Play Console et la page confidentialité doivent la justifier.', effort: 'S' });
-            ctx.chercher(man, /<(activity|service|receiver|provider)\b[^>]*>/, (m, l) => { if (!/android:exported/.test(m[0])) ctx.trouver({ gravite: 'haute', id: 'PLT-EXPORTED-MANQUANT', categorie: 'sécurité', titre: `<${m[1]}> sans android:exported (refusé dès Android 12)`, fichier: 'android/app/src/main/AndroidManifest.xml', ligne: l, effort: 'S' }); });
+            // Android 12 ne refuse que les composants qui portent un filtre d'intention :
+            // les autres sont fermés d'office.
+            ctx.chercher(man, /<(activity|service|receiver|provider)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/, (m, l) => {
+                if (/android:exported/.test(m[2]) || !/<intent-filter/.test(m[3] || '')) return;
+                ctx.trouver({ gravite: 'haute', id: 'PLT-EXPORTED-MANQUANT', categorie: 'sécurité', titre: `<${m[1]}> sans android:exported (refusé dès Android 12)`, fichier: 'android/app/src/main/AndroidManifest.xml', ligne: l, effort: 'S' });
+            });
         }
         const g = ctx.lire(ctx.abs('android/variables.gradle'));
         const sdk = { min: +(/minSdkVersion\s*=\s*(\d+)/.exec(g) || [])[1], target: +(/targetSdkVersion\s*=\s*(\d+)/.exec(g) || [])[1], compile: +(/compileSdkVersion\s*=\s*(\d+)/.exec(g) || [])[1] };

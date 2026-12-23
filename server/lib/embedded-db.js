@@ -177,15 +177,14 @@ async function tryConnect({ host, port, user, password, timeout = 2500 }) {
 }
 
 async function ensureSchemaOn(conn, motDePasse) {
-    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
+    await conn.query(`CREATE DATABASE IF NOT EXISTS ${mysql.escapeId(DB_NAME)} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
     const [[t]] = await conn.query(
         'SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = ? AND table_name = ?',
         [DB_NAME, 'users']
     );
     if (t.n) return;
     log('base vierge : application du schéma complet…');
-    const sqlPath = path.join(__dirname, '..', 'db', 'schema.sql');
-    const sql = fs.readFileSync(sqlPath, 'utf8');
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'schema.sql'), 'utf8');
     // DSK-10 : `schema.sql` ne choisit plus de base depuis la 2.5.0 (c'est
     // voulu : il visait « inko » en dur). La connexion qui le joue doit donc
     // la choisir elle-même — sans quoi « No database selected », et une
