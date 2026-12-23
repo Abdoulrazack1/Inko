@@ -118,7 +118,7 @@ test.describe('au téléphone', () => {
             await expect(page.getByRole('heading', { name: 'Aucun mot gardé' })).toBeVisible();
             await page.locator('.mh-etat-vide').getByRole('button', { name: 'Ajouter un mot' }).tap();
             await page.getByLabel('Mot', { exact: true }).fill('forlorn');
-            await page.getByLabel('Langue').selectOption('en');
+            await page.locator('.mh-feuille').getByLabel('Langue').selectOption('en');   // le pied de page a la sienne
             await page.getByRole('button', { name: 'Enregistrer' }).tap();
             const ligne = page.locator('.mt-mot', { hasText: 'forlorn' });
             await expect(ligne).toContainText('demain');
