@@ -33,6 +33,9 @@
             { label: 'Reprendre ma lecture', icon: I('play'), act: async () => { const t = await window.MH.lastReadTarget?.(); if (t) location.href = t.href; else MH.toast('Aucune lecture en cours'); } },
             { label: 'Vérifier les nouveaux chapitres', icon: I('refresh'), act: () => MH.checkUpdates({ force: true }) },
             { label: 'Lecture privée', icon: I('incognito'), tag: MH.isIncognito() ? 'Activée' : '', act: () => MH.toggleIncognito() },
+            { label: 'Mode télévision', icon: I('ecran'), tag: document.documentElement.hasAttribute('data-tele') ? 'Activé' : '', act: () => {
+                try { localStorage.setItem('inko_tele', document.documentElement.hasAttribute('data-tele') ? '0' : '1'); location.reload(); } catch (e) { MH.toast('Le stockage de ce navigateur est bloqué.'); }
+            } },
             { label: 'Télécommande', icon: I('play'), act: () => window.MH.ouvrirTelecommande() },
             // UX-05 : l'aide existait (touche ?) mais rien ne la montrait.
             { label: 'Raccourcis clavier (?)', icon: I('gear'), act: () => window.MH.executerRaccourci('aide') },

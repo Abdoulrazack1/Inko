@@ -766,6 +766,25 @@ zooment, B quitte le zoom ou le mode immersif, Start ouvre les réglages.
 Les touches « piste suivante » et « chaîne + » d'une télécommande de
 télévision changent aussi de chapitre.
 
+## Lire sur une télévision
+<!-- thème : Lire -->
+
+Ouvre Inko dans le navigateur de la télévision, à l'adresse de ton hub, ou
+installe l'application Android sur une Android TV ou une Google TV. La
+télévision est reconnue : tout s'affiche en plus grand.
+
+- Les **flèches** de la télécommande vont d'un bouton à l'autre ;
+- **OK** ouvre, **Retour** revient ;
+- la flèche gauche, au bord de la page, mène au menu ;
+- une **manette** fait la même chose : la croix, A pour ouvrir, B pour revenir.
+
+Dans un lecteur, les flèches tournent les pages. **OK** mène aux boutons du
+haut, et la flèche du bas ramène à la page.
+
+Si la télévision n'est pas reconnue, ou si c'est un ordinateur qui est branché
+dessus, active **Paramètres › Apparence › Mode télévision**. Ce choix reste sur
+cet appareil : ton téléphone ne change pas.
+
 ## Agir sur un passage d'un roman
 <!-- thème : Romans -->
 

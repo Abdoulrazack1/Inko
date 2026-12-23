@@ -78,7 +78,7 @@ test('un seul bouton plein : la nouvelle version à installer', () => {
 });
 
 test('oui ou non : un interrupteur, nommé et décrit', () => {
-    for (const id of ['segActiviteFoyer', 'segEncre', 'segEncreFlash', 'segStrict', 'segInvite', 'chkVibrations', 'chkUneMain', 'verrouEmpreinte']) {
+    for (const id of ['segActiviteFoyer', 'segEncre', 'segEncreFlash', 'segTele', 'segStrict', 'segInvite', 'chkVibrations', 'chkUneMain', 'verrouEmpreinte']) {
         assert.match(HTML, new RegExp(`<input type="checkbox" class="bascule" id="${id}" aria-labelledby="${id}Nom" aria-describedby="${id}Aide">`), id);
         assert.ok(HTML.includes(`id="${id}Nom"`) && HTML.includes(`id="${id}Aide"`) && HTML.includes(`<label for="${id}">`), id);
     }

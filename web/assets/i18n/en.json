@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mode télévision": "TV mode",
+    "Tout en plus grand, et les flèches de la télécommande vont d'un bouton à l'autre. Seulement sur cet appareil.": "Everything larger, and the remote's arrows move from button to button. On this device only.",
+    "Mode télévision : les flèches vont d’un bouton à l’autre, OK ouvre, Retour revient.": "TV mode: the arrows move from button to button, OK opens, Back goes back.",
+    "Le stockage de ce navigateur est bloqué.": "This browser's storage is blocked.",
     "Peut-être": "Maybe",
     "Chercher avec une image": "Search with an image",
     "Fermer la recherche par image": "Close image search",

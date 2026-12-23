@@ -773,6 +773,9 @@
         return demandes.get(src);
     };
 
+    // PLT-11 : sur une télévision, les flèches vont d'un bouton à l'autre.
+    if (document.documentElement.hasAttribute('data-tele')) document.addEventListener('DOMContentLoaded', () => { MH.charger('assets/js/mode-tele.js').catch(() => {}); });
+
     /* ── Lecteur musique intégré (dock en bas de page) ────── */
     window.MH.openMusic = function () {
         if (window.Music) { window.Music.toggle(); return; }

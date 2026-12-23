@@ -86,7 +86,7 @@
     // Les profils de l'appareil (CPT-08) ne sont à aucun compte : ils restent.
     // Changer de profil garde aussi le verrou et l'identifiant de l'appareil.
     function clearLocalUserData({ garder = [] } = {}) {
-        const reste = new Set(['inko_profils', ...garder]);
+        const reste = new Set([...GARDES_TOUJOURS, ...garder]);
         try {
             for (let i = localStorage.length - 1; i >= 0; i--) {
                 const k = localStorage.key(i);
@@ -105,6 +105,8 @@
 
     // ── CPT-08 : les profils de l'appareil ───────────────────
     const GARDES_APPAREIL = ['inko_verrou', 'inko_appareil'];
+    // PLT-11 : une télévision reste une télévision, même quand on change de compte.
+    const GARDES_TOUJOURS = ['inko_profils', 'inko_tele', 'inko_tele_vu'];
     function lireProfils() {
         try { const o = JSON.parse(localStorage.getItem('inko_profils') || '{}'); return o && typeof o === 'object' ? o : {}; }
         catch (e) { return {}; }

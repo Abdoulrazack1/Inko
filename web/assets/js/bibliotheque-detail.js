@@ -20,7 +20,8 @@
     let panneau = null, ouverte = null, carteDe = null, tour = 0;
 
     const voulu = () => { try { return localStorage.getItem(CLE) !== 'non'; } catch (e) { return true; } };
-    const actif = () => large.matches && voulu();
+    // PLT-11 : à la télécommande, OK ouvre tout de suite, sans panneau à traverser.
+    const actif = () => large.matches && voulu() && !document.documentElement.hasAttribute('data-tele');
 
     const liste = (r) => (Array.isArray(r) ? r : (r?.results || r?.chapters || []));
     const numero = (c) => { const n = parseFloat(String(c.chapter ?? '').replace(',', '.')); return Number.isFinite(n) ? n : -1; };

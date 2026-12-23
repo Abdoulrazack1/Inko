@@ -1,9 +1,13 @@
 package app.inko.mobile;
 
+import android.app.UiModeManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.KeyEvent;
+import android.webkit.WebSettings;
 import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.BridgeActivity;
 
@@ -61,12 +65,30 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BarresPlugin.class);
         registerPlugin(RetourPlugin.class);
         super.onCreate(savedInstanceState);
+        annoncerTele();
         if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), getCacheDir()));
         BarresPlugin.auLancement(this, getBridge() == null ? null : getBridge().getWebView());
         // L'intention de lancement est DÉPOSÉE ici ; c'est la page qui viendra
         // la chercher quand elle sera prête. Naviguer depuis `onCreate`
         // partirait dans le vide : le WebView n'a encore rien chargé.
         RaccourcisPlugin.deposer(getIntent());
+    }
+
+    /**
+     * PLT-11 : la page ne sait pas qu'elle est sur une télévision, une WebView
+     * se présente partout de la même façon. On l'ajoute au nom du navigateur,
+     * que theme.js lit avant de peindre quoi que ce soit.
+     */
+    private void annoncerTele() {
+        UiModeManager mode = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+        if (mode == null || mode.getCurrentModeType() != Configuration.UI_MODE_TYPE_TELEVISION) return;
+        if (getBridge() == null || getBridge().getWebView() == null) return;
+        WebSettings reglages = getBridge().getWebView().getSettings();
+        String nom = reglages.getUserAgentString();
+        if (nom == null || nom.contains("InkoTele")) return;
+        reglages.setUserAgentString(nom.replace(" Mobile ", " ") + " InkoTele");
+        // La page est déjà demandée : elle repart sous son nouveau nom.
+        getBridge().getWebView().post(() -> getBridge().reload());
     }
 
     @Override
