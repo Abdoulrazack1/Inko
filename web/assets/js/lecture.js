@@ -19,6 +19,7 @@
             { id: 'nsNettoyage', icone: MH.icon('interdit'), libelle: 'Publicités et notes de la source…', action: () => ouvrirNettoyage() },
             { id: 'nsRemplacer', icone: MH.icon('crayon'), libelle: 'Remplacements de noms…', action: () => ouvrirRemplacements() },
             { id: 'nsDictionnaires', icone: MH.icon('book'), libelle: 'Dictionnaires hors ligne…', action: () => ouvrirDictionnaires() },
+            ...(auBureau() ? [{ id: 'nsPerso', icone: MH.icon('code'), libelle: 'CSS et script personnels…', action: () => ouvrirPerso() }] : []),
         ],
         ouvert: () => majNettoyage(),
     });
@@ -150,6 +151,7 @@
 
             renderToolbar();
             await reglesNettoyage;
+            await personnaliser(textData, currentChap);
             renderContent(textData);
             renderEnd();
             textes.set(String(chapterId), textData);
@@ -250,7 +252,7 @@
         const c = chapters.find((x) => String(x.id) === String(id));
         if (!c) return false;
         let t;
-        try { t = await texteDuChapitre(c.id); } catch (e) { MH.toastErreur(e); return false; }
+        try { t = await texteDuChapitre(c.id); await personnaliser(t, c); } catch (e) { MH.toastErreur(e); return false; }
         if (!String(t?.content || '').trim()) { MH.toast?.('Ce chapitre est vide'); return false; }
         fermerReglages(); fermerRecherche(); fermerTableChapitres();
         const focus = document.activeElement?.closest('#novelToolbar')?.contains(document.activeElement) ? document.activeElement.id : '';
@@ -668,6 +670,7 @@
             const c = voisin(id, 1);
             if (!c) return null;
             const t = await texteDuChapitre(c.id);
+            await personnaliser(t, c);
             // Un document sans fenêtre : ni image demandée, ni script lancé.
             const zone = document.implementation.createHTMLDocument('').createElement('div');
             remplir(zone, t, c);
@@ -722,6 +725,29 @@
         });
     }
 
+    // ── ROM-12 : son CSS et son script (perso-texte.js) ──────
+    // Sur ordinateur, et chargés seulement quand il y en a.
+    function auBureau() { return !window.Capacitor && matchMedia('(hover: hover) and (pointer: fine)').matches; }
+    const persoInfos = (chap) => ({
+        serie: manga.title, chapitre: String(chap.chapter ?? ''), titre: chap.title || '',
+        source: API.sources.current, langue: chap.lang || manga.langs?.[0] || '',
+    });
+    /** Prépare `textData.rendu` : le chapitre passé par le script personnel, s'il y en a un. */
+    async function personnaliser(textData, chap) {
+        if (!auBureau() || (!window.MH.textePerso && !window.Storage?.getPref?.('romansPerso'))) return;
+        try {
+            await window.MH.charger('assets/js/perso-texte.js');
+            await window.MH.textePerso.preparer(textData, persoInfos(chap));
+        } catch (e) { window.MH?.err?.('lecture.js', e); }
+    }
+    async function ouvrirPerso() {
+        try { await window.MH.charger('assets/js/perso-texte.js'); } catch (e) { MH.toastErreur(e); return; }
+        window.MH.textePerso.ouvrir({
+            texte: () => currentText, infos: () => persoInfos(currentChap),
+            apres: async () => { await personnaliser(currentText, currentChap); renettoyer(); },
+        });
+    }
+
     /** Les images d'un livre du hub portent une adresse que seul son proxy sait lire. */
     const imagesDuHub = (html) => html.replace(/(<img src=")(https:\/\/srv[0-9a-f]{6}\.inko\.invalid\/[^"]+)/g, (_, debut, u) => debut + MH.esc(MH.proxify(u.replace(/&amp;/g, '&'))));
 
@@ -742,7 +768,7 @@
     /** Le texte assaini, nettoyé et renommé, dans `el` : la page, ou ce que la voix prépare. */
     function remplir(el, textData, chap, dire) {
         const title = titreDuChapitre(textData, chap);
-        el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + imagesDuHub(textData.content || '');
+        el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + imagesDuHub(textData.rendu ?? textData.content ?? '');
         // La césure et la lecture vocale du système suivent la langue du TEXTE,
         // pas celle de l'interface.
         el.lang = chap.lang || manga.langs?.[0] || '';

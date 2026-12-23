@@ -413,6 +413,14 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
 .nt-retires ul { margin: var(--sp-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
 .nt-retires li { display: grid; gap: var(--sp-0); font-size: var(--t-s); }
 .nt-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
+/* ROM-12 : son CSS et son script. Du code se lit sur des lignes longues. */
+.mh-feuille:has(.pt) { width: min(760px, 92vw); }
+.pt { gap: var(--sp-5); }
+.pt-volet { display: grid; gap: var(--sp-2); }
+.pt-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 44px; cursor: pointer; }
+.pt-tete b { font-size: var(--t-m); }
+.pt-tete small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
+.pt textarea { width: 100%; min-height: 160px; resize: vertical; font-family: var(--font-mono); line-height: 1.5; tab-size: 2; white-space: pre; overflow: auto; }
 
 /* ── Chercher dans le chapitre (barre flottante) ─────────────
    Ancrée en haut à droite du lecteur, sous la barre d'outils : elle ne doit
