@@ -1200,6 +1200,17 @@ const MIGRATIONS = [
             CONSTRAINT identites_oidc_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 67, name: 'chapitres_du_jour — la limite de téléchargements d’un compte (CPT-15)', apply: async () => {
+        // Une ligne par chapitre et par jour, effacée le lendemain : une
+        // empreinte suffit à ne pas compter deux fois la même reprise.
+        await run(`CREATE TABLE IF NOT EXISTS chapitres_du_jour (
+            user_id    INT NOT NULL,
+            jour       DATE NOT NULL,
+            empreinte  CHAR(40) CHARACTER SET ascii NOT NULL,
+            PRIMARY KEY (user_id, jour, empreinte),
+            CONSTRAINT chapitres_du_jour_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

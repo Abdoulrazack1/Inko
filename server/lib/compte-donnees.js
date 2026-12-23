@@ -32,6 +32,7 @@ const EXCLUES = new Set([
     'dossiers_surveilles', // FMT-02 : des chemins de CE hub
     'cles_acces',          // CPT-13 : ouvrent CE hub, à cette adresse
     'identites_oidc',      // CPT-17 : ouvrent CE hub, chez SON fournisseur
+    'chapitres_du_jour',   // CPT-15 : le compte d'un jour, sur CE hub
     'connexions_journal',  // CPT-16 : adresses et appareils vus par CE hub
     'listes_suivies',      // PAGE-18 : des listes d'autres comptes de CE hub
     'liste_membres',       // SOC-05 : des listes d'autres comptes de CE hub

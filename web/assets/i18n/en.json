@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chapitres téléchargés par jour": "Chapters downloaded per day",
+    "Sans limite": "No limit",
+    "Pour lire hors ligne. 0 : aucun téléchargement. Lire en ligne n’est jamais limité.": "For offline reading. 0: no downloads. Reading online is never limited.",
+    "Le nombre de chapitres par jour est un nombre entier.": "The number of chapters per day is a whole number.",
+    "Limite du jour atteinte. La suite part demain.": "Daily limit reached. The rest goes tomorrow.",
+    "Ce compte ne peut pas télécharger de chapitres.": "This account can't download chapters.",
     "Vérifier seulement en Wi-Fi": "Check only on Wi-Fi",
     "En données mobiles, ce téléphone attend le Wi-Fi pour demander les nouveautés.": "On mobile data, this phone waits for Wi-Fi before asking for new chapters.",
     "En Wi-Fi, ce téléphone vérifie lui-même auprès du hub. Aucun service tiers n’est utilisé.": "On Wi-Fi, this phone checks with the hub by itself. No third-party service is used.",
@@ -5308,6 +5314,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d+) sur (\\d+) chapitres téléchargés aujourd’hui, la limite de ton compte\\.$", "$1 of $2 chapters downloaded today, your account's limit."],
+      ["^Ta limite du jour est atteinte \\((.+)\\)\\. La suite part demain\\.$", "You've reached your daily limit ($1). The rest goes tomorrow."],
       ["^Se connecter avec (.{1,60})$", "Sign in with $1"],
       ["^Connexion avec (.{1,60})$", "Sign-in with $1"],
       ["^Utilisé (.+)$", "Used $1"],

@@ -928,6 +928,17 @@ Ouvre ton hub dans un navigateur, par une adresse en **https** qui porte un nom 
 
 À la connexion, touche **Utiliser une clé d'accès**, ou choisis la clé proposée dans le champ de l'adresse e-mail. Le code de double authentification n'est pas demandé en plus : l'appareil t'a déjà reconnu. Ton mot de passe marche toujours. Appareil perdu ? Retire sa clé dans la même carte.
 
+## Limiter ce qu'un compte prend sur le hub
+<!-- thème : Comptes et foyer -->
+
+Si tu administres un hub partagé, ouvre **Paramètres › Hub**, cherche le compte dans la modération, puis touche **Limites…** :
+
+- **Quota d'imports** : la place de ses fichiers importés, en Mo.
+- **Chapitres téléchargés par jour** : ceux qu'il garde pour lire hors ligne. Arrivée à la limite, sa file attend et reprend le lendemain, sans rien perdre. Un chapitre repris après une coupure ne compte qu'une fois.
+- **Sources permises** : toutes, ou celles que tu coches.
+
+Lire en ligne n'est jamais limité, et un administrateur n'a pas de limites. La limite de chapitres est tenue par l'application : elle évite les excès, elle n'arrête pas quelqu'un qui la contourne exprès.
+
 ## Me connecter avec Authelia, Authentik ou Keycloak
 <!-- thème : Comptes et foyer -->
 

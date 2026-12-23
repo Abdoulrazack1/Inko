@@ -77,3 +77,20 @@ test('une file en cours : la page n’annonce pas « rien » en dessous', async 
     await expect(page.locator('#dlBody .spinner-inline')).toHaveCount(0);
     await expect(page.locator('.mh-etat-vide')).toHaveCount(0);
 });
+
+// CPT-15 : sur un hub partagé, l'administrateur peut limiter les chapitres gardés par jour.
+test('la limite du jour se lit, et la file attend demain sans rien perdre', async ({ page }) => {
+    await figer(page, 'light');
+    await page.route(/\/api\/me\/telechargements$/, (r) => (r.request().method() === 'POST'
+        ? r.fulfill({ status: 429, json: { limite: 20, faits: 20, code: 'QUOTA_TELECHARGEMENTS', error: 'Ta limite du jour est atteinte (20). La suite part demain.' } })
+        : r.fulfill({ json: { limite: 20, faits: 20 } })));
+    await page.route(/\/chapters\/[^/]+\/pages/, (r) => r.fulfill({ json: { pages: [{ url: '/assets/img/icon-192.png' }] } }));
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await expect(page.locator('#dlJournee')).toHaveText('20 sur 20 chapitres téléchargés aujourd’hui, la limite de ton compte.');
+    await page.evaluate(() => window.DlFile.ajouter([{ chapterId: 'q1', mangaId: 'm', chapterNum: 1, mangaTitle: 'Kaze no Uta', source: 'mangadex' }]));
+    await expect(page.locator('.dl-attente')).toHaveText('Limite du jour atteinte. La suite part demain.');
+    await expect(page.locator('#dlqForcer')).toHaveCount(0);
+    await expect(page.locator('.df-rangee')).toHaveCount(1);
+    await expect(page.locator('.df-rangee.rate')).toHaveCount(0);
+    if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });
+});

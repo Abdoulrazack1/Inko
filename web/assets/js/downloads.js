@@ -43,6 +43,23 @@
         const db = await openDB();
         return reqP(tx(db, 'readwrite').delete(chapterId));
     }
+    /**
+     * CPT-15 : sur un hub partagé, un compte peut être limité à tant de
+     * chapitres par jour. Demandé au seul endroit par où passe tout
+     * téléchargement. Un chapitre déjà gardé, même incomplet, ne compte pas ;
+     * un hub muet ne bloque rien, il n'a rien refusé.
+     */
+    async function autoriser(chapterId) {
+        const API = window.API;
+        if (!API?.me?.noterTelechargement || !API.isLoggedIn?.() || (window.INKO_AUTONOME && !window.INKO_HUB)) return;
+        if (await getMeta(chapterId).catch(() => null)) return;
+        try { await API.me.noterTelechargement(String(chapterId)); }
+        catch (e) {
+            if (e?.data?.code !== 'QUOTA_TELECHARGEMENTS') return;
+            throw Object.assign(new Error(e.data.error), { code: e.data.code });
+        }
+    }
+
     async function allMeta() {
         const db = await openDB();
         return reqP(tx(db, 'readonly').getAll());
@@ -109,6 +126,7 @@
         // téléchargement incomplet sans re-télécharger ce qui existe).
         async download(info, pages, onProgress) {
             if (!('caches' in window)) throw new Error('Cache API indisponible');
+            await autoriser(info.chapterId);
             // Audit M5 : garde-fou de stockage — sur téléphone surtout, aucun
             // avertissement n'existait avant de saturer l'appareil.
             try {
@@ -299,6 +317,7 @@
         // Téléchargement d'un chapitre de ROMAN (texte) — stocké dans IndexedDB.
         // info : { mangaId, chapterId, chapterNum, chapterTitle, mangaTitle, cover, source }
         async downloadText(info, content) {
+            await autoriser(info.chapterId);
             await putMeta({
                 chapterId: info.chapterId, mangaId: info.mangaId,
                 chapterNum: info.chapterNum ?? null, chapterTitle: info.chapterTitle || '',

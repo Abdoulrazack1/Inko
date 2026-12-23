@@ -2,21 +2,27 @@
 // quotas-comptes.js — limites d'un compte, réglées par l'administrateur (CPT-15)
 // ------------------------------------------------------------
 // MH.quotasComptes.regler(compte) : la feuille « Limites » d'un compte, depuis
-// la modération des Paramètres. Quota d'imports en Mo (vide = celui du hub)
-// et sources permises (toutes, ou une liste). Le hub applique les deux.
+// la modération des Paramètres. Quota d'imports en Mo (vide = celui du hub),
+// chapitres téléchargés par jour (vide = sans limite) et sources permises
+// (toutes, ou une liste). Le hub applique les trois.
 // ============================================================
 (function () {
     'use strict';
     const messageDe = (e) => (e.network ? 'Le hub ne répond pas. Réessaie dans un instant.' : (e.data && e.data.error) || e.message);
 
     /** Le corps à envoyer, depuis les champs ; { erreur } si quelque chose cloche. Pure. */
-    function lireFormulaire({ importsMo, toutes, sources }) {
+    function lireFormulaire({ importsMo, chapitresJour, toutes, sources }) {
         const r = {};
         const t = String(importsMo == null ? '' : importsMo).trim();
         if (t) {
             const n = Number(t);
             if (!Number.isInteger(n) || n < 0) return { erreur: 'Le quota d’imports est un nombre entier de Mo.' };
             r.importsMo = n;
+        }
+        const c = String(chapitresJour == null ? '' : chapitresJour).trim();
+        if (c) {
+            if (!/^\d{1,5}$/.test(c) || +c > 10000) return { erreur: 'Le nombre de chapitres par jour est un nombre entier.' };
+            r.chapitresJour = +c;
         }
         if (!toutes) {
             if (!sources.length) return { erreur: 'Coche au moins une source, ou « Toutes ».' };
@@ -40,6 +46,10 @@
                 <input name="importsMo" class="set-input" type="number" min="0" step="1" inputmode="numeric"
                     value="${actuel.importsMo == null ? '' : String(actuel.importsMo)}" placeholder="${String(actuel.importsMoHub)} (celui du hub)">
                 <small>Place pour les fichiers importés de ce compte. Vide : celui du hub.</small></label>
+            <label class="pc-groupe"><span>Chapitres téléchargés par jour</span>
+                <input name="chapitresJour" class="set-input" type="number" min="0" max="10000" step="1" inputmode="numeric"
+                    value="${actuel.chapitresJour == null ? '' : String(actuel.chapitresJour)}" placeholder="Sans limite">
+                <small>Pour lire hors ligne. 0 : aucun téléchargement. Lire en ligne n’est jamais limité.</small></label>
             <fieldset class="pc-groupe"><legend>Sources permises</legend>
                 <label class="pc-choix"><input type="checkbox" name="toutes" ${toutes ? 'checked' : ''}>
                     <span><strong>Toutes</strong></span></label>
@@ -56,7 +66,7 @@
         const envoyer = async (f) => {
             if (envoi) return;
             const d = new FormData(form);
-            const l = lireFormulaire({ importsMo: d.get('importsMo'), toutes: coche('toutes'), sources: d.getAll('source').map(String) });
+            const l = lireFormulaire({ importsMo: d.get('importsMo'), chapitresJour: d.get('chapitresJour'), toutes: coche('toutes'), sources: d.getAll('source').map(String) });
             if (l.erreur) return dire(l.erreur);
             envoi = true; erreur.hidden = true;
             try {

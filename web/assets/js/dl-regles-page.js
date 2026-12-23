@@ -1,7 +1,7 @@
 // dl-regles-page.js — les réglages de `dl-regles.js` sur la page Téléchargements.
 (function () {
     'use strict';
-    const ATTENTES = { wifi: 'En attente du Wi-Fi', secteur: 'En attente de la charge', plage: 'En attente de l’heure choisie' };
+    const ATTENTES = { wifi: 'En attente du Wi-Fi', secteur: 'En attente de la charge', plage: 'En attente de l’heure choisie', quota: 'Limite du jour atteinte. La suite part demain.' };
 
     function brancher(rafraichir) {
         const MH = window.MH, R = window.MHDl, el = (id) => document.getElementById(id);
@@ -43,15 +43,25 @@
                 ? s.slice(0, 5).map((f) => f.title || f.mangaId).join(', ') + (s.length > 5 ? ` + ${s.length - 5}` : '')
                 : 'Aucune série choisie : active-le depuis le menu d’une série, ou coche une catégorie.';
         };
-        if (!window.API?.isLoggedIn?.()) return;
-        window.API.me.favorites().then((favs) => {
-            const choisies = R.auto().categories, zone = el('dlCategories');
-            const cats = [...new Set([...favs.map((f) => f.category).filter(Boolean), ...choisies])].sort((x, y) => x.localeCompare(y));
-            zone.innerHTML = MH.html`${cats.map((k) => MH.html`<label><input type="checkbox" value="${k}"> <span>${k}</span></label>`)}`;
-            zone.querySelectorAll('input').forEach((i) => { i.checked = choisies.includes(i.value); });
-            zone.addEventListener('change', () => { R.choisirCategories([...zone.querySelectorAll('input:checked')].map((i) => i.value)); noter(favs); passage(); });
-            noter(favs);
-        }).catch(() => {});
+        // La page se dessine avant que le hub ait dit qui est là.
+        Promise.resolve(window.API?.ready).catch(() => {}).then(() => { if (window.API?.isLoggedIn?.()) duCompte(); });
+
+        function duCompte() {
+            // CPT-15 : la limite posée par l'administrateur du hub, s'il y en a une.
+            window.API.me.telechargements().then((j) => {
+                if (j?.limite == null) return;
+                el('dlJournee').textContent = j.limite ? `${j.faits} sur ${j.limite} chapitres téléchargés aujourd’hui, la limite de ton compte.` : 'Ce compte ne peut pas télécharger de chapitres.';
+                el('dlJournee').hidden = false;
+            }).catch(() => {});
+            window.API.me.favorites().then((favs) => {
+                const choisies = R.auto().categories, zone = el('dlCategories');
+                const cats = [...new Set([...favs.map((f) => f.category).filter(Boolean), ...choisies])].sort((x, y) => x.localeCompare(y));
+                zone.innerHTML = MH.html`${cats.map((k) => MH.html`<label><input type="checkbox" value="${k}"> <span>${k}</span></label>`)}`;
+                zone.querySelectorAll('input').forEach((i) => { i.checked = choisies.includes(i.value); });
+                zone.addEventListener('change', () => { R.choisirCategories([...zone.querySelectorAll('input:checked')].map((i) => i.value)); noter(favs); passage(); });
+                noter(favs);
+            }).catch(() => {});
+        }
     }
     window.MHDlPage = { brancher, ATTENTES };
 })();
