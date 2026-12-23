@@ -166,6 +166,8 @@
             // Cette page est celle qu'on ouvre JUSTEMENT quand quelque chose ne
             // répond plus : elle dit quoi faire (taxonomie P1.6).
             MH.poserEtatErreur(el, liste, { onRetry: () => render() });
+            // La carte de la source actuelle resterait sur ses squelettes.
+            document.getElementById('sourceActuelle').hidden = true;
             return;
         }
         etat.sante = new Map((sante || []).map((h) => [h.id, h]));
