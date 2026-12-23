@@ -109,39 +109,6 @@
 .filter-case input:checked + .filter-tag { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
 .filter-case input:focus-visible + .filter-tag { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ── Dernières sorties (sidebar) ─────────────────────────────── */
-.latest-mini { display: flex; flex-direction: column; gap: var(--sp-0); }
-.latest-mini-loading { display: flex; justify-content: center; padding: 14px 0; }
-.latest-mini-empty { font-size: var(--t-xs); color: var(--text3); padding: 6px 0; }
-.latest-mini-row {
-  display: flex; align-items: center; gap: var(--sp-2);
-  padding: 6px 6px; margin: 0 -6px; border-radius:  var(--r-controle);
-  text-decoration: none; transition: background var(--transition);
-}
-.latest-mini-row:hover { background: var(--bg3); }
-.latest-mini-rank {
-  flex-shrink: 0; width: 16px; text-align: center;
-  font-family: var(--font-head); font-size: var(--t-s); font-weight: 800;
-  color: var(--text3);
-}
-.latest-mini-row:hover .latest-mini-rank { color: var(--accent-text, var(--orange)); }
-/* Une couverture est une image imprimée : elle n’a pas de coins
-   arrondis. Trois vignettes de cette page en avaient trois rayons
-   différents — 5, 6 et 6. */
-.latest-mini-cover {
-  flex-shrink: 0; width: 32px; height: 44px;
-  overflow: hidden; background: var(--bg4); position: relative;
-}
-.latest-mini-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.latest-mini-cover.noimg img { display: none; }
-.latest-mini-info { display: flex; flex-direction: column; gap: var(--sp-0); min-width: 0; }
-.latest-mini-title {
-  font-size: var(--t-s); font-weight: 600; color: var(--text); line-height: 1.25;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.latest-mini-sub { font-size: var(--t-xs); color: var(--text3); }
-
 /* ── Catalogue header ───────────────────────────────────────── */
 /* UNE colonne, et c'est la seule declaration qui le dise desormais.
    Trois se contredisaient : `1fr auto` ici, `1fr` dans une requete media
@@ -159,40 +126,6 @@
   margin-bottom: 6px;
 }
 .catalogue-desc { font-size: var(--t-s); color: var(--text2); max-width: 520px; line-height: 1.5; margin-bottom: var(--sp-3); }
-
-/* Focus du moment */
-.focus-label {
-  font-size: var(--t-xs); font-weight: 700; color: var(--text2); margin-bottom: 6px;
-}
-.focus-title { font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; margin-bottom: var(--sp-2); }
-.focus-cover {
-  width: 100%; aspect-ratio: 16/9;
-  overflow: hidden; margin-bottom: 10px;
-}
-.focus-cover img { width: 100%; height: 100%; object-fit: cover; }
-.focus-stats {
-  display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2);
-}
-.focus-stat-label { font-size: var(--t-xs); color: var(--text3); }
-.focus-stat-value { font-size: var(--t-s); font-weight: 600; }
-
-/* ── Team picks ─────────────────────────────────────────────── */
-.team-picks-section { margin-bottom: 28px; }
-.team-pick-card {
-  background: var(--bg3); border-radius: var(--radius); overflow: hidden;
-  display: flex; flex-direction: column; position: relative;
-  min-height: 130px; cursor: pointer; transition: var(--transition-etat);
-}
-.team-pick-card:hover { transform: translateY(-2px); }
-.team-pick-bg {
-  position: absolute; inset: 0;
-  background-size: cover; background-position: center;
-  opacity: .35;
-}
-.team-pick-content { position: relative; padding: 14px; }
-.team-pick-badge { margin-bottom: 6px; }
-.team-pick-title { font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; margin-bottom: var(--sp-0); }
-.team-pick-subtitle { font-size: var(--t-xs); color: var(--text2); }
 
 /* ── Results ────────────────────────────────────────────────── */
 .results-header {
@@ -447,6 +380,9 @@
   .cat-search { flex: 0 1 340px; margin: 0; }
   .cat-sourcebar { flex: 0 0 100%; margin: 0; }
 }
+
+/* Fenêtre étroite : le menu de gauche a déjà « Aléatoire » ; ici, il passait seul à la ligne. */
+@media (min-width: 901px) and (max-width: 1120px) { #btnRandom { display: none; } }
 
 /* Tablette : « Filtres » au bout de la rangée du titre, et non une ligne entière. */
 @media (min-width: 769px) and (max-width: 900px) {

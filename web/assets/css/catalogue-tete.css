@@ -1,0 +1,76 @@
+/* catalogue-tete.css — les cinq plus populaires, en tête du catalogue (UXD-109).
+   `.affiche`, `.decor` et `.teintee` : blocs.css. Les hauteurs sont fixes :
+   changer de série ne déplace ni les boutons ni la grille dessous. */
+.cat-tete { grid-column: 1 / -1; min-width: 0; margin-bottom: var(--sp-3); }
+.ct-couv { position: relative; z-index: 1; display: block; overflow: hidden; border-radius: var(--r-controle); background: rgba(255,255,255,.12); }
+.ct-couv img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.ct-une b { font-family: var(--font-head); font-weight: 700; line-height: .74; letter-spacing: -.05em; font-variant-numeric: lining-nums; }
+.ct-une a { color: inherit; text-decoration: none; }
+.ct-attente .ct-scene { border-radius: var(--r-feuille); }
+
+@media (min-width: 769px) {
+  .ct-nom { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .ct-scene { --decor-texte: 44%; --decor-bout: .5; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-5); height: 348px; padding: 0 var(--sp-5); }
+  .ct-attente .ct-scene { padding: 0; }
+  .ct-dit { min-width: 0; }
+  .ct-rang { margin: 0 0 var(--sp-2); color: var(--accent-text); font-size: var(--t-s); font-weight: 600; }
+  .ct-titre { margin: 0; font-family: var(--font-head); font-size: clamp(1.9rem, 1.1rem + 1.9vw, 2.9rem); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ct-titre a { color: inherit; text-decoration: none; }
+  .ct-titre a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .ct-faits { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ct-resume { min-height: 3.1em; margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-s); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ct-resume .skeleton { display: block; width: 100%; height: 1em; margin-bottom: var(--sp-2); border-radius: var(--r-trait); }
+  .ct-resume .skeleton:last-child { width: 62%; }
+  .ct-genres { display: none; }
+  .ct-gestes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); }
+  .ct-gestes .btn { min-height: 44px; padding-inline: var(--sp-5); }
+  .ct-suivie { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--t-s); font-weight: 600; }
+
+  /* Le chiffre dépasse derrière sa couverture ; celle qu'on regarde grandit. */
+  .ct-cinq { display: flex; align-items: flex-end; margin: 0; padding: 0; list-style: none; }
+  .ct-une.affiche, html[data-theme="contrast"] .ct-une.affiche, html[data-encre] .ct-une.affiche { border: 0; border-radius: 0; background: none; }
+  .ct-une a { position: relative; display: block; padding: var(--sp-4) 0 var(--sp-4) 22px; }
+  .ct-une b { position: absolute; left: 0; bottom: var(--sp-4); font-size: 4.5rem; color: rgba(255,255,255,.5); transition: color var(--transition); }
+  .ct-une .ct-couv { width: 60px; height: 90px; box-shadow: 0 12px 24px -10px rgba(0,0,0,.7); transition: width var(--transition), height var(--transition); }
+  .ct-une.choisie b { color: var(--text); font-size: 7rem; }
+  .ct-une.choisie a { padding-left: 38px; }
+  .ct-une.choisie .ct-couv { width: 132px; height: 198px; border-radius: var(--r-carte); }
+  .ct-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ct-fondu { position: absolute; top: 0; left: 0; animation: ct-fondu var(--transition2) both; }
+}
+@keyframes ct-fondu {
+  from { opacity: 0; }
+}
+@media (min-width: 1081px) {
+  .ct-scene { gap: var(--sp-6); padding: 0 var(--sp-6); }
+  .ct-une a { padding-left: 40px; }
+  .ct-une b { font-size: 6rem; }
+  .ct-une .ct-couv { width: 80px; height: 120px; }
+  .ct-une.choisie b { font-size: 9rem; }
+  .ct-une.choisie a { padding-left: 50px; }
+  .ct-une.choisie .ct-couv { width: 164px; height: 246px; }
+}
+
+/* Téléphone : cinq cartes qui défilent, chacune dans la couleur de sa série. */
+@media (max-width: 768px) {
+  .ct-nom { margin: 0 0 var(--sp-2); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
+  .ct-scene.affiche, html[data-theme="contrast"] .ct-scene.affiche, html[data-encre] .ct-scene.affiche { border: 0; border-radius: 0; background: none; }
+  .ct-scene > .decor, .ct-dit { display: none; }
+  .ct-attente .ct-scene { height: 168px; margin-top: 30px; }
+  .ct-cinq { display: flex; gap: var(--sp-3); margin: 0 calc(-1 * var(--page-cote)); padding: 0 var(--page-cote); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--page-cote); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ct-cinq::-webkit-scrollbar { display: none; }
+  .ct-une { flex: 0 0 min(86%, 340px); overflow: hidden; scroll-snap-align: start; }
+  .ct-une a { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; height: 168px; }
+  .ct-une b { grid-area: 1 / 1; align-self: start; padding: var(--sp-5) 0 0 var(--sp-4); font-size: 3.5rem; }
+  .ct-mot { grid-area: 1 / 1; align-self: end; min-width: 0; padding: 0 var(--sp-3) var(--sp-4) var(--sp-4); }
+  .ct-mot strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-head); font-size: var(--t-xl); line-height: 1.1; overflow-wrap: anywhere; }
+  .ct-mot small { display: block; margin-top: var(--sp-1); overflow: hidden; color: var(--text2); font-size: var(--t-s); text-overflow: ellipsis; white-space: nowrap; }
+  .ct-couv { grid-area: 1 / 2; align-self: stretch; border-radius: 0; }
+}
+@media (max-width: 768px) {
+  @supports (color: oklch(50% 0.1 40)) {
+    html:not([data-encre]):not([data-theme="contrast"]) .ct-une.teintee { background: oklch(.32 min(.085, var(--teinte-c)) var(--teinte-h)); }
+  }
+}
+html[data-encre] .ct-une b, html[data-theme="contrast"] .ct-une b { color: var(--text); }
+html[data-encre] .ct-une .ct-couv { box-shadow: none; }

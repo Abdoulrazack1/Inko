@@ -34,7 +34,7 @@ test('les remplaçants sont bien lus par global.js', () => {
     const g = lire('web/assets/js/global.js');
     assert.match(g, /const r = t\.dataset\.repli;/);
     assert.match(g, /document\.addEventListener\('keydown', ouvrirCarte\);/);
-    assert.match(lire('web/assets/js/catalogue.js'), /data-href="serie\.html\?id=/);
+    assert.match(lire('web/assets/js/recherche.js'), /class="se-card" data-href="/);
 });
 
 test('la CSP de la webview Tauri n’autorise plus le script en ligne', () => {

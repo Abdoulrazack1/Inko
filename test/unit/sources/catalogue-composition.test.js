@@ -173,15 +173,6 @@ test('un filtre s’allume d’une seule façon', () => {
     assert.ok(!/\.page-btn\.active \{[^}]*var\(--orange\)/.test(CAT));
 });
 
-test('un panneau est un fond OU un filet, pas les deux', () => {
-    for (const sel of ['.team-pick-card']) {
-        const r = regle(CAT, sel);
-        assert.ok(r, sel);
-        assert.match(r, /background: var\(--bg[23]\)/, `${sel} : un pas de clarté`);
-        assert.ok(!/border: 1px solid/.test(r), `${sel} : et pas en plus un filet`);
-    }
-});
-
 test('rien ne descend sous onze pixels dans le catalogue', () => {
     const fautes = [];
     for (const m of CAT.matchAll(/([^\n{}]*)\{([^}]*font-size:\s*([\d.]+)px[^}]*)\}/g)) {
