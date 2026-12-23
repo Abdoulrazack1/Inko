@@ -30,147 +30,192 @@
 <body class="page-body">
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
-  <div class="pp">
-    <h1 class="titre-page">Politique de confidentialité</h1>
-    <div class="upd">Dernière mise à jour : 30 juin 2026</div>
+  <div class="cf-page">
+    <header class="cf-tete signe-genre" data-signe="秘">
+      <h1>Confidentialité</h1>
+      <p class="cf-phrase">Ce que tu lis ne regarde que toi.</p>
+      <ul class="cf-non">
+        <li>Aucune mesure d’audience</li>
+        <li>Aucune publicité</li>
+        <li>Aucune revente</li>
+      </ul>
+    </header>
+    <nav class="cf-sommaire" aria-label="Sur cette page">
+      <a class="puce" href="#adresse">Qui voit ton adresse</a>
+      <a class="puce" href="#sorties">Ce qui sort de ta machine</a>
+      <a class="puce" href="#services">Service par service</a>
+      <a class="puce" href="#garde">Ce qu’Inko garde</a>
+      <a class="puce" href="#droits">Tes droits</a>
+    </nav>
 
-    <p>Inko est un lecteur de mangas et de romans. Cette page explique quelles données sont
-    traitées, pourquoi, et quels sont tes droits. Inko ne fait <strong>aucune télémétrie</strong>
-    et ne revend aucune donnée.</p>
+    <section aria-labelledby="adresse">
+      <h2 id="adresse">Qui voit ton adresse</h2>
+      <p class="cf-intro">Chaque site contacté voit l’adresse IP de l’appareil qui l’appelle. Lequel ? Cela dépend de la façon dont tu utilises Inko.</p>
+      <div class="cf-modes">
+        <article class="cf-mode" data-mode="hub">
+          <h3>Avec un hub <span class="cf-ici" hidden>C’est ton cas</span></h3>
+          <ol class="cf-trajet">
+            <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Tes appareils</span></li>
+            <li class="cf-vu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>Ton ordinateur</span></li>
+            <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18-5-5.5-5-12.5 0-18z"/></svg><span>Les sites</span></li>
+          </ol>
+          <p>Les sites ne voient que l’adresse de ton ordinateur, la même pour tous tes appareils.</p>
+        </article>
+        <article class="cf-mode" data-mode="seul">
+          <h3>Mode autonome <span class="cf-ici" hidden>C’est ton cas</span></h3>
+          <ol class="cf-trajet">
+            <li class="cf-vu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span>Ton téléphone</span></li>
+            <li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18-5-5.5-5-12.5 0-18z"/></svg><span>Les sites</span></li>
+          </ol>
+          <p>L’application Android sans hub appelle les sites elle-même. Chacun voit l’adresse de ta connexion et peut y associer ce que tu lis. Pour l’éviter, passe par un hub (Paramètres, Connexion au hub).</p>
+        </article>
+      </div>
+      <details class="cf-autonome">
+        <summary>Le mode autonome en détail</summary>
+        <ul>
+          <li><strong>Domaines contactés directement</strong>, seulement quand tu utilises la source correspondante :
+            <code>api.mangadex.org</code>, <code>uploads.mangadex.org</code>,
+            <code>graphql.anilist.co</code> (si tu relies AniList, ou pour retrouver une couverture disparue : seul le titre ou l’identifiant de l’œuvre part),
+            <code>weebcentral.com</code>, <code>temp.compsci88.com</code>, <code>sushiscan.net</code>, <code>sushiscan.fr</code>, <code>chireads.com</code>, <code>novelfull.com</code>, <code>novel-bin.com</code>, <code>www.royalroad.com</code>, <code>www.gutenberg.org</code>, <code>gutendex.com</code>, <code>fr.wikisource.org</code>, <code>en.wikisource.org</code>, <code>archive.org</code>, <code>gallica.bnf.fr</code>, <code>openapi.bnf.fr</code>, <code>wikimedia.org</code>.</li>
+          <li><strong>Ces échanges sont chiffrés</strong> : l’application refuse tout échange en clair avec ces sites. Un Wi-Fi public ne peut pas lire ce que tu consultes.</li>
+          <li><strong>Tes données restent sur l’appareil</strong> : favoris, progression, notes, listes et fichiers importés ne vont sur aucun serveur. Désinstaller l’application les efface.</li>
+        </ul>
+      </details>
+    </section>
 
-    <h2>1. Données traitées</h2>
-    <ul>
-      <li><strong>Compte</strong> : email et mot de passe (haché avec bcrypt, jamais en clair).</li>
-      <li><strong>Activité de lecture</strong> : favoris, progression, chapitres lus, notes, commentaires — pour synchroniser ta bibliothèque entre appareils.</li>
-      <li><strong>Préférences</strong> : thème, langue, réglages de lecture (stockés localement et/ou sur ton compte).</li>
-      <li><strong>Comptes liés (optionnels)</strong>  Les jetons d'accès services externes sont <strong>chiffrés au repos</strong>.</li>
-    </ul>
+    <section aria-labelledby="sorties">
+      <h2 id="sorties">Ce qui sort de ta machine</h2>
+      <p class="cf-intro">Chaque site que ton hub a contacté depuis son démarrage. Seul le nom du site est retenu, jamais l’adresse de la page. Coupe un site, et le hub ne le contacte plus du tout.</p>
+      <div class="cf-sorties" id="cfSorties" aria-busy="true"><p class="sr-only">Chargement du relevé…</p></div>
+    </section>
 
-    <h2>2. Finalités</h2>
-    <p>Les données servent uniquement à faire fonctionner le service : authentification,
-    synchronisation de la bibliothèque, statistiques personnelles, et fonctions communautaires
-    (commentaires, profils publics) que tu actives toi-même.</p>
+    <section aria-labelledby="services">
+      <h2 id="services">Service par service</h2>
+      <p class="cf-intro">Ce qui part, vers qui, et à quel moment.</p>
+      <h3 id="cfFiches">Pour lire et remplir tes fiches</h3>
+      <ul class="cf-registre" aria-labelledby="cfFiches">
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Tes sources</h4><p>Quand tu cherches, ouvres une fiche ou lis un chapitre.</p></div>
+          <p class="cf-part">La page ou l’image demandée, rien d’autre.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> le site de la source, et ses hôtes d’images. Pour Weeb Central : <code>planeptune.us</code> <code>hot.planeptune.us</code> <code>lastation.us</code> <code>lowee.us</code> <code>compsci88.com</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>AniList, sans compte lié</h4><p>Quand tu ouvres une fiche.</p></div>
+          <p class="cf-part">Le titre de l’œuvre, pour sa note moyenne, ses séries proches et leurs couvertures.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>graphql.anilist.co</code> <code>s4.anilist.co</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>MangaUpdates, sans compte lié</h4><p>Quand tu ouvres « Titres, auteurs et édition ».</p></div>
+          <p class="cf-part">Le titre de l’œuvre.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>api.mangaupdates.com</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Couvertures des tomes</h4><p>Quand tu touches « Les chercher », pour une série qui ne vient pas de MangaDex.</p></div>
+          <p class="cf-part">Le titre de l’œuvre.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>api.mangadex.org</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Tendances</h4><p>Quand tu ouvres la page Tendances.</p></div>
+          <p class="cf-part">Rien de ta bibliothèque : seulement la demande des titres du moment et des adaptations de la saison.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>graphql.anilist.co</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>« Trouver la fiche » d’un livre importé</h4><p>Quand tu la cherches.</p></div>
+          <p class="cf-part">Le titre, jamais le fichier.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>graphql.anilist.co</code> <code>api.mangaupdates.com</code> <code>openlibrary.org</code> <code>s4.anilist.co</code> <code>cdn.mangaupdates.com</code> <code>covers.openlibrary.org</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Mises à jour</h4><p>Quand Inko cherche une nouvelle version, de lui-même ou d’une extension. L’application Android le fait sans passer par le hub.</p></div>
+          <p class="cf-part">Rien sur toi ni sur tes lectures.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>api.github.com</code> <code>github.com</code> <code>raw.githubusercontent.com</code></div>
+        </li>
+      </ul>
+      <h3 id="cfRelies">Si tu relies un compte</h3>
+      <ul class="cf-registre" aria-labelledby="cfRelies">
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Ton compte AniList</h4><p>Si tu le relies.</p></div>
+          <p class="cf-part">Ta progression, tes statuts et tes notes, avec ton jeton.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>graphql.anilist.co</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Connexion avec Google</h4><p>Si tu choisis de te connecter ainsi.</p></div>
+          <p class="cf-part">Google sait que tu te connectes à Inko. Inko reçoit ton nom et ton adresse e-mail.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>accounts.google.com</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Autres services de suivi</h4><p>Si tu y connectes ton compte.</p></div>
+          <p class="cf-part">Le titre ou l’identifiant des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois et n’est pas gardé ; les jetons restent chiffrés sur le hub et ne voyagent pas dans l’export.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>myanimelist.net</code> <code>api.myanimelist.net</code> <code>api.mangaupdates.com</code> <code>kitsu.app</code> <code>shikimori.io</code> <code>api.bgm.tv</code> <code>api.mangabaka.org</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Envoi vers ta liseuse</h4><p>Quand tu envoies un livre.</p></div>
+          <p class="cf-part">Le livre choisi, par courriel, à l’adresse que tu écris.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>kindle.com</code> <code>pbsync.com</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Notifications ailleurs</h4><p>Si tu ajoutes un canal sur la page Notifications.</p></div>
+          <p class="cf-part">Le titre et le texte de chaque notification. L’adresse et la clé du canal restent chiffrées sur le hub et ne voyagent pas dans l’export.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>discord.com</code> <code>api.telegram.org</code> <code>ntfy.sh</code> ou l’adresse que tu donnes</div>
+        </li>
+      </ul>
+      <h3 id="cfDemande">Au moment où tu le demandes</h3>
+      <ul class="cf-registre" aria-labelledby="cfDemande">
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Stations de musique</h4><p>Quand tu lances une station.</p></div>
+          <p class="cf-part">Ton écoute, directement chez la radio choisie, et en secours chez YouTube.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>listen.reyfm.de</code> <code>listen.moe</code> <code>ilm.stream12.radiohost.de</code> <code>jazz-wr04.ice.infomaniak.ch</code> <code>stream.nightride.fm</code> <code>maggie.torontocast.com</code> <code>stream.epic-piano.com</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Définir un mot</h4><p>Quand tu touches « Définir » dans un roman.</p></div>
+          <p class="cf-part">Le mot sélectionné.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>fr.wiktionary.org</code> ou la langue du texte</div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Traduire un passage</h4><p>Quand tu touches « Traduire » dans un roman.</p></div>
+          <p class="cf-part">Le passage. Rien ne part si ton navigateur sait traduire sur l’appareil.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>www.deepl.com</code></div>
+        </li>
+      </ul>
+    </section>
 
-    <h2>3. Stockage local (cookies & localStorage)</h2>
-    <p>Inko utilise le <strong>localStorage</strong> du navigateur (pas de cookies publicitaires)
-    pour ta session, tes préférences et le mode hors-ligne. La déconnexion efface ces données
-    locales liées à ton compte.</p>
+    <section aria-labelledby="garde">
+      <h2 id="garde">Ce qu’Inko garde</h2>
+      <p class="cf-intro">Le minimum pour retrouver ta bibliothèque d’un appareil à l’autre, tant que ton compte existe.</p>
+      <ul class="cf-garde">
+      <li><h3>Ton compte</h3><p>Ton nom, ton adresse e-mail et ton mot de passe, haché avec bcrypt : personne ne peut le relire.</p><span class="cf-ou">Sur ton hub</span></li>
+      <li><h3>Tes lectures</h3><p>Favoris, progression, chapitres lus, notes et commentaires.</p><span class="cf-ou">Sur ton hub</span></li>
+      <li><h3>Tes préférences</h3><p>Thème, langue, réglages de lecture. Se déconnecter efface ce qui est sur l’appareil.</p><span class="cf-ou">Sur l’appareil et sur ton hub</span></li>
+      <li><h3>Tes comptes liés</h3><p>Les jetons des services que tu relies, chiffrés en AES-256-GCM.</p><span class="cf-ou">Sur ton hub, chiffrés</span></li>
+      </ul>
+    </section>
 
-    <h2>4. Tiers</h2>
-    <ul>
-      <li><strong>Sources de contenu</strong> : les images/chapitres proviennent des sources que tu actives ; Inko agit comme client personnel.</li>
-      <li><strong>Google / services externes / AniList</strong> : seulement si tu les relies, selon leurs propres politiques.</li>
-      <li><strong>Autres services de suivi</strong> (MyAnimeList, MangaUpdates, Kitsu, Shikimori, Bangumi, MangaBaka) :
-        seulement si tu y connectes ton compte. C'est <em>le serveur</em> qui leur parle
-        (<code>myanimelist.net</code>, <code>api.myanimelist.net</code>, <code>api.mangaupdates.com</code>, <code>kitsu.app</code>,
-        <code>shikimori.io</code>, <code>api.bgm.tv</code>, <code>api.mangabaka.org</code>) : ils reçoivent le titre ou l'identifiant
-        des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois à ouvrir la session et
-        n'est pas gardé ; les jetons restent chiffrés sur le serveur et ne voyagent pas dans l'export.</li>
-      <li><strong>Envoi vers ta liseuse</strong> : le livre choisi part par courriel à l'adresse que tu écris,
-        chez Amazon (<code>kindle.com</code>) ou PocketBook (<code>pbsync.com</code>).</li>
-      <li><strong>Notifications ailleurs</strong> (courriel, Discord, Telegram, ntfy, Gotify, webhook) : seulement si tu ajoutes un canal
-        sur la page Notifications. <em>Le serveur</em> envoie alors le titre et le texte de chaque notification au service choisi
-        (<code>discord.com</code>, <code>api.telegram.org</code>, <code>ntfy.sh</code> ou l'adresse que tu donnes).
-        L'adresse et la clé restent chiffrées sur le serveur et ne voyagent pas dans l'export.</li>
-      <li><strong>MangaUpdates sans compte lié</strong> : quand tu ouvres « Titres, auteurs et édition » sur une fiche,
-        <em>le serveur</em> envoie le titre de l'œuvre à <code>api.mangaupdates.com</code>. MangaUpdates voit l'adresse du serveur, jamais la tienne.</li>
-      <li><strong>Couvertures des tomes</strong> : pour une série qui ne vient pas de MangaDex, « Les chercher » fait envoyer
-        <em>par le serveur</em> le titre de l'œuvre à <code>api.mangadex.org</code>. MangaDex voit l'adresse du serveur, jamais la tienne.</li>
-      <li><strong>Tendances</strong> : <em>le serveur</em> demande à <code>graphql.anilist.co</code> les titres du moment et les adaptations de la saison.
-        Rien de ta bibliothèque ne part.</li>
-      <li><strong>« Trouver la fiche » d'un livre importé</strong> : <em>le serveur</em> envoie le titre cherché, jamais le fichier,
-        à <code>graphql.anilist.co</code>, <code>api.mangaupdates.com</code> et <code>openlibrary.org</code>, et va chercher la couverture choisie
-        (<code>s4.anilist.co</code>, <code>cdn.mangaupdates.com</code>, <code>covers.openlibrary.org</code>). Ces services voient l'adresse du serveur, jamais la tienne.</li>
-      <li><strong>AniList sans compte lié</strong> : la note moyenne d'une série, ses séries proches et leurs couvertures
-        sont demandées <em>par le serveur</em> (<code>graphql.anilist.co</code>, <code>s4.anilist.co</code>) : AniList voit
-        l'adresse du serveur et le titre de l'œuvre, jamais la tienne. Si tu relies ton compte AniList, la synchronisation
-        se fait, elle, directement depuis ton navigateur, avec ton jeton.</li>
-      <li><strong>Hôtes d'images des sources</strong> : outre le site de chaque source, le serveur charge des images depuis
-        leurs hôtes dédiés — pour Weeb Central : <code>planeptune.us</code> (dont <code>hot.planeptune.us</code>),
-        <code>lastation.us</code>, <code>lowee.us</code>, <code>compsci88.com</code>.</li>
-      <li><strong>Stations de musique</strong> (seulement si tu lances une station) : le flux audio est lu directement depuis la radio choisie —
-        listen.reyfm.de, listen.moe, ilm.stream12.radiohost.de, jazz-wr04.ice.infomaniak.ch, stream.nightride.fm,
-        maggie.torontocast.com, stream.epic-piano.com — et, en secours, depuis YouTube.</li>
-      <li><strong>Définir et traduire un passage</strong> (seulement si tu le demandes, dans un roman) : « Définir » ouvre le mot
-        sélectionné sur le Wiktionnaire (<code>fr.wiktionary.org</code>, ou la langue du texte) ; « Traduire » ouvre le passage
-        sur <code>www.deepl.com</code>, sauf si ton navigateur sait traduire sur l'appareil, auquel cas rien ne part.</li>
-    </ul>
+    <section aria-labelledby="droits">
+      <h2 id="droits">Tes droits</h2>
+      <p class="cf-intro">Ceux du RGPD, sans rien demander à personne.</p>
+      <ul class="cf-portes">
+      <li><a class="chemin" href="parametres.html#cardDonnees"><span class="chemin-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 20h16"/></svg></span><span class="chemin-texte"><b>Exporter mes données</b><small>Tout, dans un fichier JSON</small></span></a></li>
+      <li><a class="chemin" href="profil.html"><span class="chemin-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg></span><span class="chemin-texte"><b>Corriger mon profil</b><small>Nom, présentation, ce que les autres voient</small></span></a></li>
+      <li><a class="chemin" href="parametres.html#strictCard"><span class="chemin-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 5.5v6c0 4.5 3 7.5 7 9.5 4-2 7-5 7-9.5v-6L12 3z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="chemin-texte"><b>Activer le mode strict</b><small>L’appareil ne contacte plus aucun site : tout passe par le hub</small></span></a></li>
+      <li><a class="chemin" href="parametres.html#dangerCard"><span class="chemin-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></span><span class="chemin-texte"><b>Supprimer mon compte</b><small>Tes données partent avec lui</small></span></a></li>
+      </ul>
+    </section>
 
-    <h2>4 bis. Mode autonome (application Android)</h2>
-    <p>
-      Sans ordinateur connecté, l'application mobile fonctionne seule — et cela
-      change <strong>qui voit quoi</strong>. C'est le point le plus important de
-      cette page si tu utilises l'app Android sans hub.
-    </p>
-    <ul>
-      <li>
-        <strong>Ton adresse IP devient visible des sources.</strong> Avec un hub,
-        c'est l'ordinateur qui interroge les sites : eux ne voient que
-        <em>son</em> adresse, une seule, pour tous tes appareils. Sans hub, c'est
-        le téléphone qui appelle directement — chaque site consulté voit donc
-        l'adresse de ta connexion mobile ou de ton Wi-Fi, et peut associer un
-        historique de lecture à cette adresse.
-      </li>
-      <li>
-        <strong>Domaines contactés directement</strong>, uniquement quand tu
-        utilises la source correspondante :
-        <code>api.mangadex.org</code>, <code>uploads.mangadex.org</code>,
-        <code>graphql.anilist.co</code> (si tu relies AniList, ou pour retrouver une couverture disparue : seul le titre ou l'identifiant de l'œuvre part),
-        <code>weebcentral.com</code>, <code>temp.compsci88.com</code>,
-        <code>sushiscan.net</code>, <code>sushiscan.fr</code>, <code>chireads.com</code>,
-        <code>novelfull.com</code>, <code>novel-bin.com</code>,
-        <code>www.royalroad.com</code>, <code>www.gutenberg.org</code>,
-        <code>gutendex.com</code>, <code>fr.wikisource.org</code>, <code>en.wikisource.org</code>, <code>archive.org</code>, <code>gallica.bnf.fr</code>, <code>openapi.bnf.fr</code>, <code>wikimedia.org</code>.
-      </li>
-      <li>
-        <strong>Ces échanges sont chiffrés</strong> : la configuration réseau
-        d'Android interdit nommément le trafic en clair vers ces domaines, donc
-        un Wi-Fi public ou un portail captif ne peut pas lire ce que tu
-        consultes.
-      </li>
-      <li>
-        <strong>Tes données restent sur l'appareil</strong> : favoris,
-        progression, notes, listes, réglages et fichiers importés vivent dans le
-        stockage de l'application, jamais sur un serveur. Il n'y a ni compte ni
-        synchronisation dans ce mode — désinstaller l'application les efface.
-      </li>
-      <li>
-        <strong>Aucune télémétrie</strong>, dans ce mode comme dans l'autre.
-        Aucune mesure d'audience, aucun rapport d'erreur envoyé.
-      </li>
-    </ul>
-    <p>
-      Si cette exposition d'adresse IP ne te convient pas, connecte un hub
-      (Paramètres → Connexion au hub) : les requêtes repartent alors par lui.
-    </p>
-
-    <h2 id="sorties">4 ter. Ce qui sort de ta machine</h2>
-    <p>Ce que cette page promet, vérifié : chaque site que le hub a contacté depuis son démarrage,
-    combien de fois et quand pour la dernière fois. Seul le <strong>nom du site</strong> est retenu,
-    jamais l'adresse complète. Un interrupteur coupe un site : le hub ne le contacte plus du tout,
-    et ce qui en dépend (une source, ses images) cesse de fonctionner jusqu'à ce que tu le rallumes.</p>
-    <div class="cf-sorties" id="cfSorties" aria-busy="true"><p>Chargement du relevé…</p></div>
-    <p>Pour que l'appareil lui-même ne contacte aucun site tiers (AniList, GitHub, radios), active le
-    <a href="parametres.html#strictCard">mode strict</a> : tout passe alors par le hub, ou ne se fait pas.</p>
-
-    <h2>5. Conservation</h2>
-    <p>Tes données sont conservées tant que ton compte existe. Les jetons de réinitialisation de
-    mot de passe expirent après 1 heure.</p>
-
-    <h2>6. Tes droits (RGPD)</h2>
-    <ul>
-      <li><strong>Accès & portabilité</strong> : exporte toutes tes données depuis <a href="parametres.html">Paramètres</a> (export JSON).</li>
-      <li><strong>Effacement</strong> : supprime ton compte depuis les Paramètres — tes données liées sont effacées (suppression en cascade).</li>
-      <li><strong>Rectification</strong> : modifie ton profil et tes préférences à tout moment.</li>
-    </ul>
-
-    <h2>7. Sécurité</h2>
-    <p>Mots de passe hachés (bcrypt), jetons services externes chiffrés (AES-256-GCM), en-têtes de sécurité
-    (helmet), limitation de débit anti-brute-force, et protection anti-SSRF sur le proxy d'images.</p>
-
-    <h2>8. Contact</h2>
-    <p>Pour toute question relative à tes données, ouvre une issue sur le
-    <a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener">dépôt du projet</a>.</p>
+    <section class="cf-fin" aria-labelledby="protege">
+      <div>
+        <h2 id="protege">Comment c’est protégé</h2>
+        <ul class="cf-oui">
+          <li>Mots de passe hachés, jetons chiffrés</li>
+          <li>Essais de connexion limités, pour décourager qui voudrait deviner</li>
+          <li>Images relayées sans jamais atteindre ton réseau privé</li>
+          <li>Lien de mot de passe oublié valable une heure</li>
+        </ul>
+      </div>
+      <div>
+        <h2 id="cfContact">Une question ?</h2>
+        <p>Le code est ouvert : tout ce que dit cette page peut y être vérifié. Pose ta question sur le <a href="https://github.com/Abdoulrazack1/Inko" target="_blank" rel="noopener">dépôt du projet</a>.</p>
+        <p class="cf-date">Page mise à jour le 23 décembre 2026</p>
+      </div>
+    </section>
   </div>
   </main>
   <div id="footer-slot"></div>
@@ -181,6 +226,7 @@
   
   <script src="assets/js/i18n.js"></script>
   <script src="assets/js/global.js"></script>
+  <script src="assets/js/source-actuelle.js"></script>
   <script src="assets/js/confidentialite.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

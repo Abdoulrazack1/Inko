@@ -1,30 +1,119 @@
-/* ============================================================
-   confidentialite.css — les styles propres à confidentialite.html
-   ------------------------------------------------------------
-   Ils vivaient dans un bloc <style> du gabarit. Tout ce qui
-   balaie assets/css/*.css y était donc AVEUGLE : le générateur
-   du repli aspect-ratio pour Android 8, le test qui interdit
-   une virgule traînante dans une liste de sélecteurs, et tous
-   les tests de composition.
-   ============================================================ */
-.pp { max-width: 760px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
-.pp h1 { font-family: var(--font-head); font-size: var(--t-2xl); margin-bottom: var(--sp-2); }
-.pp .upd { color: var(--text3); font-size: var(--t-s); margin-bottom: var(--sp-5); }
-.pp h2 { font-size: var(--t-l); margin: var(--sp-6) 0 var(--sp-3); }
-.pp p, .pp li { color: var(--text2); font-size: var(--t-m); line-height: 1.65; }
-.pp ul { padding-left: var(--sp-5); }
-.pp li { margin-bottom: var(--sp-2); }
-.pp strong { color: var(--text); }
-.pp a { color: var(--accent-text, var(--orange)); }   /* A11Y-15 */
+/* confidentialite.css — ce qu'Inko garde, ce qui en sort, et vers qui (UXD-112).
+   La politique tenait en vingt puces de texte. Trois questions passent devant :
+   qui voit ton adresse, ce qui est parti pour de vrai, et qu'en faire. */
+.cf-page { max-width: 1200px; margin: 0 auto; padding: var(--sp-5) var(--page-cote) var(--page-bas); }
+.cf-page h2 { margin: 0; font-size: var(--t-2xl); line-height: 1.12; scroll-margin-top: calc(var(--header-h) + var(--sp-5)); }
+.cf-page > section { padding-top: calc(var(--sp-7) + var(--sp-3)); }
+.cf-intro { max-width: 68ch; margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-m); line-height: 1.6; text-wrap: pretty; }
+.cf-page ul, .cf-page ol { margin: 0; padding: 0; list-style: none; }
 
-/* CNF-06 — « Ce qui sort de ta machine » */
-.cf-sorties { margin-top: var(--sp-3); }
-.cf-sorties-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
-.cf-table-defile { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-carte); margin-top: var(--sp-2); }
-.cf-table { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
-.cf-table th, .cf-table td { text-align: left; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--border); color: var(--text2); vertical-align: middle; }
-.cf-table thead th { color: var(--text3); font-weight: 600; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .04em; }
-.cf-table tbody tr:last-child > * { border-bottom: 0; }
-.cf-table tbody th code { color: var(--text); font-family: var(--font-mono); overflow-wrap: anywhere; }
-.cf-table tr.cf-coupe th code { text-decoration: line-through; color: var(--text3); }
-.cf-statut { color: var(--text3); }
+/* La tête : la promesse, et ce qu'Inko ne fait pas. */
+.cf-tete { --genre-h: 200; --signe-taille: 400px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: 264px; padding: var(--sp-6) var(--sp-7); border-radius: var(--r-feuille); box-sizing: border-box; }
+.cf-tete h1 { margin: 0; font-size: var(--t-l); }
+.cf-phrase { max-width: 14ch; margin: var(--sp-1) 0 var(--sp-5); font-family: var(--font-head); font-size: clamp(32px, 4.4vw, 56px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; }
+.cf-non { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); font-weight: 600; }
+.cf-non li, .cf-oui li { position: relative; padding-left: var(--sp-5); }
+.cf-non li::before, .cf-oui li::before { content: ""; position: absolute; left: 1px; top: .34em; width: 12px; height: 6px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.cf-sommaire { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+.cf-sommaire a { text-decoration: none; }
+
+/* Qui voit ton adresse : le trajet d'une demande, dessiné. */
+.cf-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-5); }
+.cf-mode { padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+.cf-mode h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: 0; font-size: var(--t-xl); }
+.cf-ici { padding: var(--sp-0) var(--sp-3); border-radius: var(--r-pastille); background: var(--accent); color: var(--sur-couleur); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 600; }
+.cf-mode p { max-width: 56ch; margin: 0; color: var(--text2); font-size: var(--t-m); line-height: 1.6; }
+.cf-trajet { display: flex; margin-block: var(--sp-5) !important; }
+.cf-trajet li { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; text-align: center; font-size: var(--t-s); font-weight: 600; }
+.cf-trajet svg { position: relative; z-index: 1; box-sizing: border-box; width: 64px; height: 64px; padding: var(--sp-4); border-radius: 50%; background: var(--bg4); color: var(--text); }
+.cf-trajet li + li::before { content: ""; position: absolute; top: 31px; right: 50%; width: 100%; height: 2px; background: var(--bg4); }
+.cf-trajet .cf-vu svg { background: var(--accent); color: var(--sur-couleur); }
+.cf-vu + li::before { background: var(--accent) !important; }
+.cf-autonome { margin-top: var(--sp-3); }
+.cf-autonome summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.cf-autonome li { max-width: 76ch; margin-top: var(--sp-3); color: var(--text2); line-height: 1.7; }
+.cf-autonome strong { color: var(--text); font-weight: 600; }
+.cf-page code { font-family: var(--font-mono); font-size: .9em; color: var(--text); overflow-wrap: anywhere; }
+
+/* CNF-06 — ce qui est sorti depuis le démarrage, site par site. */
+.cf-sorties { min-height: 420px; margin-top: var(--sp-5); }
+.cf-note { max-width: 68ch; margin: 0; padding: var(--sp-5); border-radius: var(--r-carte); background: var(--bg2); color: var(--text2); line-height: 1.6; }
+.cf-sorties-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-4); }
+.cf-total { margin: 0; line-height: 1.2; }
+.cf-total b { font-family: var(--font-head); font-size: clamp(40px, 5vw, 64px); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.cf-total span { font-size: var(--t-l); font-weight: 600; }
+.cf-total small { display: block; margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-s); }
+.cf-filtres { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-3); }
+.cf-sites { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-7); }
+.cf-sites--court > li:nth-child(n + 9) { display: none; }
+.cf-sites + .btn { margin-top: var(--sp-4); }
+.cf-site { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--sp-3); min-height: 72px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
+.cf-site[hidden] { display: none; }
+.cf-site .source-icon { --taille: 40px; }
+.cf-site-nom b { display: block; overflow: hidden; font-size: var(--t-m); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cf-site-nom small, .cf-site-appels small { display: block; color: var(--text2); font-size: var(--t-s); }
+.cf-site-appels { margin: 0; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; text-align: right; }
+.cf-site-appels b { color: var(--text); font-size: var(--t-m); }
+.cf-site-appels small span + span::before { content: " · "; }
+.cf-coupe .source-icon { opacity: .45; filter: grayscale(1); }
+.cf-coupe .cf-site-nom b { color: var(--text2); text-decoration: line-through; }
+
+/* Service par service : ce qui part, vers qui, à quel moment. */
+.cf-page h3[id] { margin: var(--sp-6) 0 var(--sp-2); font-size: var(--t-l); }
+.cf-registre { border-top: 1px solid var(--border2); }
+.cf-ligne { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 6fr); gap: var(--sp-2) var(--sp-6); padding: var(--sp-4) 0; border-bottom: 1px solid var(--border); }
+.cf-ligne h4 { margin: 0; font-family: var(--font-body); font-size: var(--t-m); font-weight: 600; letter-spacing: 0; }
+.cf-ligne p { margin: 0; line-height: 1.55; }
+.cf-nom p { margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
+.cf-vers { color: var(--text2); font-size: var(--t-s); line-height: 1.9; }
+.cf-vers code { display: inline-block; margin-right: var(--sp-1); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-trait); background: var(--bg3); font-size: var(--t-xs); line-height: 1.5; }
+.cf-qui { display: inline-flex; align-items: center; gap: var(--sp-2); margin-right: var(--sp-2); color: var(--text); font-weight: 600; }
+.cf-qui::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text3); }
+.cf-qui[data-qui="app"]::before { background: var(--accent); }
+
+/* Ce qu'Inko garde. */
+.cf-garde { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-5) !important; }
+.cf-garde li { display: flex; flex-direction: column; padding: var(--sp-5); border-radius: var(--r-carte); background: var(--bg2); }
+.cf-garde h3 { margin: 0; font-size: var(--t-l); }
+.cf-garde p { margin: var(--sp-2) 0 var(--sp-4); color: var(--text2); line-height: 1.55; }
+.cf-ou { margin-top: auto; font-size: var(--t-s); font-weight: 600; }
+.cf-portes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-5) !important; }
+.cf-fin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-7); }
+.cf-fin h2 { font-size: var(--t-xl); }
+.cf-oui { margin-top: var(--sp-3) !important; }
+.cf-oui li { padding-block: var(--sp-1); color: var(--text2); }
+.cf-oui li::before { top: .72em; color: var(--green-text); }
+.cf-fin p { max-width: 60ch; margin: var(--sp-3) 0 0; color: var(--text2); line-height: 1.6; }
+.cf-fin .cf-date { color: var(--text3); font-size: var(--t-s); }
+html[data-theme="contrast"] :is(.cf-mode, .cf-garde li, .cf-note), html[data-encre] :is(.cf-mode, .cf-garde li, .cf-note) { border: 1px solid var(--text); background: var(--bg); }
+
+@media (max-width: 1100px) {
+  .cf-sites, .cf-garde { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-3); }
+  .cf-sites { grid-template-columns: minmax(0, 1fr); }
+  .cf-ligne { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .cf-vers { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  /* Le signe en haut, le texte dessous : au téléphone ils se marchaient dessus. */
+  .cf-tete { --signe-taille: 168px; min-height: 324px; padding: var(--sp-5); justify-content: flex-end; }
+  .cf-tete.signe-genre::before { top: -.1em; bottom: auto; }
+  .cf-phrase { margin-bottom: var(--sp-4); }
+  .cf-non { flex-direction: column; gap: var(--sp-1); }
+  .cf-sommaire { flex-wrap: nowrap; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); overflow-x: auto; scrollbar-width: none; }
+  .cf-sommaire::-webkit-scrollbar { display: none; }
+  .cf-sommaire a { flex: none; min-height: 44px; }
+  .cf-page > section { padding-top: var(--sp-7); }
+  .cf-modes, .cf-portes, .cf-fin { grid-template-columns: minmax(0, 1fr); }
+  .cf-mode { padding: var(--sp-4); }
+  .cf-garde { grid-template-columns: minmax(0, 1fr); }
+  .cf-garde li { padding: var(--sp-4); }
+  .cf-ligne { grid-template-columns: minmax(0, 1fr); }
+  .cf-vers { grid-column: 1; }
+  .cf-site { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; }
+  .cf-site .source-icon { grid-row: 1 / 3; }
+  .cf-site-nom { align-self: end; }
+  .cf-site-appels { grid-column: 2; align-self: start; text-align: left; }
+  .cf-site-appels small { display: inline; }
+  .cf-site-appels small::before { content: " · "; }
+  .cf-site .bascule { grid-column: 3; grid-row: 1 / 3; }
+}
