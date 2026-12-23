@@ -1,13 +1,14 @@
 package app.inko.mobile;
 
-import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
-import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
+import android.view.View;
 import android.widget.RemoteViews;
+
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * Widget d'écran d'accueil « Reprendre » (audit P3.5).
@@ -50,50 +51,29 @@ public class WidgetReprise extends AppWidgetProvider {
         for (int id : ids) peindre(ctx, gestionnaire, id);
     }
 
-    /** Repeint tous les exemplaires posés sur l'écran d'accueil. */
-    static void rafraichirTout(Context ctx) {
-        AppWidgetManager g = AppWidgetManager.getInstance(ctx);
-        int[] ids = g.getAppWidgetIds(new ComponentName(ctx, WidgetReprise.class));
-        if (ids == null) return;
-        for (int id : ids) peindre(ctx, g, id);
-    }
-
-    private static void peindre(Context ctx, AppWidgetManager gestionnaire, int id) {
-        SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String titre = p.getString(CLE_TITRE, null);
-        String sousTitre = p.getString(CLE_SOUS_TITRE, "");
-        String lien = p.getString(CLE_LIEN, null);
+    static void peindre(Context ctx, AppWidgetManager gestionnaire, int id) {
+        JSONObject e = Widgets.entrees(Widgets.donnees(ctx, Widgets.REPRISE)).optJSONObject(0);
+        if (e == null) e = avant(ctx);
 
         RemoteViews vues = new RemoteViews(ctx.getPackageName(), R.layout.widget_reprise);
-
         // Un widget vide ne doit pas ressembler à un widget cassé : il DIT
         // pourquoi il est vide, et reste cliquable pour ouvrir l'application.
-        boolean vide = titre == null || titre.isEmpty();
-        vues.setTextViewText(R.id.widget_titre, vide ? "Rien en cours" : titre);
-        vues.setTextViewText(R.id.widget_sous_titre,
-                vide ? "Ouvrir Inko pour commencer" : sousTitre);
-
-        Intent i = new Intent(ctx, MainActivity.class);
-        i.setAction(Intent.ACTION_MAIN);
-        i.addCategory(Intent.CATEGORY_LAUNCHER);
-        // `singleTask` + CLEAR_TOP : un appui alors que l'app est déjà ouverte
-        // doit atterrir sur le chapitre, pas empiler une seconde activité.
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        if (!vide && lien != null && !lien.isEmpty()) {
-            i.putExtra(RaccourcisPlugin.EXTRA_LIEN, lien);
-        }
-
-        // FLAG_IMMUTABLE est OBLIGATOIRE à partir d'Android 12 : sans lui,
-        // `getActivity` lève et le widget reste inerte. Il est disponible
-        // depuis l'API 23, donc sûr sur notre plancher (API 26).
-        int drapeaux = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        // Le code de requête doit changer avec le LIEN : à code égal,
-        // FLAG_UPDATE_CURRENT réutilise l'intention précédente et le widget
-        // rouvrirait éternellement le premier chapitre lu.
-        int code = lien == null ? 0 : lien.hashCode();
-        PendingIntent pi = PendingIntent.getActivity(ctx, code, i, drapeaux);
-        vues.setOnClickPendingIntent(R.id.widget_racine, pi);
-
+        String titre = e.optString("t", "");
+        boolean vide = titre.isEmpty();
+        vues.setTextViewText(R.id.widget_titre, vide ? ctx.getString(R.string.widget_vide_titre) : titre);
+        vues.setTextViewText(R.id.widget_sous_titre, vide ? ctx.getString(R.string.widget_vide_sous_titre) : e.optString("s", ""));
+        vues.setViewVisibility(R.id.widget_image, vide ? View.GONE : View.VISIBLE);
+        if (!vide) vues.setImageViewBitmap(R.id.widget_image, Widgets.vignette(ctx, e, 44, 66));
+        vues.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, e.optString("l", "")));
         gestionnaire.updateAppWidget(id, vues);
+    }
+
+    /** Ce qu'une version d'avant la couverture a laissé : le widget ne se vide pas à la mise à jour. */
+    private static JSONObject avant(Context ctx) {
+        SharedPreferences p = Widgets.prefs(ctx);
+        JSONObject e = new JSONObject();
+        try { e.put("t", p.getString(CLE_TITRE, "")).put("s", p.getString(CLE_SOUS_TITRE, "")).put("l", p.getString(CLE_LIEN, "")); }
+        catch (JSONException x) { /* des textes : cela n'arrive pas */ }
+        return e;
     }
 }

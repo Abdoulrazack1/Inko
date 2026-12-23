@@ -79,34 +79,7 @@ window.MHLecteur.reprise = function (L) {
         // privee ne doit pas s'afficher sur le fond d'ecran, la ou n'importe
         // qui la voit. Accrocher le widget ici le fait heriter de la regle
         // plutot que de la reimplementer — et donc de l'oublier un jour.
-        majWidget();
-    }
-
-    // `encodeURIComponent` laisse passer !'()*~ — legal dans une URL, mais
-    // REFUSE par la validation de RaccourcisPlugin (`/[A-Za-z0-9_./?=&%-]*`).
-    // Mesure : sur six identifiants realistes, cinq etaient rejetes, dont
-    // « one-piece_(2024) » et « k-on! ». L'appui sur le widget ouvrait alors
-    // l'application sans naviguer, sans le moindre message.
-    //
-    // On encode donc plus strictement du cote qui FABRIQUE le lien, plutot que
-    // d'elargir le garde-fou du cote qui l'execute.
-    function encoderStrict(v) {
-        return encodeURIComponent(String(v)).replace(/[!'()*~]/g,
-            (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
-    }
-
-    // Ce que le widget affichera. Le lien est celui que RaccourcisPlugin sait
-    // deja valider et ouvrir : un seul chemin d'entree, pas deux.
-    function majWidget() {
-        if (!window.INKO_NATIF?.dansApp) return;
-        // CPT-10 : une série d'une catégorie cachée ne s'affiche pas sur l'écran d'accueil.
-        if (window.MH?.cachees?.serieCachee(L.manga.id)) return;
-        const chap = L.currentChap.chapter ? `Chapitre ${L.currentChap.chapter}` : 'Chapitre';
-        const page = L.totalPages ? ` · page ${L.currentPage}/${L.totalPages}` : '';
-        const lien = `/chapitre.html?manga=${encoderStrict(L.manga.id)}`
-            + `&chapter=${encoderStrict(L.currentChap.id)}`
-            + `&source=${encoderStrict(API.sources.current)}`;
-        window.INKO_NATIF.majWidget(L.manga.title || 'Lecture', chap + page, lien);
+        window.INKO_NATIF?.widgets?.lecture({ manga: L.manga, source: API.sources.current, chapitre: L.currentChap, page: L.currentPage, pages: L.totalPages || 0 });
     }
 
     async function markChapterRead() {
@@ -130,6 +103,7 @@ window.MHLecteur.reprise = function (L) {
             window.AniList?.syncByTitle(L.manga.title, { progress: isNaN(n) ? undefined : n, status: 'reading' });
         } catch (e) { window.MH?.err?.('chapitre.js', e); }
         await req;
+        window.INKO_NATIF?.widgets?.lu(L.manga.id);
     }
 
     return { debouncedSave, lirePositionFine, markChapterRead, saveProgress };

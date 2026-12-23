@@ -14,4 +14,6 @@ public class Context {
     public final String getString(int resId, Object... args) { return null; }
     public String getPackageName() { return null; }
     public final String getString(int resId) { return null; }
+    public final int getColor(int id) { return 0; }
+    public android.content.res.Resources getResources() { return null; }
 }

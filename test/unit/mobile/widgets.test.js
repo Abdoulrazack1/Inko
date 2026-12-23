@@ -1,0 +1,119 @@
+// ============================================================
+// test/unit/mobile/widgets.test.js — ce que la page dit aux widgets (P3.5, PLT-12)
+// ------------------------------------------------------------
+// `widgets.js` tourne ici pour de vrai, face à un faux téléphone. Côté Android,
+// le lien d'un widget passe par `RaccourcisPlugin`, qui le valide avant de
+// laisser la page naviguer : deux langages, un seul contrat. Quand ils
+// divergent, il ne se passe RIEN, l'appui ouvre l'accueil sans un mot. La
+// classe de caractères est donc lue DANS le Java.
+// ============================================================
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+
+const ROOT = path.join(__dirname, '..', '..', '..');
+const lire = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+const java = (f) => lire('android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile', f);
+
+function ouvrir({ manquent = [], cachees = [], adultes = [], file = [], hub = '', connecte = true } = {}) {
+    const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://localhost/accueil.html', runScripts: 'outside-only' });
+    const w = dom.window, appels = [];
+    const noter = (nom, r = {}) => async (o) => { appels.push([nom, o?.donnees ? { type: o.type, ...JSON.parse(o.donnees) } : o]); return typeof r === 'function' ? r(o) : r; };
+    w.Capacitor = { Plugins: { InkoWidget: { maj: noter('maj', () => ({ ok: true, manquent: manquent.splice(0) })), majReprise: noter('majReprise', { manquent: [] }), couverture: noter('couverture'), lu: noter('lu'), oublier: noter('oublier'), etat: noter('etat', { reprise: 1 }), poser: noter('poser', { ok: true }) } } };
+    w.INKO_NATIF = {};
+    w.INKO_HUB = hub;
+    w.API = { isLoggedIn: () => connecte };
+    w.UserData = { file: () => file };
+    w.MH = {
+        err: (_f, e) => { throw e; }, objectifHebdo: () => 10,
+        proxify: (u) => (hub && /^http/.test(u) ? `${hub}/api/img?u=${encodeURIComponent(u)}` : u),
+        cachees: { discrete: (f) => cachees.includes(f?.mangaId), serieCachee: (id) => cachees.includes(id) },
+        isAdultManga: (m, s) => adultes.includes(s),
+    };
+    w.eval(lire('web', 'assets', 'js', 'widgets.js'));
+    return { w, appels, N: w.INKO_NATIF.widgets, dire: (nom, detail) => w.document.dispatchEvent(new w.CustomEvent(nom, { detail })) };
+}
+const souffler = () => new Promise((r) => setTimeout(r, 5));
+
+/** La classe de caractères acceptée, extraite du greffon Android. */
+function accepte(lien) {
+    const m = /lien\.matches\("(\/\[[^"]+)"\)/.exec(java('RaccourcisPlugin.java'));
+    assert.ok(m, 'la validation du lien doit être lisible dans RaccourcisPlugin.java');
+    return new RegExp('^' + m[1].replace(/\\\\/g, '\\') + '$').test(lien);
+}
+
+// Des identifiants qui existent vraiment dans les catalogues.
+const IDENTIFIANTS = ['solo-leveling', 'one-piece_(2024)', 'k-on!', 'tokyo~ghoul', "jojo's-bizarre-adventure", 'a*b', 'naruto 01', '日本語のタイトル', 'chap.5', 'a+b&c=d', '100%-manga', 'slash/dans/lid'];
+
+test('tout lien fabriqué passe la validation d’Android, et désigne la bonne série', async () => {
+    const p = ouvrir();
+    for (const id of IDENTIFIANTS) await p.N.lecture({ manga: { id, title: 'T' }, source: 'mangadex', chapitre: { id: 'c/' + id, chapter: 1 } });
+    p.dire('accueil:nouveautes', IDENTIFIANTS.slice(0, 6).map((id) => ({ mangaId: id, source: 's', title: 'T', unreadCount: 1 })));
+    await souffler();
+    const liens = p.appels.filter(([n]) => n === 'majReprise').map(([, o]) => o.lien);
+    assert.equal(liens.length, IDENTIFIANTS.length);
+    liens.forEach((l, i) => {
+        assert.ok(accepte(l), `rejeté en silence : ${l}`);
+        const q = new URL(l, 'https://x').searchParams;
+        assert.deepEqual([q.get('manga'), q.get('chapter')], [IDENTIFIANTS[i], 'c/' + IDENTIFIANTS[i]]);
+    });
+    for (const e of p.appels.find(([n]) => n === 'maj')[1].entrees) assert.ok(accepte(e.l), e.l);
+    // La raison d'être de l'encodage strict : sans lui, une partie est refusée.
+    assert.ok(IDENTIFIANTS.some((id) => !accepte(`/serie.html?id=${encodeURIComponent(id)}`)));
+    assert.match(java('RaccourcisPlugin.java'), /startsWith\("\/\/"\)/, 'le refus de « // » reste dans le greffon');
+    assert.ok(!accepte('http://ailleurs.example/chapitre.html'));
+});
+
+test('une catégorie cachée ou une série pour adultes ne va jamais sur l’écran d’accueil', async () => {
+    const f = (id, source = 's') => ({ id, mangaId: id, source, title: id, unreadCount: 2 });
+    const p = ouvrir({ cachees: ['cachee'], adultes: ['x18'], file: [f('a'), f('cachee'), f('b', 'x18')] });
+    p.dire('accueil:nouveautes', [f('a'), f('cachee'), f('b', 'x18')]);
+    await p.N.lecture({ manga: { id: 'cachee' }, source: 's', chapitre: { id: 'c' } });
+    await p.N.lecture({ manga: { id: 'b' }, source: 'x18', chapitre: { id: 'c' } });
+    Object.defineProperty(p.w.document, 'hidden', { value: true });
+    p.w.document.dispatchEvent(new p.w.Event('visibilitychange'));
+    await souffler();
+    assert.deepEqual(p.appels.map(([n, o]) => [n, o.type, o.total, o.entrees?.map((e) => e.t)]), [['maj', 'nouveautes', 1, ['a']], ['maj', 'file', 1, ['a']]]);
+    // La file n'a pas bougé : on ne réveille pas le lanceur pour rien.
+    p.w.document.dispatchEvent(new p.w.Event('visibilitychange'));
+    await souffler();
+    assert.equal(p.appels.length, 2);
+});
+
+test('les couvertures manquantes sont demandées au hub, une fois', async () => {
+    const manquent = [], p = ouvrir({ hub: 'http://192.168.1.4:8088', manquent });
+    const series = [{ mangaId: 'a', source: 's', title: 'A', unreadCount: 1, cover: 'https://img.test/a.webp' }, { mangaId: 'b', source: 's', title: 'B', unreadCount: 1, cover: 'data:image/png;base64,AA' }];
+    p.dire('accueil:nouveautes', series);
+    await souffler();
+    const [a, b] = p.appels[0][1].entrees;
+    assert.match(a.c, /^[a-f0-9]{16}$/);
+    assert.match(java('Widgets.java'), /matches\("\[a-f0-9\]\{8,32\}"\)/, 'Android accepte cette forme de clé');
+    assert.equal(b.c, '', 'une image importée ne voyage pas');
+    assert.equal(p.appels.length, 1);
+    manquent.push(a.c, 'ffffffffffffffff');
+    p.dire('accueil:nouveautes', series);
+    await souffler();
+    const demandes = p.appels.filter(([n]) => n === 'couverture').map(([, o]) => o.url);
+    assert.deepEqual(demandes, ['http://192.168.1.4:8088/api/img?u=https%3A%2F%2Fimg.test%2Fa.webp']);
+});
+
+test('l’objectif part en compte par jour, et sur sept jours', async () => {
+    const p = ouvrir(), jour = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    p.dire('accueil:stats', { heatmap: { [jour(1)]: 3, [jour(6)]: 2, [jour(7)]: 40 }, streak: { current: 4 } });
+    await souffler();
+    assert.deepEqual(p.appels[0][1], { type: 'objectif', jours: { [jour(1)]: 3, [jour(6)]: 2 }, dernier: jour(1), cible: 10, serie: 4 });
+});
+
+test('changer de compte vide les widgets', async () => {
+    const p = ouvrir();
+    p.w.localStorage.setItem('inko_widget_file', 'x');
+    await p.N.oublier();
+    assert.deepEqual(p.appels.map(([n]) => n), ['oublier']);
+    assert.equal(p.w.localStorage.getItem('inko_widget_file'), null);
+    const api = lire('web', 'assets', 'js', 'api.js');
+    assert.equal(api.split('INKO_NATIF?.widgets?.oublier()').length - 1, 3, 'déconnexion, retour au sélecteur, autre profil');
+});

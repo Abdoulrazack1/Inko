@@ -490,3 +490,24 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
 
 /* Trois sens de lecture en toutes lettres : une seule ligne au téléphone. */
 @media (max-width: 640px) { #segDir button { padding-inline: var(--sp-2); } }
+
+/* ── Les widgets de l'écran d'accueil (PLT-12, application Android) ── */
+.set-row.set-row--widgets { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.wg-choix-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--sp-4) var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.wg-choix { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); min-width: 0; }
+.wg-dessin { display: grid; align-content: center; gap: var(--sp-2); box-sizing: border-box; width: 100%; height: 104px; padding: var(--sp-3); border-radius: var(--r-carte); background: var(--bg3); }
+.wg-dessin i { display: block; background: var(--bg4); border-radius: var(--r-trait); }
+.wg-l { display: flex; align-items: center; gap: var(--sp-2); }
+.wg-l > span { display: grid; flex: 1; gap: var(--sp-1); }
+.wg-l > span > i { height: 6px; background: var(--text3); }
+.wg-l > span > i + i { width: 60%; opacity: .5; }
+.wg-dessin .wg-c { flex: none; width: 24px; height: 36px; background: linear-gradient(160deg, var(--accent), var(--bg4) 130%); }
+.wg-dessin :is(.wg-l + .wg-l .wg-c, .wg-c + .wg-c) { background: linear-gradient(160deg, var(--text3), var(--bg4) 80%); }
+.wg-dessin[data-forme="reprise"] .wg-c { width: 36px; height: 54px; }
+.wg-f { display: flex; gap: var(--sp-2); justify-content: center; }
+.wg-f .wg-c { flex: 0 1 36px; width: auto; height: 54px; }
+.wg-dessin .wg-a { width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(var(--accent) 62%, var(--bg4) 0); -webkit-mask: radial-gradient(circle, transparent 17px, #000 18px); mask: radial-gradient(circle, transparent 17px, #000 18px); }
+.wg-texte { flex: 1; }
+.wg-texte b { display: block; font-size: var(--t-s); font-weight: 600; }
+.wg-texte small { display: block; color: var(--text2); font-size: var(--t-xs); line-height: 1.35; }
+.wg-pose { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; color: var(--green-text); font-size: var(--t-s); font-weight: 600; }

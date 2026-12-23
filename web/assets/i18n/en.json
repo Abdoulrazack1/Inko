@@ -20,6 +20,16 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Widgets sur l'écran d'accueil": "Home screen widgets",
+    "Ils ne montrent ni tes catégories cachées, ni tes lectures privées, ni les séries pour adultes.": "They never show your hidden categories, your private reading or adult series.",
+    "Pour en ajouter un : appuie longtemps sur l'écran d'accueil, puis Widgets, puis Inko.": "To add one: long-press the home screen, then Widgets, then Inko.",
+    "Ta lecture en cours, à la bonne page.": "What you are reading, at the right page.",
+    "Tes séries en cours qui ont une suite.": "Series you are reading that have more.",
+    "Ta file, en couvertures.": "Your queue, as covers.",
+    "Mon objectif": "My goal",
+    "La semaine, et tes jours d’affilée.": "Your week, and your streak.",
+    "Posé": "Added",
+    "Ce téléphone n’a pas pu ajouter le widget. Appuie longtemps sur l’écran d’accueil, puis Widgets.": "This phone could not add the widget. Long-press the home screen, then Widgets.",
     "Dans l’application": "In the app",
     "Choisis un dossier, ou ta carte mémoire : chaque chapitre y devient un fichier CBZ, que d’autres applications savent ouvrir.": "Pick a folder, or your memory card: each chapter becomes a CBZ file there, which other apps can open.",
     "Remets la carte mémoire, ou choisis un autre dossier. En attendant, les nouveaux chapitres restent dans l’application.": "Put the memory card back, or pick another folder. Until then, new chapters stay in the app.",

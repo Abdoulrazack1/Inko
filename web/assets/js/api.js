@@ -926,7 +926,7 @@
                 // du compte. Sans cette remise à zéro, l'écran d'accueil
                 // continuerait d'annoncer la série d'un compte quitté — à la
                 // vue de quiconque regarde le téléphone.
-                window.INKO_NATIF?.majWidget?.('');
+                window.INKO_NATIF?.widgets?.oublier();
             },
             async me() {
                 try {
@@ -985,7 +985,7 @@
                 clearLocalUserData({ garder: GARDES_APPAREIL });
                 persist();
                 try { sessionStorage.removeItem('inko_profil_ok'); } catch (e) { /* noop */ }
-                window.INKO_NATIF?.majWidget?.('');
+                window.INKO_NATIF?.widgets?.oublier();
                 return r;
             },
             async choisir(id, code) {
@@ -993,7 +993,7 @@
                 const r = await profilsAppel('/auth/profils/choisir', code ? { id, code } : { id });
                 if (avant !== r.user.id) {
                     clearLocalUserData({ garder: GARDES_APPAREIL });
-                    window.INKO_NATIF?.majWidget?.('');
+                    window.INKO_NATIF?.widgets?.oublier();
                 }
                 _user = r.user; _token = r.token; persist();
                 profilOuvert({ rafraichir: false });

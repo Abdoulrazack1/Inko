@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Réveillé quatre fois par jour : les sept derniers jours avancent même sans ouvrir Inko. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="180dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="140dp"
+    android:updatePeriodMillis="21600000"
+    android:description="@string/widget_objectif_description"
+    android:initialLayout="@layout/widget_objectif"
+    android:previewLayout="@layout/widget_objectif"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" />

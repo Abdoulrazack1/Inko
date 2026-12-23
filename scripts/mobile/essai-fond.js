@@ -23,28 +23,12 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { connecter } = require('./mesure-webview');
+const { PAQUET, adb, essayer, dormir, pid, jusqua, ouvrir, trouver, toucher, lireEcran, capturerDans } = require('./emulateur-gestes');
 
-const PAQUET = 'app.inko.mobile', PORT = 9335, CHAPITRES = 3, PAGES = 14, LENTEUR = 700;
+const CHAPITRES = 3, PAGES = 14, LENTEUR = 700;
 const DOSSIER = 'Lectures', SERIE = 'Essai en tâche de fond';
 const CAPTURES = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-fond-'));
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
-const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const pid = () => { try { return adb('shell', 'pidof', PAQUET).trim().split(/\s+/)[0] || ''; } catch (e) { return ''; } };
-const capturer = (nom) => fs.writeFileSync(path.join(CAPTURES, nom + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 }));
-/** Les commandes des téléphones changent d'une version à l'autre : une absence n'arrête pas l'essai. */
-const essayer = (...a) => { try { return adb(...a); } catch (e) { return ''; } };
-
-async function jusqua(vrai, quoi, ms) {
-    const fin = Date.now() + ms;
-    for (;;) {
-        let r = null;
-        try { r = await vrai(); } catch (e) { r = null; }   // page en cours de changement
-        if (r) return r;
-        if (Date.now() > fin) throw new Error('jamais arrivé en ' + ms / 1000 + ' s : ' + quoi);
-        await dormir(500);
-    }
-}
+const capturer = capturerDans(CAPTURES);
 
 // ── Dans la page. Syntaxe de 2017. ──────────────────────────
 function pret() { return !!(window.INKO_FOND && window.DlFile && window.Downloads && window.API && window.API.mangas); }
@@ -83,22 +67,6 @@ function deplacer() {
     return true;
 }
 
-// ── L'explorateur d'Android, comme avec le doigt ────────────
-/** Le premier élément à l'écran dont le texte convient, et son milieu. */
-function trouver(motif) {
-    essayer('shell', 'uiautomator', 'dump', '/sdcard/ecran.xml');
-    for (const [noeud] of essayer('shell', 'cat', '/sdcard/ecran.xml').matchAll(/<node [^>]*>/g)) {
-        const lu = (cle) => (noeud.match(new RegExp(' ' + cle + '="([^"]*)"')) || [])[1] || '';
-        const b = lu('bounds').match(/\d+/g);
-        if (b && lu('enabled') !== 'false' && (motif.test(lu('text')) || motif.test(lu('content-desc')))) return { x: (+b[0] + +b[2]) >> 1, y: (+b[1] + +b[3]) >> 1 };
-    }
-    return null;
-}
-async function toucher(motif, quoi) {
-    const p = await jusqua(() => trouver(motif), quoi, 40000);
-    adb('shell', 'input', 'tap', String(p.x), String(p.y));
-    await dormir(1200);
-}
 const fichiersDuDossier = () => essayer('shell', 'find', '/sdcard/' + DOSSIER, '-name', '*.cbz').trim().split(/\r?\n/).filter(Boolean).sort();
 
 async function essaiDossier(c, base, octetsPage) {
@@ -116,7 +84,7 @@ async function essaiDossier(c, base, octetsPage) {
         }, 'le dossier accordé', 40000);
     } catch (e) {
         capturer('fond-explorateur');
-        console.error([...essayer('shell', 'cat', '/sdcard/ecran.xml').matchAll(/ (?:text|content-desc)="([^"]+)"/g)].map((m) => m[1]).join(' | '));
+        console.error('  à l’écran : ' + lireEcran());
         throw e;
     }
     const d = await c.evaluer(() => window.__dossier);
@@ -141,7 +109,7 @@ async function essaiDossier(c, base, octetsPage) {
     console.log('✔ le suivant y est allé tout seul, application quittée');
     c.fermer();
 
-    c = await ouvrir();
+    c = await ouvrir('/downloads.html', pret);
     const r = await jusqua(async () => {
         await c.evaluer(relever);
         await dormir(700);
@@ -150,18 +118,6 @@ async function essaiDossier(c, base, octetsPage) {
     }, 'les quatre chapitres dans la liste', 60000);
     if (r.rendu !== 192) throw new Error('une page lue dans le CBZ ne s’affiche pas');
     console.log('✔ rouverte : les pages se lisent dans les CBZ');
-    return c;
-}
-
-async function ouvrir() {
-    essayer('shell', 'am', 'start', '-n', PAQUET + '/.MainActivity');
-    const p = await jusqua(pid, 'l’application démarre', 60000);
-    adb('forward', 'tcp:' + PORT, 'localabstract:webview_devtools_remote_' + p);
-    const c = await jusqua(() => connecter(PORT), 'la page répond', 60000);
-    await c.appeler('Page.enable');
-    await c.appeler('Page.navigate', { url: new URL(c.url).origin + '/downloads.html' });
-    await dormir(1500);
-    await jusqua(() => c.evaluer(pret), 'le lien avec le téléphone', 40000);
     return c;
 }
 
@@ -180,7 +136,7 @@ async function essai() {
     try {
         // Android 13 et plus : accordée ici, demandée par l'application au premier téléchargement.
         essayer('shell', 'pm', 'grant', PAQUET, 'android.permission.POST_NOTIFICATIONS');
-        let c = await ouvrir();
+        let c = await ouvrir('/downloads.html', pret);
         const base = `http://10.0.2.2:${serveur.address().port}`;
         const n = await c.evaluer(lancer, base, 1, CHAPITRES, PAGES);
         if (n !== CHAPITRES) throw new Error(`${n} chapitre(s) mis en file sur ${CHAPITRES}`);
@@ -213,7 +169,7 @@ async function essai() {
         // Une seule était en route au moment de la coupure.
         if (doubles > 2) throw new Error(`${doubles} pages redemandées : la reprise repart de trop loin`);
 
-        c = await ouvrir();
+        c = await ouvrir('/downloads.html', pret);
         const r = await jusqua(async () => {
             await c.evaluer(relever);
             await dormir(700);
