@@ -87,9 +87,10 @@
             </section>
             <div class="st-panel st-large" data-bloc="calendrier">
                 <h2>Activité sur l'année <span class="st-compte">${joursLus(stats.heatmap || {})}</span></h2>
-                ${heatmap(stats.heatmap || {})}
+                <div class="hm-cadre">${heatmap(stats.heatmap || {})}${joursDeSemaine(parJour(stats.heatmap || {}))}</div>
                 <div class="hm-legend" aria-hidden="true">Moins <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> Plus</div>
             </div>
+            <div class="st-large" id="stGenres" data-bloc="genres"></div>
             <section class="st-panel" data-bloc="objectifs">
                 <h2>Objectifs</h2>
                 <div class="so-grille">
@@ -125,7 +126,10 @@
             MH.toast?.('Statistiques enregistrées');
         }));
         renderActivity(document.getElementById('stAct'), events);
-        poserDecor(body.querySelector('.st-une'), favs, lus, prog);
+        poserDecor(body.querySelector('.st-une'), lus, prog, false);
+        poserDecor(document.getElementById('retroPanel'), lus, prog, true);
+        window.MHStatsGenres.monter(document.getElementById('stGenres'), lus, vignette);
+        document.getElementById('stPhrase').textContent = phraseDuRythme(parJour(stats.heatmap || {}));
 
         // « Modifier » ouvre le champ sous l'objectif ; Entrée enregistre.
         body.querySelectorAll('[data-regler]').forEach((b) => b.addEventListener('click', () => {
@@ -217,21 +221,50 @@
         f.image = image;
         return f;
     }
-    /** En fond, la série la plus lue de l'année ; à défaut, la dernière ouverte. */
-    function poserDecor(bloc, favs, lus, prog) {
+    /**
+     * En fond, une couverture : la dernière série ouverte pour l'affiche du
+     * haut, la plus lue de l'année pour la rétrospective. L'une à défaut de l'autre.
+     */
+    function poserDecor(bloc, lus, prog, bilan) {
         const n = parAnnee(lus, new Date().getFullYear());
-        const ids = Object.keys(n).sort((a, b) => n[b] - n[a])
-            .concat(Object.entries(prog || {}).sort((a, b) => String(b[1]?.updatedAt || '').localeCompare(String(a[1]?.updatedAt || ''))).map(([id]) => id));
+        const lues = Object.keys(n).sort((a, b) => n[b] - n[a]);
+        const ouvertes = Object.entries(prog || {}).sort((a, b) => String(b[1]?.updatedAt || '').localeCompare(String(a[1]?.updatedAt || ''))).map(([id]) => id);
+        const ids = bilan ? lues.concat(ouvertes) : ouvertes.concat(lues);
         const image = ids.map((id) => vignette.image(id)).find(Boolean);
         const decor = bloc?.querySelector('.decor');
         if (!decor || !image) return;
-        decor.innerHTML = image.toString();
+        decor.innerHTML = image.toString().replace('loading="lazy"', '');   // la teinte attend l'image
         window.MHCouleur?.teinter(bloc, decor.firstChild);
     }
     const cleJour = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     function joursLus(map) {
         const n = Object.values(map).filter((v) => v > 0).length;
         return n ? `${n} jour${n > 1 ? 's' : ''} de lecture` : '';
+    }
+    /** Les chapitres de l'année par jour de la semaine, lundi d'abord. */
+    function parJour(map) {
+        const n = Array(7).fill(0);
+        let jours = 0;
+        const debut = new Date(); debut.setDate(debut.getDate() - 364);
+        Object.entries(map).forEach(([k, v]) => {
+            const d = new Date(k + 'T12:00:00');
+            if (!v || d < debut) return;
+            n[(d.getDay() + 6) % 7] += v; jours++;
+        });
+        return { n, jours };
+    }
+    const nomDuJour = (i) => MH.date(new Date(2026, 5, 1 + i, 12), 'jourSeul');   // le 1er juin 2026 est un lundi
+    /** Ce que les cases disent quand on les regarde de loin : quel jour, combien. */
+    function phraseDuRythme({ n, jours }) {
+        if (jours < 14) return 'Ton activité de lecture sur Inko.';   // trop peu pour parler d'habitude
+        const moyenne = Math.max(1, Math.round(somme(n) / jours));
+        return `Tu lis surtout le ${nomDuJour(n.indexOf(Math.max(...n)))}, ${moyenne} chapitre${moyenne > 1 ? 's' : ''} par jour de lecture.`;
+    }
+    /** Le total de chaque rangée de la carte, dans son prolongement. */
+    function joursDeSemaine({ n, jours }) {
+        if (!jours) return '';
+        const max = Math.max(...n);
+        return MH.html`<ul class="hm-jours" aria-label="Chapitres lus par jour de la semaine">${n.map((v, i) => MH.html`<li${MH.brut(v === max ? ' class="hm-fort"' : '')} style="--part:${(v / max).toFixed(3)}"><span>${nomDuJour(i).slice(0, 3)}</span><i aria-hidden="true"></i><b>${MH.nombre(v)}</b></li>`)}</ul>`;
     }
     /** Les sept derniers jours, aujourd'hui à droite et en couleur. */
     function semaine(map) {
@@ -349,7 +382,7 @@
                 .map(s => `${nomSource(s)} : ${d.bySource[s][i]}`).join('\n');
             return MH.html`<span class="sd-mois" title="${((MH.date(m + '-01T12:00:00', 'moisCourt') || m) + '\n' + (detail || 'aucune lecture'))}">
                 ${totalMois === maxMois ? MH.html`<b>${totalMois}</b>` : ''}<span class="sd-pile" style="--part:${(totalMois / maxMois).toFixed(3)}">${MH.brut(segments)}</span>
-                <small>${MH.date(m + '-01T12:00:00', 'moisSeul')}</small></span>`;
+                <small data-no-i18n>${(MH.date(m + '-01T12:00:00', 'moisSeul') || '').slice(0, 1)}<span>${(MH.date(m + '-01T12:00:00', 'moisSeul') || '').slice(1)}</span></small></span>`;
         }).join('');
 
         const legende = sources.map(s => `<li><i style="background:${couleur[s]}"></i>${MH.esc(nomSource(s))} <b>${MH.nombre(somme(d.bySource[s]))}</b></li>`).join('');
@@ -504,11 +537,11 @@
             ['Plus longue série', pluriel(stats.streak?.longest || 0, 'jour'), 'd’affilée'],
         ];
         const source = (id) => (favs || []).find((f) => f.mangaId === id)?.source || (prog || {})[id]?.source || '';
-        return `<div class="st-panel sr-bloc" id="retroPanel">
-            <div><h2>Rétrospective ${annee}</h2>
+        return `<div class="sr-bloc affiche" id="retroPanel"><div class="decor" aria-hidden="true"></div>
+            <div class="sr-faits"><h2>Rétrospective ${annee}</h2>
             <dl class="sr-cases">${faits.map(([l, v, p]) => MH.html`<div><dt>${l}</dt><dd>${v}${p ? MH.html` <small>${p}</small>` : ''}</dd></div>`).join('')}</dl>
-            <div class="sr-actions"><button class="btn btn-secondary btn-sm" id="retroShare" data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
-            <button class="btn btn-secondary btn-sm" id="retroImage" title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button></div></div>
+            <div class="sr-actions"><button class="btn btn-ghost btn-sm" id="retroShare" data-texte="${MH.esc(texte)}">Copier ma rétrospective</button>
+            <button class="btn btn-ghost btn-sm" id="retroImage" title="Une image 1080 × 1350, enregistrée sur cet appareil">Enregistrer en image</button></div></div>
             ${top.length ? MH.html`<div class="sr-top"><h3>Tes séries de l’année</h3><ol>${top.map(([id, n], i) => MH.html`<li data-retroid="${id}" data-n="${n}"><a href="serie.html?id=${encodeURIComponent(id)}&source=${encodeURIComponent(source(id))}">
                 <span class="sr-couv">${vignette(id)}<b class="sr-rang">${i + 1}</b></span><span class="retro-titre">${titreDe(id)}</span></a> <small>${pluriel(n, 'chapitre')}</small></li>`)}</ol></div>` : ''}
         </div>`;
@@ -610,10 +643,9 @@
         return MH.html`<div class="st-panel">
             <div class="st-titre"><h2>Succès <span class="st-compte">${eus} sur ${tous.length}</span></h2><a class="btn btn-ghost btn-sm" href="profil.html#tab-badges">Tous les succès</a></div>
             ${eus === tous.length ? MH.html`<p class="st-note">Tu les as tous débloqués.</p>` : MH.html`<ul class="st-succes">${window.MHSucces.prochains(tous).map((b) => MH.html`<li>
-                <span class="st-succes-ico" aria-hidden="true">${MH.brut(MH.icon(b.ico, 20))}</span>
-                <div><p><strong>${b.name}</strong><span>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</span></p>
-                    <div class="so-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div>
-                    <p class="st-note">Encore ${MH.nombre(b.but - b.val)} ${b.unite}</p></div></li>`)}</ul>`}
+                <span class="so-anneau" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/>${b.val ? MH.html`<circle class="so-fait" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${Math.round((b.val / b.but) * 100)} 100"/>` : ''}</svg><b>${MH.brut(MH.icon(b.ico, 26))}</b></span>
+                <strong>${b.name}</strong><span>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</span>
+                <small>Encore ${MH.nombre(b.but - b.val)} ${b.unite}</small></li>`)}</ul>`}
         </div>`;
     }
 

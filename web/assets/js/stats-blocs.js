@@ -3,7 +3,7 @@
     'use strict';
     const CLE = 'statsCaches';
     const BLOCS = { objectifs: 'Objectifs', totaux: 'Totaux', periodes: 'Comparer deux périodes', vitesse: 'Vitesse de lecture', temps: 'Temps par série, source, genre et auteur', succes: 'Succès', statuts: 'Bibliothèque par statut',
-        sources: 'Lectures par source', retro: 'Rétrospective', calendrier: 'Activité sur l\'année', recent: 'Activité récente' };
+        sources: 'Lectures par source', retro: 'Rétrospective', calendrier: 'Activité sur l\'année', genres: 'Ce que tu lis', recent: 'Activité récente' };
     function valider(v) {
         try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch (e) { v = null; }
         return [...new Set(Array.isArray(v) ? v : [])].filter((id) => Object.prototype.hasOwnProperty.call(BLOCS, id));

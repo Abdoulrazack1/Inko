@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ce que tu lis": "What you read",
+    "pour tout rattraper": "to catch up on everything",
+    "Chapitres lus par jour de la semaine": "Chapters read by day of the week",
     "dans l’adresse,": "in the address,",
     "après le « ? »,": "after the “?”,",
     "ou": "or",
@@ -5063,6 +5066,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Tu lis surtout le (.+), (\\d+) chapitres par jour de lecture\\.$", "You mostly read on $1s, $2 chapters per reading day."],
+      ["^Tu lis surtout le (.+), (\\d+) chapitre par jour de lecture\\.$", "You mostly read on $1s, $2 chapter per reading day."],
       ["^parmi : (.+)$", "one of: $1"],
       ["^liste, (\\d+) éléments au plus :$", "list of up to $1:"],
       ["^(\\d+) routes$", "$1 routes"],

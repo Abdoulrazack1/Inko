@@ -38,8 +38,11 @@
         let r;
         try { r = await window.API.me.vitesse(); } catch (e) { el.hidden = true; return; }
         const series = (r.rattrapage?.series || []).slice(0, 5);
+        const reste = r.rattrapage?.nombre ? r.rattrapage.secondes : null;
+        const chiffres = [[r.secondesParChapitre, 'par chapitre'], [reste, 'pour tout rattraper']].filter(([s]) => s != null);
         const lien = (s) => `serie.html?id=${encodeURIComponent(s.mangaId)}&source=${encodeURIComponent(s.source || '')}`;
         el.innerHTML = String(MH.html`<h2>Vitesse de lecture</h2>
+            ${chiffres.length ? MH.html`<ul class="sv-chiffres" aria-hidden="true">${chiffres.map(([s, mot]) => MH.html`<li><b>${duree(s)}</b><span>${mot}</span></li>`)}</ul>` : ''}
             <p class="sv-phrase" id="svVitesse">${phraseVitesse(r)}</p>
             <p class="sv-phrase" id="svRattrapage">${phraseRattrapage(r)}</p>
             ${series.length ? MH.html`<ul class="sv-liste">${series.map((s) => MH.html`<li>${vignette(s.mangaId)}
