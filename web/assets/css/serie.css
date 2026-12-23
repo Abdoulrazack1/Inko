@@ -282,6 +282,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 }
 .chap-search-input::placeholder { color: var(--text3); }
 .chap-sort-btn {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
   height: 32px;
   padding: 0 var(--sp-3);
   background: var(--bg4);
@@ -707,13 +708,10 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   position: relative; display: inline-block;
   font-size: var(--t-2xl); line-height: 1; width: 1em; height: 1em;
 }
-.rate-star-bg   { color: var(--bg4); }
-.rate-star-fill {
-  width: var(--part);
-  position: absolute; inset: 0; overflow: hidden;
-  color: var(--amber);
-  white-space: nowrap;
-}
+/* Le même dessin deux fois : gris dessous, ambre dessus jusqu’à la note. */
+.rate-star-bg, .rate-star-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 1em; forced-color-adjust: none; background: var(--bg4);
+  -webkit-mask: var(--trace-etoile) 0 0 / 1em 1em no-repeat; mask: var(--trace-etoile) 0 0 / 1em 1em no-repeat; }
+.rate-star-fill { width: var(--part); background: var(--amber); }
 /* Deux zones de clic invisibles par étoile : gauche = demi, droite = entier.
    Ce sont de vrais <button>, donc atteignables au clavier et annoncés — une
    notation qui n'existe qu'à la souris exclut ceux qui n'en ont pas. */

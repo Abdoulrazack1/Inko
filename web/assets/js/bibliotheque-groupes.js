@@ -101,7 +101,7 @@
     function entete(g) {
         return window.MH.html`<div class="lib-groupe" role="heading" aria-level="2">
             <button type="button" class="lib-groupe-tete" data-groupe="${g.cle}" aria-expanded="${g.replie ? 'false' : 'true'}">
-                <span class="lib-groupe-chevron" aria-hidden="true">${g.replie ? '▸' : '▾'}</span>
+                <span class="lib-groupe-chevron">${MH.brut(MH.icon('chevron', 16))}</span>
                 <span class="lib-groupe-nom">${g.libelle}</span>
                 <span class="lib-groupe-n">${g.n} série${g.n > 1 ? 's' : ''}</span>
             </button></div>`.toString();

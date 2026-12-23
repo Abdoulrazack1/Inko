@@ -78,7 +78,7 @@
                 || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(publicKey) });
             const j = sub.toJSON();
             await window.API.notifications.subscribe({ endpoint: j.endpoint, keys: j.keys });
-            window.MH.toast?.('Notifications push activées ✓');
+            window.MH.toast?.('Notifications push activées');
             return true;
         } catch (e) { window.MH.toast?.('Push : ' + e.message); return false; }
     };

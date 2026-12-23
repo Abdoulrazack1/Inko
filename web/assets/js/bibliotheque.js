@@ -1121,7 +1121,7 @@
             + actifs.map((f, i) => `
                 <button type="button" class="lib2-resume-chip" data-off="${i}"
                         aria-label="Retirer le filtre ${MH.esc(f.l)}">
-                    ${MH.esc(f.l)}<span aria-hidden="true">✕</span>
+                    ${MH.esc(f.l)}${MH.icon('fermer', 14)}
                 </button>`).join('')
             + `<button type="button" class="lib2-resume-tout" id="libFiltersClear">Tout effacer</button>`;
 
@@ -1599,7 +1599,7 @@
             <a class="lib2-card ${selectMode ? 'selectable' : ''} ${isSel ? 'selected' : ''}${window.MHDetail?.ouverte() === f.mangaId ? ' lib2-card--ouverte' : ''}" href="${MH.esc(href)}" data-manga-id="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}">
                 <div class="lib2-cover">
                     <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="${MH.esc(f.title || '')}" loading="lazy" decoding="async">
-                    ${selectMode ? `<div class="lib2-check">${isSel ? '✓' : ''}</div>` : ''}
+                    ${selectMode ? `<div class="lib2-check${isSel ? ' on' : ''}"></div>` : ''}
                     ${hasBm ? `<div class="dog-ear ${MH.isNovelSource(f.source) ? 'novel' : ''}" title="Contient un signet"></div>` : ''}
                     ${progBar}
                 </div>
@@ -1609,7 +1609,7 @@
                         <button class="lib2-pin ${isPin ? 'on' : ''}" data-pin="${MH.esc(f.mangaId)}" data-src="${MH.esc(f.source || '')}"
                         title="${isPin ? 'Désépingler' : 'Épingler en haut'}" aria-label="Épingler">${MH.icon('pin', 15)}</button>
                         <button class="lib2-del" data-del="${MH.esc(f.mangaId)}" data-title="${MH.esc(f.title || '')}"
-                        title="Retirer de ma bibliothèque" aria-label="Retirer">×</button>
+                        title="Retirer de ma bibliothèque" aria-label="Retirer">${MH.icon('fermer', 14)}</button>
                         <button type="button" class="lib2-plus" aria-haspopup="menu" aria-label="Actions">${MH.icon('points', 18)}</button>
                     </div>
                     <div class="lib2-sub">${[
@@ -1633,7 +1633,7 @@
             href: d.lire || d.fiche, lus: d.lus, total: d.total, pct: d.total ? Math.min(100, Math.round((d.lus / d.total) * 100)) : 0,
             nonLus: unreadCount(f), statut: STATUS[f.status]?.[0], teinteStatut: STATUS[f.status]?.[1],
             lecture: prog?.updatedAt, ajout: f.addedAt, source: d.nomSource, categorie: f.category, rythme: libelleRythme(f),
-            epingle: !!window.UserData?.isPinned?.(f.mangaId, f.source), choix: selectMode ? (sel ? '✓' : '') : null,
+            epingle: !!window.UserData?.isPinned?.(f.mangaId, f.source), choix: selectMode ? !!sel : null,
             classes: `${selectMode ? ' selectable' : ''}${sel ? ' selected' : ''}${window.MHDetail?.ouverte() === f.mangaId ? ' lib2-card--ouverte' : ''}`,
         };
     }
@@ -1726,7 +1726,7 @@
                 if (selected.has(id)) selected.delete(id); else selected.add(id);
                 card.classList.toggle('selected', selected.has(id));
                 const chk = card.querySelector('.lib2-check');
-                if (chk) chk.textContent = selected.has(id) ? '✓' : '';
+                chk?.classList.toggle('on', selected.has(id));
                 renderBulkBar();
                 return;
             }
@@ -2197,8 +2197,8 @@
                         <span class="lib-catmgr-poignee" aria-hidden="true" title="Glisser pour ranger">⠿</span>
                         <span class="lib-catmgr-name">${MH.esc(c)}</span>
                         <span class="lib-catmgr-count">${nb} série${nb > 1 ? 's' : ''}</span>
-                        <button type="button" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
-                        <button type="button" data-act="down" ${i === cats.length - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button>
+                        <button type="button" data-act="up" ${i === 0 ? 'disabled' : ''} aria-label="Monter">${MH.icon('haut', 16)}</button>
+                        <button type="button" data-act="down" ${i === cats.length - 1 ? 'disabled' : ''} aria-label="Descendre">${MH.icon('chevron', 16)}</button>
                         <button type="button" data-act="rename">Renommer</button>
                         <button type="button" data-act="cacher" aria-pressed="${!!MH.cachees?.estCachee(c)}">${MH.cachees?.estCachee(c) ? 'Ne plus cacher' : 'Cacher'}</button>
                         <button type="button" data-act="delete" class="danger">Supprimer</button>

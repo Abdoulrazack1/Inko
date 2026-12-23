@@ -407,7 +407,7 @@
             if (!username || username.length < 2) { toast('Nom trop court'); return; }
             try {
                 await API.auth.updateProfile({ username });
-                toast('Profil mis à jour ✓');
+                toast('Profil mis à jour');
                 window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: API.user } }));
             } catch (e) { MH.toastErreur(e); }
         });
@@ -553,11 +553,11 @@
             ...(d.disque ? [[d.disque.libre / d.disque.total < 0.1 ? 'warn' : 'ok', 'Disque',
                 `${mo(d.disque.libre)} libres sur ${mo(d.disque.total)}`]] : []),
         ];
-        const signe = { ok: '✓', warn: '!', err: '✕' };
+        const signe = { ok: 'check', warn: 'alerte', err: 'fermer' };
         liste.innerHTML = lignes.map(([e, quoi, detail]) => `
             <div class="set-row">
                 <div>
-                    <div class="set-row-label"><span class="etat-${e}">${signe[e]}</span> ${MH.esc(quoi)}</div>
+                    <div class="set-row-label"><span class="etat-${e}">${MH.icon(signe[e], 16)}</span> ${MH.esc(quoi)}</div>
                     <div class="set-row-desc">${MH.esc(detail)}</div>
                 </div>
             </div>`).join('');
@@ -653,7 +653,7 @@
                 else perso[sel.dataset.geste] = sel.value;
                 await savePref(G.cle, JSON.stringify(perso));
                 renderGestes();
-                toast('Enregistré ✓', 1200);
+                toast('Enregistré', 1200);
             });
         });
     }
@@ -1104,7 +1104,7 @@
                     if (key === 'encre') window.Theme.applyEncre(val);
                     peindreRaz();
                     await envoi;
-                    toast('Enregistré ✓', 1200);
+                    toast('Enregistré', 1200);
                 };
                 return;
             }
@@ -1126,7 +1126,7 @@
                     if (key === 'daltonisme') window.Theme.applyDaltonisme(b.dataset.val);
                     peindreRaz();
                     await envoi;
-                    toast('Enregistré ✓', 1200);
+                    toast('Enregistré', 1200);
                 };
             });
         });
@@ -1178,7 +1178,7 @@
                     window.MH.setNsfwAllowed(b.dataset.val === '1');
                     toast(b.dataset.val === '1'
                         ? 'Contenu adulte visible (flou retiré)'
-                        : 'Contenu adulte flouté ✓', 1600);
+                        : 'Contenu adulte flouté', 1600);
                 };
             });
             // CPT-11 : sur un profil enfant, le hub retire déjà ces œuvres ; le
@@ -1206,7 +1206,7 @@
                 const a = document.createElement('a');
                 a.href = url; a.download = `inko-export-${new Date().toISOString().slice(0,10)}.json`;
                 a.click(); URL.revokeObjectURL(url);
-                toast('Export téléchargé ✓');
+                toast('Export téléchargé');
             } catch (e) { MH.toastErreur(e); }
         });
 
@@ -1235,7 +1235,7 @@
                 const r = await API.me.importData(data);
                 const c = r.imported || {};
                 const ecartees = MH.resumeIgnores ? MH.resumeIgnores(c) : '';
-                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions ✓` + (ecartees ? ` — ${ecartees}` : '')
+                toast(`Import : ${c.favorites || 0} favoris, ${c.progress || 0} progressions` + (ecartees ? ` — ${ecartees}` : '')
                     + (r.sauvegarde ? ' · état précédent sauvegardé' : ''), ecartees ? 8000 : 3500);   // DAT-14
             } catch (e) { MH.toastErreur(e); }
             finally { importFile.value = ''; }
@@ -1246,7 +1246,7 @@
         document.getElementById('btnClearHistory').addEventListener('click', async () => {
             if (!API.isLoggedIn()) { toast('Connecte-toi'); return; }
             if (!await MH.confirm('Effacer tout ton historique de lecture ? (favoris conservés)', { danger: true, okText: 'Effacer' })) return;
-            try { await API.me.clearHistory(); toast('Historique effacé ✓'); }
+            try { await API.me.clearHistory(); toast('Historique effacé'); }
             catch (e) { MH.toastErreur(e); }
         });
 
@@ -1366,7 +1366,7 @@
                     await Promise.all(regs.map(r => r.update().catch(() => r.unregister())));
                 }
                 st.textContent = `${n} cache(s) vidé(s) — rechargement…`;
-                MH.toast('Cache vidé ✓');
+                MH.toast('Cache vidé');
                 setTimeout(() => location.reload(true), 900);
             } catch (e) {
                 window.MH?.err?.('parametres.js', e);
@@ -1413,7 +1413,7 @@
                     st.textContent = 'Vérification impossible : ' + r.echec;
                     btnDl.hidden = !r.latest;
                 } else {
-                    st.textContent = 'Tu as la dernière version ✓';
+                    st.textContent = 'Tu as la dernière version';
                     btnDl.hidden = true;
                 }
             } catch (e) { st.textContent = 'Vérification impossible (hors-ligne ?)'; }
@@ -1448,7 +1448,7 @@
             row.innerHTML = '';
             const sync = document.createElement('button');
             sync.className = 'btn btn-secondary btn-sm';
-            sync.textContent = '↻ Synchroniser ma bibliothèque vers AniList';
+            sync.innerHTML = MH.html`${MH.brut(MH.icon('refresh', 16))}<span>Synchroniser ma bibliothèque vers AniList</span>`;
             sync.addEventListener('click', () => syncLibraryToAniList(sync));
             row.appendChild(sync);
         } else {
@@ -1663,7 +1663,7 @@
 
         // Le journal : ce qui est parti, arrivé, refusé. Un refus est une
         // modification que le PC n'aura jamais — on la montre en premier plan.
-        const ICONES = { envoi: '↑', rapatriement: '↓', refus: '⚠', interrompu: '⏸', injoignable: '○', echec: '⚠' };
+        const ICONES = { envoi: 'upload', rapatriement: 'download', refus: 'interdit', interrompu: 'pause', injoignable: 'reseau', echec: 'alerte' };
         const peindreJournal = () => {
             const j = window.INKO_SYNCHRO?.journal?.() || [];
             const bloc = document.getElementById('pcJournal');
@@ -1671,7 +1671,7 @@
             if (!bloc || !liste) return;
             bloc.hidden = !j.length;
             liste.innerHTML = j.slice(0, 50).map(e => `<li class="pc-j-${MH.esc(e.type)}">
-                <span aria-hidden="true">${ICONES[e.type] || '·'}</span>
+                <span aria-hidden="true">${MH.icon(ICONES[e.type] || 'horloge', 16)}</span>
                 <span>${MH.esc(e.libelle)}${e.n > 1 ? ` (×${e.n})` : ''}${e.type === 'refus' ? ' — refusé par le PC, non appliqué' : ''}${e.detail ? `<small> · ${MH.esc(e.detail)}</small>` : ''}</span>
                 <time datetime="${new Date(e.t).toISOString()}">${MH.relTime(new Date(e.t).toISOString())}</time></li>`).join('');
         };

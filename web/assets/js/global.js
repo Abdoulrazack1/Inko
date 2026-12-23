@@ -265,7 +265,12 @@
 
     /* ── Icônes SVG (remplace les emojis d'interface) ──────── */
     const ICON_PATHS = {
-        chevron: '<path d="m6 9 6 6 6-6"/>',
+        chevron:   '<path d="m6 9 6 6 6-6"/>',
+        haut:      '<path d="m6 15 6-6 6 6"/>',
+        gauche:    '<path d="m15 6-6 6 6 6"/>',
+        droite:    '<path d="m9 6 6 6-6 6"/>',
+        tri:       '<path d="M8 5v14M4.5 15.5 8 19l3.5-3.5"/><path d="M16 19V5M12.5 8.5 16 5l3.5 3.5"/>',
+        moins:     '<path d="M5 12h14"/>',
         home:      '<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',
         catalogue: '<path d="M4 5a2 2 0 0 1 2-2h7v18H6a2 2 0 0 0-2 2z"/><path d="M13 3h5a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2h-5"/>',
         book:      '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
@@ -1331,15 +1336,9 @@
 
     /* ── Star renderer ───────────────────────────────────── */
     window.MH.stars = function (rating) {
-        const full = Math.floor(rating);
-        const half = (rating % 1) >= 0.5;
-        let html = '<span class="stars">';
-        for (let i = 0; i < 5; i++) {
-            if (i < full) html += '★';
-            else if (i === full && half) html += '½';
-            else html += '<span class="vide">★</span>';
-        }
-        return html + '</span>';
+        // Cinq étoiles d'un seul tenant : la feuille les dessine, remplies jusqu'à `--part`.
+        const n = Math.max(0, Math.min(5, Number(rating) || 0));
+        return `<span class="stars" style="--part:${n * 20}%" aria-hidden="true"></span>`;
     };
 
     // ── Contenu adulte (audit N20) ──────────────────────────────
@@ -1675,7 +1674,7 @@
         fermer.type = 'button';
         fermer.className = 'undo-bar-close';
         fermer.setAttribute('aria-label', 'Fermer');
-        fermer.textContent = '✕';
+        fermer.insertAdjacentHTML('beforeend', MH.icon('fermer', 16));
         bar.append(texte, action, fermer);
 
         const partir = () => {
@@ -2471,7 +2470,7 @@
                         const min = Math.ceil((data.prochainScanDansMs || 0) / 60000);
                         MH.toast(`Déjà vérifié récemment — nouvelle recherche possible dans ${min} min`);
                     } else {
-                        MH.toast('Tout est à jour ✓');
+                        MH.toast('Tout est à jour');
                     }
                 }
             }
@@ -3052,7 +3051,7 @@
         const oui = document.createElement('button');
         oui.type = 'button'; oui.className = 'undo-bar-action'; oui.textContent = 'Activer';
         const non = document.createElement('button');
-        non.type = 'button'; non.className = 'undo-bar-close'; non.setAttribute('aria-label', 'Non merci'); non.textContent = '✕';
+        non.type = 'button'; non.className = 'undo-bar-close'; non.setAttribute('aria-label', 'Non merci'); non.insertAdjacentHTML('beforeend', MH.icon('fermer', 16));
         bar.append(texte, oui, non);
         oui.addEventListener('click', () => {
             S.setPref('encre', 'oui');
@@ -4049,7 +4048,7 @@
                 await ensureAniList();
                 if (!window.AniList?.isLinked()) return;
                 try { await AniList.me(); } catch (e) { window.MH?.err?.('global.js', e); }
-                MH.toast('AniList connecté ✓');
+                MH.toast('AniList connecté');
                 document.querySelectorAll('.conn-list').forEach(el => MH.renderConnections(el));
             })();
         } catch (e) { window.MH?.err?.('global.js', e); }

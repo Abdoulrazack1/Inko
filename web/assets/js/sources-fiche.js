@@ -159,8 +159,8 @@
         dire(id, 'Test en cours…');
         try {
             const r = await API.sources.test(id);
-            dire(id, r.ok ? `✓ répond${Number.isFinite(r.ms) ? ` en ${formaterMs(r.ms)}` : ''} (${r.count} résultat${r.count > 1 ? 's' : ''})` : `✗ ${r.error || 'échec'}`, r.ok ? 'bon' : 'ko');
-        } catch (e) { dire(id, '✗ ' + (e.message || 'échec'), 'ko'); }
+            dire(id, r.ok ? `Répond${Number.isFinite(r.ms) ? ` en ${formaterMs(r.ms)}` : ''} (${r.count} résultat${r.count > 1 ? 's' : ''})` : `Échec : ${r.error || 'pas de réponse'}`, r.ok ? 'bon' : 'ko');
+        } catch (e) { dire(id, 'Échec : ' + (e.message || 'pas de réponse'), 'ko'); }
         finally { enTest = false; }
         window.MHSources.rendre();      // son état a pu changer
     }
@@ -177,7 +177,7 @@
             if (!r.ok) throw new Error(r.error || 'essai impossible');
             dire(id, '');
             MH.alert(rapportBac(r), { title: 'Essai de « ' + id + ' »' });
-        } catch (e) { dire(id, '✗ ' + (e.message || 'échec'), 'ko'); }
+        } catch (e) { dire(id, 'Échec : ' + (e.message || 'pas de réponse'), 'ko'); }
     }
 
     // Le rapport du bac a sable, en TEXTE. Une etape par ligne, avec son
@@ -192,9 +192,9 @@
         if (r.titre) L.push('Série essayée : ' + r.titre);
         L.push('');
         for (const e of r.etapes || []) {
-            const marque = e.ok ? '✓' : '✗';
+            const marque = e.ok ? 'Réussi' : 'Raté';
             const quoi = e.ok ? (e.detail || '') : (e.erreur || e.detail || 'échec');
-            L.push(`${marque}  ${e.etape} — ${formaterMs(e.ms)}`);
+            L.push(`${marque} : ${e.etape} (${formaterMs(e.ms)})`);
             // Un tiret, pas des espaces : la modale rend le texte en
             // `pre-line`, qui COLLAPSE les espaces de debut de ligne.
             // Verifie dans la page — l'indentation disparaissait.

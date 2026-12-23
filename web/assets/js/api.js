@@ -693,7 +693,7 @@
         writeQueue(remaining);
         _flushing = false;
         if (q.length > remaining.length) {
-            window.MH?.toast?.(`${q.length - remaining.length} action(s) hors-ligne synchronisée(s) ✓`);
+            window.MH?.toast?.(`${q.length - remaining.length} action(s) hors-ligne synchronisée(s)`);
         }
     }
     window.addEventListener('online', () => setTimeout(flushOfflineQueue, 1500));

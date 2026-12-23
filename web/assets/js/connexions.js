@@ -83,7 +83,7 @@
                 action.appendChild(wrap);
                 wrap.querySelector('#al-cid-save').onclick = async () => {
                     const v = wrap.querySelector('#al-cid').value.trim();
-                    try { await API.anilist.setConfig(v); MH.toast('AniList configuré ✓'); AniList.clearConfigCache?.(); renderAniListConn(root, changed); }
+                    try { await API.anilist.setConfig(v); MH.toast('AniList configuré'); AniList.clearConfigCache?.(); renderAniListConn(root, changed); }
                     catch (e) { MH.toastErreur(e); }
                 };
             }

@@ -176,7 +176,7 @@
     function showError(err) {
         const el = document.getElementById('novelContent');
         if (!el) return;
-        const retour = { libelle: '↩ Retour', onClick: () => history.back() };
+        const retour = { libelle: 'Retour', onClick: () => history.back() };
         if (err instanceof Error) {
             const src = new URLSearchParams(location.search).get('source') || undefined;
             const m = MH.messageErreur(err, { onRetry: () => location.reload(), source: src });
@@ -235,19 +235,19 @@
         const asc  = [...chapters].sort((a, b) => a.chapter - b.chapter);
         el.innerHTML = `
         <div class="toolbar-left">
-            <a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">←</span> <span class="toolbar-back-titre">${MH.esc(manga.title)}</span></a>
+            <a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}" class="toolbar-back"><span aria-hidden="true">${MH.icon('gauche', 18)}</span> <span class="toolbar-back-titre">${MH.esc(manga.title)}</span></a>
             <span class="toolbar-sep" aria-hidden="true">/</span>
             <span class="toolbar-chap">${MH.esc(currentChap.title || ('Chapitre ' + currentChap.chapter))}</span>
             <span class="toolbar-source" title="Source de ce chapitre">${MH.esc(MH.sourceName?.(API.sources.current) || API.sources.current || '')}</span>
         </div>
         <div class="toolbar-center">
-            <button class="reader-icon-btn" id="btnPrevChap" ${!prev ? 'disabled' : ''} title="Chapitre précédent (←)" aria-label="Chapitre précédent">‹</button>
+            <button class="reader-icon-btn" id="btnPrevChap" ${!prev ? 'disabled' : ''} title="Chapitre précédent (←)" aria-label="Chapitre précédent">${MH.icon('gauche', 18)}</button>
             <select class="reader-chap-select" id="chapSelect" aria-label="Aller à un chapitre">
                 ${asc.slice().reverse().map(c =>
                     `<option value="${MH.esc(c.id)}" ${c.id === currentChap.id ? 'selected' : ''}>${MH.esc(c.title || ('Chapitre ' + c.chapter))}${dateCourte(c)}</option>`
                 ).join('')}
             </select>
-            <button class="reader-icon-btn" id="btnNextChap" ${!next ? 'disabled' : ''} title="Chapitre suivant (→)" aria-label="Chapitre suivant">›</button>
+            <button class="reader-icon-btn" id="btnNextChap" ${!next ? 'disabled' : ''} title="Chapitre suivant (→)" aria-label="Chapitre suivant">${MH.icon('droite', 18)}</button>
             <!-- ROM-09 : la table des chapitres, avec ce qui est lu,
                  téléchargé et annoté, sur le côté. -->
             <button class="reader-icon-btn" id="btnNovelChapitres" title="Table des chapitres (C)" aria-label="Table des chapitres" aria-expanded="false">
@@ -449,9 +449,9 @@
             <input type="search" id="nfChamp" class="nf-champ" placeholder="Chercher dans le chapitre…"
                    aria-label="Chercher dans le chapitre" autocomplete="off" spellcheck="false">
             <span class="nf-compteur" id="nfCompteur"></span>
-            <button type="button" class="nf-btn" id="nfPrec" aria-label="Occurrence précédente" title="Précédent (Maj+Entrée)">‹</button>
-            <button type="button" class="nf-btn" id="nfSuiv" aria-label="Occurrence suivante" title="Suivant (Entrée)">›</button>
-            <button type="button" class="nf-btn" id="nfFermer" aria-label="Fermer la recherche" title="Fermer (Échap)">✕</button>`;
+            <button type="button" class="nf-btn" id="nfPrec" aria-label="Occurrence précédente" title="Précédent (Maj+Entrée)">${MH.icon('gauche', 16)}</button>
+            <button type="button" class="nf-btn" id="nfSuiv" aria-label="Occurrence suivante" title="Suivant (Entrée)">${MH.icon('droite', 16)}</button>
+            <button type="button" class="nf-btn" id="nfFermer" aria-label="Fermer la recherche" title="Fermer (Échap)">${MH.icon('fermer', 16)}</button>`;
         hote.appendChild(barre);
         rechercheOuverte = true;
         // Elle n'existe que dans le DOM : sans entree d'historique, le bouton
@@ -816,7 +816,7 @@
             clearInterval(keepAlive);
             keepAlive = setInterval(() => { if (playing && !synth.speaking) return; if (playing) { synth.pause(); synth.resume(); } }, 10000);
             barre();
-            MH.toast?.(r ? 'Lecture audio ▶ — reprise où tu t’étais arrêté' : 'Lecture audio ▶');
+            MH.toast?.(r ? 'Lecture audio, reprise où tu t’étais arrêté' : 'Lecture audio');
         }
         function stop({ fin = false } = {}) {
             if (playing) {
@@ -1081,8 +1081,8 @@
                 href="${chapURL(e.id)}" data-chap="${e.id}"${e.courant ? MH.brut(' aria-current="true"') : ''}>
                 <span class="nc-titre">${e.titre}</span>
                 <span class="nc-marques">${MH.brut([
-                    e.lu ? '<span class="nc-marque" title="Lu" aria-label="lu">✓</span>' : '',
-                    e.dl ? '<span class="nc-marque" title="Téléchargé sur cet appareil" aria-label="téléchargé">↓</span>' : '',
+                    e.lu ? '<span class="nc-marque" title="Lu" aria-label="lu">' + MH.icon('check', 14) + '</span>' : '',
+                    e.dl ? '<span class="nc-marque" title="Téléchargé sur cet appareil" aria-label="téléchargé">' + MH.icon('download', 14) + '</span>' : '',
                     e.notes ? `<span class="nc-marque" title="${e.notes} note${e.notes > 1 ? 's' : ''}" aria-label="${e.notes} note${e.notes > 1 ? 's' : ''}">✎${e.notes > 1 ? e.notes : ''}</span>` : '',
                 ].join(''))}</span></a>`).join('');
         liste.querySelector('.courant')?.scrollIntoView({ block: 'center' });

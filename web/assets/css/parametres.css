@@ -487,3 +487,6 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
 .conn-client { display: flex; flex-wrap: wrap; gap: var(--sp-2); width: 100%; margin-top: var(--sp-2); }
 .conn-client .champ { flex: 1; min-width: 140px; }
 #diagSortie { max-height: 320px; margin-top: var(--sp-3); padding: var(--sp-4); overflow: auto; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font-size: var(--t-s); line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+
+/* Trois sens de lecture en toutes lettres : une seule ligne au téléphone. */
+@media (max-width: 640px) { #segDir button { padding-inline: var(--sp-2); } }

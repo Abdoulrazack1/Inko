@@ -782,13 +782,13 @@
         if (!el) return;
         const pages = Math.ceil(lastTotal / PER_PAGE);
         if (pages <= 1) { el.innerHTML = ''; return; }
-        let html = `<button class="page-btn" data-page="${currentPage - 1}" aria-label="Page précédente" ${currentPage === 1 ? 'disabled' : ''}>‹</button>`;
+        let html = `<button class="page-btn" data-page="${currentPage - 1}" aria-label="Page précédente" ${currentPage === 1 ? 'disabled' : ''}>${MH.icon('gauche', 16)}</button>`;
         const visible = [];
         for (let i = Math.max(1, currentPage - 2); i <= Math.min(pages, currentPage + 2); i++) visible.push(i);
         if (visible[0] > 1) { html += `<button class="page-btn" data-page="1" aria-label="Page 1">1</button>`; if (visible[0] > 2) html += `<span class="page-sep">…</span>`; }
         visible.forEach(i => { html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" data-page="${i}" aria-label="Page ${i}"${i === currentPage ? ' aria-current="page"' : ''}>${i}</button>`; });
         if (visible[visible.length-1] < pages) { if (visible[visible.length-1] < pages - 1) html += `<span class="page-sep">…</span>`; html += `<button class="page-btn" data-page="${pages}" aria-label="Page ${pages}">${pages}</button>`; }
-        html += `<button class="page-btn" data-page="${currentPage + 1}" aria-label="Page suivante" ${currentPage === pages ? 'disabled' : ''}>›</button>`;
+        html += `<button class="page-btn" data-page="${currentPage + 1}" aria-label="Page suivante" ${currentPage === pages ? 'disabled' : ''}>${MH.icon('droite', 16)}</button>`;
         el.innerHTML = html;
         renderLoadMore(pages);
     }
@@ -984,7 +984,7 @@
         window.MHCatFiltres?.peindre(document.getElementById('filtersSidebar'), noms);
         zone.innerHTML = actifs.map(a =>
             '<button type="button" class="filter-active-chip" data-off="' + MH.esc(a.k) + '" data-val="' + MH.esc(a.v) + '"'
-            + ' aria-label="Retirer le filtre ' + MH.esc(a.l) + '">' + MH.esc(a.l) + ' <span aria-hidden="true">×</span></button>').join('');
+            + ' aria-label="Retirer le filtre ' + MH.esc(a.l) + '">' + MH.esc(a.l) + MH.icon('fermer', 14) + '</button>').join('');
         if (!zone.dataset.lie) {
             zone.dataset.lie = '1';
             zone.addEventListener('click', (e) => {

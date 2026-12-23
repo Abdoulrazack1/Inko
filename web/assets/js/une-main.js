@@ -87,7 +87,7 @@
             background:linear-gradient(to bottom,var(--bg),transparent);
             color:var(--text3);font-size:var(--t-s);
             font-family:system-ui,-apple-system,sans-serif}
-        .mh-une-main-bande::before{content:'▲';margin-right:7px;font-size:var(--t-xs)}`);
+        .mh-une-main-bande .mh-icon{margin-right:var(--sp-2)}`);
     }
 
     let bande = null;
@@ -104,7 +104,7 @@
             bande.className = 'mh-une-main-bande';
             bande.setAttribute('role', 'button');
             bande.setAttribute('tabindex', '0');
-            bande.textContent = 'Toucher pour remonter';
+            bande.innerHTML = MH.html`${MH.brut(MH.icon('haut', 16))}<span>Toucher pour remonter</span>`;
             bande.addEventListener('click', desactiver);
             document.body.appendChild(bande);
         }

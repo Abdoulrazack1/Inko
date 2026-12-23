@@ -13,7 +13,7 @@
             R.reprendreRegles();
             const r = await MH.prechauffe?.lancer({ force: true }).catch(() => null);
             window.DlFile?.reessayer();
-            MH.toast?.(r?.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Enregistré ✓');
+            MH.toast?.(r?.ajoutes ? `${r.ajoutes} chapitre(s) mis en file` : 'Enregistré');
             rafraichir();
         };
 

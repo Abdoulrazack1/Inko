@@ -129,7 +129,7 @@ window.MHLecteur.planche = function (L) {
         if (!f) { MH.toast('Ajoute d’abord la série à ta bibliothèque'); return; }
         await MH.charger('assets/js/serie-perso.js');
         await API.me.definirPerso(L.manga.id, { ...(f.perso || {}), cover: await window.MHPerso.reduire(await octets(img)) });
-        MH.toast('Couverture changée ✓');
+        MH.toast('Couverture changée');
     }
     function recharger(img) {
         img.classList.remove('loaded');

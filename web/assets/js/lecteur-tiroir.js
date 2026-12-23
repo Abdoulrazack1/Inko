@@ -85,8 +85,8 @@ window.MHLecteur.tiroir = function (L) {
             <span class="rt-num">${unite} ${x.numero}</span>
             <span class="rt-titre">${x.titre}${x.volume ? MH.html`<span class="rt-vol"> · vol. ${x.volume}</span>` : ''}</span>
             <span class="rt-marques">${MH.brut([
-                x.lu ? '<span title="Lu" aria-label="lu">✓</span>' : '',
-                x.dl ? '<span title="Téléchargé sur cet appareil" aria-label="téléchargé">↓</span>' : '',
+                x.lu ? '<span title="Lu" aria-label="lu">' + MH.icon('check', 14) + '</span>' : '',
+                x.dl ? '<span title="Téléchargé sur cet appareil" aria-label="téléchargé">' + MH.icon('download', 14) + '</span>' : '',
             ].join(''))}</span></a>`).join('');
     }
 
@@ -103,7 +103,7 @@ window.MHLecteur.tiroir = function (L) {
         panneau.setAttribute('aria-label', 'Chapitres');
         panneau.innerHTML = MH.html`<div class="reader-tiroir-tete">
                 <span class="reader-tiroir-titre" id="rtTitre">Chapitres · ${L.chapters.length}</span>
-                <button class="reader-icon-btn" id="rtFermer" aria-label="Fermer la liste des chapitres">✕</button>
+                <button class="reader-icon-btn" id="rtFermer" aria-label="Fermer la liste des chapitres">${MH.icon('fermer', 16)}</button>
             </div>
             <div class="reader-tiroir-outils">
                 <input type="search" class="set-input" id="rtFiltre" placeholder="Numéro ou titre" aria-label="Chercher un chapitre" autocomplete="off">

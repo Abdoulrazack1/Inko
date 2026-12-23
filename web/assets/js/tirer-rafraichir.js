@@ -71,7 +71,7 @@
         ind = document.createElement('div');
         ind.className = 'mh-ptr';
         ind.setAttribute('aria-hidden', 'true');
-        ind.innerHTML = '<span>↓</span>';
+        ind.innerHTML = `<span>${MH.icon('refresh', 18)}</span>`;
         document.body.appendChild(ind);
         return ind;
     }

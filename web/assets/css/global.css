@@ -1042,8 +1042,6 @@ body.incognito-on::before {
 }
 
 /* Rating stars */
-.stars { display: inline-flex; gap: 1px; color: var(--amber-text); font-size: var(--t-s); }   /* A11Y-15 */
-.stars .vide { opacity: .25; }
 .stars-score { font-size: var(--t-s); font-weight: 600; color: var(--text); }
 .stars-count { font-size: var(--t-xs); color: var(--text2); }
 

@@ -46,7 +46,7 @@
                   </a>`).join('');
             }
             if (q && q.length > 0) {
-                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" tabindex="-1" id="searchOptAll" aria-selected="false">Voir tous les résultats →</a>`;
+                dropdown.innerHTML += `<a href="catalogue.html?q=${encodeURIComponent(q)}" class="search-result-item" role="option" tabindex="-1" id="searchOptAll" aria-selected="false">Voir tous les résultats</a>`;
             }
             openDropdown();
         }

@@ -37,7 +37,7 @@
         if (c === 'statut') return d.statut ? MH.html`<span class="lib2-statut" style="--statut:${d.teinteStatut}">${d.statut}</span>` : '—';
         if (c === 'progression') return d.lus
             ? MH.html`<span class="lt-jauge" aria-hidden="true"><i style="--part:${d.pct}%"></i></span><span class="lt-num">${d.lus} / ${d.total}</span>` : d.total ? `0 / ${d.total}` : '—';
-        if (c === 'nonlus') return d.nonLus ? MH.html`<b class="lib2-nonlus">${d.nonLus}</b>` : MH.html`<span class="lt-ajour" title="À jour">✓</span>`;
+        if (c === 'nonlus') return d.nonLus ? MH.html`<b class="lib2-nonlus">${d.nonLus}</b>` : MH.html`<span class="lt-ajour" title="À jour">${MH.brut(MH.icon('check', 16))}</span>`;
         if (c === 'lecture') return d.lecture ? MH.date(d.lecture, 'courte') : '—';
         if (c === 'ajout') return d.ajout ? MH.date(d.ajout, 'courte') : '—';
         return d[c] || '—';
@@ -46,7 +46,7 @@
     /** `d` : ce que bibliotheque.js sait déjà de la série. */
     function rangee(d) {
         return MH.html`<a class="lib2-card lt-rangee${d.classes}" href="${d.href}" data-manga-id="${d.id}" data-src="${d.src}">
-            <span class="lt-titre"><span class="lib2-cover"><img src="${MH.brut(d.cover)}" alt="" loading="lazy" decoding="async">${d.choix === null ? '' : MH.html`<span class="lib2-check">${d.choix}</span>`}</span><span class="lib2-title">${d.titre}</span></span>
+            <span class="lt-titre"><span class="lib2-cover"><img src="${MH.brut(d.cover)}" alt="" loading="lazy" decoding="async">${d.choix === null ? '' : MH.html`<span class="lib2-check${d.choix ? ' on' : ''}"></span>`}</span><span class="lib2-title">${d.titre}</span></span>
             ${colonnes().map((c) => MH.html`<span class="lt-cel" data-col="${c}">${cellule(c, d)}</span>`)}
             <button type="button" class="lib2-pin${d.epingle ? ' on' : ''}" data-pin="${d.id}" data-src="${d.src}" title="${d.epingle ? 'Désépingler' : 'Épingler en haut'}" aria-label="Épingler">${MH.brut(MH.icon('pin', 15))}</button>
         </a>`.toString();
@@ -64,7 +64,7 @@
         const haut = 86 + (teinte(d.id + 'h') % 15);   // des livres de tailles un peu différentes
         const etat = d.nonLus ? `${d.nonLus} à lire` : d.lus ? 'à jour' : 'pas commencé';
         return MH.html`<a class="lib2-card lt-dos${d.classes}" href="${d.href}" data-manga-id="${d.id}" data-src="${d.src}" style="--teinte:${teinte(d.id)};--epaisseur:${epaisseur}px;--taille:${haut / 100}" title="${d.titre} · ${etat}" aria-label="${d.titre}, ${etat}">
-            ${d.choix === null ? '' : MH.html`<span class="lib2-check">${d.choix}</span>`}
+            ${d.choix === null ? '' : MH.html`<span class="lib2-check${d.choix ? ' on' : ''}"></span>`}
             <span class="lt-dos-titre">${d.titre}</span>${d.nonLus ? MH.html`<span class="lt-dos-n">${d.nonLus > 99 ? '99+' : d.nonLus}</span>` : ''}</a>`.toString();
     }
 

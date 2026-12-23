@@ -223,7 +223,7 @@
                 sel.focus();
             } else if (d.reinstallSrc) {
                 b.setAttribute('disabled', '');
-                try { await API.sources.reinstall(d.reinstallSrc); MH.toast('Extension réinstallée ✓'); render(); }
+                try { await API.sources.reinstall(d.reinstallSrc); MH.toast('Extension réinstallée'); render(); }
                 catch (err) { MH.toastErreur(err); b.removeAttribute('disabled'); }
             }
         });
@@ -276,7 +276,7 @@
                 bilan.push({ nom: s.name || s.id, ...r });
                 const bons = bilan.filter((b) => b.ok).length;
                 zone.innerHTML = MH.html`<strong>${bons} source(s) sur ${bilan.length} répondent</strong>
-                    <ul>${[...bilan].sort((a, b) => Number(a.ok) - Number(b.ok)).map((b) => MH.html`<li class="${b.ok ? 'bon' : 'ko'}"><span>${b.ok ? '✓' : '✗'} ${b.nom}</span><span>${b.ok ? (Number.isFinite(b.ms) ? duree(b.ms) : 'répond') : (b.error || 'échec')}</span></li>`)}</ul>`;
+                    <ul>${[...bilan].sort((a, b) => Number(a.ok) - Number(b.ok)).map((b) => MH.html`<li class="${b.ok ? 'bon' : 'ko'}"><span>${MH.brut(MH.icon(b.ok ? 'check' : 'fermer', 14))} ${b.nom}</span><span>${b.ok ? (Number.isFinite(b.ms) ? duree(b.ms) : 'répond') : (b.error || 'échec')}</span></li>`)}</ul>`;
             }
             tout.disabled = false;
             tout.textContent = texte;

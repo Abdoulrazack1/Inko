@@ -73,7 +73,7 @@ test('« Remonter » change la place d’une source parmi les siennes, « Tester
     await page.locator(`[data-fiche="${avant[1]}"]`).click();
     const fiche = page.getByRole('dialog');
     await fiche.getByRole('button', { name: 'Tester' }).click();
-    await expect(fiche.locator('.source-test-result')).toHaveText('✓ répond en 640 ms (20 résultats)');
+    await expect(fiche.locator('.source-test-result')).toHaveText('Répond en 640 ms (20 résultats)');
     await fiche.getByRole('button', { name: 'Remonter dans ma liste' }).click();
     await expect.poll(noms).toEqual([avant[1], avant[0], ...avant.slice(2)]);
     await expect(fiche.getByRole('button', { name: 'Remonter dans ma liste' })).toHaveCount(0);   // déjà première

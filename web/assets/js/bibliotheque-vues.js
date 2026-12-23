@@ -30,7 +30,7 @@
         zone.hidden = !vues.length;
         zone.innerHTML = MH.html`${vues.map((v, i) => MH.html`<span class="lib-vue">
             <button type="button" class="lib2-chip ${v.q === ici.q && (v.cat || '__all') === ici.cat ? 'on' : ''}" data-vue="${i}">${v.nom}</button>
-            <button type="button" class="lib-vue-x" data-vue-x="${i}" aria-label="Supprimer la vue ${v.nom}" title="Supprimer la vue">✕</button></span>`)}`;
+            <button type="button" class="lib-vue-x" data-vue-x="${i}" aria-label="Supprimer la vue ${v.nom}" title="Supprimer la vue">${MH.brut(MH.icon('fermer', 14))}</button></span>`)}`;
     }
     async function enregistrer() {
         const MH = window.MH, vues = lire();

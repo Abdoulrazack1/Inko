@@ -16,7 +16,7 @@ window.MHLecteur.annexes = function (L) {
         // SRC-08 : la source répond, mais ce chapitre-là n'y a aucune page.
         const pourquoi = motif === 'vide' ? 'n’a pas les pages de ce chapitre' : 'ne répond pas';
         b.innerHTML = `<span>${MH.esc(MH.sourceName?.(source) || source)} ${MH.esc(pourquoi)} : ce chapitre est lu sur <strong>${MH.esc(nomSource)}</strong>. Ta progression reste sur la série d’origine.</span>
-            <button type="button" aria-label="Fermer">✕</button>`;
+            <button type="button" aria-label="Fermer">${MH.icon('fermer', 16)}</button>`;
         b.querySelector('button').addEventListener('click', () => b.remove());
         document.body.appendChild(b);
     }
@@ -83,7 +83,7 @@ window.MHLecteur.annexes = function (L) {
         const quand = MH.relTime ? MH.relTime(new Date(o.at).toISOString()) : '';
         el.innerHTML = `<span class="autre-appareil-texte">Sur <strong>${MH.esc(o.nom || 'un autre appareil')}</strong> : ${MH.esc(MH.unitLabel(o.source || API.sources.current, { short: true }))} ${MH.esc(String(+o.chapter))}, page ${o.page}${quand ? ` · ${MH.esc(quand)}` : ''}</span>
             <a class="btn btn-primary btn-sm" href="${MH.esc(MH.readerHref(L.manga.id, o.chapterId, o.source || API.sources.current, o.page))}">Reprendre là</a>
-            <button type="button" class="autre-appareil-fermer" aria-label="Ignorer">✕</button>`;
+            <button type="button" class="autre-appareil-fermer" aria-label="Ignorer">${MH.icon('fermer', 16)}</button>`;
         el.querySelector('.autre-appareil-fermer').addEventListener('click', () => el.remove());
         document.body.appendChild(el);
     }

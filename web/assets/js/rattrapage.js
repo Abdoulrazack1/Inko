@@ -82,7 +82,7 @@
                     dit = r.restaures ? `${nombre(r.restaures, 'série')} de retour dans ta bibliothèque` : 'Déjà dans ta bibliothèque';
                 } else await API.migrate.annuler(b.dataset.migration);
                 change = true;
-                b.textContent = 'Annulé ✓';
+                b.textContent = 'Annulé';
                 window.MH.toast?.(dit);
             } catch (err) {
                 b.disabled = false;

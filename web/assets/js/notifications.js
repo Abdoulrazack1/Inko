@@ -48,7 +48,7 @@
             faire(b.dataset.geste, id);
         });
         document.getElementById('ntMarkAll').addEventListener('click', async () => {
-            try { await API.notifications.markAll(); items.forEach(n => { n.read = true; }); render(); MH.toast?.('Tout est lu ✓'); }
+            try { await API.notifications.markAll(); items.forEach(n => { n.read = true; }); render(); MH.toast?.('Tout est lu'); }
             catch (e) { MH.toast?.('Erreur : ' + e.message); }
         });
         document.getElementById('ntSerie').addEventListener('change', (e) => { serie = e.target.value; render(); });
@@ -204,7 +204,7 @@
         const griser = () => { de.disabled = a.disabled = !calme.checked; };
         griser();
         const poser = async (corps) => {
-            try { await API.notifications.setPrefs(corps); MH.toast?.('Enregistré ✓'); } catch (e) { MH.toastErreur(e); }
+            try { await API.notifications.setPrefs(corps); MH.toast?.('Enregistré'); } catch (e) { MH.toastErreur(e); }
         };
         resume.addEventListener('change', () => poser({ resume: resume.value === '' ? null : +resume.value }));
         for (const x of [calme, de, a]) x.addEventListener('change', () => { griser(); poser({ calme: calme.checked ? `${de.value}-${a.value}` : null }); });
