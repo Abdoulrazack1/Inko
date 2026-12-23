@@ -73,7 +73,10 @@ for (const [ecran, width, height, tactile] of [['bureau', 1440, 900, false], ['t
                 }
                 const cls = await page.evaluate(() => /** @type {any} */ (window).__cls);
                 expect(cls, `CLS de ${cls.toFixed(3)}`).toBeLessThan(CLS);
-                console.log(`fluidité ${ecran} ${nom} : LCP ${Math.round(lcp)} ms · CLS ${cls.toFixed(3)} · ${releve.join(' · ')}`);
+                const dit = `LCP ${Math.round(lcp)} ms · CLS ${cls.toFixed(3)} · ${releve.join(' · ')}`;
+                console.log(`fluidité ${ecran} ${nom} : ${dit}`);
+                // ING-09 : dans le résumé de l'exécution GitHub, pour comparer deux demandes de fusion sans ouvrir le journal.
+                if (process.env.GITHUB_STEP_SUMMARY) require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- **${nom}**, ${ecran} : ${dit}\n`);
             });
         }
     });
