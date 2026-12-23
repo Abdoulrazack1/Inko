@@ -155,6 +155,7 @@
             bindScrollProgress();
             bindKeyboard();
             await restoreScroll();
+            MH.compterLaLecture({ mangaId, source: API.sources.current });
         } catch (e) {
             showError(e);
         }

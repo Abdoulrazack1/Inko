@@ -205,6 +205,7 @@
     }
     /** Lecteur de planches (CBZ, PDF) : le curseur va d'une page à l'autre. */
     function barresDePages(cont, total) {
+        compter();
         pied = window.MHBarre.pied({
             quoi: 'Aller à une page',
             deplacer: (pct) => cont.children[Math.round((pct / 100) * (total - 1))]?.scrollIntoView({ block: 'start' }),
@@ -213,6 +214,8 @@
         avancement(0, `1 / ${total}`);
         window.MHBarre.effacer({ zone: body });
     }
+    /** STA-03 : un fichier à soi compte comme le reste, sous « Mes fichiers ». */
+    function compter() { window.MH.compterLaLecture?.({ mangaId: String(id), source: 'fichier' }); }
     /** Le titre donné à l'import, sinon celui du fichier. */
     async function titreImporte() {
         try {
@@ -572,6 +575,7 @@
             suite.hidden = !apres;
             suite.onclick = apres || null;
             if (apres) suite.querySelector('strong').textContent = nomDe(i + 1);
+            compter();
             pied = window.MHBarre.pied({ quoi: 'Avancement dans le chapitre', prec: avant, suiv: apres, deplacer: allerA });
             document.body.classList.remove('lecteur-nu');
             allerA(pct);

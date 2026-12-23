@@ -299,10 +299,11 @@ en lot ne comptent pas dans le calcul.
 Dans **Statistiques**, le bloc **Temps par série, source, genre et auteur**
 montre le temps passé à lire, en tableau. Les boutons **Série**, **Source**,
 **Genre** et **Auteur** changent le regroupement ; le choix est retenu. Le
-temps se compte depuis cette version, quand tu lis dans Inko. Les genres sont
-ceux des fiches déjà ouvertes sur cet appareil, et une série de deux genres
-compte dans les deux. L'auteur vient de la fiche de la série dans ta
-bibliothèque.
+temps se compte quand tu lis dans Inko : mangas, romans et fichiers importés.
+Il s'arrête quand la page passe en arrière-plan, ou après dix minutes sans un
+geste. Les genres sont ceux des fiches déjà ouvertes sur cet appareil, et une
+série de deux genres compte dans les deux. L'auteur vient de la fiche de la
+série dans ta bibliothèque.
 
 ## Me fixer plusieurs objectifs de lecture
 <!-- thème : Journal et statistiques -->
