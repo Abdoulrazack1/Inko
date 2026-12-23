@@ -48,7 +48,7 @@ test('un passage : surligner, citer ; un mot : définir', async ({ page, context
         await context.route(/wiktionary\.org/, (r) => r.fulfill({ body: '<html><body>définition</body></html>', contentType: 'text/html' }));
         await selectionner(page, 'plaine');
         // ROM-11 : un mot ou un nom se renomme aussi depuis la sélection.
-        await expect.poll(() => actions(page)).toEqual(['definir', 'traduire', 'remplacer', 'masquer']);
+        await expect.poll(() => actions(page)).toEqual(['garder', 'definir', 'traduire', 'remplacer', 'masquer']);
         const [onglet] = await Promise.all([context.waitForEvent('page'), page.locator('#novelSelBar [data-sel="definir"]').click()]);
         await expect.poll(() => onglet.url()).toBe('https://fr.wiktionary.org/wiki/plaine');
         await onglet.close();
