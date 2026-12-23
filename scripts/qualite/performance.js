@@ -53,6 +53,10 @@ function lecteur(version) {
     };
 }
 
+/** Le texte sans ce qui va de `debut` à `fin` : les commentaires, les secours sans script. */
+const sans = (texte, debut, fin) => texte.split(debut)
+    .map((m, i) => (i ? m.slice(m.includes(fin) ? m.indexOf(fin) + fin.length : 0) : m)).join('');
+
 /** { page: { html, css, js, fichiers, total } }, en Ko compressés. */
 function mesurer(version) {
     const { pages, lire } = lecteur(version);
@@ -71,7 +75,7 @@ function mesurer(version) {
     const out = {};
     for (const page of pages) {
         const html = lire(page);
-        const vivant = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<noscript[\s\S]*?<\/noscript>/gi, '');
+        const vivant = sans(sans(html, '<!--', '-->'), '<noscript', '</noscript>');
         const css = [...vivant.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)].map((m) => (/href=["']([^"']+)/.exec(m[0]) || [])[1]).filter((u) => u && local(u)).map(propre);
         const js = [...vivant.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)].map((m) => m[1]).filter(local).map(propre);
         const somme = (l, m) => l.reduce((n, f) => n + peser(f, m), 0);
