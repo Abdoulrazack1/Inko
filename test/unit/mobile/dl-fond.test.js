@@ -93,6 +93,25 @@ test('fini application fermée : rangé à la prochaine ouverture', async () => 
     assert.deepEqual(apres.demandes, [], 'rien n’est redemandé à la source');
 });
 
+test('la page fermée pile au moment de ranger : le chapitre ne repart pas de zéro', async () => {
+    const T = telephone(), avant = ouvrir(T);
+    avant.F.ajouter([ch(1), ch(2)]);
+    await jusqua(() => T.travaux.length === 2, 'confiés');
+    const oublier = T.plugin.oublier;
+    // Le téléphone oublie, mais la page n'est plus là pour l'entendre.
+    T.plugin.oublier = async (o) => { await oublier(o); return new Promise(() => {}); };
+    T.finir('ch1');
+    await jusqua(() => T.travaux.length === 1, 'oublié par le téléphone');
+    const file = { items: avant.F.liste(), pause: false };
+    T.ecoute = {}; T.plugin.oublier = oublier;
+
+    const apres = ouvrir(T, { file });
+    await apres.fond.pret();
+    await attendre(60);
+    assert.deepEqual(apres.F.liste().map((i) => i.chapterId), ['ch2']);
+    assert.deepEqual(apres.demandes, [], 'rien n’est redemandé à la source');
+});
+
 test('la pause est immédiate, dans les deux sens, et celle de la notification compte', async () => {
     const T = telephone(), p = ouvrir(T);
     p.F.ajouter([ch(1)]);
