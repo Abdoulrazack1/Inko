@@ -1045,6 +1045,8 @@ html[data-encre] .ser-planches a { border: 1px solid var(--text); box-shadow: no
 @media (max-width: 640px) {
   .serie-hero--affiche { width: auto; margin: 0; border-radius: 0 0 var(--r-feuille) var(--r-feuille); }
   .serie-hero-inner, .serie-hero--affiche .serie-hero-inner { min-height: 0; align-items: start; padding: var(--sp-4) var(--sp-4) var(--sp-5); gap: 0 var(--sp-4); grid-template-columns: auto minmax(0, 1fr); grid-template-rows: repeat(4, auto) 1fr; }
+  /* La fiche qui arrive est plus haute que son attente : la place est tenue. */
+  .serie-hero--affiche .serie-hero-inner:has(.mh-sq-fiche) { min-height: 400px; }
   .serie-info:not(.mh-sq-fiche) { display: contents; }
   .serie-cover-wrap { grid-area: 1 / 1 / 6 / 2; }
   .serie-title { grid-area: 1 / 2; font-size: var(--t-xl); line-height: 1.15; margin-bottom: var(--sp-2); }

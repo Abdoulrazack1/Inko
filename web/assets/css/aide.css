@@ -92,6 +92,8 @@ html[data-theme="contrast"] .ai-texte ol > li::before, html[data-encre] .ai-text
 .ai-suivant svg, .ai-theme-tete svg { flex: none; color: var(--text3); transform: rotate(-90deg); }
 
 /* Toujours bloqué ? */
+/* Le diagnostic arrive avec l'aide : posé avant elle, il sautait. */
+#aiVue[aria-busy] ~ .ai-diag { display: none; }
 .ai-diag { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sp-4) var(--sp-6); margin-top: var(--sp-7); padding: var(--sp-5) var(--sp-6); border-radius: var(--r-feuille); background: var(--bg2); }
 html[data-theme="contrast"] .ai-diag, html[data-encre] .ai-diag, html[data-theme="contrast"] .ai-suivant, html[data-encre] .ai-suivant { border: 1px solid var(--border); }
 .ai-diag h2 { margin: 0 0 var(--sp-1); font-size: var(--t-xl); }

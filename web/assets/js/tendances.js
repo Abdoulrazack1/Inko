@@ -135,14 +135,19 @@
 
     // ── Ce qui monte, ce qui commence ──
     let genre = GENRES.some(([g]) => g && g === new URLSearchParams(location.search).get('genre')) ? new URLSearchParams(location.search).get('genre') : '', tourListes = 0;
+    // La place de ce qui vient, tenue dès l'ouverture : rien ne descend ensuite.
+    function reserver() {
+        $('tdMonte').innerHTML = '<div class="td-podium" aria-hidden="true"><div class="td-une affiche"></div><div class="td-deux affiche"></div><div class="td-deux affiche"></div></div>';
+        $('tdNeuf').innerHTML = attente(6, true);
+        /** @type {HTMLElement} */ ($('tdNeuf').closest('section')).hidden = false;
+    }
     async function peindreListes() {
         const moi = ++tourListes, monte = $('tdMonte'), neuf = $('tdNeuf');
         $('tdGenres').innerHTML = MH.html`${GENRES.map(([g, nom]) => MH.html`<button type="button" data-genre="${g}" aria-pressed="${String(g === genre)}">${nom}</button>`)}`.toString();
-        monte.innerHTML = '<div class="td-podium" aria-hidden="true"><div class="td-une affiche"></div><div class="td-deux affiche"></div><div class="td-deux affiche"></div></div>';
-        neuf.innerHTML = attente(6, true);
+        reserver();
         let r;
         try { r = await window.API.tendances(genre); }
-        catch (e) { if (moi === tourListes) { MH.poserEtatErreur(monte, e, { onRetry: peindreListes, niveau: 3 }); neuf.innerHTML = ''; } return; }
+        catch (e) { if (moi === tourListes) { MH.poserEtatErreur(monte, e, { onRetry: peindreListes, niveau: 3 }); /** @type {HTMLElement} */ (neuf.closest('section')).hidden = true; } return; }
         if (moi !== tourListes) return;
         const rien = (z, titre) => MH.poserEtatVide(z, { signe: ['熱', 20], titre, niveau: 3 });
         if (r.montent.length) {
@@ -196,6 +201,8 @@
             MH.poserEtatVide($('tdVide'), { signe: ['熱', 45], titre: 'Les tendances passent par ton hub', texte: 'Relie ce téléphone à Inko sur ton ordinateur pour les voir.' });
             return;
         }
+        reserver();
+        $('tdAnime').innerHTML = attente(6);
         $('tdPage').hidden = false;
         $('tdGenres').hidden = false;
         $('tdAvant').addEventListener('click', () => changer(-1));

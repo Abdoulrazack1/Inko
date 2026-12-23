@@ -85,6 +85,8 @@
   .dl-chap > .df-plus { height: 32px; opacity: 0; }
   .dl-chap:hover > .df-plus, .dl-chap > .df-plus:focus-visible { opacity: 1; }
 }
+/* Les réglages arrivent avec la liste : posés avant elle, ils sautaient. */
+.dl-colonnes:has(#dlBody[aria-busy]) .dl-reglages { display: none; }
 .dl-empty { padding: var(--sp-7) var(--sp-5); color: var(--text3); text-align: center; }
 
 /* ── La file d'attente (DL-04) ── */
@@ -126,7 +128,7 @@
 
 @media (max-width: 600px) {
   /* Le titre est dans la barre du haut : le résumé prend sa place. */
-  .dl-head .dl-sub { grid-area: 1 / 1; }
+  .dl-head .dl-sub { grid-area: 1 / 1; min-height: 44px; }
   .dl-gestes { grid-area: 1 / 2; align-self: start; }
   .dl-sub strong { display: block; font-size: var(--t-l); }
   .dl-sub i { display: none; }
