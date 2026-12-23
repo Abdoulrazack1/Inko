@@ -45,7 +45,7 @@ html[data-theme="contrast"] .hi-serie, html[data-encre] .hi-serie { border: 1px 
 .hi-gerer a:hover { text-decoration: underline; }
 .hi-gerer small { flex: 1; color: var(--text3); font-size: var(--t-s); }
 .hi-suite { text-align: center; margin: var(--sp-5) 0; }
-@media (pointer: coarse) { .hi-lus a, .hi-lus span { min-height: 44px; } }
+@media (pointer: coarse) { .hi-lus a[href], .hi-lus span { min-height: 44px; } }
 @media (max-width: 640px) {
   .hi-tete { margin-bottom: var(--sp-4); }
   .hi-outils { width: 100%; }
