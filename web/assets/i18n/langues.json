@@ -1,0 +1,32 @@
+[
+  {
+    "code": "fr",
+    "nom": "Français",
+    "taux": 100
+  },
+  {
+    "code": "en",
+    "nom": "English",
+    "taux": 100
+  },
+  {
+    "code": "de",
+    "nom": "Deutsch",
+    "taux": 14
+  },
+  {
+    "code": "es",
+    "nom": "Español",
+    "taux": 14
+  },
+  {
+    "code": "it",
+    "nom": "Italiano",
+    "taux": 14
+  },
+  {
+    "code": "pt",
+    "nom": "Português",
+    "taux": 14
+  }
+]

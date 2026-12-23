@@ -243,7 +243,10 @@ test('le manifeste, l’activité et les deux langues suivent', () => {
     assert.match(lire('java', 'app', 'inko', 'mobile', 'MainActivity.java'), /registerPlugin\(TelechargementPlugin\.class\)/);
     // Une chaîne absente d'une langue fait refuser l'APK de publication.
     const noms = (d) => [...lire('res', d, 'strings.xml').matchAll(/<string name="([^"]+)">/g)].map((m) => m[1]).sort();
-    assert.deepEqual(noms('values-en'), noms('values'));
-    const trous = (d) => [...lire('res', d, 'strings.xml').matchAll(/<string name="([^"]+)">([^<]*)</g)].map((m) => m[1] + ' ' + (m[2].match(/%\d\$d/g) || []).join()).sort();
-    assert.deepEqual(trous('values-en'), trous('values'), 'mêmes nombres dans les deux langues');
+    const LANGUES = fs.readdirSync(path.join(RACINE, 'android', 'app', 'src', 'main', 'res')).filter((d) => /^values-[a-z]{2}$/.test(d));
+    assert.ok(LANGUES.length >= 5, LANGUES.join());
+    const connus = noms('values');
+    for (const d of LANGUES) assert.deepEqual(noms(d), connus, d);
+    const trous = (d) => [...lire('res', d, 'strings.xml').matchAll(/<string name="([^"]+)">([^<]*)</g)].map((m) => m[1] + ' ' + (m[2].match(/%\d\$[ds]/g) || []).sort().join()).sort();
+    for (const d of LANGUES) assert.deepEqual(trous(d), trous('values'), 'mêmes nombres dans toutes les langues');
 });

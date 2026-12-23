@@ -92,6 +92,12 @@ docs/            guides/ conception/ audit/ ux/ communication/ (voir docs/README
 test/            unit/ (rapides, sans base) · e2e/ (navigateur) · fixtures/ · helpers/
 ```
 
+## Traduire l'interface
+
+L'espagnol, le portugais, l'allemand et l'italien attendent de l'aide, et une
+nouvelle langue se crée en une commande :
+[docs/guides/traduire.md](../docs/guides/traduire.md).
+
 ## Écrire une extension de source
 
 Le contrat est dans `server/lib/source-interface.js` : un objet avec `id`,

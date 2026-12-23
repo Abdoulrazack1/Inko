@@ -86,7 +86,7 @@
 
         // ── Langue ──
         const langue = (() => { try { return localStorage.getItem('inko_lang') || 'fr'; } catch (e) { return 'fr'; } })();
-        cocher('bvLangue', langue === 'en' ? 'en' : 'fr');
+        cocher('bvLangue', carte.querySelector(`input[name="bvLangue"][value="${CSS.escape(langue)}"]`) ? langue : 'fr');
         carte.querySelectorAll('input[name="bvLangue"]').forEach((r) => r.addEventListener('change', () => window.MH.setLang?.(r.value)));
 
         // ── Thème ──

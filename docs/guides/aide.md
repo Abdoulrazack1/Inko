@@ -72,6 +72,21 @@ pas « Linda ». Dans les réglages de lecture, **Remplacements de noms…** mon
 la liste, une ligne par remplacement (`Ancien → Nouveau`), pour la série ou
 pour toute la source. Effacez une ligne pour revenir au texte d'origine.
 
+## Changer la langue des menus
+
+<!-- thème : Appareils et sauvegardes -->
+
+Ouvre **Paramètres › Lecture et apparence**, puis choisis dans **Langue de
+l’interface**. La page change tout de suite, sans perdre ta place. Au premier
+lancement, l'assistant pose la même question.
+
+Le français et l'anglais sont complets. L'espagnol, le portugais, l'allemand et
+l'italien ne le sont pas encore : les écrans principaux sont traduits, et le
+reste s'affiche en anglais.
+
+Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
+avec **Langue de lecture**.
+
 ## Écouter un roman, écran éteint compris
 <!-- thème : Romans -->
 

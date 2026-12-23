@@ -50,6 +50,20 @@
     MH.lang = langueAdresse || (() => { try { return localStorage.getItem(KEY) || 'fr'; } catch (e) { return 'fr'; } })();
     MH.t = (k, fb) => dict[k] || fb || k;
 
+    // A11-02 : les autres langues vivent dans `assets/i18n/<code>.json`, au
+    // même format qu'en.json. Elles peuvent être incomplètes : ce qui manque
+    // s'affiche en anglais. `langues.json` dit lesquelles existent et où elles
+    // en sont ; `scripts/qualite/check-langues.js` l'écrit.
+    let fiche = null;                 // { nom, locale, et } de la langue chargée
+    let listeLangues = null;
+    const LANGUES_SURES = [{ code: 'fr', nom: 'Français', taux: 100 }, { code: 'en', nom: 'English', taux: 100 }];
+    MH.langues = () => (listeLangues ||= fetch('/assets/i18n/langues.json').then((r) => r.json())
+        .then((l) => (Array.isArray(l) ? l : LANGUES_SURES))
+        .catch(() => { listeLangues = null; return LANGUES_SURES; }));
+    MH.locale = () => (fiche && fiche.locale) || (MH.lang === 'en' ? 'en-GB' : 'fr-FR');
+    /** « Alex », « Alex et Sam », « Alex, Lou et Sam ». */
+    MH.enumerer = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ((fiche && fiche.et) || (MH.lang === 'en' ? ' and ' : ' et ')) + l[l.length - 1]);
+
     // Audit I18N-05 : revenir au français imposait un rechargement complet —
     // « les textes déjà traduits ne peuvent pas être détraduits de façon
     // fiable ». C'était vrai tant qu'on ne gardait aucune trace de l'original.
@@ -57,9 +71,11 @@
     // au français devient une simple restauration, sans perdre l'état de la
     // page (position de lecture, filtres, panneaux ouverts).
     // WeakMap : aucune fuite, les nœuds retirés du DOM sont collectés.
-    const original = new WeakMap();   // nœud texte → chaîne française
-    const originalAttr = new WeakMap(); // élément → { attribut: valeur française }
-    let docTitleFr = null;            // titre de page d'origine
+    // On garde aussi ce qu'on a affiché : un texte que l'app a changé depuis
+    // n'est ni « déjà traduit », ni à remettre dans son ancienne version.
+    const original = new WeakMap();   // nœud texte → { fr, vu } (élément data-i18n → français)
+    const originalAttr = new WeakMap(); // élément → { attribut: { fr, vu } }
+    let titre = null;                 // { fr, vu } du titre de la page
 
     // « Retour (Paramètres) », « vue à l'instant » : ce qu'un motif capture est
     // parfois un texte de l'app. Entre guillemets, c'est un titre ou un nom
@@ -133,16 +149,17 @@
         const walker = doc.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, null);
         let n;
         while ((n = walker.nextNode())) {
-            const src = original.get(n);
-            if (src !== undefined && n.nodeValue !== src) n.nodeValue = src;
+            const o = original.get(n);
+            if (o && n.nodeValue === o.vu) { original.delete(n); n.nodeValue = o.fr; }
         }
         (root || document).querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(el => {
             const saved = originalAttr.get(el);
             if (!saved) return;
-            for (const [a, v] of Object.entries(saved)) {
-                if (el.getAttribute(a) !== v) el.setAttribute(a, v);
-            }
+            originalAttr.delete(el);
+            for (const [a, o] of Object.entries(saved)) if (el.getAttribute(a) === o.vu) el.setAttribute(a, o.fr);
         });
+        if (titre && document.title === titre.vu) document.title = titre.fr;
+        titre = null;
     }
     MH.trText = trText;
 
@@ -230,12 +247,13 @@
     function trAttrs(el) {
         for (const a of ATTRS) {
             const v = el.getAttribute(a);
-            if (v) {
+            const saved = originalAttr.get(el) || {};
+            if (v && saved[a]?.vu !== v) {
                 const t = accorder(trText(v), '', 'en');
                 if (t !== v) {
                     // Mémorise la valeur française avant de l'écraser (I18N-05)
-                    const saved = originalAttr.get(el) || {};
-                    if (saved[a] === undefined) { saved[a] = v; originalAttr.set(el, saved); }
+                    saved[a] = { fr: v, vu: t };
+                    originalAttr.set(el, saved);
                     el.setAttribute(a, t);
                 }
             }
@@ -243,9 +261,11 @@
     }
     // Applique une traduction à un nœud texte en gardant l'original (I18N-05)
     function applyText(node) {
-        const t = accorder(trText(node.nodeValue), '', 'en');
-        if (t === node.nodeValue) return;
-        if (!original.has(node)) original.set(node, node.nodeValue);
+        const v = node.nodeValue;
+        if (original.get(node)?.vu === v) return;   // déjà traduit, et pas changé depuis
+        const t = accorder(trText(v), '', 'en');
+        if (t === v) return;
+        original.set(node, { fr: v, vu: t });
         node.nodeValue = t;
     }
     function translateTree(root) {
@@ -322,10 +342,9 @@
                         scheduleFlush();
                     }
                 } else if (m.type === 'characterData') {
-                    // trText est idempotent (une chaîne déjà anglaise ne matche plus) :
-                    // pas de boucle possible.
-                    const t = accorder(trText(m.target.nodeValue), '', 'en');
-                    if (t !== m.target.nodeValue) m.target.nodeValue = t;
+                    // Notre propre écriture revient ici : applyText reconnaît le
+                    // texte qu'il vient de poser, donc pas de boucle possible.
+                    applyText(m.target);
                 } else if (m.type === 'attributes' && m.target.nodeType === 1) {
                     trAttrs(m.target);
                 }
@@ -370,11 +389,9 @@
         if (active) {
             translateTree(r === document ? document.body : r);
             // Mémorise le titre français avant de le traduire (audit I18N-05)
-            const tt = trText(document.title);
-            if (tt !== document.title) {
-                if (docTitleFr === null) docTitleFr = document.title;
-                document.title = tt;
-            }
+            const v = document.title;
+            const tt = titre && titre.vu === v ? v : trText(v);
+            if (tt !== v) { titre = { fr: v, vu: tt }; document.title = tt; }
         }
     };
 
@@ -383,15 +400,52 @@
     const precision = (re) => re.source.replace(/\((?:\?:)?[^()]*\)[?*+]?/g, '').replace(/[\\^$?]/g, '').length;
     const sansMarque = (motif) => motif.replace(/\\\((s|x)\\\)/g, '(?:\\($1\\)|$1)?');
 
-    MH.loadI18n = async (lang) => {
+    const lireDictionnaire = async (code) => (await fetch('/assets/i18n/' + code + '.json')).json();
+
+    /** L'anglais, puis ce que la langue choisie en a déjà traduit par-dessus. */
+    async function dictionnaire(lang) {
+        const en = await lireDictionnaire('en');
+        if (lang === 'en' || lang === PSEUDO) return en;
+        let l;
+        try { l = await lireDictionnaire(lang); } catch (e) { window.MH?.err?.('i18n.js', e); return en; }
+        const motifs = new Map(l.patterns || []);
+        return {
+            langue: l.langue,
+            keys: { ...en.keys, ...l.keys },
+            strings: { ...en.strings, ...l.strings },
+            patterns: (en.patterns || []).map(([m, t]) => [m, motifs.get(m) ?? t]),
+        };
+    }
+
+    // La page, l'en-tête et le choix de la langue demandent chacun leur
+    // chargement. Le dernier choix gagne : une réponse en retard ne ramène pas
+    // la langue d'avant.
+    let enCharge = null;              // { lang, promesse }
+    MH.loadI18n = (lang) => {
         lang = lang || MH.lang || 'fr';
-        active = lang !== 'fr';
-        if (active) {
+        if (!/^[a-z]{2}$|^pseudo$/.test(lang)) lang = 'fr';
+        if (enCharge && enCharge.lang === lang) return enCharge.promesse.then(() => { if (MH.lang === lang) MH.applyI18n(document); });
+        const moi = enCharge = { lang };
+        moi.promesse = charger(lang, () => enCharge === moi);
+        return moi.promesse;
+    };
+
+    async function charger(lang, toujoursVoulue) {
+        // D'une langue à l'autre, on repasse par le français : c'est de lui, et
+        // de lui seul, que partent toutes les traductions.
+        // `active` reste éteint jusqu'à l'arrivée du nouveau dictionnaire : la
+        // restauration ne doit pas être retraduite avec l'ancien.
+        const avant = active;
+        active = false;
+        if (avant) restoreOriginals(document.body);
+        fiche = null;
+        if (lang !== 'fr') {
             try {
                 // La pseudo-langue part du dictionnaire anglais pour savoir
                 // QUELS textes sont ceux de l'interface, puis les allonge.
-                const res = await fetch('/assets/i18n/' + (lang === PSEUDO ? 'en' : lang) + '.json');
-                const data = await res.json();
+                const data = await dictionnaire(lang);
+                if (!toujoursVoulue()) return;
+                fiche = data.langue || null;
                 dict = data.keys || data;
                 strMap = data.strings || {};
                 if (lang === PSEUDO) {
@@ -413,22 +467,20 @@
                     // Le motif qui dit le plus de mots passe d'abord : « Modifier (.+) »
                     // n'attrape plus « Modifier le raccourci (.+) ».
                     .sort((a, b) => precision(b[0]) - precision(a[0]));
-            } catch (e) { dict = {}; strMap = {}; patterns = []; normMap = {}; active = false; }
+                active = true;
+            } catch (e) {
+                if (!toujoursVoulue()) return;
+                enCharge = null;   // rien n'est venu : le prochain appel réessaie
+                dict = {}; strMap = {}; patterns = []; normMap = {};
+            }
         } else {
             dict = {}; strMap = {}; patterns = []; normMap = {};
         }
         MH.lang = lang;
         try { document.documentElement.lang = lang === PSEUDO ? 'fr-XA' : lang; } catch (e) { window.MH?.err?.('i18n.js', e); }
-        // Audit I18N-05 : en repassant au français, on restaure les textes
-        // d'origine mémorisés au lieu de recharger la page. Le titre revient
-        // aussi à sa valeur source.
-        if (!active) {
-            restoreOriginals(document.body);
-            if (docTitleFr !== null) { document.title = docTitleFr; docTitleFr = null; }
-        }
         MH.applyI18n(document);
         if (active) startObserver();
-    };
+    }
 
     MH.setLang = async (lang) => {
         try { localStorage.setItem(KEY, lang); } catch (e) { window.MH?.err?.('i18n.js', e); }
@@ -439,15 +491,21 @@
         window.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang } }));
     };
 
-    // Sélecteur de langue (footer ou ailleurs) — délégué, une seule fois
-    document.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-setlang]');
-        if (!b) return;
-        e.preventDefault();
-        const lang = b.getAttribute('data-setlang');
-        MH.setLang(lang);
-        MH.toast?.(lang === 'en' ? 'Language: English' : 'Langue : Français');
-    });
+    /* Le choix de la langue : tout `<select data-langues>` se remplit avec les
+       langues qui existent, et change la page au même instant. Une langue
+       encore incomplète le dit dans son nom. */
+    MH.choixLangue = async (racine = document) => {
+        const listes = [...racine.querySelectorAll('select[data-langues]')];
+        if (!listes.length) return;
+        const langues = await MH.langues();
+        for (const s of listes) {
+            s.replaceChildren(...langues.map((l) => Object.assign(document.createElement('option'),
+                { value: l.code, textContent: l.taux < 90 ? `${l.nom} · en partie` : l.nom, lang: l.code })));
+            if (langues.some((l) => l.code === MH.lang)) s.value = MH.lang;
+        }
+    };
+    document.addEventListener('change', (e) => { if (e.target.matches?.('select[data-langues]')) MH.setLang(e.target.value); });
+    window.addEventListener('i18n:change', () => document.querySelectorAll('select[data-langues]').forEach((s) => { s.value = MH.lang; }));
 
     // Amorçage autonome : traduit dès que le DOM initial est prêt, même sur les
     // pages qui n'appellent pas MH.initPage (localreader.html).
