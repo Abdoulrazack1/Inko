@@ -62,7 +62,7 @@
         o.suivies?.(items.map((m) => ({ lien: m.rang, annee: m.annee, fav: suivie(m) })).filter((x) => x.fav));
         const rangee = o.bloc.querySelector('.sim-grid');
         rangee.innerHTML = MH.html`${items.map((m, i) => carte(m, i, suivie(m)))}`;
-        o.bloc.style.display = '';
+        o.bloc.hidden = false;
         // Les cartes sans `data-idx` (anime, déjà suivies) gardent leur lien.
         new IntersectionObserver((es, io) => {
             if (!es.some((e) => e.isIntersecting)) return;

@@ -33,7 +33,7 @@ html:is([data-theme="dark"], [data-theme="amoled"]):not([data-papier]) .novel-wr
 /* Un livre ouvert n'a ni pied de site ni bouton « haut de page » : la barre du
    bas et la touche Début y mènent. */
 .page-body #footer-slot { display: none; }
-.page-body #btnBackTop { display: none !important; }   /* son `display` est posé en ligne */
+.page-body #btnBackTop { display: none; }
 
 /* Zone de lecture — les variables sont pilotées par lecture.js */
 .novel-wrap {

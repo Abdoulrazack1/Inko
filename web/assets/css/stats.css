@@ -174,7 +174,8 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
    entre deux couleurs, une légende en encre. */
 .st-part { display: flex; gap: var(--sp-0); height: 40px; margin-bottom: var(--sp-4); overflow: hidden; border-radius: var(--r-controle); }
 .st-legende { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: 0; padding: 0; list-style: none; font-size: var(--t-s); color: var(--text2); }
-.st-legende i { display: inline-block; width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: var(--r-trait); }
+.st-part i, .sd-pile i { flex: var(--n); background: var(--teinte); }
+.st-legende i { display: inline-block; background: var(--teinte); width: 10px; height: 10px; margin-right: var(--sp-2); border-radius: var(--r-trait); }
 .st-legende b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-legende + .st-note { margin-top: var(--sp-3); }
 .sd-barres { --plot: 132px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; min-height: calc(var(--plot) + 44px); margin-bottom: var(--sp-4); }
@@ -235,7 +236,7 @@ html[data-encre] .sr-rang { color: var(--bg); }
 .so-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 .so-atteint .so-texte { color: var(--green-text, var(--green)); font-weight: 600; }
 .so-barre { height: var(--jauge-epaisse, 8px); border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; margin-top: var(--sp-2); }
-.so-barre span { display: block; height: 100%; background: var(--accent); transition: width var(--transition2); }
+.so-barre span { display: block; width: var(--part); height: 100%; background: var(--accent); transition: width var(--transition2); }
 .so-form { display: grid; gap: var(--sp-3); }
 .so-form label { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .so-aide { font-size: var(--t-xs); color: var(--text3); margin: 0; }

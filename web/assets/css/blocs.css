@@ -28,6 +28,9 @@
 @media (pointer: coarse) { .nt-geste { width: 44px; height: 44px; } }
 .nt-cloche-tete { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-5); background: var(--bg2); border-bottom: 1px solid var(--border); }
 .nt-cloche-tete strong { flex: 1; font-family: var(--font-head); font-size: var(--t-m); }
+.notif-wrap { position: relative; display: inline-flex; }
+#notifDropdown { position: absolute; top: 44px; right: 0; z-index: 200; width: min(380px, 92vw); max-height: min(560px, 76vh); overflow-y: auto; border: 1px solid var(--border); border-radius: var(--r-carte); background: var(--bg2); box-shadow: var(--e-flottant); }
+#notifBadge { position: absolute; top: 1px; right: 1px; min-width: 16px; height: 16px; padding: 0 var(--sp-1); border-radius: var(--r-pastille); background: var(--hanko); color: var(--sur-aplat-fixe); font-size: var(--t-xs); font-weight: 700; line-height: 16px; text-align: center; }
 #notifDropdown > .nt-item { padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-5); }
 #notifDropdown > .nt-item:hover { background: var(--bg3); }
 
@@ -102,3 +105,55 @@ html[data-theme="contrast"] .chemin, html[data-encre] .chemin { border: 1px soli
 .th-carte { fill: var(--th-carte); }
 .th-encre { fill: var(--th-encre); }
 .th-accent { fill: var(--accent); }
+
+/* L’aperçu d’une série au survol de sa carte (card-hover.js). */
+.survol { position: fixed; z-index: 9998; width: 340px; max-width: 86vw; border-radius: var(--r-carte); background: var(--bg2); color: var(--text); box-shadow: var(--e-flottant); overflow: hidden; opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity var(--transition), transform var(--transition); }
+.survol.vu { opacity: 1; transform: none; pointer-events: auto; }
+.survol-tete { display: flex; gap: var(--sp-4); padding: var(--sp-4); }
+.survol img { flex: none; align-self: flex-start; width: 92px; aspect-ratio: var(--carte-ratio); border-radius: var(--r-controle); object-fit: cover; background: var(--bg4); }
+.survol-texte { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; color: var(--text2); font-size: var(--t-s); }
+.survol-texte b { color: var(--text); font-size: var(--t-m); font-weight: 600; line-height: 1.3; }
+.survol-faits { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-0) var(--sp-3); }
+.survol-statut { font-weight: 600; }
+.survol-genres { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: auto; padding-top: var(--sp-2); }
+.survol-genres i { padding: var(--sp-0) var(--sp-2); border-radius: var(--r-pastille); background: var(--bg4); color: var(--text); font-size: var(--t-xs); font-style: normal; }
+.survol p { margin: 0; padding: 0 var(--sp-4) var(--sp-4); color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+html[data-theme="contrast"] .survol, html[data-encre] .survol { border: 1px solid var(--text); box-shadow: none; }
+
+/* Une annonce (MH.annonce) : une carte en bas de page, au-dessus des onglets
+   et du lecteur de musique, sous les panneaux et les feuilles. `bottom` est
+   doublé : le WebView d'Android 8 jette env(). */
+#mh-annonces { position: fixed; right: var(--sp-5); bottom: 24px; bottom: calc(24px + var(--mh-dock-h, 0px)); z-index: 96; display: flex; flex-direction: column; gap: var(--sp-3); width: min(420px, calc(100vw - 48px)); }
+.annonce { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); color: var(--text); box-shadow: var(--e-flottant); animation: annonce var(--transition2) both; }
+.annonce p { margin: 0; font-size: var(--t-s); line-height: 1.5; }
+.annonce a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.annonce > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
+.annonce[data-ton="alerte"] { border-left: 4px solid var(--hanko); }
+html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px solid var(--text); box-shadow: none; animation: none; }
+@keyframes annonce {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@media (max-width: 1024px) {
+  #mh-annonces { right: var(--page-cote); left: var(--page-cote); bottom: 76px; bottom: calc(var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--sp-3) + env(safe-area-inset-bottom, 0px)); width: auto; max-width: 560px; margin: 0 auto; }
+  .annonce > div > * { flex: 1; min-height: 44px; }
+}
+
+/* Rien ne s'utilise avant l'accord, pas même le temps d'un chargement (eula.js). */
+.eula-attente { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99998; display: grid; place-items: center; background: var(--bg); }
+
+/* Le retour en haut, au-dessus des onglets et du lecteur de musique. `bottom`
+   est doublé : le WebView d'Android 8 jette env(). */
+#btnBackTop { position: fixed; right: 20px; bottom: 20px; z-index: 900; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--text); color: var(--bg); box-shadow: var(--e-souleve); cursor: pointer; translate: 0 calc(-1 * var(--mh-dock-h, 0px)); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity var(--transition), transform var(--transition); }
+#btnBackTop.vu { opacity: 1; transform: none; pointer-events: auto; }
+@media (max-width: 1024px) { #btnBackTop { bottom: 80px; bottom: calc(var(--mh-barre-onglets, 64px) + env(safe-area-inset-bottom, 0px) + 16px); } }
+
+/* La recherche de l'en-tête. */
+#searchOptAll { justify-content: center; border-top: 1px solid var(--border); color: var(--accent-text); font-size: var(--t-s); font-weight: 500; }
+.search-erreur { padding: var(--sp-4); color: var(--red-text); font-size: var(--t-s); text-align: center; }
+
+/* L'échelle d'assiduité (global.css), la même du calendrier à sa légende. */
+[data-niveau="0"] { background: var(--hm0); }
+[data-niveau="1"] { background: var(--hm1); }
+[data-niveau="2"] { background: var(--hm2); }
+[data-niveau="3"] { background: var(--hm3); }
+[data-niveau="4"] { background: var(--hm4); }

@@ -449,6 +449,18 @@ html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--af
 
 .sidebar-rating,
 .sidebar-note { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+#ratingBody { margin-top: var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+.note-moyenne { margin-bottom: var(--sp-3); }
+.note-moyenne strong { color: var(--text); font-size: var(--t-m); }
+#anilistScore { margin: calc(-1 * var(--sp-1)) 0 var(--sp-3); }
+#rateHint { margin-top: var(--sp-2); }
+#noteStatus { color: var(--text2); font-size: var(--t-xs); }
+#noteArea, #reviewText { width: 100%; min-height: 80px; margin-top: var(--sp-2); line-height: 1.5; resize: vertical; }
+.my-review { margin-top: var(--sp-4); }
+.my-review > label { color: var(--text); font-weight: 600; }
+.my-review-gestes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
+.bloc-sous { margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); }
+.liens-tags { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-1) 0 var(--sp-2); }
 .sidebar-block-header {
   display: flex;
   justify-content: space-between;
@@ -648,6 +660,16 @@ html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--af
 }
 .comment-empty { color: var(--text3); font-size: var(--t-s); padding: var(--sp-2) var(--sp-0); }
 .comment-item { display: flex; gap: var(--sp-3); }
+.comment-reponse { margin-left: var(--sp-7); }
+.comment-actions { display: flex; gap: var(--sp-4); margin-top: var(--sp-1); }
+.comment-act { min-height: 32px; padding: 0; border: 0; background: none; color: var(--text2); font: inherit; font-size: var(--t-s); cursor: pointer; }
+.comment-act:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.comment-act--danger { color: var(--red-text); }
+.comment-signale { color: var(--red-text); font-size: var(--t-xs); }
+.comment-plus { display: flex; margin: var(--sp-3) auto 0; }
+.comment-reponse-boite { margin-top: var(--sp-2); }
+.comment-reponse-boite > div { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); margin-top: var(--sp-2); }
+.comment-reponse-boite .comment-opt { margin-right: auto; }
 .comment-avatar {
   flex-shrink: 0;
   width: 36px;
@@ -693,6 +715,7 @@ html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--af
 }
 .rate-star-bg   { color: var(--bg4); }
 .rate-star-fill {
+  width: var(--part);
   position: absolute; inset: 0; overflow: hidden;
   color: #d98a00;               /* assombri : #f59e0b tombait sous AA sur fond clair */
   white-space: nowrap;
@@ -777,7 +800,8 @@ html[data-encre] .serie-hero--affiche .btn-lib, html[data-encre] .serie-hero--af
 .sim-lien { font-size: var(--t-xs); font-weight: 700; margin-top: 6px; color: var(--accent-text, var(--accent)); }
 .sim-lien + .sim-nom { margin-top: 0; }
 .sim-detail { font-size: var(--t-xs); color: var(--text3); }
-.sim-badge { display: none; font-size: var(--t-xs); font-weight: 700;
+.sim-badge:empty { display: none; }
+.sim-badge { font-size: var(--t-xs); font-weight: 700;
     color: var(--green-text, var(--green)); margin-top: var(--sp-0); }
 
 /* Choix d'un téléchargement : combien, et combien ça pèse. */

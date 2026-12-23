@@ -62,7 +62,10 @@
 .last-read-chap { font-size: var(--t-s); color: var(--text2); margin: var(--sp-1) 0; }
 .last-read-progress { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
 .last-read-bar { flex: 1; height: var(--jauge-normale); background: var(--bg4); border-radius: var(--r-pastille); }
-.last-read-fill { height: 100%; background: var(--orange); border-radius: var(--r-pastille); }
+.last-read-fill { width: var(--part, 0%); height: 100%; background: var(--orange); border-radius: var(--r-pastille); }
+.last-read-info > .btn { margin-top: var(--sp-3); }
+.pf-rien { padding: var(--sp-3) 0; color: var(--text2); font-size: var(--t-s); line-height: 1.6; }
+.pf-legende { color: var(--text2); font-size: var(--t-s); }
 .last-read-progress span { font-size: var(--t-xs); color: var(--text2); }
 
 .goal-card { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
@@ -70,6 +73,9 @@
 .goal-title .btn { margin-block: calc(-1 * var(--sp-2)); }
 .goal-ring-wrap { position: relative; width: 112px; height: 112px; }
 .goal-ring { width: 100%; height: 100%; }
+#goalRingFill { transition: stroke-dashoffset var(--transition3); }
+.goal-label, .goal-sub { font-size: var(--t-s); text-align: center; }
+.goal-sub { color: var(--text2); }
 .goal-ring-text {
   position: absolute; inset: 0;
   display: flex; align-items: center; justify-content: center;
@@ -101,9 +107,8 @@
 .heatmap-cell {
   aspect-ratio: 1;
   border-radius:  var(--r-trait);
-  background: var(--hm0);
 }
-.heatmap-legend { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+.heatmap-legend { display: flex; align-items: center; gap: var(--sp-2); justify-content: flex-end; color: var(--text2); font-size: var(--t-xs); }
 .heatmap-legend-boxes { display: flex; gap: var(--sp-1); }
 .heatmap-legend-boxes div { width: 11px; height: 11px; border-radius:  var(--r-trait); }
 
@@ -120,7 +125,7 @@
 .genre-bar-label span:first-child { color: var(--text2); }
 .genre-bar-label span:last-child  { color: var(--text3); font-size: var(--t-xs); }
 .genre-bar-track { height: var(--jauge-epaisse); background: var(--bg4); border-radius: var(--r-pastille); }
-.genre-bar-fill  { height: 100%; background: var(--accent); border-radius: var(--r-pastille); transition: width var(--transition3); }
+.genre-bar-fill  { width: var(--part); height: 100%; background: var(--accent); border-radius: var(--r-pastille); transition: width var(--transition3); }
 
 .badges-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: var(--sp-3); }
 .badge-item { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); font-size: var(--t-s); text-align: center; }
@@ -133,7 +138,7 @@
 .succes-eu .succes-ico { background: var(--accent); color: var(--sur-couleur); }
 .succes .succes-etat { color: var(--green-text); font-weight: 600; }
 .succes-barre { height: var(--jauge-epaisse); margin: var(--sp-1) 0; border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; }
-.succes-barre span { display: block; height: 100%; background: var(--accent); }
+.succes-barre span { display: block; width: var(--part); height: 100%; background: var(--accent); }
 .succes-compte { color: var(--text3); font-size: var(--t-s); }
 
 /* ── Favoris ────────────────────────────────────────────────── */
@@ -161,7 +166,7 @@
 .history-entry-title { font-size: var(--t-m); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .history-entry-chap  { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-0); }
 .history-entry-time  { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-0); }
-.history-entry-status { font-size: var(--t-xs); color: var(--text2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.history-entry-status { text-decoration: none; font-size: var(--t-xs); color: var(--text2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .history-entry-status:hover { color: var(--text); }
 
 /* Friends / Review */
@@ -241,7 +246,6 @@
 .history-mini-cell {
   width: 14px; height: 14px;
   border-radius:  var(--r-trait);
-  background: var(--bg4);
 }
 
 .history-main-row { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--sp-5) var(--sp-7); align-items: start; }
@@ -260,7 +264,7 @@
 .timeline-info { flex: 1; min-width: 0; }
 .timeline-manga-name { font-size: var(--t-s); font-weight: 600; }
 .timeline-chap { font-size: var(--t-xs); color: var(--text2); margin-top: 1px; }
-.timeline-status { font-size: var(--t-xs); font-weight: 500; flex-shrink: 0; }
+.timeline-status { text-decoration: none; font-size: var(--t-xs); font-weight: 500; flex-shrink: 0; }
 
 /* Suppression ciblée d'une ligne d'historique (audit AMEL-112).
    Discrète au repos : c'est une action rare et irréversible, elle ne doit pas
@@ -287,7 +291,7 @@
 .top-series-item { display: flex; align-items: center; gap: 10px; padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); }
 .top-series-item:last-child { border-bottom: none; }
 .top-series-item:first-child { padding-top: 0; }
-.top-series-item img { width: 36px; height: 54px; object-fit: cover; }
+.top-series-item img { flex: none; width: 36px; height: 54px; border-radius: var(--r-trait); object-fit: cover; background: var(--bg4); }
 .top-series-name { font-size: var(--t-s); font-weight: 500; }
 .top-series-count { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-0); }
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
@@ -334,7 +338,7 @@
   .goal-card .goal-title { grid-column: 1 / -1; }
   .goal-card .goal-title .btn { margin-block: calc(-1 * var(--sp-2)); }
 .goal-ring-wrap { grid-row: 2 / 4; margin: 0; }
-  .goal-card :is(.goal-label, .goal-sub) { text-align: left !important; }
+  .goal-card :is(.goal-label, .goal-sub) { text-align: left; }
   .goal-card .goal-label { align-self: end; }
   .goal-card .goal-sub { align-self: start; }
   .overview-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-4); }
@@ -381,7 +385,7 @@
 .notes-distribution { margin: 0 0 var(--sp-4); padding-bottom: 14px; border-bottom: 1px solid var(--border); }
 .notes-barres { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; height: 120px; align-items: end; }
 .notes-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.notes-barre { width: 100%; min-height: 2px; border-radius:  var(--r-trait) 4px 0 0; background: color-mix(in srgb, var(--amber-text, #e0a82e) 45%, transparent); }
+.notes-barre { height: var(--part); width: 100%; min-height: 2px; border-radius:  var(--r-trait) 4px 0 0; background: color-mix(in srgb, var(--amber-text, #e0a82e) 45%, transparent); }
 .notes-barre.mode { background: var(--amber-text, #e0a82e); }
 .notes-cnt { font-size: var(--t-xs); color: var(--text3); margin-bottom: var(--sp-0); }
 .notes-val { font-size: var(--t-xs); color: var(--text2); margin-top: var(--sp-1); }
@@ -390,8 +394,25 @@
 .profil-pas-charge { color: var(--text3); font-size: var(--t-s); grid-column: 1 / -1; }
 
 /* CPT-14 : photo de profil importée. */
-.ep-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.ep-photo-titre { font-size: var(--t-xs); color: var(--text2); flex-basis: 100%; }
+.ep-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-3) 0 var(--sp-5); }
+.ep-avatar { display: grid; place-items: center; width: 72px; height: 72px; margin-right: var(--sp-2); overflow: hidden; border-radius: 50%; background: var(--accent); color: var(--sur-couleur); font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; }
+.ep-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ep-ligne { display: grid; gap: var(--sp-1); margin-bottom: var(--sp-4); color: var(--text2); font-size: var(--t-s); }
+.ep-ligne .champ { width: 100%; }
+.ep-emojis { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: var(--sp-1); }
+.ep-emoji { height: 44px; padding: 0; border: 0; border-radius: var(--r-controle); background: none; font-size: var(--t-xl); line-height: 1; cursor: pointer; }
+.ep-emoji:hover { background: var(--bg3); }
+.ep-emoji[aria-pressed="true"] { background: var(--bg4); outline: 2px solid var(--text); outline-offset: -2px; }
+
+/* Mes avis : la couverture, la note, ce que j'en ai écrit. */
+.mon-avis { display: flex; gap: var(--sp-4); padding: var(--sp-4) 0; }
+.mon-avis img { display: block; width: 64px; aspect-ratio: var(--carte-ratio); border-radius: var(--r-trait); object-fit: cover; background: var(--bg4); }
+.mon-avis > div { min-width: 0; }
+.mon-avis-titre { color: var(--text); font-weight: 600; text-decoration: none; }
+.mon-avis-titre:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mon-avis-note { margin: var(--sp-1) 0; color: var(--amber-text); font-size: var(--t-s); }
+.mon-avis blockquote { max-width: 68ch; margin: 0; color: var(--text); font-size: var(--t-m); line-height: 1.55; overflow-wrap: anywhere; }
+.mon-avis small { display: block; margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-xs); }
 
 /* CPT-14 : recadrer la photo de profil — un carré, la zone gardée en cercle. */
 .recadrage { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }

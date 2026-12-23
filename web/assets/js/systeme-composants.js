@@ -145,7 +145,7 @@
             id: 'jauges', nom: 'Jauge', forme: 'lignes',
             quand: 'Trois épaisseurs : sous une couverture, dans une liste, pour un objectif.',
             etats: [['Mince', '--jauge-fine', 28], ['Normale', '--jauge-normale', 54], ['Épaisse', '--jauge-epaisse', 82]].map(([nom, jeton, part]) =>
-                [nom, MH.html`<div class="jauge" style="--jauge-epaisseur:var(${jeton})" role="progressbar" aria-label="${nom}" aria-valuenow="${part}" aria-valuemin="0" aria-valuemax="100"><div style="width:${part}%"></div></div>`]),
+                [nom, MH.html`<div class="jauge" style="--jauge-epaisseur:var(${jeton})" role="progressbar" aria-label="${nom}" aria-valuenow="${part}" aria-valuemin="0" aria-valuemax="100"><div style="--part:${part}%"></div></div>`]),
         },
         {
             id: 'attentes', nom: 'Attente', forme: 'lignes',

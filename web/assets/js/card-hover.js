@@ -26,68 +26,54 @@
         // Audit C2 : sémantique ARIA — la tooltip est annoncée par les
         // lecteurs d'écran via aria-describedby posé sur la carte active.
         tip.setAttribute('role', 'tooltip');
-        tip.style.cssText = `
-            position: fixed; z-index: 9998; width: 320px; max-width: 86vw;
-            background: var(--bg2, #141417); border: 1px solid var(--border2, rgba(255,255,255,.12));
-            border-radius: 12px; box-shadow: 0 16px 50px rgba(0,0,0,.55);
-            opacity: 0; transform: translateY(6px); pointer-events: none;
-            transition:opacity var(--transition),transform var(--transition); overflow: hidden;
-            font-family: var(--font-body, sans-serif);
-        `;
+        tip.className = 'survol';
         document.body.appendChild(tip);
         // Garde la tooltip ouverte si on la survole
-        tip.addEventListener('mouseenter', () => { clearTimeout(hideTimer); tip.style.pointerEvents = 'auto'; });
+        tip.addEventListener('mouseenter', () => { clearTimeout(hideTimer); });
         tip.addEventListener('mouseleave', hide);
         return tip;
     }
 
-    const statusMap = {
-        ongoing: ['#22c55e', 'En cours'], completed: ['#9ca3af', 'Terminé'],
-        hiatus: ['#f59e0b', 'En pause'], cancelled: ['#ef4444', 'Annulé'],
-    };
+    const STATUTS = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
 
     function renderLoading(card) {
         const t = ensureTip();
         const title = card.querySelector('.manga-card-title, .lib2-title, .trending-title, .top-title')?.textContent?.trim() || '';
         t.innerHTML = `
-            <div style="padding:16px">
-                <div style="font-weight:600;font-size:var(--t-m);margin-bottom:8px">${esc(title)}</div>
-                <div style="display:flex;align-items:center;gap:8px;color:var(--text3,#6b6b78);font-size:var(--t-s)">
-                    <span class="spinner-inline" style="width:13px;height:13px;border-width:1px"></span> Chargement…
+            <div class="survol-tete">
+                <div class="survol-texte">
+                    <b>${esc(title)}</b>
+                    <span class="survol-faits"><span class="spinner-inline petit"></span> Chargement…</span>
                 </div>
             </div>`;
     }
 
     function renderManga(m) {
         const t = ensureTip();
-        const [col, label] = statusMap[m.status] || ['#a8a8b3', m.status || '—'];
+        const statut = STATUTS[m.status] || m.status || '';
         const desc = (m.description || '').slice(0, 260);
         t.innerHTML = `
-            <div style="display:flex;gap:0">
-                <img src="${MH.cover(m.cover, m.coverThumb)}" alt=""
-                     style="width:96px;height:140px;object-fit:cover;flex-shrink:0;background:var(--bg4,#1f1f26)"
-                     data-repli="cacher">
-                <div style="padding:12px 14px;min-width:0">
-                    <div style="font-weight:700;font-size:var(--t-m);line-height:1.25;margin-bottom:5px">${esc(m.title)}</div>
-                    ${m.author ? `<div style="font-size:var(--t-xs);color:var(--text2,#a8a8b3);margin-bottom:6px">${esc(m.author)}</div>` : ''}
-                    <div style="display:flex;gap:8px;align-items:center;font-size:var(--t-xs);color:var(--text3,#6b6b78);margin-bottom:7px">
-                        <span style="color:${col};font-weight:600">● ${esc(label)}</span>
+            <div class="survol-tete">
+                <img src="${MH.cover(m.cover, m.coverThumb)}" alt="" data-repli="masquer">
+                <div class="survol-texte">
+                    <b>${esc(m.title)}</b>
+                    ${m.author ? `<span>${esc(m.author)}</span>` : ''}
+                    <span class="survol-faits">
+                        ${statut ? `<span class="survol-statut mc-status mc-${esc(m.status)}">${esc(statut)}</span>` : ''}
                         ${m.year ? `<span>${esc(m.year)}</span>` : ''}
-                        ${m.lastChapter ? `<span>Ch. ${esc(m.lastChapter)}</span>` : ''}
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:4px">
-                        ${(m.tags || []).slice(0, 4).map(g => `<span style="font-size:var(--t-xs);padding:1px 6px;background:var(--bg4,#1f1f26);border-radius:4px;color:var(--text2,#a8a8b3)">${esc(g)}</span>`).join('')}
-                    </div>
+                        ${m.lastChapter ? `<span>${esc(m.lastChapter)} chapitres</span>` : ''}
+                    </span>
+                    <span class="survol-genres">${(m.tags || []).slice(0, 4).map(g => `<i>${esc(g)}</i>`).join('')}</span>
                 </div>
             </div>
-            ${desc ? `<div style="padding:0 14px 14px;font-size:var(--t-s);line-height:1.5;color:var(--text2,#a8a8b3)">${esc(desc)}${m.description.length > 260 ? '…' : ''}</div>` : ''}
+            ${desc ? `<p>${esc(desc)}${m.description.length > 260 ? '…' : ''}</p>` : ''}
         `;
     }
 
     function position(card) {
         if (!tip) return;
         const r = card.getBoundingClientRect();
-        const tw = 320, th = tip.offsetHeight || 220;
+        const tw = tip.offsetWidth || 340, th = tip.offsetHeight || 220;
         let left = r.right + 10;
         if (left + tw > window.innerWidth - 8) left = r.left - tw - 10;   // bascule à gauche
         if (left < 8) left = Math.max(8, (window.innerWidth - tw) / 2);
@@ -97,11 +83,11 @@
         tip.style.top  = top + 'px';
     }
 
-    function show() { if (!tip) return; tip.style.opacity = '1'; tip.style.transform = 'translateY(0)'; }
+    function show() { tip?.classList.add('vu'); }
     function hide() {
         clearTimeout(showTimer);
         hideTimer = setTimeout(() => {
-            if (tip) { tip.style.opacity = '0'; tip.style.transform = 'translateY(6px)'; tip.style.pointerEvents = 'none'; }
+            tip?.classList.remove('vu');
             currentId = null;
         }, 120);
     }
@@ -171,7 +157,7 @@
     });
     // Échap ferme l'aperçu (attendu du pattern tooltip WAI-ARIA)
     document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && tip && tip.style.opacity === '1') hide();
+        if (e.key === 'Escape' && tip?.classList.contains('vu')) hide();
     });
-    window.addEventListener('scroll', () => { if (tip && tip.style.opacity === '1') hide(); }, { passive: true });
+    window.addEventListener('scroll', () => { if (tip?.classList.contains('vu')) hide(); }, { passive: true });
 })();

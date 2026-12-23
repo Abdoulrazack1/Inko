@@ -81,7 +81,7 @@
                     : 'La phrase choisie au moment de l’export.'}</div>
                 <input class="mh-modal-input" type="password" id="phrase1" autocomplete="new-password" placeholder="Phrase de passe" aria-label="Phrase de passe">
                 ${confirmer ? '<input class="mh-modal-input" type="password" id="phrase2" autocomplete="new-password" placeholder="La même, une seconde fois" aria-label="Confirmer la phrase de passe">' : ''}
-                <div class="mh-modal-msg" id="phraseErreur" role="alert" style="color:var(--hanko,#c0392b)"></div>
+                <div class="mh-modal-msg" id="phraseErreur" role="alert" data-ton="erreur"></div>
                 <div class="mh-modal-actions">
                     <button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>
                     <button type="submit" class="mh-modal-btn primary">${confirmer ? 'Chiffrer et exporter' : 'Déchiffrer'}</button>

@@ -16,6 +16,7 @@
   .cat-outils > .results-header { flex: 1 0 280px; margin: 0; }
 }
 .filter-section { position: relative; }
+.filter-section.sans-choix { display: none; }
 .filtre-ouvre, .cat-filtres > .filter-section > .filter-select {
   display: inline-flex; align-items: center; gap: var(--sp-2); height: 36px; padding: 0 var(--sp-3);
   border: 1px solid var(--border2); border-radius: var(--r-pastille); background: none; color: var(--text);
@@ -397,3 +398,6 @@
 .mh-feuille .filtre-ouvre { display: none; }
 .mh-feuille .cat-filtres > .filter-section > .filter-select { width: 100%; height: 44px; border-radius: var(--r-controle); }
 .mh-feuille .filter-tags { gap: var(--sp-2); }
+
+#aggMore, #catLoadMore { display: flex; margin: var(--sp-4) auto 0; }
+.filtres-vides { padding: var(--sp-2); color: var(--text2); font-size: var(--t-s); }

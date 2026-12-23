@@ -30,7 +30,7 @@
     const champ = document.getElementById('setSearch');
 
     cartes.forEach((c, i) => { if (!c.id) c.id = 'reglages-' + c.dataset.groupe + '-' + i; });
-    const visible = (c) => !c.hidden && c.style.display !== 'none' && !c.classList.contains('sr-filtre');
+    const visible = (c) => !c.hidden && !c.classList.contains('sr-filtre');
     const nom = (c) => c.querySelector('h2')?.textContent.trim() || '';
     const vuesDe = (groupe) => cartes.filter((c) => c.dataset.groupe === groupe && visible(c));
     const nomDe = (groupe) => nav.querySelector(`li[data-groupe="${groupe}"] b`)?.textContent || '';

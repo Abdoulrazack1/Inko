@@ -32,6 +32,6 @@ test('au plus huit lignes, chacune bornée ; rien si le corps est vide', () => {
 
 test('la confirmation d’installation montre les notes', () => {
     assert.ok(SRC.includes(String.raw`'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n')`));
-    assert.match(SRC, /bar\.querySelector\('#updDl'\)\.onclick = \(\) => MH\.appUpdates\.install\(r\);/);
+    assert.match(SRC, /id: 'updDl',[^\n]*faire: \(\) => MH\.appUpdates\.install\(r\)/);
     assert.match(SRC, /localStorage\.setItem\(CLE_MAJ, JSON\.stringify\(\{ latest, notes, at: Date\.now\(\) \}\)\)/);
 });

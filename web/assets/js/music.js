@@ -108,9 +108,9 @@
                 <button class="im-ico im-chev" id="im-exp" title="Agrandir" aria-label="Agrandir le lecteur" aria-expanded="false" aria-controls="im-content">${ICON.chevron}</button>
                 <button class="im-ico" id="im-min" title="Réduire en pastille" aria-label="Réduire le lecteur en pastille">${ICON.minus}</button>
                 <button class="im-ico im-x" id="im-close" title="Fermer et arrêter" aria-label="Fermer le lecteur et arrêter la musique">${ICON.close}</button>
-                <div class="im-progress" id="im-prog" style="display:none"><i></i></div>
+                <div class="im-progress" id="im-prog" hidden><i></i></div>
             </div>
-            <button class="im-pill" id="im-pill" title="Rouvrir le lecteur" aria-label="Rouvrir le lecteur musique">${ICON.note}<span class="peq" style="display:none"><i></i><i></i><i></i></span></button>`;
+            <button class="im-pill" id="im-pill" title="Rouvrir le lecteur" aria-label="Rouvrir le lecteur musique">${ICON.note}<span class="peq" hidden><i></i><i></i><i></i></span></button>`;
         document.body.appendChild(root);
         // `.im-bar`, `.im-panel` et l'hote media etaient captures ici dans
         // trois variables que personne ne relisait ensuite : le lecteur
@@ -404,7 +404,7 @@
             <button class="im-station" data-id="${st.id}" ${st.yt ? `data-yt="${st.yt}"` : ''}
                 style="background:linear-gradient(135deg,${st.g[0]},${st.g[1]})">
                 <span class="rd">${ICON.radio}</span>
-                <span class="eq" style="display:none"><i></i><i></i><i></i></span>
+                <span class="eq" hidden><i></i><i></i><i></i></span>
                 <span class="nm">${st.name}</span><span class="sb">${st.sub}</span>
             </button>`).join('') + `</div>`;
         c.querySelectorAll('.im-station').forEach(el => el.onclick = () => {
@@ -428,7 +428,7 @@
                 <button class="im-btn" id="im-pick" style="flex:1">${ICON.folder} Choisir des fichiers audio</button>
                 <button class="im-btn" id="im-shuffle" title="Mélanger" style="background:rgba(255,255,255,.1)">${ICON.shuffle}</button>
             </div>
-            <input type="file" id="im-file" accept="audio/*" multiple style="display:none">
+            <input type="file" id="im-file" accept="audio/*" multiple hidden>
             <div class="im-list" id="im-queue"></div>`;
         c.querySelector('#im-pick').onclick = () => c.querySelector('#im-file').click();
         c.querySelector('#im-file').onchange = e => {

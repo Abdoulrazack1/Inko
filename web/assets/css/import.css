@@ -32,7 +32,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-r-dit h2 { margin: 0; font-family: var(--font-head); font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .im-r-dit p { margin: var(--sp-2) 0 0; color: var(--text2); }
 .im-r-jauge { display: block; max-width: 340px; height: 4px; margin-top: var(--sp-4); overflow: hidden; border-radius: var(--r-pastille); background: var(--voile2); }
-.im-r-jauge i { display: block; height: 100%; border-radius: inherit; background: var(--accent-text); }
+.im-r-jauge i { display: block; width: var(--part); height: 100%; border-radius: inherit; background: var(--accent-text); }
 .im-r-dit .btn { min-height: 44px; margin-top: var(--sp-4); padding-inline: var(--sp-5); }
 @media (min-width: 1000px) {
   .im-haut:has(.im-reprise) { grid-template-columns: minmax(0, 1fr) 320px; }
@@ -52,7 +52,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-drop.vide .btn { min-height: 44px; padding-inline: var(--sp-5); }
 .im-drop.vide .im-adresse { grid-area: 4 / 1; }
 .im-drop.vide .im-rayon { grid-area: 1 / 2 / -1 / 3; align-self: end; display: flex; align-items: flex-end; margin: 0; padding: 0; list-style: none; }
-.im-rayon li { display: flex; align-items: center; justify-content: center; flex: none; border-radius: var(--r-trait) var(--r-trait) 0 0; background: #54545f; color: var(--sur-couleur); font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; letter-spacing: .04em; writing-mode: vertical-rl; transform-origin: 0 100%; transition: transform var(--transition2); }
+.im-rayon li { display: flex; align-items: center; justify-content: center; flex: none; width: var(--large); height: var(--haut); border-radius: var(--r-trait) var(--r-trait) 0 0; background: #54545f; color: var(--sur-couleur); font-family: var(--font-head); font-size: var(--t-m); font-weight: 700; letter-spacing: .04em; writing-mode: vertical-rl; transform-origin: 0 100%; transition: transform var(--transition2); }
 @supports (color: oklch(50% 0.1 40)) { .im-rayon li { background: oklch(.45 .1 var(--livre-h)); } }
 /* Deux filets en haut et en bas, comme sur une reliure. */
 .im-rayon li::before, .im-rayon li::after { flex: none; width: 60%; height: 6px; border: solid rgba(255,255,255,.45); border-width: 1px 0; content: ''; }
@@ -82,7 +82,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-q-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
 .im-q-tete h2 { margin: 0; color: var(--text); font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; }
 .im-q-bar { height: 3px; background: var(--bg4); }
-.im-q-bar i { display: block; height: 100%; background: var(--accent); transition: width var(--transition); }
+.im-q-bar i { display: block; width: var(--part); height: 100%; background: var(--accent); transition: width var(--transition); }
 .im-q-liste { max-height: 264px; margin: 0; padding: 0; overflow-y: auto; border-bottom: 1px solid var(--border); list-style: none; }
 .im-q-item { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-4); padding: var(--sp-3) 0; border-top: 1px solid var(--border); font-size: var(--t-s); }
 .im-q-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -112,7 +112,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 /* Le trait sous le titre EST la jauge : la place prise se lit sans une ligne de
    plus (audit AMEL-105). Au-delà de 85 %, il avertit. */
 .im-quota { height: 2px; background: var(--border); }
-.im-quota i { display: block; height: 100%; background: var(--text2); }
+.im-quota i { display: block; width: var(--part); height: 100%; background: var(--text2); }
 .im-quota-warn i { background: var(--red); }
 .im-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--grille-carte), 1fr)); gap: var(--sp-5) var(--grille-gouttiere); margin: var(--sp-5) 0 0; padding: 0; list-style: none; }
 .im-rien { margin: var(--sp-6) 0; color: var(--text2); text-align: center; }
@@ -124,7 +124,7 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 .im-nue b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow-wrap: anywhere; font-family: var(--font-head); font-size: var(--t-l); font-weight: 700; line-height: 1.15; }
 .im-nue i { color: rgba(255,255,255,.86); font-size: var(--t-xs); font-style: normal; text-transform: uppercase; }
 .im-avance { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: rgba(0, 0, 0, .45); }
-.im-avance i { display: block; height: 100%; background: var(--accent); }
+.im-avance i { display: block; width: var(--part); height: 100%; background: var(--accent); }
 /* Une série : deux tranches derrière la première couverture. */
 .im-pile .im-cover { margin: 10px 10px 0 0; box-shadow: 5px -5px 0 -1px var(--bg), 5px -5px 0 0 var(--border2), 10px -10px 0 -1px var(--bg), 10px -10px 0 0 var(--border2); }
 .im-meta { min-width: 0; padding-top: var(--sp-2); }

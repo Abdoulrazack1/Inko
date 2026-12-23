@@ -18,7 +18,7 @@
         if (!(d.total > 0) || !(d.libre >= 0)) return '';
         const pct = Math.max(0, Math.min(100, Math.round((1 - d.libre / d.total) * 100)));
         return MH.html`<div class="emplacement-place${d.alerte ? ' alerte' : ''}">
-            <span class="emplacement-jauge" role="meter" aria-label="Disque occupé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></span>
+            <span class="emplacement-jauge" role="meter" aria-label="Disque occupé" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="--part:${pct}%"></span></span>
             <span>${octets(d.libre)} libres sur ${octets(d.total)}${d.alerte ? ' · presque plein' : ''}</span></div>`;
     }
 
@@ -46,7 +46,7 @@
         const bas = r.dossiers.filter((d) => d.alerte);
         const alerte = bas.length ? MH.html`<p class="emplacement-alerte" role="status">Le disque est presque plein : il reste ${octets(Math.min(...bas.map((d) => d.libre)))}. Les sauvegardes et les imports risquent d'échouer. Libère de la place, ou déplace les fichiers importés sur un autre disque.</p>` : '';
         liste.innerHTML = String(alerte) + r.dossiers.map((d) => ligne(d, r.ouvrable)).join('');
-        carte.style.display = '';
+        carte.hidden = false;
         liste.onclick = async (ev) => {
             const b = ev.target.closest('button');
             if (!b) return;

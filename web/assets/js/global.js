@@ -431,9 +431,7 @@
             _liveRegion.setAttribute('role', 'status');
             _liveRegion.setAttribute('aria-live', 'polite');
             _liveRegion.setAttribute('aria-atomic', 'true');
-            // Masqué visuellement, lisible par les lecteurs d'écran
-            _liveRegion.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;' +
-                'padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
+            _liveRegion.className = 'sr-only';
             document.body.appendChild(_liveRegion);
         }
         // Réécrire la même chaîne ne déclenche pas d'annonce : on force le
@@ -930,6 +928,31 @@
         return { fermer };
     };
 
+    /**
+     * Une carte posée en bas de page, au-dessus des onglets et du lecteur de
+     * musique : elle reste jusqu'à un geste et ne pousse rien dans la page.
+     * @param {object} o  { id, texte (texte simple ou `MH.html`), ton: 'alerte',
+     *                      actions: [{ texte, faire, id, principal }] }
+     */
+    window.MH.annonce = function ({ id, texte, ton = '', actions = [] }) {
+        document.getElementById(id)?.remove();
+        let zone = document.getElementById('mh-annonces');
+        if (!zone) {
+            zone = document.createElement('div');
+            zone.id = 'mh-annonces';
+            document.body.appendChild(zone);
+        }
+        const el = document.createElement('div');
+        el.id = id;
+        el.className = 'annonce';
+        if (ton) el.dataset.ton = ton;
+        el.setAttribute('role', ton === 'alerte' ? 'alert' : 'status');
+        el.innerHTML = MH.html`<p>${texte}</p><div>${actions.map((a, i) => MH.html`<button type="button" class="btn ${a.principal ? 'btn-primary' : i ? 'btn-ghost' : 'btn-secondary'} btn-sm" id="${a.id || `${id}-${i}`}">${a.texte}</button>`)}</div>`;
+        el.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { el.remove(); actions[i].faire?.(); }));
+        zone.appendChild(el);
+        return el;
+    };
+
     /* ── P2.7 / IX.7 : le bouton retour d'Android ────────────
      *
      * C'est LA différence structurelle avec le bureau, et l'audit la désigne
@@ -1054,6 +1077,7 @@
         .mh-modal:has(>.mh-modal-actions:last-child)::after{display:none}
         .mh-modal-title{font-family:var(--font-head,inherit);font-size:var(--t-l);font-weight:700;color:var(--text,#eee);margin-bottom:8px}
         .mh-modal-msg{font-size:var(--t-s);line-height:1.55;color:var(--text2,#bbb);white-space:pre-line}
+        .mh-modal-msg[data-ton=erreur]{color:var(--red-text)}
         .mh-modal-input{width:100%;margin-top:14px;background:var(--bg3,#222);border:1px solid var(--border2,#3a3a3a);color:var(--text,#eee);
           border-radius:10px;padding:11px 13px;font-size:var(--t-m);outline:none;transition:border-color var(--transition)}
         .mh-modal-input:focus{border-color:var(--accent,#c1531b)}
@@ -1311,7 +1335,7 @@
         for (let i = 0; i < 5; i++) {
             if (i < full) html += '★';
             else if (i === full && half) html += '½';
-            else html += '<span style="opacity:.25">★</span>';
+            else html += '<span class="vide">★</span>';
         }
         return html + '</span>';
     };
@@ -1448,16 +1472,14 @@
         const nom = window.MH.sourceName?.(sourceId) || sourceId || 'Cette source';
         const quoi = opts.quoi || 'série';
         return `
-        <div class="src-muette" style="grid-column:1/-1;text-align:center;padding:38px 20px;color:var(--text2)">
-            <div style="font-size:var(--t-m);font-weight:600;color:var(--text);margin-bottom:6px">
-                ${window.MH.esc(nom)} n'a renvoyé aucune ${window.MH.esc(quoi)}
-            </div>
-            <div style="font-size:var(--t-s);line-height:1.6;max-width:440px;margin:0 auto 16px">
+        <div class="src-muette mh-etat-vide mh-etat-vide--grille">
+            <h2 class="mh-vide-titre">${window.MH.esc(nom)} n'a renvoyé aucune ${window.MH.esc(quoi)}</h2>
+            <div class="mh-vide-texte">
                 Aucun filtre n'est actif : ce n'est donc pas ta recherche. Le site est
                 peut-être momentanément indisponible, ou il a changé et la source doit
                 être mise à jour.
             </div>
-            <div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+            <div class="mh-vide-actions">
                 <button class="btn btn-ghost btn-sm" data-src-action="reessayer">Réessayer</button>
                 <a class="btn btn-ghost btn-sm" href="sources.html">Voir l'état des sources</a>
             </div>
@@ -1489,7 +1511,7 @@
         // Le PC de l'appairage ne répond pas : la source, elle, répond peut-être.
         const directe = window.INKO_AUTONOME && sansProxy(t.src);
         if (directe && /^https:/.test(directe)) { e.stopImmediatePropagation(); t.src = directe; return; }
-        if (t.classList.contains('nt-cover')) { t.style.display = 'none'; return; }
+        if (t.classList.contains('nt-cover')) { t.hidden = true; return; }
         // SEC-03 : les derniers `onerror=` en attribut deviennent un attribut
         // de DONNÉES, lu ici. Ce qui permet à la CSP d'interdire tout
         // gestionnaire en ligne (`script-src-attr 'none'`) :
@@ -1501,7 +1523,7 @@
         const r = t.dataset.repli;
         if (!r) return;
         if (r === 'cacher') t.style.visibility = 'hidden';
-        else if (r === 'masquer') t.style.display = 'none';
+        else if (r === 'masquer') t.hidden = true;
         else if (r === 'noimg') t.closest(t.dataset.repliParent || '*')?.classList.add('noimg');
         else if (r === 'lettre' && t.parentNode) t.parentNode.textContent = t.dataset.repliLettre || '?';
         else if (r.startsWith('data:') && !t.dataset.repliPose) { t.dataset.repliPose = '1'; t.src = r; }
@@ -2297,8 +2319,8 @@
     window.MH.updateLibBadge = function () {
         let n = 0; try { n = +localStorage.getItem('inko_lib_newcount') || 0; } catch (e) { window.MH?.err?.('global.js', e); }
         document.querySelectorAll('#navLibBadge, #navLibBadgeM').forEach(b => {
-            if (n > 0) { b.textContent = n > 99 ? '99+' : String(n); b.style.display = ''; }
-            else { b.style.display = 'none'; }
+            if (n > 0) { b.textContent = n > 99 ? '99+' : String(n); b.hidden = false; }
+            else { b.hidden = true; }
             // Un nombre collé sur « Bibliothèque » s'annonce « Bibliothèque 5 ».
             // Cinq quoi ? On le dit sur le LIEN, et on tait la pastille.
             b.setAttribute('aria-hidden', 'true');
@@ -2371,11 +2393,10 @@
             item('accueil.html', 'accueil', 'Accueil', I.home) +
             item('catalogue.html', 'catalogue', 'Catalogue', I.book) +
             item('bibliotheque.html', 'bibliotheque', 'Bibliothèque', I.lib,
-                 '<span class="nav-badge" id="navLibBadgeM" style="display:none"></span>') +
+                 '<span class="nav-badge" id="navLibBadgeM" hidden></span>') +
             item('recherche.html', 'recherche', 'Recherche', I.search) +
             item('profil.html', 'profil', 'Profil', I.user) +
-            `<button type="button" class="mnav-item" id="mnavMore" aria-label="Plus de sections" aria-haspopup="dialog"
-                style="background:none;border:none;font-family:inherit;cursor:pointer">
+            `<button type="button" class="mnav-item" id="mnavMore" aria-label="Plus de sections" aria-haspopup="dialog">
                 <span class="mnav-icon">${I.menu}</span><span class="mnav-label">Plus</span>
             </button>`;
         document.body.appendChild(nav);
@@ -2566,7 +2587,7 @@
         const btn = document.getElementById('btnContinue');
         if (!btn) return;
         const last = await window.MH.lastReadTarget();
-        btn.style.display = last ? '' : 'none';
+        btn.hidden = !last;
         // Retenu pour la page suivante : le bouton y est dès l'affichage, et ne
         // pousse plus ceux du dessous en arrivant.
         try { localStorage.setItem('inko_a_reprendre', last ? '1' : ''); } catch (e) { window.MH.err('global.js:reprendre', e); }
@@ -2668,7 +2689,7 @@
     const aReprendre = () => { try { return !!localStorage.getItem('inko_a_reprendre'); } catch (e) { return false; } };
     const outilsHTML = (classe) => {
         const mot = (icone, texte) => window.MH.icon(icone, 18) + (classe ? '' : `<span class="rail-mot">${texte}</span>`);
-        return `<button type="button" class="${classe}" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10"${aReprendre() ? '' : ' style="display:none"'}>${mot('play', 'Reprendre')}</button>
+        return `<button type="button" class="${classe}" id="btnContinue" title="Reprendre ma dernière lecture" aria-haspopup="menu" aria-keyshortcuts="Shift+F10"${aReprendre() ? '' : ' hidden'}>${mot('play', 'Reprendre')}</button>
             <button type="button" class="${classe}" id="btnRefresh" title="Vérifier les nouveaux chapitres de mes séries" aria-label="Vérifier les nouveaux chapitres de mes séries">${mot('refresh', 'Vérifier')}</button>
             <button type="button" class="${classe}" id="btnIncognito" title="Lecture privée : rien n’est noté dans l’historique">${mot('incognito', 'Lecture privée')}</button>`;
     };
@@ -2682,7 +2703,7 @@
         const hasard = lien('catalogue', 'Aléatoire', 'dice', { cle: 'random', actif: false, attr: ' id="navRandom" role="button"' });
         return lien('accueil', 'Accueil', 'home', { cle: 'home' })
             + lien('catalogue', 'Catalogue', 'catalogue', { cle: 'catalog', actif: ['catalogue', 'serie', 'chapitre'].includes(page) })
-            + lien('bibliotheque', 'Bibliothèque', 'book', { cle: 'library', plus: '<span class="nav-badge" id="navLibBadge" style="display:none"></span>' })
+            + lien('bibliotheque', 'Bibliothèque', 'book', { cle: 'library', plus: '<span class="nav-badge" id="navLibBadge" hidden></span>' })
             + lien('notes', 'Journal', 'bookmark')
             + (lecteur ? hasard : lien('collections', 'Mes listes', 'folder') + lien('downloads', 'Téléchargements', 'download') + lien('stats', 'Statistiques', 'chart'))
             + lien('sources', 'Sources', 'puzzle', { cle: 'sources' })
@@ -2713,9 +2734,9 @@
 
         // Cloche de notifications (connecté) + accès admin (role admin)
         const bell = u ? `
-          <div class="notif-wrap" style="position:relative;display:inline-flex">
-            <button class="header-icon-btn" id="btnNotif" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge" style="display:none;position:absolute;top:1px;right:1px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#b91c1c;color:#fff;font-size:var(--t-xs);font-weight:700;line-height:15px;text-align:center"></span></button>
-            <div id="notifDropdown" role="group" aria-label="Notifications" style="display:none;position:absolute;right:0;top:44px;width:min(380px,92vw);max-height:min(560px,76vh);overflow-y:auto;background:var(--bg2);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:200"></div>
+          <div class="notif-wrap">
+            <button class="header-icon-btn" id="btnNotif" title="Notifications" aria-haspopup="true" aria-expanded="false" aria-controls="notifDropdown">${window.MH.icon('bell', 18)}<span id="notifBadge" hidden></span></button>
+            <div id="notifDropdown" role="group" aria-label="Notifications" hidden></div>
           </div>` : '';
         // L'administration vivra dans une app dédiée (Inko Admin) — pas de
         // page admin dans l'app de lecture.
@@ -2724,7 +2745,7 @@
         return `
         <header class="site-header" data-tauri-drag-region>
           <a href="accueil.html" class="header-logo">
-            <img src="/assets/img/icon.svg" alt="Inko" class="logo-icon" style="width:28px;height:28px;border-radius:7px">
+            <img src="/assets/img/icon.svg" alt="Inko" class="logo-icon">
             <span class="logo-text">Inko</span>
           </a>
           <!-- Nomme : une page porte plusieurs reperes de navigation — celui-ci,
@@ -2735,13 +2756,13 @@
           <nav class="header-nav" aria-label="Navigation principale">${navigationHTML(activePage)}
           </nav>
           <div class="header-search">
-            <span class="header-search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" style="vertical-align:middle"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+            <span class="header-search-icon">${window.MH.icon('search', 14)}</span>
             <input type="text" enterkeyhint="search" id="headerSearch" placeholder="Rechercher un manga…" data-i18n-ph="nav.search_ph" autocomplete="off">
             <div class="search-dropdown" id="searchDropdown"></div>
           </div>
           <div class="header-actions">
             ${activePage === 'chapitre' ? outilsHTML('header-icon-btn') : ''}
-            <button class="header-icon-btn" id="btnMusic" title="Musique (s'ouvre dans une fenêtre qui reste en lecture)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="vertical-align:middle"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+            <button class="header-icon-btn" id="btnMusic" title="Musique (s'ouvre dans une fenêtre qui reste en lecture)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             ${bell}
             ${adminBtn}
             ${userBlock}
@@ -3143,8 +3164,8 @@
     function setNotifBadge(n) {
         const b = document.getElementById('notifBadge');
         if (!b) return;
-        if (n > 0) { b.textContent = n > 99 ? '99+' : n; b.style.display = ''; }
-        else b.style.display = 'none';
+        if (n > 0) { b.textContent = n > 99 ? '99+' : n; b.hidden = false; }
+        else b.hidden = true;
         // La pastille est un nombre nu, posé sur une icône : annoncé seul, il
         // ne veut rien dire. Le compte va donc sur le BOUTON, qui est ce qu'on
         // atteint au clavier. Et `aria-hidden` sur la pastille évite qu'il
@@ -3285,8 +3306,8 @@
         //     trente lignes ; pour les atteindre au clavier il fallait
         //     traverser tout l'en-tête à l'aveugle.
         const fermer = ({ rendreFocus = false } = {}) => {
-            if (dd.style.display === 'none') return;
-            dd.style.display = 'none';
+            if (dd.hidden) return;
+            dd.hidden = true;
             btn.setAttribute('aria-expanded', 'false');
             // On ne reprend le focus QUE si l'on ferme au clavier. Le reprendre
             // sur un clic ailleurs arracherait le curseur à ce qu'on vient de
@@ -3294,26 +3315,26 @@
             if (rendreFocus) btn.focus();
         };
         const ouvrir = () => {
-            dd.style.display = 'block';
+            dd.hidden = false;
             btn.setAttribute('aria-expanded', 'true');
             renderNotifDropdown();
             // Le panneau se remplit de façon asynchrone : viser le focus avant
             // le rendu le poserait sur un « Chargement… » qui disparaît.
             setTimeout(() => {
-                if (dd.style.display !== 'block') return;
+                if (dd.hidden) return;
                 if (!dd.hasAttribute('tabindex')) dd.setAttribute('tabindex', '-1');
                 dd.focus({ preventScroll: true });
             }, 0);
         };
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (dd.style.display !== 'none') fermer(); else ouvrir();
+            if (!dd.hidden) fermer(); else ouvrir();
         });
         document.addEventListener('click', (e) => {
-            if (dd.style.display === 'block' && !e.target.closest('.notif-wrap')) fermer();
+            if (!dd.hidden && !e.target.closest('.notif-wrap')) fermer();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && dd.style.display === 'block') { e.preventDefault(); fermer({ rendreFocus: true }); }
+            if (e.key === 'Escape' && !dd.hidden) { e.preventDefault(); fermer({ rendreFocus: true }); }
         });
     }
 
@@ -3590,39 +3611,10 @@
         // au plus.
         if (document.fonts?.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1000))]);
         if (document.getElementById('inkoConsent')) return;
-        const bar = document.createElement('div');
-        bar.id = 'inkoConsent';
-        // Ancre AU-DESSUS de la barre d'onglets, comme `.mh-bandeau` plus haut.
-        //
-        // Il valait `bottom:12px` : sur telephone, avec son z-index de 9999
-        // contre 95 pour la barre, il se posait PAR-DESSUS elle et rendait les
-        // onglets « Profil » et « Plus » inatteignables — mesure faite avec
-        // `elementFromPoint` au centre de chaque onglet. Un bandeau qu'on doit
-        // fermer pour atteindre la navigation, alors que le voisin `.mh-bandeau`
-        // reglait deja exactement ce probleme avec `--mh-barre-onglets`.
-        //
-        // Doublon volontaire sur `bottom` : env() est du Chrome 69, et le
-        // WebView d'Android 8 jette la declaration entiere au lieu de retomber
-        // sur une valeur par defaut — meme raison qu'a la ligne ~478.
-        //
-        // Juste au-dessus de la barre d'onglets (95), sous les panneaux et les
-        // feuilles : il couvrait les reglages du lecteur, sans qu'on puisse les
-        // toucher avant de l'avoir ferme.
-        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;'
-            + 'bottom:calc(12px + var(--mh-barre-onglets, 0px) + env(safe-area-inset-bottom, 0px));'
-            + 'z-index:96;max-width:760px;margin:0 auto;background:var(--bg2);'
-            + 'border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);'
-            + 'padding:14px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap';
-        bar.innerHTML = `
-            <div style="flex:1;min-width:220px;font-size:var(--t-s);color:var(--text2);line-height:1.5">
-                Inko stocke des données locales (session, préférences) pour fonctionner et synchroniser ta bibliothèque.
-                Aucune télémétrie, aucune publicité. <a href="confidentialite.html" style="color:var(--accent-text);text-decoration:underline">En savoir plus</a>.
-            </div>
-            <button id="inkoConsentOk" class="btn btn-primary btn-sm">J'ai compris</button>`;
-        document.body.appendChild(bar);
-        bar.querySelector('#inkoConsentOk').addEventListener('click', () => {
-            try { localStorage.setItem('inko_consent', '1'); } catch (e) { window.MH?.err?.('global.js', e); }
-            bar.remove();
+        MH.annonce({
+            id: 'inkoConsent',
+            texte: MH.html`Inko garde sur cet appareil ta session et tes préférences, pour fonctionner et synchroniser ta bibliothèque. Aucune télémétrie, aucune publicité. <a href="confidentialite.html">En savoir plus</a>`,
+            actions: [{ id: 'inkoConsentOk', texte: 'J’ai compris', faire: () => { try { localStorage.setItem('inko_consent', '1'); } catch (e) { window.MH?.err?.('global.js', e); } } }],
         });
     }
 
@@ -3843,14 +3835,11 @@
         btn.title = 'Retour en haut';
         btn.setAttribute('aria-label', 'Retour en haut');
         btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
-        btn.style.cssText = 'position:fixed;right:20px;bottom:22px;z-index:900;width:42px;height:42px;border-radius:50%;border:0;background:var(--text);color:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--e-souleve);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity var(--transition),transform var(--transition)';
         btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
         document.body.appendChild(btn);
         const onScroll = () => {
             const show = window.scrollY > 600;
-            btn.style.opacity = show ? '1' : '0';
-            btn.style.transform = show ? 'translateY(0)' : 'translateY(12px)';
-            btn.style.pointerEvents = show ? 'auto' : 'none';
+            btn.classList.toggle('vu', show);
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
@@ -3921,7 +3910,7 @@
             // etaient codes en dur dans ce switch — une lettre qui tombe mal
             // sur un clavier non-AZERTY, ou qui entre en conflit avec une
             // habitude, ne pouvait pas etre changee.
-            if (e.key === 'Escape') { document.getElementById('mhShortcuts')?.remove(); return; }
+            if (e.key === 'Escape') return;
             // Une page qui a ses propres touches (les lecteurs) les garde :
             // dans le lecteur, B posait le signet ET partait vers la
             // bibliothèque, H ouvrait les réglages ET renvoyait à l'accueil.
@@ -4039,13 +4028,11 @@
             if (sessionStorage.getItem('inko_dbfb_seen')) return;
             const h = await window.API.health();
             if (!h.dbFallback || document.getElementById('dbFallbackBar')) return;
-            const bar = document.createElement('div');
-            bar.id = 'dbFallbackBar';
-            bar.style.cssText = 'position:sticky;top:0;z-index:9998;background:#a83232;color:#fff;padding:10px 16px;font-size:var(--t-s);display:flex;gap:12px;align-items:center;justify-content:center;text-align:center';
-            bar.innerHTML = '<span>Ta base de données habituelle est injoignable — Inko tourne sur une base temporaire (ta bibliothèque n’est pas perdue). Redémarre MySQL puis relance Inko pour la retrouver.</span>' +
-                '<button style="background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;font-size:var(--t-s)">OK</button>';
-            bar.querySelector('button').onclick = () => { bar.remove(); try { sessionStorage.setItem('inko_dbfb_seen', '1'); } catch (e) { window.MH?.err?.('global.js', e); } };
-            document.body.prepend(bar);
+            MH.annonce({
+                id: 'dbFallbackBar', ton: 'alerte',
+                texte: 'Ta base de données habituelle est injoignable — Inko tourne sur une base temporaire (ta bibliothèque n’est pas perdue). Redémarre MySQL puis relance Inko pour la retrouver.',
+                actions: [{ texte: 'OK', faire: () => { try { sessionStorage.setItem('inko_dbfb_seen', '1'); } catch (e) { window.MH?.err?.('global.js', e); } } }],
+            });
         } catch (e) { window.MH?.err?.('global.js', e); }
     })();
 

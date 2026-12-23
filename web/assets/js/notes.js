@@ -134,7 +134,7 @@
         // la couleur ne porte pas seule l'information.
         const detail = tri.map(([m, n]) => `${humeur(m)[1]} : ${n}`).join(', ');
         return MH.html`<div class="jr-mood-col" title="${MH.date(cle + '-01', 'moisCourt') + ' — ' + detail}">
-                        <div class="jr-mood-bar">${tri.map(([m, n]) => MH.html`<span style="${`height:${(n / total * 100).toFixed(1)}%;--h:${humeur(m)[2]}`}"></span>`)}</div>
+                        <div class="jr-mood-bar">${tri.map(([m, n]) => MH.html`<span style="${`--part:${(n / total * 100).toFixed(1)}%;--h:${humeur(m)[2]}`}"></span>`)}</div>
                         <div class="jr-mood-label">${MH.date(cle + '-01', 'moisSeul')}</div>
                     </div>`;
     })}</div>`.toString();

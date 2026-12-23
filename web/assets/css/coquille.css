@@ -192,7 +192,7 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
 .rep-couv img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 /* La seule couleur d'accent du bloc avec le bouton, et elle porte une valeur. */
 .rep-jauge { display: block; height: 4px; margin-top: var(--sp-3); overflow: hidden; border-radius: var(--r-pastille); background: var(--border2); }
-.rep-jauge > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.rep-jauge > span { display: block; width: var(--part); height: 100%; border-radius: inherit; background: var(--accent); }
 /* Sans couverture : des vagues seigaiha, le papier de l'édition Washi. */
 .rep-couv { background-color: var(--bg3);
   background-image: radial-gradient(circle at 50% 100%, transparent 5px, var(--border2) 5px, var(--border2) 6px, transparent 6px, transparent 11px, var(--border2) 11px, var(--border2) 12px, transparent 12px),

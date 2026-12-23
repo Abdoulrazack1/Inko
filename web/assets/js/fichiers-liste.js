@@ -56,7 +56,7 @@
         : MH.html`<span class="im-nue" style="--livre-h:${teinteDe(it.meta?.serie || it.title)}"><b>${titre}</b><i>${it.type}</i></span>`);
     // Sans image, une reliure de toile : sa teinte vient du titre, elle ne change donc pas.
     const teinteDe = (s) => (([...String(s || '')].reduce((n, c) => (n * 31 + (c.codePointAt(0) || 0)) % 9973, 7) * 137.5) % 360).toFixed(0);
-    const jauge = (v) => (v > 0 && v < 0.98 ? MH.html`<span class="im-avance"><i style="width:${Math.round(v * 100)}%"></i></span>` : '');
+    const jauge = (v) => (v > 0 && v < 0.98 ? MH.html`<span class="im-avance"><i style="--part:${Math.round(v * 100)}%"></i></span>` : '');
     const etatDe = (v) => (v >= 0.98 ? 'Lu' : v > 0 ? `${Math.max(1, Math.round(v * 100))} % lu` : '');
 
     function carteFichier(it, lus, tome) {
@@ -109,7 +109,7 @@
             ${img ? MH.html`<span class="decor" aria-hidden="true"><img src="${img}" alt=""></span>` : ''}
             <a class="im-r-couv" href="${lien(it)}" tabindex="-1" aria-hidden="true">${couverture(it, titre)}</a>
             <div class="im-r-dit"><h2>${titre}</h2><p>${faits}</p>
-                ${v > 0 ? MH.html`<span class="im-r-jauge" aria-hidden="true"><i style="width:${Math.max(2, Math.round(v * 100))}%"></i></span>` : ''}
+                ${v > 0 ? MH.html`<span class="im-r-jauge" aria-hidden="true"><i style="--part:${Math.max(2, Math.round(v * 100))}%"></i></span>` : ''}
                 <a class="btn btn-primary" href="${lien(it)}">${v > 0 ? 'Continuer la lecture' : 'Commencer'}</a></div></section>`;
     }
 
@@ -166,7 +166,7 @@
                     ${!ouverte && items.length > FILTRE_DES ? MH.html`<input type="search" class="champ im-filtre" id="imFiltre" placeholder="Chercher" aria-label="Chercher dans mes fichiers" value="${filtre}">` : ''}
                     <button type="button" class="btn btn-ghost btn-sm" id="imLot">Exporter ou renommer</button>
                 </div>
-                <div class="${`im-quota${pct >= 85 && !ouverte ? ' im-quota-warn' : ''}`}" id="imQuota"><i style="width:${ouverte ? 0 : pct}%"></i></div>
+                <div class="${`im-quota${pct >= 85 && !ouverte ? ' im-quota-warn' : ''}`}" id="imQuota"><i style="--part:${ouverte ? 0 : pct}%"></i></div>
                 <ul class="im-grille"></ul>
                 <p class="im-rien" hidden>Aucun fichier ne correspond.</p>`;
             grille();

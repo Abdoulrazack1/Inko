@@ -108,7 +108,7 @@
             ${list.description ? MH.html`<p class="cd-desc">${list.description}</p>` : ''}
             <p class="cd-faits">${faits.map((f, i) => MH.html`${i ? ' · ' : ''}<span>${f}</span>`)}</p>
             ${gens()}
-            ${finies ? MH.html`<div class="cd-avance" aria-hidden="true"><i style="width:${Math.round((finies / items.length) * 100)}%"></i></div>` : ''}
+            ${finies ? MH.html`<div class="cd-avance" aria-hidden="true"><i style="--part:${Math.round((finies / items.length) * 100)}%"></i></div>` : ''}
             <div class="cd-actions">
                 ${suite ? MH.html`<a class="btn btn-primary" id="cdLire" href="serie.html?id=${encodeURIComponent(suite.id)}&source=${encodeURIComponent(srcOf(suite))}" aria-label="${mot} : ${suite.title || suite.id}" title="${suite.title || suite.id}">${mot}</a>` : ''}
                 ${!ecrire() ? '' : MH.html`<button type="button" class="btn ${items.length ? 'btn-ghost' : 'btn-primary'}" id="cdAjouter">Ajouter une série</button>`}

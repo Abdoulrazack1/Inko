@@ -404,7 +404,7 @@
                 ${fiche.titleAlt ? `<div class="serie-title-jp">${MH.esc(fiche.titleAlt)}</div>` : ''}
                 <div class="serie-meta-row">
                     ${fiche.author ? `<a class="serie-meta-item serie-auteur" href="auteur.html?nom=${encodeURIComponent(manga.author || fiche.author)}">${MH.esc(fiche.author)}</a>` : ''}
-                    <span class="serie-meta-item" id="chapCountMeta"><span class="serie-meta-icon"></span> <span class="spinner-inline" style="width:10px;height:10px;border-width:1px"></span> chapitres</span>
+                    <span class="serie-meta-item" id="chapCountMeta"><span class="serie-meta-icon"></span> <span class="spinner-inline petit"></span> chapitres</span>
                     <!-- La date de la DERNIERE parution répond à la seule
                          question qu'on se pose devant une fiche inconnue :
                          est-ce que ça sort encore ? Le statut annoncé par la
@@ -1041,17 +1041,17 @@
             <summary class="chapters-block-title">Titres, auteurs et édition</summary>
             <div class="edition-corps"></div>
         </details>
-        <div class="chapters-block" id="relationsBlock" style="display:none">
+        <div class="chapters-block" id="relationsBlock" hidden>
             <div class="chapters-block-header">
                 <h2 class="chapters-block-title">Autour de l’œuvre</h2>
             </div>
             <div class="sim-grid"></div>
         </div>
-        <div class="chapters-block" id="similarBlock" style="display:none">
+        <div class="chapters-block" id="similarBlock" hidden>
             <div class="chapters-block-header">
                 <div>
                     <h2 class="chapters-block-title">Tu aimeras aussi</h2>
-                    <div id="similarSub" style="font-size:var(--t-s);color:var(--text3);margin-top:2px"></div>
+                    <div class="bloc-sous" id="similarSub"></div>
                 </div>
             </div>
             <div id="similarRow" class="sim-grid"></div>
@@ -1059,22 +1059,22 @@
         <!-- Audit AMEL-102 : quand une source casse, l'utilisateur ne sait pas
              que le titre existe ailleurs — alors que la recherche sait déjà
              regrouper une œuvre entre plusieurs sources. -->
-        <div class="chapters-block" id="autresSourcesBlock" style="display:none">
+        <div class="chapters-block" id="autresSourcesBlock" hidden>
             <div class="chapters-block-header">
                 <div>
                     <h2 class="chapters-block-title">Aussi disponible sur</h2>
-                    <div style="font-size:var(--t-s);color:var(--text3);margin-top:2px">Mêmes chapitres, autre source — utile si celle-ci est indisponible</div>
+                    <div class="bloc-sous">Mêmes chapitres, autre source — utile si celle-ci est indisponible</div>
                 </div>
             </div>
-            <div id="autresSourcesRow" style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px 8px"></div>
+            <div class="liens-tags" id="autresSourcesRow"></div>
         </div>
         <!-- Audit AMEL-101 : l'auteur et les tags étaient affichés sans être
              cliquables au-delà des 4 premiers genres du titre. -->
-        <div class="chapters-block" id="lieesBlock" style="display:none">
+        <div class="chapters-block" id="lieesBlock" hidden>
             <div class="chapters-block-header">
                 <h2 class="chapters-block-title">Explorer</h2>
             </div>
-            <div id="lieesRow" style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 2px 8px"></div>
+            <div class="liens-tags" id="lieesRow"></div>
         </div>
         <!-- FON-01 : publier, répondre, signaler, supprimer et paginer étaient
              écrits (ici et côté serveur), mais aucun élément ne les accueillait
@@ -1329,11 +1329,11 @@
         const row   = document.getElementById('autresSourcesRow');
         if (!block || !row) return;
         row.innerHTML = trouves.map(a => `
-            <a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
+            <a class="puce"
                href="serie.html?id=${encodeURIComponent(a.id)}&source=${encodeURIComponent(a.source)}">
                 ${MH.esc(a.nom)}
             </a>`).join('');
-        block.style.display = '';
+        block.hidden = false;
     }
 
     // BIB-08 : les couvertures qu'on connaît déjà — AniList et les autres sources.
@@ -1362,12 +1362,12 @@
         if (!block || !row) return;
         const liens = [];
         (manga.tags || []).slice(4, 16).forEach(t => {
-            liens.push(`<a class="tag tag-link" style="padding:7px 13px;font-size:var(--t-s)"
+            liens.push(`<a class="puce"
                 href="genre.html?nom=${encodeURIComponent(t)}">${MH.esc(t)}</a>`);
         });
         if (!liens.length) return;
         row.innerHTML = liens.join('');
-        block.style.display = '';
+        block.hidden = false;
     }
 
     // ── Commentaires ──
@@ -1541,7 +1541,7 @@
     // Transforme @username en lien vers le profil public (sur texte déjà échappé)
     function linkifyMentions(escapedText) {
         return escapedText.replace(/@([A-Za-z0-9_]{2,50})/g,
-            '<a href="u.html?u=$1" class="comment-user" style="font-weight:600">@$1</a>');
+            '<a href="u.html?u=$1" class="comment-user">@$1</a>');
     }
 
     function renderCommentTree(listEl, comments) {
@@ -1567,7 +1567,7 @@
 
         const one = (c, isReply, enAvance = false) => {
             const canDel = loggedIn && (c.user === myName || isAdmin);
-            const flagged = isAdmin && c.reports > 0 ? `<span title="${c.reports} signalement(s)" style="color:#ef4444;font-size:var(--t-xs)">⚑ ${c.reports}</span>` : '';
+            const flagged = isAdmin && c.reports > 0 ? `<span class="comment-signale">${c.reports} signalement(s)</span>` : '';
             // Audit AMEL-50 : la portée n'est affichée que quand elle s'écarte
             // du défaut — signaler « membres » sur chaque commentaire serait du
             // bruit, signaler « privé » ou « public » est une information.
@@ -1589,7 +1589,7 @@
                         aria-label="${MH.esc(enAvance ? 'Commentaire masqué : chapitre pas encore lu — afficher' : 'Spoiler masqué — afficher')}"><span class="comment-spoiler-veil">${MH.esc(voile)}</span><span class="comment-spoiler-body">${corps}</span></div>`
                 : `<div class="comment-text">${corps}</div>`;
             return `
-            <div class="comment-item" id="comment-${c.id}" data-cid="${c.id}" style="${isReply ? 'margin-left:42px;' : ''}">
+            <div class="comment-item${isReply ? ' comment-reponse' : ''}" id="comment-${c.id}" data-cid="${c.id}">
                 <div class="comment-avatar">${MH.esc((c.user || '?').slice(0, 1).toUpperCase())}</div>
                 <div class="comment-body">
                     <div class="comment-head">
@@ -1598,10 +1598,10 @@
                         ${badgeChap}${badgePortee}${flagged}
                     </div>
                     ${texte}
-                    <div class="comment-actions" style="display:flex;gap:14px;margin-top:5px;font-size:var(--t-xs);color:var(--text3)">
-                        ${loggedIn ? `<button type="button" data-reply="${c.id}" data-replyuser="${MH.esc(c.user || '')}" class="comment-act" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0">Répondre</button>` : ''}
-                        ${loggedIn && c.user !== myName ? `<button type="button" data-report="${c.id}" class="comment-act" style="background:none;border:none;color:var(--text3);cursor:pointer;padding:0">Signaler</button>` : ''}
-                        ${canDel ? `<button type="button" data-del="${c.id}" class="comment-act" style="background:none;border:none;color:#ef4444;cursor:pointer;padding:0">Supprimer</button>` : ''}
+                    <div class="comment-actions">
+                        ${loggedIn ? `<button type="button" data-reply="${c.id}" data-replyuser="${MH.esc(c.user || '')}" class="comment-act">Répondre</button>` : ''}
+                        ${loggedIn && c.user !== myName ? `<button type="button" data-report="${c.id}" class="comment-act">Signaler</button>` : ''}
+                        ${canDel ? `<button type="button" data-del="${c.id}" class="comment-act comment-act--danger">Supprimer</button>` : ''}
                     </div>
                     <div class="comment-replybox" data-replybox="${c.id}"></div>
                 </div>
@@ -1617,8 +1617,7 @@
         if (commentHasMore) {
             const moreBtn = document.createElement('button');
             moreBtn.type = 'button';
-            moreBtn.className = 'btn btn-sm';
-            moreBtn.style.cssText = 'display:block;margin:12px auto 0';
+            moreBtn.className = 'btn btn-secondary btn-sm comment-plus';
             moreBtn.textContent = 'Voir les commentaires précédents';
             moreBtn.onclick = () => { moreBtn.disabled = true; loadComments({ more: true }); };
             listEl.appendChild(moreBtn);
@@ -1657,10 +1656,10 @@
         if (box.dataset.open) { box.innerHTML = ''; box.dataset.open = ''; return; }
         box.dataset.open = '1';
         box.innerHTML = `
-            <div style="margin-top:8px">
+            <div class="comment-reponse-boite">
                 <textarea class="comment-textarea" rows="2" maxlength="1000" aria-label="Ta réponse" placeholder="Répondre à @${MH.esc(replyUser)}…"></textarea>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;align-items:center">
-                    <label class="comment-opt comment-opt-check" style="margin-right:auto">
+                <div>
+                    <label class="comment-opt comment-opt-check">
                         <input type="checkbox" data-replyspoiler="${parentId}"> <span>Spoiler</span>
                     </label>
                     <button class="btn btn-ghost btn-sm" data-replycancel="${parentId}">Annuler</button>
@@ -1744,7 +1743,7 @@
                 <div class="sim-nom">${MH.esc(m.title)}</div>
                 <div class="sim-badge" data-badge="${i}"></div>
             </a>`).join('');
-        block.style.display = '';
+        block.hidden = false;
 
         // La vérification interroge toutes les sources pour chaque carte : on
         // ne la lance que si le bloc est réellement vu, et en priorité basse
@@ -1785,7 +1784,7 @@
     function upgradeSimCard(card, match) {
         card.setAttribute('href', `serie.html?id=${encodeURIComponent(match.id)}&source=${encodeURIComponent(match.source)}`);
         const badge = card.querySelector('.sim-badge');
-        if (badge) { badge.style.display = ''; badge.textContent = '✓ ' + (match.sourceName || match.source); }
+        if (badge) { badge.textContent = '✓ ' + (match.sourceName || match.source); }
     }
 
     // Beaucoup de sources titrent « Chapter 1193 » : répété à côté de
@@ -2330,7 +2329,7 @@
         el.innerHTML = `
         <div class="sidebar-progress">
             <div class="sidebar-progress-header"><h2 class="sidebar-block-title">Ma progression</h2><span class="progress-val">${compteLus}</span></div>
-            <div class="progress-bar-big"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="progress-bar-big"><div class="progress-fill" style="--part:${pct}%"></div></div>
             ${total ? `<p class="progress-reste">${resteALire(Math.max(0, total - chapRead))}</p>` : ''}
             <details class="positions" id="positions" hidden><summary>Positions précédentes</summary><ol id="positionsListe"></ol></details>
         </div>
@@ -2338,15 +2337,14 @@
         <!-- Notes -->
         <div class="sidebar-rating" id="ratingCard">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Note</h2></div>
-            <div id="ratingBody" style="margin-top:8px;color:var(--text3);font-size:var(--t-s)">Chargement…</div>
+            <div id="ratingBody">Chargement…</div>
         </div>
 
         <!-- Notes personnelles (privées, synchronisées) -->
         <div class="sidebar-note" id="noteCard">
             <div class="sidebar-block-header"><h2 class="sidebar-block-title">Ma note perso</h2>
-                <span id="noteStatus" style="font-size:var(--t-xs);color:var(--text3)"></span></div>
-            <textarea id="noteArea" class="champ" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"
-                style="width:100%;margin-top:8px;min-height:78px;resize:vertical;font-family:inherit;line-height:1.5"></textarea>
+                <span id="noteStatus"></span></div>
+            <textarea id="noteArea" class="champ" aria-label="Ta note privée sur cette série" placeholder="Note privée : où j'en suis, mon avis, à retenir…"></textarea>
         </div>`;
 
         if (noteAvant) el.querySelector('#ratingBody').replaceWith(noteAvant); else renderRating();
@@ -2403,32 +2401,31 @@
         // visuel auquel les gens sont habitués.
         const maNote10 = data.mine?.rating || 0;      // 0-10
         const avgTxt = data.average != null
-            ? `<strong style="color:var(--text);font-size:var(--t-m)">${(data.average / 2).toFixed(1)}</strong>/5 · ${MH.fmt(data.count)} note${data.count > 1 ? 's' : ''}`
+            ? `<strong>${(data.average / 2).toFixed(1)}</strong>/5 · ${MH.fmt(data.count)} note${data.count > 1 ? 's' : ''}`
             : 'Aucune note pour l\'instant';
 
         const myReview = data.mine?.review || '';
         body.innerHTML = `
-            <div style="margin-bottom:10px">${avgTxt}</div>
+            <div class="note-moyenne">${avgTxt}</div>
             <!-- Audit AMEL-49 : sans point de comparaison, une note personnelle
                  ne dit rien — « 4/5 » ne prend son sens qu'à côté de la
                  moyenne du public. -->
-            <div id="anilistScore" style="font-size:var(--t-s);color:var(--text3);margin:-4px 0 10px" hidden></div>
+            <div id="anilistScore" hidden></div>
             <div class="rate-stars" role="group" aria-label="Noter cette oeuvre">
                 ${[1,2,3,4,5].map(n => `
                 <span class="rate-star" data-n="${n}">
                     <span class="rate-star-bg" aria-hidden="true">★</span>
-                    <span class="rate-star-fill" aria-hidden="true" data-fill="${n}" style="width:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
+                    <span class="rate-star-fill" aria-hidden="true" data-fill="${n}" style="--part:${Math.max(0, Math.min(1, maNote10 / 2 - (n - 1))) * 100}%">★</span>
                     <button type="button" class="rate-hit rate-hit-half" data-v="${n * 2 - 1}" aria-label="${String(n - 0.5).replace('.', ',')} étoile sur 5"></button>
                     <button type="button" class="rate-hit rate-hit-full" data-v="${n * 2}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 5"></button>
                 </span>`).join('')}
             </div>
-            <div style="font-size:var(--t-xs);color:var(--text3);margin-top:6px" id="rateHint">${API.isLoggedIn() ? (maNote10 ? `Ta note : ${(maNote10 / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer` : 'Choisis une étoile (sa moitié gauche : une demie)') : 'Connecte-toi pour noter'}</div>
+            <div id="rateHint">${API.isLoggedIn() ? (maNote10 ? `Ta note : ${(maNote10 / 2).toFixed(1).replace('.', ',')}/5 · clique pour changer` : 'Choisis une étoile (sa moitié gauche : une demie)') : 'Connecte-toi pour noter'}</div>
             ${API.isLoggedIn() ? `
-            <div class="my-review" style="margin-top:14px">
-                <label style="display:block;font-size:var(--t-s);font-weight:600;color:var(--text2);margin-bottom:6px">Mon avis</label>
-                <textarea id="reviewText" rows="4" maxlength="4000" aria-label="Ton avis sur cette œuvre" placeholder="Qu'as-tu pensé de cette œuvre ? (ton avis reste privé pour l'instant)"
-                    style="width:100%;background:var(--bg);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius2);padding:10px 12px;font-size:var(--t-s);line-height:1.5;resize:vertical;font-family:var(--font-read)">${MH.esc(myReview)}</textarea>
-                <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:8px">
+            <div class="my-review">
+                <label for="reviewText">Mon avis</label>
+                <textarea class="champ" id="reviewText" rows="4" maxlength="4000" aria-label="Mon avis" placeholder="Qu'as-tu pensé de cette œuvre ? (ton avis reste privé pour l'instant)">${MH.esc(myReview)}</textarea>
+                <div class="my-review-gestes">
                     <button class="btn btn-ghost btn-sm" id="btnRetirerNote" ${maNote10 ? '' : 'hidden'}>Retirer ma note</button>
                     <button class="btn btn-primary btn-sm" id="btnSaveReview">Enregistrer mon avis</button>
                 </div>

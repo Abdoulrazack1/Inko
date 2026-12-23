@@ -36,7 +36,7 @@
     function cellule(c, d) {
         if (c === 'statut') return d.statut ? MH.html`<span class="lib2-statut" style="--statut:${d.teinteStatut}">${d.statut}</span>` : '—';
         if (c === 'progression') return d.lus
-            ? MH.html`<span class="lt-jauge" aria-hidden="true"><i style="width:${d.pct}%"></i></span><span class="lt-num">${d.lus} / ${d.total}</span>` : d.total ? `0 / ${d.total}` : '—';
+            ? MH.html`<span class="lt-jauge" aria-hidden="true"><i style="--part:${d.pct}%"></i></span><span class="lt-num">${d.lus} / ${d.total}</span>` : d.total ? `0 / ${d.total}` : '—';
         if (c === 'nonlus') return d.nonLus ? MH.html`<b class="lib2-nonlus">${d.nonLus}</b>` : MH.html`<span class="lt-ajour" title="À jour">✓</span>`;
         if (c === 'lecture') return d.lecture ? MH.date(d.lecture, 'courte') : '—';
         if (c === 'ajout') return d.ajout ? MH.date(d.ajout, 'courte') : '—';

@@ -54,7 +54,7 @@ window.MHLecteur.zones = function (L) {
         document.body.appendChild(plan);
         const caler = () => {
             const r = zone.getBoundingClientRect(), haut = Math.max(0, r.top);
-            plan.style.cssText = `left:${r.left}px;top:${haut}px;width:${r.width}px;height:${Math.min(window.innerHeight, r.bottom) - haut}px`;
+            Object.assign(plan.style, { left: `${r.left}px`, top: `${haut}px`, width: `${r.width}px`, height: `${Math.min(window.innerHeight, r.bottom) - haut}px` });
         };
         caler();
         // La planche prend sa hauteur en se chargeant : le plan la suit.

@@ -90,7 +90,7 @@
                 return MH.html`<li class="so-objectif${pct >= 100 ? ' so-atteint' : ''}" data-id="${o.id}">
                     <div class="so-ligne"><span class="so-texte">${phrase(o, v)}${pct >= 100 ? ' · atteint' : ''}</span>
                     <button type="button" class="btn btn-secondary btn-sm so-retirer" data-id="${o.id}" aria-label="${'Retirer : ' + phrase(o, v)}">Retirer</button></div>
-                    <div class="so-barre" aria-hidden="true"><span style="width:${pct}%"></span></div></li>`;
+                    <div class="so-barre" aria-hidden="true"><span style="--part:${pct}%"></span></div></li>`;
             })}`;
             ul.querySelectorAll('.so-retirer').forEach((b) => b.addEventListener('click', () => retirer(b.dataset.id)));
         }

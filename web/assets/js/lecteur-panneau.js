@@ -45,7 +45,7 @@ window.MHLecteur.panneau = function (L, R) {
         width: svg(cadre + '<path d="M2 9h40M2 23h40M8 16h28M12 12l-4 4 4 4M32 12l4 4-4 4"/>'),
         height: svg(cadre + '<path d="M13 3v26M31 3v26M22 7v18M18 11l4-4 4 4M18 21l4 4 4-4"/>'),
     };
-    const pastille = (c) => `<i class="rs-teinte" style="background:${c}"></i>`;
+    const pastille = (c) => `<i class="rs-teinte" style="--teinte:${c}"></i>`;
     const plan = (z) => `<span class="rs-plan" data-plan="${z}">${R.planHtml(z)}</span>`;
 
     // ── Les volets ──────────────────────────────────────────

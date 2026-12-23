@@ -88,7 +88,7 @@
             <div class="st-panel st-large" data-bloc="calendrier">
                 <h2>Activité sur l'année <span class="st-compte">${joursLus(stats.heatmap || {})}</span></h2>
                 <div class="hm-cadre">${heatmap(stats.heatmap || {})}${joursDeSemaine(parJour(stats.heatmap || {}))}</div>
-                <div class="hm-legend" aria-hidden="true">Moins <i style="background:var(--hm0)"></i><i style="background:var(--hm1)"></i><i style="background:var(--hm2)"></i><i style="background:var(--hm3)"></i><i style="background:var(--hm4)"></i> Plus</div>
+                <div class="hm-legend" aria-hidden="true">Moins <i data-niveau="0"></i><i data-niveau="1"></i><i data-niveau="2"></i><i data-niveau="3"></i><i data-niveau="4"></i> Plus</div>
             </div>
             <div class="st-large" id="stGenres" data-bloc="genres"></div>
             <section class="st-panel" data-bloc="objectifs">
@@ -377,7 +377,7 @@
         const colonnes = d.months.map((m, i) => {
             const totalMois = sources.reduce((n, s) => n + d.bySource[s][i], 0);
             const segments = sources.filter(s => d.bySource[s][i]).map(s =>
-                `<i style="flex:${d.bySource[s][i]};background:${couleur[s]}"></i>`).join('');
+                `<i style="--n:${d.bySource[s][i]};--teinte:${couleur[s]}"></i>`).join('');
             const detail = sources.filter(s => d.bySource[s][i])
                 .map(s => `${nomSource(s)} : ${d.bySource[s][i]}`).join('\n');
             return MH.html`<span class="sd-mois" title="${((MH.date(m + '-01T12:00:00', 'moisCourt') || m) + '\n' + (detail || 'aucune lecture'))}">
@@ -385,7 +385,7 @@
                 <small data-no-i18n>${(MH.date(m + '-01T12:00:00', 'moisSeul') || '').slice(0, 1)}<span>${(MH.date(m + '-01T12:00:00', 'moisSeul') || '').slice(1)}</span></small></span>`;
         }).join('');
 
-        const legende = sources.map(s => `<li><i style="background:${couleur[s]}"></i>${MH.esc(nomSource(s))} <b>${MH.nombre(somme(d.bySource[s]))}</b></li>`).join('');
+        const legende = sources.map(s => `<li><i style="--teinte:${couleur[s]}"></i>${MH.esc(nomSource(s))} <b>${MH.nombre(somme(d.bySource[s]))}</b></li>`).join('');
 
         hote.innerHTML = `<div class="st-panel">
             <h2>Lectures par source <span class="st-compte">${MH.nombre(d.total)} chapitres en 12 mois</span></h2>
@@ -663,8 +663,8 @@
         const total = keys.reduce((n, k) => n + counts[k], 0);
         return MH.html`<div class="st-panel">
             <h2>Ma bibliothèque par statut <span class="st-compte">${MH.nombre(total)} série${total > 1 ? 's' : ''}</span></h2>
-            <div class="st-part" aria-hidden="true">${keys.map((k) => MH.html`<i title="${ST_LABELS[k][0]} : ${counts[k]}" style="flex:${counts[k]};background:${ST_LABELS[k][1]}"></i>`)}</div>
-            <ul class="st-legende">${keys.map((k) => MH.html`<li><i style="background:${ST_LABELS[k][1]}"></i>${ST_LABELS[k][0]} <b>${counts[k]}</b></li>`)}</ul>
+            <div class="st-part" aria-hidden="true">${keys.map((k) => MH.html`<i title="${ST_LABELS[k][0]} : ${counts[k]}" style="--n:${counts[k]};--teinte:${ST_LABELS[k][1]}"></i>`)}</div>
+            <ul class="st-legende">${keys.map((k) => MH.html`<li><i style="--teinte:${ST_LABELS[k][1]}"></i>${ST_LABELS[k][0]} <b>${counts[k]}</b></li>`)}</ul>
         </div>`;
     }
 

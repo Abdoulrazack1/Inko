@@ -256,7 +256,7 @@ body.page-body { padding-top: 0; padding-bottom: 0; }
 .reader-scrub, .rs-range, .lecteur-pied input[type="range"] {
   -webkit-appearance: none; appearance: none; height: 28px; background: none; --sens: to right;
 }
-.reader-scrub[style*="rtl"] { --sens: to left; }
+.reader-scrub[dir="rtl"] { --sens: to left; }
 .reader-scrub::-webkit-slider-runnable-track, .rs-range::-webkit-slider-runnable-track, .lecteur-pied input::-webkit-slider-runnable-track {
   height: 4px; border-radius: var(--r-pastille); background: linear-gradient(var(--sens), var(--text) var(--p, 0%), var(--border2) var(--p, 0%));
 }

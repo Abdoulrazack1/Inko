@@ -53,7 +53,7 @@
         const carte = $('distanteCard');
         if (!carte || !API.me.distante) return;
         try { montrer(await API.me.distante()); } catch (e) { return; }
-        carte.style.display = '';
+        carte.hidden = false;
 
         $('distType').addEventListener('click', (ev) => {
             const b = ev.target.closest('button');

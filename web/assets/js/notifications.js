@@ -19,8 +19,8 @@
         if (!API.isLoggedIn()) {
             // Audit N1 : message honnête (non connecté ≠ serveur en panne)
             list.innerHTML = `<div class="nt-empty">${MH.guestNotice()}</div>`;
-            document.getElementById('ntMarkAll').style.display = 'none';
-            document.getElementById('ntEffacer').style.display = 'none';
+            document.getElementById('ntMarkAll').hidden = true;
+            document.getElementById('ntEffacer').hidden = true;
             return;
         }
 

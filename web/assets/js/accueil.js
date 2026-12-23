@@ -177,7 +177,7 @@
         const fiche = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
         const couv = (e, premiere) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.brut(MH.cover(e.cover, MH.placeholderCover(e.mangaId)))}" alt="" loading="${premiere ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}</span>`;
         // Sans nombre de pages, pas de jauge : vide, elle dirait « rien de lu ».
-        const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="width:${pct(e)}%"></span></span>` : '');
+        const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="--part:${pct(e)}%"></span></span>` : '');
         const plus = (e) => MH.html`<button class="df-plus" type="button" data-plus="${e.mangaId}" aria-haspopup="menu" aria-label="Autres actions pour « ${e.title} »">${MH.brut(MH.icon('points', 20))}</button>`;
 
         // La lecture en cours en grand, les suivantes en cartes dessous. Chaque

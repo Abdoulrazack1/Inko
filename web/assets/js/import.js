@@ -41,7 +41,7 @@
                     <div><input type="url" class="champ" id="imLien" placeholder="https://…/livre.epub" autocomplete="off" required>
                     <button class="btn btn-secondary">Importer</button></div>
                 </form>
-                <ul class="im-rayon" aria-hidden="true">${DOS.map(([nom, teinte, l, h]) => MH.html`<li style="--livre-h:${teinte};width:${l}px;height:${h}px">${nom}</li>`)}<li class="im-place">${MH.brut(MH.icon('plus', 20))}</li></ul>
+                <ul class="im-rayon" aria-hidden="true">${DOS.map(([nom, teinte, l, h]) => MH.html`<li style="--livre-h:${teinte};--large:${l}px;--haut:${h}px">${nom}</li>`)}<li class="im-place">${MH.brut(MH.icon('plus', 20))}</li></ul>
             </section>
             </div>
             <nav class="im-chemins" aria-label="D’autres façons de remplir ta bibliothèque">
@@ -199,7 +199,7 @@
         q.innerHTML = MH.html`
             <div class="im-q-tete"><h2 role="status">${fini ? 'Import terminé' : `Import de ${entrees.length} fichier${entrees.length > 1 ? 's' : ''}`}</h2>
                 ${fini ? MH.html`<button type="button" class="btn btn-ghost btn-sm" id="imQFermer">Masquer</button>` : MH.html`<span>${`${faits} sur ${entrees.length}`}</span>`}</div>
-            ${fini ? '' : MH.html`<div class="im-q-bar"><i style="width:${Math.round(total * 100)}%"></i></div>`}
+            ${fini ? '' : MH.html`<div class="im-q-bar"><i style="--part:${Math.round(total * 100)}%"></i></div>`}
             <ul class="im-q-liste">${entrees.map(e => MH.html`<li class="${`im-q-item ${e.etat}`}">
                 <span class="im-q-name" title="${e.nom}">${e.nom}</span><span class="im-q-state">${e.message}</span></li>`)}</ul>`;
         q.querySelector('.im-q-liste').scrollTop = haut;

@@ -69,7 +69,7 @@
     }
 
     function redirectGuest() {
-        document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+        document.querySelectorAll('.tab-content').forEach(t => t.hidden = true);
         const main = document.querySelector('.profil-main');
         // Audit N1/P4 : message honnête (non connecté ≠ serveur en panne)
         if (main) main.innerHTML = `<div class="card">${MH.guestNotice()}</div>`;
@@ -328,7 +328,7 @@
                     const pct = Math.round(((nCur - nPrev) / nPrev) * 100);
                     badge.textContent = (pct >= 0 ? '+' : '') + pct + '%';
                     badge.className = 'stat-mini-badge ' + (pct >= 0 ? 'green' : 'blue');
-                    badge.style.display = '';
+                    badge.hidden = false;
                 }
             }
 
@@ -410,50 +410,50 @@
     // ── Édition du profil (nom + avatar) ──
     function openEditProfile() {
         const u = API.user || {};
-        const ov = document.createElement('div');
-        ov.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:200;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center';
-        ov.innerHTML = `
-            <div style="background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;width:min(380px,calc(100% - 40px))">
-                <div style="font-weight:700;font-size:var(--t-m);margin-bottom:16px">Éditer le profil</div>
-                <label style="font-size:var(--t-xs);color:var(--text2)">Nom d'utilisateur</label>
-                <input id="epName" class="list-modal-input" style="width:100%;margin:6px 0 14px" value="${MH.esc(u.username || '')}" maxlength="50">
+        const lettre = u.avatar || (u.username || '?')[0].toUpperCase();
+        const f = MH.fenetre(`<form class="mh-modal ep" role="dialog">
+                <h2 class="mh-modal-title">Éditer le profil</h2>
                 <div class="ep-photo">
-                    <span class="ep-photo-titre">Photo</span>
+                    <span class="ep-avatar" id="epApercu" aria-hidden="true">${u.photo ? `<img src="${MH.esc((API.base || '/api') + u.photo)}" alt="">` : MH.esc(avatarText(lettre, u.username))}</span>
                     <label class="btn btn-secondary btn-sm"><span>${u.photo ? 'Changer la photo…' : 'Importer une photo…'}</span><input type="file" id="epPhoto" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
                     ${u.photo ? '<button type="button" class="btn btn-ghost btn-sm" id="epPhotoRetirer">Retirer la photo</button>' : ''}
                 </div>
-                <label style="font-size:var(--t-xs);color:var(--text2)">Avatar (lettre ou emoji${u.photo ? ', montré si la photo est retirée' : ''})</label>
-                <input id="epAvatar" class="list-modal-input" style="width:100%;margin:6px 0 10px" value="${MH.esc(u.avatar || (u.username || '?')[0].toUpperCase())}" maxlength="8">
-                <div id="epEmojis" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px">
-                    ${['📚','🦊','🐉','🌸','⚔️','👹','🔥','🌙','⭐','🎴','🐈','🍥','💀','👑','🎧'].map(e => `<button type="button" class="ep-emoji" data-e="${e}" style="font-size:var(--t-l);width:34px;height:34px;border-radius:9px;border:1px solid var(--border2);background:var(--bg3);cursor:pointer">${e}</button>`).join('')}
+                <label class="ep-ligne"><span>Nom d'utilisateur</span><input id="epName" class="champ" value="${MH.esc(u.username || '')}" maxlength="50" autocomplete="off"></label>
+                <label class="ep-ligne"><span>${u.photo ? 'Lettre ou emoji, montré si la photo est retirée' : 'Lettre ou emoji'}</span><input id="epAvatar" class="champ" value="${MH.esc(lettre)}" maxlength="8" autocomplete="off"></label>
+                <div class="ep-emojis" role="group" aria-label="Emojis proposés">
+                    ${['📚','🦊','🐉','🌸','⚔️','👹','🔥','🌙','⭐','🎴','🐈','🍥','💀','👑','🎧'].map(e => `<button type="button" class="ep-emoji" data-e="${e}" aria-pressed="${e === lettre}">${e}</button>`).join('')}
                 </div>
-                <div style="display:flex;gap:8px;justify-content:flex-end">
-                    <button class="btn btn-ghost btn-sm" id="epCancel">Annuler</button>
-                    <button class="btn btn-primary btn-sm" id="epSave">Enregistrer</button>
+                <div class="mh-modal-actions">
+                    <button type="button" class="btn btn-ghost" id="epCancel">Annuler</button>
+                    <button class="btn btn-primary" id="epSave">Enregistrer</button>
                 </div>
-            </div>`;
-        document.body.appendChild(ov);
-        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
-        ov.querySelectorAll('.ep-emoji').forEach(b => b.addEventListener('click', () => { ov.querySelector('#epAvatar').value = b.dataset.e; }));
-        ov.querySelector('#epCancel').addEventListener('click', () => ov.remove());
+            </form>`);
+        const ov = f.boite, champAvatar = ov.querySelector('#epAvatar');
+        const montrer = () => {
+            if (!API.user?.photo) ov.querySelector('#epApercu').textContent = avatarText(champAvatar.value, ov.querySelector('#epName').value);
+            ov.querySelectorAll('.ep-emoji').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.e === champAvatar.value.trim())));
+        };
+        ov.addEventListener('input', montrer);
+        ov.querySelectorAll('.ep-emoji').forEach(b => b.addEventListener('click', () => { champAvatar.value = b.dataset.e; montrer(); }));
+        ov.querySelector('#epCancel').addEventListener('click', () => f.fermer());
         // CPT-14 : importer, recadrer, envoyer ; ou revenir à la lettre.
         ov.querySelector('#epPhoto')?.addEventListener('change', async (e) => {
-            const f = e.target.files && e.target.files[0];
+            const fichier = e.target.files && e.target.files[0];
             e.target.value = '';
-            if (!f) return;
+            if (!fichier) return;
             try {
                 if (!window.MHRecadrage) await MH.charger('assets/js/photo-recadrage.js');
                 if (!MH.feuille) await MH.charger('assets/js/feuille.js');
             } catch (err) { MH.toast('Recadrage indisponible'); return; }
-            ov.style.visibility = 'hidden';
-            const image = await window.MHRecadrage.ouvrir(f);
-            ov.style.visibility = '';
+            f.veil.style.visibility = 'hidden';
+            const image = await window.MHRecadrage.ouvrir(fichier);
+            f.veil.style.visibility = '';
             if (!image) return;
             try {
                 await API.auth.definirPhoto(image);
                 renderHeroIdentity(); majEntete();
                 MH.toast('Photo de profil enregistrée');
-                ov.remove();
+                f.fermer();
             } catch (err) { MH.toastErreur(err); }
         });
         ov.querySelector('#epPhotoRetirer')?.addEventListener('click', async () => {
@@ -461,18 +461,19 @@
                 await API.auth.retirerPhoto();
                 renderHeroIdentity(); majEntete();
                 MH.toast('Photo retirée');
-                ov.remove();
+                f.fermer();
             } catch (err) { MH.toastErreur(err); }
         });
-        ov.querySelector('#epSave').addEventListener('click', async () => {
+        ov.addEventListener('submit', async (e) => {
+            e.preventDefault();
             const username = ov.querySelector('#epName').value.trim();
             const avatar   = ov.querySelector('#epAvatar').value.trim();
             if (username.length < 2) { MH.toast('Nom trop court (2 caractères min)'); return; }
             try {
                 await API.auth.updateProfile({ username, avatar });
                 renderHeroIdentity();
-                MH.toast('Profil mis à jour ✓');
-                ov.remove();
+                MH.toast('Profil mis à jour');
+                f.fermer();
             } catch (e) { MH.toastErreur(e); }
         });
         ov.querySelector('#epName').focus();
@@ -507,7 +508,7 @@
             <div class="notes-barres" aria-hidden="true">${d.comptes.map((c, i) => `
                 <div class="notes-col" title="${i + 1}/10 : ${c} série${c > 1 ? 's' : ''}">
                     <span class="notes-cnt">${c || ''}</span>
-                    <span class="notes-barre${i + 1 === d.mode ? ' mode' : ''}" style="height:${max ? Math.round((c / max) * 100) : 0}%"></span>
+                    <span class="notes-barre${i + 1 === d.mode ? ' mode' : ''}" style="--part:${max ? Math.round((c / max) * 100) : 0}%"></span>
                     <span class="notes-val">${i + 1}</span>
                 </div>`).join('')}
             </div>
@@ -534,18 +535,15 @@
                 const m = byId.get(r.mangaId);
                 const stars = etoilesSurDix(r.rating);
                 return `
-                <div style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
-                    <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" style="flex-shrink:0">
-                        <img src="${MH.cover(m?.coverThumb, m?.cover)}" alt="" loading="lazy"
-                             style="width:44px;height:62px;object-fit:cover;border-radius:6px;background:var(--bg4)">
-                    </a>
-                    <div style="min-width:0">
-                        <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" style="font-weight:600;font-size:var(--t-s);color:var(--text);text-decoration:none">${MH.esc(m?.title || r.mangaId)}</a>
-                        <div style="color:var(--amber-text);font-size:var(--t-s);margin:2px 0">${stars}</div>
-                        ${r.review ? `<div style="font-size:var(--t-s);color:var(--text2);font-style:italic">« ${MH.esc(r.review)} »</div>` : ''}
-                        <div style="font-size:var(--t-xs);color:var(--text3);margin-top:3px">${r.updatedAt ? MH.date(r.updatedAt) : ''}</div>
+                <article class="mon-avis">
+                    <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" tabindex="-1" aria-hidden="true"><img src="${MH.cover(m?.coverThumb, m?.cover)}" alt="" loading="lazy"></a>
+                    <div>
+                        <a class="mon-avis-titre" href="serie.html?id=${encodeURIComponent(r.mangaId)}">${MH.esc(m?.title || r.mangaId)}</a>
+                        <div class="mon-avis-note">${stars}</div>
+                        ${r.review ? `<blockquote>${MH.esc(r.review)}</blockquote>` : ''}
+                        ${r.updatedAt ? `<small>${MH.date(r.updatedAt)}</small>` : ''}
                     </div>
-                </div>`;
+                </article>`;
             }).join('');
         } catch (e) {
             // Taxonomie P1.6 : un avis qu'on n'arrive pas à charger n'est pas
@@ -586,7 +584,7 @@
                 return `
                 <div class="genre-bar-item">
                     <div class="genre-bar-label"><span>${MH.esc(name)}</span><span>${pct}%</span></div>
-                    <div class="genre-bar-track"><div class="genre-bar-fill" style="width:${pct}%"></div></div>
+                    <div class="genre-bar-track"><div class="genre-bar-fill" style="--part:${pct}%"></div></div>
                 </div>`;
             }).join('');
         } catch (e) { panne(renderGenres, e, el); }
@@ -603,7 +601,7 @@
             const m = await loadManga(r.mangaId);
             el.innerHTML = `
                 <div class="review-preview-manga">${MH.esc(m?.title || r.mangaId)}</div>
-                <div style="color:var(--amber-text);font-size:var(--t-s);margin:4px 0">${etoilesSurDix(r.rating)}</div>
+                <div class="mon-avis-note">${etoilesSurDix(r.rating)}</div>
                 ${r.review ? `<div class="review-preview-text">«&nbsp;${MH.esc(r.review)}&nbsp;»</div>` : ''}`;
         } catch (e) { panne(renderLastReview, e, el); }
     }
@@ -618,7 +616,7 @@
             el.innerHTML = String(MH.html`${BADGES.map(b => MH.html`<div class="succes${b.ok ? ' succes-eu' : ''}">
                     <span class="succes-ico" aria-hidden="true">${MH.brut(MH.icon(b.ico, 24))}</span>
                     <div><strong>${b.name}</strong><p>${b.desc}</p>
-                        ${b.ok ? MH.html`<p class="succes-etat">Débloqué</p>` : MH.html`<div class="succes-barre" aria-hidden="true"><span style="width:${Math.round((b.val / b.but) * 100)}%"></span></div><p>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</p>`}</div>
+                        ${b.ok ? MH.html`<p class="succes-etat">Débloqué</p>` : MH.html`<div class="succes-barre" aria-hidden="true"><span style="--part:${Math.round((b.val / b.but) * 100)}%"></span></div><p>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</p>`}</div>
                 </div>`)}`);
             const compte = document.getElementById('badgesCompte');
             if (compte) compte.textContent = `${BADGES.filter(b => b.ok).length} sur ${BADGES.length} débloqués`;
@@ -629,7 +627,7 @@
                 const unlocked = BADGES.filter(b => b.ok);
                 mini.innerHTML = unlocked.length
                     ? unlocked.slice(-4).map(b => `<div class="badge-item succes-eu" title="${b.desc}"><span class="succes-ico" aria-hidden="true">${MH.icon(b.ico, 24)}</span>${b.name}</div>`).join('')
-                    : '<div style="color:var(--text3);font-size:var(--t-s);padding:6px 0">Lis ton premier chapitre pour débloquer un badge !</div>';
+                    : '<div class="pf-rien">Lis ton premier chapitre pour débloquer un badge !</div>';
             }
         } catch (e) {
             panne(renderBadges, e, el);
@@ -645,7 +643,6 @@
         try {
             const stats = await fetchStats();
             const buckets = stats.heatmap || {};
-            const colors = ['var(--hm0)', 'var(--hm1)', 'var(--hm2)', 'var(--hm3)', 'var(--hm4)'];
             const today = new Date();
             let html = '';
             // 52 semaines entières ; la dernière s'arrête à aujourd'hui.
@@ -655,7 +652,7 @@
                 const key = d.toISOString().slice(0, 10);
                 const c = buckets[key] || 0;
                 const lvl = c === 0 ? 0 : Math.min(4, Math.ceil(c / 2));
-                html += `<div class="heatmap-cell" style="background:${colors[lvl]}" title="${key} · ${c} chap."></div>`;
+                html += `<div class="heatmap-cell" data-niveau="${lvl}" title="${key} · ${c} chap."></div>`;
             }
             el.innerHTML = html;
         } catch (e) { panne(renderHeatmap, e, el); }
@@ -666,7 +663,6 @@
             try {
                 const stats = await fetchStats();
                 const buckets = stats.heatmap || {};
-                const colors = ['var(--hm0)', 'var(--hm1)', 'var(--hm2)', 'var(--hm3)', 'var(--hm4)'];
                 const today = new Date();
                 let html = '';
                 for (let i = 27; i >= 0; i--) {
@@ -674,7 +670,7 @@
                     const key = d.toISOString().slice(0, 10);
                     const c = buckets[key] || 0;
                     const lvl = c === 0 ? 0 : Math.min(4, Math.ceil(c / 2));
-                    html += `<div class="history-mini-cell" style="background:${colors[lvl]}" title="${key} · ${c} chap."></div>`;
+                    html += `<div class="history-mini-cell" data-niveau="${lvl}" title="${key} · ${c} chap."></div>`;
                 }
                 historyEl.innerHTML = html;
             } catch (e) { window.MH?.err?.('profil.js', e); }
@@ -750,7 +746,7 @@
                         <div class="history-entry-chap">Chapitre ${MH.chapNum(p.chapter)}</div>
                         <div class="history-entry-time">${relativeTime(p.updatedAt)}</div>
                     </div>
-                    <a href="${MH.readerHref(m.id, p.chapterId, p.source)}" class="history-entry-status link-orange" style="text-decoration:none" aria-label="Reprendre ${MH.esc(m.title)} au chapitre ${MH.chapNum(p.chapter)}">${MH.icon('play', 16)}</a>
+                    <a href="${MH.readerHref(m.id, p.chapterId, p.source)}" class="history-entry-status link-orange" aria-label="Reprendre ${MH.esc(m.title)} au chapitre ${MH.chapNum(p.chapter)}">${MH.icon('play', 16)}</a>
                 </div>`;
             }).join('');
 
@@ -772,16 +768,16 @@
                 lastCard.querySelector('.last-read-chap').textContent = `Chapitre ${MH.chapNum(items[0].chapter)}`;
                 // pct=null : nombre de pages inconnu (ancienne progression) —
                 // on affiche la page atteinte plutôt qu'un faux % (audit HIST2)
-                lastCard.querySelector('.last-read-fill').style.width = (pct ?? 0) + '%';
+                lastCard.querySelector('.last-read-fill').style.setProperty('--part', (pct ?? 0) + '%');
                 lastCard.querySelector('.last-read-progress span').textContent =
                     pct != null ? pct + '%' : `Page ${items[0].page || 1}`;
                 const a = lastCard.querySelector('a.btn-primary');
                 if (a) a.href = MH.readerHref(m.id, items[0].chapterId, items[0].source);
-                if (body) body.style.display = '';
-                if (empty) empty.style.display = 'none';
+                if (body) body.hidden = false;
+                if (empty) empty.hidden = true;
             } else {
-                if (body) body.style.display = 'none';
-                if (empty) empty.style.display = '';
+                if (body) body.hidden = true;
+                if (empty) empty.hidden = false;
             }
         } catch (e) {
             panne(renderHistoryMini, e, el);
@@ -1054,7 +1050,7 @@
                             <div class="timeline-manga-name">${MH.esc(m.title)}</div>
                             <div class="timeline-chap">Chapitre ${item.metadata?.chapter || '?'}</div>
                         </div>
-                        <a href="${MH.readerHref(m.id, item.chapterId, sourceDe(m.id, item.source), posDe(m.id, item.chapterId))}" class="timeline-status lu" style="text-decoration:none">Reprendre</a>
+                        <a href="${MH.readerHref(m.id, item.chapterId, sourceDe(m.id, item.source), posDe(m.id, item.chapterId))}" class="timeline-status lu">Reprendre</a>
                         <button type="button" class="timeline-del" title="Retirer de l'historique"
                             aria-label="Retirer « ${MH.esc(m.title || m.id)} » de l'historique"
                             data-del-manga="${MH.esc(m.id)}" data-del-titre="${MH.esc(m.title)}"
@@ -1062,7 +1058,7 @@
                     </div>`;
                 }).join('');
                 return `<div class="timeline-group-label">${label}</div>${itemsHTML}`;
-            }).join('') || `<div style="color:var(--text3);font-size:var(--t-s);padding:20px;text-align:center">Aucune activité récente.</div>`;
+            }).join('') || `<div class="pf-rien">Aucune activité récente.</div>`;
 
             // Audit AMEL-112 : delegation, le contenu etant re-rendu a chaque
             // filtre ou pagination — rattacher N ecouteurs a chaque rendu les
@@ -1077,7 +1073,7 @@
 
             // « Charger plus » tant qu'il reste des événements de lecture
             if (candidats.length > histShown && histShown < 500) {
-                el.innerHTML += `<div style="text-align:center;padding:14px">
+                el.innerHTML += `<div class="timeline-footer">
                     <button class="btn btn-secondary btn-sm" id="histMore">Charger plus</button></div>`;
                 el.querySelector('#histMore')?.addEventListener('click', () => {
                     histShown += 30;
@@ -1145,7 +1141,7 @@
                     cont.innerHTML = top.map(([id, n]) => {
                         const m = byId.get(id) || {};
                         return `<div class="top-series-item">
-                            <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" style="min-width:36px;min-height:50px;border-radius:4px;object-fit:cover;background:var(--bg4)" data-repli="cacher">
+                            <img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async" data-repli="cacher">
                             <div>
                                 <div class="top-series-name">${MH.esc(m.title || id)}</div>
                                 <div class="top-series-count">${n} chapitre${n > 1 ? 's' : ''} cette semaine</div>

@@ -104,7 +104,7 @@
             <h2 class="card-title">Dernière lecture</h2>
             <!-- Corps rempli par profil.js à partir de la vraie progression ;
                  état vide affiché tant qu'il n'y a aucune lecture (pas de démo). -->
-            <div class="last-read-body" id="lastReadBody" style="display:none">
+            <div class="last-read-body" id="lastReadBody" hidden>
               <div class="last-read-cover">
                 <!-- Pas de src="" : un src vide fait recharger la page courante
                      comme image (audit BUG-14). L'attribut est posé par
@@ -116,17 +116,17 @@
                 <div class="last-read-chap"></div>
                 <div class="last-read-progress">
                   <div class="last-read-bar">
-                    <div class="last-read-fill" style="width:0%"></div>
+                    <div class="last-read-fill"></div>
                   </div>
                   <span>0%</span>
                 </div>
-                <a href="#" class="btn btn-primary btn-sm ic-btn" style="margin-top:10px"><span data-ico="play"></span>Reprendre</a>
+                <a href="#" class="btn btn-primary btn-sm ic-btn"><span data-ico="play"></span>Reprendre</a>
               </div>
             </div>
             <div class="mh-sq mh-sq-ligne" id="lastReadAttente" aria-hidden="true"><div class="skeleton mh-sq-vignette"></div><div class="mh-sq-lignes"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-t1"></div></div></div>
-            <div id="lastReadEmpty" style="display:none;padding:22px 6px;color:var(--text3);font-size:var(--t-s);line-height:1.6">
+            <div class="pf-rien" id="lastReadEmpty" hidden>
               Aucune lecture pour l'instant.<br>
-              <a href="catalogue.html" class="link-orange" style="font-size:var(--t-s)">Explore le catalogue pour commencer →</a>
+              <a href="catalogue.html" class="link-orange">Explorer le catalogue</a>
             </div>
           </div>
           <div class="card goal-card">
@@ -138,14 +138,14 @@
                 <circle cx="40" cy="40" r="32" stroke="var(--bg4)" stroke-width="6" fill="none"/>
                 <circle id="goalRingFill" cx="40" cy="40" r="32" stroke="var(--orange)" stroke-width="6" fill="none"
                   stroke-dasharray="201" stroke-dashoffset="201" stroke-linecap="round"
-                  transform="rotate(-90 40 40)" style="transition:stroke-dashoffset var(--transition3)"/>
+                  transform="rotate(-90 40 40)"/>
               </svg>
               <div class="goal-ring-text">
                 <div class="goal-num" id="goalNum">—</div>
               </div>
             </div>
-            <div class="goal-label" id="goalLabel" style="font-size:var(--t-xs);text-align:center"></div>
-            <div class="goal-sub" id="goalSub" style="color:var(--text3);font-size:var(--t-xs);text-align:center;margin-top:2px"></div>
+            <div class="goal-label" id="goalLabel"></div>
+            <div class="goal-sub" id="goalSub"></div>
           </div>
         </div>
 
@@ -154,7 +154,7 @@
           <div class="card stat-mini-card">
             <div class="stat-mini-num">—</div>
             <div class="stat-mini-label">Chapitres ce mois</div>
-            <span class="stat-mini-badge green" id="statTrendBadge" style="display:none"></span>
+            <span class="stat-mini-badge green" id="statTrendBadge" hidden></span>
           </div>
           <div class="card stat-mini-card">
             <div class="stat-mini-num">—</div>
@@ -178,15 +178,15 @@
           </div>
           <div class="heatmap" id="heatmap"></div>
           <div class="heatmap-legend">
-            <span style="color:var(--text3);font-size:var(--t-xs)">Moins</span>
+            <span>Moins</span>
             <div class="heatmap-legend-boxes">
-              <div style="background:var(--hm0)"></div>
-              <div style="background:var(--hm1)"></div>
-              <div style="background:var(--hm2)"></div>
-              <div style="background:var(--hm3)"></div>
-              <div style="background:var(--hm4)"></div>
+              <div data-niveau="0"></div>
+              <div data-niveau="1"></div>
+              <div data-niveau="2"></div>
+              <div data-niveau="3"></div>
+              <div data-niveau="4"></div>
             </div>
-            <span style="color:var(--text3);font-size:var(--t-xs)">Plus</span>
+            <span>Plus</span>
           </div>
         </div>
 
@@ -195,7 +195,7 @@
           <div class="card genres-card">
             <h2 class="card-title">Genres préférés</h2>
             <div class="genre-bars" id="genreBars">
-              <div style="color:var(--text3);font-size:var(--t-s);padding:8px 0">Ajoute des favoris pour voir tes genres.</div>
+              <div class="pf-rien">Ajoute des favoris pour voir tes genres.</div>
             </div>
           </div>
           <div class="card badges-card">
@@ -232,7 +232,7 @@
                 <a href="#tab-reviews" class="card-link" data-goto="reviews">Voir tous</a>
               </div>
               <div class="review-preview" id="lastReviewBox">
-                <div style="color:var(--text3);font-size:var(--t-s)">Aucun avis pour l'instant.</div>
+                <div class="pf-rien">Aucun avis pour l'instant.</div>
               </div>
             </div>
           </div>
@@ -290,7 +290,7 @@
             </div>
           </div>
           <div class="history-heatmap-row">
-            <span style="font-size:var(--t-xs);color:var(--text3)">Activité des 4 dernières semaines</span>
+            <span class="pf-legende">Activité des 4 dernières semaines</span>
             <div class="history-mini-heatmap" id="historyHeatmap"></div>
           </div>
         </div>
@@ -308,7 +308,7 @@
           <div class="history-side">
             <div class="card history-top-series-card">
               <h2 class="card-title">Séries les plus lues (7 j)</h2>
-              <div id="topSeries7"><div style="color:var(--text3);font-size:var(--t-xs);padding:8px 4px">Chargement…</div></div>
+              <div id="topSeries7"><div class="pf-rien">Chargement…</div></div>
             </div>
             <div class="card history-details-card">
               <h2 class="card-title">Détails de la période</h2>

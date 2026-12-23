@@ -30,7 +30,7 @@
 
         async function check() {
             btn.disabled = true;
-            status.innerHTML = '<span class="spinner-inline" style="width:12px;height:12px;border-width:1px"></span> Recherche de mises à jour…';
+            status.innerHTML = '<span class="spinner-inline petit"></span> Recherche de mises à jour…';
             box.innerHTML = ''; allBtn.hidden = true;
             try {
                 const data = await API.sources.checkUpdates();

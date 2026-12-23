@@ -77,7 +77,7 @@
         const MH = window.MH, lot = (oeuvres || []).slice(0, 5), milieu = (lot.length - 1) / 2;
         // Du centre vers les bords : 0, -1, +1, -2, +2 (ou -½, +½ quand il y en a deux).
         const rangs = lot.map((_, i) => i - milieu).sort((x, y) => Math.abs(x) - Math.abs(y) || x - y);
-        return MH.html`${lot.map((o, i) => MH.html`<span class="ls-couv ev-carte" style="${`--ev-rang:${rangs[i]};z-index:${5 - i}`}"><img src="${MH.brut(MH.cover(o.cover, MH.placeholderCover(o.id)))}" alt="" loading="lazy" data-repli="${MH.brut(MH.placeholderCover(o.id))}"></span>`)}`;
+        return MH.html`${lot.map((o, i) => MH.html`<span class="ls-couv ev-carte" style="${`--ev-rang:${rangs[i]};--ev-plan:${5 - i}`}"><img src="${MH.brut(MH.cover(o.cover, MH.placeholderCover(o.id)))}" alt="" loading="lazy" data-repli="${MH.brut(MH.placeholderCover(o.id))}"></span>`)}`;
     }
 
     /** « 9 séries », « 1 série », « Vide ». */

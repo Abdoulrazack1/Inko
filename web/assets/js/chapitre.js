@@ -723,7 +723,7 @@
         const badge = document.querySelector('#readerPagesArea .page-counter-badge');
         if (badge) {
             badge.innerHTML = `Page <strong>${currentPage}</strong> / ${totalPages}`
-                + ` <span style="opacity:.7">(${demi === premiereMoitie() ? '1' : '2'}/2)</span>`;
+                + ` <span class="demi">(${demi === premiereMoitie() ? '1' : '2'}/2)</span>`;
         }
     }
 
@@ -764,7 +764,7 @@
         el.classList.add('paged');   // défilement interne quand la page dépasse l'écran
         el.innerHTML = `
         ${MH.brut(zonesHtml((sens) => ({ acte: 'page', arg: num + sens })))}
-        <div class="reader-page-wrapper" style="transform:scale(${zoom/100});transform-origin:top center">
+        <div class="reader-page-wrapper" style="--zoom:${zoom / 100}">
             ${pageImg(num - 1)}
         </div>
         <div class="page-counter-badge">Page <strong>${num}</strong> / ${totalPages}</div>`;
@@ -832,7 +832,7 @@
         loadQueue = []; loadActive = 0;
         suite = null;   // la suite accrochée vivait dans le contenu qu'on remplace
         el.innerHTML = `
-        <div class="reader-page-wrapper reader-scroll-wrapper" style="display:flex;flex-direction:column;align-items:center;gap:${rs.gap}px;width:${widthPct}%;margin:0 auto">
+        <div class="reader-page-wrapper reader-scroll-wrapper" style="--ecart:${rs.gap}px;--large:${widthPct}%">
             ${pages.map((p, i) => placeholderImg(i)).join('')}
         </div>
         <div class="page-counter-badge"><strong>${totalPages}</strong> pages — défilement</div>`;
@@ -986,7 +986,7 @@
         const spread  = (rtl && next) ? (nextImg + curImg) : (curImg + nextImg);
         el.innerHTML = `
         ${MH.brut(zonesHtml((sens) => ({ acte: 'step', arg: sens })))}
-        <div class="reader-page-wrapper reader-spread" style="transform:scale(${zoom/100});transform-origin:top center">
+        <div class="reader-page-wrapper reader-spread" style="--zoom:${zoom / 100}">
             ${spread}
         </div>
         <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · sens →←' : ''}</div>`;
@@ -1115,9 +1115,9 @@
         el.className = 'reader-suite';
         el.setAttribute('aria-label', `Suite : chapitre ${chap.chapter}`);
         el.innerHTML = `<div class="reader-suite-tete">${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(String(chap.chapter))}${chap.title ? ' · ' + MH.esc(chap.title) : ''}</div>
-            <div class="reader-scroll-wrapper" style="display:flex;flex-direction:column;align-items:center;gap:${rs.gap}px;width:${widthPct}%;margin:0 auto">
+            <div class="reader-scroll-wrapper" style="--ecart:${rs.gap}px;--large:${widthPct}%">
             ${liste.map((p, i) => { const b = boitePour(RATIO_DEFAUT); return `<img class="reader-page-img reader-suite-img" data-i="${i}" alt="Page ${i + 1}" loading="lazy" decoding="async"
-                style="width:${b.w}px;height:${b.h}px;background:var(--bg2,#141414)" src="${MH.esc(pageSrc(p))}">`; }).join('')}
+                style="width:${b.w}px;height:${b.h}px" src="${MH.esc(pageSrc(p))}">`; }).join('')}
             </div>`;
         el.querySelectorAll('.reader-suite-img').forEach(im => im.addEventListener('load', () => {
             if (!im.naturalWidth) return;

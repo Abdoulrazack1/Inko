@@ -337,7 +337,7 @@
         ];
         const cur = window.Theme.currentAccent();
         el.innerHTML = presets.map(([c, nom]) =>
-            `<button class="accent-dot" data-accent="${c}" title="${nom}" aria-label="Couleur d’accentuation ${nom}" aria-pressed="${c.toLowerCase() === cur.toLowerCase()}" style="background:${c}"></button>`
+            `<button class="accent-dot" data-accent="${c}" title="${nom}" aria-label="Couleur d’accentuation ${nom}" aria-pressed="${c.toLowerCase() === cur.toLowerCase()}" style="--teinte:${c}"></button>`
         ).join('') +
         `<label class="accent-libre" title="Couleur personnalisée"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
             <!-- Audit QUAL-05 : le <label> qui l'entoure ne contient qu'une
@@ -390,7 +390,7 @@
 
         // Mode local : plus de mot de passe ni de connexion — juste l'identité
         // du profil (nom affiché sur le profil public et les commentaires).
-        if (dangerCard) dangerCard.style.display = 'none';
+        if (dangerCard) dangerCard.hidden = true;
         body.innerHTML = `
             <div class="set-row">
                 <!-- Audit QUAL-05 : relié à son champ, sinon un lecteur d'écran
@@ -501,7 +501,7 @@
         // ROB-03 : une réponse vide (proxy, serveur ancien) levait une exception
         // et affichait « Node undefined ». Carte masquée plutôt que fausse.
         if (!d || !d.base || !d.sauvegardes || !d.extensions) return;
-        carte.style.display = '';
+        carte.hidden = false;
 
         const mo = (o) => (o == null ? '—' : (o / 1073741824 >= 1
             ? (o / 1073741824).toFixed(1) + ' Go' : Math.round(o / 1048576) + ' Mo'));
@@ -553,12 +553,11 @@
             ...(d.disque ? [[d.disque.libre / d.disque.total < 0.1 ? 'warn' : 'ok', 'Disque',
                 `${mo(d.disque.libre)} libres sur ${mo(d.disque.total)}`]] : []),
         ];
-        const couleur = { ok: 'var(--green-text)', warn: 'var(--amber-text)', err: 'var(--red-text)' };
         const signe = { ok: '✓', warn: '!', err: '✕' };
         liste.innerHTML = lignes.map(([e, quoi, detail]) => `
             <div class="set-row">
                 <div>
-                    <div class="set-row-label"><span style="color:${couleur[e]}">${signe[e]}</span> ${MH.esc(quoi)}</div>
+                    <div class="set-row-label"><span class="etat-${e}">${signe[e]}</span> ${MH.esc(quoi)}</div>
                     <div class="set-row-desc">${MH.esc(detail)}</div>
                 </div>
             </div>`).join('');
@@ -591,7 +590,7 @@
         const tgl = document.getElementById('tglAutostart');
         const invoke = window.__TAURI__?.core?.invoke;
         if (!carte || !tgl || !invoke) return;   // hors app Tauri : rien a proposer
-        carte.style.display = '';
+        carte.hidden = false;
         lectureAPart(invoke);
         let actif = false;
         try { actif = await invoke('autostart_actif'); } catch (e) { return; }
@@ -741,8 +740,8 @@
         const q = API.offlineQueue();
         // Rien en attente = rien a dire. Une carte « 0 action » ferait croire
         // a un probleme la ou tout va bien.
-        if (!q.length) { carte.style.display = 'none'; return; }
-        carte.style.display = '';
+        if (!q.length) { carte.hidden = true; return; }
+        carte.hidden = false;
         if (sous) {
             sous.textContent = navigator.onLine
                 ? `${q.length} action(s) en attente d'envoi.`
@@ -809,7 +808,7 @@
     function brancherSauvegarde(carte) {
         const b = document.getElementById('btnSauvegarder');
         if (!b || API.user?.role !== 'admin') return;
-        b.hidden = false; carte.style.display = '';
+        b.hidden = false; carte.hidden = false;
         b.onclick = async () => {
             b.disabled = true;
             try { await API.me.backupCreer(); MH.toast?.('Sauvegarde faite'); await renderBackups(); } catch (e) { MH.toastErreur(e); }
@@ -842,7 +841,7 @@
         if (!d || !Array.isArray(d.items)) return;
         brancherSauvegarde(carte);
         if (!d.items.length) return;   // ROB-03   // rien a montrer : une section vide n'informe pas
-        carte.style.display = '';
+        carte.hidden = false;
 
         if (sous) {
             sous.textContent = `${d.items.length} sauvegarde(s) · ${d.encrypted ? 'chiffrées (AES-256-GCM)' : 'en clair sur le disque'}`
@@ -1399,10 +1398,10 @@
                 if (r.hasUpdate) {
                     st.textContent = 'Nouvelle version disponible : v' + r.latest
                         + (r.echec ? ' (relevé daté)' : '');
-                    btnDl.style.display = '';
+                    btnDl.hidden = false;
                 } else if (!r.current) {
                     st.textContent = 'Version de développement — mises à jour non applicables.';
-                    btnDl.style.display = 'none';
+                    btnDl.hidden = true;
                 } else if (r.echec) {
                     // Ne PAS dire « tu as la dernière version ».
                     //
@@ -1412,10 +1411,10 @@
                     // pu regarder ». Un utilisateur repartait rassuré sur une
                     // vérification qui n'avait pas eu lieu.
                     st.textContent = 'Vérification impossible : ' + r.echec;
-                    btnDl.style.display = r.latest ? '' : 'none';
+                    btnDl.hidden = !r.latest;
                 } else {
                     st.textContent = 'Tu as la dernière version ✓';
-                    btnDl.style.display = 'none';
+                    btnDl.hidden = true;
                 }
             } catch (e) { st.textContent = 'Vérification impossible (hors-ligne ?)'; }
             finally { btnCk.disabled = false; }
