@@ -70,6 +70,7 @@
             { label: 'Calendrier des sorties', icon: I('calendar'), go: 'calendrier.html' },
             { label: 'Tendances', icon: I('flame'), go: 'tendances.html' },
             { label: 'Parcours de lecture', icon: I('target'), go: 'parcours.html' },
+            { label: 'Clubs de lecture', icon: I('comment'), go: 'clubs.html' },
             { label: 'Collection papier', icon: I('layers'), go: 'tomes.html' },
             { label: 'Historique de lecture', icon: I('horloge'), go: 'historique.html' },
             { label: 'Statistiques', icon: I('chart'), go: 'stats.html' },

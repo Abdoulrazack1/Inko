@@ -11,7 +11,7 @@
 (function () {
     'use strict';
     const CLE = 'accueilBlocs';
-    const BLOCS = { homeContinue: 'Reprendre la lecture', shelfNew: 'Nouveaux chapitres', shelfFile: 'À lire ensuite', shelfParcours: 'Parcours de lecture', shelfFoyer: 'Dans le foyer', shelfDecouvrir: 'Découvrir' };
+    const BLOCS = { homeContinue: 'Reprendre la lecture', shelfNew: 'Nouveaux chapitres', shelfFile: 'À lire ensuite', shelfParcours: 'Parcours de lecture', shelfClubs: 'Clubs de lecture', shelfFoyer: 'Dans le foyer', shelfDecouvrir: 'Découvrir' };
     const BASE = Object.keys(BLOCS);
     const RAYONS_MAX = 8;
     // DEC-09 : les sortes de rayons composés. `valeur` dit s'il faut choisir quoi.
@@ -71,6 +71,12 @@
         const IDS = [...BASE, ...rayons.map((r) => r.id)];
         const ordre = [...new Set(Array.isArray(v?.ordre) ? v.ordre : [])].filter((id) => IDS.includes(id));
         const caches = (Array.isArray(v?.caches) ? v.caches : []).filter((id) => IDS.includes(id));
+        // Un bloc arrivé avec une mise à jour prend sa place d'origine, après celui
+        // qui le précède : tout en bas, personne ne le voyait.
+        BASE.forEach((id, i) => {
+            const avant = i ? ordre.indexOf(BASE[i - 1]) : -1;
+            if (avant >= 0 && !ordre.includes(id)) ordre.splice(avant + 1, 0, id);
+        });
         return { ordre: [...ordre, ...IDS.filter((id) => !ordre.includes(id))], caches: [...new Set(caches)], rayons };
     }
     const nomBloc = (id) => BLOCS[id] || titreRayon(etat.rayons.find((r) => r.id === id) || { type: 'retard' });

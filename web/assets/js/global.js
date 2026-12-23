@@ -478,11 +478,12 @@
         moisSeul:  { month: 'short' },                                     // nov.
         moisPlein: { month: 'long' },                                      // novembre
         jourSeul:  { weekday: 'long' },                                    // lundi
+        jourMois:  { day: 'numeric', month: 'long' },                      // 5 novembre
         jourHeure: { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
     };
     /**
      * @param {string|number|Date} v
-     * @param {'courte'|'longue'|'mois'|'moisCourt'|'moisSeul'|'moisPlein'|'jourSeul'|'jourHeure'} role
+     * @param {'courte'|'longue'|'mois'|'moisCourt'|'moisSeul'|'moisPlein'|'jourSeul'|'jourMois'|'jourHeure'} role
      * Une date absente ou illisible rend '' — jamais « Invalid Date »,
      * qui s'est déjà affiché tel quel dans des interfaces.
      */
@@ -2864,7 +2865,7 @@
         accueil: 'Accueil', catalogue: 'Catalogue', bibliotheque: 'Bibliothèque', recherche: 'Recherche',
         profil: 'Profil', notes: 'Journal', sources: 'Sources', parametres: 'Paramètres',
         downloads: 'Téléchargements', import: 'Mes fichiers', collections: 'Mes listes', 'collection-detail': 'Liste',
-        liste: 'Liste partagée', historique: 'Historique', tomes: 'Collection papier', calendrier: 'Calendrier des sorties', tendances: 'Tendances', parcours: 'Parcours de lecture', stats: 'Statistiques', notifications: 'Notifications',
+        liste: 'Liste partagée', historique: 'Historique', tomes: 'Collection papier', calendrier: 'Calendrier des sorties', tendances: 'Tendances', parcours: 'Parcours de lecture', clubs: 'Clubs de lecture', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
         confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local', ecouter: 'Livre audio',
         u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue', aide: 'Centre d’aide', auteur: 'Auteur', genre: 'Genre',
@@ -2872,7 +2873,7 @@
     const PARENTS = {
         notes: 'accueil', notifications: 'accueil', u: 'accueil',
         serie: 'catalogue', auteur: 'recherche', genre: 'catalogue', tendances: 'catalogue', parcours: 'tendances',
-        downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', comparer: 'bibliotheque',
+        downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', clubs: 'bibliotheque', comparer: 'bibliotheque',
         suivi: 'bibliotheque', doublons: 'bibliotheque', tomes: 'bibliotheque', calendrier: 'bibliotheque', demenager: 'parametres',
         localreader: 'import', ecouter: 'import', 'collection-detail': 'collections', liste: 'collections',
         historique: 'profil', stats: 'profil', parametres: 'profil',

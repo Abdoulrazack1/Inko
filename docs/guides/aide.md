@@ -862,6 +862,31 @@ tes signets, dans l'ordre des chapitres. Les notes épinglées viennent en
 premier. Un clic sur « Chapitre 12, page 7 » rouvre la page où tu as pris la
 note. **Tout le journal** ouvre toutes tes notes, toutes séries confondues.
 
+## Lire une série à plusieurs, au même rythme
+<!-- thème : Comptes et foyer -->
+
+Un **club de lecture** réunit des comptes de ton hub autour d'une série, avec
+une étape à finir chaque semaine et de quoi en parler sans se raconter la suite.
+
+Depuis la fiche de la série, **⋯ › Lire à plusieurs** : choisis avec qui, ce
+qu'est une étape (dix chapitres, un tome…), et le rythme. Chacun reçoit une
+invitation dans ses notifications.
+
+- **La discussion d'une étape s'ouvre à qui l'a finie.** Avant, tu vois qu'il y
+  a des messages, pas ce qu'ils disent. **Lire quand même** l'ouvre si tu
+  préfères. Les notifications ne citent jamais un message.
+- **Où en est chacun** : le dernier chapitre lu par chaque membre, dans cette
+  série seulement. Entrer dans un club, c'est accepter de le montrer aux autres.
+- **Tu lis ailleurs, ou sur papier ?** **⋯ › Dire où j'en suis**. Si la même
+  série est dans ta bibliothèque depuis une autre source, Inko fait le lien
+  tout seul quand le titre est le même.
+- Qui a créé le club peut nommer les étapes (un arc, un tome), déplacer les
+  dates et inviter d'autres comptes : **⋯ › Modifier le club**. Si cette
+  personne s'en va, le plus ancien membre prend la suite.
+
+Tes clubs sont sur l'accueil et dans **Clubs de lecture**. Ils vivent sur le
+hub : la sauvegarde de ton compte ne les emporte pas.
+
 ## Recommander une série à quelqu'un du foyer
 <!-- thème : Comptes et foyer -->
 

@@ -9,7 +9,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'asset
 const window = { Storage: { getPref: () => null } };
 vm.runInNewContext(SRC, { window, document: { getElementById: () => null, addEventListener() {}, querySelectorAll: () => [], dispatchEvent() {} }, CustomEvent: function () {}, Intl });
 const { valider, contenuRayon, titreRayon } = window.MHAccueilBlocs;
-const BASE = ['homeContinue', 'shelfNew', 'shelfFile', 'shelfParcours', 'shelfFoyer', 'shelfDecouvrir'];   // SOC-06 : « Dans le foyer », DEC-13 : parcours
+const BASE = ['homeContinue', 'shelfNew', 'shelfFile', 'shelfParcours', 'shelfClubs', 'shelfFoyer', 'shelfDecouvrir'];   // SOC-06 : « Dans le foyer », DEC-13 : parcours, SOC-09 : clubs
 
 test('les rayons composés entrent dans l’ordre, les invalides sont écartés', () => {
     const e = valider({
@@ -25,9 +25,12 @@ test('les rayons composés entrent dans l’ordre, les invalides sont écartés'
     });
     assert.deepStrictEqual([...e.rayons].map(r => r.id), ['rayon-a1', 'rayon-b2']);
     assert.strictEqual(e.rayons[0].valeur, 'Action');
-    assert.deepStrictEqual([...e.ordre], ['rayon-a1', 'shelfNew', 'homeContinue', 'shelfFile', 'shelfParcours', 'shelfFoyer', 'shelfDecouvrir', 'rayon-b2']);
+    assert.deepStrictEqual([...e.ordre], ['rayon-a1', 'shelfNew', 'shelfFile', 'shelfParcours', 'shelfClubs', 'shelfFoyer', 'shelfDecouvrir', 'homeContinue', 'rayon-b2']);
     assert.deepStrictEqual([...e.caches], ['rayon-b2']);
-    // Sans rien : les six blocs de base.
+    // Un bloc d'une mise à jour prend sa place parmi ceux qu'on a déjà rangés, pas la dernière.
+    assert.deepStrictEqual([...valider({ ordre: ['shelfDecouvrir', 'homeContinue', 'shelfNew', 'shelfFile', 'shelfParcours', 'shelfFoyer'] }).ordre],
+        ['shelfDecouvrir', 'homeContinue', 'shelfNew', 'shelfFile', 'shelfParcours', 'shelfClubs', 'shelfFoyer']);
+    // Sans rien : les blocs de base.
     assert.deepStrictEqual([...valider(null).ordre], BASE);
     assert.strictEqual(valider({ rayons: Array.from({ length: 12 }, (_, i) => ({ id: 'rayon-' + i, type: 'retard' })) }).rayons.length, 8);
 });

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Inko — Clubs de lecture</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
+  <!-- meta:auto -->
+    <meta name="description" content="Lire la même série à plusieurs, au même rythme, sans se raconter la suite.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Clubs de lecture">
+    <meta property="og:description" content="Lire la même série à plusieurs, au même rythme, sans se raconter la suite.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Clubs de lecture">
+    <meta name="twitter:description" content="Lire la même série à plusieurs, au même rythme, sans se raconter la suite.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#edeae3">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/blocs.css">
+  <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/clubs.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+  <div class="container cl-page" id="clPage"></div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
+  <script src="assets/js/clubs-etapes.js"></script>
+  <script src="assets/js/clubs.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+  <span id="page-prete" hidden></span>
+</body>
+</html>

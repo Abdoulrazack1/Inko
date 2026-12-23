@@ -11,7 +11,7 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || require('crypto').randomBytes(32).toString('hex');
 process.env.INKO_UPLOADS_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-clubs-'));
 
-const { test, before, after } = require('node:test');
+const { test, before, beforeEach, after } = require('node:test');
 const assert = require('node:assert');
 
 let pool, admin, serveur, BASE, disponible = false, A, B, C, D, idA, idB, idC, idD;
@@ -54,6 +54,9 @@ before(async () => {
         console.warn('[test] MySQL indisponible :', e.code || e.message);
     }
 });
+
+// Vingt écritures par minute et par adresse : trois comptes sur la même machine les épuisent.
+beforeEach(() => { if (disponible) require('../middleware/security').writeLimiter.resetKey('127.0.0.1'); });
 
 after(async () => {
     try { if (serveur) await new Promise(ok => serveur.close(ok)); } catch (e) { /* déjà fermé */ }
@@ -138,7 +141,7 @@ test('la discussion d’une étape ne s’ouvre qu’à qui l’a finie', async 
     assert.equal((await api(A, 'GET', chemin)).corps.messages.length, 1);
     const [fin] = await attendre(async () => { const l = await notifs(idA, 'club_etape'); return l.length && l; }) || [];
     assert.match(fin?.body || '', /Vous avez tous fini « Le guerrier noir »/);
-    assert.equal((await notifs(idB, 'club_etape')).length, 1);
+    assert.equal((await attendre(async () => { const l = await notifs(idB, 'club_etape'); return l.length && l; }) || []).length, 1);
     assert.equal((await api(A, 'POST', chemin, { texte: '   ' })).statut, 400);
 });
 

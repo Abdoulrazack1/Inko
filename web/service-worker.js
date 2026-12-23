@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-699927';
+const CACHE_VERSION = 'inko-2.9.0-72a24b';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -44,6 +44,7 @@ const STATIC_ASSETS = [
     '/assets/css/catalogue-tete.css',
     '/assets/css/catalogue.css',
     '/assets/css/chapitre.css',
+    '/assets/css/clubs.css',
     '/assets/css/collection-detail.css',
     '/assets/css/collections.css',
     '/assets/css/comparer.css',
@@ -133,6 +134,8 @@ const STATIC_ASSETS = [
     '/assets/js/chapitre.js',
     '/assets/js/cles-acces.js',
     '/assets/js/cloche.js',
+    '/assets/js/clubs-etapes.js',
+    '/assets/js/clubs.js',
     '/assets/js/collection-detail.js',
     '/assets/js/collections.js',
     '/assets/js/comparer.js',
@@ -320,6 +323,7 @@ const STATIC_ASSETS = [
     '/calendrier.html',
     '/catalogue.html',
     '/chapitre.html',
+    '/clubs.html',
     '/collection-detail.html',
     '/collections.html',
     '/comparer.html',

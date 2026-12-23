@@ -488,7 +488,8 @@
                             ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitem" aria-pressed="false"><span>Épingler sur mon profil</span></button>` : ''}
                             <button class="serie-pop-item" id="btnAniList" role="menuitem" title="Pousse ta progression, ton statut et ta note vers AniList (clic droit : changer la fiche liée)"><span>Synchroniser avec AniList</span></button>
                             ${window.MH.suiviFiche ? `<button class="serie-pop-item" id="btnSuivi" role="menuitem"><span>Suivi sur les services</span></button>` : ''}
-                            ${window.MHRecommander && API.isLoggedIn() ? `<button class="serie-pop-item" id="btnRecommander" role="menuitem" title="Envoyer cette série, avec un mot, à un autre compte de ce hub"><span>Recommander à quelqu’un du foyer…</span></button>` : ''}
+                            ${window.MHRecommander && API.isLoggedIn() ? `<button class="serie-pop-item" id="btnRecommander" role="menuitem" title="Envoyer cette série, avec un mot, à un autre compte de ce hub"><span>Recommander à quelqu’un du foyer…</span></button>
+                            <button class="serie-pop-item" id="btnClub" role="menuitem" title="Un rythme commun, et une discussion à la fin de chaque étape"><span>Lire à plusieurs…</span></button>` : ''}
                             <button class="serie-pop-item" id="btnShare" role="menuitem"><span>Partager le lien</span></button>
                         </div>
                     </div>
@@ -772,6 +773,13 @@
 
         document.getElementById('btnRecommander')?.addEventListener('click', () => {
             window.MHRecommander.ouvrir({ mangaId: manga.id, source: favSource || API.sources.current, titre: vue().title, cover: manga.cover || manga.coverThumb || '' });
+        });
+        // SOC-09 : un club de lecture sur cette série.
+        document.getElementById('btnClub')?.addEventListener('click', async () => {
+            let lu = 0;
+            for (const c of chapters) if (readChapsSet.has(c.id) && Number.isFinite(+c.chapter)) lu = Math.max(lu, +c.chapter);
+            try { if (!window.MHClubFeuille) await MH.charger('assets/js/clubs-creer.js'); } catch (e) { MH.toastErreur(e); return; }
+            window.MHClubFeuille.creer({ mangaId: manga.id, source: favSource || API.sources.current, titre: vue().title, cover: manga.cover || manga.coverThumb || '', chapitres: chapters, lu });
         });
         document.getElementById('btnShare')?.addEventListener('click', async () => {
             const url = window.location.href;

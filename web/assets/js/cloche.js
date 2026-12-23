@@ -27,6 +27,7 @@
         cle_acces: 'cle',   // CPT-13
         recherche_alerte: 'search',   // DEC-08
         liste_partagee: 'folder', liste_ajout: 'folder',   // SOC-05
+        club_invitation: 'comment', club_message: 'comment', club_etape: 'check',   // SOC-09
     }[t] || 'bell');
     /**
      * UXD-63 : la série d'abord, ce qui lui arrive dessous. Le hub écrit
