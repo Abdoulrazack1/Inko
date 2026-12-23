@@ -48,7 +48,8 @@ test('suivre puis ne plus suivre une liste, et la signaler', async ({ page }) =>
     await expect(zone.locator('.list-card-title')).toHaveAttribute('href', 'liste.html?id=9301');
     await expect(zone.locator('.list-card-faits')).toHaveText('1 série · par Sam');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await zone.getByRole('button', { name: 'Ne plus suivre : Pépites de Sam' }).click();
+    await zone.getByRole('button', { name: 'Actions sur « Pépites de Sam »' }).click();
+    await page.getByRole('menuitem', { name: 'Ne plus suivre' }).click();
     await expect(zone).toBeHidden();
     expect(suivie).toBe(false);
 });

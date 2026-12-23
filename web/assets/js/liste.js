@@ -40,17 +40,18 @@
 
     function peindre(wrap) {
         const items = liste.items || [], connecte = API.isLoggedIn(), autre = connecte && !liste.aMoi;
-        wrap.innerHTML = MH.html`
-            <h1 class="cd-title titre-page">${liste.name}</h1>
+        wrap.innerHTML = MH.html`<div class="affiche cd-affiche"><div class="cd-texte">
+            <h1 class="cd-title">${liste.name}</h1>
             ${liste.description ? MH.html`<p class="cd-desc">${liste.description}</p>` : ''}
             <p class="cd-faits"><span>${window.MHListe.compte(items.length)}</span>${liste.owner ? MH.html` · par <a href="u.html?u=${encodeURIComponent(liste.owner)}">${liste.owner}</a>` : ''}<span id="plAbonnes">${abonnes(liste.abonnes)}</span></p>
             <div class="cd-actions">
-                ${autre ? MH.html`<button type="button" class="btn ${liste.suivie ? 'btn-secondary' : 'btn-primary'}" id="plSuivre" aria-pressed="${liste.suivie ? 'true' : 'false'}">${liste.suivie ? 'Ne plus suivre' : 'Suivre'}</button>` : ''}
+                ${autre ? MH.html`<button type="button" class="btn ${liste.suivie ? 'btn-ghost' : 'btn-primary'}" id="plSuivre" aria-pressed="${liste.suivie ? 'true' : 'false'}">${liste.suivie ? 'Ne plus suivre' : 'Suivre'}</button>` : ''}
                 ${liste.aMoi ? MH.html`<a class="btn btn-primary" href="collection-detail.html?id=${encodeURIComponent(liste.id)}">Ouvrir dans mes listes</a>` : ''}
-                ${items.length && autre ? MH.html`<button type="button" class="btn btn-secondary" id="plCopier">Copier chez moi</button>` : ''}
-                ${autre ? MH.html`<button type="button" class="df-plus" id="plPlus" aria-haspopup="menu" aria-label="Autres actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>` : MH.html`<button type="button" class="btn btn-secondary" id="plQr">Partager</button>`}
-            </div>
+                ${items.length && autre ? MH.html`<button type="button" class="btn btn-ghost" id="plCopier">Copier chez moi</button>` : ''}
+                ${autre ? MH.html`<button type="button" class="df-plus" id="plPlus" aria-haspopup="menu" aria-label="Autres actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>` : MH.html`<button type="button" class="btn btn-ghost" id="plQr">Partager</button>`}
+            </div></div><div class="eventail" aria-hidden="true"></div></div>
             ${items.length ? MH.html`<ul class="cd-series-grid">${items.map((m) => window.MHListe.carte(m))}</ul>` : MH.html`<div id="plVide"></div>`}`.toString();
+        MH.eventail(wrap.querySelector('.cd-affiche'), items, 1);
         if (!items.length) MH.poserEtatVide('plVide', { signe: ['束', 170], titre: 'Cette liste est encore vide' });
         q('plQr')?.addEventListener('click', partager);
         q('plSuivre')?.addEventListener('click', suivre);
@@ -81,7 +82,7 @@
             b.setAttribute('aria-pressed', String(oui));
             b.textContent = oui ? 'Ne plus suivre' : 'Suivre';
             b.classList.toggle('btn-primary', !oui);
-            b.classList.toggle('btn-secondary', oui);
+            b.classList.toggle('btn-ghost', oui);
             q('plAbonnes').textContent = abonnes(liste.abonnes);
             MH.toast?.(oui ? 'Liste suivie : retrouve-la dans « Mes listes »' : 'Tu ne suis plus cette liste');
         } catch (err) { MH.toastErreur(err); }

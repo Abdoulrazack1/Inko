@@ -18,7 +18,16 @@
         const avec = (series || []).filter((s) => s.cover || s.coverThumb);
         // Un nombre impair : il y a toujours une couverture droite, au milieu.
         const lot = avec.slice(0, avec.length > 4 ? 5 : avec.length > 2 ? 3 : 1);
-        if (!bloc || !lot.length || lot.length < minimum) return false;
+        if (!bloc) return false;
+        // Les mêmes couvertures : rien ne bouge, l'éventail ne se rouvre pas.
+        const cle = lot.map((s) => s.cover || s.coverThumb).join('|');
+        if (cle && bloc.dataset.eventail === cle) return true;
+        if (!lot.length || lot.length < minimum) {
+            // La dernière série vient de partir : le signe revient.
+            if (bloc.dataset.eventail) { delete bloc.dataset.eventail; bloc.querySelector('.eventail').innerHTML = ''; bloc.querySelector(':scope > .decor')?.remove(); }
+            return false;
+        }
+        bloc.dataset.eventail = cle;
         const milieu = (lot.length - 1) / 2;
         const img = (s) => MH.brut(MH.cover(s.cover, s.coverThumb, MH.placeholderCover(s.mangaId || s.id)));
         bloc.querySelector('.eventail').innerHTML = MH.html`${lot.map((s, i) => MH.html`<span class="ev-carte" style="--ev-rang:${i - milieu};z-index:${lot.length - Math.abs(i - milieu)}"><img src="${img(s)}" alt="" data-repli="cacher"></span>`)}`.toString();

@@ -1,5 +1,5 @@
-/* collections.css — « Mes listes » (PAGE-06, UXD-75). Une liste se reconnaît à
-   ses couvertures : elles sont entières, posées l'une derrière l'autre. */
+/* collections.css — « Mes listes » (PAGE-06, UXD-75, UXD-102). Une liste se
+   reconnaît à ses couvertures, tenues en main, et à la couleur de la première. */
 .ls-page { max-width: 1200px; padding-block: var(--sp-5) var(--sp-7); }
 .lists-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-6); }
 .lists-head h1 { margin: 0; }
@@ -13,25 +13,29 @@
 .ls-recherche { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); flex: 0 1 320px; min-width: 0; height: 40px; }
 .ls-tri { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); flex: none; height: 40px; }
 
-.lists-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: var(--sp-7) var(--sp-6); margin: 0; padding: 0; list-style: none; }
+.lists-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--sp-4); margin: 0; padding: 0; list-style: none; }
 .lists-grid > .mh-etat-vide { grid-column: 1 / -1; }
-.list-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; align-content: start; column-gap: var(--sp-2); min-width: 0; }
-.list-card-pile { grid-column: 1 / -1; position: relative; isolation: isolate; display: block; margin-bottom: var(--sp-3); aspect-ratio: 5 / 3; }
-.ls-couv { position: absolute; top: 0; bottom: 0; left: calc(var(--i) * var(--pas, 15%)); z-index: calc(5 - var(--i)); width: 40%; overflow: hidden; border-radius: var(--carte-rayon); background: var(--bg4); box-shadow: 0 0 0 2px var(--bg); transition: transform var(--transition2); }
-.ls-couv img { display: block; width: 100%; height: 100%; object-fit: cover; }
-[data-n="2"] { --pas: 43%; }
-[data-n="3"] { --pas: 30%; }
-[data-n="4"] { --pas: 20%; }
-.ls-couv--vide { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--border2); background: none; box-shadow: none; color: var(--text3); }
-@media (hover: hover) {
-  .list-card:hover .ls-couv { transform: translateX(calc(var(--i) * 3px)); }
+.list-card { --signe-taille: 210px; position: relative; isolation: isolate; display: flex; align-items: flex-start; gap: var(--sp-2); min-width: 0; height: 304px; padding: var(--sp-5); overflow: hidden; border-radius: var(--r-feuille); background: var(--bg2); box-sizing: border-box; }
+@supports (color: oklch(.5 .1 20)) {
+  .list-card.teintee { background: oklch(.915 min(.05, var(--teinte-c)) var(--teinte-h)); }
+  html[data-theme="dark"] .list-card.teintee, html[data-theme="amoled"] .list-card.teintee { background: oklch(.3 min(.065, var(--teinte-c)) var(--teinte-h)); }
 }
-.list-card-title { color: var(--text); font-size: var(--t-m); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; text-decoration: none; }
-.list-card-title:hover { color: var(--accent-text); }
-.list-card-desc { display: -webkit-box; overflow: hidden; margin: var(--sp-1) 0 0; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text2); font-size: var(--t-s); line-height: 1.45; }
-.list-card-faits { margin: var(--sp-1) 0 0; color: var(--text3); font-size: var(--t-s); }
-.list-card .df-plus { margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-2)) 0 0; }
-.list-card > .btn { margin-top: var(--sp-0); }
+html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1px solid var(--text); background: var(--bg); }
+/* Toute la carte ouvre la liste ; le nom reste le vrai lien. */
+.list-card-pile { position: absolute; z-index: 0; top: 0; right: 0; bottom: 0; left: 0; }
+.list-card .eventail { --ev-large: 118px; --ev-pas: 7deg; position: absolute; right: 0; bottom: 0; left: 0; height: 180px; }
+.list-card .eventail:empty::before { content: none; }
+.list-card .ev-carte { bottom: -34px; animation: none; transition: transform var(--transition2); }
+@media (hover: hover) {
+  .list-card:hover .eventail { --ev-pas: 8.4deg; }
+  .list-card:hover .ev-carte { transform: rotate(calc(var(--ev-rang) * var(--ev-pas))) translateY(-10px); }
+}
+.list-card-texte { position: relative; flex: 1; min-width: 0; pointer-events: none; }
+.list-card-title { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; color: var(--text); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.14; overflow-wrap: anywhere; text-decoration: none; text-wrap: balance; pointer-events: auto; }
+.list-card:hover .list-card-title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.list-card-faits { margin: var(--sp-1) 0 0; color: var(--text); font-size: var(--t-s); }
+.list-card-desc { overflow: hidden; margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; text-overflow: ellipsis; }
+.list-card .df-plus { position: relative; flex: none; margin: calc(-1 * var(--sp-2)) calc(-1 * var(--sp-3)) 0 0; color: var(--text); }
 
 /* PAGE-18 : les listes publiques d'autres comptes que l'on suit. */
 .ls-suivies { margin-top: var(--sp-7); padding-top: var(--sp-6); border-top: 1px solid var(--border); }
@@ -44,12 +48,15 @@
   .lists-outils { margin: 0 0 var(--sp-3); }
   .ls-recherche { flex: 1; height: 44px; }
   .ls-tri { height: 44px; max-width: 46%; }
-  /* Une liste par rangée : les couvertures à gauche, le texte à côté. */
-  .lists-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .list-card { grid-template-columns: 122px minmax(0, 1fr) auto; align-items: center; column-gap: var(--sp-4); padding: var(--sp-4) 0; border-top: 1px solid var(--border); }
-  .list-card:first-child { border-top: 0; }
-  .list-card-pile { grid-column: 1; width: 122px; margin: 0; }
-  .list-card .df-plus { margin: 0 calc(-1 * var(--sp-3)) 0 calc(-1 * var(--sp-3)); }
+  /* Le nom à gauche, trois couvertures à droite. */
+  .lists-grid { gap: var(--sp-3); }
+  .list-card { --signe-taille: 150px; height: 172px; padding: var(--sp-4); }
+  .list-card .eventail { --ev-large: 88px; --ev-pas: 9deg; left: 46%; height: 140px; }
+  .list-card .ev-carte { bottom: -22px; }
+  .list-card .ev-carte:nth-child(n+4) { display: none; }
+  .list-card-texte { max-width: 56%; }
+  .list-card-desc { display: none; }
+  .list-card .df-plus { margin-left: auto; }
 }
 
 /* ── Créer ou régler une liste ── */

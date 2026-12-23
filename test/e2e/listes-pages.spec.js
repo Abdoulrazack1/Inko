@@ -86,3 +86,29 @@ test('une liste intelligente se règle depuis sa page, et ne se range pas', asyn
         await expect(page.locator('#listRuleStatus input[value="paused"]')).toBeChecked();
     } finally { await page.evaluate((x) => API.me.deleteList(x), id); }
 });
+
+// UXD-102 : une liste se reconnaît à ses couvertures, dans la grille comme sur sa page.
+test('ses couvertures en éventail, et le signe quand elle est vide', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/collections.html');
+    await page.waitForFunction(() => window.API?.isLoggedIn?.());
+    const [pleine, vide] = await page.evaluate(async () => {
+        const a = await API.me.createList({ name: 'En éventail' }), b = await API.me.createList({ name: 'Rien dedans' });
+        for (const t of ['Un', 'Deux', 'Trois', 'Quatre']) await API.me.addToList(a.id, 'ev-' + t, { source: 'mangadex', title: t, cover: `https://exemple.test/${t}.png` });
+        return [a.id, b.id];
+    });
+    try {
+        await page.reload();
+        const carte = (id) => page.locator(`.list-card[data-list-id="${id}"]`);
+        await expect(carte(pleine).locator('.ev-carte')).toHaveCount(4);
+        await expect(carte(vide)).toHaveAttribute('data-signe', '束');
+        // Toute la carte ouvre la liste, pas seulement son nom.
+        await carte(pleine).click({ position: { x: 60, y: 200 } });
+        await expect(page.locator('.cd-title')).toHaveText('En éventail');
+        // Trois ou cinq, pour qu'il y en ait une droite au milieu.
+        await expect(page.locator('.cd-affiche .ev-carte')).toHaveCount(3);
+        await page.locator('.cd-affiche .ev-carte').first().evaluate((x) => { x.dataset.temoin = '1'; });
+        await page.locator('#cdOrganiser').click();
+        await expect(page.locator('.cd-affiche .ev-carte[data-temoin]')).toHaveCount(1);
+    } finally { await page.evaluate((l) => Promise.all(l.map((x) => API.me.deleteList(x))), [pleine, vide]); }
+});

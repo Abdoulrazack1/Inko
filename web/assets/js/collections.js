@@ -69,23 +69,24 @@
         let suivies;
         try { suivies = await API.listes.suivies(); } catch (e) { zone.hidden = true; return; }
         zone.hidden = !suivies.length;
-        const { carte, compte } = window.MHListes;
+        const { carte, compte, teinter } = window.MHListes;
         ul.innerHTML = MH.html`${suivies.map((l) => carte({
             id: l.id, href: `liste.html?id=${encodeURIComponent(l.id)}`, nom: l.name, texte: l.description,
             faits: [compte(l.items), `par ${l.owner}`], oeuvres: l.couvertures || [],
-            bouton: MH.html`<button type="button" class="btn btn-ghost btn-sm" data-ne-plus-suivre aria-label="Ne plus suivre : ${l.name}">Ne plus suivre</button>`,
         }))}`.toString();
-        ul.onclick = async (e) => {
-            const b = e.target.closest('[data-ne-plus-suivre]');
-            if (!b) return;
-            const li = b.closest('[data-list-id]');
-            b.disabled = true;
-            try {
-                await API.listes.nePlusSuivre(li.dataset.listId);
-                li.remove();
-                zone.hidden = !ul.children.length;
-                MH.toast?.('Tu ne suis plus cette liste');
-            } catch (err) { b.disabled = false; MH.toastErreur(err); }
+        teinter(ul);
+        ul.onclick = (e) => {
+            const b = e.target.closest('.df-plus'), li = b?.closest('[data-list-id]');
+            const l = li && suivies.find((x) => String(x.id) === li.dataset.listId);
+            if (!l) return;
+            ouvrirMenu(b, l.name, [{ ico: 'fermer', libelle: 'Ne plus suivre', act: async () => {
+                try {
+                    await API.listes.nePlusSuivre(l.id);
+                    li.remove();
+                    zone.hidden = !ul.children.length;
+                    MH.toast?.('Tu ne suis plus cette liste');
+                } catch (err) { MH.toastErreur(err); }
+            } }]);
         };
     }
 
@@ -105,8 +106,8 @@
         grid.innerHTML = MH.html`${visibles.map((l) => window.MHListes.carte({
             id: l.id, href: `collection-detail.html?id=${encodeURIComponent(l.id)}`, nom: l.name, texte: l.description,
             faits: faits(l), oeuvres: l.items || [],
-            bouton: MH.html`<button type="button" class="df-plus" aria-haspopup="menu" aria-label="Actions sur « ${l.name} »">${MH.brut(MH.icon('points', 20))}</button>`,
         }))}`.toString();
+        window.MHListes.teinter(grid);
     }
 
     // ── Les gestes rares, derrière « ⋯ » ─────────────────────
