@@ -14,7 +14,7 @@ const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce' });
 
 const PAGES = ['accueil', 'bibliotheque', 'calendrier', 'catalogue', 'collections', 'collection-detail.html?id=1', 'demenager', 'doublons',
-    'downloads', 'historique', 'import', 'notes', 'notifications', 'parametres', 'profil', 'serie.html?id=ref-0&source=weebcentral',
+    'downloads', 'historique', 'import', 'ecouter.html?id=1', 'notes', 'notifications', 'parametres', 'profil', 'serie.html?id=ref-0&source=weebcentral',
     'sources', 'stats', 'suivi', 'tendances', 'parcours', 'tomes', 'u.html?u=Lecteur'];
 const REFUS = /Connecte-toi|Connexion requise|Session expirée|Ce profil est privé/i;
 

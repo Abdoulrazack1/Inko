@@ -332,6 +332,11 @@
         envoi:     '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
         crayon:    '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/>',
         pause:     '<path d="M8 5v14M16 5v14"/>',
+        casque:    '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14.5h3V20H5.5A1.5 1.5 0 0 1 4 18.5zM20 14.5h-3V20h1.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
+        reculer:   '<path d="M12 4.5a8 8 0 1 1-7.4 5"/><path d="M12.5 1.5 9 4.5l3.5 3"/>',
+        avancer:   '<path d="M12 4.5a8 8 0 1 0 7.4 5"/><path d="m11.5 1.5 3.5 3-3.5 3"/>',
+        precedent: '<path d="M6 5v14"/><path d="M19 5.5v13L9 12z" fill="currentColor"/>',
+        suivant:   '<path d="M18 5v14"/><path d="M5 5.5v13L15 12z" fill="currentColor"/>',
         target:    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>',
     };
     window.MH.nomsIcones = () => Object.keys(ICON_PATHS);
@@ -2860,7 +2865,7 @@
         downloads: 'Téléchargements', import: 'Mes fichiers', collections: 'Mes listes', 'collection-detail': 'Liste',
         liste: 'Liste partagée', historique: 'Historique', tomes: 'Collection papier', calendrier: 'Calendrier des sorties', tendances: 'Tendances', parcours: 'Parcours de lecture', stats: 'Statistiques', notifications: 'Notifications',
         versions: 'Quoi de neuf', systeme: 'Système de style', anilist: 'AniList', comparer: 'Comparer',
-        confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local',
+        confidentialite: 'Confidentialité', 'reference-api': 'Référence de l’API', localreader: 'Lecteur local', ecouter: 'Livre audio',
         u: 'Profil public', serie: 'Série', bienvenue: 'Bienvenue', aide: 'Centre d’aide', auteur: 'Auteur', genre: 'Genre',
     };
     const PARENTS = {
@@ -2868,7 +2873,7 @@
         serie: 'catalogue', auteur: 'recherche', genre: 'catalogue', tendances: 'catalogue', parcours: 'tendances',
         downloads: 'bibliotheque', import: 'bibliotheque', collections: 'bibliotheque', comparer: 'bibliotheque',
         suivi: 'bibliotheque', doublons: 'bibliotheque', tomes: 'bibliotheque', calendrier: 'bibliotheque', demenager: 'parametres',
-        localreader: 'import', 'collection-detail': 'collections', liste: 'collections',
+        localreader: 'import', ecouter: 'import', 'collection-detail': 'collections', liste: 'collections',
         historique: 'profil', stats: 'profil', parametres: 'profil',
         sources: 'parametres', versions: 'parametres', systeme: 'parametres', anilist: 'parametres',
         confidentialite: 'parametres', 'reference-api': 'parametres', bienvenue: 'parametres', aide: 'parametres',

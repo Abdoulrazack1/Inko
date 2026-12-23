@@ -15,7 +15,7 @@
     const MH = window.MH, API = window.API;
     if (MH.ficheFichier) return;
     const { urlCouverture } = MH.fichiersListe;
-    const ICONES = { epub: 'book', cbz: 'layers', cbr: 'layers', pdf: 'fileText' };
+    const ICONES = { epub: 'book', cbz: 'layers', cbr: 'layers', pdf: 'fileText', m4b: 'casque', mp3: 'casque' };
     const liste = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
     const pareil = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
     /** Une image d'un autre site passe par le hub : le service ne voit pas l'appareil. */
@@ -35,7 +35,7 @@
 
     /** Ouvre la recherche ; `surChoix(fiche)` reçoit la fiche complète. */
     function chercher(it, surChoix) {
-        const livre = it.type === 'epub' || (it.type === 'pdf' && !(it.meta || {}).tome);
+        const livre = ['epub', 'm4b', 'mp3'].includes(it.type) || (it.type === 'pdf' && !(it.meta || {}).tome);
         const corps = document.createElement('div');
         corps.className = 'fp';
         corps.innerHTML = MH.html`<form class="fp-recherche" role="search">
@@ -138,6 +138,7 @@
                 ${champ('numero', 'Numéro', m.numero)}
             </div>
             ${champ('auteurs', 'Auteurs', (m.auteurs || []).join(', '), { aide: 'Séparés par des virgules.' })}
+            ${it.type === 'm4b' || it.type === 'mp3' ? champ('narrateurs', 'Lu par', (m.narrateurs || []).join(', '), { aide: 'Séparés par des virgules.' }) : ''}
             ${champ('genres', 'Genres', (m.genres || []).join(', '), { aide: 'Séparés par des virgules.' })}
             <div class="im-fiche-ligne deux">
                 ${champ('editeur', 'Éditeur', m.editeur)}
@@ -232,7 +233,7 @@
             if (v('annee') && !/^(1[5-9]|20)\d\d$/.test(v('annee'))) { refuser('L’année s’écrit en quatre chiffres.', 'annee'); return; }
             const commun = { serie: v('serie'), auteurs: liste(v('auteurs')), genres: liste(v('genres')), editeur: v('editeur'), annee: v('annee') ? Number(v('annee')) : undefined, resume: v('resume') };
             // On garde ce que la fiche ne montre pas (langue, fichier d'origine…).
-            const meta = { ...m, ...commun, tome: v('tome'), numero: v('numero'), notes: v('notes') };
+            const meta = { ...m, ...commun, tome: v('tome'), numero: v('numero'), notes: v('notes'), ...(saisie('narrateurs') ? { narrateurs: liste(v('narrateurs')) } : {}) };
             envoi = true; erreur.hidden = true;
             try {
                 await API.local.modifier(it.id, { title: titre, meta, ...(couverture !== avant ? { cover: couverture } : {}) });

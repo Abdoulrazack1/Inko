@@ -293,6 +293,9 @@ POST /library/import/adresse  Importe un fichier depuis une adresse  | Imports a
 GET /library/local  Tes livres importés  | Your imported books
 GET /library/local/:id/file  Le fichier d’un livre  | A book’s file
 GET /library/local/:id/couverture  La couverture d’un livre  | A book’s cover
+GET /library/local/:id/audio  La durée, les chapitres et l’adresse d’écoute d’un livre audio  | An audiobook’s length, chapters and listening address
+GET /library/local/flux/:jeton  Le son d’un livre audio, par morceaux ; le jeton vaut douze heures  | An audiobook’s sound, in ranges; the token lasts twelve hours
+GET /library/local/flux/:jeton/couverture  La couverture rangée dans un livre audio  | The cover stored in an audiobook
 GET /library/local/:id/koreader  L’empreinte d’un livre pour KOReader  | A book’s fingerprint for KOReader
 PUT /library/local/:id  Change le titre, l’auteur ou la couverture d’un livre  | Changes a book’s title, author or cover
 DELETE /library/local/:id  Supprime un livre importé  | Deletes an imported book

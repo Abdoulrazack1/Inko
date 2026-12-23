@@ -579,6 +579,31 @@ et l'auteur correspondent ; ses statut, note, avis et dates suivent. Les autres
 sont listés à la fin : beaucoup de romans récents n'existent dans aucune source
 d'Inko. Reprendre deux fois le même fichier ne crée pas de doublon.
 
+## Écouter un livre audio
+<!-- thème : Fichiers et hors ligne -->
+
+Dans **Bibliothèque › Mes fichiers**, ajoute un **M4B**, un **M4A** ou des
+**MP3** (1 Go au plus par fichier). Inko lit dans le fichier le titre, l’auteur,
+la voix, la durée, la couverture et les chapitres. Un livre découpé en plusieurs
+MP3 ne fait qu’une carte : les parties s’enchaînent toutes seules. Si elles
+n’ont pas d’étiquette, range-les dans un dossier au nom du livre et choisis **Un
+dossier** : le numéro dans le nom du fichier donne l’ordre.
+
+Touche la couverture pour écouter. Tu peux sauter de trente secondes, changer de
+chapitre, régler la **vitesse** de 0,5 à 3, et demander l’arrêt dans quelques
+minutes ou à la fin du chapitre avec le **minuteur**. Au clavier : espace pour
+écouter ou mettre en pause, les flèches pour reculer et avancer, `N` et `P` pour
+changer de chapitre. L’écran verrouillé et le casque commandent la lecture eux
+aussi.
+
+Ta place est gardée sur ton compte : tu reprends au même endroit sur un autre
+appareil. Après une longue pause, Inko revient dix secondes en arrière pour te
+remettre dans l’histoire. Le temps d’écoute compte dans tes statistiques.
+
+Le son vient du hub à mesure que tu écoutes : il faut donc pouvoir le joindre.
+Sur un téléphone sans hub, le livre est gardé sur l’appareil et s’écoute partout.
+Un livre protégé par sa boutique (AAX) n’est pas lu.
+
 ## Lire mes propres fichiers
 <!-- thème : Fichiers et hors ligne -->
 
@@ -611,8 +636,8 @@ passe ne peut pas être ouverte. Un CBR importé avant cette conversion se
 supprime puis s’importe de nouveau.
 
 **Paramètres › Dossiers surveillés** (administrateur, sur l’ordinateur qui
-héberge Inko) suit un dossier entier sans rien copier : ses CBZ, EPUB et PDF
-apparaissent dans **Mes fichiers**, rangés par série et par tome. La série vient
+héberge Inko) suit un dossier entier sans rien copier : ses CBZ, EPUB, PDF et
+livres audio apparaissent dans **Mes fichiers**, rangés par série et par tome. La série vient
 de ComicInfo.xml ou de la fiche EPUB, sinon du nom du sous-dossier
 (« Lanfeust/Lanfeust T03.cbz »). Inko relit le dossier tous les quarts d’heure :
 un fichier ajouté apparaît, un fichier supprimé disparaît. **Relire** le fait

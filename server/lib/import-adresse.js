@@ -47,15 +47,17 @@ function nomDe(u, entete) {
 }
 
 const ENTETE = 256;   // assez pour reconnaître tous les formats
-/** 'zip' | 'pdf' | 'mobi' | 'fb2' | null, d'après les premiers octets. */
+/** 'zip' | 'pdf' | 'mobi' | 'fb2' | 'm4b' | 'mp3' | null, d'après les premiers octets. */
 function genre(b) {
     if (b[0] === 0x50 && b[1] === 0x4B && [3, 5, 7].includes(b[2])) return 'zip';
     const t = b.subarray(0, ENTETE).toString('latin1');
     if (t.startsWith('%PDF')) return 'pdf';
     if (t.slice(60, 68) === 'BOOKMOBI') return 'mobi';
+    const son = require('./audio-fichier').genreDe(b);   // FMT-08
+    if (son) return son;
     return /^(\u00EF\u00BB\u00BF)?\s*<\?xml[^>]*>\s*<FictionBook[\s>]/.test(t) ? 'fb2' : null;
 }
-const FINS = { pdf: /\.pdf$/i, mobi: /\.(mobi|azw3?|prc)$/i, fb2: /\.fb2$/i, zip: /\.(epub|cbz|zip|fbz)$/i };
+const FINS = { pdf: /\.pdf$/i, mobi: /\.(mobi|azw3?|prc)$/i, fb2: /\.fb2$/i, zip: /\.(epub|cbz|zip|fbz)$/i, m4b: /\.m4[ab]$/i, mp3: /\.mp3$/i };
 
 function ouvrir(brut, { interdite = require('../controllers/image.controller')._internes.ipIsPrivate, resoudre = dns.lookup, sauts = SAUTS } = {}) {
     return new Promise((ok, non) => {
@@ -63,7 +65,7 @@ function ouvrir(brut, { interdite = require('../controllers/image.controller')._
         try { u = controlerAdresse(brut, interdite); } catch (e) { return non(e); }
         const req = (u.protocol === 'https:' ? https : http).get(u, {
             lookup: resolveur(interdite, resoudre), timeout: SILENCE,
-            headers: { 'User-Agent': 'Inko', Accept: 'application/epub+zip, application/pdf, application/zip, application/x-mobipocket-ebook, */*' },
+            headers: { 'User-Agent': 'Inko', Accept: 'application/epub+zip, application/pdf, application/zip, application/x-mobipocket-ebook, audio/mp4, audio/mpeg, */*' },
         }, (r) => {
             if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location) {
                 r.destroy();

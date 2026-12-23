@@ -84,48 +84,10 @@
     const mkUrl = (blob) => { const u = URL.createObjectURL(blob); blobUrls.push(u); return u; };
     window.addEventListener('beforeunload', () => blobUrls.forEach(u => URL.revokeObjectURL(u)));
 
-    // ── Sauvegarde de progression (audit) — les lecteurs réseau la gardent déjà,
-    //    l'import local repartait toujours de zéro. Stockée par id de fichier. ──
-    const PROG_KEY = 'inko_lr_progress_v1';
-    function progAll() { try { return JSON.parse(localStorage.getItem(PROG_KEY) || '{}'); } catch (e) { return {}; } }
-    function progLoad() { return (id && progAll()[id]) || null; }
-    // Audit MD2 : le fichier importé vit déjà côté serveur, mais la position
-    // de lecture restait purement locale — reprendre le même EPUB sur un
-    // autre appareil repartait de zéro. On réplique désormais la progression
-    // au compte via user_settings (clé localReaderProgress), comme les autres
-    // réglages synchronisés. Fusion par fraîcheur (champ `at`).
-    const PROG_SYNC_MAX = 100;   // borne le blob synchronisé aux 100 fichiers les plus récents
-    let progPushTimer = null;
-    function pruneProg(all) {
-        const entries = Object.entries(all).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, PROG_SYNC_MAX);
-        return Object.fromEntries(entries);
-    }
-    function progSave(data) {
-        if (!id) return;
-        const all = progAll(); all[id] = Object.assign({ at: Date.now() }, data);
-        try { localStorage.setItem(PROG_KEY, JSON.stringify(all)); } catch (e) { window.MH?.err?.('localreader.js', e); }
-        if (window.API?.isLoggedIn?.()) {
-            clearTimeout(progPushTimer);
-            progPushTimer = setTimeout(() => {
-                window.API.me.saveSettings({ localReaderProgress: pruneProg(all) })
-                    .catch(e => window.MH?.err?.('localreader.js', e));
-            }, 1200);
-        }
-    }
-    async function progPull() {
-        if (!window.API?.isLoggedIn?.()) return;
-        try {
-            const s = await window.API.me.settings();
-            const remote = s && s.localReaderProgress;
-            if (remote && typeof remote === 'object' && !Array.isArray(remote)) {
-                const all = progAll();
-                for (const [k, v] of Object.entries(remote)) {
-                    if (v && typeof v === 'object' && (!all[k] || (v.at || 0) > (all[k].at || 0))) all[k] = v;
-                }
-                localStorage.setItem(PROG_KEY, JSON.stringify(all));
-            }
-        } catch (e) { /* hors-ligne : la position locale reste valable */ }
-    }
+    // Les positions, partagées avec l'écoute des livres audio (positions-fichiers.js).
+    const { lire: progLire, garder, ecrire: progEcrire, recevoir: progPull } = window.MH.positions;
+    const progLoad = () => progLire(id);
+    const progSave = (data) => garder(id, data);
 
     // INT-02 : une liseuse KOReader synchronisée avec Inko a peut-être lu plus
     // loin. Sa position, si elle est plus récente, devient celle d'ouverture.
@@ -136,11 +98,7 @@
             const p = r && r.position;
             const local = progLoad();
             if (!p || (local && (local.at || 0) >= (p.at || 0))) return;
-            // L'identifiant vient de l'adresse : jamais une clé du prototype.
-            if (id === '__proto__' || id === 'constructor' || id === 'prototype') return;
-            // Table reconstruite (Map) : aucune écriture par clé calculée.
-            const all = new Map(Object.entries(progAll())); all.set(id, p);
-            localStorage.setItem(PROG_KEY, JSON.stringify(Object.fromEntries(all)));
+            progEcrire(id, p);
             window.MH?.toast?.(r.appareil ? `Reprise à ta position sur ${r.appareil}.` : 'Reprise à ta position sur ta liseuse.');
         } catch (e) { /* hors-ligne ou hub ancien : la position d'Inko reste valable */ }
     }
@@ -232,6 +190,7 @@
             location.replace('import.html');
             return;
         }
+        if (type === 'm4b' || type === 'mp3') { location.replace(window.API.local.lien(id, type)); return; }   // FMT-08
         const FORMATS = { pdf: 'PDF', epub: 'EPUB', cbz: 'CBZ', cbr: 'CBR' };
         titrerPourLecteurs(`Lecture d'un fichier ${FORMATS[type] || 'importé'}`);
 

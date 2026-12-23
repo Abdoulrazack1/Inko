@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-e15959';
+const CACHE_VERSION = 'inko-2.9.0-90f50e';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -53,6 +53,7 @@ const STATIC_ASSETS = [
     '/assets/css/demenager.css',
     '/assets/css/doublons.css',
     '/assets/css/downloads.css',
+    '/assets/css/ecouter.css',
     '/assets/css/encre.css',
     '/assets/css/eventail.css',
     '/assets/css/fonts.css',
@@ -108,6 +109,7 @@ const STATIC_ASSETS = [
     '/assets/js/api.js',
     '/assets/js/appairage.js',
     '/assets/js/archives.js',
+    '/assets/js/audio-livre.js',
     '/assets/js/auteur.js',
     '/assets/js/barre-fenetre.js',
     '/assets/js/barre-lecteur.js',
@@ -152,6 +154,7 @@ const STATIC_ASSETS = [
     '/assets/js/doublons.js',
     '/assets/js/downloads-page.js',
     '/assets/js/downloads.js',
+    '/assets/js/ecouter.js',
     '/assets/js/emplacements.js',
     '/assets/js/equipes.js',
     '/assets/js/eula.js',
@@ -229,6 +232,7 @@ const STATIC_ASSETS = [
     '/assets/js/parcours-suivi.js',
     '/assets/js/parcours.js',
     '/assets/js/parental.js',
+    '/assets/js/positions-fichiers.js',
     '/assets/js/prechauffe.js',
     '/assets/js/premier-lancement.js',
     '/assets/js/presence-discord.js',
@@ -324,6 +328,7 @@ const STATIC_ASSETS = [
     '/demenager.html',
     '/doublons.html',
     '/downloads.html',
+    '/ecouter.html',
     '/genre.html',
     '/historique.html',
     '/import.html',
@@ -390,6 +395,10 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(offlineImage(req, url));
         return;
     }
+
+    // Le son d'un livre audio arrive par morceaux (FMT-08) : un morceau n'est pas
+    // le fichier, et le garder servirait le mauvais bout au saut suivant.
+    if (req.headers.has('range') || url.pathname.startsWith('/api/library/local/flux/')) return;
 
     // 1) API : network-first. Les GET publics (catalogue, sources, chapitres…)
     //    gardent une copie de secours pour consultation hors-ligne (audit SW8).

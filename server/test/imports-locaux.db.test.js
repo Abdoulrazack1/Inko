@@ -98,7 +98,7 @@ test('un CBZ véritable est accepté, titré d’après son nom, relu à l’ide
     assert.ok(Buffer.from(await f.r.arrayBuffer()).equals(octets), 'les octets relus sont ceux envoyés');
     const liste = (await (await appel('GET', '/library/local', A)).r.json());
     assert.strictEqual(liste.items.length, 1);
-    assert.deepStrictEqual(liste.quota, { utilise: octets.length, total: 1024 * 1024, maxFichier: 300 * 1024 * 1024 });
+    assert.deepStrictEqual(liste.quota, { utilise: octets.length, total: 1024 * 1024, maxFichier: 300 * 1024 * 1024, maxAudio: 1024 * 1024 * 1024 });
 });
 
 test('le fichier d’un autre compte est introuvable, en lecture comme en suppression', async (t) => {
@@ -115,6 +115,45 @@ test('formats refusés : CBR, exécutable', async (t) => {
     assert.strictEqual(cbr.statut, 400);
     assert.match(cbr.json.error, /CBR/);
     assert.strictEqual((await envoyer(A, 'outil.exe', Buffer.from('MZ'))).statut, 400);
+});
+
+// ── FMT-08 : un livre audio s'écoute par morceaux, par une adresse à jeton ──
+const { mp3, m4b, IMAGE } = require('../../test/helpers/livre-audio');
+test('un livre audio : durée, chapitres, son par morceaux et couverture, sans en-tête', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const octets = mp3({ secondes: 30, chapitres: [[0, 'Un'], [12, 'Deux']], image: IMAGE, textes: { TIT2: 'La lettre' } });
+    const r = await envoyer(A, 'lettre.mp3', octets, { meta: JSON.stringify({ duree: 30, narrateurs: ['Paul Renaud'], piste: '3', pochette: true, inconnu: 1 }) });
+    assert.strictEqual(r.statut, 200, JSON.stringify(r.json));
+    assert.deepStrictEqual([r.json.type, r.json.meta], ['mp3', { piste: '3', narrateurs: ['Paul Renaud'], duree: 30, pochette: true }]);
+    const id = r.json.id;
+    try {
+        const d = await (await appel('GET', `/library/local/${id}/audio`, A)).r.json();
+        assert.deepStrictEqual(d.chapitres, [{ debut: 0, titre: 'Un' }, { debut: 12, titre: 'Deux' }]);
+        assert.ok(Math.abs(d.duree - 30) < 0.5);
+        // La balise <audio> demande un bout : elle reçoit ce bout, et lui seul.
+        const bout = await fetch(BASE + d.flux, { headers: { Range: 'bytes=1000-1999' } });
+        assert.deepStrictEqual([bout.status, bout.headers.get('content-type'), bout.headers.get('content-range')], [206, 'audio/mpeg', `bytes 1000-1999/${octets.length}`]);
+        assert.ok(Buffer.from(await bout.arrayBuffer()).equals(octets.subarray(1000, 2000)));
+        const image = await fetch(BASE + d.pochette);
+        assert.strictEqual(image.headers.get('content-type'), 'image/png');
+        assert.ok(Buffer.from(await image.arrayBuffer()).equals(IMAGE));
+
+        // Un autre compte n'obtient pas d'adresse, et le jeton n'ouvre rien d'autre.
+        assert.strictEqual((await appel('GET', `/library/local/${id}/audio`, B)).statut, 404);
+        const jeton = d.flux.split('/').pop();
+        assert.strictEqual((await appel('GET', '/library/local', jeton)).statut, 401, 'un jeton d’écoute n’est pas une session');
+        assert.strictEqual((await fetch(`${BASE}/library/local/flux/${jeton.slice(0, -3)}abc`)).status, 404);
+        assert.strictEqual((await fetch(`${BASE}/library/local/flux/${A}`)).status, 404, 'une session n’est pas un jeton d’écoute');
+        // Mot de passe changé : l'adresse meurt avec les sessions.
+        await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = ?', [idA]);
+        assert.strictEqual((await fetch(BASE + d.flux)).status, 404);
+        await pool.query('UPDATE users SET token_version = token_version - 1 WHERE id = ?', [idA]);
+    } finally { await appel('DELETE', `/library/local/${id}`, A); }
+    assert.strictEqual((await appel('GET', `/library/local/${premier}/audio`, A)).statut, 404, 'un CBZ ne s’écoute pas');
+    assert.match((await envoyer(A, 'faux.m4b', mp3())).json.error, /contenu détecté : mp3/);
+    const bon = await envoyer(A, 'vrai.m4a', m4b());
+    assert.deepStrictEqual([bon.statut, bon.json.type], [200, 'm4b']);
+    await appel('DELETE', `/library/local/${bon.json.id}`, A);
 });
 
 test('un fichier déguisé est refusé sur son CONTENU, et n’est pas gardé sur le disque', async (t) => {

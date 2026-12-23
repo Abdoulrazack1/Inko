@@ -45,6 +45,22 @@ test('lecture d’une entrée ZIP, stockée ou compressée, et première planche
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('un livre audio du dossier : ses parties, sa voix, sa couverture (FMT-08)', () => {
+    const { mp3, IMAGE } = require('../../test/helpers/livre-audio');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-audio-'));
+    try {
+        fs.mkdirSync(path.join(dir, 'Dune'));
+        const rel = path.join('Dune', '03.mp3');
+        fs.writeFileSync(path.join(dir, rel), mp3({ secondes: 12, image: IMAGE, textes: { TPE1: 'Frank Herbert', TCOM: 'Une Voix' } }));
+        assert.deepStrictEqual(D.parcourir(dir).fichiers, [rel]);
+        const m = D.metaArchive(path.join(dir, rel), 'mp3', rel);
+        assert.deepStrictEqual([m.serie, m.piste, m.titre, m.duree, m.auteurs, m.narrateurs, m.pochette], ['Dune', '3', '03', 12, ['Frank Herbert'], ['Une Voix'], true]);
+        assert.strictEqual(require('../lib/audio-fichier').lire(path.join(dir, rel), { image: true }).pochette.octets.length, IMAGE.length);
+        fs.writeFileSync(path.join(dir, 'faux.mp3'), 'PK');
+        assert.deepStrictEqual(D.metaArchive(path.join(dir, 'faux.mp3'), 'mp3', 'faux.mp3'), {});
+    } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('chemin du dossier : complet, existant, pas la racine ; un fichier ne sort pas de son dossier', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-dossier-'));
     try {

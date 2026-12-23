@@ -1589,6 +1589,10 @@
                 if (!r.ok) throw Object.assign(new Error('Fichier introuvable sur le hub'), { status: r.status });
                 return r.blob();
             },
+            /** Où s'ouvre un fichier : un livre audio s'écoute, le reste se lit (FMT-08). */
+            lien:    (id, type) => (/^(m4b|mp3)$/.test(type) ? `ecouter.html?id=${encodeURIComponent(id)}` : `localreader.html?id=${encodeURIComponent(id)}&type=${encodeURIComponent(type || '')}`),
+            /** Un livre audio : durée, chapitres et adresse d'écoute (FMT-08). */
+            audio:   (id) => get('/library/local/' + encodeURIComponent(id) + '/audio'),
             /** La dernière position venue de KOReader, convertie (INT-02). */
             koreader: (id) => get('/library/local/' + encodeURIComponent(id) + '/koreader'),
             // `meta` accepte une chaîne (titre seul, forme historique) ou un

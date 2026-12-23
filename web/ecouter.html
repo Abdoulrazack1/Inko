@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inko — Livre audio</title>
+  <!-- Rien ne se peint avant le thème et l'en-tête : sans cela, un éclair blanc
+       précédait chaque page sombre. La page d'avant reste affichée. -->
+  <link rel="expect" href="#page-prete" blocking="render">
+  <!-- meta:auto -->
+    <meta name="description" content="Écoute tes livres audio M4B et MP3 : chapitres, vitesse, minuteur, et la reprise au même mot sur tes autres appareils.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Inko">
+    <meta property="og:title" content="Inko — Livre audio">
+    <meta property="og:description" content="Écoute tes livres audio M4B et MP3 : chapitres, vitesse, minuteur, et la reprise au même mot sur tes autres appareils.">
+    <meta property="og:image" content="/assets/img/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Inko — Livre audio">
+    <meta name="twitter:description" content="Écoute tes livres audio M4B et MP3 : chapitres, vitesse, minuteur, et la reprise au même mot sur tes autres appareils.">
+    <!-- meta:auto -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0d0f">
+  <link rel="icon" type="image/svg+xml" href="/assets/img/icon.svg">
+  <link rel="stylesheet" href="assets/css/global.css">
+  <link rel="stylesheet" href="assets/css/blocs.css">
+  <link rel="stylesheet" href="assets/css/coquille.css">
+  <link rel="stylesheet" href="assets/css/ecouter.css">
+</head>
+<body class="page-body">
+  <div id="header-slot"></div>
+  <main id="main" tabindex="-1">
+    <div class="ec-page" id="ecPage">
+      <h1 class="a11y-invisible" id="ecTitreA11y">Livre audio</h1>
+      <div class="ec affiche ec-attente" aria-busy="true"><p class="a11y-invisible" role="status">Ouverture du livre…</p><span class="ec-pochette skeleton"></span></div>
+    </div>
+  </main>
+  <div id="footer-slot"></div>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/userdata.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/transitions.js"></script>
+  
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/global.js"></script>
+  <script src="assets/js/audio-livre.js"></script>
+  <script src="assets/js/positions-fichiers.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
+  <script src="assets/js/import-lot.js"></script>
+  <script src="assets/js/fichiers-liste.js"></script>
+  <script src="assets/js/ecouter.js"></script>
+  <script src="assets/js/eula.js"></script>
+  <script src="assets/js/pwa.js"></script>
+  <span id="page-prete" hidden></span>
+</body>
+</html>

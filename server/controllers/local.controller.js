@@ -1,5 +1,5 @@
 // ============================================================
-// local.controller.js — Import de fichiers locaux (EPUB / CBZ / CBR)
+// local.controller.js — Import de fichiers locaux (EPUB, CBZ, PDF, livres audio)
 // ------------------------------------------------------------
 // Téléversement via multipart (multer), stockage sur disque dans
 // server/uploads/<userId>/, métadonnées en base (local_imports).
@@ -10,11 +10,14 @@ const path   = require('path');
 const fs     = require('fs');
 const multer = require('multer');
 const { pool } = require('../config/db');
+const audio = require('../lib/audio-fichier');   // FMT-08
 
 const UPLOAD_ROOT = require('../lib/dossiers').dossierImports();   // DAT-24 : hors du dossier d'installation
 // .cbr retiré (audit N9) : le lecteur intégré ne lit pas le RAR — refuser à
 // l'upload avec un message clair plutôt que de laisser découvrir à la lecture.
-const ALLOWED = { '.cbz': 'cbz', '.epub': 'epub', '.zip': 'cbz', '.pdf': 'pdf' };
+const ALLOWED = { '.cbz': 'cbz', '.epub': 'epub', '.zip': 'cbz', '.pdf': 'pdf', ...audio.TYPES };
+const MAX_FICHIER = 300 * 1024 * 1024;
+const MAX_AUDIO = 1024 * 1024 * 1024;   // vingt heures en 96 kbit/s : 860 Mo
 
 const storage = multer.diskStorage({
     destination(req, _file, cb) {
@@ -29,12 +32,12 @@ const storage = multer.diskStorage({
 
 const upload = multer({
     storage,
-    limits: { fileSize: 300 * 1024 * 1024 },     // 300 Mo max
+    limits: { fileSize: MAX_AUDIO },             // les autres formats sont revus à 300 Mo après réception
     fileFilter(_req, file, cb) {
         const ext = (path.extname(file.originalname) || '').toLowerCase();
         if (ALLOWED[ext]) return cb(null, true);
         if (ext === '.cbr') return cb(new Error('CBR (archive RAR) non supporté : convertis-le en CBZ (ZIP)'));
-        cb(new Error('Format non supporté (EPUB, PDF, CBZ uniquement)'));
+        cb(new Error('Format non supporté : EPUB, PDF, CBZ, M4B ou MP3 uniquement'));
     },
 }).single('file');
 
@@ -47,20 +50,21 @@ const QUOTA_MB = parseInt(process.env.LOCAL_IMPORT_QUOTA_MB || '2048', 10);   //
 // octets d'en-tête, qui ne mentent pas :
 //   ZIP (CBZ et EPUB sont des ZIP) : 50 4B 03 04 / 05 06 / 07 08
 //   PDF                            : 25 50 44 46  ("%PDF")
+//   M4B, M4A                       : « ftyp » au cinquième octet ; MP3 : « ID3 » ou une trame
 // Le contrôle reste tolérant sur les variantes de ZIP (vide, segmenté).
 function sniffType(filePath) {
     let fd;
     try {
         fd = fs.openSync(filePath, 'r');
-        const buf = Buffer.alloc(4);
-        fs.readSync(fd, buf, 0, 4, 0);
+        const buf = Buffer.alloc(12);
+        fs.readSync(fd, buf, 0, 12, 0);
         if (buf[0] === 0x50 && buf[1] === 0x4B &&
             ((buf[2] === 0x03 && buf[3] === 0x04) ||
              (buf[2] === 0x05 && buf[3] === 0x06) ||
              (buf[2] === 0x07 && buf[3] === 0x08))) return 'zip';
-        if (buf.toString('ascii') === '%PDF') return 'pdf';
+        if (buf.toString('latin1', 0, 4) === '%PDF') return 'pdf';
         if (buf[0] === 0x52 && buf[1] === 0x61 && buf[2] === 0x72 && buf[3] === 0x21) return 'rar';
-        return 'inconnu';
+        return audio.genreDe(buf) || 'inconnu';
     } catch (e) { return 'illisible'; }
     finally { if (fd !== undefined) { try { fs.closeSync(fd); } catch (e) { /* déjà fermé */ } } }
 }
@@ -71,8 +75,8 @@ const validerVignette = require('../lib/vignette').valider;   // AMEL-25
 // lu par le client. Donnée fournie par l'utilisateur : on ne garde que les
 // champs connus, en texte brut, bornés — le reste est jeté sans erreur.
 // `fichier` et `octets` : nom et taille d'origine, pour reconnaître un fichier déjà importé (FMT-04).
-const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200, notes: 4000, fichier: 300 };
-const META_LISTES = { auteurs: 20, genres: 30 };
+const META_TEXTES = { titre: 300, serie: 300, numero: 12, tome: 12, resume: 2000, langue: 12, editeur: 200, notes: 4000, fichier: 300, piste: 12 };
+const META_LISTES = { auteurs: 20, narrateurs: 20, genres: 30 };
 function validerMeta(v) {
     if (typeof v !== 'string' || !v || v.length > 20000) return null;
     let o;
@@ -88,6 +92,9 @@ function validerMeta(v) {
     }
     if (Number.isInteger(o.annee) && o.annee >= 1500 && o.annee <= 2100) r.annee = o.annee;
     if (Number.isSafeInteger(o.octets) && o.octets > 0) r.octets = o.octets;
+    // FMT-08 : un livre audio. `piste` range les MP3 d'un même livre ; `pochette` dit que le fichier porte une image.
+    if (Number.isInteger(o.duree) && o.duree > 0 && o.duree < 4e6) r.duree = o.duree;
+    if (o.pochette === true) r.pochette = true;
     return Object.keys(r).length ? r : null;
 }
 function lireMeta(v) {
@@ -118,7 +125,7 @@ function importLocal(req, res, next) {
         const extRaw = (path.extname(req.file.originalname) || '').toLowerCase();
         const declared = ALLOWED[extRaw] || 'cbz';
         const actual = sniffType(fichier);
-        const expected = declared === 'pdf' ? 'pdf' : 'zip';   // cbz et epub sont des ZIP
+        const expected = declared === 'pdf' || audio.estAudio(declared) ? declared : 'zip';   // cbz et epub sont des ZIP
         if (actual !== expected) {
             // Effacé AVANT de répondre, comme au refus pour quota : un appel
             // qui suit ne doit pas trouver le fichier refusé.
@@ -129,6 +136,11 @@ function importLocal(req, res, next) {
             return res.status(400).json({
                 error: `Le contenu du fichier ne correspond pas à son extension (${extRaw}) — ${detail}.`,
             });
+        }
+
+        if (!audio.estAudio(declared) && req.file.size > MAX_FICHIER) {
+            try { fs.unlinkSync(fichier); } catch (e) { /* déjà parti */ }
+            return res.status(413).json({ error: 'Fichier trop volumineux : 300 Mo au plus, 1 Go pour un livre audio.' });
         }
 
         try {
@@ -180,11 +192,12 @@ async function listLocal(req, res, next) {
             'SELECT id, title, type, size, cover, meta, created_at, dossier_id FROM local_imports WHERE user_id = ? ORDER BY created_at DESC',
             [req.user.id]
         );
-        const items = rows.map(r => ({
+        const imageDedans = (type, meta) => (audio.estAudio(type) ? Boolean(meta && meta.pochette) : type !== 'pdf');
+        const items = rows.map(r => ({ ...r, meta: lireMeta(r.meta) })).map(({ meta, ...r }) => ({
             id: r.id, title: r.title, type: r.type, size: r.size,
             // FMT-02 : sans vignette choisie, la première planche, lue dans l'archive par le hub.
-            cover: r.cover || (r.dossier_id && r.type !== 'pdf' ? `/api/library/local/${r.id}/couverture` : null),
-            meta: lireMeta(r.meta), createdAt: r.created_at,
+            cover: r.cover || (r.dossier_id && imageDedans(r.type, meta) ? `/api/library/local/${r.id}/couverture` : null),
+            meta, createdAt: r.created_at,
             ...(r.dossier_id ? { dossier: r.dossier_id } : {}),
         }));
         // Audit AMEL-105 : le quota n'existait que dans le message de REFUS.
@@ -197,7 +210,8 @@ async function listLocal(req, res, next) {
             quota: {
                 utilise,
                 total: await require('../lib/quotas-comptes').quotaImports(req.user.id, QUOTA_MB),
-                maxFichier: 300 * 1024 * 1024,
+                maxFichier: MAX_FICHIER,
+                maxAudio: MAX_AUDIO,
             },
         });
     } catch (e) { next(e); }
@@ -223,6 +237,7 @@ async function couvertureLocale(req, res, next) {
     try {
         const row = await ligneFichier(req);
         if (!row || !row.abs || row.type === 'pdf') return res.status(404).end();
+        if (audio.estAudio(row.type)) return envoyerPochette(res, row.abs);
         const zip = require('../lib/zip-lecture');
         let img = null, e = null;
         try { e = zip.premiereImage(zip.entrees(row.abs)); img = e && zip.lire(row.abs, e, 8 * 1024 * 1024); } catch (err) { img = null; }
@@ -233,6 +248,60 @@ async function couvertureLocale(req, res, next) {
         res.set('X-Content-Type-Options', 'nosniff');
         res.end(img);
     } catch (err) { next(err); }
+}
+
+// ── Livres audio (FMT-08) ────────────────────────────────────
+/** La couverture rangée dans un M4B ou un MP3, à sa vraie taille. */
+function envoyerPochette(res, abs) {
+    let p = null;
+    try { p = audio.lire(abs, { image: true }).pochette; } catch (e) { p = null; }
+    if (!p || !p.octets) return res.status(404).end();
+    res.set({ 'Content-Type': p.mime, 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(Buffer.from(p.octets));
+}
+
+// GET /api/library/local/:id/audio — durée, chapitres, et où écouter
+async function audioLocal(req, res, next) {
+    try {
+        const row = await ligneFichier(req);
+        if (!row || !audio.estAudio(row.type)) return res.status(404).json({ error: 'Livre audio introuvable' });
+        if (!row.abs || !fs.existsSync(row.abs)) return res.status(404).json({ error: 'Fichier manquant sur le disque' });
+        let a;
+        // Un fichier que l'analyse ne comprend pas s'écoute quand même, sans chapitres.
+        try { a = audio.lire(row.abs); } catch (e) { a = { duree: 0, chapitres: [] }; }
+        const flux = `/library/local/flux/${audio.jeton(req.user, row.id)}`;
+        res.json({
+            id: row.id, title: row.title, type: row.type, meta: lireMeta(row.meta),
+            duree: a.duree || 0, chapitres: a.chapitres || [], flux, pochette: a.pochette ? `${flux}/couverture` : null,
+        });
+    } catch (e) { next(e); }
+}
+
+/** Le fichier qu'un jeton d'écoute désigne, si le compte y a toujours droit. */
+async function fichierDuJeton(t) {
+    const j = audio.lireJeton(t);
+    if (!j) return null;
+    const [[u]] = await pool.query('SELECT banned, token_version FROM users WHERE id = ?', [j.u]);
+    if (!u || u.banned || (u.token_version || 0) !== j.tv) return null;
+    const row = await cheminLocal(j.u, j.f);
+    return row && row.abs && audio.estAudio(row.type) && fs.existsSync(row.abs) ? row : null;
+}
+
+// GET /api/library/local/flux/:jeton — le son, par morceaux (Range) : sauter
+// au chapitre 12 ne fait pas venir les onze premiers.
+async function fluxAudio(req, res, next) {
+    try {
+        const row = await fichierDuJeton(req.params.jeton);
+        if (!row) return res.status(404).json({ error: 'Cette adresse d’écoute n’est plus valable.' });
+        res.set({ 'Content-Type': audio.MIME[row.type], 'Cache-Control': 'private, max-age=43200', 'X-Content-Type-Options': 'nosniff' });
+        return res.sendFile(row.abs, { cacheControl: false, dotfiles: 'allow' }, (e) => { if (e && !res.headersSent) next(e); });
+    } catch (e) { return next(e); }
+}
+async function fluxCouverture(req, res, next) {
+    try {
+        const row = await fichierDuJeton(req.params.jeton);
+        return row ? envoyerPochette(res, row.abs) : res.status(404).end();
+    } catch (e) { return next(e); }
 }
 
 // GET /api/library/local/:id/file — sert le fichier (propriétaire uniquement)
@@ -294,4 +363,4 @@ async function modifierLocal(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { cheminLocal, importLocal, listLocal, getLocalFile, couvertureLocale, deleteLocal, modifierLocal, _validerMeta: validerMeta };
+module.exports = { audioLocal, fluxAudio, fluxCouverture, cheminLocal, importLocal, listLocal, getLocalFile, couvertureLocale, deleteLocal, modifierLocal, _validerMeta: validerMeta };

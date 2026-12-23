@@ -1,0 +1,88 @@
+/* ============================================================
+   ecouter.css — écouter un livre audio (FMT-08)
+   ------------------------------------------------------------
+   Une affiche teintée par la couverture porte tout ce qu'on touche en
+   écoutant ; les chapitres et le résumé viennent dessous, sur la page.
+   ============================================================ */
+.ec-page { max-width: 1120px; margin: 0 auto; padding: var(--page-haut) var(--page-cote) var(--page-bas); }
+.ec { --decor-texte: 100%; --decor-bout: .6; --border2: var(--affiche-trait); display: grid; grid-template-columns: 340px minmax(0, 1fr); align-items: center; gap: var(--sp-7); min-height: 420px; padding: var(--sp-6) var(--sp-7) var(--sp-6) var(--sp-6); }
+.ec-pochette { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: var(--r-carte); }
+.ec-pochette img { max-width: 100%; max-height: 340px; border-radius: var(--r-carte); box-shadow: var(--e-affiche); }
+.ec-nue { display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; background: var(--voile2); color: var(--text2); }
+.ec-corps { display: grid; gap: var(--sp-5); min-width: 0; }
+.ec-dit h1 { margin: 0; font-family: var(--font-head); font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); font-weight: 700; line-height: 1.05; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+.ec-dit p { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-m); }
+.ec-dit .ec-voix { margin-top: var(--sp-0); font-size: var(--t-s); }
+.ec-voix b { font-weight: 400; }
+
+/* ── Le pupitre ── */
+.ec-pupitre { min-width: 0; }
+.ec-chap { min-height: 1.5em; margin: 0 0 var(--sp-1); overflow: hidden; font-size: var(--t-m); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ec-pupitre .rs-range { display: block; width: 100%; margin: 0; }
+.ec-temps { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--sp-3); color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.ec-temps > :last-child { text-align: right; }
+.ec-gestes { display: flex; align-items: center; justify-content: center; gap: var(--sp-4); margin-top: var(--sp-4); }
+.ec-rond, .ec-jouer { position: relative; display: grid; place-items: center; flex: none; padding: 0; border: 0; border-radius: 50%; color: var(--text); cursor: pointer; transition: background var(--transition), transform var(--transition); }
+.ec-rond { width: 52px; height: 52px; background: none; }
+.ec-rond:hover { background: var(--voile2); }
+/* Le chiffre dans la flèche : ce que le bouton saute. */
+.ec-rond i { position: absolute; top: 50%; left: 0; width: 100%; margin-top: -.4em; font-size: .625rem; font-style: normal; font-weight: 700; line-height: 1; text-align: center; }
+#ecMoins svg, #ecPlus svg { width: 38px; height: 38px; stroke-width: 1.5; }
+.ec-jouer { width: 76px; height: 76px; background: var(--accent); color: var(--sur-couleur); }
+.ec-jouer:hover { background: color-mix(in srgb, var(--accent) 88%, black); }
+.ec-rond:active, .ec-jouer:active { transform: scale(.95); }
+.ec-outils { display: flex; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-4); }
+.ec-outil { display: grid; justify-items: center; align-content: center; gap: var(--sp-0); min-width: 96px; min-height: 52px; padding: var(--sp-1) var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text2); font: inherit; font-size: var(--t-xs); text-decoration: none; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ec-outil:hover { background: var(--voile2); color: var(--text); }
+.ec-outil b { min-height: 20px; color: var(--text); font-size: var(--t-m); font-weight: 700; line-height: 20px; }
+.ec-outil.actif { color: var(--accent-text); }
+
+/* ── Dessous : chapitres, résumé, suite ── */
+.ec-liste, .ec-propos { margin-top: var(--sp-6); scroll-margin-top: calc(var(--header-h) + var(--sp-4)); }
+.ec-page h2 { margin: 0 0 var(--sp-3); font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }
+.ec-page h2 span { color: var(--text2); font-family: var(--font-body); font-size: var(--t-s); font-weight: 400; }
+.ec-liste ol { margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; }
+.ec-liste li { break-inside: avoid; }
+.ec-liste li button { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: baseline; gap: var(--sp-2); width: 100%; min-height: 48px; padding: var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ec-liste li button:hover { background: var(--bg2); }
+.ec-n, .ec-d { color: var(--text2); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.ec-nom { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
+.ec-liste [aria-current] { background: var(--bg3); font-weight: 600; }
+.ec-liste [aria-current] .ec-n { color: var(--accent-text); font-weight: 700; }
+.ec-propos p { max-width: 68ch; margin: 0; color: var(--text2); line-height: 1.6; }
+.ec-propos .ec-faits { margin-top: var(--sp-2); font-size: var(--t-s); }
+.ec-page .ec-suite { height: auto; max-width: 420px; margin-top: var(--sp-6); }
+@media (min-width: 1000px) { .ec-liste ol { columns: 2; column-gap: var(--sp-5); } }
+
+/* ── Vitesse et minuteur ── */
+.ec-feuille { display: grid; gap: var(--sp-4); padding-bottom: var(--sp-4); }
+.ec-feuille .rs-range { width: 100%; margin: 0; }
+.ec-grand { font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.ec-puces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.ec-puces .puce { min-height: 44px; }
+.ec-aide { margin: 0; color: var(--text2); font-size: var(--t-s); }
+
+@media (max-width: 860px) {
+  .ec { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--sp-5); min-height: 0; padding: var(--sp-5) var(--sp-4) var(--sp-4); }
+  .ec-pochette { width: min(64vw, 280px); }
+  .ec-pochette img { max-height: min(64vw, 280px); }
+  .ec-corps { width: 100%; gap: var(--sp-4); }
+  .ec-dit { text-align: center; }
+  .ec-dit h1 { font-size: var(--t-2xl); }
+  .ec-gestes { justify-content: space-between; gap: var(--sp-0); max-width: 360px; margin-inline: auto; }
+  .ec-outils { justify-content: space-around; gap: 0; }
+  .ec-outil { min-width: 80px; }
+}
+@media (min-width: 861px) { .ec-vers-liste { display: none; } }
+/* Un téléphone couché : la couverture se fait petite, tout tient à l'écran. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ec { grid-template-columns: 160px minmax(0, 1fr); gap: var(--sp-5); min-height: 0; padding: var(--sp-4); }
+  .ec-pochette { width: 160px; }
+  .ec-pochette img { max-height: 160px; }
+  .ec-corps { gap: var(--sp-2); }
+  .ec-dit { text-align: left; }
+  .ec-dit h1 { font-size: var(--t-xl); }
+  .ec-gestes, .ec-outils { margin-top: var(--sp-1); }
+}
+html[data-theme="contrast"] .ec-liste [aria-current], html[data-encre] .ec-liste [aria-current] { outline: 2px solid var(--text); outline-offset: -2px; background: var(--bg); }
+html[data-encre] .ec-pochette img { box-shadow: none; }
