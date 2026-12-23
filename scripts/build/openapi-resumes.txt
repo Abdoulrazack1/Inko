@@ -26,6 +26,9 @@ POST /auth/login  Ouvre une session avec un nom et un mot de passe  | Opens a se
 POST /auth/logout  Ferme la session  | Closes the session
 POST /auth/cle-acces/options  Prépare une connexion avec une clé d’accès  | Prepares a sign-in with a passkey
 POST /auth/cle-acces  Ouvre une session avec une clé d’accès  | Opens a session with a passkey
+POST /auth/oidc/depart  L’adresse où se connecter chez le fournisseur d’identité  | The address where to sign in with the identity provider
+GET /auth/oidc/retour  Où le fournisseur d’identité renvoie le navigateur  | Where the identity provider sends the browser back
+POST /auth/oidc/terminer  Ouvre la session au retour du fournisseur d’identité  | Opens the session when back from the identity provider
 GET /auth/me  Le compte de la session en cours  | The account of the current session
 POST /auth/password-strength  Mesure la solidité d’un mot de passe, sans le garder  | Measures a password’s strength, without keeping it
 POST /auth/forgot  Envoie un lien pour choisir un nouveau mot de passe  | Sends a link to choose a new password
@@ -45,6 +48,9 @@ POST /me/cles-acces/options  Prépare une nouvelle clé d’accès  | Prepares a
 POST /me/cles-acces  Enregistre la clé d’accès créée par l’appareil  | Saves the passkey the device created
 PUT /me/cles-acces/:id  Renomme une clé d’accès  | Renames a passkey
 DELETE /me/cles-acces/:id  Retire une clé d’accès  | Removes a passkey
+GET /me/oidc  Dit si ton compte est relié au fournisseur d’identité  | Says whether your account is linked to the identity provider
+POST /me/oidc/lier  Relie ton compte au fournisseur d’identité  | Links your account to the identity provider
+DELETE /me/oidc  Délie ton compte du fournisseur d’identité  | Unlinks your account from the identity provider
 
 == Profils : ton nom, ta photo, les comptes d’un même appareil  | Profiles : your name, your photo, the accounts on one device
 PUT /auth/profile  Change ton nom, ta présentation et ce que les autres voient  | Changes your name, your bio and what others see
@@ -358,6 +364,9 @@ POST /me/backups/:file/revenir  Revient à l’état d’avant la restauration  
 GET /app/discord  La présence Discord : allumée, et reliée ou non  | Discord presence: on or off, and connected or not
 PUT /app/discord  Règle ce que Discord montre de tes lectures  | Sets what Discord shows of your reading
 POST /app/discord/essai  Montre une ligne d’essai sur Discord pendant une minute  | Shows a test line on Discord for one minute
+GET /app/oidc  Le fournisseur d’identité réglé sur le hub  | The identity provider set on the hub
+PUT /app/oidc  Règle le fournisseur d’identité  | Sets the identity provider
+DELETE /app/oidc  Arrête la connexion par le fournisseur d’identité  | Stops signing in with the identity provider
 GET /app/sauvegarde-distante  L’état de la copie vers un autre endroit  | The state of the copy to another place
 PUT /app/sauvegarde-distante  Choisit où copier les sauvegardes  | Chooses where to copy backups
 DELETE /app/sauvegarde-distante  Arrête de copier les sauvegardes ailleurs  | Stops copying backups elsewhere

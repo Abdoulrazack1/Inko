@@ -185,6 +185,13 @@ async function sessionVivante(token, owner) {
     } catch (e) { return false; }
 }
 
+// OPS-09 : sur une instance neuve, personne n'était administrateur — et aucun
+// écran ne permettait d'en nommer un. Le premier compte créé alors qu'aucun
+// administrateur n'existe le devient.
+const promouvoirSiPremier = (id) => pool.query(
+    `UPDATE users SET role = 'admin' WHERE id = ?
+       AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE role = 'admin') AS a)`, [id]);
+
 async function register(req, res, next) {
     try {
         const { username, email, password } = req.body || {};
@@ -255,13 +262,7 @@ async function register(req, res, next) {
         }
         if (invitation) await inscriptions.attribuer(invitation, result.insertId);
         await profilPrive(result.insertId);
-        // OPS-09 : sur une instance neuve, personne n'était administrateur — et
-        // aucun écran ne permettait d'en nommer un. Le premier compte créé
-        // alors qu'aucun administrateur n'existe le devient.
-        await pool.query(
-            `UPDATE users SET role = 'admin' WHERE id = ?
-               AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE role = 'admin') AS a)`,
-            [result.insertId]);
+        await promouvoirSiPremier(result.insertId);
         const [[user]] = await pool.query('SELECT * FROM users WHERE id = ?', [result.insertId]);
 
         const token = await sign(user, req);
@@ -309,9 +310,10 @@ async function login(req, res, next) {
 async function providers(_req, res) {
     const id = getGoogleClientId();
     const clesAcces = await require('./cles-acces.controller').enService();   // CPT-13
+    const O = require('../lib/oidc'), oidc = O.config();   // CPT-17
     // En mode local, le compte porte un mot de passe tiré au sort que personne
     // ne connaît : l'écran ne propose de le changer que s'il sert.
-    res.json({ google: !!id, googleClientId: id || null, motDePasse: !localModeEnabled(), clesAcces });
+    res.json({ google: !!id, googleClientId: id || null, motDePasse: !localModeEnabled(), clesAcces, oidc: oidc ? { nom: O.nomDe(oidc) } : null });
 }
 
 // Configuration du Client ID Google depuis l'app (Paramètres). Authentifié.
@@ -759,6 +761,8 @@ module.exports = {
     providers, googleAuth, getGoogleConfig, setGoogleConfig,
     localAuth,
     decrireAppareil,
+    // CPT-17 : un compte créé par le fournisseur d'identité naît comme les autres
+    profilPrive, promouvoirSiPremier,
     // CPT-08 : réutilisés par les profils de l'appareil
     cookieOpts, publicUser, localModeEnabled, jetonPresente, COOKIE_NAME, LEGACY_COOKIE_NAME,
 };

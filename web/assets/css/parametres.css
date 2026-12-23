@@ -229,6 +229,9 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .dist-form .dist-form { margin-top: 0; }
 .dist-form :is(input, p) + label, .dist-form > div:not(.seg) + label { margin-top: var(--sp-2); }
 .dist-form[hidden] { display: none; }
+/* L'adresse à copier chez le fournisseur d'identité (CPT-17). */
+.oidc-retour { display: flex; gap: var(--sp-2); }
+.oidc-retour .set-input { flex: 1; min-width: 0; }
 .dist-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 .emplacement > div:first-child { min-width: 0; }
 .emplacement-ou { display: block; font-size: var(--t-xs); color: var(--text2); overflow-wrap: anywhere; margin-top: var(--sp-0); }

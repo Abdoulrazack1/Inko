@@ -54,6 +54,8 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `SESSIONS_MAX_PAR_COMPTE` | sessions de navigateur gardées par compte (`10`) |
 | `DISABLE_SESSION_PURGE` | `1` : pas de purge quotidienne des sessions |
 | `GOOGLE_CLIENT_ID` | connexion avec Google |
+| `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | connexion avec un fournisseur d'identité OpenID Connect (Authelia, Authentik, Keycloak…) ; se règle aussi dans Paramètres (CPT-17) |
+| `OIDC_NAME`, `OIDC_CREATE` | le nom sur le bouton ; `0` : ne crée pas de compte à la première connexion |
 | `ANILIST_CLIENT_ID` | client OAuth AniList (le client intégré sinon) |
 | `ANILIST_REDIRECT_URI` | adresse de retour AniList (`http://127.0.0.1:<PORT>/anilist.html`) |
 

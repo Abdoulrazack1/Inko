@@ -1185,6 +1185,21 @@ const MIGRATIONS = [
             CONSTRAINT cles_acces_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    { version: 66, name: 'identites_oidc — se connecter avec le fournisseur d’identité du foyer (CPT-17)', apply: async () => {
+        // Chez un fournisseur, seul `sub` désigne quelqu'un pour toujours :
+        // l'adresse et le nom changent. Il distingue les majuscules.
+        await run(`CREATE TABLE IF NOT EXISTS identites_oidc (
+            emetteur      VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+            sujet         VARCHAR(191) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+            user_id       INT NOT NULL,
+            email         VARCHAR(255) DEFAULT NULL,
+            utilisee_le   TIMESTAMP NULL DEFAULT NULL,
+            created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (emetteur, sujet),
+            KEY idx_identites_oidc_user (user_id),
+            CONSTRAINT identites_oidc_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

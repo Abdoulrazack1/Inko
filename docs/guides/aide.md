@@ -919,6 +919,19 @@ Ouvre ton hub dans un navigateur, par une adresse en **https** qui porte un nom 
 
 À la connexion, touche **Utiliser une clé d'accès**, ou choisis la clé proposée dans le champ de l'adresse e-mail. Le code de double authentification n'est pas demandé en plus : l'appareil t'a déjà reconnu. Ton mot de passe marche toujours. Appareil perdu ? Retire sa clé dans la même carte.
 
+## Me connecter avec Authelia, Authentik ou Keycloak
+<!-- thème : Comptes et foyer -->
+
+Si tu héberges déjà un **fournisseur d'identité** (Authelia, Authentik, Keycloak, Pocket ID…), il peut aussi ouvrir Inko : un seul compte pour tous les services de la maison.
+
+1. Dans **Paramètres › Hub › Fournisseur d'identité** (administrateur), copie l'adresse de retour. Ouvre cette page par l'adresse que tout le monde utilise : c'est elle qui sera enregistrée.
+2. Chez ton fournisseur, crée un client OpenID Connect avec cette adresse, le type **confidentiel**, et les portées `openid`, `profile` et `email`. PKCE (S256) est utilisé : tu peux l'exiger.
+3. Reviens dans Inko, donne l'adresse du fournisseur, l'identifiant et le secret du client, puis **Vérifier et enregistrer**.
+
+L'écran de connexion a maintenant un bouton à son nom. À la première connexion, Inko crée un compte, ou retrouve celui qui a la même adresse e-mail si le fournisseur dit l'avoir vérifiée. Sinon, connecte-toi avec ton mot de passe, puis touche **Relier mon compte** dans Paramètres › Compte.
+
+La double authentification d'Inko reste demandée si tu l'as activée ici. L'application Android et l'application de bureau ne proposent pas ce bouton : elles se relient au hub avec un code.
+
 ## Protéger mon compte avec un code en plus
 <!-- thème : Comptes et foyer -->
 

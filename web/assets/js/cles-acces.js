@@ -59,12 +59,12 @@
     }
 
     // ── Paramètres ────────────────────────────────────────────
-    function demanderMotDePasse() {
+    function demanderMotDePasse(pourquoi = 'Une clé d’accès ouvre ton compte sans mot de passe. Entre-le une dernière fois pour l’ajouter.') {
         return new Promise((ok) => {
             let saisi = null;
             const { boite: form, fermer } = MH.fenetre(MH.html`<form class="mh-modal" role="dialog" aria-modal="true" aria-labelledby="kaMdpTitre">
                 <div class="mh-modal-title" id="kaMdpTitre">Confirme que c’est toi</div>
-                <p class="mh-modal-msg">Une clé d’accès ouvre ton compte sans mot de passe. Entre-le une dernière fois pour l’ajouter.</p>
+                <p class="mh-modal-msg">${pourquoi}</p>
                 <label class="ka-mdp">Mot de passe<input class="champ" type="password" name="mdp" autocomplete="current-password" required></label>
                 <div class="mh-modal-actions"><button type="button" class="mh-modal-btn ghost" data-annuler>Annuler</button>
                     <button type="submit" class="mh-modal-btn primary">Continuer</button></div></form>`, { surFermeture: () => ok(saisi) });
@@ -149,5 +149,5 @@
         });
     }
 
-    window.MHClesAcces = { possible, entrer, proposer, peindre, texte, octets };
+    window.MHClesAcces = { possible, entrer, proposer, peindre, texte, octets, demanderMotDePasse };
 })();

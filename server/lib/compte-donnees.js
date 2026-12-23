@@ -31,6 +31,7 @@ const EXCLUES = new Set([
     'controle_parental', // CPT-11 : réglé par l'administrateur ; un import ne doit pas pouvoir le lever
     'dossiers_surveilles', // FMT-02 : des chemins de CE hub
     'cles_acces',          // CPT-13 : ouvrent CE hub, à cette adresse
+    'identites_oidc',      // CPT-17 : ouvrent CE hub, chez SON fournisseur
     'connexions_journal',  // CPT-16 : adresses et appareils vus par CE hub
     'listes_suivies',      // PAGE-18 : des listes d'autres comptes de CE hub
     'liste_membres',       // SOC-05 : des listes d'autres comptes de CE hub

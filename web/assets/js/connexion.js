@@ -18,7 +18,7 @@
         return /^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(r) && !/^connexion\.html/i.test(r) ? './' + r : './accueil.html';   // « ./ » : reste ici, quoi qu'il arrive
     }
 
-    const FORMULAIRES = ['cxConnexion', 'cxInscription', 'cxOubli', 'cxReinit'];
+    const FORMULAIRES = ['cxConnexion', 'cxOidcCode', 'cxInscription', 'cxOubli', 'cxReinit'];
     function montrer(id, titre) {
         for (const f of FORMULAIRES) $(f).hidden = f !== id;
         const onglets = id === 'cxConnexion' || id === 'cxInscription';
@@ -99,6 +99,11 @@
             });
         });
 
+        $('cxOidcCode').addEventListener('submit', (ev) => {
+            ev.preventDefault();
+            envoyer(ev.target, async (d) => { await API.auth.oidcTerminer((d.code || '').trim()); entrer(); });
+        });
+
         $('cxInscription').addEventListener('submit', (ev) => {
             ev.preventDefault();
             envoyer(ev.target, async (d) => {
@@ -159,6 +164,32 @@
         proposer();
     }
 
+    // CPT-17 : le compte qui ouvre déjà les autres services de la maison.
+    async function preparerOidc() {
+        const b = $('cxOidc');
+        if (!window.MHOidc?.possible()) return;
+        let nom;
+        try { nom = (await API.auth.providers()).oidc?.nom; } catch (e) { return; }
+        if (!nom) return;
+        b.textContent = `Se connecter avec ${nom}`;
+        b.hidden = false;
+        b.addEventListener('click', async () => {
+            erreur($('cxConnexion'), '');
+            b.disabled = true;
+            try { location.href = (await API.auth.oidcDepart(param('retour') || '')).url; return; }
+            catch (e) { erreur($('cxConnexion'), e?.data?.error || 'Le serveur ne répond pas. Vérifie que le hub est allumé.'); }
+            b.disabled = false;
+        });
+    }
+    /** De retour du fournisseur : la session s'ouvre, ou l'écran dit ce qui manque. */
+    async function finirOidc() {
+        try { await API.auth.oidcTerminer(); entrer(); return true; } catch (e) {
+            if (e?.data?.code === 'TOTP_REQUIS') { montrer('cxOidcCode', 'Encore une étape'); return true; }
+            erreur($('cxConnexion'), e?.data?.error || 'La connexion n’a pas abouti. Réessaie.');
+            return false;
+        }
+    }
+
     // CPT-05 : selon le hub, créer un compte est ouvert, sur invitation ou fermé.
     async function preparerInscription() {
         let r;
@@ -195,6 +226,11 @@
         if (param('reset')) { preparerReinit(param('email'), param('reset')); return; }
         montrer(location.hash === '#inscription' || param('invitation') ? 'cxInscription' : 'cxConnexion');
         preparerInscription();
+        const deRetour = !!window.MHOidc?.revient();
+        if (deRetour) {
+            try { await API.ready; } catch (e) { /* le formulaire reste */ }   // la connexion automatique ne doit pas passer après
+            if (await finirOidc()) return;
+        }
         // CPT-08 : on ajoute un profil à cet appareil ; les autres restent ouverts.
         if (param('ajout')) {
             $('cxTitre').textContent = 'Ajouter un profil';
@@ -208,7 +244,7 @@
         // Déjà connecté (connexion automatique sur l'ordinateur, ou session
         // valide) : on le dit plutôt que de réafficher un formulaire.
         try { await API.ready; } catch (e) { /* le formulaire reste */ }
-        const u = API.user;
+        const u = !deRetour && API.user;
         if (u) {
             for (const f of FORMULAIRES) $(f).hidden = true;
             document.querySelector('.cx-onglets').hidden = true;
@@ -232,7 +268,7 @@
                 p.textContent = 'Le serveur ne répond pas pour l’instant : tes pages s’ouvriront dès qu’il sera de retour.';
                 $('cxConnecteTexte').after(p);
             }
-        } else preparerCle();
+        } else { preparerCle(); preparerOidc(); }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
