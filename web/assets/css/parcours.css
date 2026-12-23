@@ -28,7 +28,7 @@
 /* ── Un parcours : la tuile, en grand ── */
 .pc-affiche { --signe-taille: 380px; display: flex; flex-direction: column; align-items: flex-start; min-height: 340px; padding: var(--sp-5) var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); box-sizing: border-box; }
 .pc-retour { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: auto; color: var(--text); font-size: var(--t-s); font-weight: 600; text-underline-offset: 3px; }
-.pc-page .pc-affiche h1 { max-width: 14ch; margin: var(--sp-4) 0 0; font-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem); line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
+.pc-page .pc-affiche h1 { max-width: 14ch; margin: var(--sp-4) 0 0; font-size: var(--t-4xl); line-height: 1; letter-spacing: -.025em; text-wrap: balance; }
 .pc-sous { max-width: 44ch; margin: var(--sp-3) 0 var(--sp-4); font-size: var(--t-l); line-height: 1.45; }
 .pc-affiche .pc-ou { width: 100%; }
 .pc-affiche .btn { height: 44px; margin-top: var(--sp-5); padding-inline: var(--sp-5); }
@@ -61,7 +61,7 @@
 .pc-etape > .affiche { --decor-texte: 60%; grid-template-columns: 168px minmax(0, 1fr); gap: var(--sp-2) var(--sp-6); padding: var(--sp-6); }
 .pc-etape > .affiche .pc-couv { grid-row: 1 / 3; box-shadow: var(--e-affiche); }
 .pc-etape > .affiche .pc-dit { align-self: end; }
-.pc-etape > .affiche h2 { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); line-height: 1.04; letter-spacing: -.02em; }
+.pc-etape > .affiche h2 { font-size: var(--t-3xl); line-height: 1.04; letter-spacing: -.02em; }
 .pc-etape > .affiche .pc-raison { font-size: var(--t-l); }
 .pc-etape > .affiche .pc-chez a { color: inherit; }
 .pc-etape > .affiche .pc-gestes { align-self: start; margin-top: var(--sp-4); }
@@ -70,7 +70,7 @@
 /* ── Sur l'accueil ── */
 #shelfParcours [data-corps] { min-height: 268px; }
 .pc-prochaine { --signe-taille: 300px; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; min-height: 268px; padding: var(--sp-5) var(--sp-6); border-radius: var(--r-feuille); }
-.pc-prochaine h3 { max-width: 18ch; margin: 0; font-family: var(--font-head); font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+.pc-prochaine h3 { max-width: 18ch; margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
 .pc-prochaine .pc-raison { max-width: 46ch; margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-m); line-height: 1.5; }
 .pc-prochaine .pc-ou { width: 100%; margin-top: auto; }
 .pc-prochaine .pc-gestes { margin-top: var(--sp-4); }
@@ -85,7 +85,6 @@ html[data-encre] .est-lue .pc-couv { opacity: 1; }
   .pc-tuile { --signe-taille: 150px; min-height: 184px; padding: var(--sp-4); }
   .pc-tuile strong { max-width: 14ch; font-size: var(--t-2xl); }
   .pc-affiche { --signe-taille: 220px; min-height: 0; padding: var(--sp-2) var(--sp-4) 132px; }
-  .pc-page .pc-affiche h1 { font-size: 2.5rem; }
   .pc-sous { font-size: var(--t-m); }
   .pc-affiche .btn { width: 100%; justify-content: center; }
   .pc-affiche .pc-segments { max-width: none; }

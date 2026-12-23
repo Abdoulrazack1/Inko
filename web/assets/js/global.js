@@ -816,6 +816,17 @@
     }
 
     /* ── Toast ───────────────────────────────────────────── */
+    // Une phrase, ou plusieurs : chacune dans son élément, pour être traduite
+    // seule (une phrase composée n'est dans aucun dictionnaire).
+    function ecrirePhrases(el, msg) {
+        [].concat(msg).forEach((phrase, i) => {
+            if (i) el.append(' ');
+            const s = document.createElement('span');
+            s.textContent = phrase;
+            el.append(s);
+        });
+    }
+
     window.MH.toast = function (msg, duration = 2500) {
         let file = document.getElementById('mh-toasts');
         if (!file) {
@@ -825,13 +836,13 @@
         }
         // DS-08 : deux messages se recouvraient exactement, seul le dernier se
         // lisait. Ils s'empilent, trois au plus ; le même, répété, repart à zéro.
-        const pareil = [...file.children].find((x) => x.textContent === String(msg));
+        const pareil = [...file.children].find((x) => x.textContent === [].concat(msg).join(' '));
         pareil?.remove();
         while (file.children.length >= 3) file.firstElementChild.remove();
         const el = document.createElement('div');
         el.className = 'toast';
         el.setAttribute('role', 'alert');          // lecteurs d'écran (audit A12)
-        el.textContent = msg;
+        ecrirePhrases(el, msg);
         file.appendChild(el);
         setTimeout(() => { el.classList.add('part'); setTimeout(() => el.remove(), 300); }, duration);
     };
@@ -903,7 +914,7 @@
 
         const txt = document.createElement('span');
         txt.className = 'mh-bandeau-txt';
-        txt.textContent = message;
+        ecrirePhrases(txt, message);
         el.appendChild(txt);
 
         let fini = false;
@@ -1850,7 +1861,9 @@
         const nomSource = src ? window.MH._sourceNoms?.[src] || src.charAt(0).toUpperCase() + src.slice(1) : 'La source';
         const brut = String(e.message || '').trim();
         // Règle 1 : jamais de code technique à l'écran. Il va au diagnostic.
-        const duServeur = brut && !CODE_TECHNIQUE.test(brut) ? brut : '';
+        // Un `TypeError` du navigateur (« Failed to fetch », « x is undefined ») n'est pas une phrase non plus.
+        const deLaMachine = st == null && !!e.name && e.name !== 'Error';
+        const duServeur = brut && !deLaMachine && !CODE_TECHNIQUE.test(brut) ? brut : '';
 
         const reessayer = ctx.onRetry ? [{ libelle: 'Réessayer', onClick: ctx.onRetry }] : [];
         // UX-03 / EXT-11 : une panne de source doit proposer une ISSUE, pas
@@ -1931,7 +1944,7 @@
             icone: 'alerte', code: 'ERREUR',
             titre: duServeur ? 'Chargement impossible' : 'Chargement impossible',
             texte: duServeur || 'La requête n’a pas abouti.',
-            actions: reessayer,
+            dit: !!duServeur, actions: reessayer,
         };
     };
 
@@ -1994,22 +2007,27 @@
         if (bloc) bloc.textContent = '';
     };
 
-    window.MH.toastErreur = function (err, ctx = {}) {
+    /**
+     * Ce qui a échoué (`quoi`, une phrase), puis pourquoi : la phrase du
+     * serveur s'il en a écrit une, sinon la panne reconnue par la taxonomie.
+     * « Commentaire non publié. Impossible de joindre le serveur. »
+     */
+    window.MH.phraseErreur = function (err, quoi, ctx = {}) {
         const m = window.MH.messageErreur(err, ctx);
+        const pourquoi = m.code !== 'ERREUR' ? m.titre : m.dit || !quoi ? m.texte : '';
+        if (!quoi) return [pourquoi];
+        return pourquoi ? [quoi, pourquoi] : [quoi];
+    };
+    window.MH.toastErreur = function (err, ctx = {}) {
+        const { code } = window.MH.messageErreur(err, ctx);
+        const phrases = window.MH.phraseErreur(err, ctx.quoi, ctx);
         window.MH.vibrer?.('erreur');
-        // Le TITRE seul, et pas « titre — texte ».
-        //
-        // La traduction se fait par correspondance exacte de la chaîne
-        // française : une chaîne COMPOSÉE à l'exécution n'est dans aucun
-        // dictionnaire, et resterait donc en français pour un lecteur
-        // anglophone. Les titres, eux, sont des constantes, et ils portent
-        // déjà le geste utile (« Impossible de joindre le serveur »,
-        // « Session terminée »). Le détail et les actions restent l'affaire
-        // de `poserEtatErreur`, qui dispose d'une vraie surface.
+        // Le détail et les actions restent l'affaire de `poserEtatErreur`,
+        // qui dispose d'une vraie surface.
         // DS-08 : avec un geste à rejouer, le message le propose.
-        if (typeof ctx.onRetry === 'function') window.MH.bandeau(m.titre, { action: 'Réessayer', onAction: ctx.onRetry, duree: 8000 });
-        else window.MH.toast(m.titre, 3600);
-        return m.code;
+        if (typeof ctx.onRetry === 'function') window.MH.bandeau(phrases, { action: 'Réessayer', onAction: ctx.onRetry, duree: 8000 });
+        else window.MH.toast(phrases, phrases.join(' ').length > 60 ? 5200 : 3600);
+        return code;
     };
 
     window.MH.poserEtatErreur = function (cible, err, ctx = {}) {
@@ -3763,7 +3781,7 @@
                 const m = list[Math.floor(Math.random() * list.length)];
                 MH.toast(`Lecture aléatoire : ${m.title} `);
                 setTimeout(() => { window.location.href = `serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(API.sources.current)}`; }, 500);
-            } catch(e) { MH.toast('Erreur de chargement'); }
+            } catch (e) { MH.toastErreur(e, { quoi: 'Pas de série au hasard pour l’instant.' }); }
         });
 
         // ── Favoris : handler délégué unique (cœurs de cartes + bouton « + Suivre ») ──

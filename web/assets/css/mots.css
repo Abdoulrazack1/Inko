@@ -4,7 +4,7 @@
    la révision prend tout l'écran.
    ============================================================ */
 .mt-affiche { --signe-taille: 330px; display: flex; flex-direction: column; align-items: flex-start; min-height: 236px; margin: var(--sp-5) 0 var(--sp-4); padding: var(--sp-6); border-radius: var(--r-feuille); }
-.mt-affiche h2, .mt-fin h2 { margin: 0; font-family: var(--font-head); font-size: clamp(32px, 4vw, 48px); letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
+.mt-affiche h2, .mt-fin h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); letter-spacing: -.02em; line-height: 1.05; text-wrap: balance; }
 .mt-affiche p { margin: var(--sp-2) 0 var(--sp-5); font-size: var(--t-l); }
 .mt-affiche .btn, .mt-fin .btn { min-height: 46px; margin-top: auto; padding-inline: var(--sp-5); }
 

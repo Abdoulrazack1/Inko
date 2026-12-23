@@ -24,7 +24,7 @@
 .source-actuelle[hidden] { display: none; }
 .source-actuelle-texte { flex: 0 0 300px; min-width: 0; }
 .source-actuelle-rang { margin: 0; font-size: var(--t-s); color: var(--text2); font-weight: 600; }
-.source-actuelle-nom { margin: 0; font-family: var(--font-head); font-size: clamp(2rem, 1.4rem + 2vw, 3rem); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
+.source-actuelle-nom { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }
 .source-actuelle-genre { margin: var(--sp-1) 0 0; color: var(--text2); }
 .source-actuelle-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-5); }
 .source-actuelle-vues { flex: 1 1 0; container-type: inline-size; display: flex; justify-content: flex-end; gap: var(--sp-3); min-width: 0; height: calc(var(--vue) * 1.5); }
@@ -39,7 +39,7 @@
 @container (max-width: 419px) { .source-actuelle-vues > :nth-child(3) { display: none; } }
 .source-actuelle-vues.vide { align-items: center; color: var(--text2); font-size: var(--t-s); }
 
-.sources-warning { margin: var(--sp-6) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); color: var(--text3); line-height: 1.55; }
+.sources-warning { max-width: 80ch; margin: var(--sp-6) 0 0; padding-top: var(--sp-4); border-top: 1px solid var(--border); font-size: var(--t-s); color: var(--text3); line-height: 1.55; }
 .sources-warning strong { color: var(--text2); }
 /* UXD-86, UXD-108 : une carte par source, à sa couleur, avec ce qui sert à
    choisir. Toute la carte ouvre la fiche ; « Choisir » reste au-dessus. */

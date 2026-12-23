@@ -36,7 +36,7 @@
 .td-une .td-rang { padding: var(--sp-6); }
 .td-une .td-numero { font-size: 10rem; margin-bottom: var(--sp-4); }
 .td-une .td-couv { width: 232px; }
-.td-une b { font-family: var(--font-head); font-size: clamp(2rem, 1.2rem + 2vw, 3rem); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; -webkit-line-clamp: 3; line-clamp: 3; }
+.td-une b { font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; -webkit-line-clamp: 3; line-clamp: 3; }
 .td-une small { margin-top: var(--sp-2); font-size: var(--t-m); }
 .td-geste { display: inline-block; margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-5); border-radius: var(--r-controle); background: var(--affiche-plein); color: var(--affiche-encre); font-weight: 600; transition: background var(--transition); }
 .td-rang:hover .td-geste { background: rgba(255,255,255,.86); }

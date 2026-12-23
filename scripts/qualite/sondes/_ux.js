@@ -4,11 +4,13 @@
 const E = require('./_explore');
 
 /** Les échelles du projet. Elles sont lues dans global.js pour ne pas diverger. */
+// Les tailles de texte sont en rem et en clamp() (UXD-06) : leur valeur dépend de
+// l'écran. C'est la page qui les donne (`__ux.pas`), pas la feuille.
 function echelles(ctx) {
     const css = ctx.lire(ctx.abs('web', 'assets', 'css', 'global.css'));
     const px = (prefixe) => [...new Set([...css.matchAll(new RegExp('^\\s*--' + prefixe + '[\\w-]*:\\s*([\\d.]+)px', 'gm'))].map(m => +m[1]))].sort((a, b) => a - b);
     return {
-        textes: px('t-'), rayons: [0, ...px('r-')], espaces: [0, 1, ...px('sp-'), +((/--page-bas:\s*(\d+)px/.exec(css) || [])[1] || 72)],
+        rayons: [0, ...px('r-')], espaces: [0, 1, ...px('sp-'), +((/--page-bas:\s*(\d+)px/.exec(css) || [])[1] || 72)],
         durees: [0, ...[...css.matchAll(/^\s*--transition\d?:\s*(\d+)ms/gm)].map(m => +m[1])],
         polices: [...css.matchAll(/^\s*--font-[\w-]+:\s*'?([^',;]+)'?/gm)].map(m => m[1].trim().toLowerCase()),
     };
@@ -64,6 +66,8 @@ const OUTILS = `
       let o = 1; for (let a = e; a && a !== document.documentElement; a = a.parentElement) o *= +getComputedStyle(a).opacity; return o > .05; },
     nom(e) { return e.tagName.toLowerCase() + (e.id ? '#' + e.id : (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\\s+/).slice(0, 2).join('.') : '')); },
     texte(e) { return [...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim().length > 1); },
+    pas(prefixe) { const noms = new Set(); for (const f of document.styleSheets) { let regles = []; try { regles = f.cssRules; } catch (e) { continue; } for (const r of regles) if (r.style) for (const p of r.style) if (p.startsWith('--' + prefixe)) noms.add(p); }
+      const t = document.createElement('i'); t.style.position = 'absolute'; document.body.append(t); const l = [...noms].map(n => { t.style.fontSize = 'var(' + n + ')'; return parseFloat(getComputedStyle(t).fontSize); }); t.remove(); return [...new Set(l)]; },
     hors(e) { return !!e.closest('#inko-music,.a11y-invisible,.skip-link,[hidden]'); },
   };
 `;

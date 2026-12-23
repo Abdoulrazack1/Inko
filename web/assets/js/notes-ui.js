@@ -212,7 +212,7 @@
             updateBadge();
             // FEA-14 : le lecteur de romans redessine ses passages cités.
             window.dispatchEvent(new CustomEvent('notes:change'));
-        } catch (err) { MH.toast?.('Erreur : ' + err.message); }
+        } catch (err) { MH.toastErreur(err, { quoi: 'Note non enregistrée.' }); }
         finally { save.disabled = false; }
     }
 
@@ -227,7 +227,7 @@
             MH.annuler('Note supprimée', {
                 surAnnulation: async () => { await MH.recreerNote(avant); await loadList(); updateBadge(); },
             });
-        } catch (e) { MH.toastErreur ? MH.toastErreur(e) : MH.toast?.('Erreur : ' + e.message); }
+        } catch (e) { MH.toastErreur(e, { quoi: 'Suppression impossible.' }); }
     }
 
     // Badge (compteur) sur le bouton Notes du lecteur, si présent.

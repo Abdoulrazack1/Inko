@@ -318,7 +318,7 @@
                 poserEtat({ erreur: e.message });
                 noter('echec', 'Synchronisation impossible', e.message);
                 annoncer();
-                if (manuel) window.MH?.toast?.('Synchronisation impossible : ' + e.message);
+                if (manuel) window.MH?.toastErreur?.(e, { quoi: 'Synchronisation impossible.' });
                 return { ok: false };
             }
         })().finally(() => { enCours = null; });

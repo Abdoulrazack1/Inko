@@ -3,7 +3,7 @@
    où une lecture commence, elle prend exactement cette place. */
 .db-une { min-height: var(--rep-haut); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 47%); align-items: center; --decor-texte: 56%; --decor-bout: .3; }
 .db-texte { padding: var(--sp-6); max-width: 620px; }
-.db-texte h2 { margin: 0; font-family: var(--font-head); font-size: clamp(34px, 4vw, 56px); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
+.db-texte h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-4xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
 .db-texte p { margin: var(--sp-3) 0 var(--sp-5); color: var(--text2); font-size: var(--t-l); }
 .db-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .db-gestes .btn { height: 46px; padding-inline: 22px; }

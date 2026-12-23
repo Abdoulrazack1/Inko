@@ -22,7 +22,7 @@ module.exports = {
                     await U.outiller(p);
                     const r = await p.evaluate((ech) => {
                         const u = window.__ux; const s = { texte: [], rayon: [], espace: [], duree: [], boutons: [], champs: [], couleurs: [], ombres: [], polices: [], titres: [], n: { textes: 0, boites: 0 } };
-                        const proche = (v, l, t = .6) => l.some(x => Math.abs(x - v) <= t);
+                        ech.textes = u.pas('t-'); const proche = (v, l, t = .6) => l.some(x => Math.abs(x - v) <= t);
                         for (const e of document.querySelectorAll('body *')) {
                             if (u.hors(e) || !u.vis(e)) continue;
                             const c = getComputedStyle(e);

@@ -4,7 +4,7 @@
    de .signe-genre (coquille.css). */
 .ge-affiche { --signe-taille: 300px; margin-bottom: var(--sp-5); padding: var(--sp-6); }
 .ge-sur { margin: 0; color: var(--text2); font-size: var(--t-s); font-weight: 600; }
-.ge-page h1 { margin: 0; font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4rem); line-height: 1.02; overflow-wrap: anywhere; }
+.ge-page h1 { margin: 0; font-size: var(--t-4xl); line-height: 1.02; overflow-wrap: anywhere; }
 .ge-source { min-height: 1.5em; margin: var(--sp-2) 0 var(--sp-5); color: var(--text2); font-size: var(--t-m); }
 .ge-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
 .ge-vues { margin-bottom: var(--sp-4); }

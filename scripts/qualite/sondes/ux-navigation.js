@@ -18,7 +18,8 @@ module.exports = {
             const liens = {}, titres = {};
             await U.visiter(b, 'bureau', async (f, p) => {
                 // les menus repliés comptent aussi : on ouvre ceux de l'en-tête
-                for (const h of await p.$$('header [aria-haspopup], header [aria-expanded="false"]')) { await h.click({ timeout: 600 }).catch(() => { }); await p.waitForTimeout(150); }
+                // « Reprendre » ouvre le dernier chapitre : ce n'est pas un menu.
+                for (const h of await p.$$('header [aria-haspopup]:not(#btnContinue), header [aria-expanded="false"]:not(#btnContinue)')) { await h.click({ timeout: 600 }).catch(() => { }); await p.waitForTimeout(150); }
                 await U.outiller(p);
                 const r = await p.evaluate((f) => {
                     const u = window.__ux;
@@ -36,7 +37,7 @@ module.exports = {
             });
             const doubles = Object.entries(Object.entries(titres).reduce((m, [f, t]) => ((m[t] = (m[t] || []).concat(f)), m), {})).filter(([, l]) => l.length > 1);
             if (doubles.length) T('basse', 'UX-NAV-TITRES-DOUBLES', `${doubles.length} titre(s) d'onglet partagés par plusieurs pages`, doubles.map(([t, l]) => `« ${t} » : ${l.join(', ')}`).join('\n'), 'Un titre propre à chaque page.');
-            const toutes = E.pages(ctx).filter(f => !/^(index|offline)\.html$/.test(f));
+            const toutes = E.pages(ctx).filter(f => !/^(index|offline|systeme)\.html$/.test(f));   // systeme : la page de l'atelier
             const profondeur = { 'accueil.html': 0 }; const file = ['accueil.html'];
             while (file.length) { const f = file.shift(); for (const x of liens[f] || []) { if (x.zone === 'pied') continue; if (profondeur[x.vers] === undefined && toutes.includes(x.vers)) { profondeur[x.vers] = profondeur[f] + 1; file.push(x.vers); } } }
             const viaPied = new Set(Object.values(liens).flat().filter(x => x.zone === 'pied').map(x => x.vers));

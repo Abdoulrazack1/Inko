@@ -20,7 +20,7 @@
 .set-head { --signe-taille: 260px; display: flex; flex-direction: column; justify-content: flex-end; min-height: 176px; margin-bottom: var(--sp-3); padding: var(--sp-6); border-radius: var(--r-feuille); box-sizing: border-box; }
 .set-head:not([data-signe]) { min-height: 0; padding: 0; margin-bottom: var(--sp-5); border-radius: 0; background: none; overflow: visible; }
 .set-head:not([data-signe])::before { content: none; }
-.set-head h1 { margin: 0; font-size: clamp(2rem, 1.2rem + 2.4vw, 3rem); line-height: 1.06; letter-spacing: -.02em; }
+.set-head h1 { margin: 0; font-size: var(--t-3xl); line-height: 1.06; letter-spacing: -.02em; }
 .set-head-quoi { margin: var(--sp-1) 0 0; }
 .set-chercher {
   display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-4);

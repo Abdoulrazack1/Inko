@@ -57,8 +57,8 @@ test('l’œuvre est la page', () => {
     assert.match(JS, /<span class="decor" aria-hidden="true">/);
     assert.match(JS, /classList\.remove\('serie-hero--affiche'\)/);
     assert.match(cov, /width: clamp\(170px, 16vw, 230px\)/, 'et elle grandit : 230 px au lieu de 160');
-    assert.match(regle('.serie-title'), /font-size: clamp\(30px, 3\.4vw, 46px\)/,
-        'le titre suit');
+    assert.match(regle('.serie-title'), /font-size: var\(--t-3xl\)/,
+        'le titre suit, au pas de l’échelle (30 à 44 px)');
     // Sur téléphone il retombait à 18 px : ce n'était plus un hero.
     assert.ok(!/\.serie-title \{ font-size: 1\dpx/.test(CSS));
 });

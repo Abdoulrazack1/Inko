@@ -235,7 +235,7 @@
                 setTimeout(() => window.location.reload(), 180);
             } catch (err) {
                 e.target.disabled = false;
-                window.MH?.toast?.('Annulation impossible : ' + (err.message || ''));
+                window.MH?.toastErreur?.(err, { quoi: 'Annulation impossible.' });
             }
         });
     }

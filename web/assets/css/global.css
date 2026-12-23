@@ -166,7 +166,7 @@
      la progression. C'est un compromis, et il est assume ici plutot que
      cache. */
   /* UXD-06. En `rem` : la taille de texte choisie dans le navigateur ou dans
-     Android s'applique. Les trois titres suivent la largeur de l'écran, entre
+     Android s'applique. Les quatre titres suivent la largeur de l'écran, entre
      deux bornes ; le texte courant, lui, change au téléphone (voir plus bas),
      où l'on lit de plus loin que son doigt et sans zoomer. */
   --t-xs:   .6875rem;   /* 11 px */
@@ -176,6 +176,7 @@
   --t-xl:   clamp(1.25rem, 1.05rem + .7vw, 1.5rem);      /* 20 à 24 px */
   --t-2xl:  clamp(1.5rem, 1.2rem + 1.15vw, 2rem);        /* 24 à 32 px */
   --t-3xl:  clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);    /* 30 à 44 px */
+  --t-4xl:  clamp(2.125rem, 1.4rem + 2.4vw, 3.5rem);     /* 34 à 56 px : le titre d'une affiche */
 
   /* Rayons (§13). AVANT : 22 valeurs distinctes pour 374 declarations en
      dur, pendant que --radius, --radius2 et --radius3 existaient et se
@@ -390,6 +391,7 @@
   --dos-gris: #4e4c52;
   --dos-gris2: #59565d;
   --e-affiche: 0 24px 48px -16px rgba(0,0,0,.7);
+  --t-4xl: clamp(2.125rem, 1.4rem + 2.4vw, 3.5rem);
 }
 /* ── Les zones du système (UXD-15) ───────────────────────────
    Android 15 dessine l'application SOUS l'heure et la barre de gestes, un
@@ -1036,7 +1038,10 @@ body.incognito-on::before {
 .footer-lang { display: flex; align-items: center; gap: var(--sp-2); }
 .footer-langue { padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; }
 /* Au doigt, la zone grandit, pas le texte. */
-@media (pointer: coarse) { .footer-liens > *, .footer-langue { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; } }
+@media (pointer: coarse) {
+  .footer-liens > *, .footer-langue { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .footer-langue { font-size: 1rem; }   /* sous 16 px, l'iPhone zoome en ouvrant la liste */
+}
 
 /* ╔══════════════════════════════════════════════════════════╗
    ║  COMPOSANTS PARTAGÉS                                      ║

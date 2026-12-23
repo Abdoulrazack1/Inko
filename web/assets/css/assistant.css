@@ -21,7 +21,7 @@
 /* L'étape n'est pas une boîte : son affiche et ses choix se placent dans la feuille. */
 .as-etape:not([hidden]) { display: contents; }
 .as-affiche { --signe-taille: 380px; grid-column: 1; grid-row: 1 / 3; padding: var(--sp-6); border-radius: 0; }
-.as-affiche h2 { max-width: 12ch; margin: 0; font-family: var(--font-head); font-size: clamp(32px, 3.6vw, 48px); letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
+.as-affiche h2 { max-width: 12ch; margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
 .as-affiche h2:focus { outline: none; }
 .as-affiche p { max-width: 30ch; margin: var(--sp-3) 0 0; font-size: var(--t-l); line-height: 1.5; text-wrap: pretty; }
 .as-rang { display: none; }

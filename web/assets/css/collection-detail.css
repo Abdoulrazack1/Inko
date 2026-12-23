@@ -8,7 +8,7 @@
 .cd-affiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 46%); align-items: center; min-height: 320px; overflow: hidden; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "束"; }
 .cd-affiche .eventail { --ev-large: 184px; }
 .cd-texte { padding: var(--sp-6) 0 var(--sp-6) var(--sp-7); }
-.cd-title { margin: 0; font-size: clamp(2rem, 1.3rem + 2.8vw, 3.5rem); line-height: 1.04; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
+.cd-title { margin: 0; font-size: var(--t-4xl); line-height: 1.04; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }
 .cd-desc { max-width: 46ch; margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-l); line-height: 1.45; overflow-wrap: anywhere; }
 .cd-faits { margin: var(--sp-3) 0 0; color: var(--text2); font-size: var(--t-m); }
 .cd-faits a { color: var(--text); font-weight: 600; }
@@ -54,6 +54,8 @@ button.cd-gens:hover { color: var(--text); }
 }
 /* Au doigt, la grille reste nue : « Organiser » range et retire. */
 @media (hover: none) { .cd-serie-card .df-plus { display: none; } }
+/* Au doigt, un titre d'une ligne reste une cible de 44 px. */
+@media (pointer: coarse) { .cd-serie-card-texte { min-height: 44px; } }
 
 @media (max-width: 600px) {
   .cd-page { padding-top: var(--sp-4); }
