@@ -14,13 +14,13 @@ async function preparer(page, theme) {
     await page.route(/mangas\/tags/, (r) => r.fulfill({ json: GENRES.map((name) => ({ id: name, name, group: 'genre' })) }));
 }
 
-test('dix-huit genres courants d’abord, tous à la demande, et la page garde le signe', async ({ page }) => {
+test('dix-neuf genres courants d’abord, tous à la demande, et la page garde le signe', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await preparer(page, 'light');
     await page.goto('/recherche.html');
     const zone = page.getByRole('region', { name: 'Par genre' });
     const liens = zone.getByRole('link');
-    await expect(liens).toHaveCount(18);
+    await expect(liens).toHaveCount(19);
     // Le nom lu à voix haute est celui du genre, sans le caractère du décor.
     await expect(zone.getByRole('link', { name: 'Supernatural', exact: true })).toBeVisible();
     await expect(zone.getByRole('link', { name: 'Xuanhuan' })).toHaveCount(0);
@@ -31,8 +31,10 @@ test('dix-huit genres courants d’abord, tous à la demande, et la page garde l
     const tous = zone.getByRole('button', { name: 'Tous les genres' });
     await tous.click();
     await expect(liens).toHaveCount(27);      // le genre pour adultes reste écarté
+    await expect(liens.nth(19)).toBeFocused();   // le premier qui vient d'apparaître
     await zone.getByRole('button', { name: 'Moins de genres' }).click();
-    await expect(liens).toHaveCount(18);
+    await expect(liens).toHaveCount(19);
+    await expect(tous).toBeFocused();
 
     await zone.getByRole('link', { name: 'Romance' }).click();
     await expect(page.locator('h1')).toHaveText('Romance');
@@ -50,7 +52,7 @@ test('la grille d’attente occupe la même place que la vraie', async ({ page }
     await expect(grille).toHaveAttribute('aria-hidden', 'true');
     const avant = (await grille.boundingBox()).height;
     ouvrir();
-    await expect(page.locator('.se-genres a')).toHaveCount(18);
+    await expect(page.locator('.se-genres a')).toHaveCount(9);
     expect((await grille.boundingBox()).height).toBe(avant);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -62,12 +64,13 @@ for (const theme of ['light', 'dark', 'amoled', 'contrast']) {
             await page.setViewportSize({ width, height: 900 });
             await preparer(page, theme);
             await page.goto('/recherche.html');
-            await expect(page.locator('.se-genres a')).toHaveCount(18);
+            await expect(page.locator('.se-genres a')).toHaveCount(width < 640 ? 9 : 19);
+            await page.locator('.se-tous-genres').click();
             await page.evaluate(() => document.fonts.ready);
             // Les noms qui passent le plus près du signe, et les teintes extrêmes.
             for (const nom of ['Adventure', 'Comedy', 'Supernatural', 'Psychological']) {
                 const sel = `.se-genres a[href$="${nom}"]`;
-                await page.locator(sel).scrollIntoViewIfNeeded();
+                await page.locator(sel).evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));   // pas sous la barre du bas
                 expect(await pireContraste(page, sel), `${nom} en ${width} px`).toBeGreaterThanOrEqual(seuil);
             }
             await page.goto('/genre.html?nom=Adventure');

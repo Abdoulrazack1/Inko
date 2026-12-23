@@ -38,14 +38,18 @@
              aria-label="Rechercher un titre sur toutes les sources">
       <button type="button" class="se-go" id="seGo" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></button>
       <button type="button" class="se-vider" id="seVider" aria-label="Effacer" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <details class="se-choix" id="seSources" hidden>
+        <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg><span id="seSourcesTitre">Toutes les sources</span></summary>
+        <div class="se-choix-panneau">
+          <div class="se-choix-gestes" id="seSourcesGestes"></div>
+          <div class="se-choix-liste" id="seSourcesListe" role="group" aria-label="Sources interrogées"></div>
+        </div>
+      </details>
+      <div class="se-avance" id="seAvance" aria-hidden="true" hidden></div>
     </div>
     <div class="se-etat">
       <div class="se-sub" id="seSub"></div>
       <button type="button" class="btn btn-ghost btn-sm" id="seArreter" hidden>Arrêter la recherche</button>
-      <details class="se-choix" id="seSources" hidden>
-        <summary id="seSourcesTitre">Toutes les sources</summary>
-        <div class="se-choix-liste" id="seSourcesListe" role="group" aria-label="Sources interrogées"></div>
-      </details>
     </div>
     <section class="se-hist" id="seHist" aria-label="Recherches récentes" hidden></section>
     <!-- Audit AMEL-12 : la bibliothèque est déjà en cache client. Elle
@@ -69,6 +73,7 @@
   <script src="assets/js/recherche-filtres.js"></script>
   <script src="assets/js/recherches-enregistrees.js"></script>
   <script src="assets/js/genres.js"></script>
+  <script src="assets/js/serie-couleur.js"></script>
   <script src="assets/js/recherche.js"></script>
   <script src="assets/js/card-hover.js"></script>
   <script src="assets/js/eula.js"></script>
