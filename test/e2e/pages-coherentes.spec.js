@@ -6,8 +6,7 @@ const { bloquantes } = require('../helpers/axe');
 
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
-test('profil : une rangée d’onglets, une semaine par colonne, le lien partagé est public', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+test('profil : une rangée d’onglets, une semaine par colonne, le profil public à un geste', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await figer(page, 'light');
     await page.goto('/profil.html');
@@ -19,8 +18,9 @@ test('profil : une rangée d’onglets, une semaine par colonne, le lien partag�
     await nav.getByRole('link', { name: 'Confidentialité' }).click();
     await expect(page.getByRole('switch', { name: 'Profil privé' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Confidentialité' })).toBeInViewport({ ratio: 1 });
-    await page.locator('#btnPartagerProfil').click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/u\.html\?u=./);
+    // Le profil public, celui qu'on partage, est à un geste.
+    await page.getByRole('link', { name: 'Profil public', exact: true }).click();
+    await expect(page).toHaveURL(/\/u\.html\?u=./);
 });
 
 for (const largeur of [1100, 1440, 1920]) {

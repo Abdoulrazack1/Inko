@@ -114,6 +114,8 @@
             scheduleSync();
             return i < 0; // true si désormais épinglé
         },
+        /** La vitrine, d'un coup et dans l'ordre choisi (u.html). */
+        setPins(cles) { data.pins = [...new Set(cles)]; scheduleSync(); },
         pinKey: keyOf,
 
         // ── Objectif de lecture ──

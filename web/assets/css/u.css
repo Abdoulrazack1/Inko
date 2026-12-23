@@ -6,7 +6,13 @@
    ============================================================ */
 .up-wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--page-cote) var(--page-bas); }
 .up-part { margin-top: var(--sp-6); }
-.up-part > h2 { margin: 0 0 var(--sp-4); font-size: var(--t-l); font-weight: 700; }
+.up-part > h2, .up-tete h2 { margin: 0 0 var(--sp-4); font-size: var(--t-l); font-weight: 700; }
+.up-tete { display: flex; align-items: start; justify-content: space-between; gap: var(--sp-3); }
+.up-principal > :first-child { margin-top: var(--sp-4); }
+/* Les gestes sous le nom : à côté de quatre chiffres, ils passaient seuls à la ligne. */
+@media (min-width: 769px) { #upBody .profil-actions { flex-basis: 100%; margin-top: calc(-1 * var(--sp-4)); padding-left: calc(112px + var(--sp-5)); } }
+/* Chez soi : la vitrine à gauche, ce que les autres voient à droite. */
+@media (min-width: 1000px) { .up-deux { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: var(--sp-6); } }
 .up-n { color: var(--text3); font-weight: 400; }
 .up-couvs, .up-listes, .up-succes { list-style: none; margin: 0; padding: 0; }
 
@@ -33,8 +39,34 @@
 
 .up-apercu { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); }
 .up-apercu p { flex: 1; min-width: 220px; margin: 0; font-size: var(--t-s); }
-.up-masque { margin: var(--sp-6) 0 0; color: var(--text2); font-size: var(--t-s); }
-.up-masque a { color: var(--accent-text, var(--accent)); }
+.vt-regles { margin-top: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
+.vt-regles h2 { margin: 0 0 var(--sp-2); font-size: var(--t-l); font-weight: 700; }
+.vt-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 48px; font-size: var(--t-s); font-weight: 600; cursor: pointer; }
+.vt-ligne small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-xs); font-weight: 400; }
+.vt-ligne.est-eteinte { color: var(--text2); cursor: default; }
+.vt-ligne.est-eteinte .bascule { opacity: .5; cursor: default; }
+.vt-lien { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--sp-1); color: var(--accent-text, var(--accent)); font-size: var(--t-s); font-weight: 600; }
+.vt-porte { max-width: 460px; height: auto; }
+
+/* La vitrine à remplir : les couvertures qu'on a déjà, tenues en main. */
+.vt-vide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 260px; overflow: hidden; }
+.vt-texte { display: grid; align-content: center; justify-items: start; gap: var(--sp-3); padding: var(--sp-6); }
+.vt-texte h2 { margin: 0; font-size: var(--t-2xl); font-weight: 800; line-height: 1.15; }
+.vt-texte p { margin: 0 0 var(--sp-1); color: var(--text2); font-size: var(--t-m); }
+.vt-vide .eventail { --ev-large: 150px; }
+
+.mh-modal.vt-choix { display: flex; flex-direction: column; box-sizing: border-box; width: min(760px, calc(100vw - 32px)); max-width: none; max-height: min(760px, calc(100vh - 48px)); }
+.vt-choix header p { min-height: 1.4em; margin: var(--sp-1) 0 var(--sp-3); color: var(--text2); font-size: var(--t-s); }
+.vt-choix .champ { width: 100%; margin-bottom: var(--sp-3); }
+.vt-grille { display: grid; flex: 1; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); align-content: start; gap: var(--sp-4) var(--sp-3); min-height: 0; margin: 0; padding: var(--sp-1); overflow-y: auto; list-style: none; overscroll-behavior: contain; }
+.vt-serie { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.vt-couv { position: relative; display: block; overflow: hidden; border-radius: var(--carte-rayon); background: var(--bg4); aspect-ratio: var(--carte-ratio); transition: transform var(--transition); }
+.vt-couv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.vt-serie[aria-pressed="true"] .vt-couv { outline: 3px solid var(--text); outline-offset: 2px; transform: scale(.94); }
+.vt-rang { position: absolute; top: var(--sp-2); left: var(--sp-2); display: grid; min-width: 28px; height: 28px; border-radius: var(--r-pastille); background: var(--puce-on-fond); color: var(--puce-on-encre); font-size: var(--t-s); font-weight: 700; font-variant-numeric: tabular-nums; place-items: center; }
+.vt-rang:empty { display: none; }
+.vt-nom { display: -webkit-box; margin-top: var(--sp-2); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--t-xs); font-weight: 600; line-height: 1.35; }
+.vt-reste { grid-column: 1 / -1; padding: var(--sp-4) 0; color: var(--text2); font-size: var(--t-s); }
 .up-msg { padding: var(--page-bas) var(--page-cote); text-align: center; color: var(--text2); }
 .up-msg h2 { margin: 0 0 var(--sp-2); font-size: var(--t-l); color: var(--text); }
 .up-msg p { margin: 0 0 var(--sp-4); }
@@ -45,5 +77,11 @@
   .up-liste:hover { background: var(--bg3); }
 }
 @media (max-width: 640px) {
+  .vt-vide { grid-template-columns: 1fr; }
+  .vt-texte { padding: var(--sp-5); }
+  .vt-vide .eventail { --ev-large: 92px; height: 164px; }
+  .mh-modal.vt-choix { width: 100%; max-height: calc(100vh - 24px); }
+  .vt-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .vt-porte { max-width: none; }
   .up-couvs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4) var(--grille-gouttiere-dense); }
 }

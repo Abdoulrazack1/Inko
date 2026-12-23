@@ -59,7 +59,7 @@ test('mon profil : la dernière lecture fait le décor, et tout se lit dessus', 
         await expect(page.locator('#profilDecor img')).toHaveCount(1);
         await expect(page.locator('.profil-level')).not.toBeEmpty();
         await page.waitForTimeout(300);
-        for (const sel of ['.profil-name', '.profil-level', '.profil-handle', '.profil-stat:last-child .profil-stat-label', '#btnPartagerProfil'])
+        for (const sel of ['.profil-name', '.profil-level', '.profil-handle', '.profil-stat:last-child .profil-stat-label', '#lienProfilPublic'])
             expect(await pireContraste(page, sel), `${sel} en ${width} px`).toBeGreaterThanOrEqual(4.5);
     }
 });
@@ -83,6 +83,50 @@ test('privé, vide, aperçu : chaque cas le dit', async ({ page }) => {
     await page.unroute(/\/users\/profile\//);
     await page.route(/\/users\/profile\//, (r) => r.fulfill({ json: { ...PROFIL, isOwner: true } }));
     await page.reload();
-    await expect(page.locator('.up-masque')).toContainText('bibliothèque');
+    await expect(page.getByRole('switch', { name: 'Toute ma bibliothèque' })).not.toBeChecked();
     await expect(page.getByRole('link', { name: 'Mon profil', exact: true })).toBeVisible();
+});
+
+// UXD-115 : chez soi, on compose sa vitrine et on règle ce que les autres voient, sans changer de page.
+test('ma vitrine : je choisis mes séries dans l’ordre, elles ouvrent le profil', async ({ page }) => {
+    await page.route(/\/api\/me\/settings/, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: {} }) : r.fulfill({ json: { ok: true } })));
+    await ouvrir(page, { isOwner: true, pins: [], lists: [] });
+    await expect(page.locator('.vt-vide .ev-carte')).toHaveCount(5);
+    await expect(page.getByRole('link', { name: /Partager une liste/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Choisir mes séries' }).click();
+    const fenetre = page.getByRole('dialog', { name: 'Choisir mes séries' });
+    const serie = (nom) => fenetre.getByRole('button', { name: nom });
+    await serie('Atelier Yoru').click();
+    await serie('Le Passeur de lune').click();
+    await serie('Kaze no Uta').click();
+    await serie('Atelier Yoru').click();
+    await expect(serie('Le Passeur de lune')).toHaveAttribute('aria-pressed', 'true');
+    await expect(fenetre.getByRole('status')).toHaveText('2 séries en vitrine');
+    const { nombre, rapport } = await bloquantes(page);
+    expect(nombre, rapport).toBe(0);
+    const envoi = page.waitForRequest((r) => /\/me\/settings/.test(r.url()) && r.method() !== 'GET');
+    await fenetre.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.locator('.up-couvs .up-titre')).toHaveText(['Le Passeur de lune', 'Kaze no Uta']);
+    expect((await envoi).postDataJSON().userdata.pins).toEqual(['weebcentral:ref-0', 'weebcentral:ref-1']);
+    await expect(page.getByRole('button', { name: 'Modifier ma vitrine' })).toBeFocused();
+});
+
+test('ce que les autres voient se règle sur place, et un profil privé éteint le reste', async ({ page }) => {
+    /** @type {any} */ let reglages = { privacy: { showStats: true } };
+    await page.route(/\/api\/me\/settings/, (r) => {
+        if (r.request().method() !== 'GET') reglages = { ...reglages, ...r.request().postDataJSON() };
+        return r.fulfill({ json: reglages });
+    });
+    await figer(page, 'light');
+    await page.route(/\/users\/profile\//, (r) => r.fulfill({ json: { ...PROFIL, isOwner: true, private: !!reglages.privacy.privateProfile, sections: { ...PROFIL.sections, stats: reglages.privacy.showStats }, stats: reglages.privacy.showStats ? PROFIL.stats : null, badges: reglages.privacy.showStats ? PROFIL.badges : [] } }));
+    await page.goto('/u.html?u=Mirabelle');
+    await expect(page.locator('.profil-stat')).toHaveCount(4);
+    await page.getByRole('switch', { name: 'Chiffres et succès' }).click();
+    await expect(page.locator('.profil-stat')).toHaveCount(0);
+    expect(reglages.privacy.showStats).toBe(false);
+    await expect(page.getByRole('switch', { name: 'Chiffres et succès' })).toBeFocused();
+    await page.getByRole('switch', { name: /Profil privé/ }).click();
+    await expect(page.locator('.vt-ligne.est-eteinte')).toHaveCount(4);
+    await expect(page.getByRole('switch', { name: 'Séries en vitrine' })).toBeDisabled();
+    expect(reglages.privacy).toEqual({ showStats: false, privateProfile: true });
 });

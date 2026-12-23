@@ -393,6 +393,22 @@ notes, tes chapitres téléchargés et tes réglages restent.
 disent « réussi », « erreur », « information » et « attention » changent ;
 la couleur d'accent reste celle que tu as choisie.
 
+## Choisir ce que mon profil public montre
+
+<!-- thème : Comptes et foyer -->
+
+Ouvre « Profil », puis « Profil public ». Des interrupteurs y disent ce que les
+autres voient. Tes chiffres, tes
+listes publiques, ta bibliothèque : la page change aussitôt. « Profil privé » ne
+laisse voir que ton pseudo.
+
+« Choisir mes séries » compose ta vitrine. Touche les couvertures dans l'ordre où
+tu veux les montrer. Les douze premières ouvrent ton profil, et toutes restent
+en tête de ta bibliothèque.
+
+« Aperçu public » te montre la page comme la voit quelqu'un qui n'est pas
+connecté.
+
 ## Me rappeler une notification plus tard
 <!-- thème : Appareils et sauvegardes -->
 
