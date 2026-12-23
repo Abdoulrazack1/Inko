@@ -252,7 +252,8 @@ if (require.main === module) {
     let ecarts = 0;
     for (const [f, contenu] of generer()) {
         const cible = path.join(RACINE, f);
-        const avant = fs.existsSync(cible) ? fs.readFileSync(cible, 'utf8') : null;
+        let avant = null;
+        try { avant = fs.readFileSync(cible, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
         if (avant === contenu) continue;
         ecarts++;
         if (verifier) { console.error(`✖ ${f} n'a pas les valeurs de ${SOURCE}`); continue; }
