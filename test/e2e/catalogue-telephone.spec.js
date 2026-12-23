@@ -15,7 +15,8 @@ test('champ et filtres sur une rangée, couvertures dans le premier quart de l�
     expect(filtres.width).toBeGreaterThanOrEqual(44);
     const compte = await boite('#resultsCount'), tri = await boite('#sortSelect');
     expect(tri.y).toBeLessThan(compte.y + compte.height);
-    expect(/** @type {any} */ (await carte.boundingBox()).y).toBeLessThan(240);
+    // Les cartes arrivent en glissant de quelques pixels : on attend qu'elles soient posées.
+    await expect.poll(async () => /** @type {any} */ (await carte.boundingBox()).y).toBeLessThan(240);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 

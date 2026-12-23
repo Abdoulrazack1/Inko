@@ -3,6 +3,7 @@
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
 const { pireContraste } = require('../helpers/fond-reel');
+const { bloquantes } = require('../helpers/axe');
 test.use({ serviceWorkers: 'block', locale: 'fr-FR' });
 
 const oeuvre = (id, titre, o = {}) => ({ id, titre, titres: [titre], couverture: `https://s4.anilist.co/${id}.jpg`, genres: ['Action', 'Drame'], note: 8.4, debut: '2026-11-03', ...o });
@@ -51,11 +52,15 @@ for (const [nom, width, height] of /** @type {[string, number, number][]} */ ([[
         await expect(cartes.nth(vues)).toBeFocused();
 
         const rangs = page.locator('.td-rang');
-        await expect(rangs).toHaveCount(10);
+        await expect(rangs).toHaveCount(9);
         await expect(rangs.first()).toContainText('tout 1');
         await expect(rangs.first()).toContainText('Action, Drame · 8,4 / 10');
         // Une série déjà au classement n'est pas montrée deux fois.
-        await expect(page.locator('#tdNeuf .td-carte')).toHaveCount(1);
+        await expect(page.locator('#tdNeuf .td-neuve')).toHaveCount(1);
+        await page.getByRole('button', { name: 'Voir la suite du classement' }).click();
+        await expect(rangs).toHaveCount(12);
+        await expect(rangs.nth(9)).toBeFocused();
+        await expect(rangs.nth(9)).toContainText('tout 10');
         await page.getByRole('button', { name: 'Romans' }).click();
         await expect(rangs.first()).toContainText('roman 1');
         await expect(page.getByRole('button', { name: 'Romans' })).toBeFocused();
@@ -74,6 +79,47 @@ for (const [nom, width, height] of /** @type {[string, number, number][]} */ ([[
     });
 }
 
+// UXD-105 : les épisodes des sept jours, rangés par jour. Nous sommes le mardi 1er décembre 2026.
+const le = (j, h) => `2026-12-0${j}T${String(h).padStart(2, '0')}:00:00Z`;
+const SEMAINE = [[1, 21], [2, 15], [4, 16], [4, 15], [4, 17], [4, 18], [4, 19], [6, 8]].map(([j, h], i) => oeuvre(50 + i, `Jour ${j} ${h}h`, { anime: anime({ debut: '2026-10-05', episode: 9, le: le(j, h) }) }));
+const ouvrirSemaine = async (page, w, h) => {
+    await page.setViewportSize({ width: w, height: h });
+    await figer(page, 'light');
+    await page.route(/\/api\/tendances/, (r) => r.fulfill({ json: r.request().url().includes('/saison') ? { oeuvres: [...SEMAINE, oeuvre(90, 'Plus tard', { anime: anime() })] } : { montent: [], nouvelles: [] } }));
+    await page.goto('/tendances.html');
+    await expect(page.locator('.td-semaine')).toBeVisible();
+};
+test('la semaine, sur un grand écran : sept colonnes, l’heure dans l’ordre', async ({ page }) => {
+    await ouvrirSemaine(page, 1280, 900);
+    const jours = page.locator('.td-jour:visible');
+    await expect(jours).toHaveCount(7);
+    await expect(page.locator('.td-jours')).toBeHidden();
+    await expect(jours.nth(2)).toContainText('Rien');
+    await expect(jours.nth(3).getByRole('heading')).toContainText('vendredi 4 décembre');
+    await expect(jours.nth(3).locator('b').nth(1)).toHaveText('Jour 4 15h');
+    await expect(jours.nth(3).locator('.td-ep:visible')).toHaveCount(4);
+    await jours.nth(3).getByRole('button', { name: '1 de plus' }).click();
+    await expect(jours.nth(3).locator('.td-ep:visible')).toHaveCount(5);
+    await expect(jours.nth(3).locator('.td-ep').nth(4)).toBeFocused();
+    await expect(page.locator('.td-reste .td-carte')).toHaveCount(1);
+    const axe = await bloquantes(page);
+    expect(axe.nombre, axe.rapport).toBe(0);
+});
+test('la semaine, au téléphone : un jour à la fois', async ({ page }) => {
+    await ouvrirSemaine(page, 390, 844);
+    await expect(page.locator('.td-jour:visible')).toHaveCount(1);
+    await expect(page.locator('.td-ep:visible')).toHaveCount(1);
+    const bande = page.getByRole('group', { name: 'Jour' });
+    await expect(bande.getByRole('button', { name: 'jeudi 3 décembre' })).toBeDisabled();
+    for (const b of await bande.getByRole('button').all()) expect((await b.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await bande.getByRole('button', { name: 'dimanche 6 décembre' }).click();
+    await expect(page.locator('.td-ep:visible')).toHaveCount(1);
+    await expect(page.locator('.td-ep:visible')).toContainText('Jour 6 8h');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const axe = await bloquantes(page);
+    expect(axe.nombre, axe.rapport).toBe(0);
+});
+
 // UXD-87 : la première du classement en affiche, sur la plus claire des couvertures.
 test('la première du classement se lit sur une couverture toute blanche', async ({ page }) => {
     for (const [width, height] of /** @type {[number, number][]} */ ([[1280, 900], [768, 1024], [390, 844]])) {
@@ -84,8 +130,11 @@ test('la première du classement se lit sur une couverture toute blanche', async
         await expect(une.locator('.td-couv img')).toBeVisible();
         await expect(une.getByRole('link')).toHaveAttribute('href', 'recherche.html?q=tout%201');
         await page.waitForTimeout(300);
-        for (const sel of ['.td-une .td-numero', '.td-une b', '.td-une small'])
+        for (const sel of ['.td-une .td-numero', '.td-une b', '.td-une small', '.td-deux .td-numero', '.td-deux b', '.td-deux small']) {
+            // Au milieu de l'écran : la barre du bas ne doit pas être mesurée à la place du texte.
+            await page.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
             expect(await pireContraste(page, sel), `${sel} en ${width} px`).toBeGreaterThanOrEqual(4.5);
+        }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} px`).toBe(true);
     }
 });

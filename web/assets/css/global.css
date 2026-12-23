@@ -2621,7 +2621,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
       .rep-ouvrir { padding-top: 0; }
       .pf-grille--paire .pf-ajouter { padding-top: 0; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 700px) {
       .td-une .td-couv { padding-top: 0; }
   }
 }

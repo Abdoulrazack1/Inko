@@ -31,10 +31,12 @@
   <div id="header-slot"></div>
   <main id="main" tabindex="-1">
   <div class="container td-page">
-    <h1 class="titre-page">Tendances</h1>
+    <div class="td-tete">
+      <h1 class="titre-page">Tendances</h1>
+      <div class="td-genres" id="tdGenres" role="group" aria-label="Type de lecture" hidden></div>
+    </div>
     <div id="tdVide"></div>
     <div id="tdPage" hidden>
-      <div class="td-genres" id="tdGenres" role="group" aria-label="Type de lecture"></div>
       <section aria-labelledby="tdMonteTitre">
         <h2 id="tdMonteTitre">Ça monte en ce moment</h2>
         <div id="tdMonte"></div>
