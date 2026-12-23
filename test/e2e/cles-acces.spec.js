@@ -54,6 +54,8 @@ test('ajouter une clé, se connecter avec elle, la renommer, la retirer', async 
     await carte.getByRole('button', { name: 'Retirer Téléphone d’essai' }).click();
     await page.locator('.mh-modal').getByRole('button', { name: 'Retirer' }).click();
     await expect(carte.locator('.ka-cles')).toHaveCount(0);
+    // L'annonce de la nouvelle clé est arrivée ; elle ne reste pas pour les essais suivants.
+    expect((await page.evaluate(() => window.API.notifications.effacer('toutes'))).count).toBeGreaterThan(0);
 });
 
 test('sans connexion récente, le mot de passe est demandé avant l’appareil', async ({ page, baseURL }) => {
