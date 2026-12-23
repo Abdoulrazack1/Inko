@@ -49,7 +49,7 @@ test('une rangée de filtres, chacun ouvre ses choix et dit ce qu’il retient',
 
     // Chaque filtre se retire d'un clic, ou tous ensemble.
     const actifs = page.locator('#filterSummary');
-    await expect(actifs.locator('.filter-active-chip')).toHaveText(['Fantasy ×', 'sans Romance ×', 'En cours ×']);
+    await expect(actifs.locator('.filter-active-chip')).toHaveText(['Fantasy', 'sans Romance', 'En cours']);
     await actifs.getByRole('button', { name: 'Retirer le filtre Fantasy' }).click();
     await expect(genres).toHaveText('Genressans Romance');
     await actifs.getByRole('button', { name: 'Tout effacer' }).click();
@@ -91,7 +91,7 @@ test('au téléphone : dix genres puis tous, « Effacer » vide, et ce qui filtr
     await feuille.getByRole('checkbox', { name: 'Seinen' }).check();
     await feuille.getByRole('button', { name: /^Voir/ }).click();
     const actifs = page.locator('#filterSummary');
-    await expect(actifs.locator('.filter-active-chip')).toHaveText(['Tragédie ×', 'Seinen ×']);
+    await expect(actifs.locator('.filter-active-chip')).toHaveText(['Tragédie', 'Seinen']);
     await expect(page.locator('#catFiltresN')).toHaveText('2');
     await page.locator('#btnFiltresFeuille').click();
     await feuille.getByRole('button', { name: 'Effacer' }).click();
