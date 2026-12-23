@@ -109,8 +109,7 @@
             const attendu = verifierIdentite === false ? null : lireId();
             if (attendu && j.hubId && j.hubId !== attendu) {
                 return { ok: false, autreHub: true, raison:
-                    'ce serveur n’est pas celui auquel ce téléphone est appairé '
-                    + '— l’adresse a changé de main' };
+                    'ce n’est pas l’ordinateur auquel ce téléphone est lié' };
             }
             // Un hub plus ancien ne renvoie pas d'identite : on ne bloque pas
             // pour autant. Refuser de fonctionner avec un serveur qui n'a pas
@@ -119,7 +118,7 @@
         } catch (e) {
             return { ok: false, raison: e.name === 'AbortError'
                 ? 'pas de réponse en 6 secondes'
-                : 'injoignable — vérifie que le PC est allumé et sur le même réseau' };
+                : 'injoignable' };
         } finally { clearTimeout(t); }
     }
 
@@ -156,8 +155,7 @@
         // appairage est un lien durable, et le nouer sur un doute reviendrait a
         // remettre la bibliotheque a l'intermediaire.
         if (idAttendu && j.hubId && j.hubId !== idAttendu) {
-            return { ok: false, raison: 'le serveur qui a répondu n’est pas celui du QR '
-                + '— appairage annulé par précaution' };
+            return { ok: false, raison: 'L’ordinateur qui a répondu n’est pas celui du QR code. Rien n’a été enregistré.' };
         }
 
         try {
@@ -167,7 +165,7 @@
             // s'obtient que devant le PC. Tout controle ulterieur se compare a
             // cette valeur.
             ecrireId(j.hubId || null);
-        } catch (e) { return { ok: false, raison: 'stockage local refusé' }; }
+        } catch (e) { return { ok: false, raison: 'Ce téléphone refuse d’enregistrer la connexion.' }; }
         return { ok: true, user: j.user };
     }
 
@@ -239,65 +237,63 @@
         return null;
     }
 
+    const ICONES = {
+        fermer: '<path d="M18 6 6 18M6 6l12 12"/>',
+        qr: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>',
+    };
+    const icone = (n) => '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[n] + '</svg>';
+
+    /**
+     * Un écran plein, posé sur la page. Sa place vient de hub.css, en
+     * `!important` : mesuré, un voile dont la feuille de la page contredisait
+     * la géométrie sortait en 48×48 px, présent et invisible.
+     */
+    function plein(id, titre, html) {
+        const v = document.createElement('div');
+        v.id = id;
+        v.className = 'hub-plein';
+        v.setAttribute('role', 'dialog');
+        v.setAttribute('aria-modal', 'true');
+        v.setAttribute('aria-labelledby', titre);
+        v.innerHTML = html;
+        document.body.appendChild(v);
+        return v;
+    }
+
     function ecran(messageInitial) {
         if (document.getElementById('inko-hub-config')) return;   // déjà affiché
         console.log('[inko-hub] ecran-configuration-affiche');
-        const veil = document.createElement('div');
-        veil.id = 'inko-hub-config';
-        // Les propriétés qui font que ce voile COUVRE l'écran sont posées en
-        // ligne, pas dans la feuille : mesuré, le voile sortait en 48×48 px —
-        // présent, au-dessus de tout, et invisible. La page d'accueil
-        // s'affichait derrière, et l'utilisateur n'avait aucun moyen de
-        // connecter l'app.
-        //
-        // Un écran bloquant ne doit pas dépendre d'une feuille de style que la
-        // page hôte peut contredire. Le reste de l'habillage reste en CSS.
-        veil.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;'
-            + 'z-index:2147483000;display:flex;align-items:center;justify-content:center;'
-            + 'padding:24px;background:#0f0f12;color:#eee;overflow:auto;'
-            + 'box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif';
-        veil.innerHTML = `
-        <style>
-          /* La géométrie du voile est posée en ligne (voir hub.js) : elle ne
-             doit pas pouvoir être contredite par la feuille de la page. */
-          #inko-hub-config .boite{width:100%;max-width:420px}
-          #inko-hub-config h1{font-size:var(--t-xl);font-weight:700;margin:0 0 6px}
-          #inko-hub-config p{font-size:var(--t-s);line-height:1.6;color:#aaa;margin:0 0 18px}
-          #inko-hub-config label{display:block;font-size:var(--t-s);color:#bbb;margin-bottom:6px}
-          #inko-hub-config input{width:100%;background:#1c1c22;border:1px solid #3a3a44;color:#eee;
-            padding:14px;border-radius:10px;font-size:var(--t-l);min-height:48px}
-          #inko-hub-config input:focus{outline:none;border-color:#ff8c42}
-          #inko-hub-config button{width:100%;margin-top:12px;min-height:48px;border:none;border-radius:10px;
-            background:#ff8c42;color:#111;font-size:var(--t-m);font-weight:700;cursor:pointer}
-          #inko-hub-config button[disabled]{opacity:.55}
-          #inko-hub-config .etat{font-size:var(--t-s);margin-top:14px;line-height:1.5;min-height:20px}
-          #inko-hub-config .ko{color:#ff9d9d}
-          #inko-hub-config .ok{color:#7ee2a8}
-          #inko-hub-config .aide{font-size:var(--t-s);color:#888;margin-top:18px;line-height:1.6}
-        </style>
-        <div class="boite">
-          <h1>Connecter cette application</h1>
-          <p>Inko lit ta biblioth&egrave;que depuis l'ordinateur o&ugrave; il tourne.
-             Sur le PC&nbsp;: <b>Param&egrave;tres &rarr; Appareils &rarr; Afficher le code</b>.</p>
+        const veil = plein('inko-hub-config', 'hubTitre', `
+        <div class="hub-corps">
+          <header class="hub-tete">
+            <h1 id="hubTitre">Connecter un ordinateur</h1>
+            <button type="button" class="btn btn-ghost btn-icon" id="hubFermer" aria-label="Fermer">${icone('fermer')}</button>
+          </header>
+          <p>Sur l’ordinateur, ouvre Paramètres, puis Appareils, et choisis « Afficher le code ».</p>
+          <button type="button" class="btn btn-primary" id="hubScan">${icone('qr')}<span>Scanner le QR code</span></button>
+          <form class="hub-form" id="hubForm" novalidate>
+            <h2>Sans l’appareil photo</h2>
+            <label for="hubAddr">Adresse de l’ordinateur</label>
+            <div class="hub-ligne">
+              <input class="champ" id="hubAddr" type="url" inputmode="url" autocapitalize="off" autocorrect="off"
+                     spellcheck="false" placeholder="192.168.1.34:8088" value="${esc(lire() || '')}">
+              <button type="button" class="btn btn-ghost" id="hubChercher">Chercher</button>
+            </div>
+            <label for="hubCode">Code affiché</label>
+            <input class="champ hub-code" id="hubCode" type="text" inputmode="text" autocapitalize="characters" autocorrect="off"
+                   autocomplete="off" spellcheck="false" placeholder="7F3A-92B1" maxlength="9">
+            <p class="etat" id="hubEtat" role="status">${esc(messageInitial || '')}</p>
+            <button type="submit" class="btn btn-secondary" id="hubGo">Connecter</button>
+          </form>
+          <p class="hub-aide">Les deux appareils doivent être sur le même Wi-Fi. Un code sert une seule fois, pendant 2 minutes.</p>
+        </div>`);
 
-          <label for="hubAddr">Adresse du serveur</label>
-          <input id="hubAddr" type="url" inputmode="url" autocapitalize="off" autocorrect="off"
-                 spellcheck="false" placeholder="192.168.1.34:8088" value="${(lire() || '').replace(/"/g, '&quot;')}">
-
-          <label for="hubCode" style="margin-top:14px">Code d'appairage</label>
-          <input id="hubCode" type="text" inputmode="text" autocapitalize="characters" autocorrect="off"
-                 spellcheck="false" placeholder="7F3A-92B1" maxlength="9">
-
-          <button id="hubChercher" style="background:#2a2a33;color:#eee">Rechercher mon hub sur le r&eacute;seau</button>
-          <button id="hubScan" style="background:#2a2a33;color:#eee">Scanner le QR code</button>
-          <button id="hubGo">Connecter</button>
-          <div class="etat" id="hubEtat">${messageInitial || ''}</div>
-          <div class="aide">
-            Le code est valable 2 minutes et ne sert qu'une fois. Le t&eacute;l&eacute;phone et
-            l'ordinateur doivent &ecirc;tre sur le m&ecirc;me r&eacute;seau Wi-Fi.
-          </div>
-        </div>`;
-        document.documentElement.appendChild(veil);
+        // On peut toujours repartir : l'app marche sans ordinateur. Le bouton
+        // retour du téléphone ferme aussi, comme pour toute autre fenêtre.
+        const retirer = () => { liberer?.(); veil.remove(); };
+        const fermer = window.MH?.surcouche ? window.MH.surcouche(retirer) : retirer;
+        const liberer = window.MH?.piegerFocus?.(veil, { surEchap: () => fermer() });
+        veil.querySelector('#hubFermer').addEventListener('click', () => fermer());
 
         const champ = veil.querySelector('#hubAddr');
         const bouton = veil.querySelector('#hubGo');
@@ -307,7 +303,9 @@
         const boutonScan = veil.querySelector('#hubScan');
         const boutonChercher = veil.querySelector('#hubChercher');
 
-        // ── P2.8 : « Rechercher mon hub sur le réseau » ──────
+        const dire = (texte, ton) => { etat.className = 'etat' + (ton ? ' ' + ton : ''); etat.textContent = texte; };
+
+        // ── P2.8 : retrouver l'ordinateur sur le réseau ──────
         //
         // Taper « 192.168.1.34:8088 » au doigt est l'endroit où l'on fait le
         // plus de fautes de frappe — et l'adresse change toute seule au
@@ -316,94 +314,62 @@
         // Le bouton reste VISIBLE même hors de l'application : il explique
         // alors pourquoi il ne peut rien faire. Un bouton qui disparaît laisse
         // croire que la fonction n'existe pas.
-        if (boutonChercher) {
-            boutonChercher.addEventListener('click', async () => {
-                if (!window.INKO_NATIF || !window.INKO_NATIF.decouvrirHubs) {
-                    etat.className = 'etat ko';
-                    etat.textContent = 'La recherche automatique n’existe que dans l’application '
-                        + 'Android. Saisis l’adresse à la main — elle marche aussi bien.';
+        const chercher = async (discret) => {
+            if (!window.INKO_NATIF || !window.INKO_NATIF.decouvrirHubs) {
+                if (!discret) dire('La recherche automatique n’existe que dans l’application Android. Saisis l’adresse à la main.', 'ko');
+                return;
+            }
+            boutonChercher.disabled = true;
+            dire('Recherche de l’ordinateur…');
+            try {
+                const r = await window.INKO_NATIF.decouvrirHubs(4000);
+                const hubs = (r && r.hubs) || [];
+                if (!hubs.length) {
+                    // Le multicast est filtré sur beaucoup de réseaux : Wi-Fi
+                    // invité, entreprise. Dire « rien trouvé » sans dire pourquoi
+                    // ferait conclure que le PC est éteint.
+                    dire(discret ? '' : 'Aucun ordinateur trouvé. Vérifie qu’Inko y est ouvert. Certains Wi-Fi bloquent la recherche : l’adresse saisie à la main marche quand même.', 'ko');
                     return;
                 }
-                boutonChercher.disabled = true;
-                const libelle = boutonChercher.textContent;
-                boutonChercher.textContent = 'Recherche…';
-                etat.className = 'etat';
-                etat.textContent = 'Recherche des hubs sur le réseau local…';
-                try {
-                    const r = await window.INKO_NATIF.decouvrirHubs(4000);
-                    const hubs = (r && r.hubs) || [];
-                    if (!hubs.length) {
-                        etat.className = 'etat ko';
-                        // Le multicast est filtré sur beaucoup de réseaux — Wi-Fi
-                        // invité, isolation de points d'accès, réseaux
-                        // d'entreprise. Dire « aucun hub » sans dire pourquoi
-                        // ferait conclure que le PC est éteint.
-                        etat.textContent = 'Aucun hub trouvé. Vérifie que le PC est allumé et sur le '
-                            + 'même Wi-Fi. Certains réseaux (Wi-Fi invité, entreprise) bloquent la '
-                            + 'recherche automatique : l’adresse saisie à la main fonctionne quand même.';
-                        return;
-                    }
-                    // Un hub déjà connu passe devant : c'est presque toujours
-                    // celui qu'on cherche, et son identité le prouve.
-                    const connu = lireId();
-                    const prefere = hubs.find(h => connu && h.hubId === connu) || hubs[0];
-                    champ.value = prefere.url || ('http://' + prefere.hote + ':' + prefere.port);
-                    etat.className = 'etat ok';
-                    etat.textContent = hubs.length === 1
-                        ? 'Trouvé : ' + (prefere.nom || champ.value)
-                            + (connu && prefere.hubId === connu ? ' — c’est bien ton hub.' : '.')
-                        : hubs.length + ' hubs trouvés. Le plus probable est ' + (prefere.nom || champ.value)
-                            + ' — corrige l’adresse si ce n’est pas le bon.';
-                } catch (e) {
-                    etat.className = 'etat ko';
-                    etat.textContent = 'Recherche impossible : ' + e.message;
-                } finally {
-                    boutonChercher.disabled = false;
-                    boutonChercher.textContent = libelle;
-                }
-            });
-        }
+                // Un hub déjà connu passe devant : c'est presque toujours
+                // celui qu'on cherche, et son identité le prouve.
+                const connu = lireId();
+                const prefere = hubs.find(h => connu && h.hubId === connu) || hubs[0];
+                if (discret && champ.value) { dire(''); return; }   // saisie commencée entre-temps
+                champ.value = prefere.url || ('http://' + prefere.hote + ':' + prefere.port);
+                const nom = prefere.nom || champ.value;
+                dire(hubs.length === 1 ? 'Trouvé : ' + nom
+                    : hubs.length + ' ordinateurs trouvés. Le plus probable : ' + nom, 'ok');
+            } catch (e) {
+                dire(discret ? '' : 'Recherche impossible : ' + e.message, 'ko');
+            } finally {
+                boutonChercher.disabled = false;
+            }
+        };
+        boutonChercher.addEventListener('click', () => chercher(false));
+        if (!champ.value) chercher(true);
 
         const valider = async () => {
+            const refuser = (texte) => { bouton.disabled = false; dire(texte, 'ko'); };
             const origine = normaliser(champ.value);
-            if (!origine) { etat.className = 'etat ko'; etat.textContent = 'Adresse illisible.'; return; }
+            if (!origine) { refuser('Cette adresse n’est pas valable.'); champ.focus(); return; }
             bouton.disabled = true;
-            etat.className = 'etat';
-            etat.textContent = 'Connexion à ' + origine + '…';
+            dire('Connexion à ' + origine + '…');
 
             // 1. Le serveur répond-il ? Sans ce contrôle, une adresse mal tapée
             //    serait acceptée en silence et toutes les pages échoueraient
             //    ensuite, sans que rien ne désigne la cause.
             const r = await tester(origine);
-            if (!r.ok) {
-                bouton.disabled = false;
-                etat.className = 'etat ko';
-                etat.textContent = 'Échec : ' + r.raison;
-                return;
-            }
+            if (!r.ok) { refuser(r.autreHub ? 'Ce n’est pas l’ordinateur auquel ce téléphone est lié.' : 'Pas de réponse à cette adresse. Vérifie que l’ordinateur est allumé, sur le même Wi-Fi.'); return; }
 
             // 2. Le code d’appairage désigne le COMPTE. Sans lui, on ne saurait
             //    pas quelle bibliothèque lire — et en supposer une ferait lire
             //    celle de quelqu’un d’autre (audit XVI.1).
             const code = String(champCode.value || '').trim().toUpperCase();
-            if (!code) {
-                bouton.disabled = false;
-                etat.className = 'etat ko';
-                etat.textContent = 'Serveur joignable, mais il manque le code d’appairage. '
-                    + 'Sur le PC : Paramètres → Appareils → Afficher le code.';
-                return;
-            }
-            etat.textContent = 'Appairage…';
+            if (!code) { refuser('L’ordinateur répond. Il manque le code qu’il affiche.'); champCode.focus(); return; }
             const a = await appairer(origine, code, _idDuQR);
-            if (!a.ok) {
-                bouton.disabled = false;
-                etat.className = 'etat ko';
-                etat.textContent = a.raison;
-                return;
-            }
-            etat.className = 'etat ok';
-            etat.textContent = 'Connecté' + (a.user && a.user.username ? ' en tant que ' + a.user.username : '')
-                + '. Chargement…';
+            if (!a.ok) { refuser(a.raison); return; }
+            dire('Connecté. Chargement…', 'ok');
             setTimeout(() => window.location.reload(), 500);
         };
 
@@ -413,9 +379,7 @@
         // fonction n’existe pas, là où un message dit quoi faire.
         boutonScan.addEventListener('click', async () => {
             if (!('BarcodeDetector' in window)) {
-                etat.className = 'etat ko';
-                etat.textContent = 'Cet appareil ne sait pas lire les QR codes depuis le navigateur. '
-                    + 'Saisis le code à la main — il fonctionne aussi bien.';
+                dire('Cet appareil ne sait pas lire les QR codes. Saisis l’adresse et le code.', 'ko');
                 return;
             }
             try {
@@ -423,12 +387,15 @@
                 const video = document.createElement('video');
                 video.setAttribute('playsinline', '');
                 video.srcObject = flux;
-                video.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;z-index:2147483001';
-                document.documentElement.appendChild(video);
+                const vue = document.createElement('div');
+                vue.className = 'hub-plein hub-scan';
+                vue.innerHTML = '<p>Vise le QR code affiché sur l’ordinateur.</p><button type="button" class="btn btn-secondary">Annuler</button>';
+                vue.prepend(video);
+                veil.appendChild(vue);
                 await video.play();
 
                 const detecteur = new window.BarcodeDetector({ formats: ['qr_code'] });
-                const arreter = () => { flux.getTracks().forEach(t => t.stop()); video.remove(); };
+                const arreter = () => { flux.getTracks().forEach(t => t.stop()); vue.remove(); };
                 const boucle = async () => {
                     if (!video.isConnected) return;
                     try {
@@ -447,20 +414,20 @@
                     } catch (e) { /* image illisible : on retente */ }
                     requestAnimationFrame(boucle);
                 };
-                video.addEventListener('click', arreter);   // toucher l’image annule
+                vue.querySelector('button').addEventListener('click', arreter);
                 boucle();
             } catch (e) {
-                etat.className = 'etat ko';
-                etat.textContent = 'Caméra indisponible ('
-                    + (e.name === 'NotAllowedError' ? 'accès refusé' : e.message)
-                    + '). Saisis le code à la main.';
+                dire(e.name === 'NotAllowedError' ? 'L’accès à l’appareil photo est refusé. Saisis l’adresse et le code.'
+                    : 'L’appareil photo ne répond pas. Saisis l’adresse et le code.', 'ko');
             }
         });
 
-        bouton.addEventListener('click', valider);
-        champCode.addEventListener('keydown', (e) => { if (e.key === 'Enter') valider(); });
-        champ.addEventListener('keydown', (e) => { if (e.key === 'Enter') champCode.focus(); });
-        (lire() ? champCode : champ).focus();
+        // La touche « Aller » du clavier passe de l'adresse au code, puis valide.
+        veil.querySelector('#hubForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.activeElement === champ && !champCode.value) { champCode.focus(); return; }
+            valider();
+        });
     }
 
     // Trace lisible dans logcat (Capacitor y renvoie la console). Elle sert au
@@ -481,37 +448,15 @@
         // prouve, sur un vrai Android, que l'app ne laisse pas l'utilisateur
         // devant une page vide sans issue.
         console.log('[inko-hub] accueil-autonome-affiche');
-        const v = document.createElement('div');
-        v.id = 'inko-accueil-autonome';
-        // Comme pour l'ecran d'appairage : les proprietes qui font que ce
-        // panneau COUVRE l'ecran sont posees en ligne. Mesure par le passe,
-        // le voile sortait en 48x48 px quand il dependait d'une feuille que
-        // la page hote pouvait contredire.
-        v.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;'
-            + 'z-index:2147483000;display:flex;align-items:center;justify-content:center;'
-            + 'padding:24px;background:#0f0f12;color:#eee;overflow:auto;'
-            + 'box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif';
-        v.innerHTML = '<div style="max-width:420px;text-align:center">'
-            + '<div style="font-size:56px;line-height:1;margin-bottom:14px">愛</div>'
-            + '<h1 style="font-size:var(--t-xl);margin:0 0 10px">Bienvenue dans Inko</h1>'
-            + '<p style="color:#aaa;line-height:1.55;margin:0 0 22px">'
-            + 'L’application fonctionne seule : elle interroge <b>MangaDex</b> '
-            + 'directement, et tes lectures téléchargées, tes fichiers '
-            + 'importés et tes notes vivent sur ce téléphone.<br><br>'
-            + 'Connecter un ordinateur où tourne Inko ajoute <b>toutes les autres '
-            + 'sources</b> et la synchronisation entre appareils — mais ce n’est '
-            + 'pas obligatoire, et ça se fait plus tard.'
-            + '</p>'
-            + '<button id="iaSeul" style="width:100%;padding:14px;border-radius:12px;border:0;'
-            + 'background:#c1531b;color:#fff;font-size:var(--t-l);font-weight:600;cursor:pointer">'
-            + 'Commencer sans ordinateur</button>'
-            + '<button id="iaLier" style="width:100%;margin-top:10px;padding:13px;border-radius:12px;'
-            + 'border:1px solid #444;background:transparent;color:#ddd;font-size:var(--t-m);cursor:pointer">'
-            + 'Connecter un ordinateur</button>'
-            + '<p style="color:#666;font-size:var(--t-s);margin-top:16px">'
-            + 'Tu pourras le faire à tout moment dans Paramètres → Ton PC.</p>'
-            + '</div>';
-        document.body.appendChild(v);
+        const v = plein('inko-accueil-autonome', 'iaTitre', `
+        <div class="hub-affiche" data-signe="愛"><h1 id="iaTitre">Bienvenue dans Inko</h1></div>
+        <div class="hub-corps">
+          <p>Lis dès maintenant sur ce téléphone. Tes lectures, tes fichiers et tes notes y restent.</p>
+          <button type="button" class="btn btn-primary" id="iaSeul">Commencer</button>
+          <button type="button" class="btn btn-ghost" id="iaLier">Connecter un ordinateur</button>
+          <p class="hub-aide">Un ordinateur où tourne Inko apporte ses sources et garde tes appareils à jour. Tu peux le connecter plus tard, dans Paramètres.</p>
+        </div>`);
+        window.MH?.piegerFocus?.(v);
 
         const retenir = () => { try { localStorage.setItem('inko_autonome_vu', '1'); } catch (e) { /* stockage refuse */ } };
         v.querySelector('#iaSeul').addEventListener('click', () => { retenir(); v.remove(); });
@@ -547,7 +492,7 @@
                 // Appareil deja appaire, configuration effacee (nettoyage du
                 // navigateur), chapitres restes : on le dit, sans bloquer.
                 window.INKO_HORS_LIGNE = true;
-                bandeauHorsLigne(n, 'aucun serveur configuré');
+                bandeauHorsLigne(n, 'aucun ordinateur connecté');
                 return;
             }
             // Premiere ouverture : on presente le choix UNE fois, et on le
@@ -633,26 +578,21 @@
      * page planter sur un champ absent sans que rien ne désigne la cause.
      */
     function bandeauContrat(ecart, versionHub) {
-        if (document.getElementById('inko-contrat')) return;
-        const el = document.createElement('div');
-        el.id = 'inko-contrat';
-        el.setAttribute('role', 'alert');
-        el.style.cssText = 'position:fixed;left:12px;right:12px;top:12px;'
-            + 'top:calc(env(safe-area-inset-top, 0px) + 12px);'
-            + 'z-index:2147482000;display:flex;gap:10px;align-items:center;'
-            + 'padding:10px 12px;border-radius:12px;background:#3a2a12;border:1px solid #8a6420;'
-            + 'color:#f3e6cc;font-size:var(--t-s);line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
-            + 'box-shadow:0 8px 24px rgba(0,0,0,.35)';
-        const texte = ecart === 'app'
-            ? '<b>Mets l’app à jour</b> — ton PC fait tourner une version d’Inko'
-                + (versionHub ? ' (' + esc(versionHub) + ')' : '') + ' trop récente pour elle : certaines pages peuvent échouer.'
-            : '<b>Mets Inko à jour sur ton PC</b> — sa version' + (versionHub ? ' (' + esc(versionHub) + ')' : '')
-                + ' est trop ancienne pour cette app : certaines pages peuvent échouer.';
-        el.innerHTML = '<span style="flex:1;min-width:0">' + texte + '</span>'
-            + '<button type="button" aria-label="Fermer" style="min-width:40px;min-height:40px;background:none;'
-            + 'border:none;color:#f3e6cc;font-size:var(--t-l);cursor:pointer">×</button>';
-        document.body.appendChild(el);
-        el.querySelector('button').addEventListener('click', () => el.remove());
+        const v = versionHub ? ' (' + versionHub + ')' : '';
+        annoncer({
+            id: 'inko-contrat', ton: 'alerte',
+            texte: ecart === 'app'
+                ? 'Mets l’app à jour : la version d’Inko sur ton ordinateur' + v + ' est trop récente pour elle.'
+                : 'Mets Inko à jour sur ton ordinateur : sa version' + v + ' est trop ancienne pour cette app.',
+            croix: () => {},
+        });
+    }
+
+    /** La carte de bas de page de l'app, dès que global.js est là pour la poser. */
+    function annoncer(o) {
+        if (window.MH?.annonce) return window.MH.annonce(o);
+        window.addEventListener('load', () => window.MH?.annonce?.(o), { once: true });
+        return null;
     }
 
     window.addEventListener('load', async () => {
@@ -673,9 +613,7 @@
         // le mode hors ligne serait un mensonge. On le dit, et on renvoie vers
         // le seul geste qui repare — refaire l'appairage devant le PC.
         if (r.autreHub) {
-            ecran('L’adresse ' + window.INKO_HUB + ' répond, mais ce n’est pas '
-                + 'ton hub : une autre machine l’occupe désormais. Scanne un nouveau '
-                + 'code depuis ton PC.');
+            ecran('Une autre machine a pris l’adresse ' + window.INKO_HUB + '. Scanne un nouveau code sur ton ordinateur.');
             return;
         }
 
@@ -687,66 +625,28 @@
 
     /** Pastille discrète « PC injoignable — mode autonome », refermable. */
     function pastillePcAbsent(raison) {
-        if (document.getElementById('inko-pc-absent')) return;
         let vu = false;
         try { vu = sessionStorage.getItem('inko_pc_absent_vu') === '1'; } catch (e) { vu = false; }
         if (vu) return;
-        const el = document.createElement('div');
-        el.id = 'inko-pc-absent';
-        el.setAttribute('role', 'status');
-        el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;'
-            + 'bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 12px);'
-            + 'z-index:2147482000;display:flex;gap:10px;align-items:center;'
-            + 'padding:10px 12px;border-radius:12px;background:#1f2229;border:1px solid #3a3f4b;'
-            + 'color:#e6e8ee;font-size:var(--t-s);line-height:1.45;font-family:system-ui,-apple-system,sans-serif;'
-            + 'box-shadow:0 8px 24px rgba(0,0,0,.35)';
-        el.innerHTML = '<span style="flex:1;min-width:0"><b>Mode autonome</b> — ton PC ne répond pas ('
-            + esc(raison) + '). Tout ce que tu fais ici se synchronisera à son retour.</span>'
-            + '<button type="button" aria-label="Fermer" style="min-width:40px;min-height:40px;background:none;'
-            + 'border:none;color:#e6e8ee;font-size:var(--t-l);cursor:pointer">×</button>';
-        document.body.appendChild(el);
-        el.querySelector('button').addEventListener('click', () => {
-            el.remove();
-            try { sessionStorage.setItem('inko_pc_absent_vu', '1'); } catch (e) { /* sans importance */ }
+        const el = annoncer({
+            id: 'inko-pc-absent',
+            texte: 'Ton ordinateur ne répond pas (' + raison + '). Continue ici : tout se synchronisera à son retour.',
+            croix: () => { try { sessionStorage.setItem('inko_pc_absent_vu', '1'); } catch (e) { /* sans importance */ } },
         });
-        setTimeout(() => el.remove(), 9000);
+        setTimeout(() => el?.remove(), 9000);
     }
 
-    /**
-     * Bandeau de mode hors ligne. Fixe en bas — la barre du haut porte déjà la
-     * navigation, et sur un téléphone le pouce atteint le bas.
-     * Non bloquant, et refermable : il informe, il n'interrompt pas.
-     */
+    /** Mode hors ligne : il informe sans rien bloquer. L'adresse se change dans Paramètres. */
     function bandeauHorsLigne(nb, raison) {
-        if (document.getElementById('inko-hors-ligne')) return;
-        const el = document.createElement('div');
-        el.id = 'inko-hors-ligne';
-        el.setAttribute('role', 'status');
-        // `bottom` deux fois, et c'est indispensable : `env()` est du Chrome 69.
-        // Le WebView d'Android 8 — la cible même de cette application — ne sait
-        // pas lire la seconde et la jette. Sans la première, il n'aurait AUCUN
-        // `bottom` et le bandeau « Hors ligne » irait se coller en haut de
-        // l'écran, par-dessus l'en-tête.
-        el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;'
-            + 'bottom:calc(64px + env(safe-area-inset-bottom, 0px) + 12px);'
-            + 'z-index:2147482000;display:flex;gap:10px;align-items:center;flex-wrap:wrap;'
-            + 'padding:12px 14px;border-radius:12px;background:#2a2118;border:1px solid #6b4a22;'
-            + 'color:#f0d9b8;font-size:var(--t-s);line-height:1.5;'
-            + 'font-family:system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)';
-        el.innerHTML = '<span style="flex:1 1 200px;min-width:0">'
-            + '<b>Hors ligne</b> — le serveur ne répond pas (' + esc(raison) + ').<br>'
-            + esc(String(nb)) + ' chapitre(s) téléchargé(s) toujours lisible(s).'
-            + '</span>'
-            + '<a href="downloads.html" style="min-height:44px;display:inline-flex;align-items:center;'
-            + 'padding:0 14px;border-radius:9px;background:#ff8c42;color:#111;font-weight:700;'
-            + 'text-decoration:none">Mes téléchargements</a>'
-            + '<button type="button" data-hl="config" style="min-height:44px;padding:0 12px;border-radius:9px;'
-            + 'background:transparent;border:1px solid #6b4a22;color:#f0d9b8;cursor:pointer">Changer d\'adresse</button>'
-            + '<button type="button" data-hl="fermer" aria-label="Fermer" style="min-height:44px;min-width:44px;'
-            + 'background:transparent;border:none;color:#f0d9b8;font-size:var(--t-l);cursor:pointer">×</button>';
-        document.body.appendChild(el);
-        el.querySelector('[data-hl="config"]').addEventListener('click', () => ecran(''));
-        el.querySelector('[data-hl="fermer"]').addEventListener('click', () => el.remove());
+        annoncer({
+            id: 'inko-hors-ligne',
+            texte: 'Hors ligne (' + raison + '). ' + (nb > 1 ? nb + ' chapitres téléchargés restent lisibles.' : 'Ton chapitre téléchargé reste lisible.'),
+            actions: [
+                { texte: 'Téléchargements', faire: () => { window.location.href = 'downloads.html'; } },
+                { texte: 'Changer d’adresse', faire: () => ecran('') },
+            ],
+            croix: () => {},
+        });
     }
 
     function esc(t) {

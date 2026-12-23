@@ -426,6 +426,8 @@ function injecterHub(dir) {
         const m = html.match(/\s*<script src="assets\/js\/api\.js"[^>]*><\/script>/);
         if (!m) continue;
         html = html.replace(m[0], `\n  ${balises.join('\n  ')}${m[0]}`);
+        // Les écrans de hub.js ont leur feuille, après celles de la page.
+        html = html.replace('</head>', '  <link rel="stylesheet" href="assets/css/hub.css">\n</head>');
         fs.writeFileSync(p, html);
         touchees++;
     }

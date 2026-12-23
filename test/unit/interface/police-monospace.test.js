@@ -22,11 +22,9 @@
 // jeton était RÉFÉRENCÉ sans avoir jamais été défini, donc toujours en repli.
 // Quelqu'un l'avait voulu, personne ne l'avait créé.
 //
-// Trois déclarations restent en clair, et ce test les y maintient — ce sont
+// Deux déclarations restent en clair, et ce test les y maintient — ce sont
 // des écrans qui s'affichent SANS la feuille de l'application : `index.html`
-// (redirection, aucune feuille), `offline.html` (page autonome, aucune
-// feuille) et le voile de `hub.js` (écran bloquant qui ne doit pas dépendre
-// d'une feuille que la page hôte peut contredire, cf. son commentaire).
+// (redirection, aucune feuille) et `offline.html` (page autonome).
 // Y poser `var(--font-mono)` ne donnerait aucune police du tout.
 'use strict';
 
@@ -83,8 +81,4 @@ test('les écrans servis sans la feuille de l\'application gardent leur pile en 
             `${f} ne charge pas global.css : un jeton n’y vaudrait rien`);
         assert.match(src, /font-family\s*:\s*system-ui/, `${f} nomme sa pile`);
     }
-    const hub = R('web', 'assets', 'js', 'hub.js');
-    assert.ok(!/var\(--font-/.test(hub),
-        'le voile de hub.js est posé en ligne exprès : il ne doit rien devoir à la feuille de la page');
-    assert.match(hub, /font-family:system-ui/, 'et il nomme sa pile');
 });

@@ -1,6 +1,6 @@
 /* ── Page d'un auteur (DEC-03, UXD-93) ── */
 .au-page { padding-top: var(--sp-4); padding-bottom: var(--sp-6); }
-.au-une { min-height: 340px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); align-items: center; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "筆"; --ev-police: 'Yuji Boku', serif; }
+.au-une { min-height: 340px; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 44%); align-items: center; --decor-texte: 56%; --decor-bout: .3; --ev-sceau: "筆"; }
 .au-texte { padding: var(--sp-6); }
 .au-sur { margin: 0; color: var(--text2); font-size: var(--t-s); font-weight: 600; }
 .au-page h1 { margin: var(--sp-1) 0 0; font-size: clamp(2.25rem, 1.4rem + 3.2vw, 4rem); line-height: 1.02; letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: balance; }

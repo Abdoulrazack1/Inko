@@ -932,9 +932,10 @@
      * Une carte posée en bas de page, au-dessus des onglets et du lecteur de
      * musique : elle reste jusqu'à un geste et ne pousse rien dans la page.
      * @param {object} o  { id, texte (texte simple ou `MH.html`), ton: 'alerte',
-     *                      actions: [{ texte, faire, id, principal }] }
+     *                      actions: [{ texte, faire, id, principal }],
+     *                      croix: (à la fermeture) ajoute une croix dans le coin }
      */
-    window.MH.annonce = function ({ id, texte, ton = '', actions = [] }) {
+    window.MH.annonce = function ({ id, texte, ton = '', actions = [], croix }) {
         document.getElementById(id)?.remove();
         let zone = document.getElementById('mh-annonces');
         if (!zone) {
@@ -947,8 +948,9 @@
         el.className = 'annonce';
         if (ton) el.dataset.ton = ton;
         el.setAttribute('role', ton === 'alerte' ? 'alert' : 'status');
-        el.innerHTML = MH.html`<p>${texte}</p><div>${actions.map((a, i) => MH.html`<button type="button" class="btn ${a.principal ? 'btn-primary' : i ? 'btn-ghost' : 'btn-secondary'} btn-sm" id="${a.id || `${id}-${i}`}">${a.texte}</button>`)}</div>`;
-        el.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { el.remove(); actions[i].faire?.(); }));
+        el.innerHTML = MH.html`<p>${texte}</p>${croix && MH.html`<button type="button" class="annonce-croix" aria-label="Fermer">${MH.brut(MH.icon('fermer', 18))}</button>`}<div ${actions.length ? '' : 'hidden'}>${actions.map((a, i) => MH.html`<button type="button" class="btn ${a.principal ? 'btn-primary' : i ? 'btn-ghost' : 'btn-secondary'} btn-sm" id="${a.id || `${id}-${i}`}">${a.texte}</button>`)}</div>`;
+        el.querySelectorAll('div > button').forEach((b, i) => b.addEventListener('click', () => { el.remove(); actions[i].faire?.(); }));
+        el.querySelector('.annonce-croix')?.addEventListener('click', () => { el.remove(); croix(); });
         zone.appendChild(el);
         return el;
     };

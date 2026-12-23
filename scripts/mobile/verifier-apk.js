@@ -38,6 +38,7 @@ const INDISPENSABLES = [
     'assets/js/natif.js',
     'assets/js/global.js',
     'assets/css/global.css',
+    'assets/css/hub.css',
 ];
 
 const MIN_FICHIERS = 80;   // 123 au moment de l'écriture ; on alerte bien avant
@@ -67,6 +68,9 @@ function verifierAssets() {
     const accueil = fs.readFileSync(path.join(PUBLIC_ANDROID, 'accueil.html'), 'utf8');
     if (!accueil.includes('assets/js/hub.js')) {
         echec('hub.js est présent mais n’est référencé par aucune page : l’app ne saurait pas à quel serveur parler.');
+    }
+    if (!accueil.includes('assets/css/hub.css')) {
+        echec('hub.css n’est référencé par aucune page : le premier écran du téléphone sortirait sans forme.');
     }
     const iHub = accueil.indexOf('assets/js/hub.js');
     const iApi = accueil.indexOf('assets/js/api.js');

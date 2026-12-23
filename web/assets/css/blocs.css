@@ -124,9 +124,12 @@ html[data-theme="contrast"] .survol, html[data-encre] .survol { border: 1px soli
    et du lecteur de musique, sous les panneaux et les feuilles. `bottom` est
    doublé : le WebView d'Android 8 jette env(). */
 #mh-annonces { position: fixed; right: var(--sp-5); bottom: 24px; bottom: calc(24px + var(--mh-dock-h, 0px)); z-index: 96; display: flex; flex-direction: column; gap: var(--sp-3); width: min(420px, calc(100vw - 48px)); }
-.annonce { display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); color: var(--text); box-shadow: var(--e-flottant); animation: annonce var(--transition2) both; }
+.annonce { position: relative; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); color: var(--text); box-shadow: var(--e-flottant); animation: annonce var(--transition2) both; }
 .annonce p { margin: 0; font-size: var(--t-s); line-height: 1.5; }
 .annonce a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.annonce-croix { position: absolute; top: var(--sp-2); right: var(--sp-2); display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text2); cursor: pointer; }
+.annonce-croix:hover { background: var(--bg3); color: var(--text); }
+.annonce p:has(+ .annonce-croix) { padding-right: var(--sp-6); }
 .annonce > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-2); }
 .annonce[data-ton="alerte"] { border-left: 4px solid var(--hanko); }
 html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px solid var(--text); box-shadow: none; animation: none; }
