@@ -9,12 +9,12 @@ const { spawnSync } = require('child_process');
 const { juger } = require('../../scripts/qualite/verifier-entetes');
 
 /** Les en-têtes posés par `securityHeaders` sous un environnement donné. */
-function entetesSous(env) {
+function entetesSous(env, chemin = '/') {
     const code = `
         const { securityHeaders } = require(${JSON.stringify(path.join(__dirname, '..', 'middleware', 'security.js'))});
         const h = {};
         const res = { setHeader: (k, v) => { h[k.toLowerCase()] = String(v); }, getHeader: (k) => h[k.toLowerCase()], removeHeader: (k) => { delete h[k.toLowerCase()]; } };
-        securityHeaders({ headers: {}, method: 'GET', url: '/' }, res, () => { process.stdout.write(JSON.stringify(h)); });
+        securityHeaders({ headers: {}, method: 'GET', url: ${JSON.stringify(chemin)}, path: ${JSON.stringify(chemin)} }, res, () => { process.stdout.write(JSON.stringify(h)); });
     `;
     const r = spawnSync(process.execPath, ['-e', code], {
         env: { ...process.env, NODE_ENV: '', APP_VERSION: '', DISABLE_CSP: '', DISABLE_HSTS: '', CORS_ORIGINS: 'https://inko.exemple.fr', ...env },
@@ -101,4 +101,19 @@ test('SEC-03 : style-src-elem sans unsafe-inline, empreintes des pages à jour, 
     const js = path.join(racine, 'web', 'assets', 'js');
     const fautifs = fs.readdirSync(js).filter(f => f.endsWith('.js') && f !== 'theme.js' && /createElement\(['"]style['"]\)/.test(fs.readFileSync(path.join(js, f), 'utf8')));
     assert.deepStrictEqual(fautifs, [], 'passer par MH.poserStyle');
+});
+
+test('la page des scripts personnels est la seule à exécuter du texte, et elle n’a ni origine ni réseau (ROM-12)', () => {
+    for (const env of [{ NODE_ENV: 'production' }, { NODE_ENV: 'production', DISABLE_CSP: '1' }, { NODE_ENV: 'development' }]) {
+        for (const chemin of ['/assets/bac-a-sable.html', '/assets/bac-a-sable']) {
+            const csp = entetesSous(env, chemin)['content-security-policy'];
+            assert.match(csp, /^default-src 'none';/);
+            assert.match(csp, /; sandbox allow-scripts$/);          // pas de allow-same-origin
+            assert.doesNotMatch(csp, /connect-src|img-src|https?:/); // tout tombe sur 'none'
+        }
+    }
+    const ordinaire = entetesSous({ NODE_ENV: 'production' }, '/lecture.html')['content-security-policy'];
+    assert.doesNotMatch(ordinaire, /'unsafe-eval'/);
+    // Le cadre ne peut pas partir ailleurs en emportant le texte.
+    assert.match(ordinaire, /frame-src 'self' https:\/\/www\.youtube\.com/);
 });

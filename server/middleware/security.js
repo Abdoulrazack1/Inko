@@ -77,7 +77,9 @@ const cspDirectives = {
     styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google
-    frameSrc: [ 'https://www.youtube.com',
+    // ROM-12 : 'self' pour la pièce fermée des scripts personnels, et rien
+    // d'autre : le cadre ne peut pas partir vers un autre site.
+    frameSrc: ["'self'", 'https://www.youtube.com',
         'https://youtube.com', 'https://accounts.google.com'],
     fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com'],   // fichiers Google Fonts
     mediaSrc: ["'self'", 'data:', 'blob:', 'https:'],
@@ -111,9 +113,19 @@ const casque = helmet({
 const PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), '
     + 'serial=(), hid=(), bluetooth=(), midi=(), display-capture=(), '
     + 'screen-wake-lock=(self), fullscreen=(self)';
+// ROM-12 : la page où tournent les scripts personnels du lecteur de romans. La
+// seule où le texte reçu s'exécute — et la seule sans origine ni réseau, même
+// ouverte à la main. Toujours appliquée, DISABLE_CSP compris.
+const BAC_A_SABLE = "default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src blob:; frame-ancestors 'self'; sandbox allow-scripts";
 function securityHeaders(req, res, next) {
     res.setHeader('Permissions-Policy', PERMISSIONS);
-    return casque(req, res, next);
+    return casque(req, res, (err) => {
+        if (/^\/assets\/bac-a-sable(\.html)?$/i.test(req.path)) {
+            res.removeHeader('Content-Security-Policy-Report-Only');
+            res.setHeader('Content-Security-Policy', BAC_A_SABLE);
+        }
+        next(err);
+    });
 }
 
 // CORS : par défaut on reflète l'origine (compat desktop/PWA/mobile Capacitor,

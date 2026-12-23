@@ -72,6 +72,23 @@ pas « Linda ». Dans les réglages de lecture, **Remplacements de noms…** mon
 la liste, une ligne par remplacement (`Ancien → Nouveau`), pour la série ou
 pour toute la source. Effacez une ligne pour revenir au texte d'origine.
 
+## Mettre mon CSS ou mon script dans les romans
+<!-- thème : Romans -->
+
+Sur un ordinateur, ouvre un chapitre, puis **Aa › Lecture › CSS et script
+personnels…**.
+
+- **Mon CSS** change l'allure du texte du chapitre, et lui seul : les barres
+  ne bougent pas. Par exemple `p { text-indent: 1.5em; }`.
+- **Mon script** reçoit les paragraphes et rend ceux à afficher. Il contient
+  une fonction `chapitre(paragraphes, infos)` ; `infos` donne la `serie`, le
+  numéro du `chapitre`, son `titre`, la `source` et la `langue`.
+
+Un script ne voit ni ton compte ni tes fichiers, et ne va pas sur Internet. Au
+bout de deux secondes, il est coupé et le chapitre s'affiche comme avant.
+**Tout remettre à zéro**, en haut de la fenêtre, retire les deux. Ils restent
+sur cet ordinateur, sans passer sur tes autres appareils.
+
 ## Changer la langue des menus
 
 <!-- thème : Appareils et sauvegardes -->
