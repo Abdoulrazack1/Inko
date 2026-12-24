@@ -161,7 +161,7 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('btnNotes')?.addEventListener('click', L.openNotes);
         document.getElementById('btnChapTiroir')?.addEventListener('click', L.basculerTiroir);
         window.MHBarre.menu(document.getElementById('btnReaderMore'), document.getElementById('readerMoreMenu'));
-        window.NotesUI?.updateBadge?.(L.notesContext());
+        MH.auRepos(() => MH.charger('assets/js/notes-ui.js').then(() => window.NotesUI.updateBadge(L.notesContext())).catch((e) => MH.err?.('lecteur-barres.js', e)));
         L.refreshBookmarkBtn();
         L.wireDownloadBtn();
         L.updateAutoBtn();

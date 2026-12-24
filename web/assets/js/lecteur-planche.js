@@ -162,7 +162,7 @@ window.MHLecteur.planche = function (L) {
             !natif && ['Enregistrer l’image', enregistrer],
             !!navigator.canShare && ['Partager l’image', partager],
             !!window.ClipboardItem && !!navigator.clipboard?.write && ['Copier l’image', copier],
-            window.API.isLoggedIn() && !!window.NotesUI && ['Noter cette page', (im) => L.noterPage(numero(im))],
+            window.API.isLoggedIn() && ['Noter cette page', (im) => L.noterPage(numero(im))],
             window.API.isLoggedIn() && ['Définir comme couverture', enCouverture],
             ['Recharger la planche', recharger],
             ['Copier le diagnostic', copierDiagnostic],

@@ -846,8 +846,9 @@
         // FEA-08 : une source qui ne donne plus rien depuis une semaine le dit
         // ici, avec la migration de ses séries à portée de clic. Sans attendre :
         // la grille n'a pas besoin de cette réponse pour s'afficher.
-        window.MH.sourcesMortes?.signaler(document.getElementById('tabLibrary'), favs)
-            .catch(e => window.MH?.err?.('bibliotheque.js', e));
+        MH.auRepos(() => MH.charger('assets/js/sources-mortes.js')
+            .then(() => MH.sourcesMortes.signaler(document.getElementById('tabLibrary'), favs))
+            .catch(e => window.MH?.err?.('bibliotheque.js', e)));
 
         // Pour les favoris sans titre/cover stockés (anciens), on complète via
         // l'API en interrogeant LA SOURCE DU FAVORI (audit N49 : l'ancien code
@@ -1835,8 +1836,8 @@
         const r = el.getBoundingClientRect();
         MH.menuContexte({ x: r.left, y: r.bottom + 6, declencheur: el, titre, entrees });
     }
-    function bulkMigrer() {
-        if (!MH.migrerEnMasse) { MH.toast?.('Migration indisponible sur cette page'); return; }
+    async function bulkMigrer() {
+        try { await MH.charger('assets/js/migration.js'); } catch (e) { MH.toastErreur(e); return; }
         MH.migrerEnMasse(seriesChoisies().map(f => ({ source: f.source, mangaId: f.mangaId, titre: f.title || '' })));
     }
     function wireSelect() {
@@ -1887,6 +1888,13 @@
         faire: (id, el) => agirSurLot(id, el),
         lister: (ids) => ajouterAUneListe(ids.map((id) => favs.find((f) => f.mangaId === id)).filter(Boolean)),
     };
+    // ING-05 : à la souris seulement, et le panneau de détail sur grand écran seulement.
+    const signalerManque = (e) => MH.err?.('bibliotheque.js', e);
+    if (window.matchMedia('(any-pointer: fine)').matches) MH.auRepos(() => MH.charger('assets/js/selection-souris.js').catch(signalerManque));
+    const grandEcran = window.matchMedia('(min-width: 1400px)');
+    const amenerDetail = () => { if (grandEcran.matches) MH.auRepos(() => MH.charger('assets/js/bibliotheque-detail.js').catch(signalerManque)); };
+    grandEcran.addEventListener('change', amenerDetail);
+    amenerDetail();
     function renderBulkBar() {
         const bar = document.getElementById('libBulkBar');
         if (!bar) return;
@@ -1993,7 +2001,7 @@
         if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
         if (!await MH.confirm(`Marquer lus tous les chapitres de ${series.length} série(s) ?`, { okText: 'Marquer lu' })) return;
         let bilan;
-        try { bilan = await window.MHLot.marquerLus(series, { surProgres: bulkProgress }); }
+        try { await MH.charger('assets/js/bibliotheque-lot.js'); bilan = await window.MHLot.marquerLus(series, { surProgres: bulkProgress }); }
         catch (e) { MH.toastErreur(e); renderBulkBar(); return; }
         try { readByManga = await API.me.readChapters(); } catch (e) { /* l'affichage se rattrapera au prochain chargement */ }
         setSelectMode(false);
@@ -2017,6 +2025,7 @@
     async function bulkTelecharger() {
         const series = seriesChoisies();
         if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
+        try { await MH.charger('assets/js/bibliotheque-lot.js'); } catch (e) { MH.toastErreur(e); return; }
         const n = await window.MHLot.choisirQuantite(series.length);
         if (n === null || n === undefined) return;
         let bilan;
@@ -2028,9 +2037,10 @@
         if (bilan.echecs) morceaux.push(`${bilan.echecs} série(s) en échec`);
         MH.bandeau(morceaux.join(' — '), bilan.ajoutes ? { action: 'Voir la file', onAction: () => { location.href = 'downloads.html'; } } : {});
     }
-    function bulkExporter() {
+    async function bulkExporter() {
         const series = seriesChoisies();
         if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
+        try { await MH.charger('assets/js/bibliotheque-lot.js'); } catch (e) { MH.toastErreur(e); return; }
         const statuts = Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v[0]]));
         const n = window.MHLot.exporter(series, { statuts, lus: readByManga || {} });
         MH.toast?.(`${n} série(s) exportée(s) en tableau`);
@@ -2348,7 +2358,7 @@
             pop.addEventListener('click', (e) => e.stopPropagation());
         });
         window.MHVues.brancher();
-        for (const id of ['btnLibRattrapage', 'btnLibRetraits']) document.getElementById(id)?.addEventListener('click', () => window.MH.rattrapage?.ouvrir(favs));
+        for (const id of ['btnLibRattrapage', 'btnLibRetraits']) document.getElementById(id)?.addEventListener('click', () => MH.charger('assets/js/rattrapage.js').then(() => MH.rattrapage.ouvrir(favs)).catch((e) => MH.toastErreur(e)));
         // Une action du menu « ⋯ » le referme.
         document.getElementById('libMoreMenu')?.addEventListener('click', (e) => { if (e.target.closest('.lib-menu-item')) fermer(); });
         document.addEventListener('click', fermer);

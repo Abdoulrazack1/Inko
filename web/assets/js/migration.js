@@ -368,14 +368,4 @@
     window.MH = window.MH || {};
     window.MH.ouvrirMigration = ouvrirMigration;
     window.MH.migrerEnMasse = migrerEnMasse;
-
-    // Point d'entrée déclaratif : n'importe quelle page peut poser
-    // `data-migrer="<mangaId>" data-migrer-source="<source>"` sur un bouton.
-    // Délégué au document pour couvrir aussi les cartes créées après coup.
-    document.addEventListener('click', (e) => {
-        const btn = e.target.closest?.('[data-migrer]');
-        if (!btn) return;
-        e.preventDefault();
-        ouvrirMigration(btn.dataset.migrerSource || '', btn.dataset.migrer, btn.dataset.migrerTitre || '');
-    });
 })();

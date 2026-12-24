@@ -783,6 +783,20 @@
         return demandes.get(src);
     };
 
+    // ING-05 : ce qui n'est pas utile au premier affichage attend que le
+    // navigateur n'ait plus rien à faire.
+    window.MH.auRepos = (f) => { if (window.requestIdleCallback) window.requestIdleCallback(() => f(), { timeout: 3000 }); else setTimeout(f, 400); };
+
+    // Un bouton `data-migrer="<série>" data-migrer-source="<source>"`, posé par
+    // n'importe quelle page, ouvre l'assistant de migration.
+    document.addEventListener('click', async (e) => {
+        const b = e.target.closest?.('[data-migrer]');
+        if (!b) return;
+        e.preventDefault();
+        const { migrer, migrerSource, migrerTitre } = b.dataset;
+        try { await MH.charger('assets/js/migration.js'); MH.ouvrirMigration(migrerSource || '', migrer, migrerTitre || ''); } catch (err) { MH.toastErreur(err); }
+    });
+
     // PLT-11 : sur une télévision, les flèches vont d'un bouton à l'autre.
     if (document.documentElement.hasAttribute('data-tele')) document.addEventListener('DOMContentLoaded', () => { MH.charger('assets/js/mode-tele.js').catch(() => {}); });
 

@@ -134,8 +134,8 @@
                 ${m.raison === 'muette' ? '<a class="btn btn-ghost btn-sm" href="sources.html">Voir la source</a>' : ''}
                 <button type="button" class="btn btn-ghost btn-sm" data-act="later">Plus tard</button>`;
             b.querySelector('span').textContent = phrase(m, nom);
-            b.querySelector('[data-act="migrate"]').addEventListener('click', () => {
-                if (!MH?.migrerEnMasse) { MH?.toast?.('Migration indisponible sur cette page'); return; }
+            b.querySelector('[data-act="migrate"]').addEventListener('click', async () => {
+                try { await MH.charger('assets/js/migration.js'); } catch (e) { MH.toastErreur(e); return; }
                 MH.migrerEnMasse(m.series.map(f => ({ source: f.source || 'mangadex', mangaId: f.mangaId, titre: f.title || '' })));
             });
             b.querySelector('[data-act="later"]').addEventListener('click', () => { remettre(m.source); b.remove(); });

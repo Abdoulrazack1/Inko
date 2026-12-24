@@ -100,7 +100,7 @@ window.MHLecteur.reprise = function (L) {
         // Synchro AniList (best-effort, silencieux)
         try {
             const n = parseFloat(L.currentChap.chapter);
-            window.AniList?.syncByTitle(L.manga.title, { progress: isNaN(n) ? undefined : n, status: 'reading' });
+            MH.charger('assets/js/anilist.js').then(() => window.AniList.syncByTitle(L.manga.title, { progress: isNaN(n) ? undefined : n, status: 'reading' })).catch((e) => MH.err?.('lecteur-reprise.js', e));
         } catch (e) { window.MH?.err?.('chapitre.js', e); }
         await req;
         window.INKO_NATIF?.widgets?.lu(L.manga.id);

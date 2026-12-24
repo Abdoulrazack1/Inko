@@ -487,8 +487,8 @@
                             <button class="serie-pop-item" id="btnPrive" role="menuitem" aria-pressed="false"><span>Lire en privé</span></button>
                             ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitem" aria-pressed="false"><span>Épingler sur mon profil</span></button>` : ''}
                             <button class="serie-pop-item" id="btnAniList" role="menuitem" title="Pousse ta progression, ton statut et ta note vers AniList (clic droit : changer la fiche liée)"><span>Synchroniser avec AniList</span></button>
-                            ${window.MH.suiviFiche ? `<button class="serie-pop-item" id="btnSuivi" role="menuitem"><span>Suivi sur les services</span></button>` : ''}
-                            ${window.MHRecommander && API.isLoggedIn() ? `<button class="serie-pop-item" id="btnRecommander" role="menuitem" title="Envoyer cette série, avec un mot, à un autre compte de ce hub"><span>Recommander à quelqu’un du foyer…</span></button>
+                            <button class="serie-pop-item" id="btnSuivi" role="menuitem"><span>Suivi sur les services</span></button>
+                            ${API.isLoggedIn() ? `<button class="serie-pop-item" id="btnRecommander" role="menuitem" title="Envoyer cette série, avec un mot, à un autre compte de ce hub"><span>Recommander à quelqu’un du foyer…</span></button>
                             <button class="serie-pop-item" id="btnClub" role="menuitem" title="Un rythme commun, et une discussion à la fin de chaque étape"><span>Lire à plusieurs…</span></button>` : ''}
                             <button class="serie-pop-item" id="btnShare" role="menuitem"><span>Partager le lien</span></button>
                         </div>
@@ -654,7 +654,7 @@
                     e.target.value = libStatus || '';
                     updateFavBtn();
                 });
-                if (status) { try { window.AniList?.syncByTitle(manga.title, { status }); } catch (e) { window.MH?.err?.('serie.js', e); } }
+                if (status) MH.charger('assets/js/anilist.js').then(() => window.AniList.syncByTitle(manga.title, { status })).catch((e) => window.MH?.err?.('serie.js', e));
                 MH.toast(status ? 'Statut : ' + libelle : 'Statut retiré');
                 if (status === 'completed') proposerNotation();
             } catch (err) { window.MH?.err?.('serie.js', err); }
@@ -771,7 +771,8 @@
             } catch (err) { MH.toastErreur(err); }
         });
 
-        document.getElementById('btnRecommander')?.addEventListener('click', () => {
+        document.getElementById('btnRecommander')?.addEventListener('click', async () => {
+            try { await MH.charger('assets/js/serie-recommander.js'); } catch (e) { MH.toastErreur(e); return; }
             window.MHRecommander.ouvrir({ mangaId: manga.id, source: favSource || API.sources.current, titre: vue().title, cover: manga.cover || manga.coverThumb || '' });
         });
         // SOC-09 : un club de lecture sur cette série.
@@ -798,6 +799,7 @@
             for (const c of chapters) if (readChapsSet.has(c.id) && Number.isFinite(+c.chapter)) chapitre = Math.max(chapitre ?? 0, +c.chapter);
             let note = null;
             try { const r = await API.ratings.get(manga.id); if (r?.mine?.rating) note = Number(r.mine.rating); } catch (e) { /* sans note : notes sur 10 depuis AMEL-47 */ }
+            try { await MH.charger('assets/js/suivi-fiche.js'); } catch (e) { MH.toastErreur(e); return; }
             MH.suiviFiche.ouvrir({ manga, source: API.sources.current || '', inko: { statut: libStatus || null, chapitre, note } });
         });
 
@@ -806,7 +808,7 @@
         const alBtn = document.getElementById('btnAniList');
 
         alBtn?.addEventListener('click', async () => {
-            if (!window.AniList) { MH.toast('AniList indisponible'); return; }
+            try { await MH.charger('assets/js/anilist.js'); } catch (e) { MH.toastErreur(e); return; }
             const label = alBtn.innerHTML;
             try {
                 if (!AniList.isLinked()) {
@@ -901,7 +903,7 @@
             { key: 'apercu',    label: 'Aperçu' },
             { key: 'chapitres', label: `Chapitres` },
             // FIC-15 : notes et signets de la série, réunis.
-            ...(window.MHCarnetSerie && API.isLoggedIn() ? [{ key: 'carnet', label: 'Carnet' }] : []),
+            ...(API.isLoggedIn() ? [{ key: 'carnet', label: 'Carnet' }] : []),
         ];
         tabs.innerHTML = tabDefs.map(t =>
             `<button class="serie-tab ${activeTab === t.key ? 'active' : ''}" data-tab="${t.key}">${t.label}</button>`
@@ -973,8 +975,8 @@
         // Au téléphone, la note et l'avis se montrent avec le carnet.
         main.parentElement.dataset.onglet = tab;
         if (tab === 'chapitres') return renderChapitres(main);
-        if (tab === 'carnet' && window.MHCarnetSerie) {
-            return window.MHCarnetSerie.rendre(main, { mangaId: manga.id, source: API.sources.current }).then((n) => {
+        if (tab === 'carnet') {
+            return MH.charger('assets/js/serie-carnet.js').then(() => window.MHCarnetSerie.rendre(main, { mangaId: manga.id, source: API.sources.current })).then((n) => {
                 document.querySelectorAll('.serie-tab[data-tab="carnet"]').forEach((b) => { b.textContent = n ? `Carnet (${n})` : 'Carnet'; });
             });
         }

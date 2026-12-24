@@ -7,12 +7,10 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 
-test('la fiche propose « Recommander » une fois connecté, et charge le module avant elle', () => {
+test('la fiche propose « Recommander » une fois connecté, et amène le module au clic', () => {
     const serie = lire('web', 'assets', 'js', 'serie.js');
-    assert.match(serie, /window\.MHRecommander && API\.isLoggedIn\(\)/);
-    assert.match(serie, /MHRecommander\.ouvrir\(/);
-    const html = lire('web', 'serie.html');
-    assert.ok(html.indexOf('serie-recommander.js') > 0 && html.indexOf('serie-recommander.js') < html.indexOf('assets/js/serie.js'));
+    assert.match(serie, /API\.isLoggedIn\(\) \? `<button class="serie-pop-item" id="btnRecommander"/);
+    assert.match(serie, /charger\('assets\/js\/serie-recommander\.js'\);[^\n]*\n\s*window\.MHRecommander\.ouvrir\(/);
 });
 
 test('le mot est borné comme sur le serveur, et le texte de la feuille est échappé', () => {

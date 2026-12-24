@@ -356,7 +356,7 @@
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
         el.querySelector('#btnNotes')?.addEventListener('click', openNotes);
         el.querySelector('#btnNovelChapitres')?.addEventListener('click', basculerTableChapitres);
-        window.NotesUI?.updateBadge?.(notesContext());
+        MH.auRepos(() => MH.charger('assets/js/notes-ui.js').then(() => window.NotesUI.updateBadge(notesContext())).catch((e) => MH.err?.('lecture.js', e)));
         wireDownload();
         renderPied(prev, next);
     }
@@ -558,7 +558,7 @@
             chapterId: currentChap.id, chapterNum: currentChap.chapter, page: scrollPct(),
         };
     }
-    function openNotes() { window.NotesUI?.open(notesContext()); }
+    function openNotes() { MH.charger('assets/js/notes-ui.js').then(() => window.NotesUI.open(notesContext())).catch((e) => MH.toastErreur(e)); }
 
     // ── Surligner, annoter, retrouver (AMEL-44, ROM-01, ROM-02) ──
     // La barre, le dessin et la liste sont dans surlignages.js, partagé avec
