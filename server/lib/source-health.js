@@ -82,6 +82,9 @@ function enPause(id) {
     return reste > 0 ? reste : 0;
 }
 
+const OEUVRE = new Set(['fiche', 'chapitres', 'pages', 'texte']);
+const PERIME = /\bHTTP (404|410)\b|^(Document|Livre|Œuvre|Page|Chapitre) introuvable/i;
+
 async function track(id, fn, etiquette, { forcer = false } = {}) {
     const reste = forcer ? 0 : enPause(id);
     if (reste) {
@@ -101,7 +104,12 @@ async function track(id, fn, etiquette, { forcer = false } = {}) {
         noter(id, { at: Date.now(), ms: Date.now() - t0, ok: true, op: etiquette || null });
         return r;
     } catch (e) {
-        recordFail(id, e);
+        // Un lien périmé (404, 410) dit que CETTE œuvre n'est plus là, pas que le
+        // site est tombé : quatre d'affilée mettaient la source au repos pour
+        // tout le monde. Une liste ou une recherche introuvable reste une panne.
+        const perime = OEUVRE.has(etiquette) && (e?.status === 404 || e?.status === 410 || PERIME.test(String(e?.message || '')));
+        if (!perime) recordFail(id, e);
+        if (perime && !e.status) { e.status = 404; e.upstream = id; }
         if (e && !e.status) {
             e.status = UPSTREAM_SLOW.test(String(e.message || '')) ? 504 : 502;
             e.upstream = id || true;

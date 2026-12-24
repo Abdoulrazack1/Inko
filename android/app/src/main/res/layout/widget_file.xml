@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   « À lire ensuite » : les couvertures en demi-lune sous le prunier. Elles
-  (widget_couverture) s'ajoutent selon la largeur offerte.
+  (widget_couverture) s'ajoutent par rangées (widget_rangee), selon la place.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
@@ -67,7 +67,7 @@
         <LinearLayout android:id="@+id/widget_entrees"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:gravity="center_vertical" />
     </LinearLayout>
 </FrameLayout>
