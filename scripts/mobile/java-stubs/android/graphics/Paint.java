@@ -4,7 +4,11 @@ public class Paint {
     public enum Style { STROKE }
     public enum Cap { ROUND }
     public enum Align { CENTER }
+    public Paint() {}
     public Paint(int flags) {}
+    public ColorFilter setColorFilter(ColorFilter filter) { return filter; }
+    public void setAlpha(int a) {}
+    public void setShadowLayer(float radius, float dx, float dy, int shadowColor) {}
     public Shader setShader(Shader shader) { return shader; }
     public void setColor(int color) {}
     public void setTextAlign(Align align) {}

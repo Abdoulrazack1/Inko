@@ -116,7 +116,8 @@ public, recadrées. Les reproductions viennent du Metropolitan Museum of Art
 | `planche-lecteurs.webp` | Katsushika Hokusai, *Manji-ō sōhitsu gafu*, 1843 | [2013.875](https://www.metmuseum.org/art/collection/search/78765) |
 
 L'écran de démarrage d'Android (`estampe_*`, `demarrage_icone*`) et la fenêtre
-d'attente de l'application PC reprennent la vague et le pont.
+d'attente de l'application PC reprennent la vague et le pont. Les widgets d'Android
+(`widget_*.webp`) reprennent la vague, les oies, le prunier et les deux planches.
 
 ### Bibliothèques tierces copiées dans le dépôt
 

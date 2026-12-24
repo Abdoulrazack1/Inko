@@ -4,4 +4,17 @@
          scene-jour), derrière le médaillon de l'écran de démarrage. -->
     <color name="scene_nuit">#273b4f</color>
     <color name="scene_jour">#f3e2be</color>
+
+    <!--
+      L'encre des widgets posée SUR une image (UXD-132) : l'image ne change pas
+      avec le thème du téléphone, son texte non plus.
+    -->
+    <color name="affiche_sumi">#17171b</color>
+    <color name="affiche_encre">#1c1b19</color>
+    <color name="affiche_encre_douce">#4c4940</color>
+    <color name="affiche_accent">#8a3a11</color>
+    <color name="affiche_clair">#fdfcfa</color>
+    <color name="affiche_clair_doux">#e6e2da</color>
+    <color name="affiche_vif">#f08a4b</color>
+    <color name="affiche_planche">#e9e2cb</color>
 </resources>

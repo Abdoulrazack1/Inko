@@ -1,57 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Le widget « Reprendre ».
+  Le widget « Reprendre » : la couverture dans toute sa hauteur, sur son propre
+  décor (UXD-132). L'image vient de WidgetReprise, le texte reste du vrai texte.
 
-  Contrainte de fond : une `RemoteViews` n'accepte qu'une poignée de vues :
-  LinearLayout, RelativeLayout, FrameLayout, TextView, ImageView, Button… Le
-  gabarit est donc primitif : c'est la seule chose qui se peigne.
+  Contrainte de fond : une `RemoteViews` n'accepte qu'une poignée de vues, et
+  aucune police de l'application (`serif` est celle du téléphone).
 
   La zone cliquable est la RACINE, pas un bouton : sur un widget de 2×1 cases,
   viser 32 dp au pouce rate une fois sur trois. Elle porte l'identifiant
   `background` d'Android, qui la fait grandir jusqu'à l'application à l'appui.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_fond"
-    android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingEnd="14dp"
-    android:gravity="center_vertical">
+    android:background="@drawable/widget_fond_nuit">
 
     <ImageView
-        android:id="@+id/widget_image"
-        android:layout_width="44dp"
-        android:layout_height="66dp"
-        android:layout_marginEnd="12dp"
-        android:visibility="gone"
+        android:id="@+id/widget_affiche"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
         android:contentDescription="@null" />
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+    <LinearLayout android:id="@+id/widget_texte"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/widget_reprendre"
-            android:textColor="@color/widget_vif"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end" />
-
-        <!-- Deux lignes au maximum : au-delà, le lanceur coupe le sous-titre au milieu. -->
         <TextView
             android:id="@+id/widget_titre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/widget_texte"
-            android:textSize="15sp"
+            android:fontFamily="serif"
             android:textStyle="bold"
+            android:textColor="@color/affiche_clair"
+            android:textSize="16sp"
             android:maxLines="2"
             android:ellipsize="end"
             android:text="@string/widget_vide_titre" />
@@ -60,10 +45,10 @@
             android:id="@+id/widget_sous_titre"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/widget_doux"
+            android:textColor="@color/affiche_clair_doux"
             android:textSize="12sp"
             android:maxLines="1"
             android:ellipsize="end"
             android:text="@string/widget_vide_sous_titre" />
     </LinearLayout>
-</LinearLayout>
+</FrameLayout>
