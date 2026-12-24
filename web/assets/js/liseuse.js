@@ -228,7 +228,7 @@ ${pages.map((p, i) => `<item id="p${n4(i)}" href="p${n4(i)}.xhtml" media-type="a
                 <input class="champ" type="email" name="adresse" placeholder="nom@kindle.com" autocomplete="off" autocapitalize="none" spellcheck="false" value="${Prefs?.getPref?.('liseuse_adresse') || ''}">
                 <small>Elle se trouve dans les réglages de la liseuse : @kindle.com ou @pbsync.com.</small></label>
                 ${etat.expediteur ? window.MH.html`<p class="lz-aide">Kindle n’ouvre que les courriels approuvés. Ajoute <strong>${etat.expediteur}</strong> dans ton compte Amazon, une seule fois.</p>` : ''}`
-        : window.MH.html`<p class="lz-aide">Ce hub ne sait pas encore envoyer de courriels. Enregistre le fichier, puis copie-le sur ta liseuse avec un câble.</p>`}
+        : window.INKO_NATIF?.dansApp ? window.MH.html`<p class="lz-aide">Envoie le livre à l’application de ta liseuse, comme Kindle, ou enregistre-le pour le copier avec un câble.</p>` : window.MH.html`<p class="lz-aide">Ce hub ne sait pas encore envoyer de courriels. Enregistre le fichier, puis copie-le sur ta liseuse avec un câble.</p>`}
             ${o.images ? window.MH.html`<div class="lz-options">${bascule('droite', 'Se lit de droite à gauche', Prefs?.getPref?.('readingDir') !== 'ltr')}${bascule('gris', 'En gris, plus léger', Prefs?.getPref?.('liseuse_gris') !== 'non')}</div>` : ''}
             <p class="lz-etat" role="status"></p>
             <div class="lz-jauge" hidden><i></i></div>
@@ -253,6 +253,14 @@ ${pages.map((p, i) => `<item id="p${n4(i)}" href="p${n4(i)}.xhtml" media-type="a
             catch (e) { dire(''); erreur.textContent = e.network ? 'Le hub ne répond pas. Réessaie dans un instant.' : (e.data?.error || e.message); }
             finally { occupe = false; }
         };
+        // Dans l'app Android : la feuille de partage donne le fichier à l'application Kindle, à un courriel, à Drive… (MOB-31)
+        const partageable = !!window.INKO_NATIF?.dansApp && !!navigator.canShare?.({ files: [new File([], 'x.epub')] });
+        const partager = (f) => travailler(f, async () => {
+            dire('Préparation…');
+            const r = await preparer();
+            if (!r) return false;
+            for (const l of r.livres) await navigator.share({ files: [new File([l.blob], l.nom || nomFichier(l.titre), { type: l.blob.type })] });
+        });
         const surPlace = (f) => travailler(f, async () => {
             dire('Préparation…');
             const r = await preparer();
@@ -283,6 +291,7 @@ ${pages.map((p, i) => `<item id="p${n4(i)}" href="p${n4(i)}.xhtml" media-type="a
             titre: 'Envoyer à ma liseuse', hauteur: 'filtres', contenu: form, onFermeture: () => { ferme = true; },
             actions: etat.possible
                 ? [{ libelle: 'Enregistrer le fichier', onClick: surPlace }, { libelle: 'Envoyer', principal: true, onClick: poster }]
+                : partageable ? [{ libelle: 'Enregistrer le fichier', onClick: surPlace }, { libelle: 'Envoyer', principal: true, onClick: partager }]
                 : [{ libelle: 'Annuler', onClick: (x) => x.fermer() }, { libelle: 'Enregistrer le fichier', principal: true, onClick: surPlace }],
         });
         form.addEventListener('submit', (e) => { e.preventDefault(); if (etat.possible) poster(f); });

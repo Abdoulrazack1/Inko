@@ -344,6 +344,21 @@ test('sans PC, un canal se relie et reçoit les nouveaux chapitres', async ({ br
     await ctx.close();
 });
 
+test('sans PC, l’historique s’exporte depuis le téléphone', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(base + '/aide.html');
+    await page.evaluate(async () => {
+        await API.ready;
+        await API.me.addFavorite('11', { title: '=Candide', source: 'wikisource' });
+        await API.me.markChapter({ mangaId: '11', chapterId: 'c1', chapter: 1, read: true });
+    });
+    await page.goto(base + '/profil.html');
+    const [fichier] = await Promise.all([page.waitForEvent('download'), page.evaluate(() => { document.getElementById('btnExportHistCsv').click(); })]);
+    expect(fichier.suggestedFilename()).toBe('inko-historique.csv');
+    expect(fs.readFileSync(await fichier.path(), 'utf8')).toMatch(/"Titre";"Chapitre".*\r\n"'=Candide";1;?|"'=Candide";"1"/);
+    await ctx.close();
+});
+
 test('un service de suivi se connecte sans PC : la série s’associe, et le chapitre lu part', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     await page.goto(base + '/parametres.html#compte');

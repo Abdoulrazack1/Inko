@@ -1354,7 +1354,11 @@
         // aucun gestionnaire. On les cliquait, rien ne se passait — pas même
         // un message d'erreur. Un contrôle qui ne fait rien est pire qu'un
         // contrôle absent : il fait croire que l'action a eu lieu.
-        const telecharger = (format) => {
+        const telecharger = async (format) => {
+            if (window.INKO_AUTONOME && !window.INKO_HUB) {
+                try { await MH.charger('assets/js/exports.js'); await window.MHExports.exporterHistorique(format); } catch (e) { MH.toastErreur(e); }
+                return;
+            }
             const a = document.createElement('a');
             a.href = API.me.historyExportUrl(format);
             a.download = 'inko-historique.' + format;

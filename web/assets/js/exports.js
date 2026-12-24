@@ -36,6 +36,15 @@
             'application/json');
     }
 
+    /** Sans PC : l'historique vient du téléphone, page par page, au format du hub (AMEL-113). */
+    async function exporterHistorique(format) {
+        const l = [];
+        for (let suite = {}; suite; ) { const r = await window.API.me.historique(suite); l.push(...(r.lectures || [])); suite = r.lectures?.length ? r.suite : null; }
+        const luLe = (x) => new Date(x.luLe).toISOString();
+        if (format === 'csv') return enregistrerFichier('inko-historique.csv', csv([['Titre', 'Chapitre', 'Source', 'Lu le', 'Identifiant', 'Chapitre (id)'], ...l.map((x) => [x.titre || x.mangaId, x.chapitre, x.source, luLe(x), x.mangaId, x.chapterId])]), 'text/csv;charset=utf-8');
+        enregistrerFichier('inko-historique.json', JSON.stringify({ exportedAt: new Date().toISOString(), count: l.length, entries: l.map((x) => ({ mangaId: x.mangaId, title: x.titre || x.mangaId, source: x.source || null, chapterId: x.chapterId, chapter: x.chapitre, readAt: luLe(x) })) }, null, 2), 'application/json');
+    }
+
     // Liste fermée, comme pour l'apparence : un fichier échangé ne pose que des
     // réglages, jamais une session, un mode invité ou une valeur à rallonge.
     const REGLAGE = /^(animations|autoMarkRead|comment_portee|dl(Budget|AutoN|Wifi|Secteur|Plage|ApresLecture)|journal_(recit|vue)|lib(CatTab|Density|View)|noti(fications|fyNewChapters)|prechauffeN?|quality|readMode|readingDir|readingLang|serie_chap_(tri_asc|filtre)|tts_vitesse|weeklyGoal|zoom|(reader|novel)_[a-z]{2,20})$/i;
@@ -63,5 +72,5 @@
     }
     const exporterReglages = () => enregistrerFichier(`inko-reglages-${jour()}.json`, JSON.stringify(reglages(), null, 2), 'application/json');
 
-    window.MHExports = { appliquerReglages, csv, enregistrerFichier, exporterReglages, exporterStats, reglages, statsEnCsv };
+    window.MHExports = { appliquerReglages, csv, enregistrerFichier, exporterHistorique, exporterReglages, exporterStats, reglages, statsEnCsv };
 })();

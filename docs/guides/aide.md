@@ -743,6 +743,26 @@ touches son bouton. Pour changer l’adresse d’Inko : clic droit sur le bouton
 **Options**. Au téléphone, le menu **Partager** du navigateur fait la même
 chose, une fois Inko installé sur l’écran d’accueil.
 
+## Envoyer un livre à ma liseuse
+<!-- thème : Appareils et sauvegardes -->
+
+Sur la page **Mes fichiers**, ou dans **Téléchargements**, ouvre
+**⋯ › Envoyer à ma liseuse**. Une BD est convertie en EPUB, à la taille de
+l'écran d'une liseuse.
+
+- **Avec un PC** dont le hub sait envoyer des courriels : écris l'adresse de ta
+  liseuse, le livre y arrive tout seul.
+- **Dans l'application Android, sans PC** : **Envoyer** ouvre la feuille de
+  partage. Choisis l'application Kindle, un courriel ou ton stockage en ligne.
+- Partout : **Enregistrer le fichier**, puis copie-le avec un câble.
+
+## Où vont les fichiers que j'exporte sur mon téléphone ?
+<!-- thème : Appareils et sauvegardes -->
+
+Dans l'application Android, une sauvegarde, un tableau ou un livre exporté va
+dans **Téléchargements**, dossier **Inko**. Une image va dans tes photos, album
+**Inko**. Avant Android 10, le téléphone te demande où ranger chaque fichier.
+
 ## Lire ma bibliothèque sur une liseuse
 <!-- thème : Services et autres applications -->
 

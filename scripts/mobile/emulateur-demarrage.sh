@@ -202,6 +202,10 @@ node scripts/mobile/essai-fond.js /tmp
 echo "── le telephone cherche-t-il les nouveaux chapitres, application fermee ? ──"
 node scripts/mobile/essai-veille.js /tmp
 
+# ── Enregistrer et partager un fichier (MOB-31) ─────────────
+echo "── un export arrive-t-il sur le telephone ? ──"
+node scripts/mobile/essai-fichiers.js /tmp
+
 # ── Les widgets (PLT-12) ────────────────────────────────────
 echo "── les widgets se posent-ils sur l'ecran d'accueil ? ──"
 node scripts/mobile/essai-widgets.js /tmp

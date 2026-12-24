@@ -61,6 +61,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TelechargementPlugin.class);
         registerPlugin(VoixPlugin.class);
         registerPlugin(EmpreintePlugin.class);
+        registerPlugin(FichiersPlugin.class);
         super.onCreate(savedInstanceState);
         SceneDemarrage.poser(this, !BarresPlugin.dernierSombre(this));
         annoncerTele();

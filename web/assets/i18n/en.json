@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Image enregistrée dans tes photos": "Image saved to your photos",
+    "Le fichier n’a pas pu être enregistré": "The file could not be saved",
+    "Rien à partager": "Nothing to share",
+    "Envoie le livre à l’application de ta liseuse, comme Kindle, ou enregistre-le pour le copier avec un câble.": "Send the book to your e-reader's app, such as Kindle, or save it to copy it with a cable.",
     "Le titre et le texte de chaque notification. L’adresse et la clé du canal restent chiffrées sur le hub, ou dans la mémoire privée de l’application si tu n’as pas de PC, et ne voyagent pas dans l’export.": "The title and text of each notification. The channel's address and key stay encrypted on the hub, or in the app's private storage if you have no PC, and do not travel in the export.",
     "Inko est relié": "Inko is connected",
     "Tes notifications arriveront ici.": "Your notifications will arrive here.",
@@ -5808,6 +5812,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^« (.+) » est dans Téléchargements, dossier Inko$", "“$1” is in Downloads, Inko folder"],
+      ["^Réponse (\\d+)$", "Response $1"],
       ["^et (\\d+) de plus$", "and $1 more"],
       ["^(\\d+) nouveautés sur Inko$", "$1 new things on Inko"],
       ["^(.+) demande d’attendre un peu avant le prochain message\\.$", "$1 asks to wait a little before the next message."],
