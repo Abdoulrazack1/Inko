@@ -498,15 +498,33 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
 }
 
 /* ROM-03 : dictionnaires hors ligne */
-.dico-article { display: grid; gap: var(--sp-3); max-height: 60vh; overflow-y: auto; }
-.dico-article h3 { margin: 0 0 var(--sp-1); font-size: var(--t-s); }
-.dico-article h3 span { color: var(--text3); font-weight: 400; }
-.dico-article p { margin: 0; white-space: pre-line; }
+/* La fiche d'un mot (LEC-17) : du papier à côté du texte, pas la barre d'encre des actions. */
+.novel-sel-bar.dico-bulle { display: block; width: min(380px, calc(100vw - var(--sp-4))); padding: 0; overflow: hidden; background: var(--bg2); color: var(--text); }
+.novel-sel-bar.dico-bulle:focus { outline: none; }
+.dico-sens { display: grid; gap: var(--sp-4); max-height: min(46vh, 380px); padding: var(--sp-4) var(--sp-4) var(--sp-3); overflow-y: auto; overscroll-behavior: contain; }
+.dico-sens p, .dico-sens h2 { margin: 0; }
+.dico-mot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--sp-3); }
+.dico-mot h2, .dico-mot b { font-family: var(--font-read, Georgia, serif); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.dico-mot h2 { font-size: var(--t-2xl); }
+.dico-mot b { font-size: var(--t-l); }
+.dico-lecture { color: var(--accent-text); font-size: var(--t-m); }
+.dico-formes { color: var(--text3); font-size: var(--t-s); }
+.dico-sens .dico-texte { margin-top: var(--sp-1); font-size: var(--t-m); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.dico-sens small { color: var(--text3); font-size: var(--t-xs); }
+.dico-gestes { display: flex; align-items: center; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3) var(--sp-3); }
+.dico-gestes a { display: inline-flex; align-items: center; min-height: 36px; margin-left: auto; padding: 0 var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+.dico-gestes .principal { background: var(--text); color: var(--bg); }
+.dico-gestes .principal:hover, .dico-gestes .principal:focus-visible { background: color-mix(in srgb, var(--text) 86%, var(--bg)); }
+@media (pointer: coarse) { .dico-gestes a { min-height: 44px; } }
 .dico-gestion { display: grid; gap: var(--sp-3); }
 .dico-note, .dico-etat, .dico-vide { color: var(--text3); font-size: var(--t-s); margin: 0; }
 .dico-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
 .dico-liste li { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); font-size: var(--t-s); }
-.dico-ajout { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.dico-toucher:not([hidden]) { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: 44px; cursor: pointer; }
+.dico-toucher small { display: block; color: var(--text3); font-size: var(--t-s); }
+.dico-toucher .bascule { flex: none; }
+.dico-ajout { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-2); }
+.dico-ajout label, .dico-adresse { display: grid; gap: var(--sp-1); }
 .dico-adresse > div { display: flex; gap: var(--sp-2); }
 .dico-adresse input { flex: 1; min-width: 0; }
 

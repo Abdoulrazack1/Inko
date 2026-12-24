@@ -331,11 +331,26 @@
             champ.focus({ preventScroll: true });
         }
 
+        /** Une fiche à côté d'un passage (LEC-17) ; un toucher ailleurs ou Échap la referme. */
+        function fiche(plage, contenu, nom) {
+            const rect = (plage || document.body).getBoundingClientRect();
+            const b = poserBarre(rect, '', nom);
+            b.setAttribute('role', 'dialog');
+            b.classList.add('dico-bulle');
+            b.dataset.passage = 'mot';
+            b.tabIndex = -1;
+            b.append(contenu);
+            cibler(plage && [plage]);
+            placer(rect);
+            b.focus({ preventScroll: true });
+            return { fermer: fermerBarre };
+        }
+
         /** STA-10 : garder un mot avec sa phrase ; le sens s'écrit tout de suite ou plus tard. */
-        async function enregistrerMot(mot, phrase, definition) {
+        async function enregistrerMot(mot, phrase, definition, ecrite = '') {
             const c = o.contexte();
             // En tête de phrase, la majuscule n'appartient pas au mot (sauf en allemand).
-            const langue = (o.zone()?.closest('[lang]:not([lang=""])')?.lang || 'fr').slice(0, 2).toLowerCase();
+            const langue = ecrite || (o.zone()?.closest('[lang]:not([lang=""])')?.lang || 'fr').slice(0, 2).toLowerCase();
             const nom = langue !== 'de' && phrase.replace(/^[^\p{L}\p{N}]+/u, '').startsWith(mot) && mot.slice(1) === mot.slice(1).toLowerCase() ? mot[0].toLowerCase() + mot.slice(1) : mot;
             try {
                 const r = await API.me.garderMot({ mot: nom, langue, phrase, definition, mangaId: c.mangaId, source: c.source, titre: c.mangaTitle, chapterId: c.chapterId, chapitre: c.chapterNum });
@@ -370,7 +385,7 @@
             const texte = String(sel || '').replace(/\s+/g, ' ').trim();
             // La sélection doit être DANS le texte du chapitre : sélectionner le
             // titre de la page ou un bouton n'a rien d'une citation.
-            if (!zone || !texte || texte.length < 2 || !sel.rangeCount || !zone.contains(sel.anchorNode)) {
+            if (!zone || !texte || (texte.length < 2 && !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/.test(texte)) || !sel.rangeCount || !zone.contains(sel.anchorNode)) {
                 if (barre && !barre.dataset.passage) fermerBarre();
                 return;
             }
@@ -526,8 +541,8 @@
 
         // Une note ajoutée, modifiée ou retirée ailleurs (panneau de notes) : on relit.
         window.addEventListener('notes:change', (e) => { if (!(/** @type {CustomEvent} */ (e).detail?.surlignages)) charger(); });
-        const garder = (mot, plage, sens) => enregistrerMot(mot, plage ? phraseAutour(plage) : '', sens);
-        return { dessiner, charger, montrer, ouvrirListe, garder };
+        const garder = (mot, plage, sens, langue) => enregistrerMot(mot, plage ? phraseAutour(plage) : '', sens, langue);
+        return { dessiner, charger, montrer, ouvrirListe, garder, fiche, fermer: fermerBarre, touche: (x, y) => !!sousLePoint(x, y) };
     }
 
     window.MHSurlignages = { creer, plier, lire, citationsDe, plagesCitees, enMarkdown, phraseAutour, motDe, CITATION_MIN };

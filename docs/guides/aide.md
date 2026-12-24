@@ -1150,15 +1150,27 @@ un mot vu dans un manga, touche **Ajouter un mot**.
 
 **Définir**, dans la barre qui apparaît sur un mot sélectionné, ouvre le
 Wiktionnaire. Pour définir sans réseau, ajoute un dictionnaire : **Réglages de
-lecture › Dictionnaires hors ligne**. Inko lit le format StarDict, celui de
-KOReader et GoldenDict : une archive .zip ou .tar.gz, ou les fichiers .ifo,
-.idx et .dict (ou .dict.dz) choisis ensemble. Une archive .zip peut aussi être
-téléchargée par son adresse. Indique la langue des mots : les dictionnaires de
-la langue du roman passent en premier.
+lecture › Dictionnaires hors ligne**. Deux formats sont lus :
+- **Yomitan**, une archive .zip : celui des dictionnaires japonais, coréens et
+  chinois libres (Jitendex, JMdict, KRDICT, CC-CEDICT) ;
+- **StarDict**, celui de KOReader et GoldenDict : une archive .zip ou .tar.gz,
+  ou les fichiers .ifo, .idx et .dict (ou .dict.dz) choisis ensemble.
 
-Les dictionnaires restent sur l'appareil où ils ont été ajoutés. Un mot au
-pluriel ou élidé (« l'arbre », « plaines ») est cherché aussi sous sa forme
-simple. **Wiktionnaire**, dans la fiche, reste à portée quand le mot manque.
+Une archive .zip peut aussi être téléchargée par son adresse. Les dictionnaires
+de la langue du roman passent en premier, et restent sur l'appareil où ils ont
+été ajoutés.
+
+Avec **Toucher un mot pour le définir**, au même endroit, un simple toucher ou
+un clic sur un mot ouvre son sens à côté de lui, avec sa prononciation. En
+japonais, en coréen et en chinois, Inko trouve seul où le mot commence et finit,
+et le ramène à sa forme du dictionnaire : 食べませんでした donne 食べる. **Garder
+ce mot** l'ajoute à **Journal › Mots** avec sa phrase. En mode pages, les bords
+de l'écran continuent de tourner la page. Les livres que tu importes s'en
+servent aussi.
+
+Un mot au pluriel ou élidé (« l'arbre », « plaines ») est cherché aussi sous sa
+forme simple. **Wiktionnaire**, dans la fiche, reste à portée quand le mot
+manque.
 
 ## Retirer les publicités d'un roman
 <!-- thème : Romans -->

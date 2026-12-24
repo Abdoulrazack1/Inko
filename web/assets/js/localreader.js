@@ -501,7 +501,11 @@
             contexte: () => ({ mangaId: 'fichier:' + id, source: 'fichier', mangaTitle: titre, chapterId: spine[current].href, chapterNum: current + 1, page: pctLu() }),
             nomDe: (n) => { const i = spine.findIndex((x) => x.href === n.chapterId); return i < 0 ? 'Ailleurs dans le livre' : nomDe(i); },
             ouvrir: (n) => { const i = spine.findIndex((x) => x.href === n.chapterId); if (i >= 0) showChapter(i, n.page || 0).then(() => passages.montrer(n.id)); },
+            sens: (mot) => motTouche.sens(mot),
+            actions: (texte) => [texte.length <= 40 && texte.split(' ').length <= 3 && ['definir', 'Définir', () => motTouche.definir(texte)]],
         });
+        // LEC-17 : les dictionnaires ajoutés depuis un roman servent aussi ici.
+        const motTouche = window.MHMotTouche.creer({ zone: () => document.getElementById('lrText'), langue: () => (langue || 'fr').slice(0, 2).toLowerCase(), passages });
         const btnPassages = document.getElementById('lrPassages');
         btnPassages.hidden = false;
         btnPassages.addEventListener('click', () => passages.ouvrirListe());

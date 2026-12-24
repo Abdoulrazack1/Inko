@@ -577,9 +577,9 @@
             if (c) c.scrollLeft += Math.floor((r.left - c.getBoundingClientRect().left) / c.clientWidth) * c.clientWidth;
             else window.scrollTo({ top: window.scrollY + r.top - window.innerHeight * 0.3, behavior: 'instant' });
         },
-        sens: async (mot) => (aDesDictionnaires() ? (await articlesDe(mot))[0]?.texte || '' : ''),
+        sens: (mot) => motTouche.sens(mot),
         actions: (texte) => [
-            texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => definirSelection(texte)],
+            texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => motTouche.definir(texte)],
             ['traduire', 'Traduire', () => traduireSelection(texte)],
             voix.dispo && ['ecouter', 'Écouter à partir d’ici', () => {
                 const debut = window.getSelection()?.rangeCount ? window.getSelection().getRangeAt(0).startContainer : null;
@@ -600,42 +600,15 @@
     // Mêmes nœuds de texte, mêmes raisons de redessiner (ROM-14).
     function redessiner() { dessinerBionique(); passages.dessiner(); }
 
-    function ouvrirWiktionnaire(mot) {
-        const l = ['fr', 'en', 'es', 'de', 'it', 'pt'].includes(langueTexte()) ? langueTexte() : 'fr';
-        window.open(`https://${l}.wiktionary.org/wiki/${encodeURIComponent(mot.toLowerCase())}`, '_blank', 'noopener,noreferrer');
-    }
-    const aDesDictionnaires = () => +(localStorage.getItem('inko_dicos_n') || 0) > 0;
-    async function articlesDe(mot) {
-        try {
-            await MH.charger('assets/js/dictionnaires.js');
-            return await window.MH.dictionnaires.chercher(mot, langueTexte());
-        } catch (e) { window.MH?.err?.('lecture.js', e); return []; }
-    }
-    // ROM-03 : les dictionnaires de l'appareil d'abord, sans réseau ; le
-    // Wiktionnaire en second. Sans dictionnaire, on y va tout de suite : un
-    // passage par une attente ferait bloquer la fenêtre par le navigateur.
-    async function definirSelection(texte) {
-        const mot = texte.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-        if (!mot) return;
-        if (!aDesDictionnaires()) { ouvrirWiktionnaire(mot); return; }
-        const sel = window.getSelection(), plage = sel?.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
-        const articles = await articlesDe(mot);
-        const corps = document.createElement('div');
-        corps.className = 'dico-article';
-        corps.innerHTML = articles.length
-            ? MH.html`${articles.map(a => MH.html`<section><h3>${a.mot} <span>· ${a.dico}</span></h3><p>${a.texte}</p></section>`)}`
-            : MH.html`<p class="dico-vide">« ${mot} » n’est dans aucun de tes dictionnaires.</p>`;
-        MH.feuille({ titre: 'Définir', hauteur: 'rapide', contenu: corps, actions: [
-            { libelle: 'Wiktionnaire', onClick: (f) => { f.fermer(); ouvrirWiktionnaire(mot); } },
-            // STA-10 : le sens du dictionnaire part avec le mot.
-            articles.length && API.isLoggedIn()
-                ? { libelle: 'Garder ce mot', principal: true, onClick: (f) => { f.fermer(); passages.garder(mot, plage, articles[0].texte); } }
-                : { libelle: 'Fermer', principal: true, onClick: (f) => f.fermer() },
-        ] });
-    }
+    // ROM-03, LEC-17 : les dictionnaires de l'appareil, au toucher ou sur une sélection.
+    const motTouche = window.MHMotTouche.creer({
+        zone: () => document.getElementById('novelContent'), langue: langueTexte, passages,
+        bords: () => (estPagine() ? .15 : 0),
+    });
     function ouvrirDictionnaires() {
         MH.charger('assets/js/dictionnaires.js')
-            .then(() => window.MH.dictionnaires.ouvrir({ langue: langueTexte() }))
+            .then(() => MH.charger('assets/js/dictionnaires-ecran.js'))
+            .then(() => window.MHDictionnairesEcran.ouvrir({ langue: langueTexte() }))
             .catch(e => MH.toastErreur ? MH.toastErreur(e) : MH.toast?.(e.message));
     }
     async function traduireSelection(texte) {
