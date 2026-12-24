@@ -6,7 +6,7 @@
 //   · le frontend  → src-tauri/resources/frontend (html + assets + PWA)
 //   · node.exe     → src-tauri/binaries/node-x86_64-pc-windows-msvc.exe
 // ============================================================
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -118,9 +118,9 @@ if (!['bin/mariadbd.exe', ...MDB_LICENCES].every((f) => fs.existsSync(path.join(
     const url = 'https://downloads.mariadb.org/rest-api/mariadb/' + MARIADB_VER + '/mariadb-' + MARIADB_VER + '-winx64.zip';
     execSync('curl -sL -o "' + zip + '" "' + url + '"', { stdio: 'inherit' });
     // Le tar de Windows lit les zip ; celui de Git Bash, premier dans le PATH de ce terminal, non.
-    const tarWindows = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+    const tarWindows = 'C:\\Windows\\System32\\tar.exe';
     const tar = fs.existsSync(tarWindows) ? tarWindows : 'tar';
-    execSync('"' + tar + '" -xf "' + zip + '" -C "' + CACHE + '"', { stdio: 'inherit' });
+    execFileSync(tar, ['-xf', zip, '-C', CACHE], { stdio: 'inherit' });
     const full = path.join(CACHE, 'mariadb-' + MARIADB_VER + '-winx64');
     fs.mkdirSync(path.join(MDB_MIN, 'bin'), { recursive: true });
     fs.mkdirSync(path.join(MDB_MIN, 'share'), { recursive: true });
