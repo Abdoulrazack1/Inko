@@ -114,7 +114,8 @@
             const on = MH.masquage.genreMasque(nom);
             if (on) MH.masquage.retablirGenre(nom); else MH.masquage.masquerGenre(nom);
             maj();
-            MH.toast?.(on ? `« ${nom} » est de nouveau proposé.` : `« ${nom} » ne sera plus proposé ailleurs.`);
+            const dit = window.MHGenres.nom(nom);
+            MH.toast?.(on ? `« ${dit} » est de nouveau proposé.` : `« ${dit} » ne sera plus proposé ailleurs.`);
         });
         window.addEventListener('masquage:change', maj);
     }
@@ -130,7 +131,7 @@
             zone.removeAttribute('aria-busy');
             return;
         }
-        titre.textContent = nom;
+        titre.textContent = window.MHGenres.nom(nom);
         window.MHGenres.poser(document.getElementById('geAffiche'), nom);
         document.title = `Inko — ${nom}`;
         const ecrireSource = () => {

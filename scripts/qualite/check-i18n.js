@@ -34,7 +34,7 @@ const TEXTES_HORS = [
     /^[A-Z]+(_[A-Z]+)*$|^(#2 POPULAIRE|Lecteur|Plan to Read)$|^PRODID:|^inko_jeton:|^\/\^Chapitre/, // codes d'erreur, formats de fichier, exemple de règle
     /serif$|^--|^https?:|^\/assets\/|^data-|^position:|^automation inko:|^\$1 /, // polices, CSS, adresses, YAML à copier
     /^(Série|État) : |^État :$|^chargée, /,                // diagnostic d'une page, copié dans un signalement
-    /^[a-zà-ÿ ]+(\|[a-zà-ÿ ]+)+$/,                      // listes de mots reconnus (genres)
+    /^[a-zà-ÿ ]+(=[a-zà-ÿ -]+)?(\|[a-zà-ÿ ]+(=[a-zà-ÿ -]+)?)+$/, // listes de mots reconnus, ou « mot=équivalent » (genres)
     /^(inko:|est-|sans-|&au=|au:|\/me\/)/,               // clés, classes, adresses
     /^MH\.\w+\(/,                                          // du code à copier (système de style)
     /Authorization: Bearer/,                               // une commande curl à copier

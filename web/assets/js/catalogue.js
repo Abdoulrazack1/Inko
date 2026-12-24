@@ -442,7 +442,7 @@
         const classe = inclus ? 'filter-tag active' : exclu ? 'filter-tag excluded' : 'filter-tag';
         // La phrase au-dessus de la liste dit le geste ; une bulle à chaque genre cachait ses voisins.
         return MH.html`<button type="button" class="${classe}" aria-pressed="${String(inclus)}"
-            data-tag="${g.id}" data-nom="${g.name}">${exclu ? MH.html`<span class="sr-only">Écarté :</span> − ` : ''}${g.name}</button>`;
+            data-tag="${g.id}" data-nom="${g.name}">${exclu ? MH.html`<span class="sr-only">Écarté :</span> − ` : ''}${window.MHGenres.nom(g.name)}</button>`;
     }
 
     // Repeint un bouton après un changement d'état (le libellé change aussi :
@@ -963,7 +963,7 @@
         // MangaDex identifie ses genres par UUID : le resume affichait
         // « ea2bc92d-1c26-4930-9b7c-d5c0dc1b6869 » la ou l'utilisateur avait
         // coche « Historical ». Illisible, et impossible a retirer sciemment.
-        const nomTag = (id) => (allTags.find(t => t.id === id) || {}).name || id;
+        const nomTag = (id) => window.MHGenres.nom((allTags.find(t => t.id === id) || {}).name || id);
         const nomLangue = (v) => (LANGUES.find(x => x[0] === v) || [null, v])[1];
         const nomClasse = (v) => (CLASSIFICATIONS.find(x => x[0] === v) || [null, v])[1];
         const actifs = [];
@@ -1020,7 +1020,7 @@
             const plus = zone.querySelector('.filter-plus');
             if (plus) plus.hidden = !!q;
             zone.querySelectorAll('.filter-tag').forEach(b => {
-                const ok = !q || b.textContent.toLowerCase().includes(q);
+                const ok = !q || (b.textContent + ' ' + (b.dataset.nom || '')).toLowerCase().includes(q);
                 b.hidden = !ok;
                 if (ok) visibles++;
             });

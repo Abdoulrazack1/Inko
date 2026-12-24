@@ -57,7 +57,7 @@
             .filter((g, i, t) => g && t.indexOf(g) === i).slice(0, 6);
         const resume = MH.apercuRapide?.resumeCourt(m?.description) || '';
         return MH.html`
-            ${genres.length ? MH.html`<div class="bd-genres">${genres.map((g) => MH.html`<a class="tag tag-link" href="${'genre.html?nom=' + encodeURIComponent(g)}">${g}</a>`)}</div>` : ''}
+            ${genres.length ? MH.html`<div class="bd-genres">${genres.map((g) => MH.html`<a class="tag tag-link" href="${'genre.html?nom=' + encodeURIComponent(g)}">${window.MHGenres?.nom(g) || g}</a>`)}</div>` : ''}
             ${resume && MH.html`<p class="bd-resume">${resume}</p>`}
             ${chapitres?.length ? MH.html`<h3 class="bd-sous">Derniers chapitres</h3>
                 <ul class="bd-chapitres">${chapitres.map((c) => MH.html`<li><a href="${MH.readerHref(s.id, c.id, s.source)}">
@@ -97,6 +97,7 @@
         const [m, r] = await Promise.all([
             window.API.mangas.getFrom(s.source, s.id).catch(() => null),
             window.API.mangas.chaptersFor(s.source, s.id, { limit: 500 }).catch(() => null),
+            MH.charger('assets/js/genres.js').catch(() => null),
         ]);
         if (my !== tour) return;   // une autre série a été choisie entre-temps
         const zone = panneau.querySelector('[data-bd-suite]');

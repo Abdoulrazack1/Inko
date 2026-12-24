@@ -21,8 +21,10 @@ test('dix-neuf genres courants d’abord, tous à la demande, et la page garde l
     const zone = page.getByRole('region', { name: 'Par genre' });
     const liens = zone.getByRole('link');
     await expect(liens).toHaveCount(19);
-    // Le nom lu à voix haute est celui du genre, sans le caractère du décor.
-    await expect(zone.getByRole('link', { name: 'Supernatural', exact: true })).toBeVisible();
+    // Le nom lu à voix haute est celui du genre, en français et sans le caractère du décor.
+    await expect(zone.getByRole('link', { name: 'Surnaturel', exact: true })).toBeVisible();
+    // Le lien, lui, garde le nom que la source connaît.
+    await expect(zone.getByRole('link', { name: 'Tranche de vie' })).toHaveAttribute('href', /nom=Slice%20of%20Life/i);
     await expect(zone.getByRole('link', { name: 'Xuanhuan' })).toHaveCount(0);
     const signe = (l) => l.evaluate((e) => ({ texte: getComputedStyle(e, '::before').content.split(' / ')[0], fond: getComputedStyle(e).backgroundColor }));
     const tuile = await signe(zone.getByRole('link', { name: 'Romance' }));
@@ -82,3 +84,16 @@ for (const theme of ['light', 'dark', 'amoled', 'contrast']) {
         }
     });
 }
+
+test('une seule source : la croix et l’image se rangent au bout du champ', async ({ page }) => {
+    for (const [largeur, marge] of [[1280, 20], [390, 12]]) {
+        await page.setViewportSize({ width: largeur, height: 844 });
+        await preparer(page, 'light');
+        await page.goto('/recherche.html');
+        await expect(page.locator('#seSources')).toBeHidden();
+        const champ = await page.locator('#seInput').boundingBox(), image = await page.getByRole('button', { name: 'Chercher avec une image' }).boundingBox();
+        const reste = champ.x + champ.width - (image.x + image.width);
+        expect(reste).toBeGreaterThanOrEqual(0);
+        expect(reste).toBeLessThan(marge);
+    }
+});

@@ -72,3 +72,16 @@ test('la police livrée trace tous les signes, et rien d’autre', () => {
     // Un demi-Ko par signe : la police entière en ferait des milliers.
     assert.ok(fs.statSync(SORTIE).size < signes().length * 600, 'la police pèse trop pour ses signes');
 });
+
+test('en français, un genre anglais se lit en français ; les autres restent tels quels', () => {
+    fenetre.MH = { lang: 'fr' };
+    assert.deepEqual(['Slice of Life', 'Comedy', 'Sci-Fi', 'MARTIAL ARTS', 'Isekai', 'Aventure', 'Genre inconnu', ''].map(G.nom),
+        ['Tranche de vie', 'Comédie', 'Science-fiction', 'Arts martiaux', 'Isekai', 'Aventure', 'Genre inconnu', '']);
+    // Une seconde fois ne change rien : le catalogue repeint un bouton à partir du nom affiché.
+    assert.equal(G.nom(G.nom('Drama')), 'Drame');
+    // Le signe et la teinte sont ceux du même genre, dans les deux langues.
+    for (const [en, fr] of [['Comedy', 'Comédie'], ['Sci-Fi', 'Science-fiction'], ['Tragedy', 'Tragédie']]) assert.equal(G.de(en).signe, G.de(fr).signe, en);
+    fenetre.MH = { lang: 'en' };
+    assert.equal(G.nom('Comedy'), 'Comedy');
+    delete fenetre.MH;
+});

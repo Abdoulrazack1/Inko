@@ -97,6 +97,33 @@
         return { signe: REPLI, teinte: somme % 360, rang: TABLE.length };
     }
 
+    // Les sources anglaises écrivent « Slice of Life » ou « Comedy » au milieu
+    // d'une page en français. Seuls les genres qui ont un nom français courant
+    // sont ici ; « Isekai », « Thriller » ou « Seinen » se disent tels quels.
+    const EN_FRANCAIS = new Map(('adventure=aventure|comedy=comédie|drama=drame|slice of life=tranche de vie|supernatural=surnaturel|'
+        + 'ghosts=fantômes|mystery=mystère|horror=horreur|sci fi=science-fiction|science fiction=science-fiction|sports=sport|'
+        + 'psychological=psychologique|historical=historique|history=histoire|historical fiction=roman historique|'
+        + 'school life=vie scolaire|martial arts=arts martiaux|tragedy=tragédie|reincarnation=réincarnation|'
+        + 'video games=jeux vidéo|crossdressing=travestissement|medical=médical|music=musique|cooking=cuisine|'
+        + 'delinquents=délinquants|military=militaire|war=guerre|superhero=super-héros|animals=animaux|monsters=monstres|'
+        + 'demons=démons|samurai=samouraï|time travel=voyage dans le temps|survival=survie|post apocalyptic=post-apocalyptique|'
+        + 'philosophical=philosophique|philosophy=philosophie|poetry=poésie|theater=théâtre|plays=théâtre|children=enfants|'
+        + 'fairy tales=contes|biography=biographie|essays=essais|essay=essai|literature=littérature|magic=magie|parody=parodie|'
+        + 'contemporary=contemporain|space=espace|travel=voyage|police=policier|family=famille|office workers=vie de bureau|'
+        + 'villainess=méchante|aliens=extraterrestres|zombies=zombies|virtual reality=réalité virtuelle|'
+        + 'traditional games=jeux traditionnels|vampires=vampires|crime=crime').split('|').map((x) => /** @type {[string, string]} */ (x.split('='))));
+
+    /**
+     * Le nom à MONTRER d'un genre, dans la langue de l'interface. Pour chercher
+     * ou filtrer, garder celui de la source : elle ne connaît que le sien.
+     * @param {string} nom
+     */
+    function nomDe(nom) {
+        const langue = window.MH?.lang || 'fr';
+        const francais = langue === 'fr' && EN_FRANCAIS.get(simple(nom));
+        return francais ? francais[0].toUpperCase() + francais.slice(1) : String(nom || '');
+    }
+
     /** Les `n` genres les plus courants d'une liste, sans changer leur ordre. */
     function choisir(liste, n) {
         const rang = new Map(liste.map((g, i) => [g, de(g.name).rang * 1000 + i]));
@@ -111,5 +138,5 @@
         el.style.setProperty('--genre-h', String(g.teinte));
     }
 
-    window.MHGenres = { de, choisir, poser, SIGNES: [...new Set(TABLE.map((l) => l[0])), REPLI].join('') };
+    window.MHGenres = { de, nom: nomDe, choisir, poser, SIGNES: [...new Set(TABLE.map((l) => l[0])), REPLI].join('') };
 })();

@@ -45,7 +45,7 @@
             ${faits(m) ? MH.html`<p class="ct-faits">${faits(m)}</p>` : ''}
             ${resume ? MH.html`<p class="ct-resume" lang="">${resume.slice(0, 400)}</p>`
                 : m.lue ? '' : MH.html`<p class="ct-resume" aria-hidden="true"><span class="skeleton">&nbsp;</span><span class="skeleton">&nbsp;</span></p>`}
-            ${genres.length ? MH.html`<p class="ct-genres" data-no-i18n>${genres.map((g) => MH.html`<span>${g}</span>`)}</p>` : ''}
+            ${genres.length ? MH.html`<p class="ct-genres" data-no-i18n>${genres.map((g) => MH.html`<span>${window.MHGenres.nom(g)}</span>`)}</p>` : ''}
             <div class="ct-gestes"><a class="btn btn-primary" href="${lien(m, src)}">Voir la série</a>
                 ${!suivies ? '' : suivies.has(String(m.id))
                     ? MH.html`<span class="ct-suivie">${MH.brut(MH.icon('check', 18))}<span>Dans ta bibliothèque</span></span>`

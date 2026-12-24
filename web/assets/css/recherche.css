@@ -13,6 +13,9 @@
 .se-vider, .se-image { right: 232px; }
 /* Rien d'écrit : l'image. Un titre commencé : la croix prend sa place. */
 .se-vider:not([hidden]) + .se-image { display: none; }
+/* Une seule source : pas de choix à montrer, donc pas de trou au bout du champ. */
+.se-bar.seule :is(.se-vider, .se-image) { right: var(--sp-2); }
+.se-bar.seule .se-input { --champ-rembourrage: 0 64px; }
 :is(.se-go, .se-vider, .se-image, .se-retirer):hover { color: var(--text); }
 .se-sub { flex: 1 1 auto; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .se-group { margin-bottom: var(--sp-7); }
@@ -267,6 +270,8 @@ html[data-encre] .se-i-couv { box-shadow: none; }
   .se-go { left: 0; }
   .se-vider, .se-image { right: 46px; }
   .se-choix > summary { top: 6px; right: 6px; }
+  .se-bar.seule :is(.se-vider, .se-image) { right: 0; }
+  .se-bar.seule .se-input { --champ-rembourrage: 0 48px; }
   .se-source, .se-hist-clear, .se-recente { min-height: 44px; }
   .se-i-deux { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
   .se-i-photo img { max-height: 38vh; }

@@ -402,7 +402,7 @@
             </div>
             <div class="serie-info">
                 <div class="serie-title-tags">
-                    ${(fiche.tags || []).slice(0, 4).map(g => `<a href="genre.html?nom=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(g)}</a>`).join('')}
+                    ${(fiche.tags || []).slice(0, 4).map(g => `<a href="genre.html?nom=${encodeURIComponent(g)}" class="tag tag-link">${MH.esc(window.MHGenres.nom(g))}</a>`).join('')}
                 </div>
                 <h1 class="serie-title">${MH.esc(fiche.title)}</h1>
                 ${fiche.titleAlt ? `<div class="serie-title-jp">${MH.esc(fiche.titleAlt)}</div>` : ''}
@@ -1377,7 +1377,7 @@
         const liens = [];
         (manga.tags || []).slice(4, 16).forEach(t => {
             liens.push(`<a class="puce"
-                href="genre.html?nom=${encodeURIComponent(t)}">${MH.esc(t)}</a>`);
+                href="genre.html?nom=${encodeURIComponent(t)}">${MH.esc(window.MHGenres.nom(t))}</a>`);
         });
         if (!liens.length) return;
         row.innerHTML = liens.join('');

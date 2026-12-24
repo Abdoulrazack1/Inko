@@ -55,7 +55,7 @@
                     ${src && window.MH.sourceName && MH.html`<p class="ar-src">${window.MH.sourceName(src)}</p>`}
                 </div>
             </div>
-            ${genres.length ? MH.html`<ul class="ar-genres" aria-label="Genres">${genres.map((g) => MH.html`<li><a href="${'genre.html?nom=' + encodeURIComponent(g)}">${g}</a></li>`)}</ul>` : ''}
+            ${genres.length ? MH.html`<ul class="ar-genres" aria-label="Genres">${genres.map((g) => MH.html`<li><a href="${'genre.html?nom=' + encodeURIComponent(g)}">${window.MHGenres?.nom(g) || g}</a></li>`)}</ul>` : ''}
             <p class="ar-resume">${resumeCourt(m.description) || 'Pas de résumé fourni par la source.'}</p>`;
     }
 
@@ -108,7 +108,8 @@
         const f = MH.feuille({ titre: ctx.titre || 'Aperçu', hauteur: 'filtres', contenu: corps, actions });
 
         let m;
-        try { m = await window.API.mangas.getFrom(src, ctx.id); } catch (e) {
+        const noms = MH.charger('assets/js/genres.js').catch(() => {});   // les genres en français
+        try { m = await window.API.mangas.getFrom(src, ctx.id); await noms; } catch (e) {
             corps.removeAttribute('aria-busy');
             corps.innerHTML = MH.html`<p class="ar-meta">La source n’a pas répondu : ${e?.message || 'réessaie dans un instant.'}</p>`;
             return f;

@@ -63,7 +63,7 @@
                         ${m.year ? `<span>${esc(m.year)}</span>` : ''}
                         ${m.lastChapter ? `<span>${esc(m.lastChapter)} chapitres</span>` : ''}
                     </span>
-                    <span class="survol-genres">${(m.tags || []).slice(0, 4).map(g => `<i>${esc(g)}</i>`).join('')}</span>
+                    <span class="survol-genres">${(m.tags || []).slice(0, 4).map(g => `<i>${esc(window.MHGenres?.nom(g) || g)}</i>`).join('')}</span>
                 </div>
             </div>
             ${desc ? `<p>${esc(desc)}${m.description.length > 260 ? '…' : ''}</p>` : ''}
@@ -108,7 +108,9 @@
             let m = detailCache.get(id);
             if (!m) {
                 try {
+                    const noms = window.MH.charger('assets/js/genres.js').catch(() => {});   // les genres en français
                     m = await window.API.mangas.get(id);
+                    await noms;
                     // Borne le cache (optimisation mémoire) : le survol de
                     // centaines de cartes ne doit pas faire grossir la Map sans fin.
                     if (detailCache.size >= 200) detailCache.delete(detailCache.keys().next().value);
