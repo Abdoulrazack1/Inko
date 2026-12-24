@@ -109,7 +109,7 @@
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre } = window.MHLecteur.clavier(L);
     const { renderNextChapter, showChapterTransition } = window.MHLecteur.fin(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
-    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, appliquerPaysage, armerMinuteur, estTablette, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive } = window.MHLecteur.reglages(L);
+    const { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, appliquerPaysage, armerMinuteur, estTablette, formatPlanches, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive } = window.MHLecteur.reglages(L);
     const { toggleReaderSettings } = window.MHLecteur.panneau(L, { applyReaderSettings, garderPourSerie, planHtml, reglagesSerie, saveReaderSetting, setSleepTimer, surRotation });
 
     // ── Réglages lecteur (persistés) ──
@@ -521,8 +521,10 @@
     // Markup d'une image de page : fade-in au chargement + retry en cas d'échec
     function pageImg(idx, extra = '', lazy = false) {
         const p = pages[idx];
-        // Sa place l'attend. Sans cela, tout ce qui suit la page sautait à son arrivée.
-        const h = Math.round(1000 * (pageRatios.get(idx) || RATIO_DEFAUT));
+        // Sa place l'attend : son format s'il est connu, sinon celui des autres
+        // planches. Sans cela, tout ce qui suit la page sautait à son arrivée.
+        const connu = formatPlanches([...pageRatios.values()]);
+        const h = Math.round(1000 * (pageRatios.get(idx) || (connu ? 1 / connu : RATIO_DEFAUT)));
         return `<img class="reader-page-img" width="1000" height="${h}" style="--format:${h / 1000}" data-idx="${idx}" src="${MH.esc(pageSrc(p))}" alt="Page ${idx + 1}"
                  decoding="async" loading="${lazy ? 'lazy' : 'eager'}" ${extra}>`;
     }

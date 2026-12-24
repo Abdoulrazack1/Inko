@@ -237,5 +237,5 @@ window.MHLecteur.reglages = function (L) {
         if (document.visibilityState === 'visible' && !wakeLock) requestWakeLock();
     });
 
-    return { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, appliquerPaysage, armerMinuteur, estTablette, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive };
+    return { afficherRappelMinuteur, appliquerOrientation, applyReaderSettings, appliquerPaysage, armerMinuteur, estTablette, formatPlanches, lireMinuteur, ratiosConnus, requestWakeLock, saveReaderSetting, setSleepTimer, surRotation, toggleImmersive };
 };
