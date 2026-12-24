@@ -62,6 +62,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(EmpreintePlugin.class);
         registerPlugin(FichiersPlugin.class);
         registerPlugin(AncragePlugin.class);
+        registerPlugin(OuverturePlugin.class);
+        // Avant super.onCreate, qui rejoue l'intention de départ dans onNewIntent.
+        if (savedInstanceState != null) OuverturePlugin.ignorer(getIntent());
         super.onCreate(savedInstanceState);
         SceneDemarrage.poser(this, !BarresPlugin.dernierSombre(this));
         annoncerTele();
@@ -70,7 +73,7 @@ public class MainActivity extends BridgeActivity {
         // L'intention de lancement est DÉPOSÉE ici ; c'est la page qui viendra
         // la chercher quand elle sera prête. Naviguer depuis `onCreate`
         // partirait dans le vide : le WebView n'a encore rien chargé.
-        RaccourcisPlugin.deposer(getIntent());
+        if (!OuverturePlugin.deposer(this, getIntent())) RaccourcisPlugin.deposer(getIntent());
     }
 
     /**
@@ -112,7 +115,7 @@ public class MainActivity extends BridgeActivity {
         // relance pas l'activité, il livre une nouvelle intention. Sans ce
         // second point d'entrée, le raccourci ne marcherait qu'au tout premier
         // lancement — et paraîtrait cassé ensuite.
-        RaccourcisPlugin.deposerEtPrevenir(intent);
+        if (!OuverturePlugin.deposer(this, intent)) RaccourcisPlugin.deposerEtPrevenir(intent);
     }
 
     @Override

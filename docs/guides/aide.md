@@ -739,6 +739,11 @@ un fichier ajouté apparaît, un fichier supprimé disparaît. **Relire** le fai
 tout de suite. Les CBR, CB7 et CBT ne sont pas suivis : importe-les par
 **Importer un fichier**, qui les convertit.
 
+**Sur Android**, un livre reçu dans un mail, dans WhatsApp ou trouvé dans
+**Fichiers** s'ouvre directement : **Ouvrir avec › Inko**, ou **Partager › Inko**.
+Il est ajouté à tes fichiers s'il n'y était pas, puis s'ouvre au lecteur. Partage
+plusieurs fichiers à la fois pour les ajouter ensemble.
+
 **Dans l'application Windows**, un double-clic sur un CBZ, CBR, CB7, CBT ou
 EPUB l'ouvre dans Inko : il est importé s'il ne l'était pas, puis s'ouvre au
 lecteur. Glisser un ou plusieurs fichiers sur la fenêtre fait de même. Un lien

@@ -105,38 +105,66 @@
         // PLT-06 : fichiers ouverts avec l'app de bureau (double-clic, glisser).
         window.MH.importerDepuisBureau = () => premiereListe.then(importerDepuisBureau);
         if (window.__TAURI__) window.MH.importerDepuisBureau();
+        // MOB-23 : fichiers ouverts ou partagés depuis une autre application Android.
+        if (window.INKO_NATIF?.dansApp && window.INKO_NATIF.fichiersRecus) {
+            window.MH.importerRecus = () => premiereListe.then(importerRecus);
+            window.MH.importerRecus();
+        }
     });
 
-    // ── PLT-06 : fichiers ouverts avec l'app de bureau ───────
+    // ── Fichiers venus d'ailleurs (PLT-06, MOB-23) ───────────
+    // Ils suivent le chemin ordinaire de l'import ; s'il n'y en a qu'un, il
+    // s'ouvre aussitôt, qu'il vienne d'arriver ou qu'il ait déjà été là.
+    // `prendre` rend la liste, `lire` transforme une entrée en File.
+    let enCoursAilleurs = false;
+    async function importerAilleurs(prendre, lire) {
+        if (enCoursAilleurs) return;
+        enCoursAilleurs = true;
+        try {
+            // Un autre livre a pu arriver pendant l'import du premier.
+            for (let liste = await prendre(); liste.length; liste = await prendre()) {
+                const fichiers = [];
+                for (const f of liste) {
+                    try { fichiers.push(await lire(f)); }
+                    catch (e) { MH.toast?.(`${f.nom} : ${e.message || e}`, 6000); }
+                }
+                if (!fichiers.length) continue;
+                const entrees = await handleFiles(fichiers);
+                if (entrees && entrees.length === 1 && entrees[0].id) {
+                    location.href = API.local.lien(entrees[0].id, entrees[0].type);
+                    return;
+                }
+            }
+        } catch (e) { MH.err?.('import.js', e); } finally { enCoursAilleurs = false; }
+    }
+
     // ouvrir-bureau.js les a mis de côté (chemin et nom). L'app de bureau ne
-    // donne leur contenu qu'à ces chemins-là. Ils suivent ensuite le chemin
-    // ordinaire de l'import ; s'il n'y en a qu'un, il s'ouvre aussitôt, qu'il
-    // vienne d'arriver ou qu'il ait déjà été là.
+    // donne leur contenu qu'à ces chemins-là.
     const CLE_BUREAU = 'inko_ouvrir_fichiers';
-    let enCoursBureau = false;
     async function importerDepuisBureau() {
         const invoke = window.__TAURI__?.core?.invoke;
-        if (!invoke || enCoursBureau) return;
-        let liste = [];
-        try { liste = JSON.parse(sessionStorage.getItem(CLE_BUREAU) || '[]'); } catch (e) { liste = []; }
-        sessionStorage.removeItem(CLE_BUREAU);
-        if (!Array.isArray(liste) || !liste.length) return;
-        enCoursBureau = true;
-        try {
-            const fichiers = [];
-            for (const f of liste) {
-                try {
-                    const lu = await invoke('lire_fichier', { chemin: f.chemin });
-                    const octets = Array.isArray(lu) ? new Uint8Array(lu) : lu;   // le canal de repli de Tauri rend une liste
-                    fichiers.push(new File([octets], f.nom || f.chemin.split(/[\\/]/).pop()));
-                } catch (e) { MH.toast?.(`${f.nom} : ${e.message || e}`, 6000); }
-            }
-            if (!fichiers.length) return;
-            const entrees = await handleFiles(fichiers);
-            if (entrees && entrees.length === 1 && entrees[0].id) {
-                location.href = API.local.lien(entrees[0].id, entrees[0].type);
-            }
-        } finally { enCoursBureau = false; }
+        if (!invoke) return;
+        await importerAilleurs(async () => {
+            let liste = [];
+            try { liste = JSON.parse(sessionStorage.getItem(CLE_BUREAU) || '[]'); } catch (e) { liste = []; }
+            sessionStorage.removeItem(CLE_BUREAU);
+            return Array.isArray(liste) ? liste : [];
+        }, async (f) => {
+            const lu = await invoke('lire_fichier', { chemin: f.chemin });
+            const octets = Array.isArray(lu) ? new Uint8Array(lu) : lu;   // le canal de repli de Tauri rend une liste
+            return new File([octets], f.nom || f.chemin.split(/[\\/]/).pop());
+        });
+    }
+
+    const RECU_MAX = 1024 * 1024 * 1024;   // la limite annoncée d'un livre audio
+    async function importerRecus() {
+        const recus = window.INKO_NATIF.fichiersRecus;
+        await importerAilleurs(recus.prendre, async (f) => {
+            // Refusé avant d'être lu : « Partager » propose Inko pour n'importe quel fichier.
+            if (!LISIBLE.test(f.nom)) throw new Error('Inko ne sait pas lire ce format.');
+            if (f.taille > RECU_MAX) throw new Error(`Trop volumineux (${fmtSize(f.taille)} > ${fmtSize(RECU_MAX)})`);
+            return recus.lire(f);
+        });
     }
 
     // ── Dossiers entiers (FMT-04) ────────────────────────────

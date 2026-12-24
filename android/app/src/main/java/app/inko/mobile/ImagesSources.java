@@ -76,6 +76,7 @@ final class ImagesSources extends BridgeWebViewClient {
     public WebResourceResponse shouldInterceptRequest(WebView vue, WebResourceRequest demande) {
         String chemin = demande.getUrl().getPath();
         if (chemin != null && chemin.startsWith(PAGE_CBZ) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return pageRangee(chemin.substring(PAGE_CBZ.length()));
+        if (chemin != null && chemin.startsWith(OuverturePlugin.ADRESSE) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return fichierRecu(chemin.substring(OuverturePlugin.ADRESSE.length()));
         if (concerne(demande)) {
             try {
                 return chercher(demande.getUrl().toString());
@@ -124,6 +125,18 @@ final class ImagesSources extends BridgeWebViewClient {
         } catch (IOException | RuntimeException e) {
             Log.w("Inko", "Page rangée introuvable : " + quoi);
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Absente", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** MOB-23 : un livre confié par une autre application, lu sans copie. */
+    private WebResourceResponse fichierRecu(String numero) {
+        Map<String, String> entetes = new HashMap<>();
+        entetes.put("Cache-Control", "no-store");
+        try {
+            return new WebResourceResponse("application/octet-stream", null, 200, "OK", entetes, OuverturePlugin.ouvrir(contexte, numero));
+        } catch (IOException | RuntimeException e) {
+            Log.w("Inko", "Fichier reçu illisible", e);
+            return new WebResourceResponse("text/plain", "UTF-8", 404, "Absent", entetes, new ByteArrayInputStream(new byte[0]));
         }
     }
 

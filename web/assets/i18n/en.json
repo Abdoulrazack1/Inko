@@ -2822,6 +2822,8 @@
     "Téléchargement lancé — le système pourra l’effacer s’il manque de place.": "Download started. The system may erase it if space runs out.",
     "Aucune page n'a pu être téléchargée": "No page could be downloaded",
     "Aucune de ces séries n’a de chapitre en images à exporter": "None of these series has image chapters to export",
+    "Inko ne sait pas lire ce format.": "Inko can’t read this format.",
+    "L’application d’origine ne donne plus accès à ce fichier.": "The original app no longer gives access to this file.",
     "Format non pris en charge — EPUB, CBZ, CBR ou PDF.": "Unsupported format: EPUB, CBZ, CBR or PDF.",
     "a terminé": "finished",
     "a commencé": "started",

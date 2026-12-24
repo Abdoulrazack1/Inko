@@ -1,5 +1,8 @@
 package android.content;
 public class Intent {
+    public static final String ACTION_SEND_MULTIPLE = "android.intent.action.SEND_MULTIPLE";
+    public <T extends android.os.Parcelable> T getParcelableExtra(String name) { return null; }
+    public <T extends android.os.Parcelable> java.util.ArrayList<T> getParcelableArrayListExtra(String name) { return null; }
     public static final int FLAG_ACTIVITY_NEW_TASK = 268435456, FLAG_ACTIVITY_CLEAR_TOP = 67108864;
     public static final String ACTION_SEND = "android.intent.action.SEND";
     public static final String ACTION_VIEW = "android.intent.action.VIEW";
