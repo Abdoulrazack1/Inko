@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- UXD-131 : le haut du ciel des deux scènes (blocs.css, scene-nuit et
+         scene-ciel), derrière l'astre de l'écran de démarrage. -->
+    <color name="scene_nuit">#0d1b3e</color>
+    <color name="scene_jour">#f6ecd6</color>
+</resources>

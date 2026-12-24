@@ -19,23 +19,18 @@
     </style>
 
 
-    <!-- UXD-19 : l'écran de démarrage a le fond de la première page, et le kanji
-         dans la pastille de la marque : visible sur les quatre fonds. Celui du
-         manifeste sert au tout premier lancement ; ensuite, BarresPlugin dit au
-         système lequel montrer (Android 12 et plus). -->
-    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen.IconBackground">
-        <item name="windowSplashScreenBackground">@color/demarrage_sumi</item>
+    <!-- UXD-131 : l'écran de démarrage montre l'astre de la scène qui suit
+         (SceneDemarrage), sur la couleur de son ciel : la lune dans les thèmes
+         sombres, le soleil dans les clairs. Celui du manifeste sert au tout
+         premier lancement ; ensuite, BarresPlugin dit au système lequel montrer
+         (Android 12 et plus). -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/scene_nuit</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/demarrage_icone</item>
-        <item name="windowSplashScreenIconBackgroundColor">@color/colorPrimary</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
-    <style name="AppTheme.NoActionBarLaunch.Noir">
-        <item name="windowSplashScreenBackground">@color/demarrage_noir</item>
-    </style>
-    <style name="AppTheme.NoActionBarLaunch.Washi">
-        <item name="windowSplashScreenBackground">@color/demarrage_washi</item>
-    </style>
-    <style name="AppTheme.NoActionBarLaunch.Clair">
-        <item name="windowSplashScreenBackground">@color/demarrage_clair</item>
+    <style name="AppTheme.NoActionBarLaunch.Jour">
+        <item name="windowSplashScreenBackground">@color/scene_jour</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/demarrage_icone_jour</item>
     </style>
 </resources>

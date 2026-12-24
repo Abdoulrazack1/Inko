@@ -11,7 +11,7 @@ window.MHLecteur.barres = function (L) {
         const el = document.getElementById('readerPagesArea');
         if (!el) return;
         el.innerHTML = `<div class="reader-loading">
-            <div class="reader-loading-spinner"></div>
+            <div class="scene-attente" aria-hidden="true"></div>
             <div class="reader-loading-info">${MH.esc(msg)}</div>
         </div>`;
     }

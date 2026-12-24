@@ -2,6 +2,8 @@
    Même hauteur que la grande reprise : le squelette ne ment pas, et le jour
    où une lecture commence, elle prend exactement cette place. */
 .db-une { min-height: var(--rep-haut); overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 47%); align-items: center; --decor-texte: 56%; --decor-bout: .3; }
+/* UXD-131 : sans couvertures (pas encore, ou pas du tout), la librairie allumée. */
+.db-une:not([data-eventail]) { background: linear-gradient(90deg, rgba(var(--ombre), .62), rgba(var(--ombre), 0) 62%), var(--scene-soir) var(--scene-librairie) 100% 62% / cover no-repeat; }
 .db-texte { padding: var(--sp-6); max-width: 620px; }
 .db-texte h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-4xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
 .db-texte p { margin: var(--sp-3) 0 var(--sp-5); color: var(--text2); font-size: var(--t-l); }
@@ -30,6 +32,7 @@
 /* Au téléphone : l'éventail au-dessus, tenu par le bord du haut du texte. */
 @media (max-width: 640px) {
   .db-une { grid-template-columns: minmax(0, 1fr); grid-template-rows: 214px auto; align-items: end; --decor-texte: 100%; }
+  .db-une:not([data-eventail]) { background: linear-gradient(rgba(var(--ombre), 0) 150px, var(--scene-sol) 250px), var(--scene-sol) var(--scene-librairie) 100% -40px / 400px auto no-repeat; }
   .db-une .eventail { grid-row: 1; }
   .db-champ { max-width: none; }
   .db-texte { grid-row: 2; max-width: none; padding: var(--sp-4); }
@@ -43,4 +46,5 @@
   #dbGenres .se-genres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dbGenres li:nth-child(n + 9) { display: none; }
 }
+html[data-theme="contrast"] .db-une:not([data-eventail]), html[data-encre] .db-une:not([data-eventail]) { background: var(--affiche-fond); }
 html[data-encre] .db-champ .champ { border: 1px solid var(--text); }

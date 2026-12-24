@@ -48,6 +48,14 @@ test('les couches référencées existent vraiment', () => {
     }
 });
 
+test('rien ne passe devant les couches de l’icône', () => {
+    // `drawable-v24/` gagne sur `drawable/` dès Android 7. Le robot du gabarit
+    // Capacitor y restait : le kanji était juste, testé, et jamais affiché.
+    const devant = fs.readdirSync(RES).filter((d) => d.startsWith('drawable-'))
+        .flatMap((d) => fs.readdirSync(path.join(RES, d)).filter((f) => /^ic_launcher_/.test(f)).map((f) => `${d}/${f}`));
+    assert.deepEqual(devant, []);
+});
+
 test('aucun nom de ressource n’est ambigu entre drawable et color', () => {
     // `@drawable/x` et `@color/x` sont distincts pour Android, mais partager
     // le nom rend indéchiffrable ce que la chaîne de construction a retenu.

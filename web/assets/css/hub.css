@@ -10,8 +10,9 @@
 .hub-corps .hub-aide { font-size: var(--t-s); }
 
 /* Premier lancement : la marque, puis deux gestes. */
-.hub-affiche { position: relative; isolation: isolate; flex: 1 0 300px; display: flex; align-items: flex-end; overflow: hidden; padding: var(--sp-5) var(--page-cote); border-radius: 0 0 var(--r-feuille) var(--r-feuille); background: linear-gradient(155deg, var(--sceau), var(--sceau2)); color: var(--sur-couleur); }
-.hub-affiche::before { position: absolute; z-index: -1; top: 50%; right: -.1em; color: rgba(255,255,255,.22); font: 400 min(118vw, 520px)/1 'Yuji Boku', serif; pointer-events: none; transform: translateY(-58%); content: attr(data-signe); content: attr(data-signe) / ""; }
+.hub-affiche { position: relative; isolation: isolate; flex: 1 0 300px; display: flex; align-items: flex-end; overflow: hidden; padding: var(--sp-5) var(--page-cote); border-radius: 0 0 var(--r-feuille) var(--r-feuille); }
+/* Le dessin en haut, le titre dessous, sur le sol de la rue. */
+.hub-affiche.scene-librairie { background-color: var(--scene-sol); background-size: auto 78%; background-position: 86% 0; }
 .hub-affiche h1 { max-width: 5em; margin: 0; font-family: var(--font-head); font-size: clamp(44px, 13vw, 64px); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 #inko-accueil-autonome .hub-corps > p:first-child { margin-bottom: var(--sp-2); color: var(--text); font-size: var(--t-l); }
 #inko-accueil-autonome .hub-aide { margin-top: var(--sp-1); }
@@ -42,7 +43,9 @@
 @media (min-width: 700px), (orientation: landscape) {
   #inko-accueil-autonome { flex-direction: row; }
   .hub-affiche { flex: 0 0 44%; border-radius: 0 var(--r-feuille) var(--r-feuille) 0; }
-  .hub-affiche::before { font-size: 60vh; }
+  .hub-affiche h1 { font-size: 44px; }
   #inko-accueil-autonome .hub-corps { justify-content: center; margin: auto; }
 }
 html[data-theme="contrast"] .hub-form, html[data-encre] .hub-form { border: 1px solid var(--text); background: var(--bg); }
+/* Téléphone couché : le dessin remonte, le titre garde le sol de la rue. */
+@media (orientation: landscape) and (max-height: 520px) { .hub-affiche.scene-librairie { background-size: auto 84%; background-position: 86% -52px; } }

@@ -34,7 +34,7 @@ public class BarresPlugin extends Plugin {
 
     private static final String MEMOIRE = "inko_barres";
 
-    /** La page a annoncé son thème : l'écran de démarrage peut partir (UXD-19). */
+    /** La page a annoncé son thème : la scène de démarrage peut partir (UXD-19). */
     static volatile boolean pagePrete = false;
 
     /** Au lancement : le fond du dernier thème, avant que la page n'existe. */
@@ -47,12 +47,15 @@ public class BarresPlugin extends Plugin {
     }
 
     /** Le système garde ce choix : c'est lui qui dessine l'écran de démarrage. */
-    private static void choisirDemarrage(Activity activite, int fond, boolean sombre) {
+    private static void choisirDemarrage(Activity activite, boolean sombre) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-        int style = sombre ? R.style.AppTheme_NoActionBarLaunch : R.style.AppTheme_NoActionBarLaunch_Washi;
-        if (fond == Color.BLACK) style = R.style.AppTheme_NoActionBarLaunch_Noir;
-        else if (fond == Color.WHITE) style = R.style.AppTheme_NoActionBarLaunch_Clair;
-        activite.getSplashScreen().setSplashScreenTheme(style);
+        activite.getSplashScreen().setSplashScreenTheme(
+            sombre ? R.style.AppTheme_NoActionBarLaunch : R.style.AppTheme_NoActionBarLaunch_Jour);
+    }
+
+    /** Le dernier thème était-il sombre ? Oui au tout premier lancement, comme le style du manifeste. */
+    static boolean dernierSombre(Activity activite) {
+        return activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE).getBoolean("sombre", true);
     }
 
     @PluginMethod
@@ -72,7 +75,7 @@ public class BarresPlugin extends Plugin {
             if (getBridge() != null) getBridge().getWebView().setBackgroundColor(fond);
             activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE).edit()
                 .putInt("fond", fond).putBoolean("sombre", sombre).apply();
-            choisirDemarrage(activite, fond, sombre);
+            choisirDemarrage(activite, sombre);
             pagePrete = true;
             call.resolve();
         });

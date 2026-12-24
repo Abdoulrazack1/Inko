@@ -1,4 +1,4 @@
-// UXD-19 : l'écran de démarrage a le fond de la page qui suit, dans les quatre éditions.
+// UXD-19, UXD-131 : l'écran de démarrage mène à la scène, et la scène à la page.
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,27 +9,32 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 const RES = ['android', 'app', 'src', 'main', 'res', 'values'];
 const JAVA = ['android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile'];
 
-test('chaque fond de démarrage est un fond de la feuille de style', () => {
-    const fonds = new Set([...lire('web', 'assets', 'css', 'global.css').matchAll(/--bg:\s*(#[0-9a-f]{6})/gi)].map((m) => m[1].toLowerCase()));
-    const poses = [...lire(...RES, 'colors.xml').matchAll(/name="demarrage_\w+">(#[0-9a-f]{6})</gi)].map((m) => m[1].toLowerCase());
-    assert.equal(poses.length, 4);
-    for (const c of poses) assert.ok(fonds.has(c), `${c} n'est le fond d'aucune édition`);
+test('le fond de démarrage est le ciel de la scène qui suit, la même que sur le web', () => {
+    const css = lire('web', 'assets', 'css', 'blocs.css');
+    const java = lire(...JAVA, 'SceneDemarrage.java');
+    const xml = lire(...RES, 'scenes.xml');
+    for (const [couleur, jeton] of [['scene_nuit', 'nuit'], ['scene_jour', 'ciel']]) {
+        const hex = new RegExp(`name="${couleur}">#([0-9a-f]{6})<`).exec(xml)[1];
+        assert.match(css, new RegExp(`--scene-${jeton}: #${hex};`), couleur);
+        assert.ok(java.toLowerCase().includes('0xff' + hex), `${couleur} : la scène commence par une autre couleur`);
+    }
 });
 
 test('chaque style choisi par le code existe, et le premier est celui du manifeste', () => {
     const styles = lire(...RES, 'styles.xml');
     const java = lire(...JAVA, 'BarresPlugin.java');
     const choisis = new Set([...java.matchAll(/R\.style\.(AppTheme_NoActionBarLaunch\w*)/g)].map((m) => m[1].replace(/_/g, '.')));
-    assert.equal(choisis.size, 4);
+    assert.equal(choisis.size, 2, 'la nuit et le jour');
     for (const s of choisis) assert.ok(styles.includes(`name="${s}"`), s);
     assert.match(lire('android', 'app', 'src', 'main', 'AndroidManifest.xml'), /@style\/AppTheme\.NoActionBarLaunch"/);
 });
 
-test('l’écran attend la page, mais jamais indéfiniment', () => {
+test('la scène attend la page, mais jamais indéfiniment', () => {
     const activite = lire(...JAVA, 'MainActivity.java');
-    const installe = activite.indexOf('installSplashScreen(this)');
-    assert.ok(installe > 0 && installe < activite.indexOf('super.onCreate('), 'avant super.onCreate, sinon il est ignoré');
-    assert.match(activite, /!BarresPlugin\.pagePrete && [^;]*DEMARRAGE_MAX_MS/);
+    const installe = activite.indexOf('installSplashScreen(this)'), cree = activite.indexOf('super.onCreate(');
+    assert.ok(installe > 0 && installe < cree, 'avant super.onCreate, sinon il est ignoré');
+    assert.ok(activite.indexOf('SceneDemarrage.poser(') > cree, 'après super.onCreate : la fenêtre doit exister');
+    assert.match(lire(...JAVA, 'SceneDemarrage.java'), /!BarresPlugin\.pagePrete && [^;]*DEMARRAGE_MAX_MS/);
 });
 
 test('aucun commentaire XML ne contient deux tirets : Android refuserait de construire', () => {

@@ -40,6 +40,10 @@ const ALWAYS = [
     '/assets/aide.json',       // demandé par aide.js (HUB-02)
     '/assets/parcours.json',   // demandé par parcours-suivi.js, seul sur un téléphone (DEC-13)
     '/assets/img/icon.svg',
+    // UXD-131 : les scènes des attentes et des affiches (blocs.css), visibles hors ligne aussi.
+    '/assets/img/scenes/passage-nuit.svg', '/assets/img/scenes/passage-jour.svg',
+    '/assets/img/scenes/barque-nuit.svg', '/assets/img/scenes/barque-jour.svg',
+    '/assets/img/scenes/librairie.svg', '/assets/img/scenes/veillee.svg',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
     // ARC-01 : demandés par `MH.charger` (global.js).

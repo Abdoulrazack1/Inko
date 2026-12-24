@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.os.SystemClock;
 import android.view.KeyEvent;
 import android.webkit.WebSettings;
 import androidx.core.splashscreen.SplashScreen;
@@ -40,17 +39,12 @@ import com.getcapacitor.BridgeActivity;
  */
 public class MainActivity extends BridgeActivity {
 
-    /** Au-delà, l'écran de démarrage part même si la page n'a rien dit. */
-    private static final long DEMARRAGE_MAX_MS = 3000;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // UXD-19 : l'écran de démarrage reste jusqu'à ce que la page ait annoncé
-        // son thème. Sinon il s'efface sur une vue encore vide, donc blanche.
-        final long debut = SystemClock.uptimeMillis();
+        // L'écran du système ne sait montrer qu'un rond sur un aplat. Il part donc
+        // dès la première image, et SceneDemarrage prend la suite (UXD-131).
         BarresPlugin.pagePrete = false;
-        SplashScreen.installSplashScreen(this).setKeepOnScreenCondition(
-            () -> !BarresPlugin.pagePrete && SystemClock.uptimeMillis() - debut < DEMARRAGE_MAX_MS);
+        SplashScreen.installSplashScreen(this);
         Tls13.installer();   // avant la première requête de la page
         // Enregistré AVANT super.onCreate, et ce n'est pas un détail : c'est
         // `onCreate` qui construit le pont à partir du `Bridge.Builder`.
@@ -67,6 +61,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TelechargementPlugin.class);
         registerPlugin(VoixPlugin.class);
         super.onCreate(savedInstanceState);
+        SceneDemarrage.poser(this, !BarresPlugin.dernierSombre(this));
         annoncerTele();
         if (getBridge() != null) getBridge().setWebViewClient(new ImagesSources(getBridge(), this));
         BarresPlugin.auLancement(this, getBridge() == null ? null : getBridge().getWebView());

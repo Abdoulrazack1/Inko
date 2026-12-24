@@ -95,7 +95,7 @@ test('l’écran de démarrage Android ne porte plus le gabarit Capacitor', () =
     assert.match(styles, /windowSplashScreenAnimatedIcon">@drawable\/demarrage_icone</);
     // `<bitmap>` n'accepte qu'une image matricielle : un vecteur y laisserait un écran vide.
     const icone = fs.readFileSync(path.join(res, 'drawable', 'demarrage_icone.xml'), 'utf8');
-    assert.ok(!/<bitmap/.test(icone) && /@drawable\/splash_kanji/.test(icone));
+    assert.ok(!/<bitmap/.test(icone) && /<vector/.test(icone));
 });
 
 // ── Sans hub, on ne parle pas de « session expirée » ─────────

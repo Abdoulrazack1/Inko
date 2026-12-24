@@ -36,8 +36,9 @@
    que soit la couverture, même blanche.
    Les suivantes viennent dessous, chacune avec sa lecture et ses gestes. */
 .home-continue { --rep-haut: clamp(300px, 26vw, 360px); margin-bottom: clamp(40px, 5vw, 64px); }
-.cont-skel { height: var(--rep-haut); border-radius: var(--r-feuille); background: var(--bg2); animation: squelette-souffle 1.6s ease-in-out infinite; }
-.cont-skel--suite { height: 100px; margin-top: var(--sp-3); border-radius: var(--r-carte); }
+/* UXD-131 : la grande image arrive ; en attendant, la même place montre le passage (blocs.css). */
+.cont-skel { position: relative; height: var(--rep-haut); overflow: hidden; border-radius: var(--r-feuille); background: var(--scene-ciel) var(--scene-passage) 50% 62% / cover no-repeat; }
+.cont-skel--suite { height: 100px; background: var(--bg2); animation: squelette-souffle 1.6s ease-in-out infinite; margin-top: var(--sp-3); border-radius: var(--r-carte); }
 .reprise { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .rep-une {
   --text: var(--affiche-texte); --text2: var(--affiche-texte2); --border2: var(--affiche-trait);
