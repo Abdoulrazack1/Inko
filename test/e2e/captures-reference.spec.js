@@ -51,8 +51,15 @@ for (const [theme, nom, largeur] of EDITIONS) {
         await figer(page, 'light');
         await page.goto('/systeme.html', { waitUntil: 'load' });
         await page.locator('#syThemes').getByRole('button', { name: /** @type {string} */ (nom) }).click();
-        await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('#syFaits li')).toHaveCount(4);
+        // Les couvertures se chargent en approchant : la carte changeait de hauteur entre
+        // deux planches, et les images suivantes gagnaient ou perdaient une ligne.
+        await page.evaluate(() => Promise.all([...document.images].map((img) => {
+            img.loading = 'eager';
+            return img.complete ? null : new Promise((ok) => { img.onload = img.onerror = ok; });
+        })));
+        await page.waitForLoadState('networkidle');
+        await page.evaluate(() => document.fonts.ready);
         await page.mouse.move(0, 0);
         // Ce qui flotte passerait devant les planches les plus hautes.
         await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
