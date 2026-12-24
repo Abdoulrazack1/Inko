@@ -163,14 +163,27 @@ test('clic droit sur une carte : le menu ; Maj rend celui du navigateur', async 
     assert.match(p.texte('.mh-contexte'), /Ouvrir la série.*nouvel onglet.*Ranger dans une catégorie/s);
 });
 
-test('un simple rafraîchissement garde les cartes déjà posées ; un nouveau tri repart du début', async (t) => {
+test('400 séries : seules celles proches de l’écran sont posées, un rafraîchissement garde leurs éléments', async (t) => {
     const p = await ouvrir(t, 400);
-    await p.attendre(() => p.$('#libPlus'), 'le bouton « de plus »');
-    const avant = p.cartes().length;
-    p.$('#libPlus').click();
-    const apres = p.cartes().length;
-    assert.ok(apres > avant);
+    await p.attendre(() => p.$('#libGrid.gf'), 'la grille des grandes bibliothèques');
+    const avant = [...p.w.document.querySelectorAll('#libGrid .lib2-card')];
+    assert.ok(avant.length > 2 && avant.length < 100, `${avant.length} cartes posées`);
+    assert.ok(parseFloat(p.$('#libGrid .gf-cale').style.height) > 50000, 'la cale tient la place des autres');
     p.$('#libSearch').dispatchEvent(new p.w.Event('input', { bubbles: true }));   // même recherche : même liste
     await new Promise((r) => setTimeout(r, 400));
-    assert.ok(p.cartes().length >= apres, `${p.cartes().length} cartes au lieu de ${apres}`);
+    assert.deepEqual([...p.w.document.querySelectorAll('#libGrid .lib2-card')].map((c, i) => c === avant[i]), avant.map(() => true));
+    // Une recherche étroite repasse à la grille simple, et en revient.
+    const chercher = (q) => { p.$('#libSearch').value = q; p.$('#libSearch').dispatchEvent(new p.w.Event('input', { bubbles: true })); };
+    chercher('Série 39');
+    await p.attendre(() => p.cartes().length === 11 && !p.$('.gf-cale'), 'les onze séries 39');
+    chercher('');
+    await p.attendre(() => p.$('#libGrid.gf') && p.cartes()[0] === 'm1', 'la grande grille');
+});
+
+test('grande bibliothèque : si son script ne vient pas, toutes les cartes se posent quand même', async (t) => {
+    const p = await ouvrir(t, 340);
+    p.w.MH.charger = () => Promise.reject(new Error('hors ligne'));
+    delete p.w.MH.grilleFenetre;
+    const tri = p.$('#libSort'); tri.value = 'title'; tri.dispatchEvent(new p.w.Event('change', { bubbles: true }));
+    await p.attendre(() => p.cartes().length === 340, 'les 340 cartes');
 });

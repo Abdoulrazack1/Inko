@@ -495,9 +495,14 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 /* FEA-08 : plusieurs sources muettes, plusieurs bandeaux : pas collés. */
 .lib2-source-morte + .lib2-source-morte { margin-top: calc(-1 * var(--sp-4)); border-top: 0; }
 
-/* PER-13 : au-delà de 300 cartes, la suite vient au défilement ou par ce bouton. */
-.lib-plus { grid-column: 1 / -1; display: flex; justify-content: center; padding: var(--sp-4) 0; min-height: 1px; }
-.lib-plus:empty { padding: 0; }
+/* BIB-01 : au-delà de 300 séries, seules les rangées proches de l'écran existent ;
+   deux cales tiennent la place des autres. Peu de cartes, donc rien à estimer :
+   leur vraie hauteur est mesurée, et c'est la grille qui tient sa place. */
+.gf { overflow-anchor: none; }
+.gf-cale { grid-column: 1 / -1; flex: none; width: 100%; }
+.lib2-grid.gf .lib2-card { content-visibility: visible; }
+.gf .lib-groupe { margin-top: 0; padding-top: var(--sp-3); }
+.gf .lib-groupe:first-child { padding-top: 0; }
 
 /* UPD-07 : arrêter la vérification en cours. */
 .lib-scan-stop { margin-left: var(--sp-2); border: 0; background: none; color: var(--accent-text); font: inherit; font-size: var(--t-s); font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
