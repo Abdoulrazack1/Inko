@@ -218,6 +218,47 @@ fn lire_fichier(etat: tauri::State<Ouvertures>, chemin: String) -> Result<tauri:
     std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
 }
 
+/// Arrête le serveur, puis la MariaDB qu'il a lancée. Une seule fois : la
+/// fenêtre détruite et la sortie de l'app y passent toutes les deux.
+///
+/// La MariaDB embarquée survivrait au kill du sidecar (les handlers `exit` de
+/// node ne tournent pas sur TerminateProcess). On arrête UNIQUEMENT celle de
+/// nos resources, reconnue à son chemin (DESK-04) : jamais un MariaDB personnel
+/// de l'utilisateur. On attend la fin de la commande et on signale l'échec :
+/// sinon la base reste en mémoire et le port est occupé au lancement suivant.
+///
+/// Audit DESK-03 : elle n'est fournie que sur Windows (voir prep.js). Ailleurs
+/// l'app utilise une base externe qu'elle ne doit surtout pas arrêter.
+fn arreter_serveur(app: &tauri::AppHandle) {
+    let enfant = app
+        .try_state::<std::sync::Mutex<Option<tauri_plugin_shell::process::CommandChild>>>()
+        .and_then(|etat| etat.lock().ok().and_then(|mut g| g.take()));
+    let Some(enfant) = enfant else { return };
+    if let Err(e) = enfant.kill() { log(&format!("[inko] arrêt du serveur en échec : {e}")); }
+    #[cfg(windows)]
+    {
+        let Ok(resources) = app.path().resource_dir() else { return };
+        let base = resources.join("resources").join("mariadb").to_string_lossy().to_string();
+        // Une apostrophe se double dans une chaîne PowerShell ('C:\Users\L''ami\…').
+        let base = base.strip_prefix(r"\\?\").unwrap_or(&base).replace('\'', "''");
+        let commande = format!(
+            "Get-Process mariadbd -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -and $_.Path.StartsWith('{base}\\', 'OrdinalIgnoreCase') }} | Stop-Process -Force"
+        );
+        match std::process::Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", &commande])
+            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+            .output()
+        {
+            Ok(out) if !out.status.success() => log(&format!(
+                "[inko] arrêt de la MariaDB embarquée en échec : {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            )),
+            Err(e) => log(&format!("[inko] impossible de lancer l'arrêt de la MariaDB embarquée ({e})")),
+            _ => {}
+        }
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         // Doit etre enregistre EN PREMIER : c'est lui qui decide si ce
@@ -399,62 +440,13 @@ fn main() {
             }
             // Fermer une fenêtre de lecture ou de site n'arrête pas le serveur.
             if window.label() != fenetres::PRINCIPALE { return; }
-            if let tauri::WindowEvent::Destroyed = event {
-                // Arrête proprement le backend quand la fenêtre se ferme.
-                if let Some(state) = window
-                    .app_handle()
-                    .try_state::<std::sync::Mutex<Option<tauri_plugin_shell::process::CommandChild>>>()
-                {
-                    if let Ok(mut guard) = state.lock() {
-                        if let Some(child) = guard.take() {
-                            let _ = child.kill();
-                        }
-                    }
-                }
-                // La MariaDB embarquée survivrait au kill du sidecar (les
-                // handlers `exit` de node ne tournent pas sur TerminateProcess).
-                // On arrête UNIQUEMENT l'instance lancée depuis nos resources
-                // (jamais un MariaDB personnel de l'utilisateur).
-                //
-                // Audit DESK-04 : le filtrage par CHEMIN est essentiel — sans
-                // lui on tuerait le MariaDB personnel de l'utilisateur. Il
-                // reste donc, et PowerShell reste l'outil qui sait le faire
-                // simplement sur Windows.
-                // Ce qui changeait, c'est que le résultat était jeté (`let _ =`)
-                // ET que la commande était seulement `spawn()` : un échec ne
-                // laissait aucune trace, et la fenêtre pouvait se fermer avant
-                // que l'arrêt n'ait eu lieu. Conséquence : base encore en
-                // mémoire après fermeture, et port occupé au lancement suivant.
-                // On attend désormais la fin de la commande et on signale l'échec.
-                //
-                // Audit DESK-03 : la MariaDB embarquée n'est fournie que sur
-                // Windows (voir prep.js) — ce bloc n'a donc pas d'équivalent
-                // ailleurs, où l'app utilise une base externe qu'elle ne doit
-                // surtout pas arrêter.
-                #[cfg(windows)]
-                match std::process::Command::new("powershell")
-                    .args([
-                        "-NoProfile", "-NonInteractive", "-Command",
-                        "Get-Process mariadbd -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\\Inko\\resources\\mariadb\\*' } | Stop-Process -Force",
-                    ])
-                    .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
-                    .output()
-                {
-                    Ok(out) if !out.status.success() => eprintln!(
-                        "[inko] arrêt de la MariaDB embarquée en échec : {}",
-                        String::from_utf8_lossy(&out.stderr).trim()
-                    ),
-                    Err(e) => eprintln!(
-                        "[inko] impossible de lancer l'arrêt de la MariaDB embarquée ({e}). \
-                         Si le prochain démarrage signale un port occupé, termine « mariadbd » \
-                         depuis le gestionnaire des tâches."
-                    ),
-                    _ => {}
-                }
-            }
+            if let tauri::WindowEvent::Destroyed = event { arreter_serveur(window.app_handle()); }
         })
-        .run(tauri::generate_context!())
-        .expect("erreur au lancement d'Inko");
+        .build(tauri::generate_context!())
+        .expect("erreur au lancement d'Inko")
+        // `app.exit` sort sans détruire la fenêtre : l'arrêt ne tient donc pas à
+        // elle, sinon node gardait son port et l'app ne se rouvrait plus.
+        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); });
 }
 
 #[cfg(test)]
