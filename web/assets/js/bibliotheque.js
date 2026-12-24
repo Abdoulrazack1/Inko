@@ -476,7 +476,8 @@
                     MH.toast?.('Sauvegarde restaurée' + (ecartees ? ' — ' + ecartees : ''), ecartees ? 8000 : undefined);
                     if (ecartees) delaiRecharge = 7000;   // le temps de lire ce qui a été écarté
                 } else {
-                    await importerCsv(texte);
+                    await MH.charger('assets/js/bibliotheque-import.js');
+                    await window.MHImporterCsv(texte, favs);
                 }
                 setTimeout(() => window.location.reload(), delaiRecharge);
             } catch (e) {
@@ -532,65 +533,6 @@
             URL.revokeObjectURL(url);
             MH.toast?.('CSV téléchargé');
         });
-    }
-
-    // ── Import CSV (audit AMEL-34) ───────────────────────────
-    // Symétrique de l'export : mêmes colonnes, même séparateur. Il sert aussi à
-    // faire entrer une liste venue d'ailleurs (tableur, autre lecteur), d'où
-    // la tolérance sur l'ordre des colonnes et sur le séparateur (csv.js).
-    async function importerCsv(texte) {
-        await MH.charger('assets/js/csv.js');
-        const lignes = MH.lireCsv(texte);
-        if (lignes.length < 2) throw new Error('CSV vide ou sans données');
-        const entete = lignes[0].map(h => h.trim().toLowerCase());
-        const col = (...noms) => {
-            for (const n of noms) { const i = entete.indexOf(n); if (i >= 0) return i; }
-            return -1;
-        };
-        const iId = col('id', 'manga_id', 'mangaid');
-        const iTitre = col('titre', 'title', 'nom');
-        if (iId < 0 && iTitre < 0) {
-            throw new Error('colonnes attendues : au moins « id » ou « titre »');
-        }
-        const iSrc = col('source'), iStatut = col('statut', 'status'), iCat = col('categorie', 'category');
-
-        const entrees = lignes.slice(1).map(l => ({
-            mangaId: iId >= 0 ? (l[iId] || '').trim() : '',
-            title:   iTitre >= 0 ? (l[iTitre] || '').trim() : '',
-            source:  iSrc >= 0 ? (l[iSrc] || '').trim() : '',
-            status:  iStatut >= 0 ? (l[iStatut] || '').trim() : '',
-            category: iCat >= 0 ? (l[iCat] || '').trim() : '',
-        // Sans identifiant, on ne peut RIEN rattacher de façon fiable : deux
-        // œuvres peuvent porter le même titre sur deux sources. On ignore la
-        // ligne plutôt que de deviner et de créer un doublon.
-        })).filter(e => e.mangaId);
-
-        if (!entrees.length) throw new Error('aucune ligne exploitable (colonne « id » requise)');
-        const dejaLa = new Set(favs.map(f => String(f.mangaId)));
-        const nouvelles = entrees.filter(e => !dejaLa.has(String(e.mangaId)));
-
-        if (!await MH.confirm(
-            `${entrees.length} ligne(s) lue(s) : ${nouvelles.length} à ajouter, `
-            + `${entrees.length - nouvelles.length} déjà dans ta bibliothèque (statut et catégorie mis à jour).`,
-            { okText: 'Importer' })) return;
-
-        let ok = 0, ko = 0;
-        for (const e of entrees) {
-            try {
-                // `addFavorite(mangaId, meta)` — deux arguments, pas un objet.
-                // Lui passer un objet en premier a produit un favori dont
-                // l'identifiant valait littéralement « [object Object] »,
-                // découvert en testant l'aller-retour CSV.
-                await API.me.addFavorite(e.mangaId, {
-                    source: e.source || undefined,
-                    title:  e.title  || undefined,
-                });
-                if (e.status) await API.me.setLibrary(e.mangaId, e.status);
-                if (e.category) await API.me.setCategory(e.mangaId, e.category);
-                ok++;
-            } catch (err) { ko++; }
-        }
-        MH.toast?.(ko ? `${ok} importée(s), ${ko} en échec` : `${ok} série(s) importée(s)`);
     }
 
     /** Vue affichée après filtres (BIB-12), ou null avant le premier rendu. */
@@ -695,8 +637,7 @@
                 Object.entries(panels).forEach(([k, id]) => {
                     const el = document.getElementById(id); if (el) el.hidden = !(k === t);
                 });
-                if (t === 'updates') renderAVenir();     // FEA-18
-                if (t === 'updates') renderChronologie();
+                if (t === 'updates') rendreSorties();     // FEA-18
                 if (t === 'updates') window.MHNouveautes.categories(favsVisibles());   // MAJ-04
                 if (t === 'downloads') renderDownloads();
                 if (t === 'bookmarks') renderBookmarks();
@@ -827,7 +768,7 @@
             return;
         }
         // L'onglet « Mises à jour » a pu s'ouvrir avant l'arrivée des séries.
-        if (document.querySelector('.lib2-tab[data-tab="updates"].active')) { renderAVenir(); renderChronologie(); window.MHNouveautes.categories(favsVisibles()); }
+        if (document.querySelector('.lib2-tab[data-tab="updates"].active')) { rendreSorties(); window.MHNouveautes.categories(favsVisibles()); }
 
         // Rien à chercher, à trier ni à filtrer : la barre d'outils attend la première série.
         document.getElementById('tabLibrary').classList.toggle('sans-serie', !favs.length);
@@ -937,134 +878,10 @@
     // « Filtres actifs » avec des puces qu'on retire une à une. On reprend le
     // même geste ici : deux pages qui filtrent doivent se filtrer de la même
     // façon, sinon on réapprend à chaque écran.
-    // ── Vue chronologique : ce qui est sorti, tous titres confondus ──
-    // L'onglet « Mises à jour » rangeait par retard de lecture, et restait vide
-    // tant qu'on n'avait pas lancé de vérification. Or la date de la dernière
-    // sortie est déjà gardée sur chaque favori (migration 22) : on peut dire
-    // tout de suite ce qui est sorti aujourd'hui, hier, cette semaine.
-    const TRANCHES = [
-        { libelle: 'Aujourd’hui', jusqua: 0 },
-        { libelle: 'Hier', jusqua: 1 },
-        { libelle: 'Cette semaine', jusqua: 7 },
-        { libelle: 'Ce mois-ci', jusqua: 30 },
-    ];
-    /** Favoris sortis depuis 30 jours, par tranche, du plus récent au plus ancien. */
-    function grouperParSortie(liste, maintenant = new Date()) {
-        const minuit = new Date(maintenant); minuit.setHours(0, 0, 0, 0);
-        const joursDepuis = (d) => Math.max(0, Math.ceil((minuit - new Date(d)) / 86400000));
-        const datees = liste
-            .filter(f => f.latestAt && !Number.isNaN(new Date(f.latestAt).getTime()))
-            .filter(f => new Date(f.latestAt) <= maintenant)
-            .sort((a, b) => new Date(b.latestAt) - new Date(a.latestAt));
-        const groupes = TRANCHES.map(t => ({ libelle: t.libelle, items: [] }));
-        for (const f of datees) {
-            const j = joursDepuis(f.latestAt);
-            const i = TRANCHES.findIndex(t => j <= t.jusqua);
-            if (i >= 0) groupes[i].items.push(f);
-        }
-        return groupes.filter(g => g.items.length);
-    }
-    function renderChronologie() {
-        const el = document.getElementById('updChrono');
-        if (!el) return;
-        const groupes = grouperParSortie(favsOfKind());
-        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; el.removeAttribute('aria-labelledby'); return; }
-        el.hidden = false;
-        el.setAttribute('aria-labelledby', 'updChronoTitre');
-        el.innerHTML = `<h2 class="upd-chrono-titre" id="updChronoTitre">Sorti récemment</h2>`
-            + groupes.map((g, i) => `<div class="upd-chrono-groupe">
-                <div class="upd-chrono-tete"><h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
-                    ${g.items.some(f => unreadCount(f) !== 0) && API.isLoggedIn() ? `<button class="btn btn-ghost btn-sm" data-nouv="dl" data-groupe="${i}">Tout télécharger</button>
-                    <button class="btn btn-ghost btn-sm" data-nouv="lu" data-groupe="${i}">Tout marquer lu</button>` : ''}</div>
-                ${g.items.map(f => {
-                    const u = unreadCount(f);
-                    const unit = MH.unitLabel(f.source, { short: true });
-                    return `<a class="upd-chrono-ligne" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
-                        <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
-                        <span class="upd-chrono-meta">${f.lastChapter != null ? `${MH.esc(unit)} ${MH.esc(String(f.lastChapter))}` : ''}${u > 0 ? ` · <strong>${u} non lu${u > 1 ? 's' : ''}</strong>` : ''} · ${MH.esc(MH.relTime(f.latestAt))}</span>
-                    </a>`;
-                }).join('')}
-            </div>`).join('');
-        // MAJ-01 : agir sur tout un groupe.
-        window.MHNouveautes.brancher(el, groupes.map(g => ({ items: g.items.map(f => ({ mangaId: f.mangaId, source: f.source, title: titreLisible(f), cover: f.cover, nonLus: unreadCount(f) })) })), (ids, lus) => {
-            ids.forEach(id => {
-                const avant = updatesByManga[id], f = favs.find(x => x.mangaId === id);
-                if (lus) { avantLecture.set(id, { avant, nonLus: f?.unreadCount }); updatesByManga[id] = { unreadCount: 0, latest: avant?.latest, hasNew: false }; if (f) f.unreadCount = 0; return; }
-                const a = avantLecture.get(id);
-                if (a?.avant) updatesByManga[id] = a.avant; else delete updatesByManga[id];
-                if (f) f.unreadCount = a?.nonLus;
-            });
-            render(); renderChronologie();
-        });
-    }
-    const avantLecture = new Map();   // pour « Annuler » : le compte de non-lus d'avant
-
-    // ── FEA-18 : à venir — la prochaine sortie, estimée ──────────
-    // Le rythme de parution est déjà mesuré sur chaque favori (migration 27 :
-    // écart médian entre les dix dernières sorties, « hebdo » ou « mensuel »
-    // quand il est régulier). Dernière sortie + écart = la prochaine, à un
-    // jour ou deux près. On ne l'affiche QUE pour un rythme régulier : pour
-    // une série irrégulière ou à l'arrêt, une date serait une invention.
-    //
-    // Une sortie attendue et pas encore vue passe « En retard », mais pas
-    // indéfiniment : au-delà d'un écart entier de retard, la série est
-    // probablement en pause, et la garder ici serait du bruit.
-    const TRANCHES_AVENIR = [
-        { libelle: 'En retard', jusqua: -1 },
-        { libelle: 'Aujourd’hui', jusqua: 0 },
-        { libelle: 'Demain', jusqua: 1 },
-        { libelle: 'Cette semaine', jusqua: 7 },
-        { libelle: 'Dans deux semaines', jusqua: 14 },
-    ];
-    const RYTHMES_DATABLES = new Set(['hebdo', 'mensuel']);
-    /** Sorties attendues dans les 14 jours, par tranche, la plus proche d'abord. */
-    function grouperAVenir(liste, maintenant = new Date()) {
-        const JOUR = 86400000;
-        const minuit = new Date(maintenant); minuit.setHours(0, 0, 0, 0);
-        const groupes = TRANCHES_AVENIR.map(t => ({ libelle: t.libelle, items: [] }));
-        const datees = [];
-        for (const f of liste || []) {
-            if (!RYTHMES_DATABLES.has(f.rythme) || !(f.rythmeJours > 0)) continue;
-            if (f.status === 'completed' || f.status === 'dropped') continue;
-            const derniere = new Date(f.latestAt).getTime();
-            if (!Number.isFinite(derniere)) continue;
-            const attendu = new Date(derniere + f.rythmeJours * JOUR);
-            const jourAttendu = new Date(attendu); jourAttendu.setHours(0, 0, 0, 0);
-            const dans = Math.round((jourAttendu - minuit) / JOUR);
-            if (dans < 0 && -dans > f.rythmeJours) continue;   // probablement en pause
-            datees.push({ f, attendu, dans });
-        }
-        datees.sort((a, b) => a.attendu - b.attendu);
-        for (const d of datees) {
-            const i = TRANCHES_AVENIR.findIndex(t => (t.jusqua < 0 ? d.dans < 0 : d.dans <= t.jusqua));
-            if (i >= 0) groupes[i].items.push({ ...d.f, attendu: d.attendu.toISOString(), dans: d.dans });
-        }
-        return groupes.filter(g => g.items.length);
-    }
-    function renderAVenir() {
-        const el = document.getElementById('updAVenir');
-        if (!el) return;
-        const groupes = grouperAVenir(favsOfKind());
-        if (!groupes.length) { el.hidden = true; el.innerHTML = ''; el.removeAttribute('aria-labelledby'); return; }
-        el.hidden = false;
-        el.setAttribute('aria-labelledby', 'updAVenirTitre');
-        el.innerHTML = `<div class="upd-chrono-tete"><h2 class="upd-chrono-titre" id="updAVenirTitre">À venir</h2><a class="btn btn-ghost btn-sm" href="calendrier.html">Voir le calendrier</a></div>
-            <p class="upd-avenir-note">Estimé d’après le rythme des dernières sorties, à un jour ou deux près.</p>`
-            + groupes.map(g => `<div class="upd-chrono-groupe">
-                <h3 class="upd-chrono-tranche">${MH.esc(g.libelle)} <span class="cnt">${g.items.length}</span></h3>
-                ${g.items.map(f => {
-                    const unit = MH.unitLabel(f.source, { short: true });
-                    const suivant = f.lastChapter != null && Number.isFinite(Number(f.lastChapter)) ? `${unit} ${Math.floor(Number(f.lastChapter)) + 1} · ` : '';
-                    const quand = f.dans < 0 ? `attendu le ${MH.date(f.attendu)}` : `vers le ${MH.date(f.attendu)}`;
-                    return `<a class="upd-chrono-ligne" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
-                        <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy" decoding="async">
-                        <span class="upd-chrono-nom">${MH.esc(titreLisible(f))}</span>
-                        <span class="upd-chrono-meta">${MH.esc(suivant)}<span>${MH.esc(quand)}</span> · <span>${MH.esc(libelleRythme(f))}</span></span>
-                    </a>`;
-                }).join('')}
-            </div>`).join('');
-    }
+    /** « À venir » et « Sorti récemment » : amenés par l'onglet Mises à jour. */
+    const rendreSorties = () => MH.charger('assets/js/bibliotheque-sorties.js').then(() => window.MHSorties.rendre({
+        liste: favsOfKind, unreadCount, titreLisible, libelleRythme, rendre: render, nouveautes: updatesByManga, get favs() { return favs; },
+    })).catch((e) => MH.err?.('bibliotheque.js', e));
 
     const RYTHMES = { hebdo: [0, 'Chaque semaine'], mensuel: [1, 'Chaque mois'], irregulier: [2, 'Irrégulier'], arret: [3, 'À l’arrêt'] };
     function ordreRythme(f) { return RYTHMES[f.rythme]?.[0] ?? 4; }
@@ -1840,17 +1657,26 @@
     // `barre` : dans la barre ; « large » : seulement quand elle a la place.
     // Tout ce qui n'y est pas visible se retrouve derrière « Plus ».
     const ACTIONS_LOT = [
-        { id: 'lu', ico: 'coches', libelle: 'Marquer lu', barre: true, act: () => bulkLu() },                          // BIB-06
-        { id: 'telecharger', ico: 'download', libelle: 'Télécharger', barre: true, act: () => bulkTelecharger() },
+        { id: 'lu', ico: 'coches', libelle: 'Marquer lu', barre: true, act: () => surLot('lu') },                          // BIB-06
+        { id: 'telecharger', ico: 'download', libelle: 'Télécharger', barre: true, act: () => surLot('telecharger') },
         { id: 'liste', ico: 'bookmark', libelle: 'Ajouter à une liste', mot: 'Liste', barre: true, act: () => ajouterAUneListe(seriesChoisies()) },   // UXD-76
-        { id: 'categorie', ico: 'folder', libelle: 'Ranger dans une catégorie', mot: 'Catégorie', barre: 'large', act: () => bulkCategory() },      // AMEL-33
-        { id: 'statut', ico: 'book', libelle: 'Changer le statut', act: (el) => bulkStatus(el) },
-        { id: 'etiquettes', ico: 'pin', libelle: 'Étiquettes', act: () => bulkEtiquettes() },                          // FEA-21
-        { id: 'exporter', ico: 'upload', libelle: 'Exporter en tableau', act: () => bulkExporter() },
+        { id: 'categorie', ico: 'folder', libelle: 'Ranger dans une catégorie', mot: 'Catégorie', barre: 'large', act: () => surLot('categorie') },      // AMEL-33
+        { id: 'statut', ico: 'book', libelle: 'Changer le statut', act: (el) => surLot('statut', el) },
+        { id: 'etiquettes', ico: 'pin', libelle: 'Étiquettes', act: () => surLot('etiquettes') },                          // FEA-21
+        { id: 'exporter', ico: 'upload', libelle: 'Exporter en tableau', act: () => surLot('exporter') },
         // Une source qui meurt emporte des dizaines de séries.
         { id: 'migrer', ico: 'refresh', libelle: 'Changer de source', act: () => bulkMigrer() },
-        { id: 'retirer', ico: 'corbeille', libelle: 'Retirer', danger: true, barre: true, act: () => bulkDelete() },
+        { id: 'retirer', ico: 'corbeille', libelle: 'Retirer', danger: true, barre: true, act: () => surLot('retirer') },
     ];
+    /** L'action elle-même arrive au premier geste (bibliotheque-actions.js). */
+    async function surLot(quoi, el) {
+        try { await MH.charger('assets/js/bibliotheque-actions.js'); } catch (e) { MH.toastErreur(e); return; }
+        await window.MHActionsLot({
+            selected, STATUS, menuPres, seriesChoisies, setSelectMode, render, renderFilters, renderCatTabs, renderSummary, renderBulkBar, loadLibrary, choisirCategorie,
+            get favs() { return favs; }, set favs(l) { favs = l; }, get lus() { return readByManga; }, set lus(l) { readByManga = l; },
+            garderCategorie(nom) { if (!categoriesPerso.includes(nom)) { categoriesPerso.push(nom); sauverCategories(); } },
+        })[quoi](el);
+    }
     async function agirSurLot(id, el) {
         if (!selected.size) { MH.toast('Choisis d’abord des séries'); return; }
         if (id !== 'plus') return ACTIONS_LOT.find((a) => a.id === id)?.act(el);
@@ -1937,87 +1763,6 @@
         const all = document.getElementById('bulkAll');
         if (all) { const ids = affichees(); all.textContent = ids.length && ids.every(id => selected.has(id)) ? 'Aucune' : `Tout (${ids.length})`; }
     }
-    // Progression des actions groupées (audit N50) — réutilise le compteur de la barre
-    function bulkProgress(done, total) {
-        const c = document.getElementById('bulkCount');
-        if (c) c.textContent = `${done} / ${total}…`;
-    }
-    // Retrait en lot (audit DAT-03, incident du 9 novembre) : un seul appel,
-    // tout ou rien, et un « Annuler ». La question dit quand TOUTE la
-    // bibliothèque est visée — « retirer 497 série(s) » ne le disait pas.
-    async function bulkDelete() {
-        if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
-        const ids = [...selected];
-        const tout = ids.length > 1 && ids.length >= favs.length;
-        const ok = await MH.confirm(
-            tout ? `Retirer TOUTE ta bibliothèque (${ids.length} séries sur ${favs.length}) ?`
-                : `Retirer ${ids.length} série(s) de ta bibliothèque ?`,
-            { title: 'Retirer de la bibliothèque', danger: true, okText: tout ? `Retirer les ${ids.length}` : 'Retirer' });
-        if (!ok) return;
-        const compte = document.getElementById('bulkCount');
-        if (compte) compte.textContent = `Retrait de ${ids.length}…`;
-        let lot = null;
-        let retires = ids;
-        try {
-            const r = await API.me.removeFavorites(ids);
-            lot = r && r.lot;
-        } catch (e) {
-            if (e.status !== 404) { MH.toastErreur(e); renderSummary(); return; }
-            // un PC pas encore mis à jour n'a pas le retrait en lot : un par un,
-            // en ne comptant que ce qui a réellement été retiré
-            retires = [];
-            let done = 0;
-            for (const id of ids) {
-                bulkProgress(++done, ids.length);
-                try { await API.me.removeFavorite(id); retires.push(id); }
-                catch (x) { window.MH?.err?.('bibliotheque.js', x); }
-            }
-        }
-        const partis = new Set(retires.map(String));
-        favs = favs.filter(f => !partis.has(String(f.mangaId)));
-        try { const set = await MH.getFavSet?.(); partis.forEach(id => set?.delete(id)); } catch (e) { window.MH?.err?.('bibliotheque.js', e); }
-        window.Storage?.cacheLibrary?.(favs);
-        if (!favs.length) window.Storage?.clearLibraryCache?.();   // vidée à la demande : le miroir suit
-        setSelectMode(false);
-        renderSummary(); renderFilters(); render();
-        const message = `${partis.size} série(s) retirée(s)` + (partis.size < ids.length ? ` — ${ids.length - partis.size} en échec` : '');
-        if (lot && MH.annuler) {
-            MH.annuler(message, {
-                surAnnulation: async () => {
-                    const r = await API.me.restaurerCorbeille({ lot });
-                    await loadLibrary();
-                    renderSummary(); renderFilters(); render();
-                    MH.toast?.(`${r.restaures} série(s) remise(s) dans ta bibliothèque`);
-                },
-            });
-        } else MH.toast?.(message);
-    }
-    function bulkStatus(el) {
-        menuPres(el, `Statut de ${selected.size} série${selected.size > 1 ? 's' : ''}`, Object.keys(STATUS).map((s) => ({ ico: ICONES_STATUT[s], libelle: STATUS[s][0], act: () => poserStatut(s) })));
-    }
-    const ICONES_STATUT = { reading: 'book', completed: 'check', planned: 'bookmark', paused: 'pause', dropped: 'interdit' };
-    // Audit N50 : un retour arrière, plutôt qu'une question à chaque fois.
-    async function poserStatut(statut) {
-        const avant = seriesChoisies().filter((f) => f.status !== statut).map((f) => [f, f.status || 'planned']);
-        const poser = async (paires) => {
-            let faits = 0;
-            for (const [f, s] of paires) {
-                bulkProgress(++faits, paires.length);   // retour visuel (audit N50)
-                try { await API.me.setLibrary(f.mangaId, s); f.status = s; } catch (e) { /* on continue */ }
-            }
-            renderCatTabs(); renderFilters(); render();
-        };
-        await poser(avant.map(([f]) => [f, statut]));
-        setSelectMode(false);
-        const changees = avant.filter(([f]) => f.status === statut);
-        if (!avant.length) { MH.toast('Ces séries ont déjà ce statut'); return; }
-        MH.annuler(changees.length < avant.length ? `${changees.length} séries sur ${avant.length} ont changé de statut` : `${changees.length} série${changees.length > 1 ? 's' : ''} : ${STATUS[statut][0]}`,
-            { surAnnulation: () => poser(changees) });
-    }
-
-    // ── Marquer lu, télécharger, exporter (BIB-06) ─────────────
-    // Le travail vit dans `bibliotheque-lot.js` ; ici, la sélection et le
-    // retour à l'écran.
     function seriesChoisies() {
         return [...selected].map(id => favs.find(f => f.mangaId === id)).filter(Boolean);
     }
@@ -2026,114 +1771,6 @@
         try { await MH.charger('assets/js/ajout-liste.js'); } catch (e) { MH.toast('Listes indisponibles hors ligne'); return; }
         MH.ajouterSeriesAListe(series.map((f) => ({ id: f.mangaId, source: f.source, title: f.title, cover: f.cover })));
     }
-    async function bulkLu() {
-        const series = seriesChoisies();
-        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
-        if (!await MH.confirm(`Marquer lus tous les chapitres de ${series.length} série(s) ?`, { okText: 'Marquer lu' })) return;
-        let bilan;
-        try { await MH.charger('assets/js/bibliotheque-lot.js'); bilan = await window.MHLot.marquerLus(series, { surProgres: bulkProgress }); }
-        catch (e) { MH.toastErreur(e); renderBulkBar(); return; }
-        try { readByManga = await API.me.readChapters(); } catch (e) { /* l'affichage se rattrapera au prochain chargement */ }
-        setSelectMode(false);
-        render();
-        const message = bilan.chapitres
-            ? `${bilan.chapitres} chapitre(s) marqué(s) lu(s) dans ${bilan.series} série(s)` + (bilan.echecs ? ` — ${bilan.echecs} en échec` : '')
-            : (bilan.echecs ? `Aucun chapitre marqué — ${bilan.echecs} série(s) en échec` : 'Ces séries étaient déjà entièrement lues');
-        if (!bilan.chapitres) { MH.toast?.(message); return; }
-        MH.bandeau(message, {
-            action: 'Annuler', duree: 8000,
-            onAction: async () => {
-                try {
-                    await window.MHLot.annulerMarquage(bilan.annulation);
-                    readByManga = await API.me.readChapters();
-                    render();
-                    MH.toast?.('Marquage annulé');
-                } catch (e) { MH.toastErreur(e); }
-            },
-        });
-    }
-    async function bulkTelecharger() {
-        const series = seriesChoisies();
-        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
-        try { await MH.charger('assets/js/bibliotheque-lot.js'); } catch (e) { MH.toastErreur(e); return; }
-        const n = await window.MHLot.choisirQuantite(series.length);
-        if (n === null || n === undefined) return;
-        let bilan;
-        try { bilan = await window.MHLot.telecharger(series, n, { surProgres: bulkProgress }); }
-        catch (e) { MH.toastErreur(e); renderBulkBar(); return; }
-        setSelectMode(false);
-        const morceaux = [bilan.ajoutes ? `${bilan.ajoutes} chapitre(s) en file d'attente` : 'Aucun nouveau chapitre à télécharger'];
-        if (bilan.romans) morceaux.push(`${bilan.romans} roman(s) à télécharger depuis leur lecteur`);
-        if (bilan.echecs) morceaux.push(`${bilan.echecs} série(s) en échec`);
-        MH.bandeau(morceaux.join(' — '), bilan.ajoutes ? { action: 'Voir la file', onAction: () => { location.href = 'downloads.html'; } } : {});
-    }
-    async function bulkExporter() {
-        const series = seriesChoisies();
-        if (!series.length) { MH.toast?.('Rien de sélectionné'); return; }
-        try { await MH.charger('assets/js/bibliotheque-lot.js'); } catch (e) { MH.toastErreur(e); return; }
-        const statuts = Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v[0]]));
-        const n = window.MHLot.exporter(series, { statuts, lus: readByManga || {} });
-        MH.toast?.(`${n} série(s) exportée(s) en tableau`);
-    }
-
-    // ── Catégorie en masse (audit AMEL-33) ───────────────────
-    // `favorites.category` alimente déjà les puces de filtrage et s'affiche sur
-    // les cartes, mais ne pouvait être posée QUE série par série depuis la
-    // fiche. Ranger 358 séries à la main n'est pas une option ; c'est
-    // exactement ce à quoi sert la sélection multiple.
-    // ── Étiquettes en masse (audit FEA-21) ───────────────────
-    // « à-relire, prêté » ajoute ; « -prêté » retire. Le serveur rend les
-    // étiquettes sous leur forme unique (minuscules, sans #) : c'est celle-là
-    // qu'on applique localement, pour que l'affichage et la base concordent.
-    async function bulkEtiquettes() {
-        if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
-        const saisie = await MH.prompt(`Étiquettes pour ${selected.size} série(s), séparées par des virgules. Un moins devant en retire une (ex. à-relire, -prêté).`,
-            { title: 'Étiquettes', placeholder: 'à-relire, prêté', okText: 'Appliquer' });
-        if (saisie === null || !String(saisie).trim()) return;
-        const morceaux = String(saisie).split(/[,;]/).map(x => x.trim()).filter(Boolean);
-        const ajouter = morceaux.filter(x => !x.startsWith('-'));
-        const retirer = morceaux.filter(x => x.startsWith('-')).map(x => x.slice(1));
-        const ids = [...selected];
-        try {
-            const r = await API.me.etiquettes(ids, ajouter, retirer);
-            ids.forEach(id => {
-                const f = favs.find(x => x.mangaId === id);
-                if (!f) return;
-                const apres = (f.etiquettes || []).filter(t => !(r.retirer || []).includes(t));
-                for (const a of (r.ajouter || [])) if (!apres.includes(a)) apres.push(a);
-                f.etiquettes = apres.slice(0, 12);
-            });
-            window.Storage?.cacheLibrary?.(favs);
-            MH.toast?.(`Étiquettes mises à jour sur ${r.count} série(s)`);
-        } catch (e) { MH.toastErreur?.(e); return; }
-        setSelectMode(false);
-        render();
-    }
-
-    async function bulkCategory() {
-        if (!selected.size) { MH.toast?.('Rien de sélectionné'); return; }
-        // On CHOISIT parmi les catégories existantes (retaper un nom à
-        // l'identique créait des doublons à une faute près), ou on en crée une.
-        const cat = await choisirCategorie(selected.size);
-        if (cat === undefined) return;   // annulé (≠ null, qui retire)
-        const valeur = String(cat || '').trim();
-
-        const ids = [...selected];
-        let ko = 0;
-        try {
-            // Une seule requête pour toute la sélection (avant : une par série).
-            await API.me.setCategoryBulk(ids, valeur || null);
-            ids.forEach(id => { const f = favs.find(x => x.mangaId === id); if (f) f.category = valeur || null; });
-            if (valeur && !categoriesPerso.includes(valeur)) { categoriesPerso.push(valeur); sauverCategories(); }
-        } catch (e) { ko = ids.length; MH.toastErreur?.(e); }
-        window.Storage?.cacheLibrary?.(favs);
-        MH.toast?.(ko ? `${ids.length - ko} rangée(s), ${ko} en échec`
-            : valeur ? `${ids.length} série(s) rangée(s) dans « ${valeur} »`
-                : `Catégorie retirée de ${ids.length} série(s)`);
-        setSelectMode(false);
-        renderFilters(); render();
-    }
-
     // ── Catégories ─────────────────────────────────────────
     /** Rend le nom choisi, null pour « sans catégorie », undefined si annulé. */
     function choisirCategorie(nb) {
@@ -2439,8 +2076,7 @@
                     const f = favs.find(x => x.mangaId === u.mangaId);
                     if (f && u.latest?.publishedAt) { f.latestAt = u.latest.publishedAt; f.lastChapter = u.latest.chapter; }
                 });
-                renderAVenir();
-                renderChronologie();
+                rendreSorties();
 
                 if (!ups.length && !fails.length) {
                     MH.poserEtatVide(listEl, {

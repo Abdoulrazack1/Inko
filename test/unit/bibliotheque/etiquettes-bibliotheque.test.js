@@ -26,7 +26,7 @@ test('chaque étiquette est un bouton, échappé, qui remplit la recherche', () 
     const B = lire('web', 'assets', 'js', 'bibliotheque.js');
     assert.match(B, /class="lib2-tag" data-tag="\$\{MH\.esc\(t\)\}"/);
     assert.match(B, /champ\.value = '#' \+ tag\.dataset\.tag; render\(\);/);
-    assert.match(lire('web', 'assets', 'js', 'bibliotheque.js'), /id: 'etiquettes', ico: 'pin', libelle: 'Étiquettes', act: \(\) => bulkEtiquettes\(\)/);
-    assert.match(B, /const retirer = morceaux\.filter\(x => x\.startsWith\('-'\)\)\.map\(x => x\.slice\(1\)\);/);
+    assert.match(lire('web', 'assets', 'js', 'bibliotheque.js'), /id: 'etiquettes', ico: 'pin', libelle: 'Étiquettes', act: \(\) => surLot\('etiquettes'\)/);
+    assert.match(lire('web', 'assets', 'js', 'bibliotheque-actions.js'), /const retirer = morceaux\.filter\(x => x\.startsWith\('-'\)\)\.map\(x => x\.slice\(1\)\);/);
     assert.match(lire('web', 'assets', 'js', 'api.js'), /etiquettes: +\(mangaIds, ajouter = \[\], retirer = \[\]\) => request\('POST', '\/me\/favorites\/etiquettes'/);
 });

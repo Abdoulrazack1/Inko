@@ -13,7 +13,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque-sorties.js'), 'utf8');
 const i = SRC.indexOf('    const TRANCHES = [');
 const j = SRC.indexOf('    function renderChronologie(');
 // eslint-disable-next-line no-new-func
@@ -47,6 +47,8 @@ test('au-delà de 30 jours, sans date ou daté dans le futur : hors de la chrono
 });
 
 test('la vue s\'affiche dès l\'ouverture de l\'onglet et suit la vérification', () => {
-    assert.match(SRC, /if \(t === 'updates'\) renderChronologie\(\);/);
-    assert.match(SRC, /if \(f && u\.latest\?\.publishedAt\) \{ f\.latestAt = u\.latest\.publishedAt;/);
+    const PAGE = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+    assert.match(PAGE, /if \(t === 'updates'\) rendreSorties\(\);/);
+    assert.match(SRC, /renderAVenir\(\); renderChronologie\(\);/);
+    assert.match(PAGE, /if \(f && u\.latest\?\.publishedAt\) \{ f\.latestAt = u\.latest\.publishedAt;/);
 });
