@@ -146,7 +146,8 @@ function textesDeScript(code) {
         if (n.type === 'CallExpression') {
             // Le nom appelé, pas son code : une IIFE contient tout le fichier.
             const appel = n.callee.type === 'Identifier' ? n.callee.name : n.callee.type === 'MemberExpression' ? `${n.callee.object.name || ''}.${n.callee.property.name || ''}` : '';
-            if (/^console\.|(^|\.)err$|Error$|^RegExp$|\.(querySelector(All)?|matches|closest|test)$/.test(appel)) return;
+            // `listeDeMots` : le vocabulaire que lit un programme, pas une phrase à montrer.
+            if (/^console\.|(^|\.)err$|Error$|^RegExp$|^listeDeMots$|\.(querySelector(All)?|matches|closest|test)$/.test(appel)) return;
         }
         if (n.type === 'NewExpression' && n.callee.name === 'RegExp') return;
         if (n.type === 'AssignmentExpression' && n.left.property?.name === 'className') return;

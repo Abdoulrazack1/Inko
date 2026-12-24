@@ -31,7 +31,7 @@ test('au bureau : une grande couverture entière sur son décor, quatre cartes d
     await expect(rangees.first().locator('img')).toHaveCount(0);
     expect(await rangees.first().locator('.rep-couv').evaluate((l) => getComputedStyle(l).backgroundImage)).toContain('radial-gradient');
     // Chaque rangée ouvre SA lecture ; le grand bouton ne change jamais de série.
-    await expect(page.getByRole('link', { name: 'Reprendre Troisième, Chap. 3 · page 4 / 20' })).toHaveAttribute('href', /ab2/);
+    await expect(page.getByRole('link', { name: 'Reprendre Troisième Chap. 3 · page 4 / 20' })).toHaveAttribute('href', /ab2/);
     await rangees.nth(1).hover();
     await expect(page.locator('.rep-lire')).toHaveAttribute('href', /ab0/);
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE });

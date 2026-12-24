@@ -14,6 +14,7 @@
 (function () {
     'use strict';
 
+    const PRES = ['carnet', 'definir', 'traduire'];   // les actions du lecteur qui ne se cachent pas sous « ⋯ »
     const COULEURS = [['jaune', 'Jaune'], ['vert', 'Vert'], ['bleu', 'Bleu'], ['rose', 'Rose']];
     const CITATION_MIN = 12;
     const CITATION_MAX = 600;
@@ -397,11 +398,11 @@
                 mot && ['garder', 'Garder ce mot', () => garderMot(rect, plage, mot)],
                 long && ['annoter', 'Annoter', () => annoter(rect, [plage], couper(texte), '', derniere(), (note, c) => surligner(texte, c, note))],
                 texte.length >= CITATION_MIN && ['citer', 'Copier', () => citer(couper(texte))],
-                ...suppl.filter(([k]) => k === 'definir' || k === 'traduire'),
+                ...suppl.filter(([k]) => PRES.includes(k)),
             ].filter(Boolean);
             const derriere = [
                 texte.length >= CITATION_MIN && ['partager', 'Partager', () => partager(couper(texte))],
-                ...suppl.filter(([k]) => k !== 'definir' && k !== 'traduire'),
+                ...suppl.filter(([k]) => !PRES.includes(k)),
             ].filter(Boolean);
             const b = poserBarre(rect, `${long ? boutonsCouleur() : ''}${boutonsActions(devant)}
                 ${derriere.length ? `<button type="button" class="sel-plus" aria-label="Autres actions" aria-expanded="false">${icone('plus')}</button><span class="sel-suite" hidden>${boutonsActions(derriere)}</span>` : ''}`,
@@ -468,7 +469,8 @@
             }
             if (barre?.dataset.passage) fermerBarre();
         }, true);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && barre) { e.stopPropagation(); fermerBarre(); } }, true);
+        // Une feuille ouverte depuis la barre passe d'abord : Échap la ferme, elle.
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && barre) { if (!document.querySelector('.mh-feuille')) e.stopPropagation(); fermerBarre(); } }, true);
 
         // ── Retrouver ─────────────────────────────────────────
         /** Va au passage `id` : dans ce chapitre, ou dans le sien. */

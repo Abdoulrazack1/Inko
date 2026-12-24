@@ -598,3 +598,40 @@ li.nv-trad { list-style: none; margin: 0 0 .6em; }
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .42);
   border-top: 1px solid rgba(255, 255, 255, .18); border-bottom: 1px solid rgba(255, 255, 255, .18);
 }
+
+/* ── ROM-17 : le carnet des personnages ──
+   L'index au dos d'un livre : le nom, où on l'a vu en dernier, et la phrase
+   qui le présente. Il se lit, donc il prend la police de lecture. */
+.carnet { display: grid; gap: var(--sp-5); }
+.carnet > *, .carnet p { margin: 0; }
+.carnet-tete { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
+.carnet-tete h2 { flex: 1 1 0; min-width: 0; margin: 0; font-family: var(--font-read, Georgia, serif); font-size: var(--t-2xl); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.carnet-tete h2:focus { outline: none; }
+.carnet-tete .carnet-types { flex-basis: 100%; }
+.carnet-retour { display: grid; place-items: center; width: 40px; height: 40px; margin-left: calc(-1 * var(--sp-2)); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--text2); cursor: pointer; }
+.carnet-retour:hover { background: var(--bg3); color: var(--text); }
+.carnet-types { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.carnet-liste { margin: 0 calc(-1 * var(--sp-3)); padding: 0; list-style: none; }
+.carnet-liste button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-0) var(--sp-4); width: 100%; padding: var(--sp-3); border: 0; border-radius: var(--r-feuille); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.carnet-liste button:hover { background: var(--bg3); }
+.carnet-liste b { font-family: var(--font-read, Georgia, serif); font-size: var(--t-l); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.carnet-ou { max-width: 11em; overflow: hidden; color: var(--text3); font-size: var(--t-s); line-height: 1.7; text-overflow: ellipsis; white-space: nowrap; }
+.carnet-phrase { grid-column: 1 / -1; display: -webkit-box; overflow: hidden; color: var(--text2); font-size: var(--t-m); line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.carnet-vide, .carnet-formes, .carnet-avant p { color: var(--text2); font-size: var(--t-m); line-height: 1.5; }
+.carnet .carnet-formes { margin-top: calc(-1 * var(--sp-4)); color: var(--text3); }
+.carnet-avant { display: grid; justify-items: start; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-feuille); background: var(--bg3); }
+.carnet-avant p { font-variant-numeric: tabular-nums; }
+.carnet-note, .carnet-gestes label { display: grid; gap: var(--sp-1); font-size: var(--t-s); font-weight: 600; }
+.carnet-note textarea { min-height: 68px; resize: vertical; }
+.carnet-extraits { display: grid; gap: var(--sp-1); margin: 0 calc(-1 * var(--sp-3)); }
+.carnet-extrait { display: grid; gap: var(--sp-1); width: 100%; padding: var(--sp-3); border: 0; border-radius: var(--r-feuille); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.carnet-extrait:hover { background: var(--bg3); }
+.carnet-extrait small { color: var(--text3); font-size: var(--t-s); }
+.carnet-extrait > span { font-family: var(--font-read, Georgia, serif); font-size: var(--t-l); line-height: 1.5; }
+.carnet-presence figcaption { margin-top: var(--sp-2); color: var(--text3); font-size: var(--t-s); }
+.carnet-bande { display: flex; align-items: flex-end; gap: var(--sp-0); height: 36px; border-bottom: 1px solid var(--border2); }
+.carnet-bande i { flex: 1 1 0; max-width: 14px; border-radius: var(--r-trait) var(--r-trait) 0 0; background: var(--accent); }
+.carnet-gestes { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); }
+.carnet-gestes label { flex: 1 1 220px; }
+/* Le paragraphe qu'on vient de rejoindre. */
+.nv-repere { border-radius: var(--r-trait); background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); transition: background var(--transition3), box-shadow var(--transition3); }
