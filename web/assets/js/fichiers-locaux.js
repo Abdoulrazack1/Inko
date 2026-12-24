@@ -62,7 +62,7 @@
         req.onerror = () => ko(req.error);
     });
 
-    const id = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const id = () => 'f' + Date.now().toString(36) + crypto.getRandomValues(new Uint16Array(2)).join('');
 
     // Le format se déduit de l'extension : c'est ce que fait déjà le serveur,
     // et `localreader.js` s'en sert pour choisir son moteur de rendu.
