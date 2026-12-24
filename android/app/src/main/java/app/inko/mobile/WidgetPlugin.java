@@ -38,16 +38,24 @@ public class WidgetPlugin extends Plugin {
 
     private final ExecutorService reseau = Executors.newSingleThreadExecutor();
 
-    /** La lecture en cours. Les phrases se composent ici : la langue est celle du téléphone. */
+    /** La langue choisie dans Inko : les widgets se repeignent si elle change. */
+    @PluginMethod
+    public void langue(PluginCall call) {
+        String code = call.getString("code", "");
+        if (code.matches("[a-z]{2}(-[A-Za-z]{2,8})?") && !code.equals(Widgets.prefs(getContext()).getString(Widgets.LANGUE, ""))) {
+            Widgets.prefs(getContext()).edit().putString(Widgets.LANGUE, code).apply();
+            for (String t : Widgets.TYPES) Widgets.repeindre(getContext(), t);
+        }
+        call.resolve();
+    }
+
+    /** La lecture en cours. Les phrases se composent en peignant : la langue peut changer entre-temps. */
     @PluginMethod
     public void majReprise(PluginCall call) {
-        Context ctx = getContext();
         String ch = call.getString("chapitre", "");
         int page = call.getInt("page", 0), pages = call.getInt("pages", 0), pct = call.getInt("pct", 0);
-        String ou = ch.isEmpty() ? "" : ctx.getString(R.string.widget_chapitre, ch);
-        String detail = pages > 0 ? ctx.getString(R.string.widget_page, page, pages) : pct > 0 ? pct + " %" : "";
         try {
-            JSONObject e = new JSONObject().put("t", call.getString("titre", "")).put("s", ou + (ou.isEmpty() || detail.isEmpty() ? "" : " · ") + detail)
+            JSONObject e = new JSONObject().put("t", call.getString("titre", "")).put("ch", couper(ch, 24)).put("page", page).put("pages", pages)
                     .put("l", call.getString("lien", "")).put("c", call.getString("cle", ""))
                     .put("p", pages > 0 ? Math.round(100f * page / pages) : pct);
             range(call, Widgets.REPRISE, new JSONObject().put("entrees", new JSONArray().put(e)));
