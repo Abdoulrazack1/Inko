@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 test('importer : une adresse collée devient un livre, un refus est dit', async ({ page }) => {
     let passe = 0;
     await page.route('**/api/library/import/adresse', (r) => (passe++ ? r.fulfill({ status: 415, json: { error: 'Cette adresse ne mène pas à un livre ni à un manga qu’Inko sache lire.' } })
-        : r.fulfill({ body: Buffer.from('%PDF-1.4 essai'), headers: { 'X-Nom-Fichier': 'Mon%20livre.pdf', 'Content-Type': 'application/octet-stream' } })));
+        : r.fulfill({ body: Buffer.from('%PDF-1.4\n1 0 obj << >> endobj'), headers: { 'X-Nom-Fichier': 'Mon%20livre.pdf', 'Content-Type': 'application/octet-stream' } })));
     await page.goto('/import.html');
     await expect(page.locator('#imLien')).toBeHidden();
     // La page écoute le collage une fois son script lancé : on recolle s'il le faut.
