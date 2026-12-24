@@ -83,21 +83,20 @@ test('ajouter un dictionnaire, définir un mot sans réseau, le retirer', async 
     try {
         await selectionner(page, 'plaines');
         await page.locator('#novelSelBar [data-sel="definir"]').click();
-        const article = page.locator('.dico-article');
+        const article = page.locator('.dico-fiche');
         await expect(article).toContainText('Grande étendue de pays plat.');
         await expect(article).toContainText('Petit Larousse de test');
         expect(await page.evaluate(() => window.piege)).toBeUndefined();
         await expect(article).not.toContainText('piege');
         await expect(article.locator('script, b')).toHaveCount(0);
-        // Un mot trouvé se garde (STA-10) : la feuille se ferme au clavier.
-        await expect(page.locator('.mh-feuille.ouverte')).toBeVisible();
+        // Un mot trouvé se garde (STA-10) ; la fiche se ferme au clavier.
         await page.keyboard.press('Escape');
         await expect(article).toHaveCount(0);
 
         await selectionner(page, 'immenses');
         await page.locator('#novelSelBar [data-sel="definir"]').click();
-        await expect(page.locator('.dico-article')).toContainText('n’est dans aucun de tes dictionnaires');
-        await fermer(page);
+        await expect(page.locator('.dico-fiche')).toContainText('n’est dans aucun de tes dictionnaires');
+        await page.keyboard.press('Escape');
     } finally { await context.setOffline(false); }
 
     await ouvrirGestion(page);
