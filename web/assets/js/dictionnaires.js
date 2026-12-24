@@ -200,7 +200,7 @@
         // L'écriture dit la langue mieux que la liste, laissée sur « Français » par qui ne la voit pas.
         const f = await formes(), echantillon = entrees.filter((_, i) => i % Math.ceil(entrees.length / 200) === 0).map((e) => e[0]).join(' ');
         const parle = yomitan?.langue || f.langueDe(echantillon, langue || '');
-        const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const id = 'd' + Date.now().toString(36) + crypto.getRandomValues(new Uint16Array(2)).join('');
         const fiche = { id, nom: info.nom, mots: yomitan ? yomitan.mots : entrees.length, types: info.types, langue: parle, ajouteLe: Date.now(), octets: yomitan ? yomitan.octets : dict.length, ...(yomitan ? { format: 'yomitan' } : {}) };
         const index = { cles: entrees.map(e => e[0]), off: Float64Array.from(entrees, e => e[1]), len: Uint32Array.from(entrees, e => e[2]) };
         await tx(['dicos', 'index', 'donnees'], 'readwrite', (d, i, o) => {
