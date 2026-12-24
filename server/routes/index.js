@@ -570,6 +570,13 @@ router.post  ('/me/notes',                auth.authRequired, schema({ ...NOTE, m
     chapterId: T.id(), chapterNum: T.numero(), page: T.nombre() }), Notes.createNote);
 router.put   ('/me/notes/:id',            auth.authRequired, schema({ ...NOTE, pinned: T.ou(T.booleen(), T.entier(0, 1)) }), Notes.updateNote);
 router.delete('/me/notes/:id',            auth.authRequired, Notes.deleteNote);
+// STA-07 : le journal se tient à jour ailleurs. Un dossier du hub se choisit depuis sa machine.
+const Ailleurs = require('../lib/journal-ailleurs');
+router.get   ('/me/journal/ailleurs',               auth.authRequired, Ailleurs.voir);
+router.put   ('/me/journal/ailleurs/dossier',       auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({ chemin: T.texte(1024).requis() }), Ailleurs.relierDossier);
+router.put   ('/me/journal/ailleurs/readwise',      auth.authRequired, relayLimiter, schema({ jeton: T.texte(200).requis(), adresse: T.texte(300) }), Ailleurs.relierReadwise);
+router.post  ('/me/journal/ailleurs/:type/envoyer', auth.authRequired, relayLimiter, schema({}), Ailleurs.maintenant);
+router.delete('/me/journal/ailleurs/:type',         auth.authRequired, Ailleurs.delier);
 
 router.get   ('/me/ratings',              auth.authRequired, User.getMyRatings);
 // FIC-14 : début, fin et relectures d'une série, à côté de la note et de l'avis.

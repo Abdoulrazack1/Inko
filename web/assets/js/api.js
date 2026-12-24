@@ -1331,6 +1331,11 @@
                                               },
             notesStats:       ()           => get('/me/notes/stats'),
             journalActivite:  (jours = 60) => get('/me/journal/activite?jours=' + jours),
+            // STA-07 : le journal dans un dossier du hub ou dans Readwise.
+            journalAilleurs:  ()           => get('/me/journal/ailleurs'),
+            journalRelier:    (type, v)    => put('/me/journal/ailleurs/' + type, type === 'dossier' ? { chemin: v } : { jeton: v, adresse: location.origin }),
+            journalEnvoyer:   (type)       => post('/me/journal/ailleurs/' + type + '/envoyer', {}),
+            journalDelier:    (type)       => del('/me/journal/ailleurs/' + type),
             imageNote:        (id)         => get('/me/notes/' + encodeURIComponent(id) + '/image'),   // STA-08
             addNote:          (payload)    => post('/me/notes', payload),
             updateNote:       (id, payload) => put('/me/notes/' + encodeURIComponent(id), payload),

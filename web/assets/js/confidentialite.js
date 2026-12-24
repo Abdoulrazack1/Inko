@@ -20,6 +20,7 @@
         [/(^|\.)mangadex\.org$/, 'MangaDex (couvertures des tomes)'],
         [/(^|\.)(kitsu\.app|shikimori\.io|bgm\.tv|mangabaka\.org)$/, 'Suivi de tes lectures'],
         [/(^|\.)(discord\.com|telegram\.org|ntfy\.sh)$/, 'Notifications'],
+        [/(^|\.)readwise\.io$/, 'Journal (Readwise)'],
         [/(^|\.)googleapis\.com$/, 'Connexion avec Google'],
     ];
     const racineDe = (h) => h.split('.').slice(-2).join('.');

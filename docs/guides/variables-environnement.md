@@ -84,6 +84,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `SOURCE_CONCURRENCY` | appels simultanés vers une même source (`4`) |
 | `SOURCE_ESPACEMENT_FOND_MS` | écart minimal entre deux appels de fond (scan des nouveautés) à une même source (`500`, EXT-16) |
 | `METRICS_TOKEN` | jeton (16 caractères au moins) qu’un collecteur Prometheus présente en `Authorization: Bearer` pour lire `/api/instance/metrics` ; sans lui, réservé aux administrateurs (OPS-04) |
+| `JOURNAL_AILLEURS_ATTENTE_MS` | délai entre une note écrite et son envoi vers le dossier ou Readwise (`30000`) |
 | `NOTIF_SORTANTE_URL` | relaie les notifications des administrateurs vers ntfy, Gotify ou un webhook (FEA-30) |
 | `NOTIF_SORTANTE_FORMAT` | `json` (défaut), `ntfy` ou `gotify` |
 | `NOTIF_SORTANTE_JETON` | jeton du canal sortant (ntfy : Bearer ; Gotify : clé d’application) |
