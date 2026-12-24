@@ -41,11 +41,11 @@
     const attentes = [];
     /** Les scripts de la rubrique, une fois. Un script qui manque n'empêche pas les autres. */
     function ouvrir(groupe) {
-        const scripts = SCRIPTS.get(groupe);
-        if (!scripts) return Promise.resolve();
+        const rubrique = [...SCRIPTS].find(([nom]) => nom === groupe);
+        if (!rubrique) return Promise.resolve();
         if (!demandes.has(groupe)) {
             const erreurs = [];
-            demandes.set(groupe, Promise.all(scripts().map((p) => p.catch((e) => { erreurs.push(e); }))).then(() => {
+            demandes.set(groupe, Promise.all(rubrique[1]().map((p) => p.catch((e) => { erreurs.push(e); }))).then(() => {
                 // Coupure en route : la prochaine ouverture essaie à nouveau.
                 if (erreurs.length) { demandes.delete(groupe); MH.err?.('parametres-rubriques.js', erreurs[0]); }
                 pretes.add(groupe);
