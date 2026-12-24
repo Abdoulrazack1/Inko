@@ -1106,6 +1106,15 @@ Dans l'application Android, ouvre **Téléchargements › Rangement des chapitre
 
 Les chapitres déjà téléchargés restent dans l'application tant que tu ne touches pas **Déplacer**. Inko lit directement dans les fichiers : si tu les renommes ou les déplaces, il ne les retrouve plus. Carte retirée, les nouveaux chapitres restent dans l'application et rien ne se perd. Supprimer un chapitre dans Inko supprime aussi son fichier.
 
+## Continuer quand le serveur est éteint
+<!-- thème : Fichiers et hors ligne -->
+
+Dans un navigateur, tes données vivent sur l'ordinateur qui fait tourner Inko. S'il est éteint ou injoignable, la bibliothèque, l'historique, le journal, les listes et les statistiques s'affichent comme la dernière fois que tu les as ouverts sur cet appareil. Un message en bas dit de quand ils datent.
+
+Tu peux continuer : suivre une série ou la retirer, la ranger dans une liste, écrire, corriger ou effacer une note, poser un signet. Ces gestes se voient tout de suite et partent au retour du serveur. Créer une liste, chercher dans les sources et ouvrir un chapitre non téléchargé attendent, eux, qu'il revienne.
+
+La copie reste sur ton appareil ; te déconnecter l'efface. Dans l'application Android, tout cela marche déjà sans ordinateur.
+
 ## Emporter de la lecture pour un voyage
 <!-- thème : Fichiers et hors ligne -->
 

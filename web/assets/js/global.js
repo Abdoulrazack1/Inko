@@ -2296,6 +2296,18 @@
         };
         window.addEventListener('api:error', surPanneServeur);
         window.addEventListener('api:retour', () => { if (bandeau) surRetour(); });
+        // DL-10 : la page montre ce qu'on savait la dernière fois ; dire de quand ça date.
+        window.addEventListener('api:copie', (e) => {
+            const el = document.getElementById('mh-hors-ligne');
+            if (!el || el.firstElementChild) return;
+            const quand = document.createElement('div');
+            for (const t of ['Dernière mise à jour :', window.MH.relTime(/** @type {CustomEvent} */ (e).detail.le)]) {
+                const s = document.createElement('span');
+                s.textContent = t;
+                quand.append(s, ' ');
+            }
+            el.append(quand);
+        });
         if (navigator.onLine === false && !pageDeLecture) {
             // Ce bloc peut tourner après DOMContentLoaded (script en fin de
             // page, ou appelé depuis initPage) : ne pas attendre un événement
