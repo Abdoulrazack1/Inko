@@ -5668,6 +5668,9 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(.+) chapitre en 12 mois$", "$1 chapter in 12 months"],
+      ["^(.+) chapitre lu en (.+) jours? de lecture$", "$1 chapter read over $2 day of reading"],
+      ["^(.+) chapitres lus en (.+) jour de lecture$", "$1 chapters read over $2 day of reading"],
       ["^(.+) limite les demandes\\. Réessaie dans un instant\\.$", "$1 is limiting requests. Try again in a moment."],
       ["^(\\d+) voix : (.+)$", "$1 voices: $2"],
       ["^Voix de (\\S+)$", "Voices from $1"],

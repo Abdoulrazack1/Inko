@@ -471,12 +471,14 @@
     function demander(s, quoi, suite, p, nombre) {
         if (quoi === 'chapters') {
             const c = /^([^/]+)\/(pages|text)$/.exec(suite);
-            return c && s[c[2]] ? s[c[2]](decodeURIComponent(c[1])) : undefined;
+            const lire = c && (c[2] === 'text' ? s.text : s.pages);
+            return lire ? lire(decodeURIComponent(c[1])) : undefined;
         }
         const filters = Object.fromEntries([...p].filter(([k]) => !['q', 'title', 'limit', 'offset', 'prio'].includes(k)));
         const exclus = liste1([...p.getAll('excludedTags'), ...p.getAll('excludedTags[]')]);
         const page = { limit: nombre('limit', 20), offset: nombre('offset', 0) };
-        if (suite === 'popular' || suite === 'latest') return s[suite]({ ...filters, ...page });
+        if (suite === 'popular') return s.popular({ ...filters, ...page });
+        if (suite === 'latest') return s.latest({ ...filters, ...page });
         if (suite === 'search') return s.search({ q: p.get('q') || p.get('title') || '', ...page, filters }).then((r) => sansExclus(r, exclus));
         if (suite === 'tags') return s.tags();
         const d = /^([^/]+)(\/chapters)?$/.exec(suite);

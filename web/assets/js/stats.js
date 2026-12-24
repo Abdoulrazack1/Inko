@@ -389,7 +389,7 @@
         const legende = sources.map(s => `<li><i style="--teinte:${couleur[s]}"></i>${MH.esc(nomSource(s))} <b>${MH.nombre(somme(d.bySource[s]))}</b></li>`).join('');
 
         hote.innerHTML = `<div class="st-panel">
-            <h2>Lectures par source <span class="st-compte">${MH.nombre(d.total)} chapitres en 12 mois</span></h2>
+            <h2>Lectures par source <span class="st-compte">${MH.nombre(d.total)} chapitre${d.total > 1 ? 's' : ''} en 12 mois</span></h2>
             <div class="sd-barres" aria-hidden="true">${colonnes}</div>
             <ul class="st-legende">${legende}</ul>
             ${parFormat.Romans && parFormat.Scans ? `<p class="st-note">Format : ${Math.round((parFormat.Scans / totalFormat) * 100)} % de scans, ${Math.round((parFormat.Romans / totalFormat) * 100)} % de romans</p>` : ''}
@@ -511,7 +511,7 @@
             ['Chapitres lus', MH.nombre(chapitres)],
             ['Jours de lecture', MH.nombre(jours.length) + ` sur ${jourDeLAnnee()}`],
             ['Meilleure journée', `${dateLisible(meilleur)} · ${hm[meilleur]} chapitre${hm[meilleur] > 1 ? 's' : ''}`],
-            ['Mois le plus dense', `${nomMois} · ${MH.nombre(parMois[moisFort])} chapitres`],
+            ['Mois le plus dense', `${nomMois} · ${MH.nombre(parMois[moisFort])} chapitre${parMois[moisFort] > 1 ? 's' : ''}`],
             ['Plus longue série', `${stats.streak?.longest || 0} jours d’affilée`],
         ];
         // FEA-23 : la même matière, gardée pour l'image (titres résolus au clic).
@@ -522,7 +522,7 @@
         };
         const texte = [
             `Ma rétrospective Inko ${annee}`,
-            `${MH.nombre(chapitres)} chapitres lus en ${jours.length} jours de lecture`,
+            `${MH.nombre(chapitres)} chapitre${chapitres > 1 ? 's lus' : ' lu'} en ${jours.length} jour${jours.length > 1 ? 's' : ''} de lecture`,
             `Meilleure journée : ${hm[meilleur]} chapitre${hm[meilleur] > 1 ? 's' : ''} · mois le plus dense : ${nomMois}`,
             `Plus longue série : ${stats.streak?.longest || 0} jours d’affilée`,
             top.length ? 'Top séries : ' + top.map(([id, n]) => `${titreDe(id)} (${n})`).join(', ') : '',

@@ -19,16 +19,19 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..');
 const PAQUET = path.join(RACINE, 'mobile', 'www');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
-let serveur, base;
+let serveur, base, pages = [];
 
 test.beforeAll(async () => {
     execFileSync(process.execPath, ['scripts/mobile/build-mobile-www.js'], { cwd: RACINE, stdio: 'ignore' });
-    const fichiers = new Set(fs.readdirSync(PAQUET, { recursive: true }).map((f) => '/' + String(f).replace(/\\/g, '/')));
+    // Lu une fois pour toutes : une autre construction peut vider le dossier pendant l'essai.
+    const fichiers = new Map(fs.readdirSync(PAQUET, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+        .map((f) => path.join(f.parentPath, f.name)).map((f) => ['/' + path.relative(PAQUET, f).replace(/\\/g, '/'), fs.readFileSync(f)]));
+    pages = [...fichiers.keys()].map((f) => f.slice(1)).filter((f) => !f.includes('/'));
     serveur = http.createServer((q, r) => {
         const u = new URL(q.url, 'http://x').pathname;
-        if (!fichiers.has(u) || !path.extname(u)) { r.writeHead(404); r.end(); return; }
+        if (!fichiers.has(u)) { r.writeHead(404); r.end(); return; }
         r.writeHead(200, { 'content-type': TYPES[path.extname(u)] || 'application/octet-stream' });
-        r.end(fs.readFileSync(path.join(PAQUET, u)));
+        r.end(fichiers.get(u));
     });
     await new Promise((ok) => { serveur.listen(0, '127.0.0.1', () => ok()); });
     base = `http://localhost:${serveur.address().port}`;
@@ -59,7 +62,7 @@ async function ouvrir(browser) {
 test('les sources du paquet sont toutes là, et un livre se lit jusqu’au texte', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     await page.goto(`${base}/sources.html`);
-    const attendues = Object.keys(JSON.parse(fs.readFileSync(path.join(PAQUET, 'extensions', 'hashes.json'), 'utf8')));
+    const attendues = Object.keys(JSON.parse(fs.readFileSync(path.join(RACINE, 'extensions-community', 'hashes.json'), 'utf8')));
     const vues = await page.evaluate(async () => (await window.API.sources.list()).map((s) => [s.id, s.type]));
     expect(vues.map(([id]) => id).sort()).toEqual([...attendues].sort());
     expect(new Set(vues.map(([, t]) => t)).size).toBeGreaterThan(1);
@@ -79,7 +82,7 @@ test('aucune page ne parle d’un serveur en panne, ne réclame un fichier absen
     test.setTimeout(90000);
     const ctx = await ouvrir(browser);
     // Leurs exemples montrent exprès une erreur, ou elles existent pour dire que le réseau manque.
-    const file = fs.readdirSync(PAQUET).filter((f) => f.endsWith('.html') && !['systeme.html', 'offline.html'].includes(f));
+    const file = pages.filter((f) => f.endsWith('.html') && !['systeme.html', 'offline.html'].includes(f));
     const constats = [];
     await Promise.all([1, 2, 3].map(async () => {
         while (file.length) {

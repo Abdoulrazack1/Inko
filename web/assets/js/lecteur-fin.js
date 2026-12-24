@@ -8,7 +8,7 @@ window.MHLecteur = window.MHLecteur || {};
 window.MHLecteur.fin = function (L) {
     'use strict';
     const MH = window.MH, API = window.API;
-    const couverture = () => MH.cover(L.manga.coverThumb, L.manga.cover);
+    const couverture = () => MH.cover(L.manga.coverThumb, L.manga.cover, MH.placeholderCover(L.manga.id));
     const fiche = () => `serie.html?id=${encodeURIComponent(L.manga.id)}&source=${encodeURIComponent(API.sources.current)}`;
 
     /** La carte. `c` : quand, titre, sous, note, bouton {texte, href, id}, second, signe [idéogramme, teinte], couv. */
