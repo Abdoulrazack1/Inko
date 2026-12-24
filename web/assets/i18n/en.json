@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le titre ou l’identifiant des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois et n’est pas gardé ; les jetons restent chiffrés sur le hub, ou dans la mémoire privée de l’application si tu n’as pas de PC, et ne voyagent pas dans l’export.": "The title or ID of the series you follow, your status, progress and rating. A password is used once and not kept; tokens stay encrypted on the hub, or in the app’s private storage if you have no PC, and are not part of the export.",
+    "Ton téléphone, sans PC": "Your phone, without a PC",
+    "Relie ton PC pour avoir aussi des profils séparés à la maison, des limites pour les enfants, le partage avec le foyer et le suivi sur MyAnimeList ou Shikimori.": "Connect your PC to also get separate profiles at home, limits for children, sharing with the household and tracking on MyAnimeList or Shikimori.",
+    "Ce service de suivi demande un PC connecté.": "This tracking service needs a connected PC.",
     "Avec un PC": "With a PC",
     "Relie ton PC pour avoir aussi des profils séparés à la maison, des limites pour les enfants, le partage avec le foyer et le suivi sur MyAnimeList, Kitsu ou MangaUpdates.": "Connect your PC to also get separate profiles at home, limits for children, sharing with the household and tracking on MyAnimeList, Kitsu or MangaUpdates.",
     "L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable. Il apporte aussi la lecture sur liseuse et les flux RSS.": "The app works on its own. Paired with your PC, it exchanges your library, progress, read chapters and notes whenever the PC is reachable. The PC also brings e-reader access and RSS feeds.",
@@ -5795,6 +5799,9 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(.+) a refusé la demande : (.+)\\.$", "$1 refused the request: $2."],
+      ["^(.+) a refusé la demande \\(HTTP (\\d+)\\)\\.$", "$1 refused the request (HTTP $2)."],
+      ["^(.+) est injoignable\\. Vérifie ta connexion internet\\.$", "$1 can’t be reached. Check your internet connection."],
       ["^Téléchargement… (\\d+) %$", "Downloading… $1%"],
       ["^(AniList|MangaDex|MangaUpdates) limite les demandes\\. Réessaie dans une minute\\.$", "$1 is limiting requests. Try again in a minute."],
       ["^(AniList|MangaDex|MangaUpdates) ne répond pas pour le moment\\.$", "$1 is not responding right now."],

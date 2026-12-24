@@ -52,14 +52,26 @@ function pont() {
     const anilist = (q) => (q.includes('TRENDING') ? { montent: { media: [1, 2, 3, 4].map((n) => oeuvre(n, 'Tendance ' + n)) }, nouvelles: { media: [oeuvre(9, 'Toute neuve')] } }
         : q.includes('MediaSeason') ? { Page: { media: [{ id: 50, format: 'TV', relations: { edges: [{ relationType: 'SOURCE', node: oeuvre(51, 'Adaptée') }] } }] } }
             : { Media: { id: 60, title: { romaji: 'Candide' }, coverImage: {}, recommendations: { nodes: [{ mediaRecommendation: { id: 61, title: { romaji: 'Zadig' }, coverImage: {} } }] } } });
+    // Un faux MangaUpdates : ce qu'on lui envoie se relit dans `muTrace`.
+    const mangaupdates = (methode, chemin, corps, entetes) => {
+        const rendre = (status, x) => ({ status, headers: { 'Content-Type': 'application/json' }, data: x });
+        if (chemin === '/account/login') return corps.password === 'bon' ? rendre(200, { context: { session_token: 'jeton-mu', uid: 42 } }) : rendre(401, {});
+        if (chemin === '/series/search') return rendre(200, { results: [{ record: { series_id: 77, title: 'Candide', year: 1759 } }] });
+        if (entetes.Authorization !== 'Bearer jeton-mu') return rendre(401, {});
+        const fiche = JSON.parse(localStorage.getItem('muFiche') || 'null');
+        if (methode === 'GET' && chemin === '/lists/series/77') return fiche ? rendre(200, fiche) : rendre(404, {});
+        if (methode === 'POST' && chemin.startsWith('/lists/series')) { localStorage.setItem('muFiche', JSON.stringify(corps[0])); return rendre(200, {}); }
+        return rendre(404, {});
+    };
     let recu = '';
     window.Capacitor = { isNativePlatform: () => false, convertFileSrc: () => URL.createObjectURL(new Blob([recu])), Plugins: { Filesystem: {
         downloadFile: async ({ url }) => { recu = url.endsWith('/fable') ? '%PDF-1.4\n1 0 obj << >> endobj' : '<html>une page</html>'; }, getUri: async () => ({ uri: 'file:///cache/x' }), deleteFile: async () => { recu = ''; }, addListener: async () => ({ remove() {} }),
-    }, CapacitorHttp: { request: async ({ url, data }) => {
+    }, CapacitorHttp: { request: async ({ url, data, method, headers }) => {
         const u = new URL(url);
         if (u.hostname === 'covers.openlibrary.org') return { status: 200, headers: {}, data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' };
         if (u.hostname === 'openlibrary.org') return { status: 200, headers: {}, data: u.pathname.startsWith('/works/') ? { description: 'Des animaux qui parlent.' } : { docs: [{ key: '/works/OL1W', title: 'Fables', author_name: ['Jean de La Fontaine'], first_publish_year: 1668, cover_i: 7 }] } };
         if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
+        if (u.hostname === 'api.mangaupdates.com') return mangaupdates(method, u.pathname.slice(3), data, headers);
         if (u.hostname === 'graphql.anilist.co') return { status: 200, headers: {}, data: { data: anilist(data.query) } };
         if (u.hostname !== 'fr.wikisource.org') throw new Error('Unable to resolve host "' + u.hostname + '"');
         return { status: 200, headers: { 'Content-Type': 'application/json' }, data: repondre(u) };
@@ -215,7 +227,6 @@ test('les Paramètres ne montrent que ce qui marche sans PC, et disent ce qu’i
     await page.goto(base + '/parametres.html#compte');
     await expect(page.locator('#pcCompte')).toBeVisible();
     await expect(page.locator('#cardFoyer, #sessionsCard').filter({ visible: true })).toHaveCount(0);
-    await expect(page.locator('#suiviServicesBloc')).toBeHidden();
     if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m6.png', fullPage: true });
     await page.goto(base + '/parametres.html#donnees');
     await expect(page.locator('#pcDonnees')).toBeVisible();
@@ -233,6 +244,43 @@ test('les Paramètres ne montrent que ce qui marche sans PC, et disent ce qu’i
     await page.goto(base + '/parametres.html#compte');
     await page.locator('#pcCompte').getByRole('link', { name: 'Connecter un PC' }).click();
     await expect(page.locator('#cardTonPc')).toBeInViewport();
+    await ctx.close();
+});
+
+test('un service de suivi se connecte sans PC : la série s’associe, et le chapitre lu part', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(base + '/parametres.html#compte');
+    const ligne = page.locator('.suivi-ligne[data-service="mangaupdates"]');
+    await expect(page.locator('.suivi-ligne')).toHaveCount(4);
+    if (process.env.PHOTO) await page.locator('#cardComptes').screenshot({ path: '/tmp/m8.png' });
+    await ligne.getByRole('button', { name: 'Connecter' }).click();
+    const feuille = page.getByRole('dialog', { name: 'Connecter MangaUpdates' });
+    await feuille.getByLabel('Identifiant').fill('lina');
+    await feuille.getByLabel('Mot de passe').fill('faux');
+    await feuille.getByRole('button', { name: 'Connecter' }).click();
+    await expect(feuille.getByRole('alert')).toHaveText('MangaUpdates a refusé ces identifiants.');
+    await feuille.getByLabel('Mot de passe').fill('bon');
+    await feuille.getByRole('button', { name: 'Connecter' }).click();
+    await expect(ligne).toContainText('Connecté : lina');
+
+    await page.goto(base + '/serie.html?id=11&source=wikisource');
+    await expect(page.locator('.serie-info h1')).toContainText('Candide');
+    await page.evaluate(async () => {
+        await window.INKO_MOI_LOCAL.repondre('POST', '/me/favorites', { mangaId: '11', title: 'Candide', source: 'wikisource' });
+        await window.API.suivi.lier('mangaupdates', { mangaId: '11', source: 'wikisource', distantId: '77', distantTitre: 'Candide' });
+        await window.API.suivi.regler('mangaupdates', true);
+        await window.INKO_MOI_LOCAL.repondre('POST', '/me/read-chapters', { mangaId: '11', chapterId: 'c4', chapter: 4 });
+    });
+    // Parti tout seul, sans PC ni bouton.
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('muFiche') || 'null')?.status?.chapter), { timeout: 20000 }).toBe(4);
+    await page.goto(base + '/suivi.html?service=mangaupdates#envois');
+    await expect(page.locator('#svFile')).toContainText('Candide');
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m9.png' });
+    // Ni le mot de passe gardé, ni le jeton dans une copie exportée.
+    const garde = await page.evaluate(async () => ({ tout: JSON.stringify(localStorage), copie: JSON.stringify(await window.INKO_MOI_LOCAL.repondre('GET', '/me/export')) }));
+    expect(garde.tout).toContain('jeton-mu');
+    expect(garde.tout).not.toContain('"bon"');
+    expect(garde.copie).not.toContain('jeton-mu');
     await ctx.close();
 });
 
