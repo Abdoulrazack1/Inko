@@ -416,10 +416,12 @@
         // CPT-12 : seulement avec un hub (en mode sans hub, il n'y a pas de connexion à protéger).
         if (window.INKO_AUTONOME) for (const id of ['cardClesAcces', 'cardDoubleAuth']) document.getElementById(id).hidden = true;
         else {
-            window.MHClesAcces?.peindre(document.getElementById('clesAccesZone'));   // CPT-13
-            window.MHOidc?.peindre(document.getElementById('oidcZone'));   // CPT-17
-            window.MHOidc?.monterHub();
-            window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
+            window.MHRubriques.quand('compte', () => {
+                window.MHClesAcces?.peindre(document.getElementById('clesAccesZone'));   // CPT-13
+                window.MHOidc?.peindre(document.getElementById('oidcZone'));   // CPT-17
+                window.MHDoubleAuth?.peindre(document.getElementById('doubleAuthZone'));
+            });
+            window.MHRubriques.quand('hub', () => window.MHOidc?.monterHub());
         }
         renderSessions();
         renderBackups();
@@ -429,12 +431,16 @@
         renderDesktop();
         renderInstance();
         document.addEventListener('inko:instance', () => renderInstance());
-        window.MH.moderation?.monter();
-        window.MH.sauvegardeDistante?.monter();
-        window.MH.emplacements?.monter();
-        window.MH.dossiersSurveilles?.monter();   // FMT-02
-        window.MH.reseauHub?.monter();
-        window.MH.journalServeur?.monter();
+        window.MHRubriques.quand('donnees', () => {
+            window.MH.sauvegardeDistante?.monter();
+            window.MH.emplacements?.monter();
+            window.MH.dossiersSurveilles?.monter();   // FMT-02
+        });
+        window.MHRubriques.quand('hub', () => {
+            window.MH.moderation?.monter();
+            window.MH.reseauHub?.monter();
+            window.MH.journalServeur?.monter();
+        });
     }
 
     // ── MOT DE PASSE (FON-05) ───────────────────────────────
@@ -1210,7 +1216,7 @@
             } catch (e) { MH.toastErreur(e); }
         });
 
-        document.getElementById('btnExportChiffre')?.addEventListener('click', () => window.MH?.sauvegardeChiffree?.exporter());
+        document.getElementById('btnExportChiffre')?.addEventListener('click', async () => { await window.MHRubriques.ouvrir('donnees'); window.MH.sauvegardeChiffree?.exporter(); });
 
         // Import d'une sauvegarde JSON
         const importFile = document.getElementById('importFile');
@@ -1224,6 +1230,7 @@
             try {
                 let data = JSON.parse(await file.text());
                 // Sauvegarde chiffrée : on la déchiffre ici, la phrase ne part pas.
+                await window.MHRubriques.ouvrir('donnees');
                 if (window.MH?.sauvegardeChiffree?.estChiffree(data)) {
                     const phrase = await window.MH.sauvegardeChiffree.demanderPhrase({ titre: 'Restaurer une sauvegarde chiffrée', confirmer: false });
                     if (phrase === null) return;
@@ -1329,9 +1336,9 @@
             if (window.API?.user?.role === 'admin') { try { await window.API.effacerPlantagesHub(); } catch (e) { MH.err('plantages', e); } }
             MH.toast('Plantages effacés');
             const zone = document.getElementById('diagSortie');
-            if (zone && !zone.hidden) zone.textContent = await window.MH.diagnostic.construire();
+            if (zone && !zone.hidden) { await window.MHRubriques.ouvrir('aide'); zone.textContent = await window.MH.diagnostic.construire(); }
         });
-        document.getElementById('btnDiagCopier')?.addEventListener('click', () => window.MH.diagnostic.copier({ zone: document.getElementById('diagSortie'), bouton: document.getElementById('btnDiagVoir') }));
+        document.getElementById('btnDiagCopier')?.addEventListener('click', async () => { await window.MHRubriques.ouvrir('aide'); window.MH.diagnostic.copier({ zone: document.getElementById('diagSortie'), bouton: document.getElementById('btnDiagVoir') }); });
 
     // ── Vider le cache ──
     // Après une mise à jour, la fenêtre desktop (ou la PWA) peut rester sur
@@ -1599,6 +1606,7 @@
         const bouton = document.getElementById('btnDiagVoir');
         const dire = (ouvert) => bouton?.setAttribute('aria-expanded', String(ouvert));
         if (!zone.hidden) { zone.hidden = true; dire(false); return; }
+        await window.MHRubriques.ouvrir('aide');
         zone.textContent = await window.MH.diagnostic.construire();
         zone.hidden = false;
         dire(true);

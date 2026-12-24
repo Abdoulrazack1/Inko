@@ -130,6 +130,15 @@ for (const page of pages) {
     }
 }
 
+// ING-05 : ce qui se charge à la demande doit marcher aussi sans réseau. Ces
+// scripts ne sont dans aucune page : on les lit là où `MH.charger` les nomme.
+for (const f of fs.readdirSync(path.join(WEB, 'assets', 'js')).filter((n) => n.endsWith('.js'))) {
+    const t = fs.readFileSync(path.join(WEB, 'assets', 'js', f), 'utf8');
+    for (const [, r] of t.matchAll(/\bcharger\??\.?\(\s*['"]\/?(assets\/js\/[\w.-]+\.js)['"]/g)) {
+        if (fs.existsSync(path.join(WEB, r))) assets.add('/' + r);
+    }
+}
+
 const sorted = [...assets].sort();
 const block = 'const STATIC_ASSETS = [\n' +
     sorted.map(a => `    '${a}',`).join('\n') +

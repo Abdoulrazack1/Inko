@@ -32,7 +32,7 @@ const SUIVIES = [['accueil', 'Accueil'], ['catalogue', 'Catalogue'], ['serie', '
 // Une hausse est tolérée jusque-là : une correction ajoute quelques lignes.
 const TOLERANCE = { part: 0.03, ko: 1 };
 // Plafond de toute page, en Ko : au-delà, il faut charger à la demande.
-const PLAFOND = 180;
+const PLAFOND = 165;
 
 const poids = (texte) => zlib.gzipSync(texte, { level: 9 }).length / 1024;
 const rond = (n) => Math.round(n * 10) / 10;

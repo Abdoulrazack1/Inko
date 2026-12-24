@@ -75,6 +75,7 @@
         const { groupe, carte } = demande();
         const change = cadre.dataset.ouvert !== groupe;
         cadre.dataset.ouvert = groupe;
+        if (groupe) window.MHRubriques?.ouvrir(groupe);   // ING-05
         // Le titre est celui de la rubrique ; au téléphone, la barre du haut le reprend.
         document.title = groupe && !grand.matches ? 'Inko — ' + nomDe(groupe) : titrePage;
         titrer();

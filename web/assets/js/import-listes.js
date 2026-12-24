@@ -394,7 +394,7 @@
         });
     }
     if (typeof document !== 'undefined' && document.addEventListener) {
-        document.addEventListener('DOMContentLoaded', brancher);
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else brancher();
     }
 
     window.MH = window.MH || {};

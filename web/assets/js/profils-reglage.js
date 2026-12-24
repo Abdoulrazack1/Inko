@@ -2,7 +2,7 @@
 // Masquée sur l'ordinateur en mode local : il n'y a qu'un compte.
 (function () {
     'use strict';
-    document.addEventListener('DOMContentLoaded', async () => {
+    async function lancer() {
         const carte = document.getElementById('cardProfils');
         if (!carte) return;
         await (window.API?.ready || Promise.resolve());
@@ -16,5 +16,6 @@
             ? `${n} profils : toi, et ${autres.join(', ')}.`
             : 'Seulement le tien. « Changer de profil » permet d’en ajouter un.';
         carte.hidden = false;
-    });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
 })();
