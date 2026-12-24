@@ -90,7 +90,7 @@
      */
     function plagesCitees(zone, citations) {
         const blocs = [...zone.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre')]
-            .filter((b) => !b.querySelector('p, li'));
+            .filter((b) => !b.querySelector('p, li') && !b.classList.contains('nv-trad'));
         const aplatis = blocs.map(texteAplati).filter((a) => a.texte.length);
         // Les blocs mis bout à bout, séparés d'un espace — exactement comme la
         // sélection les avait aplatis. On cherche là-dedans, puis on découpe.

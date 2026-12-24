@@ -342,6 +342,7 @@
                     <!-- Audit AMEL-20 : sommaire des sections détectées dans le texte -->
                     <button class="reader-pop-item" id="btnNovelToc" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Sommaire du chapitre</span></button>
                     <button class="reader-pop-item" id="btnNovelPassages" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="m9 11-5 5v4h4l5-5"/><path d="m9 11 7-7 5 5-7 7z"/></svg><span>Mes passages surlignés</span></button>
+                    <button class="reader-pop-item" id="btnNovelTraduire" role="menuitem">${MH.icon('globe', 16)}<span>Traduire le chapitre…</span></button>
                     <button class="reader-pop-item" id="btnMarkRead" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg><span>Marquer lu jusqu'ici</span></button>
                     <button class="reader-pop-item" id="btnNovelDl" role="menuitem"></button>
                 </div>
@@ -354,6 +355,7 @@
         window.MHBarre.menu(el.querySelector('#btnNovelPlus'), el.querySelector('#novelPlusMenu'));
         el.querySelector('#btnMarkRead').addEventListener('click', markUpToHere);
         el.querySelector('#btnNovelPassages').addEventListener('click', () => passages.ouvrirListe());
+        el.querySelector('#btnNovelTraduire').addEventListener('click', () => avecTraduction((t) => t.ouvrir()));
         el.querySelector('#btnNovelTTS').addEventListener('click', voix.toggle);
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
         el.querySelector('#btnNotes')?.addEventListener('click', openNotes);
@@ -580,7 +582,7 @@
         sens: (mot) => motTouche.sens(mot),
         actions: (texte) => [
             texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => motTouche.definir(texte)],
-            ['traduire', 'Traduire', () => traduireSelection(texte)],
+            ['traduire', 'Traduire', () => avecTraduction((t) => t.selection(texte))],
             voix.dispo && ['ecouter', 'Écouter à partir d’ici', () => {
                 const debut = window.getSelection()?.rangeCount ? window.getSelection().getRangeAt(0).startContainer : null;
                 window.getSelection()?.removeAllRanges();
@@ -611,22 +613,21 @@
             .then(() => window.MHDictionnairesEcran.ouvrir({ langue: langueTexte() }))
             .catch(e => MH.toastErreur ? MH.toastErreur(e) : MH.toast?.(e.message));
     }
-    async function traduireSelection(texte) {
-        const vers = (document.documentElement.lang || 'fr').slice(0, 2);
-        const de = langueTexte();
-        // Le navigateur sait parfois traduire lui-même, sans rien envoyer : on en profite.
+    // ROM-16 : le chapitre traduit à côté de l'original, chargé quand on le demande.
+    let traduction = null;
+    async function avecTraduction(f) {
         try {
-            if (de && de !== vers && window.Translator?.create && (await window.Translator.availability({ sourceLanguage: de, targetLanguage: vers })) === 'available') {
-                const tr = await window.Translator.create({ sourceLanguage: de, targetLanguage: vers });
-                const sortie = await tr.translate(texte.slice(0, 2000));
-                const corps = document.createElement('div');
-                corps.className = 'novel-trad';
-                corps.innerHTML = MH.html`<p class="novel-trad-src">${texte.slice(0, 2000)}</p><p class="novel-trad-sortie">${sortie}</p><p class="novel-trad-note">Traduit par le navigateur, sur cet appareil.</p>`;
-                MH.feuille({ titre: 'Traduction', hauteur: 'rapide', contenu: corps, actions: [{ libelle: 'Fermer', principal: true, onClick: (x) => x.fermer() }] });
-                return;
-            }
-        } catch (e) { /* on passe au site */ }
-        window.open(`https://www.deepl.com/translator#${encodeURIComponent(de || 'auto')}/${encodeURIComponent(vers)}/${encodeURIComponent(texte.slice(0, 2000))}`, '_blank', 'noopener,noreferrer');
+            await MH.charger('assets/js/traduction.js');
+            traduction ||= window.MHTraduction.creer({
+                zone: () => document.getElementById('novelContent'), langue: langueTexte, pagine: estPagine, replacer: surRedimensionnement,
+                chapitre: () => ({ serie: `${API.sources.current}/${manga.id}`, id: String(currentChap?.id) }),
+            });
+            await f(traduction);
+        } catch (e) { MH.toastErreur(e); }
+    }
+    /** La série suivie en traduction continue d'elle-même au chapitre suivant. */
+    function suivreTraduction() {
+        if (traduction || window.Storage?.getPref?.('trad_series')?.[`${API.sources.current}/${manga.id}`]) avecTraduction((t) => t.suivre());
     }
     // ── Lire à voix haute (voix.js) ──────────────────────────
     // La voix enchaîne les chapitres : on lui prépare le suivant, puis la page
@@ -634,7 +635,7 @@
     const voix = window.MHVoix.creer({
         zone: () => document.getElementById('novelContent'),
         bouton: 'btnNovelTTS',
-        langue: () => currentChap?.lang || manga?.langs?.[0] || document.documentElement.lang,
+        langue: () => (traduction?.seule() && traduction.vers()) || currentChap?.lang || manga?.langs?.[0] || document.documentElement.lang,
         chapitre: () => ({ id: String(currentChap.id), titre: titreDuChapitre(currentText, currentChap) }),
         livre: () => ({
             titre: manga.title, couverture: manga.coverThumb || manga.cover,
@@ -643,7 +644,7 @@
         }),
         async apres(id) {
             const c = voisin(id, 1);
-            if (!c) return null;
+            if (!c || traduction?.seule()) return null;   // le suivant n'est pas encore traduit
             const t = await texteDuChapitre(c.id);
             await personnaliser(t, c);
             // Un document sans fenêtre : ni image demandée, ni script lancé.
@@ -736,6 +737,7 @@
         window.MHNotesBulle?.armer(el);   // ROM-13 : les appels de note s'ouvrent en bulle
         majTempsRestant();
         redessiner();
+        suivreTraduction();
         const voulu = new URLSearchParams(location.search).get('passage');
         passages.charger().then(() => { if (voulu && !passageMontre) { passageMontre = true; passages.montrer(voulu); } });
     }

@@ -511,3 +511,9 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
 .wg-texte b { display: block; font-size: var(--t-s); font-weight: 600; }
 .wg-texte small { display: block; color: var(--text2); font-size: var(--t-xs); line-height: 1.35; }
 .wg-pose { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 32px; color: var(--green-text); font-size: var(--t-s); font-weight: 600; }
+
+/* ROM-16 : relier un moteur du hub. */
+.set-row-gestes { display: flex; flex: none; gap: var(--sp-1); }
+.moteur-form { display: grid; gap: var(--sp-4); }
+.moteur-form label { display: grid; gap: var(--sp-1); color: var(--text2); font-size: var(--t-s); }
+.moteur-form pre { margin: 0; padding: var(--sp-3); overflow-x: auto; border-radius: var(--r-controle); background: var(--bg3); font-size: var(--t-xs); line-height: 1.5; }

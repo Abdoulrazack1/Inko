@@ -1,0 +1,89 @@
+// ============================================================
+// moteurs-reglage.js — Paramètres → Moteurs du hub (ROM-16)
+// ------------------------------------------------------------
+// L'administrateur donne l'adresse d'un programme qui tourne chez lui ; le hub
+// l'essaie avant de le garder, et tous les comptes s'en servent. La clé ne
+// redescend jamais.
+// ============================================================
+(function () {
+    'use strict';
+    const carte = document.getElementById('cardMoteurs');
+    if (!carte) return;
+
+    const nomLangue = (c) => { try { return new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'language' }).of(c) || c; } catch (e) { return c; } };
+    const MOTEURS = {
+        traduction: {
+            nom: 'Traduction', sans: 'Pas de moteur. Un lecteur peut quand même traduire si son navigateur sait le faire.',
+            quoi: 'LibreTranslate est un traducteur libre qui tourne chez toi. Une fois lancé, donne son adresse.',
+            commande: 'docker run -d -p 5000:5000 -e LT_LOAD_ONLY=fr,en,ja libretranslate/libretranslate',
+            exemple: 'http://192.168.1.20:5000', cle: 'Clé, si ton serveur en demande une',
+            detail: (m) => { const l = m.langues.map(nomLangue); return `${l.length} langues : ${l.slice(0, 6).join(', ')}${l.length > 6 ? '…' : ''}`; },
+        },
+    };
+    let regles = {};
+
+    function peindre() {
+        carte.querySelector('[data-moteurs]').innerHTML = MH.html`${Object.entries(MOTEURS).map(([type, t]) => {
+            const m = regles[type];
+            return MH.html`<div class="set-row"><div>
+                <div class="set-row-label">${t.nom}</div>
+                <div class="set-row-desc">${m ? MH.html`<span data-no-i18n>${m.url.replace(/^https?:\/\//, '')}</span> · <span>${t.detail(m)}</span>` : t.sans}</div></div>
+                <div class="set-row-gestes">${m ? MH.html`<button type="button" class="btn btn-ghost btn-sm" data-retirer="${type}" aria-label="${'Retirer : ' + t.nom}">Retirer</button>` : ''}
+                <button type="button" class="btn btn-secondary btn-sm" data-regler="${type}" aria-label="${(m ? 'Modifier : ' : 'Relier : ') + t.nom}">${m ? 'Modifier' : 'Relier'}</button></div></div>`;
+        })}`.toString();
+    }
+    async function charger() { regles = await API.moteurs.lister(); peindre(); }
+
+    function ouvrir(type) {
+        const t = MOTEURS[type], m = regles[type], f = document.createElement('form');
+        f.className = 'moteur-form';
+        f.noValidate = true;
+        f.innerHTML = MH.html`<p class="opds-note">${t.quoi}</p>
+            <pre tabindex="0" role="region" aria-label="Commande d’installation" data-no-i18n>${t.commande}</pre>
+            <label>Adresse<input class="champ" name="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${t.exemple}" value="${m ? m.url : ''}" required></label>
+            <label>${t.cle}<input class="champ" type="password" name="cle" autocomplete="new-password" placeholder="${m?.cle ? 'Inchangée' : ''}"></label>
+            <p class="champ-erreur" role="alert"></p>
+            <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>`;
+        const champ = (n) => /** @type {HTMLInputElement} */ (f.elements.namedItem(n)), erreur = f.querySelector('.champ-erreur');
+        let enCours = false;
+        const valider = async () => {
+            const b = /** @type {HTMLButtonElement} */ (document.querySelector('.mh-feuille-pied [data-f="0"]'));
+            if (enCours) return;
+            if (!champ('url').value.trim()) { champ('url').focus(); return; }
+            enCours = true; erreur.textContent = '';
+            b.disabled = true; b.textContent = 'Essai…';
+            try {
+                regles[type] = await API.moteurs.regler(type, { url: champ('url').value.trim(), cle: champ('cle').value });
+                feuille.fermer();
+                peindre();
+                MH.toast('Moteur relié');
+            } catch (e) { erreur.textContent = e.data?.error || MH.messageErreur(e, { onRetry: null }).titre; }
+            finally { enCours = false; b.disabled = false; b.textContent = 'Relier'; }
+        };
+        const feuille = MH.feuille({ titre: t.nom, hauteur: 'edition', contenu: f, actions: [
+            { libelle: 'Relier', principal: true, onClick: valider }, { libelle: 'Annuler', onClick: (x) => x.fermer() },
+        ] });
+        f.addEventListener('submit', (e) => { e.preventDefault(); valider(); });
+    }
+    async function retirer(type) {
+        const avant = regles[type];
+        try { await API.moteurs.retirer(type); } catch (e) { MH.toastErreur(e); return; }
+        delete regles[type];
+        peindre();
+        // La clé ne redescend pas : revenir en arrière n'est possible que sans clé.
+        const annuler = avant.cle ? null : async () => { regles[type] = await API.moteurs.regler(type, { url: avant.url }); peindre(); };
+        if (annuler) MH.annuler('Moteur retiré', { surAnnulation: annuler }); else MH.toast('Moteur retiré');
+    }
+
+    async function init() {
+        try { await window.API?.ready; } catch (e) { return; }
+        if (window.INKO_MOI_LOCAL || window.API?.user?.role !== 'admin' || !API.moteurs) return;
+        try { await charger(); } catch (e) { return; }      // serveur plus ancien : pas de carte
+        carte.hidden = false;
+        carte.addEventListener('click', (e) => {
+            const b = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-regler], [data-retirer]'));
+            if (b?.dataset.regler) ouvrir(b.dataset.regler); else if (b) retirer(b.dataset.retirer);
+        });
+    }
+    init();
+})();

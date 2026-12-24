@@ -16455,6 +16455,241 @@
         }
       }
     },
+    "/moteurs": {
+      "get": {
+        "summary": "Ce que les moteurs du hub savent faire",
+        "x-summary-en": "What the hub's engines can do",
+        "operationId": "Moteurs_ouverts",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/traduire": {
+      "post": {
+        "summary": "Traduit des paragraphes avec le moteur du hub",
+        "x-summary-en": "Translates paragraphs with the hub's engine",
+        "operationId": "Moteurs_traduire",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "de": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "vers": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "textes": {
+                    "type": "array",
+                    "maxItems": 40,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 8000
+                    }
+                  }
+                },
+                "required": [
+                  "de",
+                  "vers",
+                  "textes"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/instance/moteurs": {
+      "get": {
+        "summary": "Les moteurs réglés sur le hub",
+        "x-summary-en": "The engines set up on the hub",
+        "operationId": "Moteurs_lister",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/instance/moteurs/{type}": {
+      "put": {
+        "summary": "Règle un moteur, après l'avoir essayé",
+        "x-summary-en": "Sets up an engine, after testing it",
+        "operationId": "Moteurs_regler",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "cle": {
+                    "type": "string",
+                    "maxLength": 1024
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Retire un moteur",
+        "x-summary-en": "Removes an engine",
+        "operationId": "Moteurs_oublier",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/instance/reparer": {
       "post": {
         "summary": "Vérifie la base et répare sans rien effacer",
