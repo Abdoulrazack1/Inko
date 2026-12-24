@@ -10,9 +10,12 @@ const FRAIS = 10 * 60_000, PAGES_MAX = 60;
 
 const entetes = (s) => (s.utilisateur ? { Authorization: 'Basic ' + Buffer.from(`${s.utilisateur}:${s.secret}`).toString('base64') } : {});
 
+// « Exception while fetching data (/champ) : motif », puis toute la pile Java.
+const motif = (m) => String(m || 'erreur').replace(/^Exception while fetching data \([^)]*\) : /, '').split(/\r?\n| java\.|\s+at [\w$.]+\(/)[0] || 'erreur';
+
 async function graphql(c, query, variables, delai = LENT) {
     const d = await c.json('/api/graphql', { method: 'POST', data: { query, variables }, delai });
-    if (d.errors && d.errors.length) throw c.erreur(`${c.serveur.nom} : ${String(d.errors[0].message || 'erreur').replace(/\s+/g, ' ').slice(0, 160)}`, 502);
+    if (d.errors && d.errors.length) throw c.erreur(`${c.serveur.nom} : ${motif(d.errors[0].message).replace(/\s+/g, ' ').slice(0, 160)}`, 502);
     if (!d.data) throw c.erreur('Cette adresse n’est pas celle d’un serveur Suwayomi.', 502);
     return d.data;
 }
@@ -86,7 +89,9 @@ function sources(c) {
             return carte(m);
         },
         async getChapters(id) {
-            const d = await graphql(c, 'mutation ($id: Int!) { fetchChapters(input: { mangaId: $id }) { chapters { id name chapterNumber scanlator uploadDate pageCount } } }', { id: +c.lireSerie(id) });
+            const d = await graphql(c, 'mutation ($id: Int!) { fetchChapters(input: { mangaId: $id }) { chapters { id name chapterNumber scanlator uploadDate pageCount } } }', { id: +c.lireSerie(id) })
+                // Suwayomi traite une série sans chapitre comme une panne : ce n'en est pas une.
+                .catch((e) => { if (/No chapters found/.test(e.message)) return {}; throw e; });
             const results = ((d.fetchChapters && d.fetchChapters.chapters) || []).map((x) => ({
                 id: String(x.id), chapter: x.chapterNumber >= 0 ? x.chapterNumber : 0, volume: null, title: x.name, lang: '',
                 pages: x.pageCount > 0 ? x.pageCount : 0, scanlator: x.scanlator || null, publishedAt: +x.uploadDate > 0 ? new Date(+x.uploadDate).toISOString() : null,

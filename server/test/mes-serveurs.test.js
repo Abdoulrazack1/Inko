@@ -178,6 +178,8 @@ test('Suwayomi : ses sources deviennent des sources, page par page', async (t) =
             if (type === 'SEARCH') return { data: { fetchSourceManga: { hasNextPage: false, mangas: [{ id: 500, title: v.input.query, thumbnailUrl: null }] } } };
             return { data: { fetchSourceManga: { hasNextPage: page < 3, mangas: Array.from({ length: 7 }, (_, i) => ({ id: page * 10 + i, title: `${type} ${page}.${i}`, thumbnailUrl: `/api/v1/manga/${page * 10 + i}/thumbnail` })) } } };
         }
+        if (/fetchChapters/.test(query) && v.id === 11) return { data: null, errors: [{ message: 'Exception while fetching data (/fetchChapters) : No chapters found\njava.lang.Exception: No chapters found\n\tat suwayomi.X(Y.kt:1)' }] };
+        if (/fetchChapters/.test(query) && v.id === 12) return { data: null, errors: [{ message: 'Exception while fetching data (/fetchChapters) : HTTP error 403\njava.lang.Exception: HTTP error 403\n\tat suwayomi.X(Y.kt:1)' }] };
         if (/fetchChapters/.test(query)) return { data: { fetchChapters: { chapters: [{ id: 9, name: 'Chapitre 4', chapterNumber: 4, scanlator: 'Équipe', uploadDate: '1700000000000', pageCount: -1 }] } } };
         if (/fetchChapterPages/.test(query)) return { data: { fetchChapterPages: { pages: ['/api/v1/manga/10/chapter/1/page/0'] } } };
         if (/fetchManga\(/.test(query)) return { errors: [{ message: 'site en panne' }] };
@@ -205,6 +207,8 @@ test('Suwayomi : ses sources deviennent des sources, page par page', async (t) =
     assert.deepEqual([f.title, f.author, f.status], ['Gardée', 'A', 'ongoing'], 'le site en panne : la fiche gardée par le serveur');
     const [c] = (await src.getChapters(f.id)).results;
     assert.deepEqual([c.id, c.chapter, c.scanlator, c.pages], ['9', 4, 'Équipe', 0]);
+    assert.deepEqual(await src.getChapters(`${reg.id}-11`), { total: 0, results: [] }, 'une série sans chapitre n’est pas une panne');
+    await assert.rejects(src.getChapters(`${reg.id}-12`), (e) => e.message === 'Suwa : HTTP error 403', 'la pile Java ne s’affiche pas');
     assert.match((await src.getPages('9')).pages[0].url, /\/api\/v1\/manga\/10\/chapter\/1\/page\/0\?inko=/);
 });
 
