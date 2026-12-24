@@ -24,7 +24,7 @@ const coffre = require('./crypto');
 const { hoteLocal, normaliser } = require('./adresse-serveur');
 
 const TYPES = { komga: require('./serveurs/komga'), kavita: require('./serveurs/kavita'), suwayomi: require('./serveurs/suwayomi'), opds: require('./serveurs/opds') };
-const MAX_SERVEURS = 20;
+const MAX_SERVEURS = 20, MAX_SOURCES = 300;
 const DOMAINE = '.inko.invalid';   // « .invalid » n'existe pour personne (RFC 2606)
 const CLE_IMAGES = crypto.createHmac('sha256', String(require('./secret'))).update('images des serveurs').digest();
 
@@ -60,7 +60,7 @@ function demander(s, chemin, /** @type {any} */ { method = 'GET', params, data, 
         // Un serveur de la maison ne passe ni par un proxy ni par un DNS public.
         ...(local ? { proxy: false, lookup: dns.lookup } : {}),
         maxRedirects: 0, timeout: delai, maxContentLength: max, validateStatus: () => true,
-    }).catch((e) => { throw erreur(`${s.nom} est injoignable (${e.code || 'réseau'}). Vérifie que le serveur est allumé.`, 502); });
+    }).catch((e) => { throw erreur(s.interne ? 'Le moteur des extensions Mihon ne répond pas encore. Réessaie dans un instant, ou relance-le depuis la page Sources.' : `${s.nom} est injoignable (${e.code || 'réseau'}). Vérifie que le serveur est allumé.`, 502); });
 }
 function exiger(s, r) {
     if (r.status >= 200 && r.status < 300) return r;
@@ -127,7 +127,7 @@ async function telechargerImage(url) {
 
 // ── Les sources à enregistrer ───────────────────────────────
 function sources() {
-    return lire().flatMap((s) => {
+    return lire().filter((s) => !s.arrete).flatMap((s) => {
         try {
             return TYPES[s.type].sources(client(s)).map((src) => ({
                 version: '1.0.0', type: 'manga', unit: 'chapter', nsfw: false, baseUrl: '', cacheTtl: 300, filters: [],
@@ -140,12 +140,13 @@ function sources() {
 
 // ── Réglages (administrateur) ───────────────────────────────
 /** Ce que l'écran montre : jamais la clé. */
-const publier = (s) => ({ id: s.id, type: s.type, typeNom: TYPES[s.type].nom, nom: s.nom, url: s.url, utilisateur: s.utilisateur, sources: (s.sources || []).length });
+const publier = (s) => ({ id: s.id, type: s.type, typeNom: TYPES[s.type].nom, nom: s.nom, url: s.url, utilisateur: s.utilisateur, sources: (s.sources || []).length, ...(s.interne ? { interne: true } : {}) });
 
 /** Le formulaire, vérifié et complété par ce qui est déjà gardé. */
 function lireFormulaire(corps) {
     const avant = corps.id ? lire().find((s) => s.id === corps.id) : null;
     if (corps.id && !avant) throw erreur('Serveur inconnu.', 404);
+    if (avant && avant.interne) return { ...avant };   // SRC-13 : seules ses sources se choisissent
     const type = avant ? avant.type : corps.type;
     if (!Object.prototype.hasOwnProperty.call(TYPES, type)) throw erreur('Choisis le type de serveur.');
     const url = normaliser(corps.url, TYPES[type].adresseEntiere);
@@ -165,7 +166,7 @@ function lireFormulaire(corps) {
 const garde = (f) => async (req, res, next) => {
     try { res.json(await f(req)); } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
 };
-const lister = garde(() => ({ serveurs: lire().map(publier) }));
+const lister = garde(() => ({ serveurs: lire().filter((s) => !s.arrete).map(publier) }));
 /** Essaie sans rien garder ; rend ce que le serveur propose. */
 const essayer = garde(async (req) => {
     const s = lireFormulaire(req.body || {});
@@ -179,7 +180,7 @@ const enregistrer = garde(async (req) => {
     Object.assign(s, r.garde);
     if (r.sources) {
         const voulues = new Set((req.body.sources || []).map(String));
-        s.sources = r.sources.filter((x) => voulues.has(x.id)).slice(0, 100);
+        s.sources = r.sources.filter((x) => voulues.has(x.id)).slice(0, MAX_SOURCES);
     }
     const autres = lire().filter((x) => x.id !== s.id);
     if (autres.length >= MAX_SERVEURS) throw erreur(`${MAX_SERVEURS} serveurs au plus.`);
@@ -188,6 +189,7 @@ const enregistrer = garde(async (req) => {
 });
 const oublier = garde(async (req) => {
     const parti = lire().find((s) => s.id === req.params.id);
+    if (parti && parti.interne) throw erreur('Ce moteur se retire depuis « Extensions Mihon ».', 409);
     const reste = lire().filter((s) => s !== parti);
     if (reste.length === lire().length) throw erreur('Serveur inconnu.', 404);
     ecrire(reste);
@@ -195,4 +197,54 @@ const oublier = garde(async (req) => {
     return { ok: true };
 });
 
-module.exports = { sources, estImage, lireImage, telechargerImage, lister, essayer, enregistrer, oublier, _internes: { normaliser, hoteLocal, client, reinitialiser: () => { cache = null; } } };
+// ── SRC-13 : le moteur que le hub lance lui-même ────────────
+const interne = () => lire().find((s) => s.interne) || null;
+/** Garde l'identifiant et les sources d'une fois sur l'autre : les séries en dépendent. */
+function poserInterne(s) {
+    const avant = interne();
+    if (avant && !avant.arrete && avant.url === s.url && avant.secret === s.secret) return;
+    const neuf = { sources: [], ...avant, id: avant ? avant.id : 'srv' + crypto.randomBytes(3).toString('hex'), ...s, interne: true, arrete: false };
+    ecrire([...lire().filter((x) => x !== avant), neuf].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')));
+}
+/** Les sources quittent le catalogue ; l'entrée reste, pour les retrouver si le moteur revient. */
+function retirerInterne() {
+    const s = interne();
+    if (s) ecrire(lire().map((x) => (x === s ? { ...s, arrete: true } : x)));
+}
+
+// ── SRC-13 : les extensions d'un Suwayomi ───────────────────
+function suwayomi(id) {
+    const s = lire().find((x) => x.id === id && x.type === 'suwayomi');
+    if (!s) throw erreur('Serveur inconnu.', 404);
+    return s;
+}
+/** Après une installation ou un retrait : les sources disparues partent, les nouvelles arrivent. */
+async function accorder(id, nouvelles, langues) {
+    const { sources: vues } = await TYPES.suwayomi.essayer(client(suwayomi(id)));
+    const s = suwayomi(id), deja = new Set((s.sources || []).map((x) => x.id)), voulues = new Set(['multi', ...langues]);
+    const ajoutees = new Set(nouvelles.flatMap((ext) => {
+        const siennes = vues.filter((x) => x.ext === ext), dansMaLangue = siennes.filter((x) => voulues.has(x.lang.split('-')[0].toLowerCase()));
+        // Une extension d'une seule autre langue a été choisie pour elle.
+        return dansMaLangue.length ? dansMaLangue : siennes;
+    }).map((x) => x.id));
+    const retenues = vues.filter((x) => deja.has(x.id) || ajoutees.has(x.id));
+    ecrire(lire().map((x) => (x.id === id ? { ...x, sources: retenues.slice(0, MAX_SOURCES) } : x)));
+    return { ajoutees: retenues.slice(0, MAX_SOURCES).filter((x) => ajoutees.has(x.id) && !deja.has(x.id)).map((x) => x.nom), pleine: retenues.length > MAX_SOURCES };
+}
+const Ext = require('./serveurs/suwayomi-extensions');
+const extensions = garde((req) => Ext.lister(client(suwayomi(req.params.id)), req.query.frais === '1'));
+const extensionsAgir = garde(async (req) => {
+    const { ids, action, langues } = req.body || {};
+    const liste = (Array.isArray(ids) ? ids : []).map(String).slice(0, 50);
+    await Ext.agir(client(suwayomi(req.params.id)), liste, String(action || ''));
+    const l = (Array.isArray(langues) && langues.length ? langues : ['fr', 'en']).map((x) => String(x).slice(0, 8).toLowerCase());
+    return { ok: true, ...(await accorder(req.params.id, action === 'installer' ? liste : [], l)) };
+});
+const extensionsDepot = garde(async (req) => {
+    const c = client(suwayomi(req.params.id)), { url, retirer } = req.body || {};
+    if (retirer === true) { await Ext.retirerDepot(c, url); return Ext.lister(c, false); }
+    await Ext.ajouterDepot(c, url);
+    return Ext.lister(c, true);
+});
+
+module.exports = { interne, poserInterne, retirerInterne, extensions, extensionsAgir, extensionsDepot, sources, estImage, lireImage, telechargerImage, lister, essayer, enregistrer, oublier, _internes: { normaliser, hoteLocal, client, reinitialiser: () => { cache = null; } } };

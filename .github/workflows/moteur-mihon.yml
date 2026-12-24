@@ -1,0 +1,46 @@
+name: Moteur Mihon
+
+# SRC-13 : le vrai moteur des extensions Mihon (Suwayomi), sur les systèmes où
+# Inko l'installe : téléchargé, vérifié par empreinte, lancé, une extension
+# installée depuis un dépôt, une page lue, puis arrêté.
+#
+# Seulement quand ces fichiers changent, ou à la main : 340 Mo par système.
+# Le dépôt ci-dessous ne sert qu'à cet essai ; Inko n'en fournit aucun.
+on:
+  pull_request:
+    paths:
+      - 'server/lib/moteur-mihon.js'
+      - 'server/lib/gardien-moteur.js'
+      - 'server/lib/mes-serveurs.js'
+      - 'server/lib/serveurs/suwayomi*.js'
+      - 'scripts/extensions/essayer-moteur-mihon.js'
+      - '.github/workflows/moteur-mihon.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moteur-mihon-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev
+        working-directory: server
+      - run: node scripts/extensions/essayer-moteur-mihon.js
+        env:
+          DEPOT_MIHON: https://github.com/keiyoushi/extensions/raw/repo/index.pb
+          EXTENSION_MIHON: eu.kanade.tachiyomi.extension.all.mangadex
+          RECHERCHE: yotsuba

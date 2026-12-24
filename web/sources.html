@@ -50,6 +50,16 @@
       <div class="source-actuelle-texte" aria-hidden="true"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-titre"></div></div>
     </section>
 
+    <!-- SRC-13 : la plupart des sources viennent d'ici ; avant la liste, donc. -->
+    <section class="mihon" id="mihon" aria-labelledby="mihonTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="mihonTitre">Extensions Mihon</h2>
+        <p id="mihonDetail" role="status"></p>
+        <progress id="mihonAvance" max="1" aria-labelledby="mihonDetail" hidden></progress>
+      </div>
+      <div class="mihon-actions" id="mihonActions"></div>
+    </section>
+
     <div id="extUpdates"></div>
     <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
 
@@ -128,6 +138,7 @@
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
   <script src="assets/js/sources-serveurs.js"></script>
+  <script src="assets/js/sources-mihon.js"></script>
   <script src="assets/js/controle-sources.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

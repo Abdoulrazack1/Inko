@@ -258,6 +258,13 @@ router.get   ('/instance/serveurs',       auth.authRequired, adminRequired, MesS
 router.post  ('/instance/serveurs/essai', auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.essayer);
 router.post  ('/instance/serveurs',       auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.enregistrer);
 router.delete('/instance/serveurs/:id',   auth.authRequired, adminRequired, MesServeurs.oublier);
+// SRC-13 : les extensions Mihon, par Suwayomi. Le moteur est un programme que
+// le hub télécharge et lance : administrateur seulement.
+router.get   ('/instance/serveurs/:id/extensions', auth.authRequired, adminRequired, MesServeurs.extensions);
+router.post  ('/instance/serveurs/:id/extensions', auth.authRequired, adminRequired, schema({ ids: T.liste(T.texte(200), 50), action: T.texte(16), langues: T.liste(T.texte(8), 20) }), MesServeurs.extensionsAgir);
+router.post  ('/instance/serveurs/:id/depots',     auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(2048), retirer: T.booleen() }), MesServeurs.extensionsDepot);
+router.get   ('/instance/moteur-mihon', auth.authRequired, adminRequired, require('../lib/moteur-mihon').servirLecture);
+router.post  ('/instance/moteur-mihon', auth.authRequired, adminRequired, schema({ action: T.texte(16) }), require('../lib/moteur-mihon').servirAction);
 // ROM-15, ROM-16 : les moteurs du hub. Chacun s'en sert ; l'administrateur les règle.
 const Moteurs = require('../lib/moteurs');
 router.get   ('/moteurs',                auth.authRequired, Moteurs.ouverts);

@@ -135,6 +135,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `CONTROLE_SOURCES` | `0` coupe le contrôle quotidien des sources : chaque source installée interrogée une fois par jour, administrateurs prévenus d'une panne nouvelle et du retour (SRC-11) |
 | `INKO_UPLOADS_DIR` | dossier des fichiers importés (`server/uploads`, ou `%APPDATA%\Inko\uploads` dans l'app installée) |
 | `INKO_LIVRES_DIR` | cache des livres rapportés d’un catalogue OPDS, les 30 derniers (`server/livres`, ou `%APPDATA%\Inko\livres` dans l'app installée) |
+| `INKO_MOTEUR_MIHON_DIR` | moteur des extensions Mihon et ses données, environ 500 Mo (`server/moteur-mihon`, ou `%APPDATA%\Inko\moteur-mihon` dans l'app installée) — SRC-13 |
 | `INKO_VOIX_DIR` | voix déjà faites par le moteur du hub, 500 Mo au plus, les moins écoutées partent les premières (`server/voix`, ou `%APPDATA%\Inko\voix` dans l'app installée) |
 | `INKO_LOG_DIR` | dossier du journal JSON-lignes du hub, `inko.jsonl` tournant à 2 Mo (`server/journaux`, ou `%APPDATA%\Inko\journaux` dans l'app installée) — API-08 |
 | `LOCAL_IMPORT_QUOTA_MB` | quota de fichiers importés par compte |

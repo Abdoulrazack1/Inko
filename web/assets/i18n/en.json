@@ -20,6 +20,54 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Démarrage. La première fois, compte une minute.": "Starting. The first time takes about a minute.",
+    "Prêt. Ajoute un dépôt, puis choisis tes extensions.": "Ready. Add a repository, then choose your extensions.",
+    "Parcourir les extensions": "Browse extensions",
+    "Extensions Mihon": "Mihon extensions",
+    "Ce hub ne peut pas faire tourner les extensions lui-même. Connecte un serveur Suwayomi dans « Mes serveurs », plus bas : ses extensions se gèrent ensuite d’ici.": "This hub can’t run the extensions itself. Connect a Suwayomi server under “My servers” below: its extensions can then be managed from here.",
+    "À l’arrêt. Ses sources ne sont pas dans le catalogue.": "Stopped. Its sources are not in the catalogue.",
+    "Arrêter le moteur": "Stop the engine",
+    "Retirer le moteur": "Remove the engine",
+    "Retirer le moteur ?": "Remove the engine?",
+    "Choisir les sources visibles": "Choose visible sources",
+    "Ses sources quittent le catalogue et la place est rendue. Tes séries restent dans ta bibliothèque, et se rouvriront si tu le réinstalles.": "Its sources leave the catalogue and the disk space is freed. Your series stay in your library, and will open again if you reinstall it.",
+    "Dépôts": "Repositories",
+    "La même adresse que dans Mihon ou Komikku. Une extension est un programme : n’ajoute que des dépôts en qui tu as confiance.": "The same address as in Mihon or Komikku. An extension is a program: only add repositories you trust.",
+    "Chargement des extensions…": "Loading extensions…",
+    "Afficher la suite": "Show more",
+    "Ajoute un dépôt pour voir ses extensions.": "Add a repository to see its extensions.",
+    "Ce dépôt ne propose rien pour l’instant.": "This repository offers nothing right now.",
+    "Aucune extension à ce nom.": "No extension with that name.",
+    "Abandonnée par son dépôt": "Dropped by its repository",
+    "Retrait…": "Removing…",
+    "Installée, mais le catalogue est plein : 300 sources au plus. Masques-en dans « Gérer ».": "Installed, but the catalogue is full: 300 sources at most. Hide some under “Manage”.",
+    "Lecture du dépôt…": "Reading the repository…",
+    "Dépôt retiré. Ses extensions installées restent.": "Repository removed. Its installed extensions stay.",
+    "Coche les sources que tu veux voir dans Inko.": "Tick the sources you want to see in Inko.",
+    "Sources des extensions": "Extension sources",
+    "Sources mises à jour": "Sources updated",
+    "Par les extensions Mihon.": "Through Mihon extensions.",
+    "Le moteur des extensions Mihon ne répond pas encore. Réessaie dans un instant, ou relance-le depuis la page Sources.": "The Mihon extensions engine isn’t answering yet. Try again in a moment, or restart it from the Sources page.",
+    "Ce moteur se retire depuis « Extensions Mihon ».": "Remove this engine from “Mihon extensions”.",
+    "Le fichier reçu n’est pas celui attendu.": "The file received is not the expected one.",
+    "Le fichier reçu n’est pas celui attendu : il a été effacé sans être ouvert.": "The file received is not the expected one: it was deleted without being opened.",
+    "L’archive ne s’ouvre pas. Vérifie la place libre sur le disque.": "The archive won’t open. Check the free disk space.",
+    "Le moteur n’existe pas pour cette machine. Connecte plutôt un serveur Suwayomi.": "The engine doesn’t exist for this machine. Connect a Suwayomi server instead.",
+    "Il faut environ 1,2 Go de place libre pour l’installation.": "Installing needs about 1.2 GB of free space.",
+    "L’archive ne contient pas le moteur attendu.": "The archive doesn’t contain the expected engine.",
+    "Le moteur ne sait pas donner d’identifiant au proxy choisi dans Réseau.": "The engine can’t log in to the proxy chosen under Network.",
+    "Le moteur n’est pas installé.": "The engine is not installed.",
+    "Démarrage annulé.": "Start cancelled.",
+    "Le moteur ne répond pas après trois minutes.": "The engine isn’t answering after three minutes.",
+    "Une opération est déjà en cours.": "An operation is already in progress.",
+    "Le téléchargement s’est interrompu. Vérifie la connexion, puis réessaie.": "The download was interrupted. Check the connection, then try again.",
+    "Action inconnue.": "Unknown action.",
+    "Extension inconnue.": "Unknown extension.",
+    "Extension introuvable dans tes dépôts.": "Extension not found in your repositories.",
+    "L’extension ne s’est pas installée.": "The extension did not install.",
+    "Adresse invalide. Colle l’adresse complète du dépôt, qui commence par https://.": "Invalid address. Paste the repository’s full address, starting with https://.",
+    "L’adresse d’un dépôt commence par https://.": "A repository address starts with https://.",
+    "Aucun dépôt d’extensions Mihon à cette adresse. Vérifie-la dans Mihon : Réglages, Parcourir, Dépôts d’extensions.": "No Mihon extension repository at this address. Check it in Mihon: Settings, Browse, Extension stores.",
     "série suivie": "series followed",
     "Le décodeur d’archives n’a pas pu se charger. Recharge la page, puis réessaie.": "The archive decoder could not load. Reload the page, then try again.",
     "Fichier abîmé ou incomplet": "Damaged or incomplete file",
@@ -7763,6 +7811,58 @@
     [
       "^(\\d+) vues au plus : supprimes-en une d’abord$",
       "$1 views at most: delete one first"
+    ],
+    [
+      "^Téléchargement : (\\d+) Mo sur (\\d+)$",
+      "Downloading: $1 of $2 MB"
+    ],
+    [
+      "^(\\d+) sources? dans ton catalogue\\.$",
+      "Sources in your catalogue: $1."
+    ],
+    [
+      "^Les mêmes sources que Mihon et Komikku, à partir des dépôts que tu ajoutes\\. Un moteur libre, Suwayomi, s’installe d’abord sur ton PC : (\\d+) Mo à télécharger\\.$",
+      "The same sources as Mihon and Komikku, from the repositories you add. A free engine, Suwayomi, is installed on your PC first: $1 MB to download."
+    ],
+    [
+      "^Suwayomi (.+)\\. Le moteur s’arrête tout seul quand tu quittes Inko\\.$",
+      "Suwayomi $1. The engine stops by itself when you quit Inko."
+    ],
+    [
+      "^Mettre à jour (.+)$",
+      "Update $1"
+    ],
+    [
+      "^Extensions de (.+)$",
+      "$1 extensions"
+    ],
+    [
+      "^« (.+) » retirée$",
+      "“$1” removed"
+    ],
+    [
+      "^« (.+) » mise à jour$",
+      "“$1” updated"
+    ],
+    [
+      "^« (.+) » est dans ton catalogue$",
+      "“$1” is in your catalogue"
+    ],
+    [
+      "^Le moteur s’est arrêté en démarrant\\. Son journal : (.+)$",
+      "The engine stopped while starting. Its log: $1"
+    ],
+    [
+      "^Le moteur s’arrête sans cesse\\. Son journal : (.+)$",
+      "The engine keeps stopping. Its log: $1"
+    ],
+    [
+      "^Le moteur n’a pas pu être installé \\((.+)\\)\\.$",
+      "The engine could not be installed ($1)."
+    ],
+    [
+      "^(.+) est trop ancien pour gérer ses extensions d’ici : il faut Suwayomi 2\\.3 ou plus récent\\.$",
+      "$1 is too old for its extensions to be managed from here: Suwayomi 2.3 or newer is needed."
     ]
   ]
 }

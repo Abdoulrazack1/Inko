@@ -1093,6 +1093,12 @@
             serveurEssayer:   (s) => post('/instance/serveurs/essai', s),
             serveurAjouter:   (s) => post('/instance/serveurs', s),
             serveurRetirer:   (id) => del('/instance/serveurs/' + encodeURIComponent(id)),
+            // SRC-13 : les extensions Mihon, par Suwayomi (administrateur)
+            moteurMihon:       ()               => get('/instance/moteur-mihon'),
+            moteurMihonAction: (action)         => post('/instance/moteur-mihon', { action }),
+            extensionsDe:      (id, frais)      => request('GET', '/instance/serveurs/' + encodeURIComponent(id) + '/extensions' + (frais ? '?frais=1' : ''), null, { timeout: 200000 }),
+            extensionsAgir:    (id, ids, action, langues) => request('POST', '/instance/serveurs/' + encodeURIComponent(id) + '/extensions', { ids, action, langues }, { timeout: 200000, sansFile: true }),
+            extensionsDepot:   (id, url, retirer) => request('POST', '/instance/serveurs/' + encodeURIComponent(id) + '/depots', { url, retirer: !!retirer }, { timeout: 200000, sansFile: true }),
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine

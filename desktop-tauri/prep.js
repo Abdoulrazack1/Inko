@@ -36,7 +36,7 @@ console.log('[prep] serveur…');
 // distribue — 12 fichiers, 26 comptes, 1,3 Mo de donnees personnelles
 // envoyees a tous ceux qui telechargent l'app. Constate sur le build 2.5.0.
 robocopy(path.join(ROOT, 'server'), path.join(RES, 'server'),
-    ['/XF', '.env', '.env.*', '/XD', 'test', 'uploads', 'backups']);
+    ['/XF', '.env', '.env.*', '/XD', 'test', 'uploads', 'backups', 'moteur-mihon']);
 // Les configs locales sensibles ne partent pas dans le bundle
 for (const f of ['config/vapid.json', 'config/google.json', 'config/anilist.json', 'config/local-owner.json']) {
     const p = path.join(RES, 'server', f);

@@ -48,8 +48,10 @@ async function avantFermeture(req, res) {
     if (!secret || !require('./reseau').estLocale(req) || !memeSecret(fourni, secret)) {
         return res.status(403).json({ error: 'Réservé au lanceur de l’application de bureau.' });
     }
+    const moteur = require('./moteur-mihon').arreter().catch(() => {});   // SRC-13 : fermer sa base proprement
     try {
         const r = await sauvegardeDuJour();
+        await moteur;
         if (r.faite) console.log(`[fermeture] sauvegarde avant de quitter : ${r.fichier}`);
         res.json(r);
     } catch (e) {

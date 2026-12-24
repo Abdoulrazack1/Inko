@@ -1,0 +1,100 @@
+// SRC-13 : installer le moteur, ajouter un dépôt, choisir une extension, et la
+// retrouver dans le catalogue. Le moteur est simulé ; le serveur Suwayomi est un
+// faux, mais tout ce qui est entre lui et l'écran est le vrai hub.
+const { test, expect } = require('@playwright/test');
+const http = require('http');
+const { passerPremierLancement } = require('../helpers/e2e');
+test.use({ serviceWorkers: 'block' });
+test.describe.configure({ mode: 'serial' });
+
+let srv, url, depots, paquets;
+const paquet = (pkgName, name, lang, contentWarning = 'SAFE') => ({ pkgName, name, lang, contentWarning, versionName: '1.4.2', iconUrl: '', isInstalled: false, hasUpdate: false, isObsolete: false, storeIndexUrl: 'https://depot.exemple/index.pb' });
+test.beforeAll(async () => {
+    srv = http.createServer((q, r) => {
+        let corps = ''; q.on('data', (d) => { corps += d; });
+        q.on('end', () => {
+            const { query, variables: x } = JSON.parse(corps || '{}');
+            let data = { sources: { nodes: paquets.filter((p) => p.isInstalled).map((p) => ({ id: String(paquets.indexOf(p) + 1), displayName: p.name, lang: p.lang, supportsLatest: true, contentWarning: p.contentWarning, extension: { pkgName: p.pkgName } })) } }, errors;
+            if (/addExtensionStore/.test(query)) { if (/depot\.exemple/.test(x.i.indexUrl)) { depots.push({ name: 'Dépôt d’essai', indexUrl: x.i.indexUrl, signingKey: 'ab' }); data = { addExtensionStore: {} }; } else errors = [{ message: 'HTTP 404' }]; }
+            else if (/fetchExtensions/.test(query)) data = { fetchExtensions: { extensions: depots.length ? paquets : [], extensionStores: depots } };
+            else if (/updateExtensions/.test(query)) { const l = paquets.filter((p) => x.i.ids.includes(p.pkgName)); l.forEach((p) => { p.isInstalled = !!x.i.patch.install; }); data = { updateExtensions: { extensions: l } }; }
+            else if (/extensions \{/.test(query)) data = { extensions: { nodes: depots.length ? paquets : [] }, extensionStores: { nodes: depots } };
+            r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ data, errors }));
+        });
+    });
+    await new Promise((f) => srv.listen(0, '127.0.0.1', f));
+    url = `http://127.0.0.1:${srv.address().port}`;
+});
+test.beforeEach(() => {
+    depots = [];
+    paquets = [paquet('ext.fr.un', 'Bédéthèque d’essai', 'fr'), paquet('ext.de.deux', 'Ein Verlag', 'de'), paquet('ext.all.trois', 'Partout', 'all', 'MIXED'),
+        ...Array.from({ length: 80 }, (_, i) => paquet(`ext.en.n${i}`, `Site ${i}`, 'en'))];
+});
+test.afterAll(() => new Promise((f) => srv.close(f)));
+test.afterEach(({ page }) => page.evaluate(async () => { for (const s of await API.sources.serveurs()) await API.sources.serveurRetirer(s.id); }));
+const capture = async (page, nom) => { if (process.env.INKO_CAPTURE) await page.screenshot({ path: `${process.env.INKO_CAPTURE}${nom}.png` }); };
+
+for (const [ecran, viewport] of Object.entries({ ordinateur: { width: 1280, height: 860 }, telephone: { width: 390, height: 844 } })) {
+    test(`${ecran} : du moteur à la source dans le catalogue`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await passerPremierLancement(page, { consentement: true });
+        await page.goto('/sources.html');
+        const id = await page.evaluate(async (u) => { await API.ready; return (await API.sources.serveurAjouter({ type: 'suwayomi', url: u, nom: 'Moteur', sources: [] })).serveur.id; }, url);
+        let phase = 'absent', lectures = 0;
+        await page.route('**/api/instance/moteur-mihon', async (r) => {
+            if (r.request().method() === 'POST') { expect(r.request().postDataJSON()).toEqual({ action: 'installer' }); phase = 'telechargement'; }
+            else if (phase === 'telechargement' && ++lectures > 2) phase = 'pret';
+            await r.fulfill({ json: { possible: true, taille: 343828201, version: 'v2', phase, recu: 120000000, erreur: '', serveur: phase === 'pret' ? id : null } });
+        });
+        await page.goto('/sources.html');
+        const zone = page.locator('#mihon');
+        await expect(zone).toContainText('328 Mo à télécharger');
+        await capture(page, `mihon-${ecran}-1`);
+        await zone.getByRole('button', { name: 'Installer' }).click();
+        await expect(zone.getByRole('status')).toHaveText('Téléchargement : 114 Mo sur 328');
+        await expect(zone.getByRole('progressbar')).toBeVisible();
+
+        // La suite s'ouvre d'elle-même : aucun dépôt, donc le champ pour en donner un.
+        const feuille = page.getByRole('dialog', { name: 'Extensions' });
+        await expect(feuille).toBeVisible();
+        await feuille.getByLabel('Adresse du dépôt').fill('https://ailleurs.exemple/');
+        await feuille.getByRole('button', { name: 'Ajouter' }).click();
+        await expect(feuille.getByRole('alert')).toContainText('Aucun dépôt d’extensions Mihon');
+        await feuille.getByLabel('Adresse du dépôt').fill('https://depot.exemple/index.pb');
+        await page.keyboard.press('Enter');
+        const liste = feuille.locator('.mihon-liste li');
+        await expect(liste).toHaveCount(60);
+        await expect(feuille.locator('.mihon-etat')).toHaveText('83 extensions');
+        await feuille.getByRole('button', { name: 'Afficher la suite' }).click();
+        await expect(liste).toHaveCount(83);
+        await capture(page, `mihon-${ecran}-2`);
+        await feuille.getByLabel('Chercher une extension').fill('bedetheque');
+        await expect(liste).toHaveCount(1);
+        await feuille.getByRole('button', { name: 'Installer Bédéthèque d’essai' }).click();
+        await expect(feuille.getByRole('button', { name: 'Retirer Bédéthèque d’essai' })).toBeVisible();
+        // Rien ne dépasse de l'écran.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.mihon-feuille *')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1))).toBe(true);
+        await feuille.getByRole('button', { name: 'Terminer' }).click();
+        await expect(feuille).toBeHidden();
+        await expect(page.locator('#sourcesGrid .source-card', { hasText: 'Bédéthèque d’essai' })).toHaveCount(1);
+
+        // Un Suwayomi connecté à la main se gère de la même façon.
+        await page.locator('#serveurs').getByRole('button', { name: 'Extensions de Moteur' }).click();
+        await feuille.getByRole('button', { name: 'Retirer Bédéthèque d’essai' }).click();
+        await expect(feuille.getByRole('button', { name: 'Installer Bédéthèque d’essai' })).toBeVisible();
+        await expect(page.locator('#sourcesGrid')).not.toContainText('Bédéthèque');
+    });
+}
+
+test('un hub qui ne peut pas lancer le moteur le dit, et une panne se réessaie', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    let reponse = { possible: false, taille: 0, version: 'v2', phase: 'absent', recu: 0, erreur: '', serveur: null };
+    await page.route('**/api/instance/moteur-mihon', (r) => r.fulfill({ json: reponse }));
+    await page.goto('/sources.html');
+    await expect(page.locator('#mihonDetail')).toContainText('Connecte un serveur Suwayomi');
+    await expect(page.locator('#mihonActions button')).toHaveCount(0);
+    reponse = { ...reponse, possible: true, phase: 'erreur', erreur: 'Le téléchargement s’est interrompu.' };
+    await page.reload();
+    await expect(page.locator('#mihonDetail')).toHaveText('Le téléchargement s’est interrompu.');
+    await expect(page.locator('#mihonActions').getByRole('button', { name: 'Réessayer' })).toBeVisible();
+});
