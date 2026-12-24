@@ -24,6 +24,27 @@
         document.head.appendChild(l);
     });
 
+    const apres = (ms, valeur) => new Promise((ok) => { setTimeout(ok, ms, valeur); });
+    /** Les cinq premières couvertures qui s'affichent vraiment, déjà chargées. */
+    async function chargees(series) {
+        const cadre = document.createElement('div');
+        const lot = series.slice(0, 8);
+        cadre.innerHTML = MH.html`${lot.map((s) => MH.html`<img src="${MH.brut(MH.cover(s.cover, s.coverThumb))}" alt="" data-repli="cacher">`)}`.toString();
+        const vues = await Promise.all([...cadre.querySelectorAll('img')].map((img, i) => Promise.race([img.decode().then(() => lot[i], () => null), apres(8000, null)])));
+        return vues.filter(Boolean).slice(0, 5);
+    }
+
+    // Les couvertures de la dernière visite, tant que la source et le filtre adulte n'ont pas changé.
+    const MEMOIRE = 'mh_eventail';
+    const cle = () => `${API.sources?.current || ''}|${MH.nsfwAllowed?.() ? 1 : 0}`;
+    function revoir() {
+        try { const m = JSON.parse(localStorage.getItem(MEMOIRE)); return m?.cle === cle() && Array.isArray(m.lot) ? m.lot.filter((s) => !MH.masquage?.masque(s, API.sources.current)) : []; } catch (e) { return []; }
+    }
+    function retenir(lot) {
+        if (lot.length < 3) return;
+        try { localStorage.setItem(MEMOIRE, JSON.stringify({ cle: cle(), lot: lot.map(({ id, cover, coverThumb }) => ({ id, cover, coverThumb })) })); } catch (e) { /* stockage plein ou interdit : la prochaine visite repartira des œuvres */ }
+    }
+
     const chemin = (href, icone, titre, detail) => MH.html`<li><a class="chemin" href="${href}">
         <span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon(icone, 22))}</span>
         <span class="chemin-texte"><b>${titre}</b><small>${detail}</small></span></a></li>`;
@@ -62,15 +83,20 @@
         // Ses propres couvertures si elle en a assez, sinon les plus suivies.
         // L'éventail ne reste jamais vide : une source lente ou muette laisse
         // la main à cinq œuvres anciennes, le temps qu'elle réponde (UXD-131).
+        // Il ne change qu'une fois au plus par visite : les couvertures de la
+        // dernière visite reviennent tout de suite, et les nouvelles attendent
+        // d'être chargées pour prendre la place toutes ensemble.
         const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
         const miennes = avec(favoris);
         const bloc = zone.querySelector('.db-une');
         if (miennes.length > 2) { MH.eventail?.(bloc, miennes); return; }
-        const suivies = populaires.then(avec).catch(() => []);
-        const vite = await Promise.race([suivies, new Promise((ok) => { setTimeout(ok, 700, []); })]);
+        const suivies = populaires.then(avec).then(chargees).catch(() => []);
+        const connues = revoir();
+        if (connues.length > 2) { MH.eventail?.(bloc, connues); suivies.then(retenir); return; }
+        const vite = await Promise.race([suivies, apres(700, [])]);
         if (vite.length < 3) MH.eventail?.(bloc, OEUVRES);
-        const lot = await suivies;
-        if (lot.length > 2) MH.eventail?.(bloc, lot);
+        // Sans attendre : l'accueil est lisible dès maintenant.
+        suivies.then((lot) => { if (lot.length > 2) { MH.eventail?.(bloc, lot); retenir(lot); } });
     }
 
     /** Les genres de la source, sous « Découvrir » : rien ne bouge au-dessus. */

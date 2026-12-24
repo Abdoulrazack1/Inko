@@ -21,8 +21,8 @@ import android.view.ViewGroup;
  * pont Kyōbashi de Hiroshige ; dans les thèmes clairs, la vague de Hokusai.
  * Domaine public : voir NOTICE.md.
  *
- * UXD-19 : elle couvre la page jusqu'à ce que celle-ci ait annoncé son thème.
- * Sinon on verrait une vue encore vide, donc blanche.
+ * UXD-19 : elle couvre la page jusqu'à ce que celle-ci ait posé son contenu.
+ * Sinon on verrait une vue encore vide.
  */
 final class SceneDemarrage extends View {
 
