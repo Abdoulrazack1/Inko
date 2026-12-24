@@ -122,7 +122,7 @@ const envoyer = (l, activity) => l.socket.write(trame(TRAME, {
 /** Deux à 128 caractères, ce que Discord accepte. */
 const court = (t) => { const s = String(t || '').trim(); return s.length > 128 ? s.slice(0, 127) + '…' : s.padEnd(2, ' '); };
 /** Ce que Discord montrera. Pure, testée. */
-function activite({ titre, chapitre, type = 'manga', unite = 'chapter', langue = 'fr' }, depuis) {
+function activite(/** @type {any} */ { titre, chapitre, type = 'manga', unite = 'chapter', langue = 'fr' }, depuis) {
     const en = langue === 'en', n = chapitre == null || chapitre === '' ? null : String(Number(chapitre));
     const mot = unite === 'volume' ? (en ? 'Volume' : 'Tome') : (en ? 'Chapter' : 'Chapitre');
     return {

@@ -2,7 +2,7 @@
 (function () {
     'use strict';
 
-    const toast = (m) => window.MH?.toast(m);
+    const toast = (m, duree) => window.MH?.toast(m, duree);
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('parametres');
@@ -1374,7 +1374,7 @@
                 }
                 st.textContent = 'Rechargement…';
                 MH.toast('Copies de l’app effacées');
-                setTimeout(() => location.reload(true), 900);
+                setTimeout(() => location.reload(), 900);
             } catch (e) {
                 window.MH?.err?.('parametres.js', e);
                 st.textContent = before;

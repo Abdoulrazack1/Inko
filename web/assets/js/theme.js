@@ -269,7 +269,7 @@
     }
     window.MH.poserRail = poserRail;
     poserRail();
-    let echelleT = 0;
+    let /** @type {any} */ echelleT = 0;
     if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('resize', () => { clearTimeout(echelleT); echelleT = setTimeout(() => { applyEchelle(); poserRail(); }, 150); });
 
     // ── A11-04 : réduire les animations, en plus du réglage du système ──
@@ -302,7 +302,7 @@
     window.MH.encreActive = encreActive;
     // L'éclair noir d'une page tournée : l'écran repart d'un blanc propre.
     // 120 ms, le temps d'un rafraîchissement complet sur la plupart des liseuses.
-    let eclairT = 0;
+    let /** @type {any} */ eclairT = 0;
     window.MH.eclairEncre = function () {
         if (!encreActive() || window.Storage?.getPref('encre_flash') === 'non' || !document.body) return false;
         let e = document.querySelector('.encre-eclair');

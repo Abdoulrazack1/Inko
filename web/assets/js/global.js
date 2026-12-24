@@ -483,12 +483,6 @@
         jourMois:  { day: 'numeric', month: 'long' },                      // 5 novembre
         jourHeure: { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' },
     };
-    /**
-     * @param {string|number|Date} v
-     * @param {'courte'|'longue'|'mois'|'moisCourt'|'moisSeul'|'moisPlein'|'jourSeul'|'jourMois'|'jourHeure'} role
-     * Une date absente ou illisible rend '' — jamais « Invalid Date »,
-     * qui s'est déjà affiché tel quel dans des interfaces.
-     */
     // I18N-03 : dates, heures et nombres étaient formatés en fr-FR codé en dur —
     // « févr. 2026 » restait tel quel dans l'interface anglaise. Un seul point
     // décide de la locale d'affichage ; les TRIS (localeCompare) n'en dépendent pas.
@@ -502,6 +496,12 @@
         const v = +n || 0, [d, u, f] = v < 1024 ? [1, 'o', 0] : v < 1048576 ? [1024, 'Ko', 0] : v < 1073741824 ? [1048576, 'Mo', 1] : [1073741824, 'Go', 2];
         return (v / d).toLocaleString(window.MH.locale(), { maximumFractionDigits: f }) + ' ' + u;
     };
+    /**
+     * @param {string|number|Date} v
+     * @param {'courte'|'longue'|'mois'|'moisCourt'|'moisSeul'|'moisPlein'|'jourSeul'|'jourMois'|'jourHeure'} [role]
+     * Une date absente ou illisible rend '' — jamais « Invalid Date »,
+     * qui s'est déjà affiché tel quel dans des interfaces.
+     */
     window.MH.date = function (v, role = 'courte') {
         if (v == null || v === '') return '';
         const d = v instanceof Date ? v : new Date(v);
@@ -1155,7 +1155,7 @@
      *
      * Retourne la fonction qui libère — à appeler quand le dialogue part.
      */
-    window.MH.piegerFocus = function piegerFocus(dialogue, { surEchap, origine } = {}) {
+    window.MH.piegerFocus = function piegerFocus(dialogue, /** @type {any} */ { surEchap, origine } = {}) {
         if (!dialogue) return () => {};
         const venaitDe = origine || document.activeElement;
         if (!dialogue.hasAttribute('tabindex')) dialogue.tabIndex = -1;
@@ -1173,9 +1173,10 @@
         if (!dialogue.contains(document.activeElement)) (focusables()[0] || dialogue).focus({ preventScroll: true });
 
         // Une fenêtre ouverte depuis une autre : Échap ne ferme que celle du dessus.
-        const pile = piegerFocus.pile = (piegerFocus.pile || []).filter((d) => d.isConnected && d !== dialogue);
+        const soi = /** @type {any} */ (piegerFocus);
+        const pile = soi.pile = (soi.pile || []).filter((d) => d.isConnected && d !== dialogue);
         pile.push(dialogue);
-        const dessus = () => piegerFocus.pile.filter((d) => d.isConnected).pop() === dialogue;
+        const dessus = () => soi.pile.filter((d) => d.isConnected).pop() === dialogue;
 
         function surTouche(e) {
             if (!dessus()) return;
@@ -1192,7 +1193,7 @@
 
         return function liberer() {
             document.removeEventListener('keydown', surTouche);
-            piegerFocus.pile = piegerFocus.pile.filter((d) => d !== dialogue);
+            soi.pile = soi.pile.filter((d) => d !== dialogue);
             // Le focus revient d'où l'on venait, au lieu de tomber sur <body>.
             // La fermeture peut passer par le bouton retour d'Android : quand
             // elle arrive, le focus est parfois déjà retombé sur <body>.
@@ -1301,7 +1302,7 @@
         return { veil, boite, fermer };
     };
 
-    function mhModal({ title, message, input, value, placeholder, okText, cancelText, danger, showCancel }) {
+    function mhModal(/** @type {any} */ { title, message, input, value, placeholder, okText, cancelText, danger, showCancel }) {
         if (danger) window.MH.vibrer?.('avertissement');
         return new Promise((resolve) => {
             const inputHtml = input
@@ -1615,7 +1616,7 @@
      * remplit la PAGE est son `h1`. Mettre `h1` partout créerait autant
      * de titres de page qu'il y a de sections vides.
      */
-    window.MH.etatVide = function ({ icone, signe, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
+    window.MH.etatVide = function (/** @type {any} */ { icone, signe, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
         const h = `h${Math.min(6, Math.max(1, Number(niveau) || 2))}`;
         const boutons = actions.map((a, i) => a.href
             ? `<a class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" href="${esc(a.href)}">${esc(a.libelle)}</a>`
@@ -1693,7 +1694,7 @@
      * l'est pas est pire que pas d'annulation du tout.
      */
     let _barreAnnulation = null;
-    window.MH.annuler = function (message, { surAnnulation, libelle = 'Annuler' } = {}) {
+    window.MH.annuler = function (message, /** @type {any} */ { surAnnulation, libelle = 'Annuler' } = {}) {
         if (typeof surAnnulation !== 'function') return null;
         window.MH.fermerAnnulation();
 

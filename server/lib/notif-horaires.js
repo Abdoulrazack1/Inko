@@ -27,7 +27,8 @@ function calme(plage, heure) {
 /**
  * L'heure d'arrivée, ou null pour « tout de suite ».
  * @param {{ notif_calme?: string, notif_resume?: number, notif_fuseau?: string }} r
- * @param {boolean} groupable  vrai pour un nouveau chapitre : lui seul attend le résumé
+ * @param {any} maintenant
+ * @param {{ groupable?: boolean, groupee?: boolean }} [choix] `groupable` : vrai pour un nouveau chapitre, lui seul attend le résumé
  */
 function arrivee(r, maintenant, { groupable = false, groupee = false } = {}) {
     const resume = groupable ? (r.notif_resume ?? (groupee ? HEURE_GROUPEE : null)) : null;

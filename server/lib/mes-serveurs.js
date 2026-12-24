@@ -74,7 +74,7 @@ function ecrire(liste) {
 }
 
 // ── Parler au serveur ───────────────────────────────────────
-function demander(s, chemin, { method = 'GET', params, data, headers, type = 'json', delai = 30_000, max = 40 * 1024 * 1024 } = {}) {
+function demander(s, chemin, /** @type {any} */ { method = 'GET', params, data, headers, type = 'json', delai = 30_000, max = 40 * 1024 * 1024 } = {}) {
     const local = hoteLocal(new URL(s.url).hostname);
     return axios.request({
         method, url: (TYPES[s.type].adresseEntiere ? new URL(s.url).origin : s.url) + chemin, params, data, responseType: type,

@@ -60,7 +60,7 @@ ${lignes.join('\n')}
     }
 
     /** Rassemble la bibliothèque et ses numéros MyAnimeList. */
-    async function rassembler({ onProgress, onPause } = {}) {
+    async function rassembler(/** @type {any} */ { onProgress, onPause } = {}) {
         const [favs, prog, notes] = await Promise.all([
             window.API.me.favorites(), window.API.me.progress(), window.API.me.myRatings().catch(() => [])]);
         const noteDe = new Map((notes || []).map(n => [n.mangaId, n.rating]));

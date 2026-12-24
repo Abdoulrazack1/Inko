@@ -29,7 +29,7 @@ function configuration() {
 }
 
 /** La requête à envoyer, pour un format donné (pure : testable sans réseau). */
-function requete(c, { title, body, link, type } = {}) {
+function requete(c, /** @type {any} */ { title, body, link, type } = {}) {
     const titre = String(title || 'Inko').slice(0, 200);
     const corps = String(body || '').slice(0, 2000);
     if (c.format === 'ntfy') {

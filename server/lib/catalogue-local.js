@@ -169,7 +169,7 @@ function enSerie([id, langues, title, author, sujets]) {
  * Cherche dans le catalogue local. `null` quand il n'a pas de réponse (autre
  * source, pas de catalogue, aucun titre) : c'est alors à la source de répondre.
  */
-function chercher(source, { q, limit = 12, offset = 0 } = {}) {
+function chercher(source, /** @type {any} */ { q, limit = 12, offset = 0 } = {}) {
     if (!Object.hasOwn(SOURCES, source) || !q) return null;
     const mots = plat(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     if (!mots.length) return null;

@@ -79,7 +79,7 @@ async function restaurerABlanc(data, { pool }) {
 }
 
 /** Relit le fichier (déchiffrement compris), puis le restaure à blanc. */
-async function verifier(nom, { pool, sauvegardes = require('./backup') } = {}) {
+async function verifier(nom, /** @type {any} */ { pool, sauvegardes = require('./backup') } = {}) {
     const debut = Date.now();
     let data;
     try { data = sauvegardes.lireSauvegarde(nom); }
@@ -110,7 +110,7 @@ function resumes(dossier) {
 }
 
 /** Prévient les administrateurs d'un échec. */
-async function prevenir(resultat, { pool, notifier = require('./notify').createNotification } = {}) {
+async function prevenir(resultat, /** @type {any} */ { pool, notifier = require('./notify').createNotification } = {}) {
     if (resultat.ok) return 0;
     const [admins] = await pool.query("SELECT id FROM users WHERE role = 'admin' AND COALESCE(banned, 0) = 0");
     for (const a of admins) {

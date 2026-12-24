@@ -38,7 +38,7 @@
         return Math.max(3, Math.min(8, Math.floor(240 / Math.max(1, nbModules))));
     }
 
-    async function partagerLien({ titre = 'Partager', url, texte = '' } = {}) {
+    async function partagerLien(/** @type {any} */ { titre = 'Partager', url, texte = '' } = {}) {
         if (!lienValide(url)) throw new Error('Lien de partage invalide');
         if (!window.MH.feuille) await window.MH.charger('assets/js/feuille.js');
         const contenu = document.createElement('div');

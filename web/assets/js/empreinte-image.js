@@ -210,7 +210,7 @@
      * d'abord : { item, score, sur, zone }, où `zone` (en parts de l'image, de
      * 0 à 1) dit où l'œuvre a été reconnue.
      */
-    async function chercher(gris, items, { avancer, arret, combien = 8 } = {}) {
+    async function chercher(gris, items, /** @type {any} */ { avancer, arret, combien = 8 } = {}) {
         const cadre = rogner(gris), som = cumuler(gris);
         const pistes = [];
         const garder = (p) => { pistes.push(p); if (pistes.length > 400) { pistes.sort((a, b) => b.vite - a.vite); pistes.length = 120; } };

@@ -107,7 +107,7 @@ async function buildUserExport(u) {
 // `etiquette` : instantané pris AVANT une action destructrice (audit DAT-06).
 // Il a son propre nom et sa propre rotation : dix retraits en lot ne doivent
 // pas chasser deux semaines de sauvegardes quotidiennes.
-async function runBackup({ etiquette } = {}) {
+async function runBackup(/** @type {any} */ { etiquette } = {}) {
     const [users] = await pool.query('SELECT id, username, email FROM users');
     const accounts = [];
     for (const u of users) {

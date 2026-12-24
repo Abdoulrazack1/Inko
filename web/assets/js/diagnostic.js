@@ -143,6 +143,7 @@
         return L.join('\n');
     }
 
+    /** @param {any} [ou] zone à remplir et bouton pressé */
     async function copierDiagnostic({ zone, bouton } = {}) {
         const texte = await construireDiagnostic();
         try {

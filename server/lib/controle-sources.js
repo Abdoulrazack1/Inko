@@ -99,7 +99,7 @@ async function prevenir(pool, ch, notifier = require('./notify').createNotificat
 
 let enCours = null;
 /** Un passage complet : test, comparaison, alerte, enregistrement. */
-function passer({ pool = require('../config/db').pool, sources, tester, notifier } = {}) {
+function passer(/** @type {any} */ { pool = require('../config/db').pool, sources, tester, notifier } = {}) {
     if (enCours) return enCours;
     enCours = (async () => {
         const ext = require('../extensions/loader');

@@ -42,6 +42,7 @@
     const vue = () => window.MHPerso.appliquer(manga, persoFiche);
     const libelleAlertes = () => (libNotify === 'groupee' ? 'Groupées' : (libNotify ? 'Immédiates' : 'En sourdine'));
     let favCheckedAt = null;    // dernière vérification par le hub (FIC-07)
+    /** @type {boolean|'groupee'} */
     let libNotify   = true;     // surveillée pour les nouveaux chapitres (audit AMEL-54)
 
     document.addEventListener('DOMContentLoaded', async () => {

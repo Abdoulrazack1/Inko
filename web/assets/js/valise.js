@@ -45,7 +45,7 @@
      * progression : { [mangaId]: { chapter, source, updatedAt } }
      * favoris : [{ mangaId, source, title, cover, status }]
      */
-    function candidates(progression, favoris, estRoman = () => false) {
+    function candidates(progression, favoris, /** @type {any} */ estRoman = () => false) {
         const fiches = new Map((favoris || []).map(f => [f.mangaId, f]));
         const vues = new Set();
         const enCours = Object.entries(progression || {})

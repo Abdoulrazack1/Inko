@@ -26,7 +26,7 @@
     }
 
     /** Sources candidates : images, activées, capables de chercher, pas celle qui est tombée. */
-    function candidates(sources, enPanne, { estRoman = () => false, activee = () => true } = {}) {
+    function candidates(sources, enPanne, /** @type {any} */ { estRoman = () => false, activee = () => true } = {}) {
         return (sources || []).filter(s => s.id !== enPanne && !estRoman(s.id) && activee(s.id)
             && (s.capabilities || []).includes('search'));
     }

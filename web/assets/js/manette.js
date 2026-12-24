@@ -43,7 +43,7 @@
      * Les actions à lancer entre deux lectures de la manette.
      * @param {boolean[]} avant  boutons pressés à la lecture précédente
      * @param {boolean[]} maintenant
-     * @param {{depuis:Object<number,number>, t:number}} tenus  début de l’appui par bouton (modifié)
+     * @param {{depuis:Object<number,number>, dernier?:Object<number,number>, t:number}} tenus  début de l’appui par bouton (modifié)
      * @returns {string[]}
      */
     function actions(avant, maintenant, tenus, disposition = BOUTONS) {
@@ -79,8 +79,9 @@
     /** L’action d’une touche de télécommande, ou null. */
     const touche = (cle) => TOUCHES[cle] || null;
 
+    /** @type {Object<number,string>} */
     let boutons = BOUTONS;
-    let cibles = null, boucle = 0, precedent = [], tenus = { depuis: {}, dernier: {}, t: 0 }, annonce = false;
+    let cibles = null, boucle = 0, precedent = [], /** @type {any} */ tenus = { depuis: {}, dernier: {}, t: 0 }, annonce = false;
 
     function lire() {
         boucle = 0;

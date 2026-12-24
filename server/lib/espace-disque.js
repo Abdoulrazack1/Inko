@@ -74,7 +74,7 @@ async function emplacements(lister = require('./emplacements').lister, s = seuil
 const CLE = 'disque_alerte_le';
 
 /** Une notification aux administrateurs, au plus une fois par jour. Rend ce qui a été fait. */
-async function surveiller({ pool = require('../config/db').pool, notifier = require('./notify').createNotification, lister, maintenant = Date.now() } = {}) {
+async function surveiller(/** @type {any} */ { pool = require('../config/db').pool, notifier = require('./notify').createNotification, lister, maintenant = Date.now() } = {}) {
     const s = seuil();
     const bas = (await emplacements(lister, s)).filter((d) => d.alerte);
     if (!bas.length) return { alerte: false };

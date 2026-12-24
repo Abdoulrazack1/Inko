@@ -53,7 +53,7 @@ function sources(c) {
             langs: m.language ? [m.language.slice(0, 2)] : [],
         };
     };
-    async function lister(chemin, { limit, offset } = {}) {
+    async function lister(chemin, /** @type {any} */ { limit, offset } = {}) {
         const taille = Math.min(100, Math.max(1, +limit || 24));
         const numero = Math.floor(Math.max(0, +offset || 0) / taille) + 1;
         const { donnees, entetes: h } = await appeler(c, chemin, { method: 'POST', params: { pageNumber: numero, pageSize: taille }, data: FILTRE });
@@ -66,7 +66,7 @@ function sources(c) {
         id: s.id, name: s.nom, lang: 'multi', description: 'Ton serveur Kavita.', sorts: ['alpha', 'latest'],
         async popular(o) { return lister('/api/Series/all-v2', o); },
         async latest(o) { return lister('/api/Series/recently-added-v2', o); },
-        async search({ q, limit, offset, filters = {} } = {}) {
+        async search(/** @type {any} */ { q, limit, offset, filters = {} } = {}) {
             if (!String(q || '').trim()) return filters.sort === 'latest' ? this.latest({ limit, offset }) : this.popular({ limit, offset });
             const d = await json(c, '/api/Search/search', { params: { queryString: String(q).trim().slice(0, 200) } });
             const tout = (d.series || []).map((x) => carte(x)), debut = Math.max(0, +offset || 0);

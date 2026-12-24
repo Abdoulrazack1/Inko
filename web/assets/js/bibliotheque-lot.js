@@ -86,7 +86,7 @@
         return parSerie;
     }
 
-    async function marquerLus(series, { surProgres } = {}) {
+    async function marquerLus(series, /** @type {any} */ { surProgres } = {}) {
         const lus = await lusDe();
         const bilan = { chapitres: 0, series: 0, echecs: 0, annulation: [] };
         let i = 0;
@@ -109,7 +109,7 @@
     }
 
     // n = nombre de chapitres par série ; 0 = tous les non lus.
-    async function telecharger(series, n, { surProgres } = {}) {
+    async function telecharger(series, n, /** @type {any} */ { surProgres } = {}) {
         const bilan = { ajoutes: 0, romans: 0, echecs: 0 };
         if (!window.DlFile) throw new Error('File de téléchargement indisponible');
         const lus = await lusDe();

@@ -73,7 +73,7 @@ async function liensMangaDex(mangaId) {
     });
     return (r.data && r.data.data && r.data.data.attributes && r.data.data.attributes.links) || null;
 }
-async function aniListParId({ id, idMal }) {
+async function aniListParId(/** @type {any} */ { id, idMal }) {
     const axios = require('axios');
     const r = await axios.post('https://graphql.anilist.co', {
         query: 'query ($id: Int, $idMal: Int) { Media(id: $id, idMal: $idMal, type: MANGA) { coverImage { extraLarge large } } }',

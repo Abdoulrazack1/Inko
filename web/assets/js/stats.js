@@ -189,7 +189,7 @@
 
     // L'objectif de la semaine et le défi de l'année : l'avancée se lit, le
     // champ ne se montre que si on veut le changer.
-    function objectifFixe({ id, titre, etat, pct, champ, valeur, max, exemple, rythme }) {
+    function objectifFixe(/** @type {any} */ { id, titre, etat, pct, champ, valeur, max, exemple, rythme }) {
         return MH.html`<div class="so-fixe">
             ${anneau(id, valeur ? pct : null)}
             <div class="so-ligne"><h3>${titre}</h3>
@@ -210,6 +210,7 @@
     }
 
     // ── L'affiche (UXD-88) ──────────────────────────────────
+    /** @type {any} */
     let vignette = () => '';
     /** La couverture d'une série, si on la connaît ; le papier seiga sinon. */
     function vignettes(favs, prog) {

@@ -170,7 +170,7 @@ async function lister(uid) {
     });
 }
 /** Une ligne par son `id`, ou tous les échecs (d'un service, ou de tous). */
-async function rejouer(uid, { id, service } = {}) {
+async function rejouer(uid, /** @type {any} */ { id, service } = {}) {
     const [r] = await pool.query(
         `UPDATE suivi_envois SET etat = 'attente', essais = 0, erreur = NULL, prochain = CURRENT_TIMESTAMP, marque = marque + 1, modifie_le = CURRENT_TIMESTAMP
          WHERE user_id = ? ${id ? 'AND id = ?' : `AND (etat = 'echec' OR (etat = 'attente' AND essais > 0))${service ? ' AND service = ?' : ''}`}`,

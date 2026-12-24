@@ -591,7 +591,7 @@
     // DEC-05 : ni les œuvres écartées, ni les genres masqués.
     const visible = (m) => (MH.nsfwAllowed?.() || !MH.isAdultManga?.(m)) && !MH.masquage?.masque(m);
 
-    function carte({ id, source, title, cover, sous, nonLus, retirer, manga }) {
+    function carte(/** @type {any} */ { id, source, title, cover, sous, nonLus, retirer, manga }) {
         const href = `serie.html?id=${encodeURIComponent(id)}&source=${encodeURIComponent(source || '')}`;
         return `
         <div class="shelf-card manga-card" data-manga-id="${MH.esc(id)}">

@@ -45,7 +45,7 @@
         return { titre: corps.slice(0, k), sous: reprise ? `${titre} · reprends au ${reprise[1]}` : titre === 'Nouveau chapitre' ? reste : `${titre} · ${reste}` };
     }
     window.MH._motsNotif = mots;
-    window.MH.notifItemHTML = function (n, { timeAgo } = {}) {
+    window.MH.notifItemHTML = function (n, /** @type {any} */ { timeAgo } = {}) {
         const m = mots(n);
         /* Audit AMEL-53 : plusieurs parutions d'une même série tiennent sur une
            ligne. Le texte dit d'ordinaire combien ; sinon, la pastille. */

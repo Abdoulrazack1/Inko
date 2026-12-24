@@ -60,7 +60,7 @@
 
     // ── Stockage ──
     const liste = () => (ud()?.getRecherches?.() || []).map((r) => ({ ...r }));
-    function enregistrer({ nom, q, type, statut, filtres, alerte }) {
+    function enregistrer(/** @type {any} */ { nom, q, type, statut, filtres, alerte }) {
         nom = String(nom || '').trim().slice(0, 80) || q;
         const toutes = liste().filter((r) => r.nom.toLowerCase() !== nom.toLowerCase());
         // Dix recherches et dix auteurs : l'un ne prend pas la place de l'autre.
@@ -95,7 +95,7 @@
      * `chercher(q)` rend les groupes de /search-all ; `notifier(r, nouvelles)`
      * publie l'alerte.
      */
-    async function verifier({ maintenant = Date.now(), chercher, notifier } = {}) {
+    async function verifier(/** @type {any} */ { maintenant = Date.now(), chercher, notifier } = {}) {
         chercher = chercher || ((q) => window.API.mangas.searchAll(q, 36).then((d) => d.groups || []));
         notifier = notifier || ((r, n) => window.API.me.alerteRecherche(alerte(r, n)));
         let envoyees = 0;

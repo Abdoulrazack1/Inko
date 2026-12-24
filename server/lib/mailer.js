@@ -66,6 +66,6 @@ async function sendPasswordReset(email, token) {
 }
 
 /** Un courriel simple, en texte (MAJ-05), avec ses pièces jointes s'il y en a (INT-06). */
-const envoyer = ({ to, subject, text, attachments }) => getTransport().sendMail({ from: process.env.MAIL_FROM || 'Inko <no-reply@localhost>', to, subject, text, ...(attachments ? { attachments } : {}) });
+const envoyer = (/** @type {any} */ { to, subject, text, attachments }) => getTransport().sendMail({ from: process.env.MAIL_FROM || 'Inko <no-reply@localhost>', to, subject, text, ...(attachments ? { attachments } : {}) });
 
 module.exports = { isConfigured, sendPasswordReset, envoyer };

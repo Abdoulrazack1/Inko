@@ -288,7 +288,7 @@
         return Object.fromEntries((d?.Page?.media || []).filter(m => m.idMal).map(m => [m.id, m.idMal]));
     }
 
-    async function syncEntry(mid, { progress, status, score } = {}) {
+    async function syncEntry(mid, /** @type {any} */ { progress, status, score } = {}) {
         if (!mid || !isLinked()) return false;
         const vars = { mediaId: mid };
         if (progress != null) vars.progress = Math.round(progress);

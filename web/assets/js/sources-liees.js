@@ -12,7 +12,7 @@
 // ============================================================
 (function () {
     'use strict';
-    const MH = window.MH = window.MH || {};
+    const MH = window.MH = window.MH || /** @type {any} */ ({});
     const ATTENTE = 4000, ATTENTE_RELAIS = 15000;   // on n'attend longtemps que si la sienne est muette
     const nombre = (c) => { const n = parseFloat(c && c.chapter); return Number.isFinite(n) ? n : null; };
 

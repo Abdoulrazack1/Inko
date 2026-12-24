@@ -31,7 +31,7 @@ async function essayer(c) {
  */
 function decoupeur(c, sourceId) {
     const listes = new Map();   // type + recherche → { items, page, suite, exp, file }
-    return function tranche(type, q, { limit, offset } = {}) {
+    return function tranche(type, q, /** @type {any} */ { limit, offset } = {}) {
         const cle = type + ' ' + q;
         let l = listes.get(cle);
         if (!l || l.exp < Date.now()) {
@@ -91,7 +91,7 @@ function sources(c) {
             return { pages: ((d.fetchChapterPages && d.fetchChapterPages.pages) || []).map((p, i) => ({ page: i + 1, url: c.image(p) })) };
         },
     };
-    async function bibliotheque({ limit, offset } = {}, q = '') {
+    async function bibliotheque(/** @type {any} */ { limit, offset } = {}, q = '') {
         const { mangas } = await graphql(c,
             `query ($n: Int!, $d: Int!, $f: MangaFilterInput) { mangas(condition: { inLibrary: true }, filter: $f, orderBy: TITLE, first: $n, offset: $d) { totalCount nodes { ${CHAMPS} } } }`,
             { n: Math.min(100, +limit || 24), d: Math.max(0, +offset || 0), f: q ? { title: { includesInsensitive: q } } : null });
@@ -99,7 +99,7 @@ function sources(c) {
     }
     const biblio = {
         id: s.id, name: s.nom, lang: 'multi', description: 'La bibliothèque de ton serveur Suwayomi.', sorts: ['alpha'], ...lecture,
-        popular: (o) => bibliotheque(o), latest: (o) => bibliotheque(o), search: ({ q, ...o } = {}) => bibliotheque(o, String(q || '').trim()),
+        popular: (o) => bibliotheque(o), latest: (o) => bibliotheque(o), search: (/** @type {any} */ { q, ...o } = {}) => bibliotheque(o, String(q || '').trim()),
     };
     return [biblio, ...(s.sources || []).map((x) => {
         const tranche = decoupeur(c, x.id);
@@ -109,7 +109,7 @@ function sources(c) {
             sorts: x.recents ? ['popularity', 'latest'] : ['popularity'], ...lecture,
             popular: (o) => rendre('POPULAR', '', o),
             latest: (o) => rendre(x.recents ? 'LATEST' : 'POPULAR', '', o),
-            search: ({ q, filters = {}, ...o } = {}) => (String(q || '').trim()
+            search: (/** @type {any} */ { q, filters = {}, ...o } = {}) => (String(q || '').trim()
                 ? rendre('SEARCH', String(q).trim(), o)
                 : rendre(filters.sort === 'latest' && x.recents ? 'LATEST' : 'POPULAR', '', o)),
         };

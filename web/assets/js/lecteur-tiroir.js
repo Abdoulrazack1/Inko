@@ -13,8 +13,8 @@ window.MHLecteur = window.MHLecteur || {};
  * Un filtre fait de chiffres cherche le début du numéro (« 12 » trouve 12,
  * 120 et 12.5) ; sinon, il cherche dans le titre et le numéro, sans tenir
  * compte des accents ni des majuscules.
- * @param {{id:any, chapter:any, title?:string, volume?:any}[]} chapitres
- * @param {{lus?:Set<string>, dl?:Set<string>, courant?:any, filtre?:string, ordre?:'asc'|'desc'}} o
+ * @param {{id:any, chapter:any, title?:string, volume?:any, versions?:any[]}[]} chapitres
+ * @param {{lus?:Set<string>, dl?:Set<string>, courant?:any, filtre?:string, ordre?:'asc'|'desc'}} [options]
  */
 window.MHLecteur.tiroirEntrees = function (chapitres, options) {
     'use strict';

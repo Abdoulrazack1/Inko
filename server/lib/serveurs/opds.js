@@ -33,7 +33,7 @@ async function ailleurs(c, adresse, max) {
     }
     return Buffer.concat(morceaux);
 }
-async function prendre(c, adresse, { max = MAX_FLUX, accept = 'application/atom+xml, application/xml;q=0.9, */*;q=0.5', delai } = {}) {
+async function prendre(c, adresse, /** @type {any} */ { max = MAX_FLUX, accept = 'application/atom+xml, application/xml;q=0.9, */*;q=0.5', delai } = {}) {
     let u = new URL(adresse);
     const chez = new URL(c.serveur.url).origin;
     for (let saut = 0; saut < 5; saut++) {
@@ -218,7 +218,7 @@ function sources(c) {
 
     // Un catalogue pagine à sa taille, Inko demande des tranches fixes.
     const listes = new Map();
-    function tranche(depart, { limit, offset, adult } = {}, garder = null) {
+    function tranche(depart, /** @type {any} */ { limit, offset, adult } = {}, garder = null) {
         let l = listes.get(depart + (garder ? ' ' + garder.cle : ''));
         if (!l || l.exp < Date.now()) {
             l = { livres: [], suivant: depart, total: 0, pages: 0, exp: Date.now() + FRAIS, file: Promise.resolve() };
@@ -277,7 +277,7 @@ function sources(c) {
         configure(v) { rayon = String((v && v.rayon) || ''); },
         popular: (o) => lister(o, false),
         latest: (o) => lister(o, true),
-        async search({ q, filters = {}, ...o } = {}) {
+        async search(/** @type {any} */ { q, filters = {}, ...o } = {}) {
             const mots = propre(q), opts = { ...o, adult: filters.adult };
             if (!mots) return lister(opts, filters.sort === 'latest');
             const u = await adresseRecherche(mots);
