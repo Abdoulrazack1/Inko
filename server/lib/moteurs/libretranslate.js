@@ -12,7 +12,7 @@ const code = (langues, l) => (langues.find((x) => x.code === l) || langues.find(
 
 /** Les langues que le moteur connaît, et vers lesquelles il sait aller. */
 async function essayer(c) {
-    const l = await c.demander('/languages', { delai: 15_000 });
+    const l = await c.demander('/languages', { delai: 15_000 }).catch((e) => { if (e.reponse === 404) return null; throw e; });
     const langues = (Array.isArray(l) ? l : []).filter((x) => x && typeof x.code === 'string' && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(x.code)).slice(0, 200)
         .map((x) => ({ code: x.code, vers: Array.isArray(x.targets) ? x.targets.filter((t) => typeof t === 'string').slice(0, 200) : null }));
     if (langues.length < 2) throw c.erreur('Cette adresse n’est pas celle d’un serveur LibreTranslate.', 502);

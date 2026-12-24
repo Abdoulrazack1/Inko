@@ -15,14 +15,11 @@ window.MHLecteur.barres = function (L) {
             <div class="reader-loading-info">${MH.esc(msg)}</div>
         </div>`;
     }
-    /** La vraie couverture remplace la planche, si les pages se font encore attendre. */
+    /** La vraie couverture vient sur la planche, si les pages se font encore attendre. */
     function couvrirAttente(m) {
-        const src = MH.cover(m.coverThumb || m.cover, null);
-        if (!src) return;
-        const img = new Image();
-        img.alt = '';
-        img.onload = () => document.querySelector('.reader-loading .scene-attente')?.replaceChildren(img);
-        img.src = src;
+        const url = m.coverThumb || m.cover, planche = document.querySelector('.reader-loading .scene-attente');
+        // Absente ou cassée, elle laisse voir la planche.
+        if (url && planche) planche.innerHTML = MH.html`<img src="${MH.brut(MH.cover(url, ''))}" alt="" data-repli="cacher">`.toString();
     }
     /**
      * L'écran d'échec du lecteur.

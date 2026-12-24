@@ -115,7 +115,7 @@ test('le telephone verifie toujours avant d’executer', () => {
     // rien.
     const src = lire('web', 'assets', 'js', 'sources-embarquees.js');
     assert.match(src, /const vue = await empreinte\(source\);/);
-    assert.match(src, /if \(vue !== empreintes\[id\]\) \{ refusees\.push/,
+    assert.match(src, /vue !== empreintes\[id\] \? \{ id, refus: 'empreinte' \}/,
         'une empreinte qui ne correspond pas doit ecarter l’extension');
     assert.match(src, /return \{ chargees: 0, refusees: \['\(empreintes introuvables\)'\] \}/,
         'sans fichier d’empreintes, on ne charge rien');

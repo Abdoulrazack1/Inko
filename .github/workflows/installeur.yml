@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - 'desktop-tauri/**'
+      - 'server/lib/du-site.js'
       - 'server/package-lock.json'
       - 'package-lock.json'
       - 'scripts/build/gen-licences.js'

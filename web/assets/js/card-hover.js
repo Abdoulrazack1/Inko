@@ -61,7 +61,7 @@
                     <span class="survol-faits">
                         ${statut ? `<span class="survol-statut mc-status mc-${esc(m.status)}">${esc(statut)}</span>` : ''}
                         ${m.year ? `<span>${esc(m.year)}</span>` : ''}
-                        ${m.lastChapter ? `<span>${esc(m.lastChapter)} chapitres</span>` : ''}
+                        ${m.lastChapter ? `<span>${esc(m.lastChapter)} chapitre${m.lastChapter > 1 ? 's' : ''}</span>` : ''}
                     </span>
                     <span class="survol-genres">${(m.tags || []).slice(0, 4).map(g => `<i>${esc(window.MHGenres?.nom(g) || g)}</i>`).join('')}</span>
                 </div>

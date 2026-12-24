@@ -58,4 +58,4 @@ async function recommander(pool, expediteur, corps, notifier = require('./notify
 module.exports = { message, membres, recommander, MOT_MAX, PAR_JOUR };
 
 // DEC-08 : l'alerte d'une recherche enregistrée se dit partout avec les mêmes mots.
-module.exports.alerteRecherche = require('../../web/assets/js/recherches-criteres.js').message;
+module.exports.alerteRecherche = require('./du-site')('assets/js/recherches-criteres.js').message;

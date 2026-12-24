@@ -15,6 +15,7 @@ server/catalogues/
 server/journaux/
 server/reglages/
 server/livres/
+server/voix/
 server/config/google.json
 server/config/anilist.json
 server/config/vapid.json

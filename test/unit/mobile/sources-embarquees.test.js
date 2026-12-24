@@ -107,13 +107,16 @@ test('le cache est plafonné — une longue session ne le fait pas enfler', asyn
 
 // ── L'aiguillage, côté api.js ───────────────────────────────
 
-test('api.js route les appels de source vers le moteur', () => {
+test('api.js route les appels de source vers le moteur', async () => {
     const bloc = /async function viaSourcesEmbarquees\(method, path\) \{([\s\S]*?)\n    \}/.exec(API);
     assert.ok(bloc, 'le routeur doit exister');
-    const code = bloc[1];
-    for (const chemin of ['popular', 'latest', 'search', 'tags', 'chapters', 'pages', '/sources', '/search-all']) {
-        assert.ok(code.includes(chemin), `le routeur doit traiter « ${chemin} »`);
+    assert.match(bloc[1], /await moteur\.repondre\(path\)/);
+    const { M } = charger();
+    for (const chemin of ['/mangas/popular?limit=2', '/mangas/latest', '/mangas/search?q=a', '/mangas/tags', '/mangas/abc-123',
+        '/mangas/abc-123/chapters', '/sources', '/search-all?q=a', '/sources/mangadex/mangas/popular']) {
+        assert.notEqual(await M.repondre(chemin), undefined, `le moteur doit traiter « ${chemin} »`);
     }
+    assert.equal(await M.repondre('/me/stats'), undefined);
 });
 
 test('« je ne sais pas répondre » se distingue de « la réponse est vide »', () => {

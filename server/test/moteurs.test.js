@@ -1,4 +1,4 @@
-// ROM-16 : le moteur de traduction du hub, contre un faux LibreTranslate.
+// ROM-15, ROM-16 : les moteurs du hub, contre un faux LibreTranslate et un faux Kokoro.
 'use strict';
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,6 +9,8 @@ const path = require('path');
 
 const dossier = process.env.INKO_REGLAGES_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-moteurs-'));
 const M = require('../lib/moteurs');
+process.env.INKO_VOIX_DIR = path.join(dossier, 'voix');
+const sons = require('../lib/sons-gardes');
 
 let srv, url, vus = [], lots = true, ensemble = 0, pic = 0;
 before(async () => {
@@ -21,6 +23,14 @@ before(async () => {
             if (req.url === '/parti/languages') { res.writeHead(302, { location: 'http://127.0.0.1:1/' }); return res.end(); }
             if (req.url === '/vide/languages') return rendre(200, { ok: true });
             if (req.url === '/languages') return rendre(200, [{ code: 'en', name: 'English', targets: ['en', 'fr', 'zh-Hans'] }, { code: 'fr', name: 'French', targets: ['en', 'fr'] }, { code: 'zh-Hans', name: 'Chinese', targets: ['en'] }]);
+            if (req.url === '/kokoro/v1/audio/voices') return rendre(200, { voices: [{ id: 'ff_siwis', name: 'ff_siwis' }, 'af_heart', { name: 'Marie', language: 'fr_CA' }, { id: '<b>' }, null] });
+            if (req.url === '/kokoro/v1/models') return rendre(200, { data: [{ id: 'tts-1' }, { id: 'kokoro' }] });
+            if (req.url === '/kokoro/v1/audio/speech') {
+                if (req.headers.authorization !== 'Bearer sesame') return rendre(401, {});
+                res.writeHead(200, { 'content-type': 'audio/mpeg' });
+                return res.end(d.input === 'muet' ? '{"error":"x"}' : Buffer.concat([Buffer.from([0xff, 0xf3, 0x40, 0xc4]), Buffer.from(`${d.voice}:${d.input}`)]));
+            }
+            if (!d) return rendre(404, {});
             if (d.api_key !== 'sesame') return rendre(403, { error: 'clé' });
             if (Array.isArray(d.q) && !lots) return rendre(400, { error: 'batch' });
             const t = (q) => `[${d.source}>${d.target}] ${q}`;
@@ -42,7 +52,7 @@ const regler = (body) => appeler(M.regler, body, { type: 'traduction' });
 const traduire = (textes, de = 'en', vers = 'fr') => appeler(M.traduire, { de, vers, textes });
 
 test('sans moteur : la page le sait, et traduire le dit', async () => {
-    assert.deepEqual(await appeler(M.ouverts), { statut: 200, traduction: null });
+    assert.deepEqual(await appeler(M.ouverts), { statut: 200, traduction: null, voix: null });
     assert.equal((await traduire(['Hello'])).statut, 404);
 });
 
@@ -51,6 +61,7 @@ test('rien n’est gardé avant que le moteur ait répondu, clé comprise', asyn
     assert.match((await regler({ url: 'pas une adresse' })).error, /Exemple : http:\/\/192\.168\.1\.20:5000/);
     assert.match((await regler({ url: 'http://exemple.org' })).error, /https/);
     assert.match((await regler({ url: url + '/vide' })).error, /LibreTranslate/);
+    assert.match((await regler({ url: url + '/ailleurs' })).error, /LibreTranslate/);
     assert.match((await regler({ url: url + '/parti' })).error, /redirige ailleurs/);
     assert.match((await regler({ url, cle: 'fausse' })).error, /refuse la clé/);
     assert.equal(fs.existsSync(path.join(dossier, 'moteurs.json')), false);
@@ -91,4 +102,53 @@ test('retiré, il n’en reste rien', async () => {
     assert.equal((await appeler(M.oublier, {}, { type: 'traduction' })).ok, true);
     assert.equal((await appeler(M.ouverts)).traduction, null);
     assert.equal((await appeler(M.oublier, {}, { type: 'traduction' })).statut, 404);
+});
+
+// ── Les voix (ROM-15) ───────────────────────────────────────
+/** Le son rendu, ou l'erreur. */
+async function parler(texte, voix = 'ff_siwis') {
+    const r = { statut: 200 }, res = { status(n) { r.statut = n; return res; }, json(x) { r.error = x.error; }, type(t) { r.type = t; return res; }, set() { return res; }, send(b) { r.son = b.subarray(4).toString(); } };
+    await M.parler({ body: { texte, voix } }, res, (e) => { throw e; });
+    return r;
+}
+const reglerVoix = (chemin, cle) => appeler(M.regler, { url: url + chemin, cle }, { type: 'voix' });
+const dits = () => vus.filter(([u]) => u.endsWith('/speech')).map(([, d]) => d.input);
+
+test('voix : la liste ne suffit pas, le moteur doit avoir parlé', async () => {
+    assert.equal((await parler('Bonjour.')).statut, 404);
+    assert.match((await reglerVoix('/vide', '')).error, /pas celle d’un moteur de voix/);
+    assert.match((await reglerVoix('/kokoro', '')).error, /refuse la clé/);
+    assert.deepEqual(await reglerVoix('/kokoro', 'sesame'), { statut: 200, url: url + '/kokoro', cle: true, voix: 3, langues: ['fr', 'en'] });
+    const { voix } = await appeler(M.ouverts);
+    assert.deepEqual(voix, { modele: 'kokoro', ailleurs: null, voix: [{ id: 'ff_siwis', nom: 'Siwis', lang: 'fr' }, { id: 'af_heart', nom: 'Heart', lang: 'en-US' }, { id: 'Marie', nom: 'Marie', lang: 'fr-CA' }] });
+});
+
+test('voix : une phrase déjà dite se relit du disque, et demandée deux fois ne se dit qu’une', async () => {
+    vus = [];
+    const [a, b] = await Promise.all([parler('Il pleut.'), parler('Il pleut.')]);
+    assert.deepEqual([a, b], [{ statut: 200, type: 'audio/mpeg', son: 'ff_siwis:Il pleut.' }, a]);
+    assert.equal((await parler('Il pleut.', 'af_heart')).son, 'af_heart:Il pleut.');
+    assert.equal((await parler('Il pleut.')).son, 'ff_siwis:Il pleut.');
+    assert.deepEqual(dits(), ['Il pleut.', 'Il pleut.']);
+    assert.match((await parler('muet')).error, /illisible/);
+    assert.equal((await parler('Il pleut.', 'inconnue')).statut, 422);
+    // Rien dans les noms de fichiers ne dit ce qui a été lu.
+    const noms = fs.readdirSync(sons.dossier(), { recursive: true }).join(' ');
+    assert.ok(noms && !/pleut|siwis/.test(noms));
+});
+
+test('voix : les moins écoutées partent les premières, et tout part avec le moteur', async () => {
+    await sons.vider();
+    for (const [n, age] of [['aa1', 300], ['bb2', 200], ['cc3', 100]]) {
+        await sons.prendre(n, async () => Buffer.alloc(1000));
+        const t = new Date(Date.now() - age * 1000);
+        fs.utimesSync(path.join(sons.dossier(), n.slice(0, 2), n), t, t);
+    }
+    await sons.prendre('aa1', async () => { throw new Error('déjà là'); });
+    await new Promise((f) => setTimeout(f, 50));
+    await sons.ranger(2000);
+    const reste = () => ['aa1', 'bb2', 'cc3'].filter((n) => fs.existsSync(path.join(sons.dossier(), n.slice(0, 2), n)));
+    assert.deepEqual(reste(), ['aa1', 'cc3']);
+    assert.equal((await appeler(M.oublier, {}, { type: 'voix' })).ok, true);
+    assert.deepEqual(reste(), []);
 });

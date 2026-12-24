@@ -248,6 +248,14 @@
         if (textes.size > 4) textes.delete(textes.keys().next().value);
         return t;
     }
+    /** Un autre chapitre tel qu'on le lirait, dans un document sans fenêtre : ni image demandée, ni script lancé. */
+    async function horsPage(c) {
+        const t = await texteDuChapitre(c.id);
+        await personnaliser(t, c);
+        const zone = document.implementation.createHTMLDocument('').createElement('div');
+        remplir(zone, t, c);
+        return { t, zone };
+    }
     /** Affiche un autre chapitre à la place de celui-ci, sans quitter la page. */
     async function afficherChapitre(id) {
         const c = chapters.find((x) => String(x.id) === String(id));
@@ -343,6 +351,7 @@
                     <button class="reader-pop-item" id="btnNovelToc" role="menuitem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>Sommaire du chapitre</span></button>
                     <button class="reader-pop-item" id="btnNovelPassages" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="m9 11-5 5v4h4l5-5"/><path d="m9 11 7-7 5 5-7 7z"/></svg><span>Mes passages surlignés</span></button>
                     <button class="reader-pop-item" id="btnNovelTraduire" role="menuitem">${MH.icon('globe', 16)}<span>Traduire le chapitre…</span></button>
+                    <button class="reader-pop-item" id="btnNovelPersonnages" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a4 4 0 0 1 0 7M19 14.5a7 7 0 0 1 3 6.5"/></svg><span>Personnages</span></button>
                     <button class="reader-pop-item" id="btnMarkRead" role="menuitem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M20 6 9 17l-5-5"/></svg><span>Marquer lu jusqu'ici</span></button>
                     <button class="reader-pop-item" id="btnNovelDl" role="menuitem"></button>
                 </div>
@@ -356,6 +365,7 @@
         el.querySelector('#btnMarkRead').addEventListener('click', markUpToHere);
         el.querySelector('#btnNovelPassages').addEventListener('click', () => passages.ouvrirListe());
         el.querySelector('#btnNovelTraduire').addEventListener('click', () => avecTraduction((t) => t.ouvrir()));
+        el.querySelector('#btnNovelPersonnages').addEventListener('click', () => ouvrirCarnet());
         el.querySelector('#btnNovelTTS').addEventListener('click', voix.toggle);
         el.querySelector('#btnNovelFind')?.addEventListener('click', basculerRecherche);
         el.querySelector('#btnNotes')?.addEventListener('click', openNotes);
@@ -582,6 +592,7 @@
         sens: (mot) => motTouche.sens(mot),
         actions: (texte) => [
             texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => motTouche.definir(texte)],
+            (texte !== texte.toLowerCase() || /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(texte)) && texte.length <= MOT_MAX && ['carnet', 'Qui est-ce ?', () => ouvrirCarnet(texte)],
             ['traduire', 'Traduire', () => avecTraduction((t) => t.selection(texte))],
             voix.dispo && ['ecouter', 'Écouter à partir d’ici', () => {
                 const debut = window.getSelection()?.rangeCount ? window.getSelection().getRangeAt(0).startContainer : null;
@@ -625,6 +636,30 @@
             await f(traduction);
         } catch (e) { MH.toastErreur(e); }
     }
+    // ROM-17 : qui est qui. Relevé au fil des chapitres, sur l'appareil.
+    let carnet = null;
+    async function avecCarnet(f) {
+        await MH.charger('assets/js/noms-du-texte.js');
+        await MH.charger('assets/js/personnages.js');
+        const repere = (c) => ({ id: String(c.id), rang: Number(c.chapter) || 0, titre: c.title || `Chapitre ${c.chapter}` });
+        const serie = () => `${API.sources.current}/${manga.id}`;
+        carnet ||= window.MHPersonnages.creer({
+            serie, langue: langueTexte, zone: () => document.getElementById('novelContent'), chapitre: () => repere(currentChap),
+            precedents: () => chapters.filter((c) => c.chapter < currentChap.chapter).sort((a, b) => a.chapter - b.chapter).map(repere),
+            preparer: (id) => horsPage(chapters.find((c) => String(c.id) === id)).then((r) => r.zone),
+            prive: () => !!window.MH.isIncognito?.(manga.id),
+            visible: (el) => { const b = el.getBoundingClientRect(); return estPagine() ? b.left < conteneurPagine().getBoundingClientRect().right : b.top < window.innerHeight; },
+            aller: async (id, p) => {
+                if (id !== String(currentChap.id) && !(await afficherChapitre(id))) return;
+                const bloc = window.MHVoix.blocs(document.getElementById('novelContent')).filter((b) => !/^H\d$/.test(b.tagName))[p];
+                bloc?.scrollIntoView({ block: 'center', inline: 'start' });
+                bloc?.classList.add('nv-repere');
+                setTimeout(() => bloc?.classList.remove('nv-repere'), 2600);
+            },
+        });
+        return f(carnet);
+    }
+    const ouvrirCarnet = (nom) => avecCarnet((c) => c.ouvrir(nom)).catch((e) => MH.toastErreur(e));
     /** La série suivie en traduction continue d'elle-même au chapitre suivant. */
     function suivreTraduction() {
         if (traduction || window.Storage?.getPref?.('trad_series')?.[`${API.sources.current}/${manga.id}`]) avecTraduction((t) => t.suivre());
@@ -645,11 +680,7 @@
         async apres(id) {
             const c = voisin(id, 1);
             if (!c || traduction?.seule()) return null;   // le suivant n'est pas encore traduit
-            const t = await texteDuChapitre(c.id);
-            await personnaliser(t, c);
-            // Un document sans fenêtre : ni image demandée, ni script lancé.
-            const zone = document.implementation.createHTMLDocument('').createElement('div');
-            remplir(zone, t, c);
+            const { t, zone } = await horsPage(c);
             return { id: String(c.id), titre: titreDuChapitre(t, c), textes: window.MHVoix.textes(zone) };
         },
         passerA: (id) => afficherChapitre(id),
@@ -738,6 +769,7 @@
         majTempsRestant();
         redessiner();
         suivreTraduction();
+        MH.auRepos(() => avecCarnet((c) => c.noter()).catch((e) => MH.err?.('lecture.js', e)));
         const voulu = new URLSearchParams(location.search).get('passage');
         passages.charger().then(() => { if (voulu && !passageMontre) { passageMontre = true; passages.montrer(voulu); } });
     }

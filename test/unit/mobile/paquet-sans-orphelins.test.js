@@ -57,9 +57,11 @@ test('l’elagage vient APRES l’injection des modules du mode autonome', () =>
         'elaguer avant l’injection emporterait tout le mode autonome');
 });
 
-test('le build refuse d’ecarter un fichier que le worker precache', () => {
+test('le build refuse un paquet ou manque un fichier que le worker precache', () => {
     const b = BUILD.slice(BUILD.indexOf('function ecarterLesOrphelins(dir) {'));
-    assert.match(b, /const manquants = ecartes\.filter\(\(e\) => texte\.includes\('\/' \+ e\.rel\)\)/);
+    // Tout ce que la liste reclame, pas seulement ce qu'on vient d'ecarter :
+    // aide.json, parcours.json et versions.json n'avaient jamais ete copies.
+    assert.match(b, /const manquants = \[\.\.\.voulus\]\.filter\(\(v\) => !fs\.existsSync\(path\.join\(dir, v\)\)\)/);
     assert.match(b, /manquants\.length[\s\S]{0,400}?process\.exit\(1\)/,
         'un seul 404 fait rejeter addAll en bloc : le build doit s’arreter');
 });

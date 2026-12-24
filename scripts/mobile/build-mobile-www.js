@@ -31,7 +31,10 @@ const SORTIE = path.join(RACINE, 'mobile', 'www');
 
 // Ce qui part dans l'APK. Liste EXPLICITE : un glob attraperait un jour un
 // fichier qu'on ne voulait pas distribuer.
-const DOSSIERS = ['assets/css', 'assets/js', 'assets/font', 'assets/img', 'assets/i18n', 'assets/vendor'];
+const DOSSIERS = ['assets/css', 'assets/js', 'assets/font', 'assets/img', 'assets/i18n', 'assets/vendor', 'assets/nouveautes'];
+// Les textes que des pages chargent d'elles-memes : l'aide, les parcours et
+// l'historique des versions. Oublies, ces trois ecrans s'ouvraient vides.
+const DONNEES = ['assets/aide.json', 'assets/parcours.json', 'assets/versions.json'];
 const FICHIERS_RACINE = ['manifest.webmanifest', 'service-worker.js', 'favicon.ico', 'robots.txt'];
 
 // Les extensions embarquees. Les MEMES fichiers que le hub execute : c'est le
@@ -236,10 +239,12 @@ function ecarterLesOrphelins(dir) {
     // rien dans l'interface pour le dire. On refuse donc de finir le build.
     if (fs.existsSync(sw)) {
         const texte = fs.readFileSync(sw, 'utf8');
-        const manquants = ecartes.filter((e) => texte.includes('/' + e.rel));
+        // Pas seulement ce qu'on vient d'ecarter : tout ce que la liste reclame.
+        const voulus = new Set([...texte.matchAll(/'(\/[\w./-]+\.\w+)'/g)].map((m) => m[1]));
+        const manquants = [...voulus].filter((v) => !fs.existsSync(path.join(dir, v)));
         if (manquants.length) {
-            console.error('::error::le service worker precache des fichiers qu’on vient d’ecarter :');
-            for (const m of manquants) console.error('         /' + m.rel);
+            console.error('::error::le service worker precache des fichiers absents du paquet :');
+            for (const m of manquants) console.error('         ' + m);
             console.error('         addAll rejette en bloc : ce serait tout le hors-ligne perdu.');
             process.exit(1);
         }
@@ -364,7 +369,7 @@ function construire() {
         nbExt = embarquerExtensions(EXTENSIONS_SRC, dest);
     }
 
-    for (const f of FICHIERS_RACINE) {
+    for (const f of [...DONNEES, ...FICHIERS_RACINE]) {
         const s = path.join(WEB, f);
         if (fs.existsSync(s)) { fs.copyFileSync(s, path.join(SORTIE, f)); actifs++; }
     }
@@ -386,6 +391,8 @@ function construire() {
 // page. On le fait ICI, sur la copie, plutôt que dans les 24 pages du dépôt :
 // le hub n'existe que dans l'app, et le site web n'a rien à en savoir.
 function injecterHub(dir) {
+    const refs = path.join(dir, 'extensions', 'hashes.json');
+    const embarquees = fs.existsSync(refs) ? Object.keys(JSON.parse(fs.readFileSync(refs, 'utf8'))) : [];
     // `natif.js` AVANT `hub.js` : l'écran d'appairage nomme l'appareil, et ce
     // nom vient du greffon Device. « Inko sur Linux armv8l » — ce que rend le
     // navigateur — ne désigne rien quand trois téléphones de la maison sont
@@ -415,7 +422,8 @@ function injecterHub(dir) {
         '<script src="assets/js/widgets.js"></script>',
         '<script src="assets/js/cheerio-navigateur.js"></script>',
         '<script src="assets/js/extensions-navigateur.js"></script>',
-        '<script src="assets/js/sources-embarquees.js"></script>',
+        // Les sources du paquet, pour qu'il sache lesquelles attendre.
+        `<script src="assets/js/sources-embarquees.js" data-extensions="${embarquees.join(',')}"></script>`,
         '<script src="assets/js/moi-local.js"></script>',
         // Après moi-local : la synchronisation enveloppe ses écritures.
         '<script src="assets/js/synchro.js"></script>',

@@ -1314,14 +1314,14 @@
         if ('caches' in window) {
             for (const c of cachesTraces(await caches.keys())) if (await caches.delete(c)) n++;
         }
-        window.indexedDB?.deleteDatabase('inko-images');   // DEC-12 : les vignettes des planches vues
+        API.oublierLectures();   // vignettes, chapitres traduits ou dits, personnages
         return n;
     }
     async function feuilleTraces() {
         try { await MH.charger('assets/js/feuille.js'); } catch (e) { MH.toastErreur?.(e); return; }
         const connecte = API.isLoggedIn();
         const choix = [
-            { id: 'appareil', libelle: 'Ce que cet appareil garde en mémoire', detail: 'Couvertures et pages vues gardées en cache, positions de lecture fines, reprise de la lecture vocale, journal de synchronisation.', oui: true },
+            { id: 'appareil', libelle: 'Ce que cet appareil garde en mémoire', detail: 'Couvertures et pages vues gardées en cache, positions de lecture fines, reprise de la lecture vocale, chapitres traduits, personnages des romans, journal de synchronisation.', oui: true },
             connecte && { id: 'historique', libelle: 'Historique de lecture', detail: 'Progression et activité, sur ton compte. Les séries suivies et les chapitres lus restent.', oui: false },
             connecte && { id: 'notifications', libelle: 'Notifications', detail: 'Toutes, lues ou non, sauf les archivées.', oui: false },
         ].filter(Boolean);

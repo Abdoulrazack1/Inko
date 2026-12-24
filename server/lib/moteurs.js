@@ -1,8 +1,8 @@
 // ============================================================
-// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-16)
+// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-15, ROM-16)
 // ------------------------------------------------------------
-// Traduire un chapitre demande un programme à part, que l'administrateur
-// installe chez lui et dont il donne l'adresse. Le hub sert d'intermédiaire :
+// Traduire un chapitre ou le dire avec une voix naturelle demande un programme
+// à part, que l'administrateur installe chez lui et dont il donne l'adresse. Le hub sert d'intermédiaire :
 // la page ne connaît ni l'adresse ni la clé, et un téléphone hors de la maison
 // profite du moteur sans qu'il soit ouvert sur Internet.
 //
@@ -17,9 +17,10 @@ const path = require('path');
 const dns = require('dns');
 const axios = require('axios');
 const coffre = require('./crypto');
+const sons = require('./sons-gardes');
 const { hoteLocal, normaliser } = require('./adresse-serveur');
 
-const TYPES = { traduction: require('./moteurs/libretranslate') };
+const TYPES = { traduction: require('./moteurs/libretranslate'), voix: require('./moteurs/voix') };
 const EN_MEME_TEMPS = 2;     // un petit hub peine déjà sur deux paragraphes à la fois
 const EN_ATTENTE = 40;
 
@@ -52,16 +53,16 @@ function exiger(type) {
 }
 
 // ── Parler au moteur ────────────────────────────────────────
-let actifs = 0;
-const file = [];
-const laisserPasser = () => { actifs--; file.shift()?.(); };
+// Une file par moteur : un chapitre qui se traduit ne coupe pas la voix d'un autre lecteur.
+const files = Object.fromEntries(Object.keys(TYPES).map((type) => [type, { actifs: 0, attente: [] }]));
 /** @param {any} m @param {string} chemin @param {any} [options] */
 async function demander(m, chemin, { method = 'GET', data, headers, type = 'json', delai = 120_000, max = 40 * 1024 * 1024 } = {}) {
-    if (actifs >= EN_MEME_TEMPS) {
-        if (file.length >= EN_ATTENTE) throw erreur('Le moteur est très demandé. Réessaie dans un instant.', 503);
-        await new Promise((suite) => file.push(suite));
+    const f = files[m.type];
+    if (f.actifs >= EN_MEME_TEMPS) {
+        if (f.attente.length >= EN_ATTENTE) throw erreur('Le moteur est très demandé. Réessaie dans un instant.', 503);
+        await new Promise((suite) => f.attente.push(suite));
     }
-    actifs++;
+    f.actifs++;
     const local = hoteLocal(new URL(m.url).hostname);
     try {
         const r = await axios.request({
@@ -75,7 +76,7 @@ async function demander(m, chemin, { method = 'GET', data, headers, type = 'json
         if (r.status === 429) throw erreur('Le moteur limite les demandes. Réessaie dans un instant.', 503);
         if (r.status >= 300 && r.status < 400) throw erreur('Le moteur redirige ailleurs : donne son adresse finale.', 502);
         throw Object.assign(erreur(`Le moteur a répondu par une erreur (${r.status}).`, 502), { reponse: r.status });
-    } finally { laisserPasser(); }
+    } finally { f.actifs--; f.attente.shift()?.(); }
 }
 const client = (m) => ({ secret: m.secret, infos: m.infos || {}, erreur, demander: (chemin, o) => demander(m, chemin, o) });
 
@@ -103,10 +104,11 @@ const regler = garde(async (req) => {
     ecrire({ ...lire(), [type]: m });
     return publier(m);
 });
-const oublier = garde((req) => {
+const oublier = garde(async (req) => {
     const parti = lire()[Object.keys(TYPES).find((t) => t === req.params.type) || ''];
     if (!parti) throw erreur('Moteur inconnu.', 404);
     ecrire(Object.fromEntries(Object.entries(lire()).filter(([type]) => type !== parti.type)));
+    if (parti.type === 'voix') await sons.vider();
     return { ok: true };
 });
 const traduire = garde(async (req) => {
@@ -114,5 +116,14 @@ const traduire = garde(async (req) => {
     if (textes.reduce((n, t) => n + t.length, 0) > 20_000) throw erreur('Trop de texte d’un coup.', 413);
     return { textes: await TYPES.traduction.traduire(client(exiger('traduction')), { de, vers, textes }) };
 });
+/** Une phrase dite : le son lui-même, relu du disque quand il a déjà été fait. */
+async function parler(req, res, next) {
+    try {
+        const { texte, voix } = req.body, m = exiger('voix');
+        if (!m.infos?.voix?.some((v) => v.id === voix)) throw erreur('Le moteur n’a plus cette voix.', 422);
+        const octets = await sons.prendre(sons.empreinte(m.url, m.infos.modele, voix, texte), () => TYPES.voix.parler(client(m), { texte, voix }));
+        res.type(TYPES.voix.sorte(octets) || 'application/octet-stream').set('Cache-Control', 'no-store').send(octets);
+    } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+}
 
-module.exports = { ouverts, lister, regler, oublier, traduire, _internes: { reinitialiser: () => { cache = null; } } };
+module.exports = { ouverts, lister, regler, oublier, traduire, parler, _internes: { reinitialiser: () => { cache = null; } } };

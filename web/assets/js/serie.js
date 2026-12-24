@@ -395,7 +395,7 @@
                      l’œuvre. -->
                 <div class="serie-cover">
                     <!-- width/height : la place d'une couverture 2:3 avant qu'elle arrive, sa vraie forme ensuite. -->
-                    <img width="2" height="3" src="${MH.cover(fiche.coverLarge, fiche.cover)}" alt="${MH.esc(fiche.title)}"
+                    <img width="2" height="3" src="${MH.cover(fiche.coverLarge, fiche.cover, MH.placeholderCover(manga.id))}" alt="${MH.esc(fiche.title)}"
                          data-repli="${MH.placeholderCover(manga.id)}">
                 </div>
                 ${manga.rating?.bayesian ? `<div class="serie-cover-rating">${manga.rating.bayesian.toFixed(2)}</div>` : ''}
@@ -786,12 +786,12 @@
             window.MHClubFeuille.creer({ mangaId: manga.id, source: favSource || API.sources.current, titre: vue().title, cover: manga.cover || manga.coverThumb || '', chapitres: chapters, lu });
         });
         document.getElementById('btnShare')?.addEventListener('click', async () => {
-            const url = window.location.href;
+            const url = API.lien(), title = manga.title;
             try {
-                if (navigator.share) { await navigator.share({ title: manga.title, url }); return; }
-                await navigator.clipboard.writeText(url);
-                MH.toast('Lien copié !');
-            } catch(e) { MH.toast(url); }
+                if (navigator.share) { await navigator.share(url ? { title, url } : { title, text: title }); return; }
+                await navigator.clipboard.writeText(url || title);
+                MH.toast(url ? 'Lien copié !' : 'Titre copié');
+            } catch(e) { MH.toast(url || title); }
         });
 
         document.getElementById('btnAddList')?.addEventListener('click', openListPicker);
@@ -933,14 +933,14 @@
         const parus = parseFloat(manga.lastChapter);
         const dispo = chapters.reduce((m, c) => Math.max(m, parseFloat(c.chapter) || 0), 0);
         right.textContent = (Number.isFinite(parus) && chapters.length && parus > dispo + 0.5)
-            ? `${dispo ? 'Jusqu’au chap. ' + dispo : chapters.length + ' chapitres'} ici · ${parus} parus`
+            ? `${dispo ? 'Jusqu’au chap. ' + dispo : `${chapters.length} chapitre${chapters.length > 1 ? 's' : ''}`} ici · ${parus} parus`
             : '';
         right.title = right.textContent ? 'Cette source ne propose pas tous les chapitres parus — « Changer de source » peut aider.' : '';
     }
 
     function updateTabsLabels() {
         const meta = document.getElementById('chapCountMeta');
-        if (meta) meta.innerHTML = `<span class="serie-meta-icon"></span> ${chapters.length} chapitres`;
+        if (meta) meta.innerHTML = `<span class="serie-meta-icon"></span> ${chapters.length} chapitre${chapters.length > 1 ? 's' : ''}`;
 
         // « Dernière sortie : il y a 3 jours » — ou « il y a 4 ans », qui est
         // l'information la plus utile de la fiche quand elle arrive.

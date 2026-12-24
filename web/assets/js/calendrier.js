@@ -145,7 +145,7 @@
             if (!b) return;
             if ('fichier' in b.dataset) {
                 await MH.charger('assets/js/exports.js');
-                window.MHExports.enregistrerFichier('inko-sorties.ics', ics(evts, new Date(), location.origin + '/'), 'text/calendar;charset=utf-8');
+                window.MHExports.enregistrerFichier('inko-sorties.ics', ics(evts, new Date(), API.lien('')), 'text/calendar;charset=utf-8');
             }
             fermer();
         });

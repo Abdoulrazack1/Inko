@@ -101,7 +101,7 @@ test('API.sources.list() rend un TABLEAU — la forme que les six pages lisent',
     // `.length`, global.js fait `.forEach`. Le mode autonome cassait donc sur
     // « sourcesList.filter is not a function » — et chapitre.js, ne trouvant
     // plus `type === 'novel'`, ouvrait les romans dans le lecteur d'IMAGES.
-    const { API } = monter();
+    const { w, API } = monter();
     const liste = await API.sources.list();
 
     assert.ok(Array.isArray(liste), 'la liste des sources doit etre un tableau');
@@ -120,10 +120,8 @@ test('API.sources.list() rend un TABLEAU — la forme que les six pages lisent',
     // rendait de nouveau un objet. On epingle donc aussi le contrat du moteur
     // lui-meme : sans ca, la garde de `list()` masquerait la regression et ce
     // test ne protegerait plus rien.
-    const src = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'api.js'), 'utf8');
-    const route = /if \(chemin === '\/sources'\) return ([^;]+);/.exec(src);
-    assert.ok(route, 'la route /sources du moteur embarque doit rester lisible');
-    assert.equal(route[1].trim(), 'moteur.liste',
+    const brute = await w.INKO_SOURCES_EMBARQUEES.repondre('/sources');
+    assert.ok(Array.isArray(brute),
         'le moteur embarque doit rendre le TABLEAU, comme le hub — pas { sources, current }');
 });
 

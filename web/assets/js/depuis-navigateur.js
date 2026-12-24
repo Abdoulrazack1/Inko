@@ -11,8 +11,8 @@
     const $ = (id) => document.getElementById(id);
     const carte = $('cardNavigateur');
     if (!carte) return;
-    // Dans l'app du téléphone, le menu Partager fait déjà ce travail.
-    if (window.Capacitor?.isNativePlatform?.()) { carte.hidden = true; return; }
+    // Dans l'app du téléphone, le menu Partager fait déjà ce travail, et ces fichiers n'y sont pas.
+    if (window.INKO_AUTONOME || window.Capacitor?.isNativePlatform?.()) { carte.hidden = true; return; }
 
     const FICHIERS = ['manifest.json', 'fond.js', 'page.js', 'options.html', 'options.css', 'options.js',
         '_locales/fr/messages.json', '_locales/en/messages.json'];

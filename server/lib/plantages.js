@@ -26,7 +26,7 @@ function fichier() {
 }
 
 function version() {
-    try { return require('../../package.json').version; } catch (e) { return null; }
+    try { return require('../package.json').version; } catch (e) { return null; }
 }
 
 /** Une ligne de plantage, bornée. */

@@ -110,6 +110,8 @@
 
     /** Le lien public d'une liste, en QR et en clair (SOC-03). */
     async function partager(liste, surPublique) {
+        const url = window.API.lien(`liste.html?id=${encodeURIComponent(liste.id)}`);
+        if (!url) { MH.toast('Connecte un PC pour partager une liste'); return; }
         // Une liste privée n'a pas d'adresse que les autres puissent ouvrir :
         // on le propose ici, au lieu d'envoyer chercher le réglage ailleurs.
         if (!liste.isPublic) {
@@ -132,7 +134,6 @@
                 if (!ok) return;
             }
         } catch (e) { /* réglages indisponibles : on n'empêche pas le partage */ }
-        const url = `${location.origin}/liste.html?id=${encodeURIComponent(liste.id)}`;
         if (!MH.partagerLien) await MH.charger('assets/js/partage-qr.js');
         await MH.partagerLien({ titre: 'Partager la liste', url, texte: liste.name });
     }

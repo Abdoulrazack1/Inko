@@ -122,6 +122,7 @@ module.exports = defineConfig({
             DB_NAME: BASE_DE_DONNEES,
             // CNF-06 : les hôtes coupés par les tests vivent hors du dépôt.
             INKO_REGLAGES_DIR: REGLAGES,
+            INKO_VOIX_DIR: REGLAGES + '-voix',
         },
     }, {
         cwd: RACINE,
@@ -137,6 +138,7 @@ module.exports = defineConfig({
             SEARCH_RATE_MAX: '500',
             DB_NAME: BASE_DE_DONNEES,
             INKO_REGLAGES_DIR: REGLAGES,
+            INKO_VOIX_DIR: REGLAGES + '-voix',
         },
     }],
 });

@@ -12,6 +12,8 @@
 // ============================================================
 (function () {
     'use strict';
+    // Le hub n'est pas toujours à l'adresse de la page : dans l'application, c'est une autre machine.
+    const racine = () => window.API?.base || '/api', origine = () => new URL(racine(), location.href).origin;
     const METHODES = ['get', 'post', 'put', 'patch', 'delete'];
     const ACCES = {
         aucune: 'Sans compte',
@@ -131,7 +133,7 @@
                 ${o.surPlace ? html`<p class="ra-surplace">Seulement depuis la machine qui héberge le hub.</p>` : ''}
             </div>
             <div class="ra-appel">
-                <pre tabindex="0" aria-label="Exemple en curl"><code data-no-i18n>${curl(o, location.origin)}</code></pre>
+                <pre tabindex="0" aria-label="Exemple en curl"><code data-no-i18n>${curl(o, origine())}</code></pre>
                 <div class="ra-gestes"><button type="button" class="btn btn-secondary btn-sm" data-copier>Copier</button>
                 ${essayable(o) ? html`<button type="button" class="btn btn-ghost btn-sm" data-essayer>Essayer ici</button>` : ''}</div>
                 <div class="ra-essai" role="status" aria-live="polite"></div>
@@ -220,7 +222,7 @@
         zone.textContent = 'J’appelle…';
         const debut = performance.now();
         try {
-            const r = await fetch((window.API?.base || '/api') + o.chemin, { credentials: 'include', headers: { Accept: 'application/json' } });
+            const r = await fetch(racine() + o.chemin, { credentials: 'include', headers: { Accept: 'application/json' } });
             const brut = await r.text();
             let lu = brut;
             try { lu = JSON.stringify(JSON.parse(brut), null, 2); } catch (e) { /* pas du JSON : on montre tel quel */ }
@@ -234,7 +236,13 @@
     async function demarrer() {
         const zone = $('raListe'), compte = $('raCompte');
         if (!zone || !compte) return;
-        const premier = `curl "${location.origin}/api/v1/me/favorites" \\\n  -H "Authorization: Bearer $JETON"`;
+        // Sur un téléphone seul, il n'y a pas de hub à appeler : on le dit, au lieu d'un « Chargement impossible ».
+        if (window.INKO_AUTONOME && !window.INKO_HUB) {
+            for (const x of document.querySelectorAll('#raDebut, #raFiltres, .ra-barre, #raSommaire')) x.hidden = true;
+            window.MH.poserEtatErreur(zone, { autonome: true }, { onRetry: demarrer });
+            return;
+        }
+        const premier = `curl "${origine()}/api/v1/me/favorites" \\\n  -H "Authorization: Bearer $JETON"`;
         $('raExemple').textContent = premier;
         $('raCopierExemple').addEventListener('click', () => copier(premier));
         // Branché avant de charger : ce qu'on tape pendant l'attente compte aussi.
@@ -254,12 +262,13 @@
             const b = /** @type {HTMLButtonElement} */ (/** @type {Element} */ (e.target).closest('[data-copier], [data-essayer]'));
             if (!b) return;
             const d = /** @type {HTMLElement} */ (b.closest('.ra-op')), o = tout[+d.dataset.rang];
-            if (b.hasAttribute('data-copier')) copier(curl(o, location.origin));
+            if (b.hasAttribute('data-copier')) copier(curl(o, origine()));
             else essayer(o, d.querySelector('.ra-essai'), b);
         });
         let doc;
         try {
-            const r = await fetch('/api/openapi.json', { credentials: 'same-origin' });
+            // L'adresse du hub, pas celle de la page : dans l'application, ce ne sont pas les mêmes.
+            const r = await fetch(racine() + '/openapi.json', { credentials: 'same-origin' });
             if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
             doc = await r.json();
         } catch (e) {
