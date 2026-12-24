@@ -120,7 +120,7 @@ module.exports = {
                 // chapitre et œuvre inexistants
                 for (const [nom, u] of [['chapitre inconnu', `chapitre.html?manga=${encodeURIComponent(m.id)}&chapter=inexistant&source=${m.source}`], ['source inconnue', 'chapitre.html?manga=a&chapter=b&source=nexistepas'], ['sans paramètre', 'chapitre.html']]) {
                     const q = await c.newPage(); const qs = E.surveiller(q); await q.goto(`${J.url}/${u}`); await dormir(q, 4500);
-                    const t = await q.evaluate(() => ({ t: (document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 200), url: location.pathname }));
+                    const t = await q.evaluate(() => { document.querySelectorAll('select').forEach((e) => e.remove()); return { t: (document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 400), url: location.pathname }; });   // sans la liste des chapitres, qui remplissait tout l'extrait
                     const ok = qs.exceptions.length === 0 && (/introuvable|impossible|erreur|aucun|réessayer|indisponible|inconnu|invalide/i.test(t.t) || !/chapitre\.html/.test(t.url));
                     note('cas ' + nom, ok, t.t.slice(0, 80));
                     if (!ok) d('moyenne', 'LECTEUR-ADRESSE', `Adresse « ${nom} » : pas de message clair`, t.t + '\n' + qs.exceptions.join('\n'));

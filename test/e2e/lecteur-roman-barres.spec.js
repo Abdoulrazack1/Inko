@@ -122,3 +122,15 @@ test('un seul papier : celui d’Inko, ou celui qu’on choisit, pour le texte c
     await expect(page.locator('#btnBackTop')).toBeHidden();
     await expect(page.locator('footer:visible')).toHaveCount(0);
 });
+
+test('le panneau des notes : la position en pourcentage, et plus rien au clavier une fois fermé', async ({ page }) => {
+    await ouvrir(page);
+    const panneau = page.locator('.notes-panel');
+    await page.locator('#btnNotes').click();
+    await expect(panneau).toBeVisible();
+    await expect(panneau).toContainText('La caravane des sables · Chap. 2 · 0 %');
+    await expect(page.locator('#mh-bandeau')).toHaveCount(0);   // le conseil du début couvrait les boutons
+    await page.keyboard.press('Escape');
+    await expect(panneau).toBeHidden();
+    await expect(page.locator('#btnNotes')).toBeFocused();
+});

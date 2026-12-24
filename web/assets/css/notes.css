@@ -14,11 +14,13 @@
   border-left: 1px solid var(--glass-border);
   box-shadow: var(--shadow-3);
   display: flex; flex-direction: column;
-  transform: translateX(100%); transition: transform var(--transition2);
+  /* Fermé, il est hors de l'écran : ses boutons ne doivent plus se prendre au clavier. */
+  visibility: hidden;
+  transform: translateX(100%); transition: transform var(--transition2), visibility var(--transition2);
 }
 .notes-ui.open { pointer-events: auto; }
 .notes-ui.open .notes-backdrop { opacity: 1; }
-.notes-ui.open .notes-panel { transform: translateX(0); }
+.notes-ui.open .notes-panel { visibility: visible; transform: translateX(0); transition: transform var(--transition2); }
 @media (max-width: 560px) {
   .notes-panel { width: 100%; top: auto; height: 86vh; padding-top: 0; border-left: none;
     border-top-left-radius: var(--radius3); border-top-right-radius: var(--radius3);

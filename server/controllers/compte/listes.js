@@ -5,7 +5,7 @@ const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
 const etiquettes = require('../../lib/etiquettes');
 const partagees = require('../../lib/listes-partagees');
-const { idOeuvreValide } = require('./commun');
+const { idOeuvreValide, enTransaction } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
 // LISTS
@@ -359,14 +359,20 @@ async function addToList(req, res, next) {
         if (!idOeuvreValide(mangaId)) return res.status(400).json({ error: 'mangaId invalide' });
         const d = await ecriture(req, res);
         if (!d) return;
-        const [[deja]] = await pool.query('SELECT 1 AS x FROM list_items WHERE list_id = ? AND manga_id = ?', [d.id, mangaId]);
-        await pool.query(
-            // En queue : à position 0, l'ajout passait DEVANT une liste déjà rangée.
-            `INSERT INTO list_items (list_id, manga_id, source, title, cover, ajoute_par, position)
-             SELECT ?, ?, ?, ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM list_items WHERE list_id = ?
-             ON DUPLICATE KEY UPDATE source=VALUES(source), title=VALUES(title), cover=VALUES(cover)`,
-            [req.params.id, mangaId, source || null, title || null, couverture.brute(cover), req.user.id, req.params.id]
-        );
+        const deja = await enTransaction(async (cx) => {
+            // Un ajout à la fois par liste. Plusieurs d'un coup (une sélection,
+            // deux personnes sur une liste partagée) se bloquaient l'un l'autre,
+            // et MySQL en refusait une partie.
+            await cx.query('SELECT id FROM lists WHERE id = ? FOR UPDATE', [d.id]);
+            const [[present]] = await cx.query('SELECT 1 AS x FROM list_items WHERE list_id = ? AND manga_id = ?', [d.id, mangaId]);
+            await cx.query(
+                // En queue : à position 0, l'ajout passait DEVANT une liste déjà rangée.
+                `INSERT INTO list_items (list_id, manga_id, source, title, cover, ajoute_par, position)
+                 SELECT ?, ?, ?, ?, ?, ?, COALESCE(MAX(position), -1) + 1 FROM list_items WHERE list_id = ?
+                 ON DUPLICATE KEY UPDATE source=VALUES(source), title=VALUES(title), cover=VALUES(cover)`,
+                [d.id, mangaId, source || null, title || null, couverture.brute(cover), req.user.id, d.id]);
+            return !!present;
+        });
         if (!deja) await partagees.annoncerAjout(pool, req.user, d, title);
         res.json({ ok: true });
     } catch (e) { next(e); }

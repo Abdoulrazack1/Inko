@@ -48,3 +48,12 @@ test('ajouter met en queue, avant comme après un rangement', async (t) => {
     await appel(L.addToList, { mangaId: 'b', title: 'B revu' });
     assert.equal(await ordre(), 'bcad', 'remise à jour, pas déplacée');
 });
+
+test('plusieurs ajouts d’un coup : aucun refusé, aucun doublon, une place chacun', async (t) => {
+    if (!disponible) return t.skip('MySQL injoignable');
+    const series = Array.from({ length: 24 }, (_, i) => `s${i}`);
+    await Promise.all([...series, ...series].map((m) => appel(L.addToList, { mangaId: m, title: m })));
+    const [lignes] = await pool.query("SELECT manga_id, position FROM list_items WHERE list_id = ? AND manga_id LIKE 's%'", [liste]);
+    assert.equal(lignes.length, 24);
+    assert.equal(new Set(lignes.map((l) => l.position)).size, 24, 'deux séries à la même place');
+});
