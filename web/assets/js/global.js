@@ -565,7 +565,7 @@
     // Nom lisible d'une source : celui de la dernière fois en attendant la liste, sinon l'identifiant avec sa majuscule.
     try { window.MH._sourceNoms = JSON.parse(localStorage.getItem('inko_noms_sources')) || undefined; } catch (e) { /* illisible : la liste arrive */ }
     window.MH.sourceName = function (id) {
-        return window.MH._sourceNoms?.[id] || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : '');
+        const NOMS = { mangadex: 'MangaDex', sushiscan: 'SushiScan', weebcentral: 'Weeb Central', novelbin: 'NovelBin', novelfull: 'NovelFull', royalroad: 'Royal Road', gutenberg: 'Project Gutenberg', 'gutenberg-fr': 'Livres en français', 'internet-archive': 'Internet Archive', 'wikisource-en': 'Wikisource (anglais)' }; return window.MH._sourceNoms?.[id] || NOMS[id] || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : '');
     };
 
     // ── Objectif hebdomadaire : UNE seule définition ─────────
@@ -2425,8 +2425,8 @@
      */
     // Grand texte d'Android : il grossit après les feuilles de style. Six mots coupés se lisent moins bien que six mots un peu plus petits.
     function ajusterOnglets(nav) {
-        nav.style.removeProperty('--onglets-part');
-        const part = Math.min(1, ...[...nav.querySelectorAll('.mnav-label')].map((l) => (l.scrollWidth > l.clientWidth ? (l.clientWidth - 1) / l.scrollWidth : 1)));
+        const mesurer = () => Math.min(1, ...[...nav.querySelectorAll('.mnav-label')].map((l) => (l.scrollWidth > l.clientWidth ? (l.clientWidth - 1) / l.scrollWidth : 1)));
+        nav.style.removeProperty('--onglets-part'); nav.classList.remove('serree'); let part = mesurer(); if (part < 1) { nav.classList.add('serree'); part = mesurer(); }   // d'abord, « Plus » cède de la place à « Bibliothèque »
         if (part > 0 && part < 1) nav.style.setProperty('--onglets-part', Math.max(.7, part).toFixed(3));
     }
     function reserverHauteurBarre(nav) {

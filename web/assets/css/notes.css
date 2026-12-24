@@ -113,7 +113,7 @@
 #jrBody > .mh-etat-vide { margin-top: var(--sp-5); }
 .jr-wrap[data-vue="mots"] :is(.jr-ouvrir-filtres, .actions-plus, .jr-filtres), .jr-wrap[data-vue="mois"] :is(.jr-ouvrir-filtres, .jr-search, .actions-plus, .jr-filtres) { display: none; }
 .jr-wrap:is([data-vue="mots"], [data-vue="mois"]) .jr-page { grid-template-columns: minmax(0, 1fr); }
-.jr-search { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); width: min(280px, 40%); height: 36px; margin-left: auto; }
+.jr-search { width: min(280px, 40%); height: 36px; margin-left: auto; }
 .jr-ouvrir-filtres { min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid var(--border2); border-radius: var(--puce-rayon); background: none; color: var(--text); font: inherit; font-size: var(--puce-taille); white-space: nowrap; cursor: pointer; }
 .jr-toolbar .actions-plus { margin-right: calc(-1 * var(--sp-3)); }
 

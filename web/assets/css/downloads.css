@@ -105,7 +105,7 @@
 .dl-outils[hidden], .dl-group[hidden] { display: none; }
 .dl-outils input { flex: 1 1 200px; min-width: 0; margin: 0; }
 .dl-outils :is(input, select) { min-height: 40px; }
-.dl-outils select { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); font-size: var(--champ-taille, var(--t-s)); }
+.dl-outils select { flex: 1 0 auto; max-width: 100%; background: var(--bouton); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-controle); padding: var(--sp-2) var(--sp-3); font-size: var(--champ-taille, var(--t-s)); }
 .dl-lot { position: sticky; top: var(--haut-h); z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) 0; background: var(--bg); font-size: var(--t-s); }
 .dl-lot[hidden] { display: none; }
 .dl-lot > span { flex: 1 1 160px; color: var(--text2); }
@@ -128,8 +128,13 @@
 
 @media (max-width: 600px) {
   /* Le titre est dans la barre du haut : le résumé prend sa place. */
-  .dl-head .dl-sub { grid-area: 1 / 1; min-height: 44px; }
-  .dl-gestes { grid-area: 1 / 2; align-self: start; }
+  /* En grand texte, les boutons passent dessous : « chapitres » se coupait lettre par lettre. */
+  .dl-head { display: flex; flex-wrap: wrap; }
+  .dl-head .dl-sub { order: -1; flex: 1 1 min-content; min-height: 44px; }
+  .dl-gestes { align-self: start; margin-left: auto; }
+  .dl-alertes { flex: 1 0 100%; }
+  .dl-alerte { flex-wrap: wrap; }
+  .dl-alerte > :first-child { flex: 1 1 12em; }
   .dl-sub strong { display: block; font-size: var(--t-l); }
   .dl-sub i { display: none; }
   /* Le poids passe sous le compte de chapitres, dans la colonne du titre. */
@@ -143,7 +148,7 @@
   .dl-lire { padding: 0 var(--sp-3); }
   .dl-lire i { display: none; }
   .dl-outils input { flex-basis: 100%; }
-  .dl-outils select { flex: 1; }
+  .dl-outils select { flex: 1 0 auto; }
   .dl-chaps { margin-left: 0; }
   .df-gestes { flex: 1 0 100%; margin: var(--sp-1) 0 0; }
 }

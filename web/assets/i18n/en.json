@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Livres en français": "Books in French",
+    "Wikisource (anglais)": "Wikisource (English)",
     "Cette copie vient d’un téléphone. Relie ce téléphone à ton PC : tout y passera.": "This copy comes from a phone. Link that phone to your PC and everything will go across.",
     "Plus assez de place sur cet appareil pour cette copie. Rien n’a été changé.": "Not enough space left on this device for this copy. Nothing was changed.",
     "Note entre 1 et 10 requise (demi-étoiles)": "A rating from 1 to 10 is required (half stars)",
