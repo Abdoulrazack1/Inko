@@ -37,7 +37,7 @@ html[data-theme="contrast"] .db-groupe, html[data-encre] .db-groupe { border: 1p
 .db-barre[hidden] { display: none; }
 .db-tout { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: 44px; font-weight: 600; cursor: pointer; }
 @media (max-width: 640px) {
-  .db-page { padding-top: var(--sp-3); }
+  .db-page { padding-top: var(--page-haut); }
   .db-sous { font-size: var(--t-s); }
   #dbListe { gap: var(--sp-3); margin-top: var(--sp-4); }
   .db-groupe { padding: var(--sp-4) var(--sp-2) var(--sp-2); }

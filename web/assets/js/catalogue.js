@@ -711,8 +711,9 @@
         // fait (terminé, en pause, annulé), puis l'année. « En cours » est le cas
         // courant : il reste dit aux lecteurs d'écran, pas écrit vingt-quatre fois.
         const faits = [];
-        if (sub) faits.push(`<span class="mc-qui">${MH.esc(sub)}</span>`);
-        if (statusLabel && m.status !== 'ongoing') faits.push(`<span class="mc-status mc-${m.status}">${statusLabel}</span>`);
+        const statut = statusLabel && m.status !== 'ongoing';
+        if (sub) faits.push(`<span class="mc-qui${statut ? ' mc-qui--second' : ''}">${MH.esc(sub)}</span>`);
+        if (statut) faits.push(`<span class="mc-status mc-${m.status}">${statusLabel}</span>`);
         // L'année vient du site scrapé : échappée comme le reste.
         if (m.year) faits.push(`<span class="mc-year">${MH.esc(m.year)}</span>`);
         if (isNovel && sub !== 'Roman') faits.push('<span class="mc-demo">Roman</span>');

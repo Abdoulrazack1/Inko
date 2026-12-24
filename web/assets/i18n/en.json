@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Pas de réseau": "No connection",
+    "La recherche demande une connexion. Tes chapitres téléchargés se lisent sans.": "Searching needs a connection. Your downloaded chapters can be read without one.",
+    "La source met du temps à répondre. Elle limite peut-être les demandes : patiente encore un peu.": "The source is slow to answer. It may be limiting requests: wait a little longer.",
     "série suivie": "series followed",
     "Le décodeur d’archives n’a pas pu se charger. Recharge la page, puis réessaie.": "The archive decoder could not load. Reload the page, then try again.",
     "Fichier abîmé ou incomplet": "Damaged or incomplete file",

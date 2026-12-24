@@ -119,10 +119,11 @@ test('un livre, un CBT et un CB7 importés se retrouvent dans « Mes fichiers »
         { name: 'voilier.cbt', mimeType: 'application/x-cbt', buffer: tar(planches()) },
         { name: 'essai.cb7', mimeType: 'application/x-cb7', buffer: fs.readFileSync(path.join(RACINE, 'test', 'fixtures', 'archives', 'essai.cb7')) },
         { name: 'coupe.epub', mimeType: 'application/epub+zip', buffer: epub.subarray(0, 200) },
+        { name: 'casse.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\nrien de lisible') },
     ]);
     await expect(page.locator('.im-q-item.encours, .im-q-item.attente')).toHaveCount(0, { timeout: 30000 });
-    await expect(page.locator('.im-q-item.echec')).toHaveCount(1);
-    await expect(page.locator('.im-q-item.echec')).toContainText('Fichier abîmé ou incomplet');
+    await expect(page.locator('.im-q-item.echec')).toHaveCount(2);
+    for (const i of [0, 1]) await expect(page.locator('.im-q-item.echec').nth(i)).toContainText('Fichier abîmé ou incomplet');
     await page.reload();
     await expect(page.locator('#main')).toContainText('Carnet du phare');
     await expect(page.locator('#main')).toContainText('2 tomes');   // rangés sous leur série

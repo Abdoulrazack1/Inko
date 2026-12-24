@@ -216,7 +216,9 @@ body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
   .reader-toolbar .toolbar-back { justify-content: center; min-width: 32px; height: 32px; padding: 0; font-size: var(--t-m); }
   .toolbar-back-titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .reader-toolbar .toolbar-center { flex: 1; min-width: 0; }
-  .reader-toolbar .toolbar-right { gap: var(--sp-1); }
+  /* La liste prend ce qui reste, jamais la largeur de son plus long titre : l'icône d'à côté passait sous le crayon. */
+  .reader-toolbar .reader-chap-select { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
+  .reader-toolbar .toolbar-right { flex: none; gap: var(--sp-1); }
   #btnPrevChap, #btnNextChap, #btnFullscreen { display: none; }
   .toolbar-sep { display: none; }
   .toolbar-chap { display: none; }

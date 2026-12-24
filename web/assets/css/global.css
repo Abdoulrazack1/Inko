@@ -410,7 +410,7 @@
    d'Android et d'iOS (en dessous, iOS zoome aussi dans un champ). */
 @media (max-width: 640px) {
   :root { --t-xs: .75rem; --t-s: .875rem; --t-m: 1rem; }   /* 12, 14, 16 px */
-  :root { --page-cote: var(--sp-4); }
+  :root { --page-cote: var(--sp-4); --page-haut: var(--sp-4); }
 }
 
 /* Le vrai verre, là où le navigateur sait le rendre.
@@ -1643,6 +1643,12 @@ img.img-echec { background: var(--bg3); animation: none; }
   .manga-card-info .card-list-btn, .manga-card-meta .mc-year { display: none; }
   .manga-card-meta { grid-column: 1 / -1; }
 }
+/* Au téléphone, trois couvertures de front partout, comme au catalogue : la
+   recherche, les fichiers et les listes n'en montraient qu'une par rangée. */
+@media (hover: none) and (max-width: 640px) {
+  :root { --grille-carte: 100px; --grille-gouttiere: var(--sp-2); }
+  html[data-densite="spacieux"] { --grille-carte: 140px; --grille-gouttiere: var(--sp-3); }
+}
 html[data-densite="compact"] .manga-card-info > .card-list-btn,
 html[data-densite="dense"] .manga-card-info > .card-list-btn,
 html[data-densite="compact"] .manga-card-meta,
@@ -1761,14 +1767,13 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   }
   .mnav-item {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
-    padding: var(--sp-2) 0 var(--sp-2); text-decoration: none;
-    /* 11 px ici, même au téléphone : six mots côte à côte sur 320 px. */
-    color: var(--text3); font-size: .6875rem; line-height: 1.4; font-weight: 600;
+    padding: var(--sp-2) 2px var(--sp-2); text-decoration: none;
+    border: 0; background: none; cursor: pointer;
+    /* 11 px ici, même au téléphone : six mots côte à côte sur 320 px. En grand
+       texte ils n'y tiennent pas : ils suivent alors la largeur de l'écran. */
+    color: var(--text3); font: 600 calc(max(11px, min(.6875rem, 3.1vw)) * var(--onglets-part, 1))/1.4 var(--font-head);
     transition: color var(--transition);
   }
-  /* En grand texte, six mots ne tiennent pas : ils suivent alors la largeur de l'écran. */
-  .mnav-item { font-size: max(11px, min(.6875rem, 3.1vw)); }
-  button.mnav-item { border: 0; background: none; font-family: inherit; cursor: pointer; }
   /* Meme defaut, et meme correctif que `.tag.active` plus haut : l'accent est
      une couleur de REMPLISSAGE (elle porte du texte blanc), pas une couleur de
      texte sur fond de page. En libelle de 10 px il donne 3,79:1 en clair et
@@ -1797,7 +1802,6 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* LARGEUR-DEBORDE : sous 360 px les écarts de l'en-tête se resserrent. */
 @media (max-width: 360px) {
   .site-header, .header-actions { gap: var(--sp-1); }
-  .mnav-item { font-family: var(--font-head); }   /* « Catalogue » et « Bibliothèque » se touchaient */
 }
 
 /* MOB-ZOOM-SAISIE : sous 16 px, Safari iOS zoome toute la page à chaque
@@ -2205,6 +2209,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 .mh-hors-ligne div { color: var(--text2); }
 html[data-theme="contrast"] .mh-hors-ligne, html[data-encre] .mh-hors-ligne { border: 1px solid var(--text); box-shadow: none; }
 /* Un message passager se pose au-dessus. */
+body:has(> .mh-bandeau) #mh-toasts { bottom: calc(84px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas)); }   /* un message ne se pose pas sur l'autre */
 body:has(> .mh-hors-ligne) #mh-toasts { bottom: calc(112px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas)); }
 
 .mh-attente { display: flex; align-items: center; justify-content: center; gap: var(--sp-2);

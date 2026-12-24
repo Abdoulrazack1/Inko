@@ -125,6 +125,10 @@
   .lib2-ligne .lib2-pin, .lib2-del { display:none; }
   .lib2-ligne .lib2-pin.on { display:flex; pointer-events:none; margin-top:var(--sp-2); }
   .lib2-plus { display:flex; }
+  /* En grille, il descend au bout de la ligne de faits : le titre reprend toute la largeur. */
+  .lib2-grid .lib2-ligne { position:relative; }
+  .lib2-grid .lib2-plus { position:absolute; right:calc(-1 * var(--sp-2)); top:calc(100% - 11px); }
+  .lib2-grid .lib2-sub { padding-right:20px; }
   /* En liste, il se centre sur la rangée au lieu d'écarter ses deux lignes. */
   .lib2-list .lib2-info { position:relative; padding-right:44px; }
   .lib2-list .lib2-plus { position:absolute; right:0; top:calc(50% - 22px); }
@@ -557,7 +561,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   .lib2-head > div:first-child, .lib-etat { width: 100%; }
   .lib-etat { justify-content: space-between; margin: 0; }
   #btnLibRefresh, #btnLibRetraits { min-height: 44px; }
-  .lib2-wrap { padding-top: var(--sp-2); }
+  .lib2-wrap { padding-top: var(--page-haut); }
   .lib2-tabs { width: 100%; }
   #tabLibrary > .lib2-toolbar { flex-wrap: nowrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
   .lib2-search { min-width: 0; }

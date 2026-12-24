@@ -731,7 +731,12 @@
             out.innerHTML = chips + (muettes ? '' : bandeauEchec) + bandeauEnCours
                 + (opts.enCours || opts.arretee ? '' : `<div class="se-empty"></div>${htmlCorr}`) + (muettes ? bandeauEchec : '');
             // DS-07 : la sortie, à côté de la phrase qui l'explique.
-            MH.poserEtatVide(out.querySelector('.se-empty'), {
+            // Sans réseau, aucune source n'a cherché : « Aucun résultat » accusait le titre.
+            const coupe = navigator.onLine === false;
+            MH.poserEtatVide(out.querySelector('.se-empty'), coupe ? {
+                signe: ['黙', 285], titre: 'Pas de réseau', texte: 'La recherche demande une connexion. Tes chapitres téléchargés se lisent sans.',
+                actions: [{ libelle: 'Réessayer', onClick: () => run(q) }, { libelle: 'Mes téléchargements', href: 'downloads.html' }],
+            } : {
                 signe: muettes ? ['黙', 285] : ['探', 252],
                 titre: muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
                 texte: muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
