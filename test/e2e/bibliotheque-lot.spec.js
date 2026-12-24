@@ -114,3 +114,39 @@ test('sélection : le statut se choisit dans un menu et s’annule', async ({ pa
     await expect.poll(() => poses.length).toBe(2);
     expect(poses[1]).toEqual(['lotA', 'reading']);
 });
+
+test('sélection : les étiquettes, puis le retrait ; et un tableau CSV rentre avec sa catégorie', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await passerPremierLancement(page, { consentement: true });
+    const envois = [];
+    await page.route(/\/me\/favorites(\?|$)/, (r) => {
+        if (r.request().method() === 'POST') { envois.push(['ajout', r.request().postDataJSON().mangaId]); return r.fulfill({ json: { ok: true } }); }
+        return r.fulfill({ json: ['A', 'B', 'C'].map((x) => ({ mangaId: 'lot' + x, title: 'Série ' + x, source: 'mangadex', status: 'reading', cover: '' })) });
+    });
+    await page.route(/\/me\/favorites\/etiquettes$/, (r) => { envois.push(['étiquettes', r.request().postDataJSON().ajouter]); r.fulfill({ json: { count: 1, ajouter: ['prêté'], retirer: [] } }); });
+    await page.route(/\/me\/favorites\/bulk-remove$/, (r) => { envois.push(['retrait', r.request().postDataJSON().mangaIds]); r.fulfill({ json: { ok: true, lot: null } }); });
+    await page.route(/\/me\/favorites\/lotZ\/category$/, (r) => { envois.push(['catégorie', r.request().postDataJSON()]); r.fulfill({ json: { ok: true } }); });
+    await page.route(/\/me\/library\/lotZ$/, (r) => { envois.push(['statut', r.request().postDataJSON().status]); r.fulfill({ json: { ok: true } }); });
+    await page.goto('/bibliotheque.html');
+    const carte = (x) => page.locator(`#libGrid [data-manga-id="lot${x}"]`);
+    await expect(carte('A')).toBeVisible();
+
+    await page.locator('#btnLibSelect').click();
+    await carte('A').click();
+    await page.locator('[data-lot="plus"]').click();
+    await page.getByRole('menuitem', { name: 'Étiquettes' }).click();
+    await page.getByRole('dialog').getByRole('textbox').fill('prêté');
+    await page.getByRole('button', { name: 'Appliquer' }).click();
+    await expect(page.locator('#libBulkBar')).toBeHidden();
+
+    await page.locator('#btnLibSelect').click();
+    await carte('B').click();
+    await page.locator('[data-lot="retirer"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Retirer', exact: true }).click();
+    await expect(carte('B')).toHaveCount(0);
+    await expect(carte('A')).toBeVisible();
+
+    await page.locator('#libImportFile').setInputFiles({ name: 'liste.csv', mimeType: 'text/csv', buffer: Buffer.from('id;titre;source;statut;categorie\nlotZ;Zeta;mangadex;reading;À relire\n') });
+    await page.getByRole('dialog').getByRole('button', { name: 'Importer' }).click();
+    await expect.poll(() => envois).toEqual([['étiquettes', ['prêté']], ['retrait', ['lotB']], ['ajout', 'lotZ'], ['statut', 'reading'], ['catégorie', { category: 'À relire' }]]);
+});

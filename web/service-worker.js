@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-b9f3f4';
+const CACHE_VERSION = 'inko-2.9.0-3cf457';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -118,11 +118,14 @@ const STATIC_ASSETS = [
     '/assets/js/auteur.js',
     '/assets/js/barre-fenetre.js',
     '/assets/js/barre-lecteur.js',
+    '/assets/js/bibliotheque-actions.js',
     '/assets/js/bibliotheque-categories.js',
     '/assets/js/bibliotheque-detail.js',
     '/assets/js/bibliotheque-groupes.js',
+    '/assets/js/bibliotheque-import.js',
     '/assets/js/bibliotheque-lot.js',
     '/assets/js/bibliotheque-mobile.js',
+    '/assets/js/bibliotheque-sorties.js',
     '/assets/js/bibliotheque-tableau.js',
     '/assets/js/bibliotheque-vues.js',
     '/assets/js/bibliotheque.js',
@@ -297,6 +300,7 @@ const STATIC_ASSETS = [
     '/assets/js/selection-souris.js',
     '/assets/js/serie-carnet.js',
     '/assets/js/serie-chapitres.js',
+    '/assets/js/serie-commentaires.js',
     '/assets/js/serie-couleur.js',
     '/assets/js/serie-couvertures.js',
     '/assets/js/serie-dates.js',
@@ -307,6 +311,7 @@ const STATIC_ASSETS = [
     '/assets/js/serie-relations.js',
     '/assets/js/serie-reprise.js',
     '/assets/js/serie-secours.js',
+    '/assets/js/serie-similaires.js',
     '/assets/js/serie.js',
     '/assets/js/source-actuelle.js',
     '/assets/js/source-secours.js',

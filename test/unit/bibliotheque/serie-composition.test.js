@@ -22,6 +22,7 @@ const path = require('path');
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8');
 const CSS = lire('web', 'assets', 'css', 'serie.css').replace(/\r\n/g, '\n');
 const JS = lire('web', 'assets', 'js', 'serie.js').replace(/\r\n/g, '\n');
+const SIMILAIRES = lire('web', 'assets', 'js', 'serie-similaires.js').replace(/\r\n/g, '\n');
 const HTML = lire('web', 'serie.html').replace(/\r\n/g, '\n');
 
 const regle = (sel) => {
@@ -108,8 +109,8 @@ test('« Tu aimeras aussi » a quitté les styles en ligne', () => {
     // La rangée entière était écrite en attributs style dans le JS, avec
     // une pastille de score en #3f7d4e codé en dur — aveugle au thème
     // clair — posée sur la couverture, avec son ombre, en 9 px.
-    assert.ok(!/#3f7d4e/.test(JS), 'plus de vert codé en dur');
-    const bloc = /row\.innerHTML = items\.map\([\s\S]*?\.join\(''\);/.exec(JS);
+    assert.ok(!/#3f7d4e/.test(JS + SIMILAIRES), 'plus de vert codé en dur');
+    const bloc = /row\.innerHTML = items\.map\([\s\S]*?\.join\(''\);/.exec(SIMILAIRES);
     assert.ok(bloc, 'le gabarit de la rangée');
     assert.ok(!/style="/.test(bloc[0].replace(/this\.style\.visibility[^"]*/g, '')),
         `encore des styles en ligne :\n${bloc[0]}`);

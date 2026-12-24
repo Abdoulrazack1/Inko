@@ -11,7 +11,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque-sorties.js'), 'utf8');
 const i = SRC.indexOf('    const TRANCHES_AVENIR = [');
 const j = SRC.indexOf('    function renderAVenir(');
 assert.ok(i > 0 && j > i, 'le bloc « à venir » doit rester repérable');
@@ -66,5 +66,6 @@ test('la page a sa section, rendue avec l’onglet Mises à jour', () => {
     assert.match(html, /<section id="updAVenir"[^>]*hidden>/);
     // Le titre n'existe qu'une fois la section remplie : elle s'y relie à ce moment-là.
     assert.ok(SRC.includes("el.setAttribute('aria-labelledby', 'updAVenirTitre')"));
-    assert.ok(SRC.split('renderAVenir();').length - 1 >= 2, 'rendue à l’ouverture de l’onglet et après une vérification');
+    const PAGE = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+    assert.ok(PAGE.split('rendreSorties();').length - 1 >= 2, 'rendue à l’ouverture de l’onglet et après une vérification');
 });
