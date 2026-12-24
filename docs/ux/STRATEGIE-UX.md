@@ -36,6 +36,26 @@ La stratégie ne réinvente pas cette direction. Elle mesure **l'écart entre ce
 | Fluidité ressentie | 1 | `pages`, `charge`, `perf-statique` | décalage de mise en page < 0,1 ; aucun gel > 200 ms à 2 000 séries |
 | Rendu et images | 0,5 | `ux-visuel`, `ux-ecrans` | aucun changement visuel non voulu publié |
 
+### La cible : 85 dans chaque dimension
+
+Une seule cible, la même partout (`CIBLE` dans `ux-notes.js`). Une moyenne à 85 avec une dimension à 55 ne suffit pas : c'est toujours la plus basse qui gêne. Tant qu'une dimension est au-dessous, son plan passe avant tout nouvel écran.
+
+| Dimension | 25 novembre | 24 décembre | Cible |
+|---|---:|---:|---:|
+| Efficacité des gestes | 50 | 90 | 85 |
+| Réponse et états | 9 | 65 ⚠ | 85 |
+| Se repérer et revenir | 65 | 98 | 85 |
+| Accessibilité | 17 | 94 | 85 |
+| Téléphone et tailles d’écran | 26 | 77 ⚠ | 85 |
+| Hiérarchie et lisibilité | 81 | 88 | 85 |
+| Mots et langue | 63 | 89 | 85 |
+| Cohérence du design | 52 | 76 ⚠ | 85 |
+| Fluidité ressentie | 41 | 81 ⚠ | 85 |
+| Rendu et images | 99 | 97 | 85 |
+| **Ensemble** | **45** | **85** | |
+
+À 85, il reste au plus treize points d'impact : par exemple deux défauts hauts isolés, ou six défauts moyens. `RAPPORT-UX.md` dit à chaque mesure ce qu'il manque.
+
 ## 4. Comment les notes sont calculées
 
 Les relevés sont regroupés par **famille** (même identifiant). Une famille pèse :
@@ -77,7 +97,7 @@ OBSERVER → NOTER → COMPARER → PLANIFIER → CORRIGER → VÉRIFIER → RAP
 
 ## 7. Ce que la machine corrige, et ce qu'elle ne corrigera pas
 
-Corrections automatiques (`scripts-ci/qualite/sondes/correcteurs/ux.js`) : points de suspension et espaces fines dans les pages, champs à 16 px au téléphone. Elles sont volontairement peu nombreuses.
+Corrections automatiques (`scripts/qualite/sondes/correcteurs/ux.js`) : points de suspension et espaces fines dans les pages, champs à 16 px au téléphone. Elles sont volontairement peu nombreuses.
 
 Tout le reste demande un jugement : hiérarchie, parcours, mots, composants. Un correcteur qui devine est un correcteur qui casse.
 

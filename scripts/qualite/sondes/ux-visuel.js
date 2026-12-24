@@ -37,7 +37,7 @@ module.exports = {
                     await U.visiter(b, profil, async (f, p) => {
                         // fige ce qui change d'une heure à l'autre
                         await p.addStyleTag({ content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}#inko-music,[class*=toast],[class*=astuce],.mh-astuce{display:none!important}' });
-                        await p.evaluate(() => { for (const e of document.querySelectorAll('h1,.accueil-salut,[data-date],time,.nt-date,.history-entry-date')) e.textContent = e.textContent.replace(/Bonjour|Bonsoir|Bonne nuit/g, 'Bonjour'); window.scrollTo(0, 0); });
+                        await p.evaluate(() => { for (const e of document.querySelectorAll('h1,.accueil-salut,[data-date],time,.nt-date,.history-entry-date')) { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeValue = n.nodeValue.replace(/Bonjour|Bonsoir|Bonne nuit/g, 'Bonjour'); } window.scrollTo(0, 0); });
                         await p.waitForTimeout(350);
                         const nom = `${f.replace('.html', '')}--${profil}-${theme === 'dark' ? 'sombre' : 'clair'}.jpg`;
                         const cible = path.join(ici, nom);
