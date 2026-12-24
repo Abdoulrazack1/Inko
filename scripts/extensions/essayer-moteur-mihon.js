@@ -67,7 +67,7 @@ async function appeler(route, params, corps, query = {}) {
     dire('moteur arrêté');
 })().catch((e) => {
     // Ces textes viennent du moteur : une ligne « ::commande:: » ne doit pas être obéie par GitHub.
-    console.error('::error::' + String(e.message).replace(/[\r\n]+/g, ' '));
+    console.error('::error::' + String(e.message).replace(/\n|\r/g, ''));
     try { console.error(fs.readFileSync(path.join(process.env.INKO_MOTEUR_MIHON_DIR, 'moteur.log'), 'utf8').slice(-8000).replace(/^\s*::/gm, ' : :')); } catch (x) { /* jamais lancé */ }
     process.exitCode = 1;
 }).finally(async () => {

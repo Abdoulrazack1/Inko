@@ -1,6 +1,6 @@
 # Audit de l’application mobile
 
-Relevé du 2026-08-18, sur le paquet `mobile/www` tel qu’il part dans l’APK,
+Relevé du 2026-12-24, sur le paquet `mobile/www` tel qu’il part dans l’APK,
 dans un Chromium piloté à **375×812**, tactile, EULA écartée.
 
 > ⚠ Les appels aux sources échouent dans ce contexte : sans `CapacitorHttp`,
@@ -11,31 +11,31 @@ dans un Chromium piloté à **375×812**, tactile, EULA écartée.
 
 | Page | Débordements | Cibles < 44 px | Chevauchements | Conteneurs vides | Images cassées |
 |---|---|---|---|---|---|
-| Accueil | 1 | 10 | 10 | 4 | 0 |
-| Catalogue | 0 | 11 | 3 | 0 | 0 |
-| Recherche | 0 | 10 | 10 | 0 | 0 |
-| Bibliothèque | 0 | 10 | 3 | 0 | 0 |
-| Fiche de série | 0 | 10 | 6 | 0 | 0 |
-| Lecteur | 0 | 10 | 1 | 0 | 0 |
-| Lecteur de roman | 0 | 10 | 1 | 0 | 0 |
-| Collections | 0 | 10 | 4 | 1 | 0 |
-| Détail d’une collection | 0 | 10 | 7 | 1 | 0 |
-| Journal de lecture | 0 | 11 | 5 | 0 | 0 |
-| Notifications | 0 | 11 | 4 | 0 | 0 |
-| Téléchargements | 0 | 10 | 5 | 0 | 0 |
-| Fichiers importés | 0 | 10 | 3 | 0 | 0 |
-| Lecteur de fichier | 0 | 0 | 0 | 0 | 0 |
-| Paramètres | 0 | 10 | 10 | 0 | 0 |
-| Profil | 16 | 10 | 3 | 1 | 0 |
-| Statistiques | 0 | 10 | 3 | 0 | 0 |
-| Sources | 0 | 10 | 3 | 0 | 0 |
-| Liste | 0 | 10 | 10 | 0 | 0 |
-| Profil public | 0 | 10 | 8 | 0 | 0 |
-| Retour AniList | 0 | 2 | 0 | 0 | 0 |
-| Confidentialité | 0 | 2 | 0 | 0 | 0 |
+| Accueil | 5 | 1 | 10 | 0 | 0 |
+| Catalogue | 10 | 1 | 10 | 0 | 0 |
+| Recherche | 0 | 1 | 10 | 0 | 0 |
+| Bibliothèque | 1 | 1 | 9 | 0 | 0 |
+| Fiche de série | 0 | 1 | 9 | 0 | 0 |
+| Lecteur | 0 | 1 | 0 | 0 | 0 |
+| Lecteur de roman | 0 | 1 | 0 | 0 | 0 |
+| Collections | 0 | 1 | 9 | 0 | 0 |
+| Détail d’une collection | 0 | 1 | 9 | 0 | 0 |
+| Journal de lecture | 0 | 1 | 9 | 0 | 0 |
+| Notifications | 3 | 1 | 9 | 0 | 0 |
+| Téléchargements | 0 | 1 | 9 | 0 | 0 |
+| Fichiers importés | 0 | 1 | 10 | 0 | 0 |
+| Lecteur de fichier | 0 | 1 | 10 | 0 | 0 |
+| Paramètres | 0 | 1 | 10 | 0 | 0 |
+| Profil | 11 | 1 | 9 | 0 | 0 |
+| Statistiques | 0 | 1 | 9 | 0 | 0 |
+| Sources | 3 | 1 | 10 | 0 | 0 |
+| Liste | 0 | 1 | 10 | 0 | 0 |
+| Profil public | 0 | 1 | 10 | 0 | 0 |
+| Retour AniList | 0 | 0 | 0 | 0 | 0 |
+| Confidentialité | 3 | 1 | 9 | 0 | 0 |
 | Hors ligne | 1 | 0 | 0 | 0 | 0 |
 
-**Totaux** — débordements : 18 · cibles trop petites : 197 · chevauchements : 99 · conteneurs vides : 7
+**Totaux** — débordements : 37 · cibles trop petites : 21 · chevauchements : 180 · conteneurs vides : 0
 
 ---
 
@@ -43,660 +43,584 @@ dans un Chromium piloté à **375×812**, tactile, EULA écartée.
 
 ### Accueil — `accueil.html`
 
-`Inko — Accueil` · 70 contrôles · 0 `h1` · 1 `main`
+`Inko — Accueil` · 70 contrôles · 1 `h1` · 1 `main`
 
-**Débordements horizontaux (1)** — la page mesure 375 px pour 375 disponibles :
+**Débordements horizontaux (5)** — la page mesure 375 px pour 375 disponibles :
 
-- `div#heroBg` dépasse de **12 px** (largeur 399 px)
+- `img.img-arrivee` dépasse de **11 px** (largeur 398 px)
+- `span.ev-carte` dépasse de **4 px** à gauche
+- `img.img-arrivee` dépasse de **4 px** à gauche
+- `span.ev-carte` dépasse de **4 px** (largeur 187 px)
+- `img.img-arrivee` dépasse de **4 px** (largeur 187 px)
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
 **Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#btnMore` × `button#inkoConsentOk` sur 100×34 px
-- `button#btnMore` × `a.mnav-item` sur 49×34 px
-- `button#btnMore` × `a.mnav-item` sur 63×34 px
-- `button#btnMore` × `a.mnav-item` sur 63×34 px
-- `button#btnMore` × `a.mnav-item` sur 63×34 px
-- `button#btnMore` × `a.mnav-item` sur 63×34 px
-- `button#btnMore` × `button#mnavMore` sur 49×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.chemin` × `a` sur 87×18 px
+- `a.chemin` × `button#inkoConsentOk` sur 295×31 px
+- `a.chemin` × `a.mnav-item` sur 47×50 px
+- `a.chemin` × `a.mnav-item` sur 63×50 px
+- `a.chemin` × `a.mnav-item` sur 63×50 px
+- `a.chemin` × `a.mnav-item` sur 63×50 px
+- `a.chemin` × `a.mnav-item` sur 63×50 px
+- `a.chemin` × `button#mnavMore` sur 47×50 px
+- `a.chemin` × `button#inkoConsentOk` sur 295×5 px
+- `a.chemin` × `button.itr-dot` sur 31×44 px
 
-**Conteneurs de contenu vides (4)** :
+**Erreurs de console** :
 
-- `div#heroBg`
-- `div.hero-scrim`
-- `div#heroContent`
-- `div#heroRail`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Catalogue — `catalogue.html`
 
-`Inko — Catalogue` · 86 contrôles · 1 `h1` · 1 `main`
+`Inko — Catalogue` · 100 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (11)** :
+**Débordements horizontaux (10)** — la page mesure 375 px pour 375 disponibles :
 
-- 109×32 — « Trier le catalogue » (`select#sortSelect`)
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- `button.quick-filter-btn` dépasse de **135 px** (largeur 142 px)
+- `button.quick-filter-btn` dépasse de **280 px** (largeur 137 px)
+- `button.quick-filter-btn` dépasse de **418 px** (largeur 130 px)
+- `button.quick-filter-btn` dépasse de **511 px** (largeur 85 px)
+- `button.quick-filter-btn` dépasse de **606 px** (largeur 87 px)
+- `button.quick-filter-btn` dépasse de **712 px** (largeur 98 px)
+- `button.quick-filter-btn` dépasse de **813 px** (largeur 93 px)
+- `button.quick-filter-btn` dépasse de **933 px** (largeur 113 px)
+- `button.quick-filter-btn` dépasse de **1039 px** (largeur 97 px)
+- `button.quick-filter-btn` dépasse de **1201 px** (largeur 154 px)
 
-**Contrôles qui se recouvrent (3)** — l’un des deux est inatteignable :
+**Cibles tactiles sous 44 px (1)** :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- 87×18 — « En savoir plus » (`a`)
+
+**Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
+
+- `button.view-btn` × `button.itr-later` sur 21×34 px
+- `button.view-btn` × `button.itr-later` sur 44×34 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
 
 **Erreurs de console** :
 
-- `Access to fetch at 'https://api.mangadex.org/manga/tag' from origin 'http://127.0.0.1:8611' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' he`
-- `Failed to load resource: net::ERR_FAILED`
-- `Access to fetch at 'https://api.mangadex.org/manga?limit=3&offset=0&includes%5B%5D=cover_art&includes%5B%5D=author&includes%5B%5D=artist&order%5BfollowedCount%5`
-- `Access to fetch at 'https://api.mangadex.org/manga?limit=24&offset=0&includes%5B%5D=cover_art&includes%5B%5D=author&includes%5B%5D=artist&contentRating%5B%5D=sa`
-- `Access to fetch at 'https://api.mangadex.org/manga?limit=10&offset=0&includes%5B%5D=cover_art&includes%5B%5D=author&includes%5B%5D=artist&order%5BfollowedCount%`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Recherche — `recherche.html`
 
-`Inko — Recherche` · 61 contrôles · 1 `h1` · 1 `main`
+`Inko — Recherche` · 64 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
 **Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `a` × `button#inkoConsentOk` sur 57×12 px
-- `a` × `a.mnav-item` sur 49×12 px
-- `a` × `a.mnav-item` sur 24×12 px
-- `a` × `button#inkoConsentOk` sur 75×11 px
-- `a` × `a.mnav-item` sur 49×17 px
-- `a` × `a.mnav-item` sur 42×17 px
-- `a` × `a.mnav-item` sur 49×9 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `button` × `button.itr-later` sur 80×5 px
+- `button` × `button.itr-skip` sur 40×5 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
 
 **Erreurs de console** :
 
-- `Access to fetch at 'https://api.mangadex.org/manga?limit=18&offset=0&includes%5B%5D=cover_art&includes%5B%5D=author&includes%5B%5D=artist&order%5BfollowedCount%`
-- `Failed to load resource: net::ERR_FAILED`
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Bibliothèque — `bibliotheque.html`
 
-`Inko — Bibliothèque` · 70 contrôles · 1 `h1` · 1 `main`
+`Inko — Bibliothèque` · 86 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Débordements horizontaux (1)** — la page mesure 375 px pour 375 disponibles :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- `button.lib2-tab` dépasse de **147 px** (largeur 159 px)
 
-**Contrôles qui se recouvrent (3)** — l’un des deux est inatteignable :
+**Cibles tactiles sous 44 px (1)** :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- 87×18 — « En savoir plus » (`a`)
+
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
+
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Fiche de série — `serie.html`
 
-`Inko — Série` · 59 contrôles · 0 `h1` · 1 `main`
+`Inko — Série` · 49 contrôles · 0 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (6)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `a` × `a` sur 57×17 px
-- `a` × `button#inkoConsentOk` sur 35×17 px
-- `a` × `a.mnav-item` sur 49×17 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
+
+**Erreurs de console** :
+
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Lecteur — `chapitre.html`
 
-`Inko — Lecture` · 55 contrôles · 1 `h1` · 1 `main`
+`Inko — Lecture` · 36 contrôles · 2 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
-
-**Contrôles qui se recouvrent (1)** — l’un des deux est inatteignable :
-
-- `a.skip-link` × `a.header-logo` sur 61×21 px
+- 87×18 — « En savoir plus » (`a`)
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Lecteur de roman — `lecture.html`
 
-`Inko — Lecture` · 54 contrôles · 0 `h1` · 1 `main`
+`Inko — Lecture` · 36 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
-
-**Contrôles qui se recouvrent (1)** — l’un des deux est inatteignable :
-
-- `a.skip-link` × `a.header-logo` sur 61×21 px
+- 87×18 — « En savoir plus » (`a`)
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Collections — `collections.html`
 
-`Inko — Mes listes` · 74 contrôles · 1 `h1` · 1 `main`
+`Inko — Mes listes` · 52 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (4)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#btnNewList` × `button.itr-skip` sur 96×27 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
-
-**Conteneurs de contenu vides (1)** :
-
-- `div#listsGrid`
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
 - `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Détail d’une collection — `collection-detail.html`
 
-`Inko — Collection` · 60 contrôles · 0 `h1` · 1 `main`
+`Inko — Liste` · 46 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (7)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `a` × `a` sur 95×9 px
-- `a` × `a` sur 85×16 px
-- `a` × `a.mnav-item` sur 49×15 px
-- `a` × `a.mnav-item` sur 24×15 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
-
-**Conteneurs de contenu vides (1)** :
-
-- `div#cdHero`
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Journal de lecture — `notes.html`
 
-`Inko — Journal de lecture` · 63 contrôles · 1 `h1` · 1 `main`
+`Inko — Journal de lecture` · 64 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (11)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 233×39 — « Rechercher dans mes notes » (`input#jrSearch`)
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (5)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#jrRecit` × `button.itr-later` sur 64×12 px
-- `button.btn` × `button.itr-btn` sur 126×22 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Notifications — `notifications.html`
 
-`Inko — Notifications` · 69 contrôles · 1 `h1` · 1 `main`
+`Inko — Notifications` · 65 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (11)** :
+**Débordements horizontaux (3)** — la page mesure 375 px pour 375 disponibles :
 
-- 147×30 — « Fréquence de vérification des nouveaux c » (`select#ntFreq`)
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- `button.puce` dépasse de **6 px** (largeur 89 px)
+- `button.puce` dépasse de **106 px** (largeur 92 px)
+- `button.puce` dépasse de **207 px** (largeur 93 px)
 
-**Contrôles qui se recouvrent (4)** — l’un des deux est inatteignable :
+**Cibles tactiles sous 44 px (1)** :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button.btn` × `button.itr-btn` sur 126×26 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- 87×18 — « En savoir plus » (`a`)
+
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
+
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Téléchargements — `downloads.html`
 
-`Inko — Téléchargements` · 60 contrôles · 1 `h1` · 1 `main`
+`Inko — Téléchargements` · 66 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (5)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `a` × `a.mnav-item` sur 49×17 px
-- `a` × `a.mnav-item` sur 10×17 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Fichiers importés — `import.html`
 
-`Inko — Importer un fichier` · 60 contrôles · 1 `h1` · 1 `main`
+`Inko — Mes fichiers` · 57 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (3)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `button#imChoisirDossier` × `a` sur 87×10 px
+- `button#imChoisirDossier` × `button#inkoConsentOk` sur 295×16 px
+- `a.chemin` × `a.mnav-item` sur 47×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `button#mnavMore` sur 47×56 px
+- `a.chemin` × `button.itr-dot` sur 31×44 px
+- `a.chemin` × `button.itr-dot` sur 25×44 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Lecteur de fichier — `localreader.html`
 
-`Inko — Lecture` · 4 contrôles · 1 `h1` · 1 `main`
+`Inko — Mes fichiers` · 56 contrôles · 1 `h1` · 1 `main`
+
+**Cibles tactiles sous 44 px (1)** :
+
+- 87×18 — « En savoir plus » (`a`)
+
+**Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
+
+- `button#imChoisirDossier` × `a` sur 87×10 px
+- `button#imChoisirDossier` × `button#inkoConsentOk` sur 295×16 px
+- `a.chemin` × `a.mnav-item` sur 47×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `a.mnav-item` sur 63×56 px
+- `a.chemin` × `button#mnavMore` sur 47×56 px
+- `a.chemin` × `button.itr-dot` sur 31×44 px
+- `a.chemin` × `button.itr-dot` sur 25×44 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Paramètres — `parametres.html`
 
-`Inko — Paramètres` · 106 contrôles · 1 `h1` · 1 `main`
+`Inko — Paramètres` · 249 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
 **Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button.btn` × `button#inkoConsentOk` sur 84×17 px
-- `button.btn` × `a.mnav-item` sur 18×17 px
-- `button.btn` × `a.mnav-item` sur 63×17 px
-- `button.btn` × `a.mnav-item` sur 63×17 px
-- `button.btn` × `a.mnav-item` sur 63×17 px
-- `button.btn` × `a.mnav-item` sur 63×17 px
-- `button.btn` × `button#mnavMore` sur 18×17 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.set-som-groupe` × `button.itr-later` sur 80×26 px
+- `a.set-som-groupe` × `button.itr-skip` sur 93×26 px
+- `a.set-som-groupe` × `button.itr-later` sur 80×10 px
+- `a.set-som-groupe` × `button.itr-skip` sur 93×10 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Profil — `profil.html`
 
-`Inko — Profil` · 70 contrôles · 1 `h1` · 1 `main`
+`Inko — Profil` · 76 contrôles · 1 `h1` · 1 `main`
 
-**Débordements horizontaux (16)** — la page mesure 375 px pour 375 disponibles :
+**Débordements horizontaux (11)** — la page mesure 375 px pour 375 disponibles :
 
-- `div.sidebar-section` dépasse de **185 px** (largeur 536 px)
-- `nav.sidebar-nav` dépasse de **185 px** (largeur 536 px)
-- `a.sidebar-nav-item` dépasse de **40 px** (largeur 106 px)
-- `a.sidebar-nav-item` dépasse de **185 px** (largeur 141 px)
-- `span.sidebar-nav-icon` dépasse de **70 px** (largeur 16 px)
-- `div.sidebar-section` dépasse de **288 px** (largeur 95 px)
-- `nav.sidebar-nav` dépasse de **288 px** (largeur 95 px)
-- `a.sidebar-nav-item` dépasse de **288 px** (largeur 95 px)
-- `span.sidebar-nav-icon` dépasse de **219 px** (largeur 16 px)
-- `div.sidebar-section` dépasse de **562 px** (largeur 267 px)
-- `nav.sidebar-nav` dépasse de **562 px** (largeur 267 px)
-- `a.sidebar-nav-item` dépasse de **384 px** (largeur 88 px)
-- … et 4 autres
+- `a.sidebar-nav-item` dépasse de **15 px** (largeur 102 px)
+- `a.sidebar-nav-item` dépasse de **112 px** (largeur 93 px)
+- `span.sidebar-nav-icon` dépasse de **47 px** (largeur 16 px)
+- `svg` dépasse de **47 px** (largeur 16 px)
+- `circle` dépasse de **43 px** (largeur 8 px)
+- `path` dépasse de **43 px** (largeur 7 px)
+- `a.sidebar-nav-item` dépasse de **256 px** (largeur 140 px)
+- `span.sidebar-nav-icon` dépasse de **144 px** (largeur 16 px)
+- `svg` dépasse de **144 px** (largeur 16 px)
+- `rect` dépasse de **141 px** (largeur 11 px)
+- `path` dépasse de **138 px** (largeur 5 px)
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (3)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
-
-**Conteneurs de contenu vides (1)** :
-
-- `div.profil-hero-bg`
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Statistiques — `stats.html`
 
-`Inko — Statistiques` · 60 contrôles · 1 `h1` · 1 `main`
+`Inko — Statistiques` · 67 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (3)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Sources — `sources.html`
 
-`Inko — Sources` · 61 contrôles · 1 `h1` · 1 `main`
+`Inko — Sources` · 86 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Débordements horizontaux (3)** — la page mesure 375 px pour 375 disponibles :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- `select#bfLangue` dépasse de **171 px** (largeur 177 px)
+- `select#bfContenu` dépasse de **318 px** (largeur 138 px)
+- `select#bfSante` dépasse de **468 px** (largeur 143 px)
 
-**Contrôles qui se recouvrent (3)** — l’un des deux est inatteignable :
+**Cibles tactiles sous 44 px (1)** :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- 87×18 — « En savoir plus » (`a`)
+
+**Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
+
+- `button.source-ouvrir` × `button#inkoConsentOk` sur 87×7 px
+- `button.source-ouvrir` × `a.mnav-item` sur 33×23 px
+- `button.source-ouvrir` × `a.mnav-item` sur 25×23 px
+- `button.source-ouvrir` × `button.itr-dot` sur 13×11 px
+- `button.source-ouvrir` × `button.btn` sur 33×12 px
+- `button.btn` × `a.mnav-item` sur 45×28 px
+- `button.btn` × `button#mnavMore` sur 35×28 px
+- `button.btn` × `button.btn` sur 79×12 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Liste — `liste.html`
 
-`Inko — Liste partagée` · 60 contrôles · 0 `h1` · 1 `main`
+`Inko — Liste partagée` · 50 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
 **Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `a.btn` × `button.itr-skip` sur 6×11 px
-- `a` × `a` sur 6×17 px
-- `a` × `button#inkoConsentOk` sur 95×9 px
-- `a` × `a.mnav-item` sur 49×9 px
-- `a` × `a.mnav-item` sur 61×9 px
-- `a` × `button#inkoConsentOk` sur 85×13 px
-- `a` × `a.mnav-item` sur 49×17 px
-- `a` × `a.mnav-item` sur 52×17 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
+- `a.btn` × `button.itr-later` sur 13×7 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Profil public — `u.html`
 
-`Inko — Profil` · 59 contrôles · 1 `h1` · 1 `main`
+`Inko — Profil public` · 50 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (10)** :
+**Cibles tactiles sous 44 px (1)** :
 
-- 59×17 — « Catalogue » (`a`)
-- 70×17 — « Nouveautés » (`a`)
-- 21×17 — « Top » (`a`)
-- 110×17 — « Importer un fichier » (`a`)
-- 100×17 — « Téléchargements » (`a`)
-- 72×17 — « Code source » (`a`)
-- 90×17 — « Signaler un bug » (`a`)
-- 50×17 — « Versions » (`a`)
-- 85×17 — « Confidentialité » (`a`)
-- 44×17 — « Licence » (`a`)
+- 87×18 — « En savoir plus » (`a`)
 
-**Contrôles qui se recouvrent (8)** — l’un des deux est inatteignable :
+**Contrôles qui se recouvrent (10)** — l’un des deux est inatteignable :
 
-- `a.skip-link` × `a.header-logo` sur 61×21 px
-- `a` × `a` sur 6×11 px
-- `a` × `a` sur 95×14 px
-- `a` × `button#inkoConsentOk` sur 85×17 px
-- `a` × `a.mnav-item` sur 49×17 px
-- `a` × `a.mnav-item` sur 52×17 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 34×34 px
-- `button#inkoConsentOk` × `a.mnav-item` sur 63×34 px
+- `a.btn` × `button.itr-later` sur 80×25 px
+- `a.btn` × `button.itr-skip` sur 15×25 px
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Retour AniList — `anilist.html`
 
-`Inko — Connexion AniList` · 2 contrôles · 1 `h1` · 1 `main`
+`Inko — Connexion AniList` · 3 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (2)** :
-
-- 169×38 — « Retour aux paramètres » (`a.primary`)
-- 76×38 — « Accueil » (`a`)
+Rien à signaler.
 
 
 ### Confidentialité — `confidentialite.html`
 
-`Inko — Confidentialité` · 26 contrôles · 1 `h1` · 1 `main`
+`Inko — Confidentialité` · 57 contrôles · 1 `h1` · 1 `main`
 
-**Cibles tactiles sous 44 px (2)** :
+**Débordements horizontaux (3)** — la page mesure 375 px pour 375 disponibles :
 
-- 75×19 — « Paramètres » (`a`)
-- 100×19 — « dépôt du projet » (`a`)
+- `a.puce` dépasse de **158 px** (largeur 151 px)
+- `a.puce` dépasse de **305 px** (largeur 139 px)
+- `a.puce` dépasse de **405 px** (largeur 92 px)
+
+**Cibles tactiles sous 44 px (1)** :
+
+- 87×18 — « En savoir plus » (`a`)
+
+**Contrôles qui se recouvrent (9)** — l’un des deux est inatteignable :
+
+- `a.mnav-item` × `button.itr-dot` sur 40×39 px
+- `a.mnav-item` × `button.itr-dot` sur 12×39 px
+- `a.mnav-item` × `button.itr-dot` sur 14×39 px
+- `a.mnav-item` × `button.itr-dot` sur 25×39 px
+- `a.mnav-item` × `button.btn` sur 8×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `a.mnav-item` × `button.btn` sur 63×40 px
+- `button#mnavMore` × `button.btn` sur 47×40 px
 
 **Erreurs de console** :
 
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED`
 
 
 ### Hors ligne — `offline.html`
 
-`` · 0 contrôles · 0 `h1` · 0 `main`
+`Inko — Hors ligne` · 4 contrôles · 1 `h1` · 1 `main`
 
-**Débordements horizontaux (1)** — la page mesure 981 px pour 375 disponibles :
+**Débordements horizontaux (1)** — la page mesure 375 px pour 375 disponibles :
 
-- `pre` dépasse de **597 px** (largeur 964 px)
-
-**Erreurs de console** :
-
-- `Failed to load resource: the server responded with a status of 404 (Not Found)`
+- `svg` dépasse de **4 px** (largeur 380 px)
 

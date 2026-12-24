@@ -49,6 +49,10 @@ for (const [ecran, viewport] of Object.entries({ ordinateur: { width: 1280, heig
         await page.goto('/sources.html');
         const zone = page.locator('#mihon');
         await expect(zone).toContainText('328 Mo à télécharger');
+        await capture(page, `mihon-${ecran}-0`);
+        // La liste reste en tête ; un bouton mène aux extensions, plus bas.
+        await page.getByRole('button', { name: 'Plus de sources' }).click();
+        await expect(zone).toBeInViewport({ ratio: 0.9 });
         await capture(page, `mihon-${ecran}-1`);
         await zone.getByRole('button', { name: 'Installer' }).click();
         await expect(zone.getByRole('status')).toHaveText('Téléchargement : 114 Mo sur 328');

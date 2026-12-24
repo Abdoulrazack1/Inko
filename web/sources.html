@@ -38,6 +38,7 @@
       <div class="sources-actions" data-actions>
         <span id="extStatus" class="sources-etat" role="status"></span>
         <button class="btn btn-primary btn-sm" id="btnUpdateAll" hidden>Mettre à jour les extensions</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPlusSources" hidden>Plus de sources</button>
         <button class="btn btn-secondary btn-sm" id="btnTesterTout" data-second data-ico="reseau" hidden>Tester toutes les sources</button>
         <button class="btn btn-secondary btn-sm" id="btnCheckExt" data-second data-ico="refresh">Chercher des mises à jour</button>
         <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Sources" aria-haspopup="menu" aria-label="Plus d’actions"><svg class="mh-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
@@ -48,16 +49,6 @@
     <section class="source-actuelle affiche" id="sourceActuelle" aria-labelledby="sourceActuelleNom">
       <span class="decor" aria-hidden="true"></span>
       <div class="source-actuelle-texte" aria-hidden="true"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-titre"></div></div>
-    </section>
-
-    <!-- SRC-13 : la plupart des sources viennent d'ici ; avant la liste, donc. -->
-    <section class="mihon" id="mihon" aria-labelledby="mihonTitre" hidden>
-      <div class="mihon-texte">
-        <h2 id="mihonTitre">Extensions Mihon</h2>
-        <p id="mihonDetail" role="status"></p>
-        <progress id="mihonAvance" max="1" aria-labelledby="mihonDetail" hidden></progress>
-      </div>
-      <div class="mihon-actions" id="mihonActions"></div>
     </section>
 
     <div id="extUpdates"></div>
@@ -86,6 +77,16 @@
     <div class="sources-grid" id="sourcesGrid">
       <p class="mh-attente mh-attente-muette" role="status">Chargement des sources…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-t2 mh-sq-titre"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div></div>
     </div>
+
+    <!-- SRC-13 : juste après la liste ; « Plus de sources », en tête, y mène. -->
+    <section class="mihon" id="mihon" tabindex="-1" aria-labelledby="mihonTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="mihonTitre">Extensions Mihon</h2>
+        <p id="mihonDetail" role="status"></p>
+        <progress id="mihonAvance" max="1" aria-labelledby="mihonDetail" hidden></progress>
+      </div>
+      <div class="mihon-actions" id="mihonActions"></div>
+    </section>
 
     <!-- L’entretien vient après la liste : on ouvre cette page pour ses sources. -->
     <div class="sources-entretien">

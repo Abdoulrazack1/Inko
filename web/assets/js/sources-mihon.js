@@ -89,7 +89,8 @@
         await (window.API?.ready || Promise.resolve());
         // Le téléphone sans PC ne peut pas faire tourner ce moteur.
         if (API.user?.role !== 'admin' || !$('mihon') || (window.INKO_AUTONOME && !window.INKO_HUB)) return;
-        $('mihon').hidden = false;
+        $('mihon').hidden = $('btnPlusSources').hidden = false;
+        $('btnPlusSources').addEventListener('click', () => { $('mihon').scrollIntoView({ block: 'center' }); $('mihon').focus({ preventScroll: true }); });
         peindre();
     });
 })();

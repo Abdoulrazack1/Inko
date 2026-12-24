@@ -23,6 +23,7 @@
     "Démarrage. La première fois, compte une minute.": "Starting. The first time takes about a minute.",
     "Prêt. Ajoute un dépôt, puis choisis tes extensions.": "Ready. Add a repository, then choose your extensions.",
     "Parcourir les extensions": "Browse extensions",
+    "Plus de sources": "More sources",
     "Extensions Mihon": "Mihon extensions",
     "Ce hub ne peut pas faire tourner les extensions lui-même. Connecte un serveur Suwayomi dans « Mes serveurs », plus bas : ses extensions se gèrent ensuite d’ici.": "This hub can’t run the extensions itself. Connect a Suwayomi server under “My servers” below: its extensions can then be managed from here.",
     "À l’arrêt. Ses sources ne sont pas dans le catalogue.": "Stopped. Its sources are not in the catalogue.",
