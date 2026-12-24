@@ -151,11 +151,10 @@
         // dans les cas qu'on ne teste pas.
         let ouvert = false;
         const ouvrir = () => {
-            if (ouvert) return;
+            if (ouvert || ferme) return;
             ouvert = true;
             fond.classList.add('ouverte');
             f.classList.add('ouverte');
-            liberer = window.MH.piegerFocus(f, { surEchap: () => fermer(), origine });
         };
         requestAnimationFrame(() => requestAnimationFrame(ouvrir));
         setTimeout(ouvrir, 120);
@@ -179,6 +178,9 @@
         const rendre = window.MH?.retour ? window.MH.retour.pousser(fermerReel) : null;
         const fermer = () => { if (rendre) rendre(); else fermerReel(); };
         fond.addEventListener('click', fermer);
+        // Posé tout de suite, pas quand la feuille a fini de monter : Échap ou
+        // Tab, tapé pendant ces deux images, partait dans la page derrière.
+        liberer = window.MH.piegerFocus(f, { surEchap: fermer, origine });
 
         f.querySelector('[data-f="tete"]')?.addEventListener('click', () => o.actionTete.onClick({ fermer, corps }));
         (o.actions || []).forEach((a, i) => {

@@ -593,7 +593,7 @@
         sens: (mot) => motTouche.sens(mot),
         actions: (texte) => [
             texte.length <= MOT_MAX && texte.split(' ').length <= 3 && ['definir', 'Définir', () => motTouche.definir(texte)],
-            (texte !== texte.toLowerCase() || /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(texte)) && texte.length <= MOT_MAX && ['carnet', 'Qui est-ce ?', () => ouvrirCarnet(texte)],
+            (texte !== texte.toLowerCase() || /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(texte)) && texte.length <= MOT_MAX && texte.split(' ').length <= 4 && ['carnet', 'Qui est-ce ?', () => ouvrirCarnet(texte)],
             ['traduire', 'Traduire', () => avecTraduction((t) => t.selection(texte))],
             voix.dispo && ['ecouter', 'Écouter à partir d’ici', () => {
                 const debut = window.getSelection()?.rangeCount ? window.getSelection().getRangeAt(0).startContainer : null;

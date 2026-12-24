@@ -204,7 +204,7 @@
                     </div>
                 </article>
                 ${suite.length ? MH.html`<ul class="rep-suite">${suite.map((e) => MH.html`<li class="rep-ligne">
-                    <a class="rep-lien" href="${lien(e)}" aria-label="Reprendre ${e.title}, ${ou(e)}">${couv(e)}
+                    <a class="rep-lien" href="${lien(e)}"><span class="sr-only">Reprendre</span>${couv(e)}
                         <span class="rep-texte"><span class="rep-titre">${e.title}</span><span class="rep-ou">${ou(e)}</span>${jauge(e)}</span></a>${plus(e)}</li>`)}</ul>` : ''}
             </div>`.toString();
         // UXD-09 : la grande reprise prend la teinte de sa couverture.

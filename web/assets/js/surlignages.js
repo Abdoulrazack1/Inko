@@ -469,7 +469,8 @@
             }
             if (barre?.dataset.passage) fermerBarre();
         }, true);
-        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && barre) { e.stopPropagation(); fermerBarre(); } }, true);
+        // Une feuille ouverte depuis la barre passe d'abord : Échap la ferme, elle.
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && barre) { if (!document.querySelector('.mh-feuille')) e.stopPropagation(); fermerBarre(); } }, true);
 
         // ── Retrouver ─────────────────────────────────────────
         /** Va au passage `id` : dans ce chapitre, ou dans le sien. */
