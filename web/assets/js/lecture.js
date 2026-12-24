@@ -1314,6 +1314,8 @@
         window.MHManette?.brancher({
             pagePrec: () => (estPagine() ? tournerPage(-1) : pas(-1)),
             pageSuiv: () => (estPagine() ? tournerPage(1) : pas(1)),
+            avancer: () => (estPagine() ? tournerPage(1) : pas(1)),
+            reculer: () => (estPagine() ? tournerPage(-1) : pas(-1)),
             haut: () => (estPagine() ? tournerPage(-1) : pas(-0.5)),
             bas: () => (estPagine() ? tournerPage(1) : pas(0.5)),
             chapPrec: () => goChapter(-1),

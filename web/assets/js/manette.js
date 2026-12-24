@@ -100,8 +100,11 @@
         boucle = requestAnimationFrame(lire);
     }
 
+    /** Vrai si la page a ce geste. Sert aussi aux commandes vocales (A11-09). */
     function executer(a) {
-        try { cibles?.[a]?.(); } catch (e) { window.MH?.err?.('manette.js', e); }
+        if (!cibles?.[a]) return false;
+        try { cibles[a](); } catch (e) { window.MH?.err?.('manette.js', e); }
+        return true;
     }
 
     function demarrer() {
@@ -110,7 +113,7 @@
 
     /**
      * Branche la manette sur un lecteur.
-     * @param {Object<string,Function>} actionsLecteur  pagePrec, pageSuiv, haut, bas, chapPrec,
+     * @param {Object<string,Function>} actionsLecteur  pagePrec, pageSuiv, avancer, reculer, haut, bas, chapPrec,
      *   chapSuiv, retour, zoomMoins, zoomPlus, reglages, defiler(px)
      * @param {Object<number,string>} [disposition] une autre action par bouton (PLT-11 : se déplacer dans les pages)
      */
@@ -136,5 +139,5 @@
         });
     }
 
-    window.MHManette = { brancher, _interne: { actions, defilementStick, touche, BOUTONS } };
+    window.MHManette = { brancher, executer, _interne: { actions, defilementStick, touche, BOUTONS } };
 })();

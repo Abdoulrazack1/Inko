@@ -192,6 +192,9 @@ window.MHLecteur.clavier = function (L) {
         window.MHManette.brancher({
             pagePrec: () => (enDefilement() ? pas(-1) : window.navStep(-sens())),
             pageSuiv: () => (enDefilement() ? pas(1) : window.navStep(sens())),
+            // Dans l'ordre de l'histoire, quel que soit le sens : la voix dit « page suivante ».
+            avancer: () => (enDefilement() ? pas(1) : window.navStep(1)),
+            reculer: () => (enDefilement() ? pas(-1) : window.navStep(-1)),
             haut: () => (enDefilement() ? pas(-0.5) : L.scrollOrStep(-1)),
             bas: () => (enDefilement() ? pas(0.5) : L.scrollOrStep(1)),
             chapPrec: () => goChapter(-1),

@@ -68,6 +68,9 @@ test('SEC-03 : script-src sans unsafe-inline, attributs on… interdits, Permiss
     assert.doesNotMatch(dir(h['content-security-policy'], 'script-src'), /'unsafe-eval'/);
     assert.strictEqual(dir(h['content-security-policy'], 'script-src-attr'), "script-src-attr 'none'");
     assert.match(h['permissions-policy'], /microphone=\(\)/);
+    // A11-09 : le micro, seulement dans les pages des commandes vocales.
+    for (const p of ['/chapitre.html', '/lecture.html', '/accueil.html', '/parametres.html']) assert.match(entetesSous({ NODE_ENV: 'production' }, p)['permissions-policy'], /microphone=\(self\)/, p);
+    for (const p of ['/profil.html', '/api/me', '/x/chapitre.html']) assert.match(entetesSous({ NODE_ENV: 'production' }, p)['permissions-policy'], /microphone=\(\)/, p);
     assert.match(h['permissions-policy'], /geolocation=\(\)/);
     assert.match(h['permissions-policy'], /camera=\(self\)/);
 
