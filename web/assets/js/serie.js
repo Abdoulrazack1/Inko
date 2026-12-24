@@ -786,12 +786,12 @@
             window.MHClubFeuille.creer({ mangaId: manga.id, source: favSource || API.sources.current, titre: vue().title, cover: manga.cover || manga.coverThumb || '', chapitres: chapters, lu });
         });
         document.getElementById('btnShare')?.addEventListener('click', async () => {
-            const url = window.location.href;
+            const url = API.lien(), title = manga.title;
             try {
-                if (navigator.share) { await navigator.share({ title: manga.title, url }); return; }
-                await navigator.clipboard.writeText(url);
-                MH.toast('Lien copié !');
-            } catch(e) { MH.toast(url); }
+                if (navigator.share) { await navigator.share(url ? { title, url } : { title, text: title }); return; }
+                await navigator.clipboard.writeText(url || title);
+                MH.toast(url ? 'Lien copié !' : 'Titre copié');
+            } catch(e) { MH.toast(url || title); }
         });
 
         document.getElementById('btnAddList')?.addEventListener('click', openListPicker);

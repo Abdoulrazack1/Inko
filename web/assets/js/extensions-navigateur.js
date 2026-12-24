@@ -58,9 +58,18 @@
     /** Un client HTTP à l'interface d'axios, servi par le natif. */
     function fabriquerAxios() {
         async function requete(config) {
-            const url = config.url.startsWith('http')
+            // CNF-08 : sans hub, c'est le téléphone qui contacterait la source.
+            if (window.MH?.modeStrict?.()) {
+                throw Object.assign(new Error('Mode strict : sans PC connecté, le téléphone ne contacte pas les sources lui-même. Connecte un PC, ou désactive le mode strict.'), { code: 'MODE_STRICT' });
+            }
+            let url = config.url.startsWith('http')
                 ? config.url
                 : (config.baseURL || '').replace(/\/+$/, '') + config.url;
+            if (config.params) {
+                const p = new URLSearchParams();
+                for (const [k, v] of Object.entries(config.params)) (Array.isArray(v) ? v : [v]).forEach((x) => { if (x != null) p.append(Array.isArray(v) && !k.endsWith('[]') ? k + '[]' : k, x); });
+                if (String(p)) url += (url.includes('?') ? '&' : '?') + p;
+            }
             const hote = new URL(url).host;
             const pause = refus.enPause(hote);
             if (pause) {
@@ -78,8 +87,33 @@
             }
         }
 
-        async function envoyer(config, url) {
+        /**
+         * Le corps, tel qu'axios l'aurait rendu.
+         *
+         * Le greffon natif DÉCODE de lui-même tout ce qui s'annonce en JSON,
+         * même quand on demande du texte. Gutenberg et Wikisource, qui lisent
+         * leur réponse avec `JSON.parse`, recevaient donc un objet déjà fait :
+         * « "[object Object]" is not valid JSON », et aucun titre. `fetch`, lui,
+         * ne décode rien. On rend la même chose dans les deux cas : le texte si
+         * l'extension le demande, sinon le JSON décodé quand c'en est.
+         */
+        function corps(donnees, config) {
+            const texte = typeof donnees === 'string' ? donnees : JSON.stringify(donnees ?? '');
+            if (config.responseType === 'text') return texte;
+            if (typeof donnees !== 'string') return donnees;
+            try { return JSON.parse(texte); } catch (e) { return texte; }
+        }
 
+        /** La réponse, ou une erreur si l'extension n'a pas dit qu'elle voulait lire ce statut-là. */
+        function rendre(donnees, status, entetes, config) {
+            // axios met les noms d'en-têtes en minuscules : `retry-after` se lit ainsi.
+            const headers = Object.fromEntries([...entetes].map(([k, v]) => [String(k).toLowerCase(), v]));
+            const response = { data: corps(donnees, config), status, headers };
+            if (config.validateStatus ? config.validateStatus(status) : status < 400) return response;
+            throw Object.assign(new Error('Requête refusée (' + status + ')'), { response });
+        }
+
+        async function envoyer(config, url) {
             const Http = window.Capacitor?.Plugins?.CapacitorHttp;
             const entetes = { ...(config.headers || {}) };
 
@@ -97,12 +131,7 @@
                     // rendrait un document vide, donc « aucun résultat ».
                     responseType: 'text',
                 });
-                if (r.status >= 400) {
-                    const e = new Error('Requête refusée (' + r.status + ')');
-                    e.response = { status: r.status, data: r.data };
-                    throw e;
-                }
-                return { data: r.data, status: r.status, headers: r.headers || {} };
+                return rendre(r.data, r.status, Object.entries(r.headers || {}), config);
             }
 
             const r = await fetch(url, {
@@ -110,12 +139,7 @@
                 headers: entetes,
                 body: config.data,
             });
-            if (!r.ok) {
-                const e = new Error('Requête refusée (' + r.status + ')');
-                e.response = { status: r.status, data: await r.text().catch(() => '') };
-                throw e;
-            }
-            return { data: await r.text(), status: r.status, headers: {} };
+            return rendre(await r.text(), r.status, r.headers || [], config);
         }
 
         function instance(defauts = {}) {
@@ -164,7 +188,7 @@
                 const format = iW >= 0 ? String(args[iW + 1]) : '';
                 const echoue = args.some((a) => a === '-f' || a === '--fail' || /^-[a-zA-Z]*f[a-zA-Z]*$/.test(a));
                 const ecrire = (statut) => format.replace(/%\{http_code\}/g, String(statut)).replace(/%\{[a-z_]+\}/g, '');
-                axios.get(url, { headers: entetes })
+                axios.get(url, { headers: entetes, responseType: 'text' })
                     .then((r) => rappel(null, String(r.data ?? '') + ecrire(r.status || 200)))
                     .catch((e) => {
                         const statut = e && e.response && e.response.status;

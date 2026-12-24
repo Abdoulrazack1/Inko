@@ -86,7 +86,7 @@
         // Rien à montrer : le dire, plutôt qu'une page vide.
         else if (!zone.children.length) MH.poserEtatVide(zone, { signe: ['棚', 32], titre: 'Rien à montrer pour l’instant', texte: V ? 'Tout est masqué pour l’instant : rouvre ce que tu veux montrer.' : `Les séries en vitrine et les listes publiques de ${p.username} apparaîtront ici.`, actions: [] });
         hero.querySelector('[data-partager]')?.addEventListener('click', () => {
-            MH.partagerLien?.({ titre: 'Partager mon profil', url: `${location.origin}/u.html?u=${encodeURIComponent(p.username)}`, texte: p.username });
+            MH.partagerLien?.({ titre: 'Partager mon profil', url: API.lien(`u.html?u=${encodeURIComponent(p.username)}`), texte: p.username });
         });
         V?.brancher(body, p, (neuf, focus) => { render(body, neuf); body.querySelector(focus)?.focus({ preventScroll: true }); });
     }

@@ -68,7 +68,7 @@
     async function partager() {
         try {
             if (!MH.partagerLien) await MH.charger('assets/js/partage-qr.js');
-            await MH.partagerLien({ titre: 'Partager la liste', url: location.href, texte: liste.name });
+            await MH.partagerLien({ titre: 'Partager la liste', url: API.lien(), texte: liste.name });
         } catch (err) { MH.toastErreur(err); }
     }
 

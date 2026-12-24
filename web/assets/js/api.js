@@ -159,84 +159,19 @@
     const ABSENT = Symbol('absent');
 
     /**
-     * Route un appel vers le moteur de sources embarqué, quand il sait
-     * répondre. Rend `ABSENT` sinon.
-     *
-     * L'aiguillage se fait sur le CHEMIN plutôt que sur chaque méthode de
-     * `API.mangas` : ces méthodes construisent déjà l'URL, et les dupliquer
-     * ferait deux définitions à maintenir — celle du hub et celle du
-     * téléphone, qui divergeraient.
+     * Sans hub, ce que le téléphone sait lire seul : ses sources (l'aiguillage
+     * est dans sources-embarquees.js) et ses fichiers. Rend `ABSENT` sinon.
      */
     async function viaSourcesEmbarquees(method, path) {
-        const moteur = window.INKO_SOURCES_EMBARQUEES;
-        if (!moteur || method !== 'GET') return ABSENT;
-
-        const [chemin, requete] = String(path).split('?');
-        const p = new URLSearchParams(requete || '');
-        const nombre = (k, d) => (p.get(k) ? +p.get(k) : d);
-
-        // `/sources/<id>/mangas/...` ou `/mangas/...` (source courante).
-        const m = /^\/(?:sources\/([^/]+)\/)?mangas(?:\/(.*))?$/.exec(chemin);
-        if (m) {
-            const src = moteur.parId(decodeURIComponent(m[1] || 'mangadex')) || null;
-            if (!src) return ABSENT;          // source qui exige le hub
-            const reste = m[2] || '';
-            if (reste === 'popular') return src.popular({ limit: nombre('limit', 20), offset: nombre('offset', 0) });
-            if (reste === 'latest')  return src.latest({ limit: nombre('limit', 20), offset: nombre('offset', 0) });
-            if (reste === 'search')  return src.search({ q: p.get('q') || p.get('title') || '', limit: nombre('limit', 20), offset: nombre('offset', 0) });
-            if (reste === 'tags')    return src.tags();
-            const fiche = /^([^/]+)$/.exec(reste);
-            if (fiche) return src.get(decodeURIComponent(fiche[1]));
-            const chaps = /^([^/]+)\/chapters$/.exec(reste);
-            if (chaps) return src.chapters(decodeURIComponent(chaps[1]), { lang: p.get('lang') || 'fr,en' });
-            return ABSENT;
-        }
-
-        // Les pages d'un chapitre.
-        const pg = /^\/(?:sources\/([^/]+)\/)?chapters\/([^/]+)\/pages$/.exec(chemin);
-        if (pg) {
-            const src = moteur.parId(decodeURIComponent(pg[1] || 'mangadex'));
-            if (src) return src.pages(decodeURIComponent(pg[2]));
-            return ABSENT;
-        }
-
-        // ── Fichiers importés, gardés sur l'appareil ──
-        //
-        // Asynchrone, contrairement au magasin `me.*` : IndexedDB l'est par
-        // nature. C'est pour ça que ce routeur-ci est `async` et que le
-        // magasin personnel, lui, répond de façon synchrone.
+        const moteur = window.INKO_SOURCES_EMBARQUEES, chemin = String(path).split('?')[0];
         const fl = window.INKO_FICHIERS_LOCAUX;
-        if (fl && chemin === '/library/local' && method === 'GET') {
-            return { files: await fl.lister() };
-        }
-        if (fl && method === 'DELETE') {
-            const supp = /^\/library\/local\/([^/]+)$/.exec(chemin);
-            if (supp) return fl.supprimer(decodeURIComponent(supp[1]));
-        }
-
-        // La liste des sources : seules celles que le téléphone sait
-        // interroger. Annoncer les autres donnerait un catalogue qui échoue
-        // au premier appui.
-        // Le hub repond un TABLEAU sur /sources. Ce moteur repondait
-        // `{ sources, current }` : une forme que PERSONNE ne lit. Les six
-        // appelants de `API.sources.list()` font tous `.filter`/`.find`/
-        // `.length` directement dessus, et le mode autonome cassait donc
-        // `sourcesList.filter is not a function` (catalogue, recherche),
-        // une liste de sources vide (page Sources), une carte des types
-        // vide (global.js) et — le plus sournois — un roman ouvert dans le
-        // lecteur d'IMAGES, parce que `chapitre.js` ne trouvait plus
-        // `type === 'novel'`. On rend la meme forme que le hub.
-        if (chemin === '/sources') return moteur.liste;
-
-        // « Rechercher partout » : sans hub, « partout » se limite aux
-        // sources embarquées — et c'est ce qu'on répond, plutôt que rien.
-        if (chemin === '/search-all') {
-            const q = p.get('q') || '';
-            const r = await moteur.defaut.search({ q, limit: nombre('limit', 12) });
-            return { results: r.results, groups: [{ source: moteur.defaut.id, name: moteur.defaut.name, items: r.results }] };
-        }
-
-        return ABSENT;
+        // Les fichiers importés, gardés sur l'appareil dans IndexedDB.
+        const supp = fl && method === 'DELETE' && /^\/library\/local\/([^/]+)$/.exec(chemin);
+        if (supp) return fl.supprimer(decodeURIComponent(supp[1]));
+        if (!moteur || method !== 'GET') return ABSENT;
+        if (fl && chemin === '/library/local') return { files: await fl.lister() };
+        const r = await moteur.repondre(path);
+        return r === undefined ? ABSENT : r;
     }
 
     // ── Mode invité : lire sans rien inscrire ───────────────
@@ -869,6 +804,15 @@
     // ── API publique ──────────────────────────────────────────
     const API = {
         get base()   { return API_BASE; },
+        /**
+         * Une page telle qu'un AUTRE appareil l'ouvre. Dans l'application,
+         * `location` ne mène qu'au téléphone lui-même : le lien part du PC
+         * connecté, et sans PC il n'y en a pas (chaîne vide).
+         */
+        lien(chemin = location.pathname.split('/').pop() + location.search + location.hash) {
+            const racine = window.INKO_AUTONOME ? window.INKO_HUB && window.INKO_HUB.replace(/\/*$/, '/') : new URL('.', location.href);
+            return racine ? new URL(chemin, racine).href : '';
+        },
         // Audit AMEL-79 : la file d'ecritures hors-ligne existait mais restait
         // INVISIBLE. Marquer des chapitres lus sans reseau semblait ne rien
         // faire, et rien ne disait si c'etait finalement parti. Une ecriture
@@ -1095,14 +1039,14 @@
             // (pages des titres populaires lisibles, contrairement à MangaDex
             //  qui en licencie beaucoup en externalUrl). Modifiable via /sources.
             get current() {
-                let choisie;
-                try { choisie = localStorage.getItem('mh_source') || 'weebcentral'; }
-                catch (e) { choisie = 'weebcentral'; }
+                let choisie = null;
+                try { choisie = localStorage.getItem('mh_source'); } catch (e) { /* stockage refusé */ }
 
                 // ── Mode autonome : la source doit être interrogeable ──
                 //
                 // Sans hub, seules les sources EMBARQUÉES répondent. Le défaut
-                // historique (`weebcentral`) scrape du HTML : il exige le hub.
+                // historique (`weebcentral`) lit des pages web, que son site
+                // refuse souvent à un téléphone : sans choix, c'est MangaDex.
                 // Rendu tel quel, chaque appel partait vers
                 // `/sources/weebcentral/…`, que le téléphone ne sait pas
                 // servir — et TOUTE l'application échouait avec « Aucun
@@ -1116,10 +1060,10 @@
                 // d'un AUTRE catalogue sous l'identifiant demandé — le défaut
                 // exact que l'audit a relevé sous BUG-01.
                 const moteur = window.INKO_SOURCES_EMBARQUEES;
-                if (window.INKO_AUTONOME && moteur && !moteur.parId(choisie)) {
+                if (window.INKO_AUTONOME && moteur && !(choisie && moteur.connait(choisie))) {
                     return moteur.defaut.id;
                 }
-                return choisie;
+                return choisie || 'weebcentral';
             },
             set current(id) {
                 try {

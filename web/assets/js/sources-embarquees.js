@@ -188,8 +188,12 @@
         name: 'MangaDex',
         lang: 'multi',
         unit: 'chapter',
-        embarquee: true,
+        type: 'manga', contenu: 'mixte', baseUrl: 'https://mangadex.org',
         description: 'Interrogée directement par le téléphone, sans ordinateur.',
+        // Annoncé comme le hub l'annonce : sans `search`, les pages croyaient
+        // que MangaDex ne savait pas chercher, et l'écartaient.
+        capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages', 'tags'],
+        sorts: ['popularity', 'latest'], filters: [],
 
         async popular({ limit = 20, offset = 0 } = {}) {
             const d = await appel('/manga', {
@@ -292,21 +296,35 @@
      */
     function adapter(ext) {
         return {
-            id: ext.id, name: ext.name, lang: ext.lang, unit: ext.unit || 'chapter',
-            embarquee: true,
-            description: ext.description || '',
-            capabilities: ext.capabilities || [],
+            ...ext,
             popular: (p) => ext.popular(p),
             latest: (p) => (ext.latest ? ext.latest(p) : ext.popular(p)),
-            search: (p) => ext.search({ ...p, q: p.q || p.title || '' }),
+            search: (p) => ext.search({ filters: {}, ...p, q: p.q || p.title || '' }),
             get: (id) => ext.getManga(id),
             chapters: (id, p) => ext.getChapters(id, p).then(
                 (r) => (Array.isArray(r) ? { total: r.length, results: r } : r)),
             pages: (id) => ext.getPages(id),
+            text: ext.getText && ((id) => ext.getText(id)),
             // Le hub rend [] pour une source sans getTags : même chose ici.
             tags: () => (ext.getTags ? ext.getTags() : Promise.resolve([])),
         };
     }
+
+    /**
+     * Une source telle que le hub l'annonce (manifest() de server/extensions/loader.js).
+     * Sans `type`, un roman s'ouvrait dans le lecteur d'images ; sans `contenu`,
+     * l'espace +18 ne savait pas quoi montrer.
+     */
+    const MIXTES = ['mangadex', 'sushiscan'];
+    const fiche = (s) => ({
+        id: s.id, name: s.name, lang: s.lang, baseUrl: s.baseUrl || '', embarquee: true,
+        adresse: null, depot: null, serveur: null, isolee: false, hotes: null,
+        nsfw: !!s.nsfw, contenu: s.contenu || (s.nsfw ? 'adulte' : MIXTES.includes(s.id) ? 'mixte' : 'sur'),
+        version: s.version || '', type: s.type || 'manga', unit: s.unit === 'volume' ? 'volume' : 'chapter',
+        description: s.description || '', capabilities: s.capabilities || [],
+        sorts: Array.isArray(s.sorts) ? s.sorts : null, filters: Array.isArray(s.filters) ? s.filters : null,
+        imageHosts: Array.isArray(s.imageHosts) ? s.imageHosts : [], cacheTtl: Number(s.cacheTtl) || null,
+    });
 
     /** SHA-256 d'un texte, avec l'API du navigateur. */
     async function empreinte(texte) {
@@ -341,15 +359,19 @@
 
         const refusees = [];
         let n = 0;
-        for (const id of Object.keys(empreintes)) {
-            if (parId.has(id)) continue;                 // deja servie nativement
+        // Lues et verifiees ensemble : chaque page attend la liste entiere.
+        const lues = await Promise.all(Object.keys(empreintes).filter((id) => !parId.has(id)).map(async (id) => {
             try {
                 const r = await fetch(`extensions/${id}/index.js`);
-                if (!r.ok) { refusees.push(id + ' (absente)'); continue; }
+                if (!r.ok) return { id, refus: 'absente' };
                 const source = await r.text();
                 const vue = await empreinte(source);
-                if (vue !== empreintes[id]) { refusees.push(id + ' (empreinte)'); continue; }
-
+                return vue !== empreintes[id] ? { id, refus: 'empreinte' } : { id, source };
+            } catch (e) { return { id, refus: e.message || 'erreur' }; }
+        }));
+        for (const { id, source, refus } of lues) {
+            if (refus) { refusees.push(`${id} (${refus})`); continue; }
+            try {
                 const ext = adapter(moteur.charger(id, source));
                 parId.set(id, ext);
                 liste.push(ext);
@@ -362,11 +384,112 @@
         return { chargees: n, refusees };
     }
 
+    // ── Attendre le chargement ───────────────────────────────
+    //
+    // Une page demande ses sources des son ouverture, bien avant que les
+    // extensions soient lues : elle recevait MangaDex seule, et n'en demandait
+    // jamais d'autre. Tout ce qui depend d'une extension attend donc `pret`.
+    //
+    // Les identifiants du paquet, poses sur la balise par build-mobile-www.js,
+    // disent sans attendre si une source choisie en fait partie.
+    let fini, charge = false;
+    const pret = new Promise((ok) => { fini = () => { charge = true; ok(); }; });
+    const paquet = (document.querySelector('script[data-extensions]')?.getAttribute('data-extensions') || '').split(',').filter(Boolean);
+    const connait = (id) => parId.has(id) || (!charge && paquet.includes(id));
+    async function trouver(id) {
+        if (!parId.has(id) && !charge) await pret;
+        return parId.get(id) || null;
+    }
+
+    // ── L'aiguillage ─────────────────────────────────────────
+    //
+    // Il se fait sur le CHEMIN plutot que sur chaque methode de `API.mangas` :
+    // ces methodes construisent deja l'URL, et les dupliquer ferait deux
+    // definitions a maintenir, celle du hub et celle du telephone.
+    const DELAI_PARTOUT = 15000;
+    const liste1 = (v) => v.flatMap((x) => String(x).split(',')).filter(Boolean);
+
+    /** Comme le hub : ce qu'une source ne sait pas exclure elle-meme est retire apres coup. */
+    function sansExclus(r, exclus) {
+        if (!exclus.length || !Array.isArray(r?.results)) return r;
+        const bas = exclus.map((t) => t.toLowerCase());
+        return { ...r, results: r.results.filter((m) => !(m.tags || []).some((t) => bas.includes(String(t).toLowerCase()))) };
+    }
+
+    /**
+     * Une panne de source, dite comme le hub la dit : le nom du site, un code
+     * que l'ecran reconnait, une phrase. Sans ca, l'ecran montrait
+     * « Requête refusée (403) », ou « Impossible de joindre le serveur » a
+     * quelqu'un qui n'en a pas.
+     */
+    const MACHINE = /Failed to fetch|NetworkError|Unable to resolve|HTTP \d|\(\d{3}\)|Command failed|JSON|Unexpected token|time ?out|is not a function|undefined|null|https?:/i;
+    function panne(e, s) {
+        if (e?.status || e?.code === 'MODE_STRICT') return e;
+        const brut = String(e?.message || ''), st = e?.statut || e?.response?.status || +(/\bHTTP (\d{3})\b/.exec(brut)?.[1] || 0);
+        const dire = (status, texte) => Object.assign(new Error(texte), { status, sourceNom: s.name, cause: e });
+        if (navigator.onLine === false) return Object.assign(new Error('Tes chapitres téléchargés restent lisibles.'), { horsLigne: true, sourceNom: s.name });
+        if (st === 404) return dire(404, `Introuvable sur ${s.name}.`);
+        if (st === 429) return dire(429, `${s.name} limite les demandes. Réessaie dans un instant.`);
+        if (st === 401 || st === 403) return dire(502, 'Le site refuse l’accès depuis ce téléphone pour le moment.');
+        if (/JSON|Unexpected token/.test(brut)) return dire(502, 'Le site a renvoyé une réponse illisible.');
+        return dire(502, brut && !MACHINE.test(brut) ? brut : 'Le site est injoignable pour l’instant.');
+    }
+
+    /** « Rechercher partout » : toutes les sources du telephone, aux memes formes que le hub. */
+    async function partout(q, limit) {
+        if (!q.trim()) return { query: '', groups: [] };
+        await pret;
+        const groups = await Promise.all(liste.filter((s) => s.capabilities.includes('search')).map(async (s) => {
+            const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
+            let t;
+            try {
+                const r = await Promise.race([s.search({ q: q.trim(), limit, offset: 0 }),
+                    new Promise((_, non) => { t = setTimeout(() => non(new Error('Cette source met trop de temps à répondre.')), DELAI_PARTOUT); })]);
+                return { ...base, items: (r.results || []).slice(0, limit), total: r.total };
+            } catch (e) { return { ...base, items: [], error: panne(e, s).message }; } finally { clearTimeout(t); }
+        }));
+        return { query: q.trim(), groups };
+    }
+
+    /** La reponse du telephone a cet appel, ou `undefined` s'il ne sait pas repondre seul. */
+    async function repondre(path) {
+        const [chemin, requete] = String(path).split('?');
+        const p = new URLSearchParams(requete || ''), nombre = (k, d) => (p.get(k) ? +p.get(k) : d);
+
+        // Un TABLEAU, comme le hub : les pages font `.filter` et `.find` dessus.
+        if (chemin === '/sources') { await pret; return liste.map(fiche); }
+        if (chemin === '/search-all') return partout(p.get('q') || '', nombre('limit', 12));
+
+        // `/sources/<id>/mangas/...` ou `/mangas/...` (source courante).
+        const m = /^\/(?:sources\/([^/]+)\/)?(mangas|chapters)(?:\/(.*))?$/.exec(chemin);
+        if (!m) return undefined;
+        const [, id, quoi, suite = ''] = m, s = await trouver(decodeURIComponent(id || 'mangadex'));
+        if (!s) return undefined;                 // source qui exige le hub
+        try { return await demander(s, quoi, suite, p, nombre); } catch (e) { throw panne(e, s); }
+    }
+
+    function demander(s, quoi, suite, p, nombre) {
+        if (quoi === 'chapters') {
+            const c = /^([^/]+)\/(pages|text)$/.exec(suite);
+            return c && s[c[2]] ? s[c[2]](decodeURIComponent(c[1])) : undefined;
+        }
+        const filters = Object.fromEntries([...p].filter(([k]) => !['q', 'title', 'limit', 'offset', 'prio'].includes(k)));
+        const exclus = liste1([...p.getAll('excludedTags'), ...p.getAll('excludedTags[]')]);
+        const page = { limit: nombre('limit', 20), offset: nombre('offset', 0) };
+        if (suite === 'popular' || suite === 'latest') return s[suite]({ ...filters, ...page });
+        if (suite === 'search') return s.search({ q: p.get('q') || p.get('title') || '', ...page, filters }).then((r) => sansExclus(r, exclus));
+        if (suite === 'tags') return s.tags();
+        const d = /^([^/]+)(\/chapters)?$/.exec(suite);
+        if (!d) return undefined;
+        return d[2] ? s.chapters(decodeURIComponent(d[1]), { lang: p.get('lang') || 'fr,en' }) : s.get(decodeURIComponent(d[1]));
+    }
+
     window.INKO_SOURCES_EMBARQUEES = {
         disponible: true,
         get liste() { return liste.slice(); },
         parId: (id) => parId.get(id) || null,
         defaut: mangadex,
+        pret, connait, repondre, fiche,
         chargerExtensions,
         adapter,                // exposé pour les tests
         _empreinte: empreinte,
@@ -389,12 +512,14 @@
             // mais il faut le DIRE plutot que de laisser croire a huit sources
             // silencieusement disparues.
             console.warn('[inko-sources] adaptateur d’extensions absent — seule MangaDex est disponible');
+            fini();
             return;
         }
         chargerExtensions()
             .then((r) => console.log('[inko-sources] extensions chargees : ' + r.chargees
                 + (r.refusees.length ? ' · ecartees : ' + r.refusees.join(', ') : '')))
-            .catch((e) => window.MH?.err?.('sources-embarquees.js', e));
+            .catch((e) => window.MH?.err?.('sources-embarquees.js', e))
+            .then(fini);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
     else demarrer();
