@@ -1391,6 +1391,7 @@
             // FEA-28 : l'accès OPDS des liseuses (jeton dédié, montré une fois)
             opds:             ()           => get('/me/opds'),
             creerOpds:        ()           => request('POST', '/me/opds', {}),
+            reglerOpds:       (b)          => request('PUT', '/me/opds', b),
             revoquerOpds:     ()           => del('/me/opds'),
             // MAJ-06 : flux RSS et agenda ICS à jeton.
             flux:             ()           => get('/me/flux'),

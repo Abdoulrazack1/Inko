@@ -641,10 +641,10 @@
       </div>
     </div>
 
-    <!-- LISEUSES (FEA-28) : catalogue OPDS des fichiers importés -->
+    <!-- LISEUSES (FEA-28, INT-01) : catalogue OPDS de la bibliothèque et des fichiers -->
     <div class="set-card" data-groupe="appareils" id="cardOpds" hidden>
       <h2>Liseuses (OPDS)</h2>
-      <div class="sub">Lis tes fichiers importés (EPUB, CBZ, PDF) depuis KOReader, Moon+ Reader, Librera ou Panels, sur le même réseau.</div>
+      <div class="sub">Lis ta bibliothèque et tes fichiers depuis KOReader, Moon+ Reader, Librera, Panels ou Thorium, sur le même réseau.</div>
       <div class="set-row">
         <div>
           <div class="set-row-label" id="opdsEtat">Accès fermé</div>
@@ -655,15 +655,23 @@
           <button class="btn btn-secondary btn-sm" id="btnOpdsRevoquer" hidden>Fermer l’accès</button>
         </div>
       </div>
+      <div class="set-row set-row--bascule" id="opdsLigneProgression" hidden>
+        <div>
+          <div class="set-row-label" id="opdsProgressionNom">Garder ma page</div>
+          <div class="set-row-desc" id="opdsProgressionAide">Un chapitre lu page par page sur la liseuse avance aussi dans Inko.</div>
+        </div>
+        <input type="checkbox" class="bascule" id="opdsProgression" aria-labelledby="opdsProgressionNom" aria-describedby="opdsProgressionAide">
+      </div>
       <div class="opds-fiche" id="opdsFiche" hidden>
-        <p class="opds-note">À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le jeton ne sera plus affiché : note-le maintenant.</p>
+        <p class="opds-note">À saisir dans la liseuse, rubrique « Catalogues OPDS ». Le mot de passe ne sera plus affiché : recopie-le maintenant.</p>
         <dl class="opds-champs">
-          <dt>Adresse</dt><dd><code id="opdsAdresse"></code></dd>
-          <dt>Nom d’utilisateur</dt><dd><code id="opdsUtilisateur"></code></dd>
-          <dt>Mot de passe</dt><dd><code id="opdsJeton"></code></dd>
+          <div><dt>Adresse</dt><dd><code id="opdsAdresse"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsAdresse" aria-label="Copier : Adresse">Copier</button></dd></div>
+          <div><dt>Nom d’utilisateur</dt><dd><code id="opdsUtilisateur"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsUtilisateur" aria-label="Copier : Nom d’utilisateur">Copier</button></dd></div>
+          <div><dt>Mot de passe</dt><dd><code id="opdsJeton"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsJeton" aria-label="Copier : Mot de passe">Copier</button></dd></div>
+          <div><dt>Adresse OPDS 2.0</dt><dd><code id="opdsAdresse2"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsAdresse2" aria-label="Copier : Adresse OPDS 2.0">Copier</button></dd></div>
+          <div><dt>Serveur KOReader</dt><dd><code id="opdsKoreader"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsKoreader" aria-label="Copier : Serveur KOReader">Copier</button></dd></div>
         </dl>
-        <p class="opds-note">KOReader peut aussi garder ta page à jour avec Inko : extension « Synchronisation de la progression », serveur personnalisé <code id="opdsKoreader"></code>, puis « Se connecter » avec le même nom et le même jeton.</p>
-        <button class="btn btn-secondary btn-sm" id="btnOpdsCopier">Copier le jeton</button>
+        <p class="opds-note">L’adresse OPDS 2.0 sert aux applications qui la demandent, comme Thorium. Le serveur KOReader garde ta page dans un fichier téléchargé : extension « Synchronisation de la progression », serveur personnalisé, puis « Se connecter » avec le même nom et le même mot de passe.</p>
       </div>
     </div>
 
@@ -684,8 +692,8 @@
       <div class="opds-fiche" id="fluxFiche" hidden>
         <p class="opds-note">Ces adresses ne seront plus affichées : ajoute-les maintenant à ton lecteur de flux et à ton agenda (« S’abonner à un agenda par URL »).</p>
         <dl class="opds-champs">
-          <dt>Nouveautés (RSS)</dt><dd><code id="fluxRss"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxRss">Copier</button></dd>
-          <dt>Sorties (ICS)</dt><dd><code id="fluxIcs"></code> <button type="button" class="btn btn-ghost btn-sm" data-copier="fluxIcs">Copier</button></dd>
+          <div><dt>Nouveautés (RSS)</dt><dd><code id="fluxRss"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="fluxRss" aria-label="Copier : Nouveautés (RSS)">Copier</button></dd></div>
+          <div><dt>Sorties (ICS)</dt><dd><code id="fluxIcs"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="fluxIcs" aria-label="Copier : Sorties (ICS)">Copier</button></dd></div>
         </dl>
       </div>
     </div>

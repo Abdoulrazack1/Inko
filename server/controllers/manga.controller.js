@@ -247,14 +247,29 @@ async function searchAll(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// Les mêmes lectures, sans requête HTTP : le catalogue des liseuses (INT-01)
+// partage ainsi les caches, la file et la santé des sources du lecteur.
+const ficheDe = (src, id, prio = 'haute') => cached(metaCache, `m:${src.id}:${id}`,
+    () => health.track(src.id, () => viaFile(src, prio, () => src.getManga(id), 'fiche'), 'fiche'),
+    ttlDe(src, META_TTL));
+
+const chapitresDe = (src, id, demande = {}, prio = 'haute') => cached(chapCache,
+    // La langue et la pagination font partie de la clé : deux vues
+    // différentes du même manga ne doivent pas se servir mutuellement.
+    // SRC-04 : les réglages de la source (ses langues, par exemple)
+    // changent la liste ; ils en font donc partie aussi.
+    `c:${src.id}:${id}:${demande.lang || ''}:${demande.limit ?? ''}:${demande.offset || 0}:${require('../lib/reglages-sources').empreinte(src)}`,
+    () => health.track(src.id, () => viaFile(src, prio, () => src.getChapters(id, demande), 'chapitres'), 'chapitres'),
+    ttlDe(src, CHAP_TTL));
+
+const pagesDe = (src, id) => health.track(src.id, () => viaFile(src, 'haute', () => src.getPages(id), 'pages'), 'pages');
+const texteDe = (src, id) => health.track(src.id, () => viaFile(src, 'haute', () => src.getText(id), 'texte'), 'texte');
+
 async function getOne(req, res, next) {
     try {
         const src = resolveSource(req);
         if (!supports(src, 'manga')) return notSupported(res, src, 'manga');
-        const out = await cached(metaCache, `m:${src.id}:${req.params.id}`,
-            () => health.track(src.id, () => viaFile(src, prioDe(req, 'haute'), () => src.getManga(req.params.id), 'fiche'), 'fiche'),
-            ttlDe(src, META_TTL));
-        res.json(out);
+        res.json(await ficheDe(src, req.params.id, prioDe(req, 'haute')));
     } catch (e) { next(e); }
 }
 
@@ -262,21 +277,15 @@ async function chapters(req, res, next) {
     try {
         const src = resolveSource(req);
         if (!supports(src, 'chapters')) return notSupported(res, src, 'chapters');
-        // La langue et la pagination font partie de la clé : deux vues
-        // différentes du même manga ne doivent pas se servir mutuellement.
         const limit = borner(req.query.limit, undefined, LIMITE_CHAPITRES);
         const offset = bornerOffset(req.query.offset);
         // `req.query` partait entier a l'extension. On ne lui transmet que ce
         // qui a ete borne, en gardant le reste tel quel.
         const demande = { ...req.query, offset };
-        if (limit !== undefined) demande.limit = limit;
-        // SRC-04 : les réglages de la source (ses langues, par exemple)
-        // changent la liste ; ils font donc partie de la clé.
-        const k = `c:${src.id}:${req.params.id}:${req.query.lang || ''}:${limit ?? ''}:${offset}:${require('../lib/reglages-sources').empreinte(src)}`;
-        const out = await cached(chapCache, k,
-            () => health.track(src.id, () => viaFile(src, prioDe(req, 'haute'), () => src.getChapters(req.params.id, demande), 'chapitres'), 'chapitres'),
-            ttlDe(src, CHAP_TTL));
-        res.json(out);
+        // Sans nombre lisible, rien : sinon « limit=abc1 », « limit=abc2 »…
+        // créeraient chacune leur entrée de cache.
+        if (limit !== undefined) demande.limit = limit; else delete demande.limit;
+        res.json(await chapitresDe(src, req.params.id, demande, prioDe(req, 'haute')));
     } catch (e) { next(e); }
 }
 
@@ -284,7 +293,7 @@ async function pages(req, res, next) {
     try {
         const src = resolveSource(req);
         if (!supports(src, 'pages')) return notSupported(res, src, 'pages');
-        res.json(await health.track(src.id, () => viaFile(src, 'haute', () => src.getPages(req.params.id), 'pages'), 'pages'));
+        res.json(await pagesDe(src, req.params.id));
     } catch (e) { next(e); }
 }
 
@@ -294,7 +303,7 @@ async function text(req, res, next) {
         const src = resolveSource(req);
         if (!supports(src, 'text') || typeof src.getText !== 'function')
             return notSupported(res, src, 'text');
-        res.json(await health.track(src.id, () => viaFile(src, 'haute', () => src.getText(req.params.id), 'texte'), 'texte'));
+        res.json(await texteDe(src, req.params.id));
     } catch (e) { next(e); }
 }
 
@@ -306,4 +315,4 @@ async function tags(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { listSources, popular, latest, search, searchAll, getOne, chapters, pages, text, tags };
+module.exports = { listSources, popular, latest, search, searchAll, getOne, chapters, pages, text, tags, ficheDe, chapitresDe, pagesDe, texteDe };

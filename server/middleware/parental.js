@@ -36,6 +36,18 @@ function filtrerListe(c, corps, sourceDe) {
 }
 
 /**
+ * Ce qu'un compte a le droit de lire, ou null s'il n'a aucune limite.
+ * CPT-15 : sans profil enfant, les sources permises fixées par un
+ * administrateur s'appliquent de la même façon, sans classification ni horaire.
+ */
+async function restrictions(user) {
+    const c = await CP.de(user.id);
+    if (c || user.role === 'admin') return c;
+    const q = await require('../lib/quotas-comptes').de(user.id);
+    return q && q.sources ? { classification: 'tous', sources: q.sources, plage: null, fuseau: null, quota: true } : null;
+}
+
+/**
  * @param {'sources'|'liste'|'fiche'|'lecture'|'partout'} genre
  */
 function garde(genre) {
@@ -49,14 +61,7 @@ function garde(genre) {
                 }
                 return next();
             }
-            // CPT-15 : sans profil enfant, les sources permises fixées par un
-            // administrateur s'appliquent de la même façon, sans classification
-            // ni horaire.
-            let c = await CP.de(req.user.id);
-            if (!c && req.user.role !== 'admin') {
-                const q = await require('../lib/quotas-comptes').de(req.user.id);
-                if (q && q.sources) c = { classification: 'tous', sources: q.sources, plage: null, fuseau: null, quota: true };
-            }
+            const c = await restrictions(req.user);
             if (!c) return next();
             if (!CP.ouvert(c)) return refuser(res, 'HORS_HORAIRE', CP.messageFerme(c));
             const sourceDe = (id) => extensions.get(id) || null;
@@ -85,4 +90,4 @@ function garde(genre) {
     });
 }
 
-module.exports = { garde, _filtrerListe: filtrerListe };
+module.exports = { garde, restrictions, _filtrerListe: filtrerListe };

@@ -1160,6 +1160,12 @@ const MIGRATIONS = [
             CONSTRAINT fk_journal_dest_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
     } },
+    // INT-01 : lire une série depuis une liseuse fait avancer la progression, sauf refus.
+    { version: 64, name: 'opds_access : la liseuse fait avancer la lecture (INT-01)', apply: async () => {
+        if (!(await columnExists('opds_access', 'progression'))) {
+            await run('ALTER TABLE opds_access ADD COLUMN progression TINYINT(1) NOT NULL DEFAULT 1');
+        }
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──
