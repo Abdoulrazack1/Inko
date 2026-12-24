@@ -65,7 +65,15 @@ for (const [theme, nom, largeur] of EDITIONS) {
         await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
         const suffixe = largeur === 1440 ? '' : '-' + largeur;
         for (const c of COMPOSANTS) {
-            await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
+            const planche = page.locator(`#${c} .sy-planche`);
+            // Posée sur un pixel entier : une fraction de pixel au-dessus d'elle
+            // suffisait à lui donner une ligne de plus ou de moins.
+            await planche.evaluate((e) => {
+                e.style.position = 'relative'; e.style.top = '0px';
+                const y = e.getBoundingClientRect().top + scrollY;
+                e.style.top = `${Math.ceil(y) - y}px`;
+            });
+            await expect(planche).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
         }
     });
 }
