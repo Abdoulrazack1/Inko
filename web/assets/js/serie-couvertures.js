@@ -22,6 +22,20 @@
         if ((n.get(prefere) || 0) >= max / 2) return { langues: [...n.keys()], langue: prefere };
         return { langues: [...n.keys()], langue: [...n].sort((a, b) => b[1] - a[1])[0]?.[0] || '' };
     }
+    /**
+     * BIB-16 — la petite image de chaque tome, pour la liste des chapitres : dans
+     * la langue choisie, une autre langue pour les tomes qu'elle n'a pas.
+     * @returns {Map<number, string>}
+     */
+    function parTome(couvertures, langue) {
+        const m = new Map();
+        for (const seule of [true, false]) for (const c of couvertures) {
+            const n = Number(c.tome);
+            if (c.tome === null || !Number.isFinite(n) || m.has(n) || (seule && c.langue !== langue)) continue;
+            m.set(n, image(c.vignette.replace(/\.512\.jpg$/, '.256.jpg')));
+        }
+        return m;
+    }
 
     function voir(liste, depart, o) {
         const choisir = o.choisir();
@@ -81,6 +95,7 @@
             bloc.querySelectorAll('[data-langue]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.langue === l)));
             rangee.innerHTML = MH.html`${liste.map((c, i) => MH.html`<button type="button" class="couv" data-i="${i}"><img src="${image(c.vignette)}" alt="" loading="lazy" data-repli="${MH.placeholderCover(c.url)}"><span>${nomDe(c)}</span></button>`)}`;
             rangee.scrollLeft = 0;
+            o.parTome?.(parTome(reponse.couvertures, l));
         };
         bloc.addEventListener('click', (e) => {
             const l = e.target.closest('[data-langue]'), c = e.target.closest('.couv');
@@ -90,14 +105,31 @@
         poser(langue);
     }
 
-    /** @param {{ bloc: HTMLElement|null, manga: any, source: string, langue?: string, choisir: () => ((url: string) => Promise<void>)|null }} o */
+    /** Une seule demande par série, que l'aperçu et la liste des chapitres se partagent. */
+    const demandes = new Map();
+    function demander(source, manga) {
+        const cle = `${source} ${manga.id}`;
+        if (!demandes.has(cle)) {
+            demandes.set(cle, window.API.ficheCouvertures({ source, id: manga.id, titre: manga.title }));
+            demandes.get(cle).catch(() => demandes.delete(cle));
+        }
+        return demandes.get(cle);
+    }
+
+    /** Les images des tomes sans la rangée : l'onglet des chapitres ouvert d'abord. */
+    async function images({ manga, source, langue = 'fr' }) {
+        const { couvertures = [] } = await demander(source, manga) || {};
+        return parTome(couvertures, langueDe(couvertures, langue).langue);
+    }
+
+    /** @param {{ bloc: HTMLElement|null, manga: any, source: string, langue?: string, parTome?: (images: Map<number, string>) => void, choisir: () => ((url: string) => Promise<void>)|null }} o */
     function monter(o) {
         const { bloc, manga, source } = o;
         if (!bloc) return;
         const chercher = async (demande) => {
             if (demande) bloc.querySelector('button').disabled = true;
             let r = null;
-            try { r = await window.API.ficheCouvertures({ source, id: manga.id, titre: manga.title }); }
+            try { r = await demander(source, manga); }
             catch (e) { if (demande) { bloc.querySelector('button').disabled = false; MH.toast('MangaDex ne répond pas pour le moment.'); } return; }
             if (!bloc.isConnected) return;
             if (r?.couvertures?.length) { bloc.hidden = false; peindre(bloc, r, o); }
@@ -110,5 +142,5 @@
         bloc.querySelector('button').addEventListener('click', () => chercher(true));
     }
 
-    window.MHCouvertures = { monter, langueDe };
+    window.MHCouvertures = { images, langueDe, monter, parTome };
 })();

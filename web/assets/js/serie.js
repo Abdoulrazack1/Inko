@@ -1116,7 +1116,7 @@
             suivies: (l) => { sagaPossible = l; monterSaga(); },
         })).catch(e => window.MH?.err?.('serie.js', e));
         MH.charger('assets/js/serie-couvertures.js').then(() => window.MHCouvertures.monter({
-            bloc: document.getElementById('couverturesBlock'), manga, source: API.sources.current, choisir: choisirCouverture,
+            bloc: document.getElementById('couverturesBlock'), manga, source: API.sources.current, choisir: choisirCouverture, parTome: recevoirImages,
         })).catch(e => window.MH?.err?.('serie.js', e));
         monterSaga(); monterTomes();
         chargerAutresSources();
@@ -1462,6 +1462,8 @@
         return suite.catch((err) => { defaire(); MH.toastErreur(err); throw err; });
     }
 
+    let imagesTomes = new Map(), surImagesTomes = null;   // BIB-16 : la couverture de chaque tome
+    function recevoirImages(m) { imagesTomes = m; surImagesTomes?.(); }
     let chapSautId = null;   // FIC-06 : chapitre où mène le dernier numéro tapé
     function renderChapterRow(c) {
         const isRead = readChapsSet.has(c.id);
@@ -1773,13 +1775,7 @@
         let papier = new Set();
         const parTomeActif = () => window.Storage?.getPref(PREF_TOMES) !== '0';
         function rendreRangee(x) {
-            if (!x.entete) return renderChapterRow(x);
-            const nums = x.chapitres.map(c => parseFloat(c.chapter)).filter(Number.isFinite), de = Math.min(...nums), a = Math.max(...nums);
-            const n = x.chapitres.length, titre = x.tome === null ? 'Pas encore en tome' : `Tome ${x.tome}`;
-            return MH.html`<div class="chap-tome${x.lus === n ? ' lu' : ''}" data-entete role="heading" aria-level="3"><button type="button" data-tome="${x.tome ?? ''}" aria-expanded="${x.ouvert ? 'true' : 'false'}">
-                ${MH.brut(MH.icon('chevron', 16))}<b>${titre}</b><span class="chap-tome-ch">${nums.length ? (de === a ? `ch. ${de}` : `ch. ${de}–${a}`) : ''}</span>
-                ${papier.has(Number(x.tome)) && x.tome !== null ? MH.html`<span class="chap-tome-papier">Sur ton étagère</span>` : ''}
-                <span class="chap-tome-lus">${x.lus === n ? 'Lu' : x.lus ? `${x.lus} sur ${n} lus` : `${n} à lire`}</span></button></div>`.toString();
+            return x.entete ? window.MHChapitres.enteteTome(x, { papier, images: imagesTomes }) : renderChapterRow(x);
         }
         if (tomes.size) {
             const choixTome = el.querySelector('#chapParTome');
@@ -1801,8 +1797,13 @@
             });
             if (API.isLoggedIn()) API.me.tomesSerie(manga.id).then((s) => {
                 papier = new Set(s.tomes.map(t => t.numero));
-                if (papier.size && el.contains(list)) render();
+                if (papier.size && el.contains(list)) window.MHChapitres.surPlace(list, render);
             }).catch((e) => window.MH?.err?.('serie.js', e));
+            // MangaDex a la couverture de chaque tome ; ailleurs, elles arrivent
+            // quand on les a demandées dans l'aperçu (le titre part chez MangaDex).
+            surImagesTomes = () => { if (el.contains(list) && parTomeActif()) window.MHChapitres.surPlace(list, render); };
+            if (!imagesTomes.size && API.sources.current === 'mangadex') MH.charger('assets/js/serie-couvertures.js')
+                .then(() => window.MHCouvertures.images({ manga, source: 'mangadex' })).then(recevoirImages).catch(() => {});
         }
 
         function render() {

@@ -200,5 +200,27 @@
         return [...m].map(([tome, chapitres]) => ({ tome, chapitres }));
     }
 
-    window.MHChapitres = { decrireManquants, indexNumero, numerosManquants, parTome, selection, tomesDe };
+    /** L'en-tête d'un tome : sa couverture quand on l'a, ses chapitres, et où l'on en est. */
+    function enteteTome(x, { papier, images }) {
+        const MH = window.MH;
+        const nums = x.chapitres.map((c) => parseFloat(c.chapter)).filter(Number.isFinite), de = Math.min(...nums), a = Math.max(...nums);
+        const n = x.chapitres.length, tome = x.tome === null ? null : Number(x.tome), image = tome === null ? '' : images.get(tome);
+        return MH.html`<div class="chap-tome${x.lus === n ? ' lu' : ''}" data-entete role="heading" aria-level="3"><button type="button" data-tome="${x.tome ?? ''}" aria-expanded="${x.ouvert ? 'true' : 'false'}">
+            ${MH.brut(MH.icon('chevron', 16))}${images.size ? MH.html`<span class="chap-tome-couv">${image ? MH.html`<img src="${image}" alt="" width="36" height="54" loading="lazy" decoding="async">` : ''}</span>` : ''}
+            <span class="chap-tome-nom"><b>${tome === null ? 'Pas encore en tome' : `Tome ${x.tome}`}</b><span class="chap-tome-ch">${nums.length ? (de === a ? `ch. ${de}` : `ch. ${de}–${a}`) : ''}</span></span>
+            ${tome !== null && papier.has(tome) ? MH.html`<span class="chap-tome-papier">Sur ton étagère</span>` : ''}
+            <span class="chap-tome-lus">${x.lus === n ? 'Lu' : x.lus ? `${x.lus} sur ${n} lus` : `${n} à lire`}</span></button></div>`.toString();
+    }
+
+    /** Refait la liste sans prendre le focus à la rangée où l'on est. */
+    function surPlace(liste, refaire) {
+        const f = document.activeElement, r = liste.contains(f) ? /** @type {HTMLElement} */ (f.closest('[data-tome], [data-chap]')) : null;
+        const cle = r && ('tome' in r.dataset ? `[data-tome="${CSS.escape(r.dataset.tome)}"]` : `[data-chap="${CSS.escape(r.dataset.chap)}"]`);
+        const rang = r && f !== r ? [...r.querySelectorAll('a, button')].indexOf(f) : -1;
+        refaire();
+        const neuve = cle && liste.querySelector(cle);
+        if (neuve) (rang < 0 ? neuve : neuve.querySelectorAll('a, button')[rang])?.focus({ preventScroll: true });
+    }
+
+    window.MHChapitres = { decrireManquants, enteteTome, indexNumero, numerosManquants, parTome, selection, surPlace, tomesDe };
 })();

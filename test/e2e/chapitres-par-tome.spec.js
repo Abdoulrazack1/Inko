@@ -59,3 +59,42 @@ test('six cents chapitres : la barre de défilement dit vrai avec les en-têtes'
     const hauteurs = await page.evaluate(() => [...new Set([...document.querySelectorAll('#chapsList > [data-lv-i]')].slice(0, -1).map((r) => Math.round(r.getBoundingClientRect().height)))]);
     expect(hauteurs).toHaveLength(1);
 });
+
+// Les couvertures de MangaDex, à côté du nom de chaque tome.
+async function avecCouvertures(page, demandes) {
+    const c = (tome, langue) => ({ tome, langue, url: `https://uploads.mangadex.org/covers/x/${langue}${tome}.jpg`, vignette: `https://uploads.mangadex.org/covers/x/${langue}${tome}.jpg.512.jpg` });
+    await page.route(/\/api\/img/, (r) => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384"><rect width="256" height="384" fill="#357"/></svg>' }));
+    await page.route(/\/fiche\/couvertures/, (r) => { demandes.push(r.request().url()); return r.fulfill({ json: { site: 'https://mangadex.org/title/x', couvertures: [c('1', 'ja'), c('2', 'ja'), c('1', 'fr'), c('3', 'ja')] } }); });
+}
+test('la couverture de chaque tome est dans son en-tête, et suit la langue choisie dans l’aperçu', async ({ page }) => {
+    const demandes = [];
+    await avecCouvertures(page, demandes);
+    await preparer(page, 'dark', 20, 6, []);
+    const couv = (nom) => tete(page, nom).locator('.chap-tome-couv img');
+    await expect(couv('Tome 3')).toHaveAttribute('src', /ja3\.jpg\.256\.jpg$/);
+    await expect(couv('Tome 1')).toHaveAttribute('src', /ja1\.jpg/);
+    await expect(couv('Pas encore en tome')).toHaveCount(0);
+    expect(demandes).toHaveLength(1);
+    // Plier un tome garde sa couverture, et le focus.
+    await tete(page, 'Tome 2').click();
+    await expect(tete(page, 'Tome 2')).toBeFocused();
+    await expect(couv('Tome 2')).toHaveCount(1);
+
+    await page.locator('[data-tab="apercu"]').click();
+    await page.locator('#couverturesBlock').getByRole('button', { name: 'Français' }).click();
+    await page.locator('[data-tab="chapitres"]').click();
+    await expect(couv('Tome 1')).toHaveAttribute('src', /fr1\.jpg/);
+    await expect(couv('Tome 2')).toHaveAttribute('src', /ja2\.jpg/);   // pas de couverture française : la japonaise
+});
+
+test('les couvertures arrivées après la liste ne prennent pas le focus', async ({ page }) => {
+    await avecCouvertures(page, []);
+    let donner; const attente = new Promise((r) => { donner = r; });
+    await page.route(/\/fiche\/couvertures/, async (r) => { await attente; await r.fallback(); });
+    await preparer(page, 'light', 20, 6, []);
+    await page.locator('[data-chap="v14"]').focus();
+    await expect(page.locator('.chap-tome-couv')).toHaveCount(0);
+    donner();
+    await expect(page.locator('.chap-tome-couv img')).toHaveCount(3);
+    await expect(page.locator('[data-chap="v14"]')).toBeFocused();
+});

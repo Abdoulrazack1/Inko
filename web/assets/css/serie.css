@@ -870,6 +870,14 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 .chap-tome svg { flex: none; color: var(--text3); transition: transform var(--transition); }
 .chap-tome [aria-expanded="false"] svg { transform: rotate(-90deg); }
 .chap-tome b { font-family: var(--font-head); white-space: nowrap; }
+.chap-tome-nom { display: flex; align-items: baseline; gap: var(--sp-2); min-width: 0; }
+/* La couverture du tome : en petit dans une liste virtualisée, dont chaque rangée a la même hauteur. */
+.chap-tome-couv { flex: none; width: 36px; height: 54px; margin: var(--sp-1) 0; background: var(--bg4); }
+.chap-tome-couv:empty { background: none; border: 1px dashed var(--border2); }
+.mh-lv .chap-tome-couv { width: 26px; height: 39px; margin: 0; }
+.chap-tome-couv img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.chap-tome-couv + .chap-tome-nom { flex-direction: column; gap: 0; }
+.mh-lv .chap-tome-couv + .chap-tome-nom { flex-direction: row; gap: var(--sp-2); }
 .chap-tome-ch, .chap-tome-lus { color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .chap-tome-ch { overflow: hidden; text-overflow: ellipsis; }
 .chap-tome-lus { margin-left: auto; }
