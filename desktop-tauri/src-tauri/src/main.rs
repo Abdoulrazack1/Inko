@@ -160,7 +160,8 @@ struct Ouvertures {
     permis: std::sync::Mutex<std::collections::HashSet<std::path::PathBuf>>,
 }
 
-const EXTENSIONS_OUVRABLES: [&str; 9] = ["cbz", "cbr", "cb7", "cbt", "epub", "pdf", "mobi", "azw3", "fb2"];
+// Les mêmes que la page Importer (import.js, LISIBLE) : un test les compare.
+const EXTENSIONS_OUVRABLES: [&str; 20] = ["epub", "pdf", "cbz", "zip", "cbr", "cb7", "cbt", "mobi", "azw", "azw3", "prc", "fb2", "fbz", "txt", "md", "markdown", "docx", "m4b", "m4a", "mp3"];
 const TAILLE_MAX_FICHIER: u64 = 1024 * 1024 * 1024;   // 1 Go : au-delà, on passe par Importer
 
 /// Trie les arguments reçus : liens inko://, fichiers lisibles. Le reste
@@ -413,7 +414,12 @@ fn main() {
             // PLT-06 : un fichier glissé sur la fenêtre s'ouvre comme au double-clic.
             if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
                 let args = paths.iter().map(|p| p.to_string_lossy().to_string());
-                recevoir_ouvertures(window.app_handle(), ouvertures_de(args));
+                let mut liste = ouvertures_de(args);
+                // Rien de lisible : la page le dit, au lieu de ne rien faire.
+                if liste.is_empty() {
+                    if let Some(p) = paths.first() { liste.push(("refus".to_string(), p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())); }
+                }
+                recevoir_ouvertures(window.app_handle(), liste);
                 return;
             }
             // Audit AMEL-93 : la croix REDUIT au lieu de tuer le serveur.
@@ -459,7 +465,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let livre = dir.join("Tome 1.CBZ");
         std::fs::write(&livre, b"PK").unwrap();
-        let texte = dir.join("notes.txt");
+        let texte = dir.join("photo.png");
         std::fs::write(&texte, b"x").unwrap();
         let r = ouvertures_de(vec![
             "--flag".to_string(),
