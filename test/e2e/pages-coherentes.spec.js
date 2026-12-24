@@ -82,32 +82,31 @@ test('au téléphone, toutes les pages ont la même marge de 16 px', async ({ pa
     expect(Object.entries(bords).filter(([, x]) => x !== 16)).toEqual([]);
 });
 
-// UXD-50, UXD-92 : une page vide a son signe, une phrase et de quoi continuer.
+// UXD-50, UXD-131 : une page vide a son œuvre d'art, une phrase et de quoi continuer.
 const VIDES = { collections: '#listsState', historique: '#hiListe', downloads: '#dlBody', calendrier: 'main', tomes: '#cpListe', suivi: '#svAucun', doublons: 'main', bibliotheque: '#libVide', notifications: 'main' };
-for (const [largeur, theme] of /** @type {[number, 'light' | 'dark'][]} */ ([[1280, 'light'], [360, 'dark']])) test(`les pages vides ont le même dessin, chacune son signe — ${largeur} px`, async ({ page }) => {
+for (const [largeur, theme] of /** @type {[number, 'light' | 'dark'][]} */ ([[1280, 'light'], [360, 'dark']])) test(`les pages vides ont le même dessin et une vraie œuvre — ${largeur} px`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: largeur, height: 800 });
     await figer(page, theme);
     for (const m of [/\/api\/me\/lists(\?|$)/, /\/api\/me\/listes-suivies/, /\/api\/me\/favorites(\?|$)/, /\/api\/me\/notifications/, /\/api\/me\/tomes/]) await page.route(m, (r) => r.fulfill({ json: [] }));
     await page.route(/\/api\/me\/(historique|history|lectures)/, (r) => r.fulfill({ json: { lectures: [], suite: null } }));
-    const signes = new Set();
+    const oeuvres = new Set();
     for (const [nom, zone] of Object.entries(VIDES)) {
         await page.goto(`/${nom}.html`);
-        const vide = page.locator(`${zone} .mh-etat-vide--signe`);
+        const vide = page.locator(`${zone} .mh-etat-vide--oeuvre`);
         await expect(vide, nom).toBeVisible();
-        signes.add(await vide.getAttribute('data-signe'));
-        // Le signe est dessous et dans l'angle : ni le texte ni les boutons ne passent dessus.
-        const { libre, taille } = await vide.evaluate((e) => {
-            const bas = Math.max(...[...e.children].map((c) => c.getBoundingClientRect().bottom)), droite = Math.max(...[...e.children].map((c) => c.getBoundingClientRect().right));
-            const b = e.getBoundingClientRect();
-            return { libre: Math.max(b.right - droite, b.bottom - bas), taille: parseFloat(getComputedStyle(e, '::before').fontSize) };
+        oeuvres.add(/scene-(\w+)/.exec(await vide.getAttribute('class'))[1]);
+        // L'œuvre est à droite ou dessous : ni le texte ni les boutons ne passent dessus.
+        const libre = await vide.evaluate((e) => {
+            const cadres = [...e.children].map((c) => c.getBoundingClientRect()), b = e.getBoundingClientRect();
+            return Math.max(b.right - Math.max(...cadres.map((c) => c.right)), b.bottom - Math.max(...cadres.map((c) => c.bottom)));
         });
-        expect(libre, nom).toBeGreaterThan(taille * 0.7);
+        expect(libre, nom).toBeGreaterThan(200);
         const { nombre, rapport } = await bloquantes(page);
         expect(nombre, `${nom} ${rapport}`).toBe(0);
         if (nom === 'collections') await expect(page.locator('#btnNewList')).toBeHidden();
         if (nom === 'historique') await expect(page.locator('.hi-outils')).toBeHidden();
         if (nom === 'bibliotheque') await expect(page.locator('#tabLibrary > .lib2-toolbar')).toBeHidden();
     }
-    expect(signes.size).toBe(Object.keys(VIDES).length);
+    expect(oeuvres.size, 'pas partout la même').toBeGreaterThan(3);
 });

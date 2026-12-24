@@ -51,7 +51,7 @@
         const id = params.get('id');
         const src = params.get('source');
         if (src && API.sources.current !== src) API.sources.current = src; // contexte multi-sources
-        if (!id) { showError('ID manquant.'); return; }
+        if (!id) { showError('Série introuvable'); return; }
 
         showSkeleton(id);
         await MH.loadSourceTypes();   // pour router les liens de lecture (manga/novel)
@@ -202,7 +202,7 @@
         // `params` est local au gestionnaire DOMContentLoaded : on relit la
         // source depuis l'URL plutot que de la capturer.
         const src = new URLSearchParams(location.search).get('source') || undefined;
-        const ctx = { onRetry: () => location.reload(), source: src };
+        const ctx = { onRetry: () => location.reload(), source: src, niveau: 1 };
         const id = new URLSearchParams(location.search).get('id');
         if (err instanceof Error) {
             MH.poserEtatErreur(el, err, ctx);
@@ -212,7 +212,7 @@
         }
         // Cas sans erreur technique : un lien incomplet, par exemple.
         MH.poserEtatVide(el, {
-            icone: 'search',
+            niveau: 1,
             titre: String(err || 'Série introuvable'),
             texte: 'Le lien est peut-être incomplet, ou la série a changé de source.',
             actions: [
