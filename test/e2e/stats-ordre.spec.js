@@ -134,7 +134,7 @@ test('ce que tu lis : les genres en tuiles, compt√©s en chapitres, et le jour o√
     await page.goto('/stats.html', { waitUntil: 'load' });
     const tuiles = page.locator('.st-genres a');
     await expect(tuiles).toHaveCount(4);
-    await expect(tuiles.first()).toHaveText(/83 %\s*Sci-fi\s*50 chapitres/);
+    await expect(tuiles.first()).toHaveText(/83 %\s*Science-fiction\s*50 chapitres/);
     await expect(tuiles.first()).toHaveAttribute('href', 'genre.html?nom=Sci-fi');
     await expect(tuiles.first().locator('.st-vig')).toHaveCount(2);
     await expect(page.locator('#stPhrase')).toHaveText('Tu lis surtout le lundi, 3 chapitres par jour de lecture.');
