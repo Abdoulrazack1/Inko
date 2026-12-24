@@ -73,10 +73,12 @@ const cspDirectives = {
     // ces deux lignes et garde styleSrc. Test : entetes-production.test.js.
     styleSrcElem: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style',
         "'sha256-UiVfx//DnITFOM/26dyDBPEHhqLDFbGbm14U2j4qUu4='",    // index.html
-        "'sha256-dRkz2w9yPpFm2k9GbCZxOCoXykl49sO/xKDOPURK9dE='"],   // offline.html
+        "'sha256-wAnND72AvMe9XTqxChdaICYAAhVsXvpUjsreSTtXBNs='"],   // offline.html
     styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
-    connectSrc: ["'self'", 'https:'],                 // fetch API + AniList/Google
+    // fetch API + AniList/Google. Dans l'app de bureau, le canal de Tauri aussi :
+    // refusé, il passe par un repli qui rend un fichier en liste de nombres.
+    connectSrc: ["'self'", 'https:', ...(IS_DESKTOP ? ['ipc:', 'http://ipc.localhost'] : [])],
     // ROM-12 : 'self' pour la pièce fermée des scripts personnels, et rien
     // d'autre : le cadre ne peut pas partir vers un autre site.
     frameSrc: ["'self'", 'https://www.youtube.com',

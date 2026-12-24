@@ -126,7 +126,8 @@
             const fichiers = [];
             for (const f of liste) {
                 try {
-                    const octets = await invoke('lire_fichier', { chemin: f.chemin });
+                    const lu = await invoke('lire_fichier', { chemin: f.chemin });
+                    const octets = Array.isArray(lu) ? new Uint8Array(lu) : lu;   // le canal de repli de Tauri rend une liste
                     fichiers.push(new File([octets], f.nom || f.chemin.split(/[\\/]/).pop()));
                 } catch (e) { MH.toast?.(`${f.nom} : ${e.message || e}`, 6000); }
             }

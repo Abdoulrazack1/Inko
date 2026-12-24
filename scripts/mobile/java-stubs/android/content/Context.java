@@ -18,6 +18,7 @@ public class Context {
     public ContentResolver getContentResolver() { return null; }
     public Context getApplicationContext() { return this; }
     public final String getString(int resId, Object... args) { return null; }
+    public Context createConfigurationContext(android.content.res.Configuration c) { return this; }
     public String getPackageName() { return null; }
     public final String getString(int resId) { return null; }
     public final int getColor(int id) { return 0; }
