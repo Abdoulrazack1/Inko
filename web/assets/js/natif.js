@@ -580,6 +580,18 @@
         }, false);
     };
 
+    // ── La scène de démarrage (UXD-131) ─────────────────────
+    // Elle partait dès que le thème était connu : une page encore vide passait
+    // entre l'estampe et l'accueil. La page la lève quand son contenu est posé
+    // et peint (deux images plus tard).
+    let sceneLevee = false;
+    N.leverScene = function () {
+        const B = P().InkoBarres;
+        if (sceneLevee || !B?.lever) return;
+        sceneLevee = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => sûr(() => B.lever(), null)));
+    };
+
     // ── Le clavier ouvert (UXD-15) ──────────────────────────
     // Android rétrécit la vue au-dessus du clavier : les onglets et le dock
     // montaient avec elle et mangeaient la moitié de ce qui restait. Ils
@@ -619,6 +631,8 @@
         // Les jetons viennent de la feuille de style : on attend qu'elle soit lue.
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', N.peindreBarres);
         else N.peindreBarres();
+        // Une page qui n'annonce pas son contenu, ou une source muette : on n'attend pas plus.
+        window.addEventListener('load', () => setTimeout(N.leverScene, 2500));
         new MutationObserver(N.peindreBarres).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-papier'] });
         // Après le chargement : avant, `location.href` serait écrasé par la
         // navigation en cours.

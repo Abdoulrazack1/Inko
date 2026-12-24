@@ -117,3 +117,30 @@ test('changer de compte vide les widgets', async () => {
     const api = lire('web', 'assets', 'js', 'api.js');
     assert.equal(api.split('INKO_NATIF?.widgets?.oublier()').length - 1, 3, 'déconnexion, retour au sélecteur, autre profil');
 });
+
+// ── L'allure (UXD-132) ──────────────────────────────────────
+const RES = path.join(ROOT, 'android', 'app', 'src', 'main', 'res');
+const gabarits = fs.readdirSync(path.join(RES, 'layout')).filter((f) => f.startsWith('widget_'));
+
+test('un widget ne contient que des vues qu’Android sait peindre à distance', () => {
+    // Une seule autre vue, et le lanceur affiche « Problème de chargement du widget ».
+    for (const f of gabarits) {
+        const vues = [...fs.readFileSync(path.join(RES, 'layout', f), 'utf8').replace(/<!--[\s\S]*?-->/g, '').matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]);
+        assert.deepEqual(vues.filter((v) => !['FrameLayout', 'LinearLayout', 'ImageView', 'TextView'].includes(v)), [], f);
+    }
+});
+
+test('chaque widget a son œuvre, et son texte se lit dessus dans les deux thèmes', () => {
+    const scenes = fs.readFileSync(path.join(RES, 'values', 'scenes.xml'), 'utf8');
+    const teinte = (n) => new RegExp(`name="${n}">(#[0-9a-f]{6})<`).exec(scenes)[1];
+    const clarte = (h) => { const [r, v, b] = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * v + 0.0722 * b; };
+    const contraste = (a, b) => { const [x, y] = [clarte(teinte(a)), clarte(teinte(b))].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    for (const [texte, fond] of [['affiche_encre', 'scene_jour'], ['affiche_encre_douce', 'affiche_planche'], ['affiche_accent', 'scene_jour'], ['affiche_clair', 'affiche_sumi'], ['affiche_clair_doux', 'affiche_sumi'], ['affiche_vif', 'affiche_sumi']]) assert.ok(contraste(texte, fond) >= 4.5, `${texte} sur ${fond}`);
+    // Une image ne change pas avec le thème du téléphone : la couleur du texte posé dessus non plus.
+    const nuit = fs.readFileSync(path.join(RES, 'values-night', 'colors.xml'), 'utf8');
+    assert.ok(!/affiche_|scene_/.test(nuit));
+    for (const [f, oeuvre] of [['WidgetReprise', 'lecteurs'], ['WidgetNouveautes', 'oies'], ['WidgetFile', 'prunier'], ['WidgetObjectif', 'vague']]) {
+        assert.ok(java(`${f}.java`).includes(`R.drawable.widget_${oeuvre}`), f);
+        assert.ok(fs.existsSync(path.join(RES, 'drawable-nodpi', `widget_${oeuvre}.webp`)), oeuvre);
+    }
+});

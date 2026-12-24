@@ -13,9 +13,10 @@ import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.RectF;
-import android.graphics.Typeface;
 import android.graphics.BitmapShader;
 import android.graphics.Shader;
+import android.os.Bundle;
+import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -124,9 +125,29 @@ final class Widgets {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** La taille donnée par le lanceur, en dp, téléphone debout. */
-    static int largeur(AppWidgetManager g, int id) { return g.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0); }
-    static int hauteur(AppWidgetManager g, int id) { return g.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); }
+    /** Un widget dessiné pour une taille donnée, en dp. */
+    interface Dessin { RemoteViews faire(int largeur, int hauteur); }
+
+    /**
+     * Le lanceur donne deux tailles : debout (étroit, haut) et couché. Une image
+     * faite pour l'une se déforme dans l'autre. Sur une tablette, on fait les
+     * deux ; l'écran d'accueil d'un téléphone reste debout.
+     */
+    static void afficher(Context ctx, AppWidgetManager g, int id, int largeur, int hauteur, Dessin d) {
+        Bundle o = g.getAppWidgetOptions(id);
+        RemoteViews debout = d.faire(taille(o, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, largeur), taille(o, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, hauteur));
+        if (ctx.getResources().getConfiguration().smallestScreenWidthDp < 600) { g.updateAppWidget(id, debout); return; }
+        RemoteViews couche = d.faire(taille(o, AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, largeur), taille(o, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, hauteur));
+        g.updateAppWidget(id, new RemoteViews(couche, debout));
+    }
+
+    /** Un lanceur qui ne dit rien donne 0 : on prend la taille déclarée. */
+    private static int taille(Bundle o, String quoi, int defaut) {
+        int n = o == null ? 0 : o.getInt(quoi, 0);
+        return n > 0 ? n : defaut;
+    }
+
+    static int px(Context ctx, float dp) { return Math.round(dp * ctx.getResources().getDisplayMetrics().density); }
 
     static int borner(int n, int min, int max) { return Math.max(min, Math.min(max, n)); }
 
@@ -199,38 +220,55 @@ final class Widgets {
         }
     }
 
-    /**
-     * La couverture aux coins ronds, ou l'initiale de la série. Dessinée ici :
-     * avant Android 12, une RemoteViews ne sait pas arrondir une image.
-     */
+    /** La couverture gardée, ou nul si elle n'est pas (encore) venue. */
+    static Bitmap couverture(Context ctx, JSONObject entree) {
+        String cle = entree.optString("c", "");
+        return cleValide(cle) ? BitmapFactory.decodeFile(image(ctx, cle).getPath()) : null;
+    }
+
+    private static final int[] PLANCHES = { R.drawable.widget_guerrier, R.drawable.widget_lecteurs, R.drawable.widget_prunier, R.drawable.widget_vague };
+
+    /** Sans couverture : une œuvre ancienne, toujours la même pour une même série. */
+    static Bitmap couvertureOuPlanche(Context ctx, JSONObject entree) {
+        Bitmap b = couverture(ctx, entree);
+        return b != null ? b : Affiche.estampe(ctx, PLANCHES[Math.floorMod(entree.optString("t", "").hashCode(), PLANCHES.length)]);
+    }
+
     static Bitmap vignette(Context ctx, JSONObject entree, int largeurDp, int hauteurDp) {
+        return vignette(ctx, entree, largeurDp, hauteurDp, 0, 0);
+    }
+
+    /**
+     * La couverture aux coins ronds, penchée de `angle` degrés et descendue de
+     * `chute` dp. Dessinée ici : une RemoteViews ne sait pas tourner une vue, ni,
+     * avant Android 12, arrondir une image.
+     */
+    static Bitmap vignette(Context ctx, JSONObject entree, int largeurDp, int hauteurDp, float angle, float chute) {
         // 2,5 suffit à l'œil, et la transaction vers le lanceur est bornée.
         float dp = Math.min(2.5f, ctx.getResources().getDisplayMetrics().density);
-        int l = Math.round(largeurDp * dp), h = Math.round(hauteurDp * dp);
-        Bitmap b = Bitmap.createBitmap(l, h, Bitmap.Config.ARGB_8888);
+        double a = Math.toRadians(Math.abs(angle));
+        float ombre = angle == 0 && chute == 0 ? 0 : 5;
+        float l = (float) (largeurDp * Math.cos(a) + hauteurDp * Math.sin(a)) + 2 * ombre;
+        float h = (float) (largeurDp * Math.sin(a) + hauteurDp * Math.cos(a)) + 2 * ombre;
+        Bitmap b = Bitmap.createBitmap(Math.round(l * dp), Math.round((h + chute) * dp), Bitmap.Config.ARGB_8888);
+        b.setDensity(Math.round(160 * dp));   // sans quoi un écran plus fin la montrerait plus petite
         Canvas toile = new Canvas(b);
+        toile.scale(dp, dp);
+        toile.translate(l / 2, chute + h / 2);
+        toile.rotate(angle);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        String cle = entree.optString("c", "");
-        Bitmap image = cleValide(cle) ? BitmapFactory.decodeFile(image(ctx, cle).getPath()) : null;
+        Bitmap image = couvertureOuPlanche(ctx, entree);
         if (image != null) {
-            float z = Math.max((float) l / image.getWidth(), (float) h / image.getHeight());
+            float z = Math.max((float) largeurDp / image.getWidth(), (float) hauteurDp / image.getHeight());
             Matrix m = new Matrix();
             m.setScale(z, z);
-            m.postTranslate((l - image.getWidth() * z) / 2, (h - image.getHeight() * z) / 2);
+            m.postTranslate(-image.getWidth() * z / 2, -image.getHeight() * z / 2);
             BitmapShader s = new BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
             s.setLocalMatrix(m);
             p.setShader(s);
         } else p.setColor(ctx.getColor(R.color.widget_creux));
-        toile.drawRoundRect(new RectF(0, 0, l, h), 7 * dp, 7 * dp, p);
-        String titre = entree.optString("t", "").trim();
-        if (image == null && !titre.isEmpty()) {
-            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-            t.setColor(ctx.getColor(R.color.widget_doux));
-            t.setTextAlign(Paint.Align.CENTER);
-            t.setTypeface(Typeface.DEFAULT_BOLD);
-            t.setTextSize(l * .5f);
-            toile.drawText(titre.substring(0, titre.offsetByCodePoints(0, 1)), l / 2f, h / 2f - (t.ascent() + t.descent()) / 2, t);
-        }
+        if (ombre > 0) p.setShadowLayer(ombre, 0, 1, 0x99000000);
+        toile.drawRoundRect(new RectF(-largeurDp / 2f, -hauteurDp / 2f, largeurDp / 2f, hauteurDp / 2f), 5, 5, p);
         return b;
     }
 }

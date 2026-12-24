@@ -426,8 +426,11 @@
         majLegende();
         squelette('shelfPopularTrack'); squelette('shelfLatestTrack');
 
+        const demande = API.mangas.popular({ limit: 20 });
+        // L'accueil d'un compte neuf n'attend pas les dernières sorties.
+        demande.then((r) => populairesArrivees((r.results || []).filter(visible)), () => populairesArrivees([]));
         const [pop, lat] = await Promise.allSettled([
-            API.mangas.popular({ limit: 20 }),
+            demande,
             API.mangas.latest({ limit: 20 }),
         ]);
         const rendre = (id, r, secours) => {
@@ -444,7 +447,6 @@
         };
         const suivies = rendre('shelfPopularTrack', pop, m => [m.year, STATUTS[m.status]].filter(Boolean).join(' · '));
         rendre('shelfLatestTrack', lat, m => m.updatedAt ? MH.relTime(m.updatedAt) : (STATUTS[m.status] || ''));
-        populairesArrivees(suivies);
         rendreReco(suivies);
     }
 

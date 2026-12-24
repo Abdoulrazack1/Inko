@@ -74,6 +74,19 @@ test('une source lente laisse d’abord les œuvres, puis ses propres couverture
     await expect(page.locator('.ev-carte img[src*="scenes/vague"]')).toHaveCount(1);
     repondre();
     await expect(page.locator('.ev-carte img[src*="exemples/barque"]')).toHaveCount(1);
+    // À la visite suivante, ces couvertures reviennent tout de suite, source muette ou non.
+    await page.unroute(/mangas\/popular/);
+    await page.route(/mangas\/popular/, () => {});
+    await page.reload();
+    await expect(page.locator('.ev-carte img[src*="exemples/barque"]')).toHaveCount(1);
+    await expect(page.locator('.ev-carte img[src*="scenes/"]')).toHaveCount(0);
+});
+
+test('des couvertures qui ne se chargent pas ne remplacent pas les œuvres', async ({ page }) => {
+    await ouvrir(page, { populaires: [0, 1, 2, 3, 4].map((i) => ({ id: `s-${i}`, title: `Série ${i}`, cover: `/assets/img/absente-${i}.jpg` })) });
+    await expect(page.locator('.ev-carte img').nth(2)).toHaveAttribute('src', /scenes\/vague\.webp/);
+    await page.waitForTimeout(1200);
+    await expect(page.locator('.ev-carte img[src*="scenes/"]')).toHaveCount(5);
 });
 
 for (const theme of ['light', 'dark', 'contrast']) test(`rien de bloquant pour l’accessibilité, thème ${theme}`, async ({ page }) => {

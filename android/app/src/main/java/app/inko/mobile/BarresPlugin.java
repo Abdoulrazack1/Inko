@@ -34,7 +34,7 @@ public class BarresPlugin extends Plugin {
 
     private static final String MEMOIRE = "inko_barres";
 
-    /** La page a annoncé son thème : la scène de démarrage peut partir (UXD-19). */
+    /** La page a posé son contenu : la scène de démarrage peut partir (UXD-19, UXD-131). */
     static volatile boolean pagePrete = false;
 
     /** Au lancement : le fond du dernier thème, avant que la page n'existe. */
@@ -78,9 +78,15 @@ public class BarresPlugin extends Plugin {
             activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE).edit()
                 .putInt("fond", fond).putInt("barres", barres).putBoolean("sombre", sombre).apply();
             choisirDemarrage(activite, sombre);
-            pagePrete = true;
             call.resolve();
         });
+    }
+
+    /** Le thème ne suffit pas : on verrait encore une page vide. */
+    @PluginMethod
+    public void lever(PluginCall call) {
+        pagePrete = true;
+        call.resolve();
     }
 
     @SuppressWarnings("deprecation")   // sans effet depuis Android 15, nécessaires avant

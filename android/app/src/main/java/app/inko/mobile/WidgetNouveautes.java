@@ -32,33 +32,51 @@ public class WidgetNouveautes extends AppWidgetProvider {
     @Override
     public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager g, int id, Bundle options) { peindre(ctx, g, id); }
 
+    /** Le bandeau et une rangée, en dp : widget_liste.xml et widget_ligne.xml comptent pareil. */
+    private static final int BANDEAU = 54, RANGEE = 64;
+
     static void peindre(Context ctx, AppWidgetManager g, int id) {
         JSONObject d = Widgets.donnees(ctx, Widgets.NOUVEAUTES);
-        JSONArray l = Widgets.entrees(d);
+        JSONArray liste = Widgets.entrees(d);
+        Widgets.afficher(ctx, g, id, 250, 118, (l, h) -> faire(ctx, d, liste, l, h));
+    }
+
+    private static RemoteViews faire(Context ctx, JSONObject d, JSONArray l, int largeur, int hauteur) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_liste);
-        v.setTextViewText(R.id.widget_surtitre, ctx.getString(R.string.widget_nouveautes));
         v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, "/accueil.html"));
         v.removeAllViews(R.id.widget_entrees);
         boolean vide = l.length() == 0;
-        v.setViewVisibility(R.id.widget_vide, vide ? View.VISIBLE : View.GONE);
-        // Jamais rien reçu, et tout est lu, ne se disent pas pareil.
-        v.setTextViewText(R.id.widget_vide, ctx.getString(d.has("entrees") ? R.string.widget_nouveautes_vide : R.string.widget_attente));
+        v.setViewVisibility(R.id.widget_plein, vide ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.widget_vide_bloc, vide ? View.VISIBLE : View.GONE);
+        if (vide) {
+            // Jamais rien reçu, et tout est lu, ne se disent pas pareil.
+            v.setTextViewText(R.id.widget_vide, ctx.getString(d.has("entrees") ? R.string.widget_nouveautes_vide : R.string.widget_attente));
+            v.setImageViewBitmap(R.id.widget_affiche, oies(ctx, largeur, hauteur, .4f, .2f).rendre(false));
+            v.setViewPadding(R.id.widget_vide_texte, Widgets.px(ctx, 16), 0, Widgets.px(ctx, largeur * .4f), 0);
+            return v;
+        }
+        v.setImageViewBitmap(R.id.widget_bandeau, oies(ctx, largeur, BANDEAU, 0, .38f).rendre(true));
         int total = d.optInt("total", l.length());
         v.setTextViewText(R.id.widget_compte, total > 0 ? String.valueOf(total) : "");
-
-        // En-tête et marges : 50 dp. Une rangée : 60.
-        int place = Widgets.borner((Widgets.hauteur(g, id) - 50) / 60, 1, Widgets.ENTREES_MAX);
+        int place = Widgets.borner((hauteur - BANDEAU) / RANGEE, 1, Widgets.ENTREES_MAX);
         for (int i = 0; i < Math.min(place, l.length()); i++) {
             JSONObject e = l.optJSONObject(i);
             if (e == null) continue;
             RemoteViews r = new RemoteViews(ctx.getPackageName(), R.layout.widget_ligne);
-            r.setImageViewBitmap(R.id.widget_image, Widgets.vignette(ctx, e, 34, 51));
+            r.setImageViewBitmap(R.id.widget_image, Widgets.vignette(ctx, e, 36, 54));
             r.setTextViewText(R.id.widget_titre, e.optString("t", ""));
             r.setTextViewText(R.id.widget_sous_titre, dire(ctx, e));
             r.setOnClickPendingIntent(R.id.widget_ligne, Widgets.ouvrir(ctx, e.optString("l", "")));
             v.addView(R.id.widget_entrees, r);
         }
-        g.updateAppWidget(id, v);
+        return v;
+    }
+
+    /** Les oies de Hiroshige arrivent par la droite ; le papier garde la gauche pour le texte. */
+    private static Affiche oies(Context ctx, int l, int h, float fx, float fy) {
+        Affiche a = new Affiche(ctx, l, h);
+        return a.poser(Affiche.estampe(ctx, R.drawable.widget_oies), a.tout(), fx, fy, null)
+                .voile(ctx.getColor(R.color.scene_jour), true, new float[] { 0, .45f, .75f, 1 }, new float[] { .96f, .86f, 0, 0 });
     }
 
     /** « 3 chapitres à lire · hier ». L'ancienneté se calcule ici : la page n'est plus là pour la corriger. */

@@ -36,6 +36,11 @@ test('la scène attend la page, mais jamais indéfiniment', () => {
     assert.ok(installe > 0 && installe < cree, 'avant super.onCreate, sinon il est ignoré');
     assert.ok(activite.indexOf('SceneDemarrage.poser(') > cree, 'après super.onCreate : la fenêtre doit exister');
     assert.match(lire(...JAVA, 'SceneDemarrage.java'), /!BarresPlugin\.pagePrete && [^;]*DEMARRAGE_MAX_MS/);
+    // Le thème annoncé ne la lève pas : la page est encore vide à ce moment-là.
+    const barres = lire(...JAVA, 'BarresPlugin.java');
+    assert.equal(barres.match(/pagePrete = true/g).length, 1);
+    assert.match(barres, /public void lever\(PluginCall call\) \{\s*pagePrete = true;/);
+    assert.match(lire('web', 'assets', 'js', 'global.js'), /INKO_NATIF\?\.leverScene/);
 });
 
 test('l’app s’ouvre sur l’accueil, sans passer par la page de redirection', () => {

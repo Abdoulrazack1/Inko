@@ -4,10 +4,12 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -47,42 +49,46 @@ public class WidgetObjectif extends AppWidgetProvider {
     static void peindre(Context ctx, AppWidgetManager g, int id) {
         JSONObject d = Widgets.donnees(ctx, Widgets.OBJECTIF);
         JSONObject jours = d.optJSONObject("jours");
-        int cible = d.optInt("cible", 0), lus = 0;
+        int cible = d.optInt("cible", 0), somme = 0;
         LocalDate auj = LocalDate.now();
-        if (jours != null) for (int i = 0; i < 7; i++) lus += jours.optInt(auj.minusDays(i).toString(), 0);
-
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_objectif);
-        v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, "/stats.html"));
-        boolean attend = cible <= 0;
-        v.setImageViewBitmap(R.id.widget_image, anneau(ctx, attend ? 0 : Math.min(1f, (float) lus / cible)));
-        v.setTextViewText(R.id.widget_compte, attend ? "–" : String.valueOf(lus));
-        v.setTextViewText(R.id.widget_titre, attend ? ctx.getString(R.string.widget_objectif_attente)
-                : lus >= cible ? ctx.getString(R.string.widget_objectif_atteint) : ctx.getString(R.string.widget_objectif_reste, cible - lus));
+        if (jours != null) for (int i = 0; i < 7; i++) somme += jours.optInt(auj.minusDays(i).toString(), 0);
         // La série de jours tient encore aujourd'hui si l'on a lu hier.
         String dernier = d.optString("dernier", "");
         int serie = dernier.compareTo(auj.minusDays(1).toString()) >= 0 ? d.optInt("serie", 0) : 0;
-        v.setViewVisibility(R.id.widget_sous_titre, attend || serie < 2 ? View.GONE : View.VISIBLE);
-        v.setTextViewText(R.id.widget_sous_titre, ctx.getString(R.string.widget_objectif_serie, serie));
-        g.updateAppWidget(id, v);
+        int lus = somme;
+        boolean attend = cible <= 0;
+
+        Widgets.afficher(ctx, g, id, 180, 70, (l, h) -> {
+            RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_objectif);
+            v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, "/stats.html"));
+            v.setImageViewBitmap(R.id.widget_affiche, vague(ctx, l, h, attend ? 0 : Math.min(1f, (float) lus / cible)));
+            v.setViewPadding(R.id.widget_texte, Widgets.px(ctx, l * .46f), Widgets.px(ctx, 4), Widgets.px(ctx, 12), Widgets.px(ctx, 4));
+            v.setViewVisibility(R.id.widget_compte, attend ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.widget_compte, lus + " / " + cible);
+            v.setTextViewTextSize(R.id.widget_compte, TypedValue.COMPLEX_UNIT_SP, h >= 100 ? 28 : 20);
+            v.setTextViewText(R.id.widget_titre, attend ? ctx.getString(R.string.widget_objectif_attente)
+                    : lus >= cible ? ctx.getString(R.string.widget_objectif_atteint) : ctx.getString(R.string.widget_objectif_reste, cible - lus));
+            v.setViewVisibility(R.id.widget_sous_titre, attend || serie < 2 || h < 100 ? View.GONE : View.VISIBLE);
+            v.setTextViewText(R.id.widget_sous_titre, ctx.getString(R.string.widget_objectif_serie, serie));
+            return v;
+        });
     }
 
-    /** L'anneau du profil. Les deux gris sont translucides : le même dessin va au clair et au sombre. */
-    private static Bitmap anneau(Context ctx, float part) {
-        float dp = Math.min(3f, ctx.getResources().getDisplayMetrics().density), trait = 6 * dp;
-        int c = Math.round(60 * dp);
-        Bitmap b = Bitmap.createBitmap(c, c, Bitmap.Config.ARGB_8888);
-        Canvas toile = new Canvas(b);
-        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(trait);
-        p.setStrokeCap(Paint.Cap.ROUND);
-        RectF r = new RectF(trait / 2, trait / 2, c - trait / 2, c - trait / 2);
-        p.setColor(ctx.getColor(R.color.widget_creux));
-        toile.drawArc(r, 0, 360, false, p);
-        if (part > 0) {
-            p.setColor(ctx.getColor(R.color.widget_vif));
-            toile.drawArc(r, -90, 360 * part, false, p);
-        }
-        return b;
+    /** La vague de Hokusai, grise, reprend ses couleurs de bas en haut à mesure qu'on lit. */
+    private static Bitmap vague(Context ctx, int l, int h, float part) {
+        int papier = ctx.getColor(R.color.scene_jour);
+        Bitmap b = Affiche.estampe(ctx, R.drawable.widget_vague);
+        RectF cadre = new RectF(0, 0, l * .62f, h);
+        ColorMatrix m = new ColorMatrix();
+        m.setSaturation(0);
+        Paint gris = new Paint(Paint.FILTER_BITMAP_FLAG);
+        gris.setColorFilter(new ColorMatrixColorFilter(m));
+        gris.setAlpha(150);
+        Affiche a = new Affiche(ctx, l, h).fond(ctx.getColor(R.color.affiche_clair)).poser(b, cadre, 0, .45f, gris);
+        a.toile.save();
+        a.toile.clipRect(new RectF(0, h * (1 - part), l, h));
+        a.poser(b, cadre, 0, .45f, null);
+        a.toile.restore();
+        return a.voile(papier, true, new float[] { 0, .3f, .52f, 1 }, new float[] { 0, 0, 1, 1 }).rendre(false);
     }
 }

@@ -2113,8 +2113,7 @@
         let ms;
         try { ms = Math.round(performance.now()); } catch (e) { return null; }
         contenuDeja = { page: String(quoi || document.title || '?'), ms, le: Date.now() };
-        // Visible aussi dans l'onglet Performance du navigateur, sans
-        // avoir à lire le stockage.
+        // Visible aussi dans l'onglet Performance du navigateur.
         try { performance.measure('inko:contenu-utile:' + contenuDeja.page, { start: 0, end: performance.now() }); }
         catch (e) { /* API absente ou refusée : la mesure vit quand même */ }
         try {
@@ -2122,6 +2121,7 @@
             l.push(contenuDeja);
             localStorage.setItem(CLE_CONTENU, JSON.stringify(l.slice(-20)));
         } catch (e) { /* stockage refusé : on ne perd qu'un historique */ }
+        window.INKO_NATIF?.leverScene?.();   // la scène de démarrage du téléphone attendait
         return contenuDeja;
     };
 

@@ -110,6 +110,19 @@ test('les barres prolongent l’en-tête, et le lecteur sombre reste sombre en t
     assert.deepEqual(await peindre('#08080a'), { fond: '#08080a', barres: '#08080a', sombre: true });
 });
 
+test('la scène de démarrage part quand la page montre son contenu, une seule fois (UXD-131)', async () => {
+    let levees = 0;
+    const w = new JSDOM('<html data-theme="dark"></html>', { url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: true }).window;
+    w.Capacitor = { isNativePlatform: () => true, Plugins: { InkoBarres: { peindre: () => Promise.resolve(), lever: () => { levees++; return Promise.resolve(); } } } };
+    w.eval(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'natif.js'), 'utf8'));
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(levees, 0, 'le thème connu ne suffit pas : la page est encore vide');
+    w.INKO_NATIF.leverScene(); w.INKO_NATIF.leverScene();
+    await new Promise((r) => setTimeout(r, 120));
+    assert.equal(levees, 1);
+    w.close();
+});
+
 test('`inset` devient quatre bords, quelles que soient ses valeurs', () => {
     const bords = (v) => { const css = replier(`.a { inset: ${v}; }`); return ['top', 'right', 'bottom', 'left'].map((b) => css.match(new RegExp(`${b}: ([^;]+);`))?.[1]); };
     assert.deepEqual(bords('0'), ['0', '0', '0', '0']);
