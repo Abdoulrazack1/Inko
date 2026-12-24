@@ -751,7 +751,7 @@
         try {
             let id = localStorage.getItem('inko_appareil');
             if (!id) {
-                id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
+                id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + crypto.getRandomValues(new Uint32Array(2)).join(''));
                 localStorage.setItem('inko_appareil', id);
             }
             return id;

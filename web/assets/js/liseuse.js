@@ -103,7 +103,7 @@
     async function epubImages({ titre, auteur, langue, pages, droiteAGauche }) {
         const zip = new window.JSZip();
         const n4 = (i) => String(i + 1).padStart(4, '0');
-        const id = 'urn:uuid:' + (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+        const id = 'urn:uuid:' + (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${crypto.getRandomValues(new Uint32Array(2)).join('')}`);
         zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
         zip.file('META-INF/container.xml', '<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>');
         const page = (t, tete, corps) => `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><meta charset="utf-8"/><title>${esc(t)}</title>${tete}</head><body>${corps}</body></html>`;
