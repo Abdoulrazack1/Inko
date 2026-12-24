@@ -79,6 +79,7 @@ final class PageDeFond {
     private void ouvrir() {
         try {
             String html = new String(lire(contexte.getAssets().open("public/" + page), REPONSE_MAX), "UTF-8");
+            if (essai != null) WebView.setWebContentsDebuggingEnabled(true);   // compilation d'essai seulement
             vue = new WebView(contexte);
             WebSettings r = vue.getSettings();
             r.setJavaScriptEnabled(true);

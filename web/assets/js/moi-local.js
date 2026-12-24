@@ -677,33 +677,35 @@
                 return out;
             }
             const aLu = (l, cid) => l.some(x => x.chapterId === cid);
+            const lusDe = (id) => new Map(Object.entries(s.readChapters)).get(String(id)) || [];
             if (method === 'POST' && !arg) {
                 const d = corps || {};
-                const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []);
-                const cid = String(d.chapterId);
-                if (d.read === false) s.readChapters[d.mangaId] = liste.filter((x) => x.chapterId !== cid);
-                else if (!aLu(liste, cid)) { liste.push({ chapterId: cid, chapter: d.chapter ?? null, readAt: maintenant() }); nonLus(s, d.mangaId, -1); }
-                if (s.readChapters[d.mangaId].length < liste.length) nonLus(s, d.mangaId, 1);
+                const liste = lusDe(d.mangaId), cid = String(d.chapterId), deja = aLu(liste, cid);
+                if (deja === (d.read === false)) {
+                    s.readChapters = avec(s.readChapters, d.mangaId, deja ? liste.filter((x) => x.chapterId !== cid) : [...liste, { chapterId: cid, chapter: d.chapter ?? null, readAt: maintenant() }]);
+                    nonLus(s, d.mangaId, deja ? 1 : -1);
+                }
                 journal('chapter', { mangaId: d.mangaId, chapter: d.chapter });
                 ecrire();
                 return { ok: true };
             }
             if (method === 'POST' && arg === 'bulk') {
                 const d = corps || {};
-                const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []), avant = liste.length;
+                const liste = lusDe(d.mangaId).slice(), avant = liste.length;
                 for (const c of (d.chapters || [])) {
                     const cid = String(c.chapterId ?? c.id ?? c);
                     if (!aLu(liste, cid)) liste.push({ chapterId: cid, chapter: c.chapter ?? null, readAt: maintenant() });
                 }
+                s.readChapters = avec(s.readChapters, d.mangaId, liste);
                 nonLus(s, d.mangaId, avant - liste.length);
                 ecrire();
                 return { ok: true, count: (d.chapters || []).length };
             }
             if (method === 'POST' && arg === 'unmark-bulk') {
                 const d = corps || {};
-                const retirer = new Set((d.chapterIds || []).map(String)), avant = s.readChapters[d.mangaId] || [];
-                s.readChapters[d.mangaId] = avant.filter((x) => !retirer.has(x.chapterId));
-                nonLus(s, d.mangaId, avant.length - s.readChapters[d.mangaId].length);
+                const retirer = new Set((d.chapterIds || []).map(String)), avant = lusDe(d.mangaId), reste = avant.filter((x) => !retirer.has(x.chapterId));
+                s.readChapters = avec(s.readChapters, d.mangaId, reste);
+                nonLus(s, d.mangaId, avant.length - reste.length);
                 ecrire();
                 return { ok: true };
             }

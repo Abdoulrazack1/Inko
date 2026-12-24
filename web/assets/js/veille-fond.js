@@ -64,12 +64,13 @@
     };
 
     let rendu = false;
-    const finir = (o) => { if (rendu) return; rendu = true; Pont.fini(JSON.stringify(o)); };
+    const finir = (o) => { if (rendu) return; rendu = true; console.info('[inko-veille] terminé'); Pont.fini(JSON.stringify(o)); };
     async function travailler() {
         // Relié entre-temps à un PC : c'est lui qui cherche, et l'autre veille qui annonce.
         if (localStorage.getItem('inko_hub_url')) { finir({ pc: true, annonces: [] }); return; }
         await window.INKO_SOURCES_EMBARQUEES?.pret;
         const V = window.InkoVeilleSeule, passage = V.passer();
+        console.info(`[inko-veille] ${passage ? 'recherche en cours' : 'rien à vérifier'}`);
         const arret = setTimeout(() => V.repondre('DELETE', 'scan'), LIMITE);
         const j = await passage;
         clearTimeout(arret);
