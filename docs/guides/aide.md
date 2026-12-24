@@ -939,6 +939,19 @@ ordinateur). Si le moteur du hub est ailleurs que chez toi, son nom est affiché
 avant que le texte parte. Un chapitre traduit reste sur l'appareil et se rouvre
 sans réseau. **Retirer**, au-dessus du texte, rend la page comme avant.
 
+## Mettre un son de fond pendant la lecture
+<!-- thème : Lire -->
+
+Dans les deux lecteurs, **⋯ › Ambiance** pose un son discret derrière ta
+lecture : pluie, orage, vent, mer, feu de bois, nuit d'été, train, espace ou
+cloches. Inko le choisit d'après les genres de la série. Touche un autre son et
+il est retenu pour cette série, ou **Aucun son pour cette série**.
+
+Ces sons sont fabriqués par ton appareil : ils n'utilisent pas Internet et
+marchent hors ligne. Ils baissent quand la lecture à voix haute parle, et
+s'arrêtent quand tu changes d'onglet. Tu peux aussi choisir une **station de
+musique** : celle-là vient d'Internet, et s'arrête quand tu quittes le lecteur.
+
 ## Retrouver qui est qui dans un roman
 <!-- thème : Romans -->
 

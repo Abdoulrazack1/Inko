@@ -348,3 +348,27 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
 }
 @media (min-width: 1100px) and (max-width: 1399px) and (hover: hover) { #readerModebar .modebar-info { display: none; } }
 @media (min-width: 1400px) and (hover: hover) { #readerToolbar .toolbar-center { margin-right: 430px; } }
+
+/* ── LEC-22 : la feuille « Ambiance » ── */
+.ambiance { display: grid; justify-items: start; gap: var(--sp-4); }
+.ambiance > *, .ambiance :is(p, h3) { margin: 0; }
+.ambiance-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); width: 100%; min-height: 44px; font-size: var(--t-m); }
+.ambiance-ligne [type="range"] { flex: 0 1 60%; min-width: 0; }
+.ambiance-serie h3 { font-size: var(--t-l); }
+.ambiance-serie p { margin-top: var(--sp-1); color: var(--text2); font-size: var(--t-m); line-height: 1.5; }
+.ambiance .lien { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ambiance-sons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); width: 100%; }
+.ambiance-sons button { position: relative; display: flex; align-items: flex-end; min-height: 84px; padding: var(--sp-3); overflow: hidden; border: 0; border-radius: var(--r-carte); background: var(--bg3); color: var(--text); font: inherit; font-size: var(--t-m); font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; isolation: isolate; }
+.ambiance-sons button::before { position: absolute; z-index: -1; top: -.08em; right: -.04em; color: var(--text3); font: 400 52px/1 'Yuji Boku', serif; transition: transform var(--transition); content: attr(data-signe); content: attr(data-signe) / ""; }
+.ambiance-sons button:hover::before { transform: scale(1.08) rotate(-3deg); }
+.ambiance-sons [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+@supports (color: oklch(0 0 0)) {
+  .ambiance-sons button { background: oklch(.915 .05 var(--teinte)); }
+  .ambiance-sons button::before { color: oklch(.68 .11 var(--teinte)); }
+  html:is([data-theme="dark"], [data-theme="amoled"]) .ambiance-sons button { background: oklch(.3 .065 var(--teinte)); }
+  html:is([data-theme="dark"], [data-theme="amoled"]) .ambiance-sons button::before { color: oklch(.55 .12 var(--teinte)); }
+}
+html[data-theme="contrast"] .ambiance-sons button, html[data-encre] .ambiance-sons button { border: 1px solid var(--text); background: var(--bg); }
+html[data-theme="contrast"] .ambiance-sons button::before, html[data-encre] .ambiance-sons button::before { color: var(--text); opacity: .28; }
+.ambiance-stations { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+@media (pointer: coarse) { .ambiance .puce { min-height: 44px; } }
