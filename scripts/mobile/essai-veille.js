@@ -19,7 +19,8 @@ const fs = require('fs');
 const http = require('http');
 const os = require('os');
 const path = require('path');
-const { PAQUET, essayer, dormir, pid, jusqua, ouvrir, capturerDans } = require('./emulateur-gestes');
+const { PAQUET, adb, essayer, dormir, pid, jusqua, ouvrir, capturerDans } = require('./emulateur-gestes');
+const { connecter } = require('./mesure-webview');
 
 const SERIE = 'essai-veille', TITRE = 'Essai de veille';
 const capturer = capturerDans(process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-veille-')));
@@ -49,6 +50,17 @@ function nettoyer(serie) {
 }
 const notifications = () => essayer('shell', 'dumpsys', 'notification', '--noredact') || essayer('shell', 'dumpsys', 'notification');
 
+/** Ce que la page invisible, si elle est encore là, a à dire. */
+async function dansLaPage() {
+    const p = pid();
+    if (!p) { console.error('aucun processus'); return; }
+    adb('forward', 'tcp:9444', 'localabstract:webview_devtools_remote_' + p);
+    try {
+        const c = await Promise.race([connecter(9444), dormir(8000).then(() => { throw new Error('pas de réponse'); })]);
+        console.error('page de fond : ' + await Promise.race([c.evaluer(() => JSON.stringify({ adresse: location.href, vu: document.visibilityState, veille: !!window.InkoVeilleSeule, attente: localStorage.getItem('inko_veille_attente') })), dormir(8000).then(() => 'la page ne répond pas')]));
+    } catch (x) { console.error('page de fond injoignable : ' + x.message); }
+}
+
 async function essai() {
     const demandes = [];
     const chapitre = (n) => ({ id: 'essai-c' + n, type: 'chapter', attributes: { chapter: String(n), title: null, translatedLanguage: 'fr', pages: 10, publishAt: new Date(Date.now() - (6 - n) * 7 * 86400e3).toISOString() }, relationships: [] });
@@ -73,7 +85,16 @@ async function essai() {
         await dormir(500);
         if (p && pid() === p) throw new Error('le processus n’a pas été tué : l’essai ne prouverait rien');
         const t0 = Date.now();
-        await jusqua(() => demandes.some((u) => u.includes('/feed')), 'une demande à la source, application fermée', 240000);
+        // Android 15 repousse à sa guise un travail qui n'a pas d'heure : on le réveille.
+        await dormir(9000);
+        await jusqua(async () => {
+            if (demandes.some((u) => u.includes('/feed'))) return true;
+            for (const [, espace, n] of essayer('shell', 'dumpsys', 'jobscheduler', PAQUET).matchAll(/JOB (?:(\S+):)?#u0a\d+\/(\d+): \S+ app\.inko\.mobile\//g)) {
+                essayer('shell', 'cmd', 'jobscheduler', 'run', '-f', ...(espace ? ['-n', espace] : []), PAQUET, n);
+            }
+            await dormir(4000);
+            return false;
+        }, 'une demande à la source, application fermée', 240000);
         console.log(`✔ application fermée : la source est interrogée ${Math.round((Date.now() - t0) / 1000)} s plus tard`);
         await jusqua(() => notifications().includes(TITRE), 'la notification du nouveau chapitre', 60000);
         essayer('shell', 'cmd', 'statusbar', 'expand-notifications');
@@ -93,11 +114,12 @@ async function essai() {
 }
 
 if (require.main === module) {
-    essai().then(() => process.exit(0)).catch((e) => {
+    essai().then(() => process.exit(0)).catch(async (e) => {
         console.error('::error::Veille sans PC : ' + e.message);
         capturer('veille-echec');
-        console.error(essayer('shell', 'dumpsys', 'jobscheduler', PAQUET).slice(0, 4000));
-        console.error(essayer('logcat', '-d', '-t', '600').split('\n').filter((l) => /Inko|WM-|AndroidRuntime|chromium|cr_/.test(l)).slice(-60).join('\n'));
+        await dansLaPage();
+        console.error(essayer('shell', 'dumpsys', 'jobscheduler', PAQUET).split('\n').filter((l) => /inko|Required|Unsatisfied|Ready|Run time/i.test(l)).slice(0, 60).join('\n'));
+        console.error(essayer('logcat', '-d', '-t', '6000').split('\n').filter((l) => /inko|WM-|AndroidRuntime|chromium|cr_|sandboxed|libc|DEBUG|lowmemorykiller/i.test(l)).slice(-120).join('\n'));
         process.exit(1);
     });
 }

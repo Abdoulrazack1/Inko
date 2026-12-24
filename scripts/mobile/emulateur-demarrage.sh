@@ -63,6 +63,12 @@ if journal | grep -E "FATAL EXCEPTION|AndroidRuntime.*${PAQUET}"; then
 fi
 echo "✔ aucune exception fatale"
 
+# Lancé à la main sur un seul essai : une demi-heure de moins pour le corriger.
+if [[ "${ESSAI:-}" =~ ^[a-z]+$ ]]; then
+    echo "── un seul essai : $ESSAI ──"
+    exec node "scripts/mobile/essai-$ESSAI.js" /tmp
+fi
+
 # ── Le WebView s'est-il seulement construit ? ───────────────
 # Premier passage de ce contrôle : il annonçait « processus vivant, aucune
 # exception fatale » pendant que logcat contenait une pile `WebViewFactory`
