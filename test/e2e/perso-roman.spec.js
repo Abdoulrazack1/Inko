@@ -10,6 +10,8 @@ async function ouvrir(page) {
     await page.route(new RegExp(`/mangas/${ID}(\\?|$)`), (r) => r.fulfill({ json: { id: ID, title: 'Roman de test', genres: [], authors: [], cover: '', status: 'ongoing' } }));
     await page.route(new RegExp(`/mangas/${ID}/chapters`), (r) => r.fulfill({ json: { results: [{ id: 'pr-c1', chapter: '1', title: 'La lune' }], total: 1 } }));
     await page.route(/\/chapters\/pr-c1\/text/, (r) => r.fulfill({ json: { title: 'La lune', content: CONTENU } }));
+    // Rien dans le compte d'essai : la reprise laissée là se retrouvait sur l'accueil des tests suivants.
+    await page.route(/\/me\/(progress|read-chapters|temps-lecture)/, (r) => (r.request().method() === 'GET' ? r.fallback() : r.fulfill({ json: { ok: true } })));
     await page.goto(`/lecture.html?manga=${ID}&chapter=pr-c1&source=novelbin`);
     await expect(page.locator('#novelContent')).toContainText('Elle partit');
 }

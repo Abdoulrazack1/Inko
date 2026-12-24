@@ -78,7 +78,7 @@ test('la jauge porte la vraie progression', () => {
 test('chaque reprise porte ses propres gestes', () => {
     // Un bouton commun sous sept lattes proposait de reprendre l'une pendant
     // que l'autre était sous la souris.
-    assert.match(JS, /<a class="rep-lien" href="\$\{lien\(e\)\}" aria-label="Reprendre \$\{e\.title\}/);
+    assert.match(JS, /<a class="rep-lien" href="\$\{lien\(e\)\}"><span class="sr-only">Reprendre<\/span>/);
     assert.match(JS, /data-plus="\$\{e\.mangaId\}"[^`]*aria-label="Autres actions pour « \$\{e\.title\} »"/);
     assert.ok(!/pointerenter/.test(JS), 'plus rien ne change sous la souris');
 });
