@@ -246,6 +246,9 @@
         bar.innerHTML =
             chip('Toutes', allSources, 'data-allsrc="1" title="Toutes les sources"') +
             enabledSources().map(s => chip(s.name, !allSources && s.id === API.sources.current, `data-src="${MH.esc(s.id)}" title="${MH.esc(s.name)}"`)).join('');
+        // Treize sources sur un téléphone : celle qu'on parcourt était hors de l'écran.
+        const choisie = bar.querySelector('.active')?.getBoundingClientRect(), vue = bar.getBoundingClientRect();
+        if (choisie) bar.scrollLeft += choisie.left - vue.left - (vue.width - choisie.width) / 2;
         bar.querySelectorAll('[data-allsrc]').forEach(b => b.addEventListener('click', async () => {
             allSources = true;
             try { localStorage.setItem('inko_cat_allsrc', '1'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
@@ -737,7 +740,7 @@
         <div class="manga-card" data-manga-id="${MH.esc(m.id)}">
             <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(src)}" class="manga-card-link" aria-label="${MH.esc(m.title)}"${MH.nsfwCardAttrs(m, srcNsfw)}></a>
             <div class="manga-card-cover">
-                <img src="${MH.cover(m.cover)}" alt="${MH.esc(m.title)}" loading="lazy" decoding="async"
+                <img src="${MH.cover(m.cover, MH.placeholderCover(m.id))}" alt="${MH.esc(m.title)}" loading="lazy" decoding="async"
                      data-repli="${MH.placeholderCover(m.id)}">
             </div>
             <div class="manga-card-info">${cardInfoHTML(m)}</div>

@@ -90,13 +90,13 @@ window.MHLecteur.annexes = function (L) {
 
     // ── Partager ce chapitre (audit §9) ──
     function shareChapter() {
-        const url = `${location.origin}/chapitre.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(L.currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`;
+        const url = API.lien(`chapitre.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(L.currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`);
         const title = `${L.manga.title} — ${MH.unitLabel(API.sources.current, { short: true })} ${L.currentChap.chapter}`;
         if (navigator.share) {
-            navigator.share({ title, url }).catch(() => {});
+            navigator.share(url ? { title, url } : { title, text: title }).catch(() => {});
         } else if (navigator.clipboard) {
-            navigator.clipboard.writeText(url).then(() => MH.toast?.('Lien du chapitre copié')).catch(() => MH.toast?.(url));
-        } else { MH.toast?.(url); }
+            navigator.clipboard.writeText(url || title).then(() => MH.toast?.(url ? 'Lien du chapitre copié' : 'Titre copié')).catch(() => MH.toast?.(url || title));
+        } else { MH.toast?.(url || title); }
     }
 
     // ── Marquer comme lu (en masse) ──

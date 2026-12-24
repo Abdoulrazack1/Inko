@@ -536,7 +536,7 @@
                 const stars = etoilesSurDix(r.rating);
                 return `
                 <article class="mon-avis">
-                    <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" tabindex="-1" aria-hidden="true"><img src="${MH.cover(m?.coverThumb, m?.cover)}" alt="" loading="lazy"></a>
+                    <a href="serie.html?id=${encodeURIComponent(r.mangaId)}" tabindex="-1" aria-hidden="true"><img src="${MH.cover(m?.coverThumb, m?.cover, MH.placeholderCover(r.mangaId))}" alt="" loading="lazy"></a>
                     <div>
                         <a class="mon-avis-titre" href="serie.html?id=${encodeURIComponent(r.mangaId)}">${MH.esc(m?.title || r.mangaId)}</a>
                         <div class="mon-avis-note">${stars}</div>
@@ -740,7 +740,7 @@
                 if (!m) return '';
                 return `
                 <div class="history-entry">
-                    <div class="history-entry-cover"><img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy" decoding="async"></div>
+                    <div class="history-entry-cover"><img src="${MH.cover(m.coverThumb, m.cover, MH.placeholderCover(m.id))}" alt="" loading="lazy" decoding="async"></div>
                     <div class="history-entry-info">
                         <div class="history-entry-title">${MH.esc(m.title)}</div>
                         <div class="history-entry-chap">Chapitre ${MH.chapNum(p.chapter)}</div>
@@ -762,7 +762,7 @@
                 // courante comme image. `MH.cover` retombe sur BLANK_IMG et
                 // passe par le proxy comme partout ailleurs (PERF-08) ; c'était
                 // le seul endroit du fichier à contourner le helper.
-                lastCard.querySelector('.last-read-cover img').src = MH.cover(m.coverThumb, m.cover);
+                lastCard.querySelector('.last-read-cover img').src = MH.cover(m.coverThumb, m.cover, MH.placeholderCover(m.id));
                 poserDecor(m);
                 lastCard.querySelector('.last-read-title').textContent = m.title;
                 lastCard.querySelector('.last-read-chap').textContent = `Chapitre ${MH.chapNum(items[0].chapter)}`;
@@ -1045,7 +1045,7 @@
                     return `
                     <div class="timeline-item">
                         <div class="timeline-time">${new Date(item.at).toLocaleTimeString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR'), { hour:'2-digit', minute:'2-digit' })}</div>
-                        <div class="timeline-cover"><img src="${MH.cover(m.coverThumb, m.cover)}" alt="" loading="lazy"></div>
+                        <div class="timeline-cover"><img src="${MH.cover(m.coverThumb, m.cover, MH.placeholderCover(m.id))}" alt="" loading="lazy"></div>
                         <div class="timeline-info">
                             <div class="timeline-manga-name">${MH.esc(m.title)}</div>
                             <div class="timeline-chap">Chapitre ${item.metadata?.chapter || '?'}</div>

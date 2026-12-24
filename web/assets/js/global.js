@@ -1888,7 +1888,8 @@
         const e = err || {};
         const st = e.status;
         const src = ctx.source || '';
-        const nomSource = src ? window.MH._sourceNoms?.[src] || src.charAt(0).toUpperCase() + src.slice(1) : 'La source';
+        const seul = !!window.INKO_AUTONOME && !window.INKO_HUB;
+        const nomSource = e.sourceNom || (src ? window.MH._sourceNoms?.[src] || src.charAt(0).toUpperCase() + src.slice(1) : 'La source');
         const brut = String(e.message || '').trim();
         // Règle 1 : jamais de code technique à l'écran. Il va au diagnostic.
         // Un `TypeError` du navigateur (« Failed to fetch », « x is undefined ») n'est pas une phrase non plus.
@@ -1912,11 +1913,19 @@
             ? [{ libelle: 'Chercher ailleurs', href: 'recherche.html?q=' + encodeURIComponent(titre) }]
             : [{ libelle: 'Changer de source', href: 'sources.html' }];
 
+        // SANS_PC — rien n'est en panne : cette page demande un PC, et il n'y en a pas
+        if (seul && e.autonome) {
+            return {
+                icone: 'ecran', code: 'SANS_PC', titre: 'Il faut un PC connecté',
+                texte: 'Cette page lit ce que ton PC garde. Le catalogue, la recherche et tes chapitres téléchargés marchent sans lui.',
+                actions: [{ libelle: 'Connecter un PC', href: 'parametres.html#cardTonPc' }],
+            };
+        }
         // HUB_INJOIGNABLE — le réseau, pas le serveur
         if (e.horsLigne || e.network || st === 0) {
             return {
                 icone: 'reseau', code: 'HUB_INJOIGNABLE',
-                titre: 'Impossible de joindre le serveur',
+                titre: seul ? 'Pas de connexion internet' : 'Impossible de joindre le serveur',
                 texte: duServeur || 'Vérifie que le PC est allumé et sur le même réseau.',
                 actions: [...reessayer, { libelle: 'Mes téléchargements', href: 'downloads.html' }],
             };

@@ -81,7 +81,7 @@
             const d = Object.fromEntries(new FormData(e.target));
             try {
                 const r = await API.admin.inviter({ note: d.note.trim() || null, jours: +d.jours });
-                await recharger(lien(r.code));
+                await recharger(lien(r.code, API.lien('') || undefined));
                 el.querySelector('.inv-lien input')?.select();
             } catch (err) { rate(err); }
         });

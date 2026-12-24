@@ -69,7 +69,7 @@
         $('oidcCreer').checked = e.creer !== false;
         $('oidcSecret').value = '';
         $('oidcSecret').placeholder = e.secret ? 'Inchangé si vide' : '';
-        $('oidcRetour').value = location.origin + '/api/auth/oidc/retour';
+        $('oidcRetour').value = new URL(API.base, location.href).origin + '/api/auth/oidc/retour';
         document.querySelectorAll('#oidcForm input:not([readonly]), #oidcForm button[type=submit]').forEach((x) => { x.disabled = !!e.parEnv; });
         $('oidcArreter').hidden = !e.actif || !!e.parEnv;
         $('oidcEtat').textContent = e.parEnv ? 'Réglé par les variables du serveur.' : e.actif ? 'En service : l’écran de connexion le propose.' : 'Pas encore réglé.';

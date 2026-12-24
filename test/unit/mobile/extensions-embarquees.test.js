@@ -65,8 +65,8 @@ test('une empreinte qui ne correspond pas fait ÉCARTER l’extension', () => {
     const bloc = /async function chargerExtensions\(\)([\s\S]*?)\n    \}/.exec(SRC);
     assert.ok(bloc, 'chargerExtensions doit être lisible');
     assert.match(bloc[1], /vue !== empreintes\[id\]/);
-    assert.match(bloc[1], /refusees\.push\(id \+ ' \(empreinte\)'\)/);
-    assert.match(bloc[1], /continue/);
+    // Le comportement lui-même est joué dans sources-du-telephone.test.js.
+    assert.match(bloc[1], /refus: 'empreinte'/);
 });
 
 test('sans fichier d’empreintes, AUCUNE extension n’est chargée', () => {
@@ -117,7 +117,7 @@ test('MangaDex reste servie nativement, sans passer par l’adaptateur', () => {
     // Elle est une API JSON : la réimplémenter coûtait moins que de charger un
     // fichier pour ça, et elle doit répondre même si les extensions échouent.
     const bloc = /async function chargerExtensions\(\)([\s\S]*?)\n    \}/.exec(SRC);
-    assert.match(bloc[1], /if \(parId\.has\(id\)\) continue/);
+    assert.match(bloc[1], /filter\(\(id\) => !parId\.has\(id\)\)/);
 });
 
 test('le chargement ne dépend pas de l’ordre des balises', () => {
