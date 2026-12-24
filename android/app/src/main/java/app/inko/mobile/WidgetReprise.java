@@ -59,7 +59,8 @@ public class WidgetReprise extends AppWidgetProvider {
     @Override
     public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager g, int id, Bundle options) { peindre(ctx, g, id); }
 
-    static void peindre(Context ctx, AppWidgetManager gestionnaire, int id) {
+    static void peindre(Context brut, AppWidgetManager gestionnaire, int id) {
+        Context ctx = Widgets.enLangue(brut);
         JSONObject lu = Widgets.entrees(Widgets.donnees(ctx, Widgets.REPRISE)).optJSONObject(0);
         JSONObject e = lu == null ? avant(ctx) : lu;
         // Un widget vide ne doit pas ressembler à un widget cassé : il DIT
@@ -71,15 +72,27 @@ public class WidgetReprise extends AppWidgetProvider {
             float couv = vide ? l * .4f : Math.min(h * .68f, l * .36f);
             v.setImageViewBitmap(R.id.widget_affiche, vide ? lecteurs(ctx, l, h, couv) : lecture(ctx, e, l, h, couv));
             v.setTextViewText(R.id.widget_titre, vide ? ctx.getString(R.string.widget_vide_titre) : e.optString("t", ""));
-            v.setTextViewText(R.id.widget_sous_titre, vide ? ctx.getString(R.string.widget_vide_sous_titre) : e.optString("s", ""));
+            v.setTextViewText(R.id.widget_sous_titre, vide ? ctx.getString(R.string.widget_vide_sous_titre) : ou(ctx, e, l < 200 ? "\n" : " · "));
             v.setTextColor(R.id.widget_titre, ctx.getColor(vide ? R.color.affiche_encre : R.color.affiche_clair));
             v.setTextColor(R.id.widget_sous_titre, ctx.getColor(vide ? R.color.affiche_encre_douce : R.color.affiche_clair_doux));
             v.setTextViewTextSize(R.id.widget_titre, TypedValue.COMPLEX_UNIT_SP, h >= 100 ? 20 : 16);
-            v.setInt(R.id.widget_titre, "setMaxLines", h >= 85 ? 2 : 1);
+            // Étroit, le chapitre et la page ont chacun leur ligne, et le titre en rend une.
+            v.setInt(R.id.widget_titre, "setMaxLines", h >= (l < 200 ? 100 : 85) ? 2 : 1);
+            v.setInt(R.id.widget_sous_titre, "setMaxLines", l < 200 && h >= 64 ? 2 : 1);
             v.setViewPadding(R.id.widget_texte, Widgets.px(ctx, couv + 14), Widgets.px(ctx, 6), Widgets.px(ctx, 14), Widgets.px(ctx, 10));
             v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, e.optString("l", "")));
             return v;
         });
+    }
+
+    /** « Chapitre 129 · page 4/47 ». */
+    private static String ou(Context ctx, JSONObject e, String lien) {
+        if (!e.has("ch")) return e.optString("s", "");   // gardé par une version d'avant
+        String ch = e.optString("ch", "");
+        int pages = e.optInt("pages", 0), pct = e.optInt("p", 0);
+        String debut = ch.isEmpty() ? "" : ctx.getString(R.string.widget_chapitre, ch);
+        String detail = pages > 0 ? ctx.getString(R.string.widget_page, e.optInt("page", 0), pages) : pct > 0 ? pct + " %" : "";
+        return debut + (debut.isEmpty() || detail.isEmpty() ? "" : lien) + detail;
     }
 
     /** La couverture entière sur son propre décor assombri, comme en tête de l'accueil ; l'avancement en bas. */
