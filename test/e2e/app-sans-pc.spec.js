@@ -210,6 +210,60 @@ test('une page qui demande un PC le dit, et mène à l’écran qui le connecte'
     await ctx.close();
 });
 
+test('le verrou s’ouvre avec l’empreinte, et un code oublié demande celui du téléphone', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    // La fenêtre du système : `doigt` et `telephone` disent ce qu'elle répond.
+    await ctx.addInitScript(() => { window.Capacitor.Plugins.InkoEmpreinte = {
+        disponible: async () => ({ empreinte: true, ecran: localStorage.ecran !== 'non' }),
+        demander: async () => ({ ok: localStorage.doigt === 'oui', annule: localStorage.doigt === 'code' }),
+        ecranDuTelephone: async () => ({ ok: localStorage.telephone === 'oui', annule: false }),
+    }; });
+    const reponses = (r) => page.evaluate((o) => Object.assign(localStorage, o), r);
+    // Une nouvelle ouverture de l'application : la session d'avant est finie.
+    const rouvrir = async () => { await page.evaluate(() => sessionStorage.clear()); await page.goto(base + '/bibliotheque.html'); };
+    await page.goto(base + '/parametres.html#compte');
+    await page.evaluate(() => window.MH.verrou.definir('2468'));
+    await reponses({ doigt: 'oui' });
+    await page.reload();
+    const bascule = page.locator('#verrouEmpreinte');
+    await expect(page.locator('#verrouEmpreinteAide')).toContainText('enregistrés sur ce téléphone');
+    await bascule.check();
+    if (process.env.PHOTO) await page.locator('#cardVerrou').screenshot({ path: '/tmp/m4.png' });
+    await expect.poll(() => page.evaluate(() => window.MH.verrou.lire().cle)).toBe('natif');
+    const ecran = page.locator('.mh-verrou');
+    await reponses({ doigt: 'code' });
+    await rouvrir();
+    await page.waitForTimeout(500);
+    await expect(ecran).toBeVisible();
+    await expect(ecran.locator('.mh-verrou-erreur')).toBeEmpty();
+    await reponses({ doigt: 'oui' });
+    await rouvrir();
+    await expect(ecran).toHaveCount(0);
+
+    // Code oublié : rien ne s'ouvre sans la preuve que le téléphone est à soi.
+    await reponses({ doigt: 'non', telephone: 'non' });
+    await rouvrir();
+    await expect(ecran.locator('.mh-verrou-erreur')).toHaveText('Empreinte non reconnue. Saisis le code.');
+    await page.getByRole('button', { name: 'Code oublié ?' }).click();
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m5.png' });
+    await page.getByRole('button', { name: 'Confirmer avec le téléphone' }).click();
+    await expect(ecran.locator('.mh-verrou-erreur')).toHaveText('Le téléphone n’a pas confirmé.');
+    expect(await page.evaluate(() => !!window.MH.verrou.lire())).toBe(true);
+    await reponses({ telephone: 'oui' });
+    await page.getByRole('button', { name: 'Confirmer avec le téléphone' }).click();
+    await expect(ecran).toHaveCount(0);
+    expect(await page.evaluate(() => window.MH.verrou.lire())).toBe(null);
+
+    // Un téléphone sans verrouillage d'écran ne prouve rien.
+    await page.evaluate(() => window.MH.verrou.definir('2468'));
+    await reponses({ ecran: 'non' });
+    await rouvrir();
+    await page.getByRole('button', { name: 'Code oublié ?' }).click();
+    await expect(ecran).toContainText('n’a pas de verrouillage d’écran');
+    await expect(page.getByRole('button', { name: 'Confirmer avec le téléphone' })).toHaveCount(0);
+    await ctx.close();
+});
+
 test('tendances et séries proches viennent sans PC', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     await page.goto(base + '/tendances.html');

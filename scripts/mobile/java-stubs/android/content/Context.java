@@ -6,6 +6,8 @@ public class Context {
     public static final String UI_MODE_SERVICE = "uimode";
     public static final String AUDIO_SERVICE = "audio";
     public static final String POWER_SERVICE = "power";
+    public static final String KEYGUARD_SERVICE = "keyguard";
+    public static final String BIOMETRIC_SERVICE = "biometric";
     public static final int MODE_PRIVATE = 0;
     public void startActivity(Intent intent) throws ActivityNotFoundException {}
     public ComponentName startForegroundService(Intent service) { return null; }
@@ -19,6 +21,8 @@ public class Context {
     public Context getApplicationContext() { return this; }
     public final String getString(int resId, Object... args) { return null; }
     public Context createConfigurationContext(android.content.res.Configuration c) { return this; }
+    public java.util.concurrent.Executor getMainExecutor() { return null; }
+    public android.content.pm.PackageManager getPackageManager() { return null; }
     public String getPackageName() { return null; }
     public final String getString(int resId) { return null; }
     public final int getColor(int id) { return 0; }

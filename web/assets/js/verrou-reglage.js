@@ -22,6 +22,9 @@
         const caseEmpreinte = /** @type {HTMLInputElement} */ (carte.querySelector('#verrouEmpreinte'));
         const peut = !!subtle();
         const bio = await empreinteDisponible();
+        if (window.Capacitor?.Plugins?.InkoEmpreinte) {
+            carte.querySelector('#verrouEmpreinteAide').textContent = 'Ouvrir Inko avec l’empreinte ou le visage enregistrés sur ce téléphone. Le code reste possible.';
+        }
         const peindre = () => {
             const c = lire();
             etat.textContent = !peut ? 'Indisponible ici : ouvre Inko dans l’application, ou sur une adresse https.'

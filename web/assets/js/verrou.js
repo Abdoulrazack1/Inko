@@ -81,8 +81,16 @@
     // Un authentificateur de la plateforme (empreinte, visage, Windows Hello)
     // qui exige la vérification de l'utilisateur. Rien ne part au serveur : le
     // verrou est local, la preuve aussi.
+    // Dans l'application Android, WebAuthn n'existe pas : EmpreintePlugin.java ouvre
+    // la fenêtre du système (MOB-25). La clé retenue est alors ce simple mot.
+    const NATIF = 'natif';
+    const greffon = () => window.Capacitor?.Plugins?.InkoEmpreinte || null;
+    const traduit = (s) => window.MH?.trText?.(s) || s;   // cette fenêtre-là n'est pas dans la page
+    const demanderAuTelephone = () => greffon().demander({ titre: traduit('Ouvrir Inko'), code: traduit('Utiliser le code') });
+
     async function empreinteDisponible() {
         try {
+            if (greffon()) return !!(await greffon().disponible()).empreinte;
             return !!(window.isSecureContext && window.PublicKeyCredential
                 && await window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
         } catch (e) { return false; }
@@ -90,6 +98,11 @@
     async function activerEmpreinte() {
         const c = lire();
         if (!c) throw new Error('Choisis d’abord un code.');
+        if (greffon()) {
+            if (!(await demanderAuTelephone()).ok) throw new Error('Empreinte non reconnue');
+            ecrire({ ...lire(), cle: NATIF });
+            return;
+        }
         const cred = await navigator.credentials.create({ publicKey: {
             challenge: crypto.getRandomValues(new Uint8Array(32)),
             rp: { name: 'Inko' },
@@ -101,10 +114,12 @@
         ecrire({ ...lire(), cle: b64(cred.rawId) });
     }
     function retirerEmpreinte() { const c = lire(); if (c) ecrire({ ...c, cle: null }); }
+    /** true, false, ou null si la personne a préféré taper son code. */
     async function parEmpreinte() {
         const c = lire();
         if (!c || !c.cle) return false;
         try {
+            if (greffon()) { const r = await demanderAuTelephone(); return r.ok || (r.annule ? null : false); }
             await navigator.credentials.get({ publicKey: {
                 challenge: crypto.getRandomValues(new Uint8Array(32)),
                 allowCredentials: [{ type: 'public-key', id: deB64(c.cle) }],
@@ -162,7 +177,10 @@
             champ.focus();
         });
         el.querySelector('[data-empreinte]')?.addEventListener('click', async () => {
-            if (await parEmpreinte()) fermer(true); else err.textContent = 'Empreinte non reconnue. Saisis le code.';
+            const r = await parEmpreinte();
+            if (r) { fermer(true); return; }
+            err.textContent = r === null ? '' : 'Empreinte non reconnue. Saisis le code.';
+            champ.focus();
         });
         if (annulable) {
             el.querySelector('[data-annuler]').addEventListener('click', () => fermer(false));
@@ -174,6 +192,22 @@
             err.textContent = '';
             const p = document.createElement('p');
             p.className = 'mh-verrou-oubli';
+            // Sur le téléphone il n'y a pas de compte à redemander : se déconnecter
+            // ouvrait la bibliothèque à n'importe qui. Le verrouillage du téléphone, lui,
+            // prouve que c'est son propriétaire.
+            if (greffon()) {
+                const { ecran: protege } = await greffon().disponible().catch(() => ({ ecran: false }));
+                p.textContent = protege ? 'Confirme avec le verrouillage de ton téléphone. Le code d’Inko sera retiré, et tu pourras en choisir un autre.'
+                    : 'Ce téléphone n’a pas de verrouillage d’écran : Inko ne peut pas savoir que c’est toi. Réinstaller l’application retire le code, mais efface aussi ta bibliothèque.';
+                const t = document.createElement('button');
+                t.type = 'button'; t.className = 'btn btn-secondary'; t.textContent = 'Confirmer avec le téléphone';
+                t.addEventListener('click', async () => {
+                    if (!(await greffon().ecranDuTelephone({ titre: traduit('Retirer le code d’Inko') })).ok) { err.textContent = 'Le téléphone n’a pas confirmé.'; return; }
+                    ecrire(null); fermer(true);
+                });
+                el.querySelector('[data-oubli]').replaceWith(p, ...(protege ? [t] : []));
+                return;
+            }
             p.textContent = 'Se déconnecter retire le verrou de cet appareil. Il faudra ensuite se reconnecter avec son compte.';
             const b = document.createElement('button');
             b.type = 'button'; b.className = 'btn btn-secondary'; b.textContent = 'Se déconnecter et retirer le verrou';
