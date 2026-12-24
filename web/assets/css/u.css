@@ -67,9 +67,6 @@
 .vt-rang:empty { display: none; }
 .vt-nom { display: -webkit-box; margin-top: var(--sp-2); overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: var(--t-xs); font-weight: 600; line-height: 1.35; }
 .vt-reste { grid-column: 1 / -1; padding: var(--sp-4) 0; color: var(--text2); font-size: var(--t-s); }
-.up-msg { padding: var(--page-bas) var(--page-cote); text-align: center; color: var(--text2); }
-.up-msg h2 { margin: 0 0 var(--sp-2); font-size: var(--t-l); color: var(--text); }
-.up-msg p { margin: 0 0 var(--sp-4); }
 
 @media (hover: hover) {
   .up-serie:hover img { transform: scale(1.05); }

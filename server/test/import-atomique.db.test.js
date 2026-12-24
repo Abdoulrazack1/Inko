@@ -90,6 +90,43 @@ test('import complet : une ligne abîmée est écartée ET nommée, le reste pas
     assert.deepStrictEqual(r.corps.imported.ignores, [{ table: 'favorites', index: 1, raison: 'valeur trop longue' }]);
 });
 
+// ── MariaDB 11.6+ : « Record has changed since last read » (1020) ──
+test('une série change pendant l’import : la transaction perdue n’est pas prise pour une ligne abîmée', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const [[v]] = await pool.query("SHOW VARIABLES LIKE 'innodb_snapshot_isolation'");
+    const [u] = await pool.query("INSERT INTO users (username, email, password_hash) VALUES ('Conc', 'conc@exemple.test', 'x')");
+    const id = u.insertId;
+    await pool.query("INSERT INTO favorites (user_id, manga_id, title) VALUES (?, 'c-7', 'avant')", [id]);
+    const photo = { tables: { favorites: Array.from({ length: 20 }, (_, i) => ({ manga_id: `c-${i}`, source: 's', title: `T${i}` })) } };
+    // Quelqu'un d'autre écrit sur la même série, entre le début de l'import et elle.
+    const importer = async (cx, premier) => {
+        await cx.query('SELECT COUNT(*) FROM favorites WHERE user_id = ?', [id]);
+        if (premier) await pool.query("UPDATE favorites SET title = CONCAT(title, '+') WHERE user_id = ? AND manga_id = 'c-7'", [id]);
+        return C.importer(id, photo, cx);
+    };
+    if (v) {   // la règle stricte, telle que la livre MariaDB 11.8
+        const cx = await pool.getConnection();
+        await cx.query('SET SESSION innodb_snapshot_isolation = ON');
+        await cx.beginTransaction();
+        await assert.rejects(importer(cx, true), (e) => e.errno === 1020);
+        await cx.rollback();
+        cx.destroy();
+    }
+    const { enTransaction } = require('../lib/transaction');
+    let essais = 0;
+    const rendu = await enTransaction(async (cx) => {
+        if (v) await cx.query('SET SESSION innodb_snapshot_isolation = ON');
+        const r = await importer(cx, ++essais === 1);
+        if (v) await cx.query('SET SESSION innodb_snapshot_isolation = OFF');
+        return r;
+    });
+    assert.strictEqual(essais, v ? 2 : 1, 'l’import entier est recommencé');
+    assert.strictEqual(rendu.favorites, 20);
+    const [[n]] = await pool.query("SELECT COUNT(*) AS n, SUM(title LIKE 'T%') AS justes FROM favorites WHERE user_id = ?", [id]);
+    assert.deepStrictEqual([Number(n.n), Number(n.justes)], [20, 20]);
+    if (v) assert.strictEqual((await pool.query('SELECT @@SESSION.innodb_snapshot_isolation AS s'))[0][0].s, 0, 'réglé à l’ouverture de chaque connexion');
+});
+
 test('les raisons restent lisibles', () => {
     assert.strictEqual(require('../lib/compte-donnees').raisonLisible({ code: 'ER_BAD_NULL_ERROR' }), 'champ obligatoire vide');
     assert.strictEqual(require('../lib/compte-donnees').raisonLisible({ code: 'QUELQUE_CHOSE' }), 'ligne refusée par la base');

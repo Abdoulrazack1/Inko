@@ -55,7 +55,22 @@
      * @param {{ favoris: any[], populaires: Promise<any[]>, source: string }} o
      */
     async function poser(zone, { favoris, populaires, source }) {
-        await Promise.all([...FEUILLES.map(feuille), MH.charger('assets/js/eventail.js').catch(() => {})]);
+        // Ses propres couvertures si elle en a assez, sinon les plus suivies.
+        // L'éventail ne reste jamais vide : une source lente ou muette laisse
+        // la main à cinq œuvres anciennes, le temps qu'elle réponde (UXD-131).
+        // Il ne change qu'une fois au plus par visite : les couvertures de la
+        // dernière visite reviennent tout de suite, et les nouvelles attendent
+        // d'être chargées pour prendre la place toutes ensemble.
+        const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
+        const miennes = avec(favoris).length > 2 ? avec(favoris) : [];
+        const suivies = miennes.length ? Promise.resolve([]) : populaires.then(avec).then(chargees).catch(() => []);
+        const connues = miennes.length ? miennes : revoir();
+        // Chargées AVANT de poser la page : elle s'ouvre sur l'éventail, pas
+        // sur des cartes grises qui se remplissent.
+        const [lot] = await Promise.all([
+            connues.length > 2 ? Promise.race([chargees(connues), apres(1200)]).then(() => connues) : Promise.race([suivies, apres(700, [])]),
+            ...FEUILLES.map(feuille), MH.charger('assets/js/eventail.js').catch(() => {}),
+        ]);
         const n = favoris.length;
         zone.setAttribute('aria-label', 'Commencer à lire');
         zone.innerHTML = MH.html`
@@ -79,24 +94,11 @@
             </ul>`}`.toString();
         // Les trois chemins tiennent la place des lectures suivantes : le squelette la garde.
         try { localStorage.setItem('mh_reprises', n ? '0' : '1'); } catch (e) { /* stockage interdit : le bas de page bougera un peu */ }
+        MH.eventail?.(zone.querySelector('.db-une'), lot.length > 2 ? lot : OEUVRES);
         if (!n) genres();
-        // Ses propres couvertures si elle en a assez, sinon les plus suivies.
-        // L'éventail ne reste jamais vide : une source lente ou muette laisse
-        // la main à cinq œuvres anciennes, le temps qu'elle réponde (UXD-131).
-        // Il ne change qu'une fois au plus par visite : les couvertures de la
-        // dernière visite reviennent tout de suite, et les nouvelles attendent
-        // d'être chargées pour prendre la place toutes ensemble.
-        const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
-        const miennes = avec(favoris);
-        const bloc = zone.querySelector('.db-une');
-        if (miennes.length > 2) { MH.eventail?.(bloc, miennes); return; }
-        const suivies = populaires.then(avec).then(chargees).catch(() => []);
-        const connues = revoir();
-        if (connues.length > 2) { MH.eventail?.(bloc, connues); suivies.then(retenir); return; }
-        const vite = await Promise.race([suivies, apres(700, [])]);
-        if (vite.length < 3) MH.eventail?.(bloc, OEUVRES);
+        if (miennes.length) return;
         // Sans attendre : l'accueil est lisible dès maintenant.
-        suivies.then((lot) => { if (lot.length > 2) { MH.eventail?.(bloc, lot); retenir(lot); } });
+        suivies.then((l) => { if (l.length > 2 && connues.length < 3) MH.eventail?.(zone.querySelector('.db-une'), l); retenir(l); });
     }
 
     /** Les genres de la source, sous « Découvrir » : rien ne bouge au-dessus. */

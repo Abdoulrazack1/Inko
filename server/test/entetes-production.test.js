@@ -32,6 +32,12 @@ test('production : CSP, HSTS et nosniff sont émis, et le vérificateur ne trouv
     assert.deepStrictEqual(juger(h), []);
 });
 
+test('app de bureau : le canal de Tauri est permis, et nulle part ailleurs', () => {
+    // Sans lui, un fichier ouvert par double-clic arrivait en liste de nombres, illisible.
+    assert.match(entetesSous({ APP_VERSION: '2.9.0' })['content-security-policy'], /connect-src [^;]*ipc: http:\/\/ipc\.localhost/);
+    assert.doesNotMatch(entetesSous({ NODE_ENV: 'production' })['content-security-policy'], /ipc/);
+});
+
 test('développement : pas de CSP — c’est ce que le vérificateur doit signaler sur une instance publique', () => {
     const h = entetesSous({ NODE_ENV: 'development' });
     assert.strictEqual(h['content-security-policy'], undefined);

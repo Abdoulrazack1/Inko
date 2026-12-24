@@ -17,6 +17,7 @@
 'use strict';
 const { escapeId } = require('mysql2');
 const { pool } = require('../config/db');
+const { transactionPerdue } = require('./transaction');
 
 // Ce qui reste attaché à CETTE installation, ou n'a plus d'usage.
 const EXCLUES = new Set([
@@ -184,6 +185,9 @@ async function importer(uid, photo, cx = pool) {
                 if (t === 'comments') commentaires.set(l.id, r.insertId);
                 n++;
             } catch (e) {
+                // La base a tout annulé : passer à la ligne suivante perdait les
+                // séries déjà rendues, et l'import se disait réussi.
+                if (transactionPerdue(e)) throw e;
                 // Une ligne abîmée n'emporte pas le reste ; elle est comptée à part.
                 rendu[t + '_ignorees'] = (rendu[t + '_ignorees'] || 0) + 1;
                 ecarter(t, index, e);
@@ -206,7 +210,7 @@ async function importer(uid, photo, cx = pool) {
                     + ` ON DUPLICATE KEY UPDATE ${presentes.filter(c => !def.pk.includes(c)).map(c => `${escapeId(c)} = VALUES(${escapeId(c)})`).join(', ') || 'list_id = list_id'}`,
                     [liste, ...presentes.map(c => valeur(l[c], def.json.has(c)))]);
                 n++;
-            } catch (e) { rendu.list_items_ignorees = (rendu.list_items_ignorees || 0) + 1; ecarter('list_items', index, e); }
+            } catch (e) { if (transactionPerdue(e)) throw e; rendu.list_items_ignorees = (rendu.list_items_ignorees || 0) + 1; ecarter('list_items', index, e); }
         }
         rendu.list_items = n;
     }

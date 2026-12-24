@@ -15,6 +15,12 @@ const pool = mysql.createPool({
     decimalNumbers:     true,
 });
 
+// MariaDB 11.6 et plus annule une transaction dès qu'une ligne lue a changé
+// entre-temps (erreur 1020). Tout Inko est écrit pour la règle d'avant, celle de
+// MySQL : la dernière écriture gagne. Ailleurs le réglage n'existe pas : le refus
+// ne gêne rien.
+pool.on('connection', (c) => { /** @type {any} */ (c).query('SET SESSION innodb_snapshot_isolation = OFF', () => {}); });
+
 async function ping() {
     const conn = await pool.getConnection();
     try { await conn.query('SELECT 1'); }
