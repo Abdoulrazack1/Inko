@@ -231,7 +231,15 @@
             window.MHBarre.volets(panel, volet, (id) => { volet = id; });
             panel.querySelector('.ns-papiers .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
             panel.querySelectorAll('input[type="range"]').forEach((r) => window.MHBarre.jauge(r));
-            const retirer = () => panel.remove();
+            // Au clavier, on entre dans les réglages, et on revient d'où on vient.
+            const avant = /** @type {HTMLElement|null} */ (document.activeElement);
+            panel.tabIndex = -1;
+            panel.focus({ preventScroll: true });
+            const retirer = () => {
+                const dedans = panel.contains(document.activeElement);
+                panel.remove();
+                if (dedans && avant?.isConnected) avant.focus({ preventScroll: true });
+            };
             // Le retour d'Android referme la feuille, il ne quitte pas le chapitre.
             fermerReglages = MH.surcouche ? MH.surcouche(retirer) : retirer;
             panel.querySelector('#nsClose').addEventListener('click', () => fermerReglages());

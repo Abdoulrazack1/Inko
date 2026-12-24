@@ -47,7 +47,7 @@ function fondre(resultats) {
     try { base = JSON.parse(fs.readFileSync(SORTIE, 'utf8')); } catch (e) { /* première passe */ }
     for (const r of resultats.filter(Boolean)) {
         for (const nom of Object.keys(r.sondes)) {
-            base.sondes[nom] = r.sondes[nom];
+            base.sondes[nom] = { ...r.sondes[nom], le: new Date().toISOString() };
             base.trouvailles = base.trouvailles.filter(f => f.sonde !== nom).concat(r.trouvailles.filter(f => f.sonde === nom));
         }
     }

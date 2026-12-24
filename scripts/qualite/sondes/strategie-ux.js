@@ -64,17 +64,34 @@ function rassembler() {
         sondes: [...new Set([...Object.keys(tout.sondes), ...deUx])],
         trouvailles: tout.trouvailles.filter(x => !deUx.has(x.sonde)).concat(ux.trouvailles),
         dates: { ux: ux.date || null, campagne: tout.date || null },
+        relevesLe: Object.fromEntries(Object.entries(tout.sondes).map(([nom, s]) => [nom, s.le || null])),
     };
 }
 
 const barre = (n) => (n === null ? '—' : '█'.repeat(Math.round(n / 5)).padEnd(20, '·') + ' ' + String(n).padStart(3));
 
+/** Les dimensions qui passent avant tout nouvel écran. */
+function sousLaCible(etat) {
+    const l = Object.values(etat.dimensions).filter((d) => d.note !== null && d.note < N.CIBLE).sort((a, b) => a.note - b.note).map((d) => d.nom);
+    return l.length ? `Au-dessous, à travailler d'abord : ${l.join(', ')}.` : 'Toutes l\'atteignent.';
+}
+
+/** Les relevés plus vieux que quinze jours, parmi ceux qui comptent dans une note. */
+function anciens(etat) {
+    const limite = Date.now() - 15 * 86400000;
+    const comptees = new Set(Object.values(N.DIMENSIONS).flatMap((d) => d.sondes));
+    return Object.entries(etat.relevesLe || {}).filter(([nom, le]) => comptees.has(nom) && (!le || Date.parse(le) < limite)).map(([nom]) => nom);
+}
+
 function rapport(etat, ecart, journal) {
+    const vieux = anciens(etat);
     const l = ['# Expérience d\'Inko — rapport', '', `Produit par \`scripts/qualite/sondes/strategie-ux.js\`. Relevés d'expérience : ${(etat.dates.ux || '—').slice(0, 16).replace('T', ' ')} ; campagne générale : ${(etat.dates.campagne || '—').slice(0, 16).replace('T', ' ')} (UTC).`, '',
         `## Note d'ensemble : ${etat.globale === null ? '—' : etat.globale + ' / 100'}${ecart ? ` (${ecart.globale >= 0 ? '+' : ''}${ecart.globale} depuis la référence)` : ''}`, '',
         'Une note mesure ce que les sondes savent voir, pas la qualité ressentie : elle sert à comparer deux états et à ordonner le travail. Calcul : voir `STRATEGIE-UX.md`.', '',
-        '| Dimension | Note | Écart | Familles de défauts | Sondes manquantes |', '|---|---:|---:|---:|---|',
-        ...Object.entries(etat.dimensions).sort((a, b) => (a[1].note ?? 101) - (b[1].note ?? 101)).map(([k, d]) => `| ${d.nom} | ${d.note ?? '—'} | ${ecart && ecart.notes[k] !== undefined ? (ecart.notes[k] > 0 ? '+' : '') + ecart.notes[k] : '·'} | ${d.chantiers} | ${d.sondesAbsentes.join(', ') || '·'} |`),
+        `Cible : ${N.CIBLE} pour chaque dimension. ${sousLaCible(etat)}`, '',
+        ...(vieux.length ? [`Repris d'une campagne plus ancienne, à rejouer pour une note exacte : ${vieux.join(', ')}.`, ''] : []),
+        '| Dimension | Note | Cible | Écart | Familles de défauts | Sondes manquantes |', '|---|---:|---:|---:|---:|---|',
+        ...Object.entries(etat.dimensions).sort((a, b) => (a[1].note ?? 101) - (b[1].note ?? 101)).map(([k, d]) => `| ${d.nom} | ${d.note ?? '—'} | ${d.note === null ? '—' : d.note >= N.CIBLE ? 'atteinte' : `encore ${N.CIBLE - d.note}`} | ${ecart && ecart.notes[k] !== undefined ? (ecart.notes[k] > 0 ? '+' : '') + ecart.notes[k] : '·'} | ${d.chantiers} | ${d.sondesAbsentes.join(', ') || '·'} |`),
         '', '## Pages, de la plus abîmée à la mieux tenue', '', '| Page | Note | Familles | dont graves |', '|---|---:|---:|---:|',
         ...Object.entries(etat.pages).sort((a, b) => a[1].note - b[1].note).map(([p, v]) => `| ${p} | ${v.note} | ${v.chantiers} | ${v.graves} |`), ''];
     const VAGUES = { 1: 'Vague 1 — grave et rapide : à faire d\'abord', 2: 'Vague 2 — le reste du grave et les gains faciles', 3: 'Vague 3 — chantiers moyens', 4: 'Vague 4 — finitions' };
@@ -98,7 +115,7 @@ async function principal() {
     // ── 2. NOTER ──
     titre('2/7  NOTER');
     const releves = rassembler();
-    const etat = { ...N.noter(releves.trouvailles, releves.sondes), dates: releves.dates };
+    const etat = { ...N.noter(releves.trouvailles, releves.sondes), dates: releves.dates, relevesLe: releves.relevesLe };
     for (const d of Object.values(etat.dimensions)) console.log(`  ${d.nom.padEnd(30)} ${barre(d.note)}`);
     console.log(`  ${'ENSEMBLE'.padEnd(30)} ${barre(etat.globale)}`);
     // ── 3. COMPARER ──

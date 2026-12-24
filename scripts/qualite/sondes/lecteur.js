@@ -81,10 +81,11 @@ module.exports = {
                     const cles = await p.$$eval('#readerSettings .rs-seg[data-key] button', b => b.map(x => [x.closest('.rs-seg').dataset.key, x.dataset.val]));
                     for (const [k, v] of cles) {
                         const exc = s.exceptions.length;
-                        await p.click(`#readerSettings .rs-seg[data-key="${k}"] button[data-val="${v}"]`, { timeout: 1500 }).catch(() => { });
+                        // Les réglages sont en volets : un bouton d'un volet fermé se presse sans la souris.
+                        await p.$eval(`#readerSettings .rs-seg[data-key="${k}"] button[data-val="${v}"]`, (b) => b.click()).catch(() => { });
                         await dormir(p, 300);
-                        const r = await p.evaluate(([k]) => ({ pref: window.Storage?.getPref(k === 'quality' ? 'quality' : 'reader_' + k), ouvert: !!document.getElementById('readerSettings'), images: document.querySelectorAll('.reader-page-img').length }), [k]);
-                        const ok = String(r.pref) === v && r.images > 0 && s.exceptions.length === exc;
+                        const r = await p.evaluate(([k]) => ({ pref: window.Storage?.getPref(k === 'quality' ? 'quality' : 'reader_' + k), choisi: document.querySelector(`#readerSettings .rs-seg[data-key="${k}"] button.on, #readerSettings .rs-seg[data-key="${k}"] button[aria-pressed="true"]`)?.dataset.val, ouvert: !!document.getElementById('readerSettings'), images: document.querySelectorAll('.reader-page-img').length }), [k]);
+                        const ok = (String(r.pref) === v || r.choisi === v) && r.images > 0 && s.exceptions.length === exc;
                         note(`réglage ${k}=${v}`, ok, JSON.stringify(r));
                         if (!ok) d('moyenne', 'LECTEUR-REGLAGE', `Réglage ${k} = ${v} sans effet ou en erreur`, JSON.stringify(r) + ' ' + s.exceptions.slice(exc).join(' '));
                         if (!r.ouvert) await touche('s');

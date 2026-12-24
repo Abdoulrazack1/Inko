@@ -102,7 +102,9 @@ module.exports = {
             await essai('export → import : les favoris font l’aller-retour (le reste : sonde integrite)', async () => {
                 const ex = await A('GET', '/me/export'); if (ex.statut !== 200) return `export ${ex.statut}`;
                 const avant = JSON.stringify((await A('GET', '/me/favorites')).json).length;
-                const im = await A('POST', '/me/import', ex.json);
+                let im = await A('POST', '/me/import', ex.json);
+                // Les étapes d'avant ont usé le compte d'écritures de la minute.
+                if (im.statut === 429) { await new Promise((r) => setTimeout(r, 61000)); im = await A('POST', '/me/import', ex.json); }
                 const apres = JSON.stringify((await A('GET', '/me/favorites')).json).length;
                 return (ok(im) && Math.abs(avant - apres) < avant * 0.05) || `import ${im.statut}, taille ${avant} → ${apres}`;
             });
@@ -115,6 +117,9 @@ module.exports = {
             if (!codes[429]) ctx.trouver({ gravite: 'haute', id: 'FLUX-PAS-DE-LIMITE-CONNEXION', categorie: 'sécurité', titre: '40 connexions ratées consécutives : aucune n\'est limitée (429)', detail: JSON.stringify(codes), correctif: 'authLimiter à vérifier (clé IP, fenêtre, plafond) ; essentiel dès que l\'instance est exposée (Docker/Caddy).', effort: 'S' });
             // ── suppression de compte : tout disparaît ──
             await essai('suppression de compte : cascade complète', async () => {
+                // OPS-09 : le dernier administrateur ne peut pas partir. On en nomme un autre d'abord.
+                const seul = await A('POST', '/auth/delete', { password: mdp }); if (seul.statut !== 409) return `le dernier administrateur a pu partir (statut ${seul.statut})`;
+                await admin.query("UPDATE users SET role = 'admin' WHERE username = 'sonde2'");
                 const d = await A('POST', '/auth/delete', { password: mdp }); if (!ok(d)) return `statut ${d.statut} ${String(d.texte).slice(0, 100)}`;
                 const [[r]] = await admin.query('SELECT (SELECT COUNT(*) FROM favorites WHERE manga_id LIKE "sonde%" OR manga_id LIKE "masse%") AS f, (SELECT COUNT(*) FROM progress) AS p, (SELECT COUNT(*) FROM read_chapters) AS r, (SELECT COUNT(*) FROM events WHERE user_id NOT IN (SELECT id FROM users)) AS e');
                 return (r.f + r.p + r.r + r.e === 0) || `restes après suppression : favoris ${r.f}, progression ${r.p}, chapitres ${r.r}, événements ${r.e}`;

@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Passer en thème clair": "Switch to light theme",
+    "Passer en thème sombre": "Switch to dark theme",
     "CSS et script personnels…": "Personal CSS and script…",
     "CSS et script personnels": "Personal CSS and script",
     "Tout remettre à zéro": "Reset everything",
@@ -5550,6 +5552,16 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Encore ([\\d\\s.,k]+) chapitres$", "$1 chapters to go"],
+      ["^Encore 1 chapitre$", "1 chapter to go"],
+      ["^Encore ([\\d\\s.,k]+) favoris?$", "$1 favourite(s) to go"],
+      ["^Encore ([\\d\\s.,k]+) avis$", "$1 rating(s) to go"],
+      ["^Encore ([\\d\\s.,k]+) jours? d’affilée$", "$1 day(s) in a row to go"],
+      ["^Encore ([\\d\\s.,k]+) jours? de lecture$", "$1 reading day(s) to go"],
+      ["^Encore ([\\d\\s.,k]+) séries$", "$1 series to go"],
+      ["^Encore 1 série$", "1 series to go"],
+      ["^Encore ([\\d\\s.,k]+) sources?$", "$1 source(s) to go"],
+      ["^Encore ([\\d\\s.,k]+) romans?$", "$1 novel(s) to go"],
       ["^Ton script s’est arrêté : (.+)$", "Your script stopped: $1"],
       ["^Retirer « ?(.*?) ?» de « À lire ensuite »$", "Remove “$1” from “Read next”"],
       ["^Trier par : (.+), ordre inversé$", "Sort by: $1, reversed"],

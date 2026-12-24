@@ -645,7 +645,7 @@
             ${eus === tous.length ? MH.html`<p class="st-note">Tu les as tous débloqués.</p>` : MH.html`<ul class="st-succes">${window.MHSucces.prochains(tous).map((b) => MH.html`<li>
                 <span class="so-anneau" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/>${b.val ? MH.html`<circle class="so-fait" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${Math.round((b.val / b.but) * 100)} 100"/>` : ''}</svg><b>${MH.brut(MH.icon(b.ico, 26))}</b></span>
                 <strong>${b.name}</strong><span>${MH.nombre(b.val)} / ${MH.nombre(b.but)}</span>
-                <small>Encore ${MH.nombre(b.but - b.val)} ${b.unite}</small></li>`)}</ul>`}
+                <small>Encore ${MH.nombre(b.but - b.val)} ${b.unite.replace('(s)', b.but - b.val > 1 ? 's' : '')}</small></li>`)}</ul>`}
         </div>`;
     }
 

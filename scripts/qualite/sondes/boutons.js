@@ -130,8 +130,8 @@ module.exports = {
                             const petits = liste.filter(c => (c.l < 32 || c.h < 32) && !c.desactive && c.tag !== 'a' || ((c.l < 24 || c.h < 24) && c.tag === 'a' && c.nom));
                             if (petits.length > 4) ctx.trouver({ gravite: 'basse', id: 'BTN-CIBLE-PETITE', categorie: 'mobile', titre: `${f} : ${petits.length} cibles tactiles trop petites (< 32 px)`, fichier: f, detail: petits.slice(0, 8).map(c => `${c.nom || c.tag} ${c.l}×${c.h}`).join('\n'), correctif: 'Zone tactile ≥ 44×44 (padding ou ::before invisible).', effort: 'M' });
                         }
-                        // liens : vides, ancres mortes (l'aide et la référence de l'API ouvrent leurs sujets elles-mêmes)
-                        const parAdresse = /^(aide|reference-api)\.html$/.test(f);
+                        // liens : vides, ancres mortes (l'aide, la référence de l'API et les Paramètres ouvrent leurs sujets eux-mêmes)
+                        const parAdresse = /^(aide|reference-api|parametres)\.html$/.test(f);
                         for (const c of liste.filter(c => c.tag === 'a')) {
                             if (c.href === '#' || /^javascript:/i.test(c.href) || c.href === '') ctx.trouver({ gravite: 'basse', id: 'LIEN-VIDE', categorie: 'bug', titre: `${f} : lien « ${c.nom} » sans destination (${c.href || 'href vide'})`, fichier: f, effort: 'S' });
                             else if (!parAdresse && c.href.startsWith('#') && c.href.length > 1) { const ok = await page.evaluate((id) => !!document.getElementById(id) || !!document.getElementsByName(id)[0], c.href.slice(1)); if (!ok) ctx.trouver({ gravite: 'moyenne', id: 'LIEN-ANCRE-MORTE', categorie: 'bug', titre: `${f} : l'ancre ${c.href} (« ${c.nom} ») n'existe pas`, fichier: f, effort: 'S' }); }
@@ -176,6 +176,8 @@ module.exports = {
                                 rel.clics++;
                                 try { await page.mouse.click(etat.x, etat.y); } catch (e) { continue; }
                                 await page.waitForTimeout(650);
+                                // Machine chargée : une fenêtre ou une page peut mettre plus d'une demi-seconde à venir.
+                                if (page.url() === avant.url && evt.reqs === avant.reqs && !(await page.evaluate(() => window.__sondeMut).catch(() => 1))) await page.waitForTimeout(1500);
                                 const apres = await page.evaluate(() => ({ mut: window.__sondeMut || 0, dial: document.querySelectorAll('[role=dialog],[aria-modal="true"],dialog[open],.mh-modal,.mh-feuille,.mh-overlay').length, avant: window.__sondeDialAvant, y: scrollY })).catch(() => ({ mut: 0, dial: 0, avant: 0, y: 0 }));
                                 const effet = {
                                     nav: page.url() !== avant.url, mut: apres.mut, dialogue: apres.dial > apres.avant, reqs: evt.reqs - avant.reqs, ko: evt.ko.slice(avant.ko), erreurs: evt.console.slice(avant.con).concat(evt.exceptions.slice(avant.exc)),

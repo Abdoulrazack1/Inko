@@ -40,7 +40,9 @@ module.exports = {
                             const parent = e.parentElement && getComputedStyle(e.parentElement);
                             const marqueP = !!parent && ((parent.outlineStyle !== 'none' && parseFloat(parent.outlineWidth) > 0) || parent.boxShadow !== 'none');
                             let opacite = 1; for (let a = e; a && a !== document.documentElement; a = a.parentElement) opacite *= +getComputedStyle(a).opacity;
-                            const visible = r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && opacite > .05 && r.bottom > 0 && r.right > 0 && r.left < innerWidth && r.top < innerHeight;
+                            // Un champ transparent posé sur son étiquette : c'est elle qu'on voit, et elle porte la marque.
+                            const etiquette = marqueP && e.parentElement.matches('label') && e.matches('input') ? +getComputedStyle(e.parentElement).opacity : 0;
+                            const visible = r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && Math.max(opacite, etiquette) > .05 && r.bottom > 0 && r.right > 0 && r.left < innerWidth && r.top < innerHeight;
                             const k = e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/)[0] : '') + ' ' + (e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || '').trim().replace(/\s+/g, ' ').slice(0, 30);
                             return { k, marque: marque || marqueP, visible, id: [...document.querySelectorAll('*')].indexOf(e) };
                         });

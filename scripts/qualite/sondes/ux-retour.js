@@ -25,8 +25,12 @@ module.exports = {
                 await c.route('**/api/**', async (route) => { const q = route.request(); if (q.method() === 'GET') return route.fallback(); ecritures.push({ m: q.method(), u: new URL(q.url()).pathname, c: q.postData() || '', t: Date.now() }); await new Promise(r => setTimeout(r, 1500)); return route.fallback(); });
                 const p = await c.newPage(); const s = E.surveiller(p);
                 const aller = async () => { await p.goto(`${b.J.url}/${url}`, { waitUntil: 'load', timeout: 25000 }); await U.stabiliser(p); await U.outiller(p); await p.evaluate(() => [...document.querySelectorAll('button:not([disabled]),[role=button],[role=tab],input[type=submit]')].filter(e => window.__ux.vis(e) && !window.__ux.hors(e)).forEach((e, i) => e.setAttribute('data-ux', i))); };
+                // Ce que la page envoie d'elle-même en s'ouvrant n'est pas la réponse à un appui.
+                const dElleMeme = new Set(), cle = (e) => `${e.m} ${e.u}`;
                 try {
                     await aller();
+                    await p.waitForTimeout(2000);
+                    ecritures.forEach((e) => dElleMeme.add(cle(e)));
                     const boutons = await p.$$eval('[data-ux]', l => l.map(e => ({ i: e.getAttribute('data-ux'), nom: ((e.getAttribute('aria-label') || '') || e.textContent || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 44) })));
                     const uniques = [...new Map(boutons.map(x => [x.nom.replace(/«.*»|\d+/g, ''), x])).values()].slice(0, 22);
                     for (const x of uniques) {
@@ -46,7 +50,7 @@ module.exports = {
                         await p.waitForTimeout(650);
                         const r = await p.evaluate((i) => { const e = document.querySelector(`[data-ux="${i}"]`); const attente = [...document.querySelectorAll('[aria-busy="true"],[class*=spinner],[class*=loading],[class*=chargement]')].some(x => x.getClientRects().length); const confirme = [...document.querySelectorAll('.mh-modal,[role=alertdialog],[aria-modal="true"]')].some(x => x.getClientRects().length && getComputedStyle(x).visibility !== 'hidden'); const annulable = !!document.querySelector('.undo-bar'); const message = [...document.querySelectorAll('[class*=toast],[role=status],[role=alert]')].filter(x => x.getClientRects().length).map(x => x.textContent.trim()).filter(Boolean).join(' | ').slice(0, 120); return { premier: window.__r && window.__r.premier, occupe: !!e && (e.disabled || e.getAttribute('aria-busy') === 'true' || /…|\.\.\./.test(e.textContent)) || attente, confirme, annulable, message }; }, x.i).catch(() => null);
                         if (!r) { await aller(); continue; }
-                        const envois = ecritures.slice();
+                        const envois = ecritures.filter((e) => !dElleMeme.has(cle(e)));
                         releves.push({ page: f, bouton: x.nom, delai: r.premier === null ? null : Math.round(r.premier), envois: envois.length, occupe: r.occupe, confirme: r.confirme, annulable: r.annulable });
                         if (r.premier !== null && r.premier > 200) T(r.premier > 450 ? 'moyenne' : 'basse', 'UX-RET-LENT', `${f} : « ${x.nom} » met ${Math.round(r.premier)} ms à répondre à l'écran`, '', 'Changer l\'état du bouton avant tout travail ou appel.', { fichier: f });
                         if (envois.length && !r.occupe && !r.confirme && !r.message && !r.annulable) T('moyenne', 'UX-RET-SANS-ATTENTE', `${f} : « ${x.nom} » envoie au serveur sans rien annoncer pendant l'attente`, `${envois[0].m} ${envois[0].u} — 1,5 s de latence simulée, 650 ms après l'appui : bouton actif, aucun indicateur, aucun message.`, 'Bouton occupé (disabled, aria-busy) ou mise à jour immédiate de l\'écran.', { fichier: f });

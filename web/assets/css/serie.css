@@ -737,6 +737,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   background: var(--bg2); border: 1px solid var(--border2); border-radius:  var(--r-carte);
   box-shadow: var(--e-flottant);
   animation: serie-pop-in .14s ease-out;
+  max-height: var(--place, none); overflow-y: auto; overscroll-behavior: contain;
 }
 .serie-pop--right { left: auto; right: 0; }
 @keyframes serie-pop-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
@@ -762,7 +763,7 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
 @media (max-width: 560px) {
   /* Au-dessus de la barre du bas : elle cachait la fin du menu. Doublée pour
      Android 8, qui jette env(). */
-  .serie-pop { position: fixed; z-index: 96; left: 12px; right: 12px; top: auto; bottom: 76px; min-width: 0;
+  .serie-pop { position: fixed; z-index: 96; left: 12px; right: 12px; top: auto; bottom: 76px; min-width: 0; max-height: 70vh;
     bottom: calc(var(--mh-barre-onglets, 64px) + var(--zone-bas) + 12px); }
   .serie-pop-item { min-height: 44px; }
   .serie-actions .btn-reprise { flex: 1 1 100%; min-width: 0; padding-inline: var(--sp-4); white-space: normal; }
