@@ -144,7 +144,7 @@
     }
     /** Sans ce qui est vide : le PC garde alors sa valeur par défaut. */
     const plein = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''));
-    const signetsDuTelephone = () => (ML._etat().bookmarks || []).slice().reverse().map(({ id: _id, at: _at, ...b }) => ({ m: 'POST', c: '/me/bookmarks', b: plein(b) }));
+    const signetsLocaux = () => (ML._etat().bookmarks || []).slice().reverse().map(({ id: _id, at: _at, ...b }) => ({ m: 'POST', c: '/me/bookmarks', b: plein(b) }));
     // État complet du téléphone, en opérations — pour la première fois.
     function operationsInitiales() {
         const s = ML._etat();
@@ -162,7 +162,7 @@
         for (const [m, p] of Object.entries(s.progress || {})) ops.push({ m: 'PUT', c: '/me/progress/' + encodeURIComponent(m), b: { ...p, clientAt: p.updatedAt } });
         for (const [m, l] of Object.entries(s.readChapters || {})) if (l.length) ops.push({ m: 'POST', c: '/me/read-chapters/bulk', b: { mangaId: m, chapters: l.map(x => ({ chapterId: x.chapterId, chapter: x.chapter })) } });
         for (const n of (s.notes || []).slice().reverse()) if (String(n.id).startsWith('l')) ops.push({ m: 'POST', c: '/me/notes', b: n, idLocal: n.id });
-        ops.push(...signetsDuTelephone());
+        ops.push(...signetsLocaux());
         // Une liste faite au téléphone porte un identifiant local : ses séries le citent, il est remplacé au retour du PC.
         for (const l of s.lists || []) if (String(l.id).startsWith('l')) {
             ops.push({ m: 'POST', c: '/me/lists', b: plein({ name: l.name, description: l.description, rules: l.rules }), idLocal: l.id });
@@ -218,7 +218,7 @@
             poserEtat({ premiere: true, signets: true });
         } else if (!etat().signets) {
             // Déjà appairé avant que les signets ne voyagent : ceux du téléphone partent avant de recevoir ceux du PC.
-            boite = [...signetsDuTelephone(), ...boite];
+            boite = [...signetsLocaux(), ...boite];
             ecrireJson(CLE_BOITE, boite);
             poserEtat({ signets: true });
         }
