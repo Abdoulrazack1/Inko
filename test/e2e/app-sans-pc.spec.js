@@ -182,6 +182,23 @@ test('le nom et la photo du profil se choisissent sans PC, et restent', async ({
     await ctx.close();
 });
 
+test('la copie faite par le téléphone se restaure sur le téléphone', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/parametres.html`);
+    const copie = await page.evaluate(async () => {
+        await API.ready;
+        await API.me.addFavorite('11', { title: 'Candide', source: 'wikisource' });
+        const c = await API.me.exportData();
+        await API.me.removeFavorite('11');
+        return JSON.stringify(c);
+    });
+    await page.locator('#importFile').setInputFiles({ name: 'inko.json', mimeType: 'application/json', buffer: Buffer.from(copie) });
+    await expect(page.locator('#mh-toasts').filter({ hasText: '1 favoris' })).toBeVisible();
+    await page.goto(`${base}/bibliotheque.html`);
+    await expect(page.locator('main')).toContainText('Candide');
+    await ctx.close();
+});
+
 test('une page qui demande un PC le dit, et mène à l’écran qui le connecte', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     for (const nom of ['clubs', 'profils', 'reference-api']) {

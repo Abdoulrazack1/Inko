@@ -1257,7 +1257,7 @@
                     if (phrase === null) return;
                     data = await window.MH.sauvegardeChiffree.dechiffrer(data, phrase);
                 }
-                if (!data || (!data.favorites && !data.library && !data.progress)) {
+                if (!data || (!data.donnees && !data.tables && !data.favorites && !data.library && !data.progress)) {
                     toast('Fichier invalide'); return;
                 }
                 const r = await API.me.importData(data);

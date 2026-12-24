@@ -36,6 +36,7 @@ function charger({ stockageCasse = false } = {}) {
             configurable: true,
         });
     }
+    w.MH = { charger: async (f) => w.eval(fs.readFileSync(path.join(ROOT, 'web', f), 'utf8')) };
     w.eval(SRC);
     return w.INKO_MOI_LOCAL;
 }
@@ -165,15 +166,52 @@ test('les statistiques se disent locales', () => {
     assert.equal(s.local, true, 'l’interface doit pouvoir dire d’où viennent ces chiffres');
 });
 
-test('l’import FUSIONNE — il n’efface pas ce qui a été lu depuis', () => {
+test('l’import FUSIONNE — il n’efface pas ce qui a été lu depuis', async () => {
     const M = charger();
     M.repondre('POST', '/me/favorites', { mangaId: 'recent', title: 'Ajouté depuis' });
-    M.repondre('POST', '/me/import', {
+    await M.repondre('POST', '/me/import', {
         donnees: { favorites: [{ mangaId: 'ancien', title: 'De la sauvegarde' }], progress: { x: { chapter: 3 } } },
     });
     const favs = M.repondre('GET', '/me/favorites').map((f) => f.mangaId).sort();
     assert.deepEqual(favs, ['ancien', 'recent'], 'les deux doivent survivre');
     assert.equal(M.repondre('GET', '/me/progress').x.chapter, 3);
+});
+
+test('restaurer : le plus récent gagne, rien n’est oublié, rien n’est doublé (MOB-22)', async () => {
+    const M = charger(), clair = (x) => JSON.parse(JSON.stringify(x)), hier = '2026-01-02T10:00:00Z', s = M._etat();
+    M.repondre('POST', '/me/favorites', { mangaId: 'a', title: 'A' });
+    M.repondre('PUT', '/me/progress/a', { chapterId: 'c9', chapter: 9, page: 4, clientAt: '2026-06-01T10:00:00Z' });
+    M.repondre('POST', '/me/read-chapters', { mangaId: 'a', chapterId: 'c9', chapter: 9 });
+    M.repondre('PUT', '/me/library/a', { status: 'completed' });
+    s.tempsLecture = { '2026-01-02': 300, '2026-06-01': 60 };
+    const copie = clair(M.repondre('GET', '/me/export'));
+    Object.assign(copie.donnees, {
+        progress: { a: { chapterId: 'c3', chapter: 3, updatedAt: hier }, b: { chapterId: 'x', chapter: 1, updatedAt: hier } },
+        readChapters: { a: [{ chapterId: 'c3', chapter: 3 }, { chapterId: 'c9', chapter: 9 }] },
+        library: { a: { status: 'reading', updatedAt: hier } }, tempsLecture: { '2026-01-02': 100, '2026-01-03': 40 },
+        tomes: { a: { mangaId: 'a', title: 'A', total: 5, tomes: [{ numero: 1 }] } }, datesLecture: { a: { debut: '2026-01-01', fin: null, relectures: 1 } }, notifWatch: { a: true },
+        notes: [{ id: 'l1', mangaId: 'a', body: 'Vu' }, null, 'rien'], profil: { username: 'Mina', photo: 'https://ailleurs.test/x.png' }, ratings: { a: { rating: 8 }, b: { rating: 99 } },
+    });
+    const r = await M.repondre('POST', '/me/import', copie);
+    assert.equal(r.imported.favorites, 0);
+    assert.equal(s.progress.a.chapterId, 'c9', 'la position d’aujourd’hui reste');
+    assert.equal(s.progress.b.chapterId, 'x');
+    assert.deepEqual(clair(s.readChapters.a.map((x) => x.chapterId)).sort(), ['c3', 'c9']);
+    assert.equal(s.library.a.status, 'completed');
+    assert.deepEqual(clair(s.tempsLecture), { '2026-01-02': 300, '2026-06-01': 60, '2026-01-03': 40 });
+    assert.deepEqual([s.tomes.a.tomes.length, s.datesLecture.a.debut, s.notifWatch.a, s.notes.length, s.ratings.a.rating, s.ratings.b], [1, '2026-01-01', true, 1, 8, undefined]);
+    assert.deepEqual(clair(s.profil), { username: 'Mina' }, 'une photo d’un autre site n’entre pas');
+    const une = JSON.stringify(s);
+    await M.repondre('POST', '/me/import', copie);
+    assert.equal(JSON.stringify(M._etat()), une, 'deux fois la même copie : rien ne bouge');
+});
+
+test('une copie trop lourde est refusée, et rien ne change', async () => {
+    const M = charger();
+    M.repondre('POST', '/me/favorites', { mangaId: 'a' });
+    const avant = JSON.stringify(M._etat()), notes = [{ id: 'l1', mangaId: 'a', body: 'x'.repeat(6e6) }];
+    await assert.rejects(M.repondre('POST', '/me/import', { donnees: { notes } }), /Rien n’a été changé/);
+    assert.equal(JSON.stringify(M._etat()), avant);
 });
 
 test('l’export rend tout, et se déclare local', () => {

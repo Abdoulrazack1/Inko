@@ -229,6 +229,19 @@ test('une note donnée loin du PC part vers lui, et celles du PC arrivent (MBM-0
     assert.deepEqual(Object.keys(ML._etat().ratings), ['pc-1']);
 });
 
+test('une copie rendue au téléphone relié repart vers le PC avant de recevoir (MOB-22)', async () => {
+    const { w, ML, S, pc } = telephone();
+    w.MH = { ...(w.MH || {}), charger: async (f) => w.eval(lire(f.replace('assets/js/', ''))) };
+    await S.synchroniser();
+    pc.recus.length = 0;
+    assert.equal(ML.repondre('POST', '/me/import', { tables: {} }), ML.ABSENT, 'la copie d’un PC va au PC');
+    assert.equal(ML.repondre('GET', '/me/export'), ML.ABSENT);
+    await ML.repondre('POST', '/me/import', { donnees: { favorites: [{ mangaId: 'rendue', title: 'Rendue', source: 'mangadex' }] } });
+    await S.synchroniser();
+    assert.ok(pc.recus.some((o) => o.chemin === '/me/favorites' && o.corps.mangaId === 'rendue'));
+    assert.ok(ML.repondre('GET', '/me/favorites').some((f) => f.mangaId === 'rendue'));
+});
+
 test('au premier appairage, catégories, étiquettes, signets et listes du téléphone partent aussi', async () => {
     const { S, pc } = telephone({ donneesLocales: { version: 1,
         favorites: [{ mangaId: 'a', title: 'A', source: 'mangadex', category: 'Voyage', etiquettes: ['prêté'] }, { mangaId: 'b', title: 'B', source: 'mangadex', category: 'Voyage' }],

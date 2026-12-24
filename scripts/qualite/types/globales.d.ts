@@ -101,6 +101,7 @@ interface Window {
     InkoMigrationSeul?: any;
     InkoAnilistSeul?: any;
     InkoImportAdresse?: any;
+    InkoCopie?: any;
     imgFail?: any;
     // Le lecteur, commandé par la manette, la télécommande et les touches de volume.
     goToPage?: any;
