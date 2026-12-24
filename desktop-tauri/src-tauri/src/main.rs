@@ -160,13 +160,16 @@ struct Ouvertures {
     permis: std::sync::Mutex<std::collections::HashSet<std::path::PathBuf>>,
 }
 
-const EXTENSIONS_OUVRABLES: [&str; 9] = ["cbz", "cbr", "cb7", "cbt", "epub", "pdf", "mobi", "azw3", "fb2"];
+// Les mêmes que la page Importer (import.js, LISIBLE) : un test les compare.
+const EXTENSIONS_OUVRABLES: [&str; 20] = ["epub", "pdf", "cbz", "zip", "cbr", "cb7", "cbt", "mobi", "azw", "azw3", "prc", "fb2", "fbz", "txt", "md", "markdown", "docx", "m4b", "m4a", "mp3"];
 const TAILLE_MAX_FICHIER: u64 = 1024 * 1024 * 1024;   // 1 Go : au-delà, on passe par Importer
 
 /// Trie les arguments reçus : liens inko://, fichiers lisibles. Le reste
-/// (options, chemins inconnus) est ignoré.
+/// (options, chemins inconnus) est ignoré. S'il n'y avait qu'un fichier que Inko
+/// ne sait pas lire, la page le dit (« refus ») au lieu de ne rien faire.
 fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String)> {
     let mut sortie = Vec::new();
+    let mut refus = None;
     for a in args {
         if a.len() <= 2048 && a.to_ascii_lowercase().starts_with("inko:") {
             sortie.push(("lien".to_string(), a));
@@ -178,8 +181,11 @@ fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String
             if let Ok(c) = std::fs::canonicalize(p) {
                 sortie.push(("fichier".to_string(), c.to_string_lossy().to_string()));
             }
+        } else if refus.is_none() && p.exists() {
+            refus = p.file_name().map(|n| ("refus".to_string(), n.to_string_lossy().to_string()));
         }
     }
+    if sortie.is_empty() { sortie.extend(refus); }
     sortie
 }
 
@@ -459,7 +465,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let livre = dir.join("Tome 1.CBZ");
         std::fs::write(&livre, b"PK").unwrap();
-        let texte = dir.join("notes.txt");
+        let texte = dir.join("photo.png");
         std::fs::write(&texte, b"x").unwrap();
         let r = ouvertures_de(vec![
             "--flag".to_string(),
@@ -470,7 +476,10 @@ mod tests {
             "inko://serie?id=1".to_string(),
             format!("inko://{}", "x".repeat(3000)),
         ]);
+        let seul = ouvertures_de(vec!["--flag".to_string(), texte.to_string_lossy().to_string()]);
         std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(seul, vec![("refus".to_string(), "photo.png".to_string())]);
+        assert!(ouvertures_de(vec!["--flag".to_string()]).is_empty());
         assert_eq!(r.len(), 2);
         assert_eq!(r[0].0, "fichier");
         assert!(r[0].1.ends_with("Tome 1.CBZ"));

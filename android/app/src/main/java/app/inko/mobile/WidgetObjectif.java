@@ -46,7 +46,8 @@ public class WidgetObjectif extends AppWidgetProvider {
         Widgets.garder(ctx, Widgets.OBJECTIF, d.put("jours", jours).put("dernier", cle).toString());
     }
 
-    static void peindre(Context ctx, AppWidgetManager g, int id) {
+    static void peindre(Context brut, AppWidgetManager g, int id) {
+        Context ctx = Widgets.enLangue(brut);
         JSONObject d = Widgets.donnees(ctx, Widgets.OBJECTIF);
         JSONObject jours = d.optJSONObject("jours");
         int cible = d.optInt("cible", 0), somme = 0;

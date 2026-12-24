@@ -551,7 +551,7 @@
         // On ne se déroute pas si on y est déjà : toucher « Bibliothèque »
         // depuis la bibliothèque provoquerait un rechargement complet pour
         // rien, et ferait perdre le défilement.
-        if (location.pathname.endsWith('/' + page)) return;
+        if ((location.pathname + location.search).endsWith('/' + page)) return;
         window.location.href = page;
     }
 
@@ -638,5 +638,9 @@
         // navigation en cours.
         if (document.readyState === 'complete') suivreRaccourci();
         else window.addEventListener('load', suivreRaccourci);
+        // Inko déjà ouvert : un widget, une notification ou l'icône demande une page.
+        // Au retour à l'écran aussi, si l'annonce est passée pendant la veille.
+        sûr(() => P().InkoRaccourcis?.addListener?.('demande', suivreRaccourci), null);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && document.readyState === 'complete') suivreRaccourci(); });
     }
 })();

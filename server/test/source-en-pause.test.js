@@ -45,6 +45,17 @@ test('une source saine n\'est jamais mise au repos', async () => {
     assert.strictEqual(H.enPause('saine'), 0);
 });
 
+test('des liens périmés ne mettent pas la source au repos ; une liste introuvable, si', async () => {
+    const absent = () => Promise.reject(new Error('Site source indisponible (HTTP 404)'));
+    for (let i = 0; i < 6; i++) {
+        const e = await H.track('perimes', absent, 'texte').catch(x => x);
+        assert.strictEqual(e.status, 404, 'le lien est mort, le hub ne l’est pas');
+    }
+    assert.strictEqual(H.enPause('perimes'), 0);
+    for (let i = 0; i < 4; i++) await assert.rejects(() => H.track('perimes', absent, 'recherche'));
+    assert.ok(H.enPause('perimes') > 0);
+});
+
 test('EXT-12 : la santé exposée dit combien de temps la source reste en pause', async () => {
     for (let i = 0; i < 4; i++) await assert.rejects(() => H.track('panne-c', panne));
     const s = H.snapshot().find(x => x.id === 'panne-c');
