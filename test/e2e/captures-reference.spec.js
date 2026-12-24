@@ -70,7 +70,9 @@ for (const [theme, nom, largeur] of EDITIONS) {
             // suffisait à lui donner une ligne de plus ou de moins.
             await planche.evaluate((e) => {
                 e.style.position = 'relative'; e.style.top = '0px';
-                const y = e.getBoundingClientRect().top + scrollY;
+                // La page se place au 64e de pixel, et tronque : 0,2339 au lieu de
+                // 0,234375 la laissait un cran trop haut, soit une ligne de plus.
+                const y = Math.round((e.getBoundingClientRect().top + scrollY) * 64) / 64;
                 e.style.top = `${Math.ceil(y) - y}px`;
             });
             await expect(planche).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
