@@ -38,6 +38,13 @@ test('la scène attend la page, mais jamais indéfiniment', () => {
     assert.match(lire(...JAVA, 'SceneDemarrage.java'), /!BarresPlugin\.pagePrete && [^;]*DEMARRAGE_MAX_MS/);
 });
 
+test('l’app s’ouvre sur l’accueil, sans passer par la page de redirection', () => {
+    // index.html n'a ni thème ni greffon : la scène partait sans signal et la découvrait, noire.
+    const depart = JSON.parse(lire('capacitor.config.json')).server.appStartPath;
+    assert.equal(depart, '/accueil.html');
+    assert.ok(fs.existsSync(path.join(RACINE, 'web', depart)));
+});
+
 test('aucun commentaire XML ne contient deux tirets : Android refuserait de construire', () => {
     const racine = path.join(RACINE, 'android', 'app', 'src', 'main');
     const fautes = [];

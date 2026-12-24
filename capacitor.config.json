@@ -3,6 +3,7 @@
   "appName": "Inko",
   "webDir": "mobile/www",
   "server": {
+    "appStartPath": "/accueil.html",
     "androidScheme": "http",
     "cleartext": true
   },
