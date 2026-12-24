@@ -316,6 +316,97 @@
     }
 
     /**
+     * Les réglages de la voix, dépliés au-dessus de la barre : vitesse, voix,
+     * hauteur, arrêt. `v` est l'écoute en cours — son moteur, son texte, et de
+     * quoi appliquer ce qu'on touche.
+     */
+    function panneauDeVoix(v) {
+        const puces = (nom, cle, choix, actuel) => `<div class="voix-choix voix-${cle}" role="group" aria-label="${nom}"><span>${nom}</span><div>${choix.map(([v, t]) =>
+            `<button type="button" class="puce" data-${cle}="${v}" aria-pressed="${v === actuel}">${t}</button>`).join('')}</div></div>`;
+        function peindre() {
+            const panneau = v.barre?.querySelector('#voixReglages');
+            if (!panneau || panneau.hidden) return;
+            const r = v.reglages();
+            panneau.innerHTML = puces('Vitesse', 'vitesse', VITESSES.map((x) => [x, fois(x)]), r.vitesse)
+                + `<div class="voix-choix"><label for="voixNom">Voix</label><div class="voix-nom"><select class="champ" id="voixNom" disabled></select></div></div>`
+                + (v.m === v.hub ? '' : puces('Hauteur', 'hauteur', HAUTEURS, r.hauteur))
+                + puces('S’arrêter tout seul', 'arret', MINUTERIES, v.minuterie);
+            panneau.onclick = (e) => {
+                const b = /** @type {HTMLElement} */ (e.target).closest('.puce');
+                if (!b) return;
+                const d = /** @type {HTMLElement} */ (b).dataset, l = v.langue();
+                b.parentElement.querySelectorAll('.puce').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+                if (d.vitesse) window.Storage?.setPref?.('tts_vitesse', d.vitesse);
+                if (d.hauteur) retenirParLangue('tts_hauteur', l, d.hauteur === '1' ? null : Number(d.hauteur));
+                if (d.arret) v.arreter(Number(d.arret)); else v.regler();
+                v.peindreReste();
+            };
+            return listerVoix(panneau.querySelector('.voix-nom'), r);
+        }
+        async function listerVoix(zone, r) {
+            const lister = async (x) => { try { return x ? await x.voix(r.langue) : []; } catch (e) { window.MH?.err?.('voix.js', e); return []; } };
+            const [miennes, siennes] = await Promise.all([lister(v.appareil), v.duHub().then(lister)]);
+            if (!zone.isConnected) return;
+            const choix = zone.querySelector('select');
+            if (!miennes.length && !siennes.length) {
+                const p = document.createElement('p');
+                p.textContent = `Aucune voix « ${r.langue} » sur cet appareil : la lecture prend la plus proche.`;
+                zone.replaceChildren(p);
+            } else {
+                const actuelle = v.m === v.hub ? siennes.find((x) => x.voiceURI === r.voix) : miennes.length ? choisirVoix(miennes, r.langue, r.voix) : null;
+                const options = (l) => l.map((x) => `<option value="${esc(x.voiceURI)}"${x === actuelle ? ' selected' : ''}>${esc(x.nom)}</option>`).join('');
+                const groupe = (nom, l) => (l.length ? `<optgroup label="${esc(nom)}">${options(l)}</optgroup>` : '');
+                choix.innerHTML = (actuelle ? '' : '<option value="" selected disabled>Choisir une voix</option>')
+                    + (siennes.length ? groupe(v.hub.ailleurs ? `Voix de ${v.hub.ailleurs}` : 'Voix du hub', siennes) + groupe('Voix de cet appareil', miennes) : options(miennes));
+                choix.disabled = false;
+                choix.addEventListener('change', async () => {
+                    const avant = v.m;
+                    retenirParLangue('tts_voix', v.langue(), choix.value);
+                    v.choisie();
+                    await v.regler();
+                    if (v.m !== avant && v.barre) { await peindre(); v.barre?.querySelector('#voixNom')?.focus(); }
+                });
+            }
+            if (v.m === v.hub && v.m) await outilsDuHub(zone, r);
+            if (!v.appareil?.installer) return;
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn-ghost'; b.textContent = 'Ajouter une voix';
+            b.addEventListener('click', () => v.appareil.installer().catch(() => dire('Aucun moteur vocal sur ce téléphone')));
+            zone.append(b);
+        }
+        /** Ce que la voix du hub a de plus : dire où part le texte, garder l'audio du chapitre. */
+        async function outilsDuHub(zone, r) {
+            const voix = r.voix.slice(DU_HUB.length), l = [...v.textes];
+            if (v.hub.ailleurs) {
+                const p = document.createElement('p');
+                p.textContent = `Le texte lu est envoyé à ${v.hub.ailleurs}.`;
+                zone.append(p);
+            }
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn btn-secondary btn-sm'; b.dataset.garder = '';
+            const la = await window.MHVoixHub.garde(l, voix);
+            b.disabled = la && !garde;
+            b.textContent = garde ? garde.nom : la ? 'Audio gardé sur cet appareil' : 'Garder l’audio de ce chapitre';
+            b.addEventListener('click', () => { if (garde) garde.abort(); else garder(l, voix); });
+            zone.append(b);
+        }
+        let garde = null;       // l'audio d'un chapitre qui se prépare
+        async function garder(l, voix) {
+            const g = garde = Object.assign(new AbortController(), { nom: '' });
+            const avance = (x) => {
+                g.nom = `Arrêter la préparation : ${Math.floor(x * 100)} %`;
+                const b = v.barre?.querySelector('[data-garder]');
+                if (b) b.textContent = g.nom;
+            };
+            avance(0);
+            try { await window.MHVoixHub.garder({ textes: l, voix, avance, signal: g.signal }); dire('Audio du chapitre gardé sur cet appareil'); }
+            catch (e) { if (!g.signal.aborted) dire(e.status ? e.message : 'L’audio n’a pas pu être gardé'); }
+            finally { garde = null; peindre(); }
+        }
+        return { peindre };
+    }
+
+    /**
      * @param {{
      *   zone: () => HTMLElement|null,
      *   bouton: string,
@@ -437,7 +528,7 @@
             if (!s) return;
             const avant = s;
             s = { etat: e.etat, chapitre: String(e.chapitre), idx: e.idx, position: e.position, fin: e.fin || 0 };
-            if (e.raison === 'hub' && appareil) { secours = true; dire('Le hub ne répond pas : une voix de cet appareil continue'); s.etat = 'joue'; await regler(); peindreReglages(); return; }
+            if (e.raison === 'hub' && appareil) { secours = true; dire('Le hub ne répond pas : une voix de cet appareil continue'); s.etat = 'joue'; await regler(); panneau.peindre(); return; }
             if (s.etat === 'arret') { conclure(e.raison); return; }
             if (s.chapitre !== o.chapitre().id) { if (!passage) await changerDePage(avant); return; }
             if (e.raison) dire(RAISONS[e.raison]);
@@ -520,8 +611,7 @@
                 else m.commande(quoi);
             });
             barre.addEventListener('keydown', (e) => {
-                const panneau = $('#voixReglages');
-                if (e.key !== 'Escape' || panneau.hidden) return;
+                if (e.key !== 'Escape' || $('#voixReglages').hidden) return;
                 e.stopPropagation();
                 deplier();
                 $('[data-tts="reglages"]').focus();
@@ -552,95 +642,18 @@
         }
 
         // ── Ses réglages ──────────────────────────────────────
-        const puces = (nom, cle, choix, actuel) => `<div class="voix-choix voix-${cle}" role="group" aria-label="${nom}"><span>${nom}</span><div>${choix.map(([v, t]) =>
-            `<button type="button" class="puce" data-${cle}="${v}" aria-pressed="${v === actuel}">${t}</button>`).join('')}</div></div>`;
         function deplier() {
-            const panneau = $('#voixReglages'), ouvert = panneau.hidden;
-            panneau.hidden = !ouvert;
+            const zone = $('#voixReglages'), ouvert = zone.hidden;
+            zone.hidden = !ouvert;
             $('[data-tts="reglages"]').setAttribute('aria-expanded', String(ouvert));
-            if (!ouvert) return;
-            peindreReglages();
+            if (ouvert) panneau.peindre();
         }
-        function peindreReglages() {
-            const panneau = $('#voixReglages');
-            if (!panneau || panneau.hidden) return;
-            const r = reglages();
-            panneau.innerHTML = puces('Vitesse', 'vitesse', VITESSES.map((v) => [v, fois(v)]), r.vitesse)
-                + `<div class="voix-choix"><label for="voixNom">Voix</label><div class="voix-nom"><select class="champ" id="voixNom" disabled></select></div></div>`
-                + (m === hub ? '' : puces('Hauteur', 'hauteur', HAUTEURS, r.hauteur))
-                + puces('S’arrêter tout seul', 'arret', MINUTERIES, minuterie);
-            panneau.onclick = (e) => {
-                const b = /** @type {HTMLElement} */ (e.target).closest('.puce');
-                if (!b) return;
-                const d = /** @type {HTMLElement} */ (b).dataset, l = o.langue();
-                b.parentElement.querySelectorAll('.puce').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-                if (d.vitesse) window.Storage?.setPref?.('tts_vitesse', d.vitesse);
-                if (d.hauteur) retenirParLangue('tts_hauteur', l, d.hauteur === '1' ? null : Number(d.hauteur));
-                if (d.arret) { minuterie = Number(d.arret); finMinuterie = Date.now() + minuterie * 60000; m.minuter(minuterie); } else regler();
-                peindreReste();
-            };
-            return listerVoix(panneau.querySelector('.voix-nom'), r);
-        }
-        async function listerVoix(zone, r) {
-            const lister = async (x) => { try { return x ? await x.voix(r.langue) : []; } catch (e) { window.MH?.err?.('voix.js', e); return []; } };
-            const [miennes, siennes] = await Promise.all([lister(appareil), duHub().then(lister)]);
-            if (!zone.isConnected) return;
-            const choix = zone.querySelector('select');
-            if (!miennes.length && !siennes.length) {
-                const p = document.createElement('p');
-                p.textContent = `Aucune voix « ${r.langue} » sur cet appareil : la lecture prend la plus proche.`;
-                zone.replaceChildren(p);
-            } else {
-                const actuelle = m === hub ? siennes.find((v) => v.voiceURI === r.voix) : miennes.length ? choisirVoix(miennes, r.langue, r.voix) : null;
-                const options = (l) => l.map((v) => `<option value="${esc(v.voiceURI)}"${v === actuelle ? ' selected' : ''}>${esc(v.nom)}</option>`).join('');
-                const groupe = (nom, l) => (l.length ? `<optgroup label="${esc(nom)}">${options(l)}</optgroup>` : '');
-                choix.innerHTML = (actuelle ? '' : '<option value="" selected disabled>Choisir une voix</option>')
-                    + (siennes.length ? groupe(hub.ailleurs ? `Voix de ${hub.ailleurs}` : 'Voix du hub', siennes) + groupe('Voix de cet appareil', miennes) : options(miennes));
-                choix.disabled = false;
-                choix.addEventListener('change', async () => {
-                    const avant = m;
-                    retenirParLangue('tts_voix', o.langue(), choix.value);
-                    secours = false;
-                    await regler();
-                    if (m !== avant && s) { await peindreReglages(); $('#voixNom')?.focus(); }
-                });
-            }
-            if (m === hub && m) await outilsDuHub(zone, r);
-            if (!appareil?.installer) return;
-            const b = document.createElement('button');
-            b.type = 'button'; b.className = 'btn-ghost'; b.textContent = 'Ajouter une voix';
-            b.addEventListener('click', () => appareil.installer().catch(() => dire('Aucun moteur vocal sur ce téléphone')));
-            zone.append(b);
-        }
-        /** Ce que la voix du hub a de plus : dire où part le texte, garder l'audio du chapitre. */
-        async function outilsDuHub(zone, r) {
-            const voix = r.voix.slice(DU_HUB.length), l = [...textes];
-            if (hub.ailleurs) {
-                const p = document.createElement('p');
-                p.textContent = `Le texte lu est envoyé à ${hub.ailleurs}.`;
-                zone.append(p);
-            }
-            const b = document.createElement('button');
-            b.type = 'button'; b.className = 'btn btn-secondary btn-sm'; b.dataset.garder = '';
-            const la = await window.MHVoixHub.garde(l, voix);
-            b.disabled = la && !garde;
-            b.textContent = garde ? garde.nom : la ? 'Audio gardé sur cet appareil' : 'Garder l’audio de ce chapitre';
-            b.addEventListener('click', () => { if (garde) garde.abort(); else garder(l, voix); });
-            zone.append(b);
-        }
-        let garde = null;       // l'audio d'un chapitre qui se prépare
-        async function garder(l, voix) {
-            const g = garde = Object.assign(new AbortController(), { nom: '' });
-            const avance = (x) => {
-                g.nom = `Arrêter la préparation : ${Math.floor(x * 100)} %`;
-                const b = $('[data-garder]');
-                if (b) b.textContent = g.nom;
-            };
-            avance(0);
-            try { await window.MHVoixHub.garder({ textes: l, voix, avance, signal: g.signal }); dire('Audio du chapitre gardé sur cet appareil'); }
-            catch (e) { if (!g.signal.aborted) dire(e.status ? e.message : 'L’audio n’a pas pu être gardé'); }
-            finally { garde = null; if (barre) peindreReglages(); }
-        }
+        const panneau = panneauDeVoix({
+            appareil, duHub, regler, reglages, peindreReste, langue: o.langue,
+            get m() { return m; }, get hub() { return hub; }, get textes() { return textes; }, get barre() { return s && barre; }, get minuterie() { return minuterie; },
+            arreter(n) { minuterie = n; finMinuterie = Date.now() + n * 60000; m.minuter(n); },
+            choisie() { secours = false; },
+        });
 
         // ── Finir ─────────────────────────────────────────────
         function fermer() {
