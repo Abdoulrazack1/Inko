@@ -26,10 +26,14 @@ import android.view.ViewGroup;
  */
 final class SceneDemarrage extends View {
 
-    /** Au-delà, la scène part même si la page n'a rien dit. */
-    private static final long DEMARRAGE_MAX_MS = 3000;
+    /**
+     * Au-delà, la scène part même si la page n'a rien dit. Large : un téléphone
+     * lent y passait plus de trois secondes, et découvrait une page vide.
+     */
+    private static final long DEMARRAGE_MAX_MS = 8000;
+    private static final long APPROCHE_MS = 4000;
     private static final long FONDU_MS = 260;
-    /** L'image s'approche d'autant, pendant la durée maximale : ça travaille. */
+    /** L'image s'approche d'autant, en APPROCHE_MS : ça travaille. */
     private static final float APPROCHE = .05f;
 
     private final Paint pinceau = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -69,7 +73,7 @@ final class SceneDemarrage extends View {
     protected void onDraw(Canvas toile) {
         // Une mémoire pleine ne rend pas d'image : le fond suffit.
         if (estampe == null) return;
-        float temps = Math.min(1, (SystemClock.uptimeMillis() - debut) / (float) DEMARRAGE_MAX_MS);
+        float temps = Math.min(1, (SystemClock.uptimeMillis() - debut) / (float) APPROCHE_MS);
         float approche = anime ? 1 + APPROCHE * temps : 1;
         float echelle = approche * Math.max(getWidth() / (float) estampe.getWidth(), getHeight() / (float) estampe.getHeight());
         float l = estampe.getWidth() * echelle, h = estampe.getHeight() * echelle;

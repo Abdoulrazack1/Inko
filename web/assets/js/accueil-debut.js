@@ -13,6 +13,8 @@
     const MH = window.MH, API = window.API;
 
     const FEUILLES = ['assets/css/genres.css', 'assets/css/eventail.css', 'assets/css/accueil-debut.css'];
+    /** Hokusai, Hiroshige et Harunobu (NOTICE.md) ; la vague au milieu. */
+    const OEUVRES = ['planche-guerrier', 'prunier', 'vague', 'oies', 'planche-lecteurs'].map((nom) => ({ id: nom, cover: `/assets/img/scenes/${nom}.webp` }));
     /** Une feuille de style, une seule fois ; absente, la page reste lisible. */
     const feuille = (href) => new Promise((ok) => {
         if (document.querySelector(`link[href="${href}"]`)) { ok(); return; }
@@ -58,9 +60,17 @@
         try { localStorage.setItem('mh_reprises', n ? '0' : '1'); } catch (e) { /* stockage interdit : le bas de page bougera un peu */ }
         if (!n) genres();
         // Ses propres couvertures si elle en a assez, sinon les plus suivies.
+        // L'éventail ne reste jamais vide : une source lente ou muette laisse
+        // la main à cinq œuvres anciennes, le temps qu'elle réponde (UXD-131).
         const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
         const miennes = avec(favoris);
-        MH.eventail?.(zone.querySelector('.db-une'), miennes.length > 2 ? miennes : avec(await populaires.catch(() => [])));
+        const bloc = zone.querySelector('.db-une');
+        if (miennes.length > 2) { MH.eventail?.(bloc, miennes); return; }
+        const suivies = populaires.then(avec).catch(() => []);
+        const vite = await Promise.race([suivies, new Promise((ok) => { setTimeout(ok, 700, []); })]);
+        if (vite.length < 3) MH.eventail?.(bloc, OEUVRES);
+        const lot = await suivies;
+        if (lot.length > 2) MH.eventail?.(bloc, lot);
     }
 
     /** Les genres de la source, sous « Découvrir » : rien ne bouge au-dessus. */
