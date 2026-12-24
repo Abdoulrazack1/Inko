@@ -16551,6 +16551,65 @@
         }
       }
     },
+    "/voix": {
+      "post": {
+        "summary": "Dit une phrase avec le moteur de voix du hub, et rend le son",
+        "x-summary-en": "Speaks a sentence with the hub's voice engine and returns the audio",
+        "operationId": "Moteurs_parler",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "texte": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "voix": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "texte",
+                  "voix"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/instance/moteurs": {
       "get": {
         "summary": "Les moteurs réglés sur le hub",

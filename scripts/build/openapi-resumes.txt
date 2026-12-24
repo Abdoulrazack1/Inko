@@ -429,6 +429,7 @@ POST /instance/serveurs  Ajoute un serveur de livres, ou le modifie  | Adds a bo
 DELETE /instance/serveurs/:id  Retire un serveur de livres  | Removes a book server
 GET /moteurs  Ce que les moteurs du hub savent faire  | What the hub's engines can do
 POST /traduire  Traduit des paragraphes avec le moteur du hub  | Translates paragraphs with the hub's engine
+POST /voix  Dit une phrase avec le moteur de voix du hub, et rend le son  | Speaks a sentence with the hub's voice engine and returns the audio
 GET /instance/moteurs  Les moteurs réglés sur le hub  | The engines set up on the hub
 PUT /instance/moteurs/:type  Règle un moteur, après l'avoir essayé  | Sets up an engine, after testing it
 DELETE /instance/moteurs/:type  Retire un moteur  | Removes an engine

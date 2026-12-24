@@ -4,11 +4,13 @@
 // Le même outil pour les romans en ligne (lecture.js) et les EPUB importés
 // (localreader.js, qui se passe de global.js : rien ici n'en dépend).
 //
-// Deux moteurs, une seule façon de leur parler. On leur confie un chapitre, puis
+// Trois moteurs, une seule façon de leur parler. On leur confie un chapitre, puis
 // ceux d'après, en paragraphes ; ils disent où ils en sont.
 //  · le navigateur (Web Speech API) : il parle tant que la page est ouverte ;
 //  · l'app Android (VoixService) : la voix vit hors de la page. Elle continue
-//    écran éteint, se commande depuis l'écran verrouillé et le casque.
+//    écran éteint, se commande depuis l'écran verrouillé et le casque ;
+//  · le hub (voix-hub.js), quand son administrateur y a relié un moteur : une
+//    voix naturelle, choisie dans la même liste. S'il se tait, l'appareil prend la suite.
 //
 // La page suit : le paragraphe et le mot dits se voient, le chapitre change sous
 // les yeux, la progression s'enregistre. Écran éteint aussi.
@@ -110,29 +112,57 @@
         return k;
     }
     /**
-     * Même contrat que FileVoix et VoixService, côté Android.
+     * La bouche du navigateur : elle dit le reste d'un paragraphe, et raconte où
+     * elle en est. Celle du hub (voix-hub.js) a le même contrat.
      * @param {SpeechSynthesis} synth
      */
-    function moteurNavigateur(synth) {
-        let file = [], idx = 0, position = 0, complet = false, etat = 'arret', auChapitre = false, echecs = 0;
-        let r = reglagesDe('fr'), courant = null, reveil, chrono, suivre = (_) => {};
-        const prevenir = (raison = '') => { if (file[0]) suivre({ etat, chapitre: file[0].id, idx, position, raison }); };
-        function taire() { courant = null; synth.cancel(); }
+    function boucheNavigateur(synth) {
+        let courant = null, reveil;
+        return {
+            dire({ file, idx, debut, r, ici, fini, rate }) {
+                const u = new SpeechSynthesisUtterance(file[0].textes[idx].slice(debut));
+                const v = choisirVoix(synth.getVoices() || [], r.langue, r.voix);
+                if (v) { u.voice = v; u.lang = v.lang; }
+                u.rate = r.vitesse; u.pitch = r.hauteur;
+                u.onboundary = (e) => { if (u === courant && Number.isFinite(e.charIndex)) ici(debut + e.charIndex); };
+                u.onend = () => { if (u === courant) fini(); };
+                u.onerror = () => { if (u === courant) rate(''); };
+                courant = u;
+                synth.speak(u);
+                // Chrome, sur ordinateur, suspend la synthèse après une quinzaine de
+                // secondes. Sur Android, `pause()` coupe l'énoncé : on n'y touche pas.
+                clearInterval(reveil);
+                if (!/Android/i.test(navigator.userAgent)) reveil = setInterval(() => { if (synth.speaking) { synth.pause(); synth.resume(); } }, 10000);
+            },
+            taire() { courant = null; clearInterval(reveil); synth.cancel(); },
+            async voix(langue) {
+                return (synth.getVoices() || []).filter((v) => v.lang && langueCourte(v.lang) === langue)
+                    .map((v) => ({ voiceURI: v.voiceURI, nom: v.name + (v.localService === false ? ' (en ligne)' : ''), lang: v.lang, default: v.default }));
+            },
+        };
+    }
+    /**
+     * Un moteur qui vit dans la page : la file des chapitres et les gestes, pour
+     * n'importe quelle bouche. Même contrat que FileVoix et VoixService, côté Android.
+     */
+    function moteurDePage(bouche, nom) {
+        let file = [], idx = 0, position = 0, fin = 0, complet = false, etat = 'arret', auChapitre = false, echecs = 0;
+        let r = reglagesDe('fr'), livre = {}, enCours = null, chrono, suivre = (_) => {};
+        const prevenir = (raison = '') => { if (file[0]) suivre({ etat, chapitre: file[0].id, idx, position, fin, raison }); };
+        function taire() { enCours = null; bouche.taire(); }
         function parler() {
             const c = file[0];
             while (c && idx < c.textes.length && !c.textes[idx].slice(position).trim()) { idx++; position = 0; }
             if (!c || idx >= c.textes.length) { auBout(); return; }
-            const debut = position, u = new SpeechSynthesisUtterance(c.textes[idx].slice(debut));
-            const v = choisirVoix(synth.getVoices() || [], r.langue, r.voix);
-            if (v) { u.voice = v; u.lang = v.lang; }
-            u.rate = r.vitesse; u.pitch = r.hauteur;
-            u.onboundary = (e) => { if (u === courant && Number.isFinite(e.charIndex)) { position = debut + e.charIndex; prevenir(); } };
-            const passer = () => { idx++; position = 0; parler(); };
-            u.onend = () => { if (u === courant) { echecs = 0; passer(); } };
-            // Un moteur qui échoue sans arrêt ferait défiler tout le livre sans un mot.
-            u.onerror = () => { if (u !== courant) return; if (++echecs >= 3) suspendre('moteur'); else passer(); };
-            courant = u;
-            synth.speak(u);
+            const moi = enCours = {}, passer = () => { idx++; position = 0; parler(); };
+            fin = 0;
+            bouche.dire({
+                file, idx, debut: position, r, livre, commande,
+                ici: (p, f = 0) => { if (moi === enCours) { position = p; fin = f; prevenir(); } },
+                fini: () => { if (moi === enCours) { echecs = 0; passer(); } },
+                // Un moteur qui échoue sans arrêt ferait défiler tout le livre sans un mot.
+                rate: (raison) => { if (moi !== enCours) return; if (raison || ++echecs >= 3) suspendre(raison || 'moteur'); else passer(); },
+            });
             prevenir();
         }
         function auBout() {
@@ -144,22 +174,26 @@
             else { etat = 'attente'; prevenir(); }
         }
         function suspendre(raison = '') { taire(); etat = 'pause'; prevenir(raison); }
-        function finir(raison = '') { taire(); clearInterval(reveil); clearTimeout(chrono); auChapitre = false; etat = 'arret'; prevenir(raison); }
-        function reprendre() {
-            etat = 'joue'; echecs = 0;
-            clearInterval(reveil);
-            // Chrome, sur ordinateur, suspend la synthèse après une quinzaine de
-            // secondes. Sur Android, `pause()` coupe l'énoncé : on n'y touche pas.
-            if (!/Android/i.test(navigator.userAgent)) reveil = setInterval(() => { if (etat === 'joue' && synth.speaking) { synth.pause(); synth.resume(); } }, 10000);
-            parler();
-        }
+        function finir(raison = '') { taire(); bouche.fermer?.(); clearTimeout(chrono); auChapitre = false; etat = 'arret'; prevenir(raison); }
+        function reprendre() { etat = 'joue'; echecs = 0; parler(); }
         const gestes = { pause: () => suspendre(), reprendre, arreter: () => finir() };
+        function commande(geste) {
+            if (!file.length || etat === 'arret') return;
+            if (gestes[geste]) { gestes[geste](); return; }
+            taire();
+            if (etat === 'attente') etat = 'joue';
+            if (geste === 'avant') { if (position <= 40 && idx > 0) idx--; }
+            else if (idx + 1 < file[0].textes.length) idx++;
+            else { auBout(); return; }
+            position = 0; fin = 0;
+            if (etat === 'joue') parler(); else prevenir();
+        }
         return {
-            nom: 'navigateur', avance: 1,
+            nom, avance: 1, commande,
             suivre(f) { suivre = f; },
-            async lire({ chapitre, idx: i, position: p, reglages }) {
+            async lire({ chapitre, idx: i, position: p, reglages, livre: l }) {
                 taire();
-                file = [chapitre]; complet = false; auChapitre = false; r = reglages;
+                file = [chapitre]; complet = false; auChapitre = false; r = reglages; livre = l;
                 clearTimeout(chrono);
                 idx = i; position = debutDuMot(chapitre.textes[i] || '', p);
                 reprendre();
@@ -168,30 +202,48 @@
                 if (!c) complet = true; else if (!file.some((x) => x.id === c.id)) file.push(c);
                 if (etat === 'attente') auBout();
             },
-            commande(nom) {
-                if (!file.length || etat === 'arret') return;
-                if (gestes[nom]) { gestes[nom](); return; }
-                taire();
-                if (etat === 'attente') etat = 'joue';
-                if (nom === 'avant') { if (position <= 40 && idx > 0) idx--; }
-                else if (idx + 1 < file[0].textes.length) idx++;
-                else { auBout(); return; }
-                position = 0;
-                if (etat === 'joue') parler(); else prevenir();
+            regler(nouveaux) {
+                const avant = r;
+                r = nouveaux;
+                if (etat !== 'joue' || bouche.regler?.(r, avant)) return;
+                taire(); position = debutDuMot(file[0].textes[idx] || '', position); parler();
             },
-            regler(nouveaux) { r = nouveaux; if (etat === 'joue') { taire(); position = debutDuMot(file[0].textes[idx] || '', position); parler(); } },
             minuter(minutes) {
                 clearTimeout(chrono);
                 auChapitre = minutes < 0;
                 if (minutes > 0) chrono = setTimeout(() => suspendre('minuterie'), minutes * 60000);
             },
-            async voix(langue) {
-                return (synth.getVoices() || []).filter((v) => v.lang && langueCourte(v.lang) === langue)
-                    .map((v) => ({ voiceURI: v.voiceURI, nom: v.name + (v.localService === false ? ' (en ligne)' : ''), lang: v.lang, default: v.default }));
-            },
+            voix: bouche.voix,
             async etat() { return { etat }; },
         };
     }
+    const moteurNavigateur = (synth) => moteurDePage(boucheNavigateur(synth), 'navigateur');
+
+    // ── Le moteur de voix du hub (ROM-15) ────────────────────
+    const DU_HUB = 'hub:';
+    const charger = (src) => (window.MH?.charger ? window.MH.charger(src) : new Promise((ok, non) => {
+        if (document.querySelector(`script[src="${src}"]`)) { ok(); return; }
+        const x = document.createElement('script');
+        x.src = src; x.onload = () => ok(); x.onerror = non;
+        document.head.append(x);
+    }));
+    let hubCherche = null;
+    const CLE_HUB = 'inko_voix_hub';
+    /**
+     * Ce que le hub sait dire : { voix, ailleurs }, ou null. Demandé une fois par
+     * page ; hors ligne, sa dernière réponse sert, pour réécouter un chapitre gardé.
+     */
+    const infosDuHub = () => (hubCherche ||= (async () => {
+        if (!window.API?.isLoggedIn?.() || !window.API.moteurs) return null;
+        try {
+            const v = (await window.API.moteurs.ouverts()).voix || null;
+            if (v) localStorage.setItem(CLE_HUB, JSON.stringify(v)); else localStorage.removeItem(CLE_HUB);
+            return v;
+        } catch (e) {
+            hubCherche = null;
+            try { return JSON.parse(localStorage.getItem(CLE_HUB) || 'null'); } catch (x) { return null; }
+        }
+    })());
 
     // ── Le moteur de l'app Android ───────────────────────────
     /** Android nomme ses voix « fr-fr-x-frd-local » : on les numérote, les meilleures d'abord. */
@@ -231,19 +283,23 @@
     }
 
     // ── Le mot dit, dans la page ─────────────────────────────
-    /** Le mot qui commence à `position` dans `el`, comme une plage de texte. */
-    function plageDuMot(el, position) {
+    /** Le mot qui commence à `position` dans `el`, ou la phrase jusqu'à `fin`, comme une plage de texte. */
+    function plageDuMot(el, position, fin = 0) {
         const it = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-        let vu = 0;
+        let vu = 0, plage = null;
         for (let n = it.nextNode(); n; n = it.nextNode()) {
             const t = n.nodeValue || '';
-            if (vu + t.length <= position) { vu += t.length; continue; }
-            const debut = position - vu, fin = /[\s—–]/.exec(t.slice(debut + 1)), plage = document.createRange();
-            plage.setStart(n, debut);
-            plage.setEnd(n, fin ? debut + 1 + fin.index : t.length);
-            return plage;
+            if (!plage && vu + t.length > position) {
+                const debut = position - vu, bout = /[\s—–]/.exec(t.slice(debut + 1));
+                plage = document.createRange();
+                plage.setStart(n, debut);
+                plage.setEnd(n, bout ? debut + 1 + bout.index : t.length);
+                if (!fin) return plage;
+            }
+            if (plage && vu + t.length >= fin) { plage.setEnd(n, Math.max(0, fin - vu)); return plage; }
+            vu += t.length;
         }
-        return null;
+        return plage;
     }
     const surligner = (plage) => {
         if (!window.CSS?.highlights || typeof window.Highlight !== 'function') return;
@@ -260,6 +316,97 @@
     }
 
     /**
+     * Les réglages de la voix, dépliés au-dessus de la barre : vitesse, voix,
+     * hauteur, arrêt. `v` est l'écoute en cours — son moteur, son texte, et de
+     * quoi appliquer ce qu'on touche.
+     */
+    function panneauDeVoix(v) {
+        const puces = (nom, cle, choix, actuel) => `<div class="voix-choix voix-${cle}" role="group" aria-label="${nom}"><span>${nom}</span><div>${choix.map(([v, t]) =>
+            `<button type="button" class="puce" data-${cle}="${v}" aria-pressed="${v === actuel}">${t}</button>`).join('')}</div></div>`;
+        function peindre() {
+            const panneau = v.barre?.querySelector('#voixReglages');
+            if (!panneau || panneau.hidden) return;
+            const r = v.reglages();
+            panneau.innerHTML = puces('Vitesse', 'vitesse', VITESSES.map((x) => [x, fois(x)]), r.vitesse)
+                + `<div class="voix-choix"><label for="voixNom">Voix</label><div class="voix-nom"><select class="champ" id="voixNom" disabled></select></div></div>`
+                + (v.m === v.hub ? '' : puces('Hauteur', 'hauteur', HAUTEURS, r.hauteur))
+                + puces('S’arrêter tout seul', 'arret', MINUTERIES, v.minuterie);
+            panneau.onclick = (e) => {
+                const b = /** @type {HTMLElement} */ (e.target).closest('.puce');
+                if (!b) return;
+                const d = /** @type {HTMLElement} */ (b).dataset, l = v.langue();
+                b.parentElement.querySelectorAll('.puce').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+                if (d.vitesse) window.Storage?.setPref?.('tts_vitesse', d.vitesse);
+                if (d.hauteur) retenirParLangue('tts_hauteur', l, d.hauteur === '1' ? null : Number(d.hauteur));
+                if (d.arret) v.arreter(Number(d.arret)); else v.regler();
+                v.peindreReste();
+            };
+            return listerVoix(panneau.querySelector('.voix-nom'), r);
+        }
+        async function listerVoix(zone, r) {
+            const lister = async (x) => { try { return x ? await x.voix(r.langue) : []; } catch (e) { window.MH?.err?.('voix.js', e); return []; } };
+            const [miennes, siennes] = await Promise.all([lister(v.appareil), v.duHub().then(lister)]);
+            if (!zone.isConnected) return;
+            const choix = zone.querySelector('select');
+            if (!miennes.length && !siennes.length) {
+                const p = document.createElement('p');
+                p.textContent = `Aucune voix « ${r.langue} » sur cet appareil : la lecture prend la plus proche.`;
+                zone.replaceChildren(p);
+            } else {
+                const actuelle = v.m === v.hub ? siennes.find((x) => x.voiceURI === r.voix) : miennes.length ? choisirVoix(miennes, r.langue, r.voix) : null;
+                const options = (l) => l.map((x) => `<option value="${esc(x.voiceURI)}"${x === actuelle ? ' selected' : ''}>${esc(x.nom)}</option>`).join('');
+                const groupe = (nom, l) => (l.length ? `<optgroup label="${esc(nom)}">${options(l)}</optgroup>` : '');
+                choix.innerHTML = (actuelle ? '' : '<option value="" selected disabled>Choisir une voix</option>')
+                    + (siennes.length ? groupe(v.hub.ailleurs ? `Voix de ${v.hub.ailleurs}` : 'Voix du hub', siennes) + groupe('Voix de cet appareil', miennes) : options(miennes));
+                choix.disabled = false;
+                choix.addEventListener('change', async () => {
+                    const avant = v.m;
+                    retenirParLangue('tts_voix', v.langue(), choix.value);
+                    v.choisie();
+                    await v.regler();
+                    if (v.m !== avant && v.barre) { await peindre(); v.barre?.querySelector('#voixNom')?.focus(); }
+                });
+            }
+            if (v.m === v.hub && v.m) await outilsDuHub(zone, r);
+            if (!v.appareil?.installer) return;
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn-ghost'; b.textContent = 'Ajouter une voix';
+            b.addEventListener('click', () => v.appareil.installer().catch(() => dire('Aucun moteur vocal sur ce téléphone')));
+            zone.append(b);
+        }
+        /** Ce que la voix du hub a de plus : dire où part le texte, garder l'audio du chapitre. */
+        async function outilsDuHub(zone, r) {
+            const voix = r.voix.slice(DU_HUB.length), l = [...v.textes];
+            if (v.hub.ailleurs) {
+                const p = document.createElement('p');
+                p.textContent = `Le texte lu est envoyé à ${v.hub.ailleurs}.`;
+                zone.append(p);
+            }
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn btn-secondary btn-sm'; b.dataset.garder = '';
+            const la = await window.MHVoixHub.garde(l, voix);
+            b.disabled = la && !garde;
+            b.textContent = garde ? garde.nom : la ? 'Audio gardé sur cet appareil' : 'Garder l’audio de ce chapitre';
+            b.addEventListener('click', () => { if (garde) garde.abort(); else garder(l, voix); });
+            zone.append(b);
+        }
+        let garde = null;       // l'audio d'un chapitre qui se prépare
+        async function garder(l, voix) {
+            const g = garde = Object.assign(new AbortController(), { nom: '' });
+            const avance = (x) => {
+                g.nom = `Arrêter la préparation : ${Math.floor(x * 100)} %`;
+                const b = v.barre?.querySelector('[data-garder]');
+                if (b) b.textContent = g.nom;
+            };
+            avance(0);
+            try { await window.MHVoixHub.garder({ textes: l, voix, avance, signal: g.signal }); dire('Audio du chapitre gardé sur cet appareil'); }
+            catch (e) { if (!g.signal.aborted) dire(e.status ? e.message : 'L’audio n’a pas pu être gardé'); }
+            finally { garde = null; peindre(); }
+        }
+        return { peindre };
+    }
+
+    /**
      * @param {{
      *   zone: () => HTMLElement|null,
      *   bouton: string,
@@ -273,7 +420,9 @@
      * }} o
      */
     function creer(o) {
-        const m = moteur();
+        const appareil = moteur();
+        let m = appareil, hub = null, secours = false;      // `secours` : le hub s'est tu, l'appareil a repris
+        const brancher = (x) => { x.suivre((e) => { if (x === m) suivre(e); }); return x; };
         let paras = [], textes = [];
         let s = null;                       // la séance : { etat, chapitre, idx, position }
         let tour = 0, prets = [], tout = false, cherche = false, prochainEssai = 0;
@@ -300,7 +449,37 @@
             const i = paras.findIndex((p) => { const b = p.getBoundingClientRect(); return b.bottom > 72 && b.right > 0; });
             return { idx: Math.max(0, i), position: 0 };
         }
+        const voulue = () => !secours && String(reglages().voix).startsWith(DU_HUB);
+        async function duHub() {
+            const infos = await infosDuHub();
+            if (!infos || hub) return hub;
+            try { await charger('assets/js/voix-hub.js'); } catch (e) { return null; }
+            return (hub ||= Object.assign(brancher(moteurDePage(window.MHVoixHub.creer(infos), 'hub')), { ailleurs: infos.ailleurs }));
+        }
+        /** Le moteur de la voix retenue : celui du hub s'il l'a encore, sinon l'appareil. */
+        async function aiguiller() {
+            const r = reglages(), h = voulue() && await duHub();
+            m = h && (await h.voix(r.langue)).some((v) => v.voiceURI === r.voix) ? h : appareil;
+            if (m || !(await duHub())) return;
+            // Cet appareil n'a pas de voix à lui : la première du hub dans la langue du livre.
+            const [v] = await hub.voix(r.langue);
+            if (v) { retenirParLangue('tts_voix', o.langue(), v.voiceURI); m = hub; }
+        }
+        /** Un réglage changé pendant qu'on écoute : la voix d'un autre moteur reprend au même endroit. */
+        async function regler() {
+            if (m === appareil && !voulue()) { m.regler(reglages()); return; }
+            const avant = m, arret = minuterie, fin = finMinuterie, enPause = s.etat === 'pause';
+            await aiguiller();
+            if (!s) return;
+            if (m === avant) { m.regler(reglages()); return; }
+            avant.commande('arreter');
+            await commencer({ idx: s.idx, position: s.position });
+            if (!s) return;
+            if (arret) { minuterie = arret; finMinuterie = fin; m.minuter(arret > 0 ? Math.max(0.1, (fin - Date.now()) / 60000) : arret); }
+            if (enPause) m.commande('pause');
+        }
         async function commencer(d) {
+            if (!m || m !== appareil || voulue()) await aiguiller();
             if (!m) { dire('Synthèse vocale non supportée'); return; }
             relever();
             if (!textes.length) { stop(); dire('Rien à lire dans ce chapitre'); return; }
@@ -343,11 +522,13 @@
             minuterie: 'Lecture audio arrêtée : minuterie écoulée', fin: 'Lecture audio terminée',
             moteur: 'La voix de cet appareil ne répond pas', occupe: 'Le son est pris par une autre application',
             langue: 'Aucune voix de cet appareil ne parle la langue de ce livre',
+            hub: 'Le hub ne répond pas', geste: 'Touche Reprendre pour lancer la voix',
         };
         async function suivre(e) {
             if (!s) return;
             const avant = s;
-            s = { etat: e.etat, chapitre: String(e.chapitre), idx: e.idx, position: e.position };
+            s = { etat: e.etat, chapitre: String(e.chapitre), idx: e.idx, position: e.position, fin: e.fin || 0 };
+            if (e.raison === 'hub' && appareil) { secours = true; dire('Le hub ne répond pas : une voix de cet appareil continue'); s.etat = 'joue'; await regler(); panneau.peindre(); return; }
             if (s.etat === 'arret') { conclure(e.raison); return; }
             if (s.chapitre !== o.chapitre().id) { if (!passage) await changerDePage(avant); return; }
             if (e.raison) dire(RAISONS[e.raison]);
@@ -389,7 +570,7 @@
                 peindreReste();
                 if (document.hidden && Date.now() - note > NOTER_MS) { note = Date.now(); o.avance?.(); }
             }
-            surligner(el && !document.hidden && s.etat !== 'attente' ? plageDuMot(el, s.position) : null);
+            surligner(el && !document.hidden && s.etat !== 'attente' ? plageDuMot(el, s.position, s.fin) : null);
         }
         document.addEventListener('visibilitychange', () => { if (s) { if (document.hidden) { note = Date.now(); o.avance?.(); } else marquer(true); } });
 
@@ -430,8 +611,7 @@
                 else m.commande(quoi);
             });
             barre.addEventListener('keydown', (e) => {
-                const panneau = $('#voixReglages');
-                if (e.key !== 'Escape' || panneau.hidden) return;
+                if (e.key !== 'Escape' || $('#voixReglages').hidden) return;
                 e.stopPropagation();
                 deplier();
                 $('[data-tts="reglages"]').focus();
@@ -462,50 +642,18 @@
         }
 
         // ── Ses réglages ──────────────────────────────────────
-        const puces = (nom, cle, choix, actuel) => `<div class="voix-choix voix-${cle}" role="group" aria-label="${nom}"><span>${nom}</span><div>${choix.map(([v, t]) =>
-            `<button type="button" class="puce" data-${cle}="${v}" aria-pressed="${v === actuel}">${t}</button>`).join('')}</div></div>`;
         function deplier() {
-            const panneau = $('#voixReglages'), ouvert = panneau.hidden;
-            panneau.hidden = !ouvert;
+            const zone = $('#voixReglages'), ouvert = zone.hidden;
+            zone.hidden = !ouvert;
             $('[data-tts="reglages"]').setAttribute('aria-expanded', String(ouvert));
-            if (!ouvert) return;
-            const r = reglages();
-            panneau.innerHTML = puces('Vitesse', 'vitesse', VITESSES.map((v) => [v, fois(v)]), r.vitesse)
-                + `<div class="voix-choix"><label for="voixNom">Voix</label><div class="voix-nom"><select class="champ" id="voixNom" disabled></select></div></div>`
-                + puces('Hauteur', 'hauteur', HAUTEURS, r.hauteur)
-                + puces('S’arrêter tout seul', 'arret', MINUTERIES, minuterie);
-            panneau.onclick = (e) => {
-                const b = /** @type {HTMLElement} */ (e.target).closest('.puce');
-                if (!b) return;
-                const d = /** @type {HTMLElement} */ (b).dataset, l = o.langue();
-                b.parentElement.querySelectorAll('.puce').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-                if (d.vitesse) window.Storage?.setPref?.('tts_vitesse', d.vitesse);
-                if (d.hauteur) retenirParLangue('tts_hauteur', l, d.hauteur === '1' ? null : Number(d.hauteur));
-                if (d.arret) { minuterie = Number(d.arret); finMinuterie = Date.now() + minuterie * 60000; m.minuter(minuterie); } else m.regler(reglages());
-                peindreReste();
-            };
-            listerVoix(panneau.querySelector('.voix-nom'), r);
+            if (ouvert) panneau.peindre();
         }
-        async function listerVoix(zone, r) {
-            const choix = zone.querySelector('select');
-            let voix = [];
-            try { voix = await m.voix(r.langue); } catch (e) { window.MH?.err?.('voix.js', e); }
-            if (!voix.length) {
-                const p = document.createElement('p');
-                p.textContent = `Aucune voix « ${r.langue} » sur cet appareil : la lecture prend la plus proche.`;
-                zone.replaceChildren(p);
-            } else {
-                const actuelle = choisirVoix(voix, r.langue, r.voix);
-                choix.innerHTML = voix.map((v) => `<option value="${esc(v.voiceURI)}"${v === actuelle ? ' selected' : ''}>${esc(v.nom)}</option>`).join('');
-                choix.disabled = false;
-                choix.addEventListener('change', () => { retenirParLangue('tts_voix', o.langue(), choix.value); m.regler(reglages()); });
-            }
-            if (!m.installer) return;
-            const b = document.createElement('button');
-            b.type = 'button'; b.className = 'btn-ghost'; b.textContent = 'Ajouter une voix';
-            b.addEventListener('click', () => m.installer().catch(() => dire('Aucun moteur vocal sur ce téléphone')));
-            zone.append(b);
-        }
+        const panneau = panneauDeVoix({
+            appareil, duHub, regler, reglages, peindreReste, langue: o.langue,
+            get m() { return m; }, get hub() { return hub; }, get textes() { return textes; }, get barre() { return s && barre; }, get minuterie() { return minuterie; },
+            arreter(n) { minuterie = n; finMinuterie = Date.now() + n * 60000; m.minuter(n); },
+            choisie() { secours = false; },
+        });
 
         // ── Finir ─────────────────────────────────────────────
         function fermer() {
@@ -527,11 +675,13 @@
         /** Une page qui part emporte la suite des chapitres : la voix s'arrête, la place reste. */
         window.addEventListener('pagehide', stop);
 
-        m?.suivre(suivre);
+        if (appareil) brancher(appareil);
+        // Une voix du hub déjà choisie se prépare : le premier geste la lance sans attendre.
+        if (voulue()) duHub();
         return {
-            dispo: !!m,
+            dispo: !!appareil,
             active: () => !!s,
-            toggle() { if (s) stop(); else commencer(); },
+            toggle() { if (s) stop(); else { secours = false; commencer(); } },
             stop,
             /** Va à un autre chapitre sans se taire. */
             async changer(id) { if (await o.passerA(id)) await commencer({ idx: 0, position: 0 }); },
@@ -546,11 +696,11 @@
              * continuer sans la page : on reprend le fil.
              */
             async pret() {
-                if (m?.nom !== 'android') return;
+                if (appareil?.nom !== 'android') return;
                 let e;
-                try { e = await m.etat(); } catch (x) { window.MH?.err?.('voix.js', x); return; }
+                try { e = await appareil.etat(); } catch (x) { window.MH?.err?.('voix.js', x); return; }
                 if (e.etat === 'arret') { if (e.chapitre && e.t > (reprises()[e.chapitre]?.t || 0)) retenir(e.chapitre, e, e.t); }
-                else if (!s) m.commande('arreter');
+                else if (!s) appareil.commande('arreter');
             },
         };
     }

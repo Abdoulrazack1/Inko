@@ -134,6 +134,12 @@ La voix et sa hauteur se retiennent par langue : celle que tu choisis pour un
 roman en français ne lira pas un roman en anglais. Sur Android, **Ajouter une
 voix** ouvre les réglages du téléphone, où tu peux en télécharger d'autres.
 
+Si l'administrateur du hub y a relié un moteur de voix, la liste commence par les
+**Voix du hub** : elles sonnent bien plus naturelles. La phrase qui se dit est
+montrée dans le texte. **Garder l'audio de ce chapitre** le range sur l'appareil,
+pour l'écouter sans réseau. Si le hub ne répond plus, une voix de l'appareil
+continue au même endroit.
+
 ## Lire un roman avec ma propre police
 <!-- thème : Romans -->
 
@@ -932,6 +938,23 @@ ton navigateur quand il sait traduire sur l'appareil (Chrome et Edge sur
 ordinateur). Si le moteur du hub est ailleurs que chez toi, son nom est affiché
 avant que le texte parte. Un chapitre traduit reste sur l'appareil et se rouvre
 sans réseau. **Retirer**, au-dessus du texte, rend la page comme avant.
+
+## Relier un moteur de voix au hub
+<!-- thème : Services et autres applications -->
+
+Kokoro est un moteur de voix libre qui tourne chez toi, et parle huit langues
+dont le français. Lance-le sur une machine de ton réseau :
+
+`docker run -d -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu`
+
+Puis, dans **Paramètres › Hub**, carte **Moteurs du hub**, touche **Relier** à
+côté de **Voix naturelles** et donne son adresse. Inko lui fait dire quelques
+mots avant de la garder. Tout moteur qui répond à la même interface convient.
+
+Chaque lecteur choisit ensuite sa voix pendant l'écoute d'un roman. Une phrase
+déjà dite est gardée sur le hub, 500 Mo au plus : le même chapitre ne se prépare
+pas deux fois. Sur une petite machine, la voix peut se faire attendre entre deux
+phrases ; **Garder l'audio de ce chapitre** le prépare à l'avance.
 
 ## Relier un moteur de traduction au hub
 <!-- thème : Services et autres applications -->

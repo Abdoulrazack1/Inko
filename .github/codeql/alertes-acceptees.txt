@@ -9,5 +9,5 @@ js/http-to-file-access    server/lib/depots-extensions.js       Extension écrit
 js/http-to-file-access    server/lib/reseau-sortant.js          Réglages réseau de l'administrateur, validés avant écriture
 js/request-forgery        server/lib/mes-serveurs.js            Serveur personnel (Komga, Kavita…) choisi par l'administrateur, sans redirection suivie ; http refusé hors du réseau local
 js/file-access-to-http    server/lib/mes-serveurs.js            La clé enregistrée par l'administrateur part vers le serveur qu'il a choisi, et nulle part ailleurs
-js/request-forgery        server/lib/moteurs.js                 Moteur de traduction choisi par l'administrateur, sans redirection suivie ; http refusé hors du réseau local
+js/request-forgery        server/lib/moteurs.js                 Moteur (traduction, voix) choisi par l'administrateur, sans redirection suivie ; http refusé hors du réseau local
 js/file-access-to-http    server/lib/moteurs.js                 La clé et l'adresse enregistrées par l'administrateur ne servent qu'à ce moteur
