@@ -159,6 +159,7 @@
             bindScrollProgress();
             bindKeyboard();
             await restoreScroll();
+            noterOuverture();
             MH.compterLaLecture({ mangaId, source: API.sources.current });
         } catch (e) {
             showError(e);
@@ -266,6 +267,7 @@
         renderEnd();
         positionner(0);
         peindreAvancement(0);
+        noterOuverture();
         if (focus) document.getElementById(focus)?.focus();
         return true;
     }
@@ -1035,6 +1037,11 @@
         return max > 0 ? Math.min(100, Math.round((h.scrollTop / max) * 100)) : 100;
     }
 
+    function tientALEcran() {
+        const c = estPagine() ? conteneurPagine() : document.documentElement;
+        return !!c && (estPagine() ? c.scrollWidth - c.clientWidth : c.scrollHeight - c.clientHeight) <= 0;
+    }
+
     // Tourne d'un écran. `scrollBy` sur la largeur visible fait exactement une
     // « page » puisque les colonnes font la largeur du conteneur.
     function tournerPage(sens) {
@@ -1142,6 +1149,24 @@
             clearTimeout(saveTimer);
             saveTimer = setTimeout(() => saveProgress(pct), 600);
         }, { passive: true });
+    }
+    /**
+     * Ouvrir un chapitre, c'est déjà y être. La place n'était notée qu'au premier
+     * défilement : passer au chapitre suivant puis fermer faisait reprendre au
+     * chapitre d'avant. Un chapitre qui tient à l'écran ne défile jamais : il
+     * n'était ni retrouvé, ni compté comme lu.
+     */
+    function noterOuverture() {
+        clearTimeout(saveTimer);
+        const c = currentChap;
+        saveTimer = setTimeout(() => {   // feuilleter n'est pas lire
+            saveProgress(scrollPct());
+            saveTimer = setTimeout(() => {
+                if (c !== currentChap || readMarked || document.hidden || !tientALEcran()) return;
+                readMarked = true;
+                markChapterRead();
+            }, 4000);
+        }, 1500);
     }
     async function saveProgress(pct) {
         if (window.MH?.isIncognito?.(manga?.id)) return;   // lecture privée (globale ou série)
