@@ -245,6 +245,8 @@
                         consequence: 'tu ne seras pas prévenu des nouveaux chapitres ; '
                             + 'la vérification manuelle depuis la bibliothèque continue de marcher.' };
                 }
+                // Firebase passe par un hub : seul, le téléphone n'en a que faire.
+                if (!window.INKO_HUB) return { ok: false, raison: 'sans PC' };
                 const jeton = await new Promise((resolve) => {
                     // Un seul des deux arrive. Sans le minuteur, une erreur
                     // silencieuse de FCM laisserait l'écran de réglages figé
@@ -325,7 +327,15 @@
             if (!V) return { ok: false, raison: 'veille indisponible' };
             const url = window.INKO_HUB;
             const jeton = window.INKO_TOKEN;
-            if (!url || !jeton) {
+            // MOB-29 : sans PC, le téléphone cherche lui-même dans ses sources.
+            if (!url) {
+                return sûr(async () => {
+                    if (!V.configurerSeule) return { ok: false, raison: 'veille indisponible' };
+                    const r = await V.configurerSeule(typeof wifi === 'boolean' ? { wifi } : {});
+                    return { ok: true, transport: 'seule', wifi: !!r.wifi };
+                }, { ok: false, raison: 'erreur' });
+            }
+            if (!jeton) {
                 return { ok: false, raison: 'appareil pas encore appairé',
                     consequence: 'Appaire ce téléphone au hub, puis reviens activer les notifications.' };
             }

@@ -198,6 +198,10 @@ avec_lien node scripts/mobile/mesure-webview.js --port 9333 --budget
 echo "── le telechargement survit-il a l'application ? ──"
 node scripts/mobile/essai-fond.js /tmp
 
+# ── Nouveaux chapitres sans PC, application fermée (MOB-29) ──
+echo "── le telephone cherche-t-il les nouveaux chapitres, application fermee ? ──"
+node scripts/mobile/essai-veille.js /tmp
+
 # ── Les widgets (PLT-12) ────────────────────────────────────
 echo "── les widgets se posent-ils sur l'ecran d'accueil ? ──"
 node scripts/mobile/essai-widgets.js /tmp

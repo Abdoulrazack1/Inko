@@ -60,7 +60,10 @@
         if (!f) return null;
         f.checkedAt = new Date().toISOString();
         if (!chapitres.length) return null;
-        const u = R.examiner({ ...f, status: statut(s, f), groupee: false }, chapitres.map((c) => ({ ...c, chapter: numero(c.chapter) })), {
+        // Les règles attendent le plus récent d'abord ; MangaDex, ici, rend le premier.
+        const rang = (c) => (typeof c.chapter === 'number' ? c.chapter : -Infinity);
+        const ranges = chapitres.map((c) => ({ ...c, chapter: numero(c.chapter) })).sort((a, b) => (rang(a) === rang(b) ? 0 : rang(b) - rang(a)));
+        const u = R.examiner({ ...f, status: statut(s, f), groupee: false }, ranges, {
             lus: new Set((s.readChapters[id] || []).map((c) => numero(c.chapter)).filter((n) => n != null)),
             position: s.progress[id]?.chapter,
         });

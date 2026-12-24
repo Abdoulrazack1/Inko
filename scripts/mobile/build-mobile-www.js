@@ -214,6 +214,8 @@ function ecarterLesOrphelins(dir) {
     };
     for (const f of RACINES) citer(fs.readFileSync(path.join(dir, f), 'utf8'));
     if (fs.existsSync(sw)) citer(fs.readFileSync(sw, 'utf8'));
+    // La page invisible d'Android (MOB-29) n'est citée par aucune autre.
+    citer(fs.readFileSync(path.join(dir, 'fond', 'veille.html'), 'utf8'));
     while (aVoir.length) {
         const rel = aVoir.pop();
         const f = path.join(dir, rel);
@@ -424,6 +426,8 @@ function injecterHub(dir) {
         '<script src="assets/js/extensions-navigateur.js"></script>',
         // Les sources du paquet, pour qu'il sache lesquelles attendre.
         `<script src="assets/js/sources-embarquees.js" data-extensions="${embarquees.join(',')}"></script>`,
+        // MOB-29 : range ce qui a été vérifié application fermée, AVANT que moi-local ne lise.
+        '<script src="assets/js/veille-retour.js"></script>',
         '<script src="assets/js/moi-local.js"></script>',
         // Après moi-local : la synchronisation enveloppe ses écritures.
         '<script src="assets/js/synchro.js"></script>',
@@ -444,6 +448,15 @@ function injecterHub(dir) {
         touchees++;
     }
     console.log(`  modules du mode autonome injectés dans ${touchees} page(s)`);
+
+    // MOB-29 : la page invisible qu'Android ouvre application fermée. Les
+    // sources, les règles, et rien de ce qui s'affiche.
+    const fond = ['compat', 'storage', 'veille-retour', 'cheerio-navigateur', 'extensions-navigateur', 'sources-embarquees', 'nouveautes-regles', 'veille-seule', 'veille-fond'];
+    fs.mkdirSync(path.join(dir, 'fond'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'fond', 'veille.html'), `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Inko</title>
+<script>window.INKO_FOND_SEUL = true;</script>
+${fond.map((n) => `<script src="assets/js/${n}.js"${n === 'sources-embarquees' ? ` data-extensions="${embarquees.join(',')}"` : ''}></script>`).join('\n')}
+</head><body></body></html>\n`);
 }
 
 construire();

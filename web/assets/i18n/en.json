@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "En Wi-Fi, ce téléphone cherche lui-même dans tes sources, plusieurs fois par jour, même quand Inko est fermé.": "On Wi-Fi, this phone checks your sources itself, several times a day, even when Inko is closed.",
+    "Ce téléphone cherche lui-même dans tes sources, plusieurs fois par jour, même quand Inko est fermé.": "This phone checks your sources itself, several times a day, even when Inko is closed.",
     "Cette source demande un PC.": "This source needs a PC.",
     "Une autre série a un nouveau chapitre": "Another series has a new chapter",
     "Le titre ou l’identifiant des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois et n’est pas gardé ; les jetons restent chiffrés sur le hub, ou dans la mémoire privée de l’application si tu n’as pas de PC, et ne voyagent pas dans l’export.": "The title or ID of the series you follow, your status, progress and rating. A password is used once and not kept; tokens stay encrypted on the hub, or in the app’s private storage if you have no PC, and are not part of the export.",
