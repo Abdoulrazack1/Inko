@@ -427,4 +427,9 @@ GET /instance/serveurs  Tes serveurs de livres : Komga, Kavita…  | Your book s
 POST /instance/serveurs/essai  Essaie la connexion à un serveur  | Tests the connection to a server
 POST /instance/serveurs  Ajoute un serveur de livres, ou le modifie  | Adds a book server, or edits it
 DELETE /instance/serveurs/:id  Retire un serveur de livres  | Removes a book server
+GET /moteurs  Ce que les moteurs du hub savent faire  | What the hub's engines can do
+POST /traduire  Traduit des paragraphes avec le moteur du hub  | Translates paragraphs with the hub's engine
+GET /instance/moteurs  Les moteurs réglés sur le hub  | The engines set up on the hub
+PUT /instance/moteurs/:type  Règle un moteur, après l'avoir essayé  | Sets up an engine, after testing it
+DELETE /instance/moteurs/:type  Retire un moteur  | Removes an engine
 POST /instance/reparer  Vérifie la base et répare sans rien effacer  | Checks the database and repairs it without deleting anything

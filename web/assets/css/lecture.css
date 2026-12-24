@@ -497,6 +497,39 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
   .novel-find .nf-btn { min-width: 44px; height: 44px; }
 }
 
+/* ROM-16 : le chapitre traduit. L'original garde son dessin ; la traduction est
+   plus légère, contre lui, jamais à sa place. */
+.nv-ancre, .nv-ancre body { overflow-anchor: none; }
+.nv-trad-barre { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); max-width: var(--novel-width); margin: 0 auto var(--sp-4); color: var(--novel-fg); font-size: var(--novel-size); }
+.nv-trad-barre span { flex: 1 1 auto; font-size: var(--t-s); opacity: .8; font-variant-numeric: tabular-nums; }
+.nv-trad-barre.ko span { opacity: 1; }
+.nv-trad-barre button { min-height: 36px; padding: 0 var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: inherit; font: 600 var(--t-s) var(--font-body); cursor: pointer; }
+.nv-trad-barre button:hover, .nv-trad-barre button:focus-visible { background: color-mix(in srgb, currentColor 12%, transparent); }
+.nv-trad { margin: calc(-.7em * var(--novel-para, 1)) 0 calc(1.35em * var(--novel-para, 1)); font-size: .93em; opacity: .74; }
+.nv-trad.titre { font-family: var(--font-head); font-size: 1.1em; }
+li.nv-trad { list-style: none; margin: 0 0 .6em; }
+.trad-seule .nv-orig { display: none; }
+.trad-seule .nv-trad { margin: 0 0 calc(1.05em * var(--novel-para, 1)); font-size: inherit; opacity: 1; }
+.novel-justifie .nv-trad { text-align: justify; }
+.novel-cesure .nv-trad { hyphens: auto; }
+@media (min-width: 900px) {
+  .trad-cote .novel-content, .trad-cote .nv-trad-barre { max-width: min(calc(var(--novel-width) * 1.7), 1240px); }
+  .nv-cote { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 4vw, 64px); }
+  .nv-cote > * { grid-column: 1; }
+  .nv-cote > .nv-trad { grid-column: 2; margin: 0 0 calc(1.05em * var(--novel-para, 1)); font-size: inherit; opacity: .86; }
+  .nv-cote > hr, .nv-cote > figure, .nv-cote > table { grid-column: 1 / -1; }
+}
+.nv-trad-feuille { display: grid; gap: var(--sp-5); }
+.nv-trad-langues { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.nv-trad-langues label { display: grid; gap: var(--sp-1); font-size: var(--t-s); font-weight: 600; }
+.nv-trad-vues { display: grid; margin: 0; padding: 0; border: 0; }
+.nv-trad-vues legend { padding: 0; font-size: var(--t-s); font-weight: 600; }
+.nv-trad-vues label, .nv-trad-suite { display: flex; align-items: center; gap: var(--sp-3); min-height: 44px; font-size: var(--t-m); cursor: pointer; }
+.nv-trad-suite { justify-content: space-between; }
+.nv-trad-suite .bascule { flex: none; }
+.nv-trad-moteur { margin: 0; color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+@media (pointer: coarse) { .nv-trad-barre button { min-height: 44px; } }
+
 /* ROM-03 : dictionnaires hors ligne */
 /* La fiche d'un mot (LEC-17) : du papier à côté du texte, pas la barre d'encre des actions. */
 .novel-sel-bar.dico-bulle { display: block; width: min(380px, calc(100vw - var(--sp-4))); padding: 0; overflow: hidden; background: var(--bg2); color: var(--text); }

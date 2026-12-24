@@ -1,0 +1,117 @@
+// ============================================================
+// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-16)
+// ------------------------------------------------------------
+// Traduire un chapitre demande un programme à part, que l'administrateur
+// installe chez lui et dont il donne l'adresse. Le hub sert d'intermédiaire :
+// la page ne connaît ni l'adresse ni la clé, et un téléphone hors de la maison
+// profite du moteur sans qu'il soit ouvert sur Internet.
+//
+// Un moteur peut aussi être ailleurs. Son nom est alors donné à la page, qui
+// demande l'accord du lecteur avant d'y envoyer une ligne.
+//
+// Aucune redirection n'est suivie : elle emmènerait le texte et la clé ailleurs.
+// ============================================================
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const dns = require('dns');
+const axios = require('axios');
+const coffre = require('./crypto');
+const { hoteLocal, normaliser } = require('./adresse-serveur');
+
+const TYPES = { traduction: require('./moteurs/libretranslate') };
+const EN_MEME_TEMPS = 2;     // un petit hub peine déjà sur deux paragraphes à la fois
+const EN_ATTENTE = 40;
+
+const erreur = (message, status = 400) => Object.assign(new Error(message), { status });
+
+// ── Réglage gardé sur le disque ─────────────────────────────
+let cache = null;
+const fichier = () => path.join(require('./dossiers').dossierDonnees('reglages', 'INKO_REGLAGES_DIR'), 'moteurs.json');
+function lire() {
+    if (cache) return cache;
+    cache = {};
+    try {
+        const j = JSON.parse(fs.readFileSync(fichier(), 'utf8'));
+        for (const type of Object.keys(TYPES)) if (j[type] && typeof j[type].url === 'string') cache[type] = { ...j[type], type, secret: coffre.decrypt(j[type].secret) || '' };
+    } catch (e) { /* aucun moteur encore */ }
+    return cache;
+}
+function ecrire(tous) {
+    const f = fichier();
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    const clair = Object.fromEntries(Object.entries(tous).map(([type, m]) => [type, { url: m.url, secret: coffre.encrypt(m.secret), infos: m.infos }]));
+    fs.writeFileSync(f + '.tmp', JSON.stringify(clair, null, 2), { mode: 0o600 });
+    fs.renameSync(f + '.tmp', f);
+    cache = tous;
+}
+function exiger(type) {
+    const m = lire()[type];
+    if (!m) throw erreur('Aucun moteur réglé sur ce hub.', 404);
+    return m;
+}
+
+// ── Parler au moteur ────────────────────────────────────────
+let actifs = 0;
+const file = [];
+const laisserPasser = () => { actifs--; file.shift()?.(); };
+/** @param {any} m @param {string} chemin @param {any} [options] */
+async function demander(m, chemin, { method = 'GET', data, headers, type = 'json', delai = 120_000, max = 40 * 1024 * 1024 } = {}) {
+    if (actifs >= EN_MEME_TEMPS) {
+        if (file.length >= EN_ATTENTE) throw erreur('Le moteur est très demandé. Réessaie dans un instant.', 503);
+        await new Promise((suite) => file.push(suite));
+    }
+    actifs++;
+    const local = hoteLocal(new URL(m.url).hostname);
+    try {
+        const r = await axios.request({
+            method, url: m.url + chemin, data, responseType: type, headers: { 'User-Agent': 'Inko', ...headers },
+            // Un moteur de la maison ne passe ni par un proxy ni par un DNS public.
+            ...(local ? { proxy: false, lookup: dns.lookup } : {}),
+            maxRedirects: 0, timeout: delai, maxContentLength: max, validateStatus: () => true,
+        }).catch((e) => { throw erreur(e.code === 'ECONNABORTED' ? 'Le moteur met trop de temps à répondre.' : `Le moteur est injoignable (${e.code || 'réseau'}). Vérifie qu’il est allumé.`, 502); });
+        if (r.status >= 200 && r.status < 300) return r.data;
+        if (r.status === 401 || r.status === 403) throw erreur('Le moteur refuse la clé.', 502);
+        if (r.status === 429) throw erreur('Le moteur limite les demandes. Réessaie dans un instant.', 503);
+        if (r.status >= 300 && r.status < 400) throw erreur('Le moteur redirige ailleurs : donne son adresse finale.', 502);
+        throw Object.assign(erreur(`Le moteur a répondu par une erreur (${r.status}).`, 502), { reponse: r.status });
+    } finally { laisserPasser(); }
+}
+const client = (m) => ({ secret: m.secret, infos: m.infos || {}, erreur, demander: (chemin, o) => demander(m, chemin, o) });
+
+// ── Routes ──────────────────────────────────────────────────
+const garde = (f) => async (req, res, next) => {
+    try { res.json(await f(req)); } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
+};
+/** Ce que chacun peut savoir : ce que le moteur sait faire, et son nom s'il est hors de la maison. */
+const ouverts = garde(() => Object.fromEntries(Object.keys(TYPES).map((type) => {
+    const m = lire()[type];
+    const hote = m && new URL(m.url).hostname;
+    return [type, m ? { ...m.infos, ailleurs: hoteLocal(hote) ? null : hote } : null];
+})));
+const publier = (m) => ({ url: m.url, cle: !!m.secret, ...TYPES[m.type].resumer(m.infos || {}) });
+const lister = garde(() => ({ moteurs: Object.fromEntries(Object.entries(lire()).map(([type, m]) => [type, publier(m)])) }));
+/** Rien n'est gardé avant que le moteur ait répondu. */
+const regler = garde(async (req) => {
+    const { type } = req.params;
+    if (!TYPES[type]) throw erreur('Moteur inconnu.', 404);
+    const avant = lire()[type], url = normaliser(req.body.url, false, TYPES[type].exemple);
+    // Une clé laissée vide est gardée, tant que l'adresse n'a pas changé.
+    const m = { type, url, secret: String(req.body.cle || '') || (avant && avant.url === url ? avant.secret : '') };
+    m.infos = await TYPES[type].essayer(client(m));
+    ecrire({ ...lire(), [type]: m });
+    return publier(m);
+});
+const oublier = garde((req) => {
+    const { [req.params.type]: parti, ...reste } = lire();
+    if (!parti) throw erreur('Moteur inconnu.', 404);
+    ecrire(reste);
+    return { ok: true };
+});
+const traduire = garde(async (req) => {
+    const { de, vers, textes } = req.body;
+    if (textes.reduce((n, t) => n + t.length, 0) > 20_000) throw erreur('Trop de texte d’un coup.', 413);
+    return { textes: await TYPES.traduction.traduire(client(exiger('traduction')), { de, vers, textes }) };
+});
+
+module.exports = { ouverts, lister, regler, oublier, traduire, _internes: { reinitialiser: () => { cache = null; } } };

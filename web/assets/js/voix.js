@@ -45,8 +45,11 @@
      * @returns {HTMLElement[]}
      */
     function blocs(racine) {
+        // ROM-16 : la traduction est posée à côté de l'original. On lit l'un ou l'autre, jamais les deux.
+        const cache = /** @type {HTMLElement} */ (racine).closest('.trad-seule') ? '.nv-orig' : '.nv-trad';
         const tous = /** @type {HTMLElement[]} */ ([...racine.querySelectorAll(BLOCS + ',' + BOITES)]);
         return tous.filter((el) => {
+            if (el.closest(cache) || (el.matches(BOITES) && el.querySelector('.nv-trad'))) return false;
             if (!/[\p{L}\p{N}]/u.test(el.textContent || '')) return false;
             return el.matches(BLOCS) ? !el.parentElement?.closest(BLOCS) : !el.querySelector(BLOCS + ',' + BOITES) && !el.closest(BLOCS);
         });
@@ -552,5 +555,5 @@
         };
     }
 
-    window.MHVoix = { creer, dispo: () => !!moteur(), textes: (racine) => blocs(racine).map(texteDe), _: { blocs, choisirVoix, parLangue, langueCourte, noterReprise, debutDuMot, moteurNavigateur, nommerVoix, plageDuMot, minutesRestantes } };
+    window.MHVoix = { creer, blocs, dispo: () => !!moteur(), textes: (racine) => blocs(racine).map(texteDe), _: { blocs, choisirVoix, parLangue, langueCourte, noterReprise, debutDuMot, moteurNavigateur, nommerVoix, plageDuMot, minutesRestantes } };
 })();

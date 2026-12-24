@@ -915,8 +915,37 @@ surligné et entre dans ton journal), **Annoter** (une note qui commence par la
 citation), **Citer** (copie le passage avec le titre et le chapitre),
 **Traduire**, **Partager** et **Masquer ce passage**. Sur un mot seul,
 **Définir** ouvre le Wiktionnaire dans la langue du texte. **Traduire** passe
-par le navigateur quand il sait traduire sur l'appareil ; sinon, le passage
-s'ouvre dans DeepL.
+par le hub ou par le navigateur quand l'un des deux sait traduire ; sinon, le
+passage s'ouvre dans DeepL.
+
+## Traduire un chapitre de roman
+<!-- thème : Romans -->
+
+Dans le lecteur de romans, **⋯ › Traduire le chapitre** pose la traduction à
+côté de l'original, sans jamais le remplacer. Choisis les deux langues et
+l'affichage : **Côte à côte** sur un grand écran, **Sous chaque paragraphe**, ou
+**Traduction seule**. Ce que tu as sous les yeux se traduit d'abord. **Traduire
+aussi les prochains chapitres de cette série** continue tout seul.
+
+La traduction vient du hub si son administrateur y a relié un moteur, sinon de
+ton navigateur quand il sait traduire sur l'appareil (Chrome et Edge sur
+ordinateur). Si le moteur du hub est ailleurs que chez toi, son nom est affiché
+avant que le texte parte. Un chapitre traduit reste sur l'appareil et se rouvre
+sans réseau. **Retirer**, au-dessus du texte, rend la page comme avant.
+
+## Relier un moteur de traduction au hub
+<!-- thème : Services et autres applications -->
+
+LibreTranslate est un traducteur libre qui tourne chez toi. Lance-le sur une
+machine de ton réseau :
+
+`docker run -d -p 5000:5000 -e LT_LOAD_ONLY=fr,en,ja libretranslate/libretranslate`
+
+Puis, dans **Paramètres › Hub**, carte **Moteurs du hub**, touche **Relier** et
+donne son adresse. Inko l'essaie avant de la garder. Tous les comptes peuvent
+alors traduire un chapitre, même loin de la maison : c'est le hub qui parle au
+moteur. Compte un gigaoctet de mémoire pour trois langues ; sur un petit hub, un
+chapitre prend une à deux minutes.
 
 ## Lire sur une liseuse à encre électronique
 <!-- thème : Lire -->

@@ -920,6 +920,11 @@
         /** Des fiches possibles pour un livre importé (FMT-09) : { propositions, muets }. */
         ficheProposees: (titre, livre) => get(`/fiche/propositions?titre=${encodeURIComponent(titre || '')}${livre ? '&livre=1' : ''}`),
         ficheProposeeDetail: (service, id) => get(`/fiche/propositions/detail?service=${encodeURIComponent(service)}&id=${encodeURIComponent(id)}`),
+        // ROM-16 : les moteurs du hub ; les trois derniers pour l'administrateur.
+        moteurs: {
+            ouverts: () => get('/moteurs'), traduire: (d) => post('/traduire', d), lister: () => get('/instance/moteurs').then((r) => r.moteurs),
+            regler: (type, d) => put('/instance/moteurs/' + type, d), retirer: (type) => del('/instance/moteurs/' + type),
+        },
         ficheCouvertures: ({ source, id, titre }) => get(`/fiche/couvertures?source=${encodeURIComponent(source || '')}&id=${encodeURIComponent(id || '')}&titre=${encodeURIComponent(titre || '')}`),   // FIC-12
         reseau: () => get('/instance/reseau'),
         enregistrerReseau: (r) => put('/instance/reseau', r),
