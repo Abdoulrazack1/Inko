@@ -28,4 +28,8 @@ test('la voix lit l’original, ou la traduction quand elle est seule à l’éc
     // Pas encore traduit, « Two. » se lit quand même.
     z.classList.add('trad-seule');
     assert.deepEqual(textes(), ['Un.', 'Two.']);
+    // Le chapitre suivant d'un livre importé se relève hors de la page, dans un fragment.
+    const f = w.document.createDocumentFragment();
+    f.append(z.cloneNode(true));
+    assert.deepEqual([...w.MHVoix.textes(f)], ['One.', 'Two.']);
 });

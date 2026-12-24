@@ -46,7 +46,7 @@
      */
     function blocs(racine) {
         // ROM-16 : la traduction est posée à côté de l'original. On lit l'un ou l'autre, jamais les deux.
-        const cache = /** @type {HTMLElement} */ (racine).closest('.trad-seule') ? '.nv-orig' : '.nv-trad';
+        const cache = /** @type {HTMLElement} */ (racine).closest?.('.trad-seule') ? '.nv-orig' : '.nv-trad';
         const tous = /** @type {HTMLElement[]} */ ([...racine.querySelectorAll(BLOCS + ',' + BOITES)]);
         return tous.filter((el) => {
             if (el.closest(cache) || (el.matches(BOITES) && el.querySelector('.nv-trad'))) return false;
