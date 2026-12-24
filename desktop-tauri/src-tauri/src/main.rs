@@ -165,9 +165,11 @@ const EXTENSIONS_OUVRABLES: [&str; 20] = ["epub", "pdf", "cbz", "zip", "cbr", "c
 const TAILLE_MAX_FICHIER: u64 = 1024 * 1024 * 1024;   // 1 Go : au-delà, on passe par Importer
 
 /// Trie les arguments reçus : liens inko://, fichiers lisibles. Le reste
-/// (options, chemins inconnus) est ignoré.
+/// (options, chemins inconnus) est ignoré. S'il n'y avait qu'un fichier que Inko
+/// ne sait pas lire, la page le dit (« refus ») au lieu de ne rien faire.
 fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String)> {
     let mut sortie = Vec::new();
+    let mut refus = None;
     for a in args {
         if a.len() <= 2048 && a.to_ascii_lowercase().starts_with("inko:") {
             sortie.push(("lien".to_string(), a));
@@ -179,8 +181,11 @@ fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String
             if let Ok(c) = std::fs::canonicalize(p) {
                 sortie.push(("fichier".to_string(), c.to_string_lossy().to_string()));
             }
+        } else if refus.is_none() && p.exists() {
+            refus = p.file_name().map(|n| ("refus".to_string(), n.to_string_lossy().to_string()));
         }
     }
+    if sortie.is_empty() { sortie.extend(refus); }
     sortie
 }
 
@@ -414,12 +419,7 @@ fn main() {
             // PLT-06 : un fichier glissé sur la fenêtre s'ouvre comme au double-clic.
             if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
                 let args = paths.iter().map(|p| p.to_string_lossy().to_string());
-                let mut liste = ouvertures_de(args);
-                // Rien de lisible : la page le dit, au lieu de ne rien faire.
-                if liste.is_empty() {
-                    if let Some(p) = paths.first() { liste.push(("refus".to_string(), p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())); }
-                }
-                recevoir_ouvertures(window.app_handle(), liste);
+                recevoir_ouvertures(window.app_handle(), ouvertures_de(args));
                 return;
             }
             // Audit AMEL-93 : la croix REDUIT au lieu de tuer le serveur.
@@ -476,7 +476,10 @@ mod tests {
             "inko://serie?id=1".to_string(),
             format!("inko://{}", "x".repeat(3000)),
         ]);
+        let seul = ouvertures_de(vec!["--flag".to_string(), texte.to_string_lossy().to_string()]);
         std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(seul, vec![("refus".to_string(), "photo.png".to_string())]);
+        assert!(ouvertures_de(vec!["--flag".to_string()]).is_empty());
         assert_eq!(r.len(), 2);
         assert_eq!(r[0].0, "fichier");
         assert!(r[0].1.ends_with("Tome 1.CBZ"));
