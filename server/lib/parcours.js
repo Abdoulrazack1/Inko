@@ -10,7 +10,8 @@
 const C = require('./suivi/commun');
 const CP = require('./controle-parental');
 const BoundedCache = require('./bounded-cache');
-const PARCOURS = require('../../web/assets/parcours.json');
+const duSite = require('./du-site');
+const PARCOURS = duSite('assets/parcours.json');
 
 const cache = new BoundedCache({ max: 40, ttl: 7 * 86400 * 1000 });
 const MINIMUM = 3;   // en dessous, ce n'est plus un parcours
