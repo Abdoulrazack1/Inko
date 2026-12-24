@@ -52,8 +52,12 @@ function pont() {
     const anilist = (q) => (q.includes('TRENDING') ? { montent: { media: [1, 2, 3, 4].map((n) => oeuvre(n, 'Tendance ' + n)) }, nouvelles: { media: [oeuvre(9, 'Toute neuve')] } }
         : q.includes('MediaSeason') ? { Page: { media: [{ id: 50, format: 'TV', relations: { edges: [{ relationType: 'SOURCE', node: oeuvre(51, 'Adaptée') }] } }] } }
             : { Media: { id: 60, title: { romaji: 'Candide' }, coverImage: {}, recommendations: { nodes: [{ mediaRecommendation: { id: 61, title: { romaji: 'Zadig' }, coverImage: {} } }] } } });
-    window.Capacitor = { isNativePlatform: () => false, Plugins: { CapacitorHttp: { request: async ({ url, data }) => {
+    let recu = '';
+    window.Capacitor = { isNativePlatform: () => false, convertFileSrc: () => URL.createObjectURL(new Blob([recu])), Plugins: { Filesystem: {
+        downloadFile: async ({ url }) => { recu = url.endsWith('/fable') ? '%PDF-1.4\n1 0 obj << >> endobj' : '<html>une page</html>'; }, getUri: async () => ({ uri: 'file:///cache/x' }), deleteFile: async () => { recu = ''; }, addListener: async () => ({ remove() {} }),
+    }, CapacitorHttp: { request: async ({ url, data }) => {
         const u = new URL(url);
+        if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
         if (u.hostname === 'graphql.anilist.co') return { status: 200, headers: {}, data: { data: anilist(data.query) } };
         if (u.hostname !== 'fr.wikisource.org') throw new Error('Unable to resolve host "' + u.hostname + '"');
         return { status: 200, headers: { 'Content-Type': 'application/json' }, data: repondre(u) };
@@ -133,6 +137,20 @@ test('un livre, un CBT et un CB7 importés se retrouvent dans « Mes fichiers »
     await expect(page.locator('#main')).toContainText('Carnet du phare');
     await expect(page.locator('#main')).toContainText('2 tomes');   // rangés sous leur série
     expect(await page.evaluate(async () => (await window.API.local.list()).items.map((f) => f.type).sort())).toEqual(['cbz', 'cbz', 'epub']);
+    await ctx.close();
+});
+
+test('un livre s’importe depuis son adresse, une page web est refusée', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/import.html`);
+    await page.getByRole('button', { name: 'Une adresse' }).click();
+    for (const chemin of ['page', 'fable']) {
+        await page.locator('#imLien').fill('https://livres.test/' + chemin);
+        await page.getByRole('button', { name: 'Importer', exact: true }).click();
+        if (chemin === 'page') await expect(page.locator('.im-q-item.echec')).toContainText('ne mène pas à un livre');
+        else await expect(page.locator('.im-q-item.ok')).toContainText('Les fables.pdf');
+    }
+    await expect(page.locator('#imList')).toContainText('Les fables');
     await ctx.close();
 });
 

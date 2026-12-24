@@ -22,7 +22,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" id="dicoFichier">Ajouter depuis un fichier…</button>
                 <input type="file" id="dicoInput" multiple hidden accept=".zip,.gz,.tgz,.ifo,.idx,.dict,.dz">
             </div>
-            <form class="dico-adresse" id="dicoAdresse"${window.INKO_AUTONOME && !window.INKO_HUB ? MH.brut(' hidden') : ''}>
+            <form class="dico-adresse" id="dicoAdresse">
                 <label for="dicoLien">Ou l’adresse d’une archive .zip</label>
                 <div><input type="url" id="dicoLien" class="champ" placeholder="https://…/dictionnaire.zip" autocomplete="off" required>
                 <button class="btn btn-secondary btn-sm">Télécharger</button></div>

@@ -1629,7 +1629,9 @@
             // objet { title, cover }. Audit AMEL-25 : la vignette est extraite
             // du fichier par le client et voyage avec le téléversement.
             /** Un livre désigné par son adresse : le hub va le chercher, on en fait un fichier. */
-            async depuisAdresse(adresse) {
+            async depuisAdresse(adresse, dire) {
+                // Sans PC, le téléphone va chercher le fichier lui-même (MBM-16).
+                if (window.INKO_AUTONOME && (!window.INKO_HUB || window.INKO_HORS_LIGNE)) return window.MH.charger('assets/js/import-adresse-seul.js').then(() => window.InkoImportAdresse.prendre(adresse, dire));
                 const r = await fetch(API_BASE + '/library/import/adresse', {
                     method: 'POST', credentials: 'include',
                     headers: { 'Content-Type': 'application/json', ...(_token ? { Authorization: 'Bearer ' + _token } : {}) },
