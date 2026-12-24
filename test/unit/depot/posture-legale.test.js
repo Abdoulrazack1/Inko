@@ -75,7 +75,9 @@ test('la page de confidentialité liste les domaines réellement contactés', ()
     const horsPerimetre = new Set(['api.github.com', 'github.com', 'youtube.com', 'www.youtube.com',
         'all.api.radio-browser.info',
         // Des liens que la personne ouvre elle-même : Inko n'y demande rien.
-        'www.mangaupdates.com', 'next.bgm.tv']);
+        'www.mangaupdates.com', 'next.bgm.tv',
+        // Les adresses données en exemple dans un message d'erreur (canaux-regles.js).
+        'gotify.exemple.fr', 'exemple.fr']);
 
     const manquants = [...domainesContactes()]
         .filter((h) => !horsPerimetre.has(h))

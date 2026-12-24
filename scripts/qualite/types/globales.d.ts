@@ -106,6 +106,8 @@ interface Window {
     InkoNouveautes?: any;
     InkoVeilleSeule?: any;
     InkoVeilleRetour?: any;
+    InkoCanaux?: any;
+    InkoCanauxSeul?: any;
     INKO_FOND_SEUL?: boolean;
     InkoSuiviSeul?: any;
     imgFail?: any;

@@ -29,7 +29,7 @@
             const id = String(++numero), h = o.headers || {};
             const corps = o.data == null ? null : typeof o.data === 'string' ? o.data : formulaire(h) ? String(new URLSearchParams(o.data)) : JSON.stringify(o.data);
             enCours.set(id, { ok, non });
-            Pont.http(id, JSON.stringify({ url: o.url, methode: o.method || 'GET', entetes: h, corps, delai: o.readTimeout || 20000 }));
+            Pont.http(id, JSON.stringify({ url: o.url, methode: o.method || 'GET', entetes: h, corps, delai: o.readTimeout || 20000, suivre: !o.disableRedirects }));
         }),
     } } };
     window.MH = window.MH || /** @type {any} */ ({});

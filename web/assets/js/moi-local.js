@@ -482,6 +482,8 @@
         // MOB-27 : les services de suivi. Avec un PC, les comptes sont chez lui.
         if (seg[0] === 'me' && seg[1] === 'suivi') return window.INKO_HUB ? ABSENT : suiviSeul().then((S) => S.repondre(method, seg.slice(2).map(decodeURIComponent), q, corps));
 
+        if (seg[0] === 'me' && seg[1] === 'notif-canaux') return window.INKO_HUB ? ABSENT : canauxSeul().then((C) => C.repondre(method, seg[2], seg[3], corps));   // MOB-30
+
         if (seg[0] !== 'me') return ABSENT;
         const quoi = seg[1];
         const arg = seg[2] ? decodeURIComponent(seg[2]) : null;
@@ -1165,7 +1167,9 @@
     if (suiviGarde().includes('"attente"')) setTimeout(() => { suiviSeul().then((S) => S.tourner()).catch(() => { /* au prochain lancement */ }); }, 4000);
 
     // ── Nouveaux chapitres sans PC (veille-seule.js) ──
-    const veilleSeule = () => window.MH.charger('assets/js/nouveautes-regles.js').then(() => window.MH.charger('assets/js/veille-seule.js')).then(() => window.InkoVeilleSeule);
+    const canauxSeul = () => window.MH.charger('assets/js/canaux-regles.js').then(() => window.MH.charger('assets/js/canaux-seul.js')).then(() => window.InkoCanauxSeul);
+    const relies = () => { try { return localStorage.getItem('inko_canaux'); } catch (e) { return null; } };
+    const veilleSeule = () => Promise.resolve(relies() && canauxSeul()).then(() => window.MH.charger('assets/js/nouveautes-regles.js')).then(() => window.MH.charger('assets/js/veille-seule.js')).then(() => window.InkoVeilleSeule);
     /** Le compteur suit la lecture entre deux vérifications, comme sur le PC. */
     function nonLus(s, mangaId, delta) {
         const f = delta && s.favorites.find((x) => String(x.mangaId) === String(mangaId));

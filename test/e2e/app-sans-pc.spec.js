@@ -71,6 +71,7 @@ function pont() {
         if (u.hostname === 'covers.openlibrary.org') return { status: 200, headers: {}, data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' };
         if (u.hostname === 'openlibrary.org') return { status: 200, headers: {}, data: u.pathname.startsWith('/works/') ? { description: 'Des animaux qui parlent.' } : { docs: [{ key: '/works/OL1W', title: 'Fables', author_name: ['Jean de La Fontaine'], first_publish_year: 1668, cover_i: 7 }] } };
         if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
+        if (u.hostname === 'ntfy.sh') { localStorage.setItem('ntfyRecu', data); return { status: u.pathname === '/refuse' ? 403 : 200, headers: {}, data: '{}' }; }
         if (u.hostname === 'api.mangaupdates.com') return mangaupdates(method, u.pathname.slice(3), data, headers);
         if (u.hostname === 'graphql.anilist.co') return { status: 200, headers: {}, data: { data: anilist(data.query) } };
         if (u.hostname !== 'fr.wikisource.org') throw new Error('Unable to resolve host "' + u.hostname + '"');
@@ -312,6 +313,34 @@ test('application fermée : la page invisible cherche, et la première page ouve
     await page.goto(base + '/notifications.html');
     await expect(page.locator('main')).toContainText(/Candide\s+Chap\. 1/);
     expect(await page.evaluate(() => window.INKO_MOI_LOCAL._etat().favorites[0].lastChapter)).toBe(1);
+    await ctx.close();
+});
+
+test('sans PC, un canal se relie et reçoit les nouveaux chapitres', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(base + '/notifications.html');
+    await page.locator('[data-actions-plus]').click();
+    await page.getByRole('menuitem', { name: 'Où les recevoir' }).click();
+    await page.getByRole('button', { name: 'Ajouter un canal' }).click();
+    const f = page.getByRole('dialog', { name: 'Recevoir aussi par' });
+    await expect(f.getByRole('radio')).toHaveCount(5);
+    await expect(f.getByText('Courriel')).toHaveCount(0);
+    await f.getByRole('radio', { name: 'ntfy' }).check();
+    await f.getByLabel('Adresse du sujet').fill('https://ntfy.sh/refuse');
+    await f.getByRole('button', { name: 'Relier' }).click();
+    await expect(f.getByRole('alert')).toHaveText('ntfy refuse la clé.');
+    await f.getByLabel('Adresse du sujet').fill('https://ntfy.sh/mes-lectures');
+    await f.getByRole('button', { name: 'Relier' }).click();
+    await expect(page.locator('[data-canal] .nt-canal-detail')).toHaveText('ntfy.sh/mes…');
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/canaux.png' });
+    await page.evaluate(async () => {
+        await API.me.addFavorite('11', { title: 'Candide', source: 'wikisource' });
+        window.INKO_MOI_LOCAL._etat().favorites[0].lastChapter = 0;
+        window.INKO_MOI_LOCAL._ecrire();
+        localStorage.removeItem('inko_veille_quand');
+    });
+    await page.goto(base + '/aide.html');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ntfyRecu')), { timeout: 20000 }).toBe('Candide · Chap. 1');
     await ctx.close();
 });
 

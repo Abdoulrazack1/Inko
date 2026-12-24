@@ -479,6 +479,16 @@ Pour épargner ton forfait, allume **Vérifier seulement en Wi-Fi** : en donnée
 
 Quelles séries vérifier, et à quel rythme ? Cela se règle dans la bibliothèque, onglet des nouveautés, catégorie par catégorie. Avec un PC, le hub s'en occupe : ton téléphone ne contacte aucun site.
 
+## Recevoir mes notifications sur Discord, Telegram ou ntfy
+<!-- thème : Appareils et sauvegardes -->
+
+Sur la page **Notifications**, ouvre **Où les recevoir** (sur téléphone, dans le
+menu **⋯**), puis **Ajouter un canal**. Discord, Telegram, ntfy, Gotify et les
+webhooks marchent avec ou sans PC. Le courriel demande un PC. Un essai part tout
+de suite : s'il n'arrive pas, rien n'est gardé et Inko dit quoi corriger.
+
+Sans PC, c'est le téléphone qui envoie, dès qu'il trouve un nouveau chapitre.
+
 ## Me rappeler une notification plus tard
 <!-- thème : Appareils et sauvegardes -->
 

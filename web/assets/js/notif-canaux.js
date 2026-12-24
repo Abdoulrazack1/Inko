@@ -14,6 +14,9 @@
         gotify: { nom: 'Gotify', ico: 'bell', champs: [['adresse', 'Adresse du serveur', { placeholder: 'http://192.168.1.20:8070' }], ['jeton', 'Clé de l’application', { type: 'password' }]], aide: 'La clé se crée dans Gotify, sous Applications.' },
         webhook: { nom: 'Webhook', ico: 'lien', champs: [['adresse', 'Adresse', { placeholder: 'http://192.168.1.20:8123/api/webhook/inko' }], ['jeton', 'Jeton (facultatif)', { type: 'password' }]], aide: 'Inko envoie le titre, le texte et le lien à cette adresse, en JSON.' },
     };
+    // Sans PC (canaux-seul.js), le téléphone envoie lui-même. Un courriel demande un serveur.
+    const SEUL = window.INKO_AUTONOME && !window.INKO_HUB;
+    if (SEUL) delete TYPES.email;
     // Le motif du serveur dit quoi corriger.
     const texteErreur = (e) => (e && e.data && e.data.error) || MH.messageErreur(e, { onRetry: null }).titre;
     let etat = { canaux: [], courriel: {}, max: 8 };
@@ -123,11 +126,11 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());
-        // Sans hub, personne n'est là pour envoyer quand l'application est fermée.
-        if (!API.isLoggedIn() || !$('ntCanaux') || (window.INKO_AUTONOME && !window.INKO_HUB)) return;
+        if (!API.isLoggedIn() || !$('ntCanaux')) return;
+        if (SEUL) $('ntCanauxAide').textContent = 'Discord, Telegram, ntfy, Gotify ou un webhook peuvent recevoir aussi les nouveaux chapitres que ce téléphone trouve.';
         $('ntCanalAjouter').addEventListener('click', ouvrir);
         $('ntCanauxListe').addEventListener('click', geste);
-        cetAppareil();
+        if (!SEUL) cetAppareil();
         await charger();
     });
 })();

@@ -15,7 +15,7 @@ const MD = (id, last = 5) => ({ mangaId: id, title: id.toUpperCase(), source: 'm
 /** Ouvre la page. `http` : ce que répond le côté Java à chaque demande. */
 async function fond(ls, { sources, http } = {}) {
     const demandes = [];
-    const w = { URLSearchParams, Date, console, Promise, crypto, clearTimeout, addEventListener() {}, navigator: { onLine: true }, INKO_FOND_SEUL: true,
+    const w = { URLSearchParams, URL, TextEncoder, btoa, Date, console, Promise, crypto, clearTimeout, addEventListener() {}, navigator: { onLine: true }, INKO_FOND_SEUL: true,
         setTimeout: (f, ms) => (ms >= 5000 ? 0 : setTimeout(f, 0)), localStorage: ls, document: { readyState: 'complete', addEventListener() {} } };
     w.window = w;
     const fini = new Promise((ok) => {
@@ -27,7 +27,7 @@ async function fond(ls, { sources, http } = {}) {
         return { results: sources[id] };
     } };
     vm.createContext(w);
-    for (const f of ['veille-retour.js', 'nouveautes-regles.js', 'veille-seule.js', 'veille-fond.js']) vm.runInContext(lire(f), w);
+    for (const f of ['veille-retour.js', 'nouveautes-regles.js', 'canaux-regles.js', 'canaux-seul.js', 'veille-seule.js', 'veille-fond.js']) vm.runInContext(lire(f), w);
     return { rendu: await fini, demandes };
 }
 /** L'application s'ouvre : veille-retour.js, tel que chaque page le charge. */
@@ -78,6 +78,16 @@ test('une page ouverte derrière garde ce qu’elle sait, et range à son retour
     assert.deepEqual([vivante.favorites[0].lastChapter, vivante.progress.a.chapter, enregistree], [6, 5, 1]);
     w.revenir();
     assert.equal(enregistree, 1);
+});
+
+test('un canal relié reçoit la même annonce, avant que la page se ferme', async () => {
+    const canal = { id: 1, type: 'gotify', reglage: { adresse: 'https://g.test/message', jeton: 'k' }, actif: true };
+    const ls = memoire({ inko_moi_local: biblio([MD('a')]), inko_canaux: { canaux: [canal], file: [], n: 1 } });
+    const { rendu, demandes } = await fond(ls, { http: (d) => (d.url.endsWith('/a') ? [200, {}, '[{"id":"c6","chapter":6}]'] : [200, {}, '{}']) });
+    assert.equal(rendu.annonces.length, 1);
+    const g = demandes[1];
+    assert.deepEqual([g.url, g.methode, g.suivre, g.entetes['X-Gotify-Key'], JSON.parse(g.corps).message], ['https://g.test/message', 'POST', false, 'k', 'A · Chap. 6']);
+    assert.ok(ls.json('inko_canaux').canaux[0].envoyeAt);
 });
 
 test('le réseau passe par Android ; une panne ou un PC relié se disent', async () => {
