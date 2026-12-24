@@ -57,6 +57,7 @@
         if (!bloc || !liste) return;
         dernieres = sources;
         bloc.hidden = sources.length < 2;
+        bloc.closest('.se-bar')?.classList.toggle('seule', bloc.hidden);   // la croix et l’image vont au bout
         fermable(bloc);
         const on = new Set(retenues(sources).map((s) => s.id));
         liste.innerHTML = window.MH.html`${sources.map((s) => window.MH.html`<label class="se-source"><input type="checkbox" value="${s.id}" ${on.has(s.id) ? 'checked' : ''}><span>${s.name || s.id}</span></label>`)}`;

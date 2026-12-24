@@ -56,7 +56,7 @@
                 const s = window.MHGenres.de(g.nom), images = i ? [] : g.series.map((id) => vignette.image(id)).filter(String).slice(0, 3);
                 return MH.html`<li><a class="signe-genre" data-signe="${s.signe}" style="--genre-h:${s.teinte}" href="genre.html?nom=${encodeURIComponent(g.nom)}">
                     ${images.length ? MH.html`<span class="st-genres-couvs" aria-hidden="true">${images.map((x) => MH.html`<i class="st-vig rep-couv">${x}</i>`)}</span>` : ''}
-                    <b class="st-genres-part">${g.part} %</b><span class="st-genres-nom">${g.nom}</span>
+                    <b class="st-genres-part">${g.part} %</b><span class="st-genres-nom">${window.MHGenres.nom(g.nom)}</span>
                     <small>${MH.nombre(g.chapitres)} chapitre${g.chapitres > 1 ? 's' : ''}</small></a></li>`;
             })}</ul>
             <p class="st-note">Une série de plusieurs genres compte dans chacun. Les genres viennent des fiches ouvertes sur cet appareil.</p>

@@ -74,7 +74,7 @@
         const lot = window.MHGenres.choisir(liste, 12);
         apres.insertAdjacentHTML('afterend', MH.html`<section class="shelf" id="dbGenres" aria-labelledby="dbGenresTitre">
             <div class="shelf-head"><h2 class="shelf-title" id="dbGenresTitre">Par genre</h2><div class="shelf-actions"><a class="shelf-link" href="recherche.html">Tous les genres</a></div></div>
-            <ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}</ul></section>`.toString());
+            <ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${window.MHGenres.nom(g.name)}</a></li>`)}</ul></section>`.toString());
         document.querySelectorAll('#dbGenres .signe-genre').forEach((a, i) => window.MHGenres.poser(a, lot[i].name));
     }
 

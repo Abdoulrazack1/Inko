@@ -108,3 +108,15 @@ test('« Retour en haut » : absent du parcours tant qu’il ne se voit pas, et 
     await expect(haut).toBeHidden();
     expect(await page.evaluate(() => document.activeElement?.className)).toBe('skip-link');
 });
+
+test('la langue, au pied de page, montre le focus dès la première image', async ({ page }) => {
+    await ouvrir(page, '/accueil.html');
+    const langue = page.locator('.footer-langue');
+    await langue.scrollIntoViewIfNeeded();
+    await langue.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const e = await page.evaluate(CONTOUR);
+    expect(e.focalise).toBe('footer-langue');
+    expect(e.focusVisible && e.style !== 'none' && e.epaisseur >= 2).toBe(true);
+});

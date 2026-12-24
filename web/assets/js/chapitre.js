@@ -1223,8 +1223,10 @@
         const el = document.getElementById('readerDetails');
         if (!el) return;
         const genres = (manga.tags || []).slice(0, 8);
+        // Les noms français arrivent après la page : on la redessine une fois.
+        if (genres.length && !window.MHGenres) MH.charger('assets/js/genres.js').then(renderDetails).catch(() => {});
         el.innerHTML = MH.html`<h2 class="fin-titre-serie"><a href="serie.html?id=${encodeURIComponent(manga.id)}&source=${encodeURIComponent(API.sources.current)}">${manga.title}${MH.brut(MH.icon('chevron'))}</a></h2>
-            ${genres.length ? MH.html`<div class="detail-tags">${genres.map((g) => MH.html`<span class="tag">${g}</span>`)}</div>` : ''}
+            ${genres.length ? MH.html`<div class="detail-tags">${genres.map((g) => MH.html`<span class="tag">${window.MHGenres?.nom(g) || g}</span>`)}</div>` : ''}
             ${manga.description ? MH.html`<p class="detail-summary">${manga.description}</p>` : ''}`.toString();
     }
 

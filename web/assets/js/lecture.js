@@ -931,6 +931,8 @@
 
         // Les trois sources se lisent en parallèle, et une qui échoue (hors
         // ligne, non connecté) laisse simplement sa marque absente.
+        // Ouverte avant la fin de la connexion, elle annonçait « 0 lu » pour de bon.
+        if (!window.API?.isLoggedIn?.()) await window.API?.ready;
         const connecte = window.API?.isLoggedIn?.();
         const [lusR, dlR, notesR] = await Promise.allSettled([
             connecte ? API.me.readChapters() : Promise.resolve({}),

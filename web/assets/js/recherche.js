@@ -256,7 +256,7 @@
             const montres = genresMontres(liste.length, cols), plus = liste.length > montres;
             const ecrire = (ouvert) => {
                 const lot = ouvert || !plus ? liste : window.MHGenres.choisir(liste, montres);
-                genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${g.name}</a></li>`)}
+                genres.lastElementChild.outerHTML = MH.html`<ul class="se-genres">${lot.map((g) => MH.html`<li><a class="signe-genre" href="${'genre.html?nom=' + encodeURIComponent(g.name)}">${window.MHGenres.nom(g.name)}</a></li>`)}
                     ${plus ? MH.html`<li><button type="button" class="se-tous-genres" aria-expanded="${String(ouvert)}">${ouvert ? 'Moins de genres' : 'Tous les genres'}${ouvert ? '' : MH.html`<span aria-hidden="true">+${liste.length - montres}</span>`}</button></li>` : ''}</ul>`.toString();
                 genres.querySelectorAll('a.signe-genre').forEach((a, i) => window.MHGenres.poser(a, lot[i].name));
                 genres.querySelector('.se-tous-genres')?.addEventListener('click', () => {
@@ -845,7 +845,7 @@
     const SOURCES_VUES = 4;
     function carteMeilleur(w) {
         const p = principale(w), img = MH.brut(MH.cover(w.cover, MH.placeholderCover(p.id)));
-        const faits = [w.year, w.status && STATUS_LABEL[w.status], ...w.genres.slice(0, 3)].filter(Boolean).join(' · ');
+        const faits = [w.year, w.status && STATUS_LABEL[w.status], ...w.genres.slice(0, 3).map(window.MHGenres.nom)].filter(Boolean).join(' · ');
         const suite = w.sources.length - SOURCES_VUES;
         return MH.html`<article class="se-meilleur affiche" aria-label="Meilleur résultat">
             <span class="decor" aria-hidden="true"><img src="${img}" alt="" data-repli="${MH.placeholderCover(p.id)}"></span>
@@ -896,7 +896,7 @@
             const signe = etat === 'inclus' ? '+ ' : etat === 'exclu' ? '− ' : '';
             const dit = etat === 'inclus' ? ' : gardé' : etat === 'exclu' ? ' : écarté' : '';
             return `<button type="button" class="se-chip se-genre${etat ? ' ' + etat : ''}" data-genre="${MH.esc(g.cle)}"
-                aria-label="${MH.esc(g.nom + dit)}">${signe}${MH.esc(g.nom)} · ${g.n}</button>`;
+                aria-label="${MH.esc(window.MHGenres.nom(g.nom) + dit)}">${signe}${MH.esc(window.MHGenres.nom(g.nom))} · ${g.n}</button>`;
         };
         // Un genre choisi reste visible même s'il n'est pas dans les plus courants.
         const genres = o.genres.filter((g, i) => i < MAX_GENRES || filtres.inclus.includes(g.cle) || filtres.exclus.includes(g.cle));

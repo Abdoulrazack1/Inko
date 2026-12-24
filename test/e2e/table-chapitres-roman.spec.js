@@ -14,6 +14,8 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
     await page.route(/\/chapters\/tr-c\d\/text/, (r) => r.fulfill({ json: { title: 'Chapitre 2', content: '<p>Le texte du chapitre.</p>' } }));
     await page.route(/\/me\/read-chapters(\?|$)/, (r) => r.request().method() === 'GET'
         ? r.fulfill({ json: { [ID]: [{ chapterId: 'tr-c1' }] } }) : r.fulfill({ json: { ok: true } }));
+    // Une connexion lente : la table s'ouvre avant elle, et compte quand même.
+    await page.route(/\/auth\/local/, async (r) => { await new Promise((f) => setTimeout(f, 1200)); await r.fallback(); });
     await page.route(/\/me\/notes\?/, (r) => r.fulfill({ json: { notes: [
         { id: 'a', chapterId: 'tr-c3', body: 'x' }, { id: 'b', chapterId: 'tr-c3', body: 'y' }], total: 2 } }));
     await page.goto(`/lecture.html?manga=${ID}&chapter=tr-c2&source=novelbin`);

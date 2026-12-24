@@ -44,7 +44,7 @@
     const couverture = (o) => MH.html`<span class="td-couv">${o.couverture ? MH.html`<img src="${MH.proxify(o.couverture)}" alt="" loading="lazy" decoding="async" data-repli="${MH.placeholderCover(o.titre)}">` : ''}${chezMoi(o) ? MH.html`<span class="td-chez">Dans ta bibliothèque</span>` : ''}</span>`;
     const carte = (o, sous, classe = '') => MH.html`<li><a class="td-carte" href="${lien(o)}">${couverture(o)}<b>${o.titre}</b>${sous ? MH.html`<small class="${classe}">${sous}</small>` : ''}</a></li>`;
     const attente = (n, rail) => MH.html`<ul class="td-grille${rail ? ' rail' : ''}" aria-hidden="true">${Array.from({ length: n }, () => MH.html`<li><span class="td-couv skeleton"></span></li>`)}</ul>`.toString();
-    const faits = (o) => [o.genres.slice(0, 2).join(', '), o.note ? `${o.note.toLocaleString(MH.locale(), { maximumFractionDigits: 1 })} / 10` : ''].filter(Boolean).join(' · ');
+    const faits = (o) => [o.genres.slice(0, 2).map(window.MHGenres.nom).join(', '), o.note ? `${o.note.toLocaleString(MH.locale(), { maximumFractionDigits: 1 })} / 10` : ''].filter(Boolean).join(' · ');
 
     // ── Une saison ──
     let saison = saisonDuJour(), tourSaison = 0;
@@ -171,7 +171,7 @@
         } else rien(monte, 'Rien ne monte ici en ce moment');
         const neuves = r.nouvelles.filter((o) => !r.montent.slice(0, 3 + SUITE).some((x) => x.id === o.id)).slice(0, 12);
         if (neuves.length) {
-            suiteEnDeux(neuf, neuves, (o) => MH.html`<li><a class="td-neuve affiche" href="${lien(o)}"><span class="td-dit"><b>${o.titre}</b><small>${o.genres.slice(0, 2).join(', ')}</small>${o.debut ? MH.html`<small>${`Depuis ${date(new Date(o.debut + 'T12:00:00'), { month: 'long', year: 'numeric' })}`}</small>` : ''}</span>${couverture(o)}</a></li>`,
+            suiteEnDeux(neuf, neuves, (o) => MH.html`<li><a class="td-neuve affiche" href="${lien(o)}"><span class="td-dit"><b>${o.titre}</b><small>${o.genres.slice(0, 2).map(window.MHGenres.nom).join(', ')}</small>${o.debut ? MH.html`<small>${`Depuis ${date(new Date(o.debut + 'T12:00:00'), { month: 'long', year: 'numeric' })}`}</small>` : ''}</span>${couverture(o)}</a></li>`,
                 { classe: 'td-neuves', n: TELEPHONE ? 12 : 6, apres: () => neuf.querySelectorAll('.td-neuve').forEach((z) => window.MHCouleur?.teinter(z, z.querySelector('img'))) });
         }
         else rien(neuf, 'Aucune nouvelle série');

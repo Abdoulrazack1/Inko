@@ -27,7 +27,7 @@ test('le bouton des filtres garde son nom et dit combien sont posés', async ({ 
     await expect(page.locator('#catFiltresN')).toBeHidden();
     await bouton.click();
     const feuille = page.getByRole('dialog', { name: 'Filtres' });
-    await feuille.getByRole('button', { name: 'Drama' }).click();
+    await feuille.getByRole('button', { name: 'Drame' }).click();
     await page.keyboard.press('Escape');
     await expect(page.locator('#catFiltresN')).toHaveText('1');
 });

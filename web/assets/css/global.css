@@ -1036,6 +1036,7 @@ body.incognito-on::before {
 .footer-liens a, .footer-lien { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; }
 .footer-liens :hover { color: var(--accent-text); }
 .footer-lang { display: flex; align-items: center; gap: var(--sp-2); }
+.footer-langue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }   /* sans bord, l'anneau seul se voit mal */
 .footer-langue { padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; }
 /* Au doigt, la zone grandit, pas le texte. */
 @media (pointer: coarse) {
@@ -1554,6 +1555,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   outline: none;
   border-color: var(--accent) !important;
   box-shadow: var(--ring);
+  transition: none;   /* la marque du clavier est là tout de suite, elle ne s'efface qu'en partant */
 }
 
 /* Card generic */
