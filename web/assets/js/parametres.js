@@ -1159,6 +1159,27 @@
         // ── Mode strict (CNF-08) ──
         // Rechargement : la politique du navigateur se pose au chargement,
         // et on ne la retire pas d'une page déjà ouverte.
+        // A11-09 : la voix se reconnaît sur l'appareil, ou pas du tout.
+        const choixVoix = /** @type {HTMLInputElement|null} */ (document.getElementById('segCommandesVoix'));
+        if (choixVoix && typeof window.SpeechRecognition?.available === 'function') {
+            const aide = document.getElementById('segCommandesVoixAide'), phrase = aide.textContent;
+            document.getElementById('rowCommandesVoix').hidden = false;
+            try { choixVoix.checked = localStorage.getItem('inko_commandes_voix') === '1'; } catch (e) { /* stockage bloqué */ }
+            choixVoix.onchange = async () => {
+                const voulu = choixVoix.checked;
+                choixVoix.disabled = true;
+                try {
+                    await MH.charger('assets/js/commandes-vocales.js');
+                    if (voulu) {
+                        await window.MHCommandes.activer((etape) => { aide.textContent = etape; });
+                        toast('Commandes vocales prêtes dans le lecteur et sur l’accueil', 4000);
+                    } else window.MHCommandes.desactiver();
+                } catch (e) {
+                    choixVoix.checked = !voulu;
+                    MH.toastErreur(e, { quoi: 'Les commandes vocales n’ont pas pu être allumées.' });
+                } finally { choixVoix.disabled = false; aide.textContent = phrase; }
+            };
+        }
         const segStrict = /** @type {HTMLInputElement|null} */ (document.getElementById('segStrict'));
         if (segStrict) {
             segStrict.checked = window.MH.modeStrict?.() === true;

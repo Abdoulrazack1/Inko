@@ -867,6 +867,27 @@ zooment, B quitte le zoom ou le mode immersif, Start ouvre les réglages.
 Les touches « piste suivante » et « chaîne + » d'une télécommande de
 télévision changent aussi de chapitre.
 
+## Lire à la voix
+<!-- thème : Lire -->
+
+**Paramètres**, **Lecture**, **Commandes vocales**. Le navigateur demande le
+micro une fois. Ensuite, dans les deux lecteurs, dis :
+
+- « **page suivante** », « **page précédente** » ;
+- « **chapitre suivant** », « **chapitre précédent** » ;
+- « **descends** », « **remonte** » ;
+- « **agrandis** », « **réduis** » pour les planches ;
+- « **réglages** », puis « **ferme** » ;
+- « **bibliothèque** » ou « **accueil** ».
+
+Sur l'accueil, « **reprendre** » ouvre ta dernière lecture. Un bouton avec un
+micro reste visible tant qu'Inko écoute : touche-le, ou dis « **arrête
+d'écouter** ».
+
+Ta voix ne quitte pas l'appareil. Le réglage n'apparaît donc que dans les
+navigateurs qui savent la reconnaître sur place, comme Chrome sur ordinateur.
+En anglais, dis « next page », « resume » ou « stop listening ».
+
 ## Lire sur une télévision
 <!-- thème : Lire -->
 

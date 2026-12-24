@@ -107,9 +107,11 @@ const casque = helmet({
 });
 
 // SEC-03 : ce que l'application n'utilise pas, elle le refuse d'avance — un
-// script injecté ne pourra pas demander le micro ni la position. La caméra
-// reste à la page elle-même (scan du QR d'appairage, hub.js), comme l'écran
-// de veille (lecteur) et le plein écran.
+// script injecté ne pourra pas demander la position. La caméra reste à la page
+// elle-même (scan du QR d'appairage, hub.js), comme l'écran de veille
+// (lecteur) et le plein écran. Le micro est refusé partout, sauf dans les
+// pages des commandes vocales (A11-09) — et le navigateur demande toujours.
+const PAGES_MICRO = /^\/(accueil|chapitre|lecture|parametres)\.html$/;
 const PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=(), usb=(), '
     + 'serial=(), hid=(), bluetooth=(), midi=(), display-capture=(), '
     + 'screen-wake-lock=(self), fullscreen=(self)';
@@ -118,7 +120,7 @@ const PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=(), u
 // ouverte à la main. Toujours appliquée, DISABLE_CSP compris.
 const BAC_A_SABLE = "default-src 'none'; script-src 'self' 'unsafe-eval'; worker-src blob:; frame-ancestors 'self'; sandbox allow-scripts";
 function securityHeaders(req, res, next) {
-    res.setHeader('Permissions-Policy', PERMISSIONS);
+    res.setHeader('Permissions-Policy', PAGES_MICRO.test(req.path || '') ? PERMISSIONS.replace('microphone=()', 'microphone=(self)') : PERMISSIONS);
     return casque(req, res, (err) => {
         if (/^\/assets\/bac-a-sable(\.html)?$/i.test(req.path)) {
             res.removeHeader('Content-Security-Policy-Report-Only');

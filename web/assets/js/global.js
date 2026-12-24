@@ -334,6 +334,7 @@
         envoi:     '<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
         crayon:    '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/>',
         pause:     '<path d="M8 5v14M16 5v14"/>',
+        micro:     '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
         casque:    '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 14.5h3V20H5.5A1.5 1.5 0 0 1 4 18.5zM20 14.5h-3V20h1.5a1.5 1.5 0 0 0 1.5-1.5z"/>',
         reculer:   '<path d="M12 4.5a8 8 0 1 1-7.4 5"/><path d="M12.5 1.5 9 4.5l3.5 3"/>',
         avancer:   '<path d="M12 4.5a8 8 0 1 0 7.4 5"/><path d="m11.5 1.5 3.5 3-3.5 3"/>',
@@ -787,6 +788,14 @@
     // ING-05 : ce qui n'est pas utile au premier affichage attend que le
     // navigateur n'ait plus rien à faire.
     window.MH.auRepos = (f) => { if (window.requestIdleCallback) window.requestIdleCallback(() => f(), { timeout: 3000 }); else setTimeout(f, 400); };
+
+    // A11-09 : allumées dans Paramètres, les commandes vocales écoutent sur
+    // l'accueil et dans les lecteurs.
+    try {
+        if (localStorage.getItem('inko_commandes_voix') === '1' && /\/(accueil|chapitre|lecture)\.html$/.test(location.pathname)) {
+            window.MH.auRepos(() => window.MH.charger('assets/js/commandes-vocales.js').catch(() => {}));
+        }
+    } catch (e) { /* stockage bloqué */ }
 
     // Un bouton `data-migrer="<série>" data-migrer-source="<source>"`, posé par
     // n'importe quelle page, ouvre l'assistant de migration.

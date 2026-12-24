@@ -261,6 +261,14 @@
           <button data-val="fr,en,ja">+ JA</button>
         </div>
       </div>
+      <!-- A11-09 : seulement là où la voix peut être reconnue sur l'appareil. -->
+      <div class="set-row set-row--bascule" id="rowCommandesVoix" hidden>
+        <label for="segCommandesVoix">
+          <span class="set-row-label" id="segCommandesVoixNom">Commandes vocales</span>
+          <span class="set-row-desc" id="segCommandesVoixAide">Dis « page suivante », « chapitre suivant » ou « reprendre ». Ta voix reste sur cet appareil.</span>
+        </label>
+        <input type="checkbox" class="bascule" id="segCommandesVoix" aria-labelledby="segCommandesVoixNom" aria-describedby="segCommandesVoixAide">
+      </div>
       <div class="set-raz-carte"><button type="button" class="btn btn-sm btn-secondary" data-raz-carte="lecture">Réinitialiser la lecture</button></div>
     </div>
 

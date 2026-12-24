@@ -111,6 +111,7 @@ interface Window {
     onYouTubeIframeAPIReady?: any;
     // Capacités que TypeScript ne connaît pas encore.
     Translator?: any;
+    SpeechRecognition?: any;
     navigation?: any;
     showDirectoryPicker?: any;
     showOpenFilePicker?: any;
