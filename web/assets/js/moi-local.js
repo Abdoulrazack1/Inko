@@ -55,8 +55,8 @@
             events: [],           // journal local, borné
             anilistLinks: {},
             notifications: [],    // [{ id, title, body, lien, mangaId, at, lu }]
-            notifPrefs: { everyHours: 6 },
-            notifWatch: {},       // mangaId → true (séries surveillées)
+            notifPrefs: { everyHours: 4 },
+            notifWatch: {},       // mangaId → false (séries en sourdine) ; absente : annoncée, comme sur le PC
             tempsLecture: {},     // 'AAAA-MM-JJ' → secondes lues ce jour-là
             tempsSeries: {},      // 'source|mangaId' → { s, dernier }  (STA-03)
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
@@ -185,7 +185,7 @@
             perso: null, liees: [], saga: null, sagaRang: null, rappel: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
-            notify: !!s.notifWatch[f.mangaId], groupee: false,
+            notify: s.notifWatch[f.mangaId] !== false, groupee: false,
         }),
         progres: (p) => ({ ...p, chapter: numero(p.chapter) }),
         lu: (x) => ({ ...x, chapter: numero(x.chapter) }),
@@ -680,25 +680,28 @@
                 const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []);
                 const cid = String(d.chapterId);
                 if (d.read === false) s.readChapters[d.mangaId] = liste.filter((x) => x.chapterId !== cid);
-                else if (!aLu(liste, cid)) liste.push({ chapterId: cid, chapter: d.chapter ?? null, readAt: maintenant() });
+                else if (!aLu(liste, cid)) { liste.push({ chapterId: cid, chapter: d.chapter ?? null, readAt: maintenant() }); nonLus(s, d.mangaId, -1); }
+                if (s.readChapters[d.mangaId].length < liste.length) nonLus(s, d.mangaId, 1);
                 journal('chapter', { mangaId: d.mangaId, chapter: d.chapter });
                 ecrire();
                 return { ok: true };
             }
             if (method === 'POST' && arg === 'bulk') {
                 const d = corps || {};
-                const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []);
+                const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []), avant = liste.length;
                 for (const c of (d.chapters || [])) {
                     const cid = String(c.chapterId ?? c.id ?? c);
                     if (!aLu(liste, cid)) liste.push({ chapterId: cid, chapter: c.chapter ?? null, readAt: maintenant() });
                 }
+                nonLus(s, d.mangaId, avant - liste.length);
                 ecrire();
                 return { ok: true, count: (d.chapters || []).length };
             }
             if (method === 'POST' && arg === 'unmark-bulk') {
                 const d = corps || {};
-                const retirer = new Set((d.chapterIds || []).map(String));
-                s.readChapters[d.mangaId] = (s.readChapters[d.mangaId] || []).filter((x) => !retirer.has(x.chapterId));
+                const retirer = new Set((d.chapterIds || []).map(String)), avant = s.readChapters[d.mangaId] || [];
+                s.readChapters[d.mangaId] = avant.filter((x) => !retirer.has(x.chapterId));
+                nonLus(s, d.mangaId, avant.length - s.readChapters[d.mangaId].length);
                 ecrire();
                 return { ok: true };
             }
@@ -1000,8 +1003,8 @@
 
         // ── Mises à jour des séries suivies ────────────────
         case 'updates':
-            // Le scan de toutes les sources appartient au hub. Répondre « rien
-            // de neuf » serait un mensonge ; on dit que ce n'est pas fait ici.
+            // Une série, ou toutes à la demande : le téléphone cherche lui-même (MOB-28).
+            if (arg === 'scan' || q.get('manga')) return veilleSeule().then((V) => V.repondre(method, arg, q, corps));
             return method === 'GET'
                 ? { updates: [], failures: [], scanned: 0, skipped: 0, repris: 0, checkedAt: null, frais: false, local: true, raison: 'sans-hub' }
                 : ABSENT;
@@ -1070,22 +1073,17 @@
         case 'notif-prefs': {
             if (method === 'GET') {
                 return {
-                    ...s.notifPrefs, calme: null, resume: null, categories: {}, lastScan: null, retentionDays: null, choices: FREQUENCES,
-                    local: true,   // la page masque le réglage : c'est le PC qui cherche les nouveautés
-                    followed: s.favorites.length, watched: Object.keys(s.notifWatch).length,
+                    everyHours: FREQUENCES.includes(s.notifPrefs.everyHours) ? s.notifPrefs.everyHours : 4, calme: null, resume: null, categories: {}, lastScan: null, retentionDays: null, choices: FREQUENCES,
+                    local: true,   // ni heures calmes ni résumé du jour : c'est le PC qui les tient
+                    followed: s.favorites.length, watched: s.favorites.filter((f) => s.notifWatch[f.mangaId] !== false).length,
                 };
             }
             if (method === 'PUT') {
-                // Borne : Android n'accepte pas de travail periodique en
-                // dessous de quinze minutes, et au-dela d'une semaine la
-                // fonction ne sert plus a rien.
-                // ⚠ `+x || 6` avale le ZERO : `+0 || 6` vaut 6, pas 0. Une
-                // saisie a 0 devenait donc « toutes les 6 heures » au lieu
-                // d'etre ramenee au minimum — l'utilisateur demandait le plus
-                // frequent et obtenait le defaut, en silence.
-                const brut = Number((corps || {}).everyHours);
-                const h = Number.isFinite(brut) ? Math.max(1, Math.min(168, brut)) : 6;
+                // Seulement ce que la page propose, zéro (« jamais ») compris.
+                const h = Number((corps || {}).everyHours);
+                if (!FREQUENCES.includes(h)) return ABSENT;
                 s.notifPrefs = { everyHours: h };
+                try { localStorage.removeItem('inko_veille_quand'); } catch (e) { /* au pire, le rythme d'avant une fois */ }
                 ecrire();
                 return { ok: true, everyHours: h };
             }
@@ -1094,8 +1092,8 @@
 
         case 'notif-watch': {
             if (method !== 'PUT' || !arg) return ABSENT;
-            if ((corps || {}).notify) s.notifWatch = avec(s.notifWatch, arg, true);
-            else s.notifWatch = sans(s.notifWatch, arg);
+            if ((corps || {}).notify) s.notifWatch = sans(s.notifWatch, arg);
+            else s.notifWatch = avec(s.notifWatch, arg, false);
             ecrire();
             return { ok: true };
         }
@@ -1165,6 +1163,19 @@
         if (champ && suiviGarde()) suiviSeul().then((S) => S.signaler(lu ? c.mangaId : decodeURIComponent(seg[seg.length - 1]), champ)).catch((e) => window.MH?.err?.('moi-local.js', e));
     }
     if (suiviGarde().includes('"attente"')) setTimeout(() => { suiviSeul().then((S) => S.tourner()).catch(() => { /* au prochain lancement */ }); }, 4000);
+
+    // ── Nouveaux chapitres sans PC (veille-seule.js) ──
+    const veilleSeule = () => window.MH.charger('assets/js/nouveautes-regles.js').then(() => window.MH.charger('assets/js/veille-seule.js')).then(() => window.InkoVeilleSeule);
+    /** Le compteur suit la lecture entre deux vérifications, comme sur le PC. */
+    function nonLus(s, mangaId, delta) {
+        const f = delta && s.favorites.find((x) => String(x.mangaId) === String(mangaId));
+        if (f && typeof f.unreadCount === 'number') f.unreadCount = Math.max(0, f.unreadCount + delta);
+    }
+    // De lui-même, quand c'est dû. Pas pendant une lecture : ses pages passent d'abord.
+    const du = () => { try { return Date.now() >= (+localStorage.getItem('inko_veille_quand') || 0); } catch (e) { return false; } };
+    if (!window.INKO_HUB && window.INKO_AUTONOME && !/(?:chapitre|lecture|ecouter)\.html$/.test(location.pathname) && du() && lire().favorites.length) {
+        setTimeout(() => { veilleSeule().then((V) => V.passer()).catch((e) => window.MH?.err?.('moi-local.js', e)); }, 6000);
+    }
 
     window.INKO_MOI_LOCAL = {
         disponible: true,

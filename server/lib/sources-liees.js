@@ -9,8 +9,10 @@
 // le télécharger comme un autre (même forme dans web/assets/js/sources-liees.js).
 'use strict';
 
+const regles = require('./du-site')('assets/js/nouveautes-regles.js');
+
 const MAX = 5;
-const ID_MAX = 191;   // largeur de chapter_id en base
+const { ID_MAX } = regles;
 
 /** Saisie → liste propre : une entrée par source, jamais la source de la série elle-même. */
 function normaliser(v, principale) {
@@ -31,26 +33,4 @@ function lire(colonne) {
     try { return normaliser(typeof colonne === 'string' ? JSON.parse(colonne) : colonne); } catch (e) { return []; }
 }
 
-const nombre = (c) => { const n = parseFloat(c.chapter); return Number.isFinite(n) ? n : null; };
-const idLie = (source, id) => `@${source}~${id}`;
-
-/**
- * Les chapitres de la série, plus ceux que seules les autres sources ont.
- * @param {any[]} chapitres  ceux de la source de la série, du plus récent au plus ancien
- * @param {Array<{ source: string, chapitres: any[] }>} autres
- */
-function completer(chapitres, autres) {
-    const vus = new Set(chapitres.map(nombre).filter((n) => n !== null)), ajouts = [];
-    for (const { source, chapitres: liste } of autres) {
-        for (const c of liste) {
-            const n = nombre(c), id = idLie(source, c.id);
-            if (n === null || vus.has(n) || id.length > ID_MAX) continue;
-            vus.add(n);
-            ajouts.push({ ...c, id, source });
-        }
-    }
-    if (!ajouts.length) return chapitres;
-    return [...chapitres, ...ajouts].sort((a, b) => (nombre(b) ?? -Infinity) - (nombre(a) ?? -Infinity));
-}
-
-module.exports = { MAX, normaliser, lire, idLie, completer };
+module.exports = { MAX, normaliser, lire, idLie: regles.idLie, completer: regles.completer };

@@ -473,9 +473,11 @@ connecté.
 
 Dans l'application Android, ouvre **Paramètres › Appareils** et allume **Notifications de nouveaux chapitres**. Le téléphone demande alors lui-même à ton hub ce qui est sorti, au plus toutes les quinze minutes, même application fermée.
 
+Sans PC, il cherche tout seul dans tes sources quand tu ouvres l'application, et range les nouveautés sous la cloche. Le rythme se choisit dans **Notifications**, menu **⋯**, **Quand me prévenir**. Pour faire taire une série, ouvre sa fiche.
+
 Pour épargner ton forfait, allume **Vérifier seulement en Wi-Fi** : en données mobiles, il attend. Un partage de connexion depuis un autre téléphone ne compte pas comme du Wi-Fi.
 
-Quelles séries vérifier, et à quel rythme ? Cela se règle dans la bibliothèque, onglet des nouveautés, catégorie par catégorie. Le hub s'en occupe : ton téléphone ne contacte aucun site.
+Quelles séries vérifier, et à quel rythme ? Cela se règle dans la bibliothèque, onglet des nouveautés, catégorie par catégorie. Avec un PC, le hub s'en occupe : ton téléphone ne contacte aucun site.
 
 ## Me rappeler une notification plus tard
 <!-- thème : Appareils et sauvegardes -->

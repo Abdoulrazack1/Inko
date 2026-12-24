@@ -43,7 +43,7 @@
             favorites: favoris.map((f) => ({ mangaId: f.manga_id, source: f.source ?? null, title: f.title ?? null, cover: f.cover ?? null, category: f.category ?? null, addedAt: f.added_at ?? null,
                 archivedAt: f.archived_at ?? null, status: f.status ?? null, etiquettes: objet(f.etiquettes) || [], perso: objet(f.perso), liees: objet(f.liees) || [], saga: f.saga ?? null, sagaRang: nombre(f.saga_rang) })),
             library: parSerie(statuts, (f) => ({ status: f.status, updatedAt: f.status_updated_at ?? null })),
-            notifWatch: Object.fromEntries(favoris.filter((f) => f.notify).map((f) => [f.manga_id, true])),
+            notifWatch: Object.fromEntries(favoris.filter((f) => f.notify != null && !Number(f.notify)).map((f) => [f.manga_id, false])),
             progress: parSerie(table('progress', 'progress'), (p) => ({ chapterId: p.chapter_id, chapter: nombre(p.chapter_number), page: nombre(p.page) || 1, totalPages: nombre(p.total_pages), source: p.source ?? null, updatedAt: p.updated_at ?? null })),
             readChapters: Object.fromEntries([...lus].map(([m, l]) => [m, l.map((x) => ({ chapterId: x.chapter_id, chapter: nombre(x.chapter_number), readAt: x.read_at ?? null }))])),
             // Avant AMEL-47, une note était sur 5 : le fichier dit laquelle des deux échelles il parle.
