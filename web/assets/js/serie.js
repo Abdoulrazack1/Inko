@@ -339,6 +339,8 @@
             fermerTout();
             if (deja) return;
             pop.hidden = false;
+            // Un écran bas : le menu défile, il ne dépasse pas.
+            pop.style.setProperty('--place', Math.max(200, window.innerHeight - pop.getBoundingClientRect().top - 12) + 'px');
             btn.setAttribute('aria-expanded', 'true');
             const fermerReel = () => { rendreMenu = null; masquerTout(); };
             rendreMenu = window.MH?.surcouche ? MH.surcouche(fermerReel) : fermerReel;
@@ -484,8 +486,8 @@
                             <button class="serie-pop-item" id="btnFile" role="menuitem"><span>${enFile ? 'Retirer de « À lire ensuite »' : 'Mettre dans « À lire ensuite »'}</span></button>
                             ${!favorited && window.MH.masquage ? `<button class="serie-pop-item" id="btnPasInteresse" role="menuitem"><span>${MH.esc(libellePasInteresse())}</span></button>` : ''}
                             <div class="serie-pop-sep"></div>
-                            <button class="serie-pop-item" id="btnPrive" role="menuitem" aria-pressed="false"><span>Lire en privé</span></button>
-                            ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitem" aria-pressed="false"><span>Épingler sur mon profil</span></button>` : ''}
+                            <button class="serie-pop-item" id="btnPrive" role="menuitemcheckbox" aria-checked="false"><span>Lire en privé</span></button>
+                            ${favorited ? `<button class="serie-pop-item" id="btnPin" role="menuitemcheckbox" aria-checked="false"><span>Épingler sur mon profil</span></button>` : ''}
                             <button class="serie-pop-item" id="btnAniList" role="menuitem" title="Pousse ta progression, ton statut et ta note vers AniList (clic droit : changer la fiche liée)"><span>Synchroniser avec AniList</span></button>
                             <button class="serie-pop-item" id="btnSuivi" role="menuitem"><span>Suivi sur les services</span></button>
                             ${API.isLoggedIn() ? `<button class="serie-pop-item" id="btnRecommander" role="menuitem" title="Envoyer cette série, avec un mot, à un autre compte de ce hub"><span>Recommander à quelqu’un du foyer…</span></button>
@@ -671,7 +673,7 @@
         if (btnPrive) {
             const majPrive = (on) => {
                 btnPrive.innerHTML = `<span>Lire en privé</span><span class="serie-pop-val">${on ? 'Activé' : ''}</span>`;
-                btnPrive.setAttribute('aria-pressed', String(on));
+                btnPrive.setAttribute('aria-checked', String(on));
                 btnPrive.title = on
                     ? 'Cette série ne laisse aucune trace — cliquer pour réactiver le suivi'
                     : 'Lire cette série sans laisser de trace';
@@ -693,7 +695,7 @@
             const src = API.sources.current;
             const majPin = (on) => {
                 btnPin.innerHTML = `<span>Épingler sur mon profil</span><span class="serie-pop-val">${on ? 'Épinglée' : ''}</span>`;
-                btnPin.setAttribute('aria-pressed', String(on));
+                btnPin.setAttribute('aria-checked', String(on));
                 btnPin.title = on ? 'Retirer de la vitrine de ton profil' : 'Mettre en avant sur ton profil public';
             };
             window.UserData?.ready?.().then(() => majPin(!!UserData.isPinned(manga.id, src)));

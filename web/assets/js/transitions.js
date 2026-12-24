@@ -48,8 +48,12 @@
         transition.finished.then(retirer, retirer);
     }
 
+    /** Un lien vers un fichier n'a pas de page à fondre : la transition s'abandonne, et ce n'est pas une erreur. */
+    const taire = (t) => { t.ready?.catch(() => {}); t.finished?.catch(() => {}); };
+
     window.addEventListener('pageswap', (e) => {
         if (!e.viewTransition) return;
+        taire(e.viewTransition);
         if (MH.mouvementReduit?.()) { e.viewTransition.skipTransition(); return; }
         const vers = e.activation?.entry?.url;
         const p = vers && idDe(vers) && MH.passage(idDe(vers));
@@ -58,6 +62,7 @@
 
     window.addEventListener('pagereveal', (e) => {
         if (!e.viewTransition) return;
+        taire(e.viewTransition);
         if (MH.mouvementReduit?.()) { e.viewTransition.skipTransition(); return; }
         // Retour depuis une fiche : la grille est encore là (page gardée en
         // mémoire), la couverture y reprend sa place.

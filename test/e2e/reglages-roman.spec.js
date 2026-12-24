@@ -19,6 +19,13 @@ async function ouvrir(page, largeur) {
 
 for (const l of [1280, 360]) test(`trois volets, au clavier aussi, sans rien qui dépasse (${l} px)`, async ({ page }) => {
     const panneau = await ouvrir(page, l);
+    // On entre dans les réglages au clavier, et Échap ramène au bouton.
+    await expect(panneau).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panneau).toHaveCount(0);
+    await expect(page.locator('#btnNovelSettings')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(panneau).toBeFocused();
     for (const nom of ['Papier et texte', 'Mise en page', 'Lecture']) {
         await panneau.getByRole('tab', { name: nom }).click();
         await expect(panneau.getByRole('tabpanel')).toHaveCount(1);

@@ -83,11 +83,14 @@
             { label: 'Centre d’aide', icon: I('fileText'), go: 'aide.html' },
         ];
         const tele = document.documentElement.hasAttribute('data-tele');
+        const theme = document.documentElement.getAttribute('data-theme'), sombre = theme === 'dark' || theme === 'amoled';
         const actions = [
             { label: 'Reprendre ma lecture', icon: I('play'), act: async () => { const t = await MH.lastReadTarget?.(); if (t) location.href = t.href; else MH.toast('Aucune lecture en cours'); } },
             { label: 'Lecture aléatoire', icon: I('dice'), act: () => document.getElementById('navRandom')?.click() },
             { label: 'Vérifier les nouveaux chapitres', icon: I('refresh'), act: () => MH.checkUpdates({ force: true }) },
             { label: 'Lecture privée', icon: I('incognito'), tag: MH.isIncognito() ? 'Activée' : '', act: () => MH.toggleIncognito() },
+            // Le contraste élevé est un choix de confort : on n'en sort pas d'un appui.
+            ...(theme === 'contrast' ? [] : [{ label: sombre ? 'Passer en thème clair' : 'Passer en thème sombre', icon: I(sombre ? 'soleil' : 'moon'), act: () => window.Theme.set(sombre ? 'light' : 'dark') }]),
             { label: 'Mode télévision', icon: I('ecran'), tag: tele ? 'Activé' : '', act: () => {
                 try { localStorage.setItem('inko_tele', tele ? '0' : '1'); location.reload(); } catch (e) { MH.toast('Le stockage de ce navigateur est bloqué.'); }
             } },

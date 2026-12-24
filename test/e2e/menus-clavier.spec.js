@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { passerPremierLancement } = require('../helpers/e2e');
 const { figer } = require('../helpers/donnees-figees');
+const { bloquantes } = require('../helpers/axe');
 test.use({ serviceWorkers: 'block' });
 
 const actif = (page) => page.evaluate(() => (document.activeElement?.textContent || '').trim());
@@ -98,4 +99,22 @@ test('l’onglet de la bibliothèque est dans l’adresse : recharger le retrouv
     await expect(page.locator('.lib2-tab[data-tab="bookmarks"]')).toHaveAttribute('aria-selected', 'true');
     await page.locator('.lib2-tab[data-tab="library"]').click();
     await expect(page).toHaveURL(/\/bibliotheque\.html$/);
+});
+
+test('« ⋯ » d’une série et du lecteur : dans l’écran même bas, et lisibles par un lecteur d’écran', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 620 });
+    await figer(page, 'light');
+    await page.goto('/serie.html?id=ref-0&source=weebcentral');
+    await page.locator('#btnMore').click();
+    const menu = page.locator('#moreMenu');
+    await expect(menu).toBeVisible();
+    expect(await menu.evaluate((m) => m.getBoundingClientRect().bottom <= window.innerHeight)).toBe(true);
+    await expect(menu.getByRole('menuitemcheckbox', { name: 'Lire en privé' })).toHaveAttribute('aria-checked', 'false');
+    expect((await bloquantes(page)).rapport).toBe('');
+    await page.goto('/chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1');
+    await page.locator('#btnReaderMore').click();
+    await expect(page.locator('#readerMoreMenu')).toBeVisible();
+    await page.keyboard.press('End');
+    await expect(page.locator('#btnZoomIn')).toBeFocused();
+    expect((await bloquantes(page)).rapport).toBe('');
 });

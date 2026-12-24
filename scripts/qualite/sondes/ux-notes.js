@@ -113,4 +113,7 @@ function barriere(ecart, seuil) {
     return motifs;
 }
 
-module.exports = { DIMENSIONS, POIDS, COUT, dimensionDe, familles, vague, noter, comparer, barriere };
+/** Ce qu'on vise : au-dessous, une dimension passe avant tout nouvel écran. */
+const CIBLE = 85;
+
+module.exports = { CIBLE, DIMENSIONS, POIDS, COUT, dimensionDe, familles, vague, noter, comparer, barriere };

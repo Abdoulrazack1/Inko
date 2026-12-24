@@ -91,3 +91,14 @@ test('modifier son profil : l’aperçu suit la saisie et l’emoji choisi', asy
     await fenetre.getByRole('button', { name: 'Annuler' }).click();
     await expect(fenetre).toHaveCount(0);
 });
+
+test('au téléphone : changer de thème en deux appuis', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await figer(page, 'light');
+    await page.goto('/accueil.html');
+    await page.locator('#mnavMore').click();
+    await page.getByRole('option', { name: 'Passer en thème sombre' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#mnavMore').click();
+    await expect(page.getByRole('option', { name: 'Passer en thème clair' })).toBeVisible();
+});

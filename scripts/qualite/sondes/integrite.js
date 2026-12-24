@@ -11,7 +11,10 @@ const { demarrer } = require('./_jetable');
 const { requete } = require('./_http');
 
 const MDP = () => 'Zq7!' + crypto.randomBytes(9).toString('base64url');
-const IGNOREES = new Set(['sessions', 'password_resets', 'schema_migrations', 'app_settings', 'users']);
+// Ce que l'export laisse volontairement (jetons, clés, journal des connexions de CE hub) : la liste
+// et ses raisons sont dans compte-donnees.js, on la lit sans ouvrir de base.
+const VOLONTAIRES = require('fs').readFileSync(require('path').join(__dirname, '../../../server/lib/compte-donnees.js'), 'utf8').match(/EXCLUES = new Set\(\[([\s\S]*?)\]\)/)[1].match(/'\w+'/g).map((x) => x.slice(1, -1));
+const IGNOREES = new Set(['sessions', 'password_resets', 'schema_migrations', 'app_settings', 'users', ...VOLONTAIRES]);
 
 async function remplir(appel) {
     const rep = [];
