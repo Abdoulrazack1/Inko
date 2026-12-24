@@ -23,7 +23,6 @@
  "server/lib/clubs.js": 3,
  "server/lib/copies/s3.js": 1,
  "server/lib/depots-extensions.js": 1,
- "server/lib/dossier-surveille.js": 2,
  "server/lib/edition.js": 2,
  "server/lib/emplacements.js": 1,
  "server/lib/espace-disque.js": 4,

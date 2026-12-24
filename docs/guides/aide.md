@@ -939,6 +939,24 @@ ordinateur). Si le moteur du hub est ailleurs que chez toi, son nom est affiché
 avant que le texte parte. Un chapitre traduit reste sur l'appareil et se rouvre
 sans réseau. **Retirer**, au-dessus du texte, rend la page comme avant.
 
+## Retrouver qui est qui dans un roman
+<!-- thème : Romans -->
+
+Un nom revient et tu ne sais plus qui c'est ? Sélectionne-le et touche **Qui
+est-ce ?** : tu retrouves la phrase où tu l'as lu la première fois, et la
+dernière. **⋯ › Personnages** montre tout le carnet : personnages, lieux et
+autres noms, avec le chapitre où tu les as vus en dernier.
+
+Le carnet se remplit tout seul, un chapitre à la fois, quand tu l'ouvres. Il
+s'arrête à la ligne que tu lis : rien de la suite n'y apparaît. Si tu commences
+Inko au milieu d'une série, **Les parcourir** relève les chapitres d'avant.
+
+Les noms sont trouvés par des règles simples, sur ton appareil, et elles se
+trompent parfois. Dans une fiche, change le type, dis que deux noms sont **la
+même personne**, écris ta note, ou **Retirer du carnet**. Ces corrections
+suivent ton compte. Rien n'est relevé en lecture privée, et **Paramètres ›
+Effacer mes traces** vide le carnet de l'appareil.
+
 ## Relier un moteur de voix au hub
 <!-- thème : Services et autres applications -->
 

@@ -102,9 +102,10 @@
     function oublierBase(nom) {
         try { window.indexedDB?.deleteDatabase(nom); } catch (e) { /* stockage refusé : rien n'y a été écrit */ }
     }
-    // DEC-12 : les vignettes des planches vues disent ce qu'on a lu.
-    function oublierImagesVues() {
-        oublierBase('inko-images');
+    // Ce qui dit, sur l'appareil, ce qu'on a lu : les vignettes des planches vues (DEC-12),
+    // les chapitres traduits (ROM-16) ou dits par le hub (ROM-15), les personnages (ROM-17).
+    function oublierLectures() {
+        ['inko-images', 'inko-traductions', 'inko-voix', 'inko-personnages'].forEach(oublierBase);
     }
 
     // ── CPT-08 : les profils de l'appareil ───────────────────
@@ -804,6 +805,7 @@
     // ── API publique ──────────────────────────────────────────
     const API = {
         get base()   { return API_BASE; },
+        oublierLectures,
         /**
          * Une page telle qu'un AUTRE appareil l'ouvre. Dans l'application,
          * `location` ne mène qu'au téléphone lui-même : le lien part du PC
@@ -929,7 +931,7 @@
                 try { await post('/auth/logout'); } catch (e) { window.MH?.err?.('api.js', e); }
                 _user = null; _token = null;
                 clearLocalUserData();   // vie privée : purge les données locales du compte
-                oublierImagesVues();
+                oublierLectures();
                 persist();
                 try { sessionStorage.removeItem('inko_profil_ok'); } catch (e) { /* noop */ }
                 await API.profils.liste().catch(() => { /* hors ligne : le compte reste estimé */ });
@@ -1503,7 +1505,7 @@
             exportData:       ()           => get('/me/export'),
             importData:       (data)       => post('/me/import', data),
             bilanDemenagement: ()          => get('/me/demenagement/bilan'),   // SAU-07
-            clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}).then((r) => { oublierImagesVues(); return r; }),
+            clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}).then((r) => { oublierLectures(); return r; }),
             // Historique : ciblé plutôt que tout-ou-rien (audit AMEL-112/113).
             // `chapterId` omis => toute la série.
             historique: (params = {}) => avecListes(get('/me/history' + API.mangas._qs(params)), 'lectures'),
