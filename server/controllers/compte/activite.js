@@ -2,7 +2,7 @@
 // Découpé de user.controller.js (audit ARC-03), sans changement de comportement.
 'use strict';
 const { pool } = require('../../config/db');
-const { pushEvent } = require('./commun');
+const { pushEvent, lecturePrivee } = require('./commun');
 const { signaler } = require('../../lib/suivi/envois');
 const { noterLecture } = require('./domotique');
 const { fuseau, formateurJour, serieEnCours, plusLongueSerie, derniersMois } = require('../../lib/jours');
@@ -290,7 +290,8 @@ async function ajouterTempsLecture(req, res, next) {
         // rattrapage apres veille, mais pas n'importe quoi — un client
         // fautif ne doit pas pouvoir inscrire des annees de lecture.
         const secondes = Number.isFinite(brut) ? Math.min(Math.max(Math.round(brut), 0), 3600) : 0;
-        if (!secondes) return res.status(204).end();
+        // Lecture privée : ni le temps, ni « en train de lire », ni la série.
+        if (!secondes || lecturePrivee(req)) return res.status(204).end();
         noterLecture(req.user.id);   // INT-09 : « en train de lire »
         await pool.query(
             `INSERT INTO reading_time (user_id, day, seconds) VALUES (?, CURDATE(), ?)

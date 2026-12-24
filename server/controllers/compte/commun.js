@@ -146,6 +146,7 @@ function repondrePage(res, p, items, total) {
 }
 
 module.exports = {
+    lecturePrivee,
     pagination,
     pageSql,
     repondrePage,
