@@ -48,8 +48,13 @@ function pont() {
     const repondre = (u) => (u.searchParams.get('action') === 'parse'
         ? { parse: { pageid: 11, title: 'Candide', text: '<div class="mw-parser-output"><p>Il y avait en Westphalie un <b>jeune garçon</b>.</p><!-- note --></div>' } }
         : { query: { pages: [candide], mostviewed: [{ title: 'Candide' }], categorymembers: [candide], allpages: [], searchinfo: { totalhits: 1 } } });
-    window.Capacitor = { isNativePlatform: () => false, Plugins: { CapacitorHttp: { request: async ({ url }) => {
+    const oeuvre = (id, titre) => ({ id, type: 'MANGA', title: { romaji: titre }, genres: ['Drama'], averageScore: 82, startDate: { year: 2026, month: 11, day: 2 }, coverImage: {} });
+    const anilist = (q) => (q.includes('TRENDING') ? { montent: { media: [1, 2, 3, 4].map((n) => oeuvre(n, 'Tendance ' + n)) }, nouvelles: { media: [oeuvre(9, 'Toute neuve')] } }
+        : q.includes('MediaSeason') ? { Page: { media: [{ id: 50, format: 'TV', relations: { edges: [{ relationType: 'SOURCE', node: oeuvre(51, 'Adaptée') }] } }] } }
+            : { Media: { id: 60, title: { romaji: 'Candide' }, coverImage: {}, recommendations: { nodes: [{ mediaRecommendation: { id: 61, title: { romaji: 'Zadig' }, coverImage: {} } }] } } });
+    window.Capacitor = { isNativePlatform: () => false, Plugins: { CapacitorHttp: { request: async ({ url, data }) => {
         const u = new URL(url);
+        if (u.hostname === 'graphql.anilist.co') return { status: 200, headers: {}, data: { data: anilist(data.query) } };
         if (u.hostname !== 'fr.wikisource.org') throw new Error('Unable to resolve host "' + u.hostname + '"');
         return { status: 200, headers: { 'Content-Type': 'application/json' }, data: repondre(u) };
     } } } };
@@ -139,5 +144,18 @@ test('une page qui demande un PC le dit, et mène à l’écran qui le connecte'
     }
     await page.getByRole('link', { name: 'Connecter un PC' }).click();
     await expect(page.locator('#cardTonPc')).toBeInViewport();
+    await ctx.close();
+});
+
+test('tendances et séries proches viennent sans PC', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(base + '/tendances.html');
+    await expect(page.locator('#tdMonte')).toContainText('Tendance 1');
+    await expect(page.locator('#tdAnime')).toContainText('Adaptée');
+    await expect(page.locator('#tdNeuf')).toContainText('Toute neuve');
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m1.png', fullPage: true });
+    await page.goto(base + '/serie.html?id=11&source=wikisource');
+    await expect(page.locator('#similarBlock')).toContainText('Zadig');
+    if (process.env.PHOTO) { await page.locator('#similarBlock').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/m2.png' }); }
     await ctx.close();
 });

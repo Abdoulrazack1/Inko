@@ -20,7 +20,7 @@
         }
         return promesse;
     }
-    const couvertures = (id) => (autonome() ? Promise.resolve({}) : window.API.parcoursCouvertures(id).then((r) => r.couvertures).catch(() => ({})));
+    const couvertures = (id) => window.API.parcoursCouvertures(id).then((r) => r.couvertures).catch(() => ({}));
 
     const memoire = () => window.UserData.getParcours();
     /** Dans la langue de l'interface, sans passer par le dictionnaire. */

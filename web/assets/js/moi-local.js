@@ -406,6 +406,13 @@
             return ABSENT;
         }
 
+        // Tendances, séries proches, illustrations, tomes : le PC s'en charge
+        // quand il est là. Seul, le téléphone demande lui-même.
+        if (method === 'GET' && /^\/(?:artwork|anilist\/similar|tendances(?:\/saison)?|fiche\/(?:edition|couvertures)|parcours\/[\w-]+\/couvertures)$/.test(p)) {
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
+            return window.MH.charger('assets/js/anilist-seul.js').then(() => window.InkoAnilistSeul.repondre(p, q));
+        }
+
         if (seg[0] !== 'me') return ABSENT;
         const quoi = seg[1];
         const arg = seg[2] ? decodeURIComponent(seg[2]) : null;
