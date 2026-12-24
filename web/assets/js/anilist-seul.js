@@ -2,7 +2,8 @@
 // anilist-seul.js — tendances, séries proches, illustrations et tomes, sans PC
 // ------------------------------------------------------------
 // Avec un PC, c'est lui qui demande à AniList, MangaDex et MangaUpdates
-// (server/lib/tendances.js, parcours.js, couvertures-tomes.js, edition.js).
+// (server/lib/tendances.js, parcours.js, couvertures-tomes.js, edition.js,
+// fiches-proposees.js).
 // Seul, le téléphone le fait lui-même et rend EXACTEMENT les mêmes formes : les
 // pages ne voient pas la différence. Les deux côtés sont comparés par
 // server/test/anilist-seul.test.js.
@@ -234,6 +235,25 @@
         });
     }
 
+    // ── Trouver la fiche d'un livre importé (FMT-09) ──────
+    const requete = async (o, nom) => {
+        const r = await demander(nom, o.url + (o.params ? '?' + new URLSearchParams(o.params) : ''), o.corps);
+        if (!r && !o.absentNul) throw enPanne(nom);
+        return r;
+    };
+    async function propositions(q) {
+        const titre = String(q.get('titre') || '').trim().slice(0, 200), livre = q.get('livre') === '1', S = window.MH.fichesServices;
+        if (window.MH.modeStrict?.()) await demander('AniList', ANILIST);   // dit pourquoi rien ne part
+        const r = await S.chercher(titre, livre, requete);
+        if (r.muets.length === Object.keys(S.SERVICES).length) throw Object.assign(new Error('Aucun des trois services ne répond pour le moment.'), { status: 502, network: true });
+        return r;
+    }
+    async function detailFiche(q) {
+        const s = window.MH.fichesServices.SERVICES[String(q.get('service'))], fiche = s && s.detail && await s.detail(String(q.get('id') || ''), requete);
+        if (!fiche) throw Object.assign(new Error('Fiche introuvable'), { status: 404 });
+        return { fiche };
+    }
+
     /** @returns {Promise<any>|undefined} rien quand l'adresse n'est pas de ce ressort */
     function repondre(chemin, q) {
         const p = /^\/parcours\/([\w-]+)\/couvertures$/.exec(chemin);
@@ -245,6 +265,8 @@
         case '/anilist/similar': return fiche(q.get('title')).then((f) => ({ items: f.proches }), () => ({ items: [] }));
         case '/fiche/couvertures': return tomes(q);
         case '/fiche/edition': return edition(q);
+        case '/fiche/propositions': return window.MH.charger('assets/js/fiches-services.js').then(() => propositions(q));
+        case '/fiche/propositions/detail': return window.MH.charger('assets/js/fiches-services.js').then(() => detailFiche(q));
         default: return undefined;
         }
     }

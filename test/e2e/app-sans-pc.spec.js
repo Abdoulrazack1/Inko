@@ -57,6 +57,8 @@ function pont() {
         downloadFile: async ({ url }) => { recu = url.endsWith('/fable') ? '%PDF-1.4\n1 0 obj << >> endobj' : '<html>une page</html>'; }, getUri: async () => ({ uri: 'file:///cache/x' }), deleteFile: async () => { recu = ''; }, addListener: async () => ({ remove() {} }),
     }, CapacitorHttp: { request: async ({ url, data }) => {
         const u = new URL(url);
+        if (u.hostname === 'covers.openlibrary.org') return { status: 200, headers: {}, data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' };
+        if (u.hostname === 'openlibrary.org') return { status: 200, headers: {}, data: u.pathname.startsWith('/works/') ? { description: 'Des animaux qui parlent.' } : { docs: [{ key: '/works/OL1W', title: 'Fables', author_name: ['Jean de La Fontaine'], first_publish_year: 1668, cover_i: 7 }] } };
         if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
         if (u.hostname === 'graphql.anilist.co') return { status: 200, headers: {}, data: { data: anilist(data.query) } };
         if (u.hostname !== 'fr.wikisource.org') throw new Error('Unable to resolve host "' + u.hostname + '"');
@@ -151,6 +153,32 @@ test('un livre s’importe depuis son adresse, une page web est refusée', async
         else await expect(page.locator('.im-q-item.ok')).toContainText('Les fables.pdf');
     }
     await expect(page.locator('#imList')).toContainText('Les fables');
+    // MBM-06 : sa fiche se trouve aussi, couverture comprise.
+    await page.locator('#imList [data-plus]').first().click();
+    await page.getByRole('menuitem', { name: 'Fiche', exact: true }).click();
+    await page.getByRole('button', { name: 'Trouver la fiche' }).click();
+    await page.locator('.fp-carte', { hasText: 'La Fontaine' }).click();
+    await expect(page.locator('[name="auteurs"]')).toHaveValue('Jean de La Fontaine');
+    await expect(page.locator('[name="resume"]')).toHaveValue('Des animaux qui parlent.');
+    await expect(page.locator('#imFicheCouv img')).toHaveAttribute('src', /^data:image/);
+    await ctx.close();
+});
+
+test('le nom et la photo du profil se choisissent sans PC, et restent', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/profil.html`);
+    await page.evaluate(async () => {
+        await API.ready;
+        await API.auth.updateProfile({ username: 'Mina', avatar: '🦊' });
+        await API.auth.definirPhoto('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+    });
+    await page.goto(`${base}/index.html`);
+    await expect(page.locator('.header-avatar img')).toHaveAttribute('src', /^data:image\/png/);
+    await page.goto(`${base}/profil.html`);
+    await expect(page.locator('.profil-hero')).toContainText('Mina');
+    await page.evaluate(() => API.auth.retirerPhoto());
+    await page.reload();
+    await expect(page.locator('.profil-avatar').first()).toHaveText('🦊');
     await ctx.close();
 });
 

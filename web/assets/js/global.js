@@ -2811,7 +2811,7 @@
           <a href="profil.html" class="header-user" title="${esc(u.username)}">
             <div class="header-avatar">${u.photo
                 // CPT-14 : la photo importée ; la lettre revient si elle ne charge pas.
-                ? `<img src="${esc((window.API?.base || '/api') + u.photo)}" alt="" data-repli="lettre" data-repli-lettre="${esc(u.avatar || u.username[0].toUpperCase())}">`
+                ? `<img src="${esc(window.API.auth.photoDe(u.photo))}" alt="" data-repli="lettre" data-repli-lettre="${esc(u.avatar || u.username[0].toUpperCase())}">`
                 : esc(u.avatar || u.username[0].toUpperCase())}</div>
             <div class="user-label">${esc(u.username)}<span class="user-sublabel">Ma bibliothèque</span></div>
           </a>` : '';

@@ -61,6 +61,7 @@
         <domain includeSubdomains="true">mangadex.network</domain>
         <domain includeSubdomains="true">anilist.co</domain>
         <domain includeSubdomains="true">mangaupdates.com</domain>
+        <domain includeSubdomains="true">openlibrary.org</domain>
         <!-- MOB-02 : la page Confidentialité annonçait le clair interdit vers
              TOUTES les sources du mode autonome ; seules les trois premières
              l'étaient. La liste suit désormais la page. -->
