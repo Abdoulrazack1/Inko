@@ -7,6 +7,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -30,6 +31,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -44,6 +46,8 @@ final class Widgets {
 
     static final String PREFS = WidgetReprise.PREFS;
     static final String REPRISE = "reprise", NOUVEAUTES = "nouveautes", FILE = "file", OBJECTIF = "objectif";
+    /** La langue choisie dans Inko, telle que la page la donne. */
+    static final String LANGUE = "langue";
     static final String[] TYPES = { REPRISE, NOUVEAUTES, FILE, OBJECTIF };
     /** Au-delà, une RemoteViews pèse trop lourd et le widget disparaît. */
     static final int ENTREES_MAX = 6;
@@ -83,10 +87,24 @@ final class Widgets {
 
     /** Déconnexion, ou changement de profil : l'écran d'accueil oublie tout. */
     static void toutOublier(Context ctx) {
-        prefs(ctx).edit().clear().apply();
+        String langue = prefs(ctx).getString(LANGUE, "");
+        prefs(ctx).edit().clear().putString(LANGUE, langue).apply();
         menage(ctx);
         for (String t : TYPES) repeindre(ctx, t);
     }
+
+    // ── La langue ───────────────────────────────────────────
+
+    /** Les textes dans la langue d'Inko ; celle du téléphone tant que la page n'a rien dit. */
+    static Context enLangue(Context ctx) {
+        String code = prefs(ctx).getString(LANGUE, "");
+        if (code.isEmpty()) return ctx;
+        Configuration c = new Configuration(ctx.getResources().getConfiguration());
+        c.setLocale(Locale.forLanguageTag(code));
+        return ctx.createConfigurationContext(c);
+    }
+
+    static Locale locale(Context ctx) { return ctx.getResources().getConfiguration().getLocales().get(0); }
 
     // ── Peindre ─────────────────────────────────────────────
 

@@ -95,7 +95,7 @@ public class MainActivity extends BridgeActivity {
         // relance pas l'activité, il livre une nouvelle intention. Sans ce
         // second point d'entrée, le raccourci ne marcherait qu'au tout premier
         // lancement — et paraîtrait cassé ensuite.
-        RaccourcisPlugin.deposer(intent);
+        RaccourcisPlugin.deposerEtPrevenir(intent);
     }
 
     @Override

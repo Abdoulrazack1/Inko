@@ -3,8 +3,8 @@ package app.inko.mobile;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
+import android.icu.text.RelativeDateTimeFormatter;
 import android.os.Bundle;
-import android.text.format.DateUtils;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -14,6 +14,10 @@ import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -35,7 +39,8 @@ public class WidgetNouveautes extends AppWidgetProvider {
     /** Le bandeau et une rangée, en dp : widget_liste.xml et widget_ligne.xml comptent pareil. */
     private static final int BANDEAU = 54, RANGEE = 64;
 
-    static void peindre(Context ctx, AppWidgetManager g, int id) {
+    static void peindre(Context brut, AppWidgetManager g, int id) {
+        Context ctx = Widgets.enLangue(brut);
         JSONObject d = Widgets.donnees(ctx, Widgets.NOUVEAUTES);
         JSONArray liste = Widgets.entrees(d);
         Widgets.afficher(ctx, g, id, 250, 118, (l, h) -> faire(ctx, d, liste, l, h));
@@ -45,6 +50,8 @@ public class WidgetNouveautes extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_liste);
         v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, "/accueil.html"));
         v.removeAllViews(R.id.widget_entrees);
+        v.setTextViewText(R.id.widget_surtitre, ctx.getString(R.string.widget_nouveautes));
+        v.setTextViewText(R.id.widget_vide_titre, ctx.getString(R.string.widget_nouveautes));
         boolean vide = l.length() == 0;
         v.setViewVisibility(R.id.widget_plein, vide ? View.GONE : View.VISIBLE);
         v.setViewVisibility(R.id.widget_vide_bloc, vide ? View.VISIBLE : View.GONE);
@@ -85,8 +92,18 @@ public class WidgetNouveautes extends AppWidgetProvider {
         String quoi = n > 1 ? ctx.getString(R.string.widget_a_lire_n, n) : n == 1 ? ctx.getString(R.string.widget_a_lire_1) : e.optString("s", "");
         long le = e.optLong("le", 0);
         if (le <= 0) return quoi;
-        CharSequence quand = DateUtils.getRelativeTimeSpanString(le, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS);
-        return quoi.isEmpty() ? quand.toString() : quoi + " · " + quand.toString().toLowerCase(Locale.getDefault());
+        Locale langue = Widgets.locale(ctx);
+        String quand = quand(langue, le);
+        return quoi.isEmpty() ? quand : quoi + " · " + quand.toLowerCase(langue);
+    }
+
+    /** « aujourd'hui », « hier », « il y a 3 jours » : DateUtils ne parle que la langue du téléphone. */
+    private static String quand(Locale langue, long le) {
+        long jours = Math.max(0, ChronoUnit.DAYS.between(Instant.ofEpochMilli(le).atZone(ZoneId.systemDefault()).toLocalDate(), LocalDate.now()));
+        RelativeDateTimeFormatter f = RelativeDateTimeFormatter.getInstance(langue);
+        if (jours == 0) return f.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.DAY);
+        if (jours == 1) return f.format(RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.AbsoluteUnit.DAY);
+        return f.format(jours, RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.RelativeUnit.DAYS);
     }
 
     /**

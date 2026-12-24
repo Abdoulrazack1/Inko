@@ -82,6 +82,9 @@
         hote.append(bloc);
         if (hote.id === 'serieHero') {   // la fiche entière manque : ce que la bibliothèque sait de la série en tient lieu
             hote.classList.add('sec-hero');
+            // Il y a une couverture à montrer : elle prend la place de l'œuvre d'art.
+            const message = hote.querySelector('.mh-etat-vide');
+            if (message) message.className = 'mh-etat-vide';
             const repli = MH.placeholderCover(o.id);
             hote.insertAdjacentHTML('afterbegin', MH.html`<div class="sec-couv"><img src="${MH.brut(MH.cover(fav?.cover, repli))}" alt="" data-repli="${repli}"></div><h1 class="serie-title">${titre}</h1>`.toString());
         }

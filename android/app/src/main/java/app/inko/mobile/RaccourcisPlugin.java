@@ -41,6 +41,25 @@ public class RaccourcisPlugin extends Plugin {
     /** Déposée par l'intention de lancement, retirée à la première lecture. */
     private static volatile String enAttente = null;
 
+    /** Le greffon de la page ouverte, pour la prévenir ; nul tant qu'aucune n'est là. */
+    private static volatile RaccourcisPlugin ici = null;
+
+    @Override
+    public void load() { ici = this; }
+
+    @Override
+    protected void handleOnDestroy() { if (ici == this) ici = null; }
+
+    /**
+     * Inko tournait déjà : la page est chargée, elle ne redemandera rien d'elle-même.
+     * On ne lui donne pas la page, on lui dit de venir la chercher : un seul chemin.
+     */
+    static void deposerEtPrevenir(Intent intent) {
+        deposer(intent);
+        RaccourcisPlugin p = ici;
+        if (enAttente != null && p != null) p.notifyListeners("demande", new JSObject());
+    }
+
     static void deposer(Intent intent) {
         if (intent == null) return;
 
