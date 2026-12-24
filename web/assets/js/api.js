@@ -135,9 +135,9 @@
     const DEFAULT_TIMEOUT = 30000;
     const LENTEUR = 10000;   // au-delà, l'écran propose de réessayer
     // Mode global, ou serie explicitement privee dont l'identifiant apparait
-    // dans le chemin. Passer le drapeau a travers chaque appelant aurait
+    // dans le chemin ou dans ce qu'on envoie. Passer le drapeau a travers chaque appelant aurait
     // demande de toucher des dizaines de signatures pour le meme resultat.
-    function estRequetePrivee(path) {
+    function estRequetePrivee(path, corps) {
         const MH = window.MH;
         if (!MH || !MH.isIncognito) return false;
         if (MH.isIncognito()) return true;
@@ -145,7 +145,7 @@
             const s = JSON.parse(sessionStorage.getItem('inko_incognito_series') || '[]');
             if (!s.length) return false;
             const decode = decodeURIComponent(path);
-            return s.some(id => decode.includes(id));
+            return s.some(id => decode.includes(id) || (corps && String(corps.mangaId) === id));
         } catch (e) { return false; }
     }
 
@@ -417,7 +417,7 @@
         // privée puisque le serveur ignorait tout du mode. L'en-tête le lui
         // dit. Le geste demandé (ajouter un favori, poser un statut) est
         // toujours exécuté : seule sa trace dans l'historique est omise.
-        if (method !== 'GET' && estRequetePrivee(path)) opts.headers['X-Inko-Private'] = '1';
+        if (method !== 'GET' && estRequetePrivee(path, body)) opts.headers['X-Inko-Private'] = '1';
         // FEA-04 : chaque écriture dit de quel client elle vient ; le serveur
         // le note dans l'origine de l'événement (DAT-02), le journal le rend.
         if (method !== 'GET') opts.headers['X-Inko-Client'] = window.Capacitor?.isNativePlatform?.() ? 'android' : (window.__TAURI__ ? 'bureau' : 'web');

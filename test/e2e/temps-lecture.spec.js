@@ -45,6 +45,43 @@ test('un manga : toujours compté', async ({ page }) => {
     await uneTranche(page, envois, { mangaId: 'ref-0', source: 'weebcentral' });
 });
 
+test('en lecture privée, rien ne part ; en la quittant, seule la suite compte', async ({ page }) => {
+    await figer(page, 'light');
+    const envois = await ecouter(page);
+    await page.addInitScript(() => { if (!sessionStorage.getItem('inko_incognito')) sessionStorage.setItem('inko_incognito', '1'); });
+    await page.clock.install();
+    await page.goto('/chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1');
+    await expect(page.locator('.reader-page-img').first()).toBeVisible();
+    await page.clock.fastForward(50000);
+    await page.keyboard.press('ArrowRight');
+    await page.clock.fastForward(20000);
+    // Rien n'est parti, même en mettant l'onglet de côté.
+    await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+    expect(envois).toEqual([]);
+    await page.keyboard.press('Shift');          // le geste qui précède le clic sur « Quitter »
+    await page.evaluate(() => window.MH.setIncognito(false));
+    await uneTranche(page, envois, { mangaId: 'ref-0' });
+});
+
+test('une série privée : son temps ne part pas, celui des autres si', async ({ page }) => {
+    await figer(page, 'light');
+    const envois = await ecouter(page);
+    await page.addInitScript(() => sessionStorage.setItem('inko_incognito_series', JSON.stringify(['ref-0'])));
+    await page.clock.install();
+    await page.goto('/chapitre.html?manga=ref-0&chapter=c1&source=weebcentral&page=1');
+    await expect(page.locator('.reader-page-img').first()).toBeVisible();
+    await page.clock.fastForward(65000);
+    expect(envois).toEqual([]);
+    // Tout envoi qui nomme cette série prévient aussi le hub.
+    const entete = async (mangaId) => {
+        const attente = page.waitForRequest((r) => r.method() === 'POST' && /\/me\/favorites$/.test(r.url()));
+        await page.evaluate((id) => { window.API.me.addFavorite(id, { source: 'weebcentral', title: 'x' }).catch(() => {}); }, mangaId);
+        return (await attente).headers()['x-inko-private'];
+    };
+    expect(await entete('ref-0')).toBe('1');
+    expect(await entete('ref-1')).toBeUndefined();
+});
+
 test('un fichier importé : compté, sous « fichier »', async ({ page }) => {
     test.setTimeout(60000);
     await passerPremierLancement(page, { consentement: true });

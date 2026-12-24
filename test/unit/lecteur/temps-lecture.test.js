@@ -49,6 +49,15 @@ test('dix minutes sans geste, puis plus rien : ni la nuit, ni la veille', () => 
     assert.strictEqual(REPOS, 10 * MIN);
 });
 
+test('ce qui est lu en privé est oublié, la suite compte', () => {
+    const c = compteur(0);
+    c.avancer(20 * S);
+    c.jeter(25 * S);
+    assert.strictEqual(c.prendre(), 0);
+    c.avancer(40 * S);
+    assert.strictEqual(c.prendre(), 15);
+});
+
 test('une page tournée relance les dix minutes', () => {
     const c = compteur(0);
     for (let m = 9; m <= 45; m += 9) c.geste(m * MIN);

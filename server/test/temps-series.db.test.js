@@ -91,3 +91,18 @@ test('chaque tranche s’ajoute au jour ET à la série ; sans série, au jour s
     assert.deepStrictEqual((await app('GET', '/me/stats/temps-series', B)).json, { series: [], total: 0 });
     assert.strictEqual((await app('GET', '/me/stats/temps-series')).statut, 401);
 });
+
+test('en lecture privée, ni le temps ni la série ne sont gardés (AMEL-107)', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    const total = async () => Number((await pool.query('SELECT COALESCE(SUM(seconds), 0) AS s FROM reading_time WHERE user_id = ?', [idB]))[0][0].s);
+    const r = await fetch(BASE + '/me/temps-lecture', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + B, 'Content-Type': 'application/json', 'X-Inko-Private': '1' },
+        body: JSON.stringify({ secondes: 30, mangaId: 'secret', source: 'mangadex' }),
+    });
+    assert.strictEqual(r.status, 204);
+    assert.strictEqual(await total(), 0);
+    assert.deepStrictEqual((await app('GET', '/me/stats/temps-series', B)).json, { series: [], total: 0 });
+    // Le même envoi sans l'en-tête compte bien.
+    await app('POST', '/me/temps-lecture', B, { secondes: 30, mangaId: 'visible', source: 'mangadex' });
+    assert.strictEqual(await total(), 30);
+});

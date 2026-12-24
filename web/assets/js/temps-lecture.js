@@ -12,6 +12,9 @@
 // Deux choses arrêtent le compteur : l'onglet passé en arrière-plan, et dix
 // minutes sans un geste. Un écran laissé allumé sur une page, un ordinateur
 // sorti de veille le matin ne sont pas de la lecture.
+//
+// En lecture privée, rien n'est compté : la bannière promet que rien ne reste,
+// et ce temps portait le nom de la série jusque dans les statistiques.
 // ============================================================
 (function () {
     'use strict';
@@ -35,6 +38,8 @@
             avancer,
             geste(t) { avancer(t); geste = t; },
             visible(t, v) { avancer(t); visible = v; if (v) geste = t; },
+            /** Oublie ce qui n'est pas encore parti. */
+            jeter(t) { avancer(t); credit = 0; },
             /** Les secondes à envoyer, ou 0 : ce qui manque au plancher reste pour la suite. */
             prendre() {
                 if (credit < PLANCHER) return 0;
@@ -47,6 +52,12 @@
 
     let enCours = null, ecoute = false;
 
+    /** Lecture privée, partout ou pour cette série. Le lecteur de fichiers n'a pas global.js : il lit la même clé. */
+    function privee() {
+        if (window.MH?.isIncognito) return window.MH.isIncognito(enCours?.serie?.mangaId);
+        try { return sessionStorage.getItem('inko_incognito') === '1'; } catch (e) { return false; }
+    }
+
     /**
      * Compte la lecture de la page ouverte. Un seul compteur par page : un
      * second appel change seulement la série.
@@ -57,6 +68,7 @@
         const c = compteur(Date.now(), !document.hidden);
         enCours = { c, serie };
         const verser = () => {
+            if (privee()) { c.jeter(Date.now()); return; }
             c.avancer(Date.now());
             const s = c.prendre();
             if (s) window.API?.me?.ajouterTempsLecture?.(s, enCours.serie);
@@ -72,7 +84,12 @@
     }
 
     /** Une page tournée à la manette ou depuis un autre appareil est un geste aussi. */
-    function gesteDeLecture() { enCours?.c.geste(Date.now()); }
+    function gesteDeLecture() {
+        if (!enCours) return;
+        // Le clic qui quitte la lecture privée passe ici avant d'agir : ce qui précède est oublié.
+        if (privee()) enCours.c.jeter(Date.now());
+        enCours.c.geste(Date.now());
+    }
 
     /** ROM-07 : un roman écouté, écran éteint, est un roman lu. */
     function ecouteDeLecture(oui) { ecoute = oui; enCours?.c.visible(Date.now(), !document.hidden || oui); }
