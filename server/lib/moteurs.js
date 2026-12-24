@@ -94,8 +94,9 @@ const publier = (m) => ({ url: m.url, cle: !!m.secret, ...TYPES[m.type].resumer(
 const lister = garde(() => ({ moteurs: Object.fromEntries(Object.entries(lire()).map(([type, m]) => [type, publier(m)])) }));
 /** Rien n'est gardé avant que le moteur ait répondu. */
 const regler = garde(async (req) => {
-    const { type } = req.params;
-    if (!TYPES[type]) throw erreur('Moteur inconnu.', 404);
+    // Le nom vient de notre liste, jamais de la demande : « __proto__ » n'est pas un moteur.
+    const type = Object.keys(TYPES).find((t) => t === req.params.type);
+    if (!type) throw erreur('Moteur inconnu.', 404);
     const avant = lire()[type], url = normaliser(req.body.url, false, TYPES[type].exemple);
     // Une clé laissée vide est gardée, tant que l'adresse n'a pas changé.
     const m = { type, url, secret: String(req.body.cle || '') || (avant && avant.url === url ? avant.secret : '') };
@@ -104,9 +105,9 @@ const regler = garde(async (req) => {
     return publier(m);
 });
 const oublier = garde(async (req) => {
-    const { [req.params.type]: parti, ...reste } = lire();
+    const parti = lire()[Object.keys(TYPES).find((t) => t === req.params.type) || ''];
     if (!parti) throw erreur('Moteur inconnu.', 404);
-    ecrire(reste);
+    ecrire(Object.fromEntries(Object.entries(lire()).filter(([type]) => type !== parti.type)));
     if (parti.type === 'voix') await sons.vider();
     return { ok: true };
 });
