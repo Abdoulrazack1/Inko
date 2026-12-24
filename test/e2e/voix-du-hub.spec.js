@@ -70,7 +70,8 @@ test('relier un moteur de voix, choisir sa voix, l’écouter jusqu’au chapitr
         await barre.getByLabel('Voix', { exact: true }).selectOption({ label: 'Siwis' });
         // Le hub parle à la place de l'appareil, prépare la suite, et la hauteur ne se règle plus.
         await expect.poll(() => kokoro.dits.length).toBeGreaterThanOrEqual(4);
-        expect(kokoro.dits[0]).toBe('Chapitre 1');
+        // Les premières phrases partent ensemble : leur ordre d'arrivée ne dit rien.
+        expect(kokoro.dits.slice(0, 4)).toContain('Chapitre 1');
         await expect(barre.getByRole('group', { name: 'Hauteur' })).toHaveCount(0);
         await expect(barre.getByLabel('Voix', { exact: true })).toBeFocused();
         const a11y = await bloquantes(page);
